@@ -95,10 +95,6 @@
             android:name=".radio.RadioService"
             android:exported="false" />
 
-        <activity
-            android:name=".ui.TafsirBookActivity"
-            android:exported="false" />
-
         <service
             android:name=".ui.MushafDownloadService"
             android:exported="false"

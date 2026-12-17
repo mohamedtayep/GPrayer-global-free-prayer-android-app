@@ -20,6 +20,9 @@ import java.time.LocalDate
 /** Converts both ways between the Umm al-Qura Hijri date and the Gregorian one. */
 class HijriActivity : BaseActivity() {
 
+    /** This screen draws its own arrow in the header. */
+    override val showsBackArrow: Boolean = false
+
     private lateinit var palette: Palette
     private lateinit var gregResult: TextView
     private lateinit var hijriResult: TextView
@@ -43,6 +46,7 @@ class HijriActivity : BaseActivity() {
         }
         bar.addView(ImageButton(this).apply {
             setImageResource(R.drawable.ic_arrow_back)
+            contentDescription = getString(R.string.back)
             setBackgroundResource(0)
             setColorFilter(palette.text)
             setPadding(dp(10f), dp(10f), dp(10f), dp(10f))

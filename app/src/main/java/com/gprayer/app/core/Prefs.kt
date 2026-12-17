@@ -292,6 +292,11 @@ object Prefs {
         get() = p().getInt("continue_surah", 1)
         set(value) = p().edit().putInt("continue_surah", value).apply()
 
+    /** The name of the adhan file the user picked, kept so settings can show it. */
+    var adhanDeviceName: String
+        get() = p().getString("adhan_device_name", "").orEmpty()
+        set(value) = p().edit().putString("adhan_device_name", value).apply()
+
     var continueTime: Long
         get() = p().getLong("continue_time", 0L)
         set(value) = p().edit().putLong("continue_time", value).apply()

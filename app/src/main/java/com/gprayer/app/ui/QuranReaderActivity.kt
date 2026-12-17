@@ -125,6 +125,7 @@ class QuranReaderActivity : BaseActivity() {
             }
         })
 
+        wireBack()
         wireChrome()
         wirePillNav(intent.getBooleanExtra(EXTRA_HOME, false))
 
@@ -143,7 +144,28 @@ class QuranReaderActivity : BaseActivity() {
     }
 
     /** The two strips: the index and where you are on top, the verse actions below. */
+    /** Back leaves the page for the Quran, not the whole app. */
+    private fun wireBack() {
+        onBackPressedDispatcher.addCallback(this, object : androidx.activity.OnBackPressedCallback(true) {
+            override fun handleOnBackPressed() {
+                if (isTaskRoot) {
+                    startActivity(Intent(this@QuranReaderActivity, QuranActivity::class.java))
+                }
+                finish()
+            }
+        })
+    }
+
     private fun wireChrome() {
+        findViewById<ImageButton>(R.id.readerHome).apply {
+            setColorFilter(palette.gold)
+            setOnClickListener {
+                startActivity(
+                    Intent(this@QuranReaderActivity, MainActivity::class.java)
+                        .addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP)
+                )
+            }
+        }
         findViewById<ImageButton>(R.id.btnMenu).apply {
             setColorFilter(palette.gold)
             setOnClickListener {
@@ -162,11 +184,6 @@ class QuranReaderActivity : BaseActivity() {
             setTextColor(palette.gold)
             Fonts.body(this, this@QuranReaderActivity, true)
             setOnClickListener { addBookmark() }
-        }
-        findViewById<TextView>(R.id.actTafsir).apply {
-            setTextColor(palette.text)
-            Fonts.body(this, this@QuranReaderActivity)
-            setOnClickListener { showTafsir(verseSurah, verseAyah) }
         }
         findViewById<TextView>(R.id.actCopy).apply {
             setTextColor(palette.text)
@@ -210,6 +227,7 @@ class QuranReaderActivity : BaseActivity() {
         // is drawn above it. Only the verse actions appear, and only when asked for.
         findViewById<View>(R.id.readerTopBar).visibility = View.GONE
         findViewById<View>(R.id.readerBottomBar).visibility = if (show) View.VISIBLE else View.GONE
+        findViewById<View>(R.id.readerHome).visibility = if (show) View.VISIBLE else View.GONE
         handler.removeCallbacks(hideChrome)
         if (show) handler.postDelayed(hideChrome, 3500)
     }
@@ -611,54 +629,6 @@ class QuranReaderActivity : BaseActivity() {
         ShareCard.shareAyah(this, palette, QuranMeta.names[surahNumber - 1], ayahNumber, text)
     }
 
-    /** The commentary for one verse, on its own, so the page is not covered by a list. */
-    private fun showTafsir(surahNumber: Int, ayahNumber: Int) {
-        val density = resources.displayMetrics.density
-        val content = LinearLayout(this).apply {
-            orientation = LinearLayout.VERTICAL
-            setPadding((20 * density).toInt(), (8 * density).toInt(), (20 * density).toInt(), (4 * density).toInt())
-        }
-        content.addView(TextView(this).apply {
-            text = getString(R.string.share_card_ayah, QuranMeta.names[surahNumber - 1], ayahNumber)
-            textSize = 16f
-            setTextColor(palette.gold)
-            typeface = Fonts.bold(this@QuranReaderActivity)
-        })
-        val verse = verseText(surahNumber, ayahNumber)
-        if (verse.isNotBlank()) {
-            content.addView(TextView(this).apply {
-                text = verse
-                textSize = 18f
-                setTextColor(palette.gold)
-                typeface = Fonts.script(this@QuranReaderActivity)
-                setLineSpacing(dp(5f).toFloat(), 1.3f)
-                setPadding(0, dp(6f), 0, dp(4f))
-            })
-        }
-        content.addView(TextView(this).apply {
-            text = getString(R.string.tafsir_title)
-            textSize = 12.5f
-            setTextColor(palette.muted)
-            typeface = Fonts.bold(this@QuranReaderActivity)
-            setPadding(0, dp(10f), 0, dp(2f))
-        })
-        content.addView(TextView(this).apply {
-            val tafsir = com.gprayer.app.core.TafsirRepository.of(this@QuranReaderActivity, surahNumber, ayahNumber)
-            text = tafsir.ifBlank { getString(R.string.tafsir_missing) }
-            textSize = 15f
-            setTextColor(palette.text)
-            typeface = Fonts.script(this@QuranReaderActivity)
-            setLineSpacing(dp(5f).toFloat(), 1.25f)
-        })
-        val scroll = android.widget.ScrollView(this)
-        scroll.addView(content)
-        val dialog = androidx.appcompat.app.AlertDialog.Builder(this)
-            .setView(scroll)
-            .setNegativeButton(R.string.close, null)
-            .create()
-        dialog.show()
-        dialog.window?.setBackgroundDrawable(panelBackground())
-    }
 
     private fun panelBackground(): android.graphics.drawable.GradientDrawable {
         val density = resources.displayMetrics.density
@@ -669,7 +639,7 @@ class QuranReaderActivity : BaseActivity() {
         }
     }
 
-    /** A verse sheet: the text, its commentary, and what can be done with it. */
+    /** A verse sheet: the text, and what can be done with it. */
     private fun showAyah(surahNumber: Int, ayahNumber: Int) {
         val density = resources.displayMetrics.density
         val content = LinearLayout(this)
@@ -692,22 +662,6 @@ class QuranReaderActivity : BaseActivity() {
         verse.setLineSpacing(dp(6f).toFloat(), 1.3f)
         content.addView(verse)
 
-        val tafsirTitle = TextView(this)
-        tafsirTitle.text = getString(R.string.tafsir_title)
-        tafsirTitle.textSize = 12.5f
-        tafsirTitle.setTextColor(palette.muted)
-        tafsirTitle.typeface = Fonts.bold(this)
-        tafsirTitle.setPadding(0, dp(12f), 0, dp(2f))
-        content.addView(tafsirTitle)
-
-        val tafsirText = TextView(this)
-        val tafsir = com.gprayer.app.core.TafsirRepository.of(this, surahNumber, ayahNumber)
-        tafsirText.text = tafsir.ifBlank { getString(R.string.tafsir_missing) }
-        tafsirText.textSize = 15f
-        tafsirText.setTextColor(palette.text)
-        tafsirText.typeface = Fonts.script(this)
-        tafsirText.setLineSpacing(dp(5f).toFloat(), 1.25f)
-        content.addView(tafsirText)
 
         val scroll = android.widget.ScrollView(this)
         scroll.addView(content)

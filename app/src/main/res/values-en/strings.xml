@@ -178,8 +178,6 @@
     <string name="theme_preview_sample">In the name of Allah, the Most Gracious, the Most Merciful</string>
     <string name="theme_preview_note">This is how the colours and typeface look. Tabs and the widget follow the same theme.</string>
     <string name="adhan_sound_1">Adhan 1 — Aaqib Azeez</string>
-    <string name="adhan_sound_2">Adhan 2 — Sabah Fakhry</string>
-    <string name="adhan_sound_3">Adhan 3 — Masjid al-Haram</string>
     <string name="adhan_sound_none">No sound (alert only)</string>
     <string name="adhan_listen">Listen</string>
     <string name="widget_name_geometric">GPrayer — wide geometric</string>
@@ -221,8 +219,6 @@
     <string name="share_via">Share via</string>
     <string name="share_card_ayah">Surah %1$s · verse %2$d</string>
     <string name="share_card_hadith">%1$s · hadith %2$d</string>
-    <string name="tafsir_title">Al-Muyassar commentary</string>
-    <string name="tafsir_missing">No commentary for this verse.</string>
     <string name="share_as_image">Share as image</string>
     <string name="quran_search_title">Search the Quran</string>
     <string name="quran_search_hint">Type a word or part of a verse</string>
@@ -289,7 +285,7 @@
     <string name="index_screen_prayer">Prayer times</string>
     <string name="index_screen_prayer_sub">The home screen</string>
     <string name="index_screen_quran">The Quran</string>
-    <string name="index_screen_quran_sub">Full Quran with tafsir</string>
+    <string name="index_screen_quran_sub">The whole Quran — read and listen</string>
     <string name="index_screen_library">Library</string>
     <string name="index_screen_library_sub">Hadith, adhkar and sunnah</string>
     <string name="index_screen_qibla">Qibla</string>
@@ -310,7 +306,7 @@
     <string name="index_screen_names_sub">The ninety-nine names</string>
     <string name="index_screen_duas">Duas and ruqya</string>
     <string name="index_screen_duas_sub">Chapters of supplication and ruqya</string>
-    <string name="arabic_only_note">Religious texts (the names, adhkar, hadith and tafsir) stay in Arabic in both languages.</string>
+    <string name="arabic_only_note">Religious texts (the names, adhkar and hadith) stay in Arabic in both languages.</string>
     <string name="search_failed">The search did not finish. Try again.</string>
     <string name="adhan_sound_unreadable">That file cannot be read. Pick another one.</string>
     <string name="adhan_sound_saved">Sound saved and will play with the adhan.</string>
@@ -450,7 +446,6 @@
     <string name="reader_status">Surah %1$s | verse %2$s</string>
     <string name="reader_status_page">Surah %1$s | page %2$s</string>
     <string name="reader_action_mark">Mark</string>
-    <string name="reader_action_tafsir">Tafsir</string>
     <string name="reader_action_copy">Copy</string>
     <string name="reader_action_share">Share</string>
     <string name="reader_menu">Index</string>
@@ -463,9 +458,6 @@
     <string name="mushaf_download_failed">The download stopped. Tap to retry - it continues where it left off.</string>
     <string name="mushaf_download_short">Download mushaf</string>
     <string name="mushaf_download_error_network">No connection to the server. Check your network and try again.</string>
-    <string name="tafsir_book_title">Al-Muyassar commentary</string>
-    <string name="tafsir_book_hint">114 surahs · commentary on every verse</string>
-    <string name="tafsir_book_hint_surah">Every verse with its commentary</string>
     <string name="continue_from_here">Continue here</string>
     <string name="continue_saved">Saved - we will open here next time</string>
     <string name="continue_ask">Carry on from page %1$s (Surah %2$s)?</string>
@@ -487,7 +479,7 @@
     <string name="lib_section_adhkar">Remembrances</string>
     <string name="lib_section_sunnah">Sunnah prayers</string>
     <string name="lib_back_library">Back to the library</string>
-    <string name="lib_subtitle">Hadith, tafsir, remembrances and tools in one place</string>
+    <string name="lib_subtitle">Hadith, remembrances and tools in one place</string>
     <string name="lib_hint_sunnah">Sunnah prayers and their times</string>
     <string name="index_count_chapters">%1$d chapters</string>
     <string name="lic_code">Code libraries</string>
@@ -497,14 +489,11 @@
     <string name="lic_icons">Icons</string>
     <string name="lic_quran">Quran text (6,236 ayat)</string>
     <string name="lic_pages">Mushaf page images (604 pages)</string>
-    <string name="lic_tafsir">Tafsir al-Muyassar (6,236 ayat)</string>
     <string name="lic_translation">English translation — M. Pickthall 1930</string>
     <string name="lic_hadith">Hadith — six collections, 34,153 hadith</string>
     <string name="lic_adhkar">Remembrances — 132 chapters</string>
     <string name="lic_cities">Offline city names (6,463)</string>
     <string name="lic_adhan1">Adhan 1 — muezzin Aaqib Azeez</string>
-    <string name="lic_adhan2">Adhan 2 — Sabah Fakhry</string>
-    <string name="lic_adhan3">Adhan 3 — the Sacred Mosque, Makkah</string>
     <string name="lic_app_icon">App icon: the Seal of the Prophet</string>
     <string name="lic_public_domain">Public domain</string>
     <string name="rate_whatsapp_meta">Version: %1$s · Device: %2$s · Android %3$s</string>
@@ -531,4 +520,6 @@
     <string name="lic_radio_qurango">Qurango stations (including Ruqyah)</string>
     <string name="lic_radio_xecod">OmniRadio / Xecod (Ruqyah)</string>
     <string name="lic_stream">Public live stream, listened to in place, not redistributed</string>
+    <string name="back">Back</string>
+    <string name="adhan_current_file">Current adhan: %1$s</string>
 </resources>

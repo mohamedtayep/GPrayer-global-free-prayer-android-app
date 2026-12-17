@@ -71,7 +71,7 @@ sealed class AdhanSound {
     /** No playback: the prayer alert notification is all the user gets. */
     object None : AdhanSound()
 
-    /** One of the three bundled recordings (1..3). */
+    /** The one bundled recording: the Madinah adhan. */
     data class Bundled(val id: Int) : AdhanSound()
 
     /** A file the user picked on the device. */
@@ -84,13 +84,9 @@ sealed class AdhanSound {
     }
 
     companion object {
-        const val COUNT = 3
+        const val COUNT = 1
 
-        fun resId(id: Int): Int = when (id) {
-            2 -> R.raw.adhan_2
-            3 -> R.raw.adhan_3
-            else -> R.raw.adhan_1
-        }
+        fun resId(id: Int): Int = R.raw.adhan_1
 
         fun decode(raw: String?): AdhanSound = when {
             raw == null || raw.isEmpty() -> Bundled(1)

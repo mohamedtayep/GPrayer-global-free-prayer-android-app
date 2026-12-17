@@ -23,6 +23,9 @@ import java.util.Locale
  */
 class ZakatActivity : BaseActivity() {
 
+    /** This screen draws its own arrow in the header. */
+    override val showsBackArrow: Boolean = false
+
     private lateinit var palette: Palette
     private lateinit var result: TextView
     private lateinit var detail: TextView
@@ -44,6 +47,7 @@ class ZakatActivity : BaseActivity() {
         }
         bar.addView(ImageButton(this).apply {
             setImageResource(R.drawable.ic_arrow_back)
+            contentDescription = getString(R.string.back)
             setBackgroundResource(0)
             setColorFilter(palette.text)
             setPadding(dp(10f), dp(10f), dp(10f), dp(10f))

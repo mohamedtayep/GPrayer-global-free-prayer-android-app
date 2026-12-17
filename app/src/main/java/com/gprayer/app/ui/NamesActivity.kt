@@ -18,6 +18,9 @@ import com.gprayer.app.core.Palette
 /** The names of Allah as narrated in Jami' at-Tirmidhi 3507, bundled offline. */
 class NamesActivity : BaseActivity() {
 
+    /** This screen draws its own arrow in the header. */
+    override val showsBackArrow: Boolean = false
+
     private lateinit var palette: Palette
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -42,6 +45,7 @@ class NamesActivity : BaseActivity() {
 
         val back = ImageButton(this)
         back.setImageResource(R.drawable.ic_arrow_back)
+        back.contentDescription = getString(R.string.back)
         back.setBackgroundResource(android.R.drawable.btn_default)
         back.background = null
         back.setColorFilter(palette.text)

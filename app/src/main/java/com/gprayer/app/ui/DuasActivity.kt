@@ -18,6 +18,9 @@ import com.gprayer.app.core.Palette
 /** Duas and ruqya, chapter by chapter, from Hisn al-Muslim (bundled). */
 class DuasActivity : BaseActivity() {
 
+    /** This screen draws its own arrow in the header. */
+    override val showsBackArrow: Boolean = false
+
     private lateinit var palette: Palette
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -42,6 +45,7 @@ class DuasActivity : BaseActivity() {
 
         val back = ImageButton(this)
         back.setImageResource(R.drawable.ic_arrow_back)
+        back.contentDescription = getString(R.string.back)
         back.background = null
         back.setColorFilter(palette.text)
         back.setPadding(dp(10f), dp(10f), dp(10f), dp(10f))

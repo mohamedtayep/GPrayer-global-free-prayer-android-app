@@ -50,4 +50,11 @@ class ScreenShotsTest {
 
     @Test
     fun bookmarksScreen() = shoot(BookmarksActivity::class.java, "bookmarks")
+
+    @Test
+    fun readerScreen() = shoot(com.gprayer.app.ui.QuranReaderActivity::class.java, "reader")
+
+    @Test
+    fun settingsScreen() = shoot(com.gprayer.app.ui.SettingsActivity::class.java, "settings")
+
 }

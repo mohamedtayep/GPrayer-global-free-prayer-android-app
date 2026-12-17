@@ -22,6 +22,9 @@ import com.gprayer.app.notify.IqamaReceiver
 /** Counts down the gap between the adhan and the iqama, and notifies when it ends. */
 class IqamaActivity : BaseActivity() {
 
+    /** This screen draws its own arrow in the header. */
+    override val showsBackArrow: Boolean = false
+
     private lateinit var palette: Palette
     private lateinit var countdown: TextView
     private lateinit var chips: LinearLayout
@@ -49,6 +52,7 @@ class IqamaActivity : BaseActivity() {
         }
         bar.addView(ImageButton(this).apply {
             setImageResource(R.drawable.ic_arrow_back)
+            contentDescription = getString(R.string.back)
             setBackgroundResource(0)
             setColorFilter(palette.text)
             setPadding(dp(10f), dp(10f), dp(10f), dp(10f))

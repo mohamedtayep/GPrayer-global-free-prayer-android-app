@@ -11,8 +11,8 @@ android {
         applicationId "com.gprayer.app"
         minSdk 26
         targetSdk 33
-        versionCode 14
-        versionName "1.0.16"
+        versionCode 15
+        versionName "1.0.17"
         resConfigs "ar", "en"
         vectorDrawables.useSupportLibrary = true
     }

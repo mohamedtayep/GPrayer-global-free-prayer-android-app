@@ -774,17 +774,15 @@ class SettingsActivity : BaseActivity() {
 
     private fun soundLabel(sound: AdhanSound): String = when (sound) {
         AdhanSound.None -> getString(R.string.adhan_sound_none)
-        is AdhanSound.Bundled -> when (sound.id) {
-            2 -> getString(R.string.adhan_sound_2)
-            3 -> getString(R.string.adhan_sound_3)
-            else -> getString(R.string.adhan_sound_1)
-        }
-        is AdhanSound.DeviceFile -> getString(R.string.adhan_sound_device)
+        is AdhanSound.Bundled -> getString(R.string.adhan_sound_1)
+        is AdhanSound.DeviceFile ->
+            if (Prefs.adhanDeviceName.isNotBlank()) getString(R.string.adhan_current_file, Prefs.adhanDeviceName)
+            else getString(R.string.adhan_sound_device)
     }
 
     /**
-     * Three bundled recordings plus the user's own file. Each one can be heard
-     * before it is picked, on the alarm stream so the preview matches playback.
+     * The bundled Madinah recording plus the user's own file. Both can be heard
+     * before one is picked, on the alarm stream so the preview matches playback.
      */
     private fun chooseSound() {
         val density = resources.displayMetrics.density
@@ -1095,9 +1093,25 @@ class SettingsActivity : BaseActivity() {
                 return
             }
             setSound(AdhanSound.DeviceFile(uri.toString()))
+            Prefs.adhanDeviceName = nameOf(uri)
             playPreviewUri(uri)
             Toast.makeText(this, R.string.adhan_sound_saved, Toast.LENGTH_SHORT).show()
         }
+    }
+
+    /** The file name to show in settings, so the choice is visible after a restart. */
+    private fun nameOf(uri: android.net.Uri): String {
+        val fromProvider = try {
+            contentResolver.query(uri, null, null, null, null)?.use { cursor ->
+                if (cursor.moveToFirst()) {
+                    val index = cursor.getColumnIndex(android.provider.OpenableColumns.DISPLAY_NAME)
+                    if (index >= 0) cursor.getString(index) else null
+                } else null
+            }
+        } catch (e: Exception) {
+            null
+        }
+        return fromProvider?.takeIf { it.isNotBlank() } ?: uri.lastPathSegment.orEmpty()
     }
 
     private fun languageLabel(): String =
@@ -1210,7 +1224,6 @@ class SettingsActivity : BaseActivity() {
         header(getString(R.string.lic_text))
         entry(getString(R.string.lic_quran), "Tanzil — CC BY 3.0", "https://tanzil.net")
         entry(getString(R.string.lic_pages), "KFGQPC Madani mushaf", "https://github.com/SakinaDevGroup/mushaf-madani-cdn")
-        entry(getString(R.string.lic_tafsir), "Tafsir API (MIT)", "https://github.com/spa5k/tafsir_api")
         entry(getString(R.string.lic_translation), "Public domain", "https://quran.com")
         entry(getString(R.string.lic_hadith), "Unlicense / public domain", "https://github.com/fawazahmed0/hadith-api")
         entry(getString(R.string.lic_adhkar), "Hisn al-Muslim — hisnmuslim.com", "https://hisnmuslim.com")
@@ -1218,11 +1231,9 @@ class SettingsActivity : BaseActivity() {
 
         header(getString(R.string.lic_audio))
         entry(getString(R.string.lic_adhan1), "CC0 1.0", "https://commons.wikimedia.org/wiki/File:The_Adhan_-_Muslim_Call_to_Prayer_-_Aaqib_Azeez.mp3")
-        entry(getString(R.string.lic_adhan2), "Public domain", "https://commons.wikimedia.org/wiki/File:Call_to_prayer_by_Sabah_Fakhry.mp3")
-        entry(getString(R.string.lic_adhan3), "CC BY 3.0", "https://commons.wikimedia.org/wiki/File:Adhan,_Great_Mosque_of_Mecca_-_Jan_21,_2013.webm")
 
         header(getString(R.string.lic_radio))
-        entry(getString(R.string.lic_radio_qurango), getString(R.string.lic_stream), "https://qurango.net")
+        entry(getString(R.string.lic_radio_qurango), getString(R.string.lic_stream), "https://qurango.net/radio/roqiah")
         entry(getString(R.string.lic_radio_xecod), getString(R.string.lic_stream), "https://radio.xecod.com")
 
         header(getString(R.string.lic_icons))

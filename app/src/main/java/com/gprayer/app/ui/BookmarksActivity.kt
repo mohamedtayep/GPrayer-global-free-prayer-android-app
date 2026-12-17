@@ -19,6 +19,9 @@ import com.gprayer.app.core.ReadingHistory
 /** Every ayah the reader marked, newest first; tap to open, long press to remove. */
 class BookmarksActivity : BaseActivity() {
 
+    /** This screen draws its own arrow in the header. */
+    override val showsBackArrow: Boolean = false
+
     private lateinit var palette: Palette
     private lateinit var body: LinearLayout
 
@@ -37,6 +40,7 @@ class BookmarksActivity : BaseActivity() {
         }
         bar.addView(ImageButton(this).apply {
             setImageResource(R.drawable.ic_arrow_back)
+            contentDescription = getString(R.string.back)
             setBackgroundResource(0)
             setColorFilter(palette.text)
             setPadding(dp(10f), dp(10f), dp(10f), dp(10f))
@@ -192,6 +196,7 @@ class BookmarksActivity : BaseActivity() {
             LinearLayout.LayoutParams.WRAP_CONTENT
         ).apply { topMargin = dp(12f) }
         card.addView(go, params)
+
         body.addView(card, margin())
     }
 

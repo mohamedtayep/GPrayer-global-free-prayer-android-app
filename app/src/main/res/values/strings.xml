@@ -203,8 +203,6 @@
 
     <!-- adhan sounds -->
     <string name="adhan_sound_1">أذان المدينة (الافتراضي)</string>
-    <string name="adhan_sound_2">أذان ٢ — الحرم</string>
-    <string name="adhan_sound_3">أذان ٣ — مقام آخر</string>
     <string name="adhan_sound_none">بدون صوت (إشعار فقط)</string>
     <string name="adhan_listen">اسمع</string>
 
@@ -248,8 +246,6 @@
     <string name="share_via">مشاركة عبر</string>
     <string name="share_card_ayah">سورة %1$s · الآية %2$d</string>
     <string name="share_card_hadith">%1$s · حديث %2$d</string>
-    <string name="tafsir_title">التفسير الميسر</string>
-    <string name="tafsir_missing">التفسير غير متاح لهذه الآية.</string>
     <string name="share_as_image">مشاركة كصورة</string>
     <string name="quran_search_title">بحث في القرآن</string>
     <string name="quran_search_hint">اكتب كلمة أو جزء من آية</string>
@@ -316,7 +312,7 @@
     <string name="index_screen_prayer">مواقيت الصلاة</string>
     <string name="index_screen_prayer_sub">الشاشة الرئيسية</string>
     <string name="index_screen_quran">القرآن الكريم</string>
-    <string name="index_screen_quran_sub">مصحف كامل بالتفسير</string>
+    <string name="index_screen_quran_sub">المصحف كامل — قراءة وسماع</string>
     <string name="index_screen_library">المكتبة</string>
     <string name="index_screen_library_sub">أحاديث وأذكار وسنن</string>
     <string name="index_screen_qibla">القبلة</string>
@@ -337,7 +333,7 @@
     <string name="index_screen_names_sub">التسعة والتسعون اسمًا</string>
     <string name="index_screen_duas">الأدعية والرقية</string>
     <string name="index_screen_duas_sub">أبواب الدعاء والرقية الشرعية</string>
-    <string name="arabic_only_note">النصوص الدينية (الأسماء والأذكار والأحاديث والتفسير) مكتوبة بالعربي في الوضعين.</string>
+    <string name="arabic_only_note">النصوص الشرعية (الأسماء والأذكار والحديث) بتفضل بالعربي في اللغتين.</string>
     <string name="search_failed">ماحصلش البحث، جرّب تاني.</string>
     <string name="adhan_sound_unreadable">الملف ده مش مقروء، اختار ملف تاني.</string>
     <string name="adhan_sound_saved">اتحفظت النغمة، وهتشتغل مع الأذان.</string>
@@ -477,7 +473,6 @@
     <string name="reader_status">سورة %1$s | آية %2$s</string>
     <string name="reader_status_page">سورة %1$s | صفحة %2$s</string>
     <string name="reader_action_mark">علامة</string>
-    <string name="reader_action_tafsir">التفسير</string>
     <string name="reader_action_copy">نسخ</string>
     <string name="reader_action_share">مشاركة</string>
     <string name="reader_menu">الفهرس</string>
@@ -490,9 +485,6 @@
     <string name="mushaf_download_failed">التنزيل وقف. اضغط لمحاولة تانية — بيتابع من حيث وقف.</string>
     <string name="mushaf_download_short">نزّل المصحف</string>
     <string name="mushaf_download_error_network">مفيش اتصال بالسيرفر. اتأكد من النت وجرب تاني.</string>
-    <string name="tafsir_book_title">كتاب التفسير الميسر</string>
-    <string name="tafsir_book_hint">١١٤ سورة · تفسير كل آية</string>
-    <string name="tafsir_book_hint_surah">اضغط آية للقراءة، والتكبير من فوق</string>
     <string name="continue_from_here">أكمل من هنا</string>
     <string name="continue_saved">تم الحفظ — هنفتح من هنا المرة الجاية</string>
     <string name="continue_ask">تكمل من صفحة %1$s (سورة %2$s)؟</string>
@@ -514,7 +506,7 @@
     <string name="lib_section_adhkar">الأذكار</string>
     <string name="lib_section_sunnah">السنن والنوافل</string>
     <string name="lib_back_library">رجوع للمكتبة</string>
-    <string name="lib_subtitle">كتب الحديث والتفسير والأذكار والأدوات في مكان واحد</string>
+    <string name="lib_subtitle">حديث وأذكار وأدوات في مكان واحد</string>
     <string name="lib_hint_sunnah">السنن والنوافل ومواقيتها</string>
     <string name="index_count_chapters">%1$d باب</string>
     <string name="lic_code">مكتبات الكود</string>
@@ -524,14 +516,11 @@
     <string name="lic_icons">الأيقونات</string>
     <string name="lic_quran">نص القرآن (6,236 آية)</string>
     <string name="lic_pages">صور صفحات المصحف (604 صفحات)</string>
-    <string name="lic_tafsir">التفسير الميسر (6,236 آية)</string>
     <string name="lic_translation">الترجمة الإنجليزية — M. Pickthall 1930</string>
     <string name="lic_hadith">الحديث — ستة كتب، 34,153 حديثًا</string>
     <string name="lic_adhkar">الأذكار — 132 بابًا</string>
     <string name="lic_cities">أسماء المدن للأوفلاين (6,463)</string>
     <string name="lic_adhan1">الأذان ١ — مؤذن عاقب عزيز</string>
-    <string name="lic_adhan2">الأذان ٢ — صباح فخري</string>
-    <string name="lic_adhan3">الأذان ٣ — المسجد الحرام</string>
     <string name="lic_app_icon">أيقونة التطبيق: خاتم النبي ﷺ</string>
     <string name="lic_public_domain">ملكية عامة</string>
     <string name="rate_whatsapp_meta">الإصدار: %1$s · الجهاز: %2$s · أندرويد %3$s</string>
@@ -558,4 +547,6 @@
     <string name="lic_radio_qurango">إذاعات القرآن — Qurango (منها الرقية الشرعية)</string>
     <string name="lic_radio_xecod">OmniRadio — Xecod (الرقية الشرعية)</string>
     <string name="lic_stream">بث عام متاح للاستماع، بدون إعادة توزيع</string>
+    <string name="back">رجوع</string>
+    <string name="adhan_current_file">الأذان الحالي: %1$s</string>
 </resources>

@@ -39,34 +39,42 @@ open class BaseActivity : AppCompatActivity() {
     protected open val showsBottomNav: Boolean
         get() = this !is QuranReaderActivity && this !is OnboardingActivity
 
+    /** Every screen except the main one gets its own way back, above the content. */
+    protected open val showsBackArrow: Boolean
+        get() = this !is MainActivity && this !is OnboardingActivity
+
     override fun onCreate(savedInstanceState: android.os.Bundle?) {
         setTheme(activeTheme.styleRes)
         super.onCreate(savedInstanceState)
-        if (showsBottomNav) installBottomNav()
+        installChrome()
     }
 
     /**
      * Puts the four-destination bar at the bottom of the screen, under whatever the
      * activity drew. Layouts that already carry the bar are left alone.
      */
-    private fun installBottomNav() {
+    private fun installChrome() {
         val content = findViewById<android.view.ViewGroup>(android.R.id.content) ?: return
         content.post {
             val root = content.getChildAt(0) as? android.view.ViewGroup ?: return@post
-            if (root.findViewById<android.view.View>(R.id.bottomNavHost) != null) {
-                BottomNav.attach(this, BottomNav.indexFor(this))
+            val hasNav = root.findViewById<android.view.View>(R.id.bottomNavHost) != null
+            if (!showsBackArrow && (hasNav || !showsBottomNav)) {
+                if (hasNav) BottomNav.attach(this, BottomNav.indexFor(this))
                 return@post
             }
             content.removeView(root)
             val column = android.widget.LinearLayout(this)
             column.orientation = android.widget.LinearLayout.VERTICAL
+            if (showsBackArrow) column.addView(backRow())
             root.layoutParams = android.widget.LinearLayout.LayoutParams(
                 android.widget.LinearLayout.LayoutParams.MATCH_PARENT,
                 0,
                 1f
             )
             column.addView(root)
-            column.addView(layoutInflater.inflate(R.layout.view_bottom_nav, column, false))
+            if (showsBottomNav && !hasNav) {
+                column.addView(layoutInflater.inflate(R.layout.view_bottom_nav, column, false))
+            }
             content.addView(
                 column,
                 android.view.ViewGroup.LayoutParams(
@@ -74,8 +82,33 @@ open class BaseActivity : AppCompatActivity() {
                     android.view.ViewGroup.LayoutParams.MATCH_PARENT
                 )
             )
-            BottomNav.attach(this, BottomNav.indexFor(this))
+            if (hasNav || showsBottomNav) BottomNav.attach(this, BottomNav.indexFor(this))
         }
+    }
+
+    /** A plain arrow above the content: the phone may have no back button at all. */
+    private fun backRow(): android.view.View {
+        val palette = com.gprayer.app.core.Palette.of(this)
+        val density = resources.displayMetrics.density
+        val row = android.widget.LinearLayout(this)
+        row.orientation = android.widget.LinearLayout.HORIZONTAL
+        row.gravity = android.view.Gravity.CENTER_VERTICAL
+        row.setBackgroundColor(palette.bg)
+        val back = android.widget.ImageButton(this)
+        val size = (38 * density).toInt()
+        back.layoutParams = android.widget.LinearLayout.LayoutParams(size, size)
+        back.setImageResource(R.drawable.ic_arrow_back)
+        back.setBackgroundResource(0)
+        back.setColorFilter(palette.text)
+        back.contentDescription = getString(R.string.back)
+        back.setPadding((8 * density).toInt(), (8 * density).toInt(), (8 * density).toInt(), (8 * density).toInt())
+        back.setOnClickListener { onBackPressedDispatcher.onBackPressed() }
+        row.addView(back)
+        row.layoutParams = android.widget.LinearLayout.LayoutParams(
+            android.widget.LinearLayout.LayoutParams.MATCH_PARENT,
+            (44 * density).toInt()
+        )
+        return row
     }
 
     protected fun applyPaletteToStatusBar() {

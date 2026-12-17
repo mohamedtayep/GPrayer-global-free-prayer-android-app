@@ -24,15 +24,13 @@ paid, unlicensed, or of unknown origin.
 
 ## Audio
 
-Three adhan recordings are bundled. All three are openly licensed, were
-loudness-normalised to the same level (about -10 LUFS integrated, true peak
--1.0 dBFS), and are encoded mono at 64 kbps.
+One adhan recording is bundled (the Madinah adhan). It was loudness-normalised to
+about -10 LUFS integrated, true peak -1.0 dBFS, and encoded mono at 64 kbps. The
+user can point the app at an audio file of their own instead.
 
 | File | Recording | Licence | Source |
 |---|---|---|---|
 | `res/raw/adhan_1.mp3` (1:26, mono 64 kbps, 692 KB) | "The Adhan — Muslim Call to Prayer", muezzin Aaqib Azeez | **CC0 1.0** (public domain dedication) | https://commons.wikimedia.org/wiki/File:The_Adhan_-_Muslim_Call_to_Prayer_-_Aaqib_Azeez.mp3 |
-| `res/raw/adhan_2.mp3` (2:38, mono 64 kbps, 1,266 KB) | "Call to prayer", Sabah Fakhry | **Public domain** | https://commons.wikimedia.org/wiki/File:Call_to_prayer_by_Sabah_Fakhry.mp3 |
-| `res/raw/adhan_3.mp3` (3:17, mono 64 kbps, 1,577 KB) | "Adhan, Great Mosque of Mecca" (Masjid al-Haram) | **CC BY 3.0** | https://commons.wikimedia.org/wiki/File:Adhan,_Great_Mosque_of_Mecca_-_Jan_21,_2013.webm |
 
 No recording of a living reciter under an unclear or commercial licence is used.
 The user can also point the app at an audio file of their own.
@@ -77,7 +75,7 @@ Tanzil asks that the text is distributed unmodified and attributed to tanzil.net
 Why not the Quran Foundation (quran.com) Content API: their APIs require registering an
 application and obtaining client credentials, which this build could not do. The Tanzil text is
 the same Uthmani/Simple corpus that most open Quran apps are built on, and it carries a clear
-licence. The Quran text, tafsir and English translation are all bundled at build time; the app never
+licence. The Quran text and the English translation are bundled at build time; the app never
 fetches scripture over the network. The **only** runtime network call in the whole app is the
 update check (one `GET` for `version.json`, see `PRIVACY.md`).
 
@@ -120,8 +118,3 @@ used as they are published: free distribution of the KFGQPC Madani mushaf for re
 The **Uthmani text** bundled for search and copying (`assets/content/quran_uthmani.json.gz`) is
 the Hafs text of the same KFGQPC edition.
 
-## Tafsir
-
-`assets/content/tafsir.xz` — التفسير الميسر, one entry for each of the 6,236 ayat, taken at build
-time from [spa5k/tafsir_api](https://github.com/spa5k/tafsir_api) (`ar-tafsir-muyassar`, MIT
-repository licence). The commentary itself is the Muyassar edition published by the KFGQPC.

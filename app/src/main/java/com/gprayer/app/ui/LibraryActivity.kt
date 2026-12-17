@@ -72,9 +72,6 @@ class LibraryActivity : BaseActivity() {
                 screenSub.text = getString(R.string.lib_subtitle)
                 listHint.text = ""
                 out.add(Row(getString(R.string.lib_section_books), "", HEADER) {})
-                out.add(Row(getString(R.string.tafsir_book_title), getString(R.string.tafsir_book_hint), "") {
-                    startActivity(Intent(this, TafsirBookActivity::class.java))
-                })
                 for (key in listOf("bukhari", "muslim") + sunanKeys) {
                     val collection = HadithRepository.collection(this, key) ?: continue
                     out.add(Row(collection.name, getString(R.string.hadith_count, collection.count), "") {
