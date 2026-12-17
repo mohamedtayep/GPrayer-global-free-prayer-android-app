@@ -264,7 +264,7 @@
     <string name="marks_title">العلامات</string>
     <string name="khatma_title">خطة الختمة</string>
     <string name="khatma_days">%1$d يوم</string>
-    <string name="khatma_daily">وردك اليومي: %1$d صفحة</string>
+    <string name="khatma_daily">وردك اليومي: %1$d آية</string>
     <string name="khatma_progress">%1$d من ٦٠٤ صفحة</string>
     <string name="khatma_today_done">أكملت ورد اليوم</string>
     <string name="khatma_start">ابدأ ختمة جديدة</string>
@@ -591,4 +591,7 @@
     <string name="readiness_banner">فيه بنود في جاهزية الأذان ناقصة — اضغط للإصلاح</string>
     <string name="lic_quran_mushaf">نص القرآن (المصحف)</string>
     <string name="lic_quran_search">نص البحث</string>
+    <string name="share_ayah_one">سورة %1$s، الآية %2$s</string>
+    <string name="share_ayah_range">سورة %1$s، الآيات %2$s–%3$s</string>
+    <string name="share_ayah">مشاركة الآية</string>
 </resources>

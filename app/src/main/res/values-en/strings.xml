@@ -237,7 +237,7 @@
     <string name="marks_title">Bookmarks</string>
     <string name="khatma_title">Completion plan</string>
     <string name="khatma_days">%1$d days</string>
-    <string name="khatma_daily">Today&#8217;s portion: %1$d pages</string>
+    <string name="khatma_daily">Today&#8217;s portion: %1$d ayahs</string>
     <string name="khatma_progress">%1$d of 604 pages</string>
     <string name="khatma_today_done">Finished today&#8217;s portion</string>
     <string name="khatma_start">Start a new plan</string>
@@ -564,4 +564,7 @@
     <string name="readiness_banner">Some adhan checks are missing — tap to fix</string>
     <string name="lic_quran_mushaf">Quran text (mushaf)</string>
     <string name="lic_quran_search">Search text</string>
+    <string name="share_ayah_one">Surah %1$s, ayah %2$s</string>
+    <string name="share_ayah_range">Surah %1$s, ayahs %2$s–%3$s</string>
+    <string name="share_ayah">Share ayah</string>
 </resources>

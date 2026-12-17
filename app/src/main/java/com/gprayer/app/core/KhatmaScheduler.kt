@@ -46,6 +46,13 @@ object KhatmaScheduler {
 
     fun dailyPages(): Int = maxOf(1, (604 + Prefs.khatmaDays - 1) / Prefs.khatmaDays)
 
+    /** SPEC: the khatma counts ayahs, not pages — 6,236 ayahs over the chosen days. */
+    fun dailyAyahs(context: android.content.Context): Int {
+        Prefs.init(context)
+        val total = QuranMeta.ayahCounts.sum()
+        return maxOf(1, (total + Prefs.khatmaDays - 1) / Prefs.khatmaDays)
+    }
+
     fun expectedByToday(): Int {
         val start = Prefs.khatmaStart
         if (start <= 0L) return 0

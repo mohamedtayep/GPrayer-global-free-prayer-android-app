@@ -478,23 +478,24 @@ class QuranReaderActivity : BaseActivity() {
         Toast.makeText(this, R.string.bookmark_added, Toast.LENGTH_SHORT).show()
     }
 
-    private fun copyVerse(surahNumber: Int, ayahNumber: Int) {
-        val text = verseText(surahNumber, ayahNumber)
-        if (text.isBlank()) return
-        val clipboard = getSystemService(android.content.ClipboardManager::class.java)
-        clipboard?.setPrimaryClip(
-            android.content.ClipData.newPlainText(
-                QuranMeta.names[surahNumber - 1],
-                "$text\n(${QuranMeta.names[surahNumber - 1]}: $ayahNumber)"
-            )
-        )
-        Toast.makeText(this, R.string.copied, Toast.LENGTH_SHORT).show()
+    /** SPEC: ayah menu — copy one ayah or a range, through the one shared formatter. */
+    private fun copyVerse(surahNumber: Int, ayahNumber: Int, toAyah: Int = ayahNumber) {
+        val span = com.gprayer.app.core.AyahShare.Span(surahNumber, ayahNumber, toAyah)
+        if (com.gprayer.app.core.AyahShare.copy(this, span)) {
+            Toast.makeText(this, R.string.copied, Toast.LENGTH_SHORT).show()
+        }
     }
 
-    private fun shareVerse(surahNumber: Int, ayahNumber: Int) {
+    private fun shareVerse(surahNumber: Int, ayahNumber: Int, toAyah: Int = ayahNumber) {
+        val span = com.gprayer.app.core.AyahShare.Span(surahNumber, ayahNumber, toAyah)
+        if (com.gprayer.app.core.AyahShare.shareText(this, span, getString(R.string.share_ayah))) {
+            return
+        }
+        // Text sharing failed: fall back to the image card that already exists.
         val text = verseText(surahNumber, ayahNumber)
-        if (text.isBlank()) return
-        ShareCard.shareAyah(this, palette, QuranMeta.names[surahNumber - 1], ayahNumber, text)
+        if (text.isNotBlank()) {
+            ShareCard.shareAyah(this, palette, QuranMeta.names[surahNumber - 1], ayahNumber, text)
+        }
     }
 
 
