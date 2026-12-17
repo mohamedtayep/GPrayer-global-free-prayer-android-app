@@ -1,8 +1,8 @@
 {
-  "versionCode": 22,
-  "versionName": "1.0.24",
-  "downloadUrl": "https://mohamedtayep.github.io/GPrayer-global-free-prayer-android-app/download/GPrayer-1.0.24.apk",
-  "notes": "المكتبة: كروت الكتب بقت مربعات صغيرة في شبكة ٣ أعمدة مع عدد الأحاديث · العلامة بتتسجل تلقائي على آخر صفحة (كل صفحة تقلبها أو تخرج) · سطر «صوت الأذان» بقى يعرض اسم الملف اللي اخترته ويتحفظ بعد إغلاق التطبيق",
-  "sha256": "f237b79c05ca04247830745d14d9a592be6125d226cc4166cb77b1cb8ae0ba38",
+  "versionCode": 23,
+  "versionName": "1.0.25",
+  "downloadUrl": "https://mohamedtayep.github.io/GPrayer-global-free-prayer-android-app/download/GPrayer-1.0.25.apk",
+  "notes": "المكتبة: كل الأقسام بقت شبكة مربعات صغيرة (٣ أعمدة، أو عمودين على الشاشة الضيقة) — الكتب، الأذكار، السنن والنوافل، الأدوات — كل مربع فيه الاسم وسطر العدد",
+  "sha256": "6c62e576c6909becc931661bd2cd0c020fe5a1d6dae284a09209da4f2c2126d0",
   "size": 6734947
 }

@@ -31,13 +31,13 @@ import java.io.FileOutputStream
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 class Fixes1024Test {
 
-    private fun shot(root: View, name: String) {
+    private fun shot(root: View, name: String, height: Int = 1900) {
         root.measure(
             View.MeasureSpec.makeMeasureSpec(1080, View.MeasureSpec.EXACTLY),
-            View.MeasureSpec.makeMeasureSpec(1900, View.MeasureSpec.EXACTLY)
+            View.MeasureSpec.makeMeasureSpec(height, View.MeasureSpec.EXACTLY)
         )
-        root.layout(0, 0, 1080, 1900)
-        val bitmap = Bitmap.createBitmap(1080, 1900, Bitmap.Config.ARGB_8888)
+        root.layout(0, 0, 1080, height)
+        val bitmap = Bitmap.createBitmap(1080, height, Bitmap.Config.ARGB_8888)
         root.draw(Canvas(bitmap))
         FileOutputStream("/tmp/shot-$name.png").use { bitmap.compress(Bitmap.CompressFormat.PNG, 100, it) }
     }
@@ -70,6 +70,38 @@ class Fixes1024Test {
             val square = card.parent as View
             assertEquals("the book is not a square", square.width, square.height)
         }
+    }
+
+    @Test
+    fun everySectionIsTheSameGrid() {
+        val context = ApplicationProvider.getApplicationContext<Context>()
+        Prefs.init(context)
+        val controller = Robolectric.buildActivity(LibraryActivity::class.java).setup()
+        shadowOf(Looper.getMainLooper()).idle()
+        val activity = controller.get()
+        val root = activity.window.decorView
+        shot(root, "library-grid-top")
+
+        fun squares(expected: List<String>): Int {
+            var found = 0
+            for (label in views(root).filterIsInstance<TextView>()) {
+                if (label.text?.toString() !in expected) continue
+                found++
+                assertTrue("${label.text} is still a wide strip", label.width <= root.width / 3)
+                val square = label.parent as View
+                assertEquals("${label.text} is not a square", square.width, square.height)
+            }
+            return found
+        }
+
+        // Adhkar: the two cards on the first screen.
+        assertEquals("the adhkar section is not a grid: " + texts(root),
+            2, squares(listOf("صباح ومساء", "حصن المسلم")))
+
+        // A tall render of the same screen, so the sunnah and tools sections are in evidence.
+        shot(root, "library-grid-bottom", 3600)
+        assertTrue("the sunnah and tools sections are not a grid: " + texts(root),
+            squares(listOf("النوافل", "المسبحة", "القبلة", "الزكاة", "القرآن")) >= 4)
     }
 
     @Test

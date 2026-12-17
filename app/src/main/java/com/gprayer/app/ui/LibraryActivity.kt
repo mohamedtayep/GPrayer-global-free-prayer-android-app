@@ -98,26 +98,33 @@ class LibraryActivity : BaseActivity() {
                 }
                 if (books.isNotEmpty()) out.add(Row("", "", GRID, books = books))
                 out.add(Row(getString(R.string.lib_section_adhkar), "", HEADER) {})
+                val adhkar = ArrayList<Book>()
                 val morning = AdhkarRepository.chapter(this, AdhkarRepository.MORNING_EVENING)
                 if (morning != null) {
-                    out.add(Row(getString(R.string.lib_tab_morning), getString(R.string.adhkar_count, morning.items.size), "") {
+                    adhkar.add(Book(getString(R.string.lib_tab_morning), getString(R.string.adhkar_count, morning.items.size)) {
                         openAdhkar(morning.id, morning.title)
                     })
                 }
                 val hisn = AdhkarRepository.chapters(this).size
-                out.add(Row(getString(R.string.lib_tab_hisn), getString(R.string.index_count_chapters, hisn), "") {
+                adhkar.add(Book(getString(R.string.lib_tab_hisn), getString(R.string.index_count_chapters, hisn)) {
                     mode = Mode.HISN
                     load()
                     list.setSelection(0)
                 })
+                if (adhkar.isNotEmpty()) out.add(Row("", "", GRID, books = adhkar))
+
                 out.add(Row(getString(R.string.lib_section_sunnah), "", HEADER) {})
-                out.add(Row(getString(R.string.lib_tab_sunnah), getString(R.string.lib_hint_sunnah), "") {
-                    mode = Mode.SUNNAH
-                    load()
-                    list.setSelection(0)
-                })
+                out.add(Row("", "", GRID, books = listOf(
+                    Book(getString(R.string.lib_tab_sunnah), getString(R.string.lib_hint_sunnah)) {
+                        mode = Mode.SUNNAH
+                        load()
+                        list.setSelection(0)
+                    }
+                )))
+
                 out.add(Row(getString(R.string.lib_section_tools), "", HEADER) {})
-                out.addAll(toolsRows())
+                val tools = toolsRows().map { row -> Book(row.title, row.subtitle) { row.open() } }
+                if (tools.isNotEmpty()) out.add(Row("", "", GRID, books = tools))
             }
             Mode.BUKHARI, Mode.MUSLIM -> {
                 val key = if (mode == Mode.BUKHARI) "bukhari" else "muslim"
