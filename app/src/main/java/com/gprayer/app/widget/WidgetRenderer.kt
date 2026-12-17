@@ -31,7 +31,26 @@ import kotlin.math.sin
  */
 object WidgetRenderer {
 
-    fun render(context: Context, widthDp: Int, heightDp: Int, forceNight: Boolean? = null, forceStyle: String? = null): Bitmap {
+    /**
+     * SPEC: day 1 — the countdown is no longer painted into the bitmap. The renderer
+     * reports where it belongs and a Chronometer in the RemoteViews ticks it, so the
+     * widget needs no per-minute alarm.
+     */
+    data class Countdown(
+        val x: Float,
+        val baseline: Float,
+        val textSizePx: Float,
+        val color: Int,
+        val align: android.graphics.Paint.Align,
+        val rtl: Boolean
+    )
+
+    data class Rendered(val bitmap: Bitmap, val countdown: Countdown?)
+
+    fun render(context: Context, widthDp: Int, heightDp: Int, forceNight: Boolean? = null, forceStyle: String? = null): Bitmap =
+        renderWithAnchor(context, widthDp, heightDp, forceNight, forceStyle).bitmap
+
+    fun renderWithAnchor(context: Context, widthDp: Int, heightDp: Int, forceNight: Boolean? = null, forceStyle: String? = null): Rendered {
         Prefs.init(context)
         val localized = LocaleHelper.localized(context)
         val theme = when (forceNight) {
@@ -86,7 +105,7 @@ object WidgetRenderer {
                 else -> compact(art, w, h, next, city, remaining, progress)
             }
         }
-        return bitmap
+        return Rendered(bitmap, art.anchor)
     }
 
     // ------------------------------------------------------------------ layouts
@@ -104,7 +123,7 @@ object WidgetRenderer {
 
         art.text(art.string(next.prayer.labelRes), cx, cy - art.dp(1f), 11f, art.palette.gold, art.bold, Paint.Align.CENTER)
         art.timeCentered(next.at, cx, cy + art.dp(13f), 15f, art.palette.text, 8f)
-        art.text(remaining, cx, cy + radius + art.dp(14f), 10f, art.palette.muted, art.regular, Paint.Align.CENTER)
+        art.countdownAnchor( cx, cy + radius + art.dp(14f), 10f, art.palette.muted, art.regular, Paint.Align.CENTER)
     }
 
     private fun wide(
@@ -122,7 +141,7 @@ object WidgetRenderer {
 
         art.text(art.string(R.string.next_prayer), art.startX(pad, w), labelBaseline, 8.5f, art.palette.muted, art.regular, art.alignStart)
         art.textFit(art.string(next.prayer.labelRes), art.startX(pad, w), nameBaseline, (w - pad * 2) * 0.45f, 16f, 11f, art.palette.gold, art.bold, art.alignStart)
-        art.text(remaining, art.startX(pad, w), countBaseline, 10.5f, art.palette.muted, art.regular, art.alignStart)
+        art.countdownAnchor( art.startX(pad, w), countBaseline, 10.5f, art.palette.muted, art.regular, art.alignStart)
         art.timeBeside(next.at, pad, w - pad, art.rtl, nameBaseline, 19f, art.palette.text, 9.5f)
 
         val rowTop = h - pad - art.dp(25f)
@@ -166,7 +185,7 @@ object WidgetRenderer {
         // No "next prayer" caption here: inside a dial this small it would cross the ring.
         art.textFit(art.string(next.prayer.labelRes), cx, cy - art.dp(3f), radius * 1.55f, if (narrow) 13f else 15f, 9f, art.palette.gold, art.bold, Paint.Align.CENTER)
         art.timeCentered(next.at, cx, cy + art.dp(14f), if (narrow) 15f else 18f, art.palette.text, if (narrow) 8f else 9f)
-        art.text(remaining, cx, cy + radius + art.dp(13f), if (narrow) 9f else 10f, art.palette.muted, art.regular, Paint.Align.CENTER)
+        art.countdownAnchor( cx, cy + radius + art.dp(13f), if (narrow) 9f else 10f, art.palette.muted, art.regular, Paint.Align.CENTER)
 
         var y = listTop
         for (prayer in Prayer.all) {
@@ -199,7 +218,7 @@ object WidgetRenderer {
         art.textFit(city, art.startX(pad, w), pad + art.dp(9f), w - pad * 2, 9f, 6.5f, art.palette.muted, art.regular, art.alignStart)
         art.textFit(art.string(next.prayer.labelRes), w / 2f, h * 0.44f, w - pad * 2, 16f, 10f, art.palette.gold, art.bold, Paint.Align.CENTER)
         art.timeCentered(next.at, w / 2f, h * 0.44f + art.dp(24f), 22f, art.palette.text, 9f)
-        art.text(remaining, w / 2f, h - pad - art.dp(9f), 10f, art.palette.muted, art.regular, Paint.Align.CENTER)
+        art.countdownAnchor( w / 2f, h - pad - art.dp(9f), 10f, art.palette.muted, art.regular, Paint.Align.CENTER)
         art.progressBar(pad, h - art.dp(7f), w - pad, art.dp(2f), progress)
     }
 
@@ -235,7 +254,7 @@ object WidgetRenderer {
         art.rule(pad, pad + art.dp(18f), w - pad, art.dp(1f))
         art.textFit(art.string(next.prayer.labelRes), art.startX(pad, w), h * 0.46f, w - pad * 2, 17f, 11f, art.palette.text, art.bold, art.alignStart)
         art.timeAtStart(next.at, art.startX(pad, w), h * 0.46f + art.dp(26f), 22f, art.palette.gold, 9f)
-        art.text(remaining, art.startX(pad, w), h - pad - art.dp(14f), 10.5f, art.palette.muted, art.regular, art.alignStart)
+        art.countdownAnchor( art.startX(pad, w), h - pad - art.dp(14f), 10.5f, art.palette.muted, art.regular, art.alignStart)
         art.progressBar(pad, h - pad - art.dp(4f), w - pad, art.dp(2f), progress)
     }
 
@@ -251,7 +270,7 @@ object WidgetRenderer {
         val rowTop = h - pad - art.dp(20f)
         val nameBaseline = pad + art.dp(38f)
         art.textFit(art.string(next.prayer.labelRes), art.startX(pad, w), nameBaseline, (w - pad * 2) * 0.45f, 18f, 11f, art.palette.text, art.bold, art.alignStart)
-        art.text(remaining, art.startX(pad, w), nameBaseline + art.dp(14f), 10.5f, art.palette.muted, art.regular, art.alignStart)
+        art.countdownAnchor( art.startX(pad, w), nameBaseline + art.dp(14f), 10.5f, art.palette.muted, art.regular, art.alignStart)
         art.timeBeside(next.at, pad, w - pad, art.rtl, nameBaseline, 22f, art.palette.gold, 10f)
 
         art.progressBar(pad, rowTop - art.dp(9f), w - pad, art.dp(2f), progress)
@@ -284,7 +303,7 @@ object WidgetRenderer {
             w - pad * 2, if (narrow) 20f else 24f, 12f, art.palette.text, art.bold, art.alignStart
         )
         art.timeAtStart(next.at, art.startX(pad, w), labelY + art.dp(if (narrow) 52f else 66f), if (narrow) 24f else 32f, art.palette.gold, if (narrow) 10f else 13f)
-        art.text(remaining, art.startX(pad, w), labelY + art.dp(if (narrow) 68f else 84f), if (narrow) 10f else 11f, art.palette.muted, art.regular, art.alignStart)
+        art.countdownAnchor( art.startX(pad, w), labelY + art.dp(if (narrow) 68f else 84f), if (narrow) 10f else 11f, art.palette.muted, art.regular, art.alignStart)
 
         if (narrow) {
             val rowHeight = art.dp(17f)
@@ -354,6 +373,13 @@ object WidgetRenderer {
         val regular: Typeface = Fonts.regular(context)
         val bold: Typeface = Fonts.bold(context)
         val display: Typeface = Fonts.display(context)
+
+        var anchor: Countdown? = null
+
+        /** SPEC: day 1 — remember where the live countdown goes; the Chronometer draws it. */
+        fun countdownAnchor(x: Float, y: Float, sizeSp: Float, color: Int, typeface: Typeface, align: Paint.Align) {
+            anchor = Countdown(x, y, sizeSp * scaled, color, align, rtl)
+        }
 
         fun dp(value: Float): Float = value * density
         fun string(resId: Int): String = context.getString(resId)

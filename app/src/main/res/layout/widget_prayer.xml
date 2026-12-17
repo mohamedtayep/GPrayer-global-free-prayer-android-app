@@ -9,4 +9,13 @@
         android:layout_height="match_parent"
         android:scaleType="fitXY"
         android:contentDescription="@string/widget_description" />
+
+    <!-- SPEC: day 1 — the live countdown; the launcher ticks it, the app does not. -->
+    <Chronometer
+        android:id="@+id/widget_countdown"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="top|start"
+        android:includeFontPadding="false"
+        android:visibility="gone" />
 </FrameLayout>

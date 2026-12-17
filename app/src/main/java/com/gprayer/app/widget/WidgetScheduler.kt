@@ -7,11 +7,14 @@ import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
 import android.os.Build
+import com.gprayer.app.core.Prefs
+import com.gprayer.app.core.TimesRepository
+import java.time.ZonedDateTime
 
 /**
- * The widget shows a live countdown, so it is redrawn once a minute while at
- * least one widget is on a home screen. The tick stops as soon as the last
- * widget is removed, so the app costs nothing when it is not in use.
+ * SPEC: day 1 — the countdown is a Chronometer in the RemoteViews, so the app no
+ * longer wakes every minute. One alarm is set at the next prayer boundary: that is
+ * the only moment the drawn card (times, ring, "next prayer") actually changes.
  */
 object WidgetScheduler {
 
@@ -34,20 +37,22 @@ object WidgetScheduler {
 
     fun scheduleNextTick(context: Context) {
         val manager = context.getSystemService(Context.ALARM_SERVICE) as? AlarmManager ?: return
-        val now = System.currentTimeMillis()
-        val next = now - now % 60_000L + 60_000L + 250L
+        Prefs.init(context)
+        val next = try {
+            TimesRepository.next(ZonedDateTime.now(Prefs.zone())).at.toInstant().toEpochMilli() + 2_000L
+        } catch (e: Exception) {
+            System.currentTimeMillis() + 60 * 60 * 1000L
+        }
         val pi = pendingIntent(context)
         try {
             when {
-                Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && !manager.canScheduleExactAlarms() ->
-                    manager.setAndAllowWhileIdle(AlarmManager.RTC, next, pi)
                 Build.VERSION.SDK_INT >= Build.VERSION_CODES.M ->
-                    manager.setExactAndAllowWhileIdle(AlarmManager.RTC, next, pi)
+                    manager.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, next, pi)
                 else ->
-                    manager.setExact(AlarmManager.RTC, next, pi)
+                    manager.setExact(AlarmManager.RTC_WAKEUP, next, pi)
             }
         } catch (e: SecurityException) {
-            manager.set(AlarmManager.RTC, next, pi)
+            manager.set(AlarmManager.RTC_WAKEUP, next, pi)
         }
     }
 
