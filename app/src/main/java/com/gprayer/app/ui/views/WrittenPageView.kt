@@ -87,6 +87,8 @@ class WrittenPageView @JvmOverloads constructor(
     }
 
     fun setPage(context: Context, page: Int, palette: Palette) {
+        // The page reads the reader's size and font settings, so prefs must be up first.
+        Prefs.init(context)
         this.page = page
         ink = if (palette.night) 0xFFF1E6CE.toInt() else 0xFF2B2118.toInt()
         gold = if (palette.night) 0xFFE0BC77.toInt() else 0xFF8A6321.toInt()
