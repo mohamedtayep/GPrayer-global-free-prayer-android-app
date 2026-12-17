@@ -548,6 +548,14 @@ class QuranReaderActivity : BaseActivity() {
         paintToolbar()
         paintRecitationBar()
         buildTabs()
+        // The sheet is at most 80% of the page, measured from the page itself so the
+        // number is the same on any screen.
+        findViewById<View>(R.id.readerRoot).addOnLayoutChangeListener { _, _, _, _, bottom, _, _, _, _ ->
+            val max = (bottom * 0.8f).toInt()
+            if (max > 0 && sheet.layoutParams.height != max) {
+                sheet.layoutParams = (sheet.layoutParams as FrameLayout.LayoutParams).apply { height = max }
+            }
+        }
         sheetScrim.setOnClickListener { closeSheet() }
         setChrome(false)
     }
@@ -556,11 +564,15 @@ class QuranReaderActivity : BaseActivity() {
     private fun paintToolbar() {
         val density = resources.displayMetrics.density
         val base = palette.card
-        val transparent = (base and 0x00FFFFFF) or 0x00000000
-        toolbar.background = android.graphics.drawable.GradientDrawable(
+        val clear = base and 0x00FFFFFF
+        val gradient = android.graphics.drawable.GradientDrawable(
             android.graphics.drawable.GradientDrawable.Orientation.BOTTOM_TOP,
-            intArrayOf(withAlpha(base, 0.97f), withAlpha(transparent, 0.0f))
+            intArrayOf(withAlpha(base, 0.97f), clear)
         )
+        // The 1dp rule on top comes from the shape's own stroke: a separate layer would
+        // have no width and would draw a stub in the middle of the bar.
+        gradient.setStroke(density.toInt().coerceAtLeast(1), palette.stroke)
+        toolbar.background = gradient
         val ids = intArrayOf(
             R.id.toolSettings, R.id.toolTajweed, R.id.toolListen,
             R.id.toolHifz, R.id.toolKhatma, R.id.toolMarks
@@ -571,10 +583,6 @@ class QuranReaderActivity : BaseActivity() {
                 setOnClickListener { openSheet(index) }
             }
         }
-        toolbar.setOnClickListener { }
-        val rule = View(this)
-        rule.setBackgroundColor(palette.stroke)
-        (toolbar as android.widget.LinearLayout).addView(rule, 0, android.widget.LinearLayout.LayoutParams(0, 0))
     }
 
     private fun withAlpha(color: Int, alpha: Float): Int {
@@ -588,7 +596,7 @@ class QuranReaderActivity : BaseActivity() {
         val base = palette.card
         bar.background = android.graphics.drawable.GradientDrawable(
             android.graphics.drawable.GradientDrawable.Orientation.BOTTOM_TOP,
-            intArrayOf(withAlpha(base, 0.97f), withAlpha(base, 0.72f))
+            intArrayOf(withAlpha(base, 0.97f), withAlpha(base, 0.55f))
         )
         findViewById<ImageButton>(R.id.barPlay).apply {
             setColorFilter(palette.gold)
@@ -710,10 +718,6 @@ class QuranReaderActivity : BaseActivity() {
         sheet.visibility = View.VISIBLE
         sheetScrim.visibility = View.VISIBLE
         sheetScrim.setBackgroundColor(if (palette.night) 0x94000000.toInt() else 0x47000000)
-        val max = (resources.displayMetrics.heightPixels * 0.8f).toInt()
-        sheet.layoutParams = (sheet.layoutParams as FrameLayout.LayoutParams).apply {
-            height = max
-        }
         rebuildSheet()
         paintTabs()
         handler.removeCallbacks(hideChrome)
