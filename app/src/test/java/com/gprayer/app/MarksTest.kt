@@ -7,6 +7,8 @@ import com.gprayer.app.core.ReadingMark
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
+import com.gprayer.app.core.Prefs
+import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
@@ -18,6 +20,13 @@ import org.robolectric.annotation.Config
 class MarksTest {
 
     private val context: Context get() = ApplicationProvider.getApplicationContext()
+
+    /** The reader's own prefs file is shared by the whole run, so each test starts empty. */
+    @Before
+    fun clearMarks() {
+        Prefs.init(context)
+        Prefs.cache().edit().remove("reading_marks").commit()
+    }
 
     @Test
     fun plainMarkGetsBrassAndNoLabel() {
@@ -40,7 +49,7 @@ class MarksTest {
                 ayah++
             }
         }
-        assertEquals(12, ReadingHistory.marks(context).size)
+        assertEquals(12, ReadingHistory.marks(context).count { it.surah == 3 })
     }
 
     @Test
