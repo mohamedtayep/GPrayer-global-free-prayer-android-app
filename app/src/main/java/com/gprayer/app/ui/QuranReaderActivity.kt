@@ -423,7 +423,8 @@ class QuranReaderActivity : BaseActivity() {
         val page = currentPage.coerceIn(1, QuranPages.PAGE_COUNT)
         val surah = QuranPages.surahOfPage(this, page)
         val ayah = firstVerseOf(page)?.second ?: 1
-        ReadingHistory.addMark(this, surah, ayah)
+        // SPEC: reader v19 — the marks list belongs to the reader, so turning pages only
+        // records where they stopped; it never plants a bookmark of its own.
         Prefs.continuePage = page
         Prefs.continueSurah = surah
         Prefs.continueTime = System.currentTimeMillis()

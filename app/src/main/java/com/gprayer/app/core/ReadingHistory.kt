@@ -4,8 +4,35 @@ import android.content.Context
 import org.json.JSONArray
 import org.json.JSONObject
 
-/** One remembered place in the mushaf. */
-data class ReadingMark(val surah: Int, val ayah: Int, val time: Long, val page: Int = 0)
+/**
+ * SPEC: reader v19 — bookmarks carry a colour and a label.
+ * One remembered place in the mushaf.
+ */
+data class ReadingMark(
+    val surah: Int,
+    val ayah: Int,
+    val time: Long,
+    val page: Int = 0,
+    /** One of [MARK_COLORS]; brass is the default a plain mark gets. */
+    val color: Int = COLOR_BRASS,
+    /** One of [MARK_LABELS], or "" for an unlabelled mark. */
+    val label: String = ""
+) {
+    companion object {
+        // tokens.json → bookmarks colours
+        const val COLOR_BRASS = 0xFFB08A3E.toInt()
+        const val COLOR_GREEN = 0xFF4E6A5A.toInt()
+        const val COLOR_BLUE = 0xFF62A8DB.toInt()
+        const val COLOR_RED = 0xFFC0563F.toInt()
+
+        val MARK_COLORS = listOf(COLOR_BRASS, COLOR_GREEN, COLOR_BLUE, COLOR_RED)
+
+        /** Label keys; the strings live in the resources (tadabbur / wird / murajaa). */
+        val MARK_LABELS = listOf("tadabbur", "wird", "murajaa")
+
+        fun labelKey(label: String): String = if (label in MARK_LABELS) label else ""
+    }
+}
 
 /**
  * Reading positions and manual bookmarks, stored on the device only.
@@ -30,11 +57,42 @@ object ReadingHistory {
 
     fun marks(context: Context): List<ReadingMark> = read(context, KEY_MARKS)
 
-    fun addMark(context: Context, surah: Int, ayah: Int) {
+    fun addMark(
+        context: Context,
+        surah: Int,
+        ayah: Int,
+        color: Int = ReadingMark.COLOR_BRASS,
+        label: String = ""
+    ) {
         val list = marks(context).filterNot { it.surah == surah && it.ayah == ayah }.toMutableList()
-        list.add(0, ReadingMark(surah, ayah, System.currentTimeMillis(), QuranPages.pageOf(context, surah, ayah)))
+        list.add(
+            0,
+            ReadingMark(
+                surah = surah,
+                ayah = ayah,
+                time = System.currentTimeMillis(),
+                page = QuranPages.pageOf(context, surah, ayah),
+                color = if (color in ReadingMark.MARK_COLORS) color else ReadingMark.COLOR_BRASS,
+                label = ReadingMark.labelKey(label)
+            )
+        )
         write(context, KEY_MARKS, list)
     }
+
+    /** Recolours or relabels a mark already on the verse, keeping its place in the list. */
+    fun updateMark(context: Context, surah: Int, ayah: Int, color: Int? = null, label: String? = null) {
+        val list = marks(context).map {
+            if (it.surah != surah || it.ayah != ayah) it
+            else it.copy(
+                color = color?.takeIf { c -> c in ReadingMark.MARK_COLORS } ?: it.color,
+                label = label?.let { l -> ReadingMark.labelKey(l) } ?: it.label
+            )
+        }
+        write(context, KEY_MARKS, list)
+    }
+
+    fun markOf(context: Context, surah: Int, ayah: Int): ReadingMark? =
+        marks(context).firstOrNull { it.surah == surah && it.ayah == ayah }
 
     fun removeMark(context: Context, surah: Int, ayah: Int) {
         write(context, KEY_MARKS, marks(context).filterNot { it.surah == surah && it.ayah == ayah })
@@ -54,7 +112,9 @@ object ReadingHistory {
                     surah = item.optInt("surah", 0),
                     ayah = item.optInt("ayah", 0),
                     time = item.optLong("time", 0L),
-                    page = item.optInt("page", 0)
+                    page = item.optInt("page", 0),
+                    color = item.optInt("color", ReadingMark.COLOR_BRASS),
+                    label = ReadingMark.labelKey(item.optString("label", ""))
                 )
             }.filter { it.surah in 1..114 && it.ayah > 0 }
         } catch (e: Exception) {
@@ -71,6 +131,8 @@ object ReadingHistory {
                 put("ayah", item.ayah)
                 put("time", item.time)
                 put("page", item.page)
+                put("color", item.color)
+                put("label", item.label)
             })
         }
         Prefs.cache().edit().putString(key, array.toString()).apply()

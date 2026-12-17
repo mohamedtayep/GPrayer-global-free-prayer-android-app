@@ -39,8 +39,19 @@ object QuranAudio {
         return n + ayah.coerceAtLeast(1)
     }
 
+    /**
+     * The one place the recitation source lives. Track C is checking the licence of this
+     * CDN; if it has to change, only this base moves. Nothing else in the app knows the host.
+     *
+     * Pattern: <base>/<bitrate>/<reciterId>/<globalAyah>.mp3
+     */
+    const val SOURCE_BASE = "https://cdn.islamic.network/quran/audio"
+
+    /** False when the source's licence does not allow shipping recitation in 1.0. */
+    var enabled: Boolean = true
+
     fun url(reciterId: String, surah: Int, ayah: Int): String =
-        "https://cdn.islamic.network/quran/audio/$BITRATE/$reciterId/${globalAyah(surah, ayah)}.mp3"
+        "$SOURCE_BASE/$BITRATE/$reciterId/${globalAyah(surah, ayah)}.mp3"
 
     fun dir(context: Context, reciterId: String): File =
         File(context.filesDir, "quran-audio/$reciterId").apply { mkdirs() }
