@@ -632,4 +632,14 @@
     <string name="backup_import">Import a file</string>
     <string name="adhan_sound_mecca">Mecca adhan</string>
     <string name="lic_adhan_mecca">Mecca adhan — recording by Seyfula Islam</string>
+    <string name="tafsir_title">%1$s · verse %2$s</string>
+    <string name="tafsir_tab_tafsir">Tafsir</string>
+    <string name="tafsir_tab_asbab">Occasion</string>
+    <string name="tafsir_empty">No text is stored for this verse.</string>
+    <string name="tafsir_credit_tafsir">Al-Muyassar · King Fahd Complex for the Printing of the Holy Quran</string>
+    <string name="tafsir_credit_asbab">Asbab al-Nuzul — al-Wahidi · public domain (classical text)</string>
+    <string name="lic_tafsir">Al-Muyassar tafsir — King Fahd Complex</string>
+    <string name="lic_asbab">Asbab al-Nuzul — al-Wahidi</string>
+    <string name="lic_quranpedia">Data from the Quran Encyclopaedia quranpedia.net — dump 2026-08-10</string>
+    <string name="tafsir_credit_source_ar">Data from the Quran Encyclopaedia</string>
 </resources>

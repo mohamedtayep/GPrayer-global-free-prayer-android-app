@@ -659,4 +659,14 @@
     <string name="backup_import">استيراد ملف</string>
     <string name="adhan_sound_mecca">أذان مكي</string>
     <string name="lic_adhan_mecca">الأذان المكي — تسجيل Seyfula Islam</string>
+    <string name="tafsir_title">%1$s · الآية %2$s</string>
+    <string name="tafsir_tab_tafsir">التفسير</string>
+    <string name="tafsir_tab_asbab">سبب النزول</string>
+    <string name="tafsir_empty">مفيش نص محفوظ للآية دي.</string>
+    <string name="tafsir_credit_tafsir">التفسير الميسر · مجمع الملك فهد لطباعة المصحف الشريف</string>
+    <string name="tafsir_credit_asbab">أسباب النزول — الواحدي · ملكية عامة (نص تراثي)</string>
+    <string name="lic_tafsir">التفسير الميسر — مجمع الملك فهد</string>
+    <string name="lic_asbab">أسباب النزول — الواحدي</string>
+    <string name="lic_quranpedia">البيانات من الموسوعة القرآنية quranpedia.net — نسخة 2026-08-10</string>
+    <string name="tafsir_credit_source_ar">البيانات من الموسوعة القرآنية</string>
 </resources>

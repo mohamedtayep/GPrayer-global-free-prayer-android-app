@@ -76,6 +76,7 @@ class QuranReaderActivity : BaseActivity() {
     private var readerSheet: ReaderSheet? = null
     private var recitation: com.gprayer.app.core.RecitationController? = null
     private var listenPanel: com.gprayer.app.ui.RecitationBarView? = null
+    private var tafsirOverlay: View? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -395,45 +396,25 @@ class QuranReaderActivity : BaseActivity() {
         }
     }
 
-    /** A verse sheet: the text, and what can be done with it. */
+    /** SPEC: tapping a verse opens the tafsir sheet — commentary and occasion, one sheet. */
     internal fun showAyah(surahNumber: Int, ayahNumber: Int) {
-        val density = resources.displayMetrics.density
-        val content = LinearLayout(this)
-        content.orientation = LinearLayout.VERTICAL
-        content.setPadding((20 * density).toInt(), (10 * density).toInt(), (20 * density).toInt(), (6 * density).toInt())
+        closeTafsir()
+        val overlay = TafsirSheet(
+            this,
+            palette,
+            surahNumber,
+            ayahNumber,
+            onCopy = { copyVerse(surahNumber, ayahNumber) },
+            onShare = { shareVerse(surahNumber, ayahNumber) }
+        ).build()
+        (findViewById<ViewGroup>(R.id.readerRoot)).addView(overlay)
+        tafsirOverlay = overlay
+    }
 
-        val reference = TextView(this)
-        reference.text = getString(R.string.share_card_ayah, QuranMeta.names[surahNumber - 1], ayahNumber)
-        reference.textSize = 17f
-        reference.setTextColor(palette.gold)
-        reference.typeface = Fonts.bold(this)
-        reference.setPadding(0, 0, 0, dp(6f))
-        content.addView(reference)
-
-        val verse = TextView(this)
-        verse.text = verseText(surahNumber, ayahNumber)
-        verse.textSize = 20f
-        verse.setTextColor(palette.gold)
-        verse.typeface = Fonts.script(this)
-        verse.setLineSpacing(dp(6f).toFloat(), 1.3f)
-        content.addView(verse)
-
-
-        val scroll = android.widget.ScrollView(this)
-        scroll.addView(content)
-        scroll.layoutParams = LinearLayout.LayoutParams(
-            LinearLayout.LayoutParams.MATCH_PARENT,
-            (320 * density).toInt()
-        )
-
-        val dialog = androidx.appcompat.app.AlertDialog.Builder(this)
-            .setView(scroll)
-            .setPositiveButton(R.string.copy_text) { _, _ -> copyVerse(surahNumber, ayahNumber) }
-            .setNeutralButton(R.string.share_as_image) { _, _ -> shareVerse(surahNumber, ayahNumber) }
-            .setNegativeButton(R.string.mark_verse) { _, _ -> markVerse(surahNumber, ayahNumber) }
-            .create()
-        dialog.show()
-        dialog.window?.setBackgroundDrawable(panelBackground())
+    internal fun closeTafsir() {
+        val overlay = tafsirOverlay ?: return
+        (overlay.parent as? ViewGroup)?.removeView(overlay)
+        tafsirOverlay = null
     }
 
     /** One verse bookmarked straight from its sheet. */
