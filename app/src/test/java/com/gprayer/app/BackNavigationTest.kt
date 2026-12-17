@@ -35,6 +35,47 @@ class BackNavigationTest {
         assertTrue("${activity.simpleName} did not close on back", instance.isFinishing)
     }
 
+    private fun findBack(view: View, label: String): ImageButton? {
+        if (view is ImageButton && view.contentDescription?.toString() == label) return view
+        if (view is ViewGroup) for (i in 0 until view.childCount) {
+            findBack(view.getChildAt(i), label)?.let { return it }
+        }
+        return null
+    }
+
+    /** The arrow drawn inside the screen, not the phone's back button. */
+    @Test
+    fun everyScreenGoesBackWithItsOwnArrow() {
+        val screens = listOf(
+            com.gprayer.app.ui.QuranActivity::class.java,
+            com.gprayer.app.ui.LibraryActivity::class.java,
+            com.gprayer.app.ui.SettingsActivity::class.java,
+            com.gprayer.app.ui.MushafDownloadActivity::class.java,
+            com.gprayer.app.ui.BookmarksActivity::class.java,
+            com.gprayer.app.ui.QuranIndexActivity::class.java,
+            com.gprayer.app.ui.NamesActivity::class.java,
+            com.gprayer.app.ui.DuasActivity::class.java,
+            com.gprayer.app.ui.ZakatActivity::class.java,
+            com.gprayer.app.ui.HijriActivity::class.java,
+            com.gprayer.app.ui.RateActivity::class.java
+        )
+        val problems = ArrayList<String>()
+        for (screen in screens) {
+            val controller = Robolectric.buildActivity(screen).setup()
+            shadowOf(Looper.getMainLooper()).idle()
+            val activity = controller.get()
+            val arrow = findBack(activity.window.decorView, "رجوع")
+            if (arrow == null) {
+                problems.add(screen.simpleName + ": no arrow")
+                continue
+            }
+            arrow.performClick()
+            shadowOf(Looper.getMainLooper()).idle()
+            if (!activity.isFinishing) problems.add(screen.simpleName + ": arrow did not close it")
+        }
+        assertTrue(problems.joinToString(" | "), problems.isEmpty())
+    }
+
     @Test
     fun quranScreenCanGoBack() = check(com.gprayer.app.ui.QuranActivity::class.java)
 

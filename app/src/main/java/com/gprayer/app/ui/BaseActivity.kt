@@ -58,14 +58,19 @@ open class BaseActivity : AppCompatActivity() {
         content.post {
             val root = content.getChildAt(0) as? android.view.ViewGroup ?: return@post
             val hasNav = root.findViewById<android.view.View>(R.id.bottomNavHost) != null
-            if (!showsBackArrow && (hasNav || !showsBottomNav)) {
+            val ownBack = root.findViewById<android.view.View>(R.id.btnBack)
+            if (ownBack != null) {
+                // The layout already carries its arrow; give it a proper description.
+                (ownBack as? android.widget.ImageButton)?.contentDescription = getString(R.string.back)
+            }
+            if ((!showsBackArrow || ownBack != null) && (hasNav || !showsBottomNav)) {
                 if (hasNav) BottomNav.attach(this, BottomNav.indexFor(this))
                 return@post
             }
             content.removeView(root)
             val column = android.widget.LinearLayout(this)
             column.orientation = android.widget.LinearLayout.VERTICAL
-            if (showsBackArrow) column.addView(backRow())
+            if (showsBackArrow && ownBack == null) column.addView(backRow())
             root.layoutParams = android.widget.LinearLayout.LayoutParams(
                 android.widget.LinearLayout.LayoutParams.MATCH_PARENT,
                 0,
