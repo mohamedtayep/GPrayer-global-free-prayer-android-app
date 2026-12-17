@@ -396,7 +396,7 @@
     <string name="zakat_calc">Calculate</string>
     <string name="zakat_due">Zakat due: %1$s</string>
     <string name="zakat_need_price">Enter the gold price per gram to work out the nisab.</string>
-    <string name="zakat_detail">Net: %1$s — nisab (85 g of gold): %2$s — rate 2.5%</string>
+    <string name="zakat_detail">Net: %1$s — nisab (85 g of gold): %2$s — rate 2.5%%</string>
     <string name="index_screen_zakat">Zakat calculator</string>
     <string name="index_screen_zakat_sub">85 g gold nisab, 2.5%</string>
     <string name="ayah_word">verse</string>
@@ -441,8 +441,8 @@
     <string name="after_prayer_chapter">Adhkar after the prayer</string>
 
     <string name="about_features_title">About the app</string>
-    <string name="reader_status">Surah %1$s | verse %2$s</string>
-    <string name="reader_status_page">Surah %1$s | page %2$s</string>
+    <string name="reader_status">%1$s · verse %2$s</string>
+    <string name="reader_status_page">%1$s · page %2$s</string>
     <string name="reader_action_mark">Mark</string>
     <string name="surah_band">Surah %1$s</string>
     <string name="reader_action_copy">Copy</string>
