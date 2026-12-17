@@ -49,6 +49,7 @@ class QuranReaderActivity : BaseActivity() {
 
     private lateinit var palette: Palette
     private lateinit var pager: ViewPager2
+    private lateinit var pageList: RecyclerView
     private lateinit var status: TextView
 
     private var pageMode = false
@@ -96,6 +97,17 @@ class QuranReaderActivity : BaseActivity() {
         Fonts.body(status, this, true)
 
         pager = findViewById(R.id.pagePager)
+        pageList = findViewById(R.id.pageList)
+        pageList.layoutManager = androidx.recyclerview.widget.LinearLayoutManager(this)
+        pageList.adapter = ContinuousAdapter()
+        // SPEC: the place is the same in both modes — scrolling moves the page, turning keeps it.
+        pageList.addOnScrollListener(object : RecyclerView.OnScrollListener() {
+            override fun onScrolled(list: RecyclerView, dx: Int, dy: Int) {
+                val manager = list.layoutManager as? androidx.recyclerview.widget.LinearLayoutManager ?: return
+                val first = manager.findFirstVisibleItemPosition()
+                if (first >= 0) currentPage = (first + 1).coerceIn(1, QuranPages.PAGE_COUNT)
+            }
+        })
         pager.offscreenPageLimit = 1
         pager.registerOnPageChangeCallback(object : ViewPager2.OnPageChangeCallback() {
             override fun onPageSelected(position: Int) {
@@ -230,7 +242,8 @@ class QuranReaderActivity : BaseActivity() {
         pageMode = true
         Prefs.quranPageMode = true
         twoPage = Prefs.quranTwoPage && isLandscape()
-        pager.visibility = View.VISIBLE
+        applyReadingMode()
+        pager.visibility = if (Prefs.quranContinuous) View.GONE else View.VISIBLE
         zoomed = false
         pager.isUserInputEnabled = true
         pager.adapter = PagesAdapter()
@@ -674,8 +687,41 @@ class QuranReaderActivity : BaseActivity() {
         return panel
     }
 
+    /** SPEC: reader v19 — continuous scroll or page turning, and the place survives the switch. */
+    private fun applyReadingMode() {
+        val continuous = Prefs.quranContinuous
+        pageList.visibility = if (continuous) View.VISIBLE else View.GONE
+        pager.visibility = if (continuous) View.GONE else View.VISIBLE
+        if (continuous) {
+            (pageList.adapter as? ContinuousAdapter)?.notifyDataSetChanged()
+            pageList.scrollToPosition((currentPage - 1).coerceIn(0, QuranPages.PAGE_COUNT - 1))
+        }
+    }
+
+    /** The same written page, stacked down the screen instead of turned sideways. */
+    private inner class ContinuousAdapter : RecyclerView.Adapter<PageHolder>() {
+        override fun getItemCount(): Int = QuranPages.PAGE_COUNT
+
+        override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): PageHolder {
+            val frame = FrameLayout(this@QuranReaderActivity)
+            frame.layoutParams = RecyclerView.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT,
+                (resources.displayMetrics.heightPixels * 0.92f).toInt()
+            )
+            return PageHolder(frame)
+        }
+
+        override fun onBindViewHolder(holder: PageHolder, position: Int) {
+            val frame = holder.frame
+            frame.removeAllViews()
+            frame.addView(writtenPage(position + 1))
+            frame.tag = "cont_${position + 1}"
+        }
+    }
+
     /** Rebuilds the page after a setting changed: same place, new look. */
     internal fun reloadPage() {
+        applyReadingMode()
         pager.adapter = PagesAdapter()
         pager.setCurrentItem(positionOfPage(currentPage).coerceIn(0, pagerCount() - 1), false)
         updateStatus()

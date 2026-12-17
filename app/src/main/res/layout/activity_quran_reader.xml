@@ -17,6 +17,13 @@
         android:layout_height="match_parent"
         android:visibility="gone" />
 
+    <!-- SPEC: reader v19 — continuous reading: the same written pages, scrolled, not turned. -->
+    <androidx.recyclerview.widget.RecyclerView
+        android:id="@+id/pageList"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:visibility="gone" />
+
     <!-- Where you are: a thin line over the page, never a bar that pushes it down. -->
     <TextView
         android:id="@+id/readerStatus"

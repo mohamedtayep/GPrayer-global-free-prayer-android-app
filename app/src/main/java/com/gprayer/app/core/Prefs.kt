@@ -276,6 +276,11 @@ object Prefs {
         get() = p().getInt("quran_auto_scroll", 4).coerceIn(1, 10)
         set(value) = p().edit().putInt("quran_auto_scroll", value.coerceIn(1, 10)).apply()
 
+    /** SPEC: reader v19 — continuous scroll instead of turning pages. */
+    var quranContinuous: Boolean
+        get() = p().getBoolean("quran_continuous", false)
+        set(value) = p().edit().putBoolean("quran_continuous", value).apply()
+
     /** Two facing pages when the phone is held sideways, like an open mushaf. */
     var quranTwoPage: Boolean
         get() = p().getBoolean("quran_two_page", true)

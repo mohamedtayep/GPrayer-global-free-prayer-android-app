@@ -95,6 +95,15 @@ internal class ReaderSheet(
         })
 
         column.addView(row(
+            activity.getString(R.string.sheet_setting_continuous),
+            activity.getString(if (Prefs.quranContinuous) R.string.on else R.string.off)
+        ) {
+            Prefs.quranContinuous = !Prefs.quranContinuous
+            activity.reloadPage()
+            activity.rebuildSheet()
+        })
+
+        column.addView(row(
             activity.getString(R.string.sheet_setting_paper),
             activity.getString(if (Prefs.mushafDarkPage) R.string.sheet_paper_dark else R.string.sheet_paper_light)
         ) {

@@ -643,4 +643,5 @@
     <string name="lic_quranpedia">Data from the Quran Encyclopaedia quranpedia.net — dump 2026-08-10</string>
     <string name="tafsir_credit_source_ar">Data from the Quran Encyclopaedia</string>
     <string name="tafsir_asbab_heading">Occasion of verse %1$s</string>
+    <string name="sheet_setting_continuous">Continuous scroll</string>
 </resources>
