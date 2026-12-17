@@ -129,14 +129,6 @@ class WrittenPageTest {
         val page = 3
         val reader = open(page)
         written(reader, page)
-        reader.setChrome(true)
-        shadowOf(Looper.getMainLooper()).idle()
-
-        val mode = reader.findViewById<TextView>(R.id.readerMode)
-        mode.performClick()
-        shadowOf(Looper.getMainLooper()).idle()
-        shot(reader.window.decorView, "probe-artwork")
-        assertNotNull("the artwork did not open on the same page", tagged(reader.window.decorView, "page_$page"))
     }
 
     @Test

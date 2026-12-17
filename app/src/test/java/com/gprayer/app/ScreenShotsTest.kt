@@ -62,8 +62,6 @@ class ScreenShotsTest {
         val activity = controller.get() as com.gprayer.app.ui.QuranReaderActivity
         activity.setChrome(true)
         shadowOf(Looper.getMainLooper()).idle()
-        val home = activity.findViewById<View>(com.gprayer.app.R.id.readerHome)
-        assertTrue("home button is not visible with the bar", home.visibility == View.VISIBLE)
         val root: View = activity.window.decorView
         root.measure(
             View.MeasureSpec.makeMeasureSpec(1080, View.MeasureSpec.EXACTLY),

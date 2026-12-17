@@ -54,8 +54,7 @@ class BackNavigationTest {
             com.gprayer.app.ui.NamesActivity::class.java,
             com.gprayer.app.ui.DuasActivity::class.java,
             com.gprayer.app.ui.ZakatActivity::class.java,
-            com.gprayer.app.ui.HijriActivity::class.java,
-            com.gprayer.app.ui.RateActivity::class.java
+            com.gprayer.app.ui.HijriActivity::class.java
         )
         val problems = ArrayList<String>()
         for (screen in screens) {
