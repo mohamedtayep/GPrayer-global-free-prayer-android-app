@@ -73,6 +73,11 @@
             android:configChanges="orientation|screenSize|keyboardHidden" />
 
         <activity
+            android:name=".ui.QuranModeActivity"
+            android:exported="false"
+            android:configChanges="orientation|screenSize|keyboardHidden" />
+
+        <activity
             android:name=".ui.QuranActivity"
             android:exported="false"
             android:configChanges="orientation|screenSize|keyboardHidden" />

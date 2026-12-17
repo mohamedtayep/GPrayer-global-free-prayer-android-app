@@ -1,8 +1,8 @@
 {
-  "versionCode": 20,
-  "versionName": "1.0.22",
-  "downloadUrl": "https://mohamedtayep.github.io/GPrayer-global-free-prayer-android-app/download/GPrayer-1.0.22.apk",
-  "notes": "زرار «الرئيسية» وزرار «نص/صور» ظاهرين دايمًا في القارئ من أول ما تفتحه، مش مربوطين بالدوس على الصفحة · الشريط تحت (نسخ/مشاركة/حفظ علامة) زي ما هو بيظهر ويختفي بالدوس · الوضع النصي صفحات مصحف زي 1.0.21",
-  "sha256": "6cadf4d3376ffe44784c868be14cb423695bbd82cc2da395727a3b68f540ff21",
-  "size": 6730795
+  "versionCode": 21,
+  "versionName": "1.0.23",
+  "downloadUrl": "https://mohamedtayep.github.io/GPrayer-global-free-prayer-android-app/download/GPrayer-1.0.23.apk",
+  "notes": "كارت «القرآن» في الرئيسية بقى يفتح صفحة اختيار: «القرآن نص» أو «القرآن صور»، والاتنين بيفتحوا على آخر صفحة محفوظة · فهرس السور لسه موجود من نفس الصفحة · الرئيسية فضلت ٣ كروت زي ما هي",
+  "sha256": "2949a6f8b228cba4f1641ca8440076fc67b5a1cd7f16452eded3f6216ad5e686",
+  "size": 6734947
 }

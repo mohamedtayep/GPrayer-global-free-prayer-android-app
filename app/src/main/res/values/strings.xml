@@ -536,6 +536,11 @@
     <string name="continue_open">أكمل</string>
     <string name="nav_home">الرئيسية</string>
     <string name="bookmark_saved">تم حفظ العلامة</string>
+    <string name="quran_pick_title">القرآن الكريم</string>
+    <string name="quran_pick_hint">اختار طريقة العرض</string>
+    <string name="quran_open_text">القرآن نص</string>
+    <string name="quran_open_images">القرآن صور</string>
+    <string name="quran_index_link">فهرس السور</string>
     <string name="open_quran">القرآن</string>
     <string name="open_library">المكتبة</string>
     <string name="open_quran_sub">اقرأ واسمَع</string>

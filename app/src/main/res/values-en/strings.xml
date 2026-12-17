@@ -509,6 +509,11 @@
     <string name="continue_open">Continue</string>
     <string name="nav_home">Home</string>
     <string name="bookmark_saved">Bookmark saved</string>
+    <string name="quran_pick_title">The Holy Quran</string>
+    <string name="quran_pick_hint">Choose how to read</string>
+    <string name="quran_open_text">Quran text</string>
+    <string name="quran_open_images">Quran images</string>
+    <string name="quran_index_link">Surah index</string>
     <string name="open_quran">Quran</string>
     <string name="open_library">Library</string>
     <string name="open_quran_sub">Read and listen</string>
