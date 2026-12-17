@@ -141,6 +141,9 @@ class OnboardingActivity : BaseActivity() {
     private fun finishOnboarding() {
         Prefs.onboarded = true
         Prefs.firstRunDone = true
+        // SPEC: day 2 — the readiness screen closes the first run: the adhan cannot be heard
+        // unless these four are green, so it is shown once before the app opens.
+        startActivity(Intent(this, AdhanReadinessActivity::class.java))
         startActivity(Intent(this, MainActivity::class.java))
         finish()
     }
