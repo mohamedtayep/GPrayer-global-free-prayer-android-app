@@ -15,8 +15,8 @@
 | `ui/reader/AutoScroller.kt` *(جديد)* | التمرير التلقائي ١–١٠ وربطه بالموضع |
 | `core/QuranDisplay.kt`, `core/QuranPages.kt`, `core/QuranMeta.kt` | رسم النص والصفحات |
 | `core/TajweedRepository.kt`, `core/TajweedSpans.kt` *(جديد)* | بيانات التجويد وتلوين الأحكام |
-| `core/RecitationController.kt` *(جديد، واجهة مشتركة)* | تشغيل/إيقاف/موضع/مقطع/تكرار — الواجهة اللي (ب) يستخدمها |
-| `core/ReadingPosition.kt` *(جديد، واجهة مشتركة)* | آخر موضع قراءة + موضع الآية، مصدر واحد للحقيقة |
+| ~~`core/RecitationController.kt`~~ | **ملك المسار (ب)**: هو اللي بيكتبه بتواقيع نهائية ويبعتهولي، وأنا بستهلكه بس |
+| ~~`core/ReadingPosition.kt`~~ | **ملك المسار (ب)**: نفس القاعدة |
 | `core/Prefs.kt`, `core/QuranAudio.kt` | تفضيلات ومشغل الصوت |
 | `AndroidManifest.xml`, `app/build.gradle` | صلاحيات واعتماديات — **ملكي وحدي** |
 | `res/values/strings_reader.xml`, `res/values-en/strings_reader.xml` | نصوص القارئ |
@@ -33,13 +33,14 @@
 | `core/HifzPrefs.kt` *(جديد)* | تفضيلات المسار (ب) — **ممنوع يلمس `Prefs.kt`** |
 | `res/values/strings_hifz.xml`, `res/values-en/strings_hifz.xml` | نصوص المسار (ب) |
 
-## نقاط الدمج (بتتكتب مرة واحدة، عندي، قبل ما (ب) يبدأ)
+## نقاط الدمج (يكتبها المسار (ب) ويسلّمها لي كـpatch)
 
-1. **`core/ReadingPosition.kt`**: `fun lastPage(context): Int` / `fun savePage(context, page)` /
-   `fun lastAyah(context): String?` / `fun saveAyah(context, ref)`. القارئ والختمة والحفظ كلهم بيقروا من هنا.
-2. **`core/RecitationController.kt`**: واجهة مجردة: `play(ayahRef)`, `pause()`, `setSpeed(1f..1.75f)`,
-   `setSegment(from, to)`, `setRepeat(count, gapMs)`, `state: State`. (ب) بيبني الشريط عليها،
-   وأنا بضيف الشريط في شاشة القارئ بنداء واحد.
+القرار النهائي (١٧ ديسمبر): الواجهتين دول ملك المسار (ب) — هو بيكتبهم بتواقيع نهائية،
+وبيسلّم **patch series + git bundle**، وأنا بطبّقهم على `v2` قبل أي شغل في المسار (أ) عليهم.
+
+1. **`core/ReadingPosition.kt`** (يكتبه ب): آخر صفحة/آخر آية — مصدر واحد للقارئ والختمة والحفظ.
+2. **`core/RecitationController.kt`** (يكتبه ب): `play/pause/setSpeed/setSegment/setRepeat/state`؛
+   شريط التلاوة بيتبني عليه، وأنا بضيفه في شاشة القارئ بنداء واحد.
 3. **تسجيل في المانيفست**: (ب) يبعتلي الأسطر، وأنا بضيفها (أو بضيف صلاحية/خدمة).
 4. **النصوص**: كل مسار في ملف strings خاص بيه، عشان مفيش تعارض في نفس الملف.
 5. **الاختبارات**: كل مسار في كلاس اختبار باسمه (`ReaderModesTest`, `HifzTest`...) — مفيش ملف اختبار مشترك.
@@ -48,5 +49,5 @@
 
 - أي ملف مش في جدول مساره = **ممنوع** على صاحبه؛ التغيير بيتبعت لصاحب الملف.
 - `Prefs.kt` و`AndroidManifest.xml` و`app/build.gradle` و`activity_main.xml`: ملكي وحدي.
-- أي واجهة جديدة محتاجة الطرف التاني: تتكتب عندي الأول، وتتسجل هنا قبل الاستخدام.
+- الواجهات المشتركة يكتبها المسار (ب) ويسلّمها patch؛ أنا بطبّقها وأستهلكها ومش بعدّلها من غير تنسيق.
 - أي تعارض: الملف لصاحبه، والتاني يبعت patch مش commit.
