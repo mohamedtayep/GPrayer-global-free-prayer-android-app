@@ -1,8 +1,8 @@
 {
-  "versionCode": 16,
-  "versionName": "1.0.18",
-  "downloadUrl": "https://mohamedtayep.github.io/GPrayer-global-free-prayer-android-app/download/GPrayer-1.0.18.apk",
-  "notes": "نظام العلامات اتوحّد: علامة واحدة بس — دبل تاب في المصحف يحفظ الصفحة، وزرار «العلامة» في الرئيسية يفتح عليها · شيل صفحة العلامات · القارئ فيه زرار الرئيسية بس · شريط القارئ: حفظ علامة · نسخ · مشاركة",
-  "sha256": "bf3d7c5dcad2e8c10a2ae88a2f58b8d6e3087dd4d1c435efcb25fcd0b283fd50",
-  "size": 6730907
+  "versionCode": 17,
+  "versionName": "1.0.19",
+  "downloadUrl": "https://mohamedtayep.github.io/GPrayer-global-free-prayer-android-app/download/GPrayer-1.0.19.apk",
+  "notes": "شيل الشريط العائم من القارئ خالص · القارئ بقى صفحة المصحف + زرار «الرئيسية» · الشريط السفلي: حفظ علامة · نسخ · مشاركة",
+  "sha256": "5a932285513df5038395bf83a45afea10b38b6e2def82749975a6ff4d79669d7",
+  "size": 6730795
 }

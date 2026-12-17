@@ -73,6 +73,34 @@ class MarkFlowTest {
         shot(reader.window.decorView, "mark-reader")
     }
 
+    private fun buttons(view: View): List<android.widget.ImageButton> {
+        val out = ArrayList<android.widget.ImageButton>()
+        if (view is android.widget.ImageButton && view.isShown) out.add(view)
+        if (view is android.view.ViewGroup) for (i in 0 until view.childCount) out.addAll(buttons(view.getChildAt(i)))
+        return out
+    }
+
+    /** The page carries the home button and nothing else floating over it. */
+    @Test
+    fun noFloatingIcons() {
+        val context = ApplicationProvider.getApplicationContext<Context>()
+        Prefs.init(context)
+        val controller = Robolectric.buildActivity(QuranReaderActivity::class.java).setup()
+        shadowOf(Looper.getMainLooper()).idle()
+        val reader = controller.get()
+        reader.setChrome(true)
+        shadowOf(Looper.getMainLooper()).idle()
+        val withBar = buttons(reader.window.decorView)
+        assertEquals("floating icons are still there: " + withBar.map { it.contentDescription }, 1, withBar.size)
+        shot(reader.window.decorView, "reader-only-home")
+
+        reader.setChrome(false)
+        shadowOf(Looper.getMainLooper()).idle()
+        val withoutBar = buttons(reader.window.decorView)
+        assertEquals("something is still drawn over the page", 0, withoutBar.size)
+        shot(reader.window.decorView, "reader-plain")
+    }
+
     @Test
     fun mainScreenOpensTheSavedPage() {
         val context = ApplicationProvider.getApplicationContext<Context>()

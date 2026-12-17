@@ -131,7 +131,6 @@ class QuranReaderActivity : BaseActivity() {
 
         wireBack()
         wireChrome()
-        wirePillNav(intent.getBooleanExtra(EXTRA_HOME, false))
 
         pageMode = Prefs.quranPageMode && QuranPages.available(this)
         currentPage = Prefs.quranLastPage.coerceIn(1, QuranPages.PAGE_COUNT)
@@ -213,7 +212,6 @@ class QuranReaderActivity : BaseActivity() {
         findViewById<View>(R.id.readerTopBar).visibility = View.GONE
         findViewById<View>(R.id.readerBottomBar).visibility = if (show) View.VISIBLE else View.GONE
         findViewById<View>(R.id.readerHome).visibility = if (show) View.VISIBLE else View.GONE
-        findViewById<View>(R.id.pillNav)?.visibility = if (show) View.GONE else View.VISIBLE
         handler.removeCallbacks(hideChrome)
         if (show) handler.postDelayed(hideChrome, 3500)
     }
@@ -810,29 +808,6 @@ class QuranReaderActivity : BaseActivity() {
                 }
             }
             false
-        }
-    }
-
-    /** The floating pill: the mushaf, the times, the tools, and the one settings page. */
-    private fun wirePillNav(isHome: Boolean) {
-        val pill = findViewById<View>(R.id.pillNav) ?: return
-        pill.findViewById<ImageButton>(R.id.pillMushaf).apply {
-            setColorFilter(palette.gold)
-            setOnClickListener { if (!pageMode) showPager(false) }
-        }
-        pill.findViewById<ImageButton>(R.id.pillTimes).apply {
-            setColorFilter(palette.muted)
-            setOnClickListener {
-                startActivity(
-                    Intent(this@QuranReaderActivity, MainActivity::class.java)
-                        .putExtra(MainActivity.EXTRA_STAY, true)
-                )
-                if (isHome) finish()
-            }
-        }
-        pill.findViewById<ImageButton>(R.id.pillSettings).apply {
-            setColorFilter(palette.muted)
-            setOnClickListener { startActivity(Intent(this@QuranReaderActivity, SettingsActivity::class.java)) }
         }
     }
 
