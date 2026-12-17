@@ -221,13 +221,14 @@ class QuranReaderActivity : BaseActivity() {
     }
 
     /** Show both strips for a moment, then let them fade back out of the page. */
-    private fun setChrome(show: Boolean) {
+    internal fun setChrome(show: Boolean) {
         chromeVisible = show
         // The printed sheet carries its own frame, surah band and page number, so nothing
         // is drawn above it. Only the verse actions appear, and only when asked for.
         findViewById<View>(R.id.readerTopBar).visibility = View.GONE
         findViewById<View>(R.id.readerBottomBar).visibility = if (show) View.VISIBLE else View.GONE
         findViewById<View>(R.id.readerHome).visibility = if (show) View.VISIBLE else View.GONE
+        findViewById<View>(R.id.pillNav)?.visibility = if (show) View.GONE else View.VISIBLE
         handler.removeCallbacks(hideChrome)
         if (show) handler.postDelayed(hideChrome, 3500)
     }

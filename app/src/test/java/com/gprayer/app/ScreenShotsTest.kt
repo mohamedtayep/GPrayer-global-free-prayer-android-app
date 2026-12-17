@@ -11,6 +11,7 @@ import com.gprayer.app.core.Prefs
 import com.gprayer.app.ui.BookmarksActivity
 import com.gprayer.app.ui.LibraryActivity
 import com.gprayer.app.ui.MainActivity
+import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.Robolectric
@@ -53,6 +54,29 @@ class ScreenShotsTest {
 
     @Test
     fun readerScreen() = shoot(com.gprayer.app.ui.QuranReaderActivity::class.java, "reader")
+
+    /** The same reader with its action bar showing: the home button lives there. */
+    @Test
+    fun readerWithChrome() {
+        val context = ApplicationProvider.getApplicationContext<Context>()
+        Prefs.init(context)
+        val controller = Robolectric.buildActivity(com.gprayer.app.ui.QuranReaderActivity::class.java).setup()
+        shadowOf(Looper.getMainLooper()).idle()
+        val activity = controller.get() as com.gprayer.app.ui.QuranReaderActivity
+        activity.setChrome(true)
+        shadowOf(Looper.getMainLooper()).idle()
+        val home = activity.findViewById<View>(com.gprayer.app.R.id.readerHome)
+        assertTrue("home button is not visible with the bar", home.visibility == View.VISIBLE)
+        val root: View = activity.window.decorView
+        root.measure(
+            View.MeasureSpec.makeMeasureSpec(1080, View.MeasureSpec.EXACTLY),
+            View.MeasureSpec.makeMeasureSpec(1900, View.MeasureSpec.EXACTLY)
+        )
+        root.layout(0, 0, 1080, 1900)
+        val bitmap = Bitmap.createBitmap(1080, 1900, Bitmap.Config.ARGB_8888)
+        root.draw(Canvas(bitmap))
+        FileOutputStream("/tmp/shot-reader-chrome.png").use { bitmap.compress(Bitmap.CompressFormat.PNG, 100, it) }
+    }
 
     @Test
     fun settingsScreen() = shoot(com.gprayer.app.ui.SettingsActivity::class.java, "settings")
