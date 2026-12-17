@@ -2,11 +2,11 @@
 
 **تحميل آخر إصدار (لينك ثابت لا يتغير مع التحديثات):**
 
-https://mohamedtayep.github.io/GPrayer-global-free-prayer-android-app/download/GPrayer-latest.apk
+https://github.com/mohamedtayep/GPrayer-global-free-prayer-android-app/releases/latest/download/GPrayer-latest.apk
 
 **Download the latest APK (permanent link, unchanged across updates):**
 
-https://mohamedtayep.github.io/GPrayer-global-free-prayer-android-app/download/GPrayer-latest.apk
+https://github.com/mohamedtayep/GPrayer-global-free-prayer-android-app/releases/latest/download/GPrayer-latest.apk
 
 ## صور من التطبيق
 
