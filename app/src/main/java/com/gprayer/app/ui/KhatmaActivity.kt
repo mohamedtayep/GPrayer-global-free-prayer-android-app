@@ -1,183 +1,215 @@
 package com.gprayer.app.ui
 
+import android.content.Intent
 import android.os.Bundle
 import android.view.Gravity
-import android.widget.ImageButton
+import android.view.View
 import android.widget.LinearLayout
+import android.widget.ScrollView
 import android.widget.TextView
 import com.gprayer.app.R
 import com.gprayer.app.core.Fonts
 import com.gprayer.app.core.Formats
+import com.gprayer.app.core.HifzDigits
 import com.gprayer.app.core.KhatmaScheduler
 import com.gprayer.app.core.Palette
 import com.gprayer.app.core.Prefs
+import com.gprayer.app.core.QuranMeta
+import com.gprayer.app.core.ReadingPosition
 import java.time.LocalDate
 
-/** A reading plan over the 604 pages of the mushaf, with a daily portion. */
+/**
+ * The khatma: a duration or an end date, a daily portion worked out from what is left, a
+ * status line that says whether the reader is ahead or behind, and the last position in
+ * the mushaf so the portion starts where the reading stopped.
+ *
+ * SPEC: day 3 - khatma as a system, automatic redistribution, last position.
+ */
 class KhatmaActivity : BaseActivity() {
-
-    private companion object {
-        const val PAGES = 604
-    }
 
     private lateinit var palette: Palette
     private lateinit var container: LinearLayout
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        setContentView(R.layout.activity_khatma)
         palette = Palette.of(this)
         applyPaletteToStatusBar()
-        container = findViewById(R.id.khatmaContainer)
-        findViewById<ImageButton>(R.id.btnBack).apply {
-            setColorFilter(palette.text)
-            setOnClickListener { finish() }
+        val scroll = ScrollView(this)
+        container = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(dp(20f), dp(8f), dp(20f), dp(28f))
         }
-        Fonts.headline(findViewById(R.id.screenTitle), this)
+        scroll.addView(container)
+        setContentView(scroll)
         build()
     }
 
-    private fun dp(value: Float): Int = (value * resources.displayMetrics.density).toInt()
-
     private fun build() {
         container.removeAllViews()
-        val daily = dailyPages()
-        val done = Prefs.khatmaPagesDone
+        val today = LocalDate.now().toEpochDay()
+        val plan = KhatmaScheduler.plan(this, today)
+        val portion = KhatmaScheduler.dailyAyahs(this, today)
+        val done = plan.done
+        val percent = KhatmaScheduler.progressPercent(this)
 
-        val big = TextView(this)
-        big.text = getString(R.string.khatma_progress, done)
-        big.textSize = 22f
-        big.setTextColor(palette.gold)
-        big.typeface = Fonts.display(this)
-        big.setPadding(0, dp(12f), 0, dp(4f))
-        container.addView(big)
+        container.addView(title(getString(R.string.khatma_title)))
 
-        val bar = android.widget.ProgressBar(this, null, android.R.attr.progressBarStyleHorizontal)
-        bar.max = PAGES
-        bar.progress = done.coerceIn(0, PAGES)
-        bar.layoutParams = LinearLayout.LayoutParams(
-            LinearLayout.LayoutParams.MATCH_PARENT,
-            dp(10f)
-        ).apply { topMargin = dp(8f); bottomMargin = dp(14f) }
-        container.addView(bar)
+        // How the plan is set: a number of days, or the day it should end.
+        val modes = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            layoutParams = LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT
+            ).apply { topMargin = dp(16f) }
+        }
+        modes.addView(modeChip(getString(R.string.khatma_mode_days), plan.mode == KhatmaScheduler.Mode.DAYS) {
+            pickDays()
+        })
+        modes.addView(modeChip(getString(R.string.khatma_mode_date), plan.mode == KhatmaScheduler.Mode.DATE) {
+            pickEndDate()
+        })
+        container.addView(modes)
 
-        val dailyText = TextView(this)
-        dailyText.text = getString(R.string.khatma_daily, daily)
-        dailyText.textSize = 15f
-        dailyText.setTextColor(palette.text)
-        dailyText.typeface = Fonts.bold(this)
-        container.addView(dailyText)
+        container.addView(row(getString(R.string.khatma_mode_days), getString(R.string.khatma_days_value, HifzDigits.of(plan.days))) { pickDays() })
+        container.addView(row(getString(R.string.khatma_mode_date), getString(R.string.khatma_end_date, dateText(LocalDate.ofEpochDay(plan.end)))) { pickEndDate() })
+        container.addView(row(getString(R.string.khatma_remaining, HifzDigits.of(KhatmaScheduler.daysLeft(this, today))), "") {})
+        container.addView(row(getString(R.string.khatma_daily_now, HifzDigits.of(portion)), "") {})
 
-        val behind = behindPages(daily)
-        if (behind > 0) {
-            val warn = TextView(this)
-            warn.text = getString(R.string.khatma_behind, behind)
-            warn.textSize = 12.5f
-            warn.setTextColor(palette.gold)
-            warn.typeface = Fonts.regular(this)
-            warn.setPadding(0, dp(6f), 0, 0)
-            container.addView(warn)
+        val card = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            background = Ui.rounded(this@KhatmaActivity, palette.card, 12f, palette.stroke)
+            setPadding(dp(14f), dp(14f), dp(14f), dp(14f))
+            layoutParams = LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT
+            ).apply { topMargin = dp(18f) }
+        }
+        val top = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
+        top.addView(body(getString(R.string.hifz_progress)).apply {
+            setTextColor(palette.muted)
+            layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
+        })
+        top.addView(TextView(this).apply {
+            text = getString(
+                R.string.khatma_progress_value,
+                HifzDigits.of(done),
+                HifzDigits.of(KhatmaScheduler.TOTAL)
+            )
+            textSize = 17f
+            typeface = Fonts.display(this@KhatmaActivity)
+            setTextColor(palette.gold)
+        })
+        card.addView(top)
+        card.addView(bar(percent))
+        card.addView(caption(getString(R.string.khatma_percent, HifzDigits.of(percent))))
+        container.addView(card)
+
+        val (status, amount) = KhatmaScheduler.status(this, today)
+        when (status) {
+            KhatmaScheduler.Status.BEHIND -> container.addView(banner(
+                getString(R.string.khatma_status_behind, HifzDigits.of(amount)), palette.gold
+            ))
+            KhatmaScheduler.Status.AHEAD -> container.addView(banner(
+                getString(R.string.khatma_status_ahead, HifzDigits.of(amount)), palette.accent
+            ))
+            KhatmaScheduler.Status.ON_TRACK -> container.addView(banner(
+                getString(R.string.khatma_status_on_track), palette.accent
+            ))
         }
 
-        val add = TextView(this)
-        add.text = getString(R.string.khatma_today_done)
-        add.textSize = 15f
-        add.gravity = Gravity.CENTER
-        add.setTextColor(palette.gold)
-        add.typeface = Fonts.bold(this)
-        add.setBackgroundResource(R.drawable.chip_bg)
-        add.setPadding(0, dp(14f), 0, dp(14f))
-        add.layoutParams = LinearLayout.LayoutParams(
-            LinearLayout.LayoutParams.MATCH_PARENT,
-            LinearLayout.LayoutParams.WRAP_CONTENT
-        ).apply { topMargin = dp(18f) }
-        add.setOnClickListener {
-            Prefs.khatmaPagesDone = (Prefs.khatmaPagesDone + daily).coerceAtMost(PAGES)
-            build()
-        }
-        container.addView(add)
-
-        val daysLabel = TextView(this)
-        daysLabel.text = getString(R.string.khatma_days, Prefs.khatmaDays)
-        daysLabel.textSize = 13f
-        daysLabel.setTextColor(palette.muted)
-        daysLabel.typeface = Fonts.regular(this)
-        daysLabel.setPadding(0, dp(20f), 0, dp(6f))
-        container.addView(daysLabel)
-
-        val row = LinearLayout(this)
-        row.orientation = LinearLayout.HORIZONTAL
-        for (days in intArrayOf(30, 60, 90)) {
-            val chip = TextView(this)
-            chip.text = getString(R.string.khatma_days, days)
-            chip.textSize = 13f
-            chip.gravity = Gravity.CENTER
-            chip.typeface = Fonts.bold(this)
-            chip.setTextColor(if (Prefs.khatmaDays == days) palette.gold else palette.muted)
-            chip.setBackgroundResource(R.drawable.chip_bg)
-            val lp = LinearLayout.LayoutParams(0, dp(40f), 1f)
-            lp.marginEnd = dp(8f)
-            chip.layoutParams = lp
-            chip.setOnClickListener {
-                Prefs.khatmaDays = days
+        if (done < KhatmaScheduler.TOTAL) {
+            container.addView(cta(getString(R.string.khatma_read_today)) {
+                KhatmaScheduler.markRead(this)
                 build()
-            }
-            row.addView(chip)
+            })
+        } else {
+            container.addView(banner(getString(R.string.khatma_complete), palette.accent))
         }
-        container.addView(row)
 
-        val restart = TextView(this)
-        restart.text = getString(R.string.khatma_start)
-        restart.textSize = 14f
-        restart.setTextColor(palette.gold)
-        restart.typeface = Fonts.bold(this)
-        restart.setPadding(0, dp(22f), 0, dp(6f))
-        restart.setOnClickListener {
-            Prefs.khatmaPagesDone = 0
-            Prefs.khatmaStart = LocalDate.now().toEpochDay()
+        container.addView(ghost(getString(R.string.khatma_redistribute)) {
+            val daily = KhatmaScheduler.redistribute(this)
+            toast(getString(
+                R.string.khatma_redistributed,
+                HifzDigits.of(KhatmaScheduler.daysLeft(this)),
+                HifzDigits.of(daily)
+            ))
             build()
-        }
-        container.addView(restart)
+        })
 
-        val reminder = TextView(this)
-        val hour = Prefs.khatmaReminderHour
-        reminder.text = getString(R.string.khatma_reminder) + ": " +
-            if (hour < 0) getString(R.string.khatma_reminder_off) else getString(R.string.khatma_reminder_at, Formats.clockHour(this, hour))
-        reminder.textSize = 14f
-        reminder.setTextColor(palette.text)
-        reminder.typeface = Fonts.regular(this)
-        reminder.setPadding(0, dp(16f), 0, dp(6f))
-        reminder.setOnClickListener { pickReminderHour() }
-        container.addView(reminder)
-
-        if (done >= PAGES) {
-            val finished = TextView(this)
-            finished.text = getString(R.string.khatma_complete)
-            finished.textSize = 14f
-            finished.setTextColor(palette.gold)
-            finished.typeface = Fonts.bold(this)
-            finished.setPadding(0, dp(18f), 0, 0)
-            container.addView(finished)
+        // Where the reading actually stopped, so the portion starts there.
+        val spot = ReadingPosition.get(this)
+        if (spot != null) {
+            val name = QuranMeta.names[spot.surah - 1]
+            container.addView(ghost(getString(
+                R.string.khatma_resume_from,
+                name + " · " + HifzDigits.of(spot.ayah)
+            )) {
+                startActivity(
+                    Intent(this, QuranReaderActivity::class.java)
+                        .putExtra(QuranReaderActivity.EXTRA_SURAH, spot.surah)
+                        .putExtra(QuranReaderActivity.EXTRA_AYAH, spot.ayah)
+                )
+            })
+        } else {
+            container.addView(caption(getString(R.string.khatma_no_position)))
         }
+
+        container.addView(row(
+            getString(R.string.khatma_reminder),
+            if (Prefs.khatmaReminderHour < 0) getString(R.string.khatma_reminder_off)
+            else getString(R.string.khatma_reminder_at, Formats.clockHour(this, Prefs.khatmaReminderHour))
+        ) { pickReminderHour() })
+
+        container.addView(ghost(getString(R.string.khatma_restart)) {
+            KhatmaScheduler.restart(this)
+            build()
+        })
     }
 
-    private fun dailyPages(): Int = maxOf(1, (PAGES + Prefs.khatmaDays - 1) / Prefs.khatmaDays)
+    // ---- pickers ----------------------------------------------------------
 
-    private fun behindPages(daily: Int): Int {
-        val start = Prefs.khatmaStart
-        if (start <= 0L) return 0
-        val elapsed = (LocalDate.now().toEpochDay() - start + 1).coerceAtLeast(0)
-        val expected = (elapsed * daily).coerceAtMost(PAGES.toLong()).toInt()
-        return (expected - Prefs.khatmaPagesDone).coerceAtLeast(0)
+    private fun pickDays() {
+        val options = intArrayOf(7, 15, 30, 60, 90, 180, 365)
+        val labels = options.map { getString(R.string.khatma_days_value, HifzDigits.of(it)) }.toTypedArray()
+        androidx.appcompat.app.AlertDialog.Builder(this)
+            .setTitle(R.string.khatma_mode_days)
+            .setItems(labels) { _, which ->
+                KhatmaScheduler.setDuration(this, options[which])
+                build()
+            }
+            .show()
+    }
+
+    private fun pickEndDate() {
+        val today = LocalDate.now()
+        val options = intArrayOf(7, 15, 30, 60, 90, 180, 365)
+        val labels = options.map {
+            getString(R.string.khatma_end_date, dateText(today.plusDays(it.toLong())))
+        }.toTypedArray()
+        androidx.appcompat.app.AlertDialog.Builder(this)
+            .setTitle(R.string.khatma_mode_date)
+            .setItems(labels) { _, which ->
+                KhatmaScheduler.setEndDate(this, today.plusDays(options[which].toLong()))
+                build()
+            }
+            .show()
+    }
+
+    /** A date in the reader language, with the digits the rest of the screen uses. */
+    private fun dateText(date: LocalDate): String {
+        val arabic = resources.configuration.locales[0].language.startsWith("ar")
+        val locale = if (arabic) java.util.Locale.forLanguageTag("ar-EG") else java.util.Locale.UK
+        val text = java.time.format.DateTimeFormatter.ofPattern("d MMMM yyyy", locale).format(date)
+        return HifzDigits.text(text)
     }
 
     private fun pickReminderHour() {
         val options = listOf(-1, 6, 12, 18, 20, 22)
         val labels = options.map {
-            if (it < 0) getString(R.string.khatma_reminder_off) else getString(R.string.khatma_reminder_at, Formats.clockHour(this, it))
+            if (it < 0) getString(R.string.khatma_reminder_off)
+            else getString(R.string.khatma_reminder_at, Formats.clockHour(this, it))
         }.toTypedArray()
         val index = options.indexOf(Prefs.khatmaReminderHour).coerceAtLeast(0)
-        val dialog = androidx.appcompat.app.AlertDialog.Builder(this)
+        androidx.appcompat.app.AlertDialog.Builder(this)
             .setTitle(R.string.khatma_reminder)
             .setSingleChoiceItems(labels, index) { d, which ->
                 Prefs.khatmaReminderHour = options[which]
@@ -185,13 +217,139 @@ class KhatmaActivity : BaseActivity() {
                 d.dismiss()
                 build()
             }
-            .setNegativeButton(R.string.cancel, null)
-            .create()
-        dialog.show()
-        val bg = android.graphics.drawable.GradientDrawable()
-        bg.cornerRadius = 18 * resources.displayMetrics.density
-        bg.setColor(palette.card)
-        bg.setStroke(dp(1f), palette.stroke)
-        dialog.window?.setBackgroundDrawable(bg)
+            .setNegativeButton(R.string.test_restart, null)
+            .show()
+    }
+
+    // ---- building blocks --------------------------------------------------
+
+    private fun dp(value: Float): Int = (value * resources.displayMetrics.density).toInt()
+
+    private fun title(text: String): TextView = TextView(this).apply {
+        this.text = text
+        textSize = 24f
+        typeface = Fonts.display(this@KhatmaActivity)
+        setTextColor(palette.text)
+        setPadding(0, dp(4f), 0, dp(2f))
+    }
+
+    private fun caption(text: String): TextView = TextView(this).apply {
+        this.text = text
+        textSize = 12f
+        typeface = Fonts.regular(this@KhatmaActivity)
+        setTextColor(palette.muted)
+    }
+
+    private fun body(text: String): TextView = TextView(this).apply {
+        this.text = text
+        textSize = 15f
+        typeface = Fonts.regular(this@KhatmaActivity)
+        setTextColor(palette.text)
+    }
+
+    private fun modeChip(label: String, active: Boolean, onClick: () -> Unit): TextView = TextView(this).apply {
+        text = label
+        textSize = 14f
+        gravity = Gravity.CENTER
+        typeface = Fonts.bold(this@KhatmaActivity)
+        setTextColor(if (active) palette.gold else palette.muted)
+        background = Ui.rounded(this@KhatmaActivity, palette.bg, 999f, if (active) palette.gold else palette.stroke)
+        setPadding(dp(16f), dp(8f), dp(16f), dp(8f))
+        layoutParams = LinearLayout.LayoutParams(
+            LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT
+        ).apply { marginEnd = dp(8f) }
+        setOnClickListener { onClick() }
+    }
+
+    private fun row(label: String, value: String, onClick: () -> Unit): LinearLayout {
+        val outer = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
+        val inner = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+            minimumHeight = dp(52f)
+            setOnClickListener { onClick() }
+        }
+        inner.addView(body(label).apply {
+            setTextColor(palette.muted)
+            layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
+        })
+        if (value.isNotEmpty()) inner.addView(body(value).apply { setTextColor(palette.text) })
+        outer.addView(inner)
+        outer.addView(View(this).apply {
+            setBackgroundColor(palette.divider)
+            layoutParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, dp(1f))
+        })
+        return outer
+    }
+
+    private fun bar(percent: Int): View {
+        val track = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            background = Ui.rounded(this@KhatmaActivity, palette.stroke, 2f)
+            layoutParams = LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT, dp(4f)
+            ).apply { topMargin = dp(12f); bottomMargin = dp(8f) }
+        }
+        track.addView(View(this).apply {
+            background = Ui.rounded(this@KhatmaActivity, palette.gold, 2f)
+            layoutParams = LinearLayout.LayoutParams(0, dp(4f)).apply {
+                weight = percent.coerceIn(0, 100) / 100f
+            }
+        })
+        return track
+    }
+
+    private fun cta(label: String, onClick: () -> Unit): TextView = TextView(this).apply {
+        text = label
+        textSize = 17f
+        gravity = Gravity.CENTER
+        typeface = Fonts.bold(this@KhatmaActivity)
+        setTextColor(palette.bg)
+        background = Ui.rounded(this@KhatmaActivity, palette.gold, 12f)
+        layoutParams = LinearLayout.LayoutParams(
+            LinearLayout.LayoutParams.MATCH_PARENT, dp(52f)
+        ).apply { topMargin = dp(16f) }
+        setOnClickListener { onClick() }
+    }
+
+    private fun ghost(label: String, onClick: () -> Unit): TextView = TextView(this).apply {
+        text = label
+        textSize = 16f
+        gravity = Gravity.CENTER
+        typeface = Fonts.regular(this@KhatmaActivity)
+        setTextColor(palette.text)
+        background = Ui.rounded(this@KhatmaActivity, palette.bg, 12f, palette.stroke)
+        layoutParams = LinearLayout.LayoutParams(
+            LinearLayout.LayoutParams.MATCH_PARENT, dp(48f)
+        ).apply { topMargin = dp(10f) }
+        setOnClickListener { onClick() }
+    }
+
+    private fun banner(text: String, dot: Int): LinearLayout {
+        val row = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+            background = Ui.rounded(this@KhatmaActivity, palette.bg, 12f, palette.stroke)
+            setPadding(dp(12f), dp(10f), dp(12f), dp(10f))
+            layoutParams = LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT
+            ).apply { topMargin = dp(14f) }
+        }
+        row.addView(View(this).apply {
+            background = Ui.rounded(this@KhatmaActivity, dot, 4f)
+            layoutParams = LinearLayout.LayoutParams(dp(8f), dp(8f)).apply { marginEnd = dp(8f) }
+        })
+        row.addView(TextView(this).apply {
+            this.text = text
+            textSize = 12f
+            typeface = Fonts.regular(this@KhatmaActivity)
+            setTextColor(palette.text)
+        })
+        return row
+    }
+
+    private fun toast(text: String) {
+        android.widget.Toast.makeText(this, text, android.widget.Toast.LENGTH_SHORT).show()
     }
 }

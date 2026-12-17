@@ -14,6 +14,7 @@ class BootReceiver : BroadcastReceiver() {
         Prefs.init(context)
         NotificationHelper.ensureChannels(context)
         PrayerAlarmScheduler.reschedule(context)
+        com.gprayer.app.core.CountdownNotification.refresh(context)
         WidgetScheduler.ensureTick(context)
         PrayerWidgetProvider.refreshAll(context)
     }

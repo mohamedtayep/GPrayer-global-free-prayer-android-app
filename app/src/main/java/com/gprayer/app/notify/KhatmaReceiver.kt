@@ -20,7 +20,7 @@ class KhatmaReceiver : BroadcastReceiver() {
         Prefs.init(context)
         if (Prefs.khatmaReminderHour >= 0 && NotificationHelper.canNotify(context)) {
             val localized = LocaleHelper.localized(context)
-            val remaining = (604 - Prefs.khatmaPagesDone).coerceAtLeast(0)
+            val remaining = KhatmaScheduler.remaining(context)
             val pages = minOf(KhatmaScheduler.dailyAyahs(context), remaining)
             if (pages > 0) {
                 val open = Intent(context, KhatmaActivity::class.java).apply {

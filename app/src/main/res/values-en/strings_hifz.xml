@@ -1,0 +1,97 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="hifz_title">Memorise</string>
+    <string name="hifz_sub">The plan stays on the device · no account · it travels with the backup</string>
+
+    <string name="hifz_section_range">Passage</string>
+    <string name="hifz_surah">Surah</string>
+    <string name="hifz_from">From ayah</string>
+    <string name="hifz_to">To ayah</string>
+
+    <string name="hifz_section_plan">Plan</string>
+    <string name="hifz_each_day">Each day</string>
+    <string name="hifz_days">Days</string>
+    <string name="hifz_days_every">Every day</string>
+    <string name="hifz_ayahs_count">%1$s ayahs</string>
+
+    <string name="hifz_progress">Memorised</string>
+    <string name="hifz_progress_value">%1$s of %2$s ayahs</string>
+    <string name="hifz_due_today">%1$s ayahs due for review today</string>
+    <string name="hifz_due_none">Nothing due today</string>
+    <string name="hifz_streak">Days in a row: %1$s</string>
+
+    <string name="hifz_start">Start memorising</string>
+    <string name="hifz_review_due">Review what is due</string>
+    <string name="hifz_today_banner">Today: %1$s · it opens in the reader on the same ayah</string>
+    <string name="hifz_today_none">No portion today — this is not a plan day</string>
+    <string name="hifz_open_reader">Open in the reader</string>
+    <string name="hifz_practice_progress">Ayah %1$s of %2$s</string>
+    <string name="hifz_reveal_word">Reveal the word</string>
+    <string name="hifz_reveal_all">Reveal the ayah</string>
+    <string name="hifz_next_ayah">Next ayah</string>
+    <string name="hifz_session_done">Today portion is done</string>
+    <string name="hifz_self_test">Self test</string>
+    <string name="hifz_hidden_hint">Tap a covered word to reveal it</string>
+
+    <string name="test_title">Test · %1$s</string>
+    <string name="test_sub">Ayah %1$s of %2$s</string>
+    <string name="test_reveal">Reveal the words</string>
+    <string name="test_restart">Start over</string>
+    <string name="test_grade_title">Rate yourself</string>
+    <string name="test_grade_good">Good</string>
+    <string name="test_grade_mid">Fair</string>
+    <string name="test_grade_bad">Weak</string>
+    <string name="test_grade_hint">The rating sets the next review: good 7 days · fair 3 days · weak tomorrow</string>
+    <string name="test_finished">Test done · %1$s ayahs reviewed</string>
+    <string name="test_due_after">Next review: %1$s</string>
+    <string name="test_tomorrow">tomorrow</string>
+    <string name="test_in_days">in %1$s days</string>
+    <string name="test_back">Back to memorising</string>
+
+    <string name="rec_play">Play</string>
+    <string name="rec_pause">Pause</string>
+    <string name="rec_now">Ayah %1$s</string>
+    <string name="rec_waiting">Waiting for the gap — carry on when you stop</string>
+    <string name="rec_speeds">Speed</string>
+    <string name="rec_repeat_range">Repeat passage · %1$s×</string>
+    <string name="rec_repeat_ayah">Repeat ayah · %1$s×</string>
+    <string name="rec_wait_gap">Wait for the gap</string>
+    <string name="rec_range">Range</string>
+    <string name="rec_edit">Edit</string>
+    <string name="rec_range_value">%1$s ← %2$s</string>
+    <string name="rec_not_downloaded">This file is not on the device — download the surah from the mushaf first</string>
+    <string name="rec_round">Round %1$s of %2$s</string>
+    <string name="rec_range_pick">Pick the passage</string>
+    <string name="rec_range_from">From ayah</string>
+    <string name="rec_range_to">To ayah</string>
+    <string name="rec_apply">Done</string>
+
+    <string name="khatma_mode_days">Duration</string>
+    <string name="khatma_mode_date">End date</string>
+    <string name="khatma_days_value">%1$s days</string>
+    <string name="khatma_end_date">Ends on %1$s</string>
+    <string name="khatma_remaining">%1$s days left</string>
+    <string name="khatma_daily_now">Daily portion now: %1$s ayahs</string>
+    <string name="khatma_progress_value">%1$s of %2$s ayahs</string>
+    <string name="khatma_status_ahead">Ahead by %1$s ayahs</string>
+    <string name="khatma_status_behind">Behind by %1$s ayahs — spread over the days left</string>
+    <string name="khatma_status_on_track">On track</string>
+    <string name="khatma_percent">%1$s٪ complete</string>
+    <string name="khatma_read_today">I read today portion</string>
+    <string name="khatma_redistribute">Spread the rest again</string>
+    <string name="khatma_redistributed">The rest is spread over %1$s days: %2$s ayahs a day</string>
+    <string name="khatma_resume_from">Open at the last position: %1$s</string>
+    <string name="khatma_no_position">The mushaf has not been opened yet</string>
+    <string name="khatma_restart">Start a new khatma</string>
+    <string name="khatma_finished">The khatma is complete</string>
+
+    <string name="countdown_channel">Countdown to the next prayer</string>
+    <string name="countdown_channel_desc">A standing notification on the lock screen counting to the next prayer</string>
+    <string name="countdown_title">%1$s in</string>
+    <string name="countdown_text">%1$s · %2$s</string>
+    <string name="countdown_off">The countdown is off</string>
+    <string name="hifz_tile_label">Al-Aid</string>
+    <string name="hifz_tile_sub">%1$s · %2$s left</string>
+    <string name="hifz_tile_adhan_on">Adhan alerts are on</string>
+    <string name="hifz_tile_adhan_off">Adhan alerts are off</string>
+</resources>

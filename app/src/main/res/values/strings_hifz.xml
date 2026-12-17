@@ -1,0 +1,100 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Track B strings: memorisation, the self test, the recitation bar, the khatma plan
+     and the countdown. Kept in their own file so the merge with track A never touches
+     strings.xml. -->
+<resources>
+    <string name="hifz_title">وضع الحفظ</string>
+    <string name="hifz_sub">الخطة على الجهاز · بلا حساب · بتفضل مع النسخة الاحتياطية</string>
+
+    <string name="hifz_section_range">المقطع</string>
+    <string name="hifz_surah">السورة</string>
+    <string name="hifz_from">من آية</string>
+    <string name="hifz_to">إلى آية</string>
+
+    <string name="hifz_section_plan">الخطة</string>
+    <string name="hifz_each_day">كل يوم</string>
+    <string name="hifz_days">الأيام</string>
+    <string name="hifz_days_every">كل يوم</string>
+    <string name="hifz_ayahs_count">%1$s آيات</string>
+
+    <string name="hifz_progress">تقدم الحفظ</string>
+    <string name="hifz_progress_value">%1$s من %2$s آية</string>
+    <string name="hifz_due_today">%1$s آيات مستحقة للمراجعة النهارده</string>
+    <string name="hifz_due_none">مفيش حاجة مستحقة النهارده — كله متظبط</string>
+    <string name="hifz_streak">أيام متتابعة: %1$s</string>
+
+    <string name="hifz_start">ابدأ الحفظ</string>
+    <string name="hifz_review_due">مراجعة المستحق</string>
+    <string name="hifz_today_banner">الورد النهارده: %1$s · بيفتح جوه القارئ على نفس الآية</string>
+    <string name="hifz_today_none">مفيش ورد النهارده — اليوم مش من أيام الخطة</string>
+    <string name="hifz_open_reader">افتح في القارئ</string>
+    <string name="hifz_practice_progress">آية %1$s من %2$s</string>
+    <string name="hifz_reveal_word">اكشف الكلمة</string>
+    <string name="hifz_reveal_all">اكشف الآية</string>
+    <string name="hifz_next_ayah">الآية اللي بعدها</string>
+    <string name="hifz_session_done">خلص ورد النهارده</string>
+    <string name="hifz_self_test">اختبار ذاتي</string>
+    <string name="hifz_hidden_hint">اضغط على الكلمة المخفية عشان تكشفها</string>
+
+    <string name="test_title">اختبار · %1$s</string>
+    <string name="test_sub">الآية %1$s من %2$s</string>
+    <string name="test_reveal">أظهر الكلمات</string>
+    <string name="test_restart">أعد من الأول</string>
+    <string name="test_grade_title">قيّم نفسك</string>
+    <string name="test_grade_good">حسن</string>
+    <string name="test_grade_mid">متوسط</string>
+    <string name="test_grade_bad">ضعيف</string>
+    <string name="test_grade_hint">التقييم بيحدد ميعاد المراجعة الجاي: حسن ٧ أيام · متوسط ٣ أيام · ضعيف بكرة</string>
+    <string name="test_finished">خلص الاختبار · %1$s آية اتراجعت</string>
+    <string name="test_due_after">المراجعة الجاية: %1$s</string>
+    <string name="test_tomorrow">بكرة</string>
+    <string name="test_in_days">بعد %1$s أيام</string>
+    <string name="test_back">رجوع للحفظ</string>
+
+    <string name="rec_play">تشغيل</string>
+    <string name="rec_pause">إيقاف مؤقت</string>
+    <string name="rec_now">آية %1$s</string>
+    <string name="rec_waiting">مستني الفراغ — كمّل لما تسكت</string>
+    <string name="rec_speeds">السرعة</string>
+    <string name="rec_repeat_range">تكرار المقطع · %1$s×</string>
+    <string name="rec_repeat_ayah">تكرار الآية · %1$s×</string>
+    <string name="rec_wait_gap">انتظار الفراغ</string>
+    <string name="rec_range">المدى</string>
+    <string name="rec_edit">تعديل</string>
+    <string name="rec_range_value">%1$s ← %2$s</string>
+    <string name="rec_not_downloaded">الملف مش متحمّل على الجهاز — نزّل السورة من المصحف الأول</string>
+    <string name="rec_round">الجولة %1$s من %2$s</string>
+    <string name="rec_range_pick">حدد المقطع</string>
+    <string name="rec_range_from">من آية</string>
+    <string name="rec_range_to">إلى آية</string>
+    <string name="rec_apply">تم</string>
+
+    <string name="khatma_mode_days">مدة</string>
+    <string name="khatma_mode_date">تاريخ نهاية</string>
+    <string name="khatma_days_value">%1$s يوم</string>
+    <string name="khatma_end_date">ينتهي في %1$s</string>
+    <string name="khatma_remaining">فاضل %1$s يوم</string>
+    <string name="khatma_daily_now">الورد اليومي دلوقتي: %1$s آية</string>
+    <string name="khatma_progress_value">%1$s من %2$s آية</string>
+    <string name="khatma_status_ahead">متقدم بيوم %1$s</string>
+    <string name="khatma_status_behind">متأخر بـ%1$s آية — اتوزّعت على الأيام الباقية</string>
+    <string name="khatma_status_on_track">على المسار</string>
+    <string name="khatma_percent">%1$s٪ مكتمل</string>
+    <string name="khatma_read_today">قرأت ورد النهارده</string>
+    <string name="khatma_redistribute">إعادة توزيع المتبقي</string>
+    <string name="khatma_redistributed">اتوزّع المتبقي على %1$s يوم: %2$s آية في اليوم</string>
+    <string name="khatma_resume_from">افتح من آخر موضع: %1$s</string>
+    <string name="khatma_no_position">لسه مفتحتش المصحف</string>
+    <string name="khatma_restart">ابدأ ختمة جديدة</string>
+    <string name="khatma_finished">تمّت الختمة · تقبل الله</string>
+
+    <string name="countdown_channel">العد التنازلي للصلاة الجاية</string>
+    <string name="countdown_channel_desc">إشعار مستمر بيفضل على شاشة القفل ويعدّ لحد الصلاة الجاية</string>
+    <string name="countdown_title">%1$s بعد</string>
+    <string name="countdown_text">%1$s · %2$s</string>
+    <string name="countdown_off">العد التنازلي مقفول</string>
+    <string name="hifz_tile_label">العائد</string>
+    <string name="hifz_tile_sub">%1$s · باقي %2$s</string>
+    <string name="hifz_tile_adhan_on">تنبيه الأذان شغال</string>
+    <string name="hifz_tile_adhan_off">تنبيه الأذان مقفول</string>
+</resources>
