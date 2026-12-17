@@ -14,7 +14,7 @@ Prayer times, Quran and adhkar — offline, Android 8+.
 
 ## التحميل · Download
 
-[<span id="dl-label">نزّل آخر نسخة · Download the latest version</span>](download/GPrayer-1.0.13.apk)
+[<span id="dl-label">نزّل آخر نسخة · Download the latest version</span>](download/GPrayer-1.0.16.apk)
 <p id="dl-meta"></p>
 
 <script>
