@@ -13,7 +13,7 @@ a.hero:hover { background: #095a31; }
 .hero-sub { text-align: center; font-size: 15px; color: #444; margin: 10px 0 4px; }
 .hero-stable { text-align: center; font-size: 13px; color: #666; margin: 4px 0; word-break: break-all; }
 .hero-stable:last-of-type { margin-bottom: 26px; }
-.gallery { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin: 18px 0 8px; }
+.gallery { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin: 18px 0 8px; }
 .gallery img { width: 100%; height: auto; border-radius: 10px; border: 1px solid #dddddd; }
 @media (max-width: 640px) {
   .gallery { grid-template-columns: repeat(2, 1fr); gap: 8px; }
@@ -39,6 +39,7 @@ a.hero:hover { background: #095a31; }
 ## صور من التطبيق · Screenshots
 
 <div class="gallery">
+  <img src="screenshots/00_library.png" alt="المكتبة">
   <img src="screenshots/01_prayer.png" alt="مواقيت الصلاة">
   <img src="screenshots/02_mushaf.png" alt="المصحف">
   <img src="screenshots/03_tools.png" alt="المكتبة">

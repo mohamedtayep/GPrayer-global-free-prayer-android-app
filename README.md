@@ -11,6 +11,7 @@ https://mohamedtayep.github.io/GPrayer-global-free-prayer-android-app/download/G
 ## صور من التطبيق
 
 <p align="center">
+  <img src="screenshots/00_library.png" width="165" alt="المكتبة">
   <img src="screenshots/01_prayer.png" width="165" alt="مواقيت الصلاة">
   <img src="screenshots/02_mushaf.png" width="165" alt="المصحف">
   <img src="screenshots/03_tools.png" width="165" alt="المكتبة">
@@ -20,6 +21,12 @@ https://mohamedtayep.github.io/GPrayer-global-free-prayer-android-app/download/G
   <img src="screenshots/07_zakat.png" width="165" alt="الزكاة">
   <img src="screenshots/08_topics.png" width="165" alt="المواضيع">
 </p>
+
+<p align="center">
+  <img src="screenshots/library-all.png" width="300" alt="المكتبة: الكتب والأذكار والسنن والأدوات في مكان واحد">
+</p>
+
+المكتبة في 1.0.25: الكتب والأذكار والسنن والنوافل والأدوات كلها شبكة مربعات واحدة.
 
 تطبيق أندرويد لمواقيت الصلاة مع ويدجت، وقراءة القرآن، والسنن والصلوات. يعمل بالكامل بدون إنترنت بعد أول إعداد.
 لا حساب، لا تسجيل دخول، لا جمع بيانات، ولا مكتبة مدفوعة.
