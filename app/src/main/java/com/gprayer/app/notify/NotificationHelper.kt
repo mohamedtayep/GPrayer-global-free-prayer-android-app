@@ -35,6 +35,15 @@ object NotificationHelper {
     fun alertChannelId(sound: AdhanSound): String =
         "prayer_alert_" + sound.encode().hashCode().toString().replace('-', 'n')
 
+    /** SPEC: day 2 — Do Not Disturb access is what lets the adhan ring through total silence. */
+    fun canBypassDnd(context: Context): Boolean {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.M) return true
+        val manager = context.getSystemService(NotificationManager::class.java) ?: return false
+        return manager.isNotificationPolicyAccessGranted
+    }
+
+    private const val KEY_DND_STATE = "alert_channel_dnd_state"
+
     fun ensureChannels(context: Context) {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return
         Prefs.init(context)
@@ -53,6 +62,14 @@ object NotificationHelper {
         manager.createNotificationChannel(silent)
 
         val sound = Prefs.adhanSound
+        // SPEC: day 2 — a channel keeps the settings it was created with, so when the user
+        // grants (or loses) Do Not Disturb access the alert channel is deleted and rebuilt.
+        val dndState = canBypassDnd(context)
+        val cache = Prefs.cache()
+        if (cache.getBoolean(KEY_DND_STATE, false) != dndState) {
+            manager.deleteNotificationChannel(alertChannelId(sound))
+            cache.edit().putBoolean(KEY_DND_STATE, dndState).apply()
+        }
         val channel = NotificationChannel(
             alertChannelId(sound),
             localized.getString(R.string.notify_channel_name),
@@ -60,8 +77,9 @@ object NotificationHelper {
         )
         channel.description = localized.getString(R.string.notify_channel_desc)
         channel.enableVibration(Prefs.vibrate)
-        // Ring through silent mode and Do Not Disturb, the way an alarm is expected to.
-        channel.setBypassDnd(true)
+        // Ring through silent mode and Do Not Disturb, the way an alarm is expected to —
+        // but only while that access is actually granted; the channel is rebuilt when it changes.
+        channel.setBypassDnd(dndState)
         channel.lockscreenVisibility = android.app.Notification.VISIBILITY_PUBLIC
         val uri = soundUri(context, sound)
         val attributes = AudioAttributes.Builder()
