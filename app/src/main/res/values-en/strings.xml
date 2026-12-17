@@ -508,4 +508,11 @@
     <string name="lic_app_icon">App icon: the Seal of the Prophet</string>
     <string name="lic_public_domain">Public domain</string>
     <string name="rate_whatsapp_meta">Version: %1$s · Device: %2$s · Android %3$s</string>
+    <string name="mushaf_status_plain">%1$d of %2$d pages</string>
+    <string name="mushaf_status_retrying">%1$d of %2$d — retry %3$d of %4$d</string>
+    <string name="mushaf_status_stopped">Stopped at %1$d of %2$d. %3$d pages left — tap to try again; it resumes from the first missing page.</string>
+    <string name="mushaf_download_resume">Resume download</string>
+    <string name="mushaf_notif_progress">%1$d of %2$d pages</string>
+    <string name="mushaf_channel_name">Mushaf page download</string>
+    <string name="mushaf_channel_desc">Shown while the mushaf pages download so it keeps going with the screen off</string>
 </resources>

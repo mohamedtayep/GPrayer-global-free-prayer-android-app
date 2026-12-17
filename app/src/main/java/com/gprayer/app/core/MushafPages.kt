@@ -42,6 +42,22 @@ object MushafPages {
         return pageFile(context, 1).length() > 1024 && pageFile(context, PAGE_COUNT).length() > 1024
     }
 
+    /** A page counts as there when it is big enough and really is a WebP image. */
+    fun isPageOk(file: File): Boolean {
+        if (file.length() <= 2048) return false
+        return try {
+            val head = ByteArray(12)
+            java.io.FileInputStream(file).use { it.read(head) }
+            String(head, Charsets.US_ASCII).contains("WEBP")
+        } catch (e: Exception) {
+            false
+        }
+    }
+
+    /** The pages that are not on the device yet, so a restart never re-fetches the whole set. */
+    fun missingPages(context: Context): List<Int> =
+        (1..PAGE_COUNT).filter { !isPageOk(pageFile(context, it)) }
+
     /** How much of the set is already on the device, for the progress screen. */
     fun downloadedBytes(context: Context): Long {
         val parts = File(dir(context), "parts")
@@ -59,54 +75,69 @@ object MushafPages {
     /** Fetch one page if it is not on the device yet; returns the file when it is there. */
     fun fetchPage(context: Context, page: Int): File? {
         val target = pageFile(context, page)
-        if (target.length() > 2048) return target
+        if (isPageOk(target)) return target
         return try {
             val connection = (URL(pageUrl(page)).openConnection() as HttpURLConnection).apply {
                 connectTimeout = 15000
                 readTimeout = 20000
                 instanceFollowRedirects = true
             }
-            if (connection.responseCode != 200) return null
+            if (connection.responseCode != 200) {
+                connection.disconnect()
+                return null
+            }
             val temp = File(target.path + ".part")
-            connection.inputStream.use { input -> temp.outputStream().use { input.copyTo(it, 64 * 1024) } }
-            if (temp.length() < 2048) { temp.delete(); return null }
-            temp.renameTo(target)
+            try {
+                connection.inputStream.use { input -> temp.outputStream().use { input.copyTo(it, 64 * 1024) } }
+            } finally {
+                connection.disconnect()
+            }
+            if (!isPageOk(temp)) {
+                temp.delete()
+                return null
+            }
+            if (!temp.renameTo(target)) {
+                temp.delete()
+                return null
+            }
             target
         } catch (e: Exception) {
+            File(target.path + ".part").delete()
             null
         }
     }
 
     class Downloader(private val context: Context) {
 
-        /** Called with pages done and the total, from a background thread. */
-        var onProgress: ((done: Int, total: Int) -> Unit)? = null
+        /** Called from background threads: pages done, total, the retry number, and the page. */
+        var onProgress: ((done: Int, total: Int, retrying: Int, page: Int) -> Unit)? = null
         @Volatile var cancelled = false
         @Volatile var lastError: String? = null
 
+        /** Pages still absent, so a restart picks up where the last run stopped. */
+        fun missing(): List<Int> = missingPages(context)
+
         fun run(): Boolean {
-            val pages = pagesDir(context).apply { mkdirs() }
-            var done = (1..PAGE_COUNT).count { pageFile(context, it).length() > 2048 }
-            onProgress?.invoke(done, PAGE_COUNT)
-            for (page in 1..PAGE_COUNT) {
-                if (cancelled) return false
-                val target = File(pages, String.format(Locale.US, "%03d.webp", page))
-                if (target.length() > 2048) continue
-                var attempts = 0
-                while (target.length() <= 2048 && attempts < 3) {
-                    attempts++
-                    fetchPage(context, page)
-                    if (target.length() <= 2048) Thread.sleep(800)
-                }
-                if (target.length() <= 2048) {
-                    lastError = "page $page"
-                    return false
-                }
-                done++
-                onProgress?.invoke(done, PAGE_COUNT)
+            pagesDir(context).mkdirs()
+            val missing = missing()
+            if (missing.isEmpty()) {
+                File(dir(context), "ready_v$VERSION").writeText("ok")
+                return true
             }
-            File(dir(context), "ready_v$VERSION").writeText("ok")
-            return true
+            val queue = MushafQueue(
+                fetch = { page -> fetchPage(context, page) != null },
+                cancelled = { cancelled }
+            )
+            val still = queue.run(missing) { done, total, retrying, page ->
+                onProgress?.invoke(done, total, retrying, page)
+            }
+            return if (still.isEmpty() && !cancelled) {
+                File(dir(context), "ready_v$VERSION").writeText("ok")
+                true
+            } else {
+                lastError = if (still.isEmpty()) "cancelled" else "pages " + still.take(6).joinToString(",")
+                false
+            }
         }
     }
 }

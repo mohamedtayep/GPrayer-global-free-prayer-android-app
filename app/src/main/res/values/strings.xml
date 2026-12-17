@@ -535,4 +535,11 @@
     <string name="lic_app_icon">أيقونة التطبيق: خاتم النبي ﷺ</string>
     <string name="lic_public_domain">ملكية عامة</string>
     <string name="rate_whatsapp_meta">الإصدار: %1$s · الجهاز: %2$s · أندرويد %3$s</string>
+    <string name="mushaf_status_plain">%1$d من %2$d صفحة</string>
+    <string name="mushaf_status_retrying">%1$d من %2$d — إعادة محاولة %3$d من %4$d</string>
+    <string name="mushaf_status_stopped">وقفت عند %1$d من %2$d. فاضل %3$d صفحة — اضغط لمحاولة تانية، وبيتابع من أول صفحة ناقصة.</string>
+    <string name="mushaf_download_resume">كمّل التنزيل</string>
+    <string name="mushaf_notif_progress">%1$d من %2$d صفحة</string>
+    <string name="mushaf_channel_name">تنزيل صفحات المصحف</string>
+    <string name="mushaf_channel_desc">بيبان وقت تنزيل صفحات المصحف عشان يكمّل ولو الشاشة قفلت</string>
 </resources>

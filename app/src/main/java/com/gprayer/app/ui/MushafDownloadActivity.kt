@@ -2,25 +2,35 @@ package com.gprayer.app.ui
 
 import android.content.Intent
 import android.os.Bundle
+import android.os.Handler
+import android.os.Looper
 import android.view.View
 import android.widget.ProgressBar
 import android.widget.TextView
 import com.gprayer.app.R
 import com.gprayer.app.core.Fonts
+import com.gprayer.app.core.MushafDownloadState
 import com.gprayer.app.core.MushafPages
 import com.gprayer.app.core.Palette
 
 /**
- * The one screen in the app that uses the network: the mushaf pages are fetched once,
- * checked against their published hashes, and kept on the device for good.
+ * The one screen that uses the network: the mushaf pages are fetched once, kept on the
+ * device for good, and the download carries on in the background if the screen goes off.
  */
 class MushafDownloadActivity : BaseActivity() {
 
     private lateinit var bar: ProgressBar
     private lateinit var status: TextView
     private lateinit var button: TextView
-    private lateinit var downloader: MushafPages.Downloader
-    private var running = false
+    private val handler = Handler(Looper.getMainLooper())
+    private var finished = false
+
+    private val poll = object : Runnable {
+        override fun run() {
+            paint()
+            if (!finished) handler.postDelayed(this, 400)
+        }
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -39,57 +49,77 @@ class MushafDownloadActivity : BaseActivity() {
         Fonts.body(status, this)
         Fonts.body(button, this, true)
         status.setTextColor(palette.text)
-        downloader = MushafPages.Downloader(this)
-        button.setOnClickListener { if (running) cancel() else start() }
-        val have = MushafPages.downloadedBytes(this)
-        if (have > 0) status.text = getString(R.string.mushaf_download_progress, mb(have), mb(MushafPages.SIZE_MB * 1024L * 1024L))
-    }
-
-    private fun start() {
-        running = true
-        button.setText(R.string.mushaf_download_cancel)
         bar.visibility = View.VISIBLE
-        val startedAt = System.currentTimeMillis()
-        downloader.onProgress = { done, total ->
-            runOnUiThread {
-                if (total > 0) bar.progress = done * 100 / total
-                val seconds = ((System.currentTimeMillis() - startedAt) / 1000).coerceAtLeast(1)
-                val perSecond = done.toDouble() / seconds
-                val remaining = if (perSecond > 0) ((total - done) / perSecond).toInt() else 0
-                status.text = getString(
-                    R.string.mushaf_pages_progress_detail,
-                    done.toString(), total.toString(),
-                    String.format(java.util.Locale.US, "%.1f", perSecond),
-                    mb(remaining * 220L * 1024L)
-                )
+        button.setOnClickListener {
+            if (MushafDownloadState.running) {
+                MushafDownloadService.stop(this)
+            } else {
+                startDownload()
             }
         }
-        Thread {
-            val ok = downloader.run()
-            runOnUiThread {
-                running = false
-                if (ok && MushafPages.isReady(this)) {
-                    status.text = getString(R.string.mushaf_download_done)
-                    bar.progress = 100
-                    button.setText(R.string.mushaf_download_start)
-                    button.postDelayed({ openReader() }, 600)
-                } else {
-                    val reason = when (downloader.lastError) {
-                        "hash" -> getString(R.string.mushaf_download_error_network)
-                        else -> getString(R.string.mushaf_download_error_network)
-                    }
-                    status.text = getString(R.string.mushaf_download_failed) + "\n" + reason
-                    button.setText(R.string.mushaf_download_start)
-                }
-            }
-        }.start()
+        val missing = MushafPages.missingPages(this).size
+        if (!MushafDownloadState.running) {
+            MushafDownloadState.reset()
+            MushafDownloadState.total = MushafPages.PAGE_COUNT
+            MushafDownloadState.done = MushafPages.PAGE_COUNT - missing
+            MushafDownloadState.missing = missing
+        }
+        // Coming back to a half-finished set continues on its own.
+        if (!MushafDownloadState.running && missing in 1 until MushafPages.PAGE_COUNT) {
+            startDownload()
+        }
+        paint()
+        handler.post(poll)
     }
 
-    private fun cancel() {
-        downloader.cancelled = true
-        running = false
-        button.setText(R.string.mushaf_download_start)
-        status.text = getString(R.string.mushaf_download_failed)
+    private fun startDownload() {
+        finished = false
+        MushafDownloadState.reset()
+        MushafDownloadState.running = true
+        MushafDownloadState.total = MushafPages.PAGE_COUNT
+        MushafDownloadState.done = MushafPages.PAGE_COUNT - MushafPages.missingPages(this).size
+        MushafDownloadService.start(this)
+        paint()
+        handler.removeCallbacks(poll)
+        handler.post(poll)
+    }
+
+    private fun paint() {
+        val state = MushafDownloadState
+        if (state.running) {
+            bar.progress = if (state.total > 0) state.done * 100 / state.total else 0
+            status.text = if (state.retrying > 0) {
+                getString(R.string.mushaf_status_retrying, state.done, state.total, state.retrying, 3)
+            } else {
+                getString(R.string.mushaf_status_plain, state.done, state.total)
+            }
+            button.setText(R.string.mushaf_download_cancel)
+            return
+        }
+        if (state.finished && state.ok) {
+            finished = true
+            bar.progress = 100
+            status.text = getString(R.string.mushaf_download_done)
+            button.setText(R.string.mushaf_download_start)
+            handler.postDelayed({ openReader() }, 500)
+            return
+        }
+        val missing = MushafPages.missingPages(this).size
+        val done = MushafPages.PAGE_COUNT - missing
+        bar.progress = done * 100 / MushafPages.PAGE_COUNT
+        status.text = when {
+            state.finished && !state.ok && missing > 0 ->
+                getString(R.string.mushaf_status_stopped, done, MushafPages.PAGE_COUNT, missing)
+            missing == 0 -> getString(R.string.mushaf_download_done)
+            done > 0 -> getString(R.string.mushaf_status_plain, done, MushafPages.PAGE_COUNT)
+            else -> getString(R.string.mushaf_download_body)
+        }
+        button.setText(if (missing == 0) R.string.mushaf_download_start else R.string.mushaf_download_resume)
+    }
+
+    override fun onDestroy() {
+        handler.removeCallbacks(poll)
+        super.onDestroy()
     }
 
     private fun openReader() {
@@ -99,7 +129,4 @@ class MushafDownloadActivity : BaseActivity() {
         )
         finish()
     }
-
-    private fun mb(bytes: Long): String =
-        String.format(java.util.Locale.US, "%.0f MB", bytes / (1024.0 * 1024.0))
 }
