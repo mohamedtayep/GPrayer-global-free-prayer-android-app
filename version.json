@@ -1,8 +1,8 @@
 {
-  "versionCode": 18,
-  "versionName": "1.0.20",
-  "downloadUrl": "https://mohamedtayep.github.io/GPrayer-global-free-prayer-android-app/download/GPrayer-1.0.20.apk",
-  "notes": "زرار «نص/صور» جوه القارئ · في الوضع النصي: دوس على أي آية للنسخ أو المشاركة أو حفظ علامة · في وضع الصور: الزرارين بيوضحوا إنهم على أول آية في الصفحة",
-  "sha256": "72a66446809465b31fc6f705fc49493bb4af7b2ca24e508ffdbcbe91058266c7",
+  "versionCode": 19,
+  "versionName": "1.0.21",
+  "downloadUrl": "https://mohamedtayep.github.io/GPrayer-global-free-prayer-android-app/download/GPrayer-1.0.21.apk",
+  "notes": "الوضع النصي بقى صفحات مصحف زي وضع الصور: ٦٠٤ صفحة بنفس توزيع الآيات، شريط اسم السورة، ورقم الصفحة تحت · التنقل بين الصفحات زي وضع الصور بالظبط · دوس على أي آية تفتح نسخ/مشاركة/حفظ علامة · العلامة بتتحفظ بنفس رقم الصفحة في الوضعين",
+  "sha256": "7be3c9bf6f274d2c518d10f6d349a84a67fa6dde4292e6f96b7e1a06f2cbb2ce",
   "size": 6730795
 }

@@ -11,40 +11,6 @@
         android:layout_height="match_parent"
         android:visibility="gone" />
 
-    <!-- The written page: the same verses, re-set in the app's own script font. -->
-    <ScrollView
-        android:id="@+id/readingScroll"
-        android:layout_width="match_parent"
-        android:layout_height="match_parent"
-        android:scrollbars="none"
-        android:clipToPadding="false"
-        android:visibility="gone">
-
-        <TextView
-            android:id="@+id/readingText"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:paddingStart="18dp"
-            android:paddingEnd="18dp"
-            android:paddingTop="10dp"
-            android:paddingBottom="96dp"
-            android:lineSpacingMultiplier="1.6"
-            android:textDirection="rtl"
-            android:textAlignment="viewStart"
-            android:textColor="?attr/mwText"
-            android:textSize="22sp" />
-    </ScrollView>
-
-    <ListView
-        android:id="@+id/ayahList"
-        android:layout_width="match_parent"
-        android:layout_height="match_parent"
-        android:scrollbars="none"
-        android:divider="@android:color/transparent"
-        android:dividerHeight="0dp"
-        android:clipToPadding="false"
-        android:visibility="gone" />
-
     <!-- Top chrome: the index, where you are, the text size, artwork or written page. -->
     <LinearLayout
         android:id="@+id/readerTopBar"
@@ -78,18 +44,6 @@
             android:textSize="13sp"
             android:textColor="?attr/mwGold"
             style="@style/MwText.Display" />
-
-        <TextView
-            android:id="@+id/btnFontSize"
-            android:layout_width="36dp"
-            android:layout_height="42dp"
-            android:gravity="center"
-            android:background="?attr/selectableItemBackgroundBorderless"
-            android:text="أ"
-            android:textStyle="bold"
-            android:textSize="17sp"
-            android:textColor="?attr/mwGold"
-            android:contentDescription="@string/quran_font_size" />
 
         <ImageButton
             android:id="@+id/btnMode"

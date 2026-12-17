@@ -5,12 +5,6 @@ import android.content.res.Configuration
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
-import android.text.Layout
-import android.text.SpannableStringBuilder
-import android.text.Spanned
-import android.text.StaticLayout
-import android.text.TextPaint
-import android.text.style.BackgroundColorSpan
 import android.util.TypedValue
 import android.view.Gravity
 import android.view.MotionEvent
@@ -55,21 +49,16 @@ class QuranReaderActivity : BaseActivity() {
 
     private lateinit var palette: Palette
     private lateinit var pager: ViewPager2
-    private lateinit var readingScroll: android.widget.ScrollView
-    private lateinit var readingText: TextView
     private lateinit var status: TextView
 
     private var pageMode = false
     private var twoPage = false
     private var currentPage = 1
     private var surah = 1
-    private var ayahs: List<String> = emptyList()
-    private var textSizeSp = 22f
     private var currentAyah = 1
     /** The verse the bottom bar acts on: the last one tapped, or the page's first verse. */
     private var verseSurah = 1
     private var verseAyah = 1
-    private var highlightAyah = 0
     private var lastRecorded = 0L
     private var chromeVisible = false
     private var zoomed = false
@@ -85,30 +74,13 @@ class QuranReaderActivity : BaseActivity() {
         surah = intent.getIntExtra(EXTRA_SURAH, 1).coerceIn(1, QuranMeta.SURAH_COUNT)
         val startAyah = intent.getIntExtra(EXTRA_AYAH, 1).coerceIn(1, QuranMeta.ayahCounts[surah - 1])
         val startPage = intent.getIntExtra(EXTRA_PAGE, 0)
-        highlightAyah = if (startPage > 0 && intent.hasExtra(EXTRA_AYAH)) startAyah else 0
-        // Printed-page proportion: the script is 5.6% of the page width by default, so the
-        // ratio holds on every screen instead of growing on a big phone.
-        val pageWidthDp = resources.configuration.screenWidthDp.toFloat()
-        textSizeSp = Prefs.quranFontSize.takeIf { it > 0f } ?: (pageWidthDp * 0.056f)
 
-        ayahs = QuranDisplay.surah(this, surah)
         verseSurah = surah
         verseAyah = startAyah
         currentAyah = startAyah
 
         status = findViewById(R.id.readerStatus)
         Fonts.body(status, this, true)
-
-        readingText = findViewById(R.id.readingText)
-        readingScroll = findViewById(R.id.readingScroll)
-        readingText.setTextColor(palette.text)
-        readingText.typeface = Fonts.script(this)
-        if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.O) {
-            readingText.justificationMode = Layout.JUSTIFICATION_MODE_INTER_WORD
-        }
-        // Break only at word boundaries: Arabic words must never be split across lines.
-        readingText.breakStrategy = Layout.BREAK_STRATEGY_SIMPLE
-        readingText.hyphenationFrequency = Layout.HYPHENATION_FREQUENCY_NONE
 
         pager = findViewById(R.id.pagePager)
         pager.offscreenPageLimit = 1
@@ -132,15 +104,16 @@ class QuranReaderActivity : BaseActivity() {
         wireBack()
         wireChrome()
 
-        pageMode = Prefs.quranPageMode && QuranPages.available(this)
+        // One reader, one pagination: the 604 pages of the mushaf, whether the page is
+        // shown as artwork or set in the app font.
+        pageMode = QuranPages.available(this)
         currentPage = Prefs.quranLastPage.coerceIn(1, QuranPages.PAGE_COUNT)
         if (startPage > 0) {
-            pageMode = true
             currentPage = startPage.coerceIn(1, QuranPages.PAGE_COUNT)
-        } else if (pageMode) {
+        } else {
             currentPage = QuranPages.pageOf(this, surah, startAyah)
         }
-        if (pageMode) showPager(false) else showContinuous()
+        showPager(false)
         setChrome(false)
         offerContinue(intent.hasExtra(EXTRA_PAGE) || intent.hasExtra(EXTRA_AYAH))
         recordReading()
@@ -179,10 +152,6 @@ class QuranReaderActivity : BaseActivity() {
             setColorFilter(palette.gold)
             setOnClickListener { toggleArtwork() }
         }
-        findViewById<TextView>(R.id.btnFontSize).apply {
-            setTextColor(palette.gold)
-            setOnClickListener { showFontPopover(it) }
-        }
         findViewById<TextView>(R.id.actCopy).apply {
             setTextColor(palette.text)
             Fonts.body(this, this@QuranReaderActivity)
@@ -198,10 +167,6 @@ class QuranReaderActivity : BaseActivity() {
             Fonts.body(this, this@QuranReaderActivity)
             setOnClickListener { markCurrentPage() }
         }
-        // On a printed page the script is set by the page itself, so the size control
-        // belongs to the written page only.
-        findViewById<TextView>(R.id.btnFontSize).visibility =
-            if (Prefs.mushafImages) View.GONE else View.VISIBLE
     }
 
     /** Show both strips for a moment, then let them fade back out of the page. */
@@ -279,27 +244,17 @@ class QuranReaderActivity : BaseActivity() {
         Prefs.continueTime = now
     }
 
-    /** Printed pages in a pager: the page follows the finger and settles on its own. */
+    /** The 604 pages in a pager: the page follows the finger and settles on its own. */
     private fun showPager(animate: Boolean) {
         pageMode = true
         Prefs.quranPageMode = true
         twoPage = Prefs.quranTwoPage && isLandscape()
-        readingScroll.visibility = View.GONE
         pager.visibility = View.VISIBLE
         zoomed = false
         pager.isUserInputEnabled = true
         pager.adapter = PagesAdapter()
         pager.setCurrentItem(positionOfPage(currentPage).coerceIn(0, pagerCount() - 1), animate)
         pager.setBackgroundColor(paperColor())
-        updateStatus()
-    }
-
-    private fun showContinuous() {
-        pageMode = false
-        Prefs.quranPageMode = false
-        pager.visibility = View.GONE
-        readingScroll.visibility = View.VISIBLE
-        renderContinuous()
         updateStatus()
     }
 
@@ -336,15 +291,12 @@ class QuranReaderActivity : BaseActivity() {
     }
 
     private fun toggleArtwork() {
-        val toArtwork = !Prefs.mushafImages
-        Prefs.mushafImages = toArtwork
-        // The written page needs a font size; the artwork ignores it.
-        if (toArtwork) Prefs.quranFontSize = 0f
-        findViewById<TextView>(R.id.btnFontSize).visibility =
-            if (toArtwork) View.GONE else View.VISIBLE
+        Prefs.mushafImages = !Prefs.mushafImages
         paintActionLabels()
-        // Follow the mode that was just chosen, not the one we were in.
-        if (Prefs.mushafImages) showPager(false) else showContinuous()
+        // Same page, other setting: the adapter re-binds the page on screen.
+        pager.adapter = PagesAdapter()
+        pager.setCurrentItem(positionOfPage(currentPage).coerceIn(0, pagerCount() - 1), false)
+        updateStatus()
     }
 
     private inner class PageHolder(val frame: FrameLayout) : RecyclerView.ViewHolder(frame)
@@ -389,8 +341,9 @@ class QuranReaderActivity : BaseActivity() {
         }
     }
 
-    /** One printed page: the published artwork, or the same verses set in the app font. */
+    /** One page of the mushaf: the published artwork, or the same verses set in the app font. */
     private fun pageView(page: Int): View {
+        if (!Prefs.mushafImages) return writtenPage(page)
         ensurePage(page)
         return artworkPage(page)
     }
@@ -437,129 +390,19 @@ class QuranReaderActivity : BaseActivity() {
         return view
     }
 
+    /** The written page: the same page of the mushaf, set in the app's own script font. */
     private fun writtenPage(page: Int): View {
-        val range = QuranPages.rangeOf(this, page) ?: return artworkPage(page)
-        val view = TextView(this)
+        val view = com.gprayer.app.ui.views.WrittenPageView(this)
         view.layoutParams = FrameLayout.LayoutParams(
             ViewGroup.LayoutParams.MATCH_PARENT,
             ViewGroup.LayoutParams.MATCH_PARENT
         )
         view.tag = "text_$page"
-        view.background = getDrawable(if (palette.night) R.drawable.page_paper_dark else R.drawable.page_paper)
-        view.setPadding(dp(14f), dp(14f), dp(14f), dp(14f))
-        view.setTextColor(if (palette.night) 0xFFF1E6CE.toInt() else 0xFF2B2118.toInt())
-        view.typeface = Fonts.script(this)
-        view.setTextSize(TypedValue.COMPLEX_UNIT_SP, textSizeSp)
-        view.setLineSpacing(0f, 1.85f)
-        view.textDirection = View.TEXT_DIRECTION_RTL
-        view.gravity = Gravity.START
-        view.justificationMode = Layout.JUSTIFICATION_MODE_INTER_WORD
-        view.breakStrategy = Layout.BREAK_STRATEGY_SIMPLE
-        view.hyphenationFrequency = Layout.HYPHENATION_FREQUENCY_NONE
-        view.text = buildPageLines(range.first, range.second)
-        view.post { fitWrittenPage(view) }
-        view.setOnTouchListener(writtenTouch(view))
+        view.setPage(this, page, palette)
+        view.onPageTap = { setChrome(!chromeVisible) }
+        view.onPageDoubleTap = { markCurrentPage() }
+        view.onAyahClick = { s, a -> openVerse(s, a) }
         return view
-    }
-
-    /** The written page fills its sheet: the largest size at which the page still fits. */
-    private fun fitWrittenPage(view: TextView) {
-        val width = view.width - view.paddingLeft - view.paddingRight
-        val height = view.height - view.paddingTop - view.paddingBottom
-        val text = view.text ?: return
-        if (width <= 0 || height <= 0 || text.isEmpty()) return
-        val paint = TextPaint(view.paint)
-        val scaled = resources.displayMetrics.scaledDensity
-        var low = 9f
-        var high = 34f
-        var best = low
-        repeat(9) {
-            val mid = (low + high) / 2f
-            paint.textSize = mid * scaled
-            val layout = StaticLayout.Builder.obtain(text, 0, text.length, paint, width)
-                .setLineSpacing(0f, 1.85f)
-                .setBreakStrategy(Layout.BREAK_STRATEGY_SIMPLE)
-                .setHyphenationFrequency(Layout.HYPHENATION_FREQUENCY_NONE)
-                .setJustificationMode(Layout.JUSTIFICATION_MODE_INTER_WORD)
-                .build()
-            if (layout.height <= height) {
-                best = mid
-                low = mid
-            } else {
-                high = mid
-            }
-        }
-        view.setTextSize(TypedValue.COMPLEX_UNIT_SP, best)
-    }
-
-    /**
-     * The page flows as one justified paragraph: the TextView does the line breaking with
-     * the very paint it draws with, so no line can overflow and re-wrap.
-     */
-    private fun buildPageLines(start: Pair<Int, Int>, end: Pair<Int, Int>): SpannableStringBuilder {
-        val builder = SpannableStringBuilder()
-        var first = true
-        var s = start.first
-        var from = start.second
-        while (s <= end.first) {
-            val verses = try {
-                QuranDisplay.surah(this, s)
-            } catch (e: Exception) {
-                emptyList()
-            }
-            if (verses.isEmpty()) break
-            val last = if (s == end.first) end.second.coerceAtMost(verses.size) else verses.size
-            if (from <= last) {
-                for (n in from..last) {
-                    val text = QuranDisplay.stripBasmala(this, s, n, verses[n - 1])
-                    if (!first) builder.append(" ")
-                    first = false
-                    val fromIndex = builder.length
-                    builder.append(text)
-                    val toIndex = builder.length
-                    builder.setSpan(AyahClick(s, n), fromIndex, toIndex, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
-                    if (highlightAyah > 0 && n == highlightAyah && s == surah) {
-                        builder.setSpan(
-                            BackgroundColorSpan(0x33C8A96B),
-                            fromIndex, toIndex, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE
-                        )
-                    }
-                    builder.append(" ")
-                    val markStart = builder.length
-                    builder.append("\u200F\u06DD").append(Digits.of(n))
-                    builder.setSpan(AyahClick(s, n), markStart, builder.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
-                }
-            }
-            s++
-            from = 1
-        }
-        return builder
-    }
-
-    /** On a written page a tap opens the verse under the finger; a tap on the margin asks
-     *  for the strips. Nothing is consumed, so the page still scrolls. */
-    private var downX = 0f
-    private var downY = 0f
-    private var downAt = 0L
-
-    private fun writtenTouch(view: TextView): View.OnTouchListener {
-        val detector = android.view.GestureDetector(this, object : android.view.GestureDetector.SimpleOnGestureListener() {
-            override fun onSingleTapConfirmed(e: MotionEvent): Boolean {
-                val span = ayahAt(view, e.x, e.y)
-                if (span != null) openVerse(span.surah, span.number) else setChrome(!chromeVisible)
-                return true
-            }
-
-            override fun onDoubleTap(e: MotionEvent): Boolean {
-                markCurrentPage()
-                return true
-            }
-        })
-        return View.OnTouchListener { _, event ->
-            // The page never consumes a drag, so scrolling and the pager still work.
-            detector.onTouchEvent(event)
-            false
-        }
     }
 
     /** Marks the page on screen, and says so. One button, one meaning. */
@@ -572,28 +415,6 @@ class QuranReaderActivity : BaseActivity() {
         Prefs.continueSurah = surah
         Prefs.continueTime = System.currentTimeMillis()
         Toast.makeText(this, R.string.bookmark_saved, Toast.LENGTH_SHORT).show()
-    }
-
-    /** The verse under a point on a written page, from the layout's own line and offset. */
-    private fun ayahAt(view: TextView, x: Float, y: Float): AyahClick? {
-        val layout = view.layout ?: return null
-        if (layout.lineCount == 0) return null
-        val line = layout.getLineForVertical(y.toInt().coerceIn(0, (view.height - 1).coerceAtLeast(0)))
-        val length = view.text?.length ?: return null
-        val offset = layout.getOffsetForHorizontal(line, x).coerceIn(0, (length - 1).coerceAtLeast(0))
-        val text = view.text as? Spanned ?: return null
-        return text.getSpans(offset, offset, AyahClick::class.java).firstOrNull()
-    }
-
-    private inner class AyahClick(val surah: Int, val number: Int) : android.text.style.ClickableSpan() {
-        override fun onClick(widget: View) {
-            openVerse(surah, number)
-        }
-
-        override fun updateDrawState(ds: android.text.TextPaint) {
-            ds.color = readingText.currentTextColor
-            ds.isUnderlineText = false
-        }
     }
 
     /** A verse, wherever it was tapped: remember it, then show its commentary. */
@@ -705,153 +526,6 @@ class QuranReaderActivity : BaseActivity() {
         Prefs.continueSurah = surah
         Prefs.continueTime = System.currentTimeMillis()
         Toast.makeText(this, R.string.bookmark_saved, Toast.LENGTH_SHORT).show()
-    }
-
-    /** Quick size control for the written page, bound to the same value as Settings. */
-    private var popupValue: TextView? = null
-    private var popupBar: android.widget.ProgressBar? = null
-
-    private fun showFontPopover(anchor: View) {
-        val density = resources.displayMetrics.density
-        val panel = LinearLayout(this).apply {
-            orientation = LinearLayout.VERTICAL
-            setPadding((14 * density).toInt(), (10 * density).toInt(), (14 * density).toInt(), (10 * density).toInt())
-            setBackgroundColor(palette.card)
-        }
-        val row = LinearLayout(this).apply {
-            orientation = LinearLayout.HORIZONTAL
-            gravity = Gravity.CENTER_VERTICAL
-        }
-        val minus = TextView(this).apply {
-            text = "−"; textSize = 22f; gravity = Gravity.CENTER
-            setTextColor(palette.muted)
-            setOnClickListener { stepFont(-1f) }
-        }
-        val value = TextView(this).apply {
-            text = textSizeSp.toInt().toString(); textSize = 17f
-            gravity = Gravity.CENTER; setTextColor(palette.text)
-        }
-        val plus = TextView(this).apply {
-            text = "+"; textSize = 22f; gravity = Gravity.CENTER
-            setTextColor(palette.muted)
-            setOnClickListener { stepFont(1f) }
-        }
-        val tap = (48 * density).toInt()
-        listOf(minus, plus).forEach { it.layoutParams = LinearLayout.LayoutParams(tap, tap) }
-        value.layoutParams = LinearLayout.LayoutParams((56 * density).toInt(), tap)
-        row.addView(plus)
-        row.addView(value)
-        row.addView(minus)
-        val bar = android.widget.ProgressBar(this, null, android.R.attr.progressBarStyleHorizontal).apply {
-            max = 28; progress = (textSizeSp - 10f).toInt().coerceIn(0, 28)
-        }
-        panel.addView(row)
-        panel.addView(bar, LinearLayout.LayoutParams(
-            LinearLayout.LayoutParams.MATCH_PARENT, (4 * density).toInt()))
-        val popup = android.widget.PopupWindow(
-            panel,
-            (170 * density).toInt(),
-            ViewGroup.LayoutParams.WRAP_CONTENT,
-            true
-        ).apply {
-            setBackgroundDrawable(panelBackground())
-            elevation = 12 * density
-        }
-        popup.showAsDropDown(anchor, 0, (4 * density).toInt())
-        popupValue = value
-        popupBar = bar
-    }
-
-    /** One step: apply, save, and re-set the pages so every page keeps its own fit. */
-    private fun stepFont(delta: Float) {
-        textSizeSp = (textSizeSp + delta).coerceIn(10f, 38f)
-        Prefs.quranFontSize = textSizeSp
-        popupValue?.text = textSizeSp.toInt().toString()
-        popupBar?.progress = (textSizeSp - 10f).toInt().coerceIn(0, 28)
-        if (!pageMode) {
-            renderContinuous()
-        } else if (!Prefs.mushafImages) {
-            pager.adapter = PagesAdapter()
-        }
-    }
-
-    /** The whole surah as one justified block, verses running on, numbers inside the text. */
-    private fun renderContinuous() {
-        val builder = SpannableStringBuilder()
-        val meta = getString(if (QuranMeta.meccan[surah - 1]) R.string.meccan else R.string.medinan) +
-            " · " + getString(R.string.verses_count, QuranMeta.ayahCounts[surah - 1])
-        val metaStart = builder.length
-        builder.append(meta)
-        builder.setSpan(
-            android.text.style.ForegroundColorSpan(palette.muted),
-            metaStart, builder.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE
-        )
-        builder.setSpan(
-            android.text.style.AbsoluteSizeSpan((textSizeSp * 0.62f).toInt(), true),
-            metaStart, builder.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE
-        )
-        builder.setSpan(
-            android.text.style.AlignmentSpan.Standard(Layout.Alignment.ALIGN_CENTER),
-            metaStart, builder.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE
-        )
-        builder.append("\n")
-        if (surah != 1 && surah != 9) {
-            val basmalaStart = builder.length
-            builder.append("بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ")
-            builder.setSpan(
-                android.text.style.ForegroundColorSpan(palette.gold),
-                basmalaStart, builder.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE
-            )
-            builder.setSpan(
-                android.text.style.AlignmentSpan.Standard(Layout.Alignment.ALIGN_CENTER),
-                basmalaStart, builder.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE
-            )
-            builder.append("\n")
-        }
-        for ((index, raw) in ayahs.withIndex()) {
-            val number = index + 1
-            val text = QuranDisplay.stripBasmala(this, surah, number, raw)
-            val start = builder.length
-            builder.append(text)
-            builder.setSpan(AyahClick(surah, number), start, builder.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
-            builder.append("\u200F").append("\u06DD").append(Digits.of(number)).append("\u00A0\u00A0")
-        }
-        readingText.text = builder
-        readingText.textSize = textSizeSp
-        readingText.setLineSpacing(dp(8f).toFloat(), 1.5f)
-        installContinuousTouch()
-    }
-
-    private var pressDownAt = 0L
-    private var pressX = 0f
-    private var pressY = 0f
-
-    /** A tap opens the verse under the finger; nothing is consumed, so the page scrolls. */
-    private fun installContinuousTouch() {
-        readingText.movementMethod = null
-        readingText.setOnTouchListener { _, event ->
-            when (event.actionMasked) {
-                MotionEvent.ACTION_DOWN -> {
-                    pressDownAt = System.currentTimeMillis()
-                    pressX = event.x
-                    pressY = event.y
-                }
-                MotionEvent.ACTION_UP -> {
-                    val quick = System.currentTimeMillis() - pressDownAt < 450L
-                    val still = kotlin.math.abs(event.x - pressX) <= dp(16f) &&
-                        kotlin.math.abs(event.y - pressY) <= dp(16f)
-                    if (quick && still) {
-                        val span = ayahAt(readingText, event.x, event.y)
-                        if (span != null) {
-                            openVerse(span.surah, span.number)
-                        } else {
-                            setChrome(!chromeVisible)
-                        }
-                    }
-                }
-            }
-            false
-        }
     }
 
     override fun onDestroy() {

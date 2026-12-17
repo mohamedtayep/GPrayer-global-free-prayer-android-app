@@ -39,6 +39,17 @@ class ReaderModeTest {
         FileOutputStream("/tmp/shot-$name.png").use { bitmap.compress(Bitmap.CompressFormat.PNG, 100, it) }
     }
 
+    private fun tagged(root: View, prefix: String): View? {
+        if (root.tag is String && (root.tag as String).startsWith(prefix)) return root
+        if (root is ViewGroup) {
+            for (i in 0 until root.childCount) {
+                val found = tagged(root.getChildAt(i), prefix)
+                if (found != null) return found
+            }
+        }
+        return null
+    }
+
     private fun texts(view: View): List<String> {
         val out = ArrayList<String>()
         if (view is TextView) out.add(view.text?.toString().orEmpty())
@@ -66,11 +77,9 @@ class ReaderModeTest {
         shadowOf(Looper.getMainLooper()).idle()
         assertEquals(false, Prefs.mushafImages)
         assertEquals("صور", mode.text.toString())
-        val written = reader.findViewById<TextView>(R.id.readingText)
-        val scroll = reader.findViewById<View>(R.id.readingScroll)
-        assertTrue("text mode did not switch the view", scroll.visibility == View.VISIBLE)
-        assertTrue("the written page holds no text at all", written.text != null)
         shot(reader.window.decorView, "reader-text")
+        assertTrue("text mode did not switch the page", tagged(reader.window.decorView, "text_") != null)
+        assertTrue("the artwork is still on screen", tagged(reader.window.decorView, "page_") == null)
     }
 
     @Test

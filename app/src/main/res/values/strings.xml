@@ -471,6 +471,7 @@
     <string name="reader_status">سورة %1$s | آية %2$s</string>
     <string name="reader_status_page">سورة %1$s | صفحة %2$s</string>
     <string name="reader_action_mark">علامة</string>
+    <string name="surah_band">سُورَةُ %1$s</string>
     <string name="reader_action_copy">نسخ</string>
     <string name="reader_action_share">مشاركة</string>
     <string name="reader_menu">الفهرس</string>
