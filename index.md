@@ -2,26 +2,65 @@
 title: GPrayer :global free prayer android app
 ---
 
+<style>
+.hero-wrap { text-align: center; margin: 26px 0 10px; }
+a.hero {
+  display: inline-block; background: #0b6b3a; color: #ffffff !important;
+  font-size: 22px; font-weight: 700; padding: 18px 34px; border-radius: 14px;
+  text-decoration: none !important; box-shadow: 0 4px 14px rgba(0,0,0,.18); line-height: 1.45;
+}
+a.hero:hover { background: #095a31; }
+.hero-sub { text-align: center; font-size: 15px; color: #444; margin: 10px 0 4px; }
+.hero-stable { text-align: center; font-size: 13px; color: #666; margin: 0 0 26px; word-break: break-all; }
+.gallery { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin: 18px 0 8px; }
+.gallery img { width: 100%; height: auto; border-radius: 10px; border: 1px solid #dddddd; }
+@media (max-width: 640px) {
+  .gallery { grid-template-columns: repeat(2, 1fr); gap: 8px; }
+  a.hero { font-size: 19px; padding: 16px 22px; width: 86%; box-sizing: border-box; }
+}
+</style>
+
 # GPrayer :global free prayer android app
 
 مواقيت الصلاة والقرآن والأذكار — أوفلاين على أندرويد ٨+.
 Prayer times, Quran and adhkar — offline, Android 8+.
 
-- [سياسة الخصوصية · Privacy policy](privacy.md)
-- [الدعم · Support](support.html)
-- [المشروع على GitHub](https://github.com/mohamedtayep/GPrayer-global-free-prayer-android-app)
-- [أحدث إصدار](https://github.com/mohamedtayep/GPrayer-global-free-prayer-android-app/releases)
+<div class="hero-wrap">
+  <a class="hero" href="download/GPrayer-latest.apk">⬇︎ تحميل آخر إصدار<br><span style="font-size:15px;font-weight:400">Download the latest APK</span></a>
+</div>
+
+<p class="hero-sub" id="dl-meta">آخر إصدار</p>
+<p class="hero-stable">لينك ثابت لا يتغير مع التحديثات · permanent download link:<br>
+<a href="download/GPrayer-latest.apk">mohamedtayep.github.io/GPrayer-global-free-prayer-android-app/download/GPrayer-latest.apk</a></p>
+
+## صور من التطبيق · Screenshots
+
+<div class="gallery">
+  <img src="screenshots/01_prayer.png" alt="مواقيت الصلاة">
+  <img src="screenshots/02_mushaf.png" alt="المصحف">
+  <img src="screenshots/03_tools.png" alt="المكتبة">
+  <img src="screenshots/04_qibla.png" alt="القبلة">
+  <img src="screenshots/05_month.png" alt="التقويم">
+  <img src="screenshots/06_settings.png" alt="الإعدادات">
+  <img src="screenshots/07_zakat.png" alt="الزكاة">
+  <img src="screenshots/08_topics.png" alt="المواضيع">
+</div>
 
 ## التحميل · Download
 
-[<span id="dl-label">نزّل آخر نسخة · Download the latest version</span>](download/GPrayer-1.0.17.apk)
-<p id="dl-meta"></p>
+- [أحدث إصدار — لينك ثابت · Latest (permanent link)](download/GPrayer-latest.apk)
+- [نسخة مرقّمة 1.0.25 · Versioned file](download/GPrayer-1.0.25.apk)
+- [بيانات آخر إصدار · version.json](version.json)
+
+- [سياسة الخصوصية · Privacy policy](privacy.md)
+- [الدعم · Support](support.html)
+- [المشروع على GitHub](https://github.com/mohamedtayep/GPrayer-global-free-prayer-android-app)
+- [كل الإصدارات](https://github.com/mohamedtayep/GPrayer-global-free-prayer-android-app/releases)
 
 <script>
 fetch('version.json', {cache: 'no-store'}).then(function (r) { return r.json(); }).then(function (v) {
-  var a = document.getElementById('dl-label').parentNode;
-  a.href = v.downloadUrl;
   document.getElementById('dl-meta').textContent =
-    v.versionName + ' (vc' + v.versionCode + ')' + (v.size ? ' · ' + (Math.round(v.size / 104857.6) / 10) + ' MB' : '');
+    'آخر إصدار: ' + v.versionName + ' (vc' + v.versionCode + ')' +
+    (v.size ? ' · ' + (Math.round(v.size / 104857.6) / 10) + ' MB' : '');
 }).catch(function () {});
 </script>

@@ -1,5 +1,21 @@
 # GPrayer
 
+**تحميل آخر إصدار · Download the latest APK (لينك ثابت لا يتغير):**
+https://mohamedtayep.github.io/GPrayer-global-free-prayer-android-app/download/GPrayer-latest.apk
+
+## صور من التطبيق
+
+<p align="center">
+  <img src="screenshots/01_prayer.png" width="165" alt="مواقيت الصلاة">
+  <img src="screenshots/02_mushaf.png" width="165" alt="المصحف">
+  <img src="screenshots/03_tools.png" width="165" alt="المكتبة">
+  <img src="screenshots/04_qibla.png" width="165" alt="القبلة">
+  <img src="screenshots/05_month.png" width="165" alt="التقويم">
+  <img src="screenshots/06_settings.png" width="165" alt="الإعدادات">
+  <img src="screenshots/07_zakat.png" width="165" alt="الزكاة">
+  <img src="screenshots/08_topics.png" width="165" alt="المواضيع">
+</p>
+
 تطبيق أندرويد لمواقيت الصلاة مع ويدجت، وقراءة القرآن، والسنن والصلوات. يعمل بالكامل بدون إنترنت بعد أول إعداد.
 لا حساب، لا تسجيل دخول، لا جمع بيانات، ولا مكتبة مدفوعة.
 
