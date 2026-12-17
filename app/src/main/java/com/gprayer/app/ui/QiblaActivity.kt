@@ -1,0 +1,80 @@
+package com.gprayer.app.ui
+
+import android.os.Bundle
+import android.widget.ImageButton
+import android.widget.TextView
+import com.batoulapps.adhan.Coordinates
+import com.batoulapps.adhan.Qibla
+import com.gprayer.app.R
+import com.gprayer.app.core.Fonts
+import com.gprayer.app.core.Palette
+import com.gprayer.app.core.Prefs
+import com.gprayer.app.ui.views.QiblaCompassView
+import kotlin.math.roundToInt
+
+class QiblaActivity : BaseActivity() {
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        setContentView(R.layout.activity_qibla)
+        val palette = Palette.of(this)
+        applyPaletteToStatusBar()
+
+        findViewById<ImageButton>(R.id.btnBack).apply {
+            setColorFilter(palette.text)
+            setOnClickListener { finish() }
+        }
+        val title = findViewById<TextView>(R.id.screenTitle)
+        Fonts.headline(title, this)
+
+        val compass = findViewById<QiblaCompassView>(R.id.compass)
+        val bearingText = findViewById<TextView>(R.id.bearingText)
+        val hint = findViewById<TextView>(R.id.hintText)
+        val accuracyText = findViewById<TextView>(R.id.accuracyText)
+        Fonts.headline(bearingText, this)
+        Fonts.body(hint, this)
+        Fonts.body(accuracyText, this)
+
+        val qibla = Qibla(Coordinates(Prefs.lat, Prefs.lon))
+        val bearing = qibla.direction.toFloat()
+        compass.qiblaBearing = bearing
+        bearingText.text = getString(
+            R.string.qibla_from_north,
+            String.format(java.util.Locale.US, "%d", bearing.roundToInt())
+        )
+
+        if (!compass.sensorAvailable) {
+            hint.text = getString(R.string.qibla_no_sensor)
+        }
+
+        accuracyText.visibility = if (compass.accuracy < 0) TextView.GONE else TextView.VISIBLE
+        compass.onAccuracy = { level ->
+            accuracyText.visibility = TextView.VISIBLE
+            val label = when {
+                level >= 3 -> getString(R.string.accuracy_high)
+                level == 2 -> getString(R.string.accuracy_medium)
+                level == 1 -> getString(R.string.accuracy_low)
+                else -> getString(R.string.accuracy_unreliable)
+            }
+            accuracyText.text = getString(R.string.qibla_accuracy, label)
+            accuracyText.setTextColor(
+                when {
+                    level >= 3 -> palette.accent
+                    level == 2 -> palette.gold
+                    else -> palette.gold
+                }
+            )
+            if (level <= 1) {
+                hint.text = getString(R.string.qibla_calibrate)
+            }
+        }
+
+        compass.onAligned = { aligned ->
+            if (aligned) {
+                hint.text = getString(R.string.qibla_aligned)
+            } else if (compass.sensorAvailable) {
+                hint.text = getString(R.string.qibla_hint)
+            }
+        }
+    }
+}

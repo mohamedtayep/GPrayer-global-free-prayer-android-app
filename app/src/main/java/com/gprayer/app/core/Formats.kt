@@ -1,0 +1,90 @@
+package com.gprayer.app.core
+
+import android.content.Context
+import com.gprayer.app.R
+import java.time.Duration
+import java.time.LocalDate
+import java.time.ZonedDateTime
+import java.time.format.DateTimeFormatter
+import java.util.Locale
+
+object Formats {
+
+    /** The version the app shows: V001, V002 … while the manifest keeps 1.3.0 / code 7. */
+    fun publicVersion(versionCode: Long): String = "V" + String.format(java.util.Locale.US, "%03d", versionCode)
+
+    private val timeCache = HashMap<String, DateTimeFormatter>()
+
+    private fun timeFormatter(locale: Locale): DateTimeFormatter =
+        timeCache.getOrPut(locale.toLanguageTag()) {
+            DateTimeFormatter.ofPattern("h:mm a", locale)
+        }
+
+    /** 5:12 ص / 5:12 AM */
+    fun time(time: ZonedDateTime, context: Context): String =
+        timeFormatter(LocaleHelper.numberLocale(context)).format(time)
+
+    /** Clock digits and the AM/PM marker, kept apart so the marker can be set smaller. */
+    fun timeParts(context: Context, time: ZonedDateTime): Pair<String, String> {
+        val locale = LocaleHelper.numberLocale(context)
+        val digits = DateTimeFormatter.ofPattern("h:mm", locale).format(time)
+        val suffix = DateTimeFormatter.ofPattern("a", locale).format(time)
+        return digits to suffix
+    }
+
+    /** A clock hour in the app's own style: 9:00 م / 9:00 PM. */
+    fun clockHour(context: Context, hour: Int): String {
+        val locale = LocaleHelper.numberLocale(context)
+        val time = java.time.LocalTime.of(hour.coerceIn(0, 23), 0)
+        return DateTimeFormatter.ofPattern("h:mm a", locale).format(time)
+    }
+
+    /** A short countdown such as 2:14:05 or 9:30. */
+    fun countdown(duration: Duration): String {
+        val total = duration.seconds.coerceAtLeast(0)
+        val hours = total / 3600
+        val minutes = (total % 3600) / 60
+        val seconds = total % 60
+        return if (hours > 0) {
+            String.format(Locale.US, "%d:%02d:%02d", hours, minutes, seconds)
+        } else {
+            String.format(Locale.US, "%d:%02d", minutes, seconds)
+        }
+    }
+
+    fun hijri(context: Context, date: LocalDate, offsetDays: Int): String {
+        val shifted = date.plusDays(offsetDays.toLong())
+        val (year, month, day) = HijriTable.toHijri(shifted)
+        val months = context.resources.getStringArray(R.array.hijri_months)
+        val monthName = months.getOrElse(month - 1) { "" }
+        return "$day $monthName $year"
+    }
+
+    /** "ديسمبر 2026" — the month screen title and the header of a shared table. */
+    fun monthTitle(context: Context, month: java.time.YearMonth): String {
+        val months = context.resources.getStringArray(R.array.gregorian_months)
+        val name = months.getOrElse(month.monthValue - 1) { "" }
+        return "$name ${month.year}"
+    }
+
+    fun gregorian(context: Context, date: LocalDate): String {
+        val months = context.resources.getStringArray(R.array.gregorian_months)
+        val weekdays = context.resources.getStringArray(R.array.weekdays_short)
+        val monthName = months.getOrElse(date.monthValue - 1) { "" }
+        val weekday = weekdays.getOrElse(date.dayOfWeek.value % 7) { "" }
+        return "$weekday ${date.dayOfMonth} $monthName ${date.year}"
+    }
+
+    fun gregorianShort(context: Context, date: LocalDate): String {
+        val months = context.resources.getStringArray(R.array.gregorian_months)
+        val monthName = months.getOrElse(date.monthValue - 1) { "" }
+        return "${date.dayOfMonth} $monthName"
+    }
+
+    fun hijriDay(date: LocalDate, offsetDays: Int): Int {
+        val shifted = date.plusDays(offsetDays.toLong())
+        return HijriTable.toHijri(shifted).third
+    }
+
+    fun weekdayIndex(date: LocalDate): Int = date.dayOfWeek.value % 7
+}

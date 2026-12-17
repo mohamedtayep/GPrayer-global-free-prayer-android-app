@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Night palette: deep teal-black with sand gold -->
+    <color name="night_900">#071A20</color>
+    <color name="night_800">#0C242C</color>
+    <color name="teal_500">#1F6F7A</color>
+    <color name="teal_300">#5CA3AC</color>
+    <color name="gold_500">#C9A356</color>
+    <color name="gold_400">#E0BC77</color>
+    <color name="sand_100">#F6EFE1</color>
+    <color name="muted_night">#8AA5AC</color>
+    <color name="divider_night">#1C3A44</color>
+    <color name="highlight_night">#132F39</color>
+
+    <!-- Day palette: warm paper with deep teal -->
+    <color name="paper_100">#FAF5EA</color>
+    <color name="paper_200">#FFFFFF</color>
+    <color name="ink_900">#0F262C</color>
+    <color name="muted_day">#5F7A80</color>
+    <color name="divider_day">#E3DAC6</color>
+    <color name="highlight_day">#F1E7D2</color>
+    <color name="gold_deep">#A8813C</color>
+
+    <!-- Royal palette: navy and gold, the traditional mushaf look -->
+
+
+    <color name="kaaba_900">#0B0B0D</color>
+
+</resources>

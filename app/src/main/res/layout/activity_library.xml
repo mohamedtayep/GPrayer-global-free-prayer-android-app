@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:background="?attr/mwBg">
+
+    <TextView
+        android:id="@+id/screenTitle"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:paddingStart="20dp"
+        android:paddingEnd="20dp"
+        android:paddingTop="16dp"
+        android:paddingBottom="2dp"
+        style="@style/MwText.Display"
+        android:textSize="26sp"
+        android:textColor="?attr/mwGold"
+        android:text="@string/library_title" />
+
+    <TextView
+        android:id="@+id/screenSub"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:paddingStart="20dp"
+        android:paddingEnd="20dp"
+        android:paddingBottom="8dp"
+        style="@style/MwText.Body"
+        android:textSize="12.5sp"
+        android:textColor="?attr/mwTextMuted" />
+
+    <TextView
+        android:id="@+id/listHint"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:paddingStart="20dp"
+        android:paddingEnd="20dp"
+        android:paddingBottom="6dp"
+        style="@style/MwText.Body"
+        android:textSize="12sp"
+        android:textColor="?attr/mwTextMuted" />
+
+    <ListView
+        android:id="@+id/libraryList"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:divider="@null"
+        android:dividerHeight="0dp"
+        android:scrollbars="none"
+        android:clipToPadding="false"
+        android:paddingBottom="16dp" />
+
+    <include layout="@layout/view_bottom_nav" />
+</LinearLayout>

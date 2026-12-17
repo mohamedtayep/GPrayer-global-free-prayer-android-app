@@ -1,0 +1,198 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="?attr/mwBg">
+
+    <!-- The printed mushaf: one page per screen, turned by a horizontal drag. -->
+    <androidx.viewpager2.widget.ViewPager2
+        android:id="@+id/pagePager"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:visibility="gone" />
+
+    <!-- The written page: the same verses, re-set in the app's own script font. -->
+    <ScrollView
+        android:id="@+id/readingScroll"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:scrollbars="none"
+        android:clipToPadding="false"
+        android:visibility="gone">
+
+        <TextView
+            android:id="@+id/readingText"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:paddingStart="18dp"
+            android:paddingEnd="18dp"
+            android:paddingTop="10dp"
+            android:paddingBottom="96dp"
+            android:lineSpacingMultiplier="1.6"
+            android:textDirection="rtl"
+            android:textAlignment="viewStart"
+            android:textColor="?attr/mwText"
+            android:textSize="22sp" />
+    </ScrollView>
+
+    <ListView
+        android:id="@+id/ayahList"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:scrollbars="none"
+        android:divider="@android:color/transparent"
+        android:dividerHeight="0dp"
+        android:clipToPadding="false"
+        android:visibility="gone" />
+
+    <!-- Top chrome: the index, where you are, the text size, artwork or written page. -->
+    <LinearLayout
+        android:id="@+id/readerTopBar"
+        android:layout_width="match_parent"
+        android:layout_height="46dp"
+        android:layout_gravity="top"
+        android:orientation="horizontal"
+        android:gravity="center_vertical"
+        android:paddingStart="4dp"
+        android:paddingEnd="4dp"
+        android:background="?attr/mwCard"
+        android:visibility="gone">
+
+        <ImageButton
+            android:id="@+id/btnMenu"
+            android:layout_width="42dp"
+            android:layout_height="42dp"
+            android:padding="10dp"
+            android:src="@drawable/ic_list"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:contentDescription="@string/reader_menu" />
+
+        <TextView
+            android:id="@+id/readerStatus"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:maxLines="1"
+            android:ellipsize="end"
+            android:gravity="center"
+            android:textSize="13sp"
+            android:textColor="?attr/mwGold"
+            style="@style/MwText.Display" />
+
+        <TextView
+            android:id="@+id/btnFontSize"
+            android:layout_width="36dp"
+            android:layout_height="42dp"
+            android:gravity="center"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:text="أ"
+            android:textStyle="bold"
+            android:textSize="17sp"
+            android:textColor="?attr/mwGold"
+            android:contentDescription="@string/quran_font_size" />
+
+        <ImageButton
+            android:id="@+id/btnMode"
+            android:layout_width="40dp"
+            android:layout_height="42dp"
+            android:padding="10dp"
+            android:src="@drawable/ic_mode_toggle"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:contentDescription="@string/quran_mode_toggle" />
+    </LinearLayout>
+
+    <!-- Bottom chrome: the four verse actions, the reciter, and play. -->
+    <LinearLayout
+        android:id="@+id/readerBottomBar"
+        android:layout_width="match_parent"
+        android:layout_height="50dp"
+        android:layout_gravity="bottom"
+        android:orientation="horizontal"
+        android:gravity="center_vertical"
+        android:paddingStart="8dp"
+        android:paddingEnd="4dp"
+        android:background="?attr/mwCard"
+        android:visibility="gone">
+
+        <TextView
+            android:id="@+id/actMark"
+            android:layout_width="wrap_content"
+            android:layout_height="match_parent"
+            android:gravity="center"
+            android:paddingStart="10dp"
+            android:paddingEnd="10dp"
+            android:background="?attr/selectableItemBackground"
+            android:text="@string/reader_action_mark"
+            android:textSize="13sp"
+            android:textColor="?attr/mwGold" />
+
+        <TextView
+            android:id="@+id/actTafsir"
+            android:layout_width="wrap_content"
+            android:layout_height="match_parent"
+            android:gravity="center"
+            android:paddingStart="10dp"
+            android:paddingEnd="10dp"
+            android:background="?attr/selectableItemBackground"
+            android:text="@string/reader_action_tafsir"
+            android:textSize="13sp"
+            android:textColor="?attr/mwText" />
+
+        <TextView
+            android:id="@+id/actCopy"
+            android:layout_width="wrap_content"
+            android:layout_height="match_parent"
+            android:gravity="center"
+            android:paddingStart="10dp"
+            android:paddingEnd="10dp"
+            android:background="?attr/selectableItemBackground"
+            android:text="@string/reader_action_copy"
+            android:textSize="13sp"
+            android:textColor="?attr/mwText" />
+
+        <TextView
+            android:id="@+id/actShare"
+            android:layout_width="wrap_content"
+            android:layout_height="match_parent"
+            android:gravity="center"
+            android:paddingStart="10dp"
+            android:paddingEnd="10dp"
+            android:background="?attr/selectableItemBackground"
+            android:text="@string/reader_action_share"
+            android:textSize="13sp"
+            android:textColor="?attr/mwText" />
+
+        <TextView
+            android:id="@+id/actContinue"
+            android:layout_width="wrap_content"
+            android:layout_height="match_parent"
+            android:gravity="center"
+            android:paddingStart="10dp"
+            android:paddingEnd="10dp"
+            android:background="?attr/selectableItemBackground"
+            android:text="@string/continue_from_here"
+            android:textSize="13sp"
+            android:textColor="?attr/mwText" />
+
+        <TextView
+            android:id="@+id/actMarks"
+            android:layout_width="wrap_content"
+            android:layout_height="match_parent"
+            android:gravity="center"
+            android:paddingStart="10dp"
+            android:paddingEnd="10dp"
+            android:background="?attr/selectableItemBackground"
+            android:text="@string/bookmarks_title"
+            android:textSize="13sp"
+            android:textColor="?attr/mwText" />
+
+
+    </LinearLayout>
+
+    <include
+        layout="@layout/view_pill_nav"
+        android:layout_width="wrap_content"
+        android:layout_height="52dp"
+        android:layout_gravity="bottom|center_horizontal"
+        android:layout_marginBottom="16dp" />
+</FrameLayout>

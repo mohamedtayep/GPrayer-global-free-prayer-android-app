@@ -1,0 +1,150 @@
+package com.gprayer.app.ui
+
+import android.content.Intent
+import android.os.Bundle
+import android.view.Gravity
+import android.widget.ImageButton
+import android.widget.LinearLayout
+import android.widget.TextView
+import com.gprayer.app.R
+import com.gprayer.app.core.DayTimes
+import com.gprayer.app.core.Fonts
+import com.gprayer.app.core.Formats
+import com.gprayer.app.core.Palette
+import com.gprayer.app.core.Prayer
+import com.gprayer.app.core.Prefs
+import com.gprayer.app.core.TimesRepository
+import java.time.LocalDate
+import java.time.YearMonth
+
+/** The whole stored year is browsable: every day of the month with its five times. */
+class MonthActivity : BaseActivity() {
+
+    private lateinit var palette: Palette
+    private lateinit var container: LinearLayout
+    private lateinit var headerRow: LinearLayout
+    private lateinit var title: TextView
+    private lateinit var yearLabel: TextView
+    private var month: YearMonth = YearMonth.now()
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        setContentView(R.layout.activity_month)
+        palette = Palette.of(this)
+        applyPaletteToStatusBar()
+
+        container = findViewById(R.id.monthContainer)
+        headerRow = findViewById(R.id.monthHeaderRow)
+        title = findViewById(R.id.monthTitle)
+        yearLabel = findViewById(R.id.monthYear)
+        Fonts.headline(title, this)
+        Fonts.body(yearLabel, this)
+
+        findViewById<ImageButton>(R.id.btnBack).apply {
+            setColorFilter(palette.text)
+            setOnClickListener { finish() }
+        }
+        findViewById<ImageButton>(R.id.btnPrev).apply {
+            setColorFilter(palette.text)
+            setOnClickListener { month = month.minusMonths(1); render() }
+        }
+        findViewById<ImageButton>(R.id.btnNext).apply {
+            setColorFilter(palette.text)
+            setOnClickListener { month = month.plusMonths(1); render() }
+        }
+        findViewById<ImageButton>(R.id.btnShare).apply {
+            setColorFilter(palette.text)
+            setOnClickListener { shareMonth() }
+        }
+        buildHeader()
+        render()
+    }
+
+    private fun dp(value: Float): Int = (value * resources.displayMetrics.density).toInt()
+
+    /** The whole month as plain text: readable in WhatsApp, notes or a message. */
+    private fun shareMonth() {
+        val builder = StringBuilder()
+        builder.append(Prefs.city.ifBlank { getString(R.string.city_unknown) })
+            .append(" — ")
+            .append(Formats.monthTitle(this, month))
+            .append('\n')
+        builder.append(getString(R.string.today_times)).append('\n')
+        for (day in 1..month.lengthOfMonth()) {
+            val date = month.atDay(day)
+            val times = TimesRepository.day(date)
+            builder.append(Formats.gregorian(this, date))
+            for (prayer in Prayer.all) {
+                builder.append("  ")
+                    .append(getString(prayer.labelRes))
+                    .append(' ')
+                    .append(Formats.time(times.at(prayer), this))
+            }
+            builder.append('\n')
+        }
+        val intent = Intent(Intent.ACTION_SEND).apply {
+            type = "text/plain"
+            putExtra(Intent.EXTRA_SUBJECT, Formats.monthTitle(this@MonthActivity, month))
+            putExtra(Intent.EXTRA_TEXT, builder.toString())
+        }
+        startActivity(Intent.createChooser(intent, getString(R.string.share_via)))
+    }
+
+    private fun buildHeader() {
+        headerRow.removeAllViews()
+        val labels = listOf(getString(R.string.col_day)) + Prayer.five.map { getString(it.labelRes) }
+        for ((index, label) in labels.withIndex()) {
+            val tv = TextView(this)
+            tv.text = label
+            tv.textSize = 11f
+            tv.gravity = if (index == 0) Gravity.START else Gravity.CENTER
+            tv.setTextColor(palette.muted)
+            Fonts.body(tv, this, true)
+            headerRow.addView(tv, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, if (index == 0) 0.9f else 1f))
+        }
+    }
+
+    private fun render() {
+        val months = resources.getStringArray(R.array.gregorian_months)
+        title.text = months[month.monthValue - 1]
+        yearLabel.text = String.format(java.util.Locale.US, "%d", month.year)
+        container.removeAllViews()
+
+        val yearDays = TimesRepository.year(this, month.year)
+        val today = LocalDate.now(Prefs.zone())
+        for (day in 1..month.lengthOfMonth()) {
+            val date = month.atDay(day)
+            val dayTimes = yearDays.firstOrNull { it.date == date } ?: continue
+            container.addView(buildRow(date, dayTimes, date == today))
+        }
+    }
+
+    private fun buildRow(date: LocalDate, times: DayTimes, isToday: Boolean): LinearLayout {
+        val row = LinearLayout(this)
+        row.orientation = LinearLayout.HORIZONTAL
+        row.setPadding(dp(8f), dp(9f), dp(8f), dp(9f))
+        if (isToday) row.setBackgroundResource(R.drawable.row_current_bg)
+
+        val dayLabel = TextView(this)
+        dayLabel.text = if (isToday) {
+            "${date.dayOfMonth} | ${Formats.hijriDay(date, Prefs.hijriOffset)}"
+        } else {
+            date.dayOfMonth.toString()
+        }
+        dayLabel.textSize = 12.5f
+        dayLabel.setTextColor(if (isToday) palette.gold else palette.text)
+        Fonts.body(dayLabel, this, isBold = isToday)
+        row.addView(dayLabel, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 0.9f))
+
+        for (prayer in Prayer.five) {
+            val tv = TextView(this)
+            tv.text = Formats.time(times.at(prayer), this)
+            tv.textSize = 12f
+            tv.gravity = Gravity.CENTER
+            tv.setTextColor(if (isToday) palette.text else palette.muted)
+            Fonts.body(tv, this)
+            row.addView(tv, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f))
+        }
+        return row
+    }
+}

@@ -1,0 +1,16 @@
+# GitHub Pages serves the repository root, because the app downloads
+# /mushaf/part0N.bin and /download/GPrayer-*.apk from this site.
+exclude:
+  - app
+  - dist
+  - fastlane
+  - store
+  - licenses
+  - gradle
+  - .github
+  - build.gradle
+  - settings.gradle
+  - gradle.properties
+  - gradlew
+  - gradlew.bat
+  - keystore.properties.example

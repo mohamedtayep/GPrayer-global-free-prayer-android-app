@@ -1,0 +1,93 @@
+package com.gprayer.app.notify
+
+import android.app.AlarmManager
+import android.app.NotificationManager
+import android.app.PendingIntent
+import android.content.BroadcastReceiver
+import android.content.Context
+import android.content.Intent
+import android.os.Build
+import com.gprayer.app.core.Prayer
+import com.gprayer.app.core.PrayerMode
+import com.gprayer.app.core.Prefs
+import com.gprayer.app.widget.PrayerWidgetProvider
+
+class PrayerAlarmReceiver : BroadcastReceiver() {
+
+    companion object {
+        const val ACTION_RESTORE_DND = "com.gprayer.app.action.RESTORE_DND"
+        private const val SILENT_MINUTES = 10L
+        private const val RESTORE_REQUEST = 7001
+    }
+
+    override fun onReceive(context: Context, intent: Intent) {
+        Prefs.init(context)
+        if (intent.action == ACTION_RESTORE_DND) {
+            restoreSound(context)
+            return
+        }
+        if (intent.action != PrayerAlarmScheduler.ACTION_PRAYER_ALARM) return
+
+        val prayer = Prayer.fromKey(intent.getStringExtra(PrayerAlarmScheduler.EXTRA_PRAYER)) ?: return
+        val atMillis = intent.getLongExtra(PrayerAlarmScheduler.EXTRA_TIME, System.currentTimeMillis())
+
+        if (intent.getBooleanExtra(PrayerAlarmScheduler.EXTRA_PRE, false)) {
+            if (Prefs.notificationsEnabled && Prefs.notifyFor(prayer) && Prefs.preAlertMinutes > 0) {
+                NotificationHelper.showPreAlert(context, prayer, atMillis, Prefs.preAlertMinutes)
+            }
+            PrayerAlarmScheduler.reschedule(context)
+            return
+        }
+
+        if (Prefs.notificationsEnabled && Prefs.notifyFor(prayer)) {
+            when (Prefs.prayerMode(prayer)) {
+                PrayerMode.ADHAN ->
+                    if (Prefs.adhanEnabled) AdhanService.start(context, prayer, atMillis)
+                    else NotificationHelper.showAlert(context, prayer, atMillis, silent = true)
+                PrayerMode.VIBRATE -> NotificationHelper.showAlert(context, prayer, atMillis, vibrateOnly = true)
+                PrayerMode.SILENT -> NotificationHelper.showAlert(context, prayer, atMillis, silent = true)
+            }
+            if (Prefs.afterPrayerAdhkar) NotificationHelper.showAfterPrayerAdhkar(context, prayer)
+            goQuietForPrayer(context)
+        }
+
+        PrayerAlarmScheduler.reschedule(context)
+        PrayerWidgetProvider.refreshAll(context)
+    }
+
+    /**
+     * Optional: hold the phone quiet for ten minutes when the prayer arrives.
+     * Priority mode still lets the adhan itself through, which is the point.
+     */
+    private fun goQuietForPrayer(context: Context) {
+        if (!Prefs.autoSilent) return
+        val manager = context.getSystemService(NotificationManager::class.java) ?: return
+        if (!manager.isNotificationPolicyAccessGranted) return
+        try {
+            manager.setInterruptionFilter(NotificationManager.INTERRUPTION_FILTER_PRIORITY)
+        } catch (e: Exception) {
+            return
+        }
+        val alarm = context.getSystemService(Context.ALARM_SERVICE) as? AlarmManager ?: return
+        val intent = Intent(context, PrayerAlarmReceiver::class.java).setAction(ACTION_RESTORE_DND)
+        var flags = PendingIntent.FLAG_UPDATE_CURRENT
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) flags = flags or PendingIntent.FLAG_IMMUTABLE
+        val pi = PendingIntent.getBroadcast(context, RESTORE_REQUEST, intent, flags)
+        try {
+            alarm.set(AlarmManager.RTC, System.currentTimeMillis() + SILENT_MINUTES * 60_000L, pi)
+        } catch (e: Exception) {
+            // Restore now if the alarm could not be set, so the phone is never left quiet.
+            restoreSound(context)
+        }
+    }
+
+    private fun restoreSound(context: Context) {
+        val manager = context.getSystemService(NotificationManager::class.java) ?: return
+        if (!manager.isNotificationPolicyAccessGranted) return
+        try {
+            manager.setInterruptionFilter(NotificationManager.INTERRUPTION_FILTER_ALL)
+        } catch (e: Exception) {
+            // Nothing to restore.
+        }
+    }
+}

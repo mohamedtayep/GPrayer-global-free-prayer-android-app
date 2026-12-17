@@ -1,0 +1,1286 @@
+package com.gprayer.app.ui
+
+import android.Manifest
+import android.app.NotificationManager
+import android.content.Intent
+import android.content.pm.PackageManager
+import android.graphics.drawable.GradientDrawable
+import android.media.AudioAttributes
+import android.media.MediaPlayer
+import android.net.Uri
+import android.os.Build
+import android.os.Bundle
+import android.text.InputType
+import android.view.Gravity
+import android.view.View
+import android.view.ViewGroup
+import android.widget.EditText
+import android.widget.ImageButton
+import android.widget.LinearLayout
+import android.widget.TextView
+import android.widget.Toast
+import androidx.appcompat.app.AlertDialog
+import androidx.appcompat.widget.SwitchCompat
+import androidx.core.app.ActivityCompat
+import androidx.core.content.ContextCompat
+import com.gprayer.app.R
+import androidx.core.app.NotificationManagerCompat
+import androidx.core.content.res.ResourcesCompat
+import com.gprayer.app.core.AdhanSound
+import com.gprayer.app.core.AppTheme
+import com.gprayer.app.core.AsrMadhab
+import com.gprayer.app.core.CalcMethod
+import com.gprayer.app.core.Fonts
+import com.gprayer.app.core.HighLat
+import com.gprayer.app.core.LocationHelper
+import com.gprayer.app.core.Palette
+import com.gprayer.app.core.Prayer
+import com.gprayer.app.core.Places
+import com.gprayer.app.core.PrayerMode
+import com.gprayer.app.core.Digits
+import com.gprayer.app.core.Backup
+import com.gprayer.app.core.DailyScheduler
+import com.gprayer.app.core.Formats
+import com.gprayer.app.core.KhatmaScheduler
+import com.gprayer.app.core.Prefs
+import com.gprayer.app.core.UpdateChecker
+import com.gprayer.app.core.TimesRepository
+import com.gprayer.app.notify.NotificationHelper
+import com.gprayer.app.notify.PrayerAlarmScheduler
+import com.gprayer.app.widget.PrayerWidgetProvider
+import java.util.Locale
+
+class SettingsActivity : BaseActivity() {
+
+    private companion object {
+        const val REQ_LOCATION = 21
+        const val REQ_PICK_AUDIO = 22
+        const val REQUEST_BACKUP_OUT = 9101
+        const val REQUEST_BACKUP_IN = 9102
+    }
+
+    private lateinit var palette: Palette
+    private lateinit var container: LinearLayout
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        setContentView(R.layout.activity_settings)
+        palette = Palette.of(this)
+        applyPaletteToStatusBar()
+        container = findViewById(R.id.settingsContainer)
+
+        findViewById<ImageButton>(R.id.btnBack).apply {
+            setColorFilter(palette.text)
+            setOnClickListener { finish() }
+        }
+        Fonts.headline(findViewById(R.id.screenTitle), this)
+        build()
+    }
+
+    private fun dp(value: Float): Int = (value * resources.displayMetrics.density).toInt()
+
+    // ------------------------------------------------------------------ UI kit
+
+    private var advancedOpen = false
+    private var checkingUpdate = false
+
+    private fun build() {
+        container.removeAllViews()
+
+        // ---- 1) المدينة والموقع ----
+        section(R.string.sec_location)
+        valueRow(R.string.city_label, Prefs.city.ifBlank { getString(R.string.city_unknown) }) {
+            searchCity()
+        }
+        valueRow(R.string.location_mode, if (Prefs.hasLocation) R.string.location_mode_gps else R.string.location_mode_manual) {
+            choose(getString(R.string.location_mode), listOf(
+                true to getString(R.string.location_mode_gps),
+                false to getString(R.string.location_mode_manual)
+            ), Prefs.hasLocation) { gps ->
+                Prefs.hasLocation = gps
+                if (gps) requestLocation() else editCoordinates()
+                build()
+            }
+        }
+
+        // ---- 2) طريقة الحساب (ومذهب العصر) ----
+        section(R.string.sec_prayer)
+        valueRow(R.string.method_title, getString(Prefs.method.labelRes)) {
+            choose(getString(R.string.method_title), CalcMethod.values().map { it to getString(it.labelRes) }, Prefs.method) {
+                Prefs.method = it
+                refreshEverything()
+                build()
+            }
+        }
+        valueRow(R.string.madhab_title, getString(Prefs.madhab.labelRes)) {
+            choose(getString(R.string.madhab_title), AsrMadhab.values().map { it to getString(it.labelRes) }, Prefs.madhab) {
+                Prefs.madhab = it
+                refreshEverything()
+                build()
+            }
+        }
+
+        // ---- 3) الأذان ----
+        section(R.string.sec_adhan)
+        switchRow(R.string.adhan_enabled, Prefs.adhanEnabled) {
+            Prefs.adhanEnabled = it
+        }
+        valueRow(R.string.adhan_sound, soundLabel(Prefs.adhanSound)) { chooseSound() }
+
+        // ---- 4) الإشعارات ----
+        section(R.string.sec_notifications)
+        switchRow(R.string.notifications_enabled, Prefs.notificationsEnabled) {
+            Prefs.notificationsEnabled = it
+            PrayerAlarmScheduler.reschedule(this)
+        }
+        valueRow(R.string.pre_alert_row, preAlertLabel()) {
+            val options = listOf(0, 5, 10, 15)
+            choose(getString(R.string.pre_alert_row), options.map { it to preAlertLabelFor(it) }, Prefs.preAlertMinutes) {
+                Prefs.preAlertMinutes = it
+                PrayerAlarmScheduler.reschedule(this)
+                build()
+            }
+        }
+
+        // ---- 5) الثيم واللغة ----
+        section(R.string.sec_theme)
+        valueRow(R.string.theme_title, themeLabel()) { chooseTheme() }
+        valueRow(R.string.language_title, languageLabel()) {
+            choose(getString(R.string.language_title), listOf(
+                "ar" to getString(R.string.language_arabic),
+                "en" to getString(R.string.language_english)
+            ), Prefs.language) { lang ->
+                Prefs.language = lang
+                recreate()
+            }
+        }
+
+        // ---- 6) تنزيل صفحات المصحف ----
+        section(R.string.mushaf_download_title)
+        actionRow(R.string.mushaf_download_title) {
+            startActivity(Intent(this, MushafDownloadActivity::class.java))
+        }
+
+        // ---- 7) العلامات و«أكمل القراءة» ----
+        section(R.string.bookmarks_title)
+        actionRow(R.string.bookmarks_title) {
+            startActivity(Intent(this, BookmarksActivity::class.java))
+        }
+        valueRow(R.string.continue_reading_title, continueLabel()) {
+            Prefs.continuePage = 0
+            build()
+        }
+
+        // ---- 8) عن التطبيق ----
+        section(R.string.sec_about)
+        infoRow(getString(R.string.about_app_name) + " · " + getString(R.string.about_version, versionName()))
+        infoRow(getString(R.string.about_installed_version, versionName(), versionCode().toString()))
+        actionRow(R.string.update_check) { runUpdateCheck() }
+        actionRow(R.string.rate_title) { startActivity(Intent(this, RateActivity::class.java)) }
+        actionRow(R.string.about_licenses) { showLicenses() }
+        infoRow(getString(R.string.about_privacy_net))
+    }
+
+    /** Manual city search over the bundled GeoNames list - Arabic or English, offline. */
+    private fun searchCity() {
+        val density = resources.displayMetrics.density
+        val wrapper = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding((18 * density).toInt(), (8 * density).toInt(), (18 * density).toInt(), (4 * density).toInt())
+        }
+        val input = android.widget.EditText(this).apply {
+            hint = getString(R.string.city_search_hint)
+            setTextColor(palette.text)
+            setHintTextColor(palette.muted)
+            Fonts.body(this, this@SettingsActivity)
+        }
+        wrapper.addView(input)
+        val results = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
+        wrapper.addView(results)
+        val dialog = AlertDialog.Builder(this)
+            .setTitle(R.string.city_search_title)
+            .setView(android.widget.ScrollView(this).apply { addView(wrapper) })
+            .setNegativeButton(R.string.close, null)
+            .create()
+        input.addTextChangedListener(object : android.text.TextWatcher {
+            override fun beforeTextChanged(s: CharSequence?, a: Int, b: Int, c: Int) {}
+            override fun onTextChanged(s: CharSequence?, a: Int, b: Int, c: Int) {}
+            override fun afterTextChanged(s: android.text.Editable?) {
+                results.removeAllViews()
+                val hits = com.gprayer.app.core.CityLookup.search(this@SettingsActivity, s?.toString().orEmpty())
+                for (hit in hits) {
+                    val row = TextView(this@SettingsActivity).apply {
+                        text = hit.name + " · " + hit.latin
+                        textSize = 14.5f
+                        setTextColor(palette.text)
+                        setPadding(0, (10 * density).toInt(), 0, (10 * density).toInt())
+                    }
+                    row.setOnClickListener {
+                        Prefs.lat = hit.lat
+                        Prefs.lon = hit.lon
+                        Prefs.city = hit.name
+                        Prefs.cityManual = true
+                        Prefs.hasLocation = false
+                        com.gprayer.app.core.TimesRepository.resetCache()
+                        PrayerAlarmScheduler.reschedule(this@SettingsActivity)
+                        PrayerWidgetProvider.refreshAll(this@SettingsActivity)
+                        dialog.dismiss()
+                        build()
+                    }
+                    results.addView(row)
+                }
+            }
+        })
+        dialog.show()
+        dialog.window?.setBackgroundDrawable(panelBackground())
+    }
+
+    private fun panelBackground(): android.graphics.drawable.GradientDrawable {
+        val density = resources.displayMetrics.density
+        return android.graphics.drawable.GradientDrawable().apply {
+            cornerRadius = 18 * density
+            setColor(palette.card)
+            setStroke((1 * density).toInt(), palette.stroke)
+        }
+    }
+
+    /** "صفحة ١٢٣" or "مفيش" - the place the reader asked to carry on from. */
+    private fun continueLabel(): String {
+        val page = Prefs.continuePage
+        return if (page <= 0) getString(R.string.continue_none) else getString(R.string.page_label, page)
+    }
+
+    private fun preAlertLabelFor(minutes: Int): String =
+        if (minutes <= 0) getString(R.string.pre_alert_off) else getString(R.string.pre_alert_minutes, minutes)
+
+
+    private fun fontScaleLabel(): String = when {
+        Prefs.fontScale <= 0.95f -> getString(R.string.font_small)
+        Prefs.fontScale <= 1.05f -> getString(R.string.font_normal)
+        Prefs.fontScale <= 1.2f -> getString(R.string.font_large)
+        else -> getString(R.string.font_xlarge)
+    }
+
+    private fun createBackup() {
+        try {
+            val intent = Intent(Intent.ACTION_CREATE_DOCUMENT)
+                .setType("application/json")
+                .putExtra(Intent.EXTRA_TITLE, "gprayer-backup.json")
+            startActivityForResult(intent, REQUEST_BACKUP_OUT)
+        } catch (e: Exception) {
+            Toast.makeText(this, R.string.backup_failed, Toast.LENGTH_SHORT).show()
+        }
+    }
+
+    private fun restoreBackup() {
+        try {
+            val intent = Intent(Intent.ACTION_OPEN_DOCUMENT).setType("*/*")
+            startActivityForResult(intent, REQUEST_BACKUP_IN)
+        } catch (e: Exception) {
+            Toast.makeText(this, R.string.backup_failed, Toast.LENGTH_SHORT).show()
+        }
+    }
+
+    private fun runUpdateCheck() {
+        if (checkingUpdate) return
+        checkingUpdate = true
+        Toast.makeText(this, R.string.update_checking, Toast.LENGTH_SHORT).show()
+        UpdateChecker.fetch(this) { remote ->
+            checkingUpdate = false
+            if (remote == null) {
+                // The check could not run: still take the user where the releases live.
+                openUpdatePage()
+                return@fetch
+            }
+            showUpdateResult(remote)
+        }
+    }
+
+    /** Opens the store page, or the releases page until the store page exists. */
+    private fun openUpdatePage() {
+        try {
+            startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(com.gprayer.app.core.UpdateLinks.target())))
+        } catch (e: Exception) {
+            Toast.makeText(this, R.string.update_no_browser, Toast.LENGTH_SHORT).show()
+        }
+    }
+
+    private fun showUpdateResult(remote: UpdateChecker.Remote) {
+        val current = UpdateChecker.currentVersionCode(this)
+        if (remote.versionCode > current) {
+            startUpdate(remote)
+        } else {
+            Toast.makeText(this, R.string.update_current, Toast.LENGTH_SHORT).show()
+        }
+    }
+
+    /** Downloads the new APK in-app and installs it over this one, keeping user data. */
+    private fun startUpdate(remote: UpdateChecker.Remote) {
+        if (!com.gprayer.app.core.UpdateInstaller.canInstall(this)) {
+            val dialog = AlertDialog.Builder(this)
+                .setTitle(R.string.update_install_title)
+                .setMessage(R.string.update_install_body)
+                .setNegativeButton(R.string.close, null)
+                .setPositiveButton(R.string.update_install_open) { _, _ ->
+                    try {
+                        startActivity(
+                            Intent(
+                                android.provider.Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES,
+                                Uri.parse("package:$packageName")
+                            )
+                        )
+                    } catch (e: Exception) {
+                        openUpdatePage()
+                    }
+                }
+                .create()
+            tintDialog(dialog)
+            dialog.show()
+            return
+        }
+        if (remote.downloadUrl.isBlank()) {
+            openUpdatePage()
+            return
+        }
+        val progress = android.app.ProgressDialog(this)
+        progress.setMessage(getString(R.string.update_downloading))
+        progress.setProgressStyle(android.app.ProgressDialog.STYLE_HORIZONTAL)
+        progress.max = 100
+        progress.setCancelable(false)
+        progress.setButton(android.content.DialogInterface.BUTTON_NEGATIVE, getString(R.string.cancel)) { d, _ ->
+            com.gprayer.app.core.UpdateInstaller.cancel()
+            d.dismiss()
+        }
+        progress.show()
+        com.gprayer.app.core.UpdateInstaller.download(
+            this,
+            remote.downloadUrl,
+            remote.sha256,
+            { percent -> runOnUiThread { progress.progress = percent } },
+            { file ->
+                runOnUiThread {
+                    progress.dismiss()
+                    if (!com.gprayer.app.core.UpdateInstaller.install(this, file)) {
+                        Toast.makeText(this, R.string.update_failed, Toast.LENGTH_SHORT).show()
+                        openUpdatePage()
+                    }
+                }
+            },
+            { reason ->
+                runOnUiThread {
+                    progress.dismiss()
+                    if (reason != "cancelled") {
+                        Toast.makeText(this, R.string.update_failed, Toast.LENGTH_SHORT).show()
+                        openUpdatePage()
+                    }
+                }
+            }
+        )
+    }
+
+    private fun tintDialog(dialog: AlertDialog) {
+        val density = resources.displayMetrics.density
+        val bg = GradientDrawable()
+        bg.cornerRadius = 18 * density
+        bg.setColor(palette.card)
+        bg.setStroke((1 * density).toInt(), palette.stroke)
+        dialog.window?.setBackgroundDrawable(bg)
+    }
+
+    private fun preAlertLabel(): String {
+        val minutes = Prefs.preAlertMinutes
+        return if (minutes == 0) getString(R.string.pre_alert_off) else getString(R.string.pre_alert_minutes, minutes)
+    }
+
+    private fun preAlertOption(minutes: Int): String =
+        if (minutes == 0) getString(R.string.pre_alert_off) else getString(R.string.pre_alert_minutes, minutes)
+
+    private fun offsetSummary(): String {
+        val changed = Prayer.all.count { Prefs.minuteOffset(it) != 0 }
+        return if (changed == 0) getString(R.string.offset_none) else getString(R.string.offset_summary, changed)
+    }
+
+    private fun modeSummary(): String {
+        val modes = Prayer.five.map { Prefs.prayerMode(it) }
+        return if (modes.all { it == PrayerMode.ADHAN }) getString(R.string.mode_adhan)
+        else Prayer.five.count { Prefs.prayerMode(it) != PrayerMode.ADHAN }.toString() + " / " + Prayer.five.size
+    }
+
+    /** ± minutes per prayer, applied on top of the calculation. */
+    private fun editOffsets() {
+        val density = resources.displayMetrics.density
+        val content = LinearLayout(this)
+        content.orientation = LinearLayout.VERTICAL
+        content.setPadding((18 * density).toInt(), (8 * density).toInt(), (18 * density).toInt(), (8 * density).toInt())
+
+        val dialog = AlertDialog.Builder(this)
+            .setTitle(R.string.prayer_times_adjust)
+            .setView(content)
+            .setNegativeButton(R.string.close, null)
+            .create()
+
+        val labels = HashMap<Prayer, TextView>()
+        fun refreshLabels() {
+            for ((prayer, view) in labels) {
+                val offset = Prefs.minuteOffset(prayer)
+                view.text = if (offset == 0) getString(R.string.offset_none) else getString(R.string.offset_minutes, offset)
+                view.setTextColor(if (offset == 0) palette.muted else palette.gold)
+            }
+        }
+
+        for (prayer in Prayer.all) {
+            val row = LinearLayout(this)
+            row.orientation = LinearLayout.HORIZONTAL
+            row.gravity = Gravity.CENTER_VERTICAL
+            row.setPadding(0, (8 * density).toInt(), 0, (8 * density).toInt())
+
+            val name = TextView(this)
+            name.text = getString(prayer.labelRes)
+            name.textSize = 15f
+            name.setTextColor(palette.text)
+            name.typeface = Fonts.bold(this)
+            name.layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
+            row.addView(name)
+
+            val minus = TextView(this)
+            minus.text = "−"
+            minus.textSize = 18f
+            minus.gravity = Gravity.CENTER
+            minus.setTextColor(palette.text)
+            minus.setBackgroundResource(R.drawable.chip_bg)
+            minus.layoutParams = LinearLayout.LayoutParams((38 * density).toInt(), (38 * density).toInt())
+            minus.setOnClickListener {
+                Prefs.setMinuteOffset(prayer, Prefs.minuteOffset(prayer) - 1)
+                refreshLabels()
+                refreshEverything()
+            }
+            row.addView(minus)
+
+            val value = TextView(this)
+            value.textSize = 12.5f
+            value.gravity = Gravity.CENTER
+            value.typeface = Fonts.regular(this)
+            value.layoutParams = LinearLayout.LayoutParams((86 * density).toInt(), LinearLayout.LayoutParams.WRAP_CONTENT)
+            row.addView(value)
+            labels[prayer] = value
+
+            val plus = TextView(this)
+            plus.text = "+"
+            plus.textSize = 18f
+            plus.gravity = Gravity.CENTER
+            plus.setTextColor(palette.text)
+            plus.setBackgroundResource(R.drawable.chip_bg)
+            plus.layoutParams = LinearLayout.LayoutParams((38 * density).toInt(), (38 * density).toInt())
+            plus.setOnClickListener {
+                Prefs.setMinuteOffset(prayer, Prefs.minuteOffset(prayer) + 1)
+                refreshLabels()
+                refreshEverything()
+            }
+            row.addView(plus)
+
+            content.addView(row)
+        }
+        refreshLabels()
+        dialog.setOnDismissListener { build() }
+        dialog.show()
+        tintDialog(dialog)
+    }
+
+    /** Adhan / vibrate / silent, per prayer. */
+    private fun editModes() {
+        val density = resources.displayMetrics.density
+        val content = LinearLayout(this)
+        content.orientation = LinearLayout.VERTICAL
+        content.setPadding((18 * density).toInt(), (8 * density).toInt(), (18 * density).toInt(), (8 * density).toInt())
+
+        val dialog = AlertDialog.Builder(this)
+            .setTitle(R.string.prayer_mode_title)
+            .setView(content)
+            .setNegativeButton(R.string.close, null)
+            .create()
+
+        val chips = HashMap<Prayer, MutableMap<PrayerMode, TextView>>()
+
+        fun refreshChips() {
+            for ((prayer, map) in chips) {
+                val current = Prefs.prayerMode(prayer)
+                for ((mode, view) in map) {
+                    view.setTextColor(if (mode == current) palette.gold else palette.muted)
+                    view.typeface = if (mode == current) Fonts.bold(this) else Fonts.regular(this)
+                }
+            }
+        }
+
+        for (prayer in Prayer.five) {
+            val row = LinearLayout(this)
+            row.orientation = LinearLayout.HORIZONTAL
+            row.gravity = Gravity.CENTER_VERTICAL
+            row.setPadding(0, (10 * density).toInt(), 0, (10 * density).toInt())
+
+            val name = TextView(this)
+            name.text = getString(prayer.labelRes)
+            name.textSize = 15f
+            name.setTextColor(palette.text)
+            name.typeface = Fonts.bold(this)
+            name.layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
+            row.addView(name)
+
+            val map = HashMap<PrayerMode, TextView>()
+            for (mode in PrayerMode.values()) {
+                val chip = TextView(this)
+                chip.text = when (mode) {
+                    PrayerMode.ADHAN -> getString(R.string.mode_adhan)
+                    PrayerMode.VIBRATE -> getString(R.string.mode_vibrate)
+                    PrayerMode.SILENT -> getString(R.string.mode_silent)
+                }
+                chip.textSize = 12f
+                chip.gravity = Gravity.CENTER
+                chip.setBackgroundResource(R.drawable.chip_bg)
+                chip.setPadding((10 * density).toInt(), (6 * density).toInt(), (10 * density).toInt(), (6 * density).toInt())
+                chip.layoutParams = LinearLayout.LayoutParams(
+                    LinearLayout.LayoutParams.WRAP_CONTENT,
+                    LinearLayout.LayoutParams.WRAP_CONTENT
+                ).apply { marginStart = (6 * density).toInt() }
+                chip.setOnClickListener {
+                    Prefs.setPrayerMode(prayer, mode)
+                    PrayerAlarmScheduler.reschedule(this)
+                    refreshChips()
+                }
+                row.addView(chip)
+                map[mode] = chip
+            }
+            chips[prayer] = map
+            content.addView(row)
+        }
+        refreshChips()
+        dialog.setOnDismissListener { build() }
+        dialog.show()
+        tintDialog(dialog)
+    }
+
+    private fun section(titleRes: Int) {
+        val tv = TextView(this)
+        tv.text = getString(titleRes)
+        tv.textSize = 12.5f
+        tv.letterSpacing = 0.08f
+        tv.setTextColor(palette.gold)
+        Fonts.body(tv, this, isBold = true)
+        val lp = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)
+        lp.topMargin = dp(24f)
+        lp.bottomMargin = dp(6f)
+        lp.marginStart = dp(4f)
+        container.addView(tv, lp)
+    }
+
+    private fun baseRow(): LinearLayout {
+        val row = LinearLayout(this)
+        row.orientation = LinearLayout.HORIZONTAL
+        row.gravity = Gravity.CENTER_VERTICAL
+        row.setPadding(dp(10f), dp(14f), dp(10f), dp(14f))
+        row.isClickable = true
+        row.background = ContextCompat.getDrawable(this, R.drawable.btn_ghost_bg)
+        val lp = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)
+        lp.topMargin = dp(4f)
+        container.addView(row, lp)
+        return row
+    }
+
+    private fun rowTitle(row: LinearLayout, text: String): TextView {
+        val tv = TextView(this)
+        tv.text = text
+        tv.textSize = 15f
+        tv.setTextColor(palette.text)
+        Fonts.body(tv, this)
+        row.addView(tv, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
+        return tv
+    }
+
+    private fun rowValue(row: LinearLayout, text: String, ltr: Boolean = false): TextView {
+        val tv = TextView(this)
+        tv.text = text
+        // Phone numbers and addresses must keep their own direction inside an RTL row.
+        if (ltr) tv.textDirection = View.TEXT_DIRECTION_LTR
+        tv.textSize = 13.5f
+        tv.gravity = Gravity.END
+        tv.setTextColor(palette.muted)
+        Fonts.body(tv, this)
+        val lp = LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT)
+        lp.marginEnd = dp(6f)
+        row.addView(tv, lp)
+        return tv
+    }
+
+    private fun valueRow(titleRes: Int, valueRes: Int, onClick: () -> Unit) = valueRow(titleRes, getString(valueRes), onClick)
+
+    private fun valueRow(titleRes: Int, value: String, onClick: () -> Unit) {
+        val row = baseRow()
+        rowTitle(row, getString(titleRes))
+        rowValue(row, value)
+        row.setOnClickListener { onClick() }
+    }
+
+    private fun actionRow(titleRes: Int, onClick: () -> Unit) {
+        val row = baseRow()
+        val tv = rowTitle(row, getString(titleRes))
+        tv.setTextColor(palette.gold)
+        row.setOnClickListener { onClick() }
+    }
+
+    private fun switchRow(titleRes: Int, checked: Boolean, onChange: (Boolean) -> Unit) {
+        val row = baseRow()
+        rowTitle(row, getString(titleRes))
+        val toggle = SwitchCompat(this)
+        toggle.isChecked = checked
+        toggle.setOnCheckedChangeListener { _, value -> onChange(value) }
+        row.addView(toggle)
+        row.setOnClickListener { toggle.toggle() }
+    }
+
+    /** The address is tappable: one tap copies it, which is all a widget app needs. */
+    private fun emailRow(email: String) {
+        val row = baseRow()
+        val title = rowTitle(row, getString(R.string.contact_email_label))
+        title.setTextColor(palette.gold)
+        rowValue(row, email, ltr = true)
+        row.setOnClickListener {
+            val clipboard = getSystemService(android.content.ClipboardManager::class.java)
+            clipboard?.setPrimaryClip(android.content.ClipData.newPlainText("email", email))
+            Toast.makeText(this, R.string.email_copied, Toast.LENGTH_SHORT).show()
+        }
+    }
+
+    /** Tapping the number opens the dialer; long press copies it. */
+    private fun phoneRow(phone: String) {
+        val row = baseRow()
+        val title = rowTitle(row, getString(R.string.contact_phone_label))
+        title.setTextColor(palette.gold)
+        rowValue(row, phone, ltr = true)
+        row.setOnClickListener {
+            try {
+                startActivity(Intent(Intent.ACTION_DIAL, android.net.Uri.parse("tel:$phone")))
+            } catch (e: Exception) {
+                copyToClipboard(phone)
+            }
+        }
+        row.setOnLongClickListener {
+            copyToClipboard(phone)
+            true
+        }
+    }
+
+    private fun copyToClipboard(text: String) {
+        val clipboard = getSystemService(android.content.ClipboardManager::class.java)
+        clipboard?.setPrimaryClip(android.content.ClipData.newPlainText("contact", text))
+        Toast.makeText(this, R.string.email_copied, Toast.LENGTH_SHORT).show()
+    }
+
+    private fun infoRow(text: String) {
+        val tv = TextView(this)
+        tv.text = text
+        tv.textSize = 13f
+        tv.setTextColor(palette.muted)
+        tv.setLineSpacing(dp(3f).toFloat(), 1f)
+        Fonts.body(tv, this)
+        val lp = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)
+        lp.topMargin = dp(8f)
+        lp.marginStart = dp(10f)
+        lp.marginEnd = dp(10f)
+        container.addView(tv, lp)
+    }
+
+    // ------------------------------------------------------------------ dialogs
+
+    private fun <T> choose(title: String, items: List<Pair<T, String>>, selected: T, onPick: (T) -> Unit) {
+        val labels = items.map { it.second }.toTypedArray()
+        val index = items.indexOfFirst { it.first == selected }
+        AlertDialog.Builder(this)
+            .setTitle(title)
+            .setSingleChoiceItems(labels, index) { dialog, which ->
+                onPick(items[which].first)
+                dialog.dismiss()
+            }
+            .setNegativeButton(R.string.cancel, null)
+            .show()
+    }
+
+    private fun textInput(title: String, initial: String, numeric: Boolean, onSave: (String) -> Unit) {
+        val input = EditText(this)
+        input.setText(initial)
+        if (numeric) input.inputType = InputType.TYPE_CLASS_NUMBER or InputType.TYPE_NUMBER_FLAG_DECIMAL or InputType.TYPE_NUMBER_FLAG_SIGNED
+        val wrapper = LinearLayout(this)
+        wrapper.setPadding(dp(20f), dp(8f), dp(20f), dp(0f))
+        wrapper.addView(input)
+        AlertDialog.Builder(this)
+            .setTitle(title)
+            .setView(wrapper)
+            .setPositiveButton(R.string.save) { _, _ -> onSave(input.text.toString().trim()) }
+            .setNegativeButton(R.string.cancel, null)
+            .show()
+    }
+
+    private fun editCoordinates() {
+        val wrapper = LinearLayout(this)
+        wrapper.orientation = LinearLayout.VERTICAL
+        wrapper.setPadding(dp(20f), dp(8f), dp(20f), dp(0f))
+
+        fun field(hintRes: Int, initial: String): EditText {
+            val et = EditText(this)
+            et.hint = getString(hintRes)
+            et.setText(initial)
+            et.inputType = InputType.TYPE_CLASS_NUMBER or InputType.TYPE_NUMBER_FLAG_DECIMAL or InputType.TYPE_NUMBER_FLAG_SIGNED
+            wrapper.addView(et)
+            return et
+        }
+
+        val cityField = EditText(this)
+        cityField.hint = getString(R.string.city_label)
+        cityField.setText(Prefs.city)
+        wrapper.addView(cityField)
+        val latField = field(R.string.latitude_label, String.format(Locale.US, "%.4f", Prefs.lat))
+        val lonField = field(R.string.longitude_label, String.format(Locale.US, "%.4f", Prefs.lon))
+
+        AlertDialog.Builder(this)
+            .setTitle(R.string.enter_manually)
+            .setView(wrapper)
+            .setPositiveButton(R.string.save) { _, _ ->
+                val lat = latField.text.toString().trim().toDoubleOrNull()
+                val lon = lonField.text.toString().trim().toDoubleOrNull()
+                if (lat == null || lon == null || lat < -90 || lat > 90 || lon < -180 || lon > 180) {
+                    Toast.makeText(this, R.string.invalid_coordinates, Toast.LENGTH_LONG).show()
+                    return@setPositiveButton
+                }
+                Prefs.lat = lat
+                Prefs.lon = lon
+                Prefs.hasLocation = false
+                val city = cityField.text.toString().trim()
+                if (city.isNotEmpty()) Prefs.city = city
+                TimesRepository.resetCache()
+                refreshEverything()
+                Toast.makeText(this, R.string.coords_saved, Toast.LENGTH_SHORT).show()
+                build()
+            }
+            .setNegativeButton(R.string.cancel, null)
+            .show()
+    }
+    private fun hijriOffsetLabel(): String =
+        if (Prefs.hijriOffset == 0) getString(R.string.hijri_offset_none)
+        else getString(R.string.hijri_offset_value, Prefs.hijriOffset)
+
+    private fun hijriOffsetOption(days: Int): String = when {
+        days == 0 -> getString(R.string.hijri_offset_none)
+        days > 0 -> "+" + getString(R.string.hijri_offset_value, days)
+        else -> getString(R.string.hijri_offset_value, days)
+    }
+
+    private fun soundLabel(sound: AdhanSound): String = when (sound) {
+        AdhanSound.None -> getString(R.string.adhan_sound_none)
+        is AdhanSound.Bundled -> when (sound.id) {
+            2 -> getString(R.string.adhan_sound_2)
+            3 -> getString(R.string.adhan_sound_3)
+            else -> getString(R.string.adhan_sound_1)
+        }
+        is AdhanSound.DeviceFile -> getString(R.string.adhan_sound_device)
+    }
+
+    /**
+     * Three bundled recordings plus the user's own file. Each one can be heard
+     * before it is picked, on the alarm stream so the preview matches playback.
+     */
+    private fun chooseSound() {
+        val density = resources.displayMetrics.density
+        val content = LinearLayout(this)
+        content.orientation = LinearLayout.VERTICAL
+        content.setPadding((16 * density).toInt(), (8 * density).toInt(), (16 * density).toInt(), (8 * density).toInt())
+
+        val dialog = AlertDialog.Builder(this)
+            .setTitle(R.string.adhan_sound)
+            .setView(content)
+            .setNegativeButton(R.string.close) { _, _ -> stopPreview() }
+            .create()
+
+        fun addRow(title: String, sound: AdhanSound, resId: Int?) {
+            val row = LinearLayout(this)
+            row.orientation = LinearLayout.HORIZONTAL
+            row.gravity = Gravity.CENTER_VERTICAL
+            row.setPadding(0, (10 * density).toInt(), 0, (10 * density).toInt())
+
+            val name = TextView(this)
+            name.text = title
+            name.textSize = 15f
+            name.setTextColor(if (Prefs.adhanSound.encode() == sound.encode()) palette.gold else palette.text)
+            name.typeface = Fonts.bold(this)
+            name.layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
+            name.setOnClickListener {
+                setSound(sound)
+                dialog.dismiss()
+            }
+            row.addView(name)
+
+            if (resId != null) {
+                val listen = TextView(this)
+                listen.text = getString(R.string.adhan_listen)
+                listen.textSize = 12f
+                listen.setTextColor(palette.gold)
+                listen.typeface = Fonts.regular(this)
+                listen.setBackgroundResource(R.drawable.chip_bg)
+                listen.gravity = Gravity.CENTER
+                listen.setPadding((12 * density).toInt(), (6 * density).toInt(), (12 * density).toInt(), (6 * density).toInt())
+                listen.setOnClickListener { playPreview(resId) }
+                row.addView(listen)
+            }
+            content.addView(row)
+        }
+
+        addRow(getString(R.string.adhan_sound_1), AdhanSound.Bundled(1), AdhanSound.resId(1))
+        val deviceSound = AdhanSound.DeviceFile(
+            (Prefs.adhanSound as? AdhanSound.DeviceFile)?.uri.orEmpty()
+        )
+        addRow(getString(R.string.adhan_sound_device), deviceSound, null)
+        if (deviceSound.uri.isNotEmpty()) {
+            val previewRow = LinearLayout(this)
+            previewRow.orientation = LinearLayout.HORIZONTAL
+            previewRow.gravity = Gravity.CENTER_VERTICAL
+            val preview = TextView(this)
+            preview.text = getString(R.string.adhan_sound_preview)
+            preview.textSize = 12f
+            preview.setTextColor(palette.gold)
+            preview.typeface = Fonts.regular(this)
+            preview.setBackgroundResource(R.drawable.chip_bg)
+            preview.gravity = Gravity.CENTER
+            preview.setPadding((12 * density).toInt(), (6 * density).toInt(), (12 * density).toInt(), (6 * density).toInt())
+            preview.setOnClickListener { playPreviewUri(Uri.parse(deviceSound.uri)) }
+            previewRow.addView(preview)
+            content.addView(previewRow)
+        }
+
+        dialog.setOnDismissListener { stopPreview() }
+        dialog.show()
+        tintDialog(dialog)
+    }
+
+    private var previewPlayer: MediaPlayer? = null
+
+    private fun stopPreview() {
+        try {
+            previewPlayer?.stop()
+        } catch (e: Exception) {
+            // Already finished.
+        }
+        previewPlayer?.release()
+        previewPlayer = null
+    }
+
+    private fun playPreviewUri(uri: Uri) {
+        stopPreview()
+        try {
+            val player = MediaPlayer()
+            player.setAudioAttributes(
+                AudioAttributes.Builder()
+                    .setUsage(AudioAttributes.USAGE_ALARM)
+                    .setContentType(AudioAttributes.CONTENT_TYPE_MUSIC)
+                    .build()
+            )
+            player.setDataSource(this, uri)
+            player.setOnCompletionListener { stopPreview() }
+            player.setOnErrorListener { _, _, _ ->
+                stopPreview()
+                Toast.makeText(this, R.string.adhan_sound_unreadable, Toast.LENGTH_LONG).show()
+                true
+            }
+            player.prepare()
+            player.start()
+            previewPlayer = player
+        } catch (e: Exception) {
+            Toast.makeText(this, R.string.adhan_sound_unreadable, Toast.LENGTH_LONG).show()
+        }
+    }
+
+    private fun playPreview(resId: Int) {
+        stopPreview()
+        try {
+            val player = MediaPlayer()
+            player.setAudioAttributes(
+                AudioAttributes.Builder()
+                    .setUsage(AudioAttributes.USAGE_ALARM)
+                    .setContentType(AudioAttributes.CONTENT_TYPE_MUSIC)
+                    .build()
+            )
+            player.setDataSource(this, Uri.parse("android.resource://" + packageName + "/" + resId))
+            player.setOnCompletionListener { stopPreview() }
+            player.prepare()
+            player.start()
+            previewPlayer = player
+        } catch (e: Exception) {
+            Toast.makeText(this, R.string.error_generic, Toast.LENGTH_SHORT).show()
+        }
+    }
+
+    private fun setSound(sound: AdhanSound) {
+        if (sound is AdhanSound.DeviceFile && sound.uri.isEmpty()) {
+            pickAudioFile()
+            return
+        }
+        Prefs.adhanSound = sound
+        NotificationHelper.ensureChannels(this)
+        PrayerAlarmScheduler.reschedule(this)
+        build()
+    }
+
+    private fun dndAllowed(): Boolean {
+        val manager = getSystemService(NotificationManager::class.java) ?: return false
+        return manager.isNotificationPolicyAccessGranted
+    }
+
+    private fun openDndSettings() {
+        try {
+            startActivity(Intent(android.provider.Settings.ACTION_NOTIFICATION_POLICY_ACCESS_SETTINGS))
+        } catch (e: Exception) {
+            Toast.makeText(this, R.string.error_generic, Toast.LENGTH_SHORT).show()
+        }
+    }
+
+    private fun openNotificationSettings() {
+        try {
+            val intent = Intent(android.provider.Settings.ACTION_APP_NOTIFICATION_SETTINGS)
+                .putExtra(android.provider.Settings.EXTRA_APP_PACKAGE, packageName)
+            startActivity(intent)
+        } catch (e: Exception) {
+            Toast.makeText(this, R.string.error_generic, Toast.LENGTH_SHORT).show()
+        }
+    }
+
+    private fun themeLabel(): String = when (Prefs.theme) {
+        AppTheme.WHITE -> getString(R.string.theme_white)
+        AppTheme.DARK -> getString(R.string.theme_dark)
+    }
+
+    /** Two live previews; tapping one applies it straight away. */
+    private fun chooseTheme() {
+        val density = resources.displayMetrics.density
+        val content = LinearLayout(this)
+        content.orientation = LinearLayout.VERTICAL
+        content.setPadding((16 * density).toInt(), (12 * density).toInt(), (16 * density).toInt(), (12 * density).toInt())
+
+        val dialog = AlertDialog.Builder(this)
+            .setTitle(R.string.theme_preview_title)
+            .setView(content)
+            .setNegativeButton(R.string.close, null)
+            .create()
+
+        for (theme in AppTheme.values()) {
+            val preview = Palette.of(this, theme)
+            val card = LinearLayout(this)
+            card.orientation = LinearLayout.VERTICAL
+            card.setPadding((16 * density).toInt(), (14 * density).toInt(), (16 * density).toInt(), (14 * density).toInt())
+            val bg = GradientDrawable()
+            bg.cornerRadius = 14 * density
+            bg.setColor(preview.card)
+            bg.setStroke((1 * density).toInt(), preview.stroke)
+            card.background = bg
+            card.layoutParams = LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT
+            ).apply { bottomMargin = (12 * density).toInt() }
+
+            val name = TextView(this)
+            name.text = when (theme) {
+                AppTheme.WHITE -> getString(R.string.theme_white)
+                AppTheme.DARK -> getString(R.string.theme_dark)
+                                            } + if (theme == Prefs.theme) "  ✓" else ""
+            name.textSize = 15f
+            name.setTextColor(preview.gold)
+            name.typeface = ResourcesCompat.getFont(this, R.font.amiri_bold) ?: Fonts.bold(this)
+            card.addView(name)
+
+            val sample = TextView(this)
+            sample.text = getString(R.string.theme_preview_sample)
+            sample.textSize = 16f
+            sample.setTextColor(preview.text)
+            sample.typeface = if (theme.amiriBody) ResourcesCompat.getFont(this, R.font.amiri_regular)
+            else ResourcesCompat.getFont(this, R.font.tajawal_regular)
+            sample.setPadding(0, (8 * density).toInt(), 0, (4 * density).toInt())
+            card.addView(sample)
+
+            val note = TextView(this)
+            note.text = getString(R.string.theme_preview_note)
+            note.textSize = 11f
+            note.setTextColor(preview.muted)
+            card.addView(note)
+
+            card.setOnClickListener {
+                Prefs.theme = theme
+                dialog.dismiss()
+                NotificationHelper.ensureChannels(this)
+                PrayerWidgetProvider.refreshAll(this)
+                startActivity(Intent(this, SettingsActivity::class.java))
+                finish()
+                overridePendingTransition(0, 0)
+            }
+            content.addView(card)
+        }
+        dialog.show()
+        tintDialog(dialog)
+    }
+
+    private fun pickAudioFile() {
+        // OpenDocument is the picker that can hand out a permission we are allowed to keep.
+        val intent = Intent(Intent.ACTION_OPEN_DOCUMENT).apply {
+            type = "audio/*"
+            addCategory(Intent.CATEGORY_OPENABLE)
+            addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+            addFlags(Intent.FLAG_GRANT_PERSISTABLE_URI_PERMISSION)
+        }
+        try {
+            startActivityForResult(Intent.createChooser(intent, getString(R.string.adhan_sound_device)), REQ_PICK_AUDIO)
+        } catch (e: Exception) {
+            Toast.makeText(this, R.string.error_generic, Toast.LENGTH_SHORT).show()
+        }
+    }
+
+    @Deprecated("Deprecated in Java")
+    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
+        super.onActivityResult(requestCode, resultCode, data)
+        if (resultCode == RESULT_OK && (requestCode == REQUEST_BACKUP_OUT || requestCode == REQUEST_BACKUP_IN)) {
+            val uri = data?.data ?: return
+            if (requestCode == REQUEST_BACKUP_OUT) {
+                try {
+                    contentResolver.openOutputStream(uri)?.use { out ->
+                        out.write(Backup.exportJson(this).toByteArray(Charsets.UTF_8))
+                    }
+                    Toast.makeText(this, R.string.backup_done, Toast.LENGTH_SHORT).show()
+                } catch (e: Exception) {
+                    Toast.makeText(this, R.string.backup_failed, Toast.LENGTH_SHORT).show()
+                }
+            } else {
+                try {
+                    val body = contentResolver.openInputStream(uri)?.use {
+                        it.readBytes().toString(Charsets.UTF_8)
+                    }.orEmpty()
+                    val applied = Backup.importJson(this, body)
+                    if (applied < 0) {
+                        Toast.makeText(this, R.string.backup_wrong_file, Toast.LENGTH_SHORT).show()
+                    } else {
+                        Toast.makeText(this, R.string.backup_restored, Toast.LENGTH_SHORT).show()
+                        PrayerWidgetProvider.refreshAll(this)
+                        PrayerAlarmScheduler.reschedule(this)
+                        KhatmaScheduler.reschedule(this)
+                        DailyScheduler.reschedule(this)
+                        recreate()
+                    }
+                } catch (e: Exception) {
+                    Toast.makeText(this, R.string.backup_failed, Toast.LENGTH_SHORT).show()
+                }
+            }
+            return
+        }
+        if (requestCode == REQ_PICK_AUDIO && resultCode == RESULT_OK) {
+            val uri = data?.data ?: return
+            val flags = data.flags and
+                (Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_GRANT_WRITE_URI_PERMISSION)
+            try {
+                contentResolver.takePersistableUriPermission(
+                    uri,
+                    flags or Intent.FLAG_GRANT_READ_URI_PERMISSION
+                )
+            } catch (e: Exception) {
+                // Some providers hand out no persistable grant; we check readability below.
+            }
+            val readable = try {
+                contentResolver.openInputStream(uri)?.use { true } ?: false
+            } catch (e: Exception) {
+                false
+            }
+            if (!readable) {
+                Toast.makeText(this, R.string.adhan_sound_unreadable, Toast.LENGTH_LONG).show()
+                return
+            }
+            setSound(AdhanSound.DeviceFile(uri.toString()))
+            playPreviewUri(uri)
+            Toast.makeText(this, R.string.adhan_sound_saved, Toast.LENGTH_SHORT).show()
+        }
+    }
+
+    private fun languageLabel(): String =
+        if (Prefs.language == "en") getString(R.string.language_english) else getString(R.string.language_arabic)
+
+    /** The public label the user sees: V001, from the build's version code. */
+    private fun publicVersion(): String = try {
+        val info = packageManager.getPackageInfo(packageName, 0)
+        val code = if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.P) info.longVersionCode
+        else @Suppress("DEPRECATION") info.versionCode.toLong()
+        com.gprayer.app.core.Formats.publicVersion(code)
+    } catch (e: Exception) {
+        "V001"
+    }
+
+    private fun versionCode(): Long = try {
+        val info = packageManager.getPackageInfo(packageName, 0)
+        if (android.os.Build.VERSION.SDK_INT >= 28) info.longVersionCode else @Suppress("DEPRECATION") info.versionCode.toLong()
+    } catch (e: Exception) {
+        0L
+    }
+
+    private fun versionName(): String = try {
+        packageManager.getPackageInfo(packageName, 0).versionName ?: "1.0.0"
+    } catch (e: Exception) {
+        "1.0.0"
+    }
+
+    /** The full feature list, shipped as text so it can be long without XML escaping games. */
+    private fun aboutText(): String = try {
+        val english = resources.configuration.locales.get(0)?.language == "en"
+        assets.open(if (english) "about/about_en.txt" else "about/about_ar.txt")
+            .use { it.readBytes().toString(Charsets.UTF_8) }
+    } catch (e: Exception) {
+        getString(R.string.about_body)
+    }
+
+    private fun showAboutFeatures() {
+        val scroll = android.widget.ScrollView(this)
+        val text = TextView(this).apply {
+            this.text = aboutText()
+            textSize = 14f
+            setTextColor(palette.text)
+            setPadding(dp(20f), dp(12f), dp(20f), dp(12f))
+            setLineSpacing(dp(3f).toFloat(), 1.15f)
+        }
+        Fonts.body(text, this)
+        scroll.addView(text)
+        androidx.appcompat.app.AlertDialog.Builder(this)
+            .setTitle(R.string.about_features_title)
+            .setView(scroll)
+            .setPositiveButton(R.string.ok, null)
+            .show()
+    }
+
+    /**
+     * Only what the app actually ships: the libraries in the APK, the bundled fonts,
+     * the text and data files, the adhan recordings and the icon set.
+     */
+    private fun showLicenses() {
+        val density = resources.displayMetrics.density
+        fun dp(v: Int) = (v * density).toInt()
+        val palette = com.gprayer.app.core.Palette.of(this)
+        val column = android.widget.LinearLayout(this)
+        column.orientation = android.widget.LinearLayout.VERTICAL
+        column.setPadding(dp(18), dp(4), dp(18), dp(14))
+
+        fun header(text: String) {
+            val t = TextView(this)
+            t.text = text
+            t.textSize = 13f
+            t.setTextColor(palette.gold)
+            t.typeface = com.gprayer.app.core.Fonts.bold(this)
+            t.setPadding(0, dp(14), 0, dp(4))
+            column.addView(t)
+        }
+
+        fun entry(name: String, licence: String, url: String) {
+            val t = TextView(this)
+            t.text = buildString {
+                append(name)
+                append(" — ")
+                append(licence)
+                if (url.isNotBlank()) {
+                    append("\n")
+                    append(url)
+                }
+            }
+            t.textSize = 12.5f
+            t.setTextColor(palette.text)
+            t.typeface = com.gprayer.app.core.Fonts.regular(this)
+            t.setPadding(0, dp(7), 0, 0)
+            column.addView(t)
+        }
+
+        header(getString(R.string.lic_code))
+        entry("Adhan Java 1.2.1", "MIT", "https://github.com/batoulapps/adhan-java")
+        entry("Kotlin standard library 1.8.22", "Apache-2.0", "https://kotlinlang.org")
+        entry("AndroidX Core KTX 1.9.0", "Apache-2.0", "https://developer.android.com/jetpack/androidx")
+        entry("AndroidX AppCompat 1.6.1", "Apache-2.0", "https://developer.android.com/jetpack/androidx")
+        entry("AndroidX ViewPager2 1.0.0", "Apache-2.0", "https://developer.android.com/jetpack/androidx")
+        entry("XZ for Java 1.9", "Public domain", "https://tukaani.org/xz/java.html")
+        entry("desugar_jdk_libs 2.0.3", "GPL-2.0 with Classpath Exception", "https://developer.android.com/studio/write/java8-support")
+
+        header(getString(R.string.lic_fonts))
+        entry("Tajawal (Boutros)", "SIL Open Font License 1.1", "https://github.com/google/fonts/tree/main/ofl/tajawal")
+        entry("Amiri (Khaled Hosny)", "SIL Open Font License 1.1", "https://github.com/google/fonts/tree/main/ofl/amiri")
+        entry("Scheherazade New (SIL)", "SIL Open Font License 1.1", "https://github.com/google/fonts/tree/main/ofl/scheherazadenew")
+
+        header(getString(R.string.lic_text))
+        entry(getString(R.string.lic_quran), "Tanzil — CC BY 3.0", "https://tanzil.net")
+        entry(getString(R.string.lic_pages), "KFGQPC Madani mushaf", "https://github.com/SakinaDevGroup/mushaf-madani-cdn")
+        entry(getString(R.string.lic_tafsir), "Tafsir API (MIT)", "https://github.com/spa5k/tafsir_api")
+        entry(getString(R.string.lic_translation), "Public domain", "https://quran.com")
+        entry(getString(R.string.lic_hadith), "Unlicense / public domain", "https://github.com/fawazahmed0/hadith-api")
+        entry(getString(R.string.lic_adhkar), "Hisn al-Muslim — hisnmuslim.com", "https://hisnmuslim.com")
+        entry(getString(R.string.lic_cities), "GeoNames — CC BY 4.0", "https://www.geonames.org")
+
+        header(getString(R.string.lic_audio))
+        entry(getString(R.string.lic_adhan1), "CC0 1.0", "https://commons.wikimedia.org/wiki/File:The_Adhan_-_Muslim_Call_to_Prayer_-_Aaqib_Azeez.mp3")
+        entry(getString(R.string.lic_adhan2), "Public domain", "https://commons.wikimedia.org/wiki/File:Call_to_prayer_by_Sabah_Fakhry.mp3")
+        entry(getString(R.string.lic_adhan3), "CC BY 3.0", "https://commons.wikimedia.org/wiki/File:Adhan,_Great_Mosque_of_Mecca_-_Jan_21,_2013.webm")
+
+        header(getString(R.string.lic_icons))
+        entry("Material Design Icons", "Apache-2.0", "https://github.com/google/material-design-icons")
+        entry(getString(R.string.lic_app_icon), getString(R.string.lic_public_domain), "https://commons.wikimedia.org/wiki/File:Muhammad_Seal.svg")
+
+        val scroll = android.widget.ScrollView(this)
+        scroll.addView(column)
+        AlertDialog.Builder(this)
+            .setTitle(R.string.about_licenses)
+            .setView(scroll)
+            .setPositiveButton(R.string.ok, null)
+            .show()
+    }
+
+    // ------------------------------------------------------------------ location
+
+    private fun requestLocation() {
+        if (!LocationHelper.hasPermission(this)) {
+            ActivityCompat.requestPermissions(
+                this,
+                arrayOf(Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION),
+                REQ_LOCATION
+            )
+            return
+        }
+        Toast.makeText(this, R.string.locating, Toast.LENGTH_SHORT).show()
+        LocationHelper.requestOnce(this) { location ->
+            if (location == null) {
+                Toast.makeText(this, R.string.location_failed, Toast.LENGTH_LONG).show()
+                return@requestOnce
+            }
+            Prefs.lat = location.latitude
+            Prefs.lon = location.longitude
+            Prefs.hasLocation = true
+            TimesRepository.resetCache()
+            refreshEverything()
+            Toast.makeText(this, R.string.location_saved, Toast.LENGTH_SHORT).show()
+            build()
+        }
+    }
+
+    override fun onRequestPermissionsResult(requestCode: Int, permissions: Array<out String>, grantResults: IntArray) {
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults)
+        if (requestCode == REQ_LOCATION) {
+            val granted = grantResults.isNotEmpty() && grantResults[0] == PackageManager.PERMISSION_GRANTED
+            if (granted) {
+                requestLocation()
+            } else {
+                Toast.makeText(this, R.string.location_permission_denied, Toast.LENGTH_LONG).show()
+            }
+        }
+    }
+
+    override fun onDestroy() {
+        stopPreview()
+        super.onDestroy()
+    }
+
+    private fun refreshEverything() {
+        TimesRepository.resetCache()
+        PrayerAlarmScheduler.reschedule(this)
+        PrayerWidgetProvider.refreshAll(this)
+    }
+}

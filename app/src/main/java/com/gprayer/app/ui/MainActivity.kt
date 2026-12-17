@@ -1,0 +1,328 @@
+package com.gprayer.app.ui
+
+import android.Manifest
+import android.content.Intent
+import android.content.pm.PackageManager
+import android.location.Geocoder
+import android.os.Build
+import android.os.Bundle
+import android.os.Handler
+import android.os.Looper
+import android.view.LayoutInflater
+import android.view.View
+import android.widget.ImageButton
+import android.widget.LinearLayout
+import android.widget.TextView
+import android.widget.Toast
+import androidx.appcompat.app.AlertDialog
+import androidx.core.app.ActivityCompat
+import androidx.core.content.ContextCompat
+import com.gprayer.app.R
+import com.gprayer.app.core.DayTimes
+import com.gprayer.app.core.CityLookup
+import com.gprayer.app.core.Digits
+import com.gprayer.app.core.Fonts
+import com.gprayer.app.core.Formats
+import com.gprayer.app.core.LocationHelper
+import com.gprayer.app.core.Palette
+import com.gprayer.app.core.Prayer
+import com.gprayer.app.core.Prefs
+import com.gprayer.app.core.TimesRepository
+import com.gprayer.app.notify.NotificationHelper
+import com.gprayer.app.notify.PrayerAlarmScheduler
+import com.gprayer.app.ui.views.NextPrayerView
+import com.gprayer.app.widget.PrayerWidgetProvider
+import java.time.ZonedDateTime
+import java.util.Locale
+
+class MainActivity : BaseActivity() {
+
+    companion object {
+        const val REQ_LOCATION = 11
+        const val REQ_NOTIFICATIONS = 12
+
+        /** Set when another screen opens the times tab; stops the home redirect. */
+        const val EXTRA_STAY = "stay_on_times"
+    }
+
+    private lateinit var palette: Palette
+    private lateinit var nextView: NextPrayerView
+    private lateinit var prayerList: LinearLayout
+    private lateinit var cityText: TextView
+    private lateinit var hijriText: TextView
+    private lateinit var gregText: TextView
+    private val rows = LinkedHashMap<Prayer, View>()
+    private var autoCityTried = false
+    private val handler = Handler(Looper.getMainLooper())
+
+    private val refresher = object : Runnable {
+        override fun run() {
+            refresh()
+            handler.postDelayed(this, 30_000L)
+        }
+    }
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        setContentView(R.layout.activity_main)
+        palette = Palette.of(this)
+        applyPaletteToStatusBar()
+
+        nextView = findViewById(R.id.nextView)
+        prayerList = findViewById(R.id.prayerList)
+        cityText = findViewById(R.id.cityText)
+        hijriText = findViewById(R.id.hijriText)
+        gregText = findViewById(R.id.gregText)
+
+        styleHeader()
+        buildRows()
+        wireUpdateBar()
+        wireActions()
+        findViewById<ImageButton>(R.id.btnRadio)?.apply {
+            setColorFilter(palette.muted)
+            setOnClickListener { startActivity(Intent(this@MainActivity, RadioActivity::class.java)) }
+        }
+        BottomNav.attach(this, BottomNav.PRAYER)
+        if (!Prefs.onboarded) {
+            startActivity(Intent(this, OnboardingActivity::class.java))
+        }
+    }
+
+    /** The small chip opens the radio tab; the tab itself owns playing and stopping. */
+
+    private fun styleHeader() {
+        findViewById<TextView>(R.id.appTitle).let { Fonts.headline(it, this) }
+        Fonts.body(cityText, this)
+        Fonts.body(hijriText, this)
+        Fonts.body(gregText, this)
+        val tint = palette.text
+        findViewById<ImageButton>(R.id.btnSettings).setColorFilter(tint)
+    }
+
+    private fun buildRows() {
+        val inflater = LayoutInflater.from(this)
+        prayerList.removeAllViews()
+        rows.clear()
+        for (prayer in Prayer.all) {
+            val row = inflater.inflate(R.layout.item_prayer, prayerList, false)
+            row.findViewById<TextView>(R.id.rowName).text = getString(prayer.labelRes)
+            Fonts.body(row.findViewById(R.id.rowName), this)
+            Fonts.body(row.findViewById(R.id.rowTime), this, isBold = true)
+            prayerList.addView(row)
+            rows[prayer] = row
+        }
+    }
+
+    private fun wireActions() {
+        findViewById<View>(R.id.btnSettings).setOnClickListener { startActivity(Intent(this, SettingsActivity::class.java)) }
+        cityText.setOnClickListener {
+            PlaceDialogs.show(this, palette) {
+                TimesRepository.resetCache()
+                refresh()
+            }
+        }
+    }
+
+    override fun onResume() {
+        super.onResume()
+        BottomNav.attach(this, BottomNav.PRAYER)
+        maybeAutoCity()
+        refresh()
+        handler.removeCallbacks(refresher)
+        handler.postDelayed(refresher, 30_000L)
+    }
+
+    override fun onPause() {
+        handler.removeCallbacks(refresher)
+        super.onPause()
+    }
+
+    private fun refresh() {
+
+        val zone = Prefs.zone()
+        val now = ZonedDateTime.now(zone)
+        val today = TimesRepository.day(now.toLocalDate())
+        val next = TimesRepository.next(now)
+        val current = TimesRepository.current(now)
+
+        nextView.setNext(next, now)
+        cityText.text = Prefs.city.ifBlank { getString(R.string.city_unknown) }
+        hijriText.text = Formats.hijri(this, now.toLocalDate(), Prefs.hijriOffset)
+        gregText.text = Formats.gregorian(this, now.toLocalDate())
+        updateRows(today, current, next.prayer)
+    }
+
+    private fun updateRows(today: DayTimes, current: Prayer?, next: Prayer) {
+        for ((prayer, row) in rows) {
+            val isCurrent = prayer == current
+            val isNext = prayer == next
+            val name = row.findViewById<TextView>(R.id.rowName)
+            val time = row.findViewById<TextView>(R.id.rowTime)
+            val dot = row.findViewById<View>(R.id.rowDot)
+
+            time.text = Formats.time(today.at(prayer), this)
+            row.setBackgroundResource(if (isCurrent) R.drawable.row_current_bg else android.R.color.transparent)
+            when {
+                isCurrent -> {
+                    name.setTextColor(palette.gold)
+                    time.setTextColor(palette.gold)
+                    dot.setBackgroundResource(R.drawable.dot_gold)
+                }
+                isNext -> {
+                    name.setTextColor(palette.text)
+                    time.setTextColor(palette.text)
+                    dot.setBackgroundResource(R.drawable.dot_gold)
+                }
+                else -> {
+                    name.setTextColor(palette.muted)
+                    time.setTextColor(palette.muted)
+                    dot.setBackgroundResource(R.drawable.dot_muted)
+                }
+            }
+            name.alpha = if (prayer == Prayer.SUNRISE) 0.85f else 1f
+        }
+    }
+
+    /**
+     * The city name is filled in from the fix itself, so the user never types it.
+     * Runs once per process, and only when there is a usable fix.
+     */
+    private fun wireUpdateBar() {
+        val bar = findViewById<View>(R.id.updateBar)
+        val label = findViewById<TextView>(R.id.updateText)
+        fun show() {
+            val pending = com.gprayer.app.core.UpdateChecker.pending(this)
+            if (pending == null) {
+                bar.visibility = View.GONE
+            } else {
+                label.text = getString(R.string.update_bar, pending.versionName)
+                bar.visibility = View.VISIBLE
+            }
+        }
+        show()
+        bar.setOnClickListener { openUpdatePage() }
+        findViewById<View>(R.id.updateClose).setOnClickListener { bar.visibility = View.GONE }
+        com.gprayer.app.core.UpdateChecker.checkIfDue(this) { show() }
+    }
+
+    private fun openUpdatePage() {
+        val url = com.gprayer.app.core.UpdateChecker.pending(this)?.downloadUrl.orEmpty()
+        if (url.isNotBlank()) {
+            try {
+                startActivity(Intent(Intent.ACTION_VIEW, android.net.Uri.parse(url)))
+                return
+            } catch (e: Exception) {
+                // Fall through to the about screen.
+            }
+        }
+        startActivity(Intent(this, SettingsActivity::class.java))
+    }
+
+    private fun maybeAutoCity() {
+        if (autoCityTried) return
+        if (!LocationHelper.hasPermission(this)) return
+        autoCityTried = true
+        val last = LocationHelper.lastKnown(this)
+        if (last != null) {
+            applyAutoCity(last.latitude, last.longitude, distanceFromHome(last.latitude, last.longitude))
+            return
+        }
+        LocationHelper.requestOnce(this, 12000) { location ->
+            if (location != null) {
+                applyAutoCity(location.latitude, location.longitude, distanceFromHome(location.latitude, location.longitude))
+            }
+        }
+    }
+
+    private fun distanceFromHome(lat: Double, lon: Double): Double {
+        val results = FloatArray(1)
+        android.location.Location.distanceBetween(lat, lon, Prefs.lat, Prefs.lon, results)
+        return results[0].toDouble()
+    }
+
+    private fun applyAutoCity(lat: Double, lon: Double, moved: Double) {
+        // A city the reader chose by hand wins; otherwise the fix decides, so a fresh
+        // install stops saying "Cairo" once the phone reports where it really is.
+        if (Prefs.cityManual) return
+        val name = CityLookup.nearest(this, lat, lon)
+        if (name.isNullOrBlank()) return
+        Prefs.city = name
+        if (true) {
+            Prefs.lat = lat
+            Prefs.lon = lon
+            Prefs.hasLocation = true
+            TimesRepository.resetCache()
+            PrayerAlarmScheduler.reschedule(this)
+            PrayerWidgetProvider.refreshAll(this)
+        }
+        cityText.text = name
+    }
+
+    private fun requestLocation() {
+        if (!LocationHelper.hasPermission(this)) {
+            ActivityCompat.requestPermissions(
+                this,
+                arrayOf(Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION),
+                REQ_LOCATION
+            )
+            return
+        }
+        resolveLocation()
+    }
+
+    private fun resolveLocation() {
+        Toast.makeText(this, R.string.locating, Toast.LENGTH_SHORT).show()
+        LocationHelper.requestOnce(this) { location ->
+            if (location == null) {
+                Toast.makeText(this, R.string.location_failed, Toast.LENGTH_LONG).show()
+                return@requestOnce
+            }
+            Prefs.lat = location.latitude
+            Prefs.lon = location.longitude
+            Prefs.hasLocation = true
+            val name = reverseGeocode(location.latitude, location.longitude)
+            if (name.isNotBlank()) Prefs.city = name
+            TimesRepository.resetCache()
+            PrayerAlarmScheduler.reschedule(this)
+            PrayerWidgetProvider.refreshAll(this)
+            Toast.makeText(this, R.string.location_saved, Toast.LENGTH_SHORT).show()
+            refresh()
+        }
+    }
+
+    private fun reverseGeocode(lat: Double, lon: Double): String {
+        return try {
+            @Suppress("DEPRECATION")
+            val geocoder = Geocoder(this, Locale.getDefault())
+            @Suppress("DEPRECATION")
+            val results = geocoder.getFromLocation(lat, lon, 1)
+            val address = results?.firstOrNull()
+            val city = address?.locality ?: address?.subAdminArea ?: address?.adminArea
+            city.orEmpty()
+        } catch (e: Exception) {
+            ""
+        }
+    }
+
+    override fun onRequestPermissionsResult(requestCode: Int, permissions: Array<out String>, grantResults: IntArray) {
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults)
+        if (requestCode == REQ_LOCATION) {
+            val granted = grantResults.isNotEmpty() && grantResults[0] == PackageManager.PERMISSION_GRANTED
+            if (granted) {
+                resolveLocation()
+            } else {
+                Toast.makeText(this, R.string.location_permission_denied, Toast.LENGTH_LONG).show()
+            }
+        }
+    }
+
+    private fun askNotificationsOnce() {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) return
+        val granted = ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS) ==
+            PackageManager.PERMISSION_GRANTED
+        if (!granted) {
+            ActivityCompat.requestPermissions(this, arrayOf(Manifest.permission.POST_NOTIFICATIONS), REQ_NOTIFICATIONS)
+        }
+    }
+
+}

@@ -1,0 +1,148 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="?attr/mwBg"
+    android:fillViewport="true">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:paddingStart="24dp"
+        android:paddingEnd="24dp"
+        android:paddingTop="48dp"
+        android:paddingBottom="32dp">
+
+        <TextView
+            android:id="@+id/welcome"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center"
+            style="@style/MwText.Display"
+            android:textSize="32sp"
+            android:textColor="?attr/mwGold"
+            android:text="@string/onb_welcome" />
+
+        <TextView
+            android:id="@+id/sub"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center"
+            android:layout_marginTop="8dp"
+            style="@style/MwText.Body"
+            android:textSize="13.5sp"
+            android:textColor="?attr/mwTextMuted"
+            android:text="@string/onb_sub" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="32dp"
+            style="@style/MwText.Section"
+            android:textColor="?attr/mwGold"
+            android:text="@string/onb_lang_title" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:layout_marginTop="10dp">
+
+            <TextView
+                android:id="@+id/langAr"
+                android:layout_width="0dp"
+                android:layout_height="48dp"
+                android:layout_weight="1"
+                android:gravity="center"
+                android:background="@drawable/btn_ghost_bg"
+                style="@style/MwText.Value"
+                android:textSize="15sp"
+                android:text="@string/language_arabic" />
+
+            <TextView
+                android:id="@+id/langEn"
+                android:layout_width="0dp"
+                android:layout_height="48dp"
+                android:layout_weight="1"
+                android:layout_marginStart="10dp"
+                android:gravity="center"
+                android:background="@drawable/btn_ghost_bg"
+                style="@style/MwText.Value"
+                android:textSize="15sp"
+                android:text="@string/language_english" />
+        </LinearLayout>
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="28dp"
+            style="@style/MwText.Section"
+            android:textColor="?attr/mwGold"
+            android:text="@string/onb_loc_title" />
+
+        <TextView
+            android:id="@+id/locBody"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            style="@style/MwText.Body"
+            android:textSize="13.5sp"
+            android:textColor="?attr/mwTextMuted"
+            android:text="@string/onb_loc_body" />
+
+        <TextView
+            android:id="@+id/btnLocation"
+            android:layout_width="match_parent"
+            android:layout_height="50dp"
+            android:layout_marginTop="12dp"
+            android:gravity="center"
+            android:background="@drawable/card_bg"
+            style="@style/MwText.Value"
+            android:textSize="15sp"
+            android:textColor="?attr/mwGold"
+            android:text="@string/onb_loc_allow" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="28dp"
+            style="@style/MwText.Section"
+            android:textColor="?attr/mwGold"
+            android:text="@string/onb_notif_title" />
+
+        <TextView
+            android:id="@+id/notifBody"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            style="@style/MwText.Body"
+            android:textSize="13.5sp"
+            android:textColor="?attr/mwTextMuted"
+            android:text="@string/onb_notif_body" />
+
+        <TextView
+            android:id="@+id/btnNotifications"
+            android:layout_width="match_parent"
+            android:layout_height="50dp"
+            android:layout_marginTop="12dp"
+            android:gravity="center"
+            android:background="@drawable/card_bg"
+            style="@style/MwText.Value"
+            android:textSize="15sp"
+            android:textColor="?attr/mwGold"
+            android:text="@string/onb_notif_allow" />
+
+        <TextView
+            android:id="@+id/btnStart"
+            android:layout_width="match_parent"
+            android:layout_height="54dp"
+            android:layout_marginTop="36dp"
+            android:gravity="center"
+            android:background="@drawable/chip_bg"
+            style="@style/MwText.Value"
+            android:textSize="16sp"
+            android:textColor="?attr/mwGold"
+            android:text="@string/onb_start" />
+    </LinearLayout>
+</ScrollView>

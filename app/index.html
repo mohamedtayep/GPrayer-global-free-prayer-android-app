@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#071A20">
+<title>العائد · GPrayer</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header id="topbar" class="bar hidden">
+  <button id="btnIndex" class="icon" aria-label="فهرس السور">☰</button>
+  <span id="status">العائد</span>
+  <button id="btnZoom" class="icon" aria-label="تكبير">＋</button>
+</header>
+
+<main id="stage">
+  <img id="page" alt="صفحة المصحف" draggable="false">
+  <div id="empty" class="panel">
+    <h1>صفحات المصحف</h1>
+    <p>مصحف المدينة النبوية، ٦٠٤ صفحة. التحميل مرة واحدة (~١٣٤ ميجا) وبعدها القراءة بدون إنترنت.</p>
+    <div class="progress"><div id="bar"></div></div>
+    <p id="progressText" class="muted"></p>
+    <button id="btnDownload" class="primary">نزّل المصحف</button>
+    <p id="error" class="error"></p>
+  </div>
+</main>
+
+<nav id="actionbar" class="bar hidden">
+  <button id="actMark">علامة</button>
+  <button id="actShare">مشاركة</button>
+  <button id="actIndex">الفهرس</button>
+  <span id="pageLabel" class="muted"></span>
+</nav>
+
+<div id="sheet" class="sheet hidden">
+  <div class="sheet-head">
+    <input id="search" placeholder="ابحث عن سورة…">
+    <button id="closeSheet" class="icon">✕</button>
+  </div>
+  <div id="surahGrid" class="grid"></div>
+</div>
+
+<script src="app.js"></script>
+</body>
+</html>

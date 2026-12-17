@@ -1,0 +1,134 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:background="?attr/mwBg">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:gravity="center_vertical"
+        android:paddingStart="8dp"
+        android:paddingEnd="16dp"
+        android:paddingTop="14dp"
+        android:paddingBottom="6dp">
+
+        <ImageButton
+            android:id="@+id/btnBack"
+            android:layout_width="44dp"
+            android:layout_height="44dp"
+            android:padding="10dp"
+            android:src="@drawable/ic_arrow_back"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:contentDescription="@string/quran_title" />
+
+        <TextView
+            android:id="@+id/screenTitle"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:layout_marginStart="4dp"
+            style="@style/MwText.Display"
+            android:textSize="24sp"
+            android:textColor="?attr/mwText"
+            android:text="@string/quran_title" />
+
+        <ImageButton
+            android:id="@+id/btnSearch"
+            android:layout_width="44dp"
+            android:layout_height="44dp"
+            android:padding="10dp"
+            android:src="@drawable/ic_nav_index"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:contentDescription="@string/quran_search_title" />
+
+        <TextView
+            android:id="@+id/btnLog"
+            android:layout_width="wrap_content"
+            android:layout_height="36dp"
+            android:layout_marginEnd="6dp"
+            android:gravity="center"
+            android:paddingStart="12dp"
+            android:paddingEnd="12dp"
+            android:background="@drawable/chip_bg"
+            style="@style/MwText.Value"
+            android:textSize="12.5sp"
+            android:textColor="?attr/mwText"
+            android:text="@string/btn_reading_log" />
+
+        <TextView
+            android:id="@+id/btnDownloadPages"
+            android:layout_width="wrap_content"
+            android:layout_height="36dp"
+            android:layout_marginEnd="6dp"
+            android:gravity="center"
+            android:paddingStart="12dp"
+            android:paddingEnd="12dp"
+            android:background="@drawable/chip_bg"
+            style="@style/MwText.Value"
+            android:textSize="12.5sp"
+            android:textColor="?attr/mwGold"
+            android:text="@string/mushaf_download_short" />
+
+        <TextView
+            android:id="@+id/btnResume"
+            android:layout_width="wrap_content"
+            android:layout_height="36dp"
+            android:gravity="center"
+            android:paddingStart="14dp"
+            android:paddingEnd="14dp"
+            android:background="@drawable/chip_bg"
+            style="@style/MwText.Value"
+            android:textSize="12.5sp"
+            android:textColor="?attr/mwGold"
+            android:text="@string/quran_resume" />
+    </LinearLayout>
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:paddingStart="20dp"
+        android:paddingEnd="20dp"
+        android:paddingTop="4dp"
+        android:paddingBottom="8dp">
+
+        <TextView
+            android:id="@+id/tabSurahs"
+            android:layout_width="0dp"
+            android:layout_height="40dp"
+            android:layout_weight="1"
+            android:gravity="center"
+            android:background="@drawable/btn_ghost_bg"
+            style="@style/MwText.Value"
+            android:textSize="14sp"
+            android:text="@string/quran_tab_surahs" />
+
+        <TextView
+            android:id="@+id/tabJuz"
+            android:layout_width="0dp"
+            android:layout_height="40dp"
+            android:layout_weight="1"
+            android:layout_marginStart="10dp"
+            android:gravity="center"
+            android:background="@drawable/btn_ghost_bg"
+            style="@style/MwText.Value"
+            android:textSize="14sp"
+            android:text="@string/quran_tab_juz" />
+    </LinearLayout>
+
+    <ListView
+        android:scrollbars="none"
+        android:id="@+id/quranList"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:divider="?attr/mwDivider"
+        android:dividerHeight="0.5dp"
+        android:clipToPadding="false"
+        android:paddingBottom="20dp" />
+
+    <include layout="@layout/view_bottom_nav" />
+</LinearLayout>

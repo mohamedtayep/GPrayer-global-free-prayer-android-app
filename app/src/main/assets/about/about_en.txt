@@ -1,0 +1,32 @@
+Your companion for prayer, fully offline, no account needed.
+
+Prayer times
+• Accurate times for every city worldwide, computed on your device and working offline after the first setup.
+• Automatic GPS location, or manual city and coordinates.
+• Six calculation methods: Egyptian General Authority of Survey, Umm al-Qura, Muslim World League, Karachi, ISNA, Diyanet.
+• Hanafi or Shafi'i Asr calculation.
+• Full timezone and daylight-saving support.
+• Countdown to the next prayer.
+
+Adhan and notifications
+• Adhan for all five prayers with a choice of sound.
+• Local notifications for every prayer, automatically rescheduled after a reboot.
+
+Widget and Qibla
+• Home-screen widget in multiple sizes.
+• Accurate offline Qibla compass.
+
+Mushaf
+• The complete 604-page Mushaf in Madinah Mushaf script, exactly like the printed page.
+• Tajweed and ayah highlighting, with one-tap zoom.
+• Thematic index with 64 topics.
+• Bookmarks and quick jump to any surah, page or ayah.
+
+Tools
+• Zakat calculator.
+• Hijri/Gregorian converter.
+• Ayah of the day.
+• Post-prayer adhkar.
+• Recitation downloads manager.
+
+Arabic and English interface, light on storage, and it never asks for an account or sign-in.

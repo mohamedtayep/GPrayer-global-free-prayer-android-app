@@ -1,0 +1,229 @@
+package com.gprayer.app.notify
+
+import android.app.Notification
+import android.app.NotificationChannel
+import android.app.NotificationManager
+import android.app.PendingIntent
+import android.content.Context
+import android.content.Intent
+import android.media.AudioAttributes
+import android.net.Uri
+import android.os.Build
+import androidx.core.app.NotificationCompat
+import androidx.core.app.NotificationManagerCompat
+import com.gprayer.app.R
+import com.gprayer.app.core.AdhanSound
+import com.gprayer.app.core.Formats
+import com.gprayer.app.core.LocaleHelper
+import com.gprayer.app.core.Prayer
+import com.gprayer.app.core.Prefs
+import com.gprayer.app.ui.MainActivity
+import java.time.Instant
+import java.time.ZoneId
+
+object NotificationHelper {
+
+    const val CHANNEL_SILENT = "prayer_silent"
+
+    private fun soundUri(context: Context, sound: AdhanSound): Uri? = when (sound) {
+        AdhanSound.None -> null
+        is AdhanSound.Bundled -> Uri.parse("android.resource://" + context.packageName + "/" + AdhanSound.resId(sound.id))
+        is AdhanSound.DeviceFile -> Uri.parse(sound.uri)
+    }
+
+    /** Channel ids carry the sound choice: Android freezes a channel's sound after creation. */
+    fun alertChannelId(sound: AdhanSound): String =
+        "prayer_alert_" + sound.encode().hashCode().toString().replace('-', 'n')
+
+    fun ensureChannels(context: Context) {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return
+        Prefs.init(context)
+        val localized = LocaleHelper.localized(context)
+        val manager = context.getSystemService(NotificationManager::class.java) ?: return
+
+        val silent = NotificationChannel(
+            CHANNEL_SILENT,
+            localized.getString(R.string.notify_channel_name),
+            NotificationManager.IMPORTANCE_LOW
+        )
+        silent.description = localized.getString(R.string.notify_channel_desc)
+        silent.setShowBadge(false)
+        silent.enableVibration(false)
+        silent.setSound(null, null)
+        manager.createNotificationChannel(silent)
+
+        val sound = Prefs.adhanSound
+        val channel = NotificationChannel(
+            alertChannelId(sound),
+            localized.getString(R.string.notify_channel_name),
+            NotificationManager.IMPORTANCE_MAX
+        )
+        channel.description = localized.getString(R.string.notify_channel_desc)
+        channel.enableVibration(Prefs.vibrate)
+        // Ring through silent mode and Do Not Disturb, the way an alarm is expected to.
+        channel.setBypassDnd(true)
+        channel.lockscreenVisibility = android.app.Notification.VISIBILITY_PUBLIC
+        val uri = soundUri(context, sound)
+        val attributes = AudioAttributes.Builder()
+            .setUsage(AudioAttributes.USAGE_ALARM)
+            .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
+            .build()
+        channel.setSound(uri ?: android.media.RingtoneManager.getDefaultUri(android.media.RingtoneManager.TYPE_NOTIFICATION), attributes)
+        manager.createNotificationChannel(channel)
+    }
+
+    fun canNotify(context: Context): Boolean =
+        NotificationManagerCompat.from(context).areNotificationsEnabled()
+
+    private fun contentIntent(context: Context): PendingIntent {
+        val intent = Intent(context, MainActivity::class.java).apply {
+            flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP
+        }
+        val flags = PendingIntent.FLAG_UPDATE_CURRENT or
+            (if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) PendingIntent.FLAG_IMMUTABLE else 0)
+        return PendingIntent.getActivity(context, 0, intent, flags)
+    }
+
+    /** The alert shown when the adhan is off, or when the sound service could not start. */
+    fun buildAlert(
+        context: Context,
+        prayer: Prayer,
+        atMillis: Long,
+        silent: Boolean = false,
+        vibrateOnly: Boolean = false
+    ): Notification {
+        val localized = LocaleHelper.localized(context)
+        val time = Instant.ofEpochMilli(atMillis).atZone(ZoneId.systemDefault())
+        val title = localized.getString(R.string.notify_prayer_title, localized.getString(prayer.labelRes))
+        val text = localized.getString(
+            R.string.notify_prayer_text,
+            localized.getString(prayer.labelRes),
+            Formats.time(time, localized)
+        )
+        val channel = if (silent || vibrateOnly) CHANNEL_SILENT else alertChannelId(Prefs.adhanSound)
+        val builder = NotificationCompat.Builder(context, channel)
+            .setSmallIcon(R.drawable.ic_notification)
+            .setContentTitle(title)
+            .setContentText(text)
+            .setPriority(NotificationCompat.PRIORITY_MAX)
+            .setCategory(NotificationCompat.CATEGORY_ALARM)
+            .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
+            .setAutoCancel(true)
+            .setContentIntent(contentIntent(context))
+            .setFullScreenIntent(contentIntent(context), true)
+        if (vibrateOnly) {
+            builder.setVibrate(longArrayOf(0, 700, 400, 700))
+            builder.setSilent(false)
+        } else if (Prefs.vibrate && !silent) {
+            builder.setVibrate(longArrayOf(0, 400, 250, 400))
+        } else {
+            builder.setSilent(true)
+        }
+        return builder.build()
+    }
+
+    /** The early reminder: "ten minutes to Maghrib", with the stop control if it is playing. */
+    fun showPreAlert(context: Context, prayer: Prayer, atMillis: Long, minutes: Int) {
+        if (!canNotify(context)) return
+        val localized = LocaleHelper.localized(context)
+        val time = Instant.ofEpochMilli(atMillis).atZone(ZoneId.systemDefault())
+        val title = localized.getString(R.string.pre_alert_title, minutes, localized.getString(prayer.labelRes))
+        val text = localized.getString(
+            R.string.pre_alert_text,
+            localized.getString(prayer.labelRes),
+            Formats.time(time, localized)
+        )
+        val stopIntent = Intent(context, AdhanService::class.java).setAction(AdhanService.ACTION_STOP)
+        val flags = PendingIntent.FLAG_UPDATE_CURRENT or
+            (if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) PendingIntent.FLAG_IMMUTABLE else 0)
+        val stop = PendingIntent.getService(context, 2, stopIntent, flags)
+        val builder = NotificationCompat.Builder(context, CHANNEL_SILENT)
+            .setSmallIcon(R.drawable.ic_notification)
+            .setContentTitle(title)
+            .setContentText(text)
+            .setPriority(NotificationCompat.PRIORITY_DEFAULT)
+            .setCategory(NotificationCompat.CATEGORY_REMINDER)
+            .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
+            .setAutoCancel(true)
+            .setContentIntent(contentIntent(context))
+            .addAction(0, localized.getString(R.string.stop_adhan), stop)
+        try {
+            NotificationManagerCompat.from(context).notify(2000 + prayer.ordinal, builder.build())
+        } catch (e: SecurityException) {
+            // Permission revoked between the check and the call.
+        }
+    }
+
+    /** After the prayer: a quiet line that opens the post-prayer adhkar. */
+    fun showAfterPrayerAdhkar(context: Context, prayer: Prayer) {
+        if (!canNotify(context)) return
+        val localized = LocaleHelper.localized(context)
+        val open = Intent(context, com.gprayer.app.ui.AdhkarChapterActivity::class.java).apply {
+            flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP
+            putExtra(com.gprayer.app.ui.AdhkarChapterActivity.EXTRA_ID, 25)
+            putExtra(
+                com.gprayer.app.ui.AdhkarChapterActivity.EXTRA_TITLE,
+                localized.getString(R.string.after_prayer_chapter)
+            )
+        }
+        var flags = PendingIntent.FLAG_UPDATE_CURRENT
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) flags = flags or PendingIntent.FLAG_IMMUTABLE
+        val pi = PendingIntent.getActivity(context, 2100 + prayer.ordinal, open, flags)
+        val builder = NotificationCompat.Builder(context, CHANNEL_SILENT)
+            .setSmallIcon(R.drawable.ic_notification)
+            .setContentTitle(localized.getString(R.string.after_prayer_title, localized.getString(prayer.labelRes)))
+            .setContentText(localized.getString(R.string.after_prayer_text))
+            .setPriority(NotificationCompat.PRIORITY_DEFAULT)
+            .setCategory(NotificationCompat.CATEGORY_REMINDER)
+            .setAutoCancel(true)
+            .setContentIntent(pi)
+        try {
+            NotificationManagerCompat.from(context).notify(2200 + prayer.ordinal, builder.build())
+        } catch (e: SecurityException) {
+            // Permission revoked.
+        }
+    }
+
+    /** The ongoing notification that owns the adhan playback service. */
+    fun buildPlayback(context: Context, prayer: Prayer, atMillis: Long): Notification {
+        val localized = LocaleHelper.localized(context)
+        val time = Instant.ofEpochMilli(atMillis).atZone(ZoneId.systemDefault())
+        val title = localized.getString(R.string.notify_prayer_title, localized.getString(prayer.labelRes))
+        val text = localized.getString(
+            R.string.notify_prayer_text,
+            localized.getString(prayer.labelRes),
+            Formats.time(time, localized)
+        )
+        val stopIntent = Intent(context, AdhanService::class.java).setAction(AdhanService.ACTION_STOP)
+        val flags = PendingIntent.FLAG_UPDATE_CURRENT or
+            (if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) PendingIntent.FLAG_IMMUTABLE else 0)
+        val stop = PendingIntent.getService(context, 1, stopIntent, flags)
+        return NotificationCompat.Builder(context, CHANNEL_SILENT)
+            .setSmallIcon(R.drawable.ic_notification)
+            .setContentTitle(title)
+            .setContentText(text)
+            .setPriority(NotificationCompat.PRIORITY_LOW)
+            .setCategory(NotificationCompat.CATEGORY_SERVICE)
+            .setOngoing(true)
+            .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
+            .setContentIntent(contentIntent(context))
+            .addAction(0, localized.getString(R.string.stop_adhan), stop)
+            .build()
+    }
+
+    fun showAlert(
+        context: Context,
+        prayer: Prayer,
+        atMillis: Long,
+        silent: Boolean = false,
+        vibrateOnly: Boolean = false
+    ) {
+        if (!canNotify(context)) return
+        try {
+            NotificationManagerCompat.from(context)
+                .notify(1000 + prayer.ordinal, buildAlert(context, prayer, atMillis, silent, vibrateOnly))
+        } catch (e: SecurityException) {
+            // Notification permission revoked between the check and the call.
+        }
+    }
+}

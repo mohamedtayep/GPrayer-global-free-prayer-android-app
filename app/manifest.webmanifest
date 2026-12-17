@@ -1,0 +1,11 @@
+{
+  "name": "GPrayer :global free prayer android app",
+  "short_name": "العائد",
+  "lang": "ar",
+  "dir": "rtl",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#071A20",
+  "theme_color": "#071A20",
+  "icons": []
+}

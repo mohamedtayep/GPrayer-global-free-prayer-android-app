@@ -1,0 +1,109 @@
+package com.gprayer.app.core
+
+import android.content.Context
+import android.os.Handler
+import android.os.Looper
+import org.json.JSONObject
+import java.net.HttpURLConnection
+import java.net.URL
+
+/**
+ * The app's only network call: one plain GET for our own version file.
+ * No identifiers, no analytics, and every failure is swallowed silently.
+ */
+object UpdateChecker {
+
+    const val MANIFEST_URL =
+        "https://raw.githubusercontent.com/mohamedtayep/GPrayer-global-free-prayer-android-app/main/version.json"
+
+    private const val WEEK_MS = 7L * 24L * 60L * 60L * 1000L
+
+    data class Remote(
+        val versionCode: Int,
+        val versionName: String,
+        val downloadUrl: String,
+        val notes: String,
+        val sha256: String = ""
+    )
+
+    private const val DAY_MS = 24L * 60 * 60 * 1000
+
+    fun currentVersionCode(context: Context): Int = try {
+        context.packageManager.getPackageInfo(context.packageName, 0).versionCode
+    } catch (e: Exception) {
+        1
+    }
+
+    fun currentVersionName(context: Context): String = try {
+        context.packageManager.getPackageInfo(context.packageName, 0).versionName ?: "1.0.0"
+    } catch (e: Exception) {
+        "1.0.0"
+    }
+
+    fun parse(body: String): Remote? = try {
+        val json = JSONObject(body)
+        val code = json.optInt("versionCode", 0)
+        if (code <= 0) null else Remote(
+            code,
+            json.optString("versionName", code.toString()),
+            json.optString("downloadUrl", ""),
+            json.optString("notes", ""),
+            json.optString("sha256", "")
+        )
+    } catch (e: Exception) {
+        null
+    }
+
+    /** Runs off the main thread; [onResult] gets null on any failure. */
+    fun fetch(context: Context, onResult: (Remote?) -> Unit) {
+        val app = context.applicationContext
+        Thread {
+            var remote: Remote? = null
+            try {
+                val connection = (URL(MANIFEST_URL).openConnection() as HttpURLConnection).apply {
+                    requestMethod = "GET"
+                    connectTimeout = 6000
+                    readTimeout = 6000
+                    instanceFollowRedirects = true
+                }
+                try {
+                    if (connection.responseCode in 200..299) {
+                        val body = connection.inputStream.bufferedReader().use { it.readText() }
+                        remote = parse(body)
+                    }
+                } finally {
+                    connection.disconnect()
+                }
+            } catch (t: Throwable) {
+                remote = null
+            }
+            try {
+                Prefs.init(app)
+                Prefs.updateCheckedAt = System.currentTimeMillis()
+                if (remote != null) {
+                    Prefs.updateVersionCode = remote.versionCode
+                    Prefs.updateVersionName = remote.versionName
+                    Prefs.updateUrl = remote.downloadUrl
+                }
+            } catch (t: Throwable) {
+                // Preferences unavailable: still report what we fetched.
+            }
+            Handler(Looper.getMainLooper()).post { onResult(remote) }
+        }.start()
+    }
+
+    /** Once a day at most, quietly. */
+    fun checkIfDue(context: Context, onResult: (Remote?) -> Unit = {}) {
+        Prefs.init(context)
+        val elapsed = System.currentTimeMillis() - Prefs.updateCheckedAt
+        if (elapsed in 0 until DAY_MS) return
+        fetch(context, onResult)
+    }
+
+    fun pending(context: Context): Remote? {
+        Prefs.init(context)
+        val code = Prefs.updateVersionCode
+        if (code <= currentVersionCode(context)) return null
+        return Remote(code, Prefs.updateVersionName, Prefs.updateUrl, "")
+    }
+}

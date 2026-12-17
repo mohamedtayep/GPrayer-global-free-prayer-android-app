@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:gravity="center"
+    android:paddingStart="28dp"
+    android:paddingEnd="28dp"
+    android:background="?attr/mwBg">
+
+    <TextView
+        android:id="@+id/downloadTitle"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="@string/mushaf_download_title"
+        android:textSize="21sp"
+        android:textColor="?attr/mwGold"
+        style="@style/MwText.Display" />
+
+    <TextView
+        android:id="@+id/downloadBody"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="14dp"
+        android:gravity="center"
+        android:lineSpacingExtra="4dp"
+        android:text="@string/mushaf_download_body"
+        android:textSize="14sp"
+        android:textColor="?attr/mwTextMuted" />
+
+    <ProgressBar
+        android:id="@+id/downloadBar"
+        style="?android:attr/progressBarStyleHorizontal"
+        android:layout_width="match_parent"
+        android:layout_height="6dp"
+        android:layout_marginTop="26dp"
+        android:max="100" />
+
+    <TextView
+        android:id="@+id/downloadStatus"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="10dp"
+        android:gravity="center"
+        android:textSize="13sp"
+        android:textColor="?attr/mwText" />
+
+    <TextView
+        android:id="@+id/downloadButton"
+        android:layout_width="wrap_content"
+        android:layout_height="48dp"
+        android:layout_marginTop="22dp"
+        android:gravity="center"
+        android:paddingStart="34dp"
+        android:paddingEnd="34dp"
+        android:background="@drawable/chip_bg"
+        android:text="@string/mushaf_download_start"
+        android:textSize="15sp"
+        android:textColor="?attr/mwGold" />
+</LinearLayout>

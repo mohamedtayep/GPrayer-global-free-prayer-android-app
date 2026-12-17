@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The radio providers redirect to plain HTTP hosts; everything else stays HTTPS-only. -->
+<network-security-config>
+    <base-config cleartextTrafficPermitted="false" />
+    <domain-config cleartextTrafficPermitted="true">
+        <domain includeSubdomains="true">radiojar.com</domain>
+        <domain includeSubdomains="true">radioca.st</domain>
+        <domain includeSubdomains="true">qurango.net</domain>
+    </domain-config>
+</network-security-config>

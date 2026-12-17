@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <declare-styleable name="MawaqitiTheme">
+        <attr name="mwBg" format="color" />
+        <attr name="mwBgDeep" format="color" />
+        <attr name="mwCard" format="color" />
+        <attr name="mwCardStroke" format="color" />
+        <attr name="mwText" format="color" />
+        <attr name="mwTextMuted" format="color" />
+        <attr name="mwAccent" format="color" />
+        <attr name="mwGold" format="color" />
+        <attr name="mwDivider" format="color" />
+        <attr name="mwHighlight" format="color" />
+        <attr name="mwIsNight" format="boolean" />
+    </declare-styleable>
+</resources>

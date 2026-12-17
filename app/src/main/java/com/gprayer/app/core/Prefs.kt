@@ -1,0 +1,364 @@
+package com.gprayer.app.core
+
+import android.content.Context
+import android.content.SharedPreferences
+import java.util.TimeZone
+
+/**
+ * All app state lives in one SharedPreferences file. Nothing leaves the device.
+ */
+object Prefs {
+    private const val FILE = "mawaqiti_prefs"
+
+    private const val K_LAT = "lat"
+    private const val K_LON = "lon"
+    private const val K_CITY = "city"
+    private const val K_HAS_LOCATION = "has_location"
+    private const val K_METHOD = "method"
+    private const val K_MADHAB = "madhab"
+    private const val K_HIGHLAT = "highlat"
+    private const val K_LANG = "language"
+    private const val K_THEME = "theme"
+    private const val K_WIDGET_THEME = "widget_theme"
+    private const val K_HIJRI_OFFSET = "hijri_offset"
+    private const val K_ADHAN_ENABLED = "adhan_enabled"
+    private const val K_ADHAN_SOUND = "adhan_sound"
+    private const val K_NOTIFY_ENABLED = "notify_enabled"
+    private const val K_VIBRATE = "vibrate"
+    private const val K_FIRST_RUN = "first_run_done"
+    private const val K_TZ_OVERRIDE = "tz_override"
+    private const val K_QURAN_SIZE = "quran_font_size"
+    private const val K_TAJWEED = "tajweed_on"
+    private const val K_QURAN_SURAH = "quran_bookmark_surah"
+    private const val K_QURAN_AYAH = "quran_bookmark_ayah"
+    private const val K_WIDGET_STYLE = "widget_style"
+    private const val K_ONBOARDED = "onboarded"
+
+    /** A neutral starting point until the app has a fix: Cairo. */
+    const val DEFAULT_LAT = 30.0444
+    const val DEFAULT_LON = 31.2357
+    const val DEFAULT_CITY = "القاهرة"
+
+    private var sp: SharedPreferences? = null
+
+    fun init(context: Context) {
+        if (sp == null) {
+            sp = context.applicationContext.getSharedPreferences(FILE, Context.MODE_PRIVATE)
+        }
+    }
+
+    private fun p(): SharedPreferences {
+        val s = sp ?: throw IllegalStateException("Prefs.init() was not called")
+        return s
+    }
+
+    var lat: Double
+        get() = p().getString(K_LAT, null)?.toDoubleOrNull() ?: DEFAULT_LAT
+        set(value) = p().edit().putString(K_LAT, value.toString()).apply()
+
+    var lon: Double
+        get() = p().getString(K_LON, null)?.toDoubleOrNull() ?: DEFAULT_LON
+        set(value) = p().edit().putString(K_LON, value.toString()).apply()
+
+    /** True once the reader picked a city by hand; auto-detection then leaves it alone. */
+    var cityManual: Boolean
+        get() = p().getBoolean("city_manual", false)
+        set(value) = p().edit().putBoolean("city_manual", value).apply()
+
+    var city: String
+        get() = p().getString(K_CITY, DEFAULT_CITY) ?: DEFAULT_CITY
+        set(value) = p().edit().putString(K_CITY, value).apply()
+
+    var hasLocation: Boolean
+        get() = p().getBoolean(K_HAS_LOCATION, false)
+        set(value) = p().edit().putBoolean(K_HAS_LOCATION, value).apply()
+
+    var onboarded: Boolean
+        get() = p().getBoolean(K_ONBOARDED, false)
+        set(value) = p().edit().putBoolean(K_ONBOARDED, value).apply()
+
+    var firstRunDone: Boolean
+        get() = p().getBoolean(K_FIRST_RUN, false)
+        set(value) = p().edit().putBoolean(K_FIRST_RUN, value).apply()
+
+    var method: CalcMethod
+        get() = CalcMethod.fromKey(p().getString(K_METHOD, null))
+        set(value) = p().edit().putString(K_METHOD, value.key).apply()
+
+    var madhab: AsrMadhab
+        get() = AsrMadhab.fromKey(p().getString(K_MADHAB, null))
+        set(value) = p().edit().putString(K_MADHAB, value.key).apply()
+
+    var highLat: HighLat
+        get() = HighLat.fromKey(p().getString(K_HIGHLAT, null))
+        set(value) = p().edit().putString(K_HIGHLAT, value.key).apply()
+
+    /** "ar", "en" or "" for the system language. */
+    var language: String
+        get() = p().getString(K_LANG, "") ?: ""
+        set(value) = p().edit().putString(K_LANG, value).apply()
+
+    /** light / dark / royal — see [AppTheme]. */
+    var theme: AppTheme
+        get() = AppTheme.fromKey(p().getString(K_THEME, "aqsa"))
+        set(value) = p().edit().putString(K_THEME, value.key).apply()
+
+    /** Kept for the widget and the compass, which only care whether it is dark. */
+    var nightTheme: Boolean
+        get() = theme.night
+        set(value) {
+            theme = when {
+                !value -> AppTheme.WHITE
+                theme == AppTheme.WHITE -> AppTheme.DARK
+                else -> theme
+            }
+        }
+
+    var nightWidget: Boolean
+        get() = p().getString(K_WIDGET_THEME, null)?.let { it != "light" } ?: nightTheme
+        set(value) = p().edit().putString(K_WIDGET_THEME, if (value) "dark" else "light").apply()
+
+    var hijriOffset: Int
+        get() = p().getInt(K_HIJRI_OFFSET, 0)
+        set(value) = p().edit().putInt(K_HIJRI_OFFSET, value).apply()
+
+    var adhanEnabled: Boolean
+        get() = p().getBoolean(K_ADHAN_ENABLED, true)
+        set(value) = p().edit().putBoolean(K_ADHAN_ENABLED, value).apply()
+
+    var adhanSound: AdhanSound
+        get() = AdhanSound.decode(p().getString(K_ADHAN_SOUND, null))
+        set(value) = p().edit().putString(K_ADHAN_SOUND, value.encode()).apply()
+
+    /** Minutes before the adhan for the optional early reminder; 0 turns it off. */
+    var preAlertMinutes: Int
+        get() = p().getInt("pre_alert_minutes", 0)
+        set(value) = p().edit().putInt("pre_alert_minutes", value.coerceIn(0, 30)).apply()
+
+    /** Silence the phone for a while when a prayer time arrives (needs Do Not Disturb access). */
+    var autoSilent: Boolean
+        get() = p().getBoolean("auto_silent", false)
+        set(value) = p().edit().putBoolean("auto_silent", value).apply()
+
+    var notificationsEnabled: Boolean
+        get() = p().getBoolean(K_NOTIFY_ENABLED, true)
+        set(value) = p().edit().putBoolean(K_NOTIFY_ENABLED, value).apply()
+
+    var vibrate: Boolean
+        get() = p().getBoolean(K_VIBRATE, true)
+        set(value) = p().edit().putBoolean(K_VIBRATE, value).apply()
+
+    fun prayerMode(prayer: Prayer): PrayerMode =
+        PrayerMode.fromKey(p().getString("mode_${prayer.key}", null))
+
+    fun setPrayerMode(prayer: Prayer, mode: PrayerMode) {
+        p().edit().putString("mode_${prayer.key}", mode.key).apply()
+    }
+
+    /** Minutes added to the calculated time, per prayer. */
+    fun minuteOffset(prayer: Prayer): Int = p().getInt("offset_${prayer.key}", 0)
+
+    fun setMinuteOffset(prayer: Prayer, minutes: Int) {
+        p().edit().putInt("offset_${prayer.key}", minutes.coerceIn(-30, 30)).apply()
+    }
+
+    fun notifyFor(prayer: Prayer): Boolean =
+        p().getBoolean("notify_${prayer.key}", true)
+
+    fun setNotifyFor(prayer: Prayer, enabled: Boolean) {
+        p().edit().putBoolean("notify_${prayer.key}", enabled).apply()
+    }
+
+    /** Coloured tajweed rules, on by default. */
+    var tajweed: Boolean
+        get() = p().getBoolean(K_TAJWEED, true)
+        set(value) = p().edit().putBoolean(K_TAJWEED, value).apply()
+
+    /** 0 means "not chosen yet": the reader derives it from the page width (5.6%). */
+    var quranFontSize: Float
+        get() = p().getFloat(K_QURAN_SIZE, 0f)
+        set(value) = p().edit().putFloat(K_QURAN_SIZE, value).apply()
+
+    var quranBookmarkSurah: Int
+        get() = p().getInt(K_QURAN_SURAH, 0)
+        set(value) = p().edit().putInt(K_QURAN_SURAH, value).apply()
+
+    var quranBookmarkAyah: Int
+        get() = p().getInt(K_QURAN_AYAH, 1)
+        set(value) = p().edit().putInt(K_QURAN_AYAH, value).apply()
+
+    /** "geometric" or "ornament". */
+    var widgetStyle: String
+        get() = p().getString(K_WIDGET_STYLE, "ornament") ?: "ornament"
+        set(value) = p().edit().putString(K_WIDGET_STYLE, value).apply()
+
+    /** Optional manual time zone override (IANA id); empty means the device zone. */
+    var timeZoneOverride: String
+        get() = p().getString(K_TZ_OVERRIDE, "") ?: ""
+        set(value) = p().edit().putString(K_TZ_OVERRIDE, value).apply()
+
+    fun zone(): java.time.ZoneId {
+        val id = timeZoneOverride
+        if (id.isNotEmpty()) {
+            return try {
+                java.time.ZoneId.of(id)
+            } catch (e: Exception) {
+                java.time.ZoneId.systemDefault()
+            }
+        }
+        return java.time.ZoneId.systemDefault()
+    }
+
+    /** Changes whenever anything that alters prayer times changes; used to invalidate the year cache. */
+    fun calculationSignature(): String {
+        val tz = TimeZone.getDefault().id
+        val offsets = Prayer.all.joinToString(",") { "${it.key}=${minuteOffset(it)}" }
+        return "$lat|$lon|${method.key}|${madhab.key}|${highLat.key}|$tz|$timeZoneOverride|$offsets"
+    }
+
+    var tasbihCount: Int
+        get() = p().getInt("tasbih_count", 0)
+        set(value) = p().edit().putInt("tasbih_count", value).apply()
+
+    var tasbihTarget: Int
+        get() = p().getInt("tasbih_target", 33)
+        set(value) = p().edit().putInt("tasbih_target", value).apply()
+
+    var tasbihTotal: Int
+        get() = p().getInt("tasbih_total", 0)
+        set(value) = p().edit().putInt("tasbih_total", value).apply()
+
+    /** Khatma plan: start day (epoch), length in days, pages finished. */
+    var khatmaStart: Long
+        get() = p().getLong("khatma_start", 0L)
+        set(value) = p().edit().putLong("khatma_start", value).apply()
+
+    var khatmaDays: Int
+        get() = p().getInt("khatma_days", 30)
+        set(value) = p().edit().putInt("khatma_days", value).apply()
+
+    var khatmaPagesDone: Int
+        get() = p().getInt("khatma_pages_done", 0)
+        set(value) = p().edit().putInt("khatma_pages_done", value).apply()
+
+    var khatmaReminderHour: Int
+        get() = p().getInt("khatma_hour", -1)
+        set(value) = p().edit().putInt("khatma_hour", value).apply()
+
+    /** Page view on/off, and the page the reader last stopped at. */
+    var quranPageMode: Boolean
+        get() = p().getBoolean("quran_page_mode", true)
+        set(value) = p().edit().putBoolean("quran_page_mode", value).apply()
+
+    /** Show the printed page artwork instead of re-flowing the text. */
+    var mushafImages: Boolean
+        get() = p().getBoolean("mushaf_images", true)
+        set(value) = p().edit().putBoolean("mushaf_images", value).apply()
+
+    /** Two facing pages when the phone is held sideways, like an open mushaf. */
+    var quranTwoPage: Boolean
+        get() = p().getBoolean("quran_two_page", true)
+        set(value) = p().edit().putBoolean("quran_two_page", value).apply()
+
+    /** A quiet nudge after each prayer that opens the post-prayer adhkar. */
+    var afterPrayerAdhkar: Boolean
+        get() = p().getBoolean("after_prayer_adhkar", true)
+        set(value) = p().edit().putBoolean("after_prayer_adhkar", value).apply()
+
+    /** Minutes between the adhan and the iqama, and when the running countdown ends. */
+    var iqamaMinutes: Int
+        get() = p().getInt("iqama_minutes", 5)
+        set(value) = p().edit().putInt("iqama_minutes", value).apply()
+
+    var iqamaEndAt: Long
+        get() = p().getLong("iqama_end_at", 0L)
+        set(value) = p().edit().putLong("iqama_end_at", value).apply()
+
+    /** Which reciter the reader plays; the audio source lives in QuranAudio. */
+    var quranReciter: String
+        get() = p().getString("quran_reciter", "ar.alafasy") ?: "ar.alafasy"
+        set(value) = p().edit().putString("quran_reciter", value).apply()
+
+    var mushafDarkPage: Boolean
+        get() = p().getBoolean("mushaf_dark_page", false)
+        set(value) = p().edit().putBoolean("mushaf_dark_page", value).apply()
+
+    /** The page the reader chose to carry on from, and the surah it belongs to. */
+    var continuePage: Int
+        get() = p().getInt("continue_page", 0)
+        set(value) = p().edit().putInt("continue_page", value).apply()
+
+    var continueSurah: Int
+        get() = p().getInt("continue_surah", 1)
+        set(value) = p().edit().putInt("continue_surah", value).apply()
+
+    /** Where the reader left the tafsir book. */
+    var tafsirSurah: Int
+        get() = p().getInt("tafsir_surah", 0)
+        set(value) = p().edit().putInt("tafsir_surah", value).apply()
+
+    var tafsirPosition: Int
+        get() = p().getInt("tafsir_position", 0)
+        set(value) = p().edit().putInt("tafsir_position", value).apply()
+
+    var quranLastPage: Int
+        get() = p().getInt("quran_last_page", 1)
+        set(value) = p().edit().putInt("quran_last_page", value).apply()
+
+    var ratingStars: Int
+        get() = p().getInt("rating_stars", 0)
+        set(value) = p().edit().putInt("rating_stars", value).apply()
+
+    var ratingComment: String
+        get() = p().getString("rating_comment", "") ?: ""
+        set(value) = p().edit().putString("rating_comment", value).apply()
+
+    var updateCheckedAt: Long
+        get() = p().getLong("update_checked_at", 0L)
+        set(value) = p().edit().putLong("update_checked_at", value).apply()
+
+    var lastInstallStatus: Int
+        get() = p().getInt("last_install_status", -1)
+        set(value) = p().edit().putInt("last_install_status", value).apply()
+
+    var updateVersionCode: Int
+        get() = p().getInt("update_version_code", 0)
+        set(value) = p().edit().putInt("update_version_code", value).apply()
+
+    var updateVersionName: String
+        get() = p().getString("update_version_name", "") ?: ""
+        set(value) = p().edit().putString("update_version_name", value).apply()
+
+    var updateUrl: String
+        get() = p().getString("update_url", "") ?: ""
+        set(value) = p().edit().putString("update_url", value).apply()
+
+    var dailyEnabled: Boolean
+        get() = p().getBoolean("daily_enabled", false)
+        set(value) = p().edit().putBoolean("daily_enabled", value).apply()
+
+    var dailyKind: Int
+        get() = p().getInt("daily_kind", 0)
+        set(value) = p().edit().putInt("daily_kind", value).apply()
+
+    var dailyHour: Int
+        get() = p().getInt("daily_hour", 8)
+        set(value) = p().edit().putInt("daily_hour", value).apply()
+
+    /** 1.0 = default text size; the user can scale reading text 0.85–1.4. */
+    var fontScale: Float
+        get() = p().getFloat("font_scale", 1f)
+        set(value) = p().edit().putFloat("font_scale", value).apply()
+
+    /** Follow the system's dark mode instead of the fixed theme. */
+    var autoNight: Boolean
+        get() = p().getBoolean("auto_night", false)
+        set(value) = p().edit().putBoolean("auto_night", value).apply()
+
+    /** English translation under each ayah in the reader. */
+    var translationOn: Boolean
+        get() = p().getBoolean("translation_on", false)
+        set(value) = p().edit().putBoolean("translation_on", value).apply()
+
+    fun cache(): SharedPreferences = p()
+}
