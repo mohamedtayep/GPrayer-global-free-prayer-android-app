@@ -18,7 +18,6 @@ class AllScreensBootTest {
     private val screens = listOf(
         com.gprayer.app.ui.MainActivity::class.java,
         com.gprayer.app.ui.QuranActivity::class.java,
-        com.gprayer.app.ui.QuranModeActivity::class.java,
         com.gprayer.app.ui.QuranIndexActivity::class.java,
         com.gprayer.app.ui.QuranSearchActivity::class.java,
         com.gprayer.app.ui.QuranReaderActivity::class.java,
@@ -31,7 +30,6 @@ class AllScreensBootTest {
         com.gprayer.app.ui.DuasActivity::class.java,
         com.gprayer.app.ui.TasbihActivity::class.java,
         com.gprayer.app.ui.SettingsActivity::class.java,
-        com.gprayer.app.ui.MushafDownloadActivity::class.java,
         com.gprayer.app.ui.RadioActivity::class.java,
         com.gprayer.app.ui.IqamaActivity::class.java,
         com.gprayer.app.ui.MonthActivity::class.java,

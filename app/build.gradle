@@ -87,3 +87,49 @@ dependencies {
     testImplementation 'org.robolectric:robolectric:4.10.3'
     testImplementation 'androidx.test:core:1.5.0'
 }
+
+// SPEC: the update path only works if every release is signed with the key 1.0.25 was
+// signed with. The build stops here if the certificate is not that one.
+def EXPECTED_CERT_SHA256 = "66:05:93:F3:DC:E8:D2:FA:B0:6F:2D:4F:CD:EC:83:39:92:90:7D:8A:5A:49:6E:5F:AE:9B:66:B1:01:5C:D9:99"
+
+tasks.register("verifyReleaseKey") {
+    group = "verification"
+    description = "Stops the build unless the release keystore holds the 1.0.25 certificate."
+    doLast {
+        def propsFile = rootProject.file("keystore.properties")
+        if (!propsFile.exists()) {
+            throw new GradleException("keystore.properties missing: the release cannot be signed")
+        }
+        def props = new Properties()
+        propsFile.withInputStream { props.load(it) }
+        if (!props.containsKey("storeFile")) {
+            throw new GradleException("no storeFile in keystore.properties: the release cannot be signed")
+        }
+        def store = file(props["storeFile"])
+        if (!store.exists()) {
+            throw new GradleException("keystore not found at " + store.absolutePath)
+        }
+        def out = new ByteArrayOutputStream()
+        project.exec {
+            executable = new File(System.getProperty("java.home"), "bin/keytool").absolutePath
+            args = ["-list", "-v", "-keystore", store.absolutePath,
+                    "-storepass", props["storePassword"], "-alias", props["keyAlias"]]
+            standardOutput = out
+            errorOutput = out
+            ignoreExitValue = true
+        }
+        def text = out.toString("UTF-8")
+        def match = (text =~ /SHA256:\s*([0-9A-Fa-f:]{95})/)
+        if (!match.find()) {
+            throw new GradleException("could not read the certificate from " + store.absolutePath + ":\n" + text)
+        }
+        def actual = match.group(1).toUpperCase()
+        if (actual != EXPECTED_CERT_SHA256) {
+            throw new GradleException("WRONG SIGNING KEY.\n expected " + EXPECTED_CERT_SHA256 + "\n found    " + actual +
+                "\nA different key breaks every installed user's updates. Build stopped.")
+        }
+        logger.lifecycle("release key OK: " + actual)
+    }
+}
+
+tasks.matching { it.name in ["assembleRelease", "bundleRelease"] }.all { it.dependsOn("verifyReleaseKey") }

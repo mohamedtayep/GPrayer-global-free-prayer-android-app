@@ -135,9 +135,9 @@ sealed class AdhanSound {
     }
 
     companion object {
-        const val COUNT = 1
+        const val COUNT = 2
 
-        fun resId(id: Int): Int = R.raw.adhan_1
+        fun resId(id: Int): Int = if (id == 2) R.raw.mecca_2013 else R.raw.adhan_1
 
         fun decode(raw: String?): AdhanSound = when {
             raw == null || raw.isEmpty() -> Bundled(1)

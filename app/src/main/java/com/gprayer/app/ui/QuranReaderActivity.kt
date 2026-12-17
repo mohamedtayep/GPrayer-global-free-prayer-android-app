@@ -120,7 +120,7 @@ class QuranReaderActivity : BaseActivity() {
 
         // One reader, one pagination: the 604 pages of the mushaf, whether the page is
         // shown as artwork or set in the app font.
-        pageMode = QuranPages.available(this)
+        pageMode = true
         currentPage = Prefs.quranLastPage.coerceIn(1, QuranPages.PAGE_COUNT)
         if (startPage > 0) {
             currentPage = startPage.coerceIn(1, QuranPages.PAGE_COUNT)
@@ -241,14 +241,6 @@ class QuranReaderActivity : BaseActivity() {
     /** The sheet's own paper colour, so the screen and the page read as one piece. */
     private fun paperColor(): Int = if (palette.night) 0xFF14110E.toInt() else 0xFFF7F1E4.toInt()
 
-    private fun toggleArtwork() {
-        Prefs.mushafImages = !Prefs.mushafImages
-        // Same page, other setting: the adapter re-binds the page on screen.
-        pager.adapter = PagesAdapter()
-        pager.setCurrentItem(positionOfPage(currentPage).coerceIn(0, pagerCount() - 1), false)
-        updateStatus()
-    }
-
     private inner class PageHolder(val frame: FrameLayout) : RecyclerView.ViewHolder(frame)
 
     private inner class PagesAdapter : RecyclerView.Adapter<PageHolder>() {
@@ -292,53 +284,7 @@ class QuranReaderActivity : BaseActivity() {
     }
 
     /** One page of the mushaf: the published artwork, or the same verses set in the app font. */
-    private fun pageView(page: Int): View {
-        if (!Prefs.mushafImages) return writtenPage(page)
-        ensurePage(page)
-        return artworkPage(page)
-    }
-
-    /** The page and its neighbours come from the site the first time they are needed. */
-    private fun ensurePage(page: Int) {
-        val pages = com.gprayer.app.core.MushafPages
-        if (pages.pageFile(this, page).length() > 2048) return
-        status.text = getString(R.string.page_downloading, page.toString())
-        Thread {
-            val file = pages.fetchPage(this, page)
-            for (neighbour in intArrayOf(page + 1, page + 2, page - 1)) {
-                if (neighbour in 1..com.gprayer.app.core.MushafPages.PAGE_COUNT) {
-                    if (pages.pageFile(this, neighbour).length() <= 2048) pages.fetchPage(this, neighbour)
-                }
-            }
-            runOnUiThread {
-                if (file != null) {
-                    val position = positionOfPage(page)
-                    pager.adapter?.notifyItemChanged(position)
-                    updateStatus()
-                } else {
-                    status.text = getString(R.string.page_download_failed)
-                }
-            }
-        }.start()
-    }
-
-    private fun artworkPage(page: Int): View {
-        val view = com.gprayer.app.ui.views.MushafPageView(this)
-        view.layoutParams = FrameLayout.LayoutParams(
-            ViewGroup.LayoutParams.MATCH_PARENT,
-            ViewGroup.LayoutParams.MATCH_PARENT
-        )
-        view.tag = "page_$page"
-        view.setPage(this, page, palette.night)
-        view.onPageTap = { setChrome(!chromeVisible) }
-        view.onPageDoubleTap = { markCurrentPage() }
-        view.onAyahClick = { s, a -> openVerse(s, a) }
-        view.onZoomChanged = { zoomedIn ->
-            zoomed = zoomedIn
-            pager.isUserInputEnabled = !zoomedIn
-        }
-        return view
-    }
+    private fun pageView(page: Int): View = writtenPage(page)
 
     /** The written page: the same page of the mushaf, set in the app's own script font. */
     private fun writtenPage(page: Int): View {

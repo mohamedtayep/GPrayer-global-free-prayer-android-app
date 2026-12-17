@@ -54,7 +54,7 @@ object BottomNav {
         is RadioActivity, is IqamaActivity, is QiblaActivity, is MonthActivity,
         is HijriActivity, is ZakatActivity, is KhatmaActivity, is ReadingLogActivity,
         is AlarmsActivity -> LIBRARY
-        is SettingsActivity, is RateActivity -> SETTINGS
+        is SettingsActivity -> SETTINGS
         else -> -1
     }
 

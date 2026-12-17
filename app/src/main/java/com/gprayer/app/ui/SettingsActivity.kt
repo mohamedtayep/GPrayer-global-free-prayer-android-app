@@ -53,6 +53,8 @@ import java.util.Locale
 class SettingsActivity : BaseActivity() {
 
     private companion object {
+        /** How many sources the licences screen lists; the settings row shows this number. */
+        const val LICENSE_COUNT = 25
         const val REQ_LOCATION = 21
         const val REQ_PICK_AUDIO = 22
         const val REQUEST_BACKUP_OUT = 9101
@@ -114,6 +116,7 @@ class SettingsActivity : BaseActivity() {
                 build()
             }
         }
+        valueRow(R.string.offsets_title, offsetsLabel()) { editOffsets() }
         valueRow(R.string.madhab_title, getString(Prefs.madhab.labelRes)) {
             choose(getString(R.string.madhab_title), AsrMadhab.values().map { it to getString(it.labelRes) }, Prefs.madhab) {
                 Prefs.madhab = it
@@ -128,6 +131,18 @@ class SettingsActivity : BaseActivity() {
             Prefs.adhanEnabled = it
         }
         valueRow(R.string.adhan_sound, soundLabel(Prefs.adhanSound)) { chooseSound() }
+        for (prayer in Prayer.all) {
+            switchRow(prayer.labelRes, Prefs.prayerMode(prayer) == PrayerMode.ADHAN) { on ->
+                Prefs.setPrayerMode(prayer, if (on) PrayerMode.ADHAN else PrayerMode.SILENT)
+                NotificationHelper.ensureChannels(this)
+                PrayerAlarmScheduler.reschedule(this)
+            }
+        }
+        switchRow(R.string.dnd_bypass, dndAllowed()) {
+            // SPEC: the switch follows the system grant; refusing simply leaves it off.
+            openDndSettings()
+            build()
+        }
 
         // ---- 4) الإشعارات ----
         section(R.string.sec_notifications)
@@ -157,11 +172,10 @@ class SettingsActivity : BaseActivity() {
             }
         }
 
-        // ---- 6) تنزيل صفحات المصحف ----
-        section(R.string.mushaf_download_title)
-        actionRow(R.string.mushaf_download_title) {
-            startActivity(Intent(this, MushafDownloadActivity::class.java))
-        }
+        // ---- 6ب) النسخة الاحتياطية: ملف على الجهاز ----
+        section(R.string.backup_title)
+        actionRow(R.string.backup_export) { createBackup() }
+        actionRow(R.string.backup_import) { restoreBackup() }
 
         // ---- 7) العلامات و«أكمل القراءة» ----
         valueRow(R.string.continue_reading_title, continueLabel()) {
@@ -174,8 +188,11 @@ class SettingsActivity : BaseActivity() {
         infoRow(getString(R.string.about_app_name) + " · " + getString(R.string.about_version, versionName()))
         infoRow(getString(R.string.about_installed_version, versionName(), versionCode().toString()))
         actionRow(R.string.update_check) { runUpdateCheck() }
-        actionRow(R.string.rate_title) { startActivity(Intent(this, RateActivity::class.java)) }
-        actionRow(R.string.about_licenses) { showLicenses() }
+        actionRow(R.string.rate_title) {
+            // SPEC: no in-app rating form — the button opens the store page.
+            startActivity(Intent(Intent.ACTION_VIEW, android.net.Uri.parse(com.gprayer.app.core.UpdateLinks.ratingTarget())))
+        }
+        valueRow(R.string.about_licenses, getString(R.string.licences_count, licenseCount())) { showLicenses() }
         infoRow(getString(R.string.about_privacy_net))
     }
 
@@ -849,6 +866,8 @@ class SettingsActivity : BaseActivity() {
         }
 
         addRow(getString(R.string.adhan_sound_1), AdhanSound.Bundled(1), AdhanSound.resId(1))
+        // SPEC: the Mecca recording, approved by the user; licence line lives in the licences screen.
+        addRow(getString(R.string.adhan_sound_mecca), AdhanSound.Bundled(2), AdhanSound.resId(2))
         val deviceSound = AdhanSound.DeviceFile(
             (Prefs.adhanSound as? AdhanSound.DeviceFile)?.uri.orEmpty()
         )
@@ -942,6 +961,16 @@ class SettingsActivity : BaseActivity() {
         PrayerAlarmScheduler.reschedule(this)
         build()
     }
+
+    /** SPEC: settings v19 — "3 minutes early for Fajr, 2 late for Maghrib" is a real need. */
+    private fun offsetsLabel(): String {
+        val changed = Prayer.all.count { Prefs.minuteOffset(it) != 0 }
+        return if (changed == 0) getString(R.string.offsets_none)
+        else getString(R.string.offsets_changed, changed.toString())
+    }
+
+    /** How many sources the licences screen lists; kept next to it so the row never lies. */
+    private fun licenseCount(): Int = LICENSE_COUNT
 
     private fun dndAllowed(): Boolean {
         val manager = getSystemService(NotificationManager::class.java) ?: return false
@@ -1040,15 +1069,16 @@ class SettingsActivity : BaseActivity() {
     }
 
     private fun pickAudioFile() {
-        // OpenDocument is the picker that can hand out a permission we are allowed to keep.
-        val intent = Intent(Intent.ACTION_OPEN_DOCUMENT).apply {
-            type = "audio/*"
-            addCategory(Intent.CATEGORY_OPENABLE)
-            addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
-            addFlags(Intent.FLAG_GRANT_PERSISTABLE_URI_PERMISSION)
+        // SPEC: the system ringtone picker, and the choice must survive a restart.
+        val current = (Prefs.adhanSound as? AdhanSound.DeviceFile)?.uri?.let { Uri.parse(it) }
+        val intent = Intent(android.media.RingtoneManager.ACTION_RINGTONE_PICKER).apply {
+            putExtra(android.media.RingtoneManager.EXTRA_RINGTONE_TYPE, android.media.RingtoneManager.TYPE_ALARM)
+            putExtra(android.media.RingtoneManager.EXTRA_RINGTONE_TITLE, getString(R.string.adhan_sound_device))
+            putExtra(android.media.RingtoneManager.EXTRA_RINGTONE_SHOW_SILENT, false)
+            putExtra(android.media.RingtoneManager.EXTRA_RINGTONE_EXISTING_URI, current)
         }
         try {
-            startActivityForResult(Intent.createChooser(intent, getString(R.string.adhan_sound_device)), REQ_PICK_AUDIO)
+            startActivityForResult(intent, REQ_PICK_AUDIO)
         } catch (e: Exception) {
             Toast.makeText(this, R.string.error_generic, Toast.LENGTH_SHORT).show()
         }
@@ -1091,8 +1121,9 @@ class SettingsActivity : BaseActivity() {
             return
         }
         if (requestCode == REQ_PICK_AUDIO && resultCode == RESULT_OK) {
-            val uri = data?.data ?: return
-            val flags = data.flags and
+            val pickedUri = data?.getParcelableExtra<Uri>(android.media.RingtoneManager.EXTRA_RINGTONE_PICKED_URI)
+            val uri: Uri = pickedUri ?: data?.data ?: return
+            val flags = (data?.flags ?: 0) and
                 (Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_GRANT_WRITE_URI_PERMISSION)
             try {
                 contentResolver.takePersistableUriPermission(
@@ -1255,6 +1286,8 @@ class SettingsActivity : BaseActivity() {
 
         header(getString(R.string.lic_audio))
         entry(getString(R.string.lic_adhan1), "CC0 1.0", "https://commons.wikimedia.org/wiki/File:The_Adhan_-_Muslim_Call_to_Prayer_-_Aaqib_Azeez.mp3")
+
+        entry(getString(R.string.lic_adhan_mecca), "CC BY 3.0", "https://commons.wikimedia.org/wiki/File:Mecca_2013.mp3")
 
         header(getString(R.string.lic_radio))
         entry(getString(R.string.radio_cairo), getString(R.string.lic_stream), "https://stream.radiojar.com/8s5u5tpdtwzuv")

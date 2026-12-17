@@ -256,10 +256,6 @@ object Prefs {
         set(value) = p().edit().putBoolean("quran_page_mode", value).apply()
 
     /** Show the printed page artwork instead of re-flowing the text. */
-    var mushafImages: Boolean
-        get() = p().getBoolean("mushaf_images", true)
-        set(value) = p().edit().putBoolean("mushaf_images", value).apply()
-
     /** SPEC: reader v19 — how the page is set: fill by default, or a size of the reader's own. */
     var quranTextScale: Float
         get() = p().getFloat("quran_text_scale", 1f).coerceIn(0.8f, 1.3f)

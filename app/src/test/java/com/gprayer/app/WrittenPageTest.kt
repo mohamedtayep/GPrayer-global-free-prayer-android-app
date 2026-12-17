@@ -63,7 +63,6 @@ class WrittenPageTest {
     private fun open(page: Int): QuranReaderActivity {
         val context = ApplicationProvider.getApplicationContext<Context>()
         Prefs.init(context)
-        Prefs.mushafImages = false
         val intent = Intent(context, QuranReaderActivity::class.java)
             .putExtra(QuranReaderActivity.EXTRA_PAGE, page)
         val controller = Robolectric.buildActivity(QuranReaderActivity::class.java, intent).setup()
@@ -136,8 +135,6 @@ class WrittenPageTest {
         val mode = reader.findViewById<TextView>(R.id.readerMode)
         mode.performClick()
         shadowOf(Looper.getMainLooper()).idle()
-
-        assertEquals("the switch did not change the setting", true, Prefs.mushafImages)
         shot(reader.window.decorView, "probe-artwork")
         assertNotNull("the artwork did not open on the same page", tagged(reader.window.decorView, "page_$page"))
     }

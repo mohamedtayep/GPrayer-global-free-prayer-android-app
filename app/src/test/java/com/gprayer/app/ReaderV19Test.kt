@@ -36,7 +36,6 @@ class ReaderV19Test {
     private fun open(): QuranReaderActivity {
         val context = ApplicationProvider.getApplicationContext<Context>()
         Prefs.init(context)
-        Prefs.mushafImages = false
         val activity = Robolectric.buildActivity(QuranReaderActivity::class.java).setup().get()
         shadowOf(Looper.getMainLooper()).idle()
         return activity

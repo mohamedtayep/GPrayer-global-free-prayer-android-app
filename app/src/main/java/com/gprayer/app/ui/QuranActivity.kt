@@ -26,10 +26,6 @@ class QuranActivity : BaseActivity() {
     private lateinit var tabJuz: TextView
     private var showingJuz = false
 
-    private fun openMushafPages() {
-        startActivity(Intent(this, MushafDownloadActivity::class.java))
-    }
-
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_quran)
@@ -74,7 +70,6 @@ class QuranActivity : BaseActivity() {
         Fonts.body(findViewById(R.id.btnResume), this, true)
         findViewById<TextView>(R.id.btnDownloadPages).apply {
             Fonts.body(this, this@QuranActivity, true)
-            setOnClickListener { openMushafPages() }
         }
         findViewById<View>(R.id.btnLog).apply {
             Fonts.body(this as TextView, this@QuranActivity, true)

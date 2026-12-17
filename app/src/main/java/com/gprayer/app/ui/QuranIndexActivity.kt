@@ -43,9 +43,7 @@ class QuranIndexActivity : BaseActivity() {
         Fonts.headline(findViewById(R.id.screenTitle), this)
         findViewById<TextView>(R.id.btnDownloadPages).apply {
             Fonts.body(this, this@QuranIndexActivity)
-            visibility = if (com.gprayer.app.core.MushafPages.isReady(this@QuranIndexActivity)) View.GONE else View.VISIBLE
             setOnClickListener {
-                startActivity(Intent(this@QuranIndexActivity, MushafDownloadActivity::class.java))
             }
         }
 

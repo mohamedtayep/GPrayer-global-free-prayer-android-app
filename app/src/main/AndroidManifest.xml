@@ -76,11 +76,6 @@
             android:configChanges="orientation|screenSize|keyboardHidden" />
 
         <activity
-            android:name=".ui.QuranModeActivity"
-            android:exported="false"
-            android:configChanges="orientation|screenSize|keyboardHidden" />
-
-        <activity
             android:name=".ui.QuranActivity"
             android:exported="false"
             android:configChanges="orientation|screenSize|keyboardHidden" />
@@ -100,16 +95,6 @@
             android:name=".radio.RadioService"
             android:exported="false"
             android:foregroundServiceType="mediaPlayback" />
-
-        <service
-            android:name=".ui.MushafDownloadService"
-            android:exported="false"
-            android:foregroundServiceType="dataSync" />
-
-        <activity
-            android:name=".ui.MushafDownloadActivity"
-            android:exported="false"
-            android:configChanges="orientation|screenSize|keyboardHidden" />
 
         <activity
             android:name=".ui.QuranIndexActivity"
@@ -169,11 +154,6 @@
 
         <activity
             android:name=".ui.KhatmaActivity"
-            android:exported="false"
-            android:configChanges="orientation|screenSize|keyboardHidden" />
-
-        <activity
-            android:name=".ui.RateActivity"
             android:exported="false"
             android:configChanges="orientation|screenSize|keyboardHidden" />
 

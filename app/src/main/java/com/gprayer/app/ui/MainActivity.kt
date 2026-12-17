@@ -89,12 +89,6 @@ class MainActivity : BaseActivity() {
         // The mushaf pages start coming down once this screen is actually up, so the
         // download can never be the reason a launch fails.
         window.decorView.post {
-            try {
-                com.gprayer.app.core.MushafAutoDownload.watch(this)
-                com.gprayer.app.core.MushafAutoDownload.maybeStart(this)
-            } catch (e: Throwable) {
-                com.gprayer.app.core.MushafDownloadState.lastError = e.javaClass.simpleName
-            }
         }
         if (!Prefs.onboarded) {
             startActivity(Intent(this, OnboardingActivity::class.java))
@@ -129,7 +123,7 @@ class MainActivity : BaseActivity() {
     private fun wireActions() {
         findViewById<View>(R.id.btnSettings).setOnClickListener { startActivity(Intent(this, SettingsActivity::class.java)) }
         findViewById<View>(R.id.btnQuranCard).setOnClickListener {
-            startActivity(Intent(this, QuranModeActivity::class.java))
+            startActivity(Intent(this, QuranReaderActivity::class.java))
         }
         findViewById<View>(R.id.btnMarkCard).setOnClickListener { openMark() }
         findViewById<View>(R.id.btnLibraryCard).setOnClickListener {

@@ -404,15 +404,8 @@
 
 
     <string name="rate_title">قيّم التطبيق</string>
-    <string name="rate_note">تقييمك بيتخزن على جهازك بس — مفيش أي حاجة بتتبعت لأي سيرفر.</string>
-    <string name="rate_comment_hint">تعليق (اختياري)</string>
-    <string name="rate_save">حفظ التقييم</string>
-    <string name="rate_saved">اتحفظ التقييم على جهازك.</string>
-    <string name="rate_send_whatsapp">ابعته على واتساب</string>
-    <string name="rate_whatsapp_body">تقييم GPrayer: %1$d من ٥</string>
-    <string name="rate_share_app">شارك التطبيق</string>
-    <string name="rate_share_body">جرّب تطبيق «العائد» لمواقيت الصلاة والمصحف: %1$s</string>
-    <string name="index_screen_rate_sub">نجوم وتعليق على جهازك</string>
+    <string name="rate_note">التقييم بقى على صفحة التطبيق في المتجر.</string>
+    <string name="index_screen_rate_sub">التقييم على صفحة المتجر</string>
     <string name="zakat_title">حاسبة الزكاة</string>
     <string name="zakat_cash">النقد والحسابات البنكية</string>
     <string name="zakat_gold">قيمة الذهب</string>
@@ -522,7 +515,6 @@
     <string name="lic_adhan1">الأذان ١ — مؤذن عاقب عزيز</string>
     <string name="lic_app_icon">أيقونة التطبيق: خاتم النبي ﷺ</string>
     <string name="lic_public_domain">ملكية عامة</string>
-    <string name="rate_whatsapp_meta">الإصدار: %1$s · الجهاز: %2$s · أندرويد %3$s</string>
     <string name="mushaf_status_plain">%1$d من %2$d صفحة</string>
     <string name="mushaf_status_retrying">%1$d من %2$d — إعادة محاولة %3$d من %4$d</string>
     <string name="mushaf_status_stopped">وقفت عند %1$d من %2$d. فاضل %3$d صفحة — اضغط لمحاولة تانية، وبيتابع من أول صفحة ناقصة.</string>
@@ -650,4 +642,21 @@
     <string name="reader_action_play">تشغيل</string>
     <string name="rec_playback_failed">مش قادر أشغّل التلاوة.</string>
     <string name="sheet_mark_item">%1$s · الآية %2$s</string>
+    <!-- SPEC: settings v19 -->
+    <string name="offsets_title">تعديل الدقايق</string>
+    <string name="offsets_none">مفيش تعديل</string>
+    <string name="offsets_changed">%1$s صلوات معدّلة</string>
+    <string name="offsets_note">الإزاحة بتتضاف على الوقت المحسوب، من −١٠ لـ+١٠ دقيقة لكل صلاة.</string>
+    <string name="adhan_per_prayer">أذان مختلف لكل صلاة</string>
+    <string name="adhan_per_prayer_default">افتراضي للكل</string>
+    <string name="adhan_per_prayer_use_default">زي الافتراضي</string>
+    <string name="adhan_sound_bundled">أذان المدينة</string>
+    <string name="dnd_bypass">تجاوز عدم الإزعاج</string>
+    <string name="licences_count">%1$s مصدر</string>
+    <string name="done">تم</string>
+    <string name="backup_title">النسخة الاحتياطية</string>
+    <string name="backup_export">تصدير ملف</string>
+    <string name="backup_import">استيراد ملف</string>
+    <string name="adhan_sound_mecca">أذان مكي</string>
+    <string name="lic_adhan_mecca">الأذان المكي — تسجيل Seyfula Islam</string>
 </resources>

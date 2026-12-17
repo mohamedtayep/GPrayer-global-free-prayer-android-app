@@ -377,15 +377,8 @@
 
 
     <string name="rate_title">Rate the app</string>
-    <string name="rate_note">Your rating stays on your device — nothing is sent to any server.</string>
-    <string name="rate_comment_hint">Comment (optional)</string>
-    <string name="rate_save">Save rating</string>
-    <string name="rate_saved">Saved on your device.</string>
-    <string name="rate_send_whatsapp">Send on WhatsApp</string>
-    <string name="rate_whatsapp_body">GPrayer rating: %1$d of 5</string>
-    <string name="rate_share_app">Share the app</string>
-    <string name="rate_share_body">Try GPrayer for prayer times and the Quran: %1$s</string>
-    <string name="index_screen_rate_sub">Stars and a comment, on your device</string>
+    <string name="rate_note">Rating now happens on the app page in the store.</string>
+    <string name="index_screen_rate_sub">Rating on the store page</string>
     <string name="zakat_title">Zakat calculator</string>
     <string name="zakat_cash">Cash and bank accounts</string>
     <string name="zakat_gold">Value of gold</string>
@@ -495,7 +488,6 @@
     <string name="lic_adhan1">Adhan 1 — muezzin Aaqib Azeez</string>
     <string name="lic_app_icon">App icon: the Seal of the Prophet</string>
     <string name="lic_public_domain">Public domain</string>
-    <string name="rate_whatsapp_meta">Version: %1$s · Device: %2$s · Android %3$s</string>
     <string name="mushaf_status_plain">%1$d of %2$d pages</string>
     <string name="mushaf_status_retrying">%1$d of %2$d — retry %3$d of %4$d</string>
     <string name="mushaf_status_stopped">Stopped at %1$d of %2$d. %3$d pages left — tap to try again; it resumes from the first missing page.</string>
@@ -623,4 +615,21 @@
     <string name="reader_action_play">Play</string>
     <string name="rec_playback_failed">Playback failed.</string>
     <string name="sheet_mark_item">%1$s · verse %2$s</string>
+    <!-- SPEC: settings v19 -->
+    <string name="offsets_title">Minute offsets</string>
+    <string name="offsets_none">No offsets</string>
+    <string name="offsets_changed">%1$s prayers adjusted</string>
+    <string name="offsets_note">The offset is added to the calculated time, from -10 to +10 minutes per prayer.</string>
+    <string name="adhan_per_prayer">Adhan per prayer</string>
+    <string name="adhan_per_prayer_default">Same for all</string>
+    <string name="adhan_per_prayer_use_default">Use the default</string>
+    <string name="adhan_sound_bundled">Madinah adhan</string>
+    <string name="dnd_bypass">Bypass Do Not Disturb</string>
+    <string name="licences_count">%1$s sources</string>
+    <string name="done">Done</string>
+    <string name="backup_title">Backup</string>
+    <string name="backup_export">Export a file</string>
+    <string name="backup_import">Import a file</string>
+    <string name="adhan_sound_mecca">Mecca adhan</string>
+    <string name="lic_adhan_mecca">Mecca adhan — recording by Seyfula Islam</string>
 </resources>

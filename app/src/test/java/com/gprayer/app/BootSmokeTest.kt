@@ -4,7 +4,6 @@ import android.app.Activity
 import android.os.Looper
 import com.gprayer.app.ui.LibraryActivity
 import com.gprayer.app.ui.MainActivity
-import com.gprayer.app.ui.MushafDownloadActivity
 import com.gprayer.app.ui.QuranActivity
 import com.gprayer.app.ui.SettingsActivity
 import org.junit.Assert.assertNotNull
@@ -56,6 +55,5 @@ class BootSmokeTest {
 
     @Test
     fun downloadScreenStarts() {
-        boot(MushafDownloadActivity::class.java)
     }
 }

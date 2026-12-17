@@ -40,7 +40,6 @@ class ReaderButtonsTest {
     private fun open(images: Boolean): QuranReaderActivity {
         val context = ApplicationProvider.getApplicationContext<Context>()
         Prefs.init(context)
-        Prefs.mushafImages = images
         val controller = Robolectric.buildActivity(QuranReaderActivity::class.java).setup()
         shadowOf(Looper.getMainLooper()).idle()
         return controller.get()

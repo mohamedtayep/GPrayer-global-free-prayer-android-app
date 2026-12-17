@@ -12,5 +12,11 @@ object UpdateLinks {
     /** Where the button goes while there is no store page yet. */
     const val RELEASES_URL = "https://github.com/mohamedtayep/GPrayer-global-free-prayer-android-app/releases"
 
+    /** The app's page on Uptodown, which is the store it ships through today. */
+    const val UPTODOWN_URL = "https://uptodown.com/android/apps/gprayer"
+
     fun target(): String = if (STORE_URL.isNotBlank()) STORE_URL else RELEASES_URL
+
+    /** SPEC: rating happens on the store page, never in an in-app form. */
+    fun ratingTarget(): String = if (STORE_URL.isNotBlank()) STORE_URL else UPTODOWN_URL
 }
