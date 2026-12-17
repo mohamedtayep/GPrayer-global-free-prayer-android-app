@@ -561,4 +561,5 @@
     <string name="readiness_export_subject">Adhan readiness log — GPrayer</string>
     <string name="readiness_summary_ok">All checks ready — the adhan will fire on time</string>
     <string name="readiness_summary_missing">%1$d checks missing · tap Fix and come back</string>
+    <string name="readiness_banner">Some adhan checks are missing — tap to fix</string>
 </resources>

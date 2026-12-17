@@ -202,6 +202,35 @@
             android:contentDescription="@string/update_close" />
     </LinearLayout>
 
+    <!-- SPEC: day 2 — stays visible while any of the four adhan checks is missing. -->
+    <LinearLayout
+        android:id="@+id/readinessBar"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:gravity="center_vertical"
+        android:visibility="gone"
+        android:layout_marginStart="20dp"
+        android:layout_marginEnd="20dp"
+        android:layout_marginTop="6dp"
+        android:paddingStart="14dp"
+        android:paddingEnd="14dp"
+        android:paddingTop="10dp"
+        android:paddingBottom="10dp"
+        android:background="@drawable/card_bg">
+
+        <TextView
+            android:id="@+id/readinessText"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            style="@style/MwText.Body"
+            android:textSize="13sp"
+            android:maxLines="2"
+            android:ellipsize="end"
+            android:textColor="?attr/mwAccent"
+            android:text="@string/readiness_banner" />
+    </LinearLayout>
+
     <ScrollView
         android:scrollbars="none"
         android:layout_width="match_parent"

@@ -77,6 +77,7 @@ class MainActivity : BaseActivity() {
         styleHeader()
         buildRows()
         wireUpdateBar()
+        wireReadinessBar()
         wireActions()
         findViewById<ImageButton>(R.id.btnRadio)?.apply {
             setColorFilter(palette.muted)
@@ -221,6 +222,16 @@ class MainActivity : BaseActivity() {
         bar.setOnClickListener { openUpdatePage() }
         findViewById<View>(R.id.updateClose).setOnClickListener { bar.visibility = View.GONE }
         com.gprayer.app.core.UpdateChecker.checkIfDue(this) { show() }
+    }
+
+    /**
+     * SPEC: day 2 — while any of the four adhan checks is missing, the home screen says so
+     * and one tap opens the readiness screen. It stays until the checks pass.
+     */
+    private fun wireReadinessBar() {
+        val bar = findViewById<View>(R.id.readinessBar) ?: return
+        bar.visibility = if (com.gprayer.app.core.Readiness.allOk(this)) View.GONE else View.VISIBLE
+        bar.setOnClickListener { startActivity(Intent(this, AdhanReadinessActivity::class.java)) }
     }
 
     private fun openUpdatePage() {
