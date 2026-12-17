@@ -91,9 +91,12 @@
             android:name=".ui.RadioActivity"
             android:exported="false" />
 
+        <!-- SPEC: day 1 — targetSdk 34+ requires a foreground-service type: the radio is
+             media playback, and without the type the service would throw on Android 14+. -->
         <service
             android:name=".radio.RadioService"
-            android:exported="false" />
+            android:exported="false"
+            android:foregroundServiceType="mediaPlayback" />
 
         <service
             android:name=".ui.MushafDownloadService"
