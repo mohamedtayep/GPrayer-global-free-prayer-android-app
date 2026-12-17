@@ -10,6 +10,7 @@ import android.text.Spanned
 import android.text.StaticLayout
 import android.text.TextPaint
 import android.text.style.AlignmentSpan
+import android.text.style.ReplacementSpan
 import android.text.style.ClickableSpan
 import android.text.style.ForegroundColorSpan
 import android.text.style.LineBackgroundSpan
@@ -27,6 +28,7 @@ import com.gprayer.app.R
 import com.gprayer.app.core.Digits
 import com.gprayer.app.core.Fonts
 import com.gprayer.app.core.Prefs
+import com.gprayer.app.core.TafsirPack
 import com.gprayer.app.core.Palette
 import com.gprayer.app.core.QuranDisplay
 import com.gprayer.app.core.QuranMeta
@@ -207,6 +209,12 @@ class WrittenPageView @JvmOverloads constructor(
                 val markStart = out.length - 3
                 out.append(Digits.of(n))
                 out.setSpan(RelativeSizeSpan(0.88f), markStart, out.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+                // SPEC: the ayah marker — a 6x6 diamond for the verses that have an occasion.
+                if (TafsirPack.hasAsbab(context, s, n)) {
+                    val diamondStart = out.length
+                    out.append("\u2009")
+                    out.setSpan(DiamondSpan(), diamondStart, out.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+                }
                 out.setSpan(VerseSpan(s, n), verseStart, out.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
                 out.append(" ")
             }
@@ -228,6 +236,45 @@ class WrittenPageView @JvmOverloads constructor(
             AlignmentSpan.Standard(Layout.Alignment.ALIGN_CENTER),
             start, out.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE
         )
+    }
+
+    /** SPEC: the ayah marker — a small diamond after the number, only where a sabab exists. */
+    private inner class DiamondSpan : ReplacementSpan() {
+        private val path = android.graphics.Path()
+        private val paint = Paint(Paint.ANTI_ALIAS_FLAG)
+
+        override fun getSize(
+            paint: Paint,
+            text: CharSequence,
+            start: Int,
+            end: Int,
+            fm: Paint.FontMetricsInt?
+        ): Int = dp(9f)
+
+        override fun draw(
+            canvas: Canvas,
+            text: CharSequence,
+            start: Int,
+            end: Int,
+            x: Float,
+            top: Int,
+            y: Int,
+            bottom: Int,
+            paint: Paint
+        ) {
+            val size = dp(6f)
+            val cx = x + size / 2f + dp(1f)
+            val cy = y - (y - top) * 0.45f
+            path.reset()
+            path.moveTo(cx, cy - size / 2f)
+            path.lineTo(cx + size / 2f, cy)
+            path.lineTo(cx, cy + size / 2f)
+            path.lineTo(cx - size / 2f, cy)
+            path.close()
+            this.paint.color = (gold and 0x00FFFFFF) or 0xD9000000.toInt()
+            this.paint.style = Paint.Style.FILL
+            canvas.drawPath(path, this.paint)
+        }
     }
 
     /** The framed strip the printed page puts its surah name in, drawn behind that line. */

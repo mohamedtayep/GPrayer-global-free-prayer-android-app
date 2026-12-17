@@ -98,7 +98,12 @@ class WrittenPageTest {
         )
         assertTrue("first verse of page $page is missing", text.contains(firstVerse))
         assertTrue("last verse of page $page is missing", text.contains(lastVerse))
-        assertEquals("the page number is not the page", page.toString(), number.text.toString())
+        // The interface is Arabic-Indic in Arabic, so the page number is too.
+        assertEquals(
+            "the page number is not the page",
+            com.gprayer.app.core.Digits.of(page),
+            number.text.toString()
+        )
         assertTrue("no surah band on the page a surah starts on", text.contains("سُورَةُ"))
     }
 

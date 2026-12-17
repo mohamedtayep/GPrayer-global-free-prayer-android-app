@@ -110,6 +110,7 @@ class Fixes1024Test {
         Prefs.init(context)
         Prefs.continuePage = 0
         Prefs.quranLastPage = 12
+        val startedAt = System.currentTimeMillis()
         val intent = android.content.Intent(context, QuranReaderActivity::class.java)
             .putExtra(QuranReaderActivity.EXTRA_PAGE, 12)
         val controller = Robolectric.buildActivity(QuranReaderActivity::class.java, intent).setup()
@@ -123,8 +124,10 @@ class Fixes1024Test {
         val page = Prefs.quranLastPage
         assertTrue("no page was recorded", page in 1..604)
         assertEquals("the mark does not follow the page", page, Prefs.continuePage)
+        // SPEC: reader v19 — the reader remembers the place, but the marks list belongs to
+        // the reader's own bookmarks, so turning pages never plants one.
         val marks = ReadingHistory.marks(context)
-        assertTrue("the page was not marked automatically", marks.any { it.page == page })
+        assertTrue("a page turn planted a bookmark", marks.none { it.page == page && it.time > startedAt })
     }
 
     @Test
