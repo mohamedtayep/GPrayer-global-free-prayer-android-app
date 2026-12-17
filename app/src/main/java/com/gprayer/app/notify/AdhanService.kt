@@ -15,6 +15,7 @@ import com.gprayer.app.R
 import com.gprayer.app.core.AdhanSound
 import com.gprayer.app.core.Prayer
 import com.gprayer.app.core.Prefs
+import com.gprayer.app.core.RecentLog
 
 /**
  * Plays the adhan once, in the background, with a stop action.
@@ -30,6 +31,27 @@ class AdhanService : Service() {
         const val EXTRA_TIME = "time"
         private const val NOTIFICATION_ID = 42
 
+        /**
+         * SPEC: day 1 — Android 12+ refuses a foreground-service start from the background.
+         * Checked by type name so the class is never loaded on older devices.
+         */
+        internal fun isForegroundStartRefused(e: Throwable): Boolean =
+            Build.VERSION.SDK_INT >= Build.VERSION_CODES.S &&
+                e is android.app.ForegroundServiceStartNotAllowedException
+
+        /** The adhan must be heard even when the service is refused: record why, then alert loudly. */
+        internal fun fallbackToAlert(context: Context, prayer: Prayer, atMillis: Long, reason: String) {
+            try {
+                RecentLog.push(
+                    context,
+                    RecentLog.Entry(RecentLog.KIND_ALARM, reason, prayer.ordinal, prayer.key, reason)
+                )
+            } catch (e: Exception) {
+                // Logging must never swallow the alert.
+            }
+            NotificationHelper.showAlert(context, prayer, atMillis)
+        }
+
         fun start(context: Context, prayer: Prayer, atMillis: Long) {
             val intent = Intent(context, AdhanService::class.java).apply {
                 action = ACTION_PLAY
@@ -43,8 +65,10 @@ class AdhanService : Service() {
                     context.startService(intent)
                 }
             } catch (e: Exception) {
-                // Background start refused (Android 12+): fall back to a normal alert.
-                NotificationHelper.showAlert(context, prayer, atMillis)
+                // SPEC: day 1 — never leave a silent notification behind: the loud alert
+                // channel carries the adhan when the service cannot start.
+                val reason = if (isForegroundStartRefused(e)) "fgs_refused_start" else "start_failed"
+                fallbackToAlert(context, prayer, atMillis, reason)
             }
         }
     }
@@ -66,7 +90,16 @@ class AdhanService : Service() {
         prayer = Prayer.fromKey(intent.getStringExtra(EXTRA_PRAYER)) ?: Prayer.FAJR
         atMillis = intent.getLongExtra(EXTRA_TIME, System.currentTimeMillis())
 
-        startForeground(NOTIFICATION_ID, NotificationHelper.buildPlayback(this, prayer, atMillis))
+        // SPEC: day 1 — startForeground itself can be refused on Android 12+ when the app is
+        // in the background. A refused start must still produce a loud alert, not silence.
+        try {
+            startForeground(NOTIFICATION_ID, NotificationHelper.buildPlayback(this, prayer, atMillis))
+        } catch (e: Exception) {
+            val reason = if (isForegroundStartRefused(e)) "fgs_refused_foreground" else "foreground_failed"
+            fallbackToAlert(this, prayer, atMillis, reason)
+            stopSelf()
+            return START_NOT_STICKY
+        }
         play()
         return START_NOT_STICKY
     }
