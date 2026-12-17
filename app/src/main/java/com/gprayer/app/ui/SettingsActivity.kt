@@ -771,9 +771,28 @@ class SettingsActivity : BaseActivity() {
     private fun soundLabel(sound: AdhanSound): String = when (sound) {
         AdhanSound.None -> getString(R.string.adhan_sound_none)
         is AdhanSound.Bundled -> getString(R.string.adhan_sound_1)
-        is AdhanSound.DeviceFile ->
-            if (Prefs.adhanDeviceName.isNotBlank()) getString(R.string.adhan_current_file, Prefs.adhanDeviceName)
+        is AdhanSound.DeviceFile -> {
+            // The name is what the row must say. If an older install stored only the uri,
+            // the name is recovered from it once and kept from then on.
+            var name = Prefs.adhanDeviceName
+            if (name.isBlank()) {
+                name = nameFromUri(sound.uri)
+                if (name.isNotBlank()) Prefs.adhanDeviceName = name
+            }
+            if (name.isNotBlank()) getString(R.string.adhan_current_file, name)
             else getString(R.string.adhan_sound_device)
+        }
+    }
+
+    /** A readable file name out of a picked uri, when the provider gives us nothing better. */
+    private fun nameFromUri(uri: String): String {
+        val tail = uri.substringAfterLast('/').substringAfterLast(':')
+        val decoded = try {
+            android.net.Uri.decode(tail)
+        } catch (e: Exception) {
+            tail
+        }
+        return decoded.trim()
     }
 
     /**
@@ -1088,8 +1107,10 @@ class SettingsActivity : BaseActivity() {
                 Toast.makeText(this, R.string.adhan_sound_unreadable, Toast.LENGTH_LONG).show()
                 return
             }
+            // The name first: setSound rebuilds the screen, and the row must already say it.
+            val picked = nameOf(uri)
+            Prefs.adhanDeviceName = if (picked.isNotBlank()) picked else nameFromUri(uri.toString())
             setSound(AdhanSound.DeviceFile(uri.toString()))
-            Prefs.adhanDeviceName = nameOf(uri)
             playPreviewUri(uri)
             Toast.makeText(this, R.string.adhan_sound_saved, Toast.LENGTH_SHORT).show()
         }

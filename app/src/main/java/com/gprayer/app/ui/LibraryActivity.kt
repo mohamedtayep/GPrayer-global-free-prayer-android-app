@@ -29,11 +29,21 @@ class LibraryActivity : BaseActivity() {
 
     private enum class Mode { HOME, BUKHARI, MUSLIM, SUNAN, MORNING, HISN, SUNNAH }
 
-    private data class Row(val title: String, val subtitle: String, val badge: String, val open: () -> Unit)
+    private data class Row(
+        val title: String,
+        val subtitle: String,
+        val badge: String,
+        val books: List<Book>? = null,
+        val open: () -> Unit = {}
+    )
+
+    /** One square in the books grid: the book, how many hadith it holds, and where it opens. */
+    private data class Book(val title: String, val count: String, val open: () -> Unit)
 
     private companion object {
         const val HEADER = "__header"
         const val BACK = "__back"
+        const val GRID = "__grid"
     }
 
     private lateinit var palette: Palette
@@ -72,9 +82,10 @@ class LibraryActivity : BaseActivity() {
                 screenSub.text = getString(R.string.lib_subtitle)
                 listHint.text = ""
                 out.add(Row(getString(R.string.lib_section_books), "", HEADER) {})
+                val books = ArrayList<Book>()
                 for (key in listOf("bukhari", "muslim") + sunanKeys) {
                     val collection = HadithRepository.collection(this, key) ?: continue
-                    out.add(Row(collection.name, getString(R.string.hadith_count, collection.count), "") {
+                    books.add(Book(collection.name, getString(R.string.hadith_count, collection.count)) {
                         mode = when (key) {
                             "bukhari" -> Mode.BUKHARI
                             "muslim" -> Mode.MUSLIM
@@ -85,6 +96,7 @@ class LibraryActivity : BaseActivity() {
                         list.setSelection(0)
                     })
                 }
+                if (books.isNotEmpty()) out.add(Row("", "", GRID, books = books))
                 out.add(Row(getString(R.string.lib_section_adhkar), "", HEADER) {})
                 val morning = AdhkarRepository.chapter(this, AdhkarRepository.MORNING_EVENING)
                 if (morning != null) {
@@ -307,6 +319,75 @@ class LibraryActivity : BaseActivity() {
             .show()
     }
 
+    /** The books as small squares: three across on a phone, two when the screen is narrow. */
+    private fun booksGrid(books: List<Book>, density: Float): View {
+        val outer = LinearLayout(this)
+        outer.orientation = LinearLayout.VERTICAL
+        outer.setPadding((14 * density).toInt(), (5 * density).toInt(), (14 * density).toInt(), (5 * density).toInt())
+        outer.layoutParams = android.widget.AbsListView.LayoutParams(
+            android.widget.AbsListView.LayoutParams.MATCH_PARENT,
+            android.widget.AbsListView.LayoutParams.WRAP_CONTENT
+        )
+        val columns = if (resources.configuration.screenWidthDp >= 340) 3 else 2
+        var index = 0
+        var line = 0
+        while (index < books.size) {
+            val row = LinearLayout(this)
+            row.orientation = LinearLayout.HORIZONTAL
+            for (column in 0 until columns) {
+                val book = books.getOrNull(index + column)
+                if (book == null) {
+                    row.addView(View(this), LinearLayout.LayoutParams(0, 1, 1f))
+                    continue
+                }
+                val cell = com.gprayer.app.ui.views.SquareLayout(this)
+                cell.orientation = LinearLayout.VERTICAL
+                cell.gravity = Gravity.CENTER
+                cell.setBackgroundResource(R.drawable.card_bg)
+                cell.setPadding((6 * density).toInt(), (8 * density).toInt(), (6 * density).toInt(), (8 * density).toInt())
+                cell.isClickable = true
+                cell.isFocusable = true
+                cell.setOnClickListener { book.open() }
+
+                val name = TextView(this@LibraryActivity)
+                name.text = book.title
+                name.textSize = 13.5f
+                name.maxLines = 2
+                name.gravity = Gravity.CENTER
+                name.ellipsize = android.text.TextUtils.TruncateAt.END
+                name.setTextColor(palette.text)
+                name.typeface = Fonts.bold(this@LibraryActivity)
+                cell.addView(name)
+
+                val count = TextView(this@LibraryActivity)
+                count.text = book.count
+                count.textSize = 10.5f
+                count.gravity = Gravity.CENTER
+                count.maxLines = 1
+                count.setTextColor(palette.muted)
+                count.typeface = Fonts.regular(this@LibraryActivity)
+                count.layoutParams = LinearLayout.LayoutParams(
+                    LinearLayout.LayoutParams.WRAP_CONTENT,
+                    LinearLayout.LayoutParams.WRAP_CONTENT
+                ).apply { topMargin = (3 * density).toInt() }
+                cell.addView(count)
+
+                val params = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
+                if (column > 0) params.marginStart = (10 * density).toInt()
+                row.addView(cell, params)
+            }
+            val params = LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT
+            )
+            if (line > 0) params.topMargin = (10 * density).toInt()
+            outer.addView(row, params)
+            index += columns
+            line++
+        }
+        return outer
+    }
+
     private inner class Adapter : BaseAdapter() {
         override fun getCount(): Int = rows.size
         override fun getItem(position: Int): Any = rows[position]
@@ -315,6 +396,7 @@ class LibraryActivity : BaseActivity() {
         override fun getView(position: Int, convertView: View?, parent: ViewGroup?): View {
             val row = rows[position]
             val density = resources.displayMetrics.density
+            if (row.books != null) return booksGrid(row.books, density)
             if (row.badge == HEADER) {
                 val head = TextView(this@LibraryActivity)
                 head.text = row.title

@@ -98,6 +98,7 @@ class QuranReaderActivity : BaseActivity() {
                 }
                 updateStatus()
                 recordReading()
+                autoMark()
             }
         })
 
@@ -412,6 +413,25 @@ class QuranReaderActivity : BaseActivity() {
         view.onPageDoubleTap = { markCurrentPage() }
         view.onAyahClick = { s, a -> openVerse(s, a) }
         return view
+    }
+
+    /**
+     * The reader marks its own place: every page turned, and on the way out. The button
+     * still exists, but remembering where you stopped no longer depends on pressing it.
+     */
+    private fun autoMark() {
+        val page = currentPage.coerceIn(1, QuranPages.PAGE_COUNT)
+        val surah = QuranPages.surahOfPage(this, page)
+        val ayah = firstVerseOf(page)?.second ?: 1
+        ReadingHistory.addMark(this, surah, ayah)
+        Prefs.continuePage = page
+        Prefs.continueSurah = surah
+        Prefs.continueTime = System.currentTimeMillis()
+    }
+
+    override fun onPause() {
+        autoMark()
+        super.onPause()
     }
 
     /** Marks the page on screen, and says so. One button, one meaning. */
