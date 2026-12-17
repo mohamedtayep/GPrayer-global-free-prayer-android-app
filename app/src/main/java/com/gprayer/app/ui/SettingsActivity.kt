@@ -108,6 +108,8 @@ class SettingsActivity : BaseActivity() {
         valueRow(R.string.method_title, getString(Prefs.method.labelRes)) {
             choose(getString(R.string.method_title), CalcMethod.values().map { it to getString(it.labelRes) }, Prefs.method) {
                 Prefs.method = it
+                // SPEC: a method chosen by hand wins over the city's own country from now on.
+                Prefs.methodPickedByHand = true
                 refreshEverything()
                 build()
             }
@@ -217,6 +219,7 @@ class SettingsActivity : BaseActivity() {
                         Prefs.city = hit.name
                         Prefs.cityManual = true
                         Prefs.hasLocation = false
+                        CalcMethod.applyForPlace(this@SettingsActivity, hit.lat, hit.lon)
                         com.gprayer.app.core.TimesRepository.resetCache()
                         PrayerAlarmScheduler.reschedule(this@SettingsActivity)
                         PrayerWidgetProvider.refreshAll(this@SettingsActivity)
@@ -748,6 +751,7 @@ class SettingsActivity : BaseActivity() {
                 Prefs.lat = lat
                 Prefs.lon = lon
                 Prefs.hasLocation = false
+                CalcMethod.applyForPlace(this@SettingsActivity, lat, lon)
                 val city = cityField.text.toString().trim()
                 if (city.isNotEmpty()) Prefs.city = city
                 TimesRepository.resetCache()

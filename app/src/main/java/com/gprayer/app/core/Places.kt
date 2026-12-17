@@ -47,6 +47,7 @@ object Places {
         Prefs.city = place.name
         Prefs.cityManual = true
         Prefs.hasLocation = true
+        CalcMethod.applyForPlace(context, place.lat, place.lon)
         TimesRepository.resetCache()
     }
 }

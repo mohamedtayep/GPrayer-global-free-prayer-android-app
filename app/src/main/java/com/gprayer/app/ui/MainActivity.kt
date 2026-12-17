@@ -26,6 +26,7 @@ import com.gprayer.app.core.Formats
 import com.gprayer.app.core.LocationHelper
 import com.gprayer.app.core.Palette
 import com.gprayer.app.core.Prayer
+import com.gprayer.app.core.CalcMethod
 import com.gprayer.app.core.Prefs
 import com.gprayer.app.core.TimesRepository
 import com.gprayer.app.notify.NotificationHelper
@@ -280,6 +281,7 @@ class MainActivity : BaseActivity() {
             Prefs.lat = lat
             Prefs.lon = lon
             Prefs.hasLocation = true
+            CalcMethod.applyForPlace(this, lat, lon)
             TimesRepository.resetCache()
             PrayerAlarmScheduler.reschedule(this)
             PrayerWidgetProvider.refreshAll(this)
@@ -309,6 +311,7 @@ class MainActivity : BaseActivity() {
             Prefs.lat = location.latitude
             Prefs.lon = location.longitude
             Prefs.hasLocation = true
+            CalcMethod.applyForPlace(this, location.latitude, location.longitude)
             val name = reverseGeocode(location.latitude, location.longitude)
             if (name.isNotBlank()) Prefs.city = name
             TimesRepository.resetCache()
