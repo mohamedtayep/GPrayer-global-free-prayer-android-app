@@ -22,8 +22,9 @@ a.hero:hover { background: #095a31; }
 
 # GPrayer :global free prayer android app
 
-مواقيت الصلاة والقرآن والأذكار — أوفلاين على أندرويد ٨+.
-Prayer times, Quran and adhkar — offline, Android 8+.
+<p dir="rtl">مواقيت الصلاة والقرآن والأذكار، تعمل أوفلاين على أندرويد ٨ وأحدث.</p>
+
+<p dir="ltr">Prayer times, Quran and adhkar. Works offline on Android 8 and later.</p>
 
 <div class="hero-wrap">
   <a class="hero" href="download/GPrayer-latest.apk">⬇︎ تحميل آخر إصدار<br><span style="font-size:15px;font-weight:400">Download the latest APK</span></a>
