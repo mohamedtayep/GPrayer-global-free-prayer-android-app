@@ -1253,6 +1253,9 @@ class SettingsActivity : BaseActivity() {
         entry(getString(R.string.lic_adhan1), "CC0 1.0", "https://commons.wikimedia.org/wiki/File:The_Adhan_-_Muslim_Call_to_Prayer_-_Aaqib_Azeez.mp3")
 
         header(getString(R.string.lic_radio))
+        entry(getString(R.string.radio_cairo), getString(R.string.lic_stream), "https://stream.radiojar.com/8s5u5tpdtwzuv")
+        entry(getString(R.string.radio_makkah), getString(R.string.lic_stream), "https://stream.radiojar.com/0tpy1h0kxtzuv")
+        entry(getString(R.string.radio_sunnah), getString(R.string.lic_stream), "https://radiosunna.radioca.st/stream")
         entry(getString(R.string.lic_radio_qurango), getString(R.string.lic_stream), "https://qurango.net/radio/roqiah")
         entry(getString(R.string.lic_radio_xecod), getString(R.string.lic_stream), "https://radio.xecod.com")
 

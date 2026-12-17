@@ -550,7 +550,7 @@
     <string name="lic_radio">الإذاعات (بث مباشر)</string>
     <string name="lic_radio_qurango">إذاعات القرآن — Qurango (منها الرقية الشرعية)</string>
     <string name="lic_radio_xecod">OmniRadio — Xecod (الرقية الشرعية)</string>
-    <string name="lic_stream">بث عام متاح للاستماع، بدون إعادة توزيع</string>
+    <string name="lic_stream">بث مباشر من مصدر عام، يُسمع في مكانه ولا يُعاد توزيعه</string>
     <string name="back">رجوع</string>
     <string name="adhan_current_file">الأذان الحالي: %1$s</string>
     <string name="lic_names">أسماء الله الحسنى — رواية الترمذي ٣٥٠٧</string>
