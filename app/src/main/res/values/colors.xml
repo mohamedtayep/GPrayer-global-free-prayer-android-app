@@ -26,4 +26,7 @@
 
     <color name="kaaba_900">#0B0B0D</color>
 
+    <!-- design tokens 1.0 (tokens.json): readiness states -->
+    <color name="readiness_ok">#4E6A5A</color>
+    <color name="readiness_missing">#C0563F</color>
 </resources>

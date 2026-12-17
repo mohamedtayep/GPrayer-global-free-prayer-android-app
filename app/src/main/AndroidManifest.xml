@@ -265,6 +265,13 @@
             </intent-filter>
         </receiver>
 
+        <!-- SPEC: day 2 — the readiness screen: four checks, the exportable log and the
+             first-week measurement steps. Reached from settings and from the home banner. -->
+        <activity
+            android:name=".ui.AdhanReadinessActivity"
+            android:exported="false"
+            android:label="@string/readiness_title" />
+
         <service
             android:name=".notify.AdhanService"
             android:exported="false"

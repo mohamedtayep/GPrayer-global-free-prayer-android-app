@@ -70,6 +70,51 @@ object PrayerAlarmScheduler {
         return PendingIntent.getActivity(context, 4242, intent, flags)
     }
 
+    /** One alarm the rolling window would set: the prayer itself or its early reminder. */
+    private data class Plan(val requestCode: Int, val prayer: Prayer, val atMillis: Long, val pre: Boolean)
+
+    /**
+     * SPEC: day 1 — the single source of truth for what gets scheduled. The scheduler and
+     * the readiness log both read it, so the number the user sees cannot drift from reality.
+     */
+    private fun plan(context: Context): List<Plan> {
+        if (!Prefs.notificationsEnabled) return emptyList()
+        val now = ZonedDateTime.now(Prefs.zone())
+        val preMinutes = Prefs.preAlertMinutes
+        val out = ArrayList<Plan>()
+        for (day in 0 until DAYS_AHEAD) {
+            val date = now.toLocalDate().plusDays(day.toLong())
+            val dayTimes = TimesRepository.day(date)
+            for (prayer in Prayer.five) {
+                if (!Prefs.notifyFor(prayer)) continue
+                val at = dayTimes.at(prayer)
+                if (!at.isAfter(now)) continue
+                val millis = at.toInstant().toEpochMilli()
+                val rc = REQUEST_BASE + day * 10 + prayer.ordinal
+                out.add(Plan(rc, prayer, millis, pre = false))
+                // The early reminder is only needed for the day in hand: the 00:05 renewal
+                // re-arms it for every new day, which keeps the alarm table under 40 entries.
+                if (preMinutes > 0 && day == 0) {
+                    val preAt = at.minusMinutes(preMinutes.toLong())
+                    if (preAt.isAfter(now)) {
+                        out.add(Plan(rc + PRE_OFFSET, prayer, preAt.toInstant().toEpochMilli(), pre = true))
+                    }
+                }
+            }
+        }
+        return out
+    }
+
+    /** How many alarms the rolling window holds right now; the readiness log reports it. */
+    fun plannedCount(context: Context): Int {
+        Prefs.init(context)
+        return try {
+            plan(context).size
+        } catch (e: Exception) {
+            0
+        }
+    }
+
     fun reschedule(context: Context) {
         Prefs.init(context)
         // The quiet reminders ride along with every prayer-alarm rebuild.
@@ -81,40 +126,17 @@ object PrayerAlarmScheduler {
         pruneLegacyWindow(context, manager)
         cancelWindow(context, manager, DAYS_AHEAD)
 
-        if (!Prefs.notificationsEnabled) {
-            logState(context, "off", 0)
-            return
-        }
-
-        val now = ZonedDateTime.now(Prefs.zone())
-        val preMinutes = Prefs.preAlertMinutes
-        var scheduled = 0
+        val plans = plan(context)
         var fallbacks = 0
-        for (day in 0 until DAYS_AHEAD) {
-            val date = now.toLocalDate().plusDays(day.toLong())
-            val dayTimes = TimesRepository.day(date)
-            for (prayer in Prayer.five) {
-                if (!Prefs.notifyFor(prayer)) continue
-                val at = dayTimes.at(prayer)
-                if (!at.isAfter(now)) continue
-                val millis = at.toInstant().toEpochMilli()
-                val rc = REQUEST_BASE + day * 10 + prayer.ordinal
-                val pi = pendingIntent(context, rc, prayer, millis)
-                if (!scheduleAlarmClock(context, manager, millis, pi)) fallbacks++
-                scheduled++
-                // The early reminder is only needed for the day in hand: the 00:05 renewal
-                // re-arms it for every new day, which keeps the alarm table under 40 entries.
-                if (preMinutes > 0 && day == 0) {
-                    val preAt = at.minusMinutes(preMinutes.toLong())
-                    if (preAt.isAfter(now)) {
-                        val preMillis = preAt.toInstant().toEpochMilli()
-                        scheduleExact(manager, preMillis, pendingIntent(context, rc + PRE_OFFSET, prayer, millis, pre = true))
-                        scheduled++
-                    }
-                }
+        for (item in plans) {
+            val pi = pendingIntent(context, item.requestCode, item.prayer, item.atMillis, item.pre)
+            if (item.pre) {
+                scheduleExact(manager, item.atMillis, pi)
+            } else if (!scheduleAlarmClock(context, manager, item.atMillis, pi)) {
+                fallbacks++
             }
         }
-        logState(context, if (fallbacks == 0) "alarmClock" else "fallback", scheduled)
+        logState(context, if (fallbacks == 0) "alarmClock" else "fallback", plans.size)
     }
 
     /**

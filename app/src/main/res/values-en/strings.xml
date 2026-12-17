@@ -536,4 +536,29 @@
     <string name="reader_copy_first">Copy first verse</string>
     <string name="reader_share_first">Share first verse</string>
     <string name="mark_verse">Bookmark this verse</string>
+
+    <!-- SPEC: day 2 — readiness screen -->
+    <string name="readiness_title">Adhan readiness</string>
+    <string name="readiness_subtitle">All four have to be green for the adhan to fire on time.</string>
+    <string name="readiness_notifications">Notifications</string>
+    <string name="readiness_notifications_hint">Allowed — without them there is no adhan at all</string>
+    <string name="readiness_exact">Exact alarms</string>
+    <string name="readiness_exact_hint">Allowed — the adhan will not be delayed</string>
+    <string name="readiness_battery">Battery exemption</string>
+    <string name="readiness_battery_hint">Xiaomi and others can stop the app</string>
+    <string name="readiness_dnd">Do Not Disturb access</string>
+    <string name="readiness_dnd_hint">The adhan is muted in silent mode</string>
+    <string name="readiness_fix">Fix</string>
+    <string name="readiness_volume">Alarm volume</string>
+    <string name="readiness_volume_zero">Alarm volume is %1$d of %2$d — the adhan will not be heard</string>
+    <string name="readiness_volume_silent">The phone is on silent — check the sound mode</string>
+    <string name="readiness_measure_title">First week check</string>
+    <string name="readiness_step_1">1. Keep the app installed for a week; do not swipe it away from recents.</string>
+    <string name="readiness_step_2">2. At the first prayer after installing, note whether the adhan started on time.</string>
+    <string name="readiness_step_3">3. If an adhan was missed: open this screen, tap “Export log”, and send the file.</string>
+    <string name="readiness_next_alarm">Next adhan: %1$s</string>
+    <string name="readiness_export">Export log</string>
+    <string name="readiness_export_subject">Adhan readiness log — GPrayer</string>
+    <string name="readiness_summary_ok">All checks ready — the adhan will fire on time</string>
+    <string name="readiness_summary_missing">%1$d checks missing · tap Fix and come back</string>
 </resources>

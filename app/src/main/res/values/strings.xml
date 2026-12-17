@@ -563,4 +563,29 @@
     <string name="reader_copy_first">نسخ أول آية</string>
     <string name="reader_share_first">مشاركة أول آية</string>
     <string name="mark_verse">حفظ علامة الآية</string>
+
+    <!-- SPEC: day 2 — readiness screen -->
+    <string name="readiness_title">جاهزية الأذان</string>
+    <string name="readiness_subtitle">لازم الأربعة يبقوا أخضر عشان الأذان يشتغل في معاده.</string>
+    <string name="readiness_notifications">الإشعارات</string>
+    <string name="readiness_notifications_hint">مسموحة — من غيرها مفيش أذان خالص</string>
+    <string name="readiness_exact">المنبهات الدقيقة</string>
+    <string name="readiness_exact_hint">مسموحة — الأذان مش هيتأخر</string>
+    <string name="readiness_battery">استثناء البطارية</string>
+    <string name="readiness_battery_hint">شاومي وغيرها ممكن توقف التطبيق</string>
+    <string name="readiness_dnd">تجاوز عدم الإزعاج</string>
+    <string name="readiness_dnd_hint">الأذان هيتكتم في الوضع الصامت</string>
+    <string name="readiness_fix">إصلاح</string>
+    <string name="readiness_volume">صوت المنبه</string>
+    <string name="readiness_volume_zero">صوت المنبه على %1$d من %2$d — الأذان مش هيتسمع</string>
+    <string name="readiness_volume_silent">الهاتف على الصامت — راجع وضع الصوت</string>
+    <string name="readiness_measure_title">قياس أول أسبوع</string>
+    <string name="readiness_step_1">١. سيب التطبيق شغال أسبوع، ومتقفلوش من قائمة التطبيقات الأخيرة.</string>
+    <string name="readiness_step_2">٢. أول صلاة بعد التركيب: لاحظ لو الأذان بدأ في معاده ولا اتأخر.</string>
+    <string name="readiness_step_3">٣. لو فاتك أذان: افتح الشاشة دي، اضغط «صدّر السجل»، وابعت الملف.</string>
+    <string name="readiness_next_alarm">الأذان القادم: %1$s</string>
+    <string name="readiness_export">صدّر السجل</string>
+    <string name="readiness_export_subject">سجل جاهزية الأذان — GPrayer</string>
+    <string name="readiness_summary_ok">كل البنود جاهزة — الأذان هيشتغل في معاده</string>
+    <string name="readiness_summary_missing">%1$d بنود ناقصة · اضغط إصلاح وارجع تاني</string>
 </resources>
