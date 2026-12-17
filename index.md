@@ -11,7 +11,8 @@ a.hero {
 }
 a.hero:hover { background: #095a31; }
 .hero-sub { text-align: center; font-size: 15px; color: #444; margin: 10px 0 4px; }
-.hero-stable { text-align: center; font-size: 13px; color: #666; margin: 0 0 26px; word-break: break-all; }
+.hero-stable { text-align: center; font-size: 13px; color: #666; margin: 4px 0; word-break: break-all; }
+.hero-stable:last-of-type { margin-bottom: 26px; }
 .gallery { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin: 18px 0 8px; }
 .gallery img { width: 100%; height: auto; border-radius: 10px; border: 1px solid #dddddd; }
 @media (max-width: 640px) {
@@ -31,8 +32,9 @@ a.hero:hover { background: #095a31; }
 </div>
 
 <p class="hero-sub" id="dl-meta">آخر إصدار</p>
-<p class="hero-stable">لينك ثابت لا يتغير مع التحديثات · permanent download link:<br>
-<a href="download/GPrayer-latest.apk">mohamedtayep.github.io/GPrayer-global-free-prayer-android-app/download/GPrayer-latest.apk</a></p>
+<p class="hero-stable" dir="rtl">لينك ثابت لا يتغير مع التحديثات:</p>
+<p class="hero-stable" dir="ltr">Permanent link, unchanged across updates:</p>
+<p class="hero-stable" dir="ltr"><a href="download/GPrayer-latest.apk">mohamedtayep.github.io/GPrayer-global-free-prayer-android-app/download/GPrayer-latest.apk</a></p>
 
 ## صور من التطبيق · Screenshots
 
