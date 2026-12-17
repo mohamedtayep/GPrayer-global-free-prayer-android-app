@@ -17,7 +17,7 @@ Please include: app version, phone model, Android version, what went wrong, and 
 
 ## أحدث إصدار · Latest release
 
-<https://github.com/mohamedtayep/GPrayer-global-free-prayer-android-app/releases>
+[صفحة التحميل · Download page](index.html#التحميل--download)
 
 ## الخصوصية · Privacy
 

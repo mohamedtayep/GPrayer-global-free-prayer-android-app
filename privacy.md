@@ -20,7 +20,7 @@ title: الخصوصية · Privacy
 
 **اتصالات الشبكة، كلها بالتفصيل:**
 1. **فحص التحديث** — طلب GET لملف الإصدار بتاعنا على GitHub (`raw.githubusercontent.com/mohamedtayep/GPrayer-global-free-prayer-android-app`). بيحصل مرة واحدة كل أسبوع كحد أقصى أول ما تفتح التطبيق، أو لما تدوس «تحقق من التحديث». الطلب مابيبعتش أي حاجة عنك؛ GitHub بتشوف عنوان IP زي أي زيارة موقع.
-2. **تنزيل التحديث** — لو دوست «تحديث»، التطبيق بينزّل ملف APK من صفحة إصدارات المشروع على GitHub، وبيسلّمه لمثبّت أندرويد الرسمي اللي بيطلب موافقتك. مفيش تثبيت من غير موافقتك.
+2. **تنزيل التحديث** — لو دوست «تحديث»، التطبيق بينزّل ملف APK من صفحة التحميل على موقع المشروع، وبيسلّمه لمثبّت أندرويد الرسمي اللي بيطلب موافقتك. مفيش تثبيت من غير موافقتك.
 3. **تلاوات القرآن** — لما تشغّل آية، التطبيق بيطلب ملف الصوت من `cdn.islamic.network` (خدمة الصوت بتاعة quran.com)، وبيحفظه على جهازك عشان يشتغل أوفلاين بعد كده.
 4. **الراديو** — لو شغّلت راديو، التطبيق بيتصل بمصدر البث: `radiojar.com` أو `qurango.net` أو `radioca.st`. بعض المصادر دي بتبث على HTTP غير مشفّر، وده اختيارهم هما.
 5. **اسم المدينة** — لما تحدّد موقعك، أندرويد بيستخدم خدمة تحديد المواقع الجغرافية من جوجل لتحويل الإحداثيات لاسم مدينة (زي «القاهرة»). يعني الإحداثيات بتروح لجوجل في اللحظة دي بس، من خلال نظام أندرويد نفسه. لو مفيش إنترنت، التطبيق بيكمّل عادي من غير اسم المدينة.
@@ -47,7 +47,7 @@ title: الخصوصية · Privacy
 
 **Network connections, in full:**
 1. **Update check** — a GET request to our version file on GitHub (`raw.githubusercontent.com/mohamedtayep/GPrayer-global-free-prayer-android-app`). It runs at most once a week when you open the app, or when you tap "Check for updates". The request sends nothing about you; GitHub sees your IP address, as with any website visit.
-2. **Update download** — if you tap "Update", the app downloads an APK from the project's GitHub releases page and hands it to Android's own installer, which asks for your approval. Nothing is installed without you agreeing.
+2. **Update download** — if you tap "Update", the app downloads an APK from the project's download page and hands it to Android's own installer, which asks for your approval. Nothing is installed without you agreeing.
 3. **Quran recitations** — when you play a verse, the app requests the audio file from `cdn.islamic.network` (the quran.com audio service) and keeps it on your device so it plays offline afterwards.
 4. **Radio** — if you play a radio station, the app connects to that station's stream host: `radiojar.com`, `qurango.net` or `radioca.st`. Some of those hosts stream over plain HTTP; that is their choice, not something the app can change.
 5. **City name** — when you set your location, Android uses Google's geocoding service to turn coordinates into a city name (for example "Cairo"). That means the coordinates go to Google at that moment, through Android itself. Without a connection, the app carries on without a city name.
