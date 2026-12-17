@@ -11,8 +11,8 @@ android {
         applicationId "com.gprayer.app"
         minSdk 26
         targetSdk 33
-        versionCode 12
-        versionName "1.0.14"
+        versionCode 13
+        versionName "1.0.15"
         resConfigs "ar", "en"
         vectorDrawables.useSupportLibrary = true
     }
@@ -64,7 +64,7 @@ android {
             includeAndroidResources = true
             returnDefaultValues = true
             all {
-                maxHeapSize = "900m"
+                maxHeapSize = "640m"
             }
         }
     }

@@ -1,8 +1,8 @@
 {
-  "versionCode": 12,
-  "versionName": "1.0.14",
-  "downloadUrl": "https://mohamedtayep.github.io/GPrayer-global-free-prayer-android-app/download/GPrayer-1.0.14.apk",
-  "notes": "تنزيل صفحات المصحف بقى مقاوم للفشل: إعادة محاولة لكل صفحة · 5 طلبات متوازية · استكمال من أول صفحة ناقصة · بيكمّل في الخلفية بإشعار · ويبدأ تلقائي أول ما تفتح التطبيق",
-  "sha256": "4e31b2782574ee92dba6db53a77e2573fced93e9326eb3722215f07804a9d386",
+  "versionCode": 13,
+  "versionName": "1.0.15",
+  "downloadUrl": "https://mohamedtayep.github.io/GPrayer-global-free-prayer-android-app/download/GPrayer-1.0.15.apk",
+  "notes": "إصلاح توقف التطبيق عند الإقلاع (صلاحية الشبكة + عزل التنزيل التلقائي) · اختبار إقلاع لكل الشاشات · تنزيل صفحات المصحف بإعادة محاولة واستكمال وخلفية",
+  "sha256": "6daa52bd468e273cbad41cef4b62336c1868e04a4cb9628d6ed642e83d409688",
   "size": 10011873
 }

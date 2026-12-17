@@ -47,6 +47,17 @@ class MushafDownloadService : Service() {
     override fun onBind(intent: Intent?): IBinder? = null
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
+        return try {
+            handle(intent)
+        } catch (e: Throwable) {
+            MushafDownloadState.lastError = e.javaClass.simpleName + ": " + (e.message ?: "")
+            MushafDownloadState.running = false
+            stopSelf()
+            START_NOT_STICKY
+        }
+    }
+
+    private fun handle(intent: Intent?): Int {
         if (intent?.action == ACTION_STOP) {
             downloader?.cancelled = true
             MushafDownloadState.running = false
@@ -70,14 +81,23 @@ class MushafDownloadService : Service() {
             }
         }
         Thread {
-            val ok = task.run()
+            val ok = try {
+                task.run()
+            } catch (e: Throwable) {
+                MushafDownloadState.lastError = e.javaClass.simpleName + ": " + (e.message ?: "")
+                false
+            }
             MushafDownloadState.running = false
             MushafDownloadState.finished = true
             MushafDownloadState.ok = ok
             MushafDownloadState.missing = if (ok) 0 else MushafPages.missingPages(this).size
             MushafDownloadState.lastError = task.lastError
-            stopForegroundCompat()
-            if (ok) notificationManager()?.notify(DONE_ID, doneNotification())
+            try {
+                stopForegroundCompat()
+                if (ok) notificationManager()?.notify(DONE_ID, doneNotification())
+            } catch (e: Throwable) {
+                // Nothing to show is not a failure worth crashing over.
+            }
             stopSelf()
         }.also { it.isDaemon = true; it.start() }
         return START_STICKY

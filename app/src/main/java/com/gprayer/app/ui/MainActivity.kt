@@ -83,6 +83,17 @@ class MainActivity : BaseActivity() {
             setOnClickListener { startActivity(Intent(this@MainActivity, RadioActivity::class.java)) }
         }
         BottomNav.attach(this, BottomNav.PRAYER)
+
+        // The mushaf pages start coming down once this screen is actually up, so the
+        // download can never be the reason a launch fails.
+        window.decorView.post {
+            try {
+                com.gprayer.app.core.MushafAutoDownload.watch(this)
+                com.gprayer.app.core.MushafAutoDownload.maybeStart(this)
+            } catch (e: Throwable) {
+                com.gprayer.app.core.MushafDownloadState.lastError = e.javaClass.simpleName
+            }
+        }
         if (!Prefs.onboarded) {
             startActivity(Intent(this, OnboardingActivity::class.java))
         }
