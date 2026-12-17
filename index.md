@@ -1,5 +1,5 @@
 ---
-title: العائد | GPrayer
+title: "العائد | GPrayer"
 ---
 
 <style>
