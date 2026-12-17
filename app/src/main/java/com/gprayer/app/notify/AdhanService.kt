@@ -154,6 +154,8 @@ class AdhanService : Service() {
                 start()
             }
         } catch (e: Exception) {
+            // SPEC: day 1 — a failed playback is a real failure, not a silent one.
+            logPlaybackFailure("play_failed:" + (e.javaClass.simpleName ?: "?"))
             stopPlayback()
             if (source.toString().startsWith("content:")) playFallback()
         }
@@ -177,6 +179,7 @@ class AdhanService : Service() {
             }
         } catch (e: Exception) {
             // Even the bundled sound would not play: never leave the user in silence.
+            logPlaybackFailure("fallback_failed:" + (e.javaClass.simpleName ?: "?"))
             alertInsteadOfSound()
             stopPlayback()
         }
@@ -188,6 +191,15 @@ class AdhanService : Service() {
             NotificationHelper.showAlert(this, prayer, atMillis, silent = false, vibrateOnly = true)
         } catch (e: Exception) {
             // Nothing else can be done; the foreground notification is still showing.
+        }
+    }
+
+    /** SPEC: day 1 — the readiness screen exports this log, so every failure is recorded. */
+    private fun logPlaybackFailure(reason: String) {
+        try {
+            RecentLog.push(this, RecentLog.Entry(RecentLog.KIND_ALARM, reason, prayer.ordinal, prayer.key, reason))
+        } catch (e: Exception) {
+            // Logging must never break playback.
         }
     }
 
