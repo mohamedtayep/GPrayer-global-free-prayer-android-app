@@ -13,6 +13,7 @@ class MawaqitiApp : Application() {
         Prefs.init(this)
         NotificationHelper.ensureChannels(this)
         PrayerAlarmScheduler.reschedule(this)
+        com.gprayer.app.core.Digits.init(this)
         WidgetScheduler.ensureTick(this)
     }
 }

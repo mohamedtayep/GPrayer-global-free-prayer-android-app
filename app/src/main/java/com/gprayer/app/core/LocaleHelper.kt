@@ -20,11 +20,12 @@ object LocaleHelper {
         }
     }
 
-    /** Numbers and clock times keep Latin digits in Arabic too, which is how prayer tables are printed. */
+    /** Clock times and dates follow the in-app language: Arabic-Indic in Arabic, Latin in English. */
     fun numberLocale(context: Context): Locale {
         return when (tag()) {
             "en" -> Locale.US
-            else -> Locale.forLanguageTag("ar-EG-u-nu-latn")
+            // SPEC: design handoff §7.5 — Arabic-Indic digits in every Arabic screen.
+            else -> Locale.forLanguageTag("ar-EG-u-nu-arab")
         }
     }
 

@@ -22,12 +22,12 @@ object Formats {
 
     /** 5:12 ص / 5:12 AM */
     fun time(time: ZonedDateTime, context: Context): String =
-        timeFormatter(LocaleHelper.numberLocale(context)).format(time)
+        Digits.of(timeFormatter(LocaleHelper.numberLocale(context)).format(time))
 
     /** Clock digits and the AM/PM marker, kept apart so the marker can be set smaller. */
     fun timeParts(context: Context, time: ZonedDateTime): Pair<String, String> {
         val locale = LocaleHelper.numberLocale(context)
-        val digits = DateTimeFormatter.ofPattern("h:mm", locale).format(time)
+        val digits = Digits.of(DateTimeFormatter.ofPattern("h:mm", locale).format(time))
         val suffix = DateTimeFormatter.ofPattern("a", locale).format(time)
         return digits to suffix
     }
@@ -45,11 +45,12 @@ object Formats {
         val hours = total / 3600
         val minutes = (total % 3600) / 60
         val seconds = total % 60
-        return if (hours > 0) {
+        val text = if (hours > 0) {
             String.format(Locale.US, "%d:%02d:%02d", hours, minutes, seconds)
         } else {
             String.format(Locale.US, "%d:%02d", minutes, seconds)
         }
+        return Digits.of(text)
     }
 
     fun hijri(context: Context, date: LocalDate, offsetDays: Int): String {
@@ -57,7 +58,7 @@ object Formats {
         val (year, month, day) = HijriTable.toHijri(shifted)
         val months = context.resources.getStringArray(R.array.hijri_months)
         val monthName = months.getOrElse(month - 1) { "" }
-        return "$day $monthName $year"
+        return Digits.of(day) + " " + monthName + " " + Digits.of(year)
     }
 
     /** "ديسمبر 2026" — the month screen title and the header of a shared table. */

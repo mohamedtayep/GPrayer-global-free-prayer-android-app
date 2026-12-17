@@ -10,6 +10,7 @@ open class BaseActivity : AppCompatActivity() {
 
     override fun attachBaseContext(newBase: Context) {
         Prefs.init(newBase)
+        com.gprayer.app.core.Digits.init(newBase)
         val wrapped = LocaleHelper.wrap(newBase)
         val scale = Prefs.fontScale
         val base = if (scale != 1f) {
