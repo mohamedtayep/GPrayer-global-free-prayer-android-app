@@ -212,6 +212,9 @@ class QuranReaderActivity : BaseActivity() {
         findViewById<View>(R.id.readerTopBar).visibility = View.GONE
         findViewById<View>(R.id.readerBottomBar).visibility = if (show) View.VISIBLE else View.GONE
         findViewById<View>(R.id.readerHome).visibility = if (show) View.VISIBLE else View.GONE
+        findViewById<View>(R.id.readerMode).visibility = if (show) View.VISIBLE else View.GONE
+        paintModeButton()
+        paintActionLabels()
         handler.removeCallbacks(hideChrome)
         if (show) handler.postDelayed(hideChrome, 3500)
     }
@@ -300,8 +303,37 @@ class QuranReaderActivity : BaseActivity() {
         updateStatus()
     }
 
+    /** Text or images, one tap away and remembered. */
+    private fun paintModeButton() {
+        val mode = findViewById<TextView>(R.id.readerMode) ?: return
+        mode.text = getString(if (Prefs.mushafImages) R.string.reader_mode_text else R.string.reader_mode_images)
+        mode.setTextColor(palette.gold)
+        mode.typeface = Fonts.bold(this)
+        mode.setOnClickListener {
+            toggleArtwork()
+            paintModeButton()
+            Toast.makeText(
+                this,
+                if (Prefs.mushafImages) R.string.reader_mode_now_images else R.string.reader_mode_now_text,
+                Toast.LENGTH_SHORT
+            ).show()
+        }
+    }
+
     /** The sheet's own paper colour, so the screen and the page read as one piece. */
     private fun paperColor(): Int = if (palette.night) 0xFF14110E.toInt() else 0xFFF7F1E4.toInt()
+
+    private fun paintActionLabels() {
+        val copy = findViewById<TextView>(R.id.actCopy) ?: return
+        val share = findViewById<TextView>(R.id.actShare) ?: return
+        if (Prefs.mushafImages) {
+            copy.text = getString(R.string.reader_copy_first)
+            share.text = getString(R.string.reader_share_first)
+        } else {
+            copy.text = getString(R.string.reader_action_copy)
+            share.text = getString(R.string.reader_action_share)
+        }
+    }
 
     private fun toggleArtwork() {
         val toArtwork = !Prefs.mushafImages
@@ -310,7 +342,9 @@ class QuranReaderActivity : BaseActivity() {
         if (toArtwork) Prefs.quranFontSize = 0f
         findViewById<TextView>(R.id.btnFontSize).visibility =
             if (toArtwork) View.GONE else View.VISIBLE
-        if (pageMode) showPager(false) else showContinuous()
+        paintActionLabels()
+        // Follow the mode that was just chosen, not the one we were in.
+        if (Prefs.mushafImages) showPager(false) else showContinuous()
     }
 
     private inner class PageHolder(val frame: FrameLayout) : RecyclerView.ViewHolder(frame)
@@ -624,7 +658,7 @@ class QuranReaderActivity : BaseActivity() {
     }
 
     /** A verse sheet: the text, and what can be done with it. */
-    private fun showAyah(surahNumber: Int, ayahNumber: Int) {
+    internal fun showAyah(surahNumber: Int, ayahNumber: Int) {
         val density = resources.displayMetrics.density
         val content = LinearLayout(this)
         content.orientation = LinearLayout.VERTICAL
@@ -658,10 +692,19 @@ class QuranReaderActivity : BaseActivity() {
             .setView(scroll)
             .setPositiveButton(R.string.copy_text) { _, _ -> copyVerse(surahNumber, ayahNumber) }
             .setNeutralButton(R.string.share_as_image) { _, _ -> shareVerse(surahNumber, ayahNumber) }
-            .setNegativeButton(R.string.close, null)
+            .setNegativeButton(R.string.mark_verse) { _, _ -> markVerse(surahNumber, ayahNumber) }
             .create()
         dialog.show()
         dialog.window?.setBackgroundDrawable(panelBackground())
+    }
+
+    /** One verse bookmarked straight from its sheet. */
+    private fun markVerse(surah: Int, ayah: Int) {
+        ReadingHistory.addMark(this, surah, ayah)
+        Prefs.continuePage = QuranPages.pageOf(this, surah, ayah)
+        Prefs.continueSurah = surah
+        Prefs.continueTime = System.currentTimeMillis()
+        Toast.makeText(this, R.string.bookmark_saved, Toast.LENGTH_SHORT).show()
     }
 
     /** Quick size control for the written page, bound to the same value as Settings. */

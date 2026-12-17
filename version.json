@@ -1,8 +1,8 @@
 {
-  "versionCode": 17,
-  "versionName": "1.0.19",
-  "downloadUrl": "https://mohamedtayep.github.io/GPrayer-global-free-prayer-android-app/download/GPrayer-1.0.19.apk",
-  "notes": "شيل الشريط العائم من القارئ خالص · القارئ بقى صفحة المصحف + زرار «الرئيسية» · الشريط السفلي: حفظ علامة · نسخ · مشاركة",
-  "sha256": "5a932285513df5038395bf83a45afea10b38b6e2def82749975a6ff4d79669d7",
+  "versionCode": 18,
+  "versionName": "1.0.20",
+  "downloadUrl": "https://mohamedtayep.github.io/GPrayer-global-free-prayer-android-app/download/GPrayer-1.0.20.apk",
+  "notes": "زرار «نص/صور» جوه القارئ · في الوضع النصي: دوس على أي آية للنسخ أو المشاركة أو حفظ علامة · في وضع الصور: الزرارين بيوضحوا إنهم على أول آية في الصفحة",
+  "sha256": "72a66446809465b31fc6f705fc49493bb4af7b2ca24e508ffdbcbe91058266c7",
   "size": 6730795
 }

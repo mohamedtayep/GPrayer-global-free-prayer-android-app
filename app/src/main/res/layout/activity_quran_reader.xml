@@ -154,6 +154,21 @@
     </LinearLayout>
 
 
+    <TextView
+        android:id="@+id/readerMode"
+        android:layout_width="wrap_content"
+        android:layout_height="34dp"
+        android:layout_gravity="top|end"
+        android:layout_marginEnd="56dp"
+        android:layout_marginTop="12dp"
+        android:gravity="center"
+        android:paddingStart="12dp"
+        android:paddingEnd="12dp"
+        android:background="@drawable/chip_bg"
+        android:textColor="?attr/mwGold"
+        android:textSize="12sp"
+        android:visibility="gone" />
+
     <ImageButton
         android:id="@+id/readerHome"
         android:layout_width="34dp"

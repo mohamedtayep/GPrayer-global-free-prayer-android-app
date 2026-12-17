@@ -523,4 +523,11 @@
     <string name="lic_names">The names of Allah — Jami at-Tirmidhi 3507</string>
     <string name="open_mark">Bookmark</string>
     <string name="no_mark_yet">No bookmark yet — double-tap any page in the mushaf</string>
+    <string name="reader_mode_text">Text</string>
+    <string name="reader_mode_images">Images</string>
+    <string name="reader_mode_now_text">Text mode — tap any verse to copy, share or bookmark it</string>
+    <string name="reader_mode_now_images">Image mode — the page as printed</string>
+    <string name="reader_copy_first">Copy first verse</string>
+    <string name="reader_share_first">Share first verse</string>
+    <string name="mark_verse">Bookmark this verse</string>
 </resources>

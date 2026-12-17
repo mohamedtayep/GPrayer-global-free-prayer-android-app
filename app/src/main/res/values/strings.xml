@@ -550,4 +550,11 @@
     <string name="lic_names">أسماء الله الحسنى — رواية الترمذي ٣٥٠٧</string>
     <string name="open_mark">العلامة</string>
     <string name="no_mark_yet">مفيش علامة محفوظة — دوس مرتين على أي صفحة في المصحف</string>
+    <string name="reader_mode_text">نص</string>
+    <string name="reader_mode_images">صور</string>
+    <string name="reader_mode_now_text">الوضع النصي — دوس على أي آية للنسخ أو المشاركة أو العلامة</string>
+    <string name="reader_mode_now_images">وضع الصور — الصفحة زي المصحف المطبوع</string>
+    <string name="reader_copy_first">نسخ أول آية</string>
+    <string name="reader_share_first">مشاركة أول آية</string>
+    <string name="mark_verse">حفظ علامة الآية</string>
 </resources>
