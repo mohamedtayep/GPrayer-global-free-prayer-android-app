@@ -133,6 +133,15 @@ class QuranReaderActivity : BaseActivity() {
     }
 
     private fun wireChrome() {
+        // Both standing buttons sit on a light, see-through chip so the page reads through.
+        val density = resources.displayMetrics.density
+        val glass = android.graphics.drawable.GradientDrawable().apply {
+            cornerRadius = 100f * density
+            setColor(if (palette.night) 0x99000000.toInt() else 0x99FFFFFF.toInt())
+            setStroke((1 * density).toInt(), if (palette.night) 0x40FFFFFF else 0x33000000)
+        }
+        findViewById<View>(R.id.readerHome).background = glass
+        findViewById<View>(R.id.readerMode).background = glass
         findViewById<ImageButton>(R.id.readerHome).apply {
             setColorFilter(palette.gold)
             setOnClickListener {
@@ -176,8 +185,8 @@ class QuranReaderActivity : BaseActivity() {
         // is drawn above it. Only the verse actions appear, and only when asked for.
         findViewById<View>(R.id.readerTopBar).visibility = View.GONE
         findViewById<View>(R.id.readerBottomBar).visibility = if (show) View.VISIBLE else View.GONE
-        findViewById<View>(R.id.readerHome).visibility = if (show) View.VISIBLE else View.GONE
-        findViewById<View>(R.id.readerMode).visibility = if (show) View.VISIBLE else View.GONE
+        // The way out and the text/artwork switch stay on the page at all times: nobody
+        // should have to guess that tapping the page brings them back.
         paintModeButton()
         paintActionLabels()
         handler.removeCallbacks(hideChrome)

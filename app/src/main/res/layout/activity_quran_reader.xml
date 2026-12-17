@@ -120,8 +120,7 @@
         android:paddingEnd="12dp"
         android:background="@drawable/chip_bg"
         android:textColor="?attr/mwGold"
-        android:textSize="12sp"
-        android:visibility="gone" />
+        android:textSize="12sp" />
 
     <ImageButton
         android:id="@+id/readerHome"
@@ -133,7 +132,6 @@
         android:padding="8dp"
         android:src="@drawable/ic_home"
         android:background="@drawable/chip_bg"
-        android:contentDescription="@string/nav_home"
-        android:visibility="gone" />
+        android:contentDescription="@string/nav_home" />
 
 </FrameLayout>

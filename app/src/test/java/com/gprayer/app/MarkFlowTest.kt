@@ -80,7 +80,7 @@ class MarkFlowTest {
         return out
     }
 
-    /** The page carries the home button and nothing else floating over it. */
+    /** The page carries the home button and nothing else floating over it, bar or no bar. */
     @Test
     fun noFloatingIcons() {
         val context = ApplicationProvider.getApplicationContext<Context>()
@@ -97,7 +97,7 @@ class MarkFlowTest {
         reader.setChrome(false)
         shadowOf(Looper.getMainLooper()).idle()
         val withoutBar = buttons(reader.window.decorView)
-        assertEquals("something is still drawn over the page", 0, withoutBar.size)
+        assertEquals("the home button must stay on the page without the bar", 1, withoutBar.size)
         shot(reader.window.decorView, "reader-plain")
     }
 
