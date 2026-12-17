@@ -35,6 +35,9 @@ internal class TafsirSheet(
         const val TAB_TAFSIR = 0
         const val TAB_ASBAB = 1
         const val TAG = "tafsir_sheet"
+
+        /** Room left under the text so the last line never hides behind the buttons. */
+        private const val ACTION_ROW_HEIGHT = 64
     }
 
     private fun dp(value: Int): Int = (value * activity.resources.displayMetrics.density).toInt()
@@ -48,11 +51,12 @@ internal class TafsirSheet(
             setBackgroundColor(if (palette.night) 0x94000000.toInt() else 0x47000000.toInt())
             setOnClickListener { close() }
         }
+        val maxHeight = (activity.resources.displayMetrics.heightPixels * 0.8f).toInt()
         val panel = LinearLayout(activity).apply {
             orientation = LinearLayout.VERTICAL
             layoutParams = FrameLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT,
-                ViewGroup.LayoutParams.WRAP_CONTENT,
+                maxHeight,
                 Gravity.BOTTOM
             )
             background = GradientDrawable().apply {
@@ -114,7 +118,16 @@ internal class TafsirSheet(
             }
             val column = LinearLayout(activity).apply {
                 orientation = LinearLayout.VERTICAL
-                setPadding(dp(20), dp(10), dp(20), dp(14))
+                setPadding(dp(20), dp(10), dp(20), dp(14) + ACTION_ROW_HEIGHT)
+            }
+            if (tab == TAB_ASBAB) {
+                column.addView(TextView(activity).apply {
+                    text = activity.getString(R.string.tafsir_asbab_heading, Digits.of(ayah))
+                    textSize = 13f
+                    setTextColor(palette.gold)
+                    typeface = Fonts.bold(activity)
+                    setPadding(0, 0, 0, dp(6))
+                })
             }
             column.addView(TextView(activity).apply {
                 text = bodyText ?: activity.getString(R.string.tafsir_empty)

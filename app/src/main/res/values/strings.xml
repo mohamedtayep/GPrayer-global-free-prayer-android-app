@@ -669,4 +669,5 @@
     <string name="lic_asbab">أسباب النزول — الواحدي</string>
     <string name="lic_quranpedia">البيانات من الموسوعة القرآنية quranpedia.net — نسخة 2026-08-10</string>
     <string name="tafsir_credit_source_ar">البيانات من الموسوعة القرآنية</string>
+    <string name="tafsir_asbab_heading">سبب نزول الآية %1$s</string>
 </resources>
