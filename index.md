@@ -1,5 +1,5 @@
 ---
-title: GPrayer :global free prayer android app
+title: العائد | GPrayer
 ---
 
 <style>
@@ -21,7 +21,7 @@ a.hero:hover { background: #095a31; }
 }
 </style>
 
-# GPrayer :global free prayer android app
+# العائد | GPrayer
 
 <p dir="rtl">مواقيت الصلاة والقرآن والأذكار، تعمل أوفلاين على أندرويد ٨ وأحدث.</p>
 
