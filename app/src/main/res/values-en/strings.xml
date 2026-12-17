@@ -385,7 +385,7 @@
     <string name="rate_comment_hint">Comment (optional)</string>
     <string name="rate_save">Save rating</string>
     <string name="rate_saved">Saved on your device.</string>
-    <string name="rate_send_whatsapp">Send from the support page</string>
+    <string name="rate_send_whatsapp">Send on WhatsApp</string>
     <string name="rate_whatsapp_body">GPrayer rating: %1$d of 5</string>
     <string name="rate_share_app">Share the app</string>
     <string name="rate_share_body">Try GPrayer for prayer times and the Quran: %1$s</string>

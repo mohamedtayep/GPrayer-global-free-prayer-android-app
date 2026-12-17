@@ -98,7 +98,7 @@ class RateActivity : BaseActivity() {
         root.addView(button(getString(R.string.rate_send_whatsapp)) {
             Prefs.ratingStars = rating
             Prefs.ratingComment = comment.text.toString()
-            open(Uri.parse(SUPPORT_URL))
+            open(Uri.parse("https://wa.me/" + RATE_PHONE + "?text=" + Uri.encode(whatsappMessage())))
         })
 
         root.addView(button(getString(R.string.rate_share_app)) {
@@ -172,6 +172,6 @@ class RateActivity : BaseActivity() {
     private fun dp(value: Float): Int = (value * resources.displayMetrics.density).toInt()
 
     companion object {
-        private const val SUPPORT_URL = "https://mohamedtayep.github.io/GPrayer-global-free-prayer-android-app/support.html"
+        private const val RATE_PHONE = "201064044039"
     }
 }
