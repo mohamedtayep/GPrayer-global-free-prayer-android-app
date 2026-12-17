@@ -65,6 +65,18 @@ class QuranReaderActivity : BaseActivity() {
     private val handler = Handler(Looper.getMainLooper())
     private val hideChrome = Runnable { setChrome(false) }
 
+    // SPEC: reader v19 — the floating toolbar, the recitation bar and the one tools sheet.
+    private lateinit var toolbar: View
+    private lateinit var recitationBar: View
+    private lateinit var sheet: View
+    private lateinit var sheetScrim: View
+    private lateinit var sheetTabs: android.widget.LinearLayout
+    private lateinit var sheetBody: FrameLayout
+    private var sheetTab = ReaderSheet.TAB_SETTINGS
+    private var readerSheet: ReaderSheet? = null
+    private var recitation: com.gprayer.app.core.RecitationController? = null
+    private var listenPanel: com.gprayer.app.ui.RecitationBarView? = null
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_quran_reader)
@@ -104,6 +116,7 @@ class QuranReaderActivity : BaseActivity() {
 
         wireBack()
         wireChrome()
+        wireReaderV19()
 
         // One reader, one pagination: the 604 pages of the mushaf, whether the page is
         // shown as artwork or set in the app font.
@@ -152,46 +165,20 @@ class QuranReaderActivity : BaseActivity() {
                 )
             }
         }
-        findViewById<ImageButton>(R.id.btnMenu).apply {
-            setColorFilter(palette.gold)
-            setOnClickListener {
-                startActivity(Intent(this@QuranReaderActivity, QuranIndexActivity::class.java))
-            }
-        }
-        findViewById<ImageButton>(R.id.btnMode).apply {
-            setColorFilter(palette.gold)
-            setOnClickListener { toggleArtwork() }
-        }
-        findViewById<TextView>(R.id.actCopy).apply {
-            setTextColor(palette.text)
-            Fonts.body(this, this@QuranReaderActivity)
-            setOnClickListener { copyVerse(verseSurah, verseAyah) }
-        }
-        findViewById<TextView>(R.id.actShare).apply {
-            setTextColor(palette.text)
-            Fonts.body(this, this@QuranReaderActivity)
-            setOnClickListener { shareVerse(verseSurah, verseAyah) }
-        }
-        findViewById<TextView>(R.id.actContinue).apply {
-            setTextColor(palette.text)
-            Fonts.body(this, this@QuranReaderActivity)
-            setOnClickListener { markCurrentPage() }
-        }
     }
 
-    /** Show both strips for a moment, then let them fade back out of the page. */
+    /**
+     * SPEC: reader v19 — the toolbar and the recitation bar come and go together, and both
+     * float over the page: nothing above or below the text ever changes height.
+     */
     internal fun setChrome(show: Boolean) {
         chromeVisible = show
-        // The printed sheet carries its own frame, surah band and page number, so nothing
-        // is drawn above it. Only the verse actions appear, and only when asked for.
-        findViewById<View>(R.id.readerTopBar).visibility = View.GONE
-        findViewById<View>(R.id.readerBottomBar).visibility = if (show) View.VISIBLE else View.GONE
-        // The way out and the text/artwork switch stay on the page at all times: nobody
-        // should have to guess that tapping the page brings them back.
+        toolbar.visibility = if (show) View.VISIBLE else View.GONE
+        recitationBar.visibility = if (show && Prefs.quranShowRecitationBar) View.VISIBLE else View.GONE
+        findViewById<View>(R.id.readerStatus).visibility = if (show) View.VISIBLE else View.INVISIBLE
         paintModeButton()
-        paintActionLabels()
         handler.removeCallbacks(hideChrome)
-        if (show) handler.postDelayed(hideChrome, 3500)
+        if (show) handler.postDelayed(hideChrome, 4000L)
     }
 
     /** "Carry on from page 123?" - asked once, and only when the reader opened on its own. */
@@ -288,21 +275,8 @@ class QuranReaderActivity : BaseActivity() {
     /** The sheet's own paper colour, so the screen and the page read as one piece. */
     private fun paperColor(): Int = if (palette.night) 0xFF14110E.toInt() else 0xFFF7F1E4.toInt()
 
-    private fun paintActionLabels() {
-        val copy = findViewById<TextView>(R.id.actCopy) ?: return
-        val share = findViewById<TextView>(R.id.actShare) ?: return
-        if (Prefs.mushafImages) {
-            copy.text = getString(R.string.reader_copy_first)
-            share.text = getString(R.string.reader_share_first)
-        } else {
-            copy.text = getString(R.string.reader_action_copy)
-            share.text = getString(R.string.reader_action_share)
-        }
-    }
-
     private fun toggleArtwork() {
         Prefs.mushafImages = !Prefs.mushafImages
-        paintActionLabels()
         // Same page, other setting: the adapter re-binds the page on screen.
         pager.adapter = PagesAdapter()
         pager.setCurrentItem(positionOfPage(currentPage).coerceIn(0, pagerCount() - 1), false)
@@ -557,6 +531,258 @@ class QuranReaderActivity : BaseActivity() {
         Prefs.continueSurah = surah
         Prefs.continueTime = System.currentTimeMillis()
         Toast.makeText(this, R.string.bookmark_saved, Toast.LENGTH_SHORT).show()
+    }
+
+
+    // ------------------------------------------------------------------ reader v19
+
+    private fun wireReaderV19() {
+        toolbar = findViewById(R.id.readerToolbar)
+        recitationBar = findViewById(R.id.recitationBar)
+        sheet = findViewById(R.id.toolsSheet)
+        sheetScrim = findViewById(R.id.sheetScrim)
+        sheetTabs = findViewById(R.id.sheetTabs)
+        sheetBody = findViewById(R.id.sheetBody)
+        readerSheet = ReaderSheet(this, palette)
+
+        paintToolbar()
+        paintRecitationBar()
+        buildTabs()
+        sheetScrim.setOnClickListener { closeSheet() }
+        setChrome(false)
+    }
+
+    /** The floating strip: a soft gradient over the page with a 1dp rule on top. */
+    private fun paintToolbar() {
+        val density = resources.displayMetrics.density
+        val base = palette.card
+        val transparent = (base and 0x00FFFFFF) or 0x00000000
+        toolbar.background = android.graphics.drawable.GradientDrawable(
+            android.graphics.drawable.GradientDrawable.Orientation.BOTTOM_TOP,
+            intArrayOf(withAlpha(base, 0.97f), withAlpha(transparent, 0.0f))
+        )
+        val ids = intArrayOf(
+            R.id.toolSettings, R.id.toolTajweed, R.id.toolListen,
+            R.id.toolHifz, R.id.toolKhatma, R.id.toolMarks
+        )
+        ids.forEachIndexed { index, id ->
+            findViewById<ImageButton>(id).apply {
+                setColorFilter(palette.text)
+                setOnClickListener { openSheet(index) }
+            }
+        }
+        toolbar.setOnClickListener { }
+        val rule = View(this)
+        rule.setBackgroundColor(palette.stroke)
+        (toolbar as android.widget.LinearLayout).addView(rule, 0, android.widget.LinearLayout.LayoutParams(0, 0))
+    }
+
+    private fun withAlpha(color: Int, alpha: Float): Int {
+        val a = (alpha.coerceIn(0f, 1f) * 255).toInt()
+        return (color and 0x00FFFFFF) or (a shl 24)
+    }
+
+    /** The 60dp bar: play, the verse on screen, the reciter, and the speed. */
+    private fun paintRecitationBar() {
+        val bar = recitationBar as android.widget.LinearLayout
+        val base = palette.card
+        bar.background = android.graphics.drawable.GradientDrawable(
+            android.graphics.drawable.GradientDrawable.Orientation.BOTTOM_TOP,
+            intArrayOf(withAlpha(base, 0.97f), withAlpha(base, 0.72f))
+        )
+        findViewById<ImageButton>(R.id.barPlay).apply {
+            setColorFilter(palette.gold)
+            setOnClickListener { toggleRecitation() }
+        }
+        findViewById<TextView>(R.id.barText).apply {
+            setTextColor(palette.text)
+        }
+        findViewById<TextView>(R.id.barTime).apply {
+            setTextColor(palette.muted)
+        }
+        findViewById<TextView>(R.id.barSpeed).apply {
+            setTextColor(palette.gold)
+            setOnClickListener { openSheet(ReaderSheet.TAB_LISTEN) }
+        }
+        paintBar()
+    }
+
+    private fun controller(): com.gprayer.app.core.RecitationController {
+        recitation?.let { return it }
+        val made = com.gprayer.app.core.RecitationController.create(this)
+        made.addListener(object : com.gprayer.app.core.RecitationController.Listener {
+            override fun onState(state: com.gprayer.app.core.RecitationState) {
+                paintBar()
+                listenPanel?.let { it.setVerse(state.surah.coerceAtLeast(1), state.ayah.coerceAtLeast(1)) }
+            }
+
+            override fun onError(
+                error: com.gprayer.app.core.RecitationError,
+                surah: Int,
+                ayah: Int
+            ) {
+                Toast.makeText(
+                    this@QuranReaderActivity,
+                    if (error == com.gprayer.app.core.RecitationError.NOT_DOWNLOADED) {
+                        R.string.rec_not_downloaded
+                    } else {
+                        R.string.rec_playback_failed
+                    },
+                    Toast.LENGTH_SHORT
+                ).show()
+                paintBar()
+            }
+        })
+        recitation = made
+        return made
+    }
+
+    private fun toggleRecitation() {
+        val state = controller().state
+        if (state.playing) {
+            controller().pause()
+        } else if (!state.idle) {
+            controller().resume()
+        } else {
+            val (s, a) = currentVerse()
+            controller().play(s, a, a)
+        }
+        paintBar()
+    }
+
+    private fun paintBar() {
+        if (!::recitationBar.isInitialized) return
+        val state = recitation?.state
+        val (surahNumber, ayahNumber) = currentVerse()
+        val surahName = QuranMeta.names[surahNumber - 1]
+        findViewById<TextView>(R.id.barText).text = getString(
+            R.string.reader_bar_verse,
+            surahName,
+            Digits.of(ayahNumber)
+        )
+        findViewById<TextView>(R.id.barTime).text = getString(
+            R.string.reader_bar_reciter,
+            com.gprayer.app.core.QuranAudio.reciter(Prefs.quranReciter).arabic
+        )
+        val speed = state?.speed ?: 1f
+        findViewById<TextView>(R.id.barSpeed).text = getString(
+            R.string.reader_bar_speed,
+            Digits.of(Math.round(speed * 100))
+        )
+        findViewById<ImageButton>(R.id.barPlay).setImageResource(
+            if (state?.playing == true) R.drawable.ic_reader_pause else R.drawable.ic_reader_listen
+        )
+    }
+
+    private fun buildTabs() {
+        sheetTabs.removeAllViews()
+        val row = sheetTabs
+        ReaderSheet.TAB_LABELS.forEachIndexed { index, label ->
+            val tab = TextView(this).apply {
+                text = getString(label)
+                textSize = 12.5f
+                gravity = Gravity.CENTER
+                maxLines = 1
+
+                layoutParams = android.widget.LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT, 1f)
+                setOnClickListener { showTab(index) }
+            }
+            row.addView(tab)
+        }
+        paintTabs()
+    }
+
+    private fun paintTabs() {
+        for (index in 0 until sheetTabs.childCount) {
+            val tab = sheetTabs.getChildAt(index) as TextView
+            val active = index == sheetTab
+            tab.setTextColor(if (active) palette.gold else palette.muted)
+            tab.typeface = if (active) Fonts.bold(this) else Fonts.regular(this)
+            tab.background = android.graphics.drawable.GradientDrawable().apply {
+                setColor(0x00000000)
+                if (active) setStroke(0, 0) else setStroke(0, 0)
+            }
+        }
+    }
+
+    internal fun openSheet(tab: Int) {
+        sheetTab = tab.coerceIn(0, ReaderSheet.COUNT - 1)
+        sheet.visibility = View.VISIBLE
+        sheetScrim.visibility = View.VISIBLE
+        sheetScrim.setBackgroundColor(if (palette.night) 0x94000000.toInt() else 0x47000000)
+        val max = (resources.displayMetrics.heightPixels * 0.8f).toInt()
+        sheet.layoutParams = (sheet.layoutParams as FrameLayout.LayoutParams).apply {
+            height = max
+        }
+        rebuildSheet()
+        paintTabs()
+        handler.removeCallbacks(hideChrome)
+    }
+
+    /** Rebuilds the open tab in place, so a setting that changes the page shows at once. */
+    internal fun rebuildSheet() {
+        if (sheet.visibility != View.VISIBLE) return
+        sheetBody.removeAllViews()
+        val view = readerSheet?.build(sheetTab) ?: return
+        sheetBody.addView(view)
+        paintTabs()
+    }
+
+    private fun showTab(index: Int) {
+        sheetTab = index
+        rebuildSheet()
+    }
+
+    private fun closeSheet() {
+        sheet.visibility = View.GONE
+        sheetScrim.visibility = View.GONE
+        if (chromeVisible) handler.postDelayed(hideChrome, 4000L)
+    }
+
+    internal fun isSheetOpen(): Boolean = ::sheet.isInitialized && sheet.visibility == View.VISIBLE
+
+    /** The verse the reader is looking at: the tapped one, or the page's first verse. */
+    internal fun currentVerse(): Pair<Int, Int> {
+        val page = currentPage.coerceIn(1, QuranPages.PAGE_COUNT)
+        if (pageMode) {
+            val first = firstVerseOf(page)
+            if (first != null) return first
+        }
+        return verseSurah.coerceAtLeast(1) to verseAyah.coerceAtLeast(1)
+    }
+
+    internal fun goToVerse(surahNumber: Int, ayahNumber: Int) {
+        closeSheet()
+        val target = QuranPages.pageOf(this, surahNumber, ayahNumber)
+        currentPage = target.coerceIn(1, QuranPages.PAGE_COUNT)
+        verseSurah = surahNumber
+        verseAyah = ayahNumber
+        pager.setCurrentItem(positionOfPage(currentPage).coerceIn(0, pagerCount() - 1), true)
+        updateStatus()
+        paintBar()
+    }
+
+    /** The whole recitation panel, shown inside the listen tab; one controller behind both. */
+    internal fun recitationPanel(): View {
+        listenPanel?.let { return it }
+        val panel = com.gprayer.app.ui.RecitationBarView(this)
+        panel.layoutParams = android.widget.LinearLayout.LayoutParams(
+            ViewGroup.LayoutParams.MATCH_PARENT,
+            ViewGroup.LayoutParams.WRAP_CONTENT
+        )
+        val (surahNumber, ayahNumber) = currentVerse()
+        panel.bind(controller())
+        panel.setVerse(surahNumber, ayahNumber)
+        listenPanel = panel
+        return panel
+    }
+
+    /** Rebuilds the page after a setting changed: same place, new look. */
+    internal fun reloadPage() {
+        pager.adapter = PagesAdapter()
+        pager.setCurrentItem(positionOfPage(currentPage).coerceIn(0, pagerCount() - 1), false)
+        paintModeButton()
+        updateStatus()
     }
 
     override fun onDestroy() {

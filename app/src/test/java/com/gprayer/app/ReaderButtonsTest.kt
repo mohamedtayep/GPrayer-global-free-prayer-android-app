@@ -74,7 +74,7 @@ class ReaderButtonsTest {
         shadowOf(Looper.getMainLooper()).idle()
         assertEquals(View.VISIBLE, reader.findViewById<View>(R.id.readerHome).visibility)
         assertEquals(View.VISIBLE, reader.findViewById<View>(R.id.readerMode).visibility)
-        // The verse bar is the only thing that comes and goes.
-        assertEquals(View.GONE, reader.findViewById<View>(R.id.readerBottomBar).visibility)
+        // SPEC: reader v19 — the floating toolbar is what comes and goes.
+        assertEquals(View.GONE, reader.findViewById<View>(R.id.readerToolbar).visibility)
     }
 }

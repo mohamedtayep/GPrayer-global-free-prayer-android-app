@@ -255,6 +255,26 @@ object Prefs {
         get() = p().getBoolean("mushaf_images", true)
         set(value) = p().edit().putBoolean("mushaf_images", value).apply()
 
+    /** SPEC: reader v19 — how the page is set: fill by default, or a size of the reader's own. */
+    var quranTextScale: Float
+        get() = p().getFloat("quran_text_scale", 1f).coerceIn(0.8f, 1.3f)
+        set(value) = p().edit().putFloat("quran_text_scale", value.coerceIn(0.8f, 1.3f)).apply()
+
+    /** "scheherazade" (the default) or "amiri" for the mushaf page. */
+    var quranFontFamily: String
+        get() = p().getString("quran_font_family", "scheherazade") ?: "scheherazade"
+        set(value) = p().edit().putString("quran_font_family", value).apply()
+
+    /** SPEC: reader v19 — the recitation bar shows and hides with the toolbar. */
+    var quranShowRecitationBar: Boolean
+        get() = p().getBoolean("quran_show_recitation_bar", true)
+        set(value) = p().edit().putBoolean("quran_show_recitation_bar", value).apply()
+
+    /** Auto-scroll speed, 1 (slowest) to 10 (fastest); 4 is the design's default. */
+    var quranAutoScroll: Int
+        get() = p().getInt("quran_auto_scroll", 4).coerceIn(1, 10)
+        set(value) = p().edit().putInt("quran_auto_scroll", value.coerceIn(1, 10)).apply()
+
     /** Two facing pages when the phone is held sideways, like an open mushaf. */
     var quranTwoPage: Boolean
         get() = p().getBoolean("quran_two_page", true)

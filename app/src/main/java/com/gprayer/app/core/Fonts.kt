@@ -54,6 +54,10 @@ object Fonts {
      * Scheherazade New is drawn for complete tashkeel, so the marks sit on their
      * letters instead of colliding with the line above.
      */
+    /** SPEC: reader v19 — the mushaf page follows the reader's font choice. */
+    fun mushaf(context: Context): Typeface =
+        if (Prefs.quranFontFamily == "amiri") displayLight(context) else script(context)
+
     fun script(context: Context): Typeface {
         scriptRegular?.let { return it }
         val tf = ResourcesCompat.getFont(context, R.font.scheherazade_regular) ?: displayLight(context)

@@ -1,0 +1,534 @@
+package com.gprayer.app.ui
+
+import android.content.Intent
+import android.graphics.drawable.GradientDrawable
+import android.view.Gravity
+import android.view.View
+import android.view.ViewGroup
+import android.widget.LinearLayout
+import android.widget.ScrollView
+import android.widget.TextView
+import android.widget.Toast
+import com.gprayer.app.R
+import com.gprayer.app.core.Digits
+import com.gprayer.app.core.Fonts
+import com.gprayer.app.core.HifzPrefs
+import com.gprayer.app.core.KhatmaScheduler
+import com.gprayer.app.core.Palette
+import com.gprayer.app.core.Prefs
+import com.gprayer.app.core.QuranMeta
+import com.gprayer.app.core.ReadingHistory
+import com.gprayer.app.core.ReadingMark
+
+/**
+ * SPEC: reader v19 — the six tabs that replaced the standalone reader screens
+ * (modes, tajweed, memorisation, self test, recitation bar).
+ *
+ * Everything here is built in code so the sheet stays one sheet: it opens on the tab whose
+ * icon was tapped and never leaves the page.
+ */
+internal class ReaderSheet(
+    private val activity: QuranReaderActivity,
+    private val palette: Palette
+) {
+
+    companion object {
+        const val TAB_SETTINGS = 0
+        const val TAB_TAJWEED = 1
+        const val TAB_LISTEN = 2
+        const val TAB_HIFZ = 3
+        const val TAB_KHATMA = 4
+        const val TAB_MARKS = 5
+
+        const val COUNT = 6
+
+        val TAB_LABELS = intArrayOf(
+            R.string.sheet_tab_settings,
+            R.string.sheet_tab_tajweed,
+            R.string.sheet_tab_listen,
+            R.string.sheet_tab_hifz,
+            R.string.sheet_tab_khatma,
+            R.string.sheet_tab_marks
+        )
+    }
+
+    fun build(tab: Int): View = when (tab) {
+        TAB_SETTINGS -> scroll(settingsBody())
+        TAB_TAJWEED -> scroll(tajweedBody())
+        TAB_LISTEN -> listenBody()
+        TAB_HIFZ -> scroll(hifzBody())
+        TAB_KHATMA -> scroll(khatmaBody())
+        else -> marksBody()
+    }
+
+    // ---------------------------------------------------------------- settings
+
+    private fun settingsBody(): View {
+        val column = column()
+        column.addView(section(activity.getString(R.string.sheet_settings_reading)))
+
+        column.addView(row(
+            activity.getString(R.string.sheet_setting_mode),
+            activity.getString(if (palette.night) R.string.sheet_mode_night else R.string.sheet_mode_day)
+        ) {
+            Prefs.nightTheme = !Prefs.nightTheme
+            activity.recreate()
+        })
+
+        column.addView(row(
+            activity.getString(R.string.sheet_setting_font),
+            activity.getString(
+                if (Prefs.quranFontFamily == "amiri") R.string.font_amiri else R.string.font_scheherazade
+            )
+        ) {
+            Prefs.quranFontFamily = if (Prefs.quranFontFamily == "amiri") "scheherazade" else "amiri"
+            activity.reloadPage()
+            activity.rebuildSheet()
+        })
+
+        column.addView(stepper(
+            activity.getString(R.string.sheet_setting_size),
+            Digits.of((Prefs.quranTextScale * 100).toInt()) + "%"
+        ) { delta ->
+            Prefs.quranTextScale = (Prefs.quranTextScale + delta * 0.05f)
+            activity.reloadPage()
+        })
+
+        column.addView(row(
+            activity.getString(R.string.sheet_setting_display),
+            activity.getString(if (Prefs.mushafImages) R.string.reader_mode_images else R.string.reader_mode_text)
+        ) {
+            Prefs.mushafImages = !Prefs.mushafImages
+            activity.reloadPage()
+            activity.rebuildSheet()
+        })
+
+        column.addView(row(
+            activity.getString(R.string.sheet_setting_paper),
+            activity.getString(if (Prefs.mushafDarkPage) R.string.sheet_paper_dark else R.string.sheet_paper_light)
+        ) {
+            Prefs.mushafDarkPage = !Prefs.mushafDarkPage
+            activity.reloadPage()
+        })
+
+        column.addView(row(
+            activity.getString(R.string.sheet_setting_two_page),
+            activity.getString(if (Prefs.quranTwoPage) R.string.on else R.string.off)
+        ) {
+            Prefs.quranTwoPage = !Prefs.quranTwoPage
+            activity.reloadPage()
+            activity.rebuildSheet()
+        })
+
+        column.addView(section(activity.getString(R.string.sheet_settings_scroll)))
+        column.addView(stepper(
+            activity.getString(R.string.sheet_setting_auto_scroll),
+            Digits.of(Prefs.quranAutoScroll)
+        ) { delta ->
+            Prefs.quranAutoScroll = Prefs.quranAutoScroll + delta
+            activity.rebuildSheet()
+        })
+        return column
+    }
+
+    // ---------------------------------------------------------------- tajweed
+
+    private fun tajweedBody(): View {
+        val column = column()
+        column.addView(row(
+            activity.getString(R.string.sheet_tajweed_switch),
+            activity.getString(if (Prefs.tajweed) R.string.on else R.string.off)
+        ) {
+            Prefs.tajweed = !Prefs.tajweed
+            activity.reloadPage()
+            activity.rebuildSheet()
+        })
+        column.addView(section(activity.getString(R.string.sheet_tajweed_rules)))
+        // tokens.json → reader.tajweed.rules; the six rules the pack carries.
+        val rules = listOf(
+            R.string.tajweed_madd to 0xFFE3A857.toInt(),
+            R.string.tajweed_ghunna to 0xFF6FBF8B.toInt(),
+            R.string.tajweed_qalqala to 0xFF62A8DB.toInt(),
+            R.string.tajweed_ikhfa to 0xFFB48BD6.toInt(),
+            R.string.tajweed_idgham to 0xFFD98A6A.toInt(),
+            R.string.tajweed_iqlab to 0xFFE2738C.toInt()
+        )
+        for ((name, color) in rules) column.addView(legendRow(activity.getString(name), color))
+        column.addView(note(activity.getString(R.string.sheet_tajweed_note)))
+        return column
+    }
+
+    // ---------------------------------------------------------------- listen
+
+    /** The whole recitation panel lives here; the 60dp bar is only its face. */
+    private fun listenBody(): View {
+        val holder = LinearLayout(activity).apply {
+            orientation = LinearLayout.VERTICAL
+            layoutParams = ViewGroup.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT,
+                ViewGroup.LayoutParams.MATCH_PARENT
+            )
+        }
+        val bar = activity.recitationPanel()
+        holder.addView(bar)
+        return holder
+    }
+
+    // ---------------------------------------------------------------- hifz
+
+    private fun hifzBody(): View {
+        val column = column()
+        val items = HifzPrefs.items(activity)
+        val due = HifzPrefs.dueToday(activity).size
+        column.addView(section(activity.getString(R.string.sheet_tab_hifz)))
+        column.addView(info(activity.getString(R.string.sheet_hifz_items, Digits.of(items.size))))
+        column.addView(info(activity.getString(R.string.sheet_hifz_due, Digits.of(due))))
+        column.addView(info(
+            activity.getString(R.string.sheet_hifz_solid, Digits.of(HifzPrefs.solidPercent(activity)) + "%")
+        ))
+        column.addView(row(activity.getString(R.string.sheet_hifz_open), "") {
+            activity.startActivity(Intent(activity, MemorizationActivity::class.java))
+        })
+        column.addView(row(activity.getString(R.string.sheet_hifz_test), "") {
+            activity.startActivity(Intent(activity, HifzTestActivity::class.java))
+        })
+        return column
+    }
+
+    // ---------------------------------------------------------------- khatma
+
+    private fun khatmaBody(): View {
+        val column = column()
+        val plan = KhatmaScheduler.plan(activity)
+        column.addView(section(activity.getString(R.string.sheet_tab_khatma)))
+        column.addView(info(activity.getString(
+            R.string.sheet_khatma_progress,
+            Digits.of(plan.done),
+            Digits.of(KhatmaScheduler.TOTAL)
+        )))
+        column.addView(info(activity.getString(
+            R.string.sheet_khatma_today,
+            Digits.of(KhatmaScheduler.dailyAyahs(activity))
+        )))
+        column.addView(info(activity.getString(
+            R.string.sheet_khatma_left,
+            Digits.of(KhatmaScheduler.daysLeft(activity))
+        )))
+        column.addView(row(activity.getString(R.string.sheet_khatma_open), "") {
+            activity.startActivity(Intent(activity, KhatmaActivity::class.java))
+        })
+        return column
+    }
+
+    // ---------------------------------------------------------------- marks
+
+    /** SPEC: reader v19 — a mark on the verse on screen: four colours, three labels. */
+    private fun marksBody(): View {
+        val outer = LinearLayout(activity).apply {
+            orientation = LinearLayout.VERTICAL
+            layoutParams = ViewGroup.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT,
+                ViewGroup.LayoutParams.MATCH_PARENT
+            )
+        }
+        val (surah, ayah) = activity.currentVerse()
+        val existing = ReadingHistory.markOf(activity, surah, ayah)
+        var color = existing?.color ?: ReadingMark.COLOR_BRASS
+        var label = existing?.label ?: ""
+
+        val head = column()
+        head.addView(section(activity.getString(
+            R.string.sheet_marks_add,
+            QuranMeta.names[surah - 1],
+            Digits.of(ayah)
+        )))
+
+        val colors = LinearLayout(activity).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+        }
+        val colorDots = ArrayList<TextView>()
+        for (value in ReadingMark.MARK_COLORS) {
+            val dot = TextView(activity).apply {
+                text = " "
+                layoutParams = LinearLayout.LayoutParams(dp(32), dp(32)).apply {
+                    marginEnd = dp(10)
+                }
+                setOnClickListener {
+                    color = value
+                    colorDots.forEachIndexed { index, view ->
+                        view.alpha = if (ReadingMark.MARK_COLORS[index] == color) 1f else 0.45f
+                        view.scaleX = if (ReadingMark.MARK_COLORS[index] == color) 1.12f else 1f
+                        view.scaleY = view.scaleX
+                    }
+                }
+            }
+            dot.background = GradientDrawable().apply {
+                shape = GradientDrawable.OVAL
+                setColor(value)
+                setStroke(dp(2), palette.stroke)
+            }
+            dot.alpha = if (value == color) 1f else 0.45f
+            colorDots.add(dot)
+            colors.addView(dot)
+        }
+        head.addView(colors)
+
+        val labels = LinearLayout(activity).apply {
+            orientation = LinearLayout.HORIZONTAL
+            setPadding(0, dp(12), 0, 0)
+        }
+        val labelChips = ArrayList<TextView>()
+        val labelNames = intArrayOf(R.string.mark_tadabbur, R.string.mark_wird, R.string.mark_murajaa)
+        ReadingMark.MARK_LABELS.forEachIndexed { index, key ->
+            val chip = chip(activity.getString(labelNames[index]))
+            chip.setOnClickListener {
+                label = if (label == key) "" else key
+                labelChips.forEachIndexed { i, view ->
+                    val on = ReadingMark.MARK_LABELS[i] == label
+                    view.setTextColor(if (on) palette.card else palette.text)
+                    view.background = GradientDrawable().apply {
+                        cornerRadius = dp(14).toFloat()
+                        setColor(if (on) palette.gold else 0x00000000)
+                        setStroke(dp(1), palette.stroke)
+                    }
+                }
+            }
+            if (key == label) {
+                chip.setTextColor(palette.card)
+                chip.background = GradientDrawable().apply {
+                    cornerRadius = dp(14).toFloat()
+                    setColor(palette.gold)
+                    setStroke(dp(1), palette.stroke)
+                }
+            }
+            labelChips.add(chip)
+            labels.addView(chip)
+        }
+        head.addView(labels)
+
+        head.addView(row(
+            activity.getString(if (existing == null) R.string.sheet_marks_save else R.string.sheet_marks_update),
+            ""
+        ) {
+            if (existing == null) {
+                ReadingHistory.addMark(activity, surah, ayah, color, label)
+            } else {
+                ReadingHistory.updateMark(activity, surah, ayah, color = color, label = label)
+            }
+            Toast.makeText(activity, R.string.bookmark_saved, Toast.LENGTH_SHORT).show()
+            activity.rebuildSheet()
+        })
+        outer.addView(head)
+
+        val marks = ReadingHistory.marks(activity)
+        if (marks.isEmpty()) {
+            outer.addView(note(activity.getString(R.string.sheet_marks_empty)))
+        } else {
+            val list = column()
+            list.addView(section(activity.getString(R.string.sheet_marks_list)))
+            for (mark in marks) {
+                list.addView(markRow(mark))
+            }
+            val scroller = ScrollView(activity)
+            scroller.addView(list)
+            outer.addView(scroller, LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f
+            ))
+        }
+        return outer
+    }
+
+    private fun markRow(mark: ReadingMark): View {
+        val row = LinearLayout(activity).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+            setPadding(dp(16), dp(8), dp(16), dp(8))
+            setOnClickListener { activity.goToVerse(mark.surah, mark.ayah) }
+        }
+        val dot = View(activity).apply {
+            layoutParams = LinearLayout.LayoutParams(dp(10), dp(10)).apply { marginEnd = dp(10) }
+            background = GradientDrawable().apply {
+                shape = GradientDrawable.OVAL
+                setColor(mark.color)
+            }
+        }
+        row.addView(dot)
+        val title = TextView(activity).apply {
+            text = activity.getString(
+                R.string.sheet_mark_item,
+                QuranMeta.names[mark.surah - 1],
+                Digits.of(mark.ayah)
+            )
+            textSize = 14f
+            setTextColor(palette.text)
+            
+            layoutParams = LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f)
+        }
+        row.addView(title)
+        if (mark.label.isNotEmpty()) {
+            row.addView(TextView(activity).apply {
+                text = activity.getString(labelString(mark.label))
+                textSize = 11f
+                setTextColor(palette.gold)
+                
+            })
+        }
+        return row
+    }
+
+    private fun labelString(key: String): Int = when (key) {
+        "tadabbur" -> R.string.mark_tadabbur
+        "wird" -> R.string.mark_wird
+        else -> R.string.mark_murajaa
+    }
+
+    // ---------------------------------------------------------------- small parts
+
+    private fun scroll(content: View): View {
+        val scroller = ScrollView(activity)
+        scroller.addView(content)
+        scroller.layoutParams = ViewGroup.LayoutParams(
+            ViewGroup.LayoutParams.MATCH_PARENT,
+            ViewGroup.LayoutParams.MATCH_PARENT
+        )
+        return scroller
+    }
+
+    private fun column(): LinearLayout = LinearLayout(activity).apply {
+        orientation = LinearLayout.VERTICAL
+        setPadding(dp(18), dp(4), dp(18), dp(18))
+    }
+
+    private fun section(title: String): TextView = TextView(activity).apply {
+        text = title
+        textSize = 12f
+        letterSpacing = 0.06f
+        setTextColor(palette.muted)
+        
+        setPadding(0, dp(14), 0, dp(6))
+    }
+
+    private fun info(text: String): TextView = TextView(activity).apply {
+        this.text = text
+        textSize = 14f
+        setTextColor(palette.text)
+        
+        setPadding(0, dp(4), 0, dp(4))
+    }
+
+    private fun note(text: String): TextView = TextView(activity).apply {
+        this.text = text
+        textSize = 12f
+        setTextColor(palette.muted)
+        
+        setPadding(0, dp(8), 0, dp(4))
+    }
+
+    private fun row(title: String, value: String, onClick: () -> Unit): View {
+        val row = LinearLayout(activity).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+            setPadding(dp(4), dp(12), dp(4), dp(12))
+            setOnClickListener { onClick() }
+        }
+        row.addView(TextView(activity).apply {
+            text = title
+            textSize = 15f
+            setTextColor(palette.text)
+            
+            layoutParams = LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f)
+        })
+        row.addView(TextView(activity).apply {
+            text = value
+            textSize = 14f
+            setTextColor(palette.gold)
+            
+        })
+        return row
+    }
+
+    private fun stepper(title: String, value: String, onStep: (Int) -> Unit): View {
+        val row = LinearLayout(activity).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+            setPadding(dp(4), dp(8), dp(4), dp(8))
+        }
+        row.addView(TextView(activity).apply {
+            text = title
+            textSize = 15f
+            setTextColor(palette.text)
+            
+            layoutParams = LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f)
+        })
+        row.addView(stepButton("−") { onStep(-1) })
+        row.addView(TextView(activity).apply {
+            text = value
+            textSize = 15f
+            gravity = Gravity.CENTER
+            setTextColor(palette.gold)
+            
+            width = dp(56)
+        })
+        row.addView(stepButton("+") { onStep(1) })
+        return row
+    }
+
+    private fun stepButton(symbol: String, onClick: () -> Unit): TextView = TextView(activity).apply {
+        text = symbol
+        textSize = 18f
+        gravity = Gravity.CENTER
+        setTextColor(palette.gold)
+        
+        background = GradientDrawable().apply {
+            cornerRadius = dp(16).toFloat()
+            setColor(0x00000000)
+            setStroke(dp(1), palette.stroke)
+        }
+        layoutParams = LinearLayout.LayoutParams(dp(32), dp(32))
+        setOnClickListener { onClick() }
+    }
+
+    private fun chip(text: String): TextView = TextView(activity).apply {
+        this.text = text
+        textSize = 12.5f
+        gravity = Gravity.CENTER
+        setTextColor(palette.text)
+        
+        setPadding(dp(12), dp(6), dp(12), dp(6))
+        background = GradientDrawable().apply {
+            cornerRadius = dp(14).toFloat()
+            setColor(0x00000000)
+            setStroke(dp(1), palette.stroke)
+        }
+        layoutParams = LinearLayout.LayoutParams(
+            ViewGroup.LayoutParams.WRAP_CONTENT,
+            ViewGroup.LayoutParams.WRAP_CONTENT
+        ).apply { marginEnd = dp(8) }
+    }
+
+    private fun legendRow(name: String, color: Int): View {
+        val row = LinearLayout(activity).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+            setPadding(dp(4), dp(6), dp(4), dp(6))
+        }
+        row.addView(View(activity).apply {
+            layoutParams = LinearLayout.LayoutParams(dp(12), dp(12)).apply { marginEnd = dp(10) }
+            background = GradientDrawable().apply {
+                shape = GradientDrawable.OVAL
+                setColor(color)
+            }
+        })
+        row.addView(TextView(activity).apply {
+            text = name
+            textSize = 14f
+            setTextColor(palette.text)
+            
+        })
+        return row
+    }
+
+    private fun dp(value: Int): Int =
+        (value * activity.resources.displayMetrics.density).toInt()
+}

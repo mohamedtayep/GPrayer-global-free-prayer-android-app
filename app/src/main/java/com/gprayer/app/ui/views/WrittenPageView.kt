@@ -26,6 +26,7 @@ import androidx.core.content.ContextCompat
 import com.gprayer.app.R
 import com.gprayer.app.core.Digits
 import com.gprayer.app.core.Fonts
+import com.gprayer.app.core.Prefs
 import com.gprayer.app.core.Palette
 import com.gprayer.app.core.QuranDisplay
 import com.gprayer.app.core.QuranMeta
@@ -94,7 +95,7 @@ class WrittenPageView @JvmOverloads constructor(
             if (palette.night) R.drawable.page_paper_dark else R.drawable.page_paper
         )
         body.setTextColor(ink)
-        body.typeface = Fonts.script(context)
+        body.typeface = Fonts.mushaf(context)
         body.setTextSize(TypedValue.COMPLEX_UNIT_SP, 16f)
         body.setLineSpacing(dp(9f).toFloat(), LINE_MULTIPLIER)
         number.setTextColor(gold)
@@ -137,14 +138,16 @@ class WrittenPageView @JvmOverloads constructor(
                 high = mid
             }
         }
-        paint.textSize = best * scaled
+        // SPEC: reader v19 — the page fills by default; the sheet's size control scales it.
+        val scale = Prefs.quranTextScale
+        paint.textSize = best * scale * scaled
         val probe = measure(text, paint, width, dp(9f).toFloat())
         // Whatever room is left over is shared between the lines, so the page's own verses
         // fill the sheet the way the printed page does instead of stopping half way down.
         val lines = probe.lineCount.coerceAtLeast(1)
         val slack = (height - probe.height).coerceAtLeast(0)
         val extra = dp(9f) + if (lines > 1) (slack / (lines - 1)).coerceIn(0, dp(12f)) else 0
-        body.setTextSize(TypedValue.COMPLEX_UNIT_SP, best)
+        body.setTextSize(TypedValue.COMPLEX_UNIT_SP, best * scale)
         body.setLineSpacing(extra.toFloat(), LINE_MULTIPLIER)
     }
 

@@ -1,5 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!--
+  SPEC: reader v19 — one screen. The page fills the screen and nothing sits in the layout
+  above or below it: the toolbar and the recitation bar float on top, so the text area is
+  the same height whether they are showing or hidden.
+-->
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/readerRoot"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:background="?attr/mwBg">
@@ -11,102 +17,18 @@
         android:layout_height="match_parent"
         android:visibility="gone" />
 
-    <!-- Top chrome: the index, where you are, the text size, artwork or written page. -->
-    <LinearLayout
-        android:id="@+id/readerTopBar"
+    <!-- Where you are: a thin line over the page, never a bar that pushes it down. -->
+    <TextView
+        android:id="@+id/readerStatus"
         android:layout_width="match_parent"
-        android:layout_height="46dp"
+        android:layout_height="30dp"
         android:layout_gravity="top"
-        android:orientation="horizontal"
-        android:gravity="center_vertical"
-        android:paddingStart="4dp"
-        android:paddingEnd="4dp"
-        android:background="?attr/mwCard"
-        android:visibility="gone">
-
-        <ImageButton
-            android:id="@+id/btnMenu"
-            android:layout_width="42dp"
-            android:layout_height="42dp"
-            android:padding="10dp"
-            android:src="@drawable/ic_list"
-            android:background="?attr/selectableItemBackgroundBorderless"
-            android:contentDescription="@string/reader_menu" />
-
-        <TextView
-            android:id="@+id/readerStatus"
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_weight="1"
-            android:maxLines="1"
-            android:ellipsize="end"
-            android:gravity="center"
-            android:textSize="13sp"
-            android:textColor="?attr/mwGold"
-            style="@style/MwText.Display" />
-
-        <ImageButton
-            android:id="@+id/btnMode"
-            android:layout_width="40dp"
-            android:layout_height="42dp"
-            android:padding="10dp"
-            android:src="@drawable/ic_mode_toggle"
-            android:background="?attr/selectableItemBackgroundBorderless"
-            android:contentDescription="@string/quran_mode_toggle" />
-    </LinearLayout>
-
-    <!-- Bottom chrome: the four verse actions, the reciter, and play. -->
-    <LinearLayout
-        android:id="@+id/readerBottomBar"
-        android:layout_width="match_parent"
-        android:layout_height="50dp"
-        android:layout_gravity="bottom"
-        android:orientation="horizontal"
-        android:gravity="center_vertical"
-        android:paddingStart="8dp"
-        android:paddingEnd="4dp"
-        android:background="?attr/mwCard"
-        android:visibility="gone">
-
-        <TextView
-            android:id="@+id/actCopy"
-            android:layout_width="wrap_content"
-            android:layout_height="match_parent"
-            android:gravity="center"
-            android:paddingStart="10dp"
-            android:paddingEnd="10dp"
-            android:background="?attr/selectableItemBackground"
-            android:text="@string/reader_action_copy"
-            android:textSize="13sp"
-            android:textColor="?attr/mwText" />
-
-        <TextView
-            android:id="@+id/actShare"
-            android:layout_width="wrap_content"
-            android:layout_height="match_parent"
-            android:gravity="center"
-            android:paddingStart="10dp"
-            android:paddingEnd="10dp"
-            android:background="?attr/selectableItemBackground"
-            android:text="@string/reader_action_share"
-            android:textSize="13sp"
-            android:textColor="?attr/mwText" />
-
-        <TextView
-            android:id="@+id/actContinue"
-            android:layout_width="wrap_content"
-            android:layout_height="match_parent"
-            android:gravity="center"
-            android:paddingStart="10dp"
-            android:paddingEnd="10dp"
-            android:background="?attr/selectableItemBackground"
-            android:text="@string/continue_from_here"
-            android:textSize="13sp"
-            android:textColor="?attr/mwText" />
-
-
-    </LinearLayout>
-
+        android:gravity="center"
+        android:maxLines="1"
+        android:ellipsize="end"
+        android:textSize="12sp"
+        android:textColor="?attr/mwGold"
+        style="@style/MwText.Display" />
 
     <TextView
         android:id="@+id/readerMode"
@@ -134,4 +56,152 @@
         android:background="@drawable/chip_bg"
         android:contentDescription="@string/nav_home" />
 
+    <!-- SPEC: reader v19 — recitation bar, 60dp, sitting right above the toolbar. -->
+    <LinearLayout
+        android:id="@+id/recitationBar"
+        android:layout_width="match_parent"
+        android:layout_height="60dp"
+        android:layout_gravity="bottom"
+        android:layout_marginBottom="56dp"
+        android:orientation="horizontal"
+        android:gravity="center_vertical"
+        android:paddingStart="12dp"
+        android:paddingEnd="12dp"
+        android:visibility="gone">
+
+        <ImageButton
+            android:id="@+id/barPlay"
+            android:layout_width="38dp"
+            android:layout_height="38dp"
+            android:padding="8dp"
+            android:src="@drawable/ic_reader_listen"
+            android:background="@drawable/chip_bg"
+            android:contentDescription="@string/reader_action_play" />
+
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:layout_marginStart="10dp"
+            android:orientation="vertical">
+
+            <TextView
+                android:id="@+id/barText"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:maxLines="1"
+                android:ellipsize="end"
+                android:textSize="13sp"
+                android:textColor="?attr/mwText" />
+
+            <TextView
+                android:id="@+id/barTime"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:maxLines="1"
+                android:textSize="11sp"
+                android:textColor="?attr/mwTextMuted" />
+        </LinearLayout>
+
+        <TextView
+            android:id="@+id/barSpeed"
+            android:layout_width="wrap_content"
+            android:layout_height="24dp"
+            android:gravity="center"
+            android:paddingStart="8dp"
+            android:paddingEnd="8dp"
+            android:background="@drawable/chip_bg"
+            android:textSize="11sp"
+            android:textColor="?attr/mwGold" />
+    </LinearLayout>
+
+    <!-- SPEC: reader v19 — the floating toolbar: 56dp, six icons, tap target 44. -->
+    <LinearLayout
+        android:id="@+id/readerToolbar"
+        android:layout_width="match_parent"
+        android:layout_height="56dp"
+        android:layout_gravity="bottom"
+        android:orientation="horizontal"
+        android:gravity="center_vertical"
+        android:paddingStart="6dp"
+        android:paddingEnd="6dp"
+        android:visibility="gone">
+
+        <ImageButton
+            android:id="@+id/toolSettings"
+            style="@style/ReaderToolButton"
+            android:src="@drawable/ic_reader_settings"
+            android:contentDescription="@string/sheet_tab_settings" />
+
+        <ImageButton
+            android:id="@+id/toolTajweed"
+            style="@style/ReaderToolButton"
+            android:src="@drawable/ic_reader_tajweed"
+            android:contentDescription="@string/sheet_tab_tajweed" />
+
+        <ImageButton
+            android:id="@+id/toolListen"
+            style="@style/ReaderToolButton"
+            android:src="@drawable/ic_reader_listen"
+            android:contentDescription="@string/sheet_tab_listen" />
+
+        <ImageButton
+            android:id="@+id/toolHifz"
+            style="@style/ReaderToolButton"
+            android:src="@drawable/ic_reader_hifz"
+            android:contentDescription="@string/sheet_tab_hifz" />
+
+        <ImageButton
+            android:id="@+id/toolKhatma"
+            style="@style/ReaderToolButton"
+            android:src="@drawable/ic_reader_khatma"
+            android:contentDescription="@string/sheet_tab_khatma" />
+
+        <ImageButton
+            android:id="@+id/toolMarks"
+            style="@style/ReaderToolButton"
+            android:src="@drawable/ic_reader_marks"
+            android:contentDescription="@string/sheet_tab_marks" />
+    </LinearLayout>
+
+    <!-- SPEC: reader v19 — one tools sheet, six tabs, at most 80% of the screen. -->
+    <View
+        android:id="@+id/sheetScrim"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:background="#00000000"
+        android:visibility="gone" />
+
+    <LinearLayout
+        android:id="@+id/toolsSheet"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_gravity="bottom"
+        android:orientation="vertical"
+        android:background="?attr/mwCard"
+        android:visibility="gone">
+
+        <View
+            android:id="@+id/sheetHandle"
+            android:layout_width="36dp"
+            android:layout_height="4dp"
+            android:layout_gravity="center_horizontal"
+            android:layout_marginTop="8dp"
+            android:background="@drawable/chip_bg" />
+
+        <LinearLayout
+            android:id="@+id/sheetTabs"
+            android:layout_width="match_parent"
+            android:layout_height="44dp"
+            android:orientation="horizontal"
+            android:gravity="center_vertical"
+            android:paddingStart="8dp"
+            android:paddingEnd="8dp" />
+
+        <FrameLayout
+            android:id="@+id/sheetBody"
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="1" />
+    </LinearLayout>
 </FrameLayout>
