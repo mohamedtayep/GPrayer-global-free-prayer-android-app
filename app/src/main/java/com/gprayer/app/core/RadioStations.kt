@@ -37,6 +37,16 @@ object RadioStations {
             )
         ),
         RadioStation(
+            "roqya",
+            R.string.radio_roqya,
+            R.string.radio_roqya_detail,
+            listOf(
+                "https://qurango.net/radio/roqiah",
+                "https://backup.qurango.net/radio/roqiah",
+                "https://radio.xecod.com/station/roqya"
+            )
+        ),
+        RadioStation(
             "sunnah",
             R.string.radio_sunnah,
             R.string.radio_sunnah_detail,

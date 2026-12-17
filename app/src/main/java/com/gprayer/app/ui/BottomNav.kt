@@ -63,46 +63,47 @@ object BottomNav {
         host.removeAllViews()
         val palette = Palette.of(activity)
         val density = activity.resources.displayMetrics.density
-        for (index in 0 until 4) {
-            val item = LinearLayout(activity)
-            item.orientation = LinearLayout.VERTICAL
-            item.gravity = Gravity.CENTER
-            item.layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.MATCH_PARENT, 1f)
-
-            val active = index == current
-            val tint = if (active) palette.gold else palette.muted
-
-            val icon = ImageView(activity)
-            val size = (22 * density).toInt()
-            icon.layoutParams = LinearLayout.LayoutParams(size, size)
-            icon.setImageResource(icons[index])
-            icon.setColorFilter(tint)
-            item.addView(icon)
-
-            val label = TextView(activity)
-            label.text = activity.getString(labels[index])
-            label.textSize = 11f
-            label.setTextColor(tint)
-            label.gravity = Gravity.CENTER
-            label.typeface = if (active) Fonts.bold(activity) else Fonts.regular(activity)
-            label.layoutParams = LinearLayout.LayoutParams(
+        // On the main screen itself there is nowhere to go back to.
+        if (activity is MainActivity) {
+            host.visibility = View.GONE
+            return
+        }
+        host.visibility = View.VISIBLE
+        host.gravity = Gravity.CENTER
+        val button = LinearLayout(activity).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER
+            layoutParams = LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.WRAP_CONTENT,
-                LinearLayout.LayoutParams.WRAP_CONTENT
-            ).apply { topMargin = (3 * density).toInt() }
-            item.addView(label)
-
-            item.setOnClickListener {
-                if (index == current) return@setOnClickListener
+                LinearLayout.LayoutParams.MATCH_PARENT
+            )
+            setPadding((14 * density).toInt(), 0, (14 * density).toInt(), 0)
+            isClickable = true
+            setOnClickListener {
                 activity.startActivity(
-                    Intent(activity, target(index)).addFlags(
-                        Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP
-                    )
+                    Intent(activity, MainActivity::class.java)
+                        .addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP)
                 )
             }
-            host.addView(item)
         }
+        val icon = ImageView(activity)
+        val size = (18 * density).toInt()
+        icon.layoutParams = LinearLayout.LayoutParams(size, size)
+        icon.setImageResource(R.drawable.ic_home)
+        icon.setColorFilter(palette.gold)
+        button.addView(icon)
+        val label = TextView(activity)
+        label.text = activity.getString(R.string.nav_home)
+        label.textSize = 11f
+        label.setTextColor(palette.gold)
+        label.typeface = Fonts.bold(activity)
+        label.layoutParams = LinearLayout.LayoutParams(
+            LinearLayout.LayoutParams.WRAP_CONTENT,
+            LinearLayout.LayoutParams.WRAP_CONTENT
+        ).apply { marginStart = (5 * density).toInt() }
+        button.addView(label)
+        host.addView(button)
     }
-
     /** Small helper so list rows can tint themselves the same way. */
     fun typeface(activity: Activity, bold: Boolean): Typeface =
         if (bold) Fonts.bold(activity) else Fonts.regular(activity)

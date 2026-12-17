@@ -126,6 +126,12 @@ class MainActivity : BaseActivity() {
 
     private fun wireActions() {
         findViewById<View>(R.id.btnSettings).setOnClickListener { startActivity(Intent(this, SettingsActivity::class.java)) }
+        findViewById<View>(R.id.btnQuranCard).setOnClickListener {
+            startActivity(Intent(this, QuranActivity::class.java))
+        }
+        findViewById<View>(R.id.btnLibraryCard).setOnClickListener {
+            startActivity(Intent(this, LibraryActivity::class.java))
+        }
         cityText.setOnClickListener {
             PlaceDialogs.show(this, palette) {
                 TimesRepository.resetCache()

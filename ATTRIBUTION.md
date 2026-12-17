@@ -46,6 +46,17 @@ The user can also point the app at an audio file of their own.
 | Hisn al-Muslim — 132 chapters, 267 adhkar (`assets/content/adhkar.xz`) | hisnmuslim.com Arabic API (the book's own publisher) | Read at build time and bundled offline. Book: Sa'id ibn Ali ibn Wahf al-Qahtani. |
 | City names for offline reverse geocoding (`assets/content/cities.xz`, 6,463 places) | GeoNames `cities15000` | CC BY 4.0 — https://www.geonames.org |
 
+## Live radio
+
+The radio tab streams public stations; nothing is stored or redistributed.
+
+| Station | Stream | Source |
+|---|---|---|
+| إذاعة القرآن الكريم من القاهرة | `https://stream.radiojar.com/8s5u5tpdtwzuv` | RadioJar / Egyptian Radio |
+| إذاعة القرآن الكريم من مكة | `https://stream.radiojar.com/0tpy1h0kxtzuv` | RadioJar / Saudi Radio |
+| السنة النبوية | `https://radiosunna.radioca.st/stream` | Radio.co |
+| الرقية الشرعية | `https://qurango.net/radio/roqiah` (fallbacks: `backup.qurango.net/radio/roqiah`, `https://radio.xecod.com/station/roqya`) | Qurango, OmniRadio |
+
 ## Other
 
 | Component | Use | Licence |

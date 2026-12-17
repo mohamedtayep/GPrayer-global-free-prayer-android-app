@@ -292,6 +292,10 @@ object Prefs {
         get() = p().getInt("continue_surah", 1)
         set(value) = p().edit().putInt("continue_surah", value).apply()
 
+    var continueTime: Long
+        get() = p().getLong("continue_time", 0L)
+        set(value) = p().edit().putLong("continue_time", value).apply()
+
     /** Where the reader left the tafsir book. */
     var tafsirSurah: Int
         get() = p().getInt("tafsir_surah", 0)

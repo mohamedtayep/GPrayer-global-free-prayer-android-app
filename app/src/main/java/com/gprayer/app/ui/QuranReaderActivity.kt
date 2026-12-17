@@ -191,6 +191,7 @@ class QuranReaderActivity : BaseActivity() {
             setOnClickListener {
                 Prefs.continuePage = currentPage
                 Prefs.continueSurah = QuranPages.surahOfPage(this@QuranReaderActivity, currentPage)
+                Prefs.continueTime = System.currentTimeMillis()
                 Toast.makeText(
                     this@QuranReaderActivity, R.string.continue_saved, Toast.LENGTH_SHORT
                 ).show()
@@ -267,6 +268,10 @@ class QuranReaderActivity : BaseActivity() {
         ReadingHistory.record(this, s, a)
         Prefs.quranBookmarkSurah = s
         Prefs.quranBookmarkAyah = a
+        // Every page read moves "carry on from here" forward on its own.
+        Prefs.continuePage = currentPage
+        Prefs.continueSurah = QuranPages.surahOfPage(this, currentPage)
+        Prefs.continueTime = now
     }
 
     /** Printed pages in a pager: the page follows the finger and settles on its own. */
@@ -387,6 +392,7 @@ class QuranReaderActivity : BaseActivity() {
         view.tag = "page_$page"
         view.setPage(this, page, palette.night)
         view.onPageTap = { setChrome(!chromeVisible) }
+        view.onPageDoubleTap = { markCurrentPage() }
         view.onAyahClick = { s, a -> openVerse(s, a) }
         view.onZoomChanged = { zoomedIn ->
             zoomed = zoomedIn
@@ -501,25 +507,35 @@ class QuranReaderActivity : BaseActivity() {
     private var downAt = 0L
 
     private fun writtenTouch(view: TextView): View.OnTouchListener {
-        return View.OnTouchListener { _, event ->
-            when (event.actionMasked) {
-                MotionEvent.ACTION_DOWN -> {
-                    downX = event.x
-                    downY = event.y
-                    downAt = System.currentTimeMillis()
-                }
-                MotionEvent.ACTION_UP -> {
-                    val quick = System.currentTimeMillis() - downAt < 450L
-                    val still = kotlin.math.abs(event.x - downX) < dp(14f) &&
-                        kotlin.math.abs(event.y - downY) < dp(14f)
-                    if (quick && still) {
-                        val span = ayahAt(view, event.x, event.y)
-                        if (span != null) openVerse(span.surah, span.number) else setChrome(!chromeVisible)
-                    }
-                }
+        val detector = android.view.GestureDetector(this, object : android.view.GestureDetector.SimpleOnGestureListener() {
+            override fun onSingleTapConfirmed(e: MotionEvent): Boolean {
+                val span = ayahAt(view, e.x, e.y)
+                if (span != null) openVerse(span.surah, span.number) else setChrome(!chromeVisible)
+                return true
             }
+
+            override fun onDoubleTap(e: MotionEvent): Boolean {
+                markCurrentPage()
+                return true
+            }
+        })
+        return View.OnTouchListener { _, event ->
+            // The page never consumes a drag, so scrolling and the pager still work.
+            detector.onTouchEvent(event)
             false
         }
+    }
+
+    /** Marks the page on screen, and says so. */
+    private fun markCurrentPage() {
+        val page = currentPage.coerceIn(1, QuranPages.PAGE_COUNT)
+        val surah = QuranPages.surahOfPage(this, page)
+        val ayah = firstVerseOf(page)?.second ?: 1
+        ReadingHistory.addMark(this, surah, ayah)
+        Prefs.continuePage = page
+        Prefs.continueSurah = surah
+        Prefs.continueTime = System.currentTimeMillis()
+        Toast.makeText(this, R.string.bookmark_saved, Toast.LENGTH_SHORT).show()
     }
 
     /** The verse under a point on a written page, from the layout's own line and offset. */

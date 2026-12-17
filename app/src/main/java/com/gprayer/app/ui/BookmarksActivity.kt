@@ -11,6 +11,7 @@ import com.gprayer.app.R
 import com.gprayer.app.core.Digits
 import com.gprayer.app.core.Fonts
 import com.gprayer.app.core.Palette
+import com.gprayer.app.core.Prefs
 import com.gprayer.app.core.QuranMeta
 import com.gprayer.app.core.QuranPages
 import com.gprayer.app.core.ReadingHistory
@@ -64,6 +65,7 @@ class BookmarksActivity : BaseActivity() {
 
     private fun render() {
         body.removeAllViews()
+        addContinueCard()
         val marks = ReadingHistory.marks(this)
         if (marks.isEmpty()) {
             body.addView(TextView(this).apply {
@@ -116,6 +118,88 @@ class BookmarksActivity : BaseActivity() {
             ).apply { bottomMargin = dp(8f) })
         }
     }
+
+    /** The place the reader left off, at the top so it is the first thing in sight. */
+    private fun addContinueCard() {
+        val page = Prefs.continuePage
+        val card = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(dp(16f), dp(14f), dp(16f), dp(14f))
+            setBackgroundResource(R.drawable.card_bg)
+        }
+        val head = TextView(this).apply {
+            text = getString(R.string.continue_section)
+            setTextColor(palette.gold)
+            textSize = 13f
+        }
+        head.typeface = Fonts.bold(this)
+        card.addView(head)
+
+        if (page <= 0) {
+            card.addView(TextView(this).apply {
+                text = getString(R.string.continue_none)
+                setTextColor(palette.muted)
+                textSize = 13f
+                setPadding(0, dp(6f), 0, 0)
+            }.also { Fonts.body(it, this) })
+            body.addView(card, margin())
+            return
+        }
+
+        val surah = Prefs.continueSurah.coerceIn(1, QuranMeta.SURAH_COUNT)
+        val name = QuranMeta.names[surah - 1]
+        val where = TextView(this).apply {
+            text = getString(R.string.continue_where, name, Digits.of(page.coerceIn(1, QuranPages.PAGE_COUNT)))
+            setTextColor(palette.text)
+            textSize = 16f
+            setPadding(0, dp(8f), 0, 0)
+        }
+        Fonts.headline(where, this)
+        card.addView(where)
+
+        val whenText = if (Prefs.continueTime > 0L) Prefs.continueTime
+        else ReadingHistory.log(this).firstOrNull()?.time ?: 0L
+        if (whenText > 0) {
+            card.addView(TextView(this).apply {
+                text = getString(
+                    R.string.continue_when,
+                    java.text.SimpleDateFormat("d MMM yyyy · HH:mm", java.util.Locale.getDefault())
+                        .format(java.util.Date(whenText))
+                )
+                setTextColor(palette.muted)
+                textSize = 12f
+                setPadding(0, dp(4f), 0, 0)
+            }.also { Fonts.body(it, this) })
+        }
+
+        val go = TextView(this).apply {
+            text = getString(R.string.continue_open)
+            setTextColor(palette.gold)
+            textSize = 14f
+            gravity = Gravity.CENTER
+            setPadding(dp(18f), dp(10f), dp(18f), dp(10f))
+            setBackgroundResource(R.drawable.chip_bg)
+            setOnClickListener {
+                startActivity(
+                    Intent(this@BookmarksActivity, QuranReaderActivity::class.java)
+                        .putExtra(QuranReaderActivity.EXTRA_PAGE, page)
+                )
+            }
+        }
+        go.typeface = Fonts.bold(this)
+        val params = LinearLayout.LayoutParams(
+            LinearLayout.LayoutParams.WRAP_CONTENT,
+            LinearLayout.LayoutParams.WRAP_CONTENT
+        ).apply { topMargin = dp(12f) }
+        card.addView(go, params)
+        body.addView(card, margin())
+    }
+
+    private fun margin(): LinearLayout.LayoutParams =
+        LinearLayout.LayoutParams(
+            LinearLayout.LayoutParams.MATCH_PARENT,
+            LinearLayout.LayoutParams.WRAP_CONTENT
+        ).apply { bottomMargin = dp(14f) }
 
     private fun dp(value: Float): Int = (value * resources.displayMetrics.density).toInt()
 }

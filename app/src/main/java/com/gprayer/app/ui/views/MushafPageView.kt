@@ -31,6 +31,9 @@ class MushafPageView @JvmOverloads constructor(
     private var zoom = 1f
 
     var onPageTap: (() -> Unit)? = null
+
+    /** A double tap marks the page; zooming is the two-finger gesture. */
+    var onPageDoubleTap: (() -> Unit)? = null
     var onAyahClick: ((surah: Int, ayah: Int) -> Unit)? = null
     var onZoomChanged: ((Boolean) -> Unit)? = null
 
@@ -154,7 +157,7 @@ class MushafPageView @JvmOverloads constructor(
             }
 
             override fun onDoubleTap(e: MotionEvent): Boolean {
-                if (zoom > 1.01f) resetZoom() else applyZoom(2f, e.x, e.y)
+                onPageDoubleTap?.invoke()
                 return true
             }
         })

@@ -1,0 +1,53 @@
+package com.gprayer.app
+
+import android.app.Activity
+import android.content.Context
+import android.graphics.Bitmap
+import android.graphics.Canvas
+import android.os.Looper
+import android.view.View
+import androidx.test.core.app.ApplicationProvider
+import com.gprayer.app.core.Prefs
+import com.gprayer.app.ui.BookmarksActivity
+import com.gprayer.app.ui.LibraryActivity
+import com.gprayer.app.ui.MainActivity
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.Robolectric
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.Shadows.shadowOf
+import org.robolectric.annotation.Config
+import org.robolectric.annotation.GraphicsMode
+import java.io.FileOutputStream
+
+/** Renders the main screens to PNG so the layout can be looked at, not just compiled. */
+@RunWith(RobolectricTestRunner::class)
+@Config(sdk = [33], qualifiers = "ar-rEG-w411dp-h891dp-xxhdpi")
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
+class ScreenShotsTest {
+
+    private fun shoot(activity: Class<out Activity>, name: String) {
+        val context = ApplicationProvider.getApplicationContext<Context>()
+        Prefs.init(context)
+        val controller = Robolectric.buildActivity(activity).setup()
+        shadowOf(Looper.getMainLooper()).idle()
+        val root: View = controller.get().window.decorView
+        root.measure(
+            View.MeasureSpec.makeMeasureSpec(1080, View.MeasureSpec.EXACTLY),
+            View.MeasureSpec.makeMeasureSpec(1900, View.MeasureSpec.EXACTLY)
+        )
+        root.layout(0, 0, 1080, 1900)
+        val bitmap = Bitmap.createBitmap(1080, 1900, Bitmap.Config.ARGB_8888)
+        root.draw(Canvas(bitmap))
+        FileOutputStream("/tmp/shot-$name.png").use { bitmap.compress(Bitmap.CompressFormat.PNG, 100, it) }
+    }
+
+    @Test
+    fun mainScreen() = shoot(MainActivity::class.java, "main")
+
+    @Test
+    fun libraryScreen() = shoot(LibraryActivity::class.java, "library")
+
+    @Test
+    fun bookmarksScreen() = shoot(BookmarksActivity::class.java, "bookmarks")
+}

@@ -1221,6 +1221,10 @@ class SettingsActivity : BaseActivity() {
         entry(getString(R.string.lic_adhan2), "Public domain", "https://commons.wikimedia.org/wiki/File:Call_to_prayer_by_Sabah_Fakhry.mp3")
         entry(getString(R.string.lic_adhan3), "CC BY 3.0", "https://commons.wikimedia.org/wiki/File:Adhan,_Great_Mosque_of_Mecca_-_Jan_21,_2013.webm")
 
+        header(getString(R.string.lic_radio))
+        entry(getString(R.string.lic_radio_qurango), getString(R.string.lic_stream), "https://qurango.net")
+        entry(getString(R.string.lic_radio_xecod), getString(R.string.lic_stream), "https://radio.xecod.com")
+
         header(getString(R.string.lic_icons))
         entry("Material Design Icons", "Apache-2.0", "https://github.com/google/material-design-icons")
         entry(getString(R.string.lic_app_icon), getString(R.string.lic_public_domain), "https://commons.wikimedia.org/wiki/File:Muhammad_Seal.svg")

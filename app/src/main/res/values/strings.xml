@@ -542,4 +542,20 @@
     <string name="mushaf_notif_progress">%1$d من %2$d صفحة</string>
     <string name="mushaf_channel_name">تنزيل صفحات المصحف</string>
     <string name="mushaf_channel_desc">بيبان وقت تنزيل صفحات المصحف عشان يكمّل ولو الشاشة قفلت</string>
+    <string name="continue_section">أكمل القراءة</string>
+    <string name="continue_where">سورة %1$s · صفحة %2$s</string>
+    <string name="continue_when">آخر قراءة: %1$s</string>
+    <string name="continue_open">أكمل</string>
+    <string name="nav_home">الرئيسية</string>
+    <string name="bookmark_saved">تم حفظ العلامة</string>
+    <string name="open_quran">القرآن</string>
+    <string name="open_library">المكتبة</string>
+    <string name="open_quran_sub">اقرأ واسمَع</string>
+    <string name="open_library_sub">حديث وأذكار وأدوات</string>
+    <string name="radio_roqya">الرقية الشرعية</string>
+    <string name="radio_roqya_detail">رقية وأدعية — بث مستمر</string>
+    <string name="lic_radio">الإذاعات (بث مباشر)</string>
+    <string name="lic_radio_qurango">إذاعات القرآن — Qurango (منها الرقية الشرعية)</string>
+    <string name="lic_radio_xecod">OmniRadio — Xecod (الرقية الشرعية)</string>
+    <string name="lic_stream">بث عام متاح للاستماع، بدون إعادة توزيع</string>
 </resources>

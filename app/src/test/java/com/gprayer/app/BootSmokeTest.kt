@@ -53,6 +53,11 @@ class BootSmokeTest {
     }
 
     @Test
+    fun bookmarksScreenStarts() {
+        boot(com.gprayer.app.ui.BookmarksActivity::class.java)
+    }
+
+    @Test
     fun downloadScreenStarts() {
         boot(MushafDownloadActivity::class.java)
     }
