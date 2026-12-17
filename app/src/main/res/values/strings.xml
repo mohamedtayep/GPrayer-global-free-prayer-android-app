@@ -468,8 +468,8 @@
     <string name="after_prayer_chapter">الأذكار بعد السلام من الصلاة</string>
 
     <string name="about_features_title">عن التطبيق</string>
-    <string name="reader_status">سورة %1$s | آية %2$s</string>
-    <string name="reader_status_page">سورة %1$s | صفحة %2$s</string>
+    <string name="reader_status">%1$s · الآية %2$s</string>
+    <string name="reader_status_page">%1$s · صفحة %2$s</string>
     <string name="reader_action_mark">علامة</string>
     <string name="surah_band">سُورَةُ %1$s</string>
     <string name="reader_action_copy">نسخ</string>
@@ -549,8 +549,7 @@
     <string name="radio_roqya_detail">رقية وأدعية — بث مستمر</string>
     <string name="lic_radio">الإذاعات (بث مباشر)</string>
     <string name="lic_radio_qurango">إذاعات القرآن — Qurango (منها الرقية الشرعية)</string>
-    <string name="lic_radio_xecod">OmniRadio — Xecod (الرقية الشرعية)</string>
-    <string name="lic_stream">بث مباشر من مصدر عام، يُسمع في مكانه ولا يُعاد توزيعه</string>
+    <string name="lic_stream">بث من مصدر عام — قد يتوقف بدون إشعار</string>
     <string name="back">رجوع</string>
     <string name="adhan_current_file">الأذان الحالي: %1$s</string>
     <string name="lic_names">أسماء الله الحسنى — رواية الترمذي ٣٥٠٧</string>

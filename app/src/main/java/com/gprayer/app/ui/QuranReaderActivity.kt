@@ -147,24 +147,8 @@ class QuranReaderActivity : BaseActivity() {
     }
 
     private fun wireChrome() {
-        // Both standing buttons sit on a light, see-through chip so the page reads through.
-        val density = resources.displayMetrics.density
-        val glass = android.graphics.drawable.GradientDrawable().apply {
-            cornerRadius = 100f * density
-            setColor(if (palette.night) 0x99000000.toInt() else 0x99FFFFFF.toInt())
-            setStroke((1 * density).toInt(), if (palette.night) 0x40FFFFFF else 0x33000000)
-        }
-        findViewById<View>(R.id.readerHome).background = glass
-        findViewById<View>(R.id.readerMode).background = glass
-        findViewById<ImageButton>(R.id.readerHome).apply {
-            setColorFilter(palette.gold)
-            setOnClickListener {
-                startActivity(
-                    Intent(this@QuranReaderActivity, MainActivity::class.java)
-                        .addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP)
-                )
-            }
-        }
+        // SPEC: reader v19 — no buttons in the header: one thin line, and the page below it.
+        findViewById<View>(R.id.readerStatus)?.visibility = View.VISIBLE
     }
 
     /**
@@ -176,7 +160,6 @@ class QuranReaderActivity : BaseActivity() {
         toolbar.visibility = if (show) View.VISIBLE else View.GONE
         recitationBar.visibility = if (show && Prefs.quranShowRecitationBar) View.VISIBLE else View.GONE
         findViewById<View>(R.id.readerStatus).visibility = if (show) View.VISIBLE else View.INVISIBLE
-        paintModeButton()
         handler.removeCallbacks(hideChrome)
         if (show) handler.postDelayed(hideChrome, 4000L)
     }
@@ -220,9 +203,9 @@ class QuranReaderActivity : BaseActivity() {
             QuranMeta.names[surah - 1]
         }
         status.text = if (pageMode) {
-            getString(R.string.reader_status_page, name, currentPage.toString())
+            getString(R.string.reader_status_page, name, Digits.of(currentPage))
         } else {
-            getString(R.string.reader_status, name, currentAyah.toString())
+            getString(R.string.reader_status, name, Digits.of(currentAyah))
         }
     }
 
@@ -253,23 +236,6 @@ class QuranReaderActivity : BaseActivity() {
         pager.setCurrentItem(positionOfPage(currentPage).coerceIn(0, pagerCount() - 1), animate)
         pager.setBackgroundColor(paperColor())
         updateStatus()
-    }
-
-    /** Text or images, one tap away and remembered. */
-    private fun paintModeButton() {
-        val mode = findViewById<TextView>(R.id.readerMode) ?: return
-        mode.text = getString(if (Prefs.mushafImages) R.string.reader_mode_text else R.string.reader_mode_images)
-        mode.setTextColor(palette.gold)
-        mode.typeface = Fonts.bold(this)
-        mode.setOnClickListener {
-            toggleArtwork()
-            paintModeButton()
-            Toast.makeText(
-                this,
-                if (Prefs.mushafImages) R.string.reader_mode_now_images else R.string.reader_mode_now_text,
-                Toast.LENGTH_SHORT
-            ).show()
-        }
     }
 
     /** The sheet's own paper colour, so the screen and the page read as one piece. */
@@ -785,7 +751,6 @@ class QuranReaderActivity : BaseActivity() {
     internal fun reloadPage() {
         pager.adapter = PagesAdapter()
         pager.setCurrentItem(positionOfPage(currentPage).coerceIn(0, pagerCount() - 1), false)
-        paintModeButton()
         updateStatus()
     }
 

@@ -224,7 +224,6 @@ class WrittenPageView @JvmOverloads constructor(
         out.append(context.getString(R.string.surah_band, QuranMeta.names[surah - 1]))
         out.setSpan(ForegroundColorSpan(gold), start, out.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
         out.setSpan(RelativeSizeSpan(0.68f), start, out.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
-        out.setSpan(BandSpan(), start, out.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
         out.setSpan(
             AlignmentSpan.Standard(Layout.Alignment.ALIGN_CENTER),
             start, out.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE

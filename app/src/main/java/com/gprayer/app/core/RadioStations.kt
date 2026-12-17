@@ -43,7 +43,6 @@ object RadioStations {
             listOf(
                 "https://qurango.net/radio/roqiah",
                 "https://backup.qurango.net/radio/roqiah",
-                "https://radio.xecod.com/station/roqya"
             )
         ),
         RadioStation(

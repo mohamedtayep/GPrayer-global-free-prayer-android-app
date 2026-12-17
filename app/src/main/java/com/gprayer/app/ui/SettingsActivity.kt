@@ -1261,7 +1261,6 @@ class SettingsActivity : BaseActivity() {
         entry(getString(R.string.radio_makkah), getString(R.string.lic_stream), "https://stream.radiojar.com/0tpy1h0kxtzuv")
         entry(getString(R.string.radio_sunnah), getString(R.string.lic_stream), "https://radiosunna.radioca.st/stream")
         entry(getString(R.string.lic_radio_qurango), getString(R.string.lic_stream), "https://qurango.net/radio/roqiah")
-        entry(getString(R.string.lic_radio_xecod), getString(R.string.lic_stream), "https://radio.xecod.com")
 
         header(getString(R.string.lic_icons))
         entry("Material Design Icons", "Apache-2.0", "https://github.com/google/material-design-icons")
