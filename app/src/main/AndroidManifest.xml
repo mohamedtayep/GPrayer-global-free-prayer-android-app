@@ -42,11 +42,6 @@
             android:configChanges="orientation|screenSize|keyboardHidden" />
 
         <activity
-            android:name=".ui.BookmarksActivity"
-            android:exported="false"
-            android:configChanges="orientation|screenSize|keyboardHidden" />
-
-        <activity
             android:name=".ui.ZakatActivity"
             android:exported="false"
             android:configChanges="orientation|screenSize|keyboardHidden" />

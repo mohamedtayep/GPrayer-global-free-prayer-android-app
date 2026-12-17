@@ -115,18 +115,6 @@
         android:visibility="gone">
 
         <TextView
-            android:id="@+id/actMark"
-            android:layout_width="wrap_content"
-            android:layout_height="match_parent"
-            android:gravity="center"
-            android:paddingStart="10dp"
-            android:paddingEnd="10dp"
-            android:background="?attr/selectableItemBackground"
-            android:text="@string/reader_action_mark"
-            android:textSize="13sp"
-            android:textColor="?attr/mwGold" />
-
-        <TextView
             android:id="@+id/actCopy"
             android:layout_width="wrap_content"
             android:layout_height="match_parent"
@@ -159,18 +147,6 @@
             android:paddingEnd="10dp"
             android:background="?attr/selectableItemBackground"
             android:text="@string/continue_from_here"
-            android:textSize="13sp"
-            android:textColor="?attr/mwText" />
-
-        <TextView
-            android:id="@+id/actMarks"
-            android:layout_width="wrap_content"
-            android:layout_height="match_parent"
-            android:gravity="center"
-            android:paddingStart="10dp"
-            android:paddingEnd="10dp"
-            android:background="?attr/selectableItemBackground"
-            android:text="@string/bookmarks_title"
             android:textSize="13sp"
             android:textColor="?attr/mwText" />
 

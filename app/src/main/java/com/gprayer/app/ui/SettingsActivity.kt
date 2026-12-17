@@ -162,10 +162,6 @@ class SettingsActivity : BaseActivity() {
         }
 
         // ---- 7) العلامات و«أكمل القراءة» ----
-        section(R.string.bookmarks_title)
-        actionRow(R.string.bookmarks_title) {
-            startActivity(Intent(this, BookmarksActivity::class.java))
-        }
         valueRow(R.string.continue_reading_title, continueLabel()) {
             Prefs.continuePage = 0
             build()

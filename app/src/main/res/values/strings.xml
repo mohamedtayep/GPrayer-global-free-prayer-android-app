@@ -426,8 +426,6 @@
     <string name="zakat_detail">الصافي: %1$s — النصاب (٨٥ جرام ذهب): %2$s — النسبة ٢٫٥٪</string>
     <string name="index_screen_zakat">حاسبة الزكاة</string>
     <string name="index_screen_zakat_sub">نصاب ٨٥ جرام ذهب و٢٫٥٪</string>
-    <string name="bookmarks_title">العلامات المرجعية</string>
-    <string name="bookmarks_empty">لا توجد علامات بعد. اضغط أيقونة العلامة عند الآية من داخل القارئ.</string>
     <string name="ayah_word">آية</string>
     <string name="reader_page_word">صفحة</string>
     <string name="index_screen_marks">العلامات المرجعية</string>
@@ -485,7 +483,7 @@
     <string name="mushaf_download_failed">التنزيل وقف. اضغط لمحاولة تانية — بيتابع من حيث وقف.</string>
     <string name="mushaf_download_short">نزّل المصحف</string>
     <string name="mushaf_download_error_network">مفيش اتصال بالسيرفر. اتأكد من النت وجرب تاني.</string>
-    <string name="continue_from_here">أكمل من هنا</string>
+    <string name="continue_from_here">حفظ علامة</string>
     <string name="continue_saved">تم الحفظ — هنفتح من هنا المرة الجاية</string>
     <string name="continue_ask">تكمل من صفحة %1$s (سورة %2$s)؟</string>
     <string name="continue_yes">أكمل</string>
@@ -550,4 +548,6 @@
     <string name="back">رجوع</string>
     <string name="adhan_current_file">الأذان الحالي: %1$s</string>
     <string name="lic_names">أسماء الله الحسنى — رواية الترمذي ٣٥٠٧</string>
+    <string name="open_mark">العلامة</string>
+    <string name="no_mark_yet">مفيش علامة محفوظة — دوس مرتين على أي صفحة في المصحف</string>
 </resources>

@@ -29,7 +29,6 @@ class AllScreensBootTest {
         com.gprayer.app.ui.NamesActivity::class.java,
         com.gprayer.app.ui.DuasActivity::class.java,
         com.gprayer.app.ui.TasbihActivity::class.java,
-        com.gprayer.app.ui.BookmarksActivity::class.java,
         com.gprayer.app.ui.SettingsActivity::class.java,
         com.gprayer.app.ui.MushafDownloadActivity::class.java,
         com.gprayer.app.ui.RadioActivity::class.java,

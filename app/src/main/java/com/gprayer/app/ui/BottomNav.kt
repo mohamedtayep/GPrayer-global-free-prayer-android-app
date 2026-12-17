@@ -50,7 +50,7 @@ object BottomNav {
         is QuranActivity, is QuranReaderActivity, is QuranIndexActivity, is QuranSearchActivity -> QURAN
         is LibraryActivity, is HadithChapterActivity,
         is HadithSearchActivity, is AdhkarChapterActivity, is SunnahActivity,
-        is BookmarksActivity, is NamesActivity, is DuasActivity, is TasbihActivity,
+        is NamesActivity, is DuasActivity, is TasbihActivity,
         is RadioActivity, is IqamaActivity, is QiblaActivity, is MonthActivity,
         is HijriActivity, is ZakatActivity, is KhatmaActivity, is ReadingLogActivity,
         is AlarmsActivity -> LIBRARY

@@ -129,6 +129,7 @@ class MainActivity : BaseActivity() {
         findViewById<View>(R.id.btnQuranCard).setOnClickListener {
             startActivity(Intent(this, QuranActivity::class.java))
         }
+        findViewById<View>(R.id.btnMarkCard).setOnClickListener { openMark() }
         findViewById<View>(R.id.btnLibraryCard).setOnClickListener {
             startActivity(Intent(this, LibraryActivity::class.java))
         }
@@ -342,4 +343,15 @@ class MainActivity : BaseActivity() {
         }
     }
 
+    /** Straight into the reader at the saved page: one bookmark, no list. */
+    private fun openMark() {
+        val page = com.gprayer.app.core.Prefs.continuePage
+        val intent = Intent(this, QuranReaderActivity::class.java)
+        if (page in 1..com.gprayer.app.core.QuranPages.PAGE_COUNT) {
+            intent.putExtra(QuranReaderActivity.EXTRA_PAGE, page)
+        } else {
+            Toast.makeText(this, R.string.no_mark_yet, Toast.LENGTH_SHORT).show()
+        }
+        startActivity(intent)
+    }
 }

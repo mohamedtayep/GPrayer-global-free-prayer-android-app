@@ -399,8 +399,6 @@
     <string name="zakat_detail">Net: %1$s — nisab (85 g of gold): %2$s — rate 2.5%</string>
     <string name="index_screen_zakat">Zakat calculator</string>
     <string name="index_screen_zakat_sub">85 g gold nisab, 2.5%</string>
-    <string name="bookmarks_title">Bookmarks</string>
-    <string name="bookmarks_empty">No bookmarks yet. In the reader, tap the bookmark icon on a verse.</string>
     <string name="ayah_word">verse</string>
     <string name="reader_page_word">page</string>
     <string name="index_screen_marks">Bookmarks</string>
@@ -458,7 +456,7 @@
     <string name="mushaf_download_failed">The download stopped. Tap to retry - it continues where it left off.</string>
     <string name="mushaf_download_short">Download mushaf</string>
     <string name="mushaf_download_error_network">No connection to the server. Check your network and try again.</string>
-    <string name="continue_from_here">Continue here</string>
+    <string name="continue_from_here">Save bookmark</string>
     <string name="continue_saved">Saved - we will open here next time</string>
     <string name="continue_ask">Carry on from page %1$s (Surah %2$s)?</string>
     <string name="continue_yes">Continue</string>
@@ -523,4 +521,6 @@
     <string name="back">Back</string>
     <string name="adhan_current_file">Current adhan: %1$s</string>
     <string name="lic_names">The names of Allah — Jami at-Tirmidhi 3507</string>
+    <string name="open_mark">Bookmark</string>
+    <string name="no_mark_yet">No bookmark yet — double-tap any page in the mushaf</string>
 </resources>

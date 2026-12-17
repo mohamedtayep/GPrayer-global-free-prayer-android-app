@@ -102,6 +102,36 @@
         </LinearLayout>
 
         <LinearLayout
+            android:id="@+id/btnMarkCard"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:layout_marginStart="10dp"
+            android:orientation="vertical"
+            android:gravity="center"
+            android:paddingTop="14dp"
+            android:paddingBottom="14dp"
+            android:background="@drawable/card_bg"
+            android:clickable="true"
+            android:focusable="true">
+
+            <ImageView
+                android:layout_width="22dp"
+                android:layout_height="22dp"
+                android:src="@drawable/ic_bookmark_home"
+                android:contentDescription="@string/open_mark" />
+
+            <TextView
+                android:id="@+id/txtMarkCard"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="6dp"
+                android:text="@string/open_mark"
+                android:textSize="14sp"
+                style="@style/MwText.Value" />
+        </LinearLayout>
+
+        <LinearLayout
             android:id="@+id/btnLibraryCard"
             android:layout_width="0dp"
             android:layout_height="wrap_content"

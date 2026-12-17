@@ -210,9 +210,6 @@ class LibraryActivity : BaseActivity() {
         Row(getString(R.string.tools_quran), getString(R.string.index_screen_quran_sub), "") {
             startActivity(Intent(this, QuranActivity::class.java))
         },
-        Row(getString(R.string.tools_marks), "", "") {
-            startActivity(Intent(this, BookmarksActivity::class.java))
-        },
         Row(getString(R.string.tools_names), "", "") {
             startActivity(Intent(this, NamesActivity::class.java))
         },

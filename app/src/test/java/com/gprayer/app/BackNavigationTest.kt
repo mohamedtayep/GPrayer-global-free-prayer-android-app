@@ -51,7 +51,6 @@ class BackNavigationTest {
             com.gprayer.app.ui.LibraryActivity::class.java,
             com.gprayer.app.ui.SettingsActivity::class.java,
             com.gprayer.app.ui.MushafDownloadActivity::class.java,
-            com.gprayer.app.ui.BookmarksActivity::class.java,
             com.gprayer.app.ui.QuranIndexActivity::class.java,
             com.gprayer.app.ui.NamesActivity::class.java,
             com.gprayer.app.ui.DuasActivity::class.java,
@@ -88,6 +87,4 @@ class BackNavigationTest {
     @Test
     fun downloadScreenCanGoBack() = check(com.gprayer.app.ui.MushafDownloadActivity::class.java)
 
-    @Test
-    fun bookmarksScreenCanGoBack() = check(com.gprayer.app.ui.BookmarksActivity::class.java)
 }

@@ -40,6 +40,10 @@ import com.gprayer.app.core.ReadingHistory
  */
 class QuranReaderActivity : BaseActivity() {
 
+    /** The page carries the home button instead of an arrow. */
+    override val showsBackArrow: Boolean = false
+
+
     companion object {
         const val EXTRA_SURAH = "surah"
         const val EXTRA_AYAH = "ayah"
@@ -180,11 +184,6 @@ class QuranReaderActivity : BaseActivity() {
             setTextColor(palette.gold)
             setOnClickListener { showFontPopover(it) }
         }
-        findViewById<TextView>(R.id.actMark).apply {
-            setTextColor(palette.gold)
-            Fonts.body(this, this@QuranReaderActivity, true)
-            setOnClickListener { addBookmark() }
-        }
         findViewById<TextView>(R.id.actCopy).apply {
             setTextColor(palette.text)
             Fonts.body(this, this@QuranReaderActivity)
@@ -195,24 +194,10 @@ class QuranReaderActivity : BaseActivity() {
             Fonts.body(this, this@QuranReaderActivity)
             setOnClickListener { shareVerse(verseSurah, verseAyah) }
         }
-        findViewById<TextView>(R.id.actMarks).apply {
-            setTextColor(palette.text)
-            Fonts.body(this, this@QuranReaderActivity)
-            setOnClickListener {
-                startActivity(Intent(this@QuranReaderActivity, BookmarksActivity::class.java))
-            }
-        }
         findViewById<TextView>(R.id.actContinue).apply {
             setTextColor(palette.text)
             Fonts.body(this, this@QuranReaderActivity)
-            setOnClickListener {
-                Prefs.continuePage = currentPage
-                Prefs.continueSurah = QuranPages.surahOfPage(this@QuranReaderActivity, currentPage)
-                Prefs.continueTime = System.currentTimeMillis()
-                Toast.makeText(
-                    this@QuranReaderActivity, R.string.continue_saved, Toast.LENGTH_SHORT
-                ).show()
-            }
+            setOnClickListener { markCurrentPage() }
         }
         // On a printed page the script is set by the page itself, so the size control
         // belongs to the written page only.
@@ -545,8 +530,8 @@ class QuranReaderActivity : BaseActivity() {
         }
     }
 
-    /** Marks the page on screen, and says so. */
-    private fun markCurrentPage() {
+    /** Marks the page on screen, and says so. One button, one meaning. */
+    internal fun markCurrentPage() {
         val page = currentPage.coerceIn(1, QuranPages.PAGE_COUNT)
         val surah = QuranPages.surahOfPage(this, page)
         val ayah = firstVerseOf(page)?.second ?: 1
