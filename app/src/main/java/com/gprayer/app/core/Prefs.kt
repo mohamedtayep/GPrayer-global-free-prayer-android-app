@@ -60,6 +60,11 @@ object Prefs {
         get() = p().getString(K_LON, null)?.toDoubleOrNull() ?: DEFAULT_LON
         set(value) = p().edit().putString(K_LON, value.toString()).apply()
 
+    /** True once the reader chose a calculation method by hand: the country map stands back. */
+    var methodPickedByHand: Boolean
+        get() = p().getBoolean("method_by_hand", false)
+        set(value) = p().edit().putBoolean("method_by_hand", value).apply()
+
     /** True once the reader picked a city by hand; auto-detection then leaves it alone. */
     var cityManual: Boolean
         get() = p().getBoolean("city_manual", false)

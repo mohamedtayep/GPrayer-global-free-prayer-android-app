@@ -36,6 +36,57 @@ enum class CalcMethod(val key: String, @StringRes val labelRes: Int) {
 
     companion object {
         fun fromKey(key: String?): CalcMethod = values().firstOrNull { it.key == key } ?: EGYPTIAN
+
+        /**
+         * SPEC: the method follows the city's own country, so a reader in Riyadh gets Umm
+         * al-Qura without touching a setting. Every row says where it comes from.
+         *
+         * Country → method → source
+         */
+        fun forCountry(code: String?): CalcMethod? = when (code?.uppercase()) {
+            // Egypt — Egyptian General Authority of Survey (the app's historical default).
+            "EG" -> EGYPTIAN
+            // Saudi Arabia — Umm al-Qura calendar, the kingdom's official reckoning.
+            "SA" -> UMM_AL_QURA
+            // United Arab Emirates — Dubai's official calendar.
+            "AE" -> DUBAI
+            // Kuwait — Kuwait's official calendar.
+            "KW" -> KUWAIT
+            // Qatar — Qatar's official calendar.
+            "QA" -> QATAR
+            // Singapore — Singapore's official (20° / 18°) reckoning.
+            "SG" -> SINGAPORE
+            // Pakistan, India, Bangladesh — University of Islamic Sciences, Karachi.
+            "PK", "IN", "BD" -> KARACHI
+            // United States, Canada — ISNA (North America).
+            "US", "CA" -> ISNA
+            // Turkey — Diyanet's own pair (18° / 17°).
+            "TR" -> DIYANET
+            // Indonesia — Kemenag is the authority (20° / 18°) and has no preset in Adhan,
+            // so the league's reckoning is used and left changeable; Karachi is not claimed.
+            "ID" -> MWL
+            // Palestine — no single authority: Gaza historically follows Egypt, the West
+            // Bank Jordan/Saudi. Rather than invent one, the league's reckoning is used and
+            // the reader can change it.
+            "PS" -> MWL
+            // Everything else — Muslim World League.
+            "GB", "FR", "DE", "NL", "BE", "SE", "NO", "DK", "ES", "IT", "AU", "NZ" -> MWL
+            else -> null
+        }
+
+        /**
+         * Sets the method from the place's country unless the reader chose one by hand.
+         * A manual choice always wins and stays until they change it.
+         */
+        fun applyForPlace(context: android.content.Context, lat: Double, lon: Double) {
+            if (Prefs.methodPickedByHand) return
+            val code = CityLookup.countryAt(context, lat, lon) ?: return
+            val method = forCountry(code) ?: return
+            if (Prefs.method != method) {
+                Prefs.method = method
+                TimesRepository.resetCache()
+            }
+        }
     }
 }
 
