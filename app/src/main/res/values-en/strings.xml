@@ -522,4 +522,5 @@
     <string name="lic_stream">Public live stream, listened to in place, not redistributed</string>
     <string name="back">Back</string>
     <string name="adhan_current_file">Current adhan: %1$s</string>
+    <string name="lic_names">The names of Allah — Jami at-Tirmidhi 3507</string>
 </resources>

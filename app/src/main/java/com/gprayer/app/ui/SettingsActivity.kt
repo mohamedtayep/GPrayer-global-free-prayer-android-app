@@ -1228,6 +1228,7 @@ class SettingsActivity : BaseActivity() {
         entry(getString(R.string.lic_hadith), "Unlicense / public domain", "https://github.com/fawazahmed0/hadith-api")
         entry(getString(R.string.lic_adhkar), "Hisn al-Muslim — hisnmuslim.com", "https://hisnmuslim.com")
         entry(getString(R.string.lic_cities), "GeoNames — CC BY 4.0", "https://www.geonames.org")
+        entry(getString(R.string.lic_names), getString(R.string.lic_public_domain), "https://en.wikipedia.org/wiki/Names_of_God_in_Islam")
 
         header(getString(R.string.lic_audio))
         entry(getString(R.string.lic_adhan1), "CC0 1.0", "https://commons.wikimedia.org/wiki/File:The_Adhan_-_Muslim_Call_to_Prayer_-_Aaqib_Azeez.mp3")
