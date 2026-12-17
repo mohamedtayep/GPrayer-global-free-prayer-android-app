@@ -589,4 +589,6 @@
     <string name="readiness_summary_ok">كل البنود جاهزة — الأذان هيشتغل في معاده</string>
     <string name="readiness_summary_missing">%1$d بنود ناقصة · اضغط إصلاح وارجع تاني</string>
     <string name="readiness_banner">فيه بنود في جاهزية الأذان ناقصة — اضغط للإصلاح</string>
+    <string name="lic_quran_mushaf">نص القرآن (المصحف)</string>
+    <string name="lic_quran_search">نص البحث</string>
 </resources>

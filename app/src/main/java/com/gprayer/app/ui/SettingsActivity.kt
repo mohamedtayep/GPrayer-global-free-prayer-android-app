@@ -1239,7 +1239,9 @@ class SettingsActivity : BaseActivity() {
         entry("Scheherazade New (SIL)", "SIL Open Font License 1.1", "https://github.com/google/fonts/tree/main/ofl/scheherazadenew")
 
         header(getString(R.string.lic_text))
-        entry(getString(R.string.lic_quran), "Tanzil — CC BY 3.0", "https://tanzil.net")
+        // The reader shows the KFGQPC Uthmanic text; Tanzil is only the simplified search text.
+        entry(getString(R.string.lic_quran_mushaf), "KFGQPC Uthmanic Hafs", "https://qurancomplex.gov.sa")
+        entry(getString(R.string.lic_quran_search), "Tanzil simple — CC BY 3.0", "https://tanzil.net")
         entry(getString(R.string.lic_pages), "KFGQPC Madani mushaf", "https://github.com/SakinaDevGroup/mushaf-madani-cdn")
         entry(getString(R.string.lic_translation), "Public domain", "https://quran.com")
         entry(getString(R.string.lic_hadith), "Unlicense / public domain", "https://github.com/fawazahmed0/hadith-api")
