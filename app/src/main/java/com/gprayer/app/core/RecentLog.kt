@@ -5,6 +5,9 @@ import android.content.Context
 /** The last places the user opened, shown on the index screen as "سجل التوقف". */
 object RecentLog {
 
+    /** SPEC: day 1 — the alarm path writes its state here so the readiness screen can show it. */
+    const val KIND_ALARM = 9
+
     private const val KEY = "recent_entries"
     private const val MAX = 24
     private const val SEP = "\n"

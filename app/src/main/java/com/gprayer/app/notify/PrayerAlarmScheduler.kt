@@ -5,14 +5,18 @@ import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
 import android.os.Build
+import com.gprayer.app.core.DailyScheduler
 import com.gprayer.app.core.Prayer
 import com.gprayer.app.core.Prefs
+import com.gprayer.app.core.RecentLog
 import com.gprayer.app.core.TimesRepository
+import com.gprayer.app.ui.MainActivity
 import java.time.ZonedDateTime
 
 /**
  * Schedules local alarms for the next few days of prayers. Nothing leaves the device.
- * Everything is rebuilt on boot, on a time zone change and whenever settings change.
+ * Everything is rebuilt on boot, on a time zone change, on the nightly renewal and
+ * whenever settings change.
  */
 object PrayerAlarmScheduler {
 
@@ -21,7 +25,15 @@ object PrayerAlarmScheduler {
     const val EXTRA_TIME = "time"
     const val EXTRA_PRE = "pre"
 
-    private const val DAYS_AHEAD = 30
+    // SPEC: day 1 — a rolling week instead of a month: seven days of alarms, renewed
+    // every night at 00:05 by DailyScheduler, keeps the system alarm table small.
+    private const val DAYS_AHEAD = 7
+
+    // The month-long window older builds wrote. It is pruned once after the update so a
+    // leftover day-8..day-30 alarm can never fire twice or survive a settings change.
+    private const val LEGACY_DAYS_AHEAD = 30
+    private const val KEY_PRUNED = "alarm_window_pruned_v2"
+
     private const val REQUEST_BASE = 100
     private const val PRE_OFFSET = 50
 
@@ -48,25 +60,36 @@ object PrayerAlarmScheduler {
         return PendingIntent.getBroadcast(context, requestCode, intent, flags)
     }
 
+    /** What the status-bar alarm icon opens when the user taps it. */
+    private fun showIntent(context: Context): PendingIntent {
+        val intent = Intent(context, MainActivity::class.java).apply {
+            flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP
+        }
+        var flags = PendingIntent.FLAG_UPDATE_CURRENT
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) flags = flags or PendingIntent.FLAG_IMMUTABLE
+        return PendingIntent.getActivity(context, 4242, intent, flags)
+    }
+
     fun reschedule(context: Context) {
         Prefs.init(context)
         // The quiet reminders ride along with every prayer-alarm rebuild.
         ReminderScheduler.reschedule(context)
+        // SPEC: day 1 — the nightly renewal keeps the rolling window from running out.
+        DailyScheduler.scheduleRenewal(context)
         val manager = alarmManager(context) ?: return
 
-        // Clear the window we manage.
-        for (day in 0 until DAYS_AHEAD) {
-            for (prayer in Prayer.five) {
-                val rc = REQUEST_BASE + day * 10 + prayer.ordinal
-                cancelIfPresent(context, manager, rc)
-                cancelIfPresent(context, manager, rc + PRE_OFFSET)
-            }
-        }
+        pruneLegacyWindow(context, manager)
+        cancelWindow(context, manager, DAYS_AHEAD)
 
-        if (!Prefs.notificationsEnabled) return
+        if (!Prefs.notificationsEnabled) {
+            logState(context, "off", 0)
+            return
+        }
 
         val now = ZonedDateTime.now(Prefs.zone())
         val preMinutes = Prefs.preAlertMinutes
+        var scheduled = 0
+        var fallbacks = 0
         for (day in 0 until DAYS_AHEAD) {
             val date = now.toLocalDate().plusDays(day.toLong())
             val dayTimes = TimesRepository.day(date)
@@ -77,16 +100,78 @@ object PrayerAlarmScheduler {
                 val millis = at.toInstant().toEpochMilli()
                 val rc = REQUEST_BASE + day * 10 + prayer.ordinal
                 val pi = pendingIntent(context, rc, prayer, millis)
-                schedule(manager, millis, pi)
-                if (preMinutes > 0) {
+                if (!scheduleAlarmClock(context, manager, millis, pi)) fallbacks++
+                scheduled++
+                // The early reminder is only needed for the day in hand: the 00:05 renewal
+                // re-arms it for every new day, which keeps the alarm table under 40 entries.
+                if (preMinutes > 0 && day == 0) {
                     val preAt = at.minusMinutes(preMinutes.toLong())
                     if (preAt.isAfter(now)) {
                         val preMillis = preAt.toInstant().toEpochMilli()
-                        schedule(manager, preMillis, pendingIntent(context, rc + PRE_OFFSET, prayer, millis, pre = true))
+                        scheduleExact(manager, preMillis, pendingIntent(context, rc + PRE_OFFSET, prayer, millis, pre = true))
+                        scheduled++
                     }
                 }
             }
         }
+        logState(context, if (fallbacks == 0) "alarmClock" else "fallback", scheduled)
+    }
+
+    /**
+     * SPEC: day 1 — the five prayers go on setAlarmClock. The system treats those as
+     * alarm-clock alarms: they wake the device through Doze, they are not deferred by
+     * app-standby buckets, and they show the status-bar alarm icon the user expects.
+     * Returns false when the exact path was refused and a looser one was used instead.
+     */
+    private fun scheduleAlarmClock(context: Context, manager: AlarmManager, atMillis: Long, pi: PendingIntent): Boolean {
+        return try {
+            manager.setAlarmClock(AlarmManager.AlarmClockInfo(atMillis, showIntent(context)), pi)
+            true
+        } catch (e: SecurityException) {
+            // Android 12+ without the "alarms and reminders" special access refuses it.
+            scheduleExact(manager, atMillis, pi)
+            false
+        }
+    }
+
+    /** The pre-alert path, and the fallback when an alarm-clock alarm is refused. */
+    private fun scheduleExact(manager: AlarmManager, atMillis: Long, pi: PendingIntent) {
+        try {
+            when {
+                Build.VERSION.SDK_INT >= Build.VERSION_CODES.M ->
+                    manager.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, atMillis, pi)
+                Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP ->
+                    manager.setExact(AlarmManager.RTC_WAKEUP, atMillis, pi)
+                else ->
+                    manager.set(AlarmManager.RTC_WAKEUP, atMillis, pi)
+            }
+        } catch (e: SecurityException) {
+            manager.set(AlarmManager.RTC_WAKEUP, atMillis, pi)
+        }
+    }
+
+    private fun cancelWindow(context: Context, manager: AlarmManager, days: Int) {
+        for (day in 0 until days) {
+            for (prayer in Prayer.five) {
+                val rc = REQUEST_BASE + day * 10 + prayer.ordinal
+                cancelIfPresent(context, manager, rc)
+                cancelIfPresent(context, manager, rc + PRE_OFFSET)
+            }
+        }
+    }
+
+    /** One-time cleanup of the 30-day window written by builds before 1.0.26. */
+    private fun pruneLegacyWindow(context: Context, manager: AlarmManager) {
+        val prefs = Prefs.cache()
+        if (prefs.getBoolean(KEY_PRUNED, false)) return
+        for (day in DAYS_AHEAD until LEGACY_DAYS_AHEAD) {
+            for (prayer in Prayer.five) {
+                val rc = REQUEST_BASE + day * 10 + prayer.ordinal
+                cancelIfPresent(context, manager, rc)
+                cancelIfPresent(context, manager, rc + PRE_OFFSET)
+            }
+        }
+        prefs.edit().putBoolean(KEY_PRUNED, true).apply()
     }
 
     private fun cancelIfPresent(context: Context, manager: AlarmManager, rc: Int) {
@@ -104,20 +189,15 @@ object PrayerAlarmScheduler {
         }
     }
 
-    private fun schedule(manager: AlarmManager, atMillis: Long, pi: PendingIntent) {
+    /** Which path the alarms actually took, kept in the on-device log for the readiness screen. */
+    private fun logState(context: Context, mode: String, count: Int) {
         try {
-            when {
-                Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && !manager.canScheduleExactAlarms() ->
-                    manager.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, atMillis, pi)
-                Build.VERSION.SDK_INT >= Build.VERSION_CODES.M ->
-                    manager.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, atMillis, pi)
-                Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP ->
-                    manager.setExact(AlarmManager.RTC_WAKEUP, atMillis, pi)
-                else ->
-                    manager.set(AlarmManager.RTC_WAKEUP, atMillis, pi)
-            }
-        } catch (e: SecurityException) {
-            manager.set(AlarmManager.RTC_WAKEUP, atMillis, pi)
+            RecentLog.push(
+                context,
+                RecentLog.Entry(RecentLog.KIND_ALARM, "reschedule", count, mode, "$DAYS_AHEAD days")
+            )
+        } catch (e: Exception) {
+            // Logging must never break scheduling.
         }
     }
 }

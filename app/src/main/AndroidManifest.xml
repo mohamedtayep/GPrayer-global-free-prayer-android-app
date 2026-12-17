@@ -229,6 +229,11 @@
             android:name=".notify.DailyReceiver"
             android:exported="false" />
 
+        <!-- SPEC: day 1 — the nightly 00:05 renewal that keeps the prayer-alarm window rolling. -->
+        <receiver
+            android:name=".notify.RenewReceiver"
+            android:exported="false" />
+
         <receiver
             android:name=".notify.IqamaReceiver"
             android:exported="false" />
