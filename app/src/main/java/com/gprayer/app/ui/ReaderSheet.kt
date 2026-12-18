@@ -128,6 +128,15 @@ internal class ReaderSheet(
             Prefs.quranAutoScroll = Prefs.quranAutoScroll + delta
             activity.rebuildSheet()
         })
+        column.addView(row(
+            activity.getString(
+                if (activity.isAutoScrolling()) R.string.sheet_auto_scroll_stop else R.string.sheet_auto_scroll_start
+            ),
+            ""
+        ) {
+            activity.toggleAutoScroll()
+            activity.rebuildSheet()
+        })
         return column
     }
 

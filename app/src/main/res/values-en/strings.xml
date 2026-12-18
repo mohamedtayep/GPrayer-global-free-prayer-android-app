@@ -644,4 +644,6 @@
     <string name="tafsir_credit_source_ar">Data from the Quran Encyclopaedia</string>
     <string name="tafsir_asbab_heading">Occasion of verse %1$s</string>
     <string name="sheet_setting_continuous">Continuous scroll</string>
+    <string name="sheet_auto_scroll_start">Start auto-scroll</string>
+    <string name="sheet_auto_scroll_stop">Stop auto-scroll</string>
 </resources>

@@ -78,6 +78,16 @@ class QuranReaderActivity : BaseActivity() {
     private var recitation: com.gprayer.app.core.RecitationController? = null
     private var listenPanel: com.gprayer.app.ui.RecitationBarView? = null
     private var tafsirOverlay: View? = null
+    private var autoScrollOn = false
+
+    /** SPEC: reader v19 — auto-scroll, levels 1 (slowest) to 10 (fastest). */
+    private val autoTick = object : Runnable {
+        override fun run() {
+            if (!autoScrollOn) return
+            step()
+            handler.postDelayed(this, intervalMs())
+        }
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -101,6 +111,8 @@ class QuranReaderActivity : BaseActivity() {
         pageList.layoutManager = androidx.recyclerview.widget.LinearLayoutManager(this)
         pageList.adapter = ContinuousAdapter()
         // SPEC: the place is the same in both modes — scrolling moves the page, turning keeps it.
+        pageList.setOnTouchListener { _, _ -> stopAutoScroll(); false }
+        pager.setOnTouchListener { _, _ -> stopAutoScroll(); false }
         pageList.addOnScrollListener(object : RecyclerView.OnScrollListener() {
             override fun onScrolled(list: RecyclerView, dx: Int, dy: Int) {
                 val manager = list.layoutManager as? androidx.recyclerview.widget.LinearLayoutManager ?: return
@@ -620,6 +632,7 @@ class QuranReaderActivity : BaseActivity() {
     }
 
     internal fun openSheet(tab: Int) {
+        stopAutoScroll()
         sheetTab = tab.coerceIn(0, ReaderSheet.COUNT - 1)
         sheet.visibility = View.VISIBLE
         sheetScrim.visibility = View.VISIBLE
@@ -685,6 +698,37 @@ class QuranReaderActivity : BaseActivity() {
         panel.setVerse(surahNumber, ayahNumber)
         listenPanel = panel
         return panel
+    }
+
+    /** How long between steps: level 10 is fast, level 1 is a slow read. */
+    private fun intervalMs(): Long = (7000L - (Prefs.quranAutoScroll - 1) * 700L).coerceAtLeast(700L)
+
+    internal fun isAutoScrolling(): Boolean = autoScrollOn
+
+    internal fun toggleAutoScroll() {
+        autoScrollOn = !autoScrollOn
+        handler.removeCallbacks(autoTick)
+        if (autoScrollOn) handler.postDelayed(autoTick, intervalMs())
+    }
+
+    /** A touch is the reader taking over: the automatic scroll stops at once. */
+    internal fun stopAutoScroll() {
+        if (!autoScrollOn) return
+        autoScrollOn = false
+        handler.removeCallbacks(autoTick)
+    }
+
+    private fun step() {
+        if (Prefs.quranContinuous) {
+            pageList.scrollBy(0, (resources.displayMetrics.heightPixels * 0.04f).toInt())
+        } else {
+            val next = currentPage + 1
+            if (next in 1..QuranPages.PAGE_COUNT) {
+                pager.setCurrentItem(positionOfPage(next).coerceIn(0, pagerCount() - 1), true)
+            } else {
+                stopAutoScroll()
+            }
+        }
     }
 
     /** SPEC: reader v19 — continuous scroll or page turning, and the place survives the switch. */
