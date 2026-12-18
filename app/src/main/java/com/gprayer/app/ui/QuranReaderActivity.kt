@@ -1136,6 +1136,16 @@ class QuranReaderActivity : BaseActivity() {
     }
 
     /** A touch is the reader taking over: the automatic scroll stops at once. */
+    /** Stops the sound where it is: used before the reader, or the surah, changes under it. */
+    internal fun stopRecitation() {
+        try {
+            controller().stop()
+        } catch (e: Exception) {
+            // Nothing was playing; stopping twice is not an error worth a screen.
+        }
+        listening?.refresh()
+    }
+
     internal fun stopAutoScroll() {
         if (!autoScrollOn) return
         autoScrollOn = false
@@ -1191,7 +1201,7 @@ class QuranReaderActivity : BaseActivity() {
     internal fun downloadSurah(code: String, surah: Int) {
         Toast.makeText(this, R.string.listen_downloading, Toast.LENGTH_SHORT).show()
         Thread {
-            val ok = com.gprayer.app.core.QuranAudio.download(this, code, surah)
+            val ok = com.gprayer.app.core.AudioLibrary.downloadSurah(this, code, surah)
             runOnUiThread {
                 Toast.makeText(
                     this,

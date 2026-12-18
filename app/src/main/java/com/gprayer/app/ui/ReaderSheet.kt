@@ -227,6 +227,9 @@ internal class ReaderSheet(
             android.app.AlertDialog.Builder(activity)
                 .setTitle(R.string.listen_reciter)
                 .setItems(names) { _, index ->
+                    // SPEC: the file on the player belongs to the old reader; switching without
+                    // stopping left the wash reading the new reader's timings over the old file.
+                    activity.stopRecitation()
                     Prefs.quranReciter = QuranAudio.reciters(activity)[index].code
                     activity.rebuildSheet()
                 }

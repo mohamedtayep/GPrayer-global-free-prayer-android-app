@@ -64,6 +64,11 @@ object ReadingHistory {
         color: Int = ReadingMark.COLOR_BRASS,
         label: String = ""
     ) {
+        // SPEC: a mark already on the verse keeps what the reader chose for it. Tapping the verse
+        // again, or double tapping the page, must not repaint it brass and drop its label.
+        val existing = markOf(context, surah, ayah)
+        val keepColor = if (existing != null && color == ReadingMark.COLOR_BRASS) existing.color else color
+        val keepLabel = if (existing != null && label.isBlank()) existing.label else label
         val list = marks(context).filterNot { it.surah == surah && it.ayah == ayah }.toMutableList()
         list.add(
             0,
@@ -72,8 +77,8 @@ object ReadingHistory {
                 ayah = ayah,
                 time = System.currentTimeMillis(),
                 page = QuranPages.pageOf(context, surah, ayah),
-                color = if (color in ReadingMark.MARK_COLORS) color else ReadingMark.COLOR_BRASS,
-                label = ReadingMark.labelKey(label)
+                color = if (keepColor in ReadingMark.MARK_COLORS) keepColor else ReadingMark.COLOR_BRASS,
+                label = ReadingMark.labelKey(keepLabel)
             )
         )
         write(context, KEY_MARKS, list)

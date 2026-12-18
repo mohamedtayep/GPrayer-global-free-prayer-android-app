@@ -473,6 +473,15 @@ internal class MediaPlayerRecitationController(private val context: Context) : R
         if (sequence.ayah >= to) stopTicker()
         val finished = sequence.ayah
         playing = false
+        // SPEC: without a cut, the whole file is one verse. Repeating it per ayah would play the
+        // surah 286 times over, so the file ends the passage instead.
+        if (!perAyah) {
+            release()
+            waitingForGap = false
+            publish()
+            notify { it.onRangeFinished() }
+            return
+        }
         // A verse counts as heard only when its own slice reached its end.
         if (surah > 0) ListeningProgress.mark(context, Prefs.quranReciter, surah, finished)
         notify { it.onAyahFinished(surah, finished) }

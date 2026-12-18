@@ -61,6 +61,10 @@ object AudioLibrary {
 
     fun file(context: Context, code: String, surah: Int): File = QuranAudio.surahFile(context, code, surah)
 
+    /** One surah through the same door as the rest: same checks, same failure reasons. */
+    fun downloadSurah(context: Context, code: String, surah: Int): Boolean =
+        QuranAudio.downloadResult(context, code, surah).ok
+
     fun cancel() {
         cancelFlag = true
     }
@@ -139,7 +143,9 @@ object AudioLibrary {
         val state = state(context, code)
         val missing = (state.total - state.downloaded).coerceAtLeast(0)
         if (missing == 0) return 0
-        val average = if (state.downloaded > 0) state.bytes / state.downloaded else 60L * 1024 * 1024
+        // The real files average about 12 MB a surah (Al-Baqarah alone is 115 MB); 60 MB was
+        // five times the truth and made the warning frightening.
+        val average = if (state.downloaded > 0) state.bytes / state.downloaded else 12L * 1024 * 1024
         return average * missing
     }
 

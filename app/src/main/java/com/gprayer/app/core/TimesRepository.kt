@@ -21,7 +21,8 @@ data class DayTimes(
     /** Times the sun never reaches that day: polar day or polar night. */
     val missing: Set<Prayer> = emptySet()
 ) {
-    fun at(prayer: Prayer): ZonedDateTime = times.getValue(prayer)
+    /** A missing prayer (high latitudes) is never a crash: it falls back to the day's Fajr. */
+    fun at(prayer: Prayer): ZonedDateTime = times[prayer] ?: times[Prayer.FAJR] ?: ZonedDateTime.now()
 
     /** Null instead of an exception where the day has no such time at all. */
     fun atOrNull(prayer: Prayer): ZonedDateTime? = times[prayer]

@@ -110,9 +110,24 @@ class DownloadsActivity : BaseActivity() {
 
     private fun pickReader() {
         val readers = QuranAudio.reciters(this)
+        // Sizes are read off the main thread: a reader with a hundred files is a hundred stat calls.
+        val counts = java.util.concurrent.ConcurrentHashMap<String, Pair<Int, Int>>()
+        Thread {
+            for (reciter in readers) {
+                val state = AudioLibrary.state(this, reciter.code)
+                counts[reciter.code] = state.downloaded to state.total
+            }
+            runOnUiThread { if (!isFinishing) showReaderList(readers, counts) }
+        }.apply { isDaemon = true }.start()
+    }
+
+    private fun showReaderList(
+        readers: List<QuranAudio.Reciter>,
+        counts: Map<String, Pair<Int, Int>>
+    ) {
         val labels = readers.map { reciter ->
-            val state = AudioLibrary.state(this, reciter.code)
-            val base = reciter.arabic + " · " + Digits.of(state.downloaded) + "/" + Digits.of(state.total)
+            val (done, total) = counts[reciter.code] ?: (0 to 114)
+            val base = reciter.arabic + " · " + Digits.of(done) + "/" + Digits.of(total)
             if (reciter.downloadable) base else base + " · " + getString(R.string.downloads_unavailable)
         }.toTypedArray()
         android.app.AlertDialog.Builder(this)
@@ -145,8 +160,8 @@ class DownloadsActivity : BaseActivity() {
         if (running) return
         // A warning before the bytes, not after: the estimate is from what is already here.
         val state = AudioLibrary.state(this, Prefs.quranReciter)
-        val missing = if (juz > 0) 0 else (state.total - state.downloaded).coerceAtLeast(0)
-        if (juz == 0 && missing > 0) {
+        val missing = (state.total - state.downloaded).coerceAtLeast(0)
+        if (missing > 0) {
             val estimate = AudioLibrary.estimatedMissingBytes(this, Prefs.quranReciter)
             val free = AudioLibrary.freeBytes(this)
             val message = if (free in 1 until estimate) {
