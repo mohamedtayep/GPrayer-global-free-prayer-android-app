@@ -100,8 +100,8 @@ class PreAlertTest {
         val channel = manager.getNotificationChannel(NotificationHelper.CHANNEL_PRE_ALERT)
         assertNotNull("the early reminder's channel does not exist", channel)
         assertEquals(
-            "the early reminder must show a banner, not a silent line",
-            NotificationManager.IMPORTANCE_DEFAULT,
+            "the early reminder must slide in as a banner, silently",
+            NotificationManager.IMPORTANCE_HIGH,
             channel!!.importance
         )
     }

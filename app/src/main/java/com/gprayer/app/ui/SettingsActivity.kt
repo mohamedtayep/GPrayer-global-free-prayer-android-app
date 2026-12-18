@@ -159,6 +159,9 @@ class SettingsActivity : BaseActivity() {
         valueRow(R.string.iqama_title, getString(R.string.iqama_minutes, Prefs.iqamaMinutes)) {
             startActivity(Intent(this, IqamaActivity::class.java))
         }
+        // SPEC: adhan, vibrate or silent, prayer by prayer. The chooser existed but nothing
+        // opened it, so vibrate could not be chosen at all.
+        valueRow(R.string.prayer_mode_title, getString(R.string.prayer_mode_row_sub)) { editModes() }
         for (prayer in Prayer.all) {
             switchRow(prayer.labelRes, Prefs.prayerMode(prayer) == PrayerMode.ADHAN) { on ->
                 Prefs.setPrayerMode(prayer, if (on) PrayerMode.ADHAN else PrayerMode.SILENT)

@@ -26,9 +26,9 @@ object NotificationHelper {
     const val CHANNEL_SILENT = "prayer_silent"
 
     /**
-     * SPEC: the early reminder must be seen. Its own channel, so it is DEFAULT — a banner
-     * with no sound — and so it never inherits the silent channel's LOW importance, which
-     * Android freezes at creation and will not raise for an existing install.
+     * SPEC: the early reminder must be seen. Its own channel at HIGH with no sound set, which
+     * is a banner that slides in silently; DEFAULT would only drop a line in the shade. It never
+     * inherits the silent channel's LOW importance, which Android freezes at creation.
      */
     const val CHANNEL_PRE_ALERT = "prayer_pre_alert"
 
@@ -82,7 +82,7 @@ object NotificationHelper {
         val preAlert = NotificationChannel(
             CHANNEL_PRE_ALERT,
             localized.getString(R.string.notify_pre_alert_channel_name),
-            NotificationManager.IMPORTANCE_DEFAULT
+            NotificationManager.IMPORTANCE_HIGH
         )
         preAlert.description = localized.getString(R.string.notify_pre_alert_channel_desc)
         preAlert.setShowBadge(true)

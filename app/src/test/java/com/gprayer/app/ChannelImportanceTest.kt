@@ -31,10 +31,17 @@ class ChannelImportanceTest {
     @Test
     fun everyVisibleChannelIsAtLeastDefault() {
         val manager = channels()
-        for (id in listOf(NotificationHelper.CHANNEL_PRE_ALERT, NotificationHelper.CHANNEL_REMINDER, NotificationHelper.CHANNEL_VIBRATE)) {
+        // The reminder that has to catch the eye is HIGH (a banner, silent); the quieter
+        // reminders are DEFAULT. Neither may be LOW, which shows no banner and no badge.
+        val expected = mapOf(
+            NotificationHelper.CHANNEL_PRE_ALERT to NotificationManager.IMPORTANCE_HIGH,
+            NotificationHelper.CHANNEL_REMINDER to NotificationManager.IMPORTANCE_DEFAULT,
+            NotificationHelper.CHANNEL_VIBRATE to NotificationManager.IMPORTANCE_DEFAULT
+        )
+        for ((id, importance) in expected) {
             val channel = manager.getNotificationChannel(id)
             assertNotNull("channel $id is missing", channel)
-            assertEquals("channel $id would not show a banner", NotificationManager.IMPORTANCE_DEFAULT, channel!!.importance)
+            assertEquals("channel $id has the wrong importance", importance, channel!!.importance)
         }
     }
 
@@ -47,5 +54,7 @@ class ChannelImportanceTest {
 
         val reminder = manager.getNotificationChannel(NotificationHelper.CHANNEL_REMINDER)!!
         assertEquals("the reminder must not make a sound", null, reminder.sound)
+        val preAlert = manager.getNotificationChannel(NotificationHelper.CHANNEL_PRE_ALERT)!!
+        assertEquals("the banner must not make a sound", null, preAlert.sound)
     }
 }

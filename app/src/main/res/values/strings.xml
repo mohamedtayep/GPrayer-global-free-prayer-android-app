@@ -251,6 +251,7 @@
     <string name="sec_notifications">الإشعارات</string>
     <string name="prayer_times_adjust">تعديل المواقيت (± دقائق)</string>
     <string name="prayer_mode_title">تحكم كل صلاة</string>
+    <string name="prayer_mode_row_sub">أذان · اهتزاز · صامت لكل صلاة</string>
     <string name="mode_adhan">أذان</string>
     <string name="mode_vibrate">اهتزاز</string>
     <string name="mode_silent">صامت</string>
