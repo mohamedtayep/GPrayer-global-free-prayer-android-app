@@ -70,31 +70,73 @@ class AdhkarChapterActivity : BaseActivity() {
         override fun getView(position: Int, convertView: View?, parent: ViewGroup?): View {
             val density = resources.displayMetrics.density
             val item = items[position]
+
+
+            // SPEC: design 05 — one flat block per remembrance: the words, then a chip with the
+            // book's own entry number, and the counter when the dhikr is repeated.
             val row = LinearLayout(this@AdhkarChapterActivity)
             row.orientation = LinearLayout.VERTICAL
-            row.setPadding((20 * density).toInt(), (14 * density).toInt(), (20 * density).toInt(), (14 * density).toInt())
+            row.setPadding((20 * density).toInt(), (16 * density).toInt(), (20 * density).toInt(), (16 * density).toInt())
+            row.background = androidx.core.content.ContextCompat.getDrawable(
+                this@AdhkarChapterActivity, R.drawable.row_bottom_border
+            )
 
             val body = TextView(this@AdhkarChapterActivity)
             body.text = item.text
-            body.textSize = 17f
+            body.textSize = 19f
             body.setTextColor(palette.text)
             body.typeface = Fonts.script(this@AdhkarChapterActivity)
-            body.setLineSpacing(0f, 1.5f)
+            body.setLineSpacing(0f, 1.95f)
             body.gravity = Gravity.START
             row.addView(body)
+
+            val foot = LinearLayout(this@AdhkarChapterActivity)
+            foot.orientation = LinearLayout.HORIZONTAL
+            foot.gravity = Gravity.CENTER_VERTICAL
+            val footParams = LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT
+            )
+            footParams.topMargin = (6 * density).toInt()
+            row.addView(foot, footParams)
+
+            val reference = com.gprayer.app.core.AdhkarAttribution.hisnNumber(
+                this@AdhkarChapterActivity, item.row
+            )
+            if (reference != null) {
+                foot.addView(chip(getString(R.string.adhkar_reference, com.gprayer.app.core.Digits.of(reference))))
+            }
 
             val repeat = TextView(this@AdhkarChapterActivity)
             repeat.text = if (item.repeat > 1) getString(R.string.adhkar_repeat, item.repeat)
             else getString(R.string.adhkar_repeat_once)
-            repeat.textSize = 11.5f
-            repeat.setTextColor(palette.gold)
-            repeat.typeface = Fonts.bold(this@AdhkarChapterActivity)
-            repeat.layoutParams = LinearLayout.LayoutParams(
+            repeat.textSize = 11f
+            repeat.setTextColor(palette.muted)
+            repeat.typeface = Fonts.regular(this@AdhkarChapterActivity)
+            val repeatParams = LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.WRAP_CONTENT,
                 LinearLayout.LayoutParams.WRAP_CONTENT
-            ).apply { topMargin = (6 * density).toInt() }
-            row.addView(repeat)
+            )
+            repeatParams.marginStart = (8 * density).toInt()
+            foot.addView(repeat, repeatParams)
             return row
+        }
+
+        /** The small outlined pill the design uses for a source. */
+        private fun chip(text: String): TextView {
+            val density = resources.displayMetrics.density
+            val view = TextView(this@AdhkarChapterActivity)
+            view.text = text
+            view.textSize = 11f
+            view.setTextColor(palette.muted)
+            view.typeface = Fonts.regular(this@AdhkarChapterActivity)
+            view.setPadding((8 * density).toInt(), (2 * density).toInt(), (8 * density).toInt(), (2 * density).toInt())
+            val background = android.graphics.drawable.GradientDrawable()
+            background.cornerRadius = 20f * density
+            background.setColor(android.graphics.Color.TRANSPARENT)
+            background.setStroke(density.toInt().coerceAtLeast(1), palette.divider)
+            view.background = background
+            return view
         }
     }
 }

@@ -54,17 +54,31 @@ class AdhanReadinessActivity : BaseActivity() {
         content.addView(subtitle(getString(R.string.readiness_subtitle)))
 
         val items = Readiness.items(this)
-        for (item in items) {
+        // SPEC: design 02 — the three checks the adhan needs are separated from the one that
+        // is only a preference, and every line says the state it is actually in.
+        content.addView(sectionLabel(getString(R.string.readiness_required_title)))
+        for (item in items.filter { it.check != Readiness.Check.DND }) {
             val (name, hint) = when (item.check) {
-                Readiness.Check.NOTIFICATIONS -> getString(R.string.readiness_notifications) to getString(R.string.readiness_notifications_hint)
-                Readiness.Check.EXACT_ALARMS -> getString(R.string.readiness_exact) to getString(R.string.readiness_exact_hint)
-                Readiness.Check.BATTERY -> getString(R.string.readiness_battery) to getString(R.string.readiness_battery_hint)
-                Readiness.Check.DND -> getString(R.string.readiness_dnd) to getString(R.string.readiness_dnd_hint)
+                Readiness.Check.NOTIFICATIONS -> getString(R.string.readiness_notifications) to getString(
+                    if (item.ok) R.string.readiness_notifications_hint else R.string.readiness_notifications_missing
+                )
+                Readiness.Check.EXACT_ALARMS -> getString(R.string.readiness_exact) to getString(
+                    if (item.ok) R.string.readiness_exact_hint else R.string.readiness_exact_missing
+                )
+                else -> getString(R.string.readiness_battery) to getString(
+                    if (item.ok) R.string.readiness_battery_hint else R.string.readiness_battery_missing
+                )
             }
+            content.addView(row(name, hint, item.ok) { open(item.check) })
+        }
+        content.addView(sectionLabel(getString(R.string.readiness_optional_title)))
+        for (item in items.filter { it.check == Readiness.Check.DND }) {
             content.addView(
-                row(name, hint, item.ok) {
-                    open(item.check)
-                }
+                row(
+                    getString(R.string.readiness_dnd),
+                    getString(if (item.ok) R.string.readiness_dnd_hint else R.string.readiness_dnd_missing),
+                    item.ok
+                ) { open(item.check) }
             )
         }
 

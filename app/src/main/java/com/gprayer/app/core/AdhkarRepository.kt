@@ -2,7 +2,7 @@ package com.gprayer.app.core
 
 import android.content.Context
 
-data class DhikrItem(val repeat: Int, val text: String)
+data class DhikrItem(val repeat: Int, val text: String, val row: Int = 0)
 data class DhikrChapter(val id: Int, val title: String, val items: List<DhikrItem>)
 
 /** Hisn al-Muslim, from hisnmuslim.com (the book's own publisher), bundled offline. */
@@ -16,6 +16,8 @@ object AdhkarRepository {
         var id = 0
         var title = ""
         var items = ArrayList<DhikrItem>()
+        // The attribution table keys on the row number in this file, so the parser carries it.
+        var row = 0
         fun flush() {
             if (id != 0 && items.isNotEmpty()) out.add(DhikrChapter(id, title, items))
         }
@@ -31,7 +33,8 @@ object AdhkarRepository {
             if (line.isEmpty() || id == 0) continue
             val tab = line.indexOf('\t')
             if (tab <= 0) continue
-            items.add(DhikrItem(line.substring(0, tab).toIntOrNull() ?: 1, line.substring(tab + 1)))
+            row++
+            items.add(DhikrItem(line.substring(0, tab).toIntOrNull() ?: 1, line.substring(tab + 1), row))
         }
         flush()
         cache = out

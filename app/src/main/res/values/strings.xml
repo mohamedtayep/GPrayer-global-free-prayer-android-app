@@ -591,27 +591,27 @@
 
     <!-- SPEC: day 2 — readiness screen -->
     <string name="readiness_title">جاهزية الأذان</string>
-    <string name="readiness_subtitle">لازم الأربعة يبقوا أخضر عشان الأذان يشتغل في معاده.</string>
+    <string name="readiness_subtitle">التلاتة الأولى لازم يبقوا أخضر. تجاوز عدم الإزعاج اختياري.</string>
     <string name="readiness_notifications">الإشعارات</string>
-    <string name="readiness_notifications_hint">مسموحة — من غيرها مفيش أذان خالص</string>
+    <string name="readiness_notifications_hint">مسموحة</string>
     <string name="readiness_exact">المنبهات الدقيقة</string>
-    <string name="readiness_exact_hint">مسموحة — الأذان مش هيتأخر</string>
+    <string name="readiness_exact_hint">مسموحة</string>
     <string name="readiness_battery">استثناء البطارية</string>
-    <string name="readiness_battery_hint">شاومي وغيرها ممكن توقف التطبيق</string>
+    <string name="readiness_battery_hint">التطبيق مستثنى من توفير البطارية</string>
     <string name="readiness_dnd">تجاوز عدم الإزعاج</string>
-    <string name="readiness_dnd_hint">الأذان هيتكتم في الوضع الصامت</string>
+    <string name="readiness_dnd_hint">مسموح بالتجاوز</string>
     <string name="readiness_fix">إصلاح</string>
     <string name="readiness_volume">صوت المنبه</string>
     <string name="readiness_volume_zero">صوت المنبه على %1$d من %2$d — الأذان مش هيتسمع</string>
     <string name="readiness_volume_silent">الهاتف على الصامت — راجع وضع الصوت</string>
     <string name="readiness_measure_title">قياس أول أسبوع</string>
-    <string name="readiness_step_1">١. سيب التطبيق شغال أسبوع، ومتقفلوش من قائمة التطبيقات الأخيرة.</string>
+    <string name="readiness_step_1">١. لو الأذان اتأخر عندك مرة، سجّل الوقت اللي سمعته فيه.</string>
     <string name="readiness_step_2">٢. أول صلاة بعد التركيب: لاحظ لو الأذان بدأ في معاده ولا اتأخر.</string>
     <string name="readiness_step_3">٣. لو فاتك أذان: افتح الشاشة دي، اضغط «صدّر السجل»، وابعت الملف.</string>
     <string name="readiness_next_alarm">الأذان القادم: %1$s</string>
     <string name="readiness_export">صدّر السجل</string>
     <string name="readiness_export_subject">سجل جاهزية الأذان — GPrayer</string>
-    <string name="readiness_summary_ok">كل البنود جاهزة — الأذان هيشتغل في معاده</string>
+    <string name="readiness_summary_ok">كل البنود المطلوبة جاهزة.</string>
     <string name="readiness_summary_missing">%1$d بنود ناقصة · اضغط إصلاح وارجع تاني</string>
     <string name="readiness_banner">فعّل الإشعارات عشان يوصلك الأذان في وقته — اضغط للإصلاح</string>
     <string name="lic_quran_mushaf">نص القرآن (المصحف)</string>
@@ -761,4 +761,11 @@
     <string name="translation_title">الترجمة</string>
     <string name="readiness_row_ok">كل حاجة تمام</string>
     <string name="readiness_row_missing">%1$d بنود ناقصة</string>
+    <string name="readiness_notifications_missing">مقفولة — من غيرها مفيش أذان خالص</string>
+    <string name="readiness_exact_missing">غير مسموحة — الأذان ممكن يتأخر</string>
+    <string name="readiness_battery_missing">مش مستثنى — شاومي وغيرها ممكن توقف التطبيق</string>
+    <string name="readiness_dnd_missing">مش مسموح — الأذان هيتكتم في الوضع الصامت</string>
+    <string name="readiness_optional_title">اختياري</string>
+    <string name="readiness_required_title">مطلوب</string>
+    <string name="adhkar_reference">حصن المسلم، الذكر رقم %1$s</string>
 </resources>
