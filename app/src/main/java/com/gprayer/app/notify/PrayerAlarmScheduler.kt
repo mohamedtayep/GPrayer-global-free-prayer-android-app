@@ -35,7 +35,13 @@ object PrayerAlarmScheduler {
     private const val KEY_PRUNED = "alarm_window_pruned_v2"
 
     private const val REQUEST_BASE = 100
-    private const val PRE_OFFSET = 50
+    /**
+     * The early reminders live in their own block, well clear of the rolling window. They used
+     * to sit 50 codes above it, which put every one of them on the request code of a day-five
+     * alarm: FLAG_UPDATE_CURRENT then replaced the reminder with that later alarm, so the
+     * reminder was scheduled and immediately lost — the switch saved and nothing ever arrived.
+     */
+    private const val PRE_BASE = 2000
 
     private fun alarmManager(context: Context): AlarmManager? =
         context.getSystemService(Context.ALARM_SERVICE) as? AlarmManager
@@ -97,7 +103,8 @@ object PrayerAlarmScheduler {
                 if (preMinutes > 0 && day == 0) {
                     val preAt = at.minusMinutes(preMinutes.toLong())
                     if (preAt.isAfter(now)) {
-                        out.add(Plan(rc + PRE_OFFSET, prayer, preAt.toInstant().toEpochMilli(), pre = true))
+                        val preRc = PRE_BASE + day * 10 + prayer.ordinal
+                        out.add(Plan(preRc, prayer, preAt.toInstant().toEpochMilli(), pre = true))
                     }
                 }
             }
@@ -177,7 +184,7 @@ object PrayerAlarmScheduler {
             for (prayer in Prayer.five) {
                 val rc = REQUEST_BASE + day * 10 + prayer.ordinal
                 cancelIfPresent(context, manager, rc)
-                cancelIfPresent(context, manager, rc + PRE_OFFSET)
+                cancelIfPresent(context, manager, PRE_BASE + day * 10 + prayer.ordinal)
             }
         }
     }
@@ -190,7 +197,7 @@ object PrayerAlarmScheduler {
             for (prayer in Prayer.five) {
                 val rc = REQUEST_BASE + day * 10 + prayer.ordinal
                 cancelIfPresent(context, manager, rc)
-                cancelIfPresent(context, manager, rc + PRE_OFFSET)
+                cancelIfPresent(context, manager, PRE_BASE + day * 10 + prayer.ordinal)
             }
         }
         prefs.edit().putBoolean(KEY_PRUNED, true).apply()
