@@ -679,10 +679,7 @@ class QuranReaderActivity : BaseActivity() {
             tab.typeface = if (active) Fonts.bold(this) else Fonts.regular(this)
             // SPEC: the active tab carries a 2dp copper rule under it, nothing else.
             tab.background = if (active) {
-                android.graphics.drawable.GradientDrawable().apply {
-                    setColor(0x00000000)
-                    setStroke(0, 0)
-                }
+                androidx.core.content.ContextCompat.getDrawable(this, R.drawable.tab_underline)
             } else {
                 null
             }
