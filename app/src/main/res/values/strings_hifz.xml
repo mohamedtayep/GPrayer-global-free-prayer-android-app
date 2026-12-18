@@ -61,7 +61,7 @@
     <string name="rec_wait_gap">انتظار الفراغ</string>
     <string name="rec_range">المدى</string>
     <string name="rec_edit">تعديل</string>
-    <string name="rec_range_value">%1$s ← %2$s</string>
+    <string name="rec_range_value">من %1$s إلى %2$s</string>
     <string name="rec_not_downloaded">الملف مش متحمّل على الجهاز — نزّل السورة من المصحف الأول</string>
     <string name="rec_round">الجولة %1$s من %2$s</string>
     <string name="rec_range_pick">حدد المقطع</string>

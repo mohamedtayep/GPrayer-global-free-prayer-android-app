@@ -466,14 +466,7 @@ class QuranReaderActivity : BaseActivity() {
         paintToolbar()
         paintRecitationBar()
         buildTabs()
-        // The sheet is at most 80% of the page, measured from the page itself so the
-        // number is the same on any screen.
-        findViewById<View>(R.id.readerRoot).addOnLayoutChangeListener { _, _, _, _, bottom, _, _, _, _ ->
-            val max = (bottom * 0.8f).toInt()
-            if (max > 0 && sheet.layoutParams.height != max) {
-                sheet.layoutParams = (sheet.layoutParams as FrameLayout.LayoutParams).apply { height = max }
-            }
-        }
+
         sheetScrim.setOnClickListener { closeSheet() }
         setChrome(false)
     }
@@ -634,13 +627,7 @@ class QuranReaderActivity : BaseActivity() {
     internal fun openSheet(tab: Int) {
         stopAutoScroll()
         sheetTab = tab.coerceIn(0, ReaderSheet.COUNT - 1)
-        // The sheet is at most 80% of the page; measured from the page itself when it is laid out.
-        val rootHeight = findViewById<View>(R.id.readerRoot).height
-        val base = if (rootHeight > 0) rootHeight else resources.displayMetrics.heightPixels
-        val max = (base * 0.8f).toInt()
-        if (max > 0) {
-            sheet.layoutParams = (sheet.layoutParams as FrameLayout.LayoutParams).apply { height = max }
-        }
+
         sheet.visibility = View.VISIBLE
         sheetScrim.visibility = View.VISIBLE
         sheetScrim.setBackgroundColor(if (palette.night) 0x94000000.toInt() else 0x47000000)

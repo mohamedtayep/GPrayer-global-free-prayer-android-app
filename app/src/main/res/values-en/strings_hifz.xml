@@ -58,7 +58,7 @@
     <string name="rec_wait_gap">Wait for the gap</string>
     <string name="rec_range">Range</string>
     <string name="rec_edit">Edit</string>
-    <string name="rec_range_value">%1$s ← %2$s</string>
+    <string name="rec_range_value">from %1$s to %2$s</string>
     <string name="rec_not_downloaded">This file is not on the device — download the surah from the mushaf first</string>
     <string name="rec_round">Round %1$s of %2$s</string>
     <string name="rec_range_pick">Pick the passage</string>
