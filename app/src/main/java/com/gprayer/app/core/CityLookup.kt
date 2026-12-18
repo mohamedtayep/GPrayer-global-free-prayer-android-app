@@ -59,7 +59,7 @@ object CityLookup {
         keys?.let { return it }
         val list = load(context)
         val k = ArrayList<String>(list.size)
-        for (c in list) k.add((c.ar + "\u0000" + c.en + "\u0000" + c.gov).lowercase(Locale.ROOT))
+        for (c in list) k.add(normalize(c.ar) + "\u0000" + c.en.lowercase(Locale.ROOT) + "\u0000" + normalize(c.gov))
         keys = k
         return k
     }
@@ -82,7 +82,9 @@ object CityLookup {
 
     /** Free-text search over the table: Arabic or Latin name, governorate, or country. */
     fun search(context: Context, query: String, limit: Int = 25): List<Hit> {
-        val q = query.trim().lowercase(Locale.ROOT)
+        // SPEC: Arabic spelling must not decide whether a place is found — «المنصورة» and
+        // «منصورة» are the same town, and the table writes it once.
+        val q = normalize(query)
         if (q.length < 2) return emptyList()
         val list = load(context)
         val k = keys(context)
@@ -162,6 +164,29 @@ object CityLookup {
         val hit = nearestHit(context, lat, lon) ?: return null
         val arabic = Locale.getDefault().language == "ar"
         return if (arabic) hit.name else hit.latin.ifBlank { hit.name }
+    }
+
+    /**
+     * Folds the differences that Arabic place names vary by: the definite article, hamza forms,
+     * alef maqsura, ta marbuta, tatweel and diacritics. Applied to both sides of a search.
+     */
+    private fun normalize(raw: String): String {
+        val sb = StringBuilder(raw.length)
+        for (ch in raw.lowercase(Locale.ROOT)) {
+            when (ch) {
+                '\u0623', '\u0625', '\u0622' -> sb.append('\u0627')
+                '\u0649' -> sb.append('\u064A')
+                '\u0629' -> sb.append('\u0647')
+                '\u0640' -> {}
+                in '\u064B'..'\u0652' -> {}
+                else -> sb.append(ch)
+            }
+        }
+        return sb.toString().split(' ')
+            .joinToString(" ") { token ->
+                if (token.length > 2 && token.startsWith("\u0627\u0644")) token.substring(2) else token
+            }
+            .trim()
     }
 
     /** Squared great-circle distance in radians — comparing squares avoids 44k sqrt calls. */
