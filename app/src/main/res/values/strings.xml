@@ -294,7 +294,7 @@
     <string name="update_current">التطبيق محدّث</string>
     <string name="update_bar">إصدار %1$s متاح — اضغط للتحميل</string>
     <string name="update_close">إخفاء</string>
-    <string name="about_privacy_net">التطبيق بيتصل بالنت مرة واحدة كل أسبوع (أو لما تدوس «تحقق من التحديث») عشان يقرأ رقم آخر إصدار من ملف عندنا. مفيش أي بيانات بتتبعت، ومفيش تحليلات، ومفيش معرّفات.</string>
+    <string name="about_privacy_net">المواقيت والمصحف والتفسير والأذكار كلهم محسوبين ومخزّنين على الجهاز — مفيش نت مطلوب ليهم. النت بيتطلب في تلات حالات بس: أول تنزيل لصوت سورة، والإذاعة المباشرة، ولما تدوس «تحقق من التحديث» بنفسك. مفيش أي بيانات بتتبعت، ومفيش تحليلات، ومفيش معرّفات.</string>
     <string name="names_title">أسماء الله الحسنى</string>
     <string name="names_note">%1$d اسمًا كما وردت في %2$s — المتن المروي، والأسماء نفسها ثابتة في القرآن والسنة.</string>
     <string name="names_dialog_body">من حديث أبي هريرة رضي الله عنه في %1$s: «إن لله تعالى تسعة وتسعين اسمًا، مائةً غير واحدة، من أحصاها دخل الجنة». وذكر الأسماء في هذا الحديث مما تكلّم فيه أهل العلم تصحيحًا وتضعيفًا، والأسماء نفسها ثابتة في القرآن والسنة.</string>
@@ -453,6 +453,7 @@
     <string name="index_screen_hijri_sub">أم القرى ↔ ميلادي</string>
     <string name="iqama_title">مؤقت الإقامة</string>
     <string name="iqama_hint">اختار المدة بين الأذان والإقامة، وهنبعتلك تنبيه لما تخلص.</string>
+    <string name="iqama_minutes">%1$d دقيقة</string>
     <string name="iqama_start">ابدأ</string>
     <string name="iqama_stop">إلغاء</string>
     <string name="iqama_ready">الإقامة الآن</string>

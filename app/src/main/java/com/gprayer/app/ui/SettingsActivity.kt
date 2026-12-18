@@ -145,6 +145,10 @@ class SettingsActivity : BaseActivity() {
             Prefs.adhanEnabled = it
         }
         valueRow(R.string.adhan_sound, soundLabel(Prefs.adhanSound)) { chooseSound() }
+        // SPEC: the iqama times live here, not on a library card.
+        valueRow(R.string.iqama_title, getString(R.string.iqama_minutes, Prefs.iqamaMinutes)) {
+            startActivity(Intent(this, IqamaActivity::class.java))
+        }
         for (prayer in Prayer.all) {
             switchRow(prayer.labelRes, Prefs.prayerMode(prayer) == PrayerMode.ADHAN) { on ->
                 Prefs.setPrayerMode(prayer, if (on) PrayerMode.ADHAN else PrayerMode.SILENT)

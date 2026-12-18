@@ -58,19 +58,6 @@
             android:textColor="?attr/mwText"
             android:text="@string/btn_reading_log" />
 
-        <TextView
-            android:id="@+id/btnDownloadPages"
-            android:layout_width="wrap_content"
-            android:layout_height="36dp"
-            android:layout_marginEnd="6dp"
-            android:gravity="center"
-            android:paddingStart="12dp"
-            android:paddingEnd="12dp"
-            android:background="@drawable/chip_bg"
-            style="@style/MwText.Value"
-            android:textSize="12.5sp"
-            android:textColor="?attr/mwGold"
-            android:text="@string/mushaf_download_short" />
 
         <TextView
             android:id="@+id/btnResume"

@@ -34,16 +34,6 @@
             android:textColor="?attr/mwText"
             android:text="@string/index_title" />
 
-        <TextView
-            android:id="@+id/btnDownloadPages"
-            android:layout_width="0dp"
-            android:layout_height="44dp"
-            android:layout_weight="1"
-            android:gravity="center|end"
-            android:background="?attr/selectableItemBackground"
-            android:text="@string/mushaf_download_short"
-            android:textSize="12sp"
-            android:textColor="?attr/mwGold" />
     </LinearLayout>
 
     <LinearLayout

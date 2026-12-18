@@ -41,11 +41,6 @@ class QuranIndexActivity : BaseActivity() {
             setOnClickListener { finish() }
         }
         Fonts.headline(findViewById(R.id.screenTitle), this)
-        findViewById<TextView>(R.id.btnDownloadPages).apply {
-            Fonts.body(this, this@QuranIndexActivity)
-            setOnClickListener {
-            }
-        }
 
         tabSurahs.setOnClickListener { mode = 0; update(); list.adapter = SurahAdapter() }
         tabJuz.setOnClickListener { mode = 1; update(); list.adapter = JuzAdapter() }

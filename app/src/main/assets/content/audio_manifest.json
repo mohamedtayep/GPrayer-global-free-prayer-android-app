@@ -32,8 +32,8 @@
    "name_latin": "Ahmad Alhuthaifi",
    "riwayah": "حفص عن عاصم",
    "style": "murattal",
-   "complete": false,
-   "surah_count": 110,
+   "complete": true,
+   "surah_count": 114,
    "total_minutes": 0,
    "has_ayah_timings": true,
    "base": "https://server8.mp3quran.net/ahmad_huth/",
@@ -62,8 +62,8 @@
    "name_latin": "Khalid Al-Shoraimy",
    "riwayah": "حفص عن عاصم",
    "style": "murattal",
-   "complete": false,
-   "surah_count": 73,
+   "complete": true,
+   "surah_count": 114,
    "total_minutes": 169,
    "has_ayah_timings": true,
    "base": "https://server12.mp3quran.net/shoraimy/",
@@ -77,8 +77,8 @@
    "name_latin": "Khalid Algamdi",
    "riwayah": "حفص عن عاصم",
    "style": "murattal",
-   "complete": false,
-   "surah_count": 102,
+   "complete": true,
+   "surah_count": 114,
    "total_minutes": 0,
    "has_ayah_timings": true,
    "base": "https://server6.mp3quran.net/ghamdi/",
@@ -251,5 +251,12 @@
    "sample_url": "https://server8.mp3quran.net/afs/001.mp3",
    "granularity": "سورة كاملة + توقيتات آيات"
   }
- ]
+ ],
+ "verified": {
+  "date": "2026-12-18",
+  "method": "HEAD with Range bytes=0-0 on base+%03d.mp3 for all 16x114",
+  "probes": 1824,
+  "missing": 0,
+  "note": "audio files only; ayah timings are a separate coverage question"
+ }
 }

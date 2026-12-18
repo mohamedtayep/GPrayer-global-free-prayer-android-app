@@ -68,9 +68,6 @@ class QuranActivity : BaseActivity() {
         findViewById<View>(R.id.btnResume).visibility =
             if (Prefs.quranBookmarkSurah > 0) View.VISIBLE else View.GONE
         Fonts.body(findViewById(R.id.btnResume), this, true)
-        findViewById<TextView>(R.id.btnDownloadPages).apply {
-            Fonts.body(this, this@QuranActivity, true)
-        }
         findViewById<View>(R.id.btnLog).apply {
             Fonts.body(this as TextView, this@QuranActivity, true)
             setOnClickListener { startActivity(Intent(this@QuranActivity, ReadingLogActivity::class.java)) }

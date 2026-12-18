@@ -105,7 +105,8 @@ class LibraryActivity : BaseActivity() {
             Mode.HOME -> {
                 header(getString(R.string.library_title), getString(R.string.lib_sub_offline))
                 row(getString(R.string.lib_row_quran), getString(R.string.lib_row_quran_sub)) {
-                    startActivity(Intent(this, QuranActivity::class.java))
+                    // The Quran tab opens the reader; this row opens the index, so the two differ.
+                    startActivity(Intent(this, QuranIndexActivity::class.java))
                 }
                 row(getString(R.string.lib_row_hadith), getString(R.string.lib_row_hadith_sub)) {
                     mode = Mode.BOOKS; build()
@@ -190,9 +191,6 @@ class LibraryActivity : BaseActivity() {
                 }
                 row(getString(R.string.tools_qibla), getString(R.string.lib_tool_qibla_sub)) {
                     startActivity(Intent(this, QiblaActivity::class.java))
-                }
-                row(getString(R.string.tools_iqama), getString(R.string.lib_tool_iqama_sub)) {
-                    startActivity(Intent(this, IqamaActivity::class.java))
                 }
                 row(getString(R.string.tools_hijri), getString(R.string.lib_tool_hijri_sub)) {
                     startActivity(Intent(this, HijriActivity::class.java))
