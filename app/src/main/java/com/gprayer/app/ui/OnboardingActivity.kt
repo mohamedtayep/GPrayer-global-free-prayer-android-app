@@ -10,6 +10,7 @@ import android.widget.Toast
 import androidx.core.app.ActivityCompat
 import androidx.core.content.ContextCompat
 import com.gprayer.app.R
+import com.gprayer.app.core.CalcMethod
 import com.gprayer.app.core.CityLookup
 import com.gprayer.app.core.Fonts
 import com.gprayer.app.core.LocationHelper
@@ -40,21 +41,61 @@ class OnboardingActivity : BaseActivity() {
         applyPaletteToStatusBar()
 
         Fonts.headline(findViewById(R.id.welcome), this)
-        listOf(R.id.sub, R.id.locBody, R.id.notifBody).forEach {
+        Fonts.headline(findViewById(R.id.onbHello), this)
+        listOf(R.id.sub, R.id.locBody, R.id.notifBody, R.id.methodValue, R.id.adhanValue, R.id.onbExplain, R.id.onbFooter).forEach {
             Fonts.body(findViewById<TextView>(it), this)
         }
-        listOf(R.id.langAr, R.id.langEn, R.id.btnLocation, R.id.btnNotifications, R.id.btnStart).forEach {
+        listOf(R.id.langAr, R.id.langEn, R.id.btnLocation, R.id.btnNotifications, R.id.btnStart, R.id.btnMethod, R.id.btnAdhanTry).forEach {
             Fonts.body(findViewById<TextView>(it), this, isBold = true)
         }
+        paintFirstRunRows()
 
         findViewById<TextView>(R.id.langAr).setOnClickListener { setLanguage("ar") }
         findViewById<TextView>(R.id.langEn).setOnClickListener { setLanguage("en") }
         findViewById<TextView>(R.id.btnLocation).setOnClickListener { askLocation() }
+        findViewById<TextView>(R.id.btnMethod).setOnClickListener { pickMethod() }
+        findViewById<TextView>(R.id.btnAdhanTry).setOnClickListener { previewAdhan() }
         findViewById<TextView>(R.id.btnNotifications).setOnClickListener { askNotifications() }
         findViewById<TextView>(R.id.btnStart).setOnClickListener { finishOnboarding() }
 
         paintLanguageChips()
         updateNotificationBlock()
+    }
+
+    /** SPEC: design v19 screen 38 — the four rows say what they will do, right now. */
+    private fun paintFirstRunRows() {
+        val city = Prefs.city.ifBlank { getString(R.string.city_unknown) }
+        findViewById<TextView>(R.id.locBody).text = city
+        findViewById<TextView>(R.id.methodValue).text = getString(Prefs.method.labelRes)
+        findViewById<TextView>(R.id.adhanValue).text = getString(
+            if (Prefs.adhanSound is com.gprayer.app.core.AdhanSound.None) {
+                R.string.onb_adhan_silent
+            } else {
+                R.string.onb_adhan_full
+            }
+        )
+        findViewById<TextView>(R.id.notifBody).text = getString(R.string.onb_notif_need)
+    }
+
+    private fun pickMethod() {
+        val values = CalcMethod.values()
+        val labels = values.map { getString(it.labelRes) }.toTypedArray()
+        androidx.appcompat.app.AlertDialog.Builder(this)
+            .setTitle(R.string.method_label)
+            .setItems(labels) { _, which ->
+                Prefs.method = values[which]
+                Prefs.methodPickedByHand = true
+                TimesRepository.resetCache()
+                PrayerAlarmScheduler.reschedule(this)
+                PrayerWidgetProvider.refreshAll(this)
+                paintFirstRunRows()
+            }
+            .show()
+    }
+
+    /** The sound itself is chosen and heard in Settings, where the picker lives. */
+    private fun previewAdhan() {
+        startActivity(Intent(this, SettingsActivity::class.java))
     }
 
     private fun paintLanguageChips() {

@@ -166,6 +166,21 @@
     <string name="onb_notif_allow">السماح بالإشعارات</string>
     <string name="onb_notif_done">الإشعارات مفعّلة</string>
     <string name="onb_notif_denied">الإشعارات مرفوضة — تقدر تفعّلها من إعدادات النظام لاحقًا.</string>
+    <string name="onb_adhan_full">أذان كامل</string>
+    <string name="onb_adhan_silent">صامت</string>
+    <string name="onb_promise">القرآن الكريم · أوفلاين · بلا إعلانات</string>
+    <string name="onb_hello">أهلًا بيك</string>
+    <string name="onb_explain">حاجتين بس وظبطنا الباقي عليك.</string>
+    <string name="onb_change">غيّر</string>
+    <string name="onb_try">جرّب</string>
+    <string name="onb_footer">بلا حساب · بلا إعلانات · بيفضل أوفلاين · النسخ الاحتياطي ملف على جهازك</string>
+    <string name="onb_notif_label">الإشعارات</string>
+    <string name="onb_notif_need">محتاجة إذن عشان الأذان يوصل في وقته</string>
+    <string name="onb_method_label">طريقة الحساب</string>
+    <string name="method_label">طريقة الحساب</string>
+    <string name="adhan_sound_title">صوت الأذان</string>
+    <string name="lang_arabic">العربية</string>
+    <string name="lang_english">English</string>
     <string name="onb_start">ابدأ</string>
 
     <!-- bottom navigation -->
