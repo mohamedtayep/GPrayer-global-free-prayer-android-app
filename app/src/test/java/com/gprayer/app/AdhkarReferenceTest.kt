@@ -60,6 +60,26 @@ class AdhkarReferenceTest {
     }
 
     @Test
+    fun aPrefixSharedByTwoEntriesNeverPicksOne() {
+        Prefs.init(context)
+        val chapters = AdhkarRepository.chapters(context)
+        var checked = 0
+        for (chapter in chapters) {
+            val byPrefix = chapter.items.groupBy { it.text.take(40) }
+            for ((_, group) in byPrefix) {
+                if (group.size < 2) continue
+                checked++
+                val answers = group.map { AdhkarAttribution.hisnNumber(context, chapter.id, it.text) }.toSet()
+                assertTrue(
+                    "chapter ${chapter.id}: a shared prefix produced a number for ${group.size} entries",
+                    answers.size <= 1
+                )
+            }
+        }
+        println("SHARED_PREFIX_GROUPS=$checked")
+    }
+
+    @Test
     fun theChipAndCounterAreReachableAfterScrolling() {
         Prefs.init(context)
         val intent = Intent(context, AdhkarChapterActivity::class.java)

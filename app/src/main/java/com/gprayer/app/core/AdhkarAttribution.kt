@@ -19,6 +19,7 @@ object AdhkarAttribution {
     private fun load(context: Context): Map<String, Int> {
         cache?.let { return it }
         val out = HashMap<String, Int>()
+        val ambiguous = HashSet<String>()
         try {
             for (line in Assets.text(context, "adhkar_attribution.tsv").lineSequence()) {
                 if (line.isBlank() || line.startsWith("v3_row\t")) continue
@@ -28,11 +29,20 @@ object AdhkarAttribution {
                 val chapter = f[1].toIntOrNull() ?: continue
                 val hisn = f[3].toIntOrNull() ?: continue
                 val key = key(chapter, f[7])
-                if (key.isNotEmpty()) out[key] = hisn
+                if (key.isEmpty()) continue
+                // A prefix can repeat inside one chapter: a key claimed by two different
+                // entries is ambiguous, so it is dropped instead of picking one.
+                val existing = out[key]
+                if (existing != null && existing != hisn) {
+                    ambiguous.add(key)
+                } else {
+                    out[key] = hisn
+                }
             }
         } catch (e: Exception) {
             // No table: the screen shows no reference rather than a guessed one.
         }
+        for (key in ambiguous) out.remove(key)
         cache = out
         return out
     }
