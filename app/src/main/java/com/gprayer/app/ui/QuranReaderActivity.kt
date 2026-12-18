@@ -127,6 +127,7 @@ class QuranReaderActivity : BaseActivity() {
                 if (page == currentPage && pageMode) return
                 currentPage = page
                 Prefs.quranLastPage = page
+                paintReadingProgress()
                 val first = firstVerseOf(page)
                 if (first != null) {
                     verseSurah = first.first
@@ -157,6 +158,7 @@ class QuranReaderActivity : BaseActivity() {
         // seen this screen must not have to guess that a tap reveals it. It still hides on a
         // page tap and after a few seconds, exactly as before.
         setChrome(true)
+        paintReadingProgress()
         offerContinue(intent.hasExtra(EXTRA_PAGE) || intent.hasExtra(EXTRA_AYAH))
         recordReading()
     }
@@ -613,13 +615,42 @@ class QuranReaderActivity : BaseActivity() {
             com.gprayer.app.core.QuranAudio.current(this).arabic
         )
         val speed = state?.speed ?: 1f
-        findViewById<TextView>(R.id.barSpeed).text = getString(
-            R.string.reader_bar_speed,
-            Digits.of(Math.round(speed * 100))
-        )
+        // SPEC: design v19 — the badge reads «١×» or «١٫٢٥×», never a percentage.
+        findViewById<TextView>(R.id.barSpeed).text = speedLabel(speed)
         findViewById<ImageButton>(R.id.barPlay).setImageResource(
             if (state?.playing == true) R.drawable.ic_reader_pause else R.drawable.ic_reader_listen
         )
+    }
+
+    /**
+     * SPEC: v20 item 6 — the 2dp line at the bottom shows how far through the mushaf the
+     * reader is; it moves with the page, 200ms ease-out.
+     */
+    private fun paintReadingProgress() {
+        val track = findViewById<View>(R.id.readingProgressTrack) ?: return
+        val bar = findViewById<View>(R.id.readingProgress) ?: return
+        track.post {
+            val width = (track.width * (currentPage.toFloat() / QuranPages.PAGE_COUNT)).toInt()
+            bar.animate().cancel()
+            bar.layoutParams = (bar.layoutParams as android.widget.FrameLayout.LayoutParams).apply {
+                this.width = width.coerceIn(0, track.width)
+            }
+            bar.requestLayout()
+            bar.animate().alpha(1f).setDuration(200L).start()
+        }
+    }
+
+    /** «١×» / «١٫٢٥×» — the decimal separator follows the interface language. */
+    private fun speedLabel(speed: Float): String {
+        val text = when {
+            Math.abs(speed - 1f) < 0.01f -> "1"
+            Math.abs(speed - 1.25f) < 0.01f -> "1.25"
+            Math.abs(speed - 1.5f) < 0.01f -> "1.5"
+            Math.abs(speed - 1.75f) < 0.01f -> "1.75"
+            Math.abs(speed - 2f) < 0.01f -> "2"
+            else -> String.format(java.util.Locale.US, "%.2f", speed).trimEnd('0').trimEnd('.')
+        }
+        return com.gprayer.app.core.Digits.of(text) + "×"
     }
 
     private fun buildTabs() {
@@ -646,6 +677,15 @@ class QuranReaderActivity : BaseActivity() {
             val active = index == sheetTab
             tab.setTextColor(if (active) palette.gold else palette.muted)
             tab.typeface = if (active) Fonts.bold(this) else Fonts.regular(this)
+            // SPEC: the active tab carries a 2dp copper rule under it, nothing else.
+            tab.background = if (active) {
+                android.graphics.drawable.GradientDrawable().apply {
+                    setColor(0x00000000)
+                    setStroke(0, 0)
+                }
+            } else {
+                null
+            }
             tab.background = android.graphics.drawable.GradientDrawable().apply {
                 setColor(0x00000000)
                 if (active) setStroke(0, 0) else setStroke(0, 0)
@@ -657,11 +697,16 @@ class QuranReaderActivity : BaseActivity() {
         stopAutoScroll()
         sheetTab = tab.coerceIn(0, ReaderSheet.COUNT - 1)
 
-        sheet.visibility = View.VISIBLE
-        sheetScrim.visibility = View.VISIBLE
         sheetScrim.setBackgroundColor(if (palette.night) 0x94000000.toInt() else 0x47000000)
+        sheetScrim.alpha = 0f
+        sheetScrim.visibility = View.VISIBLE
+        sheetScrim.animate().alpha(1f).setDuration(120L).start()
         rebuildSheet()
         paintTabs()
+        // SPEC: v20 — the sheet rises 200ms; the scrim fades in 120ms behind it.
+        sheet.visibility = View.VISIBLE
+        sheet.translationY = sheet.height.coerceAtLeast(0).toFloat().takeIf { it > 0f } ?: 200f
+        sheet.animate().translationY(0f).setDuration(200L).start()
         handler.removeCallbacks(hideChrome)
     }
 

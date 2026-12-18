@@ -142,6 +142,21 @@
             android:contentDescription="@string/sheet_tab_marks" />
     </LinearLayout>
 
+    <!-- SPEC: v20 item 6 — a 2dp reading progress line at the very bottom of the screen. -->
+    <View
+        android:id="@+id/readingProgressTrack"
+        android:layout_width="match_parent"
+        android:layout_height="2dp"
+        android:layout_gravity="bottom"
+        android:background="#24302B" />
+
+    <View
+        android:id="@+id/readingProgress"
+        android:layout_width="0dp"
+        android:layout_height="2dp"
+        android:layout_gravity="bottom|end"
+        android:background="?attr/mwGold" />
+
     <!-- SPEC: reader v19 — one tools sheet, six tabs, at most 80% of the screen. -->
     <View
         android:id="@+id/sheetScrim"
@@ -156,7 +171,11 @@
         android:layout_height="wrap_content"
         android:layout_gravity="bottom"
         android:orientation="vertical"
-        android:background="?attr/mwCard"
+        android:background="@drawable/sheet_bg"
+        android:paddingStart="16dp"
+        android:paddingEnd="16dp"
+        android:paddingTop="10dp"
+        android:paddingBottom="16dp"
         android:visibility="gone">
 
         <View
