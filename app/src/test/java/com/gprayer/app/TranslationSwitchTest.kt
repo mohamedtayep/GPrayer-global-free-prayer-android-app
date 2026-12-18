@@ -52,16 +52,11 @@ class TranslationSwitchTest {
         val activity = Robolectric.buildActivity(QuranReaderActivity::class.java, intent).setup().get()
         shadowOf(android.os.Looper.getMainLooper()).idle()
 
-        activity.openSheet(ReaderSheet.TAB_SETTINGS)
-        shadowOf(android.os.Looper.getMainLooper()).idle()
-
-        val label = activity.getString(R.string.sheet_setting_translation)
-        val rowLabel = views(activity.window.decorView).filterIsInstance<TextView>()
-            .firstOrNull { it.text?.toString() == label }
-            ?: throw AssertionError("no translation row in the reader sheet")
-        var node: View? = rowLabel
-        while (node != null && !node.isClickable) node = node.parent as? View
-        (node ?: rowLabel).performClick()
+        // SPEC: the globe in the reader's top bar is the one translation door. The sheet's
+        // settings tab holds reading settings only, so the row that used to sit there is gone.
+        val globe = activity.findViewById<View>(R.id.topGlobe)
+            ?: throw AssertionError("the globe is not in the reader's top bar")
+        globe.performClick()
         shadowOf(android.os.Looper.getMainLooper()).idle()
 
         val dialog = ShadowAlertDialog.getLatestAlertDialog()
