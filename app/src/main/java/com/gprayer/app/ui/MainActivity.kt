@@ -241,7 +241,9 @@ class MainActivity : BaseActivity() {
         val bar = findViewById<View>(R.id.updateBar)
         val label = findViewById<TextView>(R.id.updateText)
         fun show() {
-            val pending = com.gprayer.app.core.UpdateChecker.pending(this)
+            // SPEC: update notice — nothing at all when the installed version is the newest,
+            // or when the reader already hid this one.
+            val pending = com.gprayer.app.core.UpdateChecker.notice(this)
             if (pending == null) {
                 bar.visibility = View.GONE
             } else {
@@ -251,7 +253,10 @@ class MainActivity : BaseActivity() {
         }
         show()
         bar.setOnClickListener { openUpdatePage() }
-        findViewById<View>(R.id.updateClose).setOnClickListener { bar.visibility = View.GONE }
+        findViewById<View>(R.id.updateClose).setOnClickListener {
+            bar.visibility = View.GONE
+            com.gprayer.app.core.UpdateChecker.dismiss(this)
+        }
         com.gprayer.app.core.UpdateChecker.checkIfDue(this) { show() }
     }
 

@@ -375,6 +375,11 @@ object Prefs {
         get() = p().getString("update_version_name", "") ?: ""
         set(value) = p().edit().putString("update_version_name", value).apply()
 
+    /** The release the reader hid the notice for; a newer release shows again. */
+    var updateDismissedCode: Int
+        get() = p().getInt("update_dismissed_code", 0)
+        set(value) = p().edit().putInt("update_dismissed_code", value).apply()
+
     var updateUrl: String
         get() = p().getString("update_url", "") ?: ""
         set(value) = p().edit().putString("update_url", value).apply()
