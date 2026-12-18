@@ -81,6 +81,21 @@ object ShareCard {
         activity.startActivity(Intent.createChooser(intent, activity.getString(R.string.share_via)))
     }
 
+    /** Shares a picture the caller has already drawn, through the same chooser. */
+    fun shareBitmap(activity: Activity, bitmap: Bitmap, name: String) {
+        val dir = File(activity.cacheDir, "shared")
+        dir.mkdirs()
+        val file = File(dir, "$name.png")
+        FileOutputStream(file).use { bitmap.compress(Bitmap.CompressFormat.PNG, 100, it) }
+        val uri: Uri = FileProvider.getUriForFile(activity, activity.packageName + ".files", file)
+        val intent = Intent(Intent.ACTION_SEND).apply {
+            type = "image/png"
+            putExtra(Intent.EXTRA_STREAM, uri)
+            addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+        }
+        activity.startActivity(Intent.createChooser(intent, activity.getString(R.string.share_via)))
+    }
+
     private fun render(
         activity: Activity,
         palette: Palette,

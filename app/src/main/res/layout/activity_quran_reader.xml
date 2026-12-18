@@ -263,6 +263,6 @@
         android:contentDescription="@string/reader_tools_handle"
         android:padding="6dp"
         android:scaleType="fitCenter"
-        android:src="@drawable/ic_settings" />
+        android:src="@drawable/ic_chevron_up" />
 
 </FrameLayout>

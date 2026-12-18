@@ -53,6 +53,9 @@ class WrittenPageView @JvmOverloads constructor(
     var onPageTap: (() -> Unit)? = null
     var onPageDoubleTap: (() -> Unit)? = null
 
+    /** SPEC: a long press on the page shares it as an image. */
+    var onPageLongPress: (() -> Unit)? = null
+
     private val body = TextView(context).apply {
         layoutParams = LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT)
         gravity = Gravity.CENTER_HORIZONTAL
@@ -394,6 +397,10 @@ class WrittenPageView @JvmOverloads constructor(
         override fun onDoubleTap(e: MotionEvent): Boolean {
             onPageDoubleTap?.invoke()
             return true
+        }
+
+        override fun onLongPress(e: MotionEvent) {
+            onPageLongPress?.invoke()
         }
     })
 

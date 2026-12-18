@@ -396,6 +396,7 @@ class QuranReaderActivity : BaseActivity() {
         // SPEC: the handle is the second, explicit way back to the tools.
         findViewById<View>(R.id.chromeHandle)?.setOnClickListener { setChrome(true) }
         view.onPageDoubleTap = { markCurrentPage() }
+        view.onPageLongPress = { sharePageAsImage(page) }
         view.onAyahClick = { s, a ->
             val state = controller().state
             if (!state.idle) {
@@ -580,6 +581,37 @@ class QuranReaderActivity : BaseActivity() {
         if (com.gprayer.app.core.AyahShare.copy(this, span)) {
             Toast.makeText(this, R.string.copied, Toast.LENGTH_SHORT).show()
         }
+    }
+
+    /**
+     * SPEC: sharing a page shares the page — the mushaf as it is drawn, with the surah and the
+     * page number above it, through the system share sheet.
+     */
+    private fun sharePageAsImage(page: Int) {
+        val target = pageViews().firstOrNull { it.tag == "text_$page" } ?: pageViews().firstOrNull() ?: return
+        if (target.width <= 0 || target.height <= 0) return
+        val density = resources.displayMetrics.density
+        val header = (34 * density).toInt()
+        val bitmap = android.graphics.Bitmap.createBitmap(
+            target.width, target.height + header, android.graphics.Bitmap.Config.ARGB_8888
+        )
+        val canvas = android.graphics.Canvas(bitmap)
+        canvas.drawColor(palette.bgDeep)
+        target.draw(canvas) // the page itself, drawn below the header band
+        canvas.translate(0f, 0f)
+        val paint = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG).apply {
+            color = palette.gold
+            textSize = 13 * density
+            textAlign = android.graphics.Paint.Align.CENTER
+        }
+        val surah = QuranPages.surahOfPage(this, page)
+        val label = getString(
+            R.string.share_page_label,
+            QuranMeta.names[(surah - 1).coerceIn(0, QuranMeta.SURAH_COUNT - 1)],
+            com.gprayer.app.core.Digits.of(page)
+        )
+        canvas.drawText(label, bitmap.width / 2f, header - 10 * density, paint)
+        ShareCard.shareBitmap(this, bitmap, "page-$page")
     }
 
     private fun shareVerse(surahNumber: Int, ayahNumber: Int, toAyah: Int = ayahNumber) {
