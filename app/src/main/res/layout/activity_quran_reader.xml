@@ -195,10 +195,11 @@
             android:paddingStart="8dp"
             android:paddingEnd="8dp" />
 
+        <!-- SPEC: the body grows with the tab's content; MaxHeightLayout caps the whole sheet
+             at 80% of the screen, so a long tab scrolls instead of pushing the sheet up. -->
         <FrameLayout
             android:id="@+id/sheetBody"
             android:layout_width="match_parent"
-            android:layout_height="0dp"
-            android:layout_weight="1" />
+            android:layout_height="wrap_content" />
     </com.gprayer.app.ui.views.MaxHeightLayout>
 </FrameLayout>
