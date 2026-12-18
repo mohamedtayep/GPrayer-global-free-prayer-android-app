@@ -282,6 +282,9 @@
     <string name="share_tafsir_source">التفسير: الميسر</string>
     <string name="tafsir_pick">التفسير: %1$s</string>
     <string name="translation_download_needed">%1$s — تحميل (%2$d ك.ب)</string>
+    <string name="word_meaning_book">%1$s — %2$s</string>
+    <string name="tafsir_back_to_sections">‹ الأقسام</string>
+    <string name="word_meanings_sub">شرح كلمات الآية من كتب الغريب</string>
     <string name="translation_not_bundled">%1$s مش محمّلة على الجهاز — هتتنزّل في تحديث قادم</string>
     <string name="tajweed_pack_note_title">التجويد</string>
     <string name="tajweed_pack_note">حزمة التجويد عندنا لحفص — في رواية شعبة الصفحة بتظهر من غير تلوين.</string>

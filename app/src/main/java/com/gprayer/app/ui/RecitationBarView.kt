@@ -12,15 +12,17 @@ import android.widget.TextView
 import com.gprayer.app.R
 import com.gprayer.app.core.Fonts
 import com.gprayer.app.core.HifzDigits
+import com.gprayer.app.core.ListeningProgress
 import com.gprayer.app.core.Palette
+import com.gprayer.app.core.Prefs
 import com.gprayer.app.core.QuranMeta
 import com.gprayer.app.core.RecitationController
 import com.gprayer.app.core.RecitationError
 import com.gprayer.app.core.RecitationState
 
 /**
- * The recitation bar: play or pause, the speed, how many times the passage and the ayah
- * repeat, "wait for the gap", and the passage itself from ayah to ayah.
+ * The recitation bar: play or pause, the speed, how much of the surah is played, how many
+ * times the passage and the ayah repeat, "wait for the gap", and where the listener got to.
  *
  * It owns no player. Everything it does goes through [RecitationController], so the bar,
  * the reader and the memorisation screen all hear the same state from one place.
@@ -28,7 +30,8 @@ import com.gprayer.app.core.RecitationState
  * The host screen does two things: put this view under the page, and call [setVerse]
  * whenever the reader moves, so the bar knows which ayah is on screen.
  *
- * SPEC: day 11 - recitation bar inside the reader, ayah to ayah selection.
+ * SPEC: listening tab - the recitation bar, ayah by ayah selection, carry on from where the
+ * listener stopped.
  */
 class RecitationBarView @JvmOverloads constructor(
     context: Context,
@@ -50,24 +53,35 @@ class RecitationBarView @JvmOverloads constructor(
     private var repeatRange = 1
     private var repeatAyah = 1
     private var waitForGap = false
+    private var perAyah = true
+    private var mode = ListeningProgress.Mode.SINGLE
 
     private val playButton = PlayPauseView(context)
     private val nowLabel = label("", 14f, palette.muted)
     private val speedPill = chip(14f)
     private val speedsRow = LinearLayout(context)
-    private val rangeLabel = label("", 17f, palette.text).apply {
-        typeface = Fonts.display(context)
-        textDirection = TEXT_DIRECTION_LTR
-    }
+    private val modeRow = LinearLayout(context)
+    private val singleChip = chip(12.5f)
+    private val toEndChip = chip(12.5f)
+    private val rangeChip = chip(12.5f)
+    private val rangeLabel = label("", 13f, palette.muted).apply { textDirection = TEXT_DIRECTION_LTR }
+    private val editChip = chip(12.5f)
     private val repeatRangeChip = chip(12.5f)
     private val repeatAyahChip = chip(12.5f)
     private val waitChip = chip(12.5f)
+    private val resumeChip = chip(13f)
+    private val progressLabel = label("", 12.5f, palette.muted)
 
     private val listener = object : RecitationController.Listener {
         override fun onState(state: RecitationState) = render(state)
 
         override fun onRangeFinished() {
             playButton.playing = false
+            paintProgress()
+        }
+
+        override fun onAyahFinished(surah: Int, ayah: Int) {
+            paintProgress()
         }
 
         override fun onError(error: RecitationError, surah: Int, ayah: Int) {
@@ -83,6 +97,7 @@ class RecitationBarView @JvmOverloads constructor(
         // play disc sits on the right of the row, not the left.
         layoutDirection = if (isArabic()) LAYOUT_DIRECTION_RTL else LAYOUT_DIRECTION_LTR
         setPadding(0, dp(12f), 0, dp(6f))
+        mode = ListeningProgress.mode(context)
         buildRows()
         paint()
     }
@@ -95,13 +110,25 @@ class RecitationBarView @JvmOverloads constructor(
         render(recitation.state)
     }
 
-    /** The reader tells the bar which ayah the page is on; the passage follows it. */
+    /**
+     * The reader tells the bar which ayah the page is on. What happens to the passage then
+     * depends on the mode: one ayah follows the page, "to the end of the surah" starts where
+     * the page is, and a passage picked by hand is kept as it is until the page leaves it.
+     */
     fun setVerse(surah: Int, ayah: Int) {
         val safeSurah = surah.coerceIn(1, QuranMeta.SURAH_COUNT)
-        if (safeSurah != this.surah || ayah < from || ayah > to) {
+        val total = QuranMeta.ayahCounts[safeSurah - 1]
+        val safeAyah = ayah.coerceIn(1, total)
+        val playing = controller?.state?.let { !it.idle } == true
+        if (safeSurah != this.surah) {
             this.surah = safeSurah
-            from = ayah
-            to = ayah
+            applyMode(safeAyah)
+        } else if (!playing) {
+            when (mode) {
+                ListeningProgress.Mode.SINGLE -> if (safeAyah != from) applyMode(safeAyah)
+                ListeningProgress.Mode.TO_END -> if (safeAyah != from) applyMode(safeAyah)
+                ListeningProgress.Mode.RANGE -> if (safeAyah < from || safeAyah > to) applyMode(safeAyah)
+            }
         }
         controller?.select(this.surah, from, to)
         render(controller?.state ?: RecitationState())
@@ -152,6 +179,34 @@ class RecitationBarView @JvmOverloads constructor(
         }
         addView(speedsRow)
 
+        // How much of the surah plays: one ayah, the rest of the surah, or a passage.
+        modeRow.orientation = HORIZONTAL
+        modeRow.gravity = Gravity.CENTER_VERTICAL
+        modeRow.layoutParams = LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT).apply {
+            topMargin = dp(10f)
+        }
+        singleChip.text = context.getString(R.string.listen_mode_single)
+        toEndChip.text = context.getString(R.string.listen_mode_to_end)
+        rangeChip.text = context.getString(R.string.listen_mode_range)
+        editChip.text = context.getString(R.string.rec_edit)
+        singleChip.setOnClickListener { chooseMode(ListeningProgress.Mode.SINGLE) }
+        toEndChip.setOnClickListener { chooseMode(ListeningProgress.Mode.TO_END) }
+        rangeChip.setOnClickListener { chooseMode(ListeningProgress.Mode.RANGE) }
+        editChip.setOnClickListener { pickRange() }
+        for (pill in arrayOf(singleChip, toEndChip, rangeChip)) {
+            pill.layoutParams = LayoutParams(LayoutParams.WRAP_CONTENT, LayoutParams.WRAP_CONTENT).apply {
+                marginEnd = dp(8f)
+            }
+            modeRow.addView(pill)
+        }
+        rangeLabel.layoutParams = LayoutParams(LayoutParams.WRAP_CONTENT, LayoutParams.WRAP_CONTENT).apply {
+            marginEnd = dp(8f)
+        }
+        modeRow.addView(rangeLabel)
+        editChip.layoutParams = LayoutParams(LayoutParams.WRAP_CONTENT, LayoutParams.WRAP_CONTENT)
+        modeRow.addView(editChip)
+        addView(modeRow)
+
         val toggles = LinearLayout(context).apply {
             orientation = HORIZONTAL
             layoutParams = LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT).apply {
@@ -181,27 +236,17 @@ class RecitationBarView @JvmOverloads constructor(
         }
         addView(toggles)
 
-        val rangeRow = LinearLayout(context).apply {
-            orientation = HORIZONTAL
-            gravity = Gravity.CENTER_VERTICAL
-            layoutParams = LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT).apply {
-                topMargin = dp(12f)
-            }
+        // "Carry on from here": the verse the listener stopped at, offered as one tap.
+        resumeChip.layoutParams = LayoutParams(LayoutParams.WRAP_CONTENT, LayoutParams.WRAP_CONTENT).apply {
+            topMargin = dp(12f)
         }
-        rangeRow.addView(label(context.getString(R.string.rec_range), 14f, palette.muted).apply {
-            layoutParams = LayoutParams(LayoutParams.WRAP_CONTENT, LayoutParams.WRAP_CONTENT).apply {
-                marginEnd = dp(10f)
-            }
-        })
-        rangeRow.addView(rangeLabel)
-        rangeRow.addView(View(context).apply {
-            layoutParams = LayoutParams(0, 1, 1f)
-        })
-        val edit = label(context.getString(R.string.rec_edit), 14f, palette.gold)
-        edit.layoutParams = LayoutParams(LayoutParams.WRAP_CONTENT, LayoutParams.WRAP_CONTENT)
-        edit.setOnClickListener { pickRange() }
-        rangeRow.addView(edit)
-        addView(rangeRow)
+        resumeChip.setOnClickListener { resumeFromStop() }
+        addView(resumeChip)
+
+        progressLabel.layoutParams = LayoutParams(LayoutParams.WRAP_CONTENT, LayoutParams.WRAP_CONTENT).apply {
+            topMargin = dp(8f)
+        }
+        addView(progressLabel)
     }
 
     private fun paint() {
@@ -215,9 +260,47 @@ class RecitationBarView @JvmOverloads constructor(
         style(repeatAyahChip, repeatAyah > 1)
         style(waitChip, waitForGap)
         style(speedPill, true)
+        style(singleChip, mode == ListeningProgress.Mode.SINGLE)
+        style(toEndChip, mode == ListeningProgress.Mode.TO_END)
+        style(rangeChip, mode == ListeningProgress.Mode.RANGE)
+        style(editChip, true)
+        val showRange = mode == ListeningProgress.Mode.RANGE
+        rangeLabel.visibility = if (showRange) View.VISIBLE else View.GONE
+        editChip.visibility = if (showRange) View.VISIBLE else View.GONE
         for (i in 0 until speedsRow.childCount) {
             val option = speedsRow.getChildAt(i) as TextView
             style(option, RecitationController.SPEEDS[i] == speed)
+        }
+        paintResume()
+        paintProgress()
+        invalidate()
+    }
+
+    /** The stop is offered only when there is one, and only for the reciter chosen now. */
+    private fun paintResume() {
+        val stop = ListeningProgress.stop(context)
+        val code = Prefs.quranReciter
+        if (stop == null || stop.code != code) {
+            resumeChip.visibility = View.GONE
+            return
+        }
+        resumeChip.visibility = View.VISIBLE
+        val name = QuranMeta.names[(stop.surah.coerceIn(1, QuranMeta.SURAH_COUNT)) - 1]
+        resumeChip.text = context.getString(
+            R.string.listen_resume_from,
+            name,
+            HifzDigits.of(stop.ayah)
+        )
+        style(resumeChip, true)
+    }
+
+    private fun paintProgress() {
+        val total = QuranMeta.ayahCounts[surah.coerceIn(1, QuranMeta.SURAH_COUNT) - 1]
+        val heard = ListeningProgress.count(context, Prefs.quranReciter, surah)
+        progressLabel.text = if (perAyah) {
+            context.getString(R.string.listen_progress, HifzDigits.of(heard), HifzDigits.of(total))
+        } else {
+            context.getString(R.string.listen_no_timings)
         }
     }
 
@@ -230,6 +313,7 @@ class RecitationBarView @JvmOverloads constructor(
             repeatRange = state.rounds
             repeatAyah = state.ayahPlays
         }
+        perAyah = state.perAyah
         playButton.playing = state.playing
         nowLabel.text = when {
             state.waitingForGap -> context.getString(R.string.rec_waiting)
@@ -237,7 +321,6 @@ class RecitationBarView @JvmOverloads constructor(
             else -> context.getString(R.string.rec_play)
         }
         paint()
-        invalidate()
     }
 
     // ---- actions ----------------------------------------------------------
@@ -251,6 +334,55 @@ class RecitationBarView @JvmOverloads constructor(
             state.idle && state.ayah > 0 && state.surah == surah -> c.resume()
             else -> c.play(surah, from, to)
         }
+    }
+
+    /** Picks how much plays, from the verse the reader is on now. */
+    private fun chooseMode(chosen: ListeningProgress.Mode) {
+        mode = chosen
+        ListeningProgress.setMode(context, chosen)
+        val anchor = controller?.state?.let { if (it.surah == surah && it.ayah > 0) it.ayah else from }
+            ?: from
+        applyMode(anchor)
+        // A mode picked while the sound is running carries on from the verse being played.
+        val state = controller?.state
+        if (state != null && !state.idle) {
+            controller?.play(surah, state.ayah.coerceIn(from, to), to)
+        } else {
+            controller?.select(surah, from, to)
+        }
+        paint()
+    }
+
+    /** Works out the passage for a mode, from the verse on screen. */
+    private fun applyMode(anchorAyah: Int) {
+        val total = QuranMeta.ayahCounts[surah.coerceIn(1, QuranMeta.SURAH_COUNT) - 1]
+        val anchor = anchorAyah.coerceIn(1, total)
+        when (mode) {
+            ListeningProgress.Mode.SINGLE -> {
+                from = anchor
+                to = anchor
+            }
+            ListeningProgress.Mode.TO_END -> {
+                from = anchor
+                to = total
+            }
+            ListeningProgress.Mode.RANGE -> {
+                if (anchor !in from..to) {
+                    from = anchor
+                    to = anchor
+                }
+            }
+        }
+    }
+
+    private fun resumeFromStop() {
+        val stop = ListeningProgress.stop(context) ?: return
+        if (stop.code != Prefs.quranReciter) return
+        val c = controller ?: return
+        surah = stop.surah
+        applyMode(stop.ayah)
+        c.play(surah, from, to)
+        paint()
     }
 
     private fun nextRepeat(current: Int): Int {
@@ -290,6 +422,8 @@ class RecitationBarView @JvmOverloads constructor(
             .setPositiveButton(R.string.rec_apply) { _, _ ->
                 from = start
                 to = end
+                mode = ListeningProgress.Mode.RANGE
+                ListeningProgress.setMode(context, mode)
                 controller?.select(surah, from, to)
                 paint()
             }

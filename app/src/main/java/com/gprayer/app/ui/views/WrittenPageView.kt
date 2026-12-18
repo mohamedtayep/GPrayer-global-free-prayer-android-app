@@ -107,6 +107,9 @@ class WrittenPageView @JvmOverloads constructor(
         number.textSize = 11f
         number.text = Digits.of(page)
         content = build(context, page)
+        // The old page's marks die with the old text; the new page starts unmarked.
+        heardSpans.clear()
+        highlight = null
         // SPANNABLE keeps the builder live, so the verse tint can be added and lifted later
         // without rebuilding the page (setText alone hands the view a frozen SpannedString).
         body.setText(content, TextView.BufferType.SPANNABLE)
@@ -419,6 +422,7 @@ class WrittenPageView @JvmOverloads constructor(
     }
 
     private var highlight: android.text.style.BackgroundColorSpan? = null
+    private val heardSpans = ArrayList<android.text.style.BackgroundColorSpan>()
 
     /**
      * SPEC: a tap must feel like a tap. The verse under the finger is washed with a light tint
@@ -451,6 +455,40 @@ class WrittenPageView @JvmOverloads constructor(
         val text = content ?: return null
         val span = text.getSpans(0, text.length, VerseSpan::class.java).firstOrNull() ?: return null
         return span.surah to span.ayah
+    }
+
+    /** True when this page holds that verse, so the recitation can paint the right page only. */
+    internal fun holdsVerse(surah: Int, ayah: Int): Boolean {
+        val text = (content ?: body.text) as? android.text.Spannable ?: return false
+        return text.getSpans(0, text.length, VerseSpan::class.java).any { it.surah == surah && it.ayah == ayah }
+    }
+
+    /**
+     * SPEC: listening — a verse whose own slice reached its end is marked as heard. The mark is a
+     * quieter wash than the one that follows the sound, so it stays after the recitation moves on.
+     */
+    fun markListened(surah: Int, ayah: Int, color: Int) {
+        val text = (content ?: body.text) as? android.text.Spannable ?: return
+        val target = text.getSpans(0, text.length, VerseSpan::class.java)
+            .firstOrNull { it.surah == surah && it.ayah == ayah } ?: return
+        val start = text.getSpanStart(target)
+        val end = text.getSpanEnd(target)
+        if (start < 0 || end <= start) return
+        val already = text.getSpans(start, end, android.text.style.BackgroundColorSpan::class.java)
+            .firstOrNull { heardSpans.contains(it) }
+        if (already != null) return
+        val span = android.text.style.BackgroundColorSpan(color)
+        text.setSpan(span, start, end, android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+        heardSpans.add(span)
+        body.invalidate()
+    }
+
+    /** Lifts every heard mark from this page. */
+    fun clearListened() {
+        val text = (content ?: body.text) as? android.text.Spannable ?: return
+        for (span in heardSpans) text.removeSpan(span)
+        heardSpans.clear()
+        body.invalidate()
     }
 
     /** The page's own text, for tests that check what was painted on it. */

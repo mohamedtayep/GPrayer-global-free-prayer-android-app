@@ -12,6 +12,7 @@ import com.gprayer.app.R
 import com.gprayer.app.core.Digits
 import com.gprayer.app.core.Fonts
 import com.gprayer.app.core.Palette
+import com.gprayer.app.core.Prefs
 import com.gprayer.app.core.QuranMeta
 import com.gprayer.app.core.TafsirPack
 
@@ -32,12 +33,19 @@ internal class TafsirSheet(
     private val onNote: () -> Unit = {}
 ) {
 
-    private var tab = TAB_TAFSIR
+    private var tab = TAB_MENU
+
+    /** Set once the panel's repaint function exists; the back row is built before it. */
+    private var repaintRef: () -> Unit = {}
 
     companion object {
         const val TAB_TAFSIR = 0
         const val TAB_ASBAB = 1
         const val TAB_TRANSLATION = 2
+        const val TAB_MEANINGS = 3
+
+        /** The panel opens on its own list of sections, the way the reader expects a panel to. */
+        const val TAB_MENU = -1
         const val TAG = "tafsir_sheet"
 
         /** Room left under the text so the last line never hides behind the buttons. */
@@ -138,7 +146,16 @@ internal class TafsirSheet(
         // never mixed into the Arabic tafsir.
         val translationTab = tabLabel(activity.getString(R.string.tafsir_tab_translation)).apply { tag = "tab_translation" }
         tabs.addView(translationTab)
-        panel.addView(tabs)
+        val back = TextView(activity).apply {
+            text = activity.getString(R.string.tafsir_back_to_sections)
+            textSize = 12.5f
+            setTextColor(palette.gold)
+            typeface = Fonts.bold(activity)
+            setPadding(dp(20), dp(2), dp(20), dp(6))
+            isClickable = true
+            setOnClickListener { tab = TAB_MENU; repaintRef() }
+        }
+        panel.addView(back)
 
         val body = ScrollView(activity).apply {
             layoutParams = LinearLayout.LayoutParams(
@@ -150,10 +167,78 @@ internal class TafsirSheet(
         }
         panel.addView(body)
 
-        fun paint() {
+        fun repaint() {
+            repaintRef = { repaint() }
+            if (tab == TAB_MENU) {
+                val menu = LinearLayout(activity).apply {
+                    orientation = LinearLayout.VERTICAL
+                    setPadding(dp(14), dp(6), dp(14), dp(14) + ACTION_ROW_HEIGHT)
+                }
+                fun sectionRow(title: String, subtitle: String, open: () -> Unit) {
+                    val rowView = LinearLayout(activity).apply {
+                        orientation = LinearLayout.HORIZONTAL
+                        gravity = android.view.Gravity.CENTER_VERTICAL
+                        setPadding(dp(12), dp(12), dp(12), dp(12))
+                        isClickable = true
+                        setOnClickListener { open() }
+                    }
+                    val labels = LinearLayout(activity).apply { orientation = LinearLayout.VERTICAL }
+                    labels.addView(TextView(activity).apply {
+                        text = title
+                        textSize = 15.5f
+                        setTextColor(palette.text)
+                        typeface = Fonts.bold(activity)
+                    })
+                    if (subtitle.isNotBlank()) labels.addView(TextView(activity).apply {
+                        text = subtitle
+                        textSize = 11.5f
+                        setTextColor(palette.muted)
+                        Fonts.body(this, activity)
+                    })
+                    rowView.addView(labels, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
+                    rowView.addView(TextView(activity).apply {
+                        text = "‹"
+                        textSize = 20f
+                        setTextColor(palette.gold)
+                    })
+                    menu.addView(rowView)
+                }
+
+                // Only what we actually ship: no greyed "coming soon" rows for things we lack.
+                sectionRow(
+                    activity.getString(R.string.tafsir_tab_tafsir),
+                    com.gprayer.app.core.TafsirSources.current(activity).name
+                ) { tab = TAB_TAFSIR; repaint() }
+                sectionRow(
+                    activity.getString(R.string.sheet_setting_translation),
+                    com.gprayer.app.core.TranslationRepository.current(activity)?.nameAr.orEmpty()
+                ) { tab = TAB_TRANSLATION; repaint() }
+                if (com.gprayer.app.core.TafsirPack.hasAsbab(activity, surah, ayah)) {
+                    sectionRow(activity.getString(R.string.tafsir_tab_asbab), "") { tab = TAB_ASBAB; repaint() }
+                }
+                if (com.gprayer.app.core.WordMeanings.hasAyah(activity, surah, ayah)) {
+                    sectionRow(
+                        com.gprayer.app.core.WordMeanings.title(activity),
+                        activity.getString(R.string.word_meanings_sub)
+                    ) { tab = TAB_MEANINGS; repaint() }
+                }
+                sectionRow(
+                    activity.getString(R.string.sheet_tajweed_switch),
+                    activity.getString(if (Prefs.tajweed) R.string.on else R.string.off)
+                ) {
+                    Prefs.tajweed = !Prefs.tajweed
+                    activity.reloadPage()
+                    repaint()
+                }
+                body.removeAllViews()
+                body.addView(menu)
+                return
+            }
+
             val bodyText = when (tab) {
                 TAB_ASBAB -> TafsirPack.asbab(activity, surah, ayah)
                 TAB_TRANSLATION -> com.gprayer.app.core.TranslationRepository.ayah(activity, surah, ayah)
+                TAB_MEANINGS -> null
                 else -> TafsirPack.tafsir(activity, surah, ayah)
             }
             val column = LinearLayout(activity).apply {
@@ -169,7 +254,7 @@ internal class TafsirSheet(
                     setPadding(0, 0, 0, dp(6))
                 })
             }
-            column.addView(TextView(activity).apply {
+            if (tab != TAB_MEANINGS) column.addView(TextView(activity).apply {
                 text = bodyText ?: activity.getString(R.string.tafsir_empty)
                 textSize = if (tab == TAB_TRANSLATION) 14f else 15f
                 setLineSpacing(dp(4).toFloat(), if (tab == TAB_TRANSLATION) 1.6f else 1.95f)
@@ -217,6 +302,51 @@ internal class TafsirSheet(
                     })
                 }
             }
+            // SPEC: word meanings are their own section of this panel — not a tappable word,
+            // so the verse's own touch stays untouched.
+            if (tab == TAB_MEANINGS) {
+                val meanings = com.gprayer.app.core.WordMeanings.forAyah(activity, surah, ayah)
+                if (meanings.isNotEmpty()) {
+                    column.addView(TextView(activity).apply {
+                        text = com.gprayer.app.core.WordMeanings.title(activity)
+                        textSize = 13f
+                        setTextColor(palette.gold)
+                        typeface = Fonts.bold(activity)
+                        setPadding(0, dp(16), 0, dp(6))
+                    })
+                    for (meaning in meanings) {
+                        if (meaning.bookTitle.isNotBlank()) {
+                            column.addView(TextView(activity).apply {
+                                text = if (meaning.author.isNotBlank()) {
+                                    activity.getString(R.string.word_meaning_book, meaning.bookTitle, meaning.author)
+                                } else meaning.bookTitle
+                                textSize = 11.5f
+                                setTextColor(palette.muted)
+                                setPadding(0, dp(8), 0, dp(2))
+                                Fonts.body(this, activity)
+                            })
+                        }
+                        column.addView(TextView(activity).apply {
+                            text = meaning.text
+                            textSize = 14f
+                            setLineSpacing(dp(4).toFloat(), 1.85f)
+                            setTextColor(palette.text)
+                            Fonts.body(this, activity)
+                        })
+                    }
+                    val notice = com.gprayer.app.core.WordMeanings.notice(activity)
+                    if (notice.isNotBlank()) {
+                        column.addView(TextView(activity).apply {
+                            text = notice
+                            textSize = 11f
+                            setTextColor(palette.muted)
+                            setPadding(0, dp(8), 0, 0)
+                            Fonts.body(this, activity)
+                        })
+                    }
+                }
+            }
+
             if (tab == TAB_TRANSLATION) {
                 column.addView(TextView(activity).apply {
                     text = com.gprayer.app.core.TranslationRepository.credit(activity)
@@ -232,9 +362,9 @@ internal class TafsirSheet(
             body.addView(column)
             paintTabs(tafsirTab, asbabTab, translationTab, tab)
         }
-        tafsirTab.setOnClickListener { this.tab = TAB_TAFSIR; paint() }
-        asbabTab?.setOnClickListener { this.tab = TAB_ASBAB; paint() }
-        translationTab.setOnClickListener { this.tab = TAB_TRANSLATION; paint() }
+        tafsirTab.setOnClickListener { this.tab = TAB_TAFSIR; repaint() }
+        asbabTab?.setOnClickListener { this.tab = TAB_ASBAB; repaint() }
+        translationTab.setOnClickListener { this.tab = TAB_TRANSLATION; repaint() }
 
         val actions = LinearLayout(activity).apply {
             orientation = LinearLayout.HORIZONTAL
@@ -250,7 +380,7 @@ internal class TafsirSheet(
         actions.addView(action(activity.getString(R.string.close)) { close() })
         panel.addView(actions)
 
-        paint()
+        repaint()
 
         val overlay = FrameLayout(activity).apply {
             layoutParams = FrameLayout.LayoutParams(

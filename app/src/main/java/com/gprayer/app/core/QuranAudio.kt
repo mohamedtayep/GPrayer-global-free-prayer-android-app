@@ -3,6 +3,7 @@ package com.gprayer.app.core
 import android.content.Context
 import org.json.JSONObject
 import java.io.File
+import java.io.FileInputStream
 import java.io.FileOutputStream
 import java.net.HttpURLConnection
 import java.net.URL
@@ -33,6 +34,9 @@ object QuranAudio {
 
     /** The default reciter, kept when the reader has not picked one. */
     const val DEFAULT = "mishary-alafasy"
+
+    /** Below this a file cannot hold even a short verse, so it is not a finished download. */
+    private const val MIN_FILE_BYTES = 8L * 1024L
 
     fun reciters(context: Context): List<Reciter> = loaded ?: parse(context).also { loaded = it }
 
@@ -109,14 +113,57 @@ object QuranAudio {
     fun surahFile(context: Context, code: String, surah: Int): File =
         File(dir(context, code), String.format(java.util.Locale.ROOT, "%03d.mp3", surah))
 
+    /**
+     * SPEC: a surah counts as downloaded only when the whole file landed and it is an MP3.
+     * A half-written or cut-off file is a download that failed, never a file to play.
+     */
     fun isDownloaded(context: Context, code: String, surah: Int): Boolean =
-        surahFile(context, code, surah).let { it.exists() && it.length() > 4096 }
+        isComplete(context, code, surah)
+
+    /** True when the file is on the device, long enough to be a recitation, and an MP3. */
+    fun isComplete(context: Context, code: String, surah: Int): Boolean {
+        val file = surahFile(context, code, surah)
+        if (!file.exists() || file.length() < MIN_FILE_BYTES) return false
+        val head = ByteArray(3)
+        return try {
+            FileInputStream(file).use { it.read(head) }
+            looksLikeMp3(head)
+        } catch (e: Exception) {
+            false
+        }
+    }
+
+    /** An ID3 tag or an MPEG frame sync: the two ways an mp3 file starts. */
+    fun looksLikeMp3(head: ByteArray): Boolean {
+        if (head.size >= 3 &&
+            head[0] == 'I'.code.toByte() &&
+            head[1] == 'D'.code.toByte() &&
+            head[2] == '3'.code.toByte()
+        ) return true
+        if (head.size >= 2) {
+            val first = head[0].toInt() and 0xFF
+            val second = head[1].toInt() and 0xFF
+            if (first == 0xFF && (second and 0xE0) == 0xE0) return true
+        }
+        return false
+    }
+
+    /** Surahs the reciter offers that are not on the device in a playable state. */
+    fun missingOrBroken(context: Context, code: String): List<Int> {
+        val out = ArrayList<Int>()
+        for (surah in 1..114) {
+            if (!isAvailable(context, code, surah)) continue
+            if (!isComplete(context, code, surah)) out.add(surah)
+        }
+        return out
+    }
 
     fun sizeBytes(context: Context, code: String, surah: Int): Long =
         surahFile(context, code, surah).takeIf { it.exists() }?.length() ?: 0L
 
     fun delete(context: Context, code: String, surah: Int) {
         surahFile(context, code, surah).delete()
+        File(dir(context, code), String.format(java.util.Locale.ROOT, "%03d.mp3.part", surah)).delete()
     }
 
     fun deleteAll(context: Context, code: String) {
@@ -154,13 +201,25 @@ object QuranAudio {
                     output.flush()
                 }
             }
-            if (temp.length() <= 4096) {
+            // SPEC: the length the server promised is the length the file must have, and the
+            // file must still be an MP3. Anything else is deleted instead of kept.
+            val promised = connection.contentLengthLong
+            if (promised > 0 && temp.length() != promised) {
                 temp.delete()
-                false
-            } else {
-                if (target.exists()) target.delete()
-                temp.renameTo(target)
+                return false
             }
+            if (temp.length() < MIN_FILE_BYTES) {
+                temp.delete()
+                return false
+            }
+            val head = ByteArray(3)
+            FileInputStream(temp).use { it.read(head) }
+            if (!looksLikeMp3(head)) {
+                temp.delete()
+                return false
+            }
+            if (target.exists()) target.delete()
+            temp.renameTo(target)
         } catch (e: Exception) {
             temp.delete()
             false

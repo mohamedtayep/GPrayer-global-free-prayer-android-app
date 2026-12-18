@@ -24,7 +24,13 @@ data class RecitationState(
     /** 1-based play of the current ayah. */
     val ayahPlay: Int = 1,
     val ayahPlays: Int = 1,
-    val speed: Float = 1f
+    val speed: Float = 1f,
+    /**
+     * True when the recitation follows the recording verse by verse. False when this reciter's
+     * surah has no usable cut: the recording then plays whole, and nothing is highlighted
+     * verse by verse, because a wrong highlight is worse than none.
+     */
+    val perAyah: Boolean = true
 ) {
     val idle: Boolean get() = !playing && !waitingForGap
 }
@@ -36,11 +42,13 @@ enum class RecitationError { NOT_DOWNLOADED, PLAYBACK_FAILED }
  *
  * Everything the reader and the memorisation screen need is here: a range of ayahs, how
  * many times each ayah repeats, how many times the range repeats, a pause after every ayah
- * that waits for the listener ("wait for the gap"), and the speed. Playback is from files
- * already on the device ([QuranAudio.file]); nothing is streamed, so the whole feature works
- * with the radio off.
+ * that waits for the listener ("wait for the gap"), the speed, and jumping to a verse
+ * without losing the passage.
  *
- * SPEC: day 11 - recitation player, offline, one ayah at a time.
+ * Playback is from files already on the device ([QuranAudio.surahFile]); nothing is streamed,
+ * so the whole feature works with the radio off.
+ *
+ * SPEC: listening tab - recitation player, offline, ayah by ayah.
  */
 interface RecitationController {
 
@@ -56,6 +64,12 @@ interface RecitationController {
 
     /** Plays [fromAyah]..[toAyah] of [surah]. Both ends are included. */
     fun play(surah: Int, fromAyah: Int, toAyah: Int = fromAyah)
+
+    /**
+     * Moves to [ayah] and carries on from there, keeping the passage: while playing this
+     * restarts the sound at that verse; while stopped it only moves the selection.
+     */
+    fun jumpTo(ayah: Int)
 
     fun pause()
     fun resume()
@@ -118,6 +132,12 @@ class RecitationSequence {
         play = 1
     }
 
+    /** Moves to [ayah] inside the current passage, first play of it, same round. */
+    fun seek(ayah: Int) {
+        this.ayah = ayah.coerceIn(fromAyah, toAyah)
+        play = 1
+    }
+
     /**
      * Moves to the next play: the same ayah again, the next ayah, the first ayah of the next
      * round, or nothing. Returns false when the range has played as many times as asked.
@@ -145,9 +165,12 @@ class RecitationSequence {
 }
 
 /**
- * MediaPlayer over the ayah files on the device. One file at a time: while ayah N plays,
- * ayah N is the one the reader highlights, which is the whole reason the files are kept
- * one per ayah.
+ * MediaPlayer over the surah files on the device, cut into verses by [AyahTimeline].
+ *
+ * One file per surah, one verse at a time: while verse N plays, verse N is the one the reader
+ * highlights, and the next verse starts exactly where this one ends. Each finished verse is
+ * written to [ListeningProgress], and the verse being played is the one "carry on from here"
+ * offers later.
  */
 internal class MediaPlayerRecitationController(private val context: Context) : RecitationController {
 
@@ -166,6 +189,10 @@ internal class MediaPlayerRecitationController(private val context: Context) : R
     private var playing = false
     private var from = 0
     private var to = 0
+    private var perAyah = true
+    private var segment: AyahTimeline.Segment? = null
+    private var savedSurah = 0
+    private var savedAyah = 0
 
     override var state: RecitationState = RecitationState()
         private set
@@ -181,6 +208,28 @@ internal class MediaPlayerRecitationController(private val context: Context) : R
         startCurrent()
     }
 
+    override fun jumpTo(ayah: Int) {
+        if (surah == 0) return
+        val total = QuranMeta.ayahCounts[surah.coerceIn(1, QuranMeta.SURAH_COUNT) - 1]
+        val target = ayah.coerceIn(1, total)
+        if (!playing && !waitingForGap) {
+            from = minOf(from.coerceAtLeast(1), target)
+            to = maxOf(to, target)
+            sequence.start(from, to, repeatRange, repeatAyah)
+            sequence.seek(target)
+            publish()
+            return
+        }
+        if (target !in from..to) {
+            from = minOf(from, target)
+            to = maxOf(to, target)
+        }
+        sequence.start(from, to, repeatRange, repeatAyah)
+        sequence.seek(target)
+        waitingForGap = false
+        startCurrent()
+    }
+
     override fun select(surah: Int, fromAyah: Int, toAyah: Int) {
         if (playing || waitingForGap) return
         val safeSurah = surah.coerceIn(1, QuranMeta.SURAH_COUNT)
@@ -189,10 +238,13 @@ internal class MediaPlayerRecitationController(private val context: Context) : R
         from = fromAyah.coerceIn(1, total)
         to = toAyah.coerceIn(from, total)
         sequence.start(from, to, repeatRange, repeatAyah)
+        segment = AyahTimeline.segment(context, Prefs.quranReciter, safeSurah, from)
+        perAyah = segment != null
         publish()
     }
 
     override fun pause() {
+        stopSegmentClock()
         player?.let { if (it.isPlaying) it.pause() }
         playing = false
         publish()
@@ -204,10 +256,15 @@ internal class MediaPlayerRecitationController(private val context: Context) : R
             if (sequence.next()) startCurrent() else finishRange()
             return
         }
-        val p = player ?: run { if (from > 0) startCurrent(); return }
+        val p = player
+        if (p == null) {
+            if (surah > 0 && sequence.ayah > 0) startCurrent()
+            return
+        }
         try {
             p.start()
             playing = true
+            scheduleSegmentEnd()
         } catch (e: IllegalStateException) {
             playing = false
         }
@@ -224,6 +281,8 @@ internal class MediaPlayerRecitationController(private val context: Context) : R
     override fun setSpeed(speed: Float) {
         this.speed = speed.coerceIn(0.5f, 2f)
         player?.let { applySpeed(it) }
+        // The clock runs on wall time, so a speed change moves the end of the verse with it.
+        if (playing) scheduleSegmentEnd()
         publish()
     }
 
@@ -255,25 +314,26 @@ internal class MediaPlayerRecitationController(private val context: Context) : R
     private fun startCurrent() {
         release()
         val ayah = sequence.ayah
-        // SPEC: recitation is one file per surah; the ayah is a slice of it, taken from the
-        // timings pack. Row 0 of the pack is the basmala and is never a verse.
-        if (!QuranAudio.isDownloaded(context, Prefs.quranReciter, surah)) {
+        val code = Prefs.quranReciter
+        // SPEC: nothing is streamed. A surah that is not on the device is an error the bar
+        // explains, never a silent fall back to the network.
+        if (!QuranAudio.isDownloaded(context, code, surah)) {
             playing = false
+            perAyah = false
+            segment = null
             publish()
             notify { it.onError(RecitationError.NOT_DOWNLOADED, surah, ayah) }
             return
         }
-        val file = QuranAudio.surahFile(context, Prefs.quranReciter, surah)
-        val segment = AyahTimings.segment(context, Prefs.quranReciter, surah, ayah)
+        val file = QuranAudio.surahFile(context, code, surah)
+        val cut = AyahTimeline.segment(context, code, surah, ayah)
+        segment = cut
+        perAyah = cut != null
         try {
             val mp = MediaPlayer()
             mp.setDataSource(file.absolutePath)
             mp.prepare()
             applySpeed(mp)
-            if (segment != null) {
-                mp.seekTo(segment.startMs.toInt())
-                scheduleSegmentEnd(segment)
-            }
             mp.setOnCompletionListener { onAyahComplete() }
             mp.setOnErrorListener { _, _, _ ->
                 playing = false
@@ -282,8 +342,15 @@ internal class MediaPlayerRecitationController(private val context: Context) : R
                 true
             }
             player = mp
+            if (cut != null) {
+                // The verse starts where its slice starts, and the end of the slice is the
+                // end of the verse: the clock is set once the seek has landed.
+                mp.setOnSeekCompleteListener { scheduleSegmentEnd() }
+                mp.seekTo(cut.startMs.toInt())
+            }
             mp.start()
             playing = true
+            if (cut == null) stopSegmentClock()
             publish()
         } catch (e: Exception) {
             player = null
@@ -293,10 +360,17 @@ internal class MediaPlayerRecitationController(private val context: Context) : R
         }
     }
 
-    /** Stops the slice at the verse's end, so the next ayah starts where this one ends. */
-    private fun scheduleSegmentEnd(segment: AyahTimings.Segment) {
-        segmentEnd?.let { handler.removeCallbacks(it) }
-        val length = (segment.endMs - segment.startMs).coerceAtLeast(200L)
+    /** Stops the slice at the verse's end, so the next verse starts where this one ends. */
+    private fun scheduleSegmentEnd() {
+        stopSegmentClock()
+        val cut = segment ?: return
+        val p = player ?: return
+        val position = try {
+            p.currentPosition.toLong()
+        } catch (e: IllegalStateException) {
+            cut.startMs
+        }
+        val remaining = (cut.endMs - position).coerceAtLeast(60L)
         val runnable = Runnable {
             if (playing) {
                 playing = false
@@ -304,7 +378,12 @@ internal class MediaPlayerRecitationController(private val context: Context) : R
             }
         }
         segmentEnd = runnable
-        handler.postDelayed(runnable, (length / speed).toLong())
+        handler.postDelayed(runnable, (remaining / speed).toLong())
+    }
+
+    private fun stopSegmentClock() {
+        segmentEnd?.let { handler.removeCallbacks(it) }
+        segmentEnd = null
     }
 
     private fun applySpeed(mp: MediaPlayer) {
@@ -316,8 +395,11 @@ internal class MediaPlayerRecitationController(private val context: Context) : R
     }
 
     private fun onAyahComplete() {
+        stopSegmentClock()
         val finished = sequence.ayah
         playing = false
+        // A verse counts as heard only when its own slice reached its end.
+        if (surah > 0) ListeningProgress.mark(context, Prefs.quranReciter, surah, finished)
         notify { it.onAyahFinished(surah, finished) }
         if (waitForGap) {
             waitingForGap = true
@@ -336,13 +418,14 @@ internal class MediaPlayerRecitationController(private val context: Context) : R
     }
 
     private fun release() {
-        segmentEnd?.let { handler.removeCallbacks(it) }
-        segmentEnd = null
+        stopSegmentClock()
+        segment = null
         val p = player ?: return
         player = null
         try {
             p.setOnCompletionListener(null)
             p.setOnErrorListener(null)
+            p.setOnSeekCompleteListener(null)
             if (p.isPlaying) p.stop()
             p.reset()
             p.release()
@@ -363,9 +446,19 @@ internal class MediaPlayerRecitationController(private val context: Context) : R
             rounds = sequence.rounds,
             ayahPlay = sequence.play,
             ayahPlays = sequence.ayahPlays,
-            speed = speed
+            speed = speed,
+            perAyah = perAyah
         )
         state = next
+        // SPEC: "carry on from here" is the verse that was actually being played, so it is
+        // written only while the recitation is running, never by moving the reader around.
+        if ((playing || waitingForGap) && surah > 0 && sequence.ayah > 0) {
+            if (surah != savedSurah || sequence.ayah != savedAyah) {
+                savedSurah = surah
+                savedAyah = sequence.ayah
+                ListeningProgress.setStop(context, Prefs.quranReciter, surah, sequence.ayah)
+            }
+        }
         notify { it.onState(next) }
     }
 
