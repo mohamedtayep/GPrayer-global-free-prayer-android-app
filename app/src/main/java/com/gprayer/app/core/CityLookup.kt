@@ -127,7 +127,15 @@ object CityLookup {
         if (list.isEmpty()) return null
         val lat = list.sumOf { it.lat } / list.size
         val lon = list.sumOf { it.lon } / list.size
-        return nearestHit(context, lat, lon, cc)
+        // SPEC: a country's default must be a place a reader recognises, not whichever hamlet
+        // happens to sit on the centroid. Governorate names repeat on their provincial capital
+        // («القاهرة · القاهرة»), so those are preferred when the table carries them.
+        val provinces = list.mapNotNull { it.gov.takeIf { g -> g.isNotBlank() } }.toSet()
+        val candidates = if (provinces.isEmpty()) list else list.filter { it.gov in provinces && it.ar in provinces }
+        val pool = candidates.ifEmpty { list }
+        val best = pool.minByOrNull { haversineSq(it.lat, it.lon, lat, lon) } ?: return null
+        return Hit(best.ar.ifBlank { best.en }, best.en, best.lat, best.lon, best.cc, best.gov,
+            Math.sqrt(haversineSq(best.lat, best.lon, lat, lon)) * 6371.0)
     }
 
     /** The country of the nearest city to a point, which is how the method follows the place. */

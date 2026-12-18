@@ -76,4 +76,45 @@ class ScreenShotsTest {
     @Test
     fun settingsScreen() = shoot(com.gprayer.app.ui.SettingsActivity::class.java, "settings")
 
+    @Test
+    fun onboardingScreen() = shoot(com.gprayer.app.ui.OnboardingActivity::class.java, "onboarding")
+
+    /** The first-run fallback: the picker as it opens, before anything is typed. */
+    @Test
+    fun cityPickerEmpty() = shootPicker("", "citypicker")
+
+    /** The same screen with a city typed, showing «المنصورة · الدقهلية». */
+    @Test
+    fun cityPickerTyped() = shootPicker("المنصورة", "citypicker-typed")
+
+    private fun shootPicker(query: String, name: String) {
+        val context = ApplicationProvider.getApplicationContext<Context>()
+        Prefs.init(context)
+        val controller = Robolectric.buildActivity(com.gprayer.app.ui.CityPickerActivity::class.java).setup()
+        shadowOf(Looper.getMainLooper()).idle()
+        val root: View = controller.get().window.decorView
+        if (query.isNotEmpty()) {
+            val input = findEditText(root)
+            requireNotNull(input) { "no search field on the picker" }
+            input.setText(query)
+            shadowOf(Looper.getMainLooper()).idle()
+        }
+        root.measure(
+            View.MeasureSpec.makeMeasureSpec(1080, View.MeasureSpec.EXACTLY),
+            View.MeasureSpec.makeMeasureSpec(1900, View.MeasureSpec.EXACTLY)
+        )
+        root.layout(0, 0, 1080, 1900)
+        val bitmap = Bitmap.createBitmap(1080, 1900, Bitmap.Config.ARGB_8888)
+        root.draw(Canvas(bitmap))
+        FileOutputStream("/tmp/shot-$name.png").use { bitmap.compress(Bitmap.CompressFormat.PNG, 100, it) }
+    }
+
+    private fun findEditText(view: View): android.widget.EditText? {
+        if (view is android.widget.EditText) return view
+        if (view is android.view.ViewGroup) {
+            for (i in 0 until view.childCount) findEditText(view.getChildAt(i))?.let { return it }
+        }
+        return null
+    }
+
 }

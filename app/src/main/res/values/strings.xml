@@ -496,6 +496,8 @@
     <string name="pick_city_title">اختار مدينتك</string>
     <string name="pick_city_sub">من غير إذن الموقع، اكتب اسم مدينتك أو بلدك — ولو مكتبتش حاجة، المدينة المقترحة جاهزة بضغطة.</string>
     <string name="pick_city_hint">المدينة أو الدولة</string>
+    <string name="pick_city_label">اكتب المدينة أو الدولة</string>
+    <string name="pick_city_typed">بتدوّر على: %1$s</string>
     <string name="pick_city_examples">مثال: المنصورة · القاهرة · السعودية · مكة</string>
     <string name="pick_city_suggested">المقترح</string>
     <string name="pick_city_country_default">أقرب مدينة لمركز الدولة</string>

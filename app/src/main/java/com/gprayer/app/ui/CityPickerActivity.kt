@@ -31,6 +31,7 @@ class CityPickerActivity : BaseActivity() {
     private lateinit var palette: Palette
     private lateinit var results: LinearLayout
     private lateinit var hint: TextView
+    private lateinit var typed: TextView
     private var countries: List<Pair<String, String>> = emptyList()
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -62,15 +63,36 @@ class CityPickerActivity : BaseActivity() {
         Fonts.body(sub, this)
         root.addView(sub)
 
+        val label = TextView(this).apply {
+            text = getString(R.string.pick_city_label)
+            textSize = 12.5f
+            setTextColor(palette.muted)
+            setPadding(0, (10 * density).toInt(), 0, (2 * density).toInt())
+        }
+        Fonts.body(label, this)
+        root.addView(label)
+
         val input = EditText(this).apply {
             hint = getString(R.string.pick_city_hint)
             textSize = 15f
             setSingleLine(true)
             setTextColor(palette.text)
             setHintTextColor(palette.muted)
+            inputType = android.text.InputType.TYPE_CLASS_TEXT
+            imeOptions = android.view.inputmethod.EditorInfo.IME_ACTION_SEARCH
         }
-        Fonts.body(input, this)
         root.addView(input)
+
+        // The typed query is echoed here as well: whatever the input field does with a long
+        // Arabic name, the reader can always see what the search is looking for.
+        typed = TextView(this).apply {
+            textSize = 14f
+            setTextColor(palette.gold)
+            setPadding(0, (8 * density).toInt(), 0, 0)
+            visibility = View.GONE
+        }
+        Fonts.body(typed, this)
+        root.addView(typed)
 
         hint = TextView(this).apply {
             text = getString(R.string.pick_city_examples)
@@ -93,6 +115,7 @@ class CityPickerActivity : BaseActivity() {
 
         countries = countryList()
 
+        show("")
         input.addTextChangedListener(object : TextWatcher {
             override fun beforeTextChanged(s: CharSequence?, a: Int, b: Int, c: Int) {}
             override fun onTextChanged(s: CharSequence?, a: Int, b: Int, c: Int) {}
@@ -117,6 +140,12 @@ class CityPickerActivity : BaseActivity() {
     private fun show(query: String) {
         results.removeAllViews()
         val q = query.trim()
+        if (q.isEmpty()) {
+            typed.visibility = View.GONE
+        } else {
+            typed.text = getString(R.string.pick_city_typed, q)
+            typed.visibility = View.VISIBLE
+        }
         if (q.length < 2) {
             hint.visibility = View.VISIBLE
             // Nothing typed yet: offer the country of the current default so there is always
@@ -136,7 +165,12 @@ class CityPickerActivity : BaseActivity() {
             }
         }
 
-        val hits = CityLookup.search(this, q, 30)
+        // SPEC: the reader's own country comes first, so «المنصورة» gives الدقهلية at the top
+        // instead of a same-named town on another continent.
+        val home = Prefs.countryCodeOrDefault()
+        val hits = CityLookup.search(this, q, 60)
+            .sortedByDescending { if (it.country == home) 1 else 0 }
+            .take(30)
         if (hits.isNotEmpty()) {
             addHeader(getString(R.string.pick_city_results))
             for (hit in hits) addRow(hit.name, hit.gov.ifBlank { hit.country }, hit.lat, hit.lon, hit.country)
