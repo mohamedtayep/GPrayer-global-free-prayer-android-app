@@ -25,6 +25,11 @@ class MawaqitiApp : Application() {
             // is up, and only when the plan actually changed. See MainActivity.refreshAlarmsLater.
             runQuietly { WidgetScheduler.ensureTick(this) }
             runQuietly { com.gprayer.app.core.WordMeanings.warm(this) }
+            // SPEC: the reader's own tables are read here, behind the first screen, so opening a
+            // surah never pays for a parse that could have happened while the reader was typing.
+            runQuietly { com.gprayer.app.core.QuranDisplay.warm(this) }
+            runQuietly { com.gprayer.app.core.TajweedPack.forContext(this) }
+            runQuietly { com.gprayer.app.core.TranslationRepository.index(this) }
         }.apply { isDaemon = true }.start()
     }
 

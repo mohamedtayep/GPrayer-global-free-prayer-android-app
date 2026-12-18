@@ -1075,6 +1075,9 @@ class QuranReaderActivity : BaseActivity() {
                 if (info.bundled) {
                     com.gprayer.app.core.TranslationRepository.select(this, info.code)
                     Prefs.translationOn = true
+                    // SPEC: a reader who picks the language they already read the app in wants
+                    // the page in it too, not a translation hidden under the Arabic.
+                    Prefs.translationPrimary = info.code == com.gprayer.app.core.LocaleHelper.tag()
                     reloadPage()
                     if (isSheetOpen()) rebuildSheet()
                 } else {
@@ -1084,6 +1087,15 @@ class QuranReaderActivity : BaseActivity() {
                         android.widget.Toast.LENGTH_LONG
                     ).show()
                 }
+            }
+            .setPositiveButton(
+                if (Prefs.translationPrimary) R.string.translation_show_arabic
+                else R.string.translation_show_primary
+            ) { _, _ ->
+                Prefs.translationPrimary = !Prefs.translationPrimary
+                Prefs.translationOn = Prefs.translationOn || Prefs.translationPrimary
+                reloadPage()
+                if (isSheetOpen()) rebuildSheet()
             }
             .setNeutralButton(R.string.close) { _, _ ->
                 // Closing the list is not a choice: the translation stays as it was.

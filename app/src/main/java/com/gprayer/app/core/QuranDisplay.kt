@@ -22,6 +22,18 @@ object QuranDisplay {
     private fun assetFor(riwaya: String): String =
         if (riwaya == "shubah") "content/quran_shubah" else "content/quran_uthmani"
 
+    /**
+     * Reads the whole text once, off the main thread, so the first surah opened is instant.
+     * The call is idempotent: the same cache serves every later reader.
+     */
+    fun warm(context: Context) {
+        try {
+            load(context)
+        } catch (e: Exception) {
+            // A missing asset only means the first read pays later; nothing is broken here.
+        }
+    }
+
     private fun load(context: Context): Array<Array<String>> {
         val riwaya = Prefs.quranRiwaya
         if (cache != null && cacheRiwaya == riwaya) return cache!!

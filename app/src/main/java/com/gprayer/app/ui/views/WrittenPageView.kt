@@ -303,8 +303,16 @@ class WrittenPageView @JvmOverloads constructor(
                 }
             }
             val paragraph = out.length
+            // SPEC: a reader whose language is not Arabic can read the page itself in their own
+            // translation, verse by verse, with the verse numbers where they were.
+            val translated = Prefs.translationPrimary && Prefs.translationOn
             for (n in from..to) {
-                val text = QuranDisplay.stripBasmala(context, s, n, verses[n - 1])
+                val arabic = QuranDisplay.stripBasmala(context, s, n, verses[n - 1])
+                val text = if (translated) {
+                    com.gprayer.app.core.TranslationRepository.ayah(context, s, n).ifBlank { arabic }
+                } else {
+                    arabic
+                }
                 val verseStart = out.length
                 out.append(text)
                 // The mark belongs to the verse's last word: the word joiner keeps a line
@@ -323,7 +331,8 @@ class WrittenPageView @JvmOverloads constructor(
                 // SPEC: tajweed — the colour goes on the documented focus range only, over the
                 // verse's own text. It is added after the verse span because that span paints
                 // the verse in the page's ink and would otherwise cover the rule colour.
-                if (Prefs.tajweed) colorTajweed(context, out, s, n, text, verseStart)
+                // The rules are colours on Arabic letters; a translation has none to colour.
+                if (Prefs.tajweed && !translated) colorTajweed(context, out, s, n, text, verseStart)
                 out.append(" ")
             }
             out.setSpan(

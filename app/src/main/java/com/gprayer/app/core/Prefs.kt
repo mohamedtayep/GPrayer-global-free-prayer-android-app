@@ -321,6 +321,11 @@ object Prefs {
         get() = p().getInt("wird_reminder_hour", 20)
         set(value) = p().edit().putInt("wird_reminder_hour", value.coerceIn(0, 23)).apply()
 
+    /** True when the page itself reads in the chosen translation instead of the Arabic. */
+    var translationPrimary: Boolean
+        get() = p().getBoolean("translation_primary", false)
+        set(value) = p().edit().putBoolean("translation_primary", value).apply()
+
     /** How far the first run got, so closing the app mid-way resumes at the same step. */
     var onboardingStep: Int
         get() = p().getInt("onboarding_step", 0)
