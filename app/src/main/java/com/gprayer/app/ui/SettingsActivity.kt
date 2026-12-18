@@ -71,11 +71,9 @@ class SettingsActivity : BaseActivity() {
         applyPaletteToStatusBar()
         container = findViewById(R.id.settingsContainer)
 
-        findViewById<ImageButton>(R.id.btnBack).apply {
-            setColorFilter(palette.text)
-            setOnClickListener { finish() }
-        }
+        // SPEC: design v19 screen 06 — this is a tab destination, so it carries no back arrow.
         Fonts.headline(findViewById(R.id.screenTitle), this)
+        findViewById<com.gprayer.app.ui.views.BottomTabsView>(R.id.bottomTabs)?.show(BottomNav.SETTINGS)
         build()
     }
 
@@ -607,11 +605,10 @@ class SettingsActivity : BaseActivity() {
         val tv = TextView(this)
         tv.text = getString(titleRes)
         tv.textSize = 12.5f
-        tv.letterSpacing = 0.08f
         tv.setTextColor(palette.gold)
         Fonts.body(tv, this, isBold = true)
         val lp = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)
-        lp.topMargin = dp(24f)
+        lp.topMargin = dp(20f)
         lp.bottomMargin = dp(6f)
         lp.marginStart = dp(4f)
         container.addView(tv, lp)
@@ -621,11 +618,12 @@ class SettingsActivity : BaseActivity() {
         val row = LinearLayout(this)
         row.orientation = LinearLayout.HORIZONTAL
         row.gravity = Gravity.CENTER_VERTICAL
-        row.setPadding(dp(10f), dp(14f), dp(10f), dp(14f))
+        // SPEC: design v19 screen 06 — rows are flat lines with a 1dp rule, never cards.
+        row.minimumHeight = dp(46f)
+        row.setPadding(dp(2f), dp(12f), dp(2f), dp(12f))
         row.isClickable = true
-        row.background = ContextCompat.getDrawable(this, R.drawable.btn_ghost_bg)
+        row.background = ContextCompat.getDrawable(this, R.drawable.row_bottom_border)
         val lp = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)
-        lp.topMargin = dp(4f)
         container.addView(row, lp)
         return row
     }

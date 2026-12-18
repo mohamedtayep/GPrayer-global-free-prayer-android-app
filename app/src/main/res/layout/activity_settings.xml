@@ -15,24 +15,14 @@
         android:paddingTop="14dp"
         android:paddingBottom="8dp">
 
-        <ImageButton
-            android:id="@+id/btnBack"
-            android:layout_width="44dp"
-            android:layout_height="44dp"
-            android:padding="10dp"
-            android:src="@drawable/ic_arrow_back"
-            android:background="?attr/selectableItemBackgroundBorderless"
-            android:contentDescription="@string/settings_title" />
-
         <TextView
             android:id="@+id/screenTitle"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginStart="4dp"
             style="@style/MwText.Display"
             android:textSize="24sp"
             android:textColor="?attr/mwText"
-            android:text="@string/settings_title" />
+            android:text="@string/nav_settings" />
     </LinearLayout>
 
     <ScrollView
@@ -51,4 +41,14 @@
             android:paddingEnd="20dp"
             android:paddingBottom="56dp" />
     </ScrollView>
+
+    <View
+        android:layout_width="match_parent"
+        android:layout_height="1dp"
+        android:background="?attr/mwDivider" />
+
+    <com.gprayer.app.ui.views.BottomTabsView
+        android:id="@+id/bottomTabs"
+        android:layout_width="match_parent"
+        android:layout_height="64dp" />
 </LinearLayout>
