@@ -107,7 +107,9 @@ class WrittenPageView @JvmOverloads constructor(
         number.textSize = 11f
         number.text = Digits.of(page)
         content = build(context, page)
-        body.text = content
+        // SPANNABLE keeps the builder live, so the verse tint can be added and lifted later
+        // without rebuilding the page (setText alone hands the view a frozen SpannedString).
+        body.setText(content, TextView.BufferType.SPANNABLE)
         lastFitWidth = 0
         lastFitHeight = 0
         fit()
@@ -415,6 +417,37 @@ class WrittenPageView @JvmOverloads constructor(
         // reaches the pager or the list, because they intercept on MOVE and send us a CANCEL.
         return true
     }
+
+    private var highlight: android.text.style.BackgroundColorSpan? = null
+
+    /**
+     * SPEC: a tap must feel like a tap. The verse under the finger is washed with a light tint
+     * while its sheet is open — a background, not a change of letter colour, so it never fights
+     * the tajweed colours, and it is lifted as soon as the sheet closes or another verse is hit.
+     */
+    fun highlightVerse(surah: Int, ayah: Int, color: Int) {
+        val text = (content ?: body.text) as? android.text.Spannable ?: return
+        clearHighlight()
+        val spans = text.getSpans(0, text.length, VerseSpan::class.java)
+        val target = spans.firstOrNull { it.surah == surah && it.ayah == ayah } ?: return
+        val start = text.getSpanStart(target)
+        val end = text.getSpanEnd(target)
+        if (start < 0 || end <= start) return
+        val span = android.text.style.BackgroundColorSpan(color)
+        text.setSpan(span, start, end, android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+        highlight = span
+        body.invalidate()
+    }
+
+    fun clearHighlight() {
+        val text = (content ?: body.text) as? android.text.Spannable ?: return
+        highlight?.let { text.removeSpan(it) }
+        highlight = null
+        body.invalidate()
+    }
+
+    /** The page's own text, for tests that check what was painted on it. */
+    internal fun pageText(): CharSequence? = content
 
     /** The verse under a point in this view's coordinates, for the touch test. */
     internal fun verseUnder(x: Float, y: Float): Pair<Int, Int>? =

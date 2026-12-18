@@ -104,6 +104,9 @@ internal class ReaderSheet(
         ) { delta ->
             Prefs.quranTextScale = (Prefs.quranTextScale + delta * 0.05f)
             activity.reloadPage()
+            // The page grows, but the number beside it is drawn by this sheet: without this the
+            // label sat at 100% while the text changed under it.
+            activity.rebuildSheet()
         })
 
         column.addView(row(

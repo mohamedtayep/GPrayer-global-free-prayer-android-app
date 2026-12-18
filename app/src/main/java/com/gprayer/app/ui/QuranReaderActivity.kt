@@ -502,6 +502,7 @@ class QuranReaderActivity : BaseActivity() {
     private fun openVerse(surahNumber: Int, ayahNumber: Int) {
         verseSurah = surahNumber
         verseAyah = ayahNumber
+        paintVerseHighlight(surahNumber, ayahNumber)
         if (surahNumber == surah) currentAyah = ayahNumber
         updateStatus()
         showAyah(surahNumber, ayahNumber)
@@ -586,7 +587,28 @@ class QuranReaderActivity : BaseActivity() {
         tafsirOverlay = overlay
     }
 
+    /** The light wash under the verse whose sheet is open, on whichever page view holds it. */
+    internal fun paintVerseHighlight(surahNumber: Int, ayahNumber: Int) {
+        val tint = (palette.gold and 0x00FFFFFF) or 0x33000000
+        for (view in pageViews()) view.highlightVerse(surahNumber, ayahNumber, tint)
+    }
+
+    internal fun clearVerseHighlight() {
+        for (view in pageViews()) view.clearHighlight()
+    }
+
+    private fun pageViews(): List<com.gprayer.app.ui.views.WrittenPageView> {
+        val out = ArrayList<com.gprayer.app.ui.views.WrittenPageView>()
+        fun walk(view: View) {
+            if (view is com.gprayer.app.ui.views.WrittenPageView) out.add(view)
+            if (view is ViewGroup) for (i in 0 until view.childCount) walk(view.getChildAt(i))
+        }
+        walk(findViewById(R.id.readerRoot))
+        return out
+    }
+
     internal fun closeTafsir() {
+        clearVerseHighlight()
         val overlay = tafsirOverlay ?: return
         (overlay.parent as? ViewGroup)?.removeView(overlay)
         tafsirOverlay = null
