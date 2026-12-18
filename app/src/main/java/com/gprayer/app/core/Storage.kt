@@ -1,0 +1,189 @@
+package com.gprayer.app.core
+
+import android.content.Context
+import android.os.StatFs
+import com.gprayer.app.R
+import java.io.File
+import java.util.Locale
+
+/**
+ * SPEC: settings → space and downloads — one screen that says what every downloaded pack
+ * takes on the device, the total, and lets the reader delete a pack without leaving it.
+ *
+ * The list is read from the disk, not from a hand-kept table: every folder the app writes
+ * under its own files directory shows up with its real size, so a pack added later needs no
+ * change here. Whatever ships inside the APK counts as the app itself and is never offered
+ * for deletion.
+ */
+object Storage {
+
+    /** One row on the space screen. */
+    data class Pack(
+        val key: String,
+        val title: String,
+        val bytes: Long,
+        val files: Int,
+        val roots: List<File>,
+        val deletable: Boolean
+    )
+
+    /** Folder names the app writes, with the label each one shows. */
+    private val KNOWN = mapOf(
+        "tajweed" to R.string.space_pack_tajweed,
+        "mushaf" to R.string.space_pack_mushaf,
+        "tafsir" to R.string.space_pack_tafsir,
+        "translation" to R.string.space_pack_translation,
+        "hadith" to R.string.space_pack_hadith,
+        "audio" to R.string.space_pack_audio,
+        "update" to R.string.space_pack_update,
+        "backup" to R.string.space_pack_backup
+    )
+
+    private fun measure(file: File): Pair<Long, Int> {
+        if (file.isFile) return file.length() to 1
+        if (!file.isDirectory) return 0L to 0
+        var bytes = 0L
+        var count = 0
+        for (child in file.listFiles().orEmpty()) {
+            val inner = measure(child)
+            bytes += inner.first
+            count += inner.second
+        }
+        return bytes to count
+    }
+
+    private fun label(context: Context, folder: String): String {
+        val res = KNOWN[folder]
+        return if (res != null) context.getString(res) else folder
+    }
+
+    /** Every downloaded pack on the device, biggest first. */
+    fun packs(context: Context): List<Pack> {
+        val out = ArrayList<Pack>()
+        val files = context.filesDir
+
+        // Recitations arrive one reciter at a time, so each reciter is a pack of its own.
+        val audioRoot = File(files, "quran")
+        val reciters = try {
+            QuranAudio.reciters(context)
+        } catch (e: Exception) {
+            emptyList()
+        }
+        for (dir in audioRoot.listFiles().orEmpty().filter { it.isDirectory }) {
+            val known = reciters.firstOrNull { it.code == dir.name }
+            val name = when {
+                known == null -> dir.name
+                known.arabic.isNotBlank() -> known.arabic
+                else -> known.latin
+            }
+            val measured = measure(dir)
+            if (measured.second == 0) continue
+            out.add(
+                Pack(
+                    key = "quran/" + dir.name,
+                    title = name,
+                    bytes = measured.first,
+                    files = measured.second,
+                    roots = listOf(dir),
+                    deletable = true
+                )
+            )
+        }
+
+        for (dir in files.listFiles().orEmpty()) {
+            if (!dir.isDirectory || dir.name == "quran") continue
+            val measured = measure(dir)
+            if (measured.second == 0) continue
+            out.add(
+                Pack(
+                    key = dir.name,
+                    title = label(context, dir.name),
+                    bytes = measured.first,
+                    files = measured.second,
+                    roots = listOf(dir),
+                    deletable = true
+                )
+            )
+        }
+
+        // The downloaded update file sits on the app's external storage, not under filesDir.
+        val update = File(context.getExternalFilesDir(null) ?: files, "update.apk")
+        if (update.isFile && update.length() > 0) {
+            out.add(
+                Pack(
+                    key = "update.apk",
+                    title = context.getString(R.string.space_pack_update),
+                    bytes = update.length(),
+                    files = 1,
+                    roots = listOf(update),
+                    deletable = true
+                )
+            )
+        }
+
+        // The share card cache is rebuilt on demand, so it is shown and removable too.
+        val cache = File(context.cacheDir, "shared")
+        if (cache.isDirectory) {
+            val measured = measure(cache)
+            if (measured.second > 0) {
+                out.add(
+                    Pack(
+                        key = "cache/shared",
+                        title = context.getString(R.string.space_pack_cache),
+                        bytes = measured.first,
+                        files = measured.second,
+                        roots = listOf(cache),
+                        deletable = true
+                    )
+                )
+            }
+        }
+        return out.sortedByDescending { it.bytes }
+    }
+
+    /** The APK itself: the bundled text, translations and fonts all live in here. */
+    fun appBytes(context: Context): Long = try {
+        File(context.applicationInfo.sourceDir).length()
+    } catch (e: Exception) {
+        0L
+    }
+
+    fun packsBytes(context: Context): Long = packs(context).sumOf { it.bytes }
+
+    fun totalBytes(context: Context): Long = appBytes(context) + packsBytes(context)
+
+    fun freeBytes(context: Context): Long = try {
+        val stat = StatFs(context.filesDir.absolutePath)
+        stat.availableBlocksLong * stat.blockSizeLong
+    } catch (e: Exception) {
+        0L
+    }
+
+    /** Deletes one pack. Returns true only when nothing of it is left behind. */
+    fun delete(pack: Pack): Boolean {
+        var ok = true
+        for (root in pack.roots) {
+            if (root.isDirectory) {
+                for (child in root.listFiles().orEmpty()) {
+                    if (!child.deleteRecursively()) ok = false
+                }
+                if (root.listFiles().orEmpty().isEmpty()) root.delete()
+                if (root.exists()) ok = false
+            } else if (root.exists() && !root.delete()) {
+                ok = false
+            }
+        }
+        return ok
+    }
+
+    /** "12.4 م.ب" / "480 ك.ب", written in the digits the rest of the app uses. */
+    fun sizeText(context: Context, bytes: Long): String {
+        val mb = bytes / (1024.0 * 1024.0)
+        val text = if (mb >= 1.0) {
+            String.format(Locale.US, "%.1f", mb) + " " + context.getString(R.string.space_unit_mb)
+        } else {
+            String.format(Locale.US, "%.0f", bytes / 1024.0) + " " + context.getString(R.string.space_unit_kb)
+        }
+        return Digits.of(text)
+    }
+}
