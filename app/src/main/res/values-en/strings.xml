@@ -677,6 +677,7 @@
     <string name="space_delete_body">%1$s will be removed from the device (%2$s). You can download it again at any time.</string>
     <string name="space_deleted">Deleted: %1$s</string>
     <string name="space_delete_failed">Could not delete %1$s. Try again.</string>
+    <string name="space_unit_gb">GB</string>
     <string name="space_unit_mb">MB</string>
     <string name="space_unit_kb">KB</string>
     <string name="space_pack_tajweed">Tajweed pack</string>

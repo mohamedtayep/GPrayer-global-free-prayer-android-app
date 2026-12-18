@@ -176,13 +176,14 @@ object Storage {
         return ok
     }
 
-    /** "12.4 م.ب" / "480 ك.ب", written in the digits the rest of the app uses. */
+    /** "12.4 م.ب" / "480 ك.ب" / "11.8 ج.ب", written in the digits the rest of the app uses. */
     fun sizeText(context: Context, bytes: Long): String {
+        val gb = bytes / (1024.0 * 1024.0 * 1024.0)
         val mb = bytes / (1024.0 * 1024.0)
-        val text = if (mb >= 1.0) {
-            String.format(Locale.US, "%.1f", mb) + " " + context.getString(R.string.space_unit_mb)
-        } else {
-            String.format(Locale.US, "%.0f", bytes / 1024.0) + " " + context.getString(R.string.space_unit_kb)
+        val text = when {
+            gb >= 1.0 -> String.format(Locale.US, "%.1f", gb) + " " + context.getString(R.string.space_unit_gb)
+            mb >= 1.0 -> String.format(Locale.US, "%.1f", mb) + " " + context.getString(R.string.space_unit_mb)
+            else -> String.format(Locale.US, "%.0f", bytes / 1024.0) + " " + context.getString(R.string.space_unit_kb)
         }
         return Digits.of(text)
     }

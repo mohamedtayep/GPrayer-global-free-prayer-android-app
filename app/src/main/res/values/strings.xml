@@ -790,6 +790,7 @@
     <string name="space_delete_body">%1$s هتتحذف من الجهاز (%2$s). تقدر تنزّلها تاني في أي وقت.</string>
     <string name="space_deleted">اتحذفت: %1$s</string>
     <string name="space_delete_failed">مش قادر أحذف %1$s — جرّب تاني.</string>
+    <string name="space_unit_gb">ج.ب</string>
     <string name="space_unit_mb">م.ب</string>
     <string name="space_unit_kb">ك.ب</string>
     <string name="space_pack_tajweed">حزمة التجويد</string>
