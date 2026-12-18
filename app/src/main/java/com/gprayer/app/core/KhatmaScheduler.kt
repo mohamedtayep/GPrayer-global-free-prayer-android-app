@@ -192,6 +192,38 @@ object KhatmaScheduler {
 
     // ---- the daily reminder (unchanged behaviour) -------------------------
 
+
+    /**
+     * Where today's portion starts and ends, in ayahs. The portion is a run of the mushaf
+     * from what has been read, so the notification can name it instead of only counting it.
+     */
+    fun portionStart(context: Context, today: Long = LocalDate.now().toEpochDay()): Pair<Int, Int> =
+        ReadingPosition.at(plan(context, today).done + 1)
+
+    fun portionEnd(context: Context, today: Long = LocalDate.now().toEpochDay()): Pair<Int, Int> {
+        val plan = plan(context, today)
+        val portion = dailyAyahs(context, today)
+        if (portion <= 0) return ReadingPosition.at(TOTAL)
+        return ReadingPosition.at((plan.done + portion).coerceAtMost(TOTAL))
+    }
+
+    /** "البقرة ٢٥–٢٩", the way the portion reads on the notification and on the screen. */
+    fun portionLabel(context: Context, today: Long = LocalDate.now().toEpochDay()): String {
+        val start = portionStart(context, today)
+        val end = portionEnd(context, today)
+        val name = QuranMeta.names[start.first - 1]
+        val from = HifzDigits.of(start.second)
+        if (start.first == end.first) {
+            return name + " " + from + "\u2013" + HifzDigits.of(end.second)
+        }
+        return name + " " + from + " \u2190 " + QuranMeta.names[end.first - 1] + " " + HifzDigits.of(end.second)
+    }
+
+    /** Puts the reminder back on the calendar after a day was read or skipped. */
+    fun afterPortionRead(context: Context, today: Long = LocalDate.now().toEpochDay()) {
+        reschedule(context)
+    }
+
     fun reschedule(context: Context) {
         Prefs.init(context)
         val manager = context.getSystemService(Context.ALARM_SERVICE) as? AlarmManager ?: return

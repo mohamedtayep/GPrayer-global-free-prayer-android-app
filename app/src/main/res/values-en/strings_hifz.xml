@@ -94,4 +94,19 @@
     <string name="hifz_tile_sub">%1$s · %2$s left</string>
     <string name="hifz_tile_adhan_on">Adhan alerts are on</string>
     <string name="hifz_tile_adhan_off">Adhan alerts are off</string>
+    <string name="test_title_random">Random test · from the whole mushaf</string>
+    <string name="test_mode_random">Random from the mushaf</string>
+    <string name="test_mode_passage">The passage</string>
+    <string name="test_again">Another test</string>
+    <string name="khatma_notice_text">%1$s ayahs · %2$s</string>
+    <string name="khatma_notice_done">Counted today · %1$s of %2$s ayahs</string>
+    <string name="khatma_action_read">I read it</string>
+    <string name="khatma_action_snooze">Later</string>
+    <string name="hifz_reminder_title">Memorisation portion</string>
+    <string name="hifz_reminder_text">%1$s ayahs due · %2$s</string>
+    <string name="hifz_reminder_none">Nothing due today</string>
+    <string name="hifz_reminder_open">Open memorising</string>
+    <string name="hifz_reminder_channel">Memorisation reminder</string>
+    <string name="hifz_reminder_channel_desc">A daily nudge for the portion on the plan days</string>
+    <string name="hifz_reminder_row">Daily reminder</string>
 </resources>

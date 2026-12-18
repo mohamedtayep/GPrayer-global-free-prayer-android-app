@@ -1,6 +1,5 @@
 package com.gprayer.app.ui
 
-import android.graphics.Color
 import android.os.Bundle
 import android.view.Gravity
 import android.view.View
@@ -8,8 +7,9 @@ import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.TextView
 import com.gprayer.app.R
-import com.gprayer.app.core.HifzDigits
 import com.gprayer.app.core.Fonts
+import com.gprayer.app.core.HifzDigits
+import com.gprayer.app.core.HifzDraw
 import com.gprayer.app.core.HifzGrade
 import com.gprayer.app.core.HifzItem
 import com.gprayer.app.core.HifzPrefs
@@ -25,7 +25,11 @@ import java.time.LocalDate
  * himself. The rating is what sets the next review - good 7 days, fair 3, weak tomorrow -
  * so the test does the scheduling instead of a separate settings screen.
  *
- * SPEC: day 3 - self test that feeds the spaced repetition.
+ * Two ways to sit the test, and the random one is the default: ayahs drawn from the whole
+ * mushaf, not only the passage being worked on, so an ayah learned months ago can turn up
+ * and show whether it is still there. The other mode walks the current passage in order.
+ *
+ * SPEC: day 3 - self test that feeds the spaced repetition, questions drawn at random.
  */
 class HifzTestActivity : BaseActivity() {
 
@@ -33,6 +37,12 @@ class HifzTestActivity : BaseActivity() {
         const val EXTRA_SURAH = "surah"
         const val EXTRA_FROM = "from"
         const val EXTRA_TO = "to"
+        const val EXTRA_MODE = "mode"
+        const val MODE_RANDOM = "random"
+        const val MODE_PASSAGE = "passage"
+
+        /** How many ayahs one sitting holds. */
+        private const val SESSION = 5
 
         /** The grade colours are the ones the design fixes for this screen. */
         private const val GOOD = 0xFF6FBF8B.toInt()
@@ -50,6 +60,10 @@ class HifzTestActivity : BaseActivity() {
     private var revealed = false
     private var reviewed = 0
 
+    private var random = true
+    private var session: List<HifzDraw.Spot> = emptyList()
+    private val answered = LinkedHashSet<String>()
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         palette = Palette.of(this)
@@ -58,6 +72,8 @@ class HifzTestActivity : BaseActivity() {
         val total = QuranMeta.ayahCounts[surah - 1]
         from = intent.getIntExtra(EXTRA_FROM, 1).coerceIn(1, total)
         to = intent.getIntExtra(EXTRA_TO, from).coerceIn(from, total)
+        random = intent.getStringExtra(EXTRA_MODE) != MODE_PASSAGE
+        if (random) newSession()
 
         val scroll = ScrollView(this)
         container = LinearLayout(this).apply {
@@ -69,26 +85,36 @@ class HifzTestActivity : BaseActivity() {
         build()
     }
 
-    private val ayah: Int get() = (from + position).coerceIn(from, to)
-    private val count: Int get() = to - from + 1
+    /** A fresh draw from the whole mushaf, skipping what this sitting already asked. */
+    private fun newSession() {
+        session = HifzDraw.spreadSession(java.util.Random(System.nanoTime()), SESSION, answered)
+        position = 0
+        revealed = false
+    }
+
+    private fun spot(): Pair<Int, Int> =
+        if (random && session.isNotEmpty()) {
+            val draw = session[position.coerceIn(0, session.size - 1)]
+            draw.surah to draw.ayah
+        } else {
+            surah to (from + position).coerceIn(from, to)
+        }
+
+    private val count: Int get() = if (random && session.isNotEmpty()) session.size else to - from + 1
 
     private fun build() {
         container.removeAllViews()
-        val item = HifzPrefs.item(this, surah, ayah) ?: HifzItem(surah, ayah)
-        val text = QuranRepository.ayah(this, surah, ayah)
+        val (spotSurah, spotAyah) = spot()
+        val item = HifzPrefs.item(this, spotSurah, spotAyah) ?: HifzItem(spotSurah, spotAyah)
+        val text = QuranRepository.ayah(this, spotSurah, spotAyah)
         val words = WordHiding.words(text)
         val hidden = WordHiding.hiddenIndexes(words.size, maxOf(40, item.hidePercent))
 
-        container.addView(title(
-            getString(
-                R.string.test_title,
-                QuranMeta.names[surah - 1] + " " + HifzDigits.of(from) + "–" + HifzDigits.of(to)
-            )
-        ))
+        container.addView(title(headerText()))
         container.addView(caption(
             getString(R.string.test_sub, HifzDigits.of(position + 1), HifzDigits.of(count))
         ))
-
+        container.addView(modes())
         container.addView(dots())
 
         val card = LinearLayout(this).apply {
@@ -110,6 +136,12 @@ class HifzTestActivity : BaseActivity() {
         })
         container.addView(card)
 
+        if (random) {
+            container.addView(caption(
+                QuranMeta.names[spotSurah - 1] + " · " + HifzDigits.of(spotAyah)
+            ))
+        }
+
         val actions = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
             layoutParams = LinearLayout.LayoutParams(
@@ -122,7 +154,10 @@ class HifzTestActivity : BaseActivity() {
             build()
         })
         actions.addView(action(getString(R.string.test_restart), solid = false) {
-            revealed = false
+            if (random) newSession() else {
+                position = 0
+                revealed = false
+            }
             build()
         })
         container.addView(actions)
@@ -137,10 +172,43 @@ class HifzTestActivity : BaseActivity() {
         container.addView(banner(getString(R.string.test_grade_hint), palette.accent))
     }
 
-    /** One dot per ayah in the passage: done, current, still to come. */
+    private fun headerText(): String =
+        if (random) getString(R.string.test_title_random)
+        else getString(
+            R.string.test_title,
+            QuranMeta.names[surah - 1] + " " + HifzDigits.of(from) + "\u2013" + HifzDigits.of(to)
+        )
+
+    /** The two ways to sit the test, one tap apart. */
+    private fun modes(): LinearLayout {
+        val row = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            layoutParams = LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT
+            ).apply { topMargin = dp(14f) }
+        }
+        row.addView(modeChip(getString(R.string.test_mode_random), random) {
+            random = true
+            answered.clear()
+            newSession()
+            build()
+        })
+        row.addView(modeChip(getString(R.string.test_mode_passage), !random) {
+            random = false
+            position = 0
+            revealed = false
+            build()
+        })
+        return row
+    }
+
+    /** One dot per ayah in the sitting: done, current, still to come. */
     private fun dots(): LinearLayout {
         val row = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
+            // Dots follow the reading direction: the first ayah sits on the right.
+            layoutDirection = View.LAYOUT_DIRECTION_RTL
             gravity = Gravity.CENTER
             layoutParams = LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.MATCH_PARENT,
@@ -154,7 +222,7 @@ class HifzTestActivity : BaseActivity() {
                 background = Ui.rounded(
                     this@HifzTestActivity,
                     if (current) palette.gold else if (done) palette.accent else palette.stroke,
-                    if (current) 4f else 4f
+                    4f
                 )
                 layoutParams = LinearLayout.LayoutParams(
                     if (current) dp(22f) else dp(8f), dp(8f)
@@ -166,11 +234,13 @@ class HifzTestActivity : BaseActivity() {
 
     private fun grade(value: HifzGrade) {
         val today = LocalDate.now().toEpochDay()
-        val item = HifzPrefs.item(this, surah, ayah) ?: HifzItem(surah, ayah)
+        val (spotSurah, spotAyah) = spot()
+        val item = HifzPrefs.item(this, spotSurah, spotAyah) ?: HifzItem(spotSurah, spotAyah)
         val next = HifzScheduler.review(item, value, today)
         HifzPrefs.save(this, next)
         HifzPrefs.touchDay(this, today)
         reviewed++
+        answered.add("$spotSurah:$spotAyah")
 
         val days = (next.dueDay - today).coerceAtLeast(1)
         val whenText = if (days <= 1) getString(R.string.test_tomorrow)
@@ -192,6 +262,17 @@ class HifzTestActivity : BaseActivity() {
         container.addView(caption(getString(R.string.test_finished, HifzDigits.of(reviewed))))
         val streak = HifzPrefs.streak(this)
         if (streak > 0) container.addView(banner(getString(R.string.hifz_streak, HifzDigits.of(streak)), palette.accent))
+        container.addView(ghost(getString(R.string.test_again)) {
+            reviewed = 0
+            if (random) {
+                answered.clear()
+                newSession()
+            } else {
+                position = 0
+                revealed = false
+            }
+            build()
+        })
         container.addView(ghost(getString(R.string.test_back)) { finish() })
     }
 
@@ -204,7 +285,7 @@ class HifzTestActivity : BaseActivity() {
         textSize = 22f
         typeface = Fonts.display(this@HifzTestActivity)
         setTextColor(palette.text)
-        setPadding(0, dp(4f), 0, dp(2f))
+        setPadding(0, dp(14f), 0, dp(2f))
     }
 
     private fun caption(text: String): TextView = TextView(this).apply {
@@ -220,6 +301,23 @@ class HifzTestActivity : BaseActivity() {
         typeface = Fonts.regular(this@HifzTestActivity)
         setTextColor(palette.gold)
         setPadding(0, dp(20f), 0, dp(6f))
+    }
+
+    private fun modeChip(label: String, active: Boolean, onClick: () -> Unit): TextView = TextView(this).apply {
+        text = label
+        textSize = 13f
+        gravity = Gravity.CENTER
+        typeface = Fonts.regular(this@HifzTestActivity)
+        setTextColor(if (active) palette.gold else palette.muted)
+        background = Ui.rounded(
+            this@HifzTestActivity, palette.bg, 999f,
+            if (active) palette.gold else palette.stroke
+        )
+        setPadding(dp(14f), dp(7f), dp(14f), dp(7f))
+        layoutParams = LinearLayout.LayoutParams(
+            LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT
+        ).apply { marginEnd = dp(8f) }
+        setOnClickListener { onClick() }
     }
 
     private fun action(label: String, solid: Boolean, onClick: () -> Unit): TextView = TextView(this).apply {
@@ -256,7 +354,7 @@ class HifzTestActivity : BaseActivity() {
         background = Ui.rounded(this@HifzTestActivity, palette.bg, 12f, palette.stroke)
         layoutParams = LinearLayout.LayoutParams(
             LinearLayout.LayoutParams.MATCH_PARENT, dp(48f)
-        ).apply { topMargin = dp(16f) }
+        ).apply { topMargin = dp(10f) }
         setOnClickListener { onClick() }
     }
 

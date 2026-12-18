@@ -97,4 +97,19 @@
     <string name="hifz_tile_sub">%1$s · باقي %2$s</string>
     <string name="hifz_tile_adhan_on">تنبيه الأذان شغال</string>
     <string name="hifz_tile_adhan_off">تنبيه الأذان مقفول</string>
+    <string name="test_title_random">اختبار عشوائي · من المصحف كله</string>
+    <string name="test_mode_random">عشوائي من المصحف</string>
+    <string name="test_mode_passage">المقطع</string>
+    <string name="test_again">اختبار تاني</string>
+    <string name="khatma_notice_text">%1$s آية · %2$s</string>
+    <string name="khatma_notice_done">اتحسب النهارده · %1$s من %2$s آية</string>
+    <string name="khatma_action_read">قرأت الورد</string>
+    <string name="khatma_action_snooze">أجّل</string>
+    <string name="hifz_reminder_title">ورد الحفظ</string>
+    <string name="hifz_reminder_text">%1$s آيات مستحقة · %2$s</string>
+    <string name="hifz_reminder_none">مفيش حاجة مستحقة النهارده</string>
+    <string name="hifz_reminder_open">افتح الحفظ</string>
+    <string name="hifz_reminder_channel">تذكير الحفظ</string>
+    <string name="hifz_reminder_channel_desc">تنبيه يومي بودر الحفظ على أيام الخطة</string>
+    <string name="hifz_reminder_row">تذكير يومي بالورد</string>
 </resources>

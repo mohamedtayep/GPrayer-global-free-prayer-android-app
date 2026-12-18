@@ -55,4 +55,28 @@ class TrackBScreensTest {
         shot(bar, "recitation-bar")
         controller.stop()
     }
+
+    /** The random self test, as it opens: a draw from the whole mushaf. */
+    @Test
+    fun randomSelfTest_rendersInArabic() {
+        val context: android.content.Context = androidx.test.core.app.ApplicationProvider.getApplicationContext()
+        com.gprayer.app.core.Prefs.init(context)
+        com.gprayer.app.core.Prefs.cache().edit().clear().apply()
+        com.gprayer.app.core.HifzPrefs.setPlan(context, surah = 2, from = 25, to = 29)
+        val intent = android.content.Intent(context, com.gprayer.app.ui.HifzTestActivity::class.java)
+            .putExtra(com.gprayer.app.ui.HifzTestActivity.EXTRA_MODE, com.gprayer.app.ui.HifzTestActivity.MODE_RANDOM)
+        val activity = org.robolectric.Robolectric
+            .buildActivity(com.gprayer.app.ui.HifzTestActivity::class.java, intent).setup().get()
+        val decor = activity.window.decorView
+        decor.measure(
+            android.view.View.MeasureSpec.makeMeasureSpec(1080, android.view.View.MeasureSpec.EXACTLY),
+            android.view.View.MeasureSpec.makeMeasureSpec(2200, android.view.View.MeasureSpec.EXACTLY)
+        )
+        decor.layout(0, 0, 1080, 2200)
+        val bitmap = android.graphics.Bitmap.createBitmap(1080, 2200, android.graphics.Bitmap.Config.ARGB_8888)
+        decor.draw(android.graphics.Canvas(bitmap))
+        val out = java.io.File("/tmp/trackb-selftest-random.png")
+        java.io.FileOutputStream(out).use { bitmap.compress(android.graphics.Bitmap.CompressFormat.PNG, 100, it) }
+        org.junit.Assert.assertTrue(out.exists() && out.length() > 0)
+    }
 }

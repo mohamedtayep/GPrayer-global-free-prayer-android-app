@@ -226,3 +226,64 @@ object HifzDigits {
     /** The same conversion over a string that already holds Latin digits, like a date. */
     fun text(value: String): String = Digits.of(value)
 }
+
+/**
+ * Drawing the self test's ayahs.
+ *
+ * The memoriser asked for questions from the whole mushaf, not only the passage being
+ * worked on: an ayah memorised months ago can turn up next to a new one, which is what
+ * tells him whether it is still there. The draw is a plain list of ayahs with no repeats
+ * in one session, and it takes a seeded Random so a test can pin it down.
+ *
+ * SPEC: day 3 - self test questions drawn at random from every ayah.
+ */
+object HifzDraw {
+
+    data class Spot(val surah: Int, val ayah: Int) {
+        val key: String get() = "$surah:$ayah"
+    }
+
+    /**
+     * [size] distinct ayahs from the 6236, skipping the ones in [avoid] (the ayahs already
+     * answered in this session). Returns fewer than asked only when the mushaf cannot
+     * supply that many.
+     */
+    fun session(random: java.util.Random, size: Int, avoid: Set<String> = emptySet()): List<Spot> {
+        if (size <= 0) return emptyList()
+        val picked = LinkedHashSet<Int>()
+        val out = ArrayList<Spot>(size)
+        var guard = 0
+        while (out.size < size && guard < size * 40) {
+            guard++
+            val index = 1 + random.nextInt(ReadingPosition.TOTAL_AYAHS)
+            if (!picked.add(index)) continue
+            val spot = ReadingPosition.at(index)
+            val key = "${spot.first}:${spot.second}"
+            if (key in avoid) continue
+            out.add(Spot(spot.first, spot.second))
+        }
+        return out
+    }
+
+    /** A draw spread over surahs rather than clustered in one, for a longer session. */
+    fun spreadSession(random: java.util.Random, size: Int, avoid: Set<String> = emptySet()): List<Spot> {
+        if (size <= 0) return emptyList()
+        val bySurah = LinkedHashMap<Int, MutableList<Spot>>()
+        val drawn = session(random, size * 3, avoid)
+        for (spot in drawn) bySurah.getOrPut(spot.surah) { ArrayList() }.add(spot)
+        val out = ArrayList<Spot>(size)
+        var round = 0
+        while (out.size < size) {
+            var added = false
+            for (list in bySurah.values) {
+                if (round < list.size && out.size < size) {
+                    out.add(list[round])
+                    added = true
+                }
+            }
+            if (!added) break
+            round++
+        }
+        return out
+    }
+}

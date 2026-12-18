@@ -6,7 +6,9 @@ import com.gprayer.app.core.ArabicText
 import com.gprayer.app.core.Backup
 import com.gprayer.app.core.HifzGrade
 import com.gprayer.app.core.HifzItem
+import com.gprayer.app.core.HifzDraw
 import com.gprayer.app.core.HifzPrefs
+import com.gprayer.app.core.HifzReminder
 import com.gprayer.app.core.HifzScheduler
 import com.gprayer.app.core.KhatmaScheduler
 import com.gprayer.app.core.Prefs
@@ -377,5 +379,136 @@ class HifzTrackTest {
         assertEquals(1, HifzPrefs.touchDay(context, day))        // same day, no change
         assertEquals(2, HifzPrefs.touchDay(context, day + 1))
         assertEquals(1, HifzPrefs.touchDay(context, day + 5))    // gap restarts
+    }
+
+    // ---- random questions from the whole mushaf ---------------------------
+
+    @Test
+    fun draw_isDistinctAndInsideTheMushaf() {
+        val drawn = HifzDraw.session(java.util.Random(11), 20)
+        assertEquals(20, drawn.size)
+        assertEquals(20, drawn.map { it.key }.toSet().size)
+        for (spot in drawn) {
+            assertTrue(spot.surah in 1..QuranMeta.SURAH_COUNT)
+            assertTrue(spot.ayah in 1..QuranMeta.ayahCounts[spot.surah - 1])
+        }
+    }
+
+    @Test
+    fun draw_sameSeedGivesTheSameAyahs() {
+        val a = HifzDraw.session(java.util.Random(5), 8).map { it.key }
+        val b = HifzDraw.session(java.util.Random(5), 8).map { it.key }
+        assertEquals(a, b)
+    }
+
+    @Test
+    fun draw_skipsWhatWasAlreadyAnswered() {
+        val first = HifzDraw.session(java.util.Random(3), 6)
+        val avoid = first.map { it.key }.toSet()
+        val second = HifzDraw.session(java.util.Random(3), 6, avoid)
+        assertTrue(second.none { it.key in avoid })
+    }
+
+    @Test
+    fun draw_spreadsOverSurahs() {
+        val drawn = HifzDraw.spreadSession(java.util.Random(9), 10)
+        assertEquals(10, drawn.size)
+        assertEquals(10, drawn.map { it.key }.toSet().size)
+        assertTrue("expected several surahs", drawn.map { it.surah }.toSet().size >= 5)
+    }
+
+    @Test
+    fun draw_reachesEveryPartOfTheMushaf() {
+        val random = java.util.Random(21)
+        val seen = HashSet<Int>()
+        repeat(60) { seen.addAll(HifzDraw.session(random, 20).map { it.surah }) }
+        assertTrue("only " + seen.size + " surahs reached", seen.size > 40)
+        assertTrue(seen.any { it <= 5 })
+        assertTrue(seen.any { it >= 100 })
+    }
+
+    // ---- the reminders the plans are built on -----------------------------
+
+    @Test
+    fun reminder_nextFireLandsOnAPlanDayAtTheHour() {
+        val monday = java.time.ZonedDateTime.of(2026, 12, 21, 9, 0, 0, 0, java.time.ZoneId.of("Africa/Cairo"))
+        val next = HifzReminder.nextFire(monday, 20, setOf(java.time.DayOfWeek.MONDAY))
+        assertEquals(java.time.DayOfWeek.MONDAY, next.dayOfWeek)
+        assertEquals(20, next.hour)
+        assertEquals(21, next.dayOfMonth)
+        val wednesday = HifzReminder.nextFire(monday, 6, setOf(java.time.DayOfWeek.WEDNESDAY))
+        assertEquals(java.time.DayOfWeek.WEDNESDAY, wednesday.dayOfWeek)
+        assertEquals(23, wednesday.dayOfMonth)
+    }
+
+    @Test
+    fun reminder_pastTheHourMovesToTomorrow() {
+        val evening = java.time.ZonedDateTime.of(2026, 12, 21, 22, 30, 0, 0, java.time.ZoneId.of("Africa/Cairo"))
+        val next = HifzReminder.nextFire(evening, 6, emptySet())
+        assertEquals(22, next.dayOfMonth)
+        assertEquals(6, next.hour)
+    }
+
+    @Test
+    fun khatma_portionLabelNamesTheRunThatIsLeft() {
+        val today = LocalDate.of(2027, 1, 1).toEpochDay()
+        KhatmaScheduler.setDuration(context, 30, today)
+        val start = KhatmaScheduler.portionStart(context, today)
+        assertEquals(1 to 1, start)
+        val end = KhatmaScheduler.portionEnd(context, today)
+        assertEquals(208, ReadingPosition.countBetween(start, end))
+        // 208 ayahs run from the Fatiha into the Cow, so the label names both ends.
+        val label = KhatmaScheduler.portionLabel(context, today)
+        assertTrue("label was " + label, label.startsWith(QuranMeta.names[0]))
+        assertTrue("label was " + label, label.contains(QuranMeta.names[1]))
+        assertTrue("label was " + label, label.contains("\u2190"))
+    }
+
+    // ---- what the notifications actually say ------------------------------
+
+    @Test
+    fun khatmaNotification_carriesThePortionAndBothActions() {
+        Prefs.khatmaReminderHour = 20
+        KhatmaScheduler.setDuration(context, 30)
+        com.gprayer.app.notify.KhatmaReceiver().onReceive(context, android.content.Intent())
+
+        val manager = context.getSystemService(Context.NOTIFICATION_SERVICE) as android.app.NotificationManager
+        val posted = org.robolectric.Shadows.shadowOf(manager).allNotifications
+        assertEquals(1, posted.size)
+        val notification = posted.first()
+        assertEquals(2, notification.actions.size)
+        val title = notification.extras.getCharSequence(android.app.Notification.EXTRA_TITLE).toString()
+        val text = notification.extras.getCharSequence(android.app.Notification.EXTRA_TEXT).toString()
+        assertTrue("title was " + title, title.contains("\u0627\u0644\u062e\u062a\u0645\u0629"))
+        assertTrue("text was " + text, text.contains("\u0662\u0660\u0668"))
+        assertTrue("text was " + text, text.contains(QuranMeta.names[0]))
+    }
+
+    @Test
+    fun hifzReminder_saysHowMuchIsDueAndOffersAWayIn() {
+        HifzPrefs.setPlan(context, surah = 2, from = 25, to = 29)
+        HifzPrefs.setReminderHour(context, 6)
+        HifzReminder.notifyNow(context)
+
+        val manager = context.getSystemService(Context.NOTIFICATION_SERVICE) as android.app.NotificationManager
+        val posted = org.robolectric.Shadows.shadowOf(manager).allNotifications
+        assertEquals(1, posted.size)
+        val notification = posted.first()
+        assertEquals(2, notification.actions.size)
+        val text = notification.extras.getCharSequence(android.app.Notification.EXTRA_TEXT).toString()
+        assertTrue("text was " + text, text.contains("\u0665"))
+        assertTrue("text was " + text, text.contains(QuranMeta.names[1]))
+    }
+
+    @Test
+    fun hifzReminder_staysQuietWhenNothingIsDue() {
+        HifzPrefs.setPlan(context, surah = 2, from = 25, to = 29)
+        HifzPrefs.setReminderHour(context, 6)
+        val far = LocalDate.now().toEpochDay() + 7
+        HifzPrefs.saveAll(context, HifzPrefs.items(context).map { it.copy(dueDay = far, strength = 5) })
+        HifzReminder.notifyNow(context)
+
+        val manager = context.getSystemService(Context.NOTIFICATION_SERVICE) as android.app.NotificationManager
+        assertEquals(0, org.robolectric.Shadows.shadowOf(manager).allNotifications.size)
     }
 }

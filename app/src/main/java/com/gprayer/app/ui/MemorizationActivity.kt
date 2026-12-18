@@ -20,6 +20,8 @@ import com.gprayer.app.core.HifzDigits
 import com.gprayer.app.core.Fonts
 import com.gprayer.app.core.HifzItem
 import com.gprayer.app.core.HifzPrefs
+import com.gprayer.app.core.HifzReminder
+import com.gprayer.app.core.Formats
 import com.gprayer.app.core.Palette
 import com.gprayer.app.core.QuranMeta
 import com.gprayer.app.core.QuranRepository
@@ -60,6 +62,8 @@ class MemorizationActivity : BaseActivity() {
         }
         scroll.addView(container)
         setContentView(scroll)
+        // The reminder follows the plan: booked on open, rebuilt whenever the plan changes.
+        HifzReminder.schedule(this)
         showPlan()
     }
 
@@ -138,6 +142,12 @@ class MemorizationActivity : BaseActivity() {
         container.addView(ghost(getString(R.string.hifz_review_due)) {
             startSitting(HifzPrefs.todayQueue(this))
         })
+        container.addView(row(
+            getString(R.string.hifz_reminder_row),
+            if (HifzPrefs.reminderHour(this) < 0) getString(R.string.khatma_reminder_off)
+            else getString(R.string.khatma_reminder_at, Formats.clockHour(this, HifzPrefs.reminderHour(this)))
+        ) { pickReminderHour() })
+
         container.addView(ghost(getString(R.string.hifz_self_test)) {
             startActivity(
                 Intent(this, HifzTestActivity::class.java)
@@ -288,6 +298,26 @@ class MemorizationActivity : BaseActivity() {
                 HifzPrefs.setPlan(this, surah, 1, minOf(total, plan.ayahCount.coerceAtLeast(5)))
                 showPlan()
             }
+            .show()
+    }
+
+    /** The reminder hour: off, or one of the quiet ones the app already offers. */
+    private fun pickReminderHour() {
+        val options = listOf(-1, 5, 6, 12, 18, 20, 22)
+        val labels = options.map {
+            if (it < 0) getString(R.string.khatma_reminder_off)
+            else getString(R.string.khatma_reminder_at, Formats.clockHour(this, it))
+        }.toTypedArray()
+        val index = options.indexOf(HifzPrefs.reminderHour(this)).coerceAtLeast(0)
+        androidx.appcompat.app.AlertDialog.Builder(this)
+            .setTitle(R.string.hifz_reminder_row)
+            .setSingleChoiceItems(labels, index) { d, which ->
+                HifzPrefs.setReminderHour(this, options[which])
+                if (options[which] < 0) HifzReminder.cancel(this) else HifzReminder.schedule(this)
+                d.dismiss()
+                showPlan()
+            }
+            .setNegativeButton(R.string.test_restart, null)
             .show()
     }
 
