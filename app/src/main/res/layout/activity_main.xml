@@ -1,4 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- SPEC: design v19/v20 screen 01 — the times screen. Header, the next-prayer block with its
+     period bar, the horizontal prayer track, then one row per prayer. No cards, no dial, no
+     readiness banner on this screen. -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
@@ -8,159 +11,44 @@
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:orientation="horizontal"
-        android:gravity="center_vertical"
-        android:paddingStart="20dp"
-        android:paddingEnd="10dp"
-        android:paddingTop="16dp"
-        android:paddingBottom="4dp">
-
-        <LinearLayout
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_weight="1"
-            android:orientation="vertical">
-
-            <TextView
-                android:id="@+id/appTitle"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                style="@style/MwText.Display"
-                android:textSize="27sp"
-                android:textColor="?attr/mwGold"
-                android:text="@string/app_name" />
-
-            <TextView
-                android:id="@+id/cityText"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                style="@style/MwText.Body"
-                android:textSize="13sp"
-                android:textColor="?attr/mwTextMuted"
-                android:maxLines="1"
-                android:ellipsize="end"
-                android:text="@string/city_unknown" />
-        </LinearLayout>
-
-        <ImageButton
-            android:id="@+id/btnRadio"
-            android:layout_width="44dp"
-            android:layout_height="44dp"
-            android:padding="10dp"
-            android:src="@drawable/ic_nav_radio"
-            android:background="?attr/selectableItemBackgroundBorderless"
-            android:contentDescription="@string/nav_radio" />
-
-        <ImageButton
-            android:id="@+id/btnSettings"
-            android:layout_width="44dp"
-            android:layout_height="44dp"
-            android:padding="10dp"
-            android:src="@drawable/ic_settings"
-            android:background="?attr/selectableItemBackgroundBorderless"
-            android:contentDescription="@string/btn_settings" />
-    </LinearLayout>
-
-
-
-    <LinearLayout
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:orientation="horizontal"
+        android:orientation="vertical"
         android:paddingStart="16dp"
         android:paddingEnd="16dp"
-        android:paddingTop="10dp"
-        android:paddingBottom="4dp">
+        android:paddingTop="4dp">
 
-        <LinearLayout
-            android:id="@+id/btnQuranCard"
-            android:layout_width="0dp"
+        <TextView
+            android:id="@+id/appTitle"
+            android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_weight="1"
-            android:orientation="vertical"
-            android:gravity="center"
-            android:paddingTop="14dp"
-            android:paddingBottom="14dp"
-            android:background="@drawable/card_bg"
-            android:clickable="true"
-            android:focusable="true">
+            style="@style/MwText.Display"
+            android:textSize="24sp"
+            android:textColor="?attr/mwText"
+            android:text="@string/home_title" />
 
-            <ImageView
-                android:layout_width="22dp"
-                android:layout_height="22dp"
-                android:src="@drawable/ic_nav_quran"
-                android:contentDescription="@string/open_quran" />
-
-            <TextView
-                android:id="@+id/txtQuranCard"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="6dp"
-                android:text="@string/open_quran"
-                android:textSize="14sp"
-                style="@style/MwText.Value" />
-        </LinearLayout>
-
-        <LinearLayout
-            android:id="@+id/btnMarkCard"
-            android:layout_width="0dp"
+        <TextView
+            android:id="@+id/metaText"
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_weight="1"
-            android:layout_marginStart="10dp"
-            android:orientation="vertical"
-            android:gravity="center"
-            android:paddingTop="14dp"
-            android:paddingBottom="14dp"
-            android:background="@drawable/card_bg"
-            android:clickable="true"
-            android:focusable="true">
-
-            <ImageView
-                android:layout_width="22dp"
-                android:layout_height="22dp"
-                android:src="@drawable/ic_bookmark_home"
-                android:contentDescription="@string/open_mark" />
-
-            <TextView
-                android:id="@+id/txtMarkCard"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="6dp"
-                android:text="@string/open_mark"
-                android:textSize="14sp"
-                style="@style/MwText.Value" />
-        </LinearLayout>
-
-        <LinearLayout
-            android:id="@+id/btnLibraryCard"
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_weight="1"
-            android:layout_marginStart="10dp"
-            android:orientation="vertical"
-            android:gravity="center"
-            android:paddingTop="14dp"
-            android:paddingBottom="14dp"
-            android:background="@drawable/card_bg"
-            android:clickable="true"
-            android:focusable="true">
-
-            <ImageView
-                android:layout_width="22dp"
-                android:layout_height="22dp"
-                android:src="@drawable/ic_nav_library"
-                android:contentDescription="@string/open_library" />
-
-            <TextView
-                android:id="@+id/txtLibraryCard"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="6dp"
-                android:text="@string/open_library"
-                android:textSize="14sp"
-                style="@style/MwText.Value" />
-        </LinearLayout>
+            style="@style/MwText.Body"
+            android:layout_marginTop="2dp"
+            android:textSize="12sp"
+            android:lineSpacingMultiplier="1.6"
+            android:textColor="?attr/mwTextMuted"
+            android:maxLines="2"
+            android:ellipsize="end" />
     </LinearLayout>
+
+    <!-- SPEC: high latitudes — says so plainly when the rule decides Fajr and Isha. -->
+    <TextView
+        android:id="@+id/highLatNote"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:paddingStart="16dp"
+        android:paddingEnd="16dp"
+        android:paddingTop="6dp"
+        android:textSize="12sp"
+        android:textColor="?attr/mwTextMuted"
+        android:visibility="gone" />
 
     <LinearLayout
         android:id="@+id/updateBar"
@@ -169,8 +57,8 @@
         android:orientation="horizontal"
         android:gravity="center_vertical"
         android:visibility="gone"
-        android:layout_marginStart="20dp"
-        android:layout_marginEnd="20dp"
+        android:layout_marginStart="16dp"
+        android:layout_marginEnd="16dp"
         android:layout_marginTop="6dp"
         android:paddingStart="14dp"
         android:paddingEnd="8dp"
@@ -202,47 +90,6 @@
             android:contentDescription="@string/update_close" />
     </LinearLayout>
 
-    <!-- SPEC: high latitudes — says so plainly when the rule decides Fajr and Isha. -->
-    <TextView
-        android:id="@+id/highLatNote"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:paddingStart="18dp"
-        android:paddingEnd="18dp"
-        android:paddingTop="6dp"
-        android:textSize="12sp"
-        android:textColor="?attr/mwTextMuted"
-        android:visibility="gone" />
-
-    <!-- SPEC: day 2 — stays visible while any of the four adhan checks is missing. -->
-    <LinearLayout
-        android:id="@+id/readinessBar"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:orientation="horizontal"
-        android:gravity="center_vertical"
-        android:visibility="gone"
-        android:layout_marginStart="20dp"
-        android:layout_marginEnd="20dp"
-        android:layout_marginTop="6dp"
-        android:paddingStart="14dp"
-        android:paddingEnd="14dp"
-        android:paddingTop="10dp"
-        android:paddingBottom="10dp"
-        android:background="@drawable/card_bg">
-
-        <TextView
-            android:id="@+id/readinessText"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            style="@style/MwText.Body"
-            android:textSize="13sp"
-            android:maxLines="2"
-            android:ellipsize="end"
-            android:textColor="?attr/mwAccent"
-            android:text="@string/readiness_banner" />
-    </LinearLayout>
-
     <ScrollView
         android:scrollbars="none"
         android:layout_width="match_parent"
@@ -255,62 +102,71 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="vertical"
-            android:paddingStart="20dp"
-            android:paddingEnd="20dp"
-            android:paddingTop="6dp"
-            android:paddingBottom="28dp">
+            android:paddingStart="16dp"
+            android:paddingEnd="16dp"
+            android:paddingBottom="24dp">
 
-            <FrameLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:background="@drawable/card_bg"
-                android:padding="6dp">
-
-                <com.gprayer.app.ui.views.NextPrayerView
-                    android:id="@+id/nextView"
-                    android:layout_width="match_parent"
-                    android:layout_height="256dp" />
-            </FrameLayout>
-
+            <!-- The next prayer: label, big time, name, countdown, and the period bar. -->
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:orientation="horizontal"
-                android:gravity="center_vertical"
-                android:layout_marginTop="14dp"
-                android:paddingStart="4dp"
-                android:paddingEnd="4dp">
-
+                android:orientation="vertical"
+                android:gravity="center_horizontal"
+                android:paddingTop="18dp"
+                android:paddingBottom="20dp">
 
                 <TextView
-                    android:id="@+id/hijriText"
+                    android:id="@+id/nextLabel"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     style="@style/MwText.Body"
-                    android:textSize="14sp"
+                    android:textSize="12sp"
+                    android:textColor="?attr/mwTextMuted"
+                    android:text="@string/next_prayer" />
+
+                <TextView
+                    android:id="@+id/nextTime"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    style="@style/MwText.Display"
+                    android:layout_marginTop="2dp"
+                    android:textSize="44sp"
+                    android:includeFontPadding="false"
                     android:textColor="?attr/mwGold" />
 
-                <View
-                    android:layout_width="0dp"
-                    android:layout_height="1dp"
-                    android:layout_weight="1" />
-
                 <TextView
-                    android:id="@+id/gregText"
+                    android:id="@+id/nextName"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     style="@style/MwText.Body"
-                    android:textSize="13sp"
+                    android:layout_marginTop="2dp"
+                    android:textSize="16sp"
+                    android:textColor="?attr/mwText" />
+
+                <TextView
+                    android:id="@+id/nextCountdown"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    style="@style/MwText.Value"
+                    android:layout_marginTop="4dp"
+                    android:textSize="20sp"
                     android:textColor="?attr/mwTextMuted" />
+
+                <ProgressBar
+                    android:id="@+id/periodProgress"
+                    style="?android:attr/progressBarStyleHorizontal"
+                    android:layout_width="match_parent"
+                    android:layout_height="2dp"
+                    android:layout_marginTop="10dp"
+                    android:max="1000"
+                    android:progressDrawable="@drawable/period_progress" />
             </LinearLayout>
 
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                style="@style/MwText.Section"
-                android:layout_marginTop="24dp"
-                android:layout_marginStart="4dp"
-                android:text="@string/today_times" />
+            <!-- SPEC: v20 — the six prayers as one track with a marker on the next one. -->
+            <com.gprayer.app.ui.views.PrayerTrackView
+                android:id="@+id/prayerTrack"
+                android:layout_width="match_parent"
+                android:layout_height="56dp" />
 
             <LinearLayout
                 android:id="@+id/prayerList"
@@ -318,10 +174,18 @@
                 android:layout_height="wrap_content"
                 android:orientation="vertical"
                 android:layout_marginTop="6dp"
-                android:paddingBottom="48dp" />
+                android:paddingBottom="24dp" />
 
         </LinearLayout>
     </ScrollView>
 
-    <include layout="@layout/view_bottom_nav" />
+    <View
+        android:layout_width="match_parent"
+        android:layout_height="1dp"
+        android:background="?attr/mwDivider" />
+
+    <com.gprayer.app.ui.views.BottomTabsView
+        android:id="@+id/bottomTabs"
+        android:layout_width="match_parent"
+        android:layout_height="64dp" />
 </LinearLayout>

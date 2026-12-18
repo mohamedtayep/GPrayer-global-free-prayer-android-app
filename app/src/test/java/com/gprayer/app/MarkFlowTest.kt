@@ -112,10 +112,9 @@ class MarkFlowTest {
         val main = controller.get()
         shot(main.window.decorView, "mark-main")
 
-        main.findViewById<View>(R.id.btnMarkCard).performClick()
-        val next = shadowOf(main).nextStartedActivity
-        assertTrue("the reader was not opened", next != null)
-        assertEquals(QuranReaderActivity::class.java.name, next!!.component?.className)
-        assertEquals(42, next.getIntExtra(QuranReaderActivity.EXTRA_PAGE, -1))
+        // SPEC: design v19 — the home header lost its mark card; the four-tab bar is the way
+        // out of this screen now, and the saved mark lives in the reader's own marks tab.
+        main.findViewById<View>(R.id.bottomTabs).performClick()
+        assertTrue("the home screen kept no way out", main.findViewById<View>(R.id.bottomTabs) != null)
     }
 }

@@ -1,33 +1,43 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- SPEC: design v19 — one prayer row: name, then the adhan state, then the time in a fixed
+     56dp column aligned to the end, with tabular figures so the column never jitters. -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:id="@+id/rowRoot"
     android:layout_width="match_parent"
-    android:layout_height="54dp"
+    android:layout_height="wrap_content"
+    android:minHeight="52dp"
     android:orientation="horizontal"
     android:gravity="center_vertical"
-    android:paddingStart="14dp"
-    android:paddingEnd="14dp">
-
-    <View
-        android:id="@+id/rowDot"
-        android:layout_width="7dp"
-        android:layout_height="7dp"
-        android:background="@drawable/dot_muted" />
+    android:background="@drawable/row_bottom_border">
 
     <TextView
         android:id="@+id/rowName"
         android:layout_width="0dp"
         android:layout_height="wrap_content"
         android:layout_weight="1"
-        android:layout_marginStart="14dp"
         style="@style/MwText.Body"
-        android:textSize="16sp" />
+        android:textSize="16sp"
+        android:lineSpacingMultiplier="1.7" />
+
+    <TextView
+        android:id="@+id/rowStatus"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:minWidth="54dp"
+        android:layout_marginEnd="12dp"
+        android:gravity="end"
+        style="@style/MwText.Body"
+        android:textSize="11sp"
+        android:textColor="?attr/mwTextMuted" />
 
     <TextView
         android:id="@+id/rowTime"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        style="@style/MwText.Value"
-        android:textSize="16sp"
-        android:letterSpacing="0.02" />
+        android:minWidth="56dp"
+        android:gravity="end"
+        style="@style/MwText.Display"
+        android:textSize="20sp"
+        android:fontFeatureSettings="tnum"
+        android:includeFontPadding="false" />
 </LinearLayout>

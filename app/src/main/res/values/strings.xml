@@ -492,6 +492,11 @@
     <string name="nav_settings">الضبط</string>
     <string name="lib_section_tools">الأدوات</string>
     <string name="lib_section_books">الكتب</string>
+    <string name="home_title">المواقيت</string>
+    <string name="home_meta_line">%1$s · %2$s · %3$s</string>
+    <string name="next_countdown">باقي %1$s</string>
+    <string name="prayer_status_adhan">أذان</string>
+    <string name="prayer_status_none">—</string>
     <string name="city_search_title">ابحث عن مدينة</string>
     <string name="pick_city_title">اختار مدينتك</string>
     <string name="pick_city_sub">من غير إذن الموقع، اكتب اسم مدينتك أو بلدك — ولو مكتبتش حاجة، المدينة المقترحة جاهزة بضغطة.</string>

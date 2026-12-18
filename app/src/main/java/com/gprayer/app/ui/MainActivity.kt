@@ -33,6 +33,7 @@ import com.gprayer.app.notify.NotificationHelper
 import com.gprayer.app.notify.PrayerAlarmScheduler
 import com.gprayer.app.ui.views.NextPrayerView
 import com.gprayer.app.widget.PrayerWidgetProvider
+import java.time.Duration
 import java.time.ZonedDateTime
 import java.util.Locale
 
@@ -47,11 +48,13 @@ class MainActivity : BaseActivity() {
     }
 
     private lateinit var palette: Palette
-    private lateinit var nextView: NextPrayerView
+    private lateinit var nextTime: TextView
+    private lateinit var nextName: TextView
+    private lateinit var nextCountdown: TextView
+    private lateinit var periodProgress: android.widget.ProgressBar
+    private lateinit var prayerTrack: com.gprayer.app.ui.views.PrayerTrackView
+    private lateinit var metaText: TextView
     private lateinit var prayerList: LinearLayout
-    private lateinit var cityText: TextView
-    private lateinit var hijriText: TextView
-    private lateinit var gregText: TextView
     private val rows = LinkedHashMap<Prayer, View>()
     private var autoCityTried = false
     private val handler = Handler(Looper.getMainLooper())
@@ -69,22 +72,20 @@ class MainActivity : BaseActivity() {
         palette = Palette.of(this)
         applyPaletteToStatusBar()
 
-        nextView = findViewById(R.id.nextView)
+        nextTime = findViewById(R.id.nextTime)
+        nextName = findViewById(R.id.nextName)
+        nextCountdown = findViewById(R.id.nextCountdown)
+        periodProgress = findViewById(R.id.periodProgress)
+        prayerTrack = findViewById(R.id.prayerTrack)
+        metaText = findViewById(R.id.metaText)
         prayerList = findViewById(R.id.prayerList)
-        cityText = findViewById(R.id.cityText)
-        hijriText = findViewById(R.id.hijriText)
-        gregText = findViewById(R.id.gregText)
 
         styleHeader()
         buildRows()
         wireUpdateBar()
-        wireReadinessBar()
         wireActions()
-        findViewById<ImageButton>(R.id.btnRadio)?.apply {
-            setColorFilter(palette.muted)
-            setOnClickListener { startActivity(Intent(this@MainActivity, RadioActivity::class.java)) }
-        }
-        BottomNav.attach(this, BottomNav.PRAYER)
+        // SPEC: design v19 — the four-destination bar lives on this screen too.
+        findViewById<com.gprayer.app.ui.views.BottomTabsView>(R.id.bottomTabs).show(BottomNav.PRAYER)
 
         // The mushaf pages start coming down once this screen is actually up, so the
         // download can never be the reason a launch fails.
@@ -106,11 +107,11 @@ class MainActivity : BaseActivity() {
 
     private fun styleHeader() {
         findViewById<TextView>(R.id.appTitle).let { Fonts.headline(it, this) }
-        Fonts.body(cityText, this)
-        Fonts.body(hijriText, this)
-        Fonts.body(gregText, this)
-        val tint = palette.text
-        findViewById<ImageButton>(R.id.btnSettings).setColorFilter(tint)
+        Fonts.body(metaText, this)
+        Fonts.body(findViewById(R.id.nextLabel), this)
+        Fonts.body(nextName, this)
+        Fonts.headline(nextTime, this)
+        Fonts.body(nextCountdown, this, isBold = true)
     }
 
     private fun buildRows() {
@@ -121,22 +122,17 @@ class MainActivity : BaseActivity() {
             val row = inflater.inflate(R.layout.item_prayer, prayerList, false)
             row.findViewById<TextView>(R.id.rowName).text = getString(prayer.labelRes)
             Fonts.body(row.findViewById(R.id.rowName), this)
-            Fonts.body(row.findViewById(R.id.rowTime), this, isBold = true)
+            Fonts.body(row.findViewById(R.id.rowStatus), this)
+            row.findViewById<TextView>(R.id.rowTime).typeface = Fonts.display(this)
             prayerList.addView(row)
             rows[prayer] = row
         }
     }
 
     private fun wireActions() {
-        findViewById<View>(R.id.btnSettings).setOnClickListener { startActivity(Intent(this, SettingsActivity::class.java)) }
-        findViewById<View>(R.id.btnQuranCard).setOnClickListener {
-            startActivity(Intent(this, QuranReaderActivity::class.java))
-        }
-        findViewById<View>(R.id.btnMarkCard).setOnClickListener { openMark() }
-        findViewById<View>(R.id.btnLibraryCard).setOnClickListener {
-            startActivity(Intent(this, LibraryActivity::class.java))
-        }
-        cityText.setOnClickListener {
+        // SPEC: design v19 — the header carries no buttons; every destination is on the
+        // bottom bar, and the city is changed from the picker in Settings.
+        metaText.setOnClickListener {
             PlaceDialogs.show(this, palette) {
                 TimesRepository.resetCache()
                 refresh()
@@ -146,7 +142,6 @@ class MainActivity : BaseActivity() {
 
     override fun onResume() {
         super.onResume()
-        BottomNav.attach(this, BottomNav.PRAYER)
         maybeAutoCity()
         refresh()
         handler.removeCallbacks(refresher)
@@ -166,47 +161,69 @@ class MainActivity : BaseActivity() {
         val next = TimesRepository.next(now)
         val current = TimesRepository.current(now)
 
-        nextView.setNext(next, now)
-        // SPEC: the governorate rides with the city name — «جرجا · سوهاج» is the visible proof
-        // that the place table behind the app is the current one.
-        cityText.text = cityLabel(Prefs.city)
-        hijriText.text = Formats.hijri(this, now.toLocalDate(), Prefs.hijriOffset)
-        // SPEC (temporary, until publish): the build stamp sits on the home screen so the
-        // reader can always say which build they are holding.
-        // The stamp is Latin, inside an Arabic line: isolated so it keeps its own direction.
-        val stamp = "\u2066build ${com.gprayer.app.BuildConfig.VERSION_CODE} · " +
-            "${com.gprayer.app.BuildConfig.BUILD_TIME}\u2069"
-        gregText.text = Formats.gregorian(this, now.toLocalDate()) + " · " + stamp
+        // SPEC: design v19 screen 01 — the header line is «city · hijri · method», exactly as
+        // the design draws it; the next-prayer block carries the time, the name and the countdown.
+        metaText.text = getString(
+            R.string.home_meta_line,
+            cityLabel(Prefs.city),
+            Formats.hijri(this, now.toLocalDate(), Prefs.hijriOffset),
+            getString(Prefs.method.labelRes)
+        )
+        val nextAt = today.atOrNull(next.prayer)
+        // SPEC: design v19 prints the clock time alone — no ص/م suffix on this screen.
+        nextTime.text = nextAt?.let { Formats.timeParts(this, it).first }
+            ?: getString(R.string.time_unavailable)
+        nextName.text = getString(next.prayer.labelRes)
+        val remaining = next.remainingAt(now)
+        nextCountdown.text = getString(R.string.next_countdown, shortCountdown(remaining))
+        // v20: the period bar shows how much of the wait between the two prayers has passed.
+        val total = Duration.between(next.previousAt, next.at).seconds.coerceAtLeast(1)
+        val done = total - remaining.seconds
+        periodProgress.progress = ((done * 1000) / total).coerceIn(0, 1000).toInt()
+        prayerTrack.set(current, next.prayer)
         updateRows(today, current, next.prayer)
+    }
+
+    /** «١:٢٣» — hours and minutes only, which is what the design prints under the time. */
+    private fun shortCountdown(duration: Duration): String {
+        val total = duration.seconds.coerceAtLeast(0)
+        val hours = total / 3600
+        val minutes = (total % 3600) / 60
+        return com.gprayer.app.core.Digits.of(
+            if (hours > 0) String.format(java.util.Locale.US, "%d:%02d", hours, minutes)
+            else String.format(java.util.Locale.US, "%d", minutes)
+        )
     }
 
     private fun updateRows(today: DayTimes, current: Prayer?, next: Prayer) {
         for ((prayer, row) in rows) {
             val isCurrent = prayer == current
-            val isNext = prayer == next
             val name = row.findViewById<TextView>(R.id.rowName)
             val time = row.findViewById<TextView>(R.id.rowTime)
-            val dot = row.findViewById<View>(R.id.rowDot)
+            val status = row.findViewById<TextView>(R.id.rowStatus)
 
             // A polar day has no such time at all: the row says so instead of crashing.
             val at = today.atOrNull(prayer)
-            time.text = if (at != null) Formats.time(at, this) else getString(R.string.time_unavailable)
-            row.setBackgroundResource(if (isCurrent) R.drawable.row_current_bg else android.R.color.transparent)
+            time.text = if (at != null) {
+                Formats.timeParts(this, at).first
+            } else {
+                getString(R.string.time_unavailable)
+            }
+            // SPEC: design v19 — the middle column says «أذان» for the five prayers and a dash
+            // for sunrise, which has no adhan.
+            status.text = getString(
+                if (prayer == Prayer.SUNRISE) R.string.prayer_status_none else R.string.prayer_status_adhan
+            )
             when {
                 isCurrent -> {
                     name.setTextColor(palette.gold)
                     time.setTextColor(palette.gold)
-                    dot.setBackgroundResource(R.drawable.dot_gold)
-                }
-                isNext -> {
-                    name.setTextColor(palette.text)
-                    time.setTextColor(palette.text)
-                    dot.setBackgroundResource(R.drawable.dot_gold)
+                    status.setTextColor(palette.gold)
                 }
                 else -> {
-                    name.setTextColor(palette.muted)
-                    time.setTextColor(palette.muted)
-                    dot.setBackgroundResource(R.drawable.dot_muted)
+                    name.setTextColor(palette.text)
+                    time.setTextColor(palette.text)
+                    status.setTextColor(palette.muted)
                 }
             }
             name.alpha = if (prayer == Prayer.SUNRISE) 0.85f else 1f
@@ -239,12 +256,7 @@ class MainActivity : BaseActivity() {
      * SPEC: day 2 — while any of the four adhan checks is missing, the home screen says so
      * and one tap opens the readiness screen. It stays until the checks pass.
      */
-    private fun wireReadinessBar() {
-        paintHighLatNote()
-        val bar = findViewById<View>(R.id.readinessBar) ?: return
-        bar.visibility = if (com.gprayer.app.core.Readiness.allOk(this)) View.GONE else View.VISIBLE
-        bar.setOnClickListener { startActivity(Intent(this, AdhanReadinessActivity::class.java)) }
-    }
+
 
     private fun openUpdatePage() {
         val url = com.gprayer.app.core.UpdateChecker.pending(this)?.downloadUrl.orEmpty()
@@ -320,7 +332,12 @@ class MainActivity : BaseActivity() {
             PrayerAlarmScheduler.reschedule(this)
             PrayerWidgetProvider.refreshAll(this)
         }
-        cityText.text = cityLabel(name)
+        metaText.text = getString(
+            R.string.home_meta_line,
+            cityLabel(name),
+            Formats.hijri(this, java.time.LocalDate.now(), Prefs.hijriOffset),
+            getString(Prefs.method.labelRes)
+        )
     }
 
     private fun requestLocation() {
