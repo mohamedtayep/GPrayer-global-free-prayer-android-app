@@ -87,6 +87,17 @@ internal class ReaderSheet(
             activity.rebuildSheet()
         })
 
+        // SPEC: the translation is its own choice, separate from the interface language and
+        // from the Arabic tafsir. Off by default; the page shows it under the ayah list.
+        column.addView(row(
+            activity.getString(R.string.sheet_setting_translation),
+            activity.getString(if (Prefs.translationOn) R.string.translation_english else R.string.off)
+        ) {
+            Prefs.translationOn = !Prefs.translationOn
+            activity.reloadPage()
+            activity.rebuildSheet()
+        })
+
         column.addView(stepper(
             activity.getString(R.string.sheet_setting_size),
             Digits.of((Prefs.quranTextScale * 100).toInt()) + "%"

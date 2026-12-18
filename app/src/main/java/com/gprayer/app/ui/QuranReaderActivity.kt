@@ -359,7 +359,70 @@ class QuranReaderActivity : BaseActivity() {
         findViewById<View>(R.id.chromeHandle)?.setOnClickListener { setChrome(true) }
         view.onPageDoubleTap = { markCurrentPage() }
         view.onAyahClick = { s, a -> openVerse(s, a) }
-        return view
+        // SPEC: the translation is its own layer under the page. It never touches the
+        // Arabic lines, so the mushaf text keeps its letters and its diacritics.
+        if (!Prefs.translationOn) return view
+        val column = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            layoutParams = FrameLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT,
+                ViewGroup.LayoutParams.MATCH_PARENT
+            )
+        }
+        view.layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f)
+        column.addView(view)
+        column.addView(translationStrip(page))
+        return column
+    }
+
+    /** The page's ayat in English, in mushaf order, each with its own number. */
+    private fun translationStrip(page: Int): View {
+        val scroller = android.widget.ScrollView(this)
+        scroller.layoutParams = LinearLayout.LayoutParams(
+            ViewGroup.LayoutParams.MATCH_PARENT,
+            dp(160f)
+        )
+        scroller.setBackgroundColor(palette.bgDeep)
+        val column = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            // The recitation bar floats over the bottom of the page, so the last lines
+            // of the translation must clear it.
+            setPadding(dp(18f), dp(10f), dp(18f), dp(72f))
+        }
+        val head = TextView(this)
+        head.text = getString(R.string.translation_title) + " · " + com.gprayer.app.core.TranslationRepository.CREDIT
+        head.textSize = 11f
+        head.setTextColor(palette.muted)
+        head.textDirection = View.TEXT_DIRECTION_LTR
+        head.gravity = Gravity.START
+        Fonts.body(head, this)
+        column.addView(head)
+
+        val range = QuranPages.rangeOf(this, page)
+        if (range != null) {
+            val (from, to) = range
+            var surah = from.first
+            while (surah <= to.first) {
+                val firstAyah = if (surah == from.first) from.second else 1
+                val lastAyah = if (surah == to.first) to.second else QuranMeta.ayahCounts[surah - 1]
+                for (ayah in firstAyah..lastAyah) {
+                    val text = com.gprayer.app.core.TranslationRepository.ayah(this, surah, ayah)
+                    if (text.isBlank()) continue
+                    val row = TextView(this)
+                    row.text = "${surah}:${ayah}  $text"
+                    row.textSize = 12.5f
+                    row.setTextColor(palette.text)
+                    row.textDirection = View.TEXT_DIRECTION_LTR
+                    row.gravity = Gravity.START
+                    row.setPadding(0, dp(6f), 0, 0)
+                    Fonts.body(row, this)
+                    column.addView(row)
+                }
+                surah++
+            }
+        }
+        scroller.addView(column)
+        return scroller
     }
 
     /**

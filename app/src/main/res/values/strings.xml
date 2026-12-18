@@ -756,4 +756,7 @@
     <string name="lib_tool_khatma_sub">خطة ختم القرآن</string>
     <string name="lib_tool_log_sub">آخر ما قرأت</string>
     <string name="lib_tool_radio_sub">إذاعة القرآن</string>
+    <string name="sheet_setting_translation">الترجمة</string>
+    <string name="translation_english">إنجليزي — بيكثال</string>
+    <string name="translation_title">الترجمة</string>
 </resources>
