@@ -1,13 +1,12 @@
 package com.gprayer.app
 
-import android.app.AlarmManager
 import android.app.NotificationManager
-import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
 import androidx.test.core.app.ApplicationProvider
 import com.gprayer.app.core.Prayer
 import com.gprayer.app.core.Prefs
+import com.gprayer.app.core.TimesRepository
 import com.gprayer.app.notify.NotificationHelper
 import com.gprayer.app.notify.PrayerAlarmReceiver
 import com.gprayer.app.notify.PrayerAlarmScheduler
@@ -19,11 +18,14 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
+import java.time.ZonedDateTime
 
 /**
  * SPEC: the early reminder is a real alarm of its own, on a channel that is allowed to show,
- * and firing it puts a notification in the shade. This walks the whole path: schedule,
- * fire, notification.
+ * and firing it puts a notification in the shade.
+ *
+ * The clock is supplied, never read: a test that asks for "today's next prayer" passes in the
+ * morning and fails after Isha, which is exactly how a green suite hides a broken feature.
  */
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [33])
@@ -38,70 +40,58 @@ class PreAlertTest {
         return context
     }
 
-    private fun preAlarms(context: Context): List<Pair<Long, Intent>> {
-        val manager = context.getSystemService(Context.ALARM_SERVICE) as AlarmManager
-        val out = ArrayList<Pair<Long, Intent>>()
-        for (alarm in shadowOf(manager).scheduledAlarms) {
-            val intent = shadowOf(alarm.operation).savedIntent ?: continue
-            if (!intent.getBooleanExtra(PrayerAlarmScheduler.EXTRA_PRE, false)) continue
-            out.add(alarm.triggerAtTime to intent)
+    /** Just after midnight, so every prayer of the day is still ahead. */
+    private fun earlyMorning(): ZonedDateTime =
+        ZonedDateTime.now(Prefs.zone()).withHour(0).withMinute(10).withSecond(0).withNano(0)
+
+    private fun reminderIntent(context: Context, alarm: PrayerAlarmScheduler.PlannedAlarm): Intent =
+        Intent(context, PrayerAlarmReceiver::class.java).apply {
+            action = PrayerAlarmScheduler.ACTION_PRAYER_ALARM
+            putExtra(PrayerAlarmScheduler.EXTRA_PRAYER, alarm.prayer.key)
+            putExtra(PrayerAlarmScheduler.EXTRA_TIME, alarm.atMillis)
+            putExtra(PrayerAlarmScheduler.EXTRA_PRE, alarm.pre)
         }
-        return out
+
+    @Test
+    fun theEarlyReminderIsPlannedForEveryPrayerOfTheDay() {
+        val context = context()
+        val now = earlyMorning()
+        val planned = PrayerAlarmScheduler.planned(context, now)
+
+        val reminders = planned.filter { it.pre }
+        assertTrue("no early reminder was planned at all", reminders.isNotEmpty())
+        assertEquals("one reminder per prayer of the day", 5, reminders.size)
+
+        for (reminder in reminders) {
+            val adhan = TimesRepository.day(now.toLocalDate()).at(reminder.prayer).toInstant().toEpochMilli()
+            assertEquals(
+                "the reminder for ${reminder.prayer.key} is not 15 minutes before the adhan",
+                15L * 60L * 1000L,
+                adhan - reminder.atMillis
+            )
+        }
     }
 
     @Test
-    fun theEarlyReminderIsScheduledOnItsOwnAlarm() {
+    fun everyAlarmHasItsOwnRequestCode() {
         val context = context()
-        NotificationHelper.ensureChannels(context)
-        PrayerAlarmScheduler.reschedule(context)
-
-        val alarms = preAlarms(context)
-        assertTrue("no early-reminder alarm was scheduled at all", alarms.isNotEmpty())
-
-        val (trigger, intent) = alarms.first()
-        val prayer = Prayer.fromKey(intent.getStringExtra(PrayerAlarmScheduler.EXTRA_PRAYER))
-        assertNotNull("the early alarm does not name its prayer", prayer)
-        val adhan = com.gprayer.app.core.TimesRepository.day(java.time.LocalDate.now())
-            .at(prayer!!).toInstant().toEpochMilli()
-        assertEquals("the early alarm is not 15 minutes before the adhan",
-            15L * 60L * 1000L, adhan - trigger)
-        assertTrue("the early alarm is in the past", trigger > System.currentTimeMillis())
-    }
-
-    /** The bug that made the switch silent: a reminder sharing a code with another alarm. */
-    @Test
-    fun everyScheduledAlarmHasItsOwnRequestCode() {
-        val context = context()
-        NotificationHelper.ensureChannels(context)
-        PrayerAlarmScheduler.reschedule(context)
-
-        val manager = context.getSystemService(Context.ALARM_SERVICE) as AlarmManager
-        val codes = ArrayList<Int>()
-        for (alarm in shadowOf(manager).scheduledAlarms) {
-            val intent = shadowOf(alarm.operation).savedIntent ?: continue
-            if (intent.component?.className != PrayerAlarmReceiver::class.java.name) continue
-            codes.add(alarm.operation.hashCode())
-        }
+        val planned = PrayerAlarmScheduler.planned(context, earlyMorning())
+        val codes = planned.map { it.requestCode }
         // A reminder used to land on the request code of a day-five alarm, so the later set
         // replaced it and the reminder never fired. No two alarms may share one now.
         assertEquals("two alarms share one request code: $codes", codes.size, codes.toSet().size)
     }
 
     @Test
-    fun firingTheEarlyReminderPostsANotificationOnAnAllowedChannel() {
+    fun firingTheEarlyReminderPostsANotificationOnABannerChannel() {
         val context = context()
         NotificationHelper.ensureChannels(context)
-        PrayerAlarmScheduler.reschedule(context)
+        val reminder = PrayerAlarmScheduler.planned(context, earlyMorning()).first { it.pre }
 
-        val alarms = preAlarms(context)
-        assertTrue("nothing to fire", alarms.isNotEmpty())
-        val intent = alarms.first().second
-
-        PrayerAlarmReceiver().onReceive(context, intent)
+        PrayerAlarmReceiver().onReceive(context, reminderIntent(context, reminder))
 
         val manager = context.getSystemService(NotificationManager::class.java)
-        val shadow = shadowOf(manager)
-        val posted = shadow.allNotifications
+        val posted = shadowOf(manager).allNotifications
         assertTrue("the early reminder posted no notification", posted.isNotEmpty())
 
         val notification = posted.last()
@@ -109,7 +99,6 @@ class PreAlertTest {
 
         val channel = manager.getNotificationChannel(NotificationHelper.CHANNEL_PRE_ALERT)
         assertNotNull("the early reminder's channel does not exist", channel)
-        // SPEC: it has to be seen. DEFAULT is a banner with no sound; LOW would be silent.
         assertEquals(
             "the early reminder must show a banner, not a silent line",
             NotificationManager.IMPORTANCE_DEFAULT,
@@ -121,17 +110,12 @@ class PreAlertTest {
     fun aMissingNotificationPermissionStopsItQuietlyInsteadOfCrashing() {
         val context = context()
         NotificationHelper.ensureChannels(context)
-        PrayerAlarmScheduler.reschedule(context)
+        val reminder = PrayerAlarmScheduler.planned(context, earlyMorning()).first { it.pre }
+
         val manager = context.getSystemService(NotificationManager::class.java)
         shadowOf(manager).setNotificationsEnabled(false)
+        PrayerAlarmReceiver().onReceive(context, reminderIntent(context, reminder))
 
-        val alarms = preAlarms(context)
-        assertTrue("nothing to fire", alarms.isNotEmpty())
-        PrayerAlarmReceiver().onReceive(context, alarms.first().second)
-
-        assertTrue(
-            "with notifications off nothing should be posted",
-            shadowOf(manager).allNotifications.isEmpty()
-        )
+        assertTrue("with notifications off nothing should be posted", shadowOf(manager).allNotifications.isEmpty())
     }
 }

@@ -48,10 +48,16 @@ object Prefs {
     const val DEFAULT_CITY = "القاهرة"
 
     private var sp: SharedPreferences? = null
+    private var spOwner: Context? = null
 
     fun init(context: Context) {
-        if (sp == null) {
-            sp = context.applicationContext.getSharedPreferences(FILE, Context.MODE_PRIVATE)
+        // Re-open when the application instance changes. In the app that never happens; under a
+        // test runner each test gets a fresh application, and a cached handle from the previous
+        // one silently swallowed every write — which is how a stored setting read back as zero.
+        val app = context.applicationContext
+        if (sp == null || spOwner !== app) {
+            sp = app.getSharedPreferences(FILE, Context.MODE_PRIVATE)
+            spOwner = app
         }
     }
 

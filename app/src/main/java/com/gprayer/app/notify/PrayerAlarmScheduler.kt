@@ -79,13 +79,22 @@ object PrayerAlarmScheduler {
     /** One alarm the rolling window would set: the prayer itself or its early reminder. */
     private data class Plan(val requestCode: Int, val prayer: Prayer, val atMillis: Long, val pre: Boolean)
 
+    /** One alarm the window would hold, with the clock supplied — so a test is not time-of-day. */
+    internal data class PlannedAlarm(val requestCode: Int, val prayer: Prayer, val atMillis: Long, val pre: Boolean)
+
+    internal fun planned(context: Context, now: java.time.ZonedDateTime): List<PlannedAlarm> {
+        Prefs.init(context)
+        return planAt(context, now).map { PlannedAlarm(it.requestCode, it.prayer, it.atMillis, it.pre) }
+    }
+
     /**
      * SPEC: day 1 — the single source of truth for what gets scheduled. The scheduler and
      * the readiness log both read it, so the number the user sees cannot drift from reality.
      */
-    private fun plan(context: Context): List<Plan> {
+    private fun plan(context: Context): List<Plan> = planAt(context, ZonedDateTime.now(Prefs.zone()))
+
+    private fun planAt(context: Context, now: ZonedDateTime): List<Plan> {
         if (!Prefs.notificationsEnabled) return emptyList()
-        val now = ZonedDateTime.now(Prefs.zone())
         val preMinutes = Prefs.preAlertMinutes
         val out = ArrayList<Plan>()
         for (day in 0 until DAYS_AHEAD) {
