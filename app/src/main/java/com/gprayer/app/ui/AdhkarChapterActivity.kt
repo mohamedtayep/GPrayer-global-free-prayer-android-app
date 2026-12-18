@@ -30,6 +30,9 @@ class AdhkarChapterActivity : BaseActivity() {
     private lateinit var palette: Palette
     private var items: List<DhikrItem> = emptyList()
 
+    /** How many times each remembrance has been said since the screen opened. */
+    private val counted = HashMap<Int, Int>()
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_reader_list)
@@ -108,8 +111,7 @@ class AdhkarChapterActivity : BaseActivity() {
             }
 
             val repeat = TextView(this@AdhkarChapterActivity)
-            repeat.text = if (item.repeat > 1) getString(R.string.adhkar_repeat, item.repeat)
-            else getString(R.string.adhkar_repeat_once)
+            repeat.text = counterLabel(position, item.repeat)
             repeat.textSize = 11f
             repeat.setTextColor(palette.muted)
             repeat.typeface = Fonts.regular(this@AdhkarChapterActivity)
@@ -119,7 +121,21 @@ class AdhkarChapterActivity : BaseActivity() {
             )
             repeatParams.marginStart = (8 * density).toInt()
             foot.addView(repeat, repeatParams)
+            // SPEC: a small counter beside every remembrance — tap it once for each repetition.
+            repeat.isClickable = true
+            repeat.setOnClickListener {
+                val done = (counted[position] ?: 0) + 1
+                counted[position] = if (done > item.repeat) 0 else done
+                repeat.text = counterLabel(position, item.repeat)
+                repeat.setTextColor(if ((counted[position] ?: 0) >= item.repeat) palette.accent else palette.muted)
+            }
             return row
+        }
+
+        private fun counterLabel(position: Int, total: Int): String {
+            val done = counted[position] ?: 0
+            return if (total > 1) getString(R.string.adhkar_counter, com.gprayer.app.core.Digits.of(done), com.gprayer.app.core.Digits.of(total))
+            else getString(R.string.adhkar_repeat_once)
         }
 
         /** The small outlined pill the design uses for a source. */
