@@ -588,7 +588,7 @@ class QuranReaderActivity : BaseActivity() {
         )
         findViewById<TextView>(R.id.barTime).text = getString(
             R.string.reader_bar_reciter,
-            com.gprayer.app.core.QuranAudio.reciter(Prefs.quranReciter).arabic
+            com.gprayer.app.core.QuranAudio.current(this).arabic
         )
         val speed = state?.speed ?: 1f
         findViewById<TextView>(R.id.barSpeed).text = getString(

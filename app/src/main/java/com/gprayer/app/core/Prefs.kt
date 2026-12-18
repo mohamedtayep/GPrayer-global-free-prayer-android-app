@@ -302,7 +302,7 @@ object Prefs {
 
     /** Which reciter the reader plays; the audio source lives in QuranAudio. */
     var quranReciter: String
-        get() = p().getString("quran_reciter", "ar.alafasy") ?: "ar.alafasy"
+        get() = p().getString("quran_reciter", "mishary-alafasy") ?: "mishary-alafasy"
         set(value) = p().edit().putString("quran_reciter", value).apply()
 
     var mushafDarkPage: Boolean

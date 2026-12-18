@@ -1,0 +1,66 @@
+package com.gprayer.app.core
+
+import android.content.Context
+import org.json.JSONArray
+import org.json.JSONObject
+
+/**
+ * SPEC: ayah timings — where each verse starts and ends inside a reciter's surah file.
+ *
+ * Two rules the pack itself states, and both matter more than any other line here:
+ *  - Row 0 of a surah is the basmala, not a verse. It is skipped, never counted.
+ *  - The verse number in the pack is the verse number of quran_uthmani. No offset, ever.
+ */
+object AyahTimings {
+
+    /** One verse inside the surah recording, in milliseconds. */
+    data class Segment(val ayah: Int, val startMs: Long, val endMs: Long)
+
+    private var reciters: JSONObject? = null
+
+    private fun root(context: Context): JSONObject? {
+        reciters?.let { return it }
+        val loaded = try {
+            JSONObject(Assets.unxz(context, "ayah_timings.json.xz")).optJSONObject("reciters")
+        } catch (e: Exception) {
+            null
+        }
+        reciters = loaded
+        return loaded
+    }
+
+    /** Every verse of a surah, in order, with the basmala row dropped. */
+    fun segments(context: Context, reciter: String, surah: Int): List<Segment> {
+        val all = root(context) ?: return emptyList()
+        val perReciter = all.optJSONObject(reciter) ?: return emptyList()
+        val rows = perReciter.optJSONArray(surah.toString()) ?: return emptyList()
+        val out = ArrayList<Segment>(rows.length())
+        for (i in 0 until rows.length()) {
+            val row = rows.optJSONArray(i) ?: continue
+            val number = row.optInt(0, -1)
+            // Row 0 is the basmala: it is shown as the opening, never treated as a verse.
+            if (number <= 0) continue
+            out.add(Segment(number, row.optLong(1, 0L), row.optLong(2, 0L)))
+        }
+        return out
+    }
+
+    fun segment(context: Context, reciter: String, surah: Int, ayah: Int): Segment? =
+        segments(context, reciter, surah).firstOrNull { it.ayah == ayah }
+
+    fun hasTimings(context: Context, reciter: String): Boolean =
+        root(context)?.has(reciter) == true
+
+    /** True when the surah's first row is the basmala (every surah except 1 and 9). */
+    fun startsWithBasmala(context: Context, reciter: String, surah: Int): Boolean {
+        val all = root(context) ?: return false
+        val rows = all.optJSONObject(reciter)?.optJSONArray(surah.toString()) ?: return false
+        val first = rows.optJSONArray(0) ?: return false
+        return first.optInt(0, -1) == 0
+    }
+
+    fun surahCount(context: Context, reciter: String): Int {
+        val perReciter = root(context)?.optJSONObject(reciter) ?: return 0
+        return perReciter.length()
+    }
+}

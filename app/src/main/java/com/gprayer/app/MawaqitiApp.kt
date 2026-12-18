@@ -11,6 +11,7 @@ class MawaqitiApp : Application() {
     override fun onCreate() {
         super.onCreate()
         Prefs.init(this)
+        com.gprayer.app.core.TimesRepository.attach(this)
         NotificationHelper.ensureChannels(this)
         PrayerAlarmScheduler.reschedule(this)
         com.gprayer.app.core.Digits.init(this)

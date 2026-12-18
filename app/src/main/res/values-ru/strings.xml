@@ -643,4 +643,7 @@
     <string name="lic_quranpedia">Данные из Энциклопедии Корана quranpedia.net — дамп от 2026-08-10</string>
     <string name="tafsir_credit_source_ar">Данные из Энциклопедии Корана — quranpedia.net · 2026-08-10</string>
     <string name="tafsir_asbab_heading">Обстоятельства ниспослания аята %1$s</string>
+    <string name="sheet_setting_continuous">Непрерывная прокрутка</string>
+    <string name="sheet_auto_scroll_start">Запустить автопрокрутку</string>
+    <string name="sheet_auto_scroll_stop">Остановить автопрокрутку</string>
 </resources>

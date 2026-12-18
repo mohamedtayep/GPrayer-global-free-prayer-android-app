@@ -643,4 +643,7 @@
     <string name="lic_quranpedia">Datos de la Enciclopedia del Corán quranpedia.net — volcado de 2026-08-10</string>
     <string name="tafsir_credit_source_ar">Datos de la Enciclopedia del Corán — quranpedia.net · 2026-08-10</string>
     <string name="tafsir_asbab_heading">Ocasión de la aleya %1$s</string>
+    <string name="sheet_setting_continuous">Desplazamiento continuo</string>
+    <string name="sheet_auto_scroll_start">Iniciar desplazamiento automático</string>
+    <string name="sheet_auto_scroll_stop">Detener el desplazamiento automático</string>
 </resources>

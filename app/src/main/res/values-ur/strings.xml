@@ -643,4 +643,7 @@
     <string name="lic_quranpedia">Quran Encyclopaedia quranpedia.net سے ڈیٹا — ڈمپ 2026-08-10</string>
     <string name="tafsir_credit_source_ar">Quran Encyclopaedia سے ڈیٹا — quranpedia.net · 2026-08-10</string>
     <string name="tafsir_asbab_heading">آیت %1$s کا شانِ نزول</string>
+    <string name="sheet_setting_continuous">مسلسل اسکرول</string>
+    <string name="sheet_auto_scroll_start">خودکار اسکرول شروع کریں</string>
+    <string name="sheet_auto_scroll_stop">خودکار اسکرول روکیں</string>
 </resources>

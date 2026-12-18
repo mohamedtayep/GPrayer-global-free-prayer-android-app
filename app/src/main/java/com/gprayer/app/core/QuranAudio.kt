@@ -1,145 +1,171 @@
 package com.gprayer.app.core
 
 import android.content.Context
+import org.json.JSONObject
 import java.io.File
 import java.io.FileOutputStream
 import java.net.HttpURLConnection
 import java.net.URL
 
 /**
- * Recitation, one file per ayah, from the AlQuran Cloud CDN (cdn.islamic.network).
+ * SPEC: recitation — whole surahs from mp3quran.net, one file per surah, downloaded on demand
+ * and kept on the device. Nothing is streamed while reading, and nothing ships in the APK.
  *
- * One file per ayah is what makes the sync exact instead of estimated: while ayah N
- * plays, ayah N is the one highlighted, and the next file starts when it ends.
+ * Source: mp3quran.net. Their published terms allow copying any material and using any link;
+ * the credit line lives in the licences screen.
  */
 object QuranAudio {
 
-    data class Reciter(val id: String, val arabic: String, val english: String)
-
-    /** Bitrate of the files we fetch and keep on the device. */
-    const val BITRATE = 64
-
-    val reciters = listOf(
-        Reciter("ar.alafasy", "مشاري العفاسي", "Mishary Alafasy"),
-        Reciter("ar.abdulbasitmurattal", "عبد الباسط (مرتل)", "Abdul Basit (Murattal)"),
-        Reciter("ar.husary", "محمود خليل الحصري", "Al-Husary"),
-        Reciter("ar.minshawi", "محمد صديق المنشاوي", "Al-Minshawi"),
-        Reciter("ar.abdurrahmaansudais", "عبد الرحمن السديس", "As-Sudais"),
-        Reciter("ar.shaatree", "أبو بكر الشاطري", "Ash-Shaatree"),
-        Reciter("ar.ahmedajamy", "أحمد بن علي العجمي", "Al-Ajamy"),
-        Reciter("ar.hudhaify", "علي الحذيفي", "Al-Hudhaify")
+    data class Reciter(
+        val code: String,
+        val arabic: String,
+        val latin: String,
+        val riwayah: String,
+        val base: String,
+        val pattern: String,
+        val complete: Boolean,
+        val surahCount: Int,
+        val hasTimings: Boolean
     )
 
-    fun reciter(id: String): Reciter = reciters.firstOrNull { it.id == id } ?: reciters[0]
+    private var loaded: List<Reciter>? = null
+    private var missing: Map<String, List<Int>>? = null
 
-    /** The ayah's number across the whole mushaf, which is how the files are named. */
-    fun globalAyah(surah: Int, ayah: Int): Int {
-        var n = 0
-        for (s in 1 until surah.coerceIn(1, QuranMeta.SURAH_COUNT)) n += QuranMeta.ayahCounts[s - 1]
-        return n + ayah.coerceAtLeast(1)
+    /** The default reciter, kept when the reader has not picked one. */
+    const val DEFAULT = "mishary-alafasy"
+
+    fun reciters(context: Context): List<Reciter> = loaded ?: parse(context).also { loaded = it }
+
+    private fun parse(context: Context): List<Reciter> {
+        val out = ArrayList<Reciter>(16)
+        try {
+            val root = JSONObject(Assets.text(context, "audio_manifest.json"))
+            val array = root.optJSONArray("reciters") ?: return out
+            for (i in 0 until array.length()) {
+                val item = array.optJSONObject(i) ?: continue
+                out.add(
+                    Reciter(
+                        code = item.optString("code"),
+                        arabic = item.optString("name_ar"),
+                        latin = item.optString("name_latin"),
+                        riwayah = item.optString("riwayah"),
+                        base = item.optString("base"),
+                        pattern = item.optString("pattern", "{surah:03d}.mp3"),
+                        complete = item.optBoolean("complete", false),
+                        surahCount = item.optInt("surah_count", 114),
+                        hasTimings = item.optBoolean("has_ayah_timings", false)
+                    )
+                )
+            }
+        } catch (e: Exception) {
+            // A manifest that cannot be read leaves the list empty rather than crashing.
+        }
+        return out
+    }
+
+    fun reciter(context: Context, code: String): Reciter? =
+        reciters(context).firstOrNull { it.code == code }
+
+    /** The reciter the reader last chose, or the first complete one. */
+    fun current(context: Context): Reciter =
+        reciter(context, Prefs.quranReciter) ?: reciters(context).firstOrNull { it.complete }
+            ?: reciters(context).firstOrNull() ?: Reciter(DEFAULT, "", "", "", "", "", false, 0, false)
+
+    private fun missingMap(context: Context): Map<String, List<Int>> {
+        missing?.let { return it }
+        val out = HashMap<String, List<Int>>()
+        try {
+            val root = JSONObject(Assets.text(context, "audio_missing.json"))
+            for (code in root.keys()) {
+                val entry = root.optJSONObject(code) ?: continue
+                val list = entry.optJSONArray("missing") ?: continue
+                out[code] = (0 until list.length()).map { list.optInt(it) }
+            }
+        } catch (e: Exception) {
+            // No list means no known gaps.
+        }
+        missing = out
+        return out
+    }
+
+    /** SPEC: the few surahs a reciter does not have are shown as unavailable, not as errors. */
+    fun isAvailable(context: Context, code: String, surah: Int): Boolean {
+        val reciter = reciter(context, code) ?: return false
+        if (surah !in 1..114) return false
+        if (missingMap(context)[code]?.contains(surah) == true) return false
+        return reciter.complete || surah <= reciter.surahCount
+    }
+
+    fun url(context: Context, code: String, surah: Int): String? {
+        val reciter = reciter(context, code) ?: return null
+        // The manifest writes its placeholder as {surah:03d}; the file name is always 3 digits.
+        val name = reciter.pattern.replace("{surah:03d}", String.format(java.util.Locale.ROOT, "%03d", surah))
+        return reciter.base + name
+    }
+
+    fun dir(context: Context, code: String): File =
+        File(context.filesDir, "quran/$code").apply { mkdirs() }
+
+    fun surahFile(context: Context, code: String, surah: Int): File =
+        File(dir(context, code), String.format(java.util.Locale.ROOT, "%03d.mp3", surah))
+
+    fun isDownloaded(context: Context, code: String, surah: Int): Boolean =
+        surahFile(context, code, surah).let { it.exists() && it.length() > 4096 }
+
+    fun sizeBytes(context: Context, code: String, surah: Int): Long =
+        surahFile(context, code, surah).takeIf { it.exists() }?.length() ?: 0L
+
+    fun delete(context: Context, code: String, surah: Int) {
+        surahFile(context, code, surah).delete()
+    }
+
+    fun deleteAll(context: Context, code: String) {
+        dir(context, code).listFiles()?.forEach { it.delete() }
     }
 
     /**
-     * The one place the recitation source lives. Track C is checking the licence of this
-     * CDN; if it has to change, only this base moves. Nothing else in the app knows the host.
-     *
-     * Pattern: <base>/<bitrate>/<reciterId>/<globalAyah>.mp3
+     * Downloads one surah. Returns true only when a readable file of the expected size landed;
+     * a failed or short download is deleted instead of being left half-written.
      */
-    const val SOURCE_BASE = "https://cdn.islamic.network/quran/audio"
-
-    /** False when the source's licence does not allow shipping recitation in 1.0. */
-    var enabled: Boolean = true
-
-    fun url(reciterId: String, surah: Int, ayah: Int): String =
-        "$SOURCE_BASE/$BITRATE/$reciterId/${globalAyah(surah, ayah)}.mp3"
-
-    fun dir(context: Context, reciterId: String): File =
-        File(context.filesDir, "quran-audio/$reciterId").apply { mkdirs() }
-
-    fun file(context: Context, reciterId: String, surah: Int, ayah: Int): File =
-        File(dir(context, reciterId), "${globalAyah(surah, ayah)}.mp3")
-
-    fun isDownloaded(context: Context, reciterId: String, surah: Int, ayah: Int): Boolean =
-        file(context, reciterId, surah, ayah).let { it.exists() && it.length() > 1024 }
-
-    fun downloadedCount(context: Context, reciterId: String, surah: Int): Int {
-        val total = QuranMeta.ayahCounts[surah.coerceIn(1, QuranMeta.SURAH_COUNT) - 1]
-        var done = 0
-        for (a in 1..total) if (isDownloaded(context, reciterId, surah, a)) done++
-        return done
-    }
-
-    /** Rough size of a whole surah at [BITRATE]: an average ayah is about 125 KB. */
-    fun surahSizeMb(surah: Int): Int {
-        val ayahs = QuranMeta.ayahCounts[surah.coerceIn(1, QuranMeta.SURAH_COUNT) - 1]
-        return ((ayahs * 128) / 1024).coerceAtLeast(1)
-    }
-
-    @Volatile
-    private var cancelled = false
-
-    @Volatile
-    var downloadingSurah: Int = 0
-        private set
-
-    fun cancel() {
-        cancelled = true
-    }
-
-    /**
-     * Downloads one surah, ayah by ayah, skipping what is already on the device.
-     * Runs on a worker thread and reports progress on it; the caller posts to the UI.
-     */
-    fun downloadSurah(
-        context: Context,
-        reciterId: String,
-        surah: Int,
-        onProgress: (done: Int, total: Int) -> Unit,
-        onDone: (Boolean) -> Unit
-    ) {
-        cancelled = false
-        downloadingSurah = surah
-        Thread {
-            val total = QuranMeta.ayahCounts[surah.coerceIn(1, QuranMeta.SURAH_COUNT) - 1]
-            var ok = true
-            var done = 0
-            for (a in 1..total) {
-                if (cancelled) { ok = false; break }
-                if (isDownloaded(context, reciterId, surah, a)) {
-                    done++
-                    onProgress(done, total)
-                    continue
-                }
-                val target = file(context, reciterId, surah, a)
-                val tmp = File(target.parentFile, target.name + ".part")
-                try {
-                    val conn = (URL(url(reciterId, surah, a)).openConnection() as HttpURLConnection).apply {
-                        connectTimeout = 20_000
-                        readTimeout = 30_000
-                        instanceFollowRedirects = true
-                        requestMethod = "GET"
+    fun download(context: Context, code: String, surah: Int, onProgress: (Long, Long) -> Unit = { _, _ -> }): Boolean {
+        val address = url(context, code, surah) ?: return false
+        val target = surahFile(context, code, surah)
+        val temp = File(target.parentFile, target.name + ".part")
+        var connection: HttpURLConnection? = null
+        return try {
+            connection = (URL(address).openConnection() as HttpURLConnection).apply {
+                connectTimeout = 15000
+                readTimeout = 30000
+                instanceFollowRedirects = true
+            }
+            val total = connection.contentLengthLong
+            if (connection.responseCode !in 200..299) throw IllegalStateException("http " + connection.responseCode)
+            connection.inputStream.use { input ->
+                FileOutputStream(temp).use { output ->
+                    val buffer = ByteArray(64 * 1024)
+                    var written = 0L
+                    while (true) {
+                        val read = input.read(buffer)
+                        if (read <= 0) break
+                        output.write(buffer, 0, read)
+                        written += read
+                        onProgress(written, total)
                     }
-                    if (conn.responseCode !in 200..299) throw IllegalStateException("http " + conn.responseCode)
-                    conn.inputStream.use { input ->
-                        FileOutputStream(tmp).use { out -> input.copyTo(out, 32 * 1024) }
-                    }
-                    if (tmp.length() < 1024) throw IllegalStateException("empty")
-                    if (!tmp.renameTo(target)) throw IllegalStateException("rename")
-                    done++
-                    onProgress(done, total)
-                } catch (e: Exception) {
-                    tmp.delete()
-                    ok = false
-                    break
+                    output.flush()
                 }
             }
-            downloadingSurah = 0
-            onDone(ok && !cancelled)
-        }.start()
-    }
-
-    fun deleteSurah(context: Context, reciterId: String, surah: Int) {
-        val total = QuranMeta.ayahCounts[surah.coerceIn(1, QuranMeta.SURAH_COUNT) - 1]
-        for (a in 1..total) file(context, reciterId, surah, a).delete()
+            if (temp.length() <= 4096) {
+                temp.delete()
+                false
+            } else {
+                if (target.exists()) target.delete()
+                temp.renameTo(target)
+            }
+        } catch (e: Exception) {
+            temp.delete()
+            false
+        } finally {
+            connection?.disconnect()
+        }
     }
 }

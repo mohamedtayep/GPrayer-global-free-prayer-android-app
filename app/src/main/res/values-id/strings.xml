@@ -643,4 +643,7 @@
     <string name="lic_quranpedia">Data dari Quran Encyclopaedia quranpedia.net — dump 2026-08-10</string>
     <string name="tafsir_credit_source_ar">Data dari Quran Encyclopaedia — quranpedia.net · 2026-08-10</string>
     <string name="tafsir_asbab_heading">Asbabun nuzul ayat %1$s</string>
+    <string name="sheet_setting_continuous">Gulir berkelanjutan</string>
+    <string name="sheet_auto_scroll_start">Mulai gulir otomatis</string>
+    <string name="sheet_auto_scroll_stop">Hentikan gulir otomatis</string>
 </resources>

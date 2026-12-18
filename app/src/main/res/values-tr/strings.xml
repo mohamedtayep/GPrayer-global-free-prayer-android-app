@@ -643,4 +643,7 @@
     <string name="lic_quranpedia">Quran Encyclopaedia quranpedia.net verileri — 2026-08-10 dökümü</string>
     <string name="tafsir_credit_source_ar">Quran Encyclopaedia verileri — quranpedia.net · 2026-08-10</string>
     <string name="tafsir_asbab_heading">%1$s. ayetin nüzul sebebi</string>
+    <string name="sheet_setting_continuous">Sürekli kaydırma</string>
+    <string name="sheet_auto_scroll_start">Otomatik kaydırmayı başlat</string>
+    <string name="sheet_auto_scroll_stop">Otomatik kaydırmayı durdur</string>
 </resources>

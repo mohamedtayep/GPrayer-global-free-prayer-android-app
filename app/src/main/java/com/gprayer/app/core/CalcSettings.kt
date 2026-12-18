@@ -27,7 +27,17 @@ enum class CalcMethod(val key: String, @StringRes val labelRes: Int) {
         MWL -> CalculationMethod.MUSLIM_WORLD_LEAGUE.parameters
         KARACHI -> CalculationMethod.KARACHI.parameters
         ISNA -> CalculationMethod.NORTH_AMERICA.parameters
-        DIYANET -> CalculationParameters(18.0, 17.0, CalculationMethod.OTHER)
+        DIYANET -> CalculationParameters(18.0, 17.0, CalculationMethod.OTHER).apply {
+            // Diyanet publishes its own minute adjustments; without them Turkey drifts.
+            val a = com.batoulapps.adhan.PrayerAdjustments()
+            a.fajr = 0
+            a.sunrise = -7
+            a.dhuhr = 5
+            a.asr = 4
+            a.maghrib = 7
+            a.isha = 0
+            withMethodAdjustments(a)
+        }
         DUBAI -> CalculationMethod.DUBAI.parameters
         KUWAIT -> CalculationMethod.KUWAIT.parameters
         QATAR -> CalculationMethod.QATAR.parameters
@@ -62,9 +72,9 @@ enum class CalcMethod(val key: String, @StringRes val labelRes: Int) {
             "US", "CA" -> ISNA
             // Turkey — Diyanet's own pair (18° / 17°).
             "TR" -> DIYANET
-            // Indonesia — Kemenag is the authority (20° / 18°) and has no preset in Adhan,
-            // so the league's reckoning is used and left changeable; Karachi is not claimed.
-            "ID" -> MWL
+            // Indonesia, Malaysia, Brunei — Kemenag / JAKIM use 20° / 18°, which is exactly
+            // the Singapore preset in Adhan; no separate preset is needed.
+            "ID", "MY", "BN" -> SINGAPORE
             // Palestine — no single authority: Gaza historically follows Egypt, the West
             // Bank Jordan/Saudi. Rather than invent one, the league's reckoning is used and
             // the reader can change it.

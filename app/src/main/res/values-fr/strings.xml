@@ -643,4 +643,7 @@
     <string name="lic_quranpedia">Données de l’Encyclopédie du Coran quranpedia.net — export du 2026-08-10</string>
     <string name="tafsir_credit_source_ar">Données de l’Encyclopédie du Coran — quranpedia.net · 2026-08-10</string>
     <string name="tafsir_asbab_heading">Occasion du verset %1$s</string>
+    <string name="sheet_setting_continuous">Défilement continu</string>
+    <string name="sheet_auto_scroll_start">Lancer le défilement auto</string>
+    <string name="sheet_auto_scroll_stop">Arrêter le défilement auto</string>
 </resources>

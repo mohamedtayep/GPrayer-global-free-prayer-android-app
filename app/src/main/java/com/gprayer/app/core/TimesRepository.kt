@@ -47,6 +47,13 @@ object TimesRepository {
 
     private const val CACHE_PREFIX = "year_cache_"
 
+    /** Set once at startup; the country table lives in the assets, so it needs a context. */
+    @Volatile private var appContext: Context? = null
+
+    fun attach(context: Context) {
+        appContext = context.applicationContext
+    }
+
     private val memory = HashMap<LocalDate, DayTimes>()
     @Volatile private var memorySignature: String = ""
 
@@ -59,13 +66,20 @@ object TimesRepository {
     }
 
     /** Drops the in-memory day cache; the stored year cache is keyed by the settings signature. */
+    private fun countryCode(): String? = appContext?.let { CityLookup.countryAt(it, Prefs.lat, Prefs.lon) }
+
     fun resetCache() {
         synchronized(memory) { memory.clear() }
         memorySignature = ""
     }
 
     fun params(): CalculationParameters {
-        val p = Prefs.method.parameters()
+        // SPEC: the country's own published method comes first; the user's choice stands
+        // when they picked one by hand.
+        val context = appContext
+        val country = if (Prefs.methodPickedByHand || context == null) null else countryCode()
+        val p = (if (context != null) CountryMethods.parameters(context, country) else null)
+            ?: Prefs.method.parameters()
         p.madhab = Prefs.madhab.adhan()
         p.highLatitudeRule = Prefs.highLat.adhan()
         return p

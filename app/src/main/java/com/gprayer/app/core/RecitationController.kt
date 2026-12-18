@@ -152,6 +152,7 @@ class RecitationSequence {
 internal class MediaPlayerRecitationController(private val context: Context) : RecitationController {
 
     private val handler = Handler(Looper.getMainLooper())
+    private var segmentEnd: Runnable? = null
     private val listeners = ArrayList<RecitationController.Listener>()
     private val sequence = RecitationSequence()
 
@@ -254,18 +255,25 @@ internal class MediaPlayerRecitationController(private val context: Context) : R
     private fun startCurrent() {
         release()
         val ayah = sequence.ayah
-        if (!QuranAudio.isDownloaded(context, Prefs.quranReciter, surah, ayah)) {
+        // SPEC: recitation is one file per surah; the ayah is a slice of it, taken from the
+        // timings pack. Row 0 of the pack is the basmala and is never a verse.
+        if (!QuranAudio.isDownloaded(context, Prefs.quranReciter, surah)) {
             playing = false
             publish()
             notify { it.onError(RecitationError.NOT_DOWNLOADED, surah, ayah) }
             return
         }
-        val file = QuranAudio.file(context, Prefs.quranReciter, surah, ayah)
+        val file = QuranAudio.surahFile(context, Prefs.quranReciter, surah)
+        val segment = AyahTimings.segment(context, Prefs.quranReciter, surah, ayah)
         try {
             val mp = MediaPlayer()
             mp.setDataSource(file.absolutePath)
             mp.prepare()
             applySpeed(mp)
+            if (segment != null) {
+                mp.seekTo(segment.startMs.toInt())
+                scheduleSegmentEnd(segment)
+            }
             mp.setOnCompletionListener { onAyahComplete() }
             mp.setOnErrorListener { _, _, _ ->
                 playing = false
@@ -283,6 +291,20 @@ internal class MediaPlayerRecitationController(private val context: Context) : R
             publish()
             notify { it.onError(RecitationError.PLAYBACK_FAILED, surah, ayah) }
         }
+    }
+
+    /** Stops the slice at the verse's end, so the next ayah starts where this one ends. */
+    private fun scheduleSegmentEnd(segment: AyahTimings.Segment) {
+        segmentEnd?.let { handler.removeCallbacks(it) }
+        val length = (segment.endMs - segment.startMs).coerceAtLeast(200L)
+        val runnable = Runnable {
+            if (playing) {
+                playing = false
+                onAyahComplete()
+            }
+        }
+        segmentEnd = runnable
+        handler.postDelayed(runnable, (length / speed).toLong())
     }
 
     private fun applySpeed(mp: MediaPlayer) {
@@ -314,6 +336,8 @@ internal class MediaPlayerRecitationController(private val context: Context) : R
     }
 
     private fun release() {
+        segmentEnd?.let { handler.removeCallbacks(it) }
+        segmentEnd = null
         val p = player ?: return
         player = null
         try {
