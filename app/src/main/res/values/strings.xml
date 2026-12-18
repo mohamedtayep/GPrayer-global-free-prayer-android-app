@@ -373,6 +373,8 @@
 
     <string name="alarms_title">التنبيهات</string>
     <string name="quran_index_chip">الفهرس</string>
+    <string name="riwaya_hafs">حفص</string>
+    <string name="riwaya_shubah">شعبة</string>
     <string name="alarms_row_sub">الأذان والإشعارات والاختبارات</string>
     <string name="lib_row_duas">الأدعية والرقية</string>
     <string name="lib_row_duas_sub">أدعية من الكتاب والسنة</string>

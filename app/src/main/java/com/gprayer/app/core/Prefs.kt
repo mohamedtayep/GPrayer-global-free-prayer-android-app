@@ -42,6 +42,9 @@ object Prefs {
 
     fun countryCodeOrDefault(): String = country.ifBlank { "EG" }
 
+    /** The riwayat the app ships, in the order the index offers them. */
+    val RIWAYAT = listOf("hafs", "shubah")
+
     /** A neutral starting point until the app has a fix: Cairo. */
     const val DEFAULT_LAT = 30.0444
     const val DEFAULT_LON = 31.2357
@@ -150,6 +153,14 @@ object Prefs {
         set(value) = p().edit().putString(K_ADHAN_SOUND, value.encode()).apply()
 
     /** Minutes before the adhan for the optional early reminder; 0 turns it off. */
+    /**
+     * SPEC: which riwaya the mushaf is read in. Hafs is the default and the only one that was
+     * shipped before; shubah is the same 6236 verses in the same order, so nothing else moves.
+     */
+    var quranRiwaya: String
+        get() = p().getString("quran_riwaya", "hafs")?.takeIf { it in RIWAYAT } ?: "hafs"
+        set(value) = p().edit().putString("quran_riwaya", value.takeIf { it in RIWAYAT } ?: "hafs").apply()
+
     var preAlertMinutes: Int
         get() = p().getInt("pre_alert_minutes", 0)
         set(value) = p().edit().putInt("pre_alert_minutes", value.coerceIn(0, 30)).apply()

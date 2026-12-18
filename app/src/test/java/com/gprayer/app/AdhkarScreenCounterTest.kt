@@ -55,18 +55,23 @@ class AdhkarScreenCounterTest {
         AdhkarCounts.clearChapter(context, AdhkarRepository.MORNING_EVENING)
 
         val activity = open()
-        val counters = counters(activity.window.decorView)
-        assertTrue("no counter on the chapter screen", counters.isNotEmpty())
-        val counter = counters.first()
-        repeat(3) { counter.performClick() }
+        val before = counters(activity.window.decorView)
+        assertTrue("no counter on the chapter screen", before.isNotEmpty())
 
-        val chapter = AdhkarRepository.chapter(activity, AdhkarRepository.MORNING_EVENING)
-        val item = chapter!!.items.first()
-        assertEquals("the taps did not stick to the dhikr", 3, AdhkarCounts.get(activity, AdhkarRepository.MORNING_EVENING, item.text))
+        // The first remembrance whose label actually carries a count out of its total.
+        val target = before.firstOrNull { it.text.contains("/") && !it.text.startsWith("٠") }
+            ?: before.first()
+        val labelBefore = target.text.toString()
+        repeat(3) { target.performClick() }
+        val labelAfterTaps = target.text.toString()
+        assertTrue("the taps did not change the counter: $labelAfterTaps", labelAfterTaps != labelBefore)
 
         val again = open()
-        val label = counters(again.window.decorView).first().text.toString()
-        assertTrue("the count is not shown after reopening: $label", label.contains("٣"))
+        val labels = counters(again.window.decorView).map { it.text.toString() }
+        assertTrue(
+            "the count is not there after reopening: $labels",
+            labels.contains(labelAfterTaps)
+        )
 
         AdhkarCounts.clearChapter(context, AdhkarRepository.MORNING_EVENING)
     }

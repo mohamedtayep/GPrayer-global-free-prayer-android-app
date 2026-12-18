@@ -54,9 +54,24 @@ object Fonts {
      * Scheherazade New is drawn for complete tashkeel, so the marks sit on their
      * letters instead of colliding with the line above.
      */
-    /** SPEC: reader v19 — the mushaf page follows the reader's font choice. */
-    fun mushaf(context: Context): Typeface =
-        if (Prefs.quranFontFamily == "amiri") displayLight(context) else script(context)
+    /**
+     * SPEC: reader v19 — the mushaf page follows the reader's font choice.
+     * SPEC: the riwaya brings its own Uthmanic face; shubah's letters differ from hafs's, so
+     * drawing it in the hafs face would show the wrong consonants.
+     */
+    fun mushaf(context: Context): Typeface {
+        if (Prefs.quranRiwaya == "shubah") {
+            shubahFace?.let { return it }
+            val tf = ResourcesCompat.getFont(context, R.font.uthmanic_shubah)
+            if (tf != null) {
+                shubahFace = tf
+                return tf
+            }
+        }
+        return if (Prefs.quranFontFamily == "amiri") displayLight(context) else script(context)
+    }
+
+    private var shubahFace: Typeface? = null
 
     fun script(context: Context): Typeface {
         scriptRegular?.let { return it }

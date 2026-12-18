@@ -16,13 +16,19 @@ import java.util.zip.GZIPInputStream
 object QuranDisplay {
 
     private var cache: Array<Array<String>>? = null
+    private var cacheRiwaya: String? = null
+
+    /** The asset each riwaya reads: same shape, same verse keys, different consonants. */
+    private fun assetFor(riwaya: String): String =
+        if (riwaya == "shubah") "content/quran_shubah" else "content/quran_uthmani"
 
     private fun load(context: Context): Array<Array<String>> {
-        cache?.let { return it }
+        val riwaya = Prefs.quranRiwaya
+        if (cache != null && cacheRiwaya == riwaya) return cache!!
         val data = Array(QuranMeta.SURAH_COUNT) { arrayOfNulls<String>(QuranMeta.ayahCounts[it]) }
         var loaded = 0
         try {
-            val text = readAsset(context, "content/quran_uthmani")
+            val text = readAsset(context, assetFor(riwaya))
             if (text != null) {
                 run {
                     val root = JSONObject(text)
@@ -52,6 +58,7 @@ object QuranDisplay {
         }
         if (loaded == 0) return filled
         cache = filled
+        cacheRiwaya = riwaya
         return filled
     }
 

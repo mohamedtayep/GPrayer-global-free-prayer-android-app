@@ -13,6 +13,7 @@ import android.widget.TextView
 import com.gprayer.app.R
 import com.gprayer.app.core.Fonts
 import com.gprayer.app.core.Palette
+import com.gprayer.app.core.Prefs
 import com.gprayer.app.core.QuranMeta
 import com.gprayer.app.core.QuranRepository
 
@@ -44,6 +45,35 @@ class QuranIndexActivity : BaseActivity() {
             setOnClickListener { finish() }
         }
         Fonts.headline(findViewById(R.id.screenTitle), this)
+
+        // SPEC: the riwaya switch sits in the index — hafs and shubah are the same 6236 verses
+        // in the same order, so the reader, the marks and the pages all stay where they are.
+        val riwayaRow = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+            setPadding(dp(18f), 0, dp(18f), dp(8f))
+        }
+        for ((key, labelRes) in listOf("hafs" to R.string.riwaya_hafs, "shubah" to R.string.riwaya_shubah)) {
+            val chip = TextView(this).apply {
+                text = getString(labelRes)
+                textSize = 12.5f
+                gravity = Gravity.CENTER
+                setPadding(dp(12f), dp(7f), dp(12f), dp(7f))
+                background = androidx.core.content.ContextCompat.getDrawable(this@QuranIndexActivity, R.drawable.chip_bg)
+                setTextColor(if (Prefs.quranRiwaya == key) palette.gold else palette.muted)
+                Fonts.body(this, this@QuranIndexActivity, true)
+                setOnClickListener {
+                    Prefs.quranRiwaya = key
+                    recreate()
+                }
+            }
+            val lp = LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT)
+            if (key == "shubah") lp.marginStart = dp(8f)
+            riwayaRow.addView(chip, lp)
+        }
+        val riwayaTabsRow = findViewById<View>(R.id.tabSurahs).parent as ViewGroup
+        val riwayaHolder = riwayaTabsRow.parent as ViewGroup
+        riwayaHolder.addView(riwayaRow, riwayaHolder.indexOfChild(riwayaTabsRow))
 
         tabSurahs.setOnClickListener { mode = 0; query = ""; update(); list.adapter = SurahAdapter() }
         tabJuz.setOnClickListener { mode = 1; update(); list.adapter = JuzAdapter() }
