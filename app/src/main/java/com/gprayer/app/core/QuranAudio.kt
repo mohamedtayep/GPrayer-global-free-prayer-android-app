@@ -35,6 +35,9 @@ object QuranAudio {
     /** The default reciter, kept when the reader has not picked one. */
     const val DEFAULT = "mishary-alafasy"
 
+    /** Test seam: where a download reads from, so the whole path can run against a local server. */
+    internal var addressOverride: ((code: String, surah: Int) -> String)? = null
+
     /** Below this a file cannot hold even a short verse, so it is not a finished download. */
     private const val MIN_FILE_BYTES = 8L * 1024L
 
@@ -174,8 +177,15 @@ object QuranAudio {
      * Downloads one surah. Returns true only when a readable file of the expected size landed;
      * a failed or short download is deleted instead of being left half-written.
      */
+    /**
+     * SPEC: a download that was cut resumes where it stopped instead of starting again.
+     *
+     * The bytes already on disk are kept in a `.part` file and the request asks for the rest
+     * with a Range header; a server that ignores the header starts from zero, which is why the
+     * existing file is thrown away in that case.
+     */
     fun download(context: Context, code: String, surah: Int, onProgress: (Long, Long) -> Unit = { _, _ -> }): Boolean {
-        val address = url(context, code, surah) ?: return false
+        val address = addressOverride?.invoke(code, surah) ?: url(context, code, surah) ?: return false
         val target = surahFile(context, code, surah)
         val temp = File(target.parentFile, target.name + ".part")
         var connection: HttpURLConnection? = null
@@ -185,12 +195,15 @@ object QuranAudio {
                 readTimeout = 30000
                 instanceFollowRedirects = true
             }
-            val total = connection.contentLengthLong
+            val already = if (temp.exists()) temp.length() else 0L
+            if (already > 0) connection.setRequestProperty("Range", "bytes=" + already + "-")
+            val total = connection.contentLengthLong + already
             if (connection.responseCode !in 200..299) throw IllegalStateException("http " + connection.responseCode)
+            val resuming = already > 0 && connection.responseCode == 206
             connection.inputStream.use { input ->
-                FileOutputStream(temp).use { output ->
+                FileOutputStream(temp, resuming).use { output ->
                     val buffer = ByteArray(64 * 1024)
-                    var written = 0L
+                    var written = if (resuming) already else 0L
                     while (true) {
                         val read = input.read(buffer)
                         if (read <= 0) break
@@ -203,7 +216,7 @@ object QuranAudio {
             }
             // SPEC: the length the server promised is the length the file must have, and the
             // file must still be an MP3. Anything else is deleted instead of kept.
-            val promised = connection.contentLengthLong
+            val promised = if (resuming) connection.contentLengthLong + already else connection.contentLengthLong
             if (promised > 0 && temp.length() != promised) {
                 temp.delete()
                 return false

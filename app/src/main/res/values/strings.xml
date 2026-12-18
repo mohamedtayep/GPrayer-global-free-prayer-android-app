@@ -275,6 +275,16 @@
     <string name="place_none">مفيش أماكن محفوظة</string>
     <string name="place_saved">تم حفظ المكان</string>
     <string name="share_month">مشاركة الشهر</string>
+    <string name="downloads_title">تنزيلات</string>
+    <string name="downloads_library_sub">تنزيل صوت القارئ للاستماع بدون نت</string>
+    <string name="downloads_reader">القارئ</string>
+    <string name="downloads_start">تنزيل المصحف كامل</string>
+    <string name="downloads_stop">إيقاف التنزيل</string>
+    <string name="downloads_stopping">بيوقف بعد السورة الحالية…</string>
+    <string name="downloads_state">المحمّل: %1$s من %2$s سورة · المساحة: %3$s</string>
+    <string name="downloads_progress">%1$s من %2$s</string>
+    <string name="downloads_delete">مسح الملفات</string>
+    <string name="downloads_delete_confirm">تمسح كل سور هذا القارئ من الجهاز؟ (%1$s)</string>
     <string name="share_via">مشاركة عبر</string>
     <string name="location_service_off">الموقع مقفول على الجهاز — المواقيت محسوبة على %1$s. اضغط لتشغيل الموقع</string>
     <string name="location_permission_off">إذن الموقع مرفوض — المواقيت محسوبة على %1$s. اضغط للسماح بالموقع</string>

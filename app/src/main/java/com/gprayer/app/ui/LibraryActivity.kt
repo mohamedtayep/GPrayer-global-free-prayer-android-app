@@ -130,6 +130,9 @@ class LibraryActivity : BaseActivity() {
                 row(getString(R.string.tools_tasbih), getString(R.string.lib_tool_tasbih_sub)) {
                     startActivity(Intent(this, TasbihActivity::class.java))
                 }
+                row(getString(R.string.downloads_title), getString(R.string.downloads_library_sub)) {
+                    startActivity(Intent(this, DownloadsActivity::class.java))
+                }
             }
 
             Mode.BOOKS -> {

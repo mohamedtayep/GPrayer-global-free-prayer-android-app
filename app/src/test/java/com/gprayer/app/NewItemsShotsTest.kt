@@ -49,4 +49,7 @@ class NewItemsShotsTest {
 
     @Test
     fun tasbihScreen() = shoot("tasbih", TasbihActivity::class.java)
+
+    @Test
+    fun downloadsScreen() = shoot("downloads", com.gprayer.app.ui.DownloadsActivity::class.java)
 }
