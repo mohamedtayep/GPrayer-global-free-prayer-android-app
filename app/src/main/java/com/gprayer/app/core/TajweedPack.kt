@@ -90,6 +90,32 @@ class TajweedPack private constructor(
 
     companion object {
 
+        /**
+         * The pack that ships inside the app, unpacked once into the cache.
+         *
+         * SPEC: the annotations are generated on this app's own text, so they are read
+         * straight from the assets — no download, no network.
+         */
+        @Volatile private var shipped: TajweedPack? = null
+        @Volatile private var shippedTried = false
+
+        fun forContext(context: android.content.Context): TajweedPack? {
+            shipped?.let { return it }
+            if (shippedTried) return null
+            shippedTried = true
+            return try {
+                val target = java.io.File(context.cacheDir, "tajweed_hafs.bin.xz")
+                if (!target.exists() || target.length() == 0L) {
+                    context.assets.open("content/tajweed_hafs.bin.xz").use { input ->
+                        target.outputStream().use { output -> input.copyTo(output) }
+                    }
+                }
+                open(target)?.also { shipped = it }
+            } catch (e: Exception) {
+                null
+            }
+        }
+
         private fun key(surah: Int, ayah: Int): Long = (surah.toLong() shl 32) or (ayah.toLong() and 0xffffffffL)
 
         /** يفتح الحزمة ويبني الفهرس. بيرجع null لو الملف مش موجود أو تالف — التطبيق بيفتح من غيرها. */

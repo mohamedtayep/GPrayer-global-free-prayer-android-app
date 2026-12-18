@@ -384,10 +384,12 @@ class QuranReaderActivity : BaseActivity() {
         scroller.layoutParams = LinearLayout.LayoutParams(
             ViewGroup.LayoutParams.MATCH_PARENT,
             dp(190f)
-        ).apply { bottomMargin = dp(112f) }
+        ).apply { bottomMargin = dp(132f) }
         scroller.setBackgroundColor(palette.bgDeep)
+        scroller.tag = "translation_strip"
         val column = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
+            tag = "translation_column"
             // The recitation bar floats over the bottom of the page, so the last lines
             // of the translation must clear it.
             setPadding(dp(18f), dp(10f), dp(18f), dp(20f))
