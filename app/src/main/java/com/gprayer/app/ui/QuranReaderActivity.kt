@@ -184,12 +184,38 @@ class QuranReaderActivity : BaseActivity() {
      * float over the page: nothing above or below the text ever changes height.
      */
     internal fun setChrome(show: Boolean) {
+        val changed = chromeVisible != show
         chromeVisible = show
-        toolbar.visibility = if (show) View.VISIBLE else View.GONE
-        recitationBar.visibility = if (show && Prefs.quranShowRecitationBar) View.VISIBLE else View.GONE
-        findViewById<View>(R.id.readerStatus).visibility = if (show) View.VISIBLE else View.INVISIBLE
+        val strips = listOf(toolbar, recitationBar)
         handler.removeCallbacks(hideChrome)
-        if (show) handler.postDelayed(hideChrome, 4000L)
+        if (show) {
+            for (view in strips) {
+                view.visibility = if (view === recitationBar && !Prefs.quranShowRecitationBar) {
+                    View.GONE
+                } else {
+                    View.VISIBLE
+                }
+                if (changed) {
+                    // SPEC: v20 — fade with an 8dp rise, 200ms ease-out, never a snap.
+                    view.alpha = 0f
+                    view.translationY = 8f * resources.displayMetrics.density
+                    view.animate().alpha(1f).translationY(0f).setDuration(200L).start()
+                }
+            }
+            findViewById<View>(R.id.readerStatus).visibility = View.VISIBLE
+            // SPEC: v20 — three seconds of stillness, then the page is alone again.
+            handler.postDelayed(hideChrome, 3000L)
+        } else {
+            for (view in strips) {
+                if (changed) {
+                    view.animate().alpha(0f).translationY(8f * resources.displayMetrics.density)
+                        .setDuration(200L).withEndAction { view.visibility = View.GONE }.start()
+                } else {
+                    view.visibility = View.GONE
+                }
+            }
+            findViewById<View>(R.id.readerStatus).visibility = View.INVISIBLE
+        }
     }
 
     /** "Carry on from page 123?" - asked once, and only when the reader opened on its own. */

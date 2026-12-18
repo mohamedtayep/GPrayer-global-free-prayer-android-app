@@ -57,7 +57,7 @@ class WrittenPageView @JvmOverloads constructor(
         layoutParams = LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT)
         gravity = Gravity.CENTER_HORIZONTAL
         textDirection = View.TEXT_DIRECTION_RTL
-        setPadding(dp(14f), dp(56f), dp(14f), dp(30f))
+        setPadding(dp(18f), dp(44f), dp(18f), dp(96f))
         breakStrategy = Layout.BREAK_STRATEGY_SIMPLE
         hyphenationFrequency = Layout.HYPHENATION_FREQUENCY_NONE
         letterSpacing = 0f
@@ -94,10 +94,8 @@ class WrittenPageView @JvmOverloads constructor(
         this.page = page
         ink = if (palette.night) 0xFFF1E6CE.toInt() else 0xFF2B2118.toInt()
         gold = if (palette.night) 0xFFE0BC77.toInt() else 0xFF8A6321.toInt()
-        background = ContextCompat.getDrawable(
-            context,
-            if (palette.night) R.drawable.page_paper_dark else R.drawable.page_paper
-        )
+        // SPEC: design v19 §3 — the page is the screen: no frame, no separate paper colour.
+        setBackgroundColor(android.graphics.Color.TRANSPARENT)
         body.setTextColor(ink)
         body.typeface = Fonts.mushaf(context)
         body.setTextSize(TypedValue.COMPLEX_UNIT_SP, 16f)

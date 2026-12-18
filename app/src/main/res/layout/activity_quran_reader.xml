@@ -44,6 +44,7 @@
         android:layout_height="60dp"
         android:layout_gravity="bottom"
         android:layout_marginBottom="56dp"
+        android:background="@drawable/reader_bar_bg"
         android:orientation="horizontal"
         android:gravity="center_vertical"
         android:paddingStart="12dp"
@@ -104,40 +105,41 @@
         android:layout_gravity="bottom"
         android:orientation="horizontal"
         android:gravity="center_vertical"
+        android:background="@drawable/reader_toolbar_bg"
         android:paddingStart="6dp"
         android:paddingEnd="6dp"
         android:visibility="gone">
 
         <ImageButton
-            android:id="@+id/toolMarks"
+            android:id="@+id/toolSettings"
             style="@style/ReaderToolButton"
-            android:src="@drawable/ic_reader_marks"
-            android:contentDescription="@string/sheet_tab_marks" />
-        <ImageButton
-            android:id="@+id/toolKhatma"
-            style="@style/ReaderToolButton"
-            android:src="@drawable/ic_reader_khatma"
-            android:contentDescription="@string/sheet_tab_khatma" />
-        <ImageButton
-            android:id="@+id/toolHifz"
-            style="@style/ReaderToolButton"
-            android:src="@drawable/ic_reader_hifz"
-            android:contentDescription="@string/sheet_tab_hifz" />
-        <ImageButton
-            android:id="@+id/toolListen"
-            style="@style/ReaderToolButton"
-            android:src="@drawable/ic_reader_listen"
-            android:contentDescription="@string/sheet_tab_listen" />
+            android:src="@drawable/ic_reader_settings"
+            android:contentDescription="@string/sheet_tab_settings" />
         <ImageButton
             android:id="@+id/toolTajweed"
             style="@style/ReaderToolButton"
             android:src="@drawable/ic_reader_tajweed"
             android:contentDescription="@string/sheet_tab_tajweed" />
         <ImageButton
-            android:id="@+id/toolSettings"
+            android:id="@+id/toolListen"
             style="@style/ReaderToolButton"
-            android:src="@drawable/ic_reader_settings"
-            android:contentDescription="@string/sheet_tab_settings" />
+            android:src="@drawable/ic_reader_listen"
+            android:contentDescription="@string/sheet_tab_listen" />
+        <ImageButton
+            android:id="@+id/toolHifz"
+            style="@style/ReaderToolButton"
+            android:src="@drawable/ic_reader_hifz"
+            android:contentDescription="@string/sheet_tab_hifz" />
+        <ImageButton
+            android:id="@+id/toolKhatma"
+            style="@style/ReaderToolButton"
+            android:src="@drawable/ic_reader_khatma"
+            android:contentDescription="@string/sheet_tab_khatma" />
+        <ImageButton
+            android:id="@+id/toolMarks"
+            style="@style/ReaderToolButton"
+            android:src="@drawable/ic_reader_marks"
+            android:contentDescription="@string/sheet_tab_marks" />
     </LinearLayout>
 
     <!-- SPEC: reader v19 — one tools sheet, six tabs, at most 80% of the screen. -->
