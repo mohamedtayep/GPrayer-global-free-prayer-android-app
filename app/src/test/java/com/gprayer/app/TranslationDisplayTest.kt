@@ -72,6 +72,20 @@ class TranslationDisplayTest {
     }
 
     @Test
+    fun theLastAyahOfThePageIsThereToo() {
+        val context = ApplicationProvider.getApplicationContext<android.content.Context>()
+        Prefs.init(context)
+        Prefs.translationOn = true
+        Prefs.continuePage = 0
+        val controller = Robolectric.buildActivity(QuranReaderActivity::class.java).setup()
+        shadowOf(Looper.getMainLooper()).idle()
+        val shown = texts(controller.get().window.decorView)
+        // Al-Fatiha page 1 ends at 1:7 — the strip must carry the whole page, not its head.
+        val last = TranslationRepository.ayah(context, 1, 7)
+        assertTrue("last ayah of the page missing", shown.any { it.contains(last.take(18)) })
+    }
+
+    @Test
     fun nothingIsShownWhenTheOptionIsOff() {
         val expected = TranslationRepository.ayah(ApplicationProvider.getApplicationContext(), 1, 1)
         val shown = render(on = false)

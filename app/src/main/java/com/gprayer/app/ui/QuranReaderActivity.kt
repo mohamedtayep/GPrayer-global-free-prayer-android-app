@@ -378,16 +378,19 @@ class QuranReaderActivity : BaseActivity() {
     /** The page's ayat in English, in mushaf order, each with its own number. */
     private fun translationStrip(page: Int): View {
         val scroller = android.widget.ScrollView(this)
+        // SPEC: the recitation bar floats over the bottom of the screen, so the strip ends
+        // above it. The text stays readable with the bars on screen — no waiting for them
+        // to hide.
         scroller.layoutParams = LinearLayout.LayoutParams(
             ViewGroup.LayoutParams.MATCH_PARENT,
-            dp(160f)
-        )
+            dp(190f)
+        ).apply { bottomMargin = dp(112f) }
         scroller.setBackgroundColor(palette.bgDeep)
         val column = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             // The recitation bar floats over the bottom of the page, so the last lines
             // of the translation must clear it.
-            setPadding(dp(18f), dp(10f), dp(18f), dp(72f))
+            setPadding(dp(18f), dp(10f), dp(18f), dp(20f))
         }
         val head = TextView(this)
         head.text = getString(R.string.translation_title) + " · " + com.gprayer.app.core.TranslationRepository.CREDIT
