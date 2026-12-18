@@ -56,7 +56,8 @@ class VerseHighlightTest {
         shadowOf(android.os.Looper.getMainLooper()).idle()
 
         val page = views(activity.window.decorView).filterIsInstance<WrittenPageView>().first()
-        page.highlightVerse(2, 1, Color.argb(0x33, 0xB0, 0x8A, 0x3E))
+        val (surah, ayah) = page.firstVerseOnPage() ?: throw AssertionError("the page holds no verse")
+        page.highlightVerse(surah, ayah, Color.argb(0x33, 0xB0, 0x8A, 0x3E))
         val text = page.pageText() as? Spannable
             ?: throw AssertionError("the page text is not spannable")
         val tints = text.getSpans(0, text.length, BackgroundColorSpan::class.java)
@@ -85,8 +86,9 @@ class VerseHighlightTest {
         root.layout(0, 0, 1080, 1900)
         shadowOf(android.os.Looper.getMainLooper()).idle()
 
-        activity.paintVerseHighlight(2, 1)
         val page = views(activity.window.decorView).filterIsInstance<WrittenPageView>().first()
+        val (surah, ayah) = page.firstVerseOnPage() ?: throw AssertionError("the page holds no verse")
+        activity.paintVerseHighlight(surah, ayah)
         val text = page.pageText() as? Spannable
             ?: throw AssertionError("the page text is not spannable")
         assertNotNull(text.getSpans(0, text.length, BackgroundColorSpan::class.java).firstOrNull())

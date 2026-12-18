@@ -1,40 +1,148 @@
 package com.gprayer.app.core
 
 import android.content.Context
+import org.json.JSONObject
 
-/** Pickthall's English translation (public domain), bundled offline. */
+/**
+ * SPEC: the translation is a chosen language, not a hard-wired English text. The index lists
+ * every language with its direction, translator, publisher and licence; the two biggest
+ * audiences (English, Indonesian) ship inside the app, the rest are offered as downloads and
+ * are simply absent until fetched — a language that is not on the device says so, it never
+ * falls back to another language's words.
+ */
+data class TranslationInfo(
+    val code: String,
+    val nameAr: String,
+    val nameEn: String,
+    val direction: String,
+    val translator: String,
+    val publisher: String,
+    val sizeBytes: Long,
+    val bundled: Boolean,
+    val path: String,
+    val hasFootnotes: Boolean,
+    val licenceUrl: String,
+    val version: String
+) {
+    val isRtl: Boolean get() = direction.equals("RTL", ignoreCase = true)
+}
+
 object TranslationRepository {
 
+    private var indexCache: List<TranslationInfo>? = null
     private var cache: Array<Array<String>>? = null
+    private var cacheCode: String? = null
 
-    private fun load(context: Context): Array<Array<String>> {
-        cache?.let { return it }
+    fun index(context: Context): List<TranslationInfo> {
+        indexCache?.let { return it }
+        val list = ArrayList<TranslationInfo>()
+        try {
+            val root = JSONObject(Assets.text(context, "translations_index.json") ?: "{}")
+            val items = root.optJSONArray("translations") ?: return emptyList()
+            // The index marks what ships inside the app once, at the top, not per language.
+            val bundledCodes = ArrayList<String>()
+            root.optJSONObject("bundled")?.optJSONArray("codes")?.let { codes ->
+                for (i in 0 until codes.length()) bundledCodes.add(codes.optString(i))
+            }
+            for (i in 0 until items.length()) {
+                val item = items.optJSONObject(i) ?: continue
+                val licence = item.optJSONObject("licence")
+                val code = item.optString("code")
+                list.add(
+                    TranslationInfo(
+                        code = code,
+                        nameAr = item.optString("name_ar"),
+                        nameEn = item.optString("name_en"),
+                        direction = item.optString("direction", "LTR"),
+                        translator = item.optString("translator"),
+                        publisher = item.optString("publisher"),
+                        sizeBytes = item.optLong("size_bytes", 0L),
+                        bundled = item.optBoolean("bundled", false) || code in bundledCodes,
+                        path = item.optString("path"),
+                        hasFootnotes = item.optBoolean("has_footnotes", false),
+                        licenceUrl = licence?.optString("url").orEmpty(),
+                        version = item.optString("version")
+                    )
+                )
+            }
+        } catch (e: Exception) {
+            return emptyList()
+        }
+        indexCache = list
+        return list
+    }
+
+    fun info(context: Context, code: String): TranslationInfo? = index(context).firstOrNull { it.code == code }
+
+    /** The language the reader picked; English when nothing is chosen or the choice is gone. */
+    fun current(context: Context): TranslationInfo? {
+        Prefs.init(context)
+        val code = Prefs.translationLanguage
+        val all = index(context)
+        return all.firstOrNull { it.code == code && it.bundled }
+            ?: all.firstOrNull { it.code == "en" }
+            ?: all.firstOrNull()
+    }
+
+    fun select(context: Context, code: String): Boolean {
+        Prefs.init(context)
+        val target = info(context, code) ?: return false
+        if (!target.bundled) return false
+        Prefs.translationLanguage = code
+        cache = null
+        cacheCode = null
+        return true
+    }
+
+    /** Where the app shows its attribution: translator and publisher, as the licence requires. */
+    fun credit(context: Context): String {
+        val current = current(context) ?: return ""
+        val publisher = current.publisher.takeIf { it.isNotBlank() }
+        return if (publisher != null) "${current.translator} · $publisher" else current.translator
+    }
+
+    private fun load(context: Context, code: String): Array<Array<String>> {
+        if (cache != null && cacheCode == code) return cache!!
         val data = Array(QuranMeta.SURAH_COUNT) { arrayOfNulls<String>(QuranMeta.ayahCounts[it]) }
-        for (line in Assets.unxz(context, "translation_en.xz").lineSequence()) {
-            if (line.isEmpty()) continue
-            val first = line.indexOf('\t')
-            if (first <= 0) continue
-            val second = line.indexOf('\t', first + 1)
-            if (second <= 0) continue
-            val sura = line.substring(0, first).toIntOrNull() ?: continue
-            val aya = line.substring(first + 1, second).toIntOrNull() ?: continue
-            if (sura !in 1..QuranMeta.SURAH_COUNT) continue
-            val row = data[sura - 1]
-            if (aya !in 1..row.size) continue
-            row[aya - 1] = line.substring(second + 1)
+        val target = info(context, code)?.takeIf { it.bundled }
+        if (target != null) {
+            try {
+                val raw = Assets.unxz(context, target.path.removePrefix("assets/content/"))
+                val ayahs = JSONObject(raw).optJSONObject("ayahs")
+                if (ayahs != null) {
+                    val keys = ayahs.keys()
+                    while (keys.hasNext()) {
+                        val key = keys.next()
+                        val parts = key.split(':')
+                        if (parts.size != 2) continue
+                        val surah = parts[0].toIntOrNull() ?: continue
+                        val ayah = parts[1].toIntOrNull() ?: continue
+                        if (surah !in 1..QuranMeta.SURAH_COUNT) continue
+                        val row = data[surah - 1]
+                        if (ayah < 1 || ayah > row.size) continue
+                        row[ayah - 1] = ayahs.optString(key, "")
+                    }
+                }
+            } catch (e: Exception) {
+                // An unreadable pack leaves the language empty rather than borrowing another's text.
+            }
         }
         val filled = Array(QuranMeta.SURAH_COUNT) { index ->
-            Array(QuranMeta.ayahCounts[index]) { aya -> data[index][aya] ?: "" }
+            Array(QuranMeta.ayahCounts[index]) { i -> data[index][i] ?: "" }
         }
         cache = filled
+        cacheCode = code
         return filled
     }
 
-    fun ayah(context: Context, surah: Int, ayah: Int): String = try {
-        load(context).getOrNull(surah - 1)?.getOrNull(ayah - 1).orEmpty()
-    } catch (e: Exception) {
-        ""
+    fun ayah(context: Context, surah: Int, ayah: Int): String {
+        return try {
+            val code = current(context)?.code ?: return ""
+            load(context, code).getOrNull(surah - 1)?.getOrNull(ayah - 1).orEmpty()
+        } catch (e: Exception) {
+            ""
+        }
     }
 
-    const val CREDIT = "M. Pickthall (1930), public domain"
+    fun creditLegacy(): String = "M. Pickthall (1930), public domain"
 }

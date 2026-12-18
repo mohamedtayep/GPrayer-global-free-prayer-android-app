@@ -89,13 +89,45 @@ internal class ReaderSheet(
 
         // SPEC: the translation is its own choice, separate from the interface language and
         // from the Arabic tafsir. Off by default; the page shows it under the ayah list.
+        val currentTranslation = com.gprayer.app.core.TranslationRepository.current(activity)
         column.addView(row(
             activity.getString(R.string.sheet_setting_translation),
-            activity.getString(if (Prefs.translationOn) R.string.translation_english else R.string.off)
+            when {
+                !Prefs.translationOn -> activity.getString(R.string.off)
+                currentTranslation != null -> currentTranslation.nameAr
+                else -> activity.getString(R.string.translation_english)
+            }
         ) {
-            Prefs.translationOn = !Prefs.translationOn
-            activity.reloadPage()
-            activity.rebuildSheet()
+            // SPEC: one list, every language, with its size. What is inside the app can be
+            // chosen; what is not says so instead of quietly showing another language's words.
+            val all = com.gprayer.app.core.TranslationRepository.index(activity)
+            val labels = all.map { info ->
+                if (info.bundled) info.nameAr
+                else activity.getString(R.string.translation_download_needed, info.nameAr, info.sizeBytes / 1024)
+            }.toTypedArray()
+            android.app.AlertDialog.Builder(activity)
+                .setTitle(R.string.sheet_setting_translation)
+                .setItems(labels) { _, which ->
+                    val info = all[which]
+                    if (info.bundled) {
+                        com.gprayer.app.core.TranslationRepository.select(activity, info.code)
+                        Prefs.translationOn = true
+                        activity.reloadPage()
+                        activity.rebuildSheet()
+                    } else {
+                        android.widget.Toast.makeText(
+                            activity,
+                            activity.getString(R.string.translation_not_bundled, info.nameAr),
+                            android.widget.Toast.LENGTH_LONG
+                        ).show()
+                    }
+                }
+                .setNeutralButton(R.string.close) { _, _ ->
+                    Prefs.translationOn = false
+                    activity.reloadPage()
+                    activity.rebuildSheet()
+                }
+                .show()
         })
 
         column.addView(stepper(

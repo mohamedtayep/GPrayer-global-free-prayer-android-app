@@ -219,7 +219,7 @@ internal class TafsirSheet(
             }
             if (tab == TAB_TRANSLATION) {
                 column.addView(TextView(activity).apply {
-                    text = com.gprayer.app.core.TranslationRepository.CREDIT
+                    text = com.gprayer.app.core.TranslationRepository.credit(activity)
                     textSize = 11f
                     setTextColor(palette.muted)
                     textDirection = View.TEXT_DIRECTION_LTR

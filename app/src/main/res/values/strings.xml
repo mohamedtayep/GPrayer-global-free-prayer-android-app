@@ -281,6 +281,8 @@
     <string name="share_as_image">مشاركة كصورة</string>
     <string name="share_tafsir_source">التفسير: الميسر</string>
     <string name="tafsir_pick">التفسير: %1$s</string>
+    <string name="translation_download_needed">%1$s — تحميل (%2$d ك.ب)</string>
+    <string name="translation_not_bundled">%1$s مش محمّلة على الجهاز — هتتنزّل في تحديث قادم</string>
     <string name="tajweed_pack_note_title">التجويد</string>
     <string name="tajweed_pack_note">حزمة التجويد عندنا لحفص — في رواية شعبة الصفحة بتظهر من غير تلوين.</string>
     <string name="tafsir_pick_title">اختار التفسير</string>

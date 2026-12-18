@@ -162,6 +162,11 @@ object Prefs {
         get() = p().getString("tafsir_source", "muyassar").orEmpty()
         set(value) = p().edit().putString("tafsir_source", value).apply()
 
+    /** Which bundled translation the reader sees; the code from the translations index. */
+    var translationLanguage: String
+        get() = p().getString("translation_language", "en").orEmpty()
+        set(value) = p().edit().putString("translation_language", value).apply()
+
     var quranRiwaya: String
         get() = p().getString("quran_riwaya", "hafs")?.takeIf { it in RIWAYAT } ?: "hafs"
         set(value) = p().edit().putString("quran_riwaya", value.takeIf { it in RIWAYAT } ?: "hafs").apply()

@@ -431,7 +431,10 @@ class QuranReaderActivity : BaseActivity() {
             setPadding(dp(18f), dp(10f), dp(18f), dp(20f))
         }
         val head = TextView(this)
-        head.text = getString(R.string.translation_title) + " · " + com.gprayer.app.core.TranslationRepository.CREDIT
+        val translation = com.gprayer.app.core.TranslationRepository.current(this)
+        head.text = getString(R.string.translation_title) + " · " +
+            (translation?.nameAr ?: "") + " · " + com.gprayer.app.core.TranslationRepository.credit(this)
+        head.textDirection = if (translation?.isRtl == true) View.TEXT_DIRECTION_RTL else View.TEXT_DIRECTION_LTR
         head.textSize = 11f
         head.setTextColor(palette.muted)
         head.textDirection = View.TEXT_DIRECTION_LTR

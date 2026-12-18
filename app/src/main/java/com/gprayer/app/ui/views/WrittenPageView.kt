@@ -446,6 +446,13 @@ class WrittenPageView @JvmOverloads constructor(
         body.invalidate()
     }
 
+    /** The first verse actually set on this page, for tests that need a verse that exists here. */
+    internal fun firstVerseOnPage(): Pair<Int, Int>? {
+        val text = content ?: return null
+        val span = text.getSpans(0, text.length, VerseSpan::class.java).firstOrNull() ?: return null
+        return span.surah to span.ayah
+    }
+
     /** The page's own text, for tests that check what was painted on it. */
     internal fun pageText(): CharSequence? = content
 
