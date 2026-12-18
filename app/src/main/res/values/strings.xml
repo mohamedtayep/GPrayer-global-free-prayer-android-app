@@ -98,7 +98,7 @@
     <string name="qibla_title">اتجاه القبلة</string>
     <string name="qibla_from_north">%1$s° من الشمال</string>
     <string name="qibla_hint">أمسك الجهاز أفقيًا. إن كانت القراءة غير مستقرة حرّكه على شكل رقم 8 لمعايرة البوصلة.</string>
-    <string name="qibla_no_sensor">جهازك لا يحتوي على حساس اتجاه، لا يمكن تشغيل البوصلة. زاوية القبلة من الشمال الشمالي مذكورة أعلاه.</string>
+    <string name="qibla_no_sensor">جهازك لا يحتوي على حساس اتجاه، لا يمكن تشغيل البوصلة. زاوية القبلة من الشمال الحقيقي مذكورة فوق.</string>
     <string name="qibla_aligned">أنت متجه إلى القبلة</string>
 
     <!-- Widget -->
@@ -768,4 +768,6 @@
     <string name="readiness_optional_title">اختياري</string>
     <string name="readiness_required_title">مطلوب</string>
     <string name="adhkar_reference">حصن المسلم، الذكر رقم %1$s</string>
+    <string name="qibla_caption">من الشمال الحقيقي</string>
+    <string name="qibla_place">%1$s · %2$s، %3$s</string>
 </resources>

@@ -104,10 +104,8 @@ class LibraryActivity : BaseActivity() {
         when (mode) {
             Mode.HOME -> {
                 header(getString(R.string.library_title), getString(R.string.lib_sub_offline))
-                row(getString(R.string.lib_row_quran), getString(R.string.lib_row_quran_sub)) {
-                    // The Quran tab opens the reader; this row opens the index, so the two differ.
-                    startActivity(Intent(this, QuranIndexActivity::class.java))
-                }
+                // SPEC: the mushaf index lives inside the Quran tab, so the library does not
+                // repeat it — the user asked for one place, not two.
                 row(getString(R.string.lib_row_hadith), getString(R.string.lib_row_hadith_sub)) {
                     mode = Mode.BOOKS; build()
                 }

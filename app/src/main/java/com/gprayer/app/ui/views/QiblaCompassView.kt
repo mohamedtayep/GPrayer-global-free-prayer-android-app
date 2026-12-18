@@ -166,10 +166,11 @@ class QiblaCompassView @JvmOverloads constructor(
             )
         }
 
-        val labels = listOf("N" to 0f, "E" to 90f, "S" to 180f, "W" to 270f)
+        // SPEC: design 08 — the four directions are written in Arabic, not N/E/S/W.
+        val labels = listOf("ش" to 0f, "ق" to 90f, "ج" to 180f, "غ" to 270f)
         paint.style = Paint.Style.FILL
         paint.typeface = bold
-        paint.textSize = sp(13f)
+        paint.textSize = sp(14f)
         paint.textAlign = Paint.Align.CENTER
         for ((label, angleDeg) in labels) {
             val angle = Math.toRadians((angleDeg - 90).toDouble())

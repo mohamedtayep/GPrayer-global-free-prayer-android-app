@@ -44,4 +44,7 @@ class ReadinessShotTest {
 
     @Test
     fun settings() = shoot(SettingsActivity::class.java, "settings-v19-readiness")
+
+    @Test
+    fun qibla() = shoot(com.gprayer.app.ui.QiblaActivity::class.java, "qibla-v19")
 }

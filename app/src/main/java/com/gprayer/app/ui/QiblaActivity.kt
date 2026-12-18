@@ -28,6 +28,15 @@ class QiblaActivity : BaseActivity() {
         Fonts.headline(title, this)
 
         val compass = findViewById<QiblaCompassView>(R.id.compass)
+        val city = findViewById<TextView>(R.id.cityText)
+        Fonts.body(city, this)
+        city.text = getString(
+            R.string.qibla_place,
+            Prefs.city.ifBlank { getString(R.string.city_unknown) },
+            com.gprayer.app.core.Digits.of(String.format(java.util.Locale.US, "%.4f", Prefs.lat)),
+            com.gprayer.app.core.Digits.of(String.format(java.util.Locale.US, "%.4f", Prefs.lon))
+        )
+        Fonts.body(findViewById(R.id.captionText), this)
         val bearingText = findViewById<TextView>(R.id.bearingText)
         val hint = findViewById<TextView>(R.id.hintText)
         val accuracyText = findViewById<TextView>(R.id.accuracyText)
@@ -47,9 +56,10 @@ class QiblaActivity : BaseActivity() {
         } catch (e: Exception) {
             0f
         }
+        // SPEC: the app writes Arabic-Indic digits everywhere outside phone numbers and links.
         bearingText.text = getString(
             R.string.qibla_from_north,
-            String.format(java.util.Locale.US, "%d", bearing.roundToInt())
+            com.gprayer.app.core.Digits.of(bearing.roundToInt())
         )
 
         if (!compass.sensorAvailable) {
@@ -57,6 +67,8 @@ class QiblaActivity : BaseActivity() {
         }
 
         accuracyText.visibility = if (compass.accuracy < 0) TextView.GONE else TextView.VISIBLE
+        // An empty banner is a box with nothing in it: it only exists while it has something to say.
+        hint.visibility = if (hint.text.isNullOrBlank()) TextView.GONE else TextView.VISIBLE
         compass.onAccuracy = { level ->
             accuracyText.visibility = TextView.VISIBLE
             val label = when {

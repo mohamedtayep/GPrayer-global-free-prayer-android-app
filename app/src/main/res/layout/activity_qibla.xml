@@ -1,9 +1,18 @@
 <?xml version="1.0" encoding="utf-8"?>
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<!-- SPEC: design v19 screen 08 — title, the city, a 280dp compass, the angle at 44sp,
+     and the sensor state in a bordered banner. No shadow, 1dp rules only. -->
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:orientation="vertical"
+    android:fillViewport="true"
+    android:scrollbars="none"
     android:background="?attr/mwBg">
+
+<LinearLayout
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+    android:paddingBottom="16dp">
 
     <LinearLayout
         android:layout_width="match_parent"
@@ -12,8 +21,7 @@
         android:gravity="center_vertical"
         android:paddingStart="8dp"
         android:paddingEnd="20dp"
-        android:paddingTop="14dp"
-        android:paddingBottom="8dp">
+        android:paddingTop="14dp">
 
         <ImageButton
             android:id="@+id/btnBack"
@@ -36,28 +44,48 @@
     </LinearLayout>
 
     <TextView
+        android:id="@+id/cityText"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:paddingStart="20dp"
+        android:paddingEnd="20dp"
+        style="@style/MwText.Body"
+        android:textSize="12sp"
+        android:textColor="?attr/mwTextMuted" />
+
+    <com.gprayer.app.ui.views.QiblaCompassView
+        android:id="@+id/compass"
+        android:layout_width="280dp"
+        android:layout_height="280dp"
+        android:layout_gravity="center_horizontal"
+        android:layout_marginTop="24dp"
+        android:layout_marginBottom="8dp" />
+
+    <TextView
         android:id="@+id/bearingText"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:gravity="center"
-        android:layout_marginTop="4dp"
         style="@style/MwText.Display"
-        android:textSize="30sp"
-        android:textColor="?attr/mwGold" />
+        android:textSize="44sp"
+        android:textColor="?attr/mwAccent" />
 
-    <com.gprayer.app.ui.views.QiblaCompassView
-        android:id="@+id/compass"
+    <TextView
+        android:id="@+id/captionText"
         android:layout_width="match_parent"
-        android:layout_height="0dp"
-        android:layout_weight="1"
-        android:layout_margin="12dp" />
+        android:layout_height="wrap_content"
+        android:gravity="center"
+        style="@style/MwText.Body"
+        android:textSize="14sp"
+        android:textColor="?attr/mwTextMuted"
+        android:text="@string/qibla_caption" />
 
     <TextView
         android:id="@+id/accuracyText"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:gravity="center"
-        android:paddingBottom="4dp"
+        android:layout_marginTop="6dp"
         style="@style/MwText.Body"
         android:textSize="12sp"
         android:textColor="?attr/mwTextMuted" />
@@ -66,13 +94,18 @@
         android:id="@+id/hintText"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:gravity="center"
-        android:paddingStart="28dp"
-        android:paddingEnd="28dp"
-        android:paddingBottom="28dp"
+        android:layout_marginStart="20dp"
+        android:layout_marginEnd="20dp"
+        android:layout_marginTop="16dp"
+        android:paddingStart="12dp"
+        android:paddingEnd="12dp"
+        android:paddingTop="10dp"
+        android:paddingBottom="10dp"
+        android:background="@drawable/banner_bg"
         style="@style/MwText.Body"
-        android:textSize="13sp"
-        android:lineSpacingExtra="4dp"
-        android:textColor="?attr/mwTextMuted"
+        android:textSize="12sp"
+        android:lineSpacingExtra="3dp"
+        android:textColor="?attr/mwText"
         android:text="@string/qibla_hint" />
 </LinearLayout>
+</ScrollView>
