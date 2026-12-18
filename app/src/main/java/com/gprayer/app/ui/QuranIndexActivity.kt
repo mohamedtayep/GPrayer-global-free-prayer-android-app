@@ -25,6 +25,7 @@ class QuranIndexActivity : BaseActivity() {
     private lateinit var tabJuz: TextView
     private lateinit var tabPages: TextView
     private var mode = 0 // 0 surahs, 1 juz, 2 pages
+    private var query = ""
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -48,6 +49,33 @@ class QuranIndexActivity : BaseActivity() {
         update()
 
         list.adapter = SurahAdapter()
+
+        // SPEC: wave 1 — search the index by name or by number, from the same screen.
+        val root = findViewById<android.view.ViewGroup>(android.R.id.content).getChildAt(0) as LinearLayout
+        val search = android.widget.EditText(this).apply {
+            hint = getString(R.string.index_search_hint)
+            textSize = 14f
+            setSingleLine()
+            setTextColor(palette.text)
+            setHintTextColor(palette.muted)
+            textDirection = View.TEXT_DIRECTION_RTL
+            setPadding(dp(12f), dp(10f), dp(12f), dp(10f))
+            background = androidx.core.content.ContextCompat.getDrawable(this@QuranIndexActivity, R.drawable.chip_bg)
+            val lp = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)
+            lp.marginStart = dp(18f)
+            lp.marginEnd = dp(18f)
+            lp.bottomMargin = dp(8f)
+            layoutParams = lp
+            addTextChangedListener(object : android.text.TextWatcher {
+                override fun afterTextChanged(editable: android.text.Editable?) {
+                    query = editable?.toString()?.trim().orEmpty()
+                    list.adapter = if (query.isBlank()) SurahAdapter() else SearchAdapter()
+                }
+                override fun beforeTextChanged(s: CharSequence?, a: Int, b: Int, c: Int) {}
+                override fun onTextChanged(s: CharSequence?, a: Int, b: Int, c: Int) {}
+            })
+        }
+        root.addView(search, root.indexOfChild(findViewById(R.id.tabSurahs)) )
         list.setOnItemClickListener { _, _, position, _ ->
             val target = when (mode) {
                 0 -> position + 1 to 1
@@ -93,6 +121,35 @@ class QuranIndexActivity : BaseActivity() {
             Fonts.body(this, this@QuranIndexActivity)
         })
         return container
+    }
+
+    /** The surahs that match what was typed: by name, or by their number. */
+    private fun matches(): List<Int> {
+        val q = query
+        if (q.isBlank()) return emptyList()
+        val digits = com.gprayer.app.core.Digits.of(q).filter { it.isDigit() }
+        return (1..QuranMeta.SURAH_COUNT).filter { surah ->
+            QuranMeta.names[surah - 1].contains(q) || (digits.isNotEmpty() && digits.toIntOrNull() == surah)
+        }
+    }
+
+    private inner class SearchAdapter : BaseAdapter() {
+        private val hits = matches()
+
+        override fun getCount(): Int = hits.size
+        override fun getItem(position: Int): Any = hits[position]
+        override fun getItemId(position: Int): Long = hits[position].toLong()
+
+        override fun getView(position: Int, convertView: View?, parent: ViewGroup?): View {
+            val surah = hits[position]
+            val page = com.gprayer.app.core.QuranPages.pageOf(this@QuranIndexActivity, surah, 1)
+            val row = row(
+                QuranMeta.names[surah - 1],
+                getString(R.string.index_surah_meta, com.gprayer.app.core.Digits.of(surah), com.gprayer.app.core.Digits.of(page))
+            )
+            row.setOnClickListener { openSurah(surah) }
+            return row
+        }
     }
 
     /** The printed index: all 114 surahs in four columns, no scrolling. */

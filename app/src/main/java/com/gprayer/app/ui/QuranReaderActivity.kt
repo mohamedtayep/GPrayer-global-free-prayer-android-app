@@ -535,6 +535,7 @@ class QuranReaderActivity : BaseActivity() {
             onCopy = { copyVerse(surahNumber, ayahNumber) },
             onShare = { shareVerse(surahNumber, ayahNumber) },
             onMark = { markVerse(surahNumber, ayahNumber) },
+            onNote = { editNote(surahNumber, ayahNumber) },
             onListen = {
                 closeTafsir()
                 controller().play(surahNumber, ayahNumber)
@@ -549,6 +550,40 @@ class QuranReaderActivity : BaseActivity() {
         val overlay = tafsirOverlay ?: return
         (overlay.parent as? ViewGroup)?.removeView(overlay)
         tafsirOverlay = null
+    }
+
+    /**
+     * SPEC: the note of one verse, kept on this device. Empty text deletes it, so there is no
+     * way to leave an invisible note behind.
+     */
+    internal fun editNote(surahNumber: Int, ayahNumber: Int) {
+        val field = android.widget.EditText(this).apply {
+            setText(com.gprayer.app.core.AyahNotes.get(this@QuranReaderActivity, surahNumber, ayahNumber).orEmpty())
+            hint = getString(R.string.ayah_note_hint)
+            setPadding(24, 24, 24, 24)
+            minLines = 3
+            gravity = android.view.Gravity.TOP or android.view.Gravity.START
+        }
+        val dialog = androidx.appcompat.app.AlertDialog.Builder(this)
+            .setTitle(getString(R.string.ayah_note_title, com.gprayer.app.core.Digits.of(surahNumber), com.gprayer.app.core.Digits.of(ayahNumber)))
+            .setView(field)
+            .setPositiveButton(R.string.save, null)
+            .setNeutralButton(R.string.ayah_note_delete, null)
+            .setNegativeButton(R.string.close, null)
+            .create()
+        dialog.setOnShowListener {
+            dialog.getButton(androidx.appcompat.app.AlertDialog.BUTTON_POSITIVE).setOnClickListener {
+                com.gprayer.app.core.AyahNotes.set(this, surahNumber, ayahNumber, field.text.toString())
+                dialog.dismiss()
+                showAyah(surahNumber, ayahNumber)
+            }
+            dialog.getButton(androidx.appcompat.app.AlertDialog.BUTTON_NEUTRAL).setOnClickListener {
+                com.gprayer.app.core.AyahNotes.delete(this, surahNumber, ayahNumber)
+                dialog.dismiss()
+                showAyah(surahNumber, ayahNumber)
+            }
+        }
+        dialog.show()
     }
 
     /** One verse bookmarked straight from its sheet. */

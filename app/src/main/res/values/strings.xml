@@ -38,7 +38,6 @@
     <string name="city_label">اسم المدينة</string>
     <string name="latitude_label">خط العرض</string>
     <string name="longitude_label">خط الطول</string>
-    <string name="save">حفظ</string>
     <string name="cancel">إلغاء</string>
     <string name="ok">حسنًا</string>
     <string name="invalid_coordinates">إحداثيات غير صحيحة. خط العرض بين ‎-90 و90 وخط الطول بين ‎-180 و180.</string>
@@ -773,4 +772,12 @@
     <string name="qibla_place">%1$s · %2$s، %3$s</string>
     <string name="adhkar_counter">%1$s / %2$s</string>
     <string name="tafsir_tab_translation">ترجمة</string>
+    <string name="index_search_hint">ابحث باسم السورة أو رقمها</string>
+    <string name="index_surah_meta">سورة %1$s · صفحة %2$s</string>
+    <string name="reader_action_note">ملاحظة</string>
+    <string name="ayah_note_title">ملاحظة على %1$s:%2$s</string>
+    <string name="ayah_note_hint">اكتب ملاحظتك على الآية — بتتخزن على جهازك بس</string>
+    <string name="ayah_note_heading">ملاحظتك</string>
+    <string name="ayah_note_delete">حذف</string>
+    <string name="save">حفظ</string>
 </resources>

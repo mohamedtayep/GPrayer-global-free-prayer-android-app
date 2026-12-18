@@ -28,7 +28,8 @@ internal class TafsirSheet(
     private val onCopy: () -> Unit,
     private val onShare: () -> Unit,
     private val onMark: () -> Unit = {},
-    private val onListen: () -> Unit = {}
+    private val onListen: () -> Unit = {},
+    private val onNote: () -> Unit = {}
 ) {
 
     private var tab = TAB_TAFSIR
@@ -165,6 +166,25 @@ internal class TafsirSheet(
                     })
                 }
             }
+            if (tab == TAB_TAFSIR) {
+                val note = com.gprayer.app.core.AyahNotes.get(activity, surah, ayah)
+                if (!note.isNullOrBlank()) {
+                    column.addView(TextView(activity).apply {
+                        text = activity.getString(R.string.ayah_note_heading)
+                        textSize = 13f
+                        setTextColor(palette.gold)
+                        typeface = Fonts.bold(activity)
+                        setPadding(0, dp(14), 0, dp(6))
+                    })
+                    column.addView(TextView(activity).apply {
+                        text = note
+                        textSize = 14f
+                        setLineSpacing(dp(4).toFloat(), 1.8f)
+                        setTextColor(palette.text)
+                        Fonts.body(this, activity)
+                    })
+                }
+            }
             if (tab == TAB_TRANSLATION) {
                 column.addView(TextView(activity).apply {
                     text = com.gprayer.app.core.TranslationRepository.CREDIT
@@ -191,6 +211,7 @@ internal class TafsirSheet(
         // SPEC: one panel per verse — commentary, occasion, mark and listening all act on the
         // same surah and ayah, so the reader never has to leave the verse to use them.
         actions.addView(action(activity.getString(R.string.reader_action_listen)) { onListen() })
+        actions.addView(action(activity.getString(R.string.reader_action_note)) { onNote() })
         actions.addView(action(activity.getString(R.string.reader_action_mark)) { onMark() })
         actions.addView(action(activity.getString(R.string.reader_action_copy)) { onCopy() })
         actions.addView(action(activity.getString(R.string.reader_action_share)) { onShare() })
