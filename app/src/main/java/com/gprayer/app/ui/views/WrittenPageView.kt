@@ -180,13 +180,13 @@ class WrittenPageView @JvmOverloads constructor(
                 emptyList()
             }
             if (verses.isEmpty()) continue
-            val from = if (s == firstSurah) firstAyah else 1
+            var from = if (s == firstSurah) firstAyah else 1
             val to = if (s == lastSurah) lastAyah.coerceAtMost(verses.size) else verses.size
             if (from > to) continue
             if (from == 1) {
                 band(out, context, s)
                 out.append("\n")
-                if (s != 1 && s != 9) {
+                if (s != 9) {
                     val start = out.length
                     out.append(BASMALA)
                     out.setSpan(ForegroundColorSpan(gold), start, out.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
@@ -195,6 +195,14 @@ class WrittenPageView @JvmOverloads constructor(
                         AlignmentSpan.Standard(Layout.Alignment.ALIGN_CENTER),
                         start, out.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE
                     )
+                    // SPEC: in al-Fatiha the basmala is verse one. Drawing it here — styled like
+                    // every other surah's, and carrying the verse's own span — keeps the display
+                    // consistent, the numbering at 7 and the verse still tappable, with no copy
+                    // of it left in the text below.
+                    if (s == 1) {
+                        out.setSpan(VerseSpan(1, 1), start, out.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+                        if (from < 2) from = 2
+                    }
                     out.append("\n")
                 }
             }

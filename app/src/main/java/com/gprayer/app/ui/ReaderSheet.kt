@@ -234,8 +234,10 @@ internal class ReaderSheet(
         }
         outer.addView(head)
 
-        val panel = activity.recitationPanel()
-        outer.addView(panel)
+        // SPEC: the recitation bar is one view that the reader keeps for itself. Adding it to
+        // the sheet a second time throws "child already has a parent" — and because that throw
+        // lands inside the tap handler, the app dies and the user is dropped back to the index.
+        outer.addView(activity.freshRecitationPanel())
         // The tab can be taller than the sheet: it scrolls instead of pushing the header off.
         val scroller = ScrollView(activity)
         scroller.addView(outer)

@@ -159,6 +159,16 @@ class SettingsActivity : BaseActivity() {
         valueRow(R.string.iqama_title, getString(R.string.iqama_minutes, Prefs.iqamaMinutes)) {
             startActivity(Intent(this, IqamaActivity::class.java))
         }
+        // SPEC: tajweed colouring is a reading setting, so it also lives here and not only in
+        // the reader's own sheet — that is where people look for it.
+        switchRow(R.string.sheet_tajweed_switch, Prefs.tajweed) {
+            Prefs.tajweed = it
+            build()
+        }
+        if (Prefs.quranRiwaya != "hafs") {
+            valueRow(R.string.tajweed_pack_note_title, getString(R.string.tajweed_pack_note)) { }
+        }
+
         // SPEC: adhan, vibrate or silent, prayer by prayer. The chooser existed but nothing
         // opened it, so vibrate could not be chosen at all.
         valueRow(R.string.prayer_mode_title, getString(R.string.prayer_mode_row_sub)) { editModes() }

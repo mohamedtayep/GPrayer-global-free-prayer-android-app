@@ -939,6 +939,23 @@ class QuranReaderActivity : BaseActivity() {
     }
 
     /** The whole recitation panel, shown inside the listen tab; one controller behind both. */
+    /**
+     * SPEC: the sheet gets its own recitation bar, built fresh every time. Handing the reader's
+     * own bar to the sheet (and back) is what threw "child already has a parent" inside the tap
+     * handler, which killed the screen and dropped the reader on the surah index.
+     */
+    internal fun freshRecitationPanel(): View {
+        val panel = com.gprayer.app.ui.RecitationBarView(this)
+        panel.layoutParams = android.widget.LinearLayout.LayoutParams(
+            ViewGroup.LayoutParams.MATCH_PARENT,
+            ViewGroup.LayoutParams.WRAP_CONTENT
+        )
+        val (surahNumber, ayahNumber) = currentVerse()
+        panel.bind(controller())
+        panel.setVerse(surahNumber, ayahNumber)
+        return panel
+    }
+
     internal fun recitationPanel(): View {
         listenPanel?.let { return it }
         val panel = com.gprayer.app.ui.RecitationBarView(this)

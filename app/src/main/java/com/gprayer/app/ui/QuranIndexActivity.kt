@@ -380,7 +380,14 @@ class QuranIndexActivity : BaseActivity() {
         override fun getCount(): Int = rows.size
         override fun getItem(position: Int): Any = rows[position]
         override fun getItemId(position: Int): Long = position.toLong()
-        override fun getView(position: Int, convertView: View?, parent: ViewGroup?): View = rows[position]
+        override fun getView(position: Int, convertView: View?, parent: ViewGroup?): View {
+            // The rows are built once; a ListView asks for the same row more than once, and a
+            // view that still has its old parent makes addView throw — which reads to the user
+            // as "the marks tab throws me back to the index".
+            val view = rows[position]
+            (view.parent as? ViewGroup)?.removeView(view)
+            return view
+        }
         override fun isEnabled(position: Int): Boolean = rows[position].hasOnClickListeners()
     }
 
