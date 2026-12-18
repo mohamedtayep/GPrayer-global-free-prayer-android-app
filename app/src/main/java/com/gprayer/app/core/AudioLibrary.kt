@@ -1,0 +1,115 @@
+package com.gprayer.app.core
+
+import android.content.Context
+import java.io.File
+
+/**
+ * SPEC: one door to the recitation files.
+ *
+ * The player, the download screen and the listening tab all ask this object the same questions,
+ * so there is one answer about what is on the device: which surahs are whole, how much space they
+ * take, what a reader still needs, and how a download runs and stops. Nothing else in the app
+ * opens a recitation file or starts a download.
+ */
+object AudioLibrary {
+
+    /** What one reader looks like from here: their name, and how much of the mushaf is here. */
+    data class State(
+        val code: String,
+        val name: String,
+        val downloaded: Int,
+        val total: Int,
+        val bytes: Long
+    ) {
+        val complete: Boolean get() = downloaded >= total
+    }
+
+    /** Downloads are started and stopped through this, so a screen can leave and come back. */
+    @Volatile private var cancelFlag = false
+
+    fun reader(context: Context, code: String): QuranAudio.Reciter? =
+        QuranAudio.reciters(context).firstOrNull { it.code == code }
+
+    fun state(context: Context, code: String): State {
+        val reciter = reader(context, code)
+        val total = reciter?.surahCount?.takeIf { it > 0 } ?: QuranMeta.SURAH_COUNT
+        var done = 0
+        var bytes = 0L
+        for (surah in 1..QuranMeta.SURAH_COUNT) {
+            val file = QuranAudio.surahFile(context, code, surah)
+            if (QuranAudio.isDownloaded(context, code, surah)) {
+                done++
+                bytes += file.length()
+            }
+        }
+        return State(
+            code = code,
+            name = reciter?.arabic?.takeIf { it.isNotBlank() } ?: code,
+            downloaded = done,
+            total = total.coerceAtMost(QuranMeta.SURAH_COUNT),
+            bytes = bytes
+        )
+    }
+
+    /** The files this reader has on the device, by surah number. */
+    fun downloaded(context: Context, code: String): List<Int> =
+        (1..QuranMeta.SURAH_COUNT).filter { QuranAudio.isDownloaded(context, code, it) }
+
+    /** True when the surah can be played from the device. */
+    fun isReady(context: Context, code: String, surah: Int): Boolean =
+        QuranAudio.isDownloaded(context, code, surah)
+
+    fun file(context: Context, code: String, surah: Int): File = QuranAudio.surahFile(context, code, surah)
+
+    fun cancel() {
+        cancelFlag = true
+    }
+
+    fun resetCancel() {
+        cancelFlag = false
+    }
+
+    /**
+     * Downloads every surah this reader is missing, in order, reporting after each one.
+     * [onProgress] runs on the calling thread: a caller that touches views must post it back.
+     * Returns how many surahs are on the device when it ends, cancelled or not.
+     */
+    fun downloadAll(
+        context: Context,
+        code: String,
+        onProgress: (done: Int, total: Int) -> Unit = { _, _ -> }
+    ): Int {
+        resetCancel()
+        val total = QuranMeta.SURAH_COUNT
+        var done = 0
+        for (surah in 1..total) {
+            if (cancelFlag) break
+            if (!QuranAudio.isDownloaded(context, code, surah)) {
+                QuranAudio.download(context, code, surah)
+            }
+            if (QuranAudio.isDownloaded(context, code, surah)) done++
+            onProgress(done, total)
+        }
+        return done
+    }
+
+    /** Removes this reader's files. Returns how many bytes were freed. */
+    fun deleteAll(context: Context, code: String): Long {
+        var freed = 0L
+        for (surah in 1..QuranMeta.SURAH_COUNT) {
+            val file = QuranAudio.surahFile(context, code, surah)
+            if (file.exists()) {
+                freed += file.length()
+                file.delete()
+            }
+        }
+        return freed
+    }
+
+    /** "٤٥٠ م.ب" — the size the screen shows before and after a download. */
+    fun sizeLabel(bytes: Long): String {
+        val mb = bytes / (1024.0 * 1024.0)
+        return if (mb >= 1) String.format(java.util.Locale.ROOT, "%.1f م.ب", mb)
+        else String.format(java.util.Locale.ROOT, "%.0f ك.ب", bytes / 1024.0)
+    }
+}

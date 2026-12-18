@@ -92,6 +92,52 @@ class WrittenPageView @JvmOverloads constructor(
         addView(number)
     }
 
+    /**
+     * SPEC: tajweed must not cost a rebuild per bind — a page's text is built once and kept.
+     *
+     * The key carries everything the text depends on, so a change of font, size, riwaya or the
+     * tajweed switch makes a new entry instead of showing yesterday's colours. Six pages is more
+     * than a screen of reading plus the one being turned to, and the oldest is dropped after that.
+     */
+    private object PageTextCache {
+        private const val MAX = 6
+        private val entries = LinkedHashMap<String, android.text.SpannableStringBuilder>(16, 0.75f, true)
+
+        fun key(context: Context, page: Int, night: Boolean): String = listOf(
+            page,
+            night,
+            Prefs.tajweed,
+            Prefs.quranFontFamily,
+            Prefs.quranTextScale,
+            Prefs.quranRiwaya
+        ).joinToString("|")
+
+        @Synchronized
+        fun get(context: Context, page: Int, night: Boolean): android.text.SpannableStringBuilder? =
+            entries[key(context, page, night)]
+
+        @Synchronized
+        fun put(context: Context, page: Int, night: Boolean, text: android.text.SpannableStringBuilder) {
+            entries[key(context, page, night)] = text
+            while (entries.size > MAX) {
+                val oldest = entries.keys.firstOrNull() ?: break
+                entries.remove(oldest)
+            }
+        }
+
+        @Synchronized
+        fun clear() = entries.clear()
+    }
+
+    /** A fresh, editable copy: spans are per view, the built text is shared. */
+    private fun pageText(context: Context, page: Int): android.text.SpannableStringBuilder {
+        val cached = PageTextCache.get(context, page, paletteNight)
+        if (cached != null) return android.text.SpannableStringBuilder(cached)
+        val built = build(context, page)
+        PageTextCache.put(context, page, paletteNight, android.text.SpannableStringBuilder(built))
+        return built
+    }
+
     fun setPage(context: Context, page: Int, palette: Palette) {
         // The page reads the reader's size and font settings, so prefs must be up first.
         Prefs.init(context)
@@ -109,7 +155,7 @@ class WrittenPageView @JvmOverloads constructor(
         number.typeface = Fonts.bold(context)
         number.textSize = 11f
         number.text = Digits.of(page)
-        content = build(context, page)
+        content = pageText(context, page)
         // The old page's marks die with the old text; the new page starts unmarked.
         heardSpans.clear()
         highlight = null

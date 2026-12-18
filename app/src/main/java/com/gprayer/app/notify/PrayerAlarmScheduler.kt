@@ -131,6 +131,35 @@ object PrayerAlarmScheduler {
         }
     }
 
+    /**
+     * SPEC: a launch does not touch the alarms. The plan is written with a signature of
+     * everything it depends on; while that signature still matches, the alarms on the device are
+     * the ones this plan would set, so nothing is cancelled or re-armed — which is what put the
+     * alarm icon in the status bar the moment the app opened.
+     */
+    private fun planSignature(context: Context): String {
+        val times = Prayer.all.joinToString(",") { it.key + "=" + Prefs.minuteOffset(it) }
+        return listOf(
+            Prefs.lat, Prefs.lon, Prefs.method.key, Prefs.madhab.key, Prefs.highLat.key,
+            Prefs.zone().id, Prefs.preAlertMinutes, Prefs.iqamaMinutes, times
+        ).joinToString("|")
+    }
+
+    private fun lastSignature(context: Context): String =
+        context.getSharedPreferences("alarm_plan", android.content.Context.MODE_PRIVATE)
+            .getString("signature", "").orEmpty()
+
+    private fun storeSignature(context: Context, signature: String) {
+        context.getSharedPreferences("alarm_plan", android.content.Context.MODE_PRIVATE)
+            .edit().putString("signature", signature).apply()
+    }
+
+    /** True when the alarms already on the device match this plan. */
+    fun isUpToDate(context: Context): Boolean {
+        Prefs.init(context)
+        return lastSignature(context) == planSignature(context)
+    }
+
     fun reschedule(context: Context) {
         Prefs.init(context)
         // The quiet reminders ride along with every prayer-alarm rebuild.
@@ -142,6 +171,7 @@ object PrayerAlarmScheduler {
         pruneLegacyWindow(context, manager)
         cancelWindow(context, manager, DAYS_AHEAD)
 
+        storeSignature(context, planSignature(context))
         val plans = plan(context)
         var fallbacks = 0
         for (item in plans) {

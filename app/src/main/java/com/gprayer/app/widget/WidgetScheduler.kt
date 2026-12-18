@@ -31,8 +31,28 @@ object WidgetScheduler {
 
     fun hasWidgets(context: Context): Boolean = Widgets.hasAny(context)
 
+    /**
+     * SPEC: a launch only re-arms the widget tick when the widget set or the place changed;
+     * an unchanged launch must not touch AlarmManager at all.
+     */
+    fun isUpToDate(context: Context): Boolean {
+        Prefs.init(context)
+        val stored = context.getSharedPreferences("widget_tick", android.content.Context.MODE_PRIVATE)
+            .getString("signature", "").orEmpty()
+        val wanted = listOf(hasWidgets(context), Prefs.lat, Prefs.lon, Prefs.method.key).joinToString("|")
+        return stored == wanted
+    }
+
+    private fun storeSignature(context: Context) {
+        Prefs.init(context)
+        val wanted = listOf(hasWidgets(context), Prefs.lat, Prefs.lon, Prefs.method.key).joinToString("|")
+        context.getSharedPreferences("widget_tick", android.content.Context.MODE_PRIVATE)
+            .edit().putString("signature", wanted).apply()
+    }
+
     fun ensureTick(context: Context) {
         if (hasWidgets(context)) scheduleNextTick(context) else cancelTick(context)
+        storeSignature(context)
     }
 
     fun scheduleNextTick(context: Context) {

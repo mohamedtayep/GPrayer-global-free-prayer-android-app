@@ -91,11 +91,35 @@ class MainActivity : BaseActivity() {
         // SPEC: the launch is instant — the country the coordinates fall in is resolved after
         // the first frame, off the main thread, and the times are repainted once it lands.
         window.decorView.post {
+            paintLocationNotice()
+            refreshAlarmsLater()
             resolveCountryInBackground()
         }
         if (!Prefs.onboarded) {
             startActivity(Intent(this, OnboardingActivity::class.java))
         }
+    }
+
+    /**
+     * SPEC: a launch leaves the alarms alone unless the plan changed. This runs a moment after
+     * the first frame, off the main thread, so the status bar never shows an alarm icon before
+     * the screen is ready; when the plan still matches, it does nothing at all.
+     */
+    private fun refreshAlarmsLater() {
+        handler.postDelayed({
+            Thread {
+                try {
+                    if (!PrayerAlarmScheduler.isUpToDate(this)) {
+                        PrayerAlarmScheduler.reschedule(this)
+                    }
+                    if (!com.gprayer.app.widget.WidgetScheduler.isUpToDate(this)) {
+                        com.gprayer.app.widget.WidgetScheduler.ensureTick(this)
+                    }
+                } catch (e: Exception) {
+                    // A missed rebuild only means the next launch tries again.
+                }
+            }.apply { isDaemon = true }.start()
+        }, 1200L)
     }
 
     /**
@@ -387,6 +411,39 @@ class MainActivity : BaseActivity() {
         val results = FloatArray(1)
         android.location.Location.distanceBetween(lat, lon, Prefs.lat, Prefs.lon, results)
         return results[0].toDouble()
+    }
+
+    /**
+     * SPEC: a phone whose location is off, or whose permission was refused, is told plainly and
+     * given the one button that fixes it. The saved city keeps the times right meanwhile, and
+     * the fix is asked for once per launch, never in a loop.
+     */
+    private fun paintLocationNotice() {
+        val note = findViewById<TextView>(R.id.highLatNote) ?: return
+        val permitted = LocationHelper.hasPermission(this)
+        val manager = getSystemService(android.content.Context.LOCATION_SERVICE) as? android.location.LocationManager
+        val serviceOn = manager != null && (
+            manager.isProviderEnabled(android.location.LocationManager.GPS_PROVIDER) ||
+                manager.isProviderEnabled(android.location.LocationManager.NETWORK_PROVIDER)
+            )
+        if (permitted && serviceOn) return
+        note.visibility = View.VISIBLE
+        note.text = if (!permitted) {
+            getString(R.string.location_permission_off, Prefs.city)
+        } else {
+            getString(R.string.location_service_off, Prefs.city)
+        }
+        note.setOnClickListener {
+            if (!permitted) {
+                requestLocation()
+            } else {
+                try {
+                    startActivity(Intent(android.provider.Settings.ACTION_LOCATION_SOURCE_SETTINGS))
+                } catch (e: Exception) {
+                    android.widget.Toast.makeText(this, R.string.error_generic, android.widget.Toast.LENGTH_SHORT).show()
+                }
+            }
+        }
     }
 
     /**

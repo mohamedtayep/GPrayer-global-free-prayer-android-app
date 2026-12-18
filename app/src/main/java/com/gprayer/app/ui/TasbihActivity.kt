@@ -59,7 +59,7 @@ class TasbihActivity : BaseActivity() {
         val density = resources.displayMetrics.density
         for (target in intArrayOf(33, 99, 100)) {
             val chip = TextView(this)
-            chip.text = target.toString()
+            chip.text = com.gprayer.app.core.Digits.of(target)
             chip.textSize = 14f
             chip.gravity = Gravity.CENTER
             chip.typeface = Fonts.bold(this)
@@ -102,8 +102,8 @@ class TasbihActivity : BaseActivity() {
     private fun render() {
         val count = Prefs.tasbihCount
         val target = Prefs.tasbihTarget
-        countText.text = count.toString()
-        totalText.text = getString(R.string.tasbih_total, Prefs.tasbihTotal.toString())
+        countText.text = com.gprayer.app.core.Digits.of(count)
+        totalText.text = getString(R.string.tasbih_total, com.gprayer.app.core.Digits.of(Prefs.tasbihTotal))
         hint.text = when {
             target in 1..count && count % target == 0 -> getString(R.string.tasbih_done)
             else -> getString(R.string.tasbih_hint)

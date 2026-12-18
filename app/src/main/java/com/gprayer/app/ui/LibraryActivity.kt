@@ -121,8 +121,14 @@ class LibraryActivity : BaseActivity() {
                 row(getString(R.string.lib_row_sunnah_books), getString(R.string.lib_row_sunnah_books_sub)) {
                     startActivity(Intent(this, SunnahActivity::class.java))
                 }
-                row(getString(R.string.lib_row_times), getString(R.string.lib_row_times_sub)) {
-                    mode = Mode.TOOLS; build()
+                // SPEC: the times and the qibla are on the bottom bar already, so the library
+                // does not repeat them; the radio and the counter, which have no other door,
+                // live here on the front page instead of behind a second tap.
+                row(getString(R.string.tools_radio), getString(R.string.lib_tool_radio_sub)) {
+                    startActivity(Intent(this, RadioActivity::class.java))
+                }
+                row(getString(R.string.tools_tasbih), getString(R.string.lib_tool_tasbih_sub)) {
+                    startActivity(Intent(this, TasbihActivity::class.java))
                 }
             }
 

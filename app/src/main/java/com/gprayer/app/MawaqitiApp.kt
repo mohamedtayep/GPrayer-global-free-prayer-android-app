@@ -21,7 +21,8 @@ class MawaqitiApp : Application() {
         // front of it. Each one is independent, so one failing cannot take the others with it.
         Thread {
             runQuietly { NotificationHelper.ensureChannels(this) }
-            runQuietly { PrayerAlarmScheduler.reschedule(this) }
+            // SPEC: the alarms are not touched at launch — the main screen asks for them once it
+            // is up, and only when the plan actually changed. See MainActivity.refreshAlarmsLater.
             runQuietly { WidgetScheduler.ensureTick(this) }
             runQuietly { com.gprayer.app.core.WordMeanings.warm(this) }
         }.apply { isDaemon = true }.start()

@@ -276,6 +276,8 @@
     <string name="place_saved">تم حفظ المكان</string>
     <string name="share_month">مشاركة الشهر</string>
     <string name="share_via">مشاركة عبر</string>
+    <string name="location_service_off">الموقع مقفول على الجهاز — المواقيت محسوبة على %1$s. اضغط لتشغيل الموقع</string>
+    <string name="location_permission_off">إذن الموقع مرفوض — المواقيت محسوبة على %1$s. اضغط للسماح بالموقع</string>
     <string name="share_page_label">%1$s · صفحة %2$s</string>
     <string name="share_card_ayah">سورة %1$s · الآية %2$d</string>
     <string name="share_card_hadith">%1$s · حديث %2$d</string>

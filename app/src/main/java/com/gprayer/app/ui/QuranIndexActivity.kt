@@ -316,7 +316,7 @@ class QuranIndexActivity : BaseActivity() {
             .sortedWith(compareBy({ it.surah }, { it.ayah }))
         private val notes = com.gprayer.app.core.AyahNotes.all(this@QuranIndexActivity)
         private val sources = com.gprayer.app.core.Sources.groups(this@QuranIndexActivity)
-        private val rows: List<View> = build()
+        private val rows: List<View> by lazy { build() }
 
         private fun build(): List<View> {
             val out = ArrayList<View>()

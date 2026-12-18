@@ -1217,6 +1217,11 @@ class QuranReaderActivity : BaseActivity() {
 
     override fun onDestroy() {
         handler.removeCallbacks(hideChrome)
+        // SPEC: a screen that is gone must not keep listening or playing. The highlight is a
+        // listener on the one controller, so leaving it attached kept the whole page alive.
+        listening?.detach()
+        listening = null
+        recitation?.pause()
         super.onDestroy()
     }
 }
