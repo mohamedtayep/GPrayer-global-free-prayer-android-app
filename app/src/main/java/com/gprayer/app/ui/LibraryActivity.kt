@@ -55,11 +55,12 @@ class LibraryActivity : BaseActivity() {
     // ------------------------------------------------------------------ rows
 
     private fun row(title: String, sub: String, accent: Boolean = false, open: () -> Unit) {
+        // SPEC screen 04: the name sits on the right, the detail on the left of the same line.
         val wrap = LinearLayout(this)
-        wrap.orientation = LinearLayout.VERTICAL
+        wrap.orientation = LinearLayout.HORIZONTAL
         wrap.gravity = Gravity.CENTER_VERTICAL
         wrap.minimumHeight = dp(56f)
-        wrap.setPadding(dp(20f), dp(13f), dp(20f), dp(13f))
+        wrap.setPadding(dp(20f), dp(16f), dp(20f), dp(16f))
         wrap.isClickable = true
         wrap.isFocusable = true
         wrap.background = androidx.core.content.ContextCompat.getDrawable(this, R.drawable.row_bottom_border)
@@ -70,16 +71,17 @@ class LibraryActivity : BaseActivity() {
         name.textSize = 16f
         name.setTextColor(if (accent) palette.gold else palette.text)
         Fonts.body(name, this)
-        wrap.addView(name)
+        wrap.addView(name, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
 
         if (sub.isNotBlank()) {
             val detail = TextView(this)
             detail.text = sub
             detail.textSize = 12f
+            detail.gravity = Gravity.END
             detail.setTextColor(palette.muted)
             Fonts.body(detail, this)
-            val lp = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)
-            lp.topMargin = dp(3f)
+            val lp = LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT)
+            lp.marginStart = dp(10f)
             wrap.addView(detail, lp)
         }
 
