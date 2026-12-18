@@ -97,6 +97,13 @@ class MainActivity : BaseActivity() {
 
     /** The small chip opens the radio tab; the tab itself owns playing and stopping. */
 
+    /** «جرجا · سوهاج» — but never «القاهرة · القاهرة»: the governorate is only shown when it adds. */
+    private fun cityLabel(name: String): String {
+        if (name.isBlank()) return getString(R.string.city_unknown)
+        val gov = CityLookup.governorateOf(this, name)
+        return if (gov.isBlank() || gov == name) name else "$name · $gov"
+    }
+
     private fun styleHeader() {
         findViewById<TextView>(R.id.appTitle).let { Fonts.headline(it, this) }
         Fonts.body(cityText, this)
@@ -162,18 +169,14 @@ class MainActivity : BaseActivity() {
         nextView.setNext(next, now)
         // SPEC: the governorate rides with the city name — «جرجا · سوهاج» is the visible proof
         // that the place table behind the app is the current one.
-        val gov = CityLookup.governorateOf(this, Prefs.city)
-        cityText.text = if (gov.isBlank()) {
-            Prefs.city.ifBlank { getString(R.string.city_unknown) }
-        } else {
-            Prefs.city + " · " + gov
-        }
+        cityText.text = cityLabel(Prefs.city)
         hijriText.text = Formats.hijri(this, now.toLocalDate(), Prefs.hijriOffset)
         // SPEC (temporary, until publish): the build stamp sits on the home screen so the
         // reader can always say which build they are holding.
-        gregText.text = Formats.gregorian(this, now.toLocalDate()) +
-            " · build " + com.gprayer.app.BuildConfig.VERSION_CODE +
-            " · " + com.gprayer.app.BuildConfig.BUILD_TIME
+        // The stamp is Latin, inside an Arabic line: isolated so it keeps its own direction.
+        val stamp = "\u2066build ${com.gprayer.app.BuildConfig.VERSION_CODE} · " +
+            "${com.gprayer.app.BuildConfig.BUILD_TIME}\u2069"
+        gregText.text = Formats.gregorian(this, now.toLocalDate()) + " · " + stamp
         updateRows(today, current, next.prayer)
     }
 
@@ -317,8 +320,7 @@ class MainActivity : BaseActivity() {
             PrayerAlarmScheduler.reschedule(this)
             PrayerWidgetProvider.refreshAll(this)
         }
-        val gov = CityLookup.governorateOf(this, name)
-        cityText.text = if (gov.isBlank()) name else "$name · $gov"
+        cityText.text = cityLabel(name)
     }
 
     private fun requestLocation() {
