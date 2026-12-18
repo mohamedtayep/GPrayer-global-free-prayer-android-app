@@ -11,7 +11,7 @@
     android:background="?attr/mwBg"
     android:paddingStart="20dp"
     android:paddingEnd="20dp"
-    android:paddingTop="34dp">
+    android:paddingTop="24dp">
 
     <View
         android:layout_width="26dp"
@@ -44,7 +44,7 @@
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_gravity="center_horizontal"
-        android:layout_marginTop="26dp"
+        android:layout_marginTop="18dp"
         android:textSize="24sp"
         android:lineSpacingMultiplier="1.4"
         android:textColor="?attr/mwText"
@@ -107,7 +107,7 @@
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:minHeight="58dp"
+            android:minHeight="54dp"
             android:orientation="horizontal"
             android:gravity="center_vertical"
             android:background="@drawable/row_bottom_border">
@@ -162,7 +162,7 @@
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:minHeight="58dp"
+            android:minHeight="54dp"
             android:orientation="horizontal"
             android:gravity="center_vertical"
             android:background="@drawable/row_bottom_border">
@@ -217,7 +217,7 @@
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:minHeight="58dp"
+            android:minHeight="54dp"
             android:orientation="horizontal"
             android:gravity="center_vertical"
             android:background="@drawable/row_bottom_border">
@@ -272,7 +272,7 @@
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:minHeight="58dp"
+            android:minHeight="54dp"
             android:orientation="horizontal"
             android:gravity="center_vertical"
             android:background="@drawable/row_bottom_border">
@@ -329,7 +329,7 @@
         android:id="@+id/btnStart"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="26dp"
+        android:layout_marginTop="18dp"
         android:gravity="center"
         android:paddingTop="15dp"
         android:paddingBottom="15dp"
