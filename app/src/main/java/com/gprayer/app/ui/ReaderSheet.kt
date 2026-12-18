@@ -225,7 +225,14 @@ internal class ReaderSheet(
 
         val panel = activity.recitationPanel()
         outer.addView(panel)
-        return outer
+        // The tab can be taller than the sheet: it scrolls instead of pushing the header off.
+        val scroller = ScrollView(activity)
+        scroller.addView(outer)
+        scroller.layoutParams = ViewGroup.LayoutParams(
+            ViewGroup.LayoutParams.MATCH_PARENT,
+            ViewGroup.LayoutParams.MATCH_PARENT
+        )
+        return scroller
     }
 
     private fun formatSize(bytes: Long): String = when {
