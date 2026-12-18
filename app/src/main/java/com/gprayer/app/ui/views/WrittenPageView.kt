@@ -215,10 +215,11 @@ class WrittenPageView @JvmOverloads constructor(
                     out.append("\u2009")
                     out.setSpan(DiamondSpan(), diamondStart, out.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
                 }
-                // SPEC: tajweed — the colour goes on the documented focus range only, over
-                // the verse's own text. No character, mark or diacritic is touched.
-                if (Prefs.tajweed) colorTajweed(context, out, s, n, text, verseStart)
                 out.setSpan(VerseSpan(s, n), verseStart, out.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+                // SPEC: tajweed — the colour goes on the documented focus range only, over the
+                // verse's own text. It is added after the verse span because that span paints
+                // the verse in the page's ink and would otherwise cover the rule colour.
+                if (Prefs.tajweed) colorTajweed(context, out, s, n, text, verseStart)
                 out.append(" ")
             }
             out.setSpan(

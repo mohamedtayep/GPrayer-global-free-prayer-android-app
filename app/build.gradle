@@ -12,8 +12,8 @@ android {
         applicationId "com.gprayer.app"
         minSdk 26
         targetSdk 35
-        versionCode 32
-        versionName "1.0.34"
+        versionCode 33
+        versionName "1.0.35"
         // SPEC: every build carries its own fingerprint, so anyone holding an APK can say
         // exactly which commit it came from.
         def gitCommit = 'git rev-parse --short HEAD'.execute([], rootProject.projectDir).text.trim()
