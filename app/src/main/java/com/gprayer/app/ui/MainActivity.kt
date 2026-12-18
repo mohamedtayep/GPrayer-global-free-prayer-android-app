@@ -199,7 +199,8 @@ class MainActivity : BaseActivity() {
 
     private fun updateRows(today: DayTimes, current: Prayer?, next: Prayer) {
         for ((prayer, row) in rows) {
-            val isCurrent = prayer == current
+            // SPEC: design v19 — the copper row is the next prayer, the one the block above shows.
+            val isNext = prayer == next
             val name = row.findViewById<TextView>(R.id.rowName)
             val time = row.findViewById<TextView>(R.id.rowTime)
             val status = row.findViewById<TextView>(R.id.rowStatus)
@@ -217,7 +218,7 @@ class MainActivity : BaseActivity() {
                 if (prayer == Prayer.SUNRISE) R.string.prayer_status_none else R.string.prayer_status_adhan
             )
             when {
-                isCurrent -> {
+                isNext -> {
                     name.setTextColor(palette.gold)
                     time.setTextColor(palette.gold)
                     status.setTextColor(palette.gold)

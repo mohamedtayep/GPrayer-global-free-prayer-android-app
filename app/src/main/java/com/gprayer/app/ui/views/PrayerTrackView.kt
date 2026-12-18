@@ -91,8 +91,10 @@ class PrayerTrackView @JvmOverloads constructor(
             val cx = right - index * step
             val isCurrent = prayer == current
             val isNext = prayer == next
-            dot.color = if (isCurrent || isNext) palette.gold else palette.stroke
-            dotRing.color = if (isCurrent || isNext) palette.gold else palette.stroke
+            // SPEC: the copper dot marks the prayer being waited for; the marker says where
+            // the clock is between the two.
+            dot.color = if (isNext) palette.gold else palette.stroke
+            dotRing.color = if (isNext) palette.gold else palette.stroke
             canvas.drawCircle(cx, lineY, r, dot)
             labelPaint.color = if (isCurrent) palette.gold else palette.muted
             canvas.drawText(
