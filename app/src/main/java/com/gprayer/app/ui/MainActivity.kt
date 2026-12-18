@@ -26,6 +26,7 @@ import com.gprayer.app.core.Formats
 import com.gprayer.app.core.LocationHelper
 import com.gprayer.app.core.Palette
 import com.gprayer.app.core.Prayer
+import com.gprayer.app.core.PrayerMode
 import com.gprayer.app.core.CalcMethod
 import com.gprayer.app.core.Prefs
 import com.gprayer.app.core.TimesRepository
@@ -212,11 +213,18 @@ class MainActivity : BaseActivity() {
             } else {
                 getString(R.string.time_unavailable)
             }
-            // SPEC: design v19 — the middle column says «أذان» for the five prayers and a dash
-            // for sunrise, which has no adhan.
-            status.text = getString(
-                if (prayer == Prayer.SUNRISE) R.string.prayer_status_none else R.string.prayer_status_adhan
-            )
+            // SPEC: design v19 — the middle column says what this prayer will actually do.
+            // Sunrise has no adhan, and a prayer the user switched off (or every prayer while
+            // notifications are off) says so instead of claiming an adhan it will not give.
+            status.text = when {
+                prayer == Prayer.SUNRISE -> getString(R.string.prayer_status_none)
+                !Prefs.notificationsEnabled || !Prefs.notifyFor(prayer) -> getString(R.string.prayer_status_none)
+                else -> when (Prefs.prayerMode(prayer)) {
+                    PrayerMode.ADHAN -> getString(R.string.prayer_status_adhan)
+                    PrayerMode.VIBRATE -> getString(R.string.prayer_status_vibrate)
+                    PrayerMode.SILENT -> getString(R.string.prayer_status_silent)
+                }
+            }
             when {
                 isNext -> {
                     name.setTextColor(palette.gold)

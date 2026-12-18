@@ -64,7 +64,7 @@ class KhatmaReceiver : BroadcastReceiver() {
         val open = Intent(context, KhatmaActivity::class.java).apply {
             flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP
         }
-        val notification = NotificationCompat.Builder(context, NotificationHelper.CHANNEL_SILENT)
+        val notification = NotificationCompat.Builder(context, NotificationHelper.CHANNEL_REMINDER)
             .setSmallIcon(R.drawable.ic_notification)
             .setContentTitle(localized.getString(R.string.khatma_title))
             .setContentText(
@@ -97,7 +97,7 @@ class KhatmaReceiver : BroadcastReceiver() {
         if (!NotificationHelper.canNotify(context)) return
         val localized = LocaleHelper.localized(context)
         val done = KhatmaScheduler.plan(context).done
-        val notification = NotificationCompat.Builder(context, NotificationHelper.CHANNEL_SILENT)
+        val notification = NotificationCompat.Builder(context, NotificationHelper.CHANNEL_REMINDER)
             .setSmallIcon(R.drawable.ic_notification)
             .setContentTitle(localized.getString(R.string.khatma_title))
             .setContentText(

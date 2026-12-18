@@ -36,7 +36,7 @@ class DailyReceiver : BroadcastReceiver() {
                 val title = localized.getString(
                     if (Prefs.dailyKind == 1) R.string.daily_hadith_title else R.string.daily_ayah_title
                 )
-                val notification = NotificationCompat.Builder(context, NotificationHelper.CHANNEL_SILENT)
+                val notification = NotificationCompat.Builder(context, NotificationHelper.CHANNEL_REMINDER)
                     .setSmallIcon(R.drawable.ic_notification)
                     .setContentTitle(title)
                     .setContentText(body.take(300))

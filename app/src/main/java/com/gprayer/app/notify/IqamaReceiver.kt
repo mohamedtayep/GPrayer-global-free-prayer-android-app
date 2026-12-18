@@ -31,7 +31,7 @@ class IqamaReceiver : BroadcastReceiver() {
             },
             flags
         )
-        val notification = NotificationCompat.Builder(context, NotificationHelper.CHANNEL_SILENT)
+        val notification = NotificationCompat.Builder(context, NotificationHelper.CHANNEL_REMINDER)
             .setSmallIcon(R.drawable.ic_notification)
             .setContentTitle(localized.getString(R.string.iqama_done_title))
             .setContentText(localized.getString(R.string.iqama_done_text))

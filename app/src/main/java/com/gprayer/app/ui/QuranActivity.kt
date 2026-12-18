@@ -39,6 +39,10 @@ class QuranActivity : BaseActivity() {
         }
         Fonts.headline(findViewById(R.id.screenTitle), this)
         list = findViewById(R.id.quranList)
+        // SPEC: the mushaf index lives in the Quran tab, so this is where it is opened from.
+        findViewById<TextView>(R.id.btnIndex).setOnClickListener {
+            startActivity(Intent(this@QuranActivity, QuranIndexActivity::class.java))
+        }
         findViewById<ImageButton>(R.id.btnSearch).apply {
             setColorFilter(palette.text)
             setOnClickListener { startActivity(Intent(this@QuranActivity, QuranSearchActivity::class.java)) }

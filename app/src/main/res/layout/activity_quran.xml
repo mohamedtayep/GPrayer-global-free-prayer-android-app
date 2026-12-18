@@ -45,6 +45,20 @@
             android:contentDescription="@string/quran_search_title" />
 
         <TextView
+            android:id="@+id/btnIndex"
+            android:layout_width="wrap_content"
+            android:layout_height="36dp"
+            android:layout_marginEnd="6dp"
+            android:gravity="center"
+            android:paddingStart="12dp"
+            android:paddingEnd="12dp"
+            android:background="@drawable/chip_bg"
+            style="@style/MwText.Value"
+            android:textSize="12.5sp"
+            android:textColor="?attr/mwText"
+            android:text="@string/quran_index_chip" />
+
+        <TextView
             android:id="@+id/btnLog"
             android:layout_width="wrap_content"
             android:layout_height="36dp"

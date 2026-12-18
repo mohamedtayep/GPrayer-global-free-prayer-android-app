@@ -31,7 +31,7 @@ class AdhkarChapterActivity : BaseActivity() {
     private var items: List<DhikrItem> = emptyList()
 
     /** How many times each remembrance has been said since the screen opened. */
-    private val counted = HashMap<Int, Int>()
+
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -52,6 +52,7 @@ class AdhkarChapterActivity : BaseActivity() {
         Fonts.body(sub, this)
         sub.text = getString(R.string.adhkar_source)
 
+        chapterId = id
         val chapter = AdhkarRepository.chapter(this, id)
         items = chapter?.items ?: emptyList()
 
@@ -64,6 +65,8 @@ class AdhkarChapterActivity : BaseActivity() {
             Toast.makeText(this, R.string.copied, Toast.LENGTH_SHORT).show()
         }
     }
+
+    private var chapterId = 0
 
     private inner class Adapter : BaseAdapter() {
         override fun getCount(): Int = items.size
@@ -111,7 +114,7 @@ class AdhkarChapterActivity : BaseActivity() {
             }
 
             val repeat = TextView(this@AdhkarChapterActivity)
-            repeat.text = counterLabel(position, item.repeat)
+            repeat.text = counterLabel(item)
             repeat.textSize = 11f
             repeat.setTextColor(palette.muted)
             repeat.typeface = Fonts.regular(this@AdhkarChapterActivity)
@@ -124,16 +127,18 @@ class AdhkarChapterActivity : BaseActivity() {
             // SPEC: a small counter beside every remembrance — tap it once for each repetition.
             repeat.isClickable = true
             repeat.setOnClickListener {
-                val done = (counted[position] ?: 0) + 1
-                counted[position] = if (done > item.repeat) 0 else done
-                repeat.text = counterLabel(position, item.repeat)
-                repeat.setTextColor(if ((counted[position] ?: 0) >= item.repeat) palette.accent else palette.muted)
+                val done = com.gprayer.app.core.AdhkarCounts.get(this@AdhkarChapterActivity, chapterId, item.text) + 1
+                val next = if (done > item.repeat) 0 else done
+                com.gprayer.app.core.AdhkarCounts.set(this@AdhkarChapterActivity, chapterId, item.text, next)
+                repeat.text = counterLabel(item)
+                repeat.setTextColor(if (next >= item.repeat) palette.accent else palette.muted)
             }
             return row
         }
 
-        private fun counterLabel(position: Int, total: Int): String {
-            val done = counted[position] ?: 0
+        private fun counterLabel(item: com.gprayer.app.core.DhikrItem): String {
+            val done = com.gprayer.app.core.AdhkarCounts.get(this@AdhkarChapterActivity, chapterId, item.text)
+            val total = item.repeat
             return if (total > 1) getString(R.string.adhkar_counter, com.gprayer.app.core.Digits.of(done), com.gprayer.app.core.Digits.of(total))
             else getString(R.string.adhkar_repeat_once)
         }

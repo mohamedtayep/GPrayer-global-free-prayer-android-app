@@ -235,6 +235,9 @@ class SettingsActivity : BaseActivity() {
             // SPEC: no in-app rating form — the button opens the store page.
             startActivity(Intent(Intent.ACTION_VIEW, android.net.Uri.parse(com.gprayer.app.core.UpdateLinks.ratingTarget())))
         }
+        valueRow(R.string.alarms_title, getString(R.string.alarms_row_sub)) {
+            startActivity(Intent(this, AlarmsActivity::class.java))
+        }
         valueRow(R.string.about_licenses, getString(R.string.licences_count, licenseCount())) { showLicenses() }
         infoRow(getString(R.string.about_privacy_net))
     }

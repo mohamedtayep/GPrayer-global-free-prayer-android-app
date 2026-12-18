@@ -74,6 +74,12 @@
     <string name="notify_channel_name">الأذان والإشعارات</string>
     <string name="notify_pre_alert_channel_name">تنبيه قبل الأذان</string>
     <string name="notify_pre_alert_channel_desc">بانر قبل الأذان بعدد الدقايق اللي اخترتها، من غير صوت.</string>
+    <string name="notify_reminder_channel_name">تذكيرات</string>
+    <string name="notify_reminder_channel_desc">تذكيرات الأذكار والجمعة والصيام والورد والإقامة — تظهر من غير صوت.</string>
+    <string name="notify_vibrate_channel_name">تنبيه بالاهتزاز</string>
+    <string name="notify_vibrate_channel_desc">لما تختار وضع الاهتزاز لصلاة: إشعار مع اهتزاز، بلا صوت.</string>
+    <string name="prayer_status_vibrate">اهتزاز</string>
+    <string name="prayer_status_silent">صامت</string>
     <string name="notify_channel_desc">تنبيه صوتي عند دخول وقت كل صلاة</string>
     <string name="stop_adhan">إيقاف الأذان</string>
 
@@ -365,6 +371,12 @@
     <string name="adhan_sound_preview">معاينة</string>
 
     <string name="alarms_title">التنبيهات</string>
+    <string name="quran_index_chip">الفهرس</string>
+    <string name="alarms_row_sub">الأذان والإشعارات والاختبارات</string>
+    <string name="lib_row_duas">الأدعية والرقية</string>
+    <string name="lib_row_duas_sub">أدعية من الكتاب والسنة</string>
+    <string name="lib_row_sunnah_books">السنن والصلوات</string>
+    <string name="lib_row_sunnah_books_sub">السنن والنوافل والصلوات الخاصة</string>
     <string name="alarms_perms_title">الأذونات</string>
     <string name="alarms_perm_notifications">الإشعارات</string>
     <string name="alarms_perm_notifications_why">من غيرها مش هيوصلك أذان ولا تذكير.</string>

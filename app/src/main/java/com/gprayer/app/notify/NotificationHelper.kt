@@ -32,6 +32,17 @@ object NotificationHelper {
      */
     const val CHANNEL_PRE_ALERT = "prayer_pre_alert"
 
+    /**
+     * SPEC: every reminder that is meant to be seen uses this one — DEFAULT, no sound, badge on.
+     * The old silent channel is kept only so installs that already have it keep working; nothing
+     * new is posted there, because a LOW channel shows neither a banner nor a badge and Android
+     * will not raise an existing channel's importance.
+     */
+    const val CHANNEL_REMINDER = "prayer_reminder"
+
+    /** Vibrate mode gets its own channel: on O+ the channel owns vibration, not the builder. */
+    const val CHANNEL_VIBRATE = "prayer_vibrate"
+
     private fun soundUri(context: Context, sound: AdhanSound): Uri? = when (sound) {
         AdhanSound.None -> null
         is AdhanSound.Bundled -> Uri.parse("android.resource://" + context.packageName + "/" + AdhanSound.resId(sound.id))
@@ -78,6 +89,28 @@ object NotificationHelper {
         preAlert.enableVibration(false)
         preAlert.setSound(null, null)
         manager.createNotificationChannel(preAlert)
+
+        val reminder = NotificationChannel(
+            CHANNEL_REMINDER,
+            localized.getString(R.string.notify_reminder_channel_name),
+            NotificationManager.IMPORTANCE_DEFAULT
+        )
+        reminder.description = localized.getString(R.string.notify_reminder_channel_desc)
+        reminder.setShowBadge(true)
+        reminder.enableVibration(false)
+        reminder.setSound(null, null)
+        manager.createNotificationChannel(reminder)
+
+        val vibrate = NotificationChannel(
+            CHANNEL_VIBRATE,
+            localized.getString(R.string.notify_vibrate_channel_name),
+            NotificationManager.IMPORTANCE_DEFAULT
+        )
+        vibrate.description = localized.getString(R.string.notify_vibrate_channel_desc)
+        vibrate.setShowBadge(true)
+        vibrate.enableVibration(true)
+        vibrate.setSound(null, null)
+        manager.createNotificationChannel(vibrate)
 
         val sound = Prefs.adhanSound
         // SPEC: day 2 — a channel keeps the settings it was created with, so when the user
@@ -136,7 +169,11 @@ object NotificationHelper {
             localized.getString(prayer.labelRes),
             Formats.time(time, localized)
         )
-        val channel = if (silent || vibrateOnly) CHANNEL_SILENT else alertChannelId(Prefs.adhanSound)
+        val channel = when {
+            vibrateOnly -> CHANNEL_VIBRATE
+            silent -> CHANNEL_REMINDER
+            else -> alertChannelId(Prefs.adhanSound)
+        }
         val builder = NotificationCompat.Builder(context, channel)
             .setSmallIcon(R.drawable.ic_notification)
             .setContentTitle(title)
@@ -205,7 +242,7 @@ object NotificationHelper {
         var flags = PendingIntent.FLAG_UPDATE_CURRENT
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) flags = flags or PendingIntent.FLAG_IMMUTABLE
         val pi = PendingIntent.getActivity(context, 2100 + prayer.ordinal, open, flags)
-        val builder = NotificationCompat.Builder(context, CHANNEL_SILENT)
+        val builder = NotificationCompat.Builder(context, CHANNEL_REMINDER)
             .setSmallIcon(R.drawable.ic_notification)
             .setContentTitle(localized.getString(R.string.after_prayer_title, localized.getString(prayer.labelRes)))
             .setContentText(localized.getString(R.string.after_prayer_text))
@@ -234,7 +271,7 @@ object NotificationHelper {
         val flags = PendingIntent.FLAG_UPDATE_CURRENT or
             (if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) PendingIntent.FLAG_IMMUTABLE else 0)
         val stop = PendingIntent.getService(context, 1, stopIntent, flags)
-        return NotificationCompat.Builder(context, CHANNEL_SILENT)
+        return NotificationCompat.Builder(context, CHANNEL_REMINDER)
             .setSmallIcon(R.drawable.ic_notification)
             .setContentTitle(title)
             .setContentText(text)

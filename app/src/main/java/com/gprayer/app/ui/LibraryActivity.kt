@@ -115,6 +115,12 @@ class LibraryActivity : BaseActivity() {
                 row(getString(R.string.lib_row_names), getString(R.string.lib_row_names_sub)) {
                     startActivity(Intent(this, NamesActivity::class.java))
                 }
+                row(getString(R.string.lib_row_duas), getString(R.string.lib_row_duas_sub)) {
+                    startActivity(Intent(this, DuasActivity::class.java))
+                }
+                row(getString(R.string.lib_row_sunnah_books), getString(R.string.lib_row_sunnah_books_sub)) {
+                    startActivity(Intent(this, SunnahActivity::class.java))
+                }
                 row(getString(R.string.lib_row_times), getString(R.string.lib_row_times_sub)) {
                     mode = Mode.TOOLS; build()
                 }

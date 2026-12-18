@@ -43,7 +43,7 @@ class ReminderReceiver : BroadcastReceiver() {
             var flags = PendingIntent.FLAG_UPDATE_CURRENT
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) flags = flags or PendingIntent.FLAG_IMMUTABLE
             val pi = PendingIntent.getActivity(context, 8400 + kind, open, flags)
-            val notification = NotificationCompat.Builder(context, NotificationHelper.CHANNEL_SILENT)
+            val notification = NotificationCompat.Builder(context, NotificationHelper.CHANNEL_REMINDER)
                 .setSmallIcon(R.drawable.ic_notification)
                 .setContentTitle(title)
                 .setContentText(body)
