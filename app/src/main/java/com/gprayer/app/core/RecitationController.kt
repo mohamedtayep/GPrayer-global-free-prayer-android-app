@@ -175,6 +175,9 @@ class RecitationSequence {
 internal class MediaPlayerRecitationController(private val context: Context) : RecitationController {
 
     private val handler = Handler(Looper.getMainLooper())
+
+    /** How often the player's own clock is read to place the wash. */
+    private val TICK_MS = 200L
     private var segmentEnd: Runnable? = null
     private val listeners = ArrayList<RecitationController.Listener>()
     private val sequence = RecitationSequence()
@@ -245,6 +248,7 @@ internal class MediaPlayerRecitationController(private val context: Context) : R
 
     override fun pause() {
         stopSegmentClock()
+        stopTicker()
         player?.let { if (it.isPlaying) it.pause() }
         playing = false
         publish()
@@ -279,6 +283,8 @@ internal class MediaPlayerRecitationController(private val context: Context) : R
     }
 
     override fun setSpeed(speed: Float) {
+        // The pending clock was computed for the old speed; re-arm it so the verse does not
+        // overrun while the sound has already moved on.
         this.speed = speed.coerceIn(0.5f, 2f)
         player?.let { applySpeed(it) }
         // The clock runs on wall time, so a speed change moves the end of the verse with it.
@@ -357,6 +363,7 @@ internal class MediaPlayerRecitationController(private val context: Context) : R
             }
             mp.start()
             playing = true
+            startTicker()
             // Armed twice on purpose: once from the slice itself, so the clock runs even on a
             // device that never reports the seek back, and once from the seek callback, which
             // is the precise one when it does arrive.
@@ -368,6 +375,49 @@ internal class MediaPlayerRecitationController(private val context: Context) : R
             publish()
             notify { it.onError(RecitationError.PLAYBACK_FAILED, surah, ayah) }
         }
+    }
+
+    /**
+     * SPEC: listening — the wash changes in the same moment the sound moves.
+     *
+     * The player's own clock decides which verse is playing, read every [TICK_MS]: a timer alone
+     * drifts the moment a seek lands late, the file buffers, or the speed changes. The segment
+     * timer below still ends the verse, so the last verse of a surah is not left open.
+     */
+    private val positionTicker = object : Runnable {
+        override fun run() {
+            if (!playing) return
+            syncToPosition()
+            handler.postDelayed(this, TICK_MS)
+        }
+    }
+
+    private fun startTicker() {
+        handler.removeCallbacks(positionTicker)
+        handler.postDelayed(positionTicker, TICK_MS)
+    }
+
+    private fun stopTicker() {
+        handler.removeCallbacks(positionTicker)
+    }
+
+    /** Reads the player's own position and moves the playing verse to the one it falls in. */
+    internal fun syncToPosition() {
+        val p = player ?: return
+        if (surah <= 0) return
+        val position = try {
+            p.currentPosition.toLong()
+        } catch (e: IllegalStateException) {
+            return
+        }
+        val cut = AyahTimeline.of(context, Prefs.quranReciter, surah)
+        if (cut.isEmpty()) return
+        val playingNow = cut.firstOrNull { position >= it.startMs && position < it.endMs } ?: return
+        if (playingNow.ayah == sequence.ayah) return
+        sequence.seek(playingNow.ayah)
+        segment = playingNow
+        perAyah = true
+        publish()
     }
 
     /**
@@ -417,6 +467,7 @@ internal class MediaPlayerRecitationController(private val context: Context) : R
 
     private fun onAyahComplete() {
         stopSegmentClock()
+        if (sequence.ayah >= to) stopTicker()
         val finished = sequence.ayah
         playing = false
         // A verse counts as heard only when its own slice reached its end.
@@ -439,6 +490,7 @@ internal class MediaPlayerRecitationController(private val context: Context) : R
     }
 
     private fun release() {
+        stopTicker()
         stopSegmentClock()
         segment = null
         val p = player ?: return

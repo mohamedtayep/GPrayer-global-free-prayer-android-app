@@ -58,7 +58,7 @@
     <string name="rec_speeds">السرعة</string>
     <string name="rec_repeat_range">تكرار المقطع · %1$s×</string>
     <string name="rec_repeat_ayah">تكرار الآية · %1$s×</string>
-    <string name="rec_wait_gap">انتظار الفراغ</string>
+    <string name="rec_wait_gap">قراءة متصلة</string>
     <string name="rec_range">المدى</string>
     <string name="rec_edit">تعديل</string>
     <string name="rec_range_value">من %1$s إلى %2$s</string>

@@ -731,6 +731,12 @@ class QuranReaderActivity : BaseActivity() {
             R.id.toolSettings, R.id.toolTajweed, R.id.toolListen,
             R.id.toolHifz, R.id.toolKhatma, R.id.toolMarks
         )
+        // SPEC: the globe is the translation, one tap away from the page itself, so a reader
+        // who does not read Arabic never has to go into the reading settings to find it.
+        findViewById<ImageButton>(R.id.toolGlobe).apply {
+            setColorFilter(palette.text)
+            setOnClickListener { showTranslationPicker() }
+        }
         ids.forEachIndexed { index, id ->
             findViewById<ImageButton>(id).apply {
                 setColorFilter(palette.text)
@@ -995,6 +1001,42 @@ class QuranReaderActivity : BaseActivity() {
         pager.setCurrentItem(positionOfPage(currentPage).coerceIn(0, pagerCount() - 1), true)
         updateStatus()
         paintBar()
+    }
+
+    /**
+     * SPEC: one list, every language, with its size. What is inside the app can be chosen; what
+     * is not says so instead of quietly showing another language's words. The globe and the
+     * reading settings both open this same list.
+     */
+    internal fun showTranslationPicker() {
+        val all = com.gprayer.app.core.TranslationRepository.index(this)
+        val labels = all.map { info ->
+            if (info.bundled) info.nameAr
+            else getString(R.string.translation_download_needed, info.nameAr, info.sizeBytes / 1024)
+        }.toTypedArray()
+        android.app.AlertDialog.Builder(this)
+            .setTitle(R.string.sheet_setting_translation)
+            .setItems(labels) { _, which ->
+                val info = all[which]
+                if (info.bundled) {
+                    com.gprayer.app.core.TranslationRepository.select(this, info.code)
+                    Prefs.translationOn = true
+                    reloadPage()
+                    if (isSheetOpen()) rebuildSheet()
+                } else {
+                    android.widget.Toast.makeText(
+                        this,
+                        getString(R.string.translation_not_bundled, info.nameAr),
+                        android.widget.Toast.LENGTH_LONG
+                    ).show()
+                }
+            }
+            .setNeutralButton(R.string.close) { _, _ ->
+                Prefs.translationOn = false
+                reloadPage()
+                if (isSheetOpen()) rebuildSheet()
+            }
+            .show()
     }
 
     /** The whole recitation panel, shown inside the listen tab; one controller behind both. */

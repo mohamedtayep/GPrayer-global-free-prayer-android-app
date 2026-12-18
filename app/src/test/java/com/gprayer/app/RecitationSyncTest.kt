@@ -59,13 +59,14 @@ class RecitationSyncTest {
 
     /** Stands in for the real player: it reports itself playing and never ends on its own. */
     private class FakePlayer : MediaPlayer() {
+        var position: Int = 0
         override fun setDataSource(path: String) {}
         override fun prepare() {}
         override fun start() {}
         override fun pause() {}
         override fun isPlaying(): Boolean = true
         override fun seekTo(msec: Int) {}
-        override fun getCurrentPosition(): Int = 0
+        override fun getCurrentPosition(): Int = position
         override fun release() {}
         override fun setOnCompletionListener(listener: MediaPlayer.OnCompletionListener?) {}
         override fun setOnErrorListener(listener: MediaPlayer.OnErrorListener?) {}
@@ -130,6 +131,56 @@ class RecitationSyncTest {
         // The verses already heard keep their quieter mark, so the page shows the way back.
         val heard = (Palette.of(context).gold and 0x00FFFFFF) or 0x14
         assertEquals("two verses have been heard", 2, tintStarts(view, heard).size)
+        controller.stop()
+    }
+
+    @Test
+    fun theTimingPackCoversEverySurahNotJustTheOpening() {
+        // The pack is per reciter and per surah: this guards the whole book, not one page.
+        var timed = 0
+        for (surah in 1..114) {
+            if (AyahTimeline.isTimed(context, "mishary-alafasy", surah)) timed++
+        }
+        assertEquals("the default reciter is timed for every surah", 114, timed)
+
+        // Al-Baqarah, verse 255: a surah and a verse far from the opening.
+        val baqarah = AyahTimeline.segment(context, "mishary-alafasy", 2, 255)
+        assertNotNull("2:255 has no timing", baqarah)
+        assertTrue("2:255 has an empty slice", baqarah!!.endMs > baqarah.startMs)
+    }
+
+    @Test
+    fun thePlayersOwnClockDecidesWhichVerseIsPlaying() {
+        val page = QuranPages.pageOf(context, 18, 1)
+        val view = WrittenPageView(context)
+        view.setPage(context, page, Palette.of(context))
+        val root = FrameLayout(context)
+        root.addView(view)
+        val player = FakePlayer()
+        val controller = MediaPlayerRecitationController(context)
+        controller.newPlayer = { player }
+        RecitationHighlight(
+            root,
+            controller,
+            pageOf = { s, a -> QuranPages.pageOf(context, s, a) },
+            currentPage = { page },
+            turnTo = { _, _ -> }
+        ).attach()
+
+        controller.play(18, 1, 3)
+        assertEquals(1, controller.state.ayah)
+
+        // The sound has moved into the middle of verse 2: reading the player's clock must move
+        // the verse there, without waiting for any timer.
+        val second = AyahTimeline.segment(context, "mishary-alafasy", 18, 2)!!
+        player.position = ((second.startMs + second.endMs) / 2).toInt()
+        controller.syncToPosition()
+        assertEquals("the wash follows the player, not a timer", 2, controller.state.ayah)
+
+        val third = AyahTimeline.segment(context, "mishary-alafasy", 18, 3)!!
+        player.position = (third.startMs + 10).toInt()
+        controller.syncToPosition()
+        assertEquals(3, controller.state.ayah)
         controller.stop()
     }
 

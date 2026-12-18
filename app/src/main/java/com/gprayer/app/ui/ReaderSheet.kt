@@ -87,49 +87,6 @@ internal class ReaderSheet(
             activity.rebuildSheet()
         })
 
-        // SPEC: the translation is its own choice, separate from the interface language and
-        // from the Arabic tafsir. Off by default; the page shows it under the ayah list.
-        val currentTranslation = com.gprayer.app.core.TranslationRepository.current(activity)
-        column.addView(row(
-            activity.getString(R.string.sheet_setting_translation),
-            when {
-                !Prefs.translationOn -> activity.getString(R.string.off)
-                currentTranslation != null -> currentTranslation.nameAr
-                else -> activity.getString(R.string.translation_english)
-            }
-        ) {
-            // SPEC: one list, every language, with its size. What is inside the app can be
-            // chosen; what is not says so instead of quietly showing another language's words.
-            val all = com.gprayer.app.core.TranslationRepository.index(activity)
-            val labels = all.map { info ->
-                if (info.bundled) info.nameAr
-                else activity.getString(R.string.translation_download_needed, info.nameAr, info.sizeBytes / 1024)
-            }.toTypedArray()
-            android.app.AlertDialog.Builder(activity)
-                .setTitle(R.string.sheet_setting_translation)
-                .setItems(labels) { _, which ->
-                    val info = all[which]
-                    if (info.bundled) {
-                        com.gprayer.app.core.TranslationRepository.select(activity, info.code)
-                        Prefs.translationOn = true
-                        activity.reloadPage()
-                        activity.rebuildSheet()
-                    } else {
-                        android.widget.Toast.makeText(
-                            activity,
-                            activity.getString(R.string.translation_not_bundled, info.nameAr),
-                            android.widget.Toast.LENGTH_LONG
-                        ).show()
-                    }
-                }
-                .setNeutralButton(R.string.close) { _, _ ->
-                    Prefs.translationOn = false
-                    activity.reloadPage()
-                    activity.rebuildSheet()
-                }
-                .show()
-        })
-
         column.addView(stepper(
             activity.getString(R.string.sheet_setting_size),
             Digits.of((Prefs.quranTextScale * 100).toInt()) + "%"
@@ -151,14 +108,6 @@ internal class ReaderSheet(
         })
 
         column.addView(row(
-            activity.getString(R.string.sheet_setting_paper),
-            activity.getString(if (Prefs.mushafDarkPage) R.string.sheet_paper_dark else R.string.sheet_paper_light)
-        ) {
-            Prefs.mushafDarkPage = !Prefs.mushafDarkPage
-            activity.reloadPage()
-        })
-
-        column.addView(row(
             activity.getString(R.string.sheet_setting_two_page),
             activity.getString(if (Prefs.quranTwoPage) R.string.on else R.string.off)
         ) {
@@ -167,23 +116,6 @@ internal class ReaderSheet(
             activity.rebuildSheet()
         })
 
-        column.addView(section(activity.getString(R.string.sheet_settings_scroll)))
-        column.addView(stepper(
-            activity.getString(R.string.sheet_setting_auto_scroll),
-            Digits.of(Prefs.quranAutoScroll)
-        ) { delta ->
-            Prefs.quranAutoScroll = Prefs.quranAutoScroll + delta
-            activity.rebuildSheet()
-        })
-        column.addView(row(
-            activity.getString(
-                if (activity.isAutoScrolling()) R.string.sheet_auto_scroll_stop else R.string.sheet_auto_scroll_start
-            ),
-            ""
-        ) {
-            activity.toggleAutoScroll()
-            activity.rebuildSheet()
-        })
         return column
     }
 

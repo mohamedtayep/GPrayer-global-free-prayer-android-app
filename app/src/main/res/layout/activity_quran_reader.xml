@@ -111,6 +111,11 @@
         android:visibility="gone">
 
         <ImageButton
+            android:id="@+id/toolGlobe"
+            style="@style/ReaderToolButton"
+            android:src="@drawable/ic_reader_globe"
+            android:contentDescription="@string/sheet_setting_translation" />
+        <ImageButton
             android:id="@+id/toolSettings"
             style="@style/ReaderToolButton"
             android:src="@drawable/ic_reader_settings"
