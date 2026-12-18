@@ -23,9 +23,34 @@ object ShareCard {
     private const val WIDTH = 1080
     private const val HEIGHT = 1350
 
-    fun shareAyah(activity: Activity, palette: Palette, surahName: String, ayah: Int, text: String) {
-        val footer = activity.getString(R.string.share_card_ayah, surahName, ayah)
-        share(activity, palette, text, footer, "ayah_${ayah}_${System.currentTimeMillis()}")
+    /**
+     * SPEC: the shared picture carries the verse, its commentary and where both came from —
+     * a picture of the verse alone leaves the reader unable to tell what the explanation was
+     * based on once it is out of the app.
+     */
+    fun shareAyah(
+        activity: Activity,
+        palette: Palette,
+        surahName: String,
+        ayah: Int,
+        text: String,
+        tafsir: String? = null,
+        tafsirSource: String? = null
+    ) {
+        val place = activity.getString(R.string.share_card_ayah, surahName, ayah)
+        val footer = buildString {
+            append(place)
+            val source = tafsirSource?.takeIf { it.isNotBlank() }
+            if (source != null) {
+                append(" · ")
+                append(source)
+            }
+        }
+        share(
+            activity, palette, text, footer,
+            "ayah_${ayah}_${System.currentTimeMillis()}",
+            commentary = tafsir?.takeIf { it.isNotBlank() }
+        )
     }
 
     fun shareHadith(activity: Activity, palette: Palette, number: Int, text: String, source: String) {
@@ -33,8 +58,15 @@ object ShareCard {
         share(activity, palette, text, footer, "hadith_${number}_${System.currentTimeMillis()}")
     }
 
-    fun share(activity: Activity, palette: Palette, body: String, footer: String, name: String) {
-        val bitmap = render(activity, palette, body, footer)
+    fun share(
+        activity: Activity,
+        palette: Palette,
+        body: String,
+        footer: String,
+        name: String,
+        commentary: String? = null
+    ) {
+        val bitmap = render(activity, palette, body, footer, commentary)
         val dir = File(activity.cacheDir, "shared")
         dir.mkdirs()
         val file = File(dir, "$name.png")
@@ -49,7 +81,13 @@ object ShareCard {
         activity.startActivity(Intent.createChooser(intent, activity.getString(R.string.share_via)))
     }
 
-    private fun render(activity: Activity, palette: Palette, body: String, footer: String): Bitmap {
+    private fun render(
+        activity: Activity,
+        palette: Palette,
+        body: String,
+        footer: String,
+        commentary: String? = null
+    ): Bitmap {
         val bitmap = Bitmap.createBitmap(WIDTH, HEIGHT, Bitmap.Config.ARGB_8888)
         val canvas = Canvas(bitmap)
         canvas.drawColor(palette.bgDeep)
@@ -75,6 +113,23 @@ object ShareCard {
         for (line in lines) {
             canvas.drawText(line, WIDTH - 80f, y, paint)
             y += lineHeight
+        }
+
+        // The commentary sits under the verse, smaller and quieter, so the verse stays the point.
+        val note = commentary?.let {
+            Paint(Paint.ANTI_ALIAS_FLAG).apply {
+                color = palette.text
+                textSize = 34f
+                typeface = Fonts.regular(activity)
+                textAlign = Paint.Align.RIGHT
+            } to it
+        }
+        if (note != null) {
+            var noteY = y + 30f
+            for (line in wrap(note.second, note.first, maxWidth).take(8)) {
+                canvas.drawText(line, WIDTH - 80f, noteY, note.first)
+                noteY += 56f
+            }
         }
 
         val foot = Paint(Paint.ANTI_ALIAS_FLAG).apply {

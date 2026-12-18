@@ -93,6 +93,38 @@ internal class TafsirSheet(
             setPadding(dp(20), dp(10), dp(20), dp(6))
         })
 
+        // SPEC: the commentary is chosen here. With one bundled source this is a short list,
+        // and anything not on the device is shown greyed rather than silently substituted.
+        val picker = TextView(activity).apply {
+            val current = com.gprayer.app.core.TafsirSources.current(activity)
+            text = activity.getString(R.string.tafsir_pick, current.name)
+            textSize = 12.5f
+            setTextColor(palette.gold)
+            typeface = Fonts.bold(activity)
+            setPadding(dp(20), 0, dp(20), dp(8))
+            isClickable = true
+            setOnClickListener {
+                val sources = com.gprayer.app.core.TafsirSources.all()
+                val labels = sources.map {
+                    if (it.available) it.name else activity.getString(R.string.tafsir_not_bundled, it.name)
+                }.toTypedArray()
+                androidx.appcompat.app.AlertDialog.Builder(activity)
+                    .setTitle(R.string.tafsir_pick_title)
+                    .setItems(labels) { _, which ->
+                        val source = sources[which]
+                        if (source.available) {
+                            com.gprayer.app.core.TafsirSources.select(activity, source.key)
+                            text = activity.getString(R.string.tafsir_pick, source.name)
+                        } else {
+                            android.widget.Toast.makeText(activity, R.string.tafsir_not_bundled_toast, android.widget.Toast.LENGTH_SHORT).show()
+                        }
+                    }
+                    .setNegativeButton(R.string.close, null)
+                    .show()
+            }
+        }
+        panel.addView(picker)
+
         val hasAsbab = TafsirPack.hasAsbab(activity, surah, ayah)
         val tabs = LinearLayout(activity).apply {
             orientation = LinearLayout.HORIZONTAL

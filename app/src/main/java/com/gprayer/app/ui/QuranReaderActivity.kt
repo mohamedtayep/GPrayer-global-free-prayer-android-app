@@ -546,7 +546,11 @@ class QuranReaderActivity : BaseActivity() {
         // Text sharing failed: fall back to the image card that already exists.
         val text = verseText(surahNumber, ayahNumber)
         if (text.isNotBlank()) {
-            ShareCard.shareAyah(this, palette, QuranMeta.names[surahNumber - 1], ayahNumber, text)
+            ShareCard.shareAyah(
+                this, palette, QuranMeta.names[surahNumber - 1], ayahNumber, text,
+                tafsir = com.gprayer.app.core.TafsirPack.tafsir(this, surahNumber, ayahNumber),
+                tafsirSource = getString(R.string.share_tafsir_source)
+            )
         }
     }
 

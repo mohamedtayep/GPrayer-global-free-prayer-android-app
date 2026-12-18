@@ -157,6 +157,11 @@ object Prefs {
      * SPEC: which riwaya the mushaf is read in. Hafs is the default and the only one that was
      * shipped before; shubah is the same 6236 verses in the same order, so nothing else moves.
      */
+    /** Which commentary the sheet shows; only bundled sources are ever offered. */
+    var tafsirSource: String
+        get() = p().getString("tafsir_source", "muyassar").orEmpty()
+        set(value) = p().edit().putString("tafsir_source", value).apply()
+
     var quranRiwaya: String
         get() = p().getString("quran_riwaya", "hafs")?.takeIf { it in RIWAYAT } ?: "hafs"
         set(value) = p().edit().putString("quran_riwaya", value.takeIf { it in RIWAYAT } ?: "hafs").apply()
