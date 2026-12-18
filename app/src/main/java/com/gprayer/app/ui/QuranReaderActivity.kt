@@ -533,7 +533,13 @@ class QuranReaderActivity : BaseActivity() {
             surahNumber,
             ayahNumber,
             onCopy = { copyVerse(surahNumber, ayahNumber) },
-            onShare = { shareVerse(surahNumber, ayahNumber) }
+            onShare = { shareVerse(surahNumber, ayahNumber) },
+            onMark = { markVerse(surahNumber, ayahNumber) },
+            onListen = {
+                closeTafsir()
+                controller().play(surahNumber, ayahNumber)
+                setChrome(true)
+            }
         ).build()
         (findViewById<ViewGroup>(R.id.readerRoot)).addView(overlay)
         tafsirOverlay = overlay

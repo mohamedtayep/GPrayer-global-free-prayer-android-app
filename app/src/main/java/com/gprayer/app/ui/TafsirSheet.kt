@@ -26,7 +26,9 @@ internal class TafsirSheet(
     private val surah: Int,
     private val ayah: Int,
     private val onCopy: () -> Unit,
-    private val onShare: () -> Unit
+    private val onShare: () -> Unit,
+    private val onMark: () -> Unit = {},
+    private val onListen: () -> Unit = {}
 ) {
 
     private var tab = TAB_TAFSIR
@@ -34,6 +36,7 @@ internal class TafsirSheet(
     companion object {
         const val TAB_TAFSIR = 0
         const val TAB_ASBAB = 1
+        const val TAB_TRANSLATION = 2
         const val TAG = "tafsir_sheet"
 
         /** Room left under the text so the last line never hides behind the buttons. */
@@ -98,6 +101,10 @@ internal class TafsirSheet(
         tabs.addView(tafsirTab)
         val asbabTab = if (hasAsbab) tabLabel(activity.getString(R.string.tafsir_tab_asbab)).apply { tag = "tab_asbab" } else null
         asbabTab?.let { tabs.addView(it) }
+        // SPEC: the translation is its own tab beside the commentary — the same verse, and
+        // never mixed into the Arabic tafsir.
+        val translationTab = tabLabel(activity.getString(R.string.tafsir_tab_translation)).apply { tag = "tab_translation" }
+        tabs.addView(translationTab)
         panel.addView(tabs)
 
         val body = ScrollView(activity).apply {
@@ -111,10 +118,10 @@ internal class TafsirSheet(
         panel.addView(body)
 
         fun paint() {
-            val bodyText = if (tab == TAB_ASBAB) {
-                TafsirPack.asbab(activity, surah, ayah)
-            } else {
-                TafsirPack.tafsir(activity, surah, ayah)
+            val bodyText = when (tab) {
+                TAB_ASBAB -> TafsirPack.asbab(activity, surah, ayah)
+                TAB_TRANSLATION -> com.gprayer.app.core.TranslationRepository.ayah(activity, surah, ayah)
+                else -> TafsirPack.tafsir(activity, surah, ayah)
             }
             val column = LinearLayout(activity).apply {
                 orientation = LinearLayout.VERTICAL
@@ -131,23 +138,39 @@ internal class TafsirSheet(
             }
             column.addView(TextView(activity).apply {
                 text = bodyText ?: activity.getString(R.string.tafsir_empty)
-                textSize = 15f
-                setLineSpacing(dp(4).toFloat(), 1.95f)
+                textSize = if (tab == TAB_TRANSLATION) 14f else 15f
+                setLineSpacing(dp(4).toFloat(), if (tab == TAB_TRANSLATION) 1.6f else 1.95f)
                 setTextColor(palette.text)
+                if (tab == TAB_TRANSLATION) textDirection = View.TEXT_DIRECTION_LTR
                 Fonts.body(this, activity)
             })
+            if (tab == TAB_TRANSLATION) {
+                column.addView(TextView(activity).apply {
+                    text = com.gprayer.app.core.TranslationRepository.CREDIT
+                    textSize = 11f
+                    setTextColor(palette.muted)
+                    textDirection = View.TEXT_DIRECTION_LTR
+                    setPadding(0, dp(8), 0, 0)
+                    Fonts.body(this, activity)
+                })
+            }
             column.addView(footer())
             body.removeAllViews()
             body.addView(column)
-            paintTabs(tafsirTab, asbabTab, tab)
+            paintTabs(tafsirTab, asbabTab, translationTab, tab)
         }
         tafsirTab.setOnClickListener { this.tab = TAB_TAFSIR; paint() }
         asbabTab?.setOnClickListener { this.tab = TAB_ASBAB; paint() }
+        translationTab.setOnClickListener { this.tab = TAB_TRANSLATION; paint() }
 
         val actions = LinearLayout(activity).apply {
             orientation = LinearLayout.HORIZONTAL
             setPadding(dp(12), dp(4), dp(12), dp(10))
         }
+        // SPEC: one panel per verse — commentary, occasion, mark and listening all act on the
+        // same surah and ayah, so the reader never has to leave the verse to use them.
+        actions.addView(action(activity.getString(R.string.reader_action_listen)) { onListen() })
+        actions.addView(action(activity.getString(R.string.reader_action_mark)) { onMark() })
         actions.addView(action(activity.getString(R.string.reader_action_copy)) { onCopy() })
         actions.addView(action(activity.getString(R.string.reader_action_share)) { onShare() })
         actions.addView(action(activity.getString(R.string.close)) { close() })
@@ -216,8 +239,12 @@ internal class TafsirSheet(
         ).apply { marginEnd = dp(22) }
     }
 
-    private fun paintTabs(tafsirTab: TextView, asbabTab: TextView?, selected: Int = tab) {
-        for ((view, index) in listOfNotNull(tafsirTab to TAB_TAFSIR, asbabTab?.let { it to TAB_ASBAB })) {
+    private fun paintTabs(tafsirTab: TextView, asbabTab: TextView?, translationTab: TextView?, selected: Int = tab) {
+        for ((view, index) in listOfNotNull(
+            tafsirTab to TAB_TAFSIR,
+            asbabTab?.let { it to TAB_ASBAB },
+            translationTab?.let { it to TAB_TRANSLATION }
+        )) {
             val active = index == selected
             view.setTextColor(if (active) palette.gold else palette.muted)
             view.typeface = if (active) Fonts.bold(activity) else Fonts.regular(activity)

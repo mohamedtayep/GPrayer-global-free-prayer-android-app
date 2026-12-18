@@ -480,6 +480,7 @@
     <string name="reader_status">%1$s · الآية %2$s</string>
     <string name="reader_status_page">%1$s · صفحة %2$s</string>
     <string name="reader_action_mark">علامة</string>
+    <string name="reader_action_listen">سماع</string>
     <string name="surah_band">سُورَةُ %1$s</string>
     <string name="reader_action_copy">نسخ</string>
     <string name="reader_action_share">مشاركة</string>
@@ -771,4 +772,5 @@
     <string name="qibla_caption">من الشمال الحقيقي</string>
     <string name="qibla_place">%1$s · %2$s، %3$s</string>
     <string name="adhkar_counter">%1$s / %2$s</string>
+    <string name="tafsir_tab_translation">ترجمة</string>
 </resources>
