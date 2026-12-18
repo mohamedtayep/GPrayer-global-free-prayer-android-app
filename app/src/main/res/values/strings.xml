@@ -733,4 +733,25 @@
     <string name="highlat_note">الفجر والعشاء محسوبين بقاعدة خطوط العرض العالية: %1$s</string>
     <string name="time_unavailable">—</string>
     <string name="highlat_missing">الشمس لا تغيب أو لا تطلع في المدينة دي النهاردة — المواقيت مش قابلة للحساب.</string>
+    <string name="lib_sub_offline">كله على الجهاز · بلا نت</string>
+    <string name="lib_row_quran">القرآن والتفسير</string>
+    <string name="lib_row_quran_sub">٦٠٤ صفحة · الميسر</string>
+    <string name="lib_row_hadith">الحديث</string>
+    <string name="lib_row_hadith_sub">٦ كتب</string>
+    <string name="lib_row_adhkar">الأذكار</string>
+    <string name="lib_row_adhkar_sub">٤١ ذكر بإسناد</string>
+    <string name="lib_row_names">الأسماء الحسنى</string>
+    <string name="lib_row_names_sub">٩٩ اسم</string>
+    <string name="lib_row_times">المواقيت والقبلة</string>
+    <string name="lib_row_times_sub">حساب على الجهاز</string>
+    <string name="lib_row_search">بحث في الحديث</string>
+    <string name="lib_tool_month_sub">شهر كامل أوفلاين</string>
+    <string name="lib_tool_qibla_sub">اتجاه القبلة</string>
+    <string name="lib_tool_iqama_sub">أوقات الإقامة</string>
+    <string name="lib_tool_hijri_sub">التاريخ الهجري</string>
+    <string name="lib_tool_tasbih_sub">عدّاد تسبيح</string>
+    <string name="lib_tool_zakat_sub">زكاة المال</string>
+    <string name="lib_tool_khatma_sub">خطة ختم القرآن</string>
+    <string name="lib_tool_log_sub">آخر ما قرأت</string>
+    <string name="lib_tool_radio_sub">إذاعة القرآن</string>
 </resources>

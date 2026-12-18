@@ -14,8 +14,8 @@
         android:paddingTop="16dp"
         android:paddingBottom="2dp"
         style="@style/MwText.Display"
-        android:textSize="26sp"
-        android:textColor="?attr/mwGold"
+        android:textSize="24sp"
+        android:textColor="?attr/mwText"
         android:text="@string/library_title" />
 
     <TextView
@@ -24,32 +24,26 @@
         android:layout_height="wrap_content"
         android:paddingStart="20dp"
         android:paddingEnd="20dp"
-        android:paddingBottom="8dp"
-        style="@style/MwText.Body"
-        android:textSize="12.5sp"
-        android:textColor="?attr/mwTextMuted" />
-
-    <TextView
-        android:id="@+id/listHint"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:paddingStart="20dp"
-        android:paddingEnd="20dp"
-        android:paddingBottom="6dp"
         style="@style/MwText.Body"
         android:textSize="12sp"
-        android:textColor="?attr/mwTextMuted" />
+        android:textColor="?attr/mwTextMuted"
+        android:paddingBottom="10dp" />
 
-    <ListView
-        android:id="@+id/libraryList"
+
+    <ScrollView
         android:layout_width="match_parent"
         android:layout_height="0dp"
         android:layout_weight="1"
-        android:divider="@null"
-        android:dividerHeight="0dp"
         android:scrollbars="none"
-        android:clipToPadding="false"
-        android:paddingBottom="16dp" />
+        android:fillViewport="true">
+
+        <LinearLayout
+            android:id="@+id/libraryContainer"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:paddingBottom="16dp" />
+    </ScrollView>
 
     <View
         android:layout_width="match_parent"
