@@ -1,4 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- SPEC: the alarm and widget fingerprints are about THIS device's alarms; restoring them on
+     another phone would make the app believe its alarms are already set and skip them. -->
 <full-backup-content>
     <include domain="sharedpref" path="." />
+    <exclude domain="sharedpref" path="alarm_plan.xml" />
+    <exclude domain="sharedpref" path="widget_tick.xml" />
 </full-backup-content>

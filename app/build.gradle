@@ -22,7 +22,9 @@ android {
         buildConfigField "String", "GIT_BRANCH", "\"${gitBranch}\""
         buildConfigField "boolean", "MINIFIED", "true"
         buildConfigField "String", "BUILD_TIME", "\"${new Date().format('yyyy-MM-dd HH:mm')}\""
-        resConfigs "ar", "en"
+        // SPEC: the app ships eight interfaces; a resource filter that keeps two was the reason
+        // six of them never reached the APK.
+        resConfigs "ar", "en", "es", "fr", "id", "ru", "tr", "ur"
         vectorDrawables.useSupportLibrary = true
     }
 

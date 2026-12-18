@@ -218,9 +218,17 @@ class SettingsActivity : BaseActivity() {
         section(R.string.sec_theme)
         valueRow(R.string.theme_title, themeLabel()) { chooseTheme() }
         valueRow(R.string.language_title, languageLabel()) {
+            // SPEC: the interface speaks the eight languages the app ships, and the list says
+            // each one in its own script, never in the language of the screen it is listed on.
             choose(getString(R.string.language_title), listOf(
-                "ar" to getString(R.string.language_arabic),
-                "en" to getString(R.string.language_english)
+                "ar" to "العربية",
+                "en" to "English",
+                "fr" to "Français",
+                "tr" to "Türkçe",
+                "id" to "Bahasa Indonesia",
+                "ur" to "اردو",
+                "es" to "Español",
+                "ru" to "Русский"
             ), Prefs.language) { lang ->
                 Prefs.language = lang
                 recreate()
@@ -233,6 +241,7 @@ class SettingsActivity : BaseActivity() {
         actionRow(R.string.backup_import) { restoreBackup() }
         // SPEC: settings → space and downloads — one screen for every downloaded pack.
         actionRow(R.string.space_title) { startActivity(Intent(this, SpaceActivity::class.java)) }
+        actionRow(R.string.downloads_title) { startActivity(Intent(this, DownloadsActivity::class.java)) }
 
         // ---- 7) العلامات و«أكمل القراءة» ----
         valueRow(R.string.continue_reading_title, continueLabel()) {

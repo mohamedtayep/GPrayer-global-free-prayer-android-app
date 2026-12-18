@@ -211,6 +211,8 @@ object QuranAudio {
             if (already > 0) connection.setRequestProperty("Range", "bytes=" + already + "-")
             val total = connection.contentLengthLong + already
             if (connection.responseCode !in 200..299) {
+                // 416 means the part file is longer than the file itself: it is unusable.
+                if (connection.responseCode == 416) temp.delete()
                 return Result(false, Failure.HTTP, "http " + connection.responseCode)
             }
             val resuming = already > 0 && connection.responseCode == 206
@@ -252,7 +254,9 @@ object QuranAudio {
             }
             Result(true)
         } catch (e: Exception) {
-            temp.delete()
+            // A network failure keeps the bytes already on disk, so the next try resumes. Only a
+            // failure that could never be resumed throws the part file away.
+            if (e !is java.io.IOException) temp.delete()
             Result(false, Failure.NETWORK, e.javaClass.simpleName + ": " + (e.message ?: ""))
         } finally {
             connection?.disconnect()

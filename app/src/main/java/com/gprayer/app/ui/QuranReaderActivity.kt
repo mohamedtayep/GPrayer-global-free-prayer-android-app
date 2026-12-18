@@ -597,8 +597,11 @@ class QuranReaderActivity : BaseActivity() {
         )
         val canvas = android.graphics.Canvas(bitmap)
         canvas.drawColor(palette.bgDeep)
-        target.draw(canvas) // the page itself, drawn below the header band
-        canvas.translate(0f, 0f)
+        // The page sits below the header band, never under the title.
+        canvas.save()
+        canvas.translate(0f, header.toFloat())
+        target.draw(canvas)
+        canvas.restore()
         val paint = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG).apply {
             color = palette.gold
             textSize = 13 * density
@@ -775,6 +778,11 @@ class QuranReaderActivity : BaseActivity() {
         val ids = intArrayOf(R.id.toolTajweed, R.id.toolListen, R.id.toolHifz, R.id.toolKhatma)
         // SPEC: the globe and the gear sit in the top bar, above the page: the translation and
         // the reading settings, both one tap from the text.
+        // SPEC: the top bar takes the page's own colour, never a dark scrim on a light page,
+        // and its icons take the text colour so the contrast holds in both looks.
+        findViewById<View>(R.id.readerTopBar).apply {
+            background = gradient
+        }
         findViewById<ImageButton>(R.id.topGlobe).apply {
             setColorFilter(palette.text)
             setOnClickListener { showTranslationPicker() }
@@ -1078,8 +1086,7 @@ class QuranReaderActivity : BaseActivity() {
                 }
             }
             .setNeutralButton(R.string.close) { _, _ ->
-                Prefs.translationOn = false
-                reloadPage()
+                // Closing the list is not a choice: the translation stays as it was.
                 if (isSheetOpen()) rebuildSheet()
             }
             .show()

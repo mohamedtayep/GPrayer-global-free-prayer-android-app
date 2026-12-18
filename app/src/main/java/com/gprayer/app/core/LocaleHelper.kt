@@ -8,16 +8,17 @@ import java.util.Locale
 /** In-app language. Arabic is the default whatever the phone is set to; English is opt-in. */
 object LocaleHelper {
 
-    fun tag(): String = when (Prefs.language) {
-        "en" -> "en"
-        else -> "ar"
+    /** The eight interfaces the app ships; anything else falls back to Arabic. */
+    val SUPPORTED = listOf("ar", "en", "es", "fr", "id", "ru", "tr", "ur")
+
+    fun tag(): String {
+        val picked = Prefs.language.lowercase(java.util.Locale.ROOT).take(2)
+        return if (picked in SUPPORTED) picked else "ar"
     }
 
     fun locale(context: Context): Locale {
-        return when (tag()) {
-            "en" -> Locale.ENGLISH
-            else -> Locale.forLanguageTag("ar-EG")
-        }
+        val tag = tag()
+        return if (tag == "ar") Locale.forLanguageTag("ar-EG") else Locale.forLanguageTag(tag)
     }
 
     /** Clock times and dates follow the in-app language: Arabic-Indic in Arabic, Latin in English. */

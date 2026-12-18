@@ -268,6 +268,9 @@ internal class MediaPlayerRecitationController(private val context: Context) : R
         try {
             p.start()
             playing = true
+            // The verse clock is read from the player, so it has to run again after a pause;
+            // without this the wash stayed on the verse the sound was paused at.
+            startTicker()
             scheduleSegmentEnd()
         } catch (e: IllegalStateException) {
             playing = false
