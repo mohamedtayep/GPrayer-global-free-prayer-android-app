@@ -338,6 +338,13 @@ internal class ReaderSheet(
     // ---------------------------------------------------------------- marks
 
     /** SPEC: reader v19 — a mark on the verse on screen: four colours, three labels. */
+    /** The labels the sheet offers, by key. The break is a mark too, but it is named elsewhere. */
+    private val LABEL_NAMES = mapOf(
+        "tadabbur" to R.string.mark_tadabbur,
+        "wird" to R.string.mark_wird,
+        "murajaa" to R.string.mark_murajaa
+    )
+
     private fun marksBody(): View {
         val outer = LinearLayout(activity).apply {
             orientation = LinearLayout.VERTICAL
@@ -357,17 +364,6 @@ internal class ReaderSheet(
             QuranMeta.names[surah - 1],
             Digits.of(ayah)
         )))
-
-        // SPEC: "فاصل القراءة" is a distinguished mark inside this same tab, not a second
-        // system: one break at a time, and setting it moves it to the verse on screen.
-        head.addView(row(activity.getString(R.string.mark_break_set), "") {
-            for (mark in ReadingHistory.marks(activity)) {
-                if (mark.label == "break") ReadingHistory.removeMark(activity, mark.surah, mark.ayah)
-            }
-            ReadingHistory.addMark(activity, surah, ayah, ReadingMark.COLOR_RED, "break")
-            android.widget.Toast.makeText(activity, R.string.mark_break_moved, android.widget.Toast.LENGTH_SHORT).show()
-            activity.rebuildSheet()
-        })
 
         val colors = LinearLayout(activity).apply {
             orientation = LinearLayout.HORIZONTAL
@@ -405,13 +401,15 @@ internal class ReaderSheet(
             setPadding(0, dp(12), 0, 0)
         }
         val labelChips = ArrayList<TextView>()
-        val labelNames = intArrayOf(R.string.mark_tadabbur, R.string.mark_wird, R.string.mark_murajaa)
-        ReadingMark.MARK_LABELS.forEachIndexed { index, key ->
-            val chip = chip(activity.getString(labelNames[index]))
+        // A label the sheet does not offer (the reading break, which the index names for itself)
+        // is left out of the chips instead of indexing past the end of a parallel array.
+        val offered = ReadingMark.MARK_LABELS.filter { LABEL_NAMES.containsKey(it) }
+        offered.forEachIndexed { index, key ->
+            val chip = chip(activity.getString(LABEL_NAMES.getValue(key)))
             chip.setOnClickListener {
                 label = if (label == key) "" else key
                 labelChips.forEachIndexed { i, view ->
-                    val on = ReadingMark.MARK_LABELS[i] == label
+                    val on = offered[i] == label
                     view.setTextColor(if (on) palette.card else palette.text)
                     view.background = GradientDrawable().apply {
                         cornerRadius = dp(14).toFloat()

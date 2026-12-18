@@ -311,6 +311,13 @@ internal class MediaPlayerRecitationController(private val context: Context) : R
         listeners.remove(listener)
     }
 
+    /**
+     * The player this controller builds. Production builds a real [MediaPlayer]; a test that
+     * proves the wash follows the sound builds a stand-in, so the verse-by-verse clock can be
+     * run without a real recording on the device.
+     */
+    internal var newPlayer: () -> MediaPlayer = { MediaPlayer() }
+
     private fun startCurrent() {
         release()
         val ayah = sequence.ayah
@@ -330,7 +337,7 @@ internal class MediaPlayerRecitationController(private val context: Context) : R
         segment = cut
         perAyah = cut != null
         try {
-            val mp = MediaPlayer()
+            val mp = newPlayer()
             mp.setDataSource(file.absolutePath)
             mp.prepare()
             applySpeed(mp)
@@ -350,7 +357,10 @@ internal class MediaPlayerRecitationController(private val context: Context) : R
             }
             mp.start()
             playing = true
-            if (cut == null) stopSegmentClock()
+            // Armed twice on purpose: once from the slice itself, so the clock runs even on a
+            // device that never reports the seek back, and once from the seek callback, which
+            // is the precise one when it does arrive.
+            if (cut != null) scheduleSegmentEnd(cut.startMs) else stopSegmentClock()
             publish()
         } catch (e: Exception) {
             player = null
@@ -360,25 +370,36 @@ internal class MediaPlayerRecitationController(private val context: Context) : R
         }
     }
 
-    /** Stops the slice at the verse's end, so the next verse starts where this one ends. */
-    private fun scheduleSegmentEnd() {
+    /**
+     * Stops the slice at the verse's end, so the next verse starts where this one ends.
+     *
+     * [fromMs] is the slice's own start, used when the player's clock cannot be trusted yet:
+     * the seek that put the verse in place is still in flight, and a device that never calls
+     * back on it would otherwise leave the verse-by-verse clock unarmed for the whole surah.
+     */
+    private fun scheduleSegmentEnd(fromMs: Long? = null) {
         stopSegmentClock()
         val cut = segment ?: return
         val p = player ?: return
-        val position = try {
+        val position = fromMs ?: try {
             p.currentPosition.toLong()
         } catch (e: IllegalStateException) {
             cut.startMs
         }
         val remaining = (cut.endMs - position).coerceAtLeast(60L)
-        val runnable = Runnable {
-            if (playing) {
-                playing = false
-                onAyahComplete()
-            }
-        }
+        val runnable = Runnable { segmentClockFired() }
         segmentEnd = runnable
         handler.postDelayed(runnable, (remaining / speed).toLong())
+    }
+
+    /**
+     * The verse's slice reached its end: the clock's own edge, kept in one place so the timer
+     * and the test that proves the wash follows the sound run the very same code.
+     */
+    internal fun segmentClockFired() {
+        if (!playing) return
+        playing = false
+        onAyahComplete()
     }
 
     private fun stopSegmentClock() {
