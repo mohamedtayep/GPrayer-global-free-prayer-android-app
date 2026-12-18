@@ -144,6 +144,27 @@ internal class TafsirSheet(
                 if (tab == TAB_TRANSLATION) textDirection = View.TEXT_DIRECTION_LTR
                 Fonts.body(this, activity)
             })
+            // SPEC: the occasion of revelation belongs to the same verse, so it is shown with
+            // the commentary instead of hiding behind a tab the reader may never open.
+            if (tab == TAB_TAFSIR) {
+                val occasion = TafsirPack.asbab(activity, surah, ayah)
+                if (!occasion.isNullOrBlank()) {
+                    column.addView(TextView(activity).apply {
+                        text = activity.getString(R.string.tafsir_tab_asbab)
+                        textSize = 13f
+                        setTextColor(palette.gold)
+                        typeface = Fonts.bold(activity)
+                        setPadding(0, dp(14), 0, dp(6))
+                    })
+                    column.addView(TextView(activity).apply {
+                        text = occasion
+                        textSize = 14f
+                        setLineSpacing(dp(4).toFloat(), 1.9f)
+                        setTextColor(palette.text)
+                        Fonts.body(this, activity)
+                    })
+                }
+            }
             if (tab == TAB_TRANSLATION) {
                 column.addView(TextView(activity).apply {
                     text = com.gprayer.app.core.TranslationRepository.CREDIT
