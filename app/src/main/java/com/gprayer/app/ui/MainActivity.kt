@@ -296,6 +296,7 @@ class MainActivity : BaseActivity() {
         val name = CityLookup.nearest(this, lat, lon)
         if (name.isNullOrBlank()) return
         Prefs.city = name
+        CityLookup.nearestHit(this, lat, lon)?.let { Prefs.country = it.country }
         if (true) {
             Prefs.lat = lat
             Prefs.lon = lon
@@ -331,8 +332,12 @@ class MainActivity : BaseActivity() {
             Prefs.lon = location.longitude
             Prefs.hasLocation = true
             CalcMethod.applyForPlace(this, location.latitude, location.longitude)
-            val name = reverseGeocode(location.latitude, location.longitude)
-            if (name.isNotBlank()) Prefs.city = name
+            // SPEC: the display name and the country come from the bundled place table — the
+            // calculation itself already uses the fix's own coordinates.
+            CityLookup.nearestHit(this, location.latitude, location.longitude)?.let {
+                Prefs.city = it.name
+                Prefs.country = it.country
+            }
             TimesRepository.resetCache()
             PrayerAlarmScheduler.reschedule(this)
             PrayerWidgetProvider.refreshAll(this)

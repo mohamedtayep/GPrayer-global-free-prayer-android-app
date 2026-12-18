@@ -13,6 +13,7 @@ object Prefs {
     private const val K_LAT = "lat"
     private const val K_LON = "lon"
     private const val K_CITY = "city"
+    private const val K_COUNTRY = "country"
     private const val K_HAS_LOCATION = "has_location"
     private const val K_METHOD = "method"
     private const val K_MADHAB = "madhab"
@@ -33,6 +34,13 @@ object Prefs {
     private const val K_QURAN_AYAH = "quran_bookmark_ayah"
     private const val K_WIDGET_STYLE = "widget_style"
     private const val K_ONBOARDED = "onboarded"
+
+    /** The country of the chosen place, which is what the calculation method follows. */
+    var country: String
+        get() = p().getString(K_COUNTRY, "EG").orEmpty()
+        set(value) = p().edit().putString(K_COUNTRY, value.uppercase()).apply()
+
+    fun countryCodeOrDefault(): String = country.ifBlank { "EG" }
 
     /** A neutral starting point until the app has a fix: Cairo. */
     const val DEFAULT_LAT = 30.0444

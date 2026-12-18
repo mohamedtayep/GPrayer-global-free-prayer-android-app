@@ -66,6 +66,10 @@ object CityLookup {
 
     fun count(context: Context): Int = load(context).size
 
+    /** Every country code present in the place table, sorted. */
+    fun countries(context: Context): List<String> =
+        load(context).map { it.cc }.filter { it.isNotBlank() }.distinct().sorted()
+
     /** One hit from the offline list: what to show, where it is, and which governorate. */
     data class Hit(
         val name: String,

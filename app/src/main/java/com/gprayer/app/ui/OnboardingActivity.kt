@@ -10,6 +10,7 @@ import android.widget.Toast
 import androidx.core.app.ActivityCompat
 import androidx.core.content.ContextCompat
 import com.gprayer.app.R
+import com.gprayer.app.core.CityLookup
 import com.gprayer.app.core.Fonts
 import com.gprayer.app.core.LocationHelper
 import com.gprayer.app.core.Palette
@@ -87,12 +88,18 @@ class OnboardingActivity : BaseActivity() {
         Toast.makeText(this, R.string.locating, Toast.LENGTH_SHORT).show()
         LocationHelper.requestOnce(this) { location ->
             if (location == null) {
-                Toast.makeText(this, R.string.location_failed, Toast.LENGTH_LONG).show()
+                Toast.makeText(this, R.string.location_failed, Toast.LENGTH_SHORT).show()
+                startActivity(Intent(this, CityPickerActivity::class.java))
                 return@requestOnce
             }
             Prefs.lat = location.latitude
             Prefs.lon = location.longitude
             Prefs.hasLocation = true
+            // SPEC: the name comes from the bundled place table, never from a network geocoder.
+            CityLookup.nearestHit(this, location.latitude, location.longitude)?.let {
+                Prefs.city = it.name
+                Prefs.country = it.country
+            }
             TimesRepository.resetCache()
             PrayerAlarmScheduler.reschedule(this)
             PrayerWidgetProvider.refreshAll(this)
@@ -128,8 +135,14 @@ class OnboardingActivity : BaseActivity() {
         val granted = grantResults.isNotEmpty() && grantResults[0] == PackageManager.PERMISSION_GRANTED
         when (requestCode) {
             REQ_LOCATION -> {
-                if (granted) resolveLocation()
-                else Toast.makeText(this, R.string.location_permission_denied, Toast.LENGTH_LONG).show()
+                if (granted) {
+                    resolveLocation()
+                } else {
+                    // SPEC: a declined permission is not a dead end — one search screen, with a
+                    // default already picked, so the reader never has to think about it again.
+                    Toast.makeText(this, R.string.location_permission_denied, Toast.LENGTH_SHORT).show()
+                    startActivity(Intent(this, CityPickerActivity::class.java))
+                }
             }
             REQ_NOTIFICATIONS -> {
                 if (!granted) Toast.makeText(this, R.string.onb_notif_denied, Toast.LENGTH_LONG).show()

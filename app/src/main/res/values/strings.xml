@@ -493,6 +493,15 @@
     <string name="lib_section_tools">الأدوات</string>
     <string name="lib_section_books">الكتب</string>
     <string name="city_search_title">ابحث عن مدينة</string>
+    <string name="pick_city_title">اختار مدينتك</string>
+    <string name="pick_city_sub">من غير إذن الموقع، اكتب اسم مدينتك أو بلدك — ولو مكتبتش حاجة، المدينة المقترحة جاهزة بضغطة.</string>
+    <string name="pick_city_hint">المدينة أو الدولة</string>
+    <string name="pick_city_examples">مثال: المنصورة · القاهرة · السعودية · مكة</string>
+    <string name="pick_city_suggested">المقترح</string>
+    <string name="pick_city_country_default">أقرب مدينة لمركز الدولة</string>
+    <string name="pick_city_results">النتايج</string>
+    <string name="pick_city_fallback">أقرب مكان لاختيارك الحالي</string>
+    <string name="pick_city_open">اختار مدينة يدويًا</string>
     <string name="city_search_hint">اكتب اسم المدينة بالعربي أو الإنجليزي</string>
     <string name="theme_white">أبيض</string>
     <string name="lib_section_adhkar">الأذكار</string>

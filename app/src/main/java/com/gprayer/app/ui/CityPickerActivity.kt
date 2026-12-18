@@ -1,0 +1,191 @@
+package com.gprayer.app.ui
+
+import android.content.Intent
+import android.os.Bundle
+import android.text.Editable
+import android.text.TextWatcher
+import android.view.View
+import android.widget.EditText
+import android.widget.LinearLayout
+import android.widget.ScrollView
+import android.widget.TextView
+import com.gprayer.app.R
+import com.gprayer.app.core.CalcMethod
+import com.gprayer.app.core.CityLookup
+import com.gprayer.app.core.Fonts
+import com.gprayer.app.core.Palette
+import com.gprayer.app.core.Prefs
+import com.gprayer.app.core.TimesRepository
+import com.gprayer.app.notify.PrayerAlarmScheduler
+import com.gprayer.app.widget.PrayerWidgetProvider
+import java.util.Locale
+
+/**
+ * SPEC: the first-run screen for a reader who declined the location permission. One search
+ * field for a city or a country, and a default that is already picked so the screen is never
+ * empty: the place nearest the country's own centre. Whatever is picked here is a manual
+ * choice and outranks any later automatic fix.
+ */
+class CityPickerActivity : BaseActivity() {
+
+    private lateinit var palette: Palette
+    private lateinit var results: LinearLayout
+    private lateinit var hint: TextView
+    private var countries: List<Pair<String, String>> = emptyList()
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        palette = Palette.of(this)
+        applyPaletteToStatusBar()
+
+        val density = resources.displayMetrics.density
+        val root = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setBackgroundColor(palette.bg)
+            setPadding((20 * density).toInt(), (28 * density).toInt(), (20 * density).toInt(), (16 * density).toInt())
+        }
+
+        val title = TextView(this).apply {
+            text = getString(R.string.pick_city_title)
+            textSize = 20f
+            setTextColor(palette.text)
+        }
+        Fonts.headline(title, this)
+        root.addView(title)
+
+        val sub = TextView(this).apply {
+            text = getString(R.string.pick_city_sub)
+            textSize = 13.5f
+            setTextColor(palette.muted)
+            setPadding(0, (8 * density).toInt(), 0, (14 * density).toInt())
+        }
+        Fonts.body(sub, this)
+        root.addView(sub)
+
+        val input = EditText(this).apply {
+            hint = getString(R.string.pick_city_hint)
+            textSize = 15f
+            setSingleLine(true)
+            setTextColor(palette.text)
+            setHintTextColor(palette.muted)
+        }
+        Fonts.body(input, this)
+        root.addView(input)
+
+        hint = TextView(this).apply {
+            text = getString(R.string.pick_city_examples)
+            textSize = 13f
+            setTextColor(palette.muted)
+            setPadding(0, (12 * density).toInt(), 0, 0)
+        }
+        Fonts.body(hint, this)
+        root.addView(hint)
+
+        results = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
+        val scroll = ScrollView(this).apply {
+            addView(results)
+            layoutParams = LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT, 0, 1f
+            )
+        }
+        root.addView(scroll)
+        setContentView(root)
+
+        countries = countryList()
+
+        input.addTextChangedListener(object : TextWatcher {
+            override fun beforeTextChanged(s: CharSequence?, a: Int, b: Int, c: Int) {}
+            override fun onTextChanged(s: CharSequence?, a: Int, b: Int, c: Int) {}
+            override fun afterTextChanged(s: Editable?) = show(s?.toString().orEmpty())
+        })
+    }
+
+    /** Every country in the place table, with its Arabic display name. */
+    private fun countryList(): List<Pair<String, String>> {
+        val out = ArrayList<Pair<String, String>>()
+        for (cc in CityLookup.countries(this)) {
+            val name = try {
+                Locale("ar", cc).getDisplayCountry(Locale("ar"))
+            } catch (e: RuntimeException) {
+                cc
+            }
+            out.add(cc to name.ifBlank { cc })
+        }
+        return out
+    }
+
+    private fun show(query: String) {
+        results.removeAllViews()
+        val q = query.trim()
+        if (q.length < 2) {
+            hint.visibility = View.VISIBLE
+            // Nothing typed yet: offer the country of the current default so there is always
+            // one tap that settles the screen.
+            addHeader(getString(R.string.pick_city_suggested))
+            CityLookup.countryDefault(this, Prefs.countryCodeOrDefault())?.let { addRow(it.name, it.gov, it.lat, it.lon, it.country) }
+            return
+        }
+        hint.visibility = View.GONE
+
+        val countries = countries.filter { it.second.contains(q) || it.first.equals(q, true) }
+        if (countries.isNotEmpty()) {
+            addHeader(getString(R.string.pick_city_country_default))
+            for ((cc, name) in countries.take(3)) {
+                val hit = CityLookup.countryDefault(this, cc) ?: continue
+                addRow(hit.name, name, hit.lat, hit.lon, hit.country)
+            }
+        }
+
+        val hits = CityLookup.search(this, q, 30)
+        if (hits.isNotEmpty()) {
+            addHeader(getString(R.string.pick_city_results))
+            for (hit in hits) addRow(hit.name, hit.gov.ifBlank { hit.country }, hit.lat, hit.lon, hit.country)
+        }
+        if (countries.isEmpty() && hits.isEmpty()) {
+            // SPEC: no empty state — a query with no match still offers the country default.
+            val hit = CityLookup.countryDefault(this, Prefs.countryCodeOrDefault())
+            addHeader(getString(R.string.pick_city_fallback))
+            if (hit != null) addRow(hit.name, hit.gov, hit.lat, hit.lon, hit.country)
+        }
+    }
+
+    private fun addHeader(text: String) {
+        val density = resources.displayMetrics.density
+        val tv = TextView(this).apply {
+            this.text = text
+            textSize = 12.5f
+            setTextColor(palette.gold)
+            setPadding(0, (14 * density).toInt(), 0, (4 * density).toInt())
+        }
+        Fonts.body(tv, this, isBold = true)
+        results.addView(tv)
+    }
+
+    private fun addRow(name: String, secondary: String, lat: Double, lon: Double, country: String) {
+        val density = resources.displayMetrics.density
+        val row = TextView(this).apply {
+            text = if (secondary.isBlank()) name else "$name · $secondary"
+            textSize = 15f
+            setTextColor(palette.text)
+            setPadding(0, (12 * density).toInt(), 0, (12 * density).toInt())
+        }
+        Fonts.body(row, this)
+        row.setOnClickListener { choose(name, lat, lon, country) }
+        results.addView(row)
+    }
+
+    private fun choose(name: String, lat: Double, lon: Double, country: String) {
+        Prefs.lat = lat
+        Prefs.lon = lon
+        Prefs.city = name
+        // SPEC: a hand-picked city wins and is never overwritten by a later fix.
+        Prefs.cityManual = true
+        Prefs.hasLocation = false
+        CalcMethod.applyForPlace(this, lat, lon)
+        TimesRepository.resetCache()
+        PrayerAlarmScheduler.reschedule(this)
+        PrayerWidgetProvider.refreshAll(this)
+        startActivity(Intent(this, MainActivity::class.java))
+        finish()
+    }
+}
