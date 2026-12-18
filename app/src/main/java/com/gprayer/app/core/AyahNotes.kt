@@ -34,4 +34,22 @@ object AyahNotes {
     }
 
     fun count(context: Context): Int = prefs(context).all.size
+
+    /** One saved note, in mushaf order. */
+    data class Entry(val surah: Int, val ayah: Int, val text: String)
+
+    /**
+     * Every note on the device, ordered by surah then ayah. Keys are "surah:ayah", so a note
+     * whose key no longer parses is skipped rather than shown against the wrong verse.
+     */
+    fun all(context: Context): List<Entry> = prefs(context).all.mapNotNull { (key, value) ->
+        val parts = key.split(":")
+        if (parts.size != 2) return@mapNotNull null
+        val surah = parts[0].toIntOrNull() ?: return@mapNotNull null
+        val ayah = parts[1].toIntOrNull() ?: return@mapNotNull null
+        if (surah !in 1..QuranMeta.SURAH_COUNT) return@mapNotNull null
+        if (ayah !in 1..QuranMeta.ayahCounts[surah - 1]) return@mapNotNull null
+        val text = (value as? String)?.trim().orEmpty()
+        if (text.isEmpty()) null else Entry(surah, ayah, text)
+    }.sortedWith(compareBy({ it.surah }, { it.ayah }))
 }

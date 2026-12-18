@@ -24,7 +24,8 @@ class QuranIndexActivity : BaseActivity() {
     private lateinit var tabSurahs: TextView
     private lateinit var tabJuz: TextView
     private lateinit var tabPages: TextView
-    private var mode = 0 // 0 surahs, 1 juz, 2 pages
+    private lateinit var tabMarks: TextView
+    private var mode = 0 // 0 surahs, 1 juz, 2 pages, 3 my marks
     private var query = ""
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -36,22 +37,23 @@ class QuranIndexActivity : BaseActivity() {
         tabSurahs = findViewById(R.id.tabSurahs)
         tabJuz = findViewById(R.id.tabJuz)
         tabPages = findViewById(R.id.tabPages)
-        listOf(tabSurahs, tabJuz, tabPages).forEach { Fonts.body(it, this, true) }
+        tabMarks = findViewById(R.id.tabMarks)
+        listOf(tabSurahs, tabJuz, tabPages, tabMarks).forEach { Fonts.body(it, this, true) }
         findViewById<ImageButton>(R.id.btnBack).apply {
             setColorFilter(palette.text)
             setOnClickListener { finish() }
         }
         Fonts.headline(findViewById(R.id.screenTitle), this)
 
-        tabSurahs.setOnClickListener { mode = 0; update(); list.adapter = SurahAdapter() }
+        tabSurahs.setOnClickListener { mode = 0; query = ""; update(); list.adapter = SurahAdapter() }
         tabJuz.setOnClickListener { mode = 1; update(); list.adapter = JuzAdapter() }
         tabPages.setOnClickListener { mode = 2; update(); list.adapter = PageAdapter() }
+        tabMarks.setOnClickListener { mode = 3; update(); list.adapter = MarksAdapter() }
         update()
 
         list.adapter = SurahAdapter()
 
         // SPEC: wave 1 — search the index by name or by number, from the same screen.
-        val root = findViewById<android.view.ViewGroup>(android.R.id.content).getChildAt(0) as LinearLayout
         val search = android.widget.EditText(this).apply {
             hint = getString(R.string.index_search_hint)
             textSize = 14f
@@ -69,14 +71,25 @@ class QuranIndexActivity : BaseActivity() {
             addTextChangedListener(object : android.text.TextWatcher {
                 override fun afterTextChanged(editable: android.text.Editable?) {
                     query = editable?.toString()?.trim().orEmpty()
-                    list.adapter = if (query.isBlank()) SurahAdapter() else SearchAdapter()
+                    // SPEC: the field searches the surah list, so typing in another tab moves
+                    // to that tab instead of leaving a result list mapped to the wrong index.
+                    if (query.isNotBlank() && mode != 0) {
+                        mode = 0
+                        update()
+                    }
+                    list.adapter = if (query.isBlank()) adapterForMode() else SearchAdapter()
                 }
                 override fun beforeTextChanged(s: CharSequence?, a: Int, b: Int, c: Int) {}
                 override fun onTextChanged(s: CharSequence?, a: Int, b: Int, c: Int) {}
             })
         }
-        root.addView(search, root.indexOfChild(findViewById(R.id.tabSurahs)) )
+        // The tabs sit inside their own row; the field goes above that row, never below the list.
+        val tabsRow = findViewById<View>(R.id.tabSurahs).parent as ViewGroup
+        val holder = tabsRow.parent as ViewGroup
+        holder.addView(search, holder.indexOfChild(tabsRow))
         list.setOnItemClickListener { _, _, position, _ ->
+            // The marks tab builds its own rows, each with its own click.
+            if (mode == 3) return@setOnItemClickListener
             val target = when (mode) {
                 0 -> position + 1 to 1
                 1 -> QuranRepository.juzStart(position + 1)
@@ -98,6 +111,14 @@ class QuranIndexActivity : BaseActivity() {
         tabSurahs.setTextColor(if (mode == 0) palette.gold else palette.muted)
         tabJuz.setTextColor(if (mode == 1) palette.gold else palette.muted)
         tabPages.setTextColor(if (mode == 2) palette.gold else palette.muted)
+        tabMarks.setTextColor(if (mode == 3) palette.gold else palette.muted)
+    }
+
+    private fun adapterForMode(): BaseAdapter = when (mode) {
+        1 -> JuzAdapter()
+        2 -> PageAdapter()
+        3 -> MarksAdapter()
+        else -> SurahAdapter()
     }
 
     private fun dp(value: Float): Int = (value * resources.displayMetrics.density).toInt()
@@ -118,6 +139,7 @@ class QuranIndexActivity : BaseActivity() {
             text = meta
             textSize = 12f
             setTextColor(palette.muted)
+            setPadding(dp(10f), 0, 0, 0)
             Fonts.body(this, this@QuranIndexActivity)
         })
         return container
@@ -194,6 +216,142 @@ class QuranIndexActivity : BaseActivity() {
             }
             return row
         }
+    }
+
+    private fun sectionHeader(text: String): View = TextView(this).apply {
+        this.text = text
+        textSize = 12.5f
+        setTextColor(palette.gold)
+        typeface = Fonts.bold(this@QuranIndexActivity)
+        setPadding(dp(18f), dp(16f), dp(18f), dp(6f))
+    }
+
+    private fun hintRow(text: String): View = TextView(this).apply {
+        this.text = text
+        textSize = 12f
+        setTextColor(palette.muted)
+        Fonts.body(this, this@QuranIndexActivity)
+        setPadding(dp(18f), dp(6f), dp(18f), dp(10f))
+    }
+
+    /** A note is two lines: where the verse is, then what was written about it. */
+    private fun noteRow(where: String, body: String): View {
+        val column = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(dp(18f), dp(11f), dp(18f), dp(11f))
+        }
+        column.addView(TextView(this).apply {
+            text = where
+            textSize = 12f
+            setTextColor(palette.muted)
+            Fonts.body(this, this@QuranIndexActivity)
+        })
+        column.addView(TextView(this).apply {
+            text = body
+            textSize = 14.5f
+            maxLines = 2
+            ellipsize = android.text.TextUtils.TruncateAt.END
+            setTextColor(palette.text)
+            Fonts.body(this, this@QuranIndexActivity)
+        })
+        return column
+    }
+
+    private fun openAt(surah: Int, ayah: Int) {
+        val page = com.gprayer.app.core.QuranPages.pageOf(this, surah, ayah)
+        startActivity(
+            Intent(this, QuranReaderActivity::class.java)
+                .putExtra(QuranReaderActivity.EXTRA_SURAH, surah)
+                .putExtra(QuranReaderActivity.EXTRA_AYAH, ayah)
+                .putExtra(QuranReaderActivity.EXTRA_PAGE, page)
+        )
+        finish()
+    }
+
+    private fun labelRes(key: String): Int = when (key) {
+        "break" -> R.string.mark_break
+        "tadabbur" -> R.string.mark_tadabbur
+        "wird" -> R.string.mark_wird
+        "murajaa" -> R.string.mark_murajaa
+        else -> 0
+    }
+
+    /**
+     * SPEC: one tab holds the marks, the notes and the references. The reading break is a
+     * mark like any other here, shown with its own name, so it lives in the same list.
+     */
+    private inner class MarksAdapter : BaseAdapter() {
+        private val marks = com.gprayer.app.core.ReadingHistory.marks(this@QuranIndexActivity)
+            .sortedWith(compareBy({ it.surah }, { it.ayah }))
+        private val notes = com.gprayer.app.core.AyahNotes.all(this@QuranIndexActivity)
+        private val sources = com.gprayer.app.core.Sources.groups(this@QuranIndexActivity)
+        private val rows: List<View> = build()
+
+        private fun build(): List<View> {
+            val out = ArrayList<View>()
+            out.add(sectionHeader(getString(R.string.index_marks_header)))
+            if (marks.isEmpty()) out.add(hintRow(getString(R.string.index_marks_empty)))
+            for (mark in marks) {
+                val page = com.gprayer.app.core.QuranPages.pageOf(this@QuranIndexActivity, mark.surah, mark.ayah)
+                val where = QuranMeta.names[mark.surah - 1] + " · " + com.gprayer.app.core.Digits.of(mark.ayah)
+                val labelId = labelRes(mark.label)
+                val label = if (labelId != 0) getString(labelId) else getString(R.string.index_mark_plain)
+                val row = row(where, label + " · " + getString(R.string.index_mark_meta, com.gprayer.app.core.Digits.of(page)))
+                // A coloured bullet, the same colour the mark carries in the reader.
+                val bullet = TextView(this@QuranIndexActivity).apply {
+                    text = "●"
+                    textSize = 11f
+                    setTextColor(mark.color)
+                    setPadding(0, 0, dp(8f), 0)
+                }
+                (row as LinearLayout).addView(
+                    bullet, 0,
+                    LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT)
+                )
+                row.setOnClickListener { openAt(mark.surah, mark.ayah) }
+                row.setOnLongClickListener {
+                    com.gprayer.app.core.ReadingHistory.removeMark(this@QuranIndexActivity, mark.surah, mark.ayah)
+                    android.widget.Toast.makeText(this@QuranIndexActivity, R.string.index_mark_removed, android.widget.Toast.LENGTH_SHORT).show()
+                    list.adapter = MarksAdapter()
+                    true
+                }
+                out.add(row)
+            }
+
+            out.add(sectionHeader(getString(R.string.index_notes_header)))
+            if (notes.isEmpty()) out.add(hintRow(getString(R.string.index_notes_empty)))
+            for (note in notes) {
+                val where = QuranMeta.names[note.surah - 1] + " · " + com.gprayer.app.core.Digits.of(note.ayah)
+                val view = noteRow(where, note.text)
+                view.setOnClickListener { openAt(note.surah, note.ayah) }
+                out.add(view)
+            }
+
+            out.add(sectionHeader(getString(R.string.index_refs_header)))
+            for (group in sources) {
+                out.add(hintRow(group.title))
+                for (source in group.rows) {
+                    val view = row(source.name, source.licence, 15f)
+                    if (source.url.isNotBlank()) {
+                        view.setOnClickListener {
+                            try {
+                                startActivity(Intent(Intent.ACTION_VIEW, android.net.Uri.parse(source.url)))
+                            } catch (e: Exception) {
+                                android.widget.Toast.makeText(this@QuranIndexActivity, R.string.error_generic, android.widget.Toast.LENGTH_SHORT).show()
+                            }
+                        }
+                    }
+                    out.add(view)
+                }
+            }
+            return out
+        }
+
+        override fun getCount(): Int = rows.size
+        override fun getItem(position: Int): Any = rows[position]
+        override fun getItemId(position: Int): Long = position.toLong()
+        override fun getView(position: Int, convertView: View?, parent: ViewGroup?): View = rows[position]
+        override fun isEnabled(position: Int): Boolean = rows[position].hasOnClickListeners()
     }
 
     private fun openSurah(surah: Int) {

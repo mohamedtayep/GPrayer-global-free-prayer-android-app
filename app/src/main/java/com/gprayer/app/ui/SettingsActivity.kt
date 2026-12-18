@@ -54,7 +54,6 @@ class SettingsActivity : BaseActivity() {
 
     private companion object {
         /** How many sources the licences screen lists; the settings row shows this number. */
-        const val LICENSE_COUNT = 25
         const val REQ_LOCATION = 21
         const val REQ_PICK_AUDIO = 22
         const val REQUEST_BACKUP_OUT = 9101
@@ -1014,7 +1013,7 @@ class SettingsActivity : BaseActivity() {
     }
 
     /** How many sources the licences screen lists; kept next to it so the row never lies. */
-    private fun licenseCount(): Int = LICENSE_COUNT
+    private fun licenseCount(): Int = com.gprayer.app.core.Sources.count(this)
 
     private fun dndAllowed(): Boolean {
         val manager = getSystemService(NotificationManager::class.java) ?: return false
@@ -1303,45 +1302,10 @@ class SettingsActivity : BaseActivity() {
             column.addView(t)
         }
 
-        header(getString(R.string.lic_code))
-        entry("Adhan Java 1.2.1", "MIT", "https://github.com/batoulapps/adhan-java")
-        entry("Kotlin standard library 1.8.22", "Apache-2.0", "https://kotlinlang.org")
-        entry("AndroidX Core KTX 1.9.0", "Apache-2.0", "https://developer.android.com/jetpack/androidx")
-        entry("AndroidX AppCompat 1.6.1", "Apache-2.0", "https://developer.android.com/jetpack/androidx")
-        entry("AndroidX ViewPager2 1.0.0", "Apache-2.0", "https://developer.android.com/jetpack/androidx")
-        entry("XZ for Java 1.9", "Public domain", "https://tukaani.org/xz/java.html")
-        entry("desugar_jdk_libs 2.0.3", "GPL-2.0 with Classpath Exception", "https://developer.android.com/studio/write/java8-support")
-
-        header(getString(R.string.lic_fonts))
-        entry("Tajawal (Boutros)", "SIL Open Font License 1.1", "https://github.com/google/fonts/tree/main/ofl/tajawal")
-        entry("Amiri (Khaled Hosny)", "SIL Open Font License 1.1", "https://github.com/google/fonts/tree/main/ofl/amiri")
-        entry("Scheherazade New (SIL)", "SIL Open Font License 1.1", "https://github.com/google/fonts/tree/main/ofl/scheherazadenew")
-
-        header(getString(R.string.lic_text))
-        // The reader shows the KFGQPC Uthmanic text; Tanzil is only the simplified search text.
-        entry(getString(R.string.lic_quran_mushaf), "KFGQPC Uthmanic Hafs", "https://qurancomplex.gov.sa")
-        entry(getString(R.string.lic_quran_search), "Tanzil simple — CC BY 3.0", "https://tanzil.net")
-        entry(getString(R.string.lic_pages), "KFGQPC Madani mushaf", "https://github.com/SakinaDevGroup/mushaf-madani-cdn")
-        entry(getString(R.string.lic_translation), "Public domain", "https://quran.com")
-        entry(getString(R.string.lic_hadith), "Unlicense / public domain", "https://github.com/fawazahmed0/hadith-api")
-        entry(getString(R.string.lic_adhkar), "Hisn al-Muslim — hisnmuslim.com", "https://hisnmuslim.com")
-        entry(getString(R.string.lic_cities), "GeoNames — CC BY 4.0", "https://www.geonames.org")
-        entry(getString(R.string.lic_names), getString(R.string.lic_public_domain), "https://en.wikipedia.org/wiki/Names_of_God_in_Islam")
-
-        header(getString(R.string.lic_audio))
-        entry(getString(R.string.lic_adhan1), "CC0 1.0", "https://commons.wikimedia.org/wiki/File:The_Adhan_-_Muslim_Call_to_Prayer_-_Aaqib_Azeez.mp3")
-
-        entry(getString(R.string.lic_adhan_mecca), "CC BY 3.0", "https://commons.wikimedia.org/wiki/File:Mecca_2013.mp3")
-
-        header(getString(R.string.lic_radio))
-        entry(getString(R.string.radio_cairo), getString(R.string.lic_stream), "https://stream.radiojar.com/8s5u5tpdtwzuv")
-        entry(getString(R.string.radio_makkah), getString(R.string.lic_stream), "https://stream.radiojar.com/0tpy1h0kxtzuv")
-        entry(getString(R.string.radio_sunnah), getString(R.string.lic_stream), "https://radiosunna.radioca.st/stream")
-        entry(getString(R.string.lic_radio_qurango), getString(R.string.lic_stream), "https://qurango.net/radio/roqiah")
-
-        header(getString(R.string.lic_icons))
-        entry("Material Design Icons", "Apache-2.0", "https://github.com/google/material-design-icons")
-        entry(getString(R.string.lic_app_icon), getString(R.string.lic_public_domain), "https://commons.wikimedia.org/wiki/File:Muhammad_Seal.svg")
+        for (group in com.gprayer.app.core.Sources.groups(this)) {
+            header(group.title)
+            for (source in group.rows) entry(source.name, source.licence, source.url)
+        }
 
         val scroll = android.widget.ScrollView(this)
         scroll.addView(column)

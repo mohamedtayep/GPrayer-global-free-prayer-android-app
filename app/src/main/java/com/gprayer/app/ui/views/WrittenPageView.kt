@@ -387,10 +387,12 @@ class WrittenPageView @JvmOverloads constructor(
     /** The verse under a point, from the page's own layout line and offset. */
     private fun verseAt(x: Float, y: Float): VerseSpan? {
         val layout = body.layout ?: return null
-        val localX = x - body.left
-        val localY = y - body.top
-        if (localY < 0f || localY > body.height) return null
         if (layout.lineCount == 0) return null
+        // The layout is drawn inside the body's padding, so a finger position only maps to a
+        // line after the compound padding is taken off - otherwise the page reads one line low.
+        val localX = x - body.left - body.compoundPaddingLeft
+        val localY = y - body.top - body.extendedPaddingTop
+        if (localY < 0f || localY > layout.height) return null
         val text = body.text as? Spanned ?: return null
         val line = layout.getLineForVertical(localY.toInt())
         val offset = layout.getOffsetForHorizontal(line, localX)
@@ -400,9 +402,15 @@ class WrittenPageView @JvmOverloads constructor(
 
     override fun onTouchEvent(event: MotionEvent): Boolean {
         gestures.onTouchEvent(event)
-        // The pager owns the drag; this page only listens for taps.
-        return false
+        // A view that answers false on DOWN never sees the UP: the detector then never fires
+        // and the page reads as dead to the finger. Consume the stream here; a real drag still
+        // reaches the pager or the list, because they intercept on MOVE and send us a CANCEL.
+        return true
     }
+
+    /** The verse under a point in this view's coordinates, for the touch test. */
+    internal fun verseUnder(x: Float, y: Float): Pair<Int, Int>? =
+        verseAt(x, y)?.let { it.surah to it.ayah }
 
     private fun dp(value: Float): Int = (value * resources.displayMetrics.density).toInt()
 

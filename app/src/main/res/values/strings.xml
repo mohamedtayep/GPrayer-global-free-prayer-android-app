@@ -139,6 +139,15 @@
     <string name="sunnah_rakats">عدد الركعات: %1$s</string>
     <string name="sunnah_time">الوقت: %1$s</string>
     <string name="quran_tab_pages">الصفحات</string>
+    <string name="quran_tab_marks">علاماتي</string>
+    <string name="index_marks_header">العلامات</string>
+    <string name="index_notes_header">الملاحظات</string>
+    <string name="index_refs_header">المراجع</string>
+    <string name="index_marks_empty">لا علامات بعد — اضغط مطوّلًا على آية في المصحف لتضع علامة</string>
+    <string name="index_notes_empty">لا ملاحظات بعد — من لوحة الآية، اختر «ملاحظة»</string>
+    <string name="index_mark_meta">صفحة %1$s</string>
+    <string name="index_mark_plain">علامة</string>
+    <string name="index_mark_removed">حُذفت العلامة</string>
     <string name="index_title">الأدوات</string>
     <string name="log_title">سجل التوقفات</string>
     <string name="log_tab_log">آخر المواضع</string>
