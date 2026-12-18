@@ -650,7 +650,8 @@ class QuranReaderActivity : BaseActivity() {
             Math.abs(speed - 2f) < 0.01f -> "2"
             else -> String.format(java.util.Locale.US, "%.2f", speed).trimEnd('0').trimEnd('.')
         }
-        return com.gprayer.app.core.Digits.of(text) + "×"
+        // Isolated so the multiplication sign stays after the number in a right-to-left line.
+        return "\u2066" + com.gprayer.app.core.Digits.of(text) + "×" + "\u2069"
     }
 
     private fun buildTabs() {
@@ -662,6 +663,8 @@ class QuranReaderActivity : BaseActivity() {
                 textSize = 12.5f
                 gravity = Gravity.CENTER
                 maxLines = 1
+                // SPEC: 9dp under the label leaves room for the active tab's 2dp rule.
+                setPadding(0, 0, 0, (9 * resources.displayMetrics.density).toInt())
 
                 layoutParams = android.widget.LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT, 1f)
                 setOnClickListener { showTab(index) }
@@ -698,10 +701,10 @@ class QuranReaderActivity : BaseActivity() {
         sheetScrim.alpha = 0f
         sheetScrim.visibility = View.VISIBLE
         sheetScrim.animate().alpha(1f).setDuration(120L).start()
-        rebuildSheet()
-        paintTabs()
         // SPEC: v20 — the sheet rises 200ms; the scrim fades in 120ms behind it.
         sheet.visibility = View.VISIBLE
+        rebuildSheet()
+        paintTabs()
         sheet.translationY = sheet.height.coerceAtLeast(0).toFloat().takeIf { it > 0f } ?: 200f
         sheet.animate().translationY(0f).setDuration(200L).start()
         handler.removeCallbacks(hideChrome)
