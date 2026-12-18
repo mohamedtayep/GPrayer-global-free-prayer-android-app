@@ -96,7 +96,7 @@ class MainActivity : BaseActivity() {
             resolveCountryInBackground()
         }
         if (!Prefs.onboarded) {
-            startActivity(Intent(this, OnboardingActivity::class.java))
+            startActivity(Intent(this, FirstRunActivity::class.java))
         }
     }
 

@@ -303,6 +303,16 @@ object Prefs {
         countryAtLon = Prefs.lon.toFloat()
     }
 
+    /** How far the first run got, so closing the app mid-way resumes at the same step. */
+    var onboardingStep: Int
+        get() = p().getInt("onboarding_step", 0)
+        set(value) = p().edit().putInt("onboarding_step", value).apply()
+
+    /** "system", "day" or "night" — the look the reader picked. */
+    var themeMode: String
+        get() = p().getString("theme_mode", "system").orEmpty()
+        set(value) = p().edit().putString("theme_mode", value).apply()
+
     fun calculationSignature(): String {
         val tz = TimeZone.getDefault().id
         val offsets = Prayer.all.joinToString(",") { "${it.key}=${minuteOffset(it)}" }

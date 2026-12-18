@@ -39,17 +39,18 @@ internal class ReaderSheet(
         const val TAB_LISTEN = 2
         const val TAB_HIFZ = 3
         const val TAB_KHATMA = 4
+        /** Not a tab: the reader bar's bookmark opens this panel on its own. */
         const val TAB_MARKS = 5
 
-        const val COUNT = 6
+        /** The five tabs the sheet shows; the marks are reached from the reader bar alone. */
+        const val COUNT = 5
 
         val TAB_LABELS = intArrayOf(
             R.string.sheet_tab_settings,
             R.string.sheet_tab_tajweed,
             R.string.sheet_tab_listen,
             R.string.sheet_tab_hifz,
-            R.string.sheet_tab_khatma,
-            R.string.sheet_tab_marks
+            R.string.sheet_tab_khatma
         )
     }
 
@@ -98,14 +99,9 @@ internal class ReaderSheet(
             activity.rebuildSheet()
         })
 
-        column.addView(row(
-            activity.getString(R.string.sheet_setting_continuous),
-            activity.getString(if (Prefs.quranContinuous) R.string.on else R.string.off)
-        ) {
-            Prefs.quranContinuous = !Prefs.quranContinuous
-            activity.reloadPage()
-            activity.rebuildSheet()
-        })
+        // SPEC: continuous reading and the automatic scroll are one thing, so they are one row:
+        // on or off, and how fast it moves (1-10). The page still turns by hand when it is off.
+        column.addView(scrollRow())
 
         column.addView(row(
             activity.getString(R.string.sheet_setting_two_page),
@@ -117,6 +113,64 @@ internal class ReaderSheet(
         })
 
         return column
+    }
+
+    /**
+     * One row for the reading that moves by itself: the label switches it on and off, and the
+     * stepper beside it sets the speed from ١ to ١٠. Nothing is offered twice.
+     */
+    private fun scrollRow(): View {
+        val wrap = LinearLayout(activity).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+            setPadding(dp(16), dp(6), dp(16), dp(6))
+            minimumHeight = dp(56)
+        }
+        val label = TextView(activity).apply {
+            text = activity.getString(R.string.sheet_setting_continuous)
+            textSize = 15f
+            setTextColor(if (Prefs.quranContinuous) palette.text else palette.muted)
+            Fonts.body(this, activity)
+            isClickable = true
+            setOnClickListener {
+                Prefs.quranContinuous = !Prefs.quranContinuous
+                if (!Prefs.quranContinuous) activity.stopAutoScroll()
+                activity.reloadPage()
+                activity.rebuildSheet()
+            }
+        }
+        wrap.addView(label, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
+
+        val value = TextView(activity).apply {
+            text = Digits.of(Prefs.quranAutoScroll)
+            textSize = 14f
+            gravity = Gravity.CENTER
+            setTextColor(if (Prefs.quranContinuous) palette.gold else palette.muted)
+            Fonts.body(this, activity, isBold = true)
+        }
+        fun step(delta: Int) {
+            Prefs.quranAutoScroll = (Prefs.quranAutoScroll + delta).coerceIn(1, 10)
+            value.text = Digits.of(Prefs.quranAutoScroll)
+            if (Prefs.quranContinuous) activity.reloadPage()
+            activity.rebuildSheet()
+        }
+        fun stepChip(label: String, delta: Int): TextView {
+            val view = chip(label)
+            view.isClickable = true
+            view.setOnClickListener { step(delta) }
+            return view
+        }
+        val minus = stepChip("−", -1)
+        val plus = stepChip("+", 1)
+        val enabled = Prefs.quranContinuous
+        for (view in listOf(minus, plus)) {
+            view.alpha = if (enabled) 1f else 0.4f
+            view.isEnabled = enabled
+        }
+        wrap.addView(minus)
+        wrap.addView(value, LinearLayout.LayoutParams(dp(34), ViewGroup.LayoutParams.WRAP_CONTENT))
+        wrap.addView(plus)
+        return wrap
     }
 
     // ---------------------------------------------------------------- tajweed

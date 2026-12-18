@@ -765,9 +765,15 @@ class QuranReaderActivity : BaseActivity() {
         // have no width and would draw a stub in the middle of the bar.
         gradient.setStroke(density.toInt().coerceAtLeast(1), palette.stroke)
         toolbar.background = gradient
+        // SPEC: the marks have one door — this bookmark — so it opens the list itself instead of
+        // switching to a tab that no longer exists.
+        findViewById<ImageButton>(R.id.toolMarks).apply {
+            setColorFilter(palette.text)
+            setOnClickListener { openSheet(ReaderSheet.TAB_MARKS) }
+        }
         val ids = intArrayOf(
             R.id.toolSettings, R.id.toolTajweed, R.id.toolListen,
-            R.id.toolHifz, R.id.toolKhatma, R.id.toolMarks
+            R.id.toolHifz, R.id.toolKhatma
         )
         // SPEC: the globe is the translation, one tap away from the page itself, so a reader
         // who does not read Arabic never has to go into the reading settings to find it.
@@ -983,7 +989,7 @@ class QuranReaderActivity : BaseActivity() {
 
     internal fun openSheet(tab: Int) {
         stopAutoScroll()
-        sheetTab = tab.coerceIn(0, ReaderSheet.COUNT - 1)
+        sheetTab = if (tab == ReaderSheet.TAB_MARKS) ReaderSheet.TAB_MARKS else tab.coerceIn(0, ReaderSheet.COUNT - 1)
 
         sheetScrim.setBackgroundColor(if (palette.night) 0x94000000.toInt() else 0x47000000)
         sheetScrim.alpha = 0f

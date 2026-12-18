@@ -127,9 +127,8 @@ class LibraryActivity : BaseActivity() {
                 row(getString(R.string.tools_radio), getString(R.string.lib_tool_radio_sub)) {
                     startActivity(Intent(this, RadioActivity::class.java))
                 }
-                row(getString(R.string.tools_tasbih), getString(R.string.lib_tool_tasbih_sub)) {
-                    startActivity(Intent(this, TasbihActivity::class.java))
-                }
+                // SPEC: the counter is not a screen of its own — it lives beside every dhikr in
+                // the morning and evening adhkar, so the library does not offer it separately.
                 row(getString(R.string.downloads_title), getString(R.string.downloads_library_sub)) {
                     startActivity(Intent(this, DownloadsActivity::class.java))
                 }
