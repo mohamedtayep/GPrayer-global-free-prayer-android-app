@@ -81,11 +81,23 @@ if [ "${ALLOW_MAIN_PUSH:-0}" != "1" ]; then
   exit 0
 fi
 
+# The one approved write to main: version.json, alone, at release time, fast-forward only.
 TMP="$(mktemp -d)"
-git worktree add --detach "$TMP/main" origin/main >/dev/null
+git fetch --quiet "$REMOTE" main
+git worktree add --detach "$TMP/main" FETCH_HEAD >/dev/null
 cp version.json "$TMP/main/version.json"
 git -C "$TMP/main" -c user.name="GPrayer Build" -c user.email="build@gprayer.local" \
   commit -q -am "version.json: ${VERSION} (vc${CODE})"
+
+# Nothing but version.json may ride along; anything else aborts before the push.
+CHANGED="$(git -C "$TMP/main" diff --name-only HEAD~1 HEAD)"
+if [ "$CHANGED" != "version.json" ]; then
+  echo "refusing to push: main commit touches [$CHANGED], not version.json alone" >&2
+  git worktree remove --force "$TMP/main"
+  exit 1
+fi
+
+# No force: a plain push, so main must fast-forward or the push fails and we look again.
 git -C "$TMP/main" push "$REMOTE" HEAD:main
 git worktree remove --force "$TMP/main"
-echo "version.json for ${VERSION} is on main"
+echo "main: version.json → vc${CODE}/${VERSION}"
