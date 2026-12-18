@@ -28,7 +28,7 @@ data class ReadingMark(
         val MARK_COLORS = listOf(COLOR_BRASS, COLOR_GREEN, COLOR_BLUE, COLOR_RED)
 
         /** Label keys; the strings live in the resources (tadabbur / wird / murajaa). */
-        val MARK_LABELS = listOf("tadabbur", "wird", "murajaa")
+        val MARK_LABELS = listOf("tadabbur", "wird", "murajaa", "break")
 
         fun labelKey(label: String): String = if (label in MARK_LABELS) label else ""
     }

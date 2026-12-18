@@ -321,6 +321,17 @@ internal class ReaderSheet(
             Digits.of(ayah)
         )))
 
+        // SPEC: "فاصل القراءة" is a distinguished mark inside this same tab, not a second
+        // system: one break at a time, and setting it moves it to the verse on screen.
+        head.addView(row(activity.getString(R.string.mark_break_set), "") {
+            for (mark in ReadingHistory.marks(activity)) {
+                if (mark.label == "break") ReadingHistory.removeMark(activity, mark.surah, mark.ayah)
+            }
+            ReadingHistory.addMark(activity, surah, ayah, ReadingMark.COLOR_RED, "break")
+            android.widget.Toast.makeText(activity, R.string.mark_break_moved, android.widget.Toast.LENGTH_SHORT).show()
+            activity.rebuildSheet()
+        })
+
         val colors = LinearLayout(activity).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
@@ -456,6 +467,7 @@ internal class ReaderSheet(
     }
 
     private fun labelString(key: String): Int = when (key) {
+        "break" -> R.string.mark_break
         "tadabbur" -> R.string.mark_tadabbur
         "wird" -> R.string.mark_wird
         else -> R.string.mark_murajaa

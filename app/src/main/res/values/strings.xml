@@ -780,4 +780,7 @@
     <string name="ayah_note_heading">ملاحظتك</string>
     <string name="ayah_note_delete">حذف</string>
     <string name="save">حفظ</string>
+    <string name="mark_break">فاصل القراءة</string>
+    <string name="mark_break_set">ضع فاصل القراءة هنا</string>
+    <string name="mark_break_moved">نُقل فاصل القراءة</string>
 </resources>
