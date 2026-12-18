@@ -49,6 +49,13 @@ class QiblaCompassView @JvmOverloads constructor(
     private val orientation = FloatArray(3)
 
     var qiblaBearing: Float = 136f
+
+    /**
+     * SPEC: the qibla bearing is measured from true north, but the rotation sensors report
+     * magnetic north. Without this correction the needle is off by the local declination —
+     * a few degrees in Egypt and up to 20° in other places.
+     */
+    var magneticDeclination: Float = 0f
         set(value) {
             field = value
             invalidate()
@@ -110,7 +117,7 @@ class QiblaCompassView @JvmOverloads constructor(
     }
 
     private fun updateAzimuth(value: Float) {
-        azimuth = normalize(value)
+        azimuth = normalize(value + magneticDeclination)
         hasReading = true
         onAligned?.invoke(aligned)
         invalidate()

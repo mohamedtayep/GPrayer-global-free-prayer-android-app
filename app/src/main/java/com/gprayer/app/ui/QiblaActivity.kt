@@ -38,6 +38,15 @@ class QiblaActivity : BaseActivity() {
         val qibla = Qibla(Coordinates(Prefs.lat, Prefs.lon))
         val bearing = qibla.direction.toFloat()
         compass.qiblaBearing = bearing
+        // SPEC: turn the sensor's magnetic north into true north before the needle turns.
+        compass.magneticDeclination = try {
+            val field = android.hardware.GeomagneticField(
+                Prefs.lat.toFloat(), Prefs.lon.toFloat(), 0f, System.currentTimeMillis()
+            )
+            field.declination
+        } catch (e: Exception) {
+            0f
+        }
         bearingText.text = getString(
             R.string.qibla_from_north,
             String.format(java.util.Locale.US, "%d", bearing.roundToInt())

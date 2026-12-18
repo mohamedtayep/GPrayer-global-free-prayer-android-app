@@ -735,7 +735,7 @@
     <string name="time_unavailable">—</string>
     <string name="highlat_missing">الشمس لا تغيب أو لا تطلع في المدينة دي النهاردة — المواقيت مش قابلة للحساب.</string>
     <string name="lib_sub_offline">كله على الجهاز · بلا نت</string>
-    <string name="lib_row_quran">القرآن والتفسير</string>
+    <string name="lib_row_quran">فهرس المصحف</string>
     <string name="lib_row_quran_sub">٦٠٤ صفحة · الميسر</string>
     <string name="lib_row_hadith">الحديث</string>
     <string name="lib_row_hadith_sub">٦ كتب</string>
