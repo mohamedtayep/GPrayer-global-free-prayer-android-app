@@ -130,12 +130,15 @@ class RecitationBarView @JvmOverloads constructor(
                 ListeningProgress.Mode.RANGE -> if (safeAyah < from || safeAyah > to) applyMode(safeAyah)
             }
         }
-        controller?.select(this.surah, from, to)
+        // Only the running player needs its range kept in step; a bar that is merely being
+        // pointed at a verse prepares nothing, so it never starts a selection by itself.
+        if (playing) controller?.select(this.surah, from, to)
         render(controller?.state ?: RecitationState())
     }
 
     /** The passage the bar is set to, for the host to highlight on the page. */
-    fun selection(): Pair<Int, Int> = from to to
+    /** The surah and the verse the bar's current mode ends at — what the player will reach. */
+    fun selection(): Pair<Int, Int> = surah to to
 
     fun release() {
         controller?.removeListener(listener)
@@ -347,8 +350,6 @@ class RecitationBarView @JvmOverloads constructor(
         val state = controller?.state
         if (state != null && !state.idle) {
             controller?.play(surah, state.ayah.coerceIn(from, to), to)
-        } else {
-            controller?.select(surah, from, to)
         }
         paint()
     }

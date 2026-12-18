@@ -127,6 +127,7 @@ class QuranReaderActivity : BaseActivity() {
                 if (page == currentPage && pageMode) return
                 currentPage = page
                 Prefs.quranLastPage = page
+                attachListening()
                 paintReadingProgress()
                 val first = firstVerseOf(page)
                 if (first != null) {
@@ -158,6 +159,7 @@ class QuranReaderActivity : BaseActivity() {
         // seen this screen must not have to guess that a tap reveals it. It still hides on a
         // page tap and after a few seconds, exactly as before.
         setChrome(true)
+        attachListening()
         paintReadingProgress()
         offerContinue(intent.hasExtra(EXTRA_PAGE) || intent.hasExtra(EXTRA_AYAH))
         recordReading()
@@ -394,7 +396,15 @@ class QuranReaderActivity : BaseActivity() {
         // SPEC: the handle is the second, explicit way back to the tools.
         findViewById<View>(R.id.chromeHandle)?.setOnClickListener { setChrome(true) }
         view.onPageDoubleTap = { markCurrentPage() }
-        view.onAyahClick = { s, a -> openVerse(s, a) }
+        view.onAyahClick = { s, a ->
+            val state = controller().state
+            if (!state.idle) {
+                if (s != state.surah) controller().play(s, a, a) else controller().jumpTo(a)
+                setChrome(true)
+            } else {
+                openVerse(s, a)
+            }
+        }
         // SPEC: the translation is its own layer under the page. It never touches the
         // Arabic lines, so the mushaf text keeps its letters and its diacritics.
         if (!Prefs.translationOn) return view
@@ -502,6 +512,30 @@ class QuranReaderActivity : BaseActivity() {
     }
 
     /** A verse, wherever it was tapped: remember it, then show its commentary. */
+    private var listening: com.gprayer.app.ui.RecitationHighlight? = null
+
+    /** SPEC: the page follows the sound — wired once, after the controller exists. */
+    private fun attachListening() {
+        if (listening != null) return
+        listening = com.gprayer.app.ui.RecitationHighlight(
+            findViewById(R.id.readerRoot),
+            controller(),
+            pageOf = { s, a -> QuranPages.pageOf(this, s, a) },
+            currentPage = { currentPage },
+            turnTo = { s, a -> goToVerseWithoutClosingTheSheet(s, a) }
+        ).also { it.attach() }
+    }
+
+    /** The turn the recitation needs: it keeps the tools sheet open, unlike a manual jump. */
+    internal fun goToVerseWithoutClosingTheSheet(surahNumber: Int, ayahNumber: Int) {
+        currentPage = QuranPages.pageOf(this, surahNumber, ayahNumber).coerceIn(1, QuranPages.PAGE_COUNT)
+        verseSurah = surahNumber
+        verseAyah = ayahNumber
+        pager.setCurrentItem(positionOfPage(currentPage).coerceIn(0, pagerCount() - 1), true)
+        updateStatus()
+        paintBar()
+    }
+
     private fun openVerse(surahNumber: Int, ayahNumber: Int) {
         verseSurah = surahNumber
         verseAyah = ayahNumber
@@ -1082,6 +1116,7 @@ class QuranReaderActivity : BaseActivity() {
         pager.adapter = PagesAdapter()
         pager.setCurrentItem(positionOfPage(currentPage).coerceIn(0, pagerCount() - 1), false)
         updateStatus()
+        listening?.refresh()
     }
 
     /**
