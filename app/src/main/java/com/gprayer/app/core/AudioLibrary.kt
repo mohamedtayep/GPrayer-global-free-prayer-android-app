@@ -74,23 +74,34 @@ object AudioLibrary {
      * [onProgress] runs on the calling thread: a caller that touches views must post it back.
      * Returns how many surahs are on the device when it ends, cancelled or not.
      */
+    /** What a full download ended with: how many surahs are here, and why any of them is not. */
+    data class Summary(val done: Int, val total: Int, val failed: Int, val reason: String)
+
     fun downloadAll(
         context: Context,
         code: String,
         onProgress: (done: Int, total: Int) -> Unit = { _, _ -> }
-    ): Int {
+    ): Summary {
         resetCancel()
         val total = QuranMeta.SURAH_COUNT
         var done = 0
+        var failed = 0
+        var reason = ""
         for (surah in 1..total) {
             if (cancelFlag) break
             if (!QuranAudio.isDownloaded(context, code, surah)) {
-                QuranAudio.download(context, code, surah)
+                val result = QuranAudio.downloadResult(context, code, surah)
+                if (!result.ok) {
+                    failed++
+                    if (reason.isEmpty()) {
+                        reason = result.failure?.name?.lowercase().orEmpty() + " " + result.detail
+                    }
+                }
             }
             if (QuranAudio.isDownloaded(context, code, surah)) done++
             onProgress(done, total)
         }
-        return done
+        return Summary(done, total, failed, reason)
     }
 
     /** Removes this reader's files. Returns how many bytes were freed. */

@@ -275,6 +275,16 @@
     <string name="place_none">مفيش أماكن محفوظة</string>
     <string name="place_saved">تم حفظ المكان</string>
     <string name="share_month">مشاركة الشهر</string>
+    <string name="downloads_failed">%1$s سورة لم تُنزّل: %2$s</string>
+    <string name="download_reason_network">الشبكة قطعت أو الملف وصل ناقص — جرّب تاني، التنزيل بيكمّل من مكانه</string>
+    <string name="download_reason_http">السيرفر رفض الطلب (كود %1$s)</string>
+    <string name="download_reason_disk">مساحة الجهاز أو الكتابة على الملف فشلت</string>
+    <string name="download_reason_audio">الملف اللي وصل مش صوت صالح — اتمسح</string>
+    <string name="download_reason_address">مفيش رابط لهذا القارئ/السورة في الفهرس</string>
+    <string name="index_col_surah">السورة</string>
+    <string name="index_col_page">الصفحة</string>
+    <string name="downloads_unavailable">غير متاح للتنزيل</string>
+    <string name="downloads_unavailable_note">ملفات %1$s على المصدر غير صالحة (أصفار) — اختر قارئ آخر</string>
     <string name="downloads_title">تنزيلات</string>
     <string name="downloads_library_sub">تنزيل صوت القارئ للاستماع بدون نت</string>
     <string name="downloads_reader">القارئ</string>

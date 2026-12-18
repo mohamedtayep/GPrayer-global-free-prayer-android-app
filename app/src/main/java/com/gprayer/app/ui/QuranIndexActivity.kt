@@ -206,47 +206,55 @@ class QuranIndexActivity : BaseActivity() {
     }
 
     /** The printed index: all 114 surahs in four columns, no scrolling. */
+    /**
+     * SPEC: the surahs are a table, not a grid of numbers — one row per surah, the name on one
+     * side and the page it opens on the other, under the two column headings. The page number
+     * is what a reader looks for when someone says "page ٢٥٤".
+     */
     private inner class SurahAdapter : BaseAdapter() {
-        override fun getCount(): Int = (QuranMeta.SURAH_COUNT + 3) / 4
+        override fun getCount(): Int = QuranMeta.SURAH_COUNT + 1
         override fun getItem(position: Int): Any = position
         override fun getItemId(position: Int): Long = position.toLong()
 
         override fun getView(position: Int, convertView: View?, parent: ViewGroup?): View {
+            if (position == 0) {
+                val head = LinearLayout(this@QuranIndexActivity).apply {
+                    orientation = LinearLayout.HORIZONTAL
+                    setPadding(dp(18f), dp(4f), dp(18f), dp(8f))
+                }
+                head.addView(cellText(getString(R.string.index_col_surah), palette.gold, 12.5f, true),
+                    LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
+                head.addView(cellText(getString(R.string.index_col_page), palette.gold, 12.5f, true),
+                    LinearLayout.LayoutParams(dp(64f), ViewGroup.LayoutParams.WRAP_CONTENT))
+                return head
+            }
+            val surah = position
+            val page = com.gprayer.app.core.QuranPages.pageOf(this@QuranIndexActivity, surah, 1)
             val row = LinearLayout(this@QuranIndexActivity).apply {
                 orientation = LinearLayout.HORIZONTAL
-                setPadding(dp(6f), 0, dp(6f), 0)
+                gravity = Gravity.CENTER_VERTICAL
+                setPadding(dp(18f), dp(12f), dp(18f), dp(12f))
+                background = androidx.core.content.ContextCompat.getDrawable(
+                    this@QuranIndexActivity, R.drawable.row_bottom_border
+                )
+                isClickable = true
+                setOnClickListener { openSurah(surah) }
             }
-            for (col in 0 until 4) {
-                val surah = position * 4 + col + 1
-                val cell = LinearLayout(this@QuranIndexActivity).apply {
-                    orientation = LinearLayout.HORIZONTAL
-                    gravity = Gravity.CENTER_VERTICAL
-                    setPadding(dp(3f), dp(7f), dp(3f), dp(7f))
-                }
-                if (surah > QuranMeta.SURAH_COUNT) {
-                    row.addView(cell, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
-                    continue
-                }
-                val page = com.gprayer.app.core.QuranPages.pageOf(this@QuranIndexActivity, surah, 1)
-                cell.addView(TextView(this@QuranIndexActivity).apply {
-                    text = QuranMeta.names[surah - 1]
-                    textSize = 10.5f
-                    maxLines = 1
-                    setTextColor(palette.text)
-                    Fonts.body(this, this@QuranIndexActivity)
-                }, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
-                cell.addView(TextView(this@QuranIndexActivity).apply {
-                    text = page.toString()
-                    textSize = 8.5f
-                    setTextColor(palette.muted)
-                    Fonts.body(this, this@QuranIndexActivity)
-                })
-                val index = surah
-                cell.setOnClickListener { openSurah(index) }
-                row.addView(cell, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
-            }
+            row.addView(cellText(QuranMeta.names[surah - 1], palette.text, 15f, false),
+                LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
+            row.addView(cellText(com.gprayer.app.core.Digits.of(page), palette.muted, 13f, false),
+                LinearLayout.LayoutParams(dp(64f), ViewGroup.LayoutParams.WRAP_CONTENT))
             return row
         }
+
+        private fun cellText(text: String, color: Int, size: Float, bold: Boolean): TextView =
+            TextView(this@QuranIndexActivity).apply {
+                this.text = text
+                textSize = size
+                setTextColor(color)
+                if (bold) typeface = Fonts.bold(this@QuranIndexActivity)
+                else Fonts.body(this, this@QuranIndexActivity)
+            }
     }
 
     private fun sectionHeader(text: String): View = TextView(this).apply {

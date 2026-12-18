@@ -26,7 +26,9 @@ object QuranAudio {
         val pattern: String,
         val complete: Boolean,
         val surahCount: Int,
-        val hasTimings: Boolean
+        val hasTimings: Boolean,
+        /** False when the source's own files for this reader are unusable, checked, not guessed. */
+        val downloadable: Boolean = true
     )
 
     private var loaded: List<Reciter>? = null
@@ -60,7 +62,8 @@ object QuranAudio {
                         pattern = item.optString("pattern", "{surah:03d}.mp3"),
                         complete = item.optBoolean("complete", false),
                         surahCount = item.optInt("surah_count", 114),
-                        hasTimings = item.optBoolean("has_ayah_timings", false)
+                        hasTimings = item.optBoolean("has_ayah_timings", false),
+                        downloadable = item.optBoolean("downloadable", true)
                     )
                 )
             }
@@ -184,8 +187,17 @@ object QuranAudio {
      * with a Range header; a server that ignores the header starts from zero, which is why the
      * existing file is thrown away in that case.
      */
-    fun download(context: Context, code: String, surah: Int, onProgress: (Long, Long) -> Unit = { _, _ -> }): Boolean {
-        val address = addressOverride?.invoke(code, surah) ?: url(context, code, surah) ?: return false
+    /** Why a download failed, in words the screen can show. */
+    enum class Failure { NO_ADDRESS, NETWORK, HTTP, DISK, NOT_AUDIO }
+
+    data class Result(val ok: Boolean, val failure: Failure? = null, val detail: String = "")
+
+    fun download(context: Context, code: String, surah: Int, onProgress: (Long, Long) -> Unit = { _, _ -> }): Boolean =
+        downloadResult(context, code, surah, onProgress).ok
+
+    fun downloadResult(context: Context, code: String, surah: Int, onProgress: (Long, Long) -> Unit = { _, _ -> }): Result {
+        val address = addressOverride?.invoke(code, surah) ?: url(context, code, surah)
+            ?: return Result(false, Failure.NO_ADDRESS, code + "/" + surah)
         val target = surahFile(context, code, surah)
         val temp = File(target.parentFile, target.name + ".part")
         var connection: HttpURLConnection? = null
@@ -198,7 +210,9 @@ object QuranAudio {
             val already = if (temp.exists()) temp.length() else 0L
             if (already > 0) connection.setRequestProperty("Range", "bytes=" + already + "-")
             val total = connection.contentLengthLong + already
-            if (connection.responseCode !in 200..299) throw IllegalStateException("http " + connection.responseCode)
+            if (connection.responseCode !in 200..299) {
+                return Result(false, Failure.HTTP, "http " + connection.responseCode)
+            }
             val resuming = already > 0 && connection.responseCode == 206
             connection.inputStream.use { input ->
                 FileOutputStream(temp, resuming).use { output ->
@@ -219,23 +233,27 @@ object QuranAudio {
             val promised = if (resuming) connection.contentLengthLong + already else connection.contentLengthLong
             if (promised > 0 && temp.length() != promised) {
                 temp.delete()
-                return false
+                return Result(false, Failure.NETWORK, "short file")
             }
             if (temp.length() < MIN_FILE_BYTES) {
                 temp.delete()
-                return false
+                return Result(false, Failure.DISK, "too small")
             }
             val head = ByteArray(3)
             FileInputStream(temp).use { it.read(head) }
             if (!looksLikeMp3(head)) {
                 temp.delete()
-                return false
+                return Result(false, Failure.NOT_AUDIO, "not an mp3")
             }
             if (target.exists()) target.delete()
-            temp.renameTo(target)
+            if (!temp.renameTo(target)) {
+                temp.delete()
+                return Result(false, Failure.DISK, "rename failed")
+            }
+            Result(true)
         } catch (e: Exception) {
             temp.delete()
-            false
+            Result(false, Failure.NETWORK, e.javaClass.simpleName + ": " + (e.message ?: ""))
         } finally {
             connection?.disconnect()
         }

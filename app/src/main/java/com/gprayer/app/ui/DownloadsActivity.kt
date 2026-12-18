@@ -111,12 +111,22 @@ class DownloadsActivity : BaseActivity() {
         val readers = QuranAudio.reciters(this)
         val labels = readers.map { reciter ->
             val state = AudioLibrary.state(this, reciter.code)
-            reciter.arabic + " · " + Digits.of(state.downloaded) + "/" + Digits.of(state.total)
+            val base = reciter.arabic + " · " + Digits.of(state.downloaded) + "/" + Digits.of(state.total)
+            if (reciter.downloadable) base else base + " · " + getString(R.string.downloads_unavailable)
         }.toTypedArray()
         android.app.AlertDialog.Builder(this)
             .setTitle(R.string.downloads_reader)
             .setItems(labels) { _, which ->
-                Prefs.quranReciter = readers[which].code
+                val chosen = readers[which]
+                if (!chosen.downloadable) {
+                    android.widget.Toast.makeText(
+                        this,
+                        getString(R.string.downloads_unavailable_note, chosen.arabic),
+                        android.widget.Toast.LENGTH_LONG
+                    ).show()
+                    return@setItems
+                }
+                Prefs.quranReciter = chosen.code
                 refresh()
             }
             .show()
@@ -131,7 +141,7 @@ class DownloadsActivity : BaseActivity() {
         AudioLibrary.resetCancel()
         val code = Prefs.quranReciter
         Thread {
-            AudioLibrary.downloadAll(this, code) { done, total ->
+            val summary = AudioLibrary.downloadAll(this, code) { done, total ->
                 runOnUiThread {
                     if (isFinishing || isDestroyed) return@runOnUiThread
                     progress.max = total
@@ -149,8 +159,26 @@ class DownloadsActivity : BaseActivity() {
                 startButton.visibility = View.VISIBLE
                 stopButton.visibility = View.GONE
                 refresh()
+                // A failure is never silent: the reason is shown, with what to do about it.
+                if (summary.failed > 0) {
+                    status.text = getString(
+                        R.string.downloads_failed,
+                        Digits.of(summary.failed),
+                        reasonText(summary.reason)
+                    )
+                }
             }
         }.apply { isDaemon = true }.start()
+    }
+
+    /** The downloader's own reason, in words a reader can act on. */
+    private fun reasonText(raw: String): String = when {
+        raw.startsWith("network") -> getString(R.string.download_reason_network)
+        raw.startsWith("http") -> getString(R.string.download_reason_http, raw.substringAfter("http ").trim())
+        raw.startsWith("disk") -> getString(R.string.download_reason_disk)
+        raw.startsWith("not_audio") -> getString(R.string.download_reason_audio)
+        raw.startsWith("no_address") -> getString(R.string.download_reason_address)
+        else -> raw
     }
 
     private fun stopDownload() {

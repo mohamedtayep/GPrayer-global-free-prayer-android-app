@@ -129,7 +129,9 @@
    "base": "https://server7.mp3quran.net/basit/",
    "pattern": "{surah:03d}.mp3",
    "sample_url": "https://server7.mp3quran.net/basit/001.mp3",
-   "granularity": "سورة كاملة + توقيتات آيات"
+   "granularity": "سورة كاملة + توقيتات آيات",
+   "downloadable": false,
+   "downloadable_note": "files on the source are zero-filled"
   },
   {
    "code": "abdulrahman-sudais",

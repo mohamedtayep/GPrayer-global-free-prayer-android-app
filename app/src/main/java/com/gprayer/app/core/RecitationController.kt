@@ -330,7 +330,7 @@ internal class MediaPlayerRecitationController(private val context: Context) : R
         val code = Prefs.quranReciter
         // SPEC: nothing is streamed. A surah that is not on the device is an error the bar
         // explains, never a silent fall back to the network.
-        if (!QuranAudio.isDownloaded(context, code, surah)) {
+        if (!AudioLibrary.isReady(context, code, surah)) {
             playing = false
             perAyah = false
             segment = null
@@ -338,7 +338,7 @@ internal class MediaPlayerRecitationController(private val context: Context) : R
             notify { it.onError(RecitationError.NOT_DOWNLOADED, surah, ayah) }
             return
         }
-        val file = QuranAudio.surahFile(context, code, surah)
+        val file = AudioLibrary.file(context, code, surah)
         val cut = AyahTimeline.segment(context, code, surah, ayah)
         segment = cut
         perAyah = cut != null
