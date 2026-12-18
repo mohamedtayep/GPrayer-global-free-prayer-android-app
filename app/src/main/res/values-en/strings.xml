@@ -579,7 +579,7 @@
     <string name="sheet_setting_paper">Paper colour</string>
     <string name="sheet_paper_dark">Dark</string>
     <string name="sheet_paper_light">Light</string>
-    <string name="sheet_setting_two_page">Two pages when sideways</string>
+    <string name="sheet_setting_two_page">Two facing pages (tablet or sideways)</string>
     <string name="on">On</string>
     <string name="off">Off</string>
     <string name="sheet_setting_auto_scroll">Auto-scroll speed</string>

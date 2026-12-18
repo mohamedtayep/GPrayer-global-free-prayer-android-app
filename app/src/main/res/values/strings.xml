@@ -654,7 +654,7 @@
     <string name="sheet_setting_paper">لون الورق</string>
     <string name="sheet_paper_dark">داكن</string>
     <string name="sheet_paper_light">فاتح</string>
-    <string name="sheet_setting_two_page">صفحتان في العرض الأفقي</string>
+    <string name="sheet_setting_two_page">صفحتان متقابلتان (تابلت أو عرض أفقي)</string>
     <string name="on">مفعّل</string>
     <string name="off">متوقف</string>
     <string name="sheet_setting_auto_scroll">سرعة التمرير التلقائي</string>
