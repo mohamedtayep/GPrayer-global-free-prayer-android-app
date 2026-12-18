@@ -245,4 +245,19 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content" />
     </com.gprayer.app.ui.views.MaxHeightLayout>
+    <!-- SPEC: the tools hide after three seconds, so this small handle stays to bring them back. -->
+    <ImageButton
+        android:id="@+id/chromeHandle"
+        android:layout_width="28dp"
+        android:layout_height="28dp"
+        android:layout_gravity="top|start"
+        android:layout_marginStart="10dp"
+        android:layout_marginTop="34dp"
+        android:alpha="0.55"
+        android:background="@drawable/reader_handle_bg"
+        android:contentDescription="@string/reader_tools_handle"
+        android:padding="6dp"
+        android:scaleType="fitCenter"
+        android:src="@drawable/ic_settings" />
+
 </FrameLayout>

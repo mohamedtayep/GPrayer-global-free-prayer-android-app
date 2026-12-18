@@ -8,7 +8,7 @@
     android:targetCellHeight="2"
     android:maxResizeWidth="300dp"
     android:maxResizeHeight="300dp"
-    android:updatePeriodMillis="0"
+    android:updatePeriodMillis="1800000"
     android:initialLayout="@layout/widget_prayer"
     android:previewImage="@drawable/widget_preview_minimal"
     android:resizeMode="horizontal|vertical"

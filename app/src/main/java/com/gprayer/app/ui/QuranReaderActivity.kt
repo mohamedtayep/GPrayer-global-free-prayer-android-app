@@ -205,6 +205,7 @@ class QuranReaderActivity : BaseActivity() {
                 }
             }
             findViewById<View>(R.id.readerStatus).visibility = View.VISIBLE
+            findViewById<View>(R.id.chromeHandle)?.visibility = View.GONE
             // SPEC: v20 — three seconds of stillness, then the page is alone again.
             handler.postDelayed(hideChrome, 3000L)
         } else {
@@ -217,6 +218,7 @@ class QuranReaderActivity : BaseActivity() {
                 }
             }
             findViewById<View>(R.id.readerStatus).visibility = View.INVISIBLE
+            findViewById<View>(R.id.chromeHandle)?.visibility = View.VISIBLE
         }
     }
 
@@ -353,6 +355,8 @@ class QuranReaderActivity : BaseActivity() {
         view.tag = "text_$page"
         view.setPage(this, page, palette)
         view.onPageTap = { setChrome(!chromeVisible) }
+        // SPEC: the handle is the second, explicit way back to the tools.
+        findViewById<View>(R.id.chromeHandle)?.setOnClickListener { setChrome(true) }
         view.onPageDoubleTap = { markCurrentPage() }
         view.onAyahClick = { s, a -> openVerse(s, a) }
         return view
