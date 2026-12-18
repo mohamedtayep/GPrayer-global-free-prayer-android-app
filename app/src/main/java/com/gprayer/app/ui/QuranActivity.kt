@@ -31,7 +31,7 @@ class QuranActivity : BaseActivity() {
         setContentView(R.layout.activity_quran)
         palette = Palette.of(this)
         applyPaletteToStatusBar()
-        BottomNav.attach(this, BottomNav.QURAN)
+        findViewById<com.gprayer.app.ui.views.BottomTabsView>(R.id.bottomTabs).show(BottomNav.QURAN)
 
         findViewById<ImageButton>(R.id.btnBack).apply {
             setColorFilter(palette.text)

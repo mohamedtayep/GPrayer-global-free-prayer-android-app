@@ -130,5 +130,13 @@
         android:clipToPadding="false"
         android:paddingBottom="20dp" />
 
-    <include layout="@layout/view_bottom_nav" />
+    <View
+        android:layout_width="match_parent"
+        android:layout_height="1dp"
+        android:background="?attr/mwDivider" />
+
+    <com.gprayer.app.ui.views.BottomTabsView
+        android:id="@+id/bottomTabs"
+        android:layout_width="match_parent"
+        android:layout_height="64dp" />
 </LinearLayout>

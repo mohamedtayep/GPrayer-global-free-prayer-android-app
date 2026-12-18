@@ -69,7 +69,7 @@ class LibraryActivity : BaseActivity() {
         Fonts.headline(screenTitle, this)
         Fonts.body(screenSub, this)
         Fonts.body(listHint, this)
-        BottomNav.attach(this, BottomNav.LIBRARY)
+        findViewById<com.gprayer.app.ui.views.BottomTabsView>(R.id.bottomTabs).show(BottomNav.LIBRARY)
         list.adapter = Adapter()
         load()
     }

@@ -58,6 +58,9 @@ open class BaseActivity : AppCompatActivity() {
         val content = findViewById<android.view.ViewGroup>(android.R.id.content) ?: return
         content.post {
             val root = content.getChildAt(0) as? android.view.ViewGroup ?: return@post
+            // SPEC: design v19 — a screen that already carries the four-tab bar needs no second
+            // bar; the pill is only for the screens that have neither.
+            if (root.findViewById<android.view.View>(R.id.bottomTabs) != null) return@post
             val hasNav = root.findViewById<android.view.View>(R.id.bottomNavHost) != null
             val ownBack = root.findViewById<android.view.View>(R.id.btnBack)
             if (ownBack != null) {
