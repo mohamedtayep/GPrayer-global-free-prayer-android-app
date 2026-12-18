@@ -531,6 +531,12 @@ class QuranReaderActivity : BaseActivity() {
         currentPage = QuranPages.pageOf(this, surahNumber, ayahNumber).coerceIn(1, QuranPages.PAGE_COUNT)
         verseSurah = surahNumber
         verseAyah = ayahNumber
+        // SPEC: listening — in continuous reading the screen follows the sound down the page
+        // instead of turning a page the reader cannot see.
+        if (Prefs.quranContinuous && ::pageList.isInitialized) {
+            val index = (currentPage - 1).coerceIn(0, (QuranPages.PAGE_COUNT - 1).coerceAtLeast(0))
+            pageList.scrollToPosition(index)
+        }
         pager.setCurrentItem(positionOfPage(currentPage).coerceIn(0, pagerCount() - 1), true)
         updateStatus()
         paintBar()

@@ -401,6 +401,20 @@ internal class ReaderSheet(
             gravity = Gravity.CENTER_VERTICAL
             setPadding(dp(16), dp(8), dp(16), dp(8))
             setOnClickListener { activity.goToVerse(mark.surah, mark.ayah) }
+            // SPEC: the saved marks are managed where they are listed — a long press asks once,
+            // then removes the mark and the tab stays open on the list.
+            setOnLongClickListener {
+                android.app.AlertDialog.Builder(activity)
+                    .setMessage(R.string.bookmark_remove_confirm)
+                    .setPositiveButton(R.string.bookmark_remove) { _, _ ->
+                        com.gprayer.app.core.ReadingHistory.removeMark(activity, mark.surah, mark.ayah)
+                        android.widget.Toast.makeText(activity, R.string.index_mark_removed, android.widget.Toast.LENGTH_SHORT).show()
+                        activity.rebuildSheet()
+                    }
+                    .setNegativeButton(R.string.close, null)
+                    .show()
+                true
+            }
         }
         val dot = View(activity).apply {
             layoutParams = LinearLayout.LayoutParams(dp(10), dp(10)).apply { marginEnd = dp(10) }

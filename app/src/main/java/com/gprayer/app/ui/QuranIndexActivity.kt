@@ -133,7 +133,8 @@ class QuranIndexActivity : BaseActivity() {
                     .putExtra(QuranReaderActivity.EXTRA_AYAH, target.second)
                     .putExtra(QuranReaderActivity.EXTRA_PAGE, page)
             )
-            finish()
+            // SPEC: the index stays in the back stack. Finishing it here made every return from
+            // the reader rebuild 114 rows from scratch, which is the black frame the reader saw.
         }
     }
 
@@ -295,7 +296,7 @@ class QuranIndexActivity : BaseActivity() {
                 .putExtra(QuranReaderActivity.EXTRA_AYAH, ayah)
                 .putExtra(QuranReaderActivity.EXTRA_PAGE, page)
         )
-        finish()
+        // SPEC: the index stays in the back stack, so coming back from the reader is instant.
     }
 
     private fun labelRes(key: String): Int = when (key) {
@@ -399,7 +400,7 @@ class QuranIndexActivity : BaseActivity() {
                 .putExtra(QuranReaderActivity.EXTRA_AYAH, 1)
                 .putExtra(QuranReaderActivity.EXTRA_PAGE, page)
         )
-        finish()
+        // SPEC: the index stays in the back stack, so coming back from the reader is instant.
     }
 
     private inner class JuzAdapter : BaseAdapter() {
