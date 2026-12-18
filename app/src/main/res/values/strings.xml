@@ -418,9 +418,9 @@
     <string name="index_screen_radio_sub">إذاعات القرآن والسنة</string>
 
 
-    <string name="rate_title">قيّم التطبيق</string>
-    <string name="rate_note">التقييم بقى على صفحة التطبيق في المتجر.</string>
-    <string name="index_screen_rate_sub">التقييم على صفحة المتجر</string>
+    <string name="rate_title">قيّم التطبيق على Uptodown</string>
+    <string name="rate_note">التقييم على صفحة التطبيق في Uptodown — مفيش متجر تاني.</string>
+    <string name="index_screen_rate_sub">التقييم على صفحة Uptodown</string>
     <string name="zakat_title">حاسبة الزكاة</string>
     <string name="zakat_cash">النقد والحسابات البنكية</string>
     <string name="zakat_gold">قيمة الذهب</string>
