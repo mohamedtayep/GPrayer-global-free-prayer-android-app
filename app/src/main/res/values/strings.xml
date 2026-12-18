@@ -759,4 +759,6 @@
     <string name="sheet_setting_translation">الترجمة</string>
     <string name="translation_english">إنجليزي — بيكثال</string>
     <string name="translation_title">الترجمة</string>
+    <string name="readiness_row_ok">كل حاجة تمام</string>
+    <string name="readiness_row_missing">%1$d بنود ناقصة</string>
 </resources>

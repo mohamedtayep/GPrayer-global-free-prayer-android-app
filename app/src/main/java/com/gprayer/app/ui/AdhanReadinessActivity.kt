@@ -155,11 +155,11 @@ class AdhanReadinessActivity : BaseActivity() {
         val row = LinearLayout(this)
         row.orientation = LinearLayout.HORIZONTAL
         row.gravity = Gravity.CENTER_VERTICAL
-        row.setPadding(0, dp(12f), 0, dp(12f))
+        row.setPadding(0, dp(14f), 0, dp(14f))
 
         // Right to left, the way the design reads: state dot, the two lines, then the fix button.
         val dot = View(this)
-        dot.layoutParams = LinearLayout.LayoutParams(dp(9f), dp(9f))
+        dot.layoutParams = LinearLayout.LayoutParams(dp(8f), dp(8f))
         dot.setBackgroundResource(if (ok) R.drawable.dot_ok else R.drawable.dot_missing)
         row.addView(dot)
 
@@ -172,14 +172,14 @@ class AdhanReadinessActivity : BaseActivity() {
 
         val nameView = TextView(this)
         nameView.text = name
-        nameView.textSize = 16f
+        nameView.textSize = 15f
         nameView.typeface = Fonts.bold(this)
         nameView.setTextColor(palette.text)
         texts.addView(nameView)
 
         val hintView = TextView(this)
         hintView.text = hint
-        hintView.textSize = 13f
+        hintView.textSize = 12f
         hintView.typeface = Fonts.regular(this)
         hintView.setTextColor(if (ok) palette.muted else palette.accent)
         texts.addView(hintView)

@@ -145,6 +145,17 @@ class SettingsActivity : BaseActivity() {
             Prefs.adhanEnabled = it
         }
         valueRow(R.string.adhan_sound, soundLabel(Prefs.adhanSound)) { chooseSound() }
+        // SPEC: design v19 screen 02 — readiness is reachable from here and nowhere else.
+        run {
+            val missing = com.gprayer.app.core.Readiness.items(this).count { !it.ok }
+            valueRow(
+                R.string.readiness_title,
+                if (missing == 0) getString(R.string.readiness_row_ok)
+                else getString(R.string.readiness_row_missing, missing)
+            ) {
+                startActivity(Intent(this, AdhanReadinessActivity::class.java))
+            }
+        }
         // SPEC: the iqama times live here, not on a library card.
         valueRow(R.string.iqama_title, getString(R.string.iqama_minutes, Prefs.iqamaMinutes)) {
             startActivity(Intent(this, IqamaActivity::class.java))
