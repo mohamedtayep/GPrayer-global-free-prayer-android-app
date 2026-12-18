@@ -77,7 +77,7 @@ object ReminderScheduler {
         val now = ZonedDateTime.now(Prefs.zone())
         for (kind in kinds) {
             val pi = pendingIntent(context, kind)
-            if (!Prefs.notificationsEnabled) {
+            if (!Prefs.notificationsEnabled || !Prefs.adhkarRemindersOn) {
                 manager.cancel(pi)
                 continue
             }

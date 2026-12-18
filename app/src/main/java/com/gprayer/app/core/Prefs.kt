@@ -303,6 +303,24 @@ object Prefs {
         countryAtLon = Prefs.lon.toFloat()
     }
 
+    /** Each kind of reminder can be switched off on its own, beside the master switch. */
+    var adhkarRemindersOn: Boolean
+        get() = p().getBoolean("adhkar_reminders_on", true)
+        set(value) = p().edit().putBoolean("adhkar_reminders_on", value).apply()
+
+    var khatmaReminderOn: Boolean
+        get() = p().getBoolean("khatma_reminder_on", true)
+        set(value) = p().edit().putBoolean("khatma_reminder_on", value).apply()
+
+    /** The daily portion reminder: off until the reader sets one. */
+    var wirdReminderOn: Boolean
+        get() = p().getBoolean("wird_reminder_on", false)
+        set(value) = p().edit().putBoolean("wird_reminder_on", value).apply()
+
+    var wirdReminderHour: Int
+        get() = p().getInt("wird_reminder_hour", 20)
+        set(value) = p().edit().putInt("wird_reminder_hour", value.coerceIn(0, 23)).apply()
+
     /** How far the first run got, so closing the app mid-way resumes at the same step. */
     var onboardingStep: Int
         get() = p().getInt("onboarding_step", 0)

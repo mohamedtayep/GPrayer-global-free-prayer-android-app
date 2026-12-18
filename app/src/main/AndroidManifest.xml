@@ -250,6 +250,9 @@
             android:exported="false" />
 
         <receiver
+            android:name=".notify.WirdReceiver"
+            android:exported="false" />
+        <receiver
             android:name=".notify.KhatmaReceiver"
             android:exported="false" />
 

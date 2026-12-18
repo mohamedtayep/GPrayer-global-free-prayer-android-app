@@ -191,6 +191,20 @@ class SettingsActivity : BaseActivity() {
             Prefs.notificationsEnabled = it
             PrayerAlarmScheduler.reschedule(this)
         }
+        // SPEC: each kind of reminder is switched on its own, so turning the adhkar off never
+        // silences the khatma, and the master switch still stops everything.
+        switchRow(R.string.notif_adhkar_switch, Prefs.adhkarRemindersOn) {
+            Prefs.adhkarRemindersOn = it
+            com.gprayer.app.notify.ReminderScheduler.reschedule(this)
+        }
+        switchRow(R.string.notif_khatma_switch, Prefs.khatmaReminderOn) {
+            Prefs.khatmaReminderOn = it
+            // The khatma reminder re-arms itself daily; the switch alone decides if it shows.
+        }
+        switchRow(R.string.notif_wird_switch, Prefs.wirdReminderOn) {
+            Prefs.wirdReminderOn = it
+            com.gprayer.app.notify.WirdScheduler.reschedule(this)
+        }
         valueRow(R.string.pre_alert_row, preAlertLabel()) {
             val options = listOf(0, 5, 10, 15)
             choose(getString(R.string.pre_alert_row), options.map { it to preAlertLabelFor(it) }, Prefs.preAlertMinutes) {

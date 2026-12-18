@@ -284,6 +284,31 @@ object NotificationHelper {
             .build()
     }
 
+    /** A quiet reminder that opens the reader: the daily portion, nothing more. */
+    fun showWirdReminder(context: Context, title: String, body: String) {
+        if (!canNotify(context)) return
+        val intent = android.app.PendingIntent.getActivity(
+            context,
+            7201,
+            android.content.Intent(context, com.gprayer.app.ui.MainActivity::class.java),
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M)
+                android.app.PendingIntent.FLAG_UPDATE_CURRENT or android.app.PendingIntent.FLAG_IMMUTABLE
+            else android.app.PendingIntent.FLAG_UPDATE_CURRENT
+        )
+        val notification = androidx.core.app.NotificationCompat.Builder(context, CHANNEL_REMINDER)
+            .setSmallIcon(com.gprayer.app.R.drawable.ic_notification)
+            .setContentTitle(title)
+            .setContentText(body)
+            .setAutoCancel(true)
+            .setContentIntent(intent)
+            .build()
+        try {
+            NotificationManagerCompat.from(context).notify(7301, notification)
+        } catch (e: SecurityException) {
+            // Permission revoked between the check and the call.
+        }
+    }
+
     fun showAlert(
         context: Context,
         prayer: Prayer,

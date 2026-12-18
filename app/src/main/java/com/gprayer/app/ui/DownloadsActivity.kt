@@ -79,6 +79,7 @@ class DownloadsActivity : BaseActivity() {
         column.addView(status)
         column.addView(progress, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(10f)))
         column.addView(startButton)
+        column.addView(button(getString(R.string.downloads_juz)) { pickJuz() })
         column.addView(stopButton)
         column.addView(row(getString(R.string.downloads_delete), "") { confirmDelete() })
         root.addView(column, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f))
@@ -132,7 +133,38 @@ class DownloadsActivity : BaseActivity() {
             .show()
     }
 
-    private fun startDownload() {
+    private fun pickJuz() {
+        val labels = (1..30).map { com.gprayer.app.core.Digits.of(it) }.toTypedArray()
+        android.app.AlertDialog.Builder(this)
+            .setTitle(R.string.downloads_juz_pick)
+            .setItems(labels) { _, which -> startDownload(juz = which + 1) }
+            .show()
+    }
+
+    private fun startDownload(juz: Int = 0) {
+        if (running) return
+        // A warning before the bytes, not after: the estimate is from what is already here.
+        val state = AudioLibrary.state(this, Prefs.quranReciter)
+        val missing = if (juz > 0) 0 else (state.total - state.downloaded).coerceAtLeast(0)
+        if (juz == 0 && missing > 0) {
+            val estimate = AudioLibrary.estimatedMissingBytes(this, Prefs.quranReciter)
+            val free = AudioLibrary.freeBytes(this)
+            val message = if (free in 1 until estimate) {
+                getString(R.string.downloads_space_warning, AudioLibrary.sizeLabel(estimate), AudioLibrary.sizeLabel(free))
+            } else {
+                getString(R.string.downloads_size_confirm, AudioLibrary.sizeLabel(estimate))
+            }
+            android.app.AlertDialog.Builder(this)
+                .setMessage(message)
+                .setPositiveButton(R.string.downloads_start) { _, _ -> runDownload(juz) }
+                .setNegativeButton(R.string.close, null)
+                .show()
+            return
+        }
+        runDownload(juz)
+    }
+
+    private fun runDownload(juz: Int) {
         if (running) return
         running = true
         startButton.visibility = View.GONE
@@ -141,7 +173,13 @@ class DownloadsActivity : BaseActivity() {
         AudioLibrary.resetCancel()
         val code = Prefs.quranReciter
         Thread {
-            val summary = AudioLibrary.downloadAll(this, code) { done, total ->
+            val summary = if (juz > 0) AudioLibrary.downloadJuz(this, code, juz) { done, total ->
+                runOnUiThread {
+                    progress.max = total
+                    progress.progress = done
+                    status.text = getString(R.string.downloads_progress, Digits.of(done), Digits.of(total))
+                }
+            } else AudioLibrary.downloadAll(this, code) { done, total ->
                 runOnUiThread {
                     if (isFinishing || isDestroyed) return@runOnUiThread
                     progress.max = total

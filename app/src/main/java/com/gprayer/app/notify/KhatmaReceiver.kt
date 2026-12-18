@@ -57,7 +57,9 @@ class KhatmaReceiver : BroadcastReceiver() {
     }
 
     private fun showPortion(context: Context) {
-        if (Prefs.khatmaReminderHour < 0 || !NotificationHelper.canNotify(context)) return
+        if (Prefs.khatmaReminderHour < 0 || !Prefs.khatmaReminderOn ||
+            !NotificationHelper.canNotify(context)
+        ) return
         val portion = KhatmaScheduler.dailyAyahs(context)
         if (portion <= 0) return
         val localized = LocaleHelper.localized(context)

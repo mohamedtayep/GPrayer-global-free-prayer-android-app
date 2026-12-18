@@ -104,6 +104,55 @@ object AudioLibrary {
         return Summary(done, total, failed, reason)
     }
 
+    /** Downloads the surahs a juz touches, for a reader who does not want the whole book. */
+    fun downloadJuz(
+        context: Context,
+        code: String,
+        juz: Int,
+        onProgress: (done: Int, total: Int) -> Unit = { _, _ -> }
+    ): Summary {
+        resetCancel()
+        val from = QuranRepository.juzStart(juz).first
+        val to = if (juz >= QuranMeta.JUZ_COUNT) QuranMeta.SURAH_COUNT
+        else (QuranRepository.juzStart(juz + 1).first).coerceAtLeast(from)
+        val surahs = (from..to.coerceAtMost(QuranMeta.SURAH_COUNT)).toList()
+        var done = 0
+        var failed = 0
+        var reason = ""
+        for (surah in surahs) {
+            if (cancelFlag) break
+            if (!QuranAudio.isDownloaded(context, code, surah)) {
+                val result = QuranAudio.downloadResult(context, code, surah)
+                if (!result.ok) {
+                    failed++
+                    if (reason.isEmpty()) reason = result.failure?.name?.lowercase().orEmpty() + " " + result.detail
+                }
+            }
+            if (QuranAudio.isDownloaded(context, code, surah)) done++
+            onProgress(done, surahs.size)
+        }
+        return Summary(done, surahs.size, failed, reason)
+    }
+
+    /** Rough size of what is still missing, from the average of what is already here. */
+    fun estimatedMissingBytes(context: Context, code: String): Long {
+        val state = state(context, code)
+        val missing = (state.total - state.downloaded).coerceAtLeast(0)
+        if (missing == 0) return 0
+        val average = if (state.downloaded > 0) state.bytes / state.downloaded else 60L * 1024 * 1024
+        return average * missing
+    }
+
+    /** Free space on the device, in bytes. */
+    fun freeBytes(context: Context): Long {
+        val dir = QuranAudio.dir(context, "probe")
+        return try {
+            dir.usableSpace
+        } catch (e: Exception) {
+            -1
+        }
+    }
+
     /** Removes this reader's files. Returns how many bytes were freed. */
     fun deleteAll(context: Context, code: String): Long {
         var freed = 0L

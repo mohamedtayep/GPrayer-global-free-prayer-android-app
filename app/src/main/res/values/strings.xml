@@ -312,6 +312,15 @@
     <string name="first_run_look_night">ليلي</string>
     <string name="first_run_next">التالي</string>
     <string name="first_run_done">خلصنا — افتح التطبيق</string>
+    <string name="downloads_juz">تنزيل جزء محدد</string>
+    <string name="downloads_juz_pick">اختار الجزء</string>
+    <string name="downloads_size_confirm">هينزل حوالي %1$s. تحب نكمل؟</string>
+    <string name="downloads_space_warning">المساحة الحرة (%2$s) أقل من الحجم المطلوب (~%1$s). امسح حاجة الأول أو نزّل جزء محدد.</string>
+    <string name="notif_adhkar_switch">تذكير الأذكار (صباح/مساء)</string>
+    <string name="notif_khatma_switch">تذكير الختمة</string>
+    <string name="notif_wird_switch">تذكير الورد اليومي</string>
+    <string name="wird_reminder_title">وردك النهاردة</string>
+    <string name="wird_reminder_body">افتح وردك وكمّل من حيث وقفت.</string>
     <string name="downloads_title">تنزيلات</string>
     <string name="downloads_library_sub">تنزيل صوت القارئ للاستماع بدون نت</string>
     <string name="downloads_reader">القارئ</string>
