@@ -656,40 +656,50 @@ class QuranReaderActivity : BaseActivity() {
 
     private fun buildTabs() {
         sheetTabs.removeAllViews()
-        val row = sheetTabs
+        val density = resources.displayMetrics.density
         ReaderSheet.TAB_LABELS.forEachIndexed { index, label ->
+            // Each tab is a label with a 2dp rule underneath it, so the active one shows the
+            // copper line without the label sitting on top of it.
+            val column = android.widget.LinearLayout(this).apply {
+                orientation = android.widget.LinearLayout.VERTICAL
+                gravity = Gravity.CENTER
+                layoutParams = android.widget.LinearLayout.LayoutParams(
+                    0, ViewGroup.LayoutParams.MATCH_PARENT, 1f
+                )
+                setOnClickListener { showTab(index) }
+            }
             val tab = TextView(this).apply {
                 text = getString(label)
                 textSize = 12.5f
                 gravity = Gravity.CENTER
                 maxLines = 1
-                // SPEC: 9dp under the label leaves room for the active tab's 2dp rule.
-                setPadding(0, 0, 0, (9 * resources.displayMetrics.density).toInt())
-
-                layoutParams = android.widget.LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT, 1f)
-                setOnClickListener { showTab(index) }
+                layoutParams = android.widget.LinearLayout.LayoutParams(
+                    ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f
+                )
             }
-            row.addView(tab)
+            val rule = View(this).apply {
+                layoutParams = android.widget.LinearLayout.LayoutParams(
+                    ViewGroup.LayoutParams.MATCH_PARENT, (2 * density).toInt()
+                )
+                visibility = View.INVISIBLE
+            }
+            column.addView(tab)
+            column.addView(rule)
+            sheetTabs.addView(column)
         }
         paintTabs()
     }
 
     private fun paintTabs() {
         for (index in 0 until sheetTabs.childCount) {
-            val tab = sheetTabs.getChildAt(index) as TextView
+            val column = sheetTabs.getChildAt(index) as? android.widget.LinearLayout ?: continue
+            val tab = column.getChildAt(0) as TextView
+            val rule = column.getChildAt(1)
             val active = index == sheetTab
             tab.setTextColor(if (active) palette.gold else palette.muted)
             tab.typeface = if (active) Fonts.bold(this) else Fonts.regular(this)
-            // SPEC: the active tab carries a 2dp copper rule under it, nothing else.
-            tab.background = if (active) {
-                androidx.core.content.ContextCompat.getDrawable(this, R.drawable.tab_underline)
-            } else {
-                null
-            }
-            tab.background = android.graphics.drawable.GradientDrawable().apply {
-                setColor(0x00000000)
-                if (active) setStroke(0, 0) else setStroke(0, 0)
-            }
+            rule.setBackgroundColor(palette.gold)
+            rule.visibility = if (active) View.VISIBLE else View.INVISIBLE
         }
     }
 
