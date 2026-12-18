@@ -5,27 +5,30 @@ import android.content.Context
 /**
  * SPEC: design v19 screen 05 — where a remembrance comes from.
  *
- * The table maps each row of the build's own adhkar file to its Hisn al-Muslim entry number,
- * and only where the two texts matched exactly. Order is not a key: the row numbers drift
- * between editions. The number is the book's entry number — the source dataset cites no
- * hadith — so nothing else is ever printed, and an unclear row gets no chip at all.
+ * The key is the text itself, never a row number: the row order drifts between editions of
+ * the book, so a row-keyed table would hand a remembrance the wrong entry after any update.
+ * Only rows the data matched exactly carry a number, and the number is the Hisn al-Muslim
+ * entry number — the source cites no hadith, so no grading or hadith book is ever printed.
  */
 object AdhkarAttribution {
 
-    private var cache: Map<Int, Int>? = null
+    private const val KEY_LENGTH = 40
 
-    private fun load(context: Context): Map<Int, Int> {
+    private var cache: Map<String, Int>? = null
+
+    private fun load(context: Context): Map<String, Int> {
         cache?.let { return it }
-        val out = HashMap<Int, Int>()
+        val out = HashMap<String, Int>()
         try {
             for (line in Assets.text(context, "adhkar_attribution.tsv").lineSequence()) {
                 if (line.isBlank() || line.startsWith("v3_row\t")) continue
                 val f = line.split('\t')
-                if (f.size < 6) continue
+                if (f.size < 8) continue
                 if (!f[4].equals("exact", ignoreCase = true)) continue
-                val buildRow = f[5].toIntOrNull() ?: continue
+                val chapter = f[1].toIntOrNull() ?: continue
                 val hisn = f[3].toIntOrNull() ?: continue
-                out[buildRow] = hisn
+                val key = key(chapter, f[7])
+                if (key.isNotEmpty()) out[key] = hisn
             }
         } catch (e: Exception) {
             // No table: the screen shows no reference rather than a guessed one.
@@ -34,8 +37,24 @@ object AdhkarAttribution {
         return out
     }
 
-    /** The Hisn al-Muslim entry number for a row of the build's own file, when it matched. */
-    fun hisnNumber(context: Context, row: Int): Int? = load(context)[row]
+    /** The Hisn al-Muslim entry number for this remembrance, matched on its own words. */
+    fun hisnNumber(context: Context, chapterId: Int, text: String): Int? =
+        load(context)[key(chapterId, text)]
 
     fun matchedRows(context: Context): Int = load(context).size
+
+    private fun key(chapterId: Int, text: String): String {
+        val normalized = normalize(text).take(KEY_LENGTH)
+        return if (normalized.isEmpty()) "" else "$chapterId|$normalized"
+    }
+
+    private fun normalize(text: String): String = buildString {
+        for (c in text) {
+            when {
+                c == '﴿' || c == '﴾' || c == '«' || c == '»' || c == '[' || c == ']' -> continue
+                c.isWhitespace() -> if (isNotEmpty() && last() != ' ') append(' ')
+                else -> append(c)
+            }
+        }
+    }.trim()
 }

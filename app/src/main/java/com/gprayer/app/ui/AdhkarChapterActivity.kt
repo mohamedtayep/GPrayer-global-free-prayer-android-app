@@ -101,7 +101,7 @@ class AdhkarChapterActivity : BaseActivity() {
             row.addView(foot, footParams)
 
             val reference = com.gprayer.app.core.AdhkarAttribution.hisnNumber(
-                this@AdhkarChapterActivity, item.row
+                this@AdhkarChapterActivity, intent.getIntExtra(EXTRA_ID, AdhkarRepository.MORNING_EVENING), item.text
             )
             if (reference != null) {
                 foot.addView(chip(getString(R.string.adhkar_reference, com.gprayer.app.core.Digits.of(reference))))
