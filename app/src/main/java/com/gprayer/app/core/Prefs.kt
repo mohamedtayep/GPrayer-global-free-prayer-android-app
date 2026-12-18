@@ -182,9 +182,12 @@ object Prefs {
         p().edit().putBoolean("notify_${prayer.key}", enabled).apply()
     }
 
-    /** Coloured tajweed rules, on by default. */
+    /**
+     * Coloured tajweed rules. Off by default until the colouring has been checked on a real
+     * page: a switch that implies a feature nobody has seen render is worse than no switch.
+     */
     var tajweed: Boolean
-        get() = p().getBoolean(K_TAJWEED, true)
+        get() = p().getBoolean(K_TAJWEED, false)
         set(value) = p().edit().putBoolean(K_TAJWEED, value).apply()
 
     /** 0 means "not chosen yet": the reader derives it from the page width (5.6%). */

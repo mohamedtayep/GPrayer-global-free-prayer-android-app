@@ -77,6 +77,7 @@ class WrittenPageView @JvmOverloads constructor(
     }
 
     private var page = 0
+    private var paletteNight = true
     private var ink = 0
     private var gold = 0
     private var content: SpannableStringBuilder? = null
@@ -92,6 +93,7 @@ class WrittenPageView @JvmOverloads constructor(
         // The page reads the reader's size and font settings, so prefs must be up first.
         Prefs.init(context)
         this.page = page
+        paletteNight = palette.night
         ink = if (palette.night) 0xFFF1E6CE.toInt() else 0xFF2B2118.toInt()
         gold = if (palette.night) 0xFFE0BC77.toInt() else 0xFF8A6321.toInt()
         // SPEC: design v19 §3 — the page is the screen: no frame, no separate paper colour.
@@ -213,6 +215,9 @@ class WrittenPageView @JvmOverloads constructor(
                     out.append("\u2009")
                     out.setSpan(DiamondSpan(), diamondStart, out.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
                 }
+                // SPEC: tajweed — the colour goes on the documented focus range only, over
+                // the verse's own text. No character, mark or diacritic is touched.
+                if (Prefs.tajweed) colorTajweed(context, out, s, n, text, verseStart)
                 out.setSpan(VerseSpan(s, n), verseStart, out.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
                 out.append(" ")
             }
@@ -223,6 +228,52 @@ class WrittenPageView @JvmOverloads constructor(
             out.append("\n")
         }
         return out
+    }
+
+    /**
+     * Colours the annotated ranges of one verse. Positions in the pack are code points and
+     * its `end` is exclusive; they are mapped onto the very string that was appended, so a
+     * span can never shift the text.
+     */
+    private fun colorTajweed(
+        context: Context,
+        out: SpannableStringBuilder,
+        surah: Int,
+        ayah: Int,
+        text: String,
+        verseStart: Int
+    ) {
+        val pack = com.gprayer.app.core.TajweedPack.forContext(context) ?: return
+        val spans = try {
+            pack.spans(surah, ayah)
+        } catch (e: Exception) {
+            return
+        }
+        if (spans.isEmpty()) return
+        // Code point index -> char index in this exact string.
+        val points = text.codePointCount(0, text.length)
+        val charOf = IntArray(points + 1)
+        var cp = 0
+        var ch = 0
+        while (ch < text.length) {
+            charOf[cp++] = ch
+            ch += Character.charCount(text.codePointAt(ch))
+        }
+        charOf[points] = text.length
+        for (span in spans) {
+            val category = com.gprayer.app.core.TajweedColors.categoryOf(context, span.ruleId)
+            if (category == com.gprayer.app.core.TajweedColors.NONE) continue
+            val color = com.gprayer.app.core.TajweedColors.colorFor(category, paletteNight) ?: continue
+            val from = if (span.focusEnd > span.focusStart) span.focusStart else span.start
+            val to = if (span.focusEnd > span.focusStart) span.focusEnd else span.end
+            if (from < 0 || to > points || to <= from) continue
+            out.setSpan(
+                ForegroundColorSpan(color),
+                verseStart + charOf[from],
+                verseStart + charOf[to],
+                Spanned.SPAN_EXCLUSIVE_EXCLUSIVE
+            )
+        }
     }
 
     private fun band(out: SpannableStringBuilder, context: Context, surah: Int) {
