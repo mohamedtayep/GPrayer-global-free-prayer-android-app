@@ -653,7 +653,7 @@
     <string name="sheet_setting_paper">لون الورق</string>
     <string name="sheet_paper_dark">داكن</string>
     <string name="sheet_paper_light">فاتح</string>
-    <string name="sheet_setting_two_page">صفحتان في العرض الأفقي</string>
+    <string name="sheet_setting_two_page">صفحتان متقابلتان (تابلت أو عرض أفقي)</string>
     <string name="on">مفعّل</string>
     <string name="off">متوقف</string>
     <string name="sheet_setting_auto_scroll">سرعة التمرير التلقائي</string>
@@ -783,4 +783,36 @@
     <string name="mark_break">فاصل القراءة</string>
     <string name="mark_break_set">ضع فاصل القراءة هنا</string>
     <string name="mark_break_moved">نُقل فاصل القراءة</string>
+
+    <!-- المساحة والتنزيلات (SPEC: settings → space and downloads) -->
+    <string name="space_title">المساحة والتنزيلات</string>
+    <string name="space_total">إجمالي ما يشغله التطبيق</string>
+    <string name="space_breakdown">التطبيق %1$s · الحزم المنزّلة %2$s</string>
+    <string name="space_section_packs">الحزم المنزّلة</string>
+    <string name="space_section_inside">داخل التطبيق</string>
+    <string name="space_app_row">التطبيق نفسه (النص والخطوط والترجمات)</string>
+    <string name="space_free_row">المساحة الفاضية على الجهاز</string>
+    <string name="space_inside_note">نص المصحف والترجمات والخطوط مشحونة جوّه التطبيق: مش بتنزّل ومش بتتحذف. الحزم اللي تحت هي اللي بتنزّلها بنفسك.</string>
+    <string name="space_empty">مفيش حزم منزّلة.</string>
+    <string name="space_delete">حذف</string>
+    <string name="space_delete_content">حذف %1$s</string>
+    <string name="space_delete_title">حذف الحزمة؟</string>
+    <string name="space_delete_body">%1$s هتتحذف من الجهاز (%2$s). تقدر تنزّلها تاني في أي وقت.</string>
+    <string name="space_deleted">اتحذفت: %1$s</string>
+    <string name="space_delete_failed">مش قادر أحذف %1$s — جرّب تاني.</string>
+    <string name="space_unit_gb">ج.ب</string>
+    <string name="space_unit_mb">م.ب</string>
+    <string name="space_unit_kb">ك.ب</string>
+    <string name="space_pack_tajweed">حزمة التجويد</string>
+    <string name="space_pack_mushaf">صور صفحات المصحف</string>
+    <string name="space_pack_tafsir">التفسير الميسر</string>
+    <string name="space_pack_asbab">أسباب النزول</string>
+    <string name="space_pack_quran_text">نص المصحف العثماني</string>
+    <string name="space_pack_translation">الترجمات</string>
+    <string name="space_pack_hadith">الأحاديث</string>
+    <string name="space_pack_audio">الصوتيات</string>
+    <string name="space_pack_update">ملف التحديث المحمّل</string>
+    <string name="space_pack_backup">النسخ الاحتياطية</string>
+    <string name="space_pack_cache">ملفات مؤقتة</string>
+    <string name="space_pack_cache_named">ملفات مؤقتة: %1$s</string>
 </resources>

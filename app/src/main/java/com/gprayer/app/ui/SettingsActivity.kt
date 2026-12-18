@@ -205,6 +205,8 @@ class SettingsActivity : BaseActivity() {
         section(R.string.backup_title)
         actionRow(R.string.backup_export) { createBackup() }
         actionRow(R.string.backup_import) { restoreBackup() }
+        // SPEC: settings → space and downloads — one screen for every downloaded pack.
+        actionRow(R.string.space_title) { startActivity(Intent(this, SpaceActivity::class.java)) }
 
         // ---- 7) العلامات و«أكمل القراءة» ----
         valueRow(R.string.continue_reading_title, continueLabel()) {

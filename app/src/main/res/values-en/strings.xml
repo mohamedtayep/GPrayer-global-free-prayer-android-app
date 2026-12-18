@@ -579,7 +579,7 @@
     <string name="sheet_setting_paper">Paper colour</string>
     <string name="sheet_paper_dark">Dark</string>
     <string name="sheet_paper_light">Light</string>
-    <string name="sheet_setting_two_page">Two pages when sideways</string>
+    <string name="sheet_setting_two_page">Two facing pages (tablet or sideways)</string>
     <string name="on">On</string>
     <string name="off">Off</string>
     <string name="sheet_setting_auto_scroll">Auto-scroll speed</string>
@@ -660,4 +660,36 @@
     <string name="highlat_note">Fajr and Isha follow the high-latitude rule: %1$s</string>
     <string name="time_unavailable">—</string>
     <string name="highlat_missing">The sun neither sets nor rises here today: the times cannot be computed.</string>
+
+    <!-- Space and downloads (SPEC: settings → space and downloads) -->
+    <string name="space_title">Space and downloads</string>
+    <string name="space_total">Everything the app takes</string>
+    <string name="space_breakdown">App %1$s · downloaded packs %2$s</string>
+    <string name="space_section_packs">Downloaded packs</string>
+    <string name="space_section_inside">Inside the app</string>
+    <string name="space_app_row">The app itself (text, fonts and translations)</string>
+    <string name="space_free_row">Free space on the device</string>
+    <string name="space_inside_note">The Quran text, the translations and the fonts ship inside the app: they are never downloaded and cannot be deleted. Only the packs below were downloaded by you.</string>
+    <string name="space_empty">No downloaded packs.</string>
+    <string name="space_delete">Delete</string>
+    <string name="space_delete_content">Delete %1$s</string>
+    <string name="space_delete_title">Delete this pack?</string>
+    <string name="space_delete_body">%1$s will be removed from the device (%2$s). You can download it again at any time.</string>
+    <string name="space_deleted">Deleted: %1$s</string>
+    <string name="space_delete_failed">Could not delete %1$s. Try again.</string>
+    <string name="space_unit_gb">GB</string>
+    <string name="space_unit_mb">MB</string>
+    <string name="space_unit_kb">KB</string>
+    <string name="space_pack_tajweed">Tajweed pack</string>
+    <string name="space_pack_mushaf">Mushaf page images</string>
+    <string name="space_pack_tafsir">The Muyassar commentary</string>
+    <string name="space_pack_asbab">Occasions of revelation</string>
+    <string name="space_pack_quran_text">Uthmani Quran text</string>
+    <string name="space_pack_translation">Translations</string>
+    <string name="space_pack_hadith">Hadith</string>
+    <string name="space_pack_audio">Audio</string>
+    <string name="space_pack_update">Downloaded update file</string>
+    <string name="space_pack_backup">Backups</string>
+    <string name="space_pack_cache">Temporary files</string>
+    <string name="space_pack_cache_named">Temporary files: %1$s</string>
 </resources>

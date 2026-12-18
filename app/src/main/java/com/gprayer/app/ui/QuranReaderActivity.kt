@@ -244,12 +244,29 @@ class QuranReaderActivity : BaseActivity() {
     private fun isLandscape(): Boolean =
         resources.configuration.orientation == Configuration.ORIENTATION_LANDSCAPE
 
-    private fun pageOfPosition(position: Int): Int = if (twoPage) position * 2 + 1 else position + 1
+    /** A tablet has the width for two facing pages in either posture. */
+    private fun isTablet(): Boolean = resources.configuration.smallestScreenWidthDp >= 600
 
-    private fun positionOfPage(page: Int): Int = if (twoPage) (page - 1) / 2 else page - 1
+    /** SPEC: two facing pages — a phone held sideways, or a tablet any way up. */
+    private fun spreadFits(): Boolean = isLandscape() || isTablet()
+
+    /**
+     * The spread is a setting the reader turns on, but it can only open where the screen is
+     * wide enough. Re-read on every reload, so turning the tablet or the phone takes effect
+     * without leaving the reader.
+     */
+    private fun applySpread() {
+        twoPage = Prefs.quranTwoPage && spreadFits()
+    }
+
+    private fun pageOfPosition(position: Int): Int =
+        if (twoPage) com.gprayer.app.core.ReaderSpread.firstPage(position) else position + 1
+
+    private fun positionOfPage(page: Int): Int =
+        if (twoPage) com.gprayer.app.core.ReaderSpread.positionOf(page) else page - 1
 
     private fun pagerCount(): Int =
-        if (twoPage) (QuranPages.PAGE_COUNT + 1) / 2 else QuranPages.PAGE_COUNT
+        if (twoPage) com.gprayer.app.core.ReaderSpread.count(QuranPages.PAGE_COUNT) else QuranPages.PAGE_COUNT
 
     /** First verse on a printed page. */
     private fun firstVerseOf(page: Int): Pair<Int, Int>? = QuranPages.rangeOf(this, page)?.first
@@ -286,7 +303,7 @@ class QuranReaderActivity : BaseActivity() {
     private fun showPager(animate: Boolean) {
         pageMode = true
         Prefs.quranPageMode = true
-        twoPage = Prefs.quranTwoPage && isLandscape()
+        applySpread()
         applyReadingMode()
         pager.visibility = if (Prefs.quranContinuous) View.GONE else View.VISIBLE
         zoomed = false
@@ -323,23 +340,42 @@ class QuranReaderActivity : BaseActivity() {
             }
             val row = LinearLayout(this@QuranReaderActivity).apply {
                 orientation = LinearLayout.HORIZONTAL
+                // SPEC: the mushaf opens right to left in every language, so the lower page
+                // number always sits on the right even in the English interface.
+                layoutDirection = View.LAYOUT_DIRECTION_RTL
                 layoutParams = FrameLayout.LayoutParams(
                     ViewGroup.LayoutParams.MATCH_PARENT,
                     ViewGroup.LayoutParams.MATCH_PARENT
                 )
             }
-            val first = position * 2 + 1
-            for (page in intArrayOf(first, first + 1)) {
-                if (page > QuranPages.PAGE_COUNT) {
-                    row.addView(View(this@QuranReaderActivity), LinearLayout.LayoutParams(0, 0, 1f))
-                    continue
-                }
-                val cell = FrameLayout(this@QuranReaderActivity)
-                cell.addView(pageView(page))
-                row.addView(cell, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT, 1f))
-            }
+            val first = com.gprayer.app.core.ReaderSpread.firstPage(position)
+            addSpreadPage(row, first)
+            // The fold: one hairline in the outline colour, never a shadow.
+            row.addView(fold(), LinearLayout.LayoutParams(dp(1f).coerceAtLeast(1), ViewGroup.LayoutParams.MATCH_PARENT))
+            addSpreadPage(row, first + 1)
             frame.addView(row)
         }
+    }
+
+    /** One side of the spread; the blank side at the end of the book keeps the pair aligned. */
+    private fun addSpreadPage(row: LinearLayout, page: Int) {
+        if (page > QuranPages.PAGE_COUNT) {
+            row.addView(
+                View(this),
+                LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT, 1f)
+            )
+            return
+        }
+        val cell = FrameLayout(this)
+        cell.addView(pageView(page))
+        row.addView(cell, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT, 1f))
+    }
+
+    /** The fold between two facing pages: 1dp of the outline colour, drawn, not raised. */
+    private fun fold(): View {
+        val view = View(this)
+        view.setBackgroundColor(palette.divider)
+        return view
     }
 
     /** One page of the mushaf: the published artwork, or the same verses set in the app font. */
@@ -994,10 +1030,28 @@ class QuranReaderActivity : BaseActivity() {
 
     /** Rebuilds the page after a setting changed: same place, new look. */
     internal fun reloadPage() {
+        // The spread can come or go with a settings change or a turn of the device.
+        applySpread()
         applyReadingMode()
         pager.adapter = PagesAdapter()
         pager.setCurrentItem(positionOfPage(currentPage).coerceIn(0, pagerCount() - 1), false)
         updateStatus()
+    }
+
+    /**
+     * SPEC: two facing pages — the activity survives a rotation, so the pairing is worked out
+     * again here; a phone turned sideways opens the spread, and turned back closes it.
+     */
+    override fun onConfigurationChanged(newConfig: Configuration) {
+        super.onConfigurationChanged(newConfig)
+        val was = twoPage
+        applySpread()
+        if (was != twoPage) {
+            applyReadingMode()
+            pager.adapter = PagesAdapter()
+            pager.setCurrentItem(positionOfPage(currentPage).coerceIn(0, pagerCount() - 1), false)
+            updateStatus()
+        }
     }
 
     override fun onDestroy() {

@@ -46,7 +46,9 @@ object UpdateChecker {
         if (code <= 0) null else Remote(
             code,
             json.optString("versionName", code.toString()),
-            json.optString("downloadUrl", ""),
+            // SPEC: update notice — an http or malformed link is dropped, so the bar can
+            // only ever open an https page.
+            UpdateNotice.safeDownloadUrl(json.optString("downloadUrl", "")),
             json.optString("notes", ""),
             json.optString("sha256", "")
         )
@@ -98,6 +100,32 @@ object UpdateChecker {
         val elapsed = System.currentTimeMillis() - Prefs.updateCheckedAt
         if (elapsed in 0 until DAY_MS) return
         fetch(context, onResult)
+    }
+
+    /**
+     * SPEC: update notice — what the home bar should show, if anything. Nothing is offered
+     * for the version already installed, and nothing for a release the reader hid.
+     */
+    fun notice(context: Context): Remote? {
+        Prefs.init(context)
+        val remote = pending(context) ?: return null
+        return if (
+            UpdateNotice.shouldOffer(
+                currentVersionCode(context),
+                remote.versionCode,
+                Prefs.updateDismissedCode
+            )
+        ) {
+            remote
+        } else {
+            null
+        }
+    }
+
+    /** The reader closed the notice: it stays away until a newer release appears. */
+    fun dismiss(context: Context) {
+        Prefs.init(context)
+        Prefs.updateDismissedCode = Prefs.updateVersionCode
     }
 
     fun pending(context: Context): Remote? {
