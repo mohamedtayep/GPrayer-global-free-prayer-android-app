@@ -109,4 +109,7 @@
     <string name="hifz_reminder_channel">Memorisation reminder</string>
     <string name="hifz_reminder_channel_desc">A daily nudge for the portion on the plan days</string>
     <string name="hifz_reminder_row">Daily reminder</string>
+    <string name="hifz_days_count">%1$s days a week</string>
+    <string name="khatma_remaining_label">Left</string>
+    <string name="khatma_daily_label">Daily portion</string>
 </resources>

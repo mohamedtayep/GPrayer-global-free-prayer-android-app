@@ -145,7 +145,7 @@ class MemorizationActivity : BaseActivity() {
         container.addView(row(
             getString(R.string.hifz_reminder_row),
             if (HifzPrefs.reminderHour(this) < 0) getString(R.string.khatma_reminder_off)
-            else getString(R.string.khatma_reminder_at, Formats.clockHour(this, HifzPrefs.reminderHour(this)))
+            else getString(R.string.khatma_reminder_at, HifzDigits.text(Formats.clockHour(this, HifzPrefs.reminderHour(this))))
         ) { pickReminderHour() })
 
         container.addView(ghost(getString(R.string.hifz_self_test)) {
@@ -175,8 +175,9 @@ class MemorizationActivity : BaseActivity() {
 
     private fun daysLabel(): String {
         val days = HifzPrefs.planDays(this)
-        if (days.size == 7) return getString(R.string.hifz_days_every)
-        return days.sortedBy { it.value }.joinToString(" · ") { shortDay(it) }
+        if (days.size >= 7) return getString(R.string.hifz_days_every)
+        if (days.size <= 3) return days.sortedBy { it.value }.joinToString(" · ") { shortDay(it) }
+        return getString(R.string.hifz_days_count, HifzDigits.of(days.size))
     }
 
     private fun shortDay(day: DayOfWeek): String {
@@ -306,7 +307,7 @@ class MemorizationActivity : BaseActivity() {
         val options = listOf(-1, 5, 6, 12, 18, 20, 22)
         val labels = options.map {
             if (it < 0) getString(R.string.khatma_reminder_off)
-            else getString(R.string.khatma_reminder_at, Formats.clockHour(this, it))
+            else getString(R.string.khatma_reminder_at, HifzDigits.text(Formats.clockHour(this, it)))
         }.toTypedArray()
         val index = options.indexOf(HifzPrefs.reminderHour(this)).coerceAtLeast(0)
         androidx.appcompat.app.AlertDialog.Builder(this)
@@ -346,7 +347,7 @@ class MemorizationActivity : BaseActivity() {
         textSize = size
         typeface = Fonts.display(this@MemorizationActivity)
         setTextColor(palette.text)
-        setPadding(0, dp(4f), 0, dp(2f))
+        setPadding(0, dp(14f), 0, dp(2f))
     }
 
     private fun caption(text: String): TextView = TextView(this).apply {

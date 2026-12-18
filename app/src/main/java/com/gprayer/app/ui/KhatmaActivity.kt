@@ -71,8 +71,14 @@ class KhatmaActivity : BaseActivity() {
 
         container.addView(row(getString(R.string.khatma_mode_days), getString(R.string.khatma_days_value, HifzDigits.of(plan.days))) { pickDays() })
         container.addView(row(getString(R.string.khatma_mode_date), getString(R.string.khatma_end_date, dateText(LocalDate.ofEpochDay(plan.end)))) { pickEndDate() })
-        container.addView(row(getString(R.string.khatma_remaining, HifzDigits.of(KhatmaScheduler.daysLeft(this, today))), "") {})
-        container.addView(row(getString(R.string.khatma_daily_now, HifzDigits.of(portion)), "") {})
+        container.addView(row(
+            getString(R.string.khatma_remaining_label),
+            getString(R.string.khatma_days_value, HifzDigits.of(KhatmaScheduler.daysLeft(this, today)))
+        ) {})
+        container.addView(row(
+            getString(R.string.khatma_daily_label),
+            getString(R.string.hifz_ayahs_count, HifzDigits.of(portion))
+        ) {})
 
         val card = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
@@ -156,7 +162,7 @@ class KhatmaActivity : BaseActivity() {
         container.addView(row(
             getString(R.string.khatma_reminder),
             if (Prefs.khatmaReminderHour < 0) getString(R.string.khatma_reminder_off)
-            else getString(R.string.khatma_reminder_at, Formats.clockHour(this, Prefs.khatmaReminderHour))
+            else getString(R.string.khatma_reminder_at, HifzDigits.text(Formats.clockHour(this, Prefs.khatmaReminderHour)))
         ) { pickReminderHour() })
 
         container.addView(ghost(getString(R.string.khatma_restart)) {
@@ -206,7 +212,7 @@ class KhatmaActivity : BaseActivity() {
         val options = listOf(-1, 6, 12, 18, 20, 22)
         val labels = options.map {
             if (it < 0) getString(R.string.khatma_reminder_off)
-            else getString(R.string.khatma_reminder_at, Formats.clockHour(this, it))
+            else getString(R.string.khatma_reminder_at, HifzDigits.text(Formats.clockHour(this, it)))
         }.toTypedArray()
         val index = options.indexOf(Prefs.khatmaReminderHour).coerceAtLeast(0)
         androidx.appcompat.app.AlertDialog.Builder(this)

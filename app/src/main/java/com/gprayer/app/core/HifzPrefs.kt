@@ -185,7 +185,7 @@ object HifzPrefs {
         Prefs.init(context)
         val mask = Prefs.cache().getInt(K_DAYS, ALL_DAYS)
         if (mask == 0) return java.time.DayOfWeek.values().toSet()
-        return java.time.DayOfWeek.values().filter { mask and (1 shl it.value) != 0 }.toSet()
+        return java.time.DayOfWeek.values().filter { mask and (1 shl (it.value - 1)) != 0 }.toSet()
     }
 
     fun setPlanDays(context: Context, days: Set<java.time.DayOfWeek>) {
@@ -195,7 +195,7 @@ object HifzPrefs {
             return
         }
         var mask = 0
-        for (day in days) mask = mask or (1 shl day.value)
+        for (day in days) mask = mask or (1 shl (day.value - 1))
         Prefs.cache().edit().putInt(K_DAYS, mask).apply()
     }
 

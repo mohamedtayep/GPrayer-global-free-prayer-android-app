@@ -112,4 +112,7 @@
     <string name="hifz_reminder_channel">تذكير الحفظ</string>
     <string name="hifz_reminder_channel_desc">تنبيه يومي بودر الحفظ على أيام الخطة</string>
     <string name="hifz_reminder_row">تذكير يومي بالورد</string>
+    <string name="hifz_days_count">%1$s أيام في الأسبوع</string>
+    <string name="khatma_remaining_label">فاضل</string>
+    <string name="khatma_daily_label">الورد اليومي</string>
 </resources>
