@@ -377,15 +377,8 @@
 
 
     <string name="rate_title">ایپ کو ریٹنگ دیں</string>
-    <string name="rate_note">آپ کی ریٹنگ آپ کے ڈیوائس پر رہتی ہے — کسی سرور کو کچھ نہیں بھیجا جاتا۔</string>
-    <string name="rate_comment_hint">تبصرہ (اختیاری)</string>
-    <string name="rate_save">ریٹنگ محفوظ کریں</string>
-    <string name="rate_saved">آپ کے ڈیوائس پر محفوظ ہو گئی۔</string>
-    <string name="rate_send_whatsapp">واٹس ایپ پر بھیجیں</string>
-    <string name="rate_whatsapp_body">GPrayer ریٹنگ: 5 میں سے %1$d</string>
-    <string name="rate_share_app">ایپ شیئر کریں</string>
-    <string name="rate_share_body">نماز کے اوقات اور قرآن کے لیے GPrayer آزمائیں: %1$s</string>
-    <string name="index_screen_rate_sub">ستارے اور تبصرہ، آپ کے ڈیوائس پر</string>
+    <string name="rate_note">ریٹنگ اب اسٹور پر ایپ کے صفحے پر دی جاتی ہے۔</string>
+    <string name="index_screen_rate_sub">اسٹور کے صفحے پر ریٹنگ</string>
     <string name="zakat_title">زکوٰۃ کیلکولیٹر</string>
     <string name="zakat_cash">نقدی اور بینک اکاؤنٹس</string>
     <string name="zakat_gold">سونے کی مالیت</string>
@@ -441,8 +434,8 @@
     <string name="after_prayer_chapter">نماز کے بعد کے اذکار</string>
 
     <string name="about_features_title">ایپ کے بارے میں</string>
-    <string name="reader_status">سورۃ %1$s | آیت %2$s</string>
-    <string name="reader_status_page">سورۃ %1$s | صفحہ %2$s</string>
+    <string name="reader_status">%1$s · آیت %2$s</string>
+    <string name="reader_status_page">%1$s · صفحہ %2$s</string>
     <string name="reader_action_mark">نشان لگائیں</string>
     <string name="surah_band">سورۃ %1$s</string>
     <string name="reader_action_copy">نقل کریں</string>
@@ -495,7 +488,6 @@
     <string name="lic_adhan1">اذان 1 — مؤذن عاقب عزیز</string>
     <string name="lic_app_icon">ایپ آئیکن: مہرِ نبوت</string>
     <string name="lic_public_domain">عوامی ملکیت</string>
-    <string name="rate_whatsapp_meta">ورژن: %1$s · ڈیوائس: %2$s · اینڈرائیڈ %3$s</string>
     <string name="mushaf_status_plain">%1$d از %2$d صفحات</string>
     <string name="mushaf_status_retrying">%1$d از %2$d — کوشش %3$d از %4$d</string>
     <string name="mushaf_status_stopped">%1$d از %2$d پر رکا۔ %3$d صفحات باقی — دوبارہ کوشش کے لیے دبائیں؛ یہ پہلے غائب صفحے سے شروع ہو گا۔</string>
@@ -522,8 +514,7 @@
     <string name="radio_roqya_detail">رقیہ اور دعائیں، مسلسل</string>
     <string name="lic_radio">ریڈیو (براہِ راست نشریات)</string>
     <string name="lic_radio_qurango">Qurango اسٹیشنز (رقیہ سمیت)</string>
-    <string name="lic_radio_xecod">OmniRadio / Xecod (رقیہ)</string>
-    <string name="lic_stream">عوامی براہِ راست نشریات، موقع پر سنی جاتی ہیں، دوبارہ تقسیم نہیں کی جاتیں</string>
+    <string name="lic_stream">عوامی نشریات — بغیر اطلاع رک سکتی ہیں</string>
     <string name="back">واپس</string>
     <string name="adhan_current_file">موجودہ اذان: %1$s</string>
     <string name="lic_names">اللہ کے اسماء — جامع ترمذی 3507</string>
@@ -624,4 +615,32 @@
     <string name="reader_action_play">چلائیں</string>
     <string name="rec_playback_failed">پلے بیک ناکام۔</string>
     <string name="sheet_mark_item">%1$s · آیت %2$s</string>
+    <!-- SPEC: settings v19 -->
+    <string name="offsets_title">منٹ کا تعدیل</string>
+    <string name="offsets_none">کوئی تعدیل نہیں</string>
+    <string name="offsets_changed">%1$s نمازوں میں تعدیل</string>
+    <string name="offsets_note">تعدیل حساب شدہ وقت میں شامل ہوتا ہے، ہر نماز کے لیے -10 سے +10 منٹ تک۔</string>
+    <string name="adhan_per_prayer">ہر نماز کے لیے اذان</string>
+    <string name="adhan_per_prayer_default">سب کے لیے یکساں</string>
+    <string name="adhan_per_prayer_use_default">طے شدہ استعمال کریں</string>
+    <string name="adhan_sound_bundled">ڈیفالٹ اذان</string>
+    <string name="dnd_bypass">ڈو ناٹ ڈسٹرب کو نظرانداز کریں</string>
+    <string name="licences_count">%1$s ماخذ</string>
+    <string name="done">ہو گیا</string>
+    <string name="backup_title">بیک اپ</string>
+    <string name="backup_export">فائل برآمد کریں</string>
+    <string name="backup_import">فائل درآمد کریں</string>
+    <string name="adhan_sound_mecca">مکہ کی اذان</string>
+    <string name="lic_adhan_mecca">مکہ کی اذان — Seyfula Islam کی ریکارڈنگ</string>
+    <string name="tafsir_title">%1$s · آیت %2$s</string>
+    <string name="tafsir_tab_tafsir">تفسیر</string>
+    <string name="tafsir_tab_asbab">شانِ نزول</string>
+    <string name="tafsir_empty">اس آیت کے لیے کوئی متن محفوظ نہیں۔</string>
+    <string name="tafsir_credit_tafsir">المیسر · شاہ فہد قرآن کریم پرنٹنگ کمپلیکس</string>
+    <string name="tafsir_credit_asbab">اسباب النزول — الواحدی · عوامی ملکیت (کلاسیکی متن)</string>
+    <string name="lic_tafsir">تفسیر المیسر — شاہ فہد کمپلیکس</string>
+    <string name="lic_asbab">اسباب النزول — الواحدی</string>
+    <string name="lic_quranpedia">Quran Encyclopaedia quranpedia.net سے ڈیٹا — ڈمپ 2026-08-10</string>
+    <string name="tafsir_credit_source_ar">Quran Encyclopaedia سے ڈیٹا — quranpedia.net · 2026-08-10</string>
+    <string name="tafsir_asbab_heading">آیت %1$s کا شانِ نزول</string>
 </resources>

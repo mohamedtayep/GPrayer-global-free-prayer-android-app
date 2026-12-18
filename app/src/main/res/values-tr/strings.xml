@@ -377,15 +377,8 @@
 
 
     <string name="rate_title">Uygulamayı puanla</string>
-    <string name="rate_note">Puanınız cihazınızda kalır — hiçbir sunucuya gönderilmez.</string>
-    <string name="rate_comment_hint">Yorum (isteğe bağlı)</string>
-    <string name="rate_save">Puanı kaydet</string>
-    <string name="rate_saved">Cihazınıza kaydedildi.</string>
-    <string name="rate_send_whatsapp">WhatsApp’ta gönder</string>
-    <string name="rate_whatsapp_body">GPrayer puanı: 5 üzerinden %1$d</string>
-    <string name="rate_share_app">Uygulamayı paylaş</string>
-    <string name="rate_share_body">Vakitler ve Kur’an için GPrayer’ı deneyin: %1$s</string>
-    <string name="index_screen_rate_sub">Yıldızlar ve bir yorum, cihazınızda</string>
+    <string name="rate_note">Puanlama artık mağazadaki uygulama sayfasında yapılıyor.</string>
+    <string name="index_screen_rate_sub">Mağaza sayfasında puanlama</string>
     <string name="zakat_title">Zekât hesaplayıcı</string>
     <string name="zakat_cash">Nakit ve banka hesapları</string>
     <string name="zakat_gold">Altının değeri</string>
@@ -396,7 +389,7 @@
     <string name="zakat_calc">Hesapla</string>
     <string name="zakat_due">Zekât: %1$s</string>
     <string name="zakat_need_price">Nisabı hesaplamak için gram altın fiyatını girin.</string>
-    <string name="zakat_detail">Net: %1$s — nisap (85 g altın): %2$s — oran yüzde 2,5</string>
+    <string name="zakat_detail">Net: %1$s — nisap (85 g altın): %2$s — oran 2,5%%</string>
     <string name="index_screen_zakat">Zekât hesaplayıcı</string>
     <string name="index_screen_zakat_sub">85 g altın nisabı, yüzde 2,5</string>
     <string name="ayah_word">ayet</string>
@@ -441,8 +434,8 @@
     <string name="after_prayer_chapter">Namazdan sonraki zikirler</string>
 
     <string name="about_features_title">Uygulama hakkında</string>
-    <string name="reader_status">%1$s suresi | %2$s. ayet</string>
-    <string name="reader_status_page">%1$s suresi | %2$s. sayfa</string>
+    <string name="reader_status">%1$s · %2$s. ayet</string>
+    <string name="reader_status_page">%1$s · %2$s. sayfa</string>
     <string name="reader_action_mark">İşaretle</string>
     <string name="surah_band">%1$s suresi</string>
     <string name="reader_action_copy">Kopyala</string>
@@ -495,7 +488,6 @@
     <string name="lic_adhan1">Ezan 1 — müezzin Aaqib Azeez</string>
     <string name="lic_app_icon">Uygulama simgesi: Peygamber’in Mührü</string>
     <string name="lic_public_domain">Kamu malı</string>
-    <string name="rate_whatsapp_meta">Sürüm: %1$s · Cihaz: %2$s · Android %3$s</string>
     <string name="mushaf_status_plain">%1$d / %2$d sayfa</string>
     <string name="mushaf_status_retrying">%1$d / %2$d — %4$d denemenin %3$d.</string>
     <string name="mushaf_status_stopped">%1$d / %2$d sayfada durdu. %3$d sayfa kaldı — tekrar denemek için dokunun; ilk eksik sayfadan devam eder.</string>
@@ -522,8 +514,7 @@
     <string name="radio_roqya_detail">Rukye ve dualar, kesintisiz</string>
     <string name="lic_radio">Radyo (canlı yayınlar)</string>
     <string name="lic_radio_qurango">Qurango istasyonları (Rukye dahil)</string>
-    <string name="lic_radio_xecod">OmniRadio / Xecod (Rukye)</string>
-    <string name="lic_stream">Herkese açık canlı yayın; yerinde dinlenir, yeniden dağıtılmaz</string>
+    <string name="lic_stream">Herkese açık yayın — haber verilmeden kesilebilir</string>
     <string name="back">Geri</string>
     <string name="adhan_current_file">Geçerli ezan: %1$s</string>
     <string name="lic_names">Allah’ın isimleri — Câmiu’t-Tirmizî 3507</string>
@@ -574,7 +565,7 @@
     <string name="sheet_tab_listen">Dinle</string>
     <string name="sheet_tab_hifz">Ezberle</string>
     <string name="sheet_tab_khatma">Hatim</string>
-    <string name="sheet_tab_marks">İşaretler</string>
+    <string name="sheet_tab_marks">İzler</string>
     <string name="sheet_settings_reading">Okuma</string>
     <string name="sheet_settings_scroll">Kaydırma</string>
     <string name="sheet_setting_mode">Mod</string>
@@ -624,4 +615,32 @@
     <string name="reader_action_play">Çal</string>
     <string name="rec_playback_failed">Çalma başarısız.</string>
     <string name="sheet_mark_item">%1$s · %2$s. ayet</string>
+    <!-- SPEC: settings v19 -->
+    <string name="offsets_title">Dakika düzeltmeleri</string>
+    <string name="offsets_none">Düzeltme yok</string>
+    <string name="offsets_changed">%1$s vakit ayarlandı</string>
+    <string name="offsets_note">Düzeltme hesaplanan saate eklenir; her vakit için -10 ile +10 dakika arasında.</string>
+    <string name="adhan_per_prayer">Her vakit için ezan</string>
+    <string name="adhan_per_prayer_default">Hepsi için aynı</string>
+    <string name="adhan_per_prayer_use_default">Varsayılanı kullan</string>
+    <string name="adhan_sound_bundled">Varsayılan ezan</string>
+    <string name="dnd_bypass">Rahatsız etmeyi atla</string>
+    <string name="licences_count">%1$s kaynak</string>
+    <string name="done">Tamam</string>
+    <string name="backup_title">Yedekleme</string>
+    <string name="backup_export">Dosya olarak aktar</string>
+    <string name="backup_import">Dosyadan yükle</string>
+    <string name="adhan_sound_mecca">Mekke ezanı</string>
+    <string name="lic_adhan_mecca">Mekke ezanı — Seyfula Islam kaydı</string>
+    <string name="tafsir_title">%1$s · %2$s. ayet</string>
+    <string name="tafsir_tab_tafsir">Tefsir</string>
+    <string name="tafsir_tab_asbab">Nüzul sebebi</string>
+    <string name="tafsir_empty">Bu ayet için metin kayıtlı değil.</string>
+    <string name="tafsir_credit_tafsir">el-Müyesser · Kral Fehd Kur’an-ı Kerim Basım Kompleksi</string>
+    <string name="tafsir_credit_asbab">Esbab-ı Nüzul — el-Vâhidî · kamu malı (klasik metin)</string>
+    <string name="lic_tafsir">el-Müyesser tefsiri — Kral Fehd Kompleksi</string>
+    <string name="lic_asbab">Esbab-ı Nüzul — el-Vâhidî</string>
+    <string name="lic_quranpedia">Quran Encyclopaedia quranpedia.net verileri — 2026-08-10 dökümü</string>
+    <string name="tafsir_credit_source_ar">Quran Encyclopaedia verileri — quranpedia.net · 2026-08-10</string>
+    <string name="tafsir_asbab_heading">%1$s. ayetin nüzul sebebi</string>
 </resources>

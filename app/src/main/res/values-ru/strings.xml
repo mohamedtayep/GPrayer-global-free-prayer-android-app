@@ -11,7 +11,7 @@
 
     <string name="next_prayer">Следующий намаз</string>
     <string name="today_times">Сегодня</string>
-    <string name="city_unknown">Местоположение не задано</string>
+    <string name="city_unknown">Место не задано</string>
     <string name="btn_settings">Настройки</string>
 
     <string name="enter_manually">Ввести местоположение вручную</string>
@@ -377,15 +377,8 @@
 
 
     <string name="rate_title">Оценить приложение</string>
-    <string name="rate_note">Ваша оценка остаётся на устройстве — на сервер ничего не отправляется.</string>
-    <string name="rate_comment_hint">Комментарий (необязательно)</string>
-    <string name="rate_save">Сохранить оценку</string>
-    <string name="rate_saved">Сохранено на вашем устройстве.</string>
-    <string name="rate_send_whatsapp">Отправить в WhatsApp</string>
-    <string name="rate_whatsapp_body">Оценка GPrayer: %1$d из 5</string>
-    <string name="rate_share_app">Поделиться приложением</string>
-    <string name="rate_share_body">Попробуйте GPrayer для времени намаза и Корана: %1$s</string>
-    <string name="index_screen_rate_sub">Звёзды и комментарий, на вашем устройстве</string>
+    <string name="rate_note">Оценка теперь ставится на странице приложения в магазине.</string>
+    <string name="index_screen_rate_sub">Оценка на странице магазина</string>
     <string name="zakat_title">Калькулятор закята</string>
     <string name="zakat_cash">Наличные и банковские счета</string>
     <string name="zakat_gold">Стоимость золота</string>
@@ -441,8 +434,8 @@
     <string name="after_prayer_chapter">Азкары после намаза</string>
 
     <string name="about_features_title">О приложении</string>
-    <string name="reader_status">Сура %1$s | аят %2$s</string>
-    <string name="reader_status_page">Сура %1$s | страница %2$s</string>
+    <string name="reader_status">%1$s · аят %2$s</string>
+    <string name="reader_status_page">%1$s · страница %2$s</string>
     <string name="reader_action_mark">Отметить</string>
     <string name="surah_band">Сура %1$s</string>
     <string name="reader_action_copy">Копировать</string>
@@ -495,7 +488,6 @@
     <string name="lic_adhan1">Азан 1 — муэдзин Аакиб Азиз</string>
     <string name="lic_app_icon">Значок приложения: Печать Пророка</string>
     <string name="lic_public_domain">Общественное достояние</string>
-    <string name="rate_whatsapp_meta">Версия: %1$s · Устройство: %2$s · Android %3$s</string>
     <string name="mushaf_status_plain">%1$d из %2$d страниц</string>
     <string name="mushaf_status_retrying">%1$d из %2$d — попытка %3$d из %4$d</string>
     <string name="mushaf_status_stopped">Остановлено на %1$d из %2$d. Осталось страниц: %3$d — нажмите, чтобы повторить; загрузка начнётся с первой недостающей страницы.</string>
@@ -522,8 +514,7 @@
     <string name="radio_roqya_detail">Рукья и мольбы, без перерыва</string>
     <string name="lic_radio">Радио (прямые эфиры)</string>
     <string name="lic_radio_qurango">Станции Qurango (включая рукью)</string>
-    <string name="lic_radio_xecod">OmniRadio / Xecod (рукья)</string>
-    <string name="lic_stream">Открытый прямой эфир, слушается на месте, не распространяется</string>
+    <string name="lic_stream">Открытый поток — может прерваться без предупреждения</string>
     <string name="back">Назад</string>
     <string name="adhan_current_file">Текущий азан: %1$s</string>
     <string name="lic_names">Имена Аллаха — Джами ат-Тирмизи 3507</string>
@@ -572,7 +563,7 @@
     <string name="sheet_tab_settings">Настройки</string>
     <string name="sheet_tab_tajweed">Таджвид</string>
     <string name="sheet_tab_listen">Слушать</string>
-    <string name="sheet_tab_hifz">Заучивание</string>
+    <string name="sheet_tab_hifz">Учить</string>
     <string name="sheet_tab_khatma">Хатма</string>
     <string name="sheet_tab_marks">Отметки</string>
     <string name="sheet_settings_reading">Чтение</string>
@@ -624,4 +615,32 @@
     <string name="reader_action_play">Включить</string>
     <string name="rec_playback_failed">Воспроизведение не удалось.</string>
     <string name="sheet_mark_item">%1$s · аят %2$s</string>
+    <!-- SPEC: settings v19 -->
+    <string name="offsets_title">Поправки в минутах</string>
+    <string name="offsets_none">Без поправок</string>
+    <string name="offsets_changed">Изменено намазов: %1$s</string>
+    <string name="offsets_note">Поправка прибавляется к расчётному времени: от -10 до +10 минут на каждый намаз.</string>
+    <string name="adhan_per_prayer">Азан для каждого намаза</string>
+    <string name="adhan_per_prayer_default">Одинаково для всех</string>
+    <string name="adhan_per_prayer_use_default">Использовать по умолчанию</string>
+    <string name="adhan_sound_bundled">Азан по умолчанию</string>
+    <string name="dnd_bypass">Обходить режим «Не беспокоить»</string>
+    <string name="licences_count">Источников: %1$s</string>
+    <string name="done">Готово</string>
+    <string name="backup_title">Резервная копия</string>
+    <string name="backup_export">Экспорт в файл</string>
+    <string name="backup_import">Импорт из файла</string>
+    <string name="adhan_sound_mecca">Азан Мекки</string>
+    <string name="lic_adhan_mecca">Азан Мекки — запись Seyfula Islam</string>
+    <string name="tafsir_title">%1$s · аят %2$s</string>
+    <string name="tafsir_tab_tafsir">Тафсир</string>
+    <string name="tafsir_tab_asbab">Обстоятельства</string>
+    <string name="tafsir_empty">Для этого аята текст не сохранён.</string>
+    <string name="tafsir_credit_tafsir">Аль-Муяссар · Комплекс имени короля Фахда по печати Священного Корана</string>
+    <string name="tafsir_credit_asbab">Асбаб ан-нузуль — аль-Вахиди · общественное достояние (классический текст)</string>
+    <string name="lic_tafsir">Тафсир аль-Муяссар — Комплекс короля Фахда</string>
+    <string name="lic_asbab">Асбаб ан-нузуль — аль-Вахиди</string>
+    <string name="lic_quranpedia">Данные из Энциклопедии Корана quranpedia.net — дамп от 2026-08-10</string>
+    <string name="tafsir_credit_source_ar">Данные из Энциклопедии Корана — quranpedia.net · 2026-08-10</string>
+    <string name="tafsir_asbab_heading">Обстоятельства ниспослания аята %1$s</string>
 </resources>

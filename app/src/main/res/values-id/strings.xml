@@ -377,15 +377,8 @@
 
 
     <string name="rate_title">Nilai aplikasi</string>
-    <string name="rate_note">Penilaian Anda tetap di perangkat — tidak ada yang dikirim ke server mana pun.</string>
-    <string name="rate_comment_hint">Komentar (opsional)</string>
-    <string name="rate_save">Simpan penilaian</string>
-    <string name="rate_saved">Tersimpan di perangkat Anda.</string>
-    <string name="rate_send_whatsapp">Kirim lewat WhatsApp</string>
-    <string name="rate_whatsapp_body">Penilaian GPrayer: %1$d dari 5</string>
-    <string name="rate_share_app">Bagikan aplikasi</string>
-    <string name="rate_share_body">Coba GPrayer untuk waktu salat dan Al-Qur’an: %1$s</string>
-    <string name="index_screen_rate_sub">Bintang dan komentar, di perangkat Anda</string>
+    <string name="rate_note">Penilaian kini dilakukan di halaman aplikasi di toko.</string>
+    <string name="index_screen_rate_sub">Penilaian di halaman toko</string>
     <string name="zakat_title">Kalkulator zakat</string>
     <string name="zakat_cash">Uang tunai dan rekening bank</string>
     <string name="zakat_gold">Nilai emas</string>
@@ -441,8 +434,8 @@
     <string name="after_prayer_chapter">Zikir setelah salat</string>
 
     <string name="about_features_title">Tentang aplikasi</string>
-    <string name="reader_status">Surah %1$s | ayat %2$s</string>
-    <string name="reader_status_page">Surah %1$s | halaman %2$s</string>
+    <string name="reader_status">%1$s · ayat %2$s</string>
+    <string name="reader_status_page">%1$s · halaman %2$s</string>
     <string name="reader_action_mark">Tandai</string>
     <string name="surah_band">Surah %1$s</string>
     <string name="reader_action_copy">Salin</string>
@@ -495,7 +488,6 @@
     <string name="lic_adhan1">Azan 1 — muazin Aaqib Azeez</string>
     <string name="lic_app_icon">Ikon aplikasi: Segel Nabi</string>
     <string name="lic_public_domain">Domain publik</string>
-    <string name="rate_whatsapp_meta">Versi: %1$s · Perangkat: %2$s · Android %3$s</string>
     <string name="mushaf_status_plain">%1$d dari %2$d halaman</string>
     <string name="mushaf_status_retrying">%1$d dari %2$d — percobaan %3$d dari %4$d</string>
     <string name="mushaf_status_stopped">Berhenti di %1$d dari %2$d. %3$d halaman tersisa — ketuk untuk mencoba lagi; melanjutkan dari halaman pertama yang hilang.</string>
@@ -522,8 +514,7 @@
     <string name="radio_roqya_detail">Rukyah dan doa, terus-menerus</string>
     <string name="lic_radio">Radio (siaran langsung)</string>
     <string name="lic_radio_qurango">Stasiun Qurango (termasuk Rukyah)</string>
-    <string name="lic_radio_xecod">OmniRadio / Xecod (Rukyah)</string>
-    <string name="lic_stream">Siaran langsung publik, didengarkan di tempat, tidak didistribusikan ulang</string>
+    <string name="lic_stream">Siaran publik — bisa berhenti tanpa pemberitahuan</string>
     <string name="back">Kembali</string>
     <string name="adhan_current_file">Azan saat ini: %1$s</string>
     <string name="lic_names">Nama-nama Allah — Jami’ at-Tirmidzi 3507</string>
@@ -569,9 +560,9 @@
     <string name="share_ayah">Bagikan ayat</string>
 
     <!-- SPEC: reader v19 — the tools sheet and the recitation bar -->
-    <string name="sheet_tab_settings">Pengaturan</string>
+    <string name="sheet_tab_settings">Setelan</string>
     <string name="sheet_tab_tajweed">Tajwid</string>
-    <string name="sheet_tab_listen">Dengarkan</string>
+    <string name="sheet_tab_listen">Dengar</string>
     <string name="sheet_tab_hifz">Hafalkan</string>
     <string name="sheet_tab_khatma">Khatam</string>
     <string name="sheet_tab_marks">Tanda</string>
@@ -624,4 +615,32 @@
     <string name="reader_action_play">Putar</string>
     <string name="rec_playback_failed">Pemutaran gagal.</string>
     <string name="sheet_mark_item">%1$s · ayat %2$s</string>
+    <!-- SPEC: settings v19 -->
+    <string name="offsets_title">Penyesuaian menit</string>
+    <string name="offsets_none">Tanpa penyesuaian</string>
+    <string name="offsets_changed">%1$s salat disesuaikan</string>
+    <string name="offsets_note">Penyesuaian ditambahkan ke waktu hasil hitung, dari -10 sampai +10 menit per salat.</string>
+    <string name="adhan_per_prayer">Azan per salat</string>
+    <string name="adhan_per_prayer_default">Sama untuk semua</string>
+    <string name="adhan_per_prayer_use_default">Pakai bawaan</string>
+    <string name="adhan_sound_bundled">Azan bawaan</string>
+    <string name="dnd_bypass">Lewati Jangan Ganggu</string>
+    <string name="licences_count">%1$s sumber</string>
+    <string name="done">Selesai</string>
+    <string name="backup_title">Cadangan</string>
+    <string name="backup_export">Ekspor berkas</string>
+    <string name="backup_import">Impor berkas</string>
+    <string name="adhan_sound_mecca">Azan Makkah</string>
+    <string name="lic_adhan_mecca">Azan Makkah — rekaman Seyfula Islam</string>
+    <string name="tafsir_title">%1$s · ayat %2$s</string>
+    <string name="tafsir_tab_tafsir">Tafsir</string>
+    <string name="tafsir_tab_asbab">Asbabun nuzul</string>
+    <string name="tafsir_empty">Belum ada teks tersimpan untuk ayat ini.</string>
+    <string name="tafsir_credit_tafsir">Al-Muyassar · Kompleks Percetakan Al-Qur’an Raja Fahd</string>
+    <string name="tafsir_credit_asbab">Asbabun Nuzul — al-Wahidi · domain publik (teks klasik)</string>
+    <string name="lic_tafsir">Tafsir Al-Muyassar — Kompleks Raja Fahd</string>
+    <string name="lic_asbab">Asbabun Nuzul — al-Wahidi</string>
+    <string name="lic_quranpedia">Data dari Quran Encyclopaedia quranpedia.net — dump 2026-08-10</string>
+    <string name="tafsir_credit_source_ar">Data dari Quran Encyclopaedia — quranpedia.net · 2026-08-10</string>
+    <string name="tafsir_asbab_heading">Asbabun nuzul ayat %1$s</string>
 </resources>

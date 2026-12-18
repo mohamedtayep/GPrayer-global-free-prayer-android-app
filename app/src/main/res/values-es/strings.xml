@@ -11,7 +11,7 @@
 
     <string name="next_prayer">Próxima oración</string>
     <string name="today_times">Hoy</string>
-    <string name="city_unknown">Ubicación sin definir</string>
+    <string name="city_unknown">Ubicación sin fijar</string>
     <string name="btn_settings">Ajustes</string>
 
     <string name="enter_manually">Introducir la ubicación manualmente</string>
@@ -377,15 +377,8 @@
 
 
     <string name="rate_title">Valorar la aplicación</string>
-    <string name="rate_note">Su valoración se queda en su dispositivo — no se envía nada a ningún servidor.</string>
-    <string name="rate_comment_hint">Comentario (opcional)</string>
-    <string name="rate_save">Guardar valoración</string>
-    <string name="rate_saved">Guardado en su dispositivo.</string>
-    <string name="rate_send_whatsapp">Enviar por WhatsApp</string>
-    <string name="rate_whatsapp_body">Valoración de GPrayer: %1$d de 5</string>
-    <string name="rate_share_app">Compartir la aplicación</string>
-    <string name="rate_share_body">Pruebe GPrayer para las horas de oración y el Corán: %1$s</string>
-    <string name="index_screen_rate_sub">Estrellas y un comentario, en su dispositivo</string>
+    <string name="rate_note">Ahora se valora en la página de la aplicación en la tienda.</string>
+    <string name="index_screen_rate_sub">Valoración en la página de la tienda</string>
     <string name="zakat_title">Calculadora de zakat</string>
     <string name="zakat_cash">Efectivo y cuentas bancarias</string>
     <string name="zakat_gold">Valor del oro</string>
@@ -441,8 +434,8 @@
     <string name="after_prayer_chapter">Adhkar después de la oración</string>
 
     <string name="about_features_title">Acerca de la aplicación</string>
-    <string name="reader_status">Sura %1$s | aleya %2$s</string>
-    <string name="reader_status_page">Sura %1$s | página %2$s</string>
+    <string name="reader_status">%1$s · aleya %2$s</string>
+    <string name="reader_status_page">%1$s · página %2$s</string>
     <string name="reader_action_mark">Marcar</string>
     <string name="surah_band">Sura %1$s</string>
     <string name="reader_action_copy">Copiar</string>
@@ -495,7 +488,6 @@
     <string name="lic_adhan1">Adhan 1 — almuédano Aaqib Azeez</string>
     <string name="lic_app_icon">Icono de la aplicación: el Sello del Profeta</string>
     <string name="lic_public_domain">Dominio público</string>
-    <string name="rate_whatsapp_meta">Versión: %1$s · Dispositivo: %2$s · Android %3$s</string>
     <string name="mushaf_status_plain">%1$d de %2$d páginas</string>
     <string name="mushaf_status_retrying">%1$d de %2$d — reintento %3$d de %4$d</string>
     <string name="mushaf_status_stopped">Se detuvo en %1$d de %2$d. Quedan %3$d páginas — pulse para reintentar; continúa desde la primera página que falta.</string>
@@ -522,8 +514,7 @@
     <string name="radio_roqya_detail">Ruqya y súplicas, de forma continua</string>
     <string name="lic_radio">Radio (emisiones en directo)</string>
     <string name="lic_radio_qurango">Emisoras Qurango (incluida Ruqya)</string>
-    <string name="lic_radio_xecod">OmniRadio / Xecod (Ruqya)</string>
-    <string name="lic_stream">Emisión pública en directo, escuchada en su sitio, no redistribuida</string>
+    <string name="lic_stream">Emisión pública — puede cortarse sin aviso</string>
     <string name="back">Atrás</string>
     <string name="adhan_current_file">Adhan actual: %1$s</string>
     <string name="lic_names">Los nombres de Allah — Jami at-Tirmidhi 3507</string>
@@ -572,7 +563,7 @@
     <string name="sheet_tab_settings">Ajustes</string>
     <string name="sheet_tab_tajweed">Taywid</string>
     <string name="sheet_tab_listen">Escuchar</string>
-    <string name="sheet_tab_hifz">Memorizar</string>
+    <string name="sheet_tab_hifz">Hifz</string>
     <string name="sheet_tab_khatma">Jatma</string>
     <string name="sheet_tab_marks">Marcas</string>
     <string name="sheet_settings_reading">Lectura</string>
@@ -624,4 +615,32 @@
     <string name="reader_action_play">Reproducir</string>
     <string name="rec_playback_failed">Falló la reproducción.</string>
     <string name="sheet_mark_item">%1$s · aleya %2$s</string>
+    <!-- SPEC: settings v19 -->
+    <string name="offsets_title">Ajustes en minutos</string>
+    <string name="offsets_none">Sin ajustes</string>
+    <string name="offsets_changed">%1$s oraciones ajustadas</string>
+    <string name="offsets_note">El ajuste se suma a la hora calculada, de -10 a +10 minutos por oración.</string>
+    <string name="adhan_per_prayer">Adhan por oración</string>
+    <string name="adhan_per_prayer_default">Igual para todas</string>
+    <string name="adhan_per_prayer_use_default">Usar el predeterminado</string>
+    <string name="adhan_sound_bundled">Adhan por defecto</string>
+    <string name="dnd_bypass">Saltar No molestar</string>
+    <string name="licences_count">%1$s fuentes</string>
+    <string name="done">Hecho</string>
+    <string name="backup_title">Copia de seguridad</string>
+    <string name="backup_export">Exportar un archivo</string>
+    <string name="backup_import">Importar un archivo</string>
+    <string name="adhan_sound_mecca">Adhan de La Meca</string>
+    <string name="lic_adhan_mecca">Adhan de La Meca — grabación de Seyfula Islam</string>
+    <string name="tafsir_title">%1$s · aleya %2$s</string>
+    <string name="tafsir_tab_tafsir">Tafsir</string>
+    <string name="tafsir_tab_asbab">Circunstancias</string>
+    <string name="tafsir_empty">No hay texto guardado para esta aleya.</string>
+    <string name="tafsir_credit_tafsir">Al-Muyassar · Complejo del rey Fahd para la impresión del Sagrado Corán</string>
+    <string name="tafsir_credit_asbab">Asbab al-Nuzul — al-Wahidi · dominio público (texto clásico)</string>
+    <string name="lic_tafsir">Tafsir Al-Muyassar — Complejo del rey Fahd</string>
+    <string name="lic_asbab">Asbab al-Nuzul — al-Wahidi</string>
+    <string name="lic_quranpedia">Datos de la Enciclopedia del Corán quranpedia.net — volcado de 2026-08-10</string>
+    <string name="tafsir_credit_source_ar">Datos de la Enciclopedia del Corán — quranpedia.net · 2026-08-10</string>
+    <string name="tafsir_asbab_heading">Ocasión de la aleya %1$s</string>
 </resources>
