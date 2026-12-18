@@ -656,4 +656,8 @@
     <string name="listen_downloading">Downloading…</string>
     <string name="listen_download_done">Download finished</string>
     <string name="listen_download_failed">Download failed — try again</string>
+    <string name="highlat_title">High-latitude rule</string>
+    <string name="highlat_note">Fajr and Isha follow the high-latitude rule: %1$s</string>
+    <string name="time_unavailable">—</string>
+    <string name="highlat_missing">The sun neither sets nor rises here today: the times cannot be computed.</string>
 </resources>

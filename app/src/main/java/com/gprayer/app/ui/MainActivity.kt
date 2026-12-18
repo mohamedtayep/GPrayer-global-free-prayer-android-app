@@ -174,7 +174,9 @@ class MainActivity : BaseActivity() {
             val time = row.findViewById<TextView>(R.id.rowTime)
             val dot = row.findViewById<View>(R.id.rowDot)
 
-            time.text = Formats.time(today.at(prayer), this)
+            // A polar day has no such time at all: the row says so instead of crashing.
+            val at = today.atOrNull(prayer)
+            time.text = if (at != null) Formats.time(at, this) else getString(R.string.time_unavailable)
             row.setBackgroundResource(if (isCurrent) R.drawable.row_current_bg else android.R.color.transparent)
             when {
                 isCurrent -> {
@@ -224,6 +226,7 @@ class MainActivity : BaseActivity() {
      * and one tap opens the readiness screen. It stays until the checks pass.
      */
     private fun wireReadinessBar() {
+        paintHighLatNote()
         val bar = findViewById<View>(R.id.readinessBar) ?: return
         bar.visibility = if (com.gprayer.app.core.Readiness.allOk(this)) View.GONE else View.VISIBLE
         bar.setOnClickListener { startActivity(Intent(this, AdhanReadinessActivity::class.java)) }
@@ -262,6 +265,28 @@ class MainActivity : BaseActivity() {
         val results = FloatArray(1)
         android.location.Location.distanceBetween(lat, lon, Prefs.lat, Prefs.lon, results)
         return results[0].toDouble()
+    }
+
+    /**
+     * SPEC: above 48° the sun may never reach the twilight angle, so the rule decides Fajr
+     * and Isha. The screen says which rule is in force instead of quietly differing.
+     */
+    private fun paintHighLatNote() {
+        val note = findViewById<TextView>(R.id.highLatNote) ?: return
+        val latitude = kotlin.math.abs(Prefs.lat)
+        if (latitude < 48.0) {
+            note.visibility = View.GONE
+            return
+        }
+        val today = com.gprayer.app.core.TimesRepository.day(java.time.LocalDate.now())
+        note.text = if (today.missing.isNotEmpty()) {
+            getString(R.string.highlat_missing)
+        } else {
+            getString(R.string.highlat_note, getString(Prefs.highLat.labelRes))
+        }
+        note.setTextColor(Palette.of(this).muted)
+        Fonts.body(note, this)
+        note.visibility = View.VISIBLE
     }
 
     private fun applyAutoCity(lat: Double, lon: Double, moved: Double) {

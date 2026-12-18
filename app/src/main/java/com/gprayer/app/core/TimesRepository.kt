@@ -10,6 +10,7 @@ import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
 import java.time.ZonedDateTime
+import java.time.chrono.HijrahDate
 import java.util.Date
 import java.util.TimeZone
 
@@ -125,6 +126,15 @@ object TimesRepository {
                     map[prayer] = toZoned(at, zone)
                 }
             }
+            // SPEC: Umm al-Qura's own seasonal rule — during Ramadan the calendar puts isha
+            // 120 minutes after maghrib instead of 90. The month comes from the Umm al-Qura
+            // Hijri calendar itself, not from an estimate. Only the Umm al-Qura method.
+            if (params().method == com.batoulapps.adhan.CalculationMethod.UMM_AL_QURA &&
+                isRamadan(date)
+            ) {
+                val maghrib = map[Prayer.MAGHRIB]
+                if (maghrib != null) map[Prayer.ISHA] = maghrib.plusMinutes(120)
+            }
             // The user's manual ± minutes are applied after calculation, so the
             // calculation settings and the correction stay independent.
             for (prayer in Prayer.all) {
@@ -136,6 +146,13 @@ object TimesRepository {
         } finally {
             TimeZone.setDefault(old)
         }
+    }
+
+    /** Month 9 of the Umm al-Qura Hijri calendar. */
+    fun isRamadan(date: LocalDate): Boolean = try {
+        HijrahDate.from(date).get(java.time.temporal.ChronoField.MONTH_OF_YEAR) == 9
+    } catch (e: RuntimeException) {
+        false
     }
 
     private fun toZoned(date: Date, zone: ZoneId): ZonedDateTime =

@@ -4,87 +4,172 @@ import android.content.Context
 import java.util.Locale
 
 /**
- * Offline reverse geocoding: the nearest city from a bundled GeoNames list
- * (all Egyptian towns plus world cities over 100k). No network, no Play Services.
+ * Offline reverse geocoding and search over the bundled place table (`cities.xz`).
+ *
+ * SPEC: the table is tab-separated and has five mandatory fields plus one optional:
+ *   lat \t lon \t arabic \t latin \t countryCode \t [governorate]
+ * Both the five-column and the six-column file must load; a missing governorate is "".
+ * Everything here runs on the device: no network, no Play Services.
  */
 object CityLookup {
 
-    private class City(val lat: Double, val lon: Double, val ar: String, val en: String, val cc: String)
+    private class City(
+        val lat: Double,
+        val lon: Double,
+        val ar: String,
+        val en: String,
+        val cc: String,
+        val gov: String
+    )
 
     private var cities: List<City>? = null
 
+    /** Lower-cased search key per city, built once so a search never re-lowercases the table. */
+    private var keys: List<String>? = null
+
+    @Synchronized
     private fun load(context: Context): List<City> {
         cities?.let { return it }
-        val out = ArrayList<City>(6600)
+        val out = ArrayList<City>(48_000)
         for (line in Assets.unxz(context, "cities.xz").lineSequence()) {
-            if (line.startsWith("#")) continue
+            if (line.startsWith("#") || line.isBlank()) continue
             val f = line.split('\t')
             if (f.size < 5) continue
             val lat = f[0].toDoubleOrNull() ?: continue
             val lon = f[1].toDoubleOrNull() ?: continue
-            out.add(City(lat, lon, f[2], f[3], f.getOrNull(4)?.trim()?.uppercase(Locale.ROOT) ?: ""))
+            out.add(
+                City(
+                    lat = lat,
+                    lon = lon,
+                    ar = f[2].trim(),
+                    en = f[3].trim(),
+                    cc = f[4].trim().uppercase(Locale.ROOT),
+                    // SPEC: the governorate column is optional — the five-column table still works.
+                    gov = f.getOrNull(5)?.trim().orEmpty()
+                )
+            )
         }
         cities = out
+        keys = null
         return out
     }
 
-    /** One hit from the offline list: what to show, and where it is. */
-    data class Hit(val name: String, val latin: String, val lat: Double, val lon: Double, val country: String = "")
+    @Synchronized
+    private fun keys(context: Context): List<String> {
+        keys?.let { return it }
+        val list = load(context)
+        val k = ArrayList<String>(list.size)
+        for (c in list) k.add((c.ar + "\u0000" + c.en + "\u0000" + c.gov).lowercase(Locale.ROOT))
+        keys = k
+        return k
+    }
 
-    /** Free-text search over the same list: Arabic or English, offline. */
+    fun count(context: Context): Int = load(context).size
+
+    /** One hit from the offline list: what to show, where it is, and which governorate. */
+    data class Hit(
+        val name: String,
+        val latin: String,
+        val lat: Double,
+        val lon: Double,
+        val country: String = "",
+        val gov: String = "",
+        val distanceKm: Double = -1.0
+    ) {
+        /** "المنصورة · الدقهلية" — the governorate disambiguates same-named villages. */
+        val label: String get() = if (gov.isBlank()) name else "$name · $gov"
+    }
+
+    /** Free-text search over the table: Arabic or Latin name, governorate, or country. */
     fun search(context: Context, query: String, limit: Int = 25): List<Hit> {
         val q = query.trim().lowercase(Locale.ROOT)
         if (q.length < 2) return emptyList()
-        val out = ArrayList<Hit>()
-        for (c in load(context)) {
-            if (c.ar.contains(q) || c.en.lowercase(Locale.ROOT).contains(q)) {
-                out.add(Hit(c.ar.ifBlank { c.en }, c.en, c.lat, c.lon, c.cc))
+        val list = load(context)
+        val k = keys(context)
+        val out = ArrayList<Hit>(limit)
+        for (i in list.indices) {
+            if (k[i].contains(q)) {
+                val c = list[i]
+                out.add(Hit(c.ar.ifBlank { c.en }, c.en, c.lat, c.lon, c.cc, c.gov))
                 if (out.size >= limit) break
             }
         }
         return out
     }
 
-    /** The country of the nearest city to a point, which is how the method follows the place. */
-    fun countryAt(context: Context, lat: Double, lon: Double): String? {
-        val list = load(context)
-        if (list.isEmpty()) return null
-        var best: City? = null
-        var bestD = Double.MAX_VALUE
-        for (c in list) {
-            val dLat = Math.toRadians(c.lat - lat)
-            val dLon = Math.toRadians(c.lon - lon)
-            val mLat = Math.toRadians((c.lat + lat) / 2.0)
-            val x = dLon * Math.cos(mLat)
-            val d = dLat * dLat + x * x
-            if (d < bestD) {
-                bestD = d
-                best = c
+    /** Every place in one country, so a country query always has something to pick from. */
+    fun citiesInCountry(context: Context, country: String, limit: Int = 40): List<Hit> {
+        val cc = country.trim().uppercase(Locale.ROOT)
+        if (cc.length != 2) return emptyList()
+        val out = ArrayList<Hit>()
+        for (c in load(context)) {
+            if (c.cc == cc) {
+                out.add(Hit(c.ar.ifBlank { c.en }, c.en, c.lat, c.lon, c.cc, c.gov))
+                if (out.size >= limit) break
             }
         }
-        return best?.cc?.takeIf { it.isNotBlank() }
+        return out
     }
 
-    fun nearest(context: Context, lat: Double, lon: Double): String? {
+    /**
+     * SPEC: a country with no pick yet gets a default — the place nearest the country's own
+     * centroid, so the screen is never empty and the user is never left standing.
+     */
+    fun countryDefault(context: Context, country: String): Hit? {
+        val cc = country.trim().uppercase(Locale.ROOT)
+        val list = load(context).filter { it.cc == cc }
+        if (list.isEmpty()) return null
+        val lat = list.sumOf { it.lat } / list.size
+        val lon = list.sumOf { it.lon } / list.size
+        return nearestHit(context, lat, lon, cc)
+    }
+
+    /** The country of the nearest city to a point, which is how the method follows the place. */
+    fun countryAt(context: Context, lat: Double, lon: Double): String? =
+        nearestHit(context, lat, lon)?.country?.takeIf { it.isNotBlank() }
+
+    /**
+     * SPEC: there is no "no results" state — any point on earth resolves to its nearest place,
+     * however far that is. [Hit.distanceKm] lets the screen say how far when it matters.
+     */
+    fun nearestHit(context: Context, lat: Double, lon: Double, onlyCountry: String? = null): Hit? {
         val list = load(context)
         if (list.isEmpty()) return null
         var best: City? = null
         var bestD = Double.MAX_VALUE
         for (c in list) {
-            val dLat = Math.toRadians(c.lat - lat)
-            val dLon = Math.toRadians(c.lon - lon)
-            val mLat = Math.toRadians((c.lat + lat) / 2.0)
-            val x = dLon * Math.cos(mLat)
-            val d = dLat * dLat + x * x
+            if (onlyCountry != null && c.cc != onlyCountry) continue
+            val d = haversineSq(c.lat, c.lon, lat, lon)
             if (d < bestD) {
                 bestD = d
                 best = c
             }
         }
         val city = best ?: return null
-        // Further than ~90 km: better to keep the previous name than to name a far city.
-        if (Math.sqrt(bestD) * 6371.0 > 90.0) return null
+        return Hit(
+            name = city.ar.ifBlank { city.en },
+            latin = city.en,
+            lat = city.lat,
+            lon = city.lon,
+            country = city.cc,
+            gov = city.gov,
+            distanceKm = Math.sqrt(bestD) * 6371.0
+        )
+    }
+
+    /** The nearest place's display name, or null only when the table itself is empty. */
+    fun nearest(context: Context, lat: Double, lon: Double): String? {
+        val hit = nearestHit(context, lat, lon) ?: return null
         val arabic = Locale.getDefault().language == "ar"
-        return if (arabic) city.ar.ifBlank { city.en } else city.en
+        return if (arabic) hit.name else hit.latin.ifBlank { hit.name }
+    }
+
+    /** Squared great-circle distance in radians — comparing squares avoids 44k sqrt calls. */
+    private fun haversineSq(lat1: Double, lon1: Double, lat2: Double, lon2: Double): Double {
+        val dLat = Math.toRadians(lat1 - lat2)
+        val dLon = Math.toRadians(lon1 - lon2)
+        val mLat = Math.toRadians((lat1 + lat2) / 2.0)
+        val x = dLon * Math.cos(mLat)
+        return dLat * dLat + x * x
     }
 }

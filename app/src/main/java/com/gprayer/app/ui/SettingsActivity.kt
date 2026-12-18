@@ -117,6 +117,17 @@ class SettingsActivity : BaseActivity() {
             }
         }
         valueRow(R.string.offsets_title, offsetsLabel()) { editOffsets() }
+        valueRow(R.string.highlat_title, getString(Prefs.highLat.labelRes)) {
+            choose(
+                getString(R.string.highlat_title),
+                HighLat.values().map { it to getString(it.labelRes) },
+                Prefs.highLat
+            ) { picked ->
+                Prefs.highLat = picked
+                refreshEverything()
+                build()
+            }
+        }
         valueRow(R.string.madhab_title, getString(Prefs.madhab.labelRes)) {
             choose(getString(R.string.madhab_title), AsrMadhab.values().map { it to getString(it.labelRes) }, Prefs.madhab) {
                 Prefs.madhab = it

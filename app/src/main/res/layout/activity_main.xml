@@ -202,6 +202,18 @@
             android:contentDescription="@string/update_close" />
     </LinearLayout>
 
+    <!-- SPEC: high latitudes — says so plainly when the rule decides Fajr and Isha. -->
+    <TextView
+        android:id="@+id/highLatNote"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:paddingStart="18dp"
+        android:paddingEnd="18dp"
+        android:paddingTop="6dp"
+        android:textSize="12sp"
+        android:textColor="?attr/mwTextMuted"
+        android:visibility="gone" />
+
     <!-- SPEC: day 2 — stays visible while any of the four adhan checks is missing. -->
     <LinearLayout
         android:id="@+id/readinessBar"

@@ -123,7 +123,7 @@ enum class HighLat(val key: String, @StringRes val labelRes: Int) {
     }
 
     companion object {
-        fun fromKey(key: String?): HighLat = values().firstOrNull { it.key == key } ?: MIDDLE
+        fun fromKey(key: String?): HighLat = values().firstOrNull { it.key == key } ?: ANGLE
     }
 }
 

@@ -78,7 +78,7 @@ class PrayerYearTest {
             val old = TimeZone.getDefault()
             val file = File(outDir, "${city.name}.csv")
             file.printWriter().use { out ->
-                out.println("date,prayer,app_time")
+                out.println("date,prayer,app_time,rule")
                 try {
                     TimeZone.setDefault(TimeZone.getTimeZone(zone))
                     val coordinates = Coordinates(city.lat, city.lon)
@@ -98,7 +98,7 @@ class PrayerYearTest {
                             // A polar day has no such time at all: the CSV says so instead of
                             // inventing a value, which is what the app must also do on screen.
                             val local = at?.toInstant()?.atZone(zone)
-                            out.println("$date,$name,${local?.format(formatter) ?: "unavailable"}")
+                            out.println("$date,$name,${local?.format(formatter) ?: "unavailable"},${city.highLat}")
                             totalRows++
                         }
                     }

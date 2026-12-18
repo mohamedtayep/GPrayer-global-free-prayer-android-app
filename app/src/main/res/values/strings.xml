@@ -683,4 +683,8 @@
     <string name="listen_downloading">بيتنزّل…</string>
     <string name="listen_download_done">خلص التنزيل</string>
     <string name="listen_download_failed">التنزيل فشل — جرّب تاني</string>
+    <string name="highlat_title">قاعدة خطوط العرض العالية</string>
+    <string name="highlat_note">الفجر والعشاء محسوبين بقاعدة خطوط العرض العالية: %1$s</string>
+    <string name="time_unavailable">—</string>
+    <string name="highlat_missing">الشمس لا تغيب أو لا تطلع في المدينة دي النهاردة — المواقيت مش قابلة للحساب.</string>
 </resources>
