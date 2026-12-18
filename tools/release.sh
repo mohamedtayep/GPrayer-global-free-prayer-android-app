@@ -68,6 +68,24 @@ if [ -z "${GITHUB_TOKEN:-}" ]; then
   exit 0
 fi
 
+REMOTE="https://x-access-token:${GITHUB_TOKEN}@github.com/mohamedtayep/GPrayer-global-free-prayer-android-app.git"
 # The token goes on the command line of one push and nowhere else.
-git push "https://x-access-token:${GITHUB_TOKEN}@github.com/mohamedtayep/GPrayer-free-prayer-android-app.git" "$BRANCH"
+git push "$REMOTE" "$BRANCH"
 echo "pushed ${VERSION} (vc${CODE}) to ${BRANCH}"
+
+# The app reads version.json from main (UpdateChecker), so the update prompt only appears once
+# that file is on main. Committing to main is the user's call, never a side effect of a build:
+# it happens only when ALLOW_MAIN_PUSH=1 is set for this run.
+if [ "${ALLOW_MAIN_PUSH:-0}" != "1" ]; then
+  echo "version.json is committed on ${BRANCH} only; the update prompt needs it on main (ALLOW_MAIN_PUSH=1)" >&2
+  exit 0
+fi
+
+TMP="$(mktemp -d)"
+git worktree add --detach "$TMP/main" origin/main >/dev/null
+cp version.json "$TMP/main/version.json"
+git -C "$TMP/main" -c user.name="GPrayer Build" -c user.email="build@gprayer.local" \
+  commit -q -am "version.json: ${VERSION} (vc${CODE})"
+git -C "$TMP/main" push "$REMOTE" HEAD:main
+git worktree remove --force "$TMP/main"
+echo "version.json for ${VERSION} is on main"
