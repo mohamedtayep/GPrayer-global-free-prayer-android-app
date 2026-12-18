@@ -173,6 +173,30 @@ class WrittenPageView @JvmOverloads constructor(
     }
 
     /** The largest size at which this page's own verses still fill, and not overflow, the sheet. */
+    /**
+     * SPEC: the fit is measured once per page and box. Fourteen layouts to find the size is
+     * fine the first time a page is seen and wasteful on every turn back to it.
+     */
+    private object FitCache {
+        private const val MAX = 8
+        private val entries = LinkedHashMap<String, Float>(16, 0.75f, true)
+
+        fun key(page: Int, width: Int, height: Int, scale: Float, font: String): String =
+            "$page|$width|$height|$scale|$font"
+
+        @Synchronized
+        fun get(key: String): Float? = entries[key]
+
+        @Synchronized
+        fun put(key: String, value: Float) {
+            entries[key] = value
+            while (entries.size > MAX) {
+                val oldest = entries.keys.firstOrNull() ?: break
+                entries.remove(oldest)
+            }
+        }
+    }
+
     private fun fit() {
         val text = content ?: return
         val width = body.width - body.paddingLeft - body.paddingRight
@@ -181,6 +205,12 @@ class WrittenPageView @JvmOverloads constructor(
         if (width == lastFitWidth && height == lastFitHeight) return
         lastFitWidth = width
         lastFitHeight = height
+        val cacheKey = FitCache.key(page, width, height, Prefs.quranTextScale, Prefs.quranFontFamily)
+        val known = FitCache.get(cacheKey)
+        if (known != null) {
+            applyFit(known)
+            return
+        }
         val paint = TextPaint(body.paint)
         val scaled = resources.displayMetrics.scaledDensity
         var low = 7f
@@ -196,6 +226,18 @@ class WrittenPageView @JvmOverloads constructor(
                 high = mid
             }
         }
+        FitCache.put(cacheKey, best)
+        applyFit(best)
+    }
+
+    /** Puts a known size on the page: the same steps the search ends with, without the search. */
+    private fun applyFit(best: Float) {
+        val text = content ?: return
+        val width = body.width - body.paddingLeft - body.paddingRight
+        val height = body.height - body.paddingTop - body.paddingBottom
+        if (width <= 0 || height <= 0) return
+        val paint = TextPaint(body.paint)
+        val scaled = resources.displayMetrics.scaledDensity
         // SPEC: reader v19 — the page fills by default; the sheet's size control scales it.
         val scale = Prefs.quranTextScale
         paint.textSize = best * scale * scaled
@@ -254,7 +296,7 @@ class WrittenPageView @JvmOverloads constructor(
                     // consistent, the numbering at 7 and the verse still tappable, with no copy
                     // of it left in the text below.
                     if (s == 1) {
-                        out.setSpan(VerseSpan(1, 1), start, out.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+                        out.setSpan(VerseSpan(1, 1, ink, { s, a -> onAyahClick?.invoke(s, a) }), start, out.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
                         if (from < 2) from = 2
                     }
                     out.append("\n")
@@ -275,9 +317,9 @@ class WrittenPageView @JvmOverloads constructor(
                 if (TafsirPack.hasAsbab(context, s, n)) {
                     val diamondStart = out.length
                     out.append("\u2009")
-                    out.setSpan(DiamondSpan(), diamondStart, out.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+                    out.setSpan(DiamondSpan(resources.displayMetrics.density, gold), diamondStart, out.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
                 }
-                out.setSpan(VerseSpan(s, n), verseStart, out.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+                out.setSpan(VerseSpan(s, n, ink, { vs, va -> onAyahClick?.invoke(vs, va) }), verseStart, out.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
                 // SPEC: tajweed — the colour goes on the documented focus range only, over the
                 // verse's own text. It is added after the verse span because that span paints
                 // the verse in the page's ink and would otherwise cover the rule colour.
@@ -351,9 +393,15 @@ class WrittenPageView @JvmOverloads constructor(
     }
 
     /** SPEC: the ayah marker — a small diamond after the number, only where a sabab exists. */
-    private inner class DiamondSpan : ReplacementSpan() {
+    /**
+     * SPEC: the marks on the page are plain classes, not inner ones. An inner span holds the
+     * view and through it the activity, so a cached page kept a closed screen alive, and a tap
+     * on a verse after that screen closed ran a callback into a dead view.
+     */
+    private class DiamondSpan(private val density: Float, private val gold: Int) : ReplacementSpan() {
         private val path = android.graphics.Path()
         private val paint = Paint(Paint.ANTI_ALIAS_FLAG)
+        private fun dp(value: Float): Int = (value * density).toInt()
 
         override fun getSize(
             paint: Paint,
@@ -390,10 +438,11 @@ class WrittenPageView @JvmOverloads constructor(
     }
 
     /** The framed strip the printed page puts its surah name in, drawn behind that line. */
-    private inner class BandSpan : LineBackgroundSpan {
+    private class BandSpan(private val density: Float, private val gold: Int) : LineBackgroundSpan {
+        private fun dp(value: Float): Int = (value * density).toInt()
         private val stroke = Paint(Paint.ANTI_ALIAS_FLAG).apply {
             style = Paint.Style.STROKE
-            strokeWidth = dp(1f).toFloat()
+            strokeWidth = density
         }
         private val fill = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.FILL }
 
@@ -422,9 +471,14 @@ class WrittenPageView @JvmOverloads constructor(
         }
     }
 
-    private inner class VerseSpan(val surah: Int, val ayah: Int) : ClickableSpan() {
+    private class VerseSpan(
+        val surah: Int,
+        val ayah: Int,
+        private val ink: Int,
+        private val onTap: (Int, Int) -> Unit
+    ) : ClickableSpan() {
         override fun onClick(widget: View) {
-            onAyahClick?.invoke(surah, ayah)
+            onTap(surah, ayah)
         }
 
         override fun updateDrawState(ds: TextPaint) {
