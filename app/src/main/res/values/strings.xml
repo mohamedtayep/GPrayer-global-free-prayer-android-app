@@ -802,4 +802,5 @@
     <string name="space_pack_update">ملف التحديث المحمّل</string>
     <string name="space_pack_backup">النسخ الاحتياطية</string>
     <string name="space_pack_cache">ملفات مؤقتة</string>
+    <string name="space_pack_cache_named">ملفات مؤقتة: %1$s</string>
 </resources>

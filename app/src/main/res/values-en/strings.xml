@@ -689,4 +689,5 @@
     <string name="space_pack_update">Downloaded update file</string>
     <string name="space_pack_backup">Backups</string>
     <string name="space_pack_cache">Temporary files</string>
+    <string name="space_pack_cache_named">Temporary files: %1$s</string>
 </resources>

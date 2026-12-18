@@ -121,22 +121,28 @@ object Storage {
             )
         }
 
-        // The share card cache is rebuilt on demand, so it is shown and removable too.
-        val cache = File(context.cacheDir, "shared")
-        if (cache.isDirectory) {
-            val measured = measure(cache)
-            if (measured.second > 0) {
-                out.add(
-                    Pack(
-                        key = "cache/shared",
-                        title = context.getString(R.string.space_pack_cache),
-                        bytes = measured.first,
-                        files = measured.second,
-                        roots = listOf(cache),
-                        deletable = true
-                    )
-                )
+        // Cache entries are downloaded or rebuilt on demand, so they are shown and removable:
+        // the tajweed pack and the share card images live here, not under filesDir.
+        for (entry in context.cacheDir.listFiles().orEmpty().sortedBy { it.name }) {
+            val measured = measure(entry)
+            if (measured.second == 0) continue
+            // A few bytes of bookkeeping are not a pack; the list is about what weighs.
+            if (measured.first < 64L * 1024L) continue
+            val title = when {
+                entry.name.startsWith("tajweed") -> context.getString(R.string.space_pack_tajweed)
+                entry.name == "shared" -> context.getString(R.string.space_pack_cache)
+                else -> context.getString(R.string.space_pack_cache_named, entry.name)
             }
+            out.add(
+                Pack(
+                    key = "cache/" + entry.name,
+                    title = title,
+                    bytes = measured.first,
+                    files = measured.second,
+                    roots = listOf(entry),
+                    deletable = true
+                )
+            )
         }
         return out.sortedByDescending { it.bytes }
     }
