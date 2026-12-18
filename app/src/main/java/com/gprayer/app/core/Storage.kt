@@ -147,6 +147,57 @@ object Storage {
         return out.sortedByDescending { it.bytes }
     }
 
+    /**
+     * SPEC: space and downloads — the content that ships inside the APK, listed with its own
+     * size so the screen is one list of packs rather than two ideas. These are never
+     * downloaded and never deleted; the note under them says so.
+     */
+    fun bundled(context: Context): List<Pack> {
+        val known = listOf(
+            "content/quran_uthmani.json.gz" to R.string.space_pack_quran_text,
+            "content/mushaf_pages.json.gz" to R.string.space_pack_mushaf,
+            "content/tafsir_muyassar.json.xz" to R.string.space_pack_tafsir,
+            "content/asbab_wahidi.json.xz" to R.string.space_pack_asbab,
+            "content/translation_en.xz" to R.string.space_pack_translation
+        )
+        val out = ArrayList<Pack>()
+        for ((path, res) in known) {
+            val size = assetSize(context, path)
+            if (size <= 0L) continue
+            out.add(
+                Pack(
+                    key = "asset/" + path,
+                    title = context.getString(res),
+                    bytes = size,
+                    files = 1,
+                    roots = emptyList(),
+                    deletable = false
+                )
+            )
+        }
+        return out.sortedByDescending { it.bytes }
+    }
+
+    /** Asset sizes are compressed in the APK, so the length is counted from the stream. */
+    private fun assetSize(context: Context, path: String): Long = try {
+        context.assets.openFd(path).use { it.length }
+    } catch (e: Exception) {
+        try {
+            context.assets.open(path).use { input ->
+                val buffer = ByteArray(64 * 1024)
+                var total = 0L
+                while (true) {
+                    val read = input.read(buffer)
+                    if (read <= 0) break
+                    total += read
+                }
+                total
+            }
+        } catch (e2: Exception) {
+            0L
+        }
+    }
+
     /** The APK itself: the bundled text, translations and fonts all live in here. */
     fun appBytes(context: Context): Long = try {
         File(context.applicationInfo.sourceDir).length()

@@ -795,7 +795,9 @@
     <string name="space_unit_kb">ك.ب</string>
     <string name="space_pack_tajweed">حزمة التجويد</string>
     <string name="space_pack_mushaf">صور صفحات المصحف</string>
-    <string name="space_pack_tafsir">التفسير</string>
+    <string name="space_pack_tafsir">التفسير الميسر</string>
+    <string name="space_pack_asbab">أسباب النزول</string>
+    <string name="space_pack_quran_text">نص المصحف العثماني</string>
     <string name="space_pack_translation">الترجمات</string>
     <string name="space_pack_hadith">الأحاديث</string>
     <string name="space_pack_audio">الصوتيات</string>

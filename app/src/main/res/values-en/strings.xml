@@ -682,7 +682,9 @@
     <string name="space_unit_kb">KB</string>
     <string name="space_pack_tajweed">Tajweed pack</string>
     <string name="space_pack_mushaf">Mushaf page images</string>
-    <string name="space_pack_tafsir">Commentary</string>
+    <string name="space_pack_tafsir">The Muyassar commentary</string>
+    <string name="space_pack_asbab">Occasions of revelation</string>
+    <string name="space_pack_quran_text">Uthmani Quran text</string>
     <string name="space_pack_translation">Translations</string>
     <string name="space_pack_hadith">Hadith</string>
     <string name="space_pack_audio">Audio</string>

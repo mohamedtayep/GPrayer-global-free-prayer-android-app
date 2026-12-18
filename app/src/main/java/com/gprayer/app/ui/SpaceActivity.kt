@@ -61,6 +61,7 @@ class SpaceActivity : BaseActivity() {
         }
 
         section(getString(R.string.space_section_inside))
+        for (pack in Storage.bundled(this)) infoRow(pack.title, Storage.sizeText(this, pack.bytes))
         infoRow(getString(R.string.space_app_row), Storage.sizeText(this, appBytes))
         infoRow(getString(R.string.space_free_row), Storage.sizeText(this, Storage.freeBytes(this)))
         note(getString(R.string.space_inside_note))
