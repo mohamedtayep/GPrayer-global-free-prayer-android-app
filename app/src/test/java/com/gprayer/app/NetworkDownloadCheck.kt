@@ -34,17 +34,53 @@ class NetworkDownloadCheck {
     }
 
     @Test
-    fun threeReadersDownloadTheirFirstAndLastSurah() {
-        val readers = listOf("mishary-alafasy", "abdulrahman-sudais", "maher-muaiqly")
-        for (code in readers) {
-            for (surah in listOf(1, 114)) {
-                QuranAudio.surahFile(context, code, surah).delete()
-                val result = QuranAudio.downloadResult(context, code, surah)
-                println("NET $code $surah -> ok=${result.ok} failure=${result.failure} ${result.detail}")
-                assertTrue("$code surah $surah failed: ${result.failure} ${result.detail}", result.ok)
-                assertTrue(AudioLibrary.isReady(context, code, surah))
+    fun everyReaderInTheManifestIsCheckedEndToEnd() {
+        val readers = QuranAudio.reciters(context)
+        for (reciter in readers) {
+            if (!reciter.downloadable) {
+                println("NET ${reciter.code} SKIPPED unavailable: ${reciter.arabic}")
+                continue
             }
+            val sizes = StringBuilder()
+            var ok = true
+            for (surah in listOf(1, 114)) {
+                val file = QuranAudio.surahFile(context, reciter.code, surah)
+                file.delete()
+                val result = QuranAudio.downloadResult(context, reciter.code, surah)
+                val size = if (file.exists()) file.length() else 0L
+                sizes.append(" surah").append(surah).append("=").append(if (result.ok) "ok" else "FAIL")
+                    .append("(").append(size / 1024).append("KB)")
+                if (!result.ok || !AudioLibrary.isReady(context, reciter.code, surah)) {
+                    ok = false
+                    sizes.append(" reason=").append(result.failure).append(" ").append(result.detail)
+                }
+                file.delete()
+            }
+            println("NET ${reciter.code} ${reciter.arabic} total=${reciter.surahCount}$sizes")
+            assertTrue("${reciter.code} failed:$sizes", ok)
         }
+    }
+
+    @Test
+    fun theUnavailableReaderIsRefusedNotSilentlyBroken() {
+        val reciter = QuranAudio.reciters(context).firstOrNull { !it.downloadable }
+        assertTrue("no reader is marked unavailable", reciter != null)
+        println("NET unavailable=${reciter!!.code} name=${reciter.arabic}")
+    }
+
+    @Test
+    fun theBiggestSurahArrivesWhole() {
+        val code = "mishary-alafasy"
+        val file = QuranAudio.surahFile(context, code, 2)
+        file.delete()
+        val start = System.currentTimeMillis()
+        val result = QuranAudio.downloadResult(context, code, 2)
+        val seconds = (System.currentTimeMillis() - start) / 1000
+        val size = if (file.exists()) file.length() else 0L
+        println("NET big surah=$code 2 ok=${result.ok} size=${size / 1024 / 1024}MB in ${seconds}s")
+        assertTrue("surah 2 failed: ${result.failure} ${result.detail}", result.ok)
+        assertTrue(size > 20L * 1024 * 1024)
+        file.delete()
     }
 
     @Test

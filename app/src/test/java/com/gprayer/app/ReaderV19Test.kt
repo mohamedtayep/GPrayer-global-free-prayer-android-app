@@ -60,8 +60,9 @@ class ReaderV19Test {
         shadowOf(Looper.getMainLooper()).idle()
         val density = reader.resources.displayMetrics.density
         assertEquals((56 * density).toInt(), toolbar.layoutParams.height)
+        // SPEC: the gear and the globe moved to the top bar; the ribbon keeps the page actions.
         val ids = intArrayOf(
-            R.id.toolSettings, R.id.toolTajweed, R.id.toolListen,
+            R.id.toolTajweed, R.id.toolListen,
             R.id.toolHifz, R.id.toolKhatma, R.id.toolMarks
         )
         for (id in ids) {

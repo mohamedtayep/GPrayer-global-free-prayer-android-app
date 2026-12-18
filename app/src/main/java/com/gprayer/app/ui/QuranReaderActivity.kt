@@ -190,7 +190,7 @@ class QuranReaderActivity : BaseActivity() {
     internal fun setChrome(show: Boolean) {
         val changed = chromeVisible != show
         chromeVisible = show
-        val strips = listOf(toolbar, recitationBar)
+        val strips = listOf(toolbar, recitationBar, findViewById<View>(R.id.readerTopBar))
         handler.removeCallbacks(hideChrome)
         if (show) {
             for (view in strips) {
@@ -771,20 +771,22 @@ class QuranReaderActivity : BaseActivity() {
             setColorFilter(palette.text)
             setOnClickListener { openSheet(ReaderSheet.TAB_MARKS) }
         }
-        val ids = intArrayOf(
-            R.id.toolSettings, R.id.toolTajweed, R.id.toolListen,
-            R.id.toolHifz, R.id.toolKhatma
-        )
-        // SPEC: the globe is the translation, one tap away from the page itself, so a reader
-        // who does not read Arabic never has to go into the reading settings to find it.
-        findViewById<ImageButton>(R.id.toolGlobe).apply {
+        // The ribbon's four page actions, in the order of the sheet's own tabs after settings.
+        val ids = intArrayOf(R.id.toolTajweed, R.id.toolListen, R.id.toolHifz, R.id.toolKhatma)
+        // SPEC: the globe and the gear sit in the top bar, above the page: the translation and
+        // the reading settings, both one tap from the text.
+        findViewById<ImageButton>(R.id.topGlobe).apply {
             setColorFilter(palette.text)
             setOnClickListener { showTranslationPicker() }
+        }
+        findViewById<ImageButton>(R.id.topSettings).apply {
+            setColorFilter(palette.text)
+            setOnClickListener { openSheet(ReaderSheet.TAB_SETTINGS) }
         }
         ids.forEachIndexed { index, id ->
             findViewById<ImageButton>(id).apply {
                 setColorFilter(palette.text)
-                setOnClickListener { openSheet(index) }
+                setOnClickListener { openSheet(index + ReaderSheet.TAB_TAJWEED) }
             }
         }
     }

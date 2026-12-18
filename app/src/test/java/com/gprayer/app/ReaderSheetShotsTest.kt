@@ -25,9 +25,10 @@ import java.io.FileOutputStream
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 class ReaderSheetShotsTest {
 
-    private fun shoot(name: String, prepare: (QuranReaderActivity) -> Unit) {
+    private fun shoot(name: String, night: Boolean = false, prepare: (QuranReaderActivity) -> Unit) {
         val context = ApplicationProvider.getApplicationContext<Context>()
         Prefs.init(context)
+        Prefs.nightTheme = night
         Prefs.quranContinuous = false
         val intent = Intent(context, QuranReaderActivity::class.java)
             .putExtra(QuranReaderActivity.EXTRA_SURAH, 2)
@@ -57,4 +58,10 @@ class ReaderSheetShotsTest {
 
     @Test
     fun readerBar() = shoot("reader-bar") { }
+
+    @Test
+    fun readerBarNight() = shoot("reader-bar-night", night = true) { }
+
+    @Test
+    fun readerTail() = shoot("reader-tail") { it.setChrome(false) }
 }

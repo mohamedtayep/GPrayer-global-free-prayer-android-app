@@ -111,16 +111,6 @@
         android:visibility="gone">
 
         <ImageButton
-            android:id="@+id/toolGlobe"
-            style="@style/ReaderToolButton"
-            android:src="@drawable/ic_reader_globe"
-            android:contentDescription="@string/sheet_setting_translation" />
-        <ImageButton
-            android:id="@+id/toolSettings"
-            style="@style/ReaderToolButton"
-            android:src="@drawable/ic_reader_settings"
-            android:contentDescription="@string/sheet_tab_settings" />
-        <ImageButton
             android:id="@+id/toolTajweed"
             style="@style/ReaderToolButton"
             android:src="@drawable/ic_reader_tajweed"
@@ -250,19 +240,53 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content" />
     </com.gprayer.app.ui.views.MaxHeightLayout>
-    <!-- SPEC: the tools hide after three seconds, so this small handle stays to bring them back. -->
-    <ImageButton
-        android:id="@+id/chromeHandle"
-        android:layout_width="28dp"
-        android:layout_height="28dp"
+    <!-- SPEC: the two choices that belong to the page itself sit at the top: the translation
+         (the globe) and the reading settings (the gear). Both are 48dp touch targets. -->
+    <LinearLayout
+        android:id="@+id/readerTopBar"
+        android:layout_width="wrap_content"
+        android:layout_height="48dp"
         android:layout_gravity="top|start"
-        android:layout_marginStart="10dp"
-        android:layout_marginTop="34dp"
-        android:alpha="0.55"
-        android:background="@drawable/reader_handle_bg"
+        android:layout_marginStart="6dp"
+        android:layout_marginTop="6dp"
+        android:background="@drawable/reader_toolbar_bg"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingStart="4dp"
+        android:paddingEnd="4dp"
+        android:visibility="gone">
+
+        <ImageButton
+            android:id="@+id/topGlobe"
+            style="@style/ReaderToolButton"
+            android:src="@drawable/ic_reader_globe"
+            android:contentDescription="@string/sheet_setting_translation" />
+        <ImageButton
+            android:id="@+id/topSettings"
+            style="@style/ReaderToolButton"
+            android:src="@drawable/ic_reader_settings"
+            android:contentDescription="@string/sheet_tab_settings" />
+    </LinearLayout>
+
+    <!-- SPEC: the tools hide after a few still seconds and leave a small tail in their own
+         place, at the bottom, so the way back is where the bar was, not an arrow at the top. -->
+    <LinearLayout
+        android:id="@+id/chromeHandle"
+        android:layout_width="72dp"
+        android:layout_height="30dp"
+        android:layout_gravity="bottom|center_horizontal"
+        android:layout_marginBottom="10dp"
+        android:alpha="0.75"
+        android:background="@drawable/reader_tail_bg"
+        android:clickable="true"
+        android:focusable="true"
         android:contentDescription="@string/reader_tools_handle"
-        android:padding="6dp"
-        android:scaleType="fitCenter"
-        android:src="@drawable/ic_chevron_up" />
+        android:gravity="center"
+        android:orientation="vertical">
+        <View
+            android:layout_width="30dp"
+            android:layout_height="3dp"
+            android:background="?attr/mwGold" />
+    </LinearLayout>
 
 </FrameLayout>
