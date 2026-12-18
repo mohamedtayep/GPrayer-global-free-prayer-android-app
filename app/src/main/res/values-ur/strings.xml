@@ -22,6 +22,9 @@
 
     <string name="settings_title">ترتیبات</string>
     <string name="sec_location">مقام</string>
+    <string name="sec_place_times">مقام اور اوقات</string>
+    <string name="sec_quran">قرآن اور تلاوت</string>
+    <string name="sec_data">ڈیٹا اور اسٹوریج</string>
     <string name="sec_adhan">اذان اور آواز</string>
     <string name="sec_about">تعارف</string>
     <string name="contact_email_label">ای میل</string>

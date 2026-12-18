@@ -22,6 +22,9 @@
 
     <string name="settings_title">Ajustes</string>
     <string name="sec_location">Ubicación</string>
+    <string name="sec_place_times">Ubicación y horarios</string>
+    <string name="sec_quran">Corán y lectura</string>
+    <string name="sec_data">Datos y espacio</string>
     <string name="sec_adhan">Adhan y sonido</string>
     <string name="sec_about">Acerca de</string>
     <string name="contact_email_label">Correo</string>

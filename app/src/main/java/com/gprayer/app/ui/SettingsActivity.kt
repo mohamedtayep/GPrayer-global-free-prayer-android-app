@@ -86,8 +86,8 @@ class SettingsActivity : BaseActivity() {
     private fun build() {
         container.removeAllViews()
 
-        // ---- 1) المدينة والموقع ----
-        section(R.string.sec_location)
+        // ---- 1) الموقع والمواقيت ----
+        section(R.string.sec_place_times)
         valueRow(R.string.city_label, Prefs.city.ifBlank { getString(R.string.city_unknown) }) {
             searchCity()
         }
@@ -107,8 +107,6 @@ class SettingsActivity : BaseActivity() {
             }
         }
 
-        // ---- 2) طريقة الحساب (ومذهب العصر) ----
-        section(R.string.sec_prayer)
         valueRow(R.string.method_title, getString(Prefs.method.labelRes)) {
             choose(getString(R.string.method_title), CalcMethod.values().map { it to getString(it.labelRes) }, Prefs.method) {
                 Prefs.method = it
@@ -159,16 +157,6 @@ class SettingsActivity : BaseActivity() {
         valueRow(R.string.iqama_title, getString(R.string.iqama_minutes, Prefs.iqamaMinutes)) {
             startActivity(Intent(this, IqamaActivity::class.java))
         }
-        // SPEC: tajweed colouring is a reading setting, so it also lives here and not only in
-        // the reader's own sheet — that is where people look for it.
-        switchRow(R.string.sheet_tajweed_switch, Prefs.tajweed) {
-            Prefs.tajweed = it
-            build()
-        }
-        if (Prefs.quranRiwaya != "hafs") {
-            valueRow(R.string.tajweed_pack_note_title, getString(R.string.tajweed_pack_note)) { }
-        }
-
         // SPEC: adhan, vibrate or silent, prayer by prayer. The chooser existed but nothing
         // opened it, so vibrate could not be chosen at all.
         valueRow(R.string.prayer_mode_title, getString(R.string.prayer_mode_row_sub)) { editModes() }
@@ -185,8 +173,6 @@ class SettingsActivity : BaseActivity() {
             build()
         }
 
-        // ---- 4) الإشعارات ----
-        section(R.string.sec_notifications)
         switchRow(R.string.notifications_enabled, Prefs.notificationsEnabled) {
             Prefs.notificationsEnabled = it
             PrayerAlarmScheduler.reschedule(this)
@@ -214,7 +200,23 @@ class SettingsActivity : BaseActivity() {
             }
         }
 
-        // ---- 5) الثيم واللغة ----
+        // ---- 3) القرآن والقراءة ----
+        section(R.string.sec_quran)
+        // SPEC: tajweed colouring is a reading setting, so it also lives here and not only in
+        // the reader's own sheet — that is where people look for it.
+        switchRow(R.string.sheet_tajweed_switch, Prefs.tajweed) {
+            Prefs.tajweed = it
+            build()
+        }
+        if (Prefs.quranRiwaya != "hafs") {
+            valueRow(R.string.tajweed_pack_note_title, getString(R.string.tajweed_pack_note)) { }
+        }
+        valueRow(R.string.continue_reading_title, continueLabel()) {
+            Prefs.continuePage = 0
+            build()
+        }
+
+        // ---- 4) المظهر واللغة ----
         section(R.string.sec_theme)
         valueRow(R.string.theme_title, themeLabel()) { chooseTheme() }
         valueRow(R.string.language_title, languageLabel()) {
@@ -235,28 +237,18 @@ class SettingsActivity : BaseActivity() {
             }
         }
 
-        // ---- 6ب) النسخة الاحتياطية: ملف على الجهاز ----
-        section(R.string.backup_title)
+        // ---- 5) البيانات والمساحة ----
+        section(R.string.sec_data)
         actionRow(R.string.backup_export) { createBackup() }
         actionRow(R.string.backup_import) { restoreBackup() }
         // SPEC: settings → space and downloads — one screen for every downloaded pack.
         actionRow(R.string.space_title) { startActivity(Intent(this, SpaceActivity::class.java)) }
         actionRow(R.string.downloads_title) { startActivity(Intent(this, DownloadsActivity::class.java)) }
 
-        // ---- 7) العلامات و«أكمل القراءة» ----
-        valueRow(R.string.continue_reading_title, continueLabel()) {
-            Prefs.continuePage = 0
-            build()
-        }
-
-        // ---- 8) عن التطبيق ----
+        // ---- 6) عن التطبيق ----
         section(R.string.sec_about)
         infoRow(getString(R.string.about_app_name) + " · " + getString(R.string.about_version, versionName()))
         infoRow(getString(R.string.about_installed_version, versionName(), versionCode().toString()))
-        if (!com.gprayer.app.BuildConfig.MINIFIED) {
-            // SPEC (temporary): a demo build says so on its own face.
-            infoRow(getString(R.string.about_not_minified))
-        }
         // SPEC: the build fingerprint, visible in the app — which commit, from which branch, when.
         infoRow(
             getString(

@@ -22,6 +22,9 @@
 
     <string name="settings_title">Ayarlar</string>
     <string name="sec_location">Konum</string>
+    <string name="sec_place_times">Konum ve vakitler</string>
+    <string name="sec_quran">Kur’an ve okuma</string>
+    <string name="sec_data">Veriler ve depolama</string>
     <string name="sec_adhan">Ezan ve ses</string>
     <string name="sec_about">Hakkında</string>
     <string name="contact_email_label">E-posta</string>

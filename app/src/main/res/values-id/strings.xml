@@ -22,6 +22,9 @@
 
     <string name="settings_title">Pengaturan</string>
     <string name="sec_location">Lokasi</string>
+    <string name="sec_place_times">Lokasi dan waktu</string>
+    <string name="sec_quran">Al-Qur’an dan bacaan</string>
+    <string name="sec_data">Data dan penyimpanan</string>
     <string name="sec_adhan">Azan dan suara</string>
     <string name="sec_about">Tentang</string>
     <string name="contact_email_label">Email</string>
