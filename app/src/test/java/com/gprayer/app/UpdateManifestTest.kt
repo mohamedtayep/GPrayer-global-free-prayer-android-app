@@ -4,12 +4,17 @@ import com.gprayer.app.core.UpdateChecker
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
 
 /**
  * SPEC: the manifest lives on the user's own Drive and carries no secret. Both addresses are
  * https, the Drive one is the direct download for the file id, and the repo copy is only the
  * fallback. The body below is what Drive actually returned when it was checked.
  */
+@RunWith(RobolectricTestRunner::class)
+@Config(sdk = [33])
 class UpdateManifestTest {
 
     private val liveBody = """
