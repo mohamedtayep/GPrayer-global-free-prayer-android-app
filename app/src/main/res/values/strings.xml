@@ -72,6 +72,8 @@
     <string name="notify_prayer_title">حان وقت %1$s</string>
     <string name="notify_prayer_text">%1$s — %2$s</string>
     <string name="notify_channel_name">الأذان والإشعارات</string>
+    <string name="notify_pre_alert_channel_name">تنبيه قبل الأذان</string>
+    <string name="notify_pre_alert_channel_desc">بانر قبل الأذان بعدد الدقايق اللي اخترتها، من غير صوت.</string>
     <string name="notify_channel_desc">تنبيه صوتي عند دخول وقت كل صلاة</string>
     <string name="stop_adhan">إيقاف الأذان</string>
 

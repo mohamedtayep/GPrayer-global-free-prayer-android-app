@@ -48,7 +48,9 @@ version, code, sha, size, notes = sys.argv[1:6]
 doc = {
     "versionCode": int(code),
     "versionName": version,
-    "downloadUrl": f"https://mohamedtayep.github.io/GPrayer-global-free-prayer-android-app/download/GPrayer-{version}.apk",
+    # SPEC: the manifest opens the app's page on the store, never a file. The version in it
+    # is only ever written after that APK is actually published there.
+    "downloadUrl": "https://com-gprayer-app.ar.uptodown.com/android",
     "notes": notes,
     "sha256": sha,
     "size": int(size),
@@ -74,9 +76,7 @@ git push "$REMOTE" "$BRANCH"
 echo "pushed ${VERSION} (vc${CODE}) to ${BRANCH}"
 
 # The update prompt reads the manifest from the user's Drive, so publishing it is a Drive
-# write, not a git push. That write is done from the tools side, never from this shell:
-#   tools google-drive upload --file-path download/GPrayer-<version>.apk --name GPrayer-<version>.apk
-#   tools google-drive share  --file-id <apk id> --role reader --type anyone
-#   (put that direct link into version.json as downloadUrl, then)
-#   tools google-drive update --file-id <manifest id> --file-path version.json
+# write, not a git push. That write is done from the tools side, never from this shell, and
+# ONLY after this APK is published on Uptodown (otherwise the prompt points at an older build):
+#   tools google-drive update --file-id 19PhxI7tYJ0IQMFSVZGA5uTCk8zXME0Ff --file-path version.json
 echo "manifest: version.json for vc${CODE}/${VERSION} is ready; update the Drive file (id 19PhxI7tYJ0IQMFSVZGA5uTCk8zXME0Ff) with it"

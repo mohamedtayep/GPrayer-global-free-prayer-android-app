@@ -21,7 +21,7 @@ class UpdateManifestTest {
         {
          "versionCode": 23,
          "versionName": "1.0.25",
-         "downloadUrl": "https://mohamedtayep.github.io/GPrayer-global-free-prayer-android-app/download/GPrayer-1.0.25.apk",
+         "downloadUrl": "https://com-gprayer-app.ar.uptodown.com/android",
          "notes": "المكتبة: كل الأقسام بقت شبكة مربعات صغيرة",
          "sha256": "6c62e576c6909becc931661bd2cd0c020fe5a1d6dae284a09209da4f2c2126d0",
          "size": 6734947
@@ -43,7 +43,7 @@ class UpdateManifestTest {
         val remote = UpdateChecker.parse(liveBody) ?: throw AssertionError("the manifest did not parse")
         assertEquals(23, remote.versionCode)
         assertEquals("1.0.25", remote.versionName)
-        assertTrue(remote.downloadUrl.startsWith("https://"))
+        assertEquals("https://com-gprayer-app.ar.uptodown.com/android", remote.downloadUrl)
         assertTrue("the manifest must not carry a token", !liveBody.contains("token", ignoreCase = true))
     }
 }

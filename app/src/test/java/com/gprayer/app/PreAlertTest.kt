@@ -105,11 +105,16 @@ class PreAlertTest {
         assertTrue("the early reminder posted no notification", posted.isNotEmpty())
 
         val notification = posted.last()
-        assertEquals(NotificationHelper.CHANNEL_SILENT, notification.channelId)
+        assertEquals(NotificationHelper.CHANNEL_PRE_ALERT, notification.channelId)
 
-        val channel = manager.getNotificationChannel(NotificationHelper.CHANNEL_SILENT)
+        val channel = manager.getNotificationChannel(NotificationHelper.CHANNEL_PRE_ALERT)
         assertNotNull("the early reminder's channel does not exist", channel)
-        assertTrue("the channel is set to show nothing", channel!!.importance > NotificationManager.IMPORTANCE_NONE)
+        // SPEC: it has to be seen. DEFAULT is a banner with no sound; LOW would be silent.
+        assertEquals(
+            "the early reminder must show a banner, not a silent line",
+            NotificationManager.IMPORTANCE_DEFAULT,
+            channel!!.importance
+        )
     }
 
     @Test
