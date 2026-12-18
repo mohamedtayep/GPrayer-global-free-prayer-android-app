@@ -13,8 +13,19 @@ import java.net.URL
  */
 object UpdateChecker {
 
+    /**
+     * SPEC: the manifest is the user's own file on their Drive, not a repo that needs a token
+     * to publish. It carries no secret: a version number, a public download link, notes.
+     */
     const val MANIFEST_URL =
+        "https://drive.google.com/uc?export=download&id=19PhxI7tYJ0IQMFSVZGA5uTCk8zXME0Ff"
+
+    /** The same file in the repo, tried only if Drive does not answer with a version. */
+    const val MANIFEST_FALLBACK_URL =
         "https://raw.githubusercontent.com/mohamedtayep/GPrayer-global-free-prayer-android-app/main/version.json"
+
+    /** The manifest, in the order they are tried. */
+    val MANIFEST_URLS = listOf(MANIFEST_URL, MANIFEST_FALLBACK_URL)
 
     private const val WEEK_MS = 7L * 24L * 60L * 60L * 1000L
 
@@ -61,23 +72,26 @@ object UpdateChecker {
         val app = context.applicationContext
         Thread {
             var remote: Remote? = null
-            try {
-                val connection = (URL(MANIFEST_URL).openConnection() as HttpURLConnection).apply {
-                    requestMethod = "GET"
-                    connectTimeout = 6000
-                    readTimeout = 6000
-                    instanceFollowRedirects = true
-                }
+            for (url in MANIFEST_URLS) {
+                if (remote != null) break
                 try {
-                    if (connection.responseCode in 200..299) {
-                        val body = connection.inputStream.bufferedReader().use { it.readText() }
-                        remote = parse(body)
+                    val connection = (URL(url).openConnection() as HttpURLConnection).apply {
+                        requestMethod = "GET"
+                        connectTimeout = 6000
+                        readTimeout = 6000
+                        instanceFollowRedirects = true
                     }
-                } finally {
-                    connection.disconnect()
+                    try {
+                        if (connection.responseCode in 200..299) {
+                            val body = connection.inputStream.bufferedReader().use { it.readText() }
+                            remote = parse(body)
+                        }
+                    } finally {
+                        connection.disconnect()
+                    }
+                } catch (t: Throwable) {
+                    // Try the next address; a manifest that cannot be read is not an error.
                 }
-            } catch (t: Throwable) {
-                remote = null
             }
             try {
                 Prefs.init(app)

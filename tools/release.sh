@@ -73,31 +73,10 @@ REMOTE="https://x-access-token:${GITHUB_TOKEN}@github.com/mohamedtayep/GPrayer-g
 git push "$REMOTE" "$BRANCH"
 echo "pushed ${VERSION} (vc${CODE}) to ${BRANCH}"
 
-# The app reads version.json from main (UpdateChecker), so the update prompt only appears once
-# that file is on main. Committing to main is the user's call, never a side effect of a build:
-# it happens only when ALLOW_MAIN_PUSH=1 is set for this run.
-if [ "${ALLOW_MAIN_PUSH:-0}" != "1" ]; then
-  echo "version.json is committed on ${BRANCH} only; the update prompt needs it on main (ALLOW_MAIN_PUSH=1)" >&2
-  exit 0
-fi
-
-# The one approved write to main: version.json, alone, at release time, fast-forward only.
-TMP="$(mktemp -d)"
-git fetch --quiet "$REMOTE" main
-git worktree add --detach "$TMP/main" FETCH_HEAD >/dev/null
-cp version.json "$TMP/main/version.json"
-git -C "$TMP/main" -c user.name="GPrayer Build" -c user.email="build@gprayer.local" \
-  commit -q -am "version.json: ${VERSION} (vc${CODE})"
-
-# Nothing but version.json may ride along; anything else aborts before the push.
-CHANGED="$(git -C "$TMP/main" diff --name-only HEAD~1 HEAD)"
-if [ "$CHANGED" != "version.json" ]; then
-  echo "refusing to push: main commit touches [$CHANGED], not version.json alone" >&2
-  git worktree remove --force "$TMP/main"
-  exit 1
-fi
-
-# No force: a plain push, so main must fast-forward or the push fails and we look again.
-git -C "$TMP/main" push "$REMOTE" HEAD:main
-git worktree remove --force "$TMP/main"
-echo "main: version.json → vc${CODE}/${VERSION}"
+# The update prompt reads the manifest from the user's Drive, so publishing it is a Drive
+# write, not a git push. That write is done from the tools side, never from this shell:
+#   tools google-drive upload --file-path download/GPrayer-<version>.apk --name GPrayer-<version>.apk
+#   tools google-drive share  --file-id <apk id> --role reader --type anyone
+#   (put that direct link into version.json as downloadUrl, then)
+#   tools google-drive update --file-id <manifest id> --file-path version.json
+echo "manifest: version.json for vc${CODE}/${VERSION} is ready; update the Drive file (id 19PhxI7tYJ0IQMFSVZGA5uTCk8zXME0Ff) with it"
