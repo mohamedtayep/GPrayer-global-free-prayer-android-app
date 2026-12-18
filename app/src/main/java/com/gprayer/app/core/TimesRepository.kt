@@ -14,8 +14,17 @@ import java.util.Date
 import java.util.TimeZone
 
 /** Prayer times for one Gregorian day, in the user's time zone. */
-data class DayTimes(val date: LocalDate, val times: Map<Prayer, ZonedDateTime>) {
+data class DayTimes(
+    val date: LocalDate,
+    val times: Map<Prayer, ZonedDateTime>,
+    /** Times the sun never reaches that day: polar day or polar night. */
+    val missing: Set<Prayer> = emptySet()
+) {
     fun at(prayer: Prayer): ZonedDateTime = times.getValue(prayer)
+
+    /** Null instead of an exception where the day has no such time at all. */
+    fun atOrNull(prayer: Prayer): ZonedDateTime? = times[prayer]
+
     fun instantOf(prayer: Prayer): Instant = at(prayer).toInstant()
 }
 
@@ -98,19 +107,32 @@ object TimesRepository {
             val components = DateComponents(date.year, date.monthValue, date.dayOfMonth)
             val times = PrayerTimes(coordinates, components, params())
             val map = HashMap<Prayer, ZonedDateTime>(6)
-            map[Prayer.FAJR] = toZoned(times.fajr, zone)
-            map[Prayer.SUNRISE] = toZoned(times.sunrise, zone)
-            map[Prayer.DHUHR] = toZoned(times.dhuhr, zone)
-            map[Prayer.ASR] = toZoned(times.asr, zone)
-            map[Prayer.MAGHRIB] = toZoned(times.maghrib, zone)
-            map[Prayer.ISHA] = toZoned(times.isha, zone)
+            val missing = HashSet<Prayer>(2)
+            // Above the polar circles a time can be absent, not merely late: the day has no
+            // such sun position. It is recorded as missing instead of being invented.
+            val raw = mapOf(
+                Prayer.FAJR to times.fajr,
+                Prayer.SUNRISE to times.sunrise,
+                Prayer.DHUHR to times.dhuhr,
+                Prayer.ASR to times.asr,
+                Prayer.MAGHRIB to times.maghrib,
+                Prayer.ISHA to times.isha
+            )
+            for ((prayer, at) in raw) {
+                if (at == null) {
+                    missing.add(prayer)
+                } else {
+                    map[prayer] = toZoned(at, zone)
+                }
+            }
             // The user's manual ± minutes are applied after calculation, so the
             // calculation settings and the correction stay independent.
             for (prayer in Prayer.all) {
                 val offset = Prefs.minuteOffset(prayer)
-                if (offset != 0) map[prayer] = map.getValue(prayer).plusMinutes(offset.toLong())
+                val base = map[prayer] ?: continue
+                if (offset != 0) map[prayer] = base.plusMinutes(offset.toLong())
             }
-            return DayTimes(date, map)
+            return DayTimes(date, map, missing)
         } finally {
             TimeZone.setDefault(old)
         }
@@ -139,9 +161,12 @@ object TimesRepository {
         val tomorrow = day(now.toLocalDate().plusDays(1))
 
         for (prayer in Prayer.five) {
-            val at = today.at(prayer)
+            val at = today.atOrNull(prayer) ?: continue
             if (at.isAfter(now)) {
-                val previousPrayer = Prayer.five.lastOrNull { today.at(it).isBefore(at) && !today.at(it).isAfter(now) }
+                val previousPrayer = Prayer.five.lastOrNull {
+                    val t = today.atOrNull(it) ?: return@lastOrNull false
+                    t.isBefore(at) && !t.isAfter(now)
+                }
                 val previousAt = if (previousPrayer != null) {
                     today.at(previousPrayer)
                 } else {
