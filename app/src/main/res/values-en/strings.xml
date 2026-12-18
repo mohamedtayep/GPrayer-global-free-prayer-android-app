@@ -646,4 +646,14 @@
     <string name="sheet_setting_continuous">Continuous scroll</string>
     <string name="sheet_auto_scroll_start">Start auto-scroll</string>
     <string name="sheet_auto_scroll_stop">Stop auto-scroll</string>
+    <string name="listen_reciter">Reciter</string>
+    <string name="listen_surah">Surah: %1$s · verse %2$s</string>
+    <string name="listen_unavailable">Recitation is not available for this surah</string>
+    <string name="listen_downloaded">Downloaded · %1$s</string>
+    <string name="listen_not_downloaded">Not downloaded</string>
+    <string name="listen_download">Download surah</string>
+    <string name="listen_delete">Delete download</string>
+    <string name="listen_downloading">Downloading…</string>
+    <string name="listen_download_done">Download finished</string>
+    <string name="listen_download_failed">Download failed — try again</string>
 </resources>

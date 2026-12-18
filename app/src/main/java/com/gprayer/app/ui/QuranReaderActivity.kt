@@ -763,6 +763,22 @@ class QuranReaderActivity : BaseActivity() {
         }
     }
 
+    /** SPEC: a surah downloads in the background; the tab shows the state when it lands. */
+    internal fun downloadSurah(code: String, surah: Int) {
+        Toast.makeText(this, R.string.listen_downloading, Toast.LENGTH_SHORT).show()
+        Thread {
+            val ok = com.gprayer.app.core.QuranAudio.download(this, code, surah)
+            runOnUiThread {
+                Toast.makeText(
+                    this,
+                    if (ok) R.string.listen_download_done else R.string.listen_download_failed,
+                    Toast.LENGTH_SHORT
+                ).show()
+                rebuildSheet()
+            }
+        }.start()
+    }
+
     /** Rebuilds the page after a setting changed: same place, new look. */
     internal fun reloadPage() {
         applyReadingMode()

@@ -16,6 +16,7 @@ import com.gprayer.app.core.HifzPrefs
 import com.gprayer.app.core.KhatmaScheduler
 import com.gprayer.app.core.Palette
 import com.gprayer.app.core.Prefs
+import com.gprayer.app.core.QuranAudio
 import com.gprayer.app.core.QuranMeta
 import com.gprayer.app.core.ReadingHistory
 import com.gprayer.app.core.ReadingMark
@@ -169,18 +170,68 @@ internal class ReaderSheet(
 
     // ---------------------------------------------------------------- listen
 
-    /** The whole recitation panel lives here; the 60dp bar is only its face. */
+    /** SPEC: the listen tab — reciter, the surah's download state, and the whole panel. */
     private fun listenBody(): View {
-        val holder = LinearLayout(activity).apply {
+        val outer = LinearLayout(activity).apply {
             orientation = LinearLayout.VERTICAL
             layoutParams = ViewGroup.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT,
                 ViewGroup.LayoutParams.MATCH_PARENT
             )
         }
-        val bar = activity.recitationPanel()
-        holder.addView(bar)
-        return holder
+        val (surah, ayah) = activity.currentVerse()
+        val reciter = QuranAudio.current(activity)
+        val available = QuranAudio.isAvailable(activity, reciter.code, surah)
+        val downloaded = QuranAudio.isDownloaded(activity, reciter.code, surah)
+        val size = QuranAudio.sizeBytes(activity, reciter.code, surah)
+
+        val head = column()
+        head.addView(section(activity.getString(R.string.sheet_tab_listen)))
+        head.addView(row(
+            activity.getString(R.string.listen_reciter),
+            reciter.arabic
+        ) {
+            val names = QuranAudio.reciters(activity).map { it.arabic }.toTypedArray()
+            android.app.AlertDialog.Builder(activity)
+                .setTitle(R.string.listen_reciter)
+                .setItems(names) { _, index ->
+                    Prefs.quranReciter = QuranAudio.reciters(activity)[index].code
+                    activity.rebuildSheet()
+                }
+                .show()
+        })
+        head.addView(info(activity.getString(R.string.listen_surah, QuranMeta.names[surah - 1], Digits.of(ayah))))
+        head.addView(info(
+            when {
+                !available -> activity.getString(R.string.listen_unavailable)
+                downloaded -> activity.getString(R.string.listen_downloaded, formatSize(size))
+                else -> activity.getString(R.string.listen_not_downloaded)
+            }
+        ))
+        if (available) {
+            head.addView(row(
+                activity.getString(if (downloaded) R.string.listen_delete else R.string.listen_download),
+                ""
+            ) {
+                if (downloaded) {
+                    QuranAudio.delete(activity, reciter.code, surah)
+                    activity.rebuildSheet()
+                } else {
+                    activity.downloadSurah(reciter.code, surah)
+                }
+            })
+        }
+        outer.addView(head)
+
+        val panel = activity.recitationPanel()
+        outer.addView(panel)
+        return outer
+    }
+
+    private fun formatSize(bytes: Long): String = when {
+        bytes <= 0L -> "0"
+        bytes >= 1024L * 1024L -> Digits.of((bytes / (1024L * 1024L)).toInt()) + " MB"
+        else -> Digits.of((bytes / 1024L).toInt()) + " KB"
     }
 
     // ---------------------------------------------------------------- hifz

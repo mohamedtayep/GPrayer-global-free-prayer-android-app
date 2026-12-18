@@ -673,4 +673,14 @@
     <string name="sheet_setting_continuous">التمرير المستمر</string>
     <string name="sheet_auto_scroll_start">ابدأ التمرير التلقائي</string>
     <string name="sheet_auto_scroll_stop">وقّف التمرير التلقائي</string>
+    <string name="listen_reciter">القارئ</string>
+    <string name="listen_surah">السورة: %1$s · الآية %2$s</string>
+    <string name="listen_unavailable">التلاوة غير متاحة لهذه السورة</string>
+    <string name="listen_downloaded">منزّلة · %1$s</string>
+    <string name="listen_not_downloaded">مش منزّلة</string>
+    <string name="listen_download">تنزيل السورة</string>
+    <string name="listen_delete">مسح التنزيل</string>
+    <string name="listen_downloading">بيتنزّل…</string>
+    <string name="listen_download_done">خلص التنزيل</string>
+    <string name="listen_download_failed">التنزيل فشل — جرّب تاني</string>
 </resources>
