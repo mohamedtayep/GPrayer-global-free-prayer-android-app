@@ -79,4 +79,28 @@ class TrackBScreensTest {
         java.io.FileOutputStream(out).use { bitmap.compress(android.graphics.Bitmap.CompressFormat.PNG, 100, it) }
         org.junit.Assert.assertTrue(out.exists() && out.length() > 0)
     }
+
+    /** The memorisation plan, including the reminder row that now sits on it. */
+    @Test
+    fun memorizeScreen_rendersThePlanAndItsReminder() {
+        val context: android.content.Context = androidx.test.core.app.ApplicationProvider.getApplicationContext()
+        com.gprayer.app.core.Prefs.init(context)
+        com.gprayer.app.core.Prefs.cache().edit().clear().apply()
+        com.gprayer.app.core.HifzPrefs.setPlan(context, surah = 2, from = 25, to = 29)
+        com.gprayer.app.core.HifzPrefs.setDailyTarget(context, 5)
+        com.gprayer.app.core.HifzPrefs.setReminderHour(context, 6)
+        val activity = org.robolectric.Robolectric
+            .buildActivity(com.gprayer.app.ui.MemorizationActivity::class.java).setup().get()
+        val decor = activity.window.decorView
+        decor.measure(
+            android.view.View.MeasureSpec.makeMeasureSpec(1080, android.view.View.MeasureSpec.EXACTLY),
+            android.view.View.MeasureSpec.makeMeasureSpec(3200, android.view.View.MeasureSpec.EXACTLY)
+        )
+        decor.layout(0, 0, 1080, 3200)
+        val bitmap = android.graphics.Bitmap.createBitmap(1080, 3200, android.graphics.Bitmap.Config.ARGB_8888)
+        decor.draw(android.graphics.Canvas(bitmap))
+        val out = java.io.File("/tmp/trackb-memorize.png")
+        java.io.FileOutputStream(out).use { bitmap.compress(android.graphics.Bitmap.CompressFormat.PNG, 100, it) }
+        org.junit.Assert.assertTrue(out.exists() && out.length() > 0)
+    }
 }

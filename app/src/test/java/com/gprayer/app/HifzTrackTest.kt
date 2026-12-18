@@ -334,6 +334,18 @@ class HifzTrackTest {
 
     // ---- plan and backup --------------------------------------------------
 
+
+    @Test
+    fun planDays_roundTripIncludesSunday() {
+        HifzPrefs.setPlanDays(context, setOf(java.time.DayOfWeek.SUNDAY, java.time.DayOfWeek.MONDAY))
+        assertEquals(
+            setOf(java.time.DayOfWeek.SUNDAY, java.time.DayOfWeek.MONDAY),
+            HifzPrefs.planDays(context)
+        )
+        HifzPrefs.setPlanDays(context, java.time.DayOfWeek.values().toSet())
+        assertEquals(7, HifzPrefs.planDays(context).size)
+    }
+
     @Test
     fun plan_seedsEveryAyahOnce() {
         HifzPrefs.setPlan(context, surah = 112, from = 1, to = 4)
