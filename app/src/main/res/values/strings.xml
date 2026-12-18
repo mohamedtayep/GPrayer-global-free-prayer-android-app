@@ -279,6 +279,7 @@
     <string name="share_card_ayah">سورة %1$s · الآية %2$d</string>
     <string name="share_card_hadith">%1$s · حديث %2$d</string>
     <string name="share_as_image">مشاركة كصورة</string>
+    <string name="hadith_explain_online">شرح الحديث — يفتح الدرر السنية أونلاين (مش محمّل في التطبيق)</string>
     <string name="quran_search_title">بحث في القرآن</string>
     <string name="quran_search_hint">اكتب كلمة أو جزء من آية</string>
     <string name="search_no_results">مفيش نتائج.</string>

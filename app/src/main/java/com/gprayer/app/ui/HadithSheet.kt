@@ -46,6 +46,30 @@ object HadithSheet {
         body.setPadding((20 * density).toInt(), (10 * density).toInt(), (20 * density).toInt(), (6 * density).toInt())
 
         column.addView(body)
+
+        // SPEC: there is no licensed commentary book on the device, so this opens the hadith
+        // encyclopedia online — and says so, rather than looking like a local explanation.
+        val explain = TextView(activity)
+        explain.text = activity.getString(R.string.hadith_explain_online)
+        explain.textSize = 13f
+        explain.setTextColor(palette.gold)
+        explain.typeface = Fonts.bold(activity)
+        explain.setPadding((20 * density).toInt(), (4 * density).toInt(), (20 * density).toInt(), (10 * density).toInt())
+        explain.isClickable = true
+        explain.setOnClickListener {
+            try {
+                activity.startActivity(
+                    android.content.Intent(
+                        android.content.Intent.ACTION_VIEW,
+                        android.net.Uri.parse(com.gprayer.app.core.HadithExplain.url(text))
+                    )
+                )
+            } catch (e: Exception) {
+                Toast.makeText(activity, R.string.error_generic, Toast.LENGTH_SHORT).show()
+            }
+        }
+        column.addView(explain)
+
         val scroll = ScrollView(activity)
         scroll.addView(column)
         scroll.layoutParams = LinearLayout.LayoutParams(
