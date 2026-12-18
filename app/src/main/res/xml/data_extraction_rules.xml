@@ -1,9 +1,15 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- SPEC: the alarm and widget fingerprints describe THIS device; carrying them to another phone
+     would make the app believe its alarms are already set and skip every prayer. -->
 <data-extraction-rules>
     <cloud-backup>
         <include domain="sharedpref" path="." />
+        <exclude domain="sharedpref" path="alarm_plan.xml" />
+        <exclude domain="sharedpref" path="widget_tick.xml" />
     </cloud-backup>
     <device-transfer>
         <include domain="sharedpref" path="." />
+        <exclude domain="sharedpref" path="alarm_plan.xml" />
+        <exclude domain="sharedpref" path="widget_tick.xml" />
     </device-transfer>
 </data-extraction-rules>
