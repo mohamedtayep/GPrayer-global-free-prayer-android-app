@@ -605,6 +605,19 @@
     <string name="share_ayah">مشاركة الآية</string>
 
     <!-- SPEC: reader v19 — the tools sheet and the recitation bar -->
+    <string name="sheet_title_settings">إعدادات القراءة</string>
+    <string name="sheet_sub_settings">الوضع والخط وحجم النص والتمرير</string>
+    <string name="sheet_title_tajweed">التجويد</string>
+    <string name="sheet_sub_tajweed">أحكام التجويد على الصفحة</string>
+    <string name="sheet_title_listen">الاستماع</string>
+    <string name="sheet_sub_listen">القارئ والتلاوة والسرعة</string>
+    <string name="sheet_title_hifz">الحفظ</string>
+    <string name="sheet_sub_hifz">المراجعة والاختبار الذاتي</string>
+    <string name="sheet_title_khatma">الختمة</string>
+    <string name="sheet_sub_khatma">خطة الختمة وتوزيع الأجزاء</string>
+    <string name="sheet_title_marks">العلامات</string>
+    <string name="sheet_sub_marks">علاماتك على الآيات</string>
+    <string name="sheet_close">إغلاق</string>
     <string name="sheet_tab_settings">إعدادات</string>
     <string name="sheet_tab_tajweed">تجويد</string>
     <string name="sheet_tab_listen">استماع</string>

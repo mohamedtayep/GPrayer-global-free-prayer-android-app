@@ -690,7 +690,29 @@ class QuranReaderActivity : BaseActivity() {
         paintTabs()
     }
 
+    /** SPEC: design v19 — every tab names itself at the top of the sheet. */
+    private fun paintSheetHeader() {
+        val titles = intArrayOf(
+            R.string.sheet_title_settings, R.string.sheet_title_tajweed,
+            R.string.sheet_title_listen, R.string.sheet_title_hifz,
+            R.string.sheet_title_khatma, R.string.sheet_title_marks
+        )
+        val subs = intArrayOf(
+            R.string.sheet_sub_settings, R.string.sheet_sub_tajweed,
+            R.string.sheet_sub_listen, R.string.sheet_sub_hifz,
+            R.string.sheet_sub_khatma, R.string.sheet_sub_marks
+        )
+        val title = findViewById<TextView>(R.id.sheetTitle)
+        val sub = findViewById<TextView>(R.id.sheetSubtitle)
+        title.text = getString(titles[sheetTab])
+        title.typeface = Fonts.bold(this)
+        sub.text = getString(subs[sheetTab])
+        sub.typeface = Fonts.regular(this)
+        findViewById<View>(R.id.sheetClose).setOnClickListener { closeSheet() }
+    }
+
     private fun paintTabs() {
+        paintSheetHeader()
         for (index in 0 until sheetTabs.childCount) {
             val column = sheetTabs.getChildAt(index) as? android.widget.LinearLayout ?: continue
             val tab = column.getChildAt(0) as TextView

@@ -186,6 +186,49 @@
             android:layout_marginTop="8dp"
             android:background="@drawable/chip_bg" />
 
+        <!-- SPEC: design v19 §4 — title, one-line subtitle, and a 28dp close button. -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:gravity="center_vertical"
+            android:layout_marginTop="10dp">
+
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:orientation="vertical">
+
+                <TextView
+                    android:id="@+id/sheetTitle"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:textSize="17sp"
+                    android:textColor="?attr/mwText" />
+
+                <TextView
+                    android:id="@+id/sheetSubtitle"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="2dp"
+                    android:textSize="12sp"
+                    android:textColor="?attr/mwTextMuted" />
+            </LinearLayout>
+
+            <TextView
+                android:id="@+id/sheetClose"
+                android:layout_width="28dp"
+                android:layout_height="28dp"
+                android:layout_marginStart="12dp"
+                android:gravity="center"
+                android:text="✕"
+                android:textSize="15sp"
+                android:textColor="?attr/mwTextMuted"
+                android:background="@drawable/chip_bg"
+                android:contentDescription="@string/sheet_close" />
+        </LinearLayout>
+
         <LinearLayout
             android:id="@+id/sheetTabs"
             android:layout_width="match_parent"
