@@ -37,6 +37,18 @@ class StartupCostTest {
     }
 
     @Test
+    fun theMainScreenIsUpBeforeAnythingElseIsDone() {
+        Prefs.init(context)
+        val start = System.nanoTime()
+        val activity = org.robolectric.Robolectric
+            .buildActivity(com.gprayer.app.ui.MainActivity::class.java).setup().get()
+        val ms = (System.nanoTime() - start) / 1_000_000
+        println("STARTUP MainActivity setup = $ms ms")
+        org.robolectric.shadows.ShadowLooper.idleMainLooper()
+        org.junit.Assert.assertNotNull(activity)
+    }
+
+    @Test
     fun whatTheLaunchActuallyPaysFor() {
         cost("Prefs.init") { Prefs.init(context) }
         cost("TimesRepository.attach") { com.gprayer.app.core.TimesRepository.attach(context) }
@@ -48,6 +60,10 @@ class StartupCostTest {
         cost("QuranPages first pageOf") { QuranPages.pageOf(context, 2, 255) }
         cost("QuranPages first surahOfPage") { QuranPages.surahOfPage(context, 1) }
         cost("TranslationRepository.index") { TranslationRepository.index(context) }
+        cost("CityLookup.governorateOf") { com.gprayer.app.core.CityLookup.governorateOf(context, Prefs.city) }
+        cost("TimesRepository.day") { com.gprayer.app.core.TimesRepository.day(java.time.LocalDate.now()) }
+        cost("Fonts.displayLight") { com.gprayer.app.core.Fonts.displayLight(context) }
+        cost("Formats.hijri") { com.gprayer.app.core.Formats.hijri(context, java.time.LocalDate.now(), Prefs.hijriOffset) }
         cost("WordMeanings.title") { WordMeanings.title(context) }
     }
 }

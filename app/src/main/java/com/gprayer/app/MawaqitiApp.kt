@@ -10,11 +10,28 @@ class MawaqitiApp : Application() {
 
     override fun onCreate() {
         super.onCreate()
+        // Only what the first frame cannot do without: the settings, the prayer-time cache's
+        // context, and the digit table. Everything else waits.
         Prefs.init(this)
         com.gprayer.app.core.TimesRepository.attach(this)
-        NotificationHelper.ensureChannels(this)
-        PrayerAlarmScheduler.reschedule(this)
         com.gprayer.app.core.Digits.init(this)
-        WidgetScheduler.ensureTick(this)
+
+        // SPEC: the launch is instant — notification channels, the year's alarms, the widget
+        // tick and the verse panel's books are all prepared behind the first screen, never in
+        // front of it. Each one is independent, so one failing cannot take the others with it.
+        Thread {
+            runQuietly { NotificationHelper.ensureChannels(this) }
+            runQuietly { PrayerAlarmScheduler.reschedule(this) }
+            runQuietly { WidgetScheduler.ensureTick(this) }
+            runQuietly { com.gprayer.app.core.WordMeanings.warm(this) }
+        }.apply { isDaemon = true }.start()
+    }
+
+    private inline fun runQuietly(block: () -> Unit) {
+        try {
+            block()
+        } catch (e: Exception) {
+            // A launch must never fail because a background preparation did.
+        }
     }
 }

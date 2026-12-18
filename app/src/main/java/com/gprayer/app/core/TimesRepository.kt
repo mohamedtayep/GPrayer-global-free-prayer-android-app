@@ -76,7 +76,19 @@ object TimesRepository {
     }
 
     /** Drops the in-memory day cache; the stored year cache is keyed by the settings signature. */
-    private fun countryCode(): String? = appContext?.let { CityLookup.countryAt(it, Prefs.lat, Prefs.lon) }
+    /**
+     * SPEC: the launch is instant — the country comes from what was resolved earlier, never
+     * from opening the place table here. [resolveCountry] does that work off the main thread.
+     */
+    private fun countryCode(): String? = Prefs.storedCountry().takeIf { it.isNotBlank() }
+
+    /** Resolves the country for the current coordinates and stores it. Never on the main thread. */
+    fun resolveCountry(context: Context) {
+        val code = CityLookup.countryAt(context, Prefs.lat, Prefs.lon) ?: return
+        if (code == Prefs.storedCountry()) return
+        Prefs.storeCountry(code)
+        resetCache()
+    }
 
     fun resetCache() {
         synchronized(memory) { memory.clear() }

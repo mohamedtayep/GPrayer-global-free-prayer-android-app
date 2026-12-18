@@ -88,13 +88,48 @@ class MainActivity : BaseActivity() {
         // SPEC: design v19 — the four-destination bar lives on this screen too.
         findViewById<com.gprayer.app.ui.views.BottomTabsView>(R.id.bottomTabs).show(BottomNav.PRAYER)
 
-        // The mushaf pages start coming down once this screen is actually up, so the
-        // download can never be the reason a launch fails.
+        // SPEC: the launch is instant — the country the coordinates fall in is resolved after
+        // the first frame, off the main thread, and the times are repainted once it lands.
         window.decorView.post {
+            resolveCountryInBackground()
         }
         if (!Prefs.onboarded) {
             startActivity(Intent(this, OnboardingActivity::class.java))
         }
+    }
+
+    /**
+     * Opens the place table off the main thread, never on it: the launch must not wait for it.
+     * The screen already shows the stored times; when the country lands, they are recomputed
+     * and the rows repainted on the main thread.
+     */
+    private fun resolveCountryInBackground() {
+        val before = Prefs.storedCountry()
+        val cityBefore = Prefs.storedGovernorate()
+        Thread {
+            try {
+                TimesRepository.resolveCountry(this)
+            } catch (e: Exception) {
+                // The stored country stands; a missing one only means the user's own method wins.
+            }
+            try {
+                // SPEC: the launch is instant — the governorate is looked up here, off the main
+                // thread, and the header is repainted once it lands.
+                val city = Prefs.city
+                if (city.isNotBlank() && Prefs.storedGovernorate().isEmpty()) {
+                    Prefs.storeGovernorate(city, CityLookup.governorateOf(this, city))
+                }
+            } catch (e: Exception) {
+                // No governorate only means the header shows the city alone.
+            }
+            if (Prefs.storedCountry() != before || Prefs.storedGovernorate() != cityBefore) {
+                runOnUiThread {
+                    if (isFinishing || isDestroyed) return@runOnUiThread
+                    TimesRepository.resetCache()
+                    refresh()
+                }
+            }
+        }.apply { isDaemon = true }.start()
     }
 
     /** The small chip opens the radio tab; the tab itself owns playing and stopping. */
@@ -102,7 +137,9 @@ class MainActivity : BaseActivity() {
     /** «جرجا · سوهاج» — but never «القاهرة · القاهرة»: the governorate is only shown when it adds. */
     private fun cityLabel(name: String): String {
         if (name.isBlank()) return getString(R.string.city_unknown)
-        val gov = CityLookup.governorateOf(this, name)
+        // SPEC: the launch is instant — the governorate was resolved once and stored beside the
+        // city, so drawing this line never opens the place table.
+        val gov = Prefs.storedGovernorate()
         return if (gov.isBlank() || gov == name) name else "$name · $gov"
     }
 
@@ -291,16 +328,59 @@ class MainActivity : BaseActivity() {
         if (autoCityTried) return
         if (!LocationHelper.hasPermission(this)) return
         autoCityTried = true
-        val last = LocationHelper.lastKnown(this)
+        val last = try {
+            LocationHelper.lastKnown(this)
+        } catch (e: SecurityException) {
+            // The permission was revoked between the check and the call: the saved city stands.
+            null
+        }
         if (last != null) {
-            applyAutoCity(last.latitude, last.longitude, distanceFromHome(last.latitude, last.longitude))
+            applyAutoCityInBackground(last.latitude, last.longitude)
             return
         }
         LocationHelper.requestOnce(this, 12000) { location ->
-            if (location != null) {
-                applyAutoCity(location.latitude, location.longitude, distanceFromHome(location.latitude, location.longitude))
-            }
+            if (location != null) applyAutoCityInBackground(location.latitude, location.longitude)
         }
+    }
+
+    /**
+     * SPEC: the launch is instant — the place table and the alarm bookkeeping are the slow part
+     * of finding the city, so they run off the main thread. The screen has already drawn with
+     * the saved city by then; it is repainted only if the fix actually moved the place.
+     */
+    private fun applyAutoCityInBackground(lat: Double, lon: Double) {
+        if (Prefs.cityManual) return
+        Thread {
+            var repaint = false
+            try {
+                val name = CityLookup.nearest(this, lat, lon)
+                if (!name.isNullOrBlank()) {
+                    Prefs.city = name
+                    Prefs.storeGovernorate(name, CityLookup.governorateOf(this, name))
+                    CityLookup.nearestHit(this, lat, lon)?.let {
+                        Prefs.country = it.country
+                        Prefs.storeCountry(it.country)
+                    }
+                    Prefs.lat = lat
+                    Prefs.lon = lon
+                    Prefs.hasLocation = true
+                    CalcMethod.applyForPlace(this, lat, lon)
+                    TimesRepository.resetCache()
+                    PrayerAlarmScheduler.reschedule(this)
+                    PrayerWidgetProvider.refreshAll(this)
+                    repaint = true
+                }
+            } catch (e: Exception) {
+                // A fix that cannot be used leaves the saved city in place; nothing is hidden.
+                repaint = false
+            }
+            if (repaint) {
+                runOnUiThread {
+                    if (isFinishing || isDestroyed) return@runOnUiThread
+                    refresh()
+                }
+            }
+        }.apply { isDaemon = true }.start()
     }
 
     private fun distanceFromHome(lat: Double, lon: Double): Double {
@@ -329,31 +409,6 @@ class MainActivity : BaseActivity() {
         note.setTextColor(Palette.of(this).muted)
         Fonts.body(note, this)
         note.visibility = View.VISIBLE
-    }
-
-    private fun applyAutoCity(lat: Double, lon: Double, moved: Double) {
-        // A city the reader chose by hand wins; otherwise the fix decides, so a fresh
-        // install stops saying "Cairo" once the phone reports where it really is.
-        if (Prefs.cityManual) return
-        val name = CityLookup.nearest(this, lat, lon)
-        if (name.isNullOrBlank()) return
-        Prefs.city = name
-        CityLookup.nearestHit(this, lat, lon)?.let { Prefs.country = it.country }
-        if (true) {
-            Prefs.lat = lat
-            Prefs.lon = lon
-            Prefs.hasLocation = true
-            CalcMethod.applyForPlace(this, lat, lon)
-            TimesRepository.resetCache()
-            PrayerAlarmScheduler.reschedule(this)
-            PrayerWidgetProvider.refreshAll(this)
-        }
-        metaText.text = getString(
-            R.string.home_meta_line,
-            cityLabel(name),
-            Formats.hijri(this, java.time.LocalDate.now(), Prefs.hijriOffset),
-            getString(Prefs.method.labelRes)
-        )
     }
 
     private fun requestLocation() {

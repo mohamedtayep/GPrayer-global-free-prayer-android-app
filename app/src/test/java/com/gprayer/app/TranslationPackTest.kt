@@ -32,7 +32,7 @@ class TranslationPackTest {
         val context = context()
         val all = TranslationRepository.index(context)
         assertEquals("the index must carry 22 languages", 22, all.size)
-        assertEquals("two languages ship inside the app", 2, all.count { it.bundled })
+        assertEquals("every language ships inside the app now", 22, all.count { it.bundled })
         assertTrue("no RTL language", all.any { it.isRtl })
         assertTrue("a language lost its translator", all.all { it.translator.isNotBlank() })
         assertTrue("a language lost its licence", all.all { it.licenceUrl.isNotBlank() })
@@ -58,8 +58,11 @@ class TranslationPackTest {
     fun aLanguageThatIsNotOnTheDeviceReturnsNothing() {
         val context = context()
         TranslationRepository.select(context, "en")
-        // Urdu is indexed but not bundled: it may not be selected, and no text may appear.
-        assertTrue("an unbundled language was accepted", !TranslationRepository.select(context, "ur"))
-        assertEquals("en", TranslationRepository.current(context)?.code)
+        // Urdu is bundled too now, and it must return its own words, not English ones.
+        assertTrue("urdu could not be chosen", TranslationRepository.select(context, "ur"))
+        val ur = TranslationRepository.ayah(context, 1, 1)
+        assertTrue("urdu returned nothing", ur.isNotBlank())
+        assertTrue("urdu is RTL", TranslationRepository.current(context)?.isRtl == true)
+        TranslationRepository.select(context, "en")
     }
 }

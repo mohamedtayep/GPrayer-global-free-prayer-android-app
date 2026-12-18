@@ -253,10 +253,60 @@ object Prefs {
     }
 
     /** Changes whenever anything that alters prayer times changes; used to invalidate the year cache. */
+    /**
+     * SPEC: the launch is instant — the country the coordinates fall in is resolved once, off
+     * the main thread, and stored here. Reading it must never open the place table.
+     */
+    var countryCode: String
+        get() = p().getString("country_code", "").orEmpty()
+        set(value) = p().edit().putString("country_code", value).apply()
+
+    /** The coordinates the stored country was resolved for; a move invalidates it. */
+    var countryAtLat: Float
+        get() = p().getFloat("country_at_lat", Float.NaN)
+        set(value) = p().edit().putFloat("country_at_lat", value).apply()
+
+    var countryAtLon: Float
+        get() = p().getFloat("country_at_lon", Float.NaN)
+        set(value) = p().edit().putFloat("country_at_lon", value).apply()
+
+    /** The governorate of the chosen city, kept beside it so the home screen never opens the table. */
+    var cityGovernorate: String
+        get() = p().getString("city_governorate", "").orEmpty()
+        set(value) = p().edit().putString("city_governorate", value).apply()
+
+    var cityGovernorateFor: String
+        get() = p().getString("city_governorate_for", "").orEmpty()
+        set(value) = p().edit().putString("city_governorate_for", value).apply()
+
+    /** The stored governorate when it belongs to this city; "" when it still has to be looked up. */
+    fun storedGovernorate(): String =
+        if (cityGovernorateFor.isNotEmpty() && cityGovernorateFor == city) cityGovernorate else ""
+
+    fun storeGovernorate(city: String, governorate: String) {
+        this.cityGovernorateFor = city
+        this.cityGovernorate = governorate
+    }
+
+    /** The country for the current coordinates, or "" when it has not been resolved yet. */
+    fun storedCountry(): String {
+        val lat = countryAtLat
+        val lon = countryAtLon
+        if (lat.isNaN() || lon.isNaN()) return ""
+        if (Math.abs(lat - Prefs.lat) > 0.25f || Math.abs(lon - Prefs.lon) > 0.25f) return ""
+        return countryCode
+    }
+
+    fun storeCountry(code: String) {
+        countryCode = code
+        countryAtLat = Prefs.lat.toFloat()
+        countryAtLon = Prefs.lon.toFloat()
+    }
+
     fun calculationSignature(): String {
         val tz = TimeZone.getDefault().id
         val offsets = Prayer.all.joinToString(",") { "${it.key}=${minuteOffset(it)}" }
-        return "$lat|$lon|${method.key}|${madhab.key}|${highLat.key}|$tz|$timeZoneOverride|$offsets"
+        return "$lat|$lon|${method.key}|${madhab.key}|${highLat.key}|$tz|$timeZoneOverride|$offsets|${storedCountry()}"
     }
 
     var tasbihCount: Int
