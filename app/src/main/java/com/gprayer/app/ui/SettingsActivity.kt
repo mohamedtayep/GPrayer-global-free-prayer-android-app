@@ -94,6 +94,11 @@ class SettingsActivity : BaseActivity() {
         valueRow(R.string.city_label, Prefs.city.ifBlank { getString(R.string.city_unknown) }) {
             searchCity()
         }
+        // SPEC: the first-run picker is reachable at any time — an install that already has
+        // data, or a reader who declined the permission, can still set their city here.
+        actionRow(R.string.pick_city_open) {
+            startActivity(Intent(this, CityPickerActivity::class.java))
+        }
         valueRow(R.string.location_mode, if (Prefs.hasLocation) R.string.location_mode_gps else R.string.location_mode_manual) {
             choose(getString(R.string.location_mode), listOf(
                 true to getString(R.string.location_mode_gps),
@@ -198,6 +203,19 @@ class SettingsActivity : BaseActivity() {
         section(R.string.sec_about)
         infoRow(getString(R.string.about_app_name) + " · " + getString(R.string.about_version, versionName()))
         infoRow(getString(R.string.about_installed_version, versionName(), versionCode().toString()))
+        if (!com.gprayer.app.BuildConfig.MINIFIED) {
+            // SPEC (temporary): a demo build says so on its own face.
+            infoRow(getString(R.string.about_not_minified))
+        }
+        // SPEC: the build fingerprint, visible in the app — which commit, from which branch, when.
+        infoRow(
+            getString(
+                R.string.about_build_fingerprint,
+                com.gprayer.app.BuildConfig.GIT_COMMIT,
+                com.gprayer.app.BuildConfig.GIT_BRANCH,
+                com.gprayer.app.BuildConfig.BUILD_TIME
+            )
+        )
         actionRow(R.string.update_check) { runUpdateCheck() }
         actionRow(R.string.rate_title) {
             // SPEC: no in-app rating form — the button opens the store page.

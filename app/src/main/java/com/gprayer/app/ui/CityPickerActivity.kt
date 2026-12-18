@@ -124,17 +124,14 @@ class CityPickerActivity : BaseActivity() {
     }
 
     /** Every country in the place table, with its Arabic display name. */
-    private fun countryList(): List<Pair<String, String>> {
-        val out = ArrayList<Pair<String, String>>()
-        for (cc in CityLookup.countries(this)) {
-            val name = try {
-                Locale("ar", cc).getDisplayCountry(Locale("ar"))
-            } catch (e: RuntimeException) {
-                cc
-            }
-            out.add(cc to name.ifBlank { cc })
-        }
-        return out
+    private fun countryList(): List<Pair<String, String>> =
+        CityLookup.countries(this).map { it to countryName(it) }
+
+    /** SPEC: the reader never sees a two-letter code — «الجزائر», not «DZ». */
+    private fun countryName(cc: String): String = try {
+        Locale("ar", cc).getDisplayCountry(Locale("ar")).ifBlank { cc }
+    } catch (e: RuntimeException) {
+        cc
     }
 
     private fun show(query: String) {
@@ -170,10 +167,14 @@ class CityPickerActivity : BaseActivity() {
         val home = Prefs.countryCodeOrDefault()
         val hits = CityLookup.search(this, q, 60)
             .sortedByDescending { if (it.country == home) 1 else 0 }
+            // SPEC: one row per place — the table can carry the same name twice.
+            .distinctBy { it.name + "|" + it.country }
             .take(30)
         if (hits.isNotEmpty()) {
             addHeader(getString(R.string.pick_city_results))
-            for (hit in hits) addRow(hit.name, hit.gov.ifBlank { hit.country }, hit.lat, hit.lon, hit.country)
+            for (hit in hits) {
+                addRow(hit.name, hit.gov.ifBlank { countryName(hit.country) }, hit.lat, hit.lon, hit.country)
+            }
         }
         if (countries.isEmpty() && hits.isEmpty()) {
             // SPEC: no empty state — a query with no match still offers the country default.

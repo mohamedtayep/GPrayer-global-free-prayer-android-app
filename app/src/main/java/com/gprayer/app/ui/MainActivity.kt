@@ -160,9 +160,20 @@ class MainActivity : BaseActivity() {
         val current = TimesRepository.current(now)
 
         nextView.setNext(next, now)
-        cityText.text = Prefs.city.ifBlank { getString(R.string.city_unknown) }
+        // SPEC: the governorate rides with the city name — «جرجا · سوهاج» is the visible proof
+        // that the place table behind the app is the current one.
+        val gov = CityLookup.governorateOf(this, Prefs.city)
+        cityText.text = if (gov.isBlank()) {
+            Prefs.city.ifBlank { getString(R.string.city_unknown) }
+        } else {
+            Prefs.city + " · " + gov
+        }
         hijriText.text = Formats.hijri(this, now.toLocalDate(), Prefs.hijriOffset)
-        gregText.text = Formats.gregorian(this, now.toLocalDate())
+        // SPEC (temporary, until publish): the build stamp sits on the home screen so the
+        // reader can always say which build they are holding.
+        gregText.text = Formats.gregorian(this, now.toLocalDate()) +
+            " · build " + com.gprayer.app.BuildConfig.VERSION_CODE +
+            " · " + com.gprayer.app.BuildConfig.BUILD_TIME
         updateRows(today, current, next.prayer)
     }
 
@@ -306,7 +317,8 @@ class MainActivity : BaseActivity() {
             PrayerAlarmScheduler.reschedule(this)
             PrayerWidgetProvider.refreshAll(this)
         }
-        cityText.text = name
+        val gov = CityLookup.governorateOf(this, name)
+        cityText.text = if (gov.isBlank()) name else "$name · $gov"
     }
 
     private fun requestLocation() {

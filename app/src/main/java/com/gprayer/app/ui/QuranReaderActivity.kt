@@ -153,7 +153,10 @@ class QuranReaderActivity : BaseActivity() {
             currentPage = QuranPages.pageOf(this, surah, startAyah)
         }
         showPager(false)
-        setChrome(false)
+        // SPEC: the floating toolbar is visible from the first frame — a reader who has never
+        // seen this screen must not have to guess that a tap reveals it. It still hides on a
+        // page tap and after a few seconds, exactly as before.
+        setChrome(true)
         offerContinue(intent.hasExtra(EXTRA_PAGE) || intent.hasExtra(EXTRA_AYAH))
         recordReading()
     }

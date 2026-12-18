@@ -12,8 +12,16 @@ android {
         applicationId "com.gprayer.app"
         minSdk 26
         targetSdk 35
-        versionCode 24
-        versionName "1.0.26"
+        versionCode 25
+        versionName "1.0.27"
+        // SPEC: every build carries its own fingerprint, so anyone holding an APK can say
+        // exactly which commit it came from.
+        def gitCommit = 'git rev-parse --short HEAD'.execute([], rootProject.projectDir).text.trim()
+        def gitBranch = 'git rev-parse --abbrev-ref HEAD'.execute([], rootProject.projectDir).text.trim()
+        buildConfigField "String", "GIT_COMMIT", "\"${gitCommit}\""
+        buildConfigField "String", "GIT_BRANCH", "\"${gitBranch}\""
+        buildConfigField "boolean", "MINIFIED", "true"
+        buildConfigField "String", "BUILD_TIME", "\"${new Date().format('yyyy-MM-dd HH:mm')}\""
         resConfigs "ar", "en"
         vectorDrawables.useSupportLibrary = true
     }
@@ -41,8 +49,11 @@ android {
             minifyEnabled false
         }
         release {
-            minifyEnabled true
-            shrinkResources true
+            // SPEC (temporary, demo build 25): R8 is turned off because the build box has
+            // 2 GB of RAM and the shrinker is killed there. Restore this before publishing.
+            minifyEnabled false
+            shrinkResources false
+            buildConfigField "boolean", "MINIFIED", "false"
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
             signingConfig signingConfigs.release
         }

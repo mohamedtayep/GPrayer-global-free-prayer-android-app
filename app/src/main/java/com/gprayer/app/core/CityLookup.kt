@@ -41,11 +41,13 @@ object CityLookup {
                 City(
                     lat = lat,
                     lon = lon,
-                    ar = f[2].trim(),
+                    // SPEC: a name shown on screen never carries the vowel marks GeoNames
+                    // sometimes ships («أَلْمَنْصُورَة» reads as «المنصورة»).
+                    ar = stripMarks(f[2].trim()),
                     en = f[3].trim(),
                     cc = f[4].trim().uppercase(Locale.ROOT),
                     // SPEC: the governorate column is optional — the five-column table still works.
-                    gov = f.getOrNull(5)?.trim().orEmpty()
+                    gov = stripMarks(f.getOrNull(5)?.trim().orEmpty())
                 )
             )
         }
@@ -138,6 +140,16 @@ object CityLookup {
             Math.sqrt(haversineSq(best.lat, best.lon, lat, lon)) * 6371.0)
     }
 
+    /** The governorate of a place already chosen by name, so the home screen can show «جرجا · سوهاج». */
+    fun governorateOf(context: Context, name: String): String {
+        if (name.isBlank()) return ""
+        val key = normalize(name)
+        for (c in load(context)) {
+            if (normalize(c.ar) == key || c.en.equals(name, true)) return c.gov
+        }
+        return ""
+    }
+
     /** The country of the nearest city to a point, which is how the method follows the place. */
     fun countryAt(context: Context, lat: Double, lon: Double): String? =
         nearestHit(context, lat, lon)?.country?.takeIf { it.isNotBlank() }
@@ -182,6 +194,20 @@ object CityLookup {
      * Folds the differences that Arabic place names vary by: the definite article, hamza forms,
      * alef maqsura, ta marbuta, tatweel and diacritics. Applied to both sides of a search.
      */
+    /** Removes Arabic vowel marks, tatweel and the superscript alef; keeps the letters. */
+    fun stripMarks(raw: String): String {
+        val sb = StringBuilder(raw.length)
+        for (ch in raw) {
+            if (ch == '\u0640' || ch in '\u064B'..'\u0652' ||
+                ch == '\u0670' || ch == '\u0653' || ch == '\u0654' || ch == '\u0655'
+            ) {
+                continue
+            }
+            sb.append(ch)
+        }
+        return sb.toString().trim()
+    }
+
     private fun normalize(raw: String): String {
         val sb = StringBuilder(raw.length)
         for (ch in raw.lowercase(Locale.ROOT)) {

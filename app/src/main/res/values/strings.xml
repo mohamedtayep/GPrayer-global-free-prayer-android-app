@@ -504,6 +504,8 @@
     <string name="pick_city_results">النتايج</string>
     <string name="pick_city_fallback">أقرب مكان لاختيارك الحالي</string>
     <string name="pick_city_open">اختار مدينة يدويًا</string>
+    <string name="about_not_minified">نسخة تجريبية غير مُصغّرة (R8 متوقف مؤقتًا)</string>
+    <string name="about_build_fingerprint">بصمة البيلد: %1$s · فرع %2$s · %3$s</string>
     <string name="city_search_hint">اكتب اسم المدينة بالعربي أو الإنجليزي</string>
     <string name="theme_white">أبيض</string>
     <string name="lib_section_adhkar">الأذكار</string>
@@ -590,7 +592,7 @@
     <string name="readiness_export_subject">سجل جاهزية الأذان — GPrayer</string>
     <string name="readiness_summary_ok">كل البنود جاهزة — الأذان هيشتغل في معاده</string>
     <string name="readiness_summary_missing">%1$d بنود ناقصة · اضغط إصلاح وارجع تاني</string>
-    <string name="readiness_banner">فيه بنود في جاهزية الأذان ناقصة — اضغط للإصلاح</string>
+    <string name="readiness_banner">فعّل الإشعارات عشان يوصلك الأذان في وقته — اضغط للإصلاح</string>
     <string name="lic_quran_mushaf">نص القرآن (المصحف)</string>
     <string name="lic_quran_search">نص البحث</string>
     <string name="share_ayah_one">سورة %1$s، الآية %2$s</string>
