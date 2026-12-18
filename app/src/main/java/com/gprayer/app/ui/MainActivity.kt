@@ -106,12 +106,14 @@ class MainActivity : BaseActivity() {
     }
 
     private fun styleHeader() {
-        findViewById<TextView>(R.id.appTitle).let { Fonts.headline(it, this) }
+        // SPEC: design v19 — the screen title is Amiri 400, not the interface face.
+        findViewById<TextView>(R.id.appTitle).let { it.typeface = Fonts.displayLight(this) }
         Fonts.body(metaText, this)
         Fonts.body(findViewById(R.id.nextLabel), this)
         Fonts.body(nextName, this)
         Fonts.headline(nextTime, this)
         Fonts.body(nextCountdown, this, isBold = true)
+        nextCountdown.setTextColor(palette.text)
     }
 
     private fun buildRows() {
@@ -180,7 +182,7 @@ class MainActivity : BaseActivity() {
         val total = Duration.between(next.previousAt, next.at).seconds.coerceAtLeast(1)
         val done = total - remaining.seconds
         periodProgress.progress = ((done * 1000) / total).coerceIn(0, 1000).toInt()
-        prayerTrack.set(current, next.prayer)
+        prayerTrack.set(current, next.prayer, done.toFloat() / total.toFloat())
         updateRows(today, current, next.prayer)
     }
 

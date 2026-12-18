@@ -50,14 +50,18 @@ class PrayerTrackView @JvmOverloads constructor(
     private var current: Prayer? = null
     private var next: Prayer? = null
 
+    /** How far the wait between the two prayers has gone: 0 at the previous, 1 at the next. */
+    private var fraction = 0f
+
     init {
         labelTypeface = ResourcesCompat.getFont(context, R.font.tajawal_regular) ?: Typeface.DEFAULT
         labelPaint.typeface = labelTypeface
     }
 
-    fun set(current: Prayer?, next: Prayer?) {
+    fun set(current: Prayer?, next: Prayer?, fraction: Float = 0f) {
         this.current = current
         this.next = next
+        this.fraction = fraction.coerceIn(0f, 1f)
         invalidate()
     }
 
@@ -74,6 +78,13 @@ class PrayerTrackView @JvmOverloads constructor(
 
         canvas.drawLine(left, lineY, right, lineY, line)
 
+        // SPEC: the marker stands where the clock actually is — between the prayer in effect
+        // and the one being waited for, by the same ratio the period bar uses.
+        val currentIndex = prayers.indexOf(current).takeIf { it >= 0 } ?: 0
+        val markerX = right - (currentIndex + fraction) * step
+        marker.color = palette.gold
+        canvas.drawLine(markerX, lineY - 13f * density, markerX, lineY - 4f * density, marker)
+
         val r = 3.5f * density
         for ((index, prayer) in prayers.withIndex()) {
             // Right-to-left: index 0 (Fajr) sits at the right edge.
@@ -83,13 +94,6 @@ class PrayerTrackView @JvmOverloads constructor(
             dot.color = if (isCurrent || isNext) palette.gold else palette.stroke
             dotRing.color = if (isCurrent || isNext) palette.gold else palette.stroke
             canvas.drawCircle(cx, lineY, r, dot)
-            if (isCurrent) {
-                // The marker: a short vertical line standing on the current prayer's dot.
-                val top = lineY - 13f * density
-                val bottom = lineY - 4f * density
-                marker.color = palette.gold
-                canvas.drawLine(cx, top, cx, bottom, marker)
-            }
             labelPaint.color = if (isCurrent) palette.gold else palette.muted
             canvas.drawText(
                 context.getString(prayer.labelRes),
