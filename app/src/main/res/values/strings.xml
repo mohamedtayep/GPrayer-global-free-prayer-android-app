@@ -261,8 +261,8 @@
     <string name="offset_none">بدون تعديل</string>
     <string name="offset_minutes">%1$d دقيقة</string>
     <string name="offset_summary">%1$d صلوات معدّلة</string>
-    <string name="pre_alert_title">اقتربت الصلاة</string>
-    <string name="pre_alert_text">%1$s — الأذان %2$s</string>
+    <string name="pre_alert_title">اقتربت صلاة %1$s</string>
+    <string name="pre_alert_text">الأذان %1$s — بعد %2$s دقيقة</string>
     <string name="qibla_accuracy">دقة البوصلة: %1$s</string>
     <string name="accuracy_high">عالية</string>
     <string name="accuracy_medium">متوسطة</string>
@@ -955,4 +955,15 @@
     <string name="book_missing">الكتاب غير متاح</string>
     <string name="lib_group_books">كتب</string>
     <string name="lib_book_tibb">الطب النبوي</string>
+    <string name="lib_row_ruqya">الرقية الشرعية</string>
+    <string name="ruqya_title">الرقية الشرعية</string>
+    <string name="ruqya_hint">الآيات والأدعية بترتيبها، وكل نص معاه مرجعه.</string>
+    <string name="ruqya_note_title">صفة الرقية</string>
+    <string name="imsakiyya_title">إمساكية رمضان</string>
+    <string name="imsakiyya_hint">كل يوم من رمضان بمواقيت الإمساك والإفطار محسوبة على الجهاز.</string>
+    <string name="imsakiyya_none">مفيش بيانات رمضان متاحة.</string>
+    <string name="imsakiyya_day">اليوم</string>
+    <string name="imsakiyya_fajr">الإمساك</string>
+    <string name="imsakiyya_maghrib">الإفطار</string>
+    <string name="lib_row_imsakiyya">إمساكية رمضان</string>
 </resources>

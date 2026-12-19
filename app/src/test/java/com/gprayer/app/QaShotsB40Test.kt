@@ -25,6 +25,7 @@ import com.gprayer.app.ui.IqamaActivity
 import com.gprayer.app.ui.LibraryActivity
 import com.gprayer.app.ui.MainActivity
 import com.gprayer.app.ui.QiblaActivity
+import com.gprayer.app.ui.RuqyaActivity
 import com.gprayer.app.ui.SettingsActivity
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -43,7 +44,7 @@ import java.time.ZoneId
  * drawn by Robolectric from the real activity: this is a render, not a device screenshot.
  */
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [33], qualifiers = "ar-rEG-w411dp-h891dp-xxhdpi")
+@Config(sdk = [33], qualifiers = "ar-rEG-w360dp-h633dp-xxhdpi")
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 class QaShotsB40Test {
 
@@ -214,6 +215,14 @@ class QaShotsB40Test {
     @Test
     fun qiblaEnglish() = activityShot("qibla", "en") { decor(QiblaActivity::class.java) }
 
+
+    // ---- الرقية الشرعية -------------------------------------------------------------------
+    @Test
+    fun ruqyaArabic() = activityShot("ruqya", "ar") { decor(RuqyaActivity::class.java) }
+
+    @Test
+    fun ruqyaEnglish() = activityShot("ruqya", "en") { decor(RuqyaActivity::class.java) }
+
     // ---- إشعار التنبيه المسبق --------------------------------------------------------------
     @Test
     fun preAlertArabic() = preAlert("ar")
@@ -236,17 +245,16 @@ class QaShotsB40Test {
 
         val localized = com.gprayer.app.core.LocaleHelper.localized(ctx)
         val title = posted?.extras?.getCharSequence(Notification.EXTRA_TITLE)?.toString()
-            ?: localized.getString(R.string.pre_alert_title)
+            ?: localized.getString(R.string.pre_alert_title, localized.getString(Prayer.FAJR.labelRes))
         val body = posted?.extras?.getCharSequence(Notification.EXTRA_TEXT)?.toString()
             ?: localized.getString(
                 R.string.pre_alert_text,
-                localized.getString(Prayer.FAJR.labelRes),
                 com.gprayer.app.core.Formats.time(
                     java.time.Instant.ofEpochMilli(whenMillis).atZone(ZoneId.systemDefault()), localized
                 )
             )
-        val action = posted?.actions?.firstOrNull()?.title?.toString()
-            ?: localized.getString(R.string.stop_adhan)
+        // Nothing is playing at pre-alert time, so this notification carries no action button.
+        val action = posted?.actions?.firstOrNull()?.title?.toString() ?: ""
 
         val density = ctx.resources.displayMetrics.density
         fun dp(v: Float) = (v * density).toInt()
@@ -278,7 +286,7 @@ class QaShotsB40Test {
             setTextColor(Color.parseColor("#3A3A42"))
             setPadding(0, dp(2f), 0, dp(8f))
         })
-        card.addView(TextView(ctx).apply {
+        if (action.isNotBlank()) card.addView(TextView(ctx).apply {
             text = action
             textSize = 15f
             setTextColor(Color.parseColor("#0B6B4F"))

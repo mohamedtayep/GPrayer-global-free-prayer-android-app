@@ -202,8 +202,8 @@
     <string name="offset_none">No adjustment</string>
     <string name="offset_minutes">%1$d min</string>
     <string name="offset_summary">%1$d prayers adjusted</string>
-    <string name="pre_alert_title">The prayer is near</string>
-    <string name="pre_alert_text">%1$s — adhan at %2$s</string>
+    <string name="pre_alert_title">The %1$s prayer is near</string>
+    <string name="pre_alert_text">Adhan at %1$s — in %2$s minutes</string>
     <string name="qibla_accuracy">Compass accuracy: %1$s</string>
     <string name="accuracy_high">high</string>
     <string name="accuracy_medium">medium</string>
@@ -928,4 +928,15 @@
     <string name="book_missing">The book is not available</string>
     <string name="lib_group_books">Books</string>
     <string name="lib_book_tibb">Prophetic medicine</string>
+    <string name="lib_row_ruqya">Ruqya</string>
+    <string name="ruqya_title">Ruqya</string>
+    <string name="ruqya_hint">The verses and duas in their order, each with its reference.</string>
+    <string name="ruqya_note_title">How to perform it</string>
+    <string name="imsakiyya_title">Ramadan imsakiyya</string>
+    <string name="imsakiyya_hint">Every day of Ramadan with its imsak and iftar, worked out on the phone.</string>
+    <string name="imsakiyya_none">No Ramadan data available.</string>
+    <string name="imsakiyya_day">Day</string>
+    <string name="imsakiyya_fajr">Imsak</string>
+    <string name="imsakiyya_maghrib">Iftar</string>
+    <string name="lib_row_imsakiyya">Ramadan imsakiyya</string>
 </resources>

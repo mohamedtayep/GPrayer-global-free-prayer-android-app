@@ -142,17 +142,9 @@ class SettingsActivity : BaseActivity() {
             Prefs.adhanEnabled = it
         }
         valueRow(R.string.adhan_sound, soundLabel(Prefs.adhanSound)) { chooseSound() }
-        // SPEC: design v19 screen 02 — readiness is reachable from here and nowhere else.
-        run {
-            val missing = com.gprayer.app.core.Readiness.items(this).count { !it.ok }
-            valueRow(
-                R.string.readiness_title,
-                if (missing == 0) getString(R.string.readiness_row_ok)
-                else getString(R.string.readiness_row_missing, missing)
-            ) {
-                startActivity(Intent(this, AdhanReadinessActivity::class.java))
-            }
-        }
+        // The readiness check is a diagnostic, not a setting: محمد saw "٣ بنود ناقصة" on the
+        // screen and it read like a fault in his phone. The check itself still runs from the
+        // first-run tour (OnboardingActivity), which is where it belongs.
         // SPEC: the iqama times live here, not on a library card.
         valueRow(R.string.iqama_title, getString(R.string.iqama_minutes, Prefs.iqamaMinutes)) {
             startActivity(Intent(this, IqamaActivity::class.java))
@@ -160,12 +152,22 @@ class SettingsActivity : BaseActivity() {
         // SPEC: adhan, vibrate or silent, prayer by prayer. The chooser existed but nothing
         // opened it, so vibrate could not be chosen at all.
         valueRow(R.string.prayer_mode_title, getString(R.string.prayer_mode_row_sub)) { editModes() }
-        for (prayer in Prayer.all) {
-            switchRow(prayer.labelRes, Prefs.prayerMode(prayer) == PrayerMode.ADHAN) { on ->
+        // Sunrise is a time, not a prayer: it has no adhan and no sound switch.
+        // Each prayer says its own state in words, so a row of identical green circles never
+        // leaves you guessing which prayer is on adhan and which is silent.
+        for (prayer in Prayer.five) {
+            val row = baseRow()
+            rowTitle(row, getString(prayer.labelRes))
+            rowValue(row, modeLabel(Prefs.prayerMode(prayer)))
+            val toggle = com.gprayer.app.ui.views.LampSwitchView(this)
+            toggle.isChecked = Prefs.prayerMode(prayer) == PrayerMode.ADHAN
+            toggle.onToggle = { on ->
                 Prefs.setPrayerMode(prayer, if (on) PrayerMode.ADHAN else PrayerMode.SILENT)
                 NotificationHelper.ensureChannels(this)
                 PrayerAlarmScheduler.reschedule(this)
             }
+            row.addView(toggle)
+            row.setOnClickListener { toggle.performClick() }
         }
         // ---- 4) الإشعارات والمناسبات ----
         // SPEC: one section for everything that can speak to the reader, with four group
@@ -750,6 +752,15 @@ class SettingsActivity : BaseActivity() {
         tv.setTextColor(palette.gold)
         row.setOnClickListener { onClick() }
     }
+
+
+    private fun modeLabel(mode: PrayerMode): String = getString(
+        when (mode) {
+            PrayerMode.ADHAN -> R.string.mode_adhan
+            PrayerMode.VIBRATE -> R.string.mode_vibrate
+            PrayerMode.SILENT -> R.string.mode_silent
+        }
+    )
 
     private fun switchRow(titleRes: Int, checked: Boolean, onChange: (Boolean) -> Unit) {
         val row = baseRow()

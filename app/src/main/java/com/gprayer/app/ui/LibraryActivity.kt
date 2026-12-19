@@ -75,23 +75,25 @@ class LibraryActivity : BaseActivity() {
         container.addView(title)
     }
 
-    /** Two square cards side by side: the icon above, the name under it. */
+    /** Square cards, three to a row: the icon above, the name under it. */
     private fun cardRow(vararg cards: Triple<Int, Int, () -> Unit>) {
         val row = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
-            setPadding(dp(12f), 0, dp(12f), dp(6f))
+            setPadding(dp(12f), 0, dp(12f), dp(8f))
         }
-        val gap = dp(10f).toInt()
+        val gap = dp(8f).toInt()
         val screen = resources.displayMetrics.widthPixels
-        val side = ((screen - dp(24f) - gap) / 2f).toInt()
-        for (card in cards) {
+        // Three equal squares in a row: the side is measured from the screen minus the row's own
+        // padding and the two gaps, so the columns come out identical and nothing is cut at the edge.
+        val side = ((screen - dp(24f) - gap * 2) / 3f).toInt()
+        for ((index, card) in cards.withIndex()) {
             val view = LinearLayout(this).apply {
                 orientation = LinearLayout.VERTICAL
                 gravity = Gravity.CENTER
                 isClickable = true
                 isFocusable = true
                 background = android.graphics.drawable.GradientDrawable().apply {
-                    cornerRadius = dp(16f).toFloat()
+                    cornerRadius = dp(14f).toFloat()
                     setColor(palette.card)
                     setStroke(dp(1f), palette.stroke)
                 }
@@ -101,18 +103,24 @@ class LibraryActivity : BaseActivity() {
                 setImageResource(card.first)
                 setColorFilter(palette.gold)
             }
-            view.addView(icon, LinearLayout.LayoutParams(dp(26f).toInt(), dp(26f).toInt()))
+            view.addView(icon, LinearLayout.LayoutParams(dp(22f).toInt(), dp(22f).toInt()))
             val label = TextView(this).apply {
                 text = getString(card.second)
-                textSize = 13f
+                textSize = 11.5f
                 gravity = Gravity.CENTER
                 setTextColor(palette.text)
-                setPadding(dp(6f).toInt(), dp(8f).toInt(), dp(6f).toInt(), 0)
+                // A long name wraps to two lines inside the card instead of being cut at its edge.
+                maxLines = 2
+                ellipsize = android.text.TextUtils.TruncateAt.END
+                includeFontPadding = false
+                setPadding(dp(6f).toInt(), dp(6f).toInt(), dp(6f).toInt(), dp(6f).toInt())
                 Fonts.body(this, this@LibraryActivity, isBold = true)
             }
             view.addView(label)
             row.addView(view, LinearLayout.LayoutParams(side, side).apply {
-                marginEnd = gap
+                // No margin after the last card: it used to push the row past the screen edge
+                // and the last name was cut in half.
+                if (index < cards.size - 1) marginEnd = gap
             })
         }
         container.addView(row)
@@ -195,6 +203,9 @@ class LibraryActivity : BaseActivity() {
                     },
                     Triple(R.drawable.ic_reader_khatma, R.string.lib_row_duas) {
                         startActivity(Intent(this, DuasActivity::class.java))
+                    },
+                    Triple(R.drawable.ic_reader_marks, R.string.lib_row_ruqya) {
+                        startActivity(Intent(this, RuqyaActivity::class.java))
                     }
                 )
                 sectionTitle(R.string.lib_group_names)
@@ -222,6 +233,9 @@ class LibraryActivity : BaseActivity() {
                     },
                     Triple(R.drawable.ic_reader_tajweed, R.string.tools_month) {
                         startActivity(Intent(this, MonthActivity::class.java))
+                    },
+                    Triple(R.drawable.ic_nav_prayer, R.string.lib_row_imsakiyya) {
+                        startActivity(Intent(this, ImsakiyyaActivity::class.java))
                     }
                 )
             }

@@ -15,6 +15,7 @@ import com.gprayer.app.R
 import com.gprayer.app.core.AdhanSound
 import com.gprayer.app.core.Formats
 import com.gprayer.app.core.LocaleHelper
+import com.gprayer.app.core.Digits
 import com.gprayer.app.core.Prayer
 import com.gprayer.app.core.Prefs
 import com.gprayer.app.ui.MainActivity
@@ -202,17 +203,15 @@ object NotificationHelper {
         val time = Instant.ofEpochMilli(atMillis).atZone(ZoneId.systemDefault())
         // SPEC: the alert names the coming prayer itself - "the Fajr prayer is near" - and the
         // body carries the minutes and the clock time.
-        val title = localized.getString(R.string.pre_alert_title)
-        val minutesText = localized.getString(R.string.pre_alert_minutes, minutes)
+        // SPEC: the prayer's own name sits in the title, and the body is the adhan time alone.
+        val title = localized.getString(R.string.pre_alert_title, localized.getString(prayer.labelRes))
         val text = localized.getString(
             R.string.pre_alert_text,
-            localized.getString(prayer.labelRes),
-            Formats.time(time, localized)
+            Formats.time(time, localized),
+            Digits.of(minutes)
         )
-        val stopIntent = Intent(context, AdhanService::class.java).setAction(AdhanService.ACTION_STOP)
-        val flags = PendingIntent.FLAG_UPDATE_CURRENT or
-            (if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) PendingIntent.FLAG_IMMUTABLE else 0)
-        val stop = PendingIntent.getService(context, 2, stopIntent, flags)
+        // SPEC: nothing is playing at pre-alert time, so there is no stop button here. Tapping the
+        // notification opens the app; the stop action belongs to the adhan notification only.
         val builder = NotificationCompat.Builder(context, CHANNEL_PRE_ALERT)
             .setSmallIcon(R.drawable.ic_notification)
             .setContentTitle(title)
@@ -222,7 +221,6 @@ object NotificationHelper {
             .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
             .setAutoCancel(true)
             .setContentIntent(contentIntent(context))
-            .addAction(0, localized.getString(R.string.stop_adhan), stop)
         try {
             NotificationManagerCompat.from(context).notify(2000 + prayer.ordinal, builder.build())
         } catch (e: SecurityException) {
