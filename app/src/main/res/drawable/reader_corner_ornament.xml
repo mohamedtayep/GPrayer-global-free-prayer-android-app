@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The corner of the printed page's frame: two rules that turn the corner, a flourish and a
+     diamond. Drawn as a vector so it stays clean at every density and costs no APK weight. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="44dp"
+    android:height="44dp"
+    android:viewportWidth="44"
+    android:viewportHeight="44">
+
+    <path
+        android:pathData="M2,26 L2,10 Q2,2 10,2 L26,2"
+        android:strokeColor="#E0BC77"
+        android:strokeWidth="1.6"
+        android:strokeLineCap="round"
+        android:fillColor="#00000000" />
+
+    <path
+        android:pathData="M7,26 L7,13 Q7,7 13,7 L26,7"
+        android:strokeColor="#E0BC77"
+        android:strokeWidth="0.9"
+        android:strokeLineCap="round"
+        android:fillColor="#00000000" />
+
+    <path
+        android:pathData="M13,13 Q21,13 21,21"
+        android:strokeColor="#E0BC77"
+        android:strokeWidth="0.9"
+        android:strokeLineCap="round"
+        android:fillColor="#00000000" />
+
+    <path
+        android:pathData="M21,21 m0,-4 L25,21 L21,25 L17,21 Z"
+        android:fillColor="#E0BC77" />
+
+    <path
+        android:pathData="M28,2 L28,4 M2,28 L4,28"
+        android:strokeColor="#E0BC77"
+        android:strokeWidth="1.2"
+        android:strokeLineCap="round" />
+</vector>

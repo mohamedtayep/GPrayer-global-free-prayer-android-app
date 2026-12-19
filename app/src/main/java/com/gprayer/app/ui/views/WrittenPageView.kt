@@ -176,6 +176,7 @@ class WrittenPageView @JvmOverloads constructor(
      */
     override fun dispatchDraw(canvas: Canvas) {
         if (gold != 0 && width > 0 && height > 0) {
+            drawCorners(canvas)
             val outer = dp(7f).toFloat()
             frame.style = Paint.Style.STROKE
             frame.color = (gold and 0x00FFFFFF) or 0x59000000
@@ -188,6 +189,27 @@ class WrittenPageView @JvmOverloads constructor(
             canvas.drawRoundRect(RectF(inner, inner, width - inner, height - inner), r - dp(3f), r - dp(3f), frame)
         }
         super.dispatchDraw(canvas)
+    }
+
+    /** The printed frame's own corners, one vector turned into each of the four. */
+    private fun drawCorners(canvas: Canvas) {
+        val ornament = androidx.core.content.ContextCompat.getDrawable(context, R.drawable.reader_corner_ornament)
+            ?: return
+        val size = dp(34f)
+        val inset = dp(4f)
+        ornament.setTint(gold)
+        val spots = intArrayOf(inset, inset, 0, width - inset, inset, 90, width - inset, height - inset, 180, inset, height - inset, 270)
+        var at = 0
+        while (at + 2 < spots.size) {
+            val x = spots[at].toFloat()
+            val y = spots[at + 1].toFloat()
+            canvas.save()
+            canvas.rotate(spots[at + 2].toFloat(), x, y)
+            ornament.setBounds(spots[at], spots[at + 1], spots[at] + size, spots[at + 1] + size)
+            ornament.draw(canvas)
+            canvas.restore()
+            at += 3
+        }
     }
 
     override fun onLayout(changed: Boolean, left: Int, top: Int, right: Int, bottom: Int) {
@@ -508,16 +530,15 @@ class WrittenPageView @JvmOverloads constructor(
             fill.color = (gold and 0x00FFFFFF) or 0x1F000000
             stroke.color = gold
             stroke.strokeWidth = density
-            val radius = dp(5f).toFloat()
-            canvas.drawRoundRect(rect, radius, radius, fill)
-            canvas.drawRoundRect(rect, radius, radius, stroke)
+            // A cartouche: the printed band's ends come to a point instead of a rounded corner.
+            cartouche(canvas, rect, dp(9f).toFloat(), fill, stroke)
             // The band is drawn twice, as the printed page rules it, and a small diamond sits
             // at each end of the name.
             val inner = RectF(
                 rect.left + dp(3f), rect.top + dp(2.5f), rect.right - dp(3f), rect.bottom - dp(2.5f)
             )
             stroke.strokeWidth = (density * 0.6f).coerceAtLeast(0.6f)
-            canvas.drawRoundRect(inner, radius / 1.5f, radius / 1.5f, stroke)
+            cartouche(canvas, inner, dp(6f).toFloat(), null, stroke)
             stroke.strokeWidth = density
             val size = dp(3.2f).toFloat()
             for (cx in floatArrayOf(rect.left + dp(7f), rect.right - dp(7f))) {
@@ -531,6 +552,19 @@ class WrittenPageView @JvmOverloads constructor(
                 canvas.drawPath(path, fill)
                 canvas.drawPath(path, stroke)
             }
+        }
+
+        /** A band whose two ends meet in a point, as the printed cartouche is drawn. */
+        private fun cartouche(canvas: Canvas, rect: RectF, tip: Float, fillPaint: Paint?, strokePaint: Paint) {
+            path.reset()
+            path.moveTo(rect.left + tip, rect.top)
+            path.lineTo(rect.right - tip, rect.top)
+            path.quadTo(rect.right + tip * 0.4f, rect.centerY(), rect.right - tip, rect.bottom)
+            path.lineTo(rect.left + tip, rect.bottom)
+            path.quadTo(rect.left - tip * 0.4f, rect.centerY(), rect.left + tip, rect.top)
+            path.close()
+            if (fillPaint != null) canvas.drawPath(path, fillPaint)
+            canvas.drawPath(path, strokePaint)
         }
 
         private val path = android.graphics.Path()
