@@ -69,7 +69,7 @@ class LibraryActivity : BaseActivity() {
             text = getString(titleRes)
             textSize = 12.5f
             setTextColor(palette.gold)
-            setPadding(dp(18f), dp(7f), dp(18f), dp(3f))
+            setPadding(dp(18f), dp(4f), dp(18f), dp(1f))
             Fonts.body(this, this@LibraryActivity, isBold = true)
         }
         container.addView(title)
@@ -82,7 +82,7 @@ class LibraryActivity : BaseActivity() {
             // Smaller cards leave the row short of the edge; centring them keeps the group
             // balanced instead of hanging off the right side.
             gravity = Gravity.CENTER
-            setPadding(dp(12f), 0, dp(12f), dp(4f))
+            setPadding(dp(12f), 0, dp(12f), dp(2f))
         }
         val gap = dp(6f).toInt()
         val screen = resources.displayMetrics.widthPixels
@@ -90,7 +90,7 @@ class LibraryActivity : BaseActivity() {
         // padding and the two gaps, so the columns come out identical and nothing is cut at the edge.
         // SPEC: the user's decision (19 Dec) - the whole library on one screen, so the cards are
         // smaller than the screen would allow: the width gives the ceiling, this cap the size.
-        val side = dp(64f).toInt()
+        val side = dp(50f).toInt()
         for ((index, card) in cards.withIndex()) {
             val view = LinearLayout(this).apply {
                 orientation = LinearLayout.VERTICAL
@@ -108,7 +108,7 @@ class LibraryActivity : BaseActivity() {
                 setImageResource(card.first)
                 setColorFilter(palette.gold)
             }
-            view.addView(icon, LinearLayout.LayoutParams(dp(17f).toInt(), dp(17f).toInt()))
+            view.addView(icon, LinearLayout.LayoutParams(dp(15f).toInt(), dp(15f).toInt()))
             val label = TextView(this).apply {
                 text = getString(card.second)
                 textSize = 8.5f

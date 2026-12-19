@@ -124,8 +124,13 @@ internal class ReaderSheet(
         val wrap = LinearLayout(activity).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
-            setPadding(dp(16), dp(6), dp(16), dp(6))
+            setPadding(dp(14), dp(6), dp(14), dp(6))
             minimumHeight = dp(56)
+            background = card()
+            layoutParams = LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT,
+                ViewGroup.LayoutParams.WRAP_CONTENT
+            ).also { it.bottomMargin = dp(8) }
         }
         val label = TextView(activity).apply {
             text = activity.getString(R.string.sheet_setting_continuous)
@@ -161,8 +166,13 @@ internal class ReaderSheet(
         val wrap = LinearLayout(activity).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
-            setPadding(dp(16), dp(6), dp(16), dp(6))
+            setPadding(dp(14), dp(6), dp(14), dp(6))
             minimumHeight = dp(56)
+            background = card()
+            layoutParams = LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT,
+                ViewGroup.LayoutParams.WRAP_CONTENT
+            ).also { it.bottomMargin = dp(8) }
         }
         val running = activity.isAutoScrolling()
         val label = TextView(activity).apply {
@@ -561,6 +571,14 @@ internal class ReaderSheet(
         return scroller
     }
 
+
+    /** SPEC: the user's decision (19 Dec) - every setting sits in its own card, gold on dark. */
+    private fun card(): android.graphics.drawable.GradientDrawable =
+        android.graphics.drawable.GradientDrawable().apply {
+            cornerRadius = dp(14).toFloat()
+            setColor(palette.card)
+            setStroke(dp(1), palette.stroke)
+        }
     private fun column(): LinearLayout = LinearLayout(activity).apply {
         orientation = LinearLayout.VERTICAL
         setPadding(dp(18), dp(4), dp(18), dp(18))
@@ -568,11 +586,11 @@ internal class ReaderSheet(
 
     private fun section(title: String): TextView = TextView(activity).apply {
         text = title
-        textSize = 12f
-        letterSpacing = 0.06f
-        setTextColor(palette.muted)
-        
-        setPadding(0, dp(14), 0, dp(6))
+        textSize = 13f
+        letterSpacing = 0.04f
+        setTextColor(palette.gold)
+        typeface = Fonts.bold(activity)
+        setPadding(dp(2), dp(16), dp(2), dp(8))
     }
 
     private fun info(text: String): TextView = TextView(activity).apply {
@@ -596,12 +614,16 @@ internal class ReaderSheet(
      * width so every value starts at the same place, and a hairline under the row.
      */
     private fun row(title: String, value: String, onClick: () -> Unit): View {
-        val wrap = LinearLayout(activity).apply { orientation = LinearLayout.VERTICAL }
+        val wrap = LinearLayout(activity).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(0, 0, 0, dp(8))
+        }
         val row = LinearLayout(activity).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
-            minimumHeight = dp(48)
-            setPadding(dp(4), dp(12), dp(4), dp(12))
+            minimumHeight = dp(52)
+            setPadding(dp(14), dp(12), dp(14), dp(12))
+            background = card()
             setOnClickListener { onClick() }
         }
         row.addView(TextView(activity).apply {
@@ -630,12 +652,16 @@ internal class ReaderSheet(
     }
 
     private fun stepper(title: String, value: String, onStep: (Int) -> Unit): View {
-        val wrap = LinearLayout(activity).apply { orientation = LinearLayout.VERTICAL }
+        val wrap = LinearLayout(activity).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(0, 0, 0, dp(8))
+        }
         val row = LinearLayout(activity).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
-            minimumHeight = dp(48)
-            setPadding(dp(4), dp(8), dp(4), dp(8))
+            minimumHeight = dp(52)
+            setPadding(dp(14), dp(8), dp(14), dp(8))
+            background = card()
         }
         row.addView(TextView(activity).apply {
             text = title

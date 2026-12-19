@@ -91,43 +91,39 @@ class QuranActivity : BaseActivity() {
 
     private fun dp(value: Float): Int = (value * resources.displayMetrics.density).toInt()
 
+    /**
+     * SPEC: the user's decision (19 Dec) - the Quran tab carries the same table as the index:
+     * four surahs to a line, so the whole book is one screen here too and there is only one
+     * index in the app. The meccan/medinan line belongs to the surah, not to this list.
+     */
     private inner class SurahAdapter : BaseAdapter() {
-        override fun getCount(): Int = QuranMeta.SURAH_COUNT
+        private val columns = 4
+
+        override fun getCount(): Int = (QuranMeta.SURAH_COUNT + columns - 1) / columns
         override fun getItem(position: Int): Any = position
         override fun getItemId(position: Int): Long = position.toLong()
 
         override fun getView(position: Int, convertView: View?, parent: ViewGroup?): View {
-            val row = LinearLayout(this@QuranActivity).apply {
+            val line = LinearLayout(this@QuranActivity).apply {
                 orientation = LinearLayout.HORIZONTAL
-                gravity = Gravity.CENTER_VERTICAL
-                setPadding(dp(18f), dp(12f), dp(18f), dp(12f))
+                setPadding(dp(6f), 0, dp(6f), 0)
             }
-            val number = TextView(this@QuranActivity).apply {
-                text = (position + 1).toString()
-                textSize = 12f
-                gravity = Gravity.CENTER
-                setTextColor(palette.gold)
-                Fonts.body(this, this@QuranActivity, true)
+            for (column in 0 until columns) {
+                val surah = position * columns + column + 1
+                val cell = TextView(this@QuranActivity).apply {
+                    text = if (surah > QuranMeta.SURAH_COUNT) "" else
+                        com.gprayer.app.core.Digits.of(surah) + " " + QuranMeta.name(surah)
+                    textSize = 7.5f
+                    maxLines = 1
+                    gravity = Gravity.CENTER
+                    ellipsize = android.text.TextUtils.TruncateAt.END
+                    setTextColor(palette.text)
+                    Fonts.body(this, this@QuranActivity)
+                    if (surah <= QuranMeta.SURAH_COUNT) setOnClickListener { open(surah, 1) }
+                }
+                line.addView(cell, LinearLayout.LayoutParams(0, dp(14f), 1f))
             }
-            row.addView(number, LinearLayout.LayoutParams(dp(34f), ViewGroup.LayoutParams.WRAP_CONTENT))
-
-            val title = TextView(this@QuranActivity).apply {
-                text = getString(R.string.surah_title, QuranMeta.name(position + 1))
-                textSize = 18f
-                setTextColor(palette.text)
-                Fonts.headline(this, this@QuranActivity)
-            }
-            row.addView(title, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
-
-            val meta = TextView(this@QuranActivity).apply {
-                text = getString(if (QuranMeta.meccan[position]) R.string.meccan else R.string.medinan) + " · " +
-                    getString(R.string.verses_count, QuranMeta.ayahCounts[position])
-                textSize = 11.5f
-                setTextColor(palette.muted)
-                Fonts.body(this, this@QuranActivity)
-            }
-            row.addView(meta)
-            return row
+            return line
         }
     }
 
