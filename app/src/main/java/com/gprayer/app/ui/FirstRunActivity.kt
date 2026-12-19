@@ -127,9 +127,17 @@ class FirstRunActivity : BaseActivity() {
                 else -> R.string.first_run_look_sub
             }
         )
-        next.text = getString(
-            if (step == STEP_COUNT - 1) R.string.first_run_done else R.string.first_run_next
-        )
+        // SPEC: the last step confirms with a tick, not a word - the reader has just chosen a
+        // language and the button must not be in a language they may not read yet.
+        if (step == STEP_COUNT - 1) {
+            next.text = "\u2713"
+            next.textSize = 22f
+            next.contentDescription = getString(R.string.first_run_done)
+        } else {
+            next.text = getString(R.string.first_run_next)
+            next.textSize = 16f
+            next.contentDescription = getString(R.string.first_run_next)
+        }
     }
 
     private fun languageStep() {
@@ -176,14 +184,24 @@ class FirstRunActivity : BaseActivity() {
         body.addView(note(getString(R.string.first_run_perm_note)))
     }
 
+    /**
+     * SPEC: an adhan app asks how the adhan sounds, not whether to have one. The adhan is on
+     * here; switching it off is a settings decision for later, not a first-run question.
+     */
     private fun adhanStep() {
-        body.addView(choice(getString(R.string.first_run_adhan_on), Prefs.adhanEnabled) {
-            Prefs.adhanEnabled = true
-            render()
-        })
-        body.addView(choice(getString(R.string.first_run_adhan_off), !Prefs.adhanEnabled) {
-            Prefs.adhanEnabled = false
-            render()
+        Prefs.adhanEnabled = true
+        val current = Prefs.adhanSound
+        for (sound in listOf(
+            com.gprayer.app.core.AdhanSound.Bundled(1) to R.string.adhan_sound_1,
+            com.gprayer.app.core.AdhanSound.Bundled(2) to R.string.adhan_sound_mecca
+        )) {
+            body.addView(choice(getString(sound.second), current == sound.first) {
+                Prefs.adhanSound = sound.first
+                render()
+            })
+        }
+        body.addView(choice(getString(R.string.iqama_title), false) {
+            startActivity(android.content.Intent(this, com.gprayer.app.ui.IqamaActivity::class.java))
         })
         body.addView(choice(
             getString(R.string.first_run_adhan_pre, com.gprayer.app.core.Digits.of(Prefs.preAlertMinutes)),
