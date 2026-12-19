@@ -79,6 +79,9 @@ class LibraryActivity : BaseActivity() {
     private fun cardRow(vararg cards: Triple<Int, Int, () -> Unit>) {
         val row = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
+            // Smaller cards leave the row short of the edge; centring them keeps the group
+            // balanced instead of hanging off the right side.
+            gravity = Gravity.CENTER
             setPadding(dp(12f), 0, dp(12f), dp(5f))
         }
         val gap = dp(6f).toInt()
