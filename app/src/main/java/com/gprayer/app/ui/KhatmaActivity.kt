@@ -144,7 +144,7 @@ class KhatmaActivity : BaseActivity() {
         // Where the reading actually stopped, so the portion starts there.
         val spot = ReadingPosition.get(this)
         if (spot != null) {
-            val name = QuranMeta.names[spot.surah - 1]
+            val name = QuranMeta.name(spot.surah)
             container.addView(ghost(getString(
                 R.string.khatma_resume_from,
                 name + " · " + HifzDigits.of(spot.ayah)

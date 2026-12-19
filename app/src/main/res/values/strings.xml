@@ -718,6 +718,7 @@
     <string name="readiness_summary_missing">%1$d بنود ناقصة · اضغط إصلاح وارجع تاني</string>
     <string name="readiness_banner">فعّل الإشعارات عشان يوصلك الأذان في وقته — اضغط للإصلاح</string>
     <string name="lic_quran_mushaf">نص القرآن (المصحف)</string>
+    <string name="lic_surah_names">أسماء السور (نقحرة إنجليزية)</string>
     <string name="lic_quran_search">نص البحث</string>
     <string name="share_ayah_one">سورة %1$s، الآية %2$s</string>
     <string name="share_ayah_range">سورة %1$s، الآيات %2$s–%3$s</string>

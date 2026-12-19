@@ -114,7 +114,7 @@ class QuranActivity : BaseActivity() {
             row.addView(number, LinearLayout.LayoutParams(dp(34f), ViewGroup.LayoutParams.WRAP_CONTENT))
 
             val title = TextView(this@QuranActivity).apply {
-                text = getString(R.string.surah_title, QuranMeta.names[position])
+                text = getString(R.string.surah_title, QuranMeta.name(position + 1))
                 textSize = 18f
                 setTextColor(palette.text)
                 Fonts.headline(this, this@QuranActivity)
@@ -153,7 +153,7 @@ class QuranActivity : BaseActivity() {
             }
             row.addView(title, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
             val meta = TextView(this@QuranActivity).apply {
-                text = QuranMeta.names[surah - 1] + " · " + ayah
+                text = QuranMeta.name(surah) + " · " + ayah
                 textSize = 12f
                 setTextColor(palette.muted)
                 Fonts.body(this, this@QuranActivity)

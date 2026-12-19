@@ -288,7 +288,7 @@ class RecitationBarView @JvmOverloads constructor(
             return
         }
         resumeChip.visibility = View.VISIBLE
-        val name = QuranMeta.names[(stop.surah.coerceIn(1, QuranMeta.SURAH_COUNT)) - 1]
+        val name = QuranMeta.name(stop.surah.coerceIn(1, QuranMeta.SURAH_COUNT))
         resumeChip.text = context.getString(
             R.string.listen_resume_from,
             name,
@@ -392,10 +392,10 @@ class RecitationBarView @JvmOverloads constructor(
     }
 
     private fun speedText(value: Float): String = when (value) {
-        1.25f -> "١٫٢٥×"
-        1.5f -> "١٫٥×"
-        1.75f -> "١٫٧٥×"
-        else -> "١×"
+        1.25f -> com.gprayer.app.core.Digits.of("1.25") + "×"
+        1.5f -> com.gprayer.app.core.Digits.of("1.5") + "×"
+        1.75f -> com.gprayer.app.core.Digits.of("1.75") + "×"
+        else -> com.gprayer.app.core.Digits.of("1") + "×"
     }
 
     /** The passage picker: two steppers, ayah to ayah, inside the surah the reader is on. */

@@ -252,13 +252,7 @@ class SettingsActivity : BaseActivity() {
             // each one in its own script, never in the language of the screen it is listed on.
             choose(getString(R.string.language_title), listOf(
                 "ar" to "العربية",
-                "en" to "English",
-                "fr" to "Français",
-                "tr" to "Türkçe",
-                "id" to "Bahasa Indonesia",
-                "ur" to "اردو",
-                "es" to "Español",
-                "ru" to "Русский"
+                "en" to "English"
             ), Prefs.language) { lang ->
                 Prefs.language = lang
                 com.gprayer.app.core.TranslationRepository.followLanguage(this)

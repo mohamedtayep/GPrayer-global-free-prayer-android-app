@@ -8,8 +8,8 @@ import java.util.Locale
 /** In-app language. Arabic is the default whatever the phone is set to; English is opt-in. */
 object LocaleHelper {
 
-    /** The eight interfaces the app ships; anything else falls back to Arabic. */
-    val SUPPORTED = listOf("ar", "en", "es", "fr", "id", "ru", "tr", "ur")
+    /** The interfaces b40 ships: Arabic and English only. A stored tag outside this list falls back to Arabic. */
+    val SUPPORTED = listOf("ar", "en")
 
     fun tag(): String {
         val picked = Prefs.language.lowercase(java.util.Locale.ROOT).take(2)

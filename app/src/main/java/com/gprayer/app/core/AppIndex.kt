@@ -77,7 +77,7 @@ object AppIndex {
             out.add(
                 Entry(
                     KIND_SURAH,
-                    context.getString(R.string.surah_title, QuranMeta.names[i]),
+                    context.getString(R.string.surah_title, QuranMeta.name(i + 1)),
                     context.getString(R.string.index_surah_sub, juzOf(i + 1), QuranMeta.ayahCounts[i]),
                     "",
                     i + 1

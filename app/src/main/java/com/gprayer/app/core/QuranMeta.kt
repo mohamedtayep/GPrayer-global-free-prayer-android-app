@@ -125,4 +125,10 @@ object QuranMeta {
     val juzAyah = intArrayOf(
         1, 142, 253, 93, 24, 148, 82, 111, 88, 41, 93, 6, 53, 1, 1, 75, 1, 1, 21, 56, 46, 31, 28, 32, 47, 1, 31, 1, 1, 1,
     )
+
+    /** The surah's name in the interface's own language: Arabic, or Tanzil's transliteration. */
+    fun name(surah: Int, english: Boolean = com.gprayer.app.core.LocaleHelper.tag() == "en"): String {
+        val i = (surah - 1).coerceIn(0, SURAH_COUNT - 1)
+        return if (english) com.gprayer.app.core.QuranMetaLatin.names[i] else names[i]
+    }
 }

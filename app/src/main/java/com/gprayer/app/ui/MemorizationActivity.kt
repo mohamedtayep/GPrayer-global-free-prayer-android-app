@@ -80,7 +80,7 @@ class MemorizationActivity : BaseActivity() {
         container.addView(caption(getString(R.string.hifz_sub)))
 
         container.addView(section(getString(R.string.hifz_section_range)))
-        container.addView(row(getString(R.string.hifz_surah), QuranMeta.names[plan.surah - 1]) {
+        container.addView(row(getString(R.string.hifz_surah), QuranMeta.name(plan.surah)) {
             pickSurah(plan)
         })
         container.addView(stepperRow(getString(R.string.hifz_from), plan.from) { delta ->
@@ -164,7 +164,7 @@ class MemorizationActivity : BaseActivity() {
             container.addView(banner(
                 getString(
                     R.string.hifz_today_banner,
-                    QuranMeta.names[plan.surah - 1] + " " + HifzDigits.of(plan.from) + "–" + HifzDigits.of(plan.to)
+                    QuranMeta.name(plan.surah) + " " + HifzDigits.of(plan.from) + "–" + HifzDigits.of(plan.to)
                 ),
                 ok = true
             ))
@@ -208,7 +208,7 @@ class MemorizationActivity : BaseActivity() {
         val words = WordHiding.words(text)
         val hidden = WordHiding.hiddenIndexes(words.size, item.hidePercent)
 
-        container.addView(title(QuranMeta.names[item.surah - 1] + " · " + HifzDigits.of(item.ayah), 22f))
+        container.addView(title(QuranMeta.name(item.surah) + " · " + HifzDigits.of(item.ayah), 22f))
         container.addView(caption(
             getString(R.string.hifz_practice_progress, HifzDigits.of(index + 1), HifzDigits.of(queue.size))
         ))
@@ -290,7 +290,7 @@ class MemorizationActivity : BaseActivity() {
     // ---- pickers ----------------------------------------------------------
 
     private fun pickSurah(plan: HifzPrefs.Plan) {
-        val names = QuranMeta.names.mapIndexed { i, name -> "${HifzDigits.of(i + 1)} · $name" }.toTypedArray()
+        val names = (0 until QuranMeta.SURAH_COUNT).map { i -> "${HifzDigits.of(i + 1)} · ${QuranMeta.name(i + 1)}" }.toTypedArray()
         androidx.appcompat.app.AlertDialog.Builder(this)
             .setTitle(R.string.hifz_surah)
             .setItems(names) { _, which ->

@@ -92,7 +92,7 @@ internal class TafsirSheet(
         panel.addView(TextView(activity).apply {
             text = activity.getString(
                 R.string.tafsir_title,
-                QuranMeta.names[surah - 1],
+                QuranMeta.name(surah),
                 Digits.of(ayah)
             )
             textSize = 17f

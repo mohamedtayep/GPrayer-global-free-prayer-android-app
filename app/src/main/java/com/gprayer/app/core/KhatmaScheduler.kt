@@ -211,12 +211,12 @@ object KhatmaScheduler {
     fun portionLabel(context: Context, today: Long = LocalDate.now().toEpochDay()): String {
         val start = portionStart(context, today)
         val end = portionEnd(context, today)
-        val name = QuranMeta.names[start.first - 1]
+        val name = QuranMeta.name(start.first)
         val from = HifzDigits.of(start.second)
         if (start.first == end.first) {
             return name + " " + from + "\u2013" + HifzDigits.of(end.second)
         }
-        return name + " " + from + " \u2190 " + QuranMeta.names[end.first - 1] + " " + HifzDigits.of(end.second)
+        return name + " " + from + " \u2190 " + QuranMeta.name(end.first) + " " + HifzDigits.of(end.second)
     }
 
     /** Puts the reminder back on the calendar after a day was read or skipped. */

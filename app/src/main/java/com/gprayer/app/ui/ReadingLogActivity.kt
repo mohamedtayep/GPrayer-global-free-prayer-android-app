@@ -131,7 +131,7 @@ class ReadingLogActivity : BaseActivity() {
                 text = getString(
                     R.string.mark_row,
                     com.gprayer.app.core.Digits.of(page),
-                    QuranMeta.names[mark.surah - 1],
+                    QuranMeta.name(mark.surah),
                     com.gprayer.app.core.Digits.of(mark.ayah)
                 )
                 textSize = 16f

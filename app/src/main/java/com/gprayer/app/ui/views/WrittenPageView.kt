@@ -394,7 +394,7 @@ class WrittenPageView @JvmOverloads constructor(
 
     private fun band(out: SpannableStringBuilder, context: Context, surah: Int) {
         val start = out.length
-        out.append(context.getString(R.string.surah_band, QuranMeta.names[surah - 1]))
+        out.append(context.getString(R.string.surah_band, QuranMeta.name(surah)))
         out.setSpan(ForegroundColorSpan(gold), start, out.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
         out.setSpan(RelativeSizeSpan(0.68f), start, out.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
         out.setSpan(

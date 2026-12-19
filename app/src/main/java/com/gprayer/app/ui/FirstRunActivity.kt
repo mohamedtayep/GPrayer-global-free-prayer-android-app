@@ -521,14 +521,9 @@ class FirstRunActivity : BaseActivity() {
 
     private fun dp(value: Float): Int = (value * resources.displayMetrics.density).toInt()
 
+    /** The languages the app actually carries. Nothing is offered that is not there. */
     private val LANGUAGES = listOf(
         "ar" to "العربية",
-        "en" to "English",
-        "fr" to "Français",
-        "tr" to "Türkçe",
-        "id" to "Bahasa Indonesia",
-        "ur" to "اردو",
-        "es" to "Español",
-        "ru" to "Русский"
+        "en" to "English"
     )
 }

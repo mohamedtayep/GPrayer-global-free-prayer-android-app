@@ -243,7 +243,7 @@ internal class ReaderSheet(
                 }
                 .show()
         })
-        head.addView(info(activity.getString(R.string.listen_surah, QuranMeta.names[surah - 1], Digits.of(ayah))))
+        head.addView(info(activity.getString(R.string.listen_surah, QuranMeta.name(surah), Digits.of(ayah))))
         head.addView(info(
             when {
                 !available -> activity.getString(R.string.listen_unavailable)
@@ -358,7 +358,7 @@ internal class ReaderSheet(
         val head = column()
         head.addView(section(activity.getString(
             R.string.sheet_marks_add,
-            QuranMeta.names[surah - 1],
+            QuranMeta.name(surah),
             Digits.of(ayah)
         )))
 
@@ -492,7 +492,7 @@ internal class ReaderSheet(
         val title = TextView(activity).apply {
             text = activity.getString(
                 R.string.sheet_mark_item,
-                QuranMeta.names[mark.surah - 1],
+                QuranMeta.name(mark.surah),
                 Digits.of(mark.ayah)
             )
             textSize = 14f

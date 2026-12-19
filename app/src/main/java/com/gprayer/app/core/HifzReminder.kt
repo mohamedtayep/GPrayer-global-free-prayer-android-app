@@ -110,7 +110,7 @@ object HifzReminder {
         val due = HifzPrefs.todayQueue(context)
         if (due.isEmpty()) return context.getString(R.string.hifz_reminder_none)
         val plan = HifzPrefs.plan(context)
-        val name = QuranMeta.names[plan.surah - 1]
+        val name = QuranMeta.name(plan.surah)
         val range = name + " " + HifzDigits.of(plan.from) + "\u2013" + HifzDigits.of(plan.to)
         return context.getString(R.string.hifz_reminder_text, HifzDigits.of(due.size), range)
     }

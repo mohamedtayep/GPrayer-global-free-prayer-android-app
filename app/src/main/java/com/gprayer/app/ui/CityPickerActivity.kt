@@ -129,7 +129,8 @@ class CityPickerActivity : BaseActivity() {
 
     /** SPEC: the reader never sees a two-letter code — «الجزائر», not «DZ». */
     private fun countryName(cc: String): String = try {
-        Locale("ar", cc).getDisplayCountry(Locale("ar")).ifBlank { cc }
+        val tag = com.gprayer.app.core.LocaleHelper.tag()
+        Locale(tag, cc).getDisplayCountry(Locale.forLanguageTag(tag)).ifBlank { cc }
     } catch (e: RuntimeException) {
         cc
     }

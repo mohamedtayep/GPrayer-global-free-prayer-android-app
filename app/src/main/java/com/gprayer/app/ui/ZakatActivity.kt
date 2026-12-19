@@ -146,7 +146,7 @@ class ZakatActivity : BaseActivity() {
         val gram = value("gram")
         val nisab = 85.0 * gram
         val due = if (gram > 0 && net >= nisab) net * 0.025 else 0.0
-        val format = NumberFormat.getNumberInstance(Locale("ar", "EG")).apply { maximumFractionDigits = 2 }
+        val format = NumberFormat.getNumberInstance(Locale.forLanguageTag(com.gprayer.app.core.LocaleHelper.tag())).apply { maximumFractionDigits = 2 }
         result.text = getString(R.string.zakat_due, format.format(due))
         detail.text = if (gram <= 0) {
             getString(R.string.zakat_need_price)

@@ -557,6 +557,7 @@
     <string name="readiness_summary_missing">%1$d checks missing · tap Fix and come back</string>
     <string name="readiness_banner">Some adhan checks are missing — tap to fix</string>
     <string name="lic_quran_mushaf">Quran text (mushaf)</string>
+    <string name="lic_surah_names">Surah names (English transliteration)</string>
     <string name="lic_quran_search">Search text</string>
     <string name="share_ayah_one">Surah %1$s, ayah %2$s</string>
     <string name="share_ayah_range">Surah %1$s, ayahs %2$s–%3$s</string>

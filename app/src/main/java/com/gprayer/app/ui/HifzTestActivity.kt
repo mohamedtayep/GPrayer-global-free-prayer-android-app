@@ -138,7 +138,7 @@ class HifzTestActivity : BaseActivity() {
 
         if (random) {
             container.addView(caption(
-                QuranMeta.names[spotSurah - 1] + " · " + HifzDigits.of(spotAyah)
+                QuranMeta.name(spotSurah) + " · " + HifzDigits.of(spotAyah)
             ))
         }
 
@@ -176,7 +176,7 @@ class HifzTestActivity : BaseActivity() {
         if (random) getString(R.string.test_title_random)
         else getString(
             R.string.test_title,
-            QuranMeta.names[surah - 1] + " " + HifzDigits.of(from) + "\u2013" + HifzDigits.of(to)
+            QuranMeta.name(surah) + " " + HifzDigits.of(from) + "\u2013" + HifzDigits.of(to)
         )
 
     /** The two ways to sit the test, one tap apart. */

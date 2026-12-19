@@ -106,7 +106,7 @@ class QuranSearchActivity : BaseActivity() {
             row.setPadding((20 * density).toInt(), (12 * density).toInt(), (20 * density).toInt(), (12 * density).toInt())
 
             val meta = TextView(this@QuranSearchActivity)
-            meta.text = getString(R.string.share_card_ayah, QuranMeta.names[hit.surah - 1], hit.ayah)
+            meta.text = getString(R.string.share_card_ayah, QuranMeta.name(hit.surah), hit.ayah)
             meta.textSize = 11.5f
             meta.setTextColor(palette.gold)
             meta.typeface = Fonts.bold(this@QuranSearchActivity)

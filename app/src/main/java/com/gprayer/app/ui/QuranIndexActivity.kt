@@ -154,7 +154,7 @@ class QuranIndexActivity : BaseActivity() {
         if (q.isBlank()) return emptyList()
         val digits = com.gprayer.app.core.Digits.of(q).filter { it.isDigit() }
         return (1..QuranMeta.SURAH_COUNT).filter { surah ->
-            QuranMeta.names[surah - 1].contains(q) || (digits.isNotEmpty() && digits.toIntOrNull() == surah)
+            QuranMeta.name(surah).contains(q) || (digits.isNotEmpty() && digits.toIntOrNull() == surah)
         }
     }
 
@@ -169,7 +169,7 @@ class QuranIndexActivity : BaseActivity() {
             val surah = hits[position]
             val page = com.gprayer.app.core.QuranPages.pageOf(this@QuranIndexActivity, surah, 1)
             val row = row(
-                QuranMeta.names[surah - 1],
+                QuranMeta.name(surah),
                 getString(R.string.index_surah_meta, com.gprayer.app.core.Digits.of(surah), com.gprayer.app.core.Digits.of(page))
             )
             row.setOnClickListener { openSurah(surah) }
@@ -212,7 +212,7 @@ class QuranIndexActivity : BaseActivity() {
                 isClickable = true
                 setOnClickListener { openSurah(surah) }
             }
-            row.addView(cellText(QuranMeta.names[surah - 1], palette.text, 15f, false),
+            row.addView(cellText(QuranMeta.name(surah), palette.text, 15f, false),
                 LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
             row.addView(cellText(com.gprayer.app.core.Digits.of(page), palette.muted, 13f, false),
                 LinearLayout.LayoutParams(dp(64f), ViewGroup.LayoutParams.WRAP_CONTENT))
@@ -304,7 +304,7 @@ class QuranIndexActivity : BaseActivity() {
             if (marks.isEmpty()) out.add(hintRow(getString(R.string.index_marks_empty)))
             for (mark in marks) {
                 val page = com.gprayer.app.core.QuranPages.pageOf(this@QuranIndexActivity, mark.surah, mark.ayah)
-                val where = QuranMeta.names[mark.surah - 1] + " · " + com.gprayer.app.core.Digits.of(mark.ayah)
+                val where = QuranMeta.name(mark.surah) + " · " + com.gprayer.app.core.Digits.of(mark.ayah)
                 val labelId = labelRes(mark.label)
                 val label = if (labelId != 0) getString(labelId) else getString(R.string.index_mark_plain)
                 val row = row(where, label + " · " + getString(R.string.index_mark_meta, com.gprayer.app.core.Digits.of(page)))
@@ -332,7 +332,7 @@ class QuranIndexActivity : BaseActivity() {
             out.add(sectionHeader(getString(R.string.index_notes_header)))
             if (notes.isEmpty()) out.add(hintRow(getString(R.string.index_notes_empty)))
             for (note in notes) {
-                val where = QuranMeta.names[note.surah - 1] + " · " + com.gprayer.app.core.Digits.of(note.ayah)
+                val where = QuranMeta.name(note.surah) + " · " + com.gprayer.app.core.Digits.of(note.ayah)
                 val view = noteRow(where, note.text)
                 view.setOnClickListener { openAt(note.surah, note.ayah) }
                 out.add(view)
@@ -373,7 +373,7 @@ class QuranIndexActivity : BaseActivity() {
         override fun getItemId(position: Int): Long = position.toLong()
         override fun getView(position: Int, convertView: View?, parent: ViewGroup?): View {
             val (surah, ayah) = QuranRepository.juzStart(position + 1)
-            return row(getString(R.string.juz_label, position + 1), QuranMeta.names[surah - 1] + " · " + ayah)
+            return row(getString(R.string.juz_label, position + 1), QuranMeta.name(surah) + " · " + ayah)
         }
     }
 
@@ -384,7 +384,7 @@ class QuranIndexActivity : BaseActivity() {
         override fun getView(position: Int, convertView: View?, parent: ViewGroup?): View {
             val surah = QuranMeta.pageSurah[position]
             val ayah = QuranMeta.pageAyah[position]
-            return row(getString(R.string.page_label, position + 1), QuranMeta.names[surah - 1] + " · " + ayah, 16f)
+            return row(getString(R.string.page_label, position + 1), QuranMeta.name(surah) + " · " + ayah, 16f)
         }
     }
 }

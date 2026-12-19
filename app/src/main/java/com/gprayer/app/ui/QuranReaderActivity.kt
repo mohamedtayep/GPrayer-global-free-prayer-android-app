@@ -232,7 +232,7 @@ class QuranReaderActivity : BaseActivity() {
     private fun offerContinue(explicitTarget: Boolean) {
         val saved = Prefs.continuePage
         if (explicitTarget || saved <= 0 || saved == currentPage) return
-        val name = QuranMeta.names[(Prefs.continueSurah.coerceIn(1, QuranMeta.SURAH_COUNT)) - 1]
+        val name = QuranMeta.name(Prefs.continueSurah.coerceIn(1, QuranMeta.SURAH_COUNT))
         handler.postDelayed({
             androidx.appcompat.app.AlertDialog.Builder(this)
                 .setMessage(getString(R.string.continue_ask, saved.toString(), name))
@@ -279,9 +279,9 @@ class QuranReaderActivity : BaseActivity() {
 
     private fun updateStatus() {
         val name = if (pageMode) {
-            QuranMeta.names[QuranPages.surahOfPage(this, currentPage) - 1]
+            QuranMeta.name(QuranPages.surahOfPage(this, currentPage))
         } else {
-            QuranMeta.names[surah - 1]
+            QuranMeta.name(surah)
         }
         status.text = if (pageMode) {
             getString(R.string.reader_status_page, name, Digits.of(currentPage))
@@ -613,7 +613,7 @@ class QuranReaderActivity : BaseActivity() {
         val surah = QuranPages.surahOfPage(this, page)
         val label = getString(
             R.string.share_page_label,
-            QuranMeta.names[(surah - 1).coerceIn(0, QuranMeta.SURAH_COUNT - 1)],
+            QuranMeta.name(surah.coerceIn(1, QuranMeta.SURAH_COUNT)),
             com.gprayer.app.core.Digits.of(page)
         )
         canvas.drawText(label, bitmap.width / 2f, header - 10 * density, paint)
@@ -629,7 +629,7 @@ class QuranReaderActivity : BaseActivity() {
         val text = verseText(surahNumber, ayahNumber)
         if (text.isNotBlank()) {
             ShareCard.shareAyah(
-                this, palette, QuranMeta.names[surahNumber - 1], ayahNumber, text,
+                this, palette, QuranMeta.name(surahNumber), ayahNumber, text,
                 tafsir = com.gprayer.app.core.TafsirPack.tafsir(this, surahNumber, ayahNumber),
                 tafsirSource = getString(R.string.share_tafsir_source)
             )
@@ -897,7 +897,7 @@ class QuranReaderActivity : BaseActivity() {
         if (!::recitationBar.isInitialized) return
         val state = recitation?.state
         val (surahNumber, ayahNumber) = currentVerse()
-        val surahName = QuranMeta.names[surahNumber - 1]
+        val surahName = QuranMeta.name(surahNumber)
         findViewById<TextView>(R.id.barText).text = getString(
             R.string.reader_bar_verse,
             surahName,
