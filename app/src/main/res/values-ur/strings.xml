@@ -180,7 +180,7 @@
     <string name="theme_preview_title">تھیم کا پیش منظر</string>
     <string name="theme_preview_sample">اللہ کے نام سے جو رحمان و رحیم ہے</string>
     <string name="theme_preview_note">رنگ اور فونٹ ایسے دکھائی دیں گے۔ ٹیبز اور ویجٹ بھی یہی تھیم اپناتے ہیں۔</string>
-    <string name="adhan_sound_1">اذان 1 — عاقب عزیز</string>
+    <string name="adhan_sound_1">مکمل اذان — اسلام صبحی</string>
     <string name="adhan_sound_none">بغیر آواز (صرف اطلاع)</string>
     <string name="adhan_listen">سنیں</string>
     <string name="widget_name_geometric">GPrayer — چوڑا جیومیٹرک</string>
@@ -633,7 +633,7 @@
     <string name="backup_title">بیک اپ</string>
     <string name="backup_export">فائل برآمد کریں</string>
     <string name="backup_import">فائل درآمد کریں</string>
-    <string name="adhan_sound_mecca">مکہ کی اذان</string>
+    <string name="adhan_sound_mecca">مختصر اذان — اسلام صبحی</string>
     <string name="lic_adhan_mecca">مکہ کی اذان — Seyfula Islam کی ریکارڈنگ</string>
     <string name="tafsir_title">%1$s · آیت %2$s</string>
     <string name="tafsir_tab_tafsir">تفسیر</string>
@@ -1005,4 +1005,22 @@
     <string name="first_run_language_current">زبان: %1$s</string>
     <string name="first_run_place_search">اپنا شہر تلاش کریں</string>
     <string name="translate_action">ترجمہ کریں</string>
+    <string name="notif_section_title">اطلاعات اور مواقع</string>
+    <string name="notif_group_prayer">نماز اور اذان</string>
+    <string name="notif_group_daily">روزانہ یاد دہانیاں</string>
+    <string name="notif_group_occasions">اسلامی مواقع</string>
+    <string name="notif_group_general">عام</string>
+    <string name="occasion_ramadan">رمضان</string>
+    <string name="occasion_qadr">شب قدر</string>
+    <string name="occasion_eid_fitr">عید الفطر</string>
+    <string name="occasion_eid_adha">عید الاضحیٰ</string>
+    <string name="occasion_arafah">یوم عرفہ</string>
+    <string name="occasion_ashura">عاشورہ</string>
+    <string name="occasion_dhul_hijjah">ذوالحجہ کے پہلے دس دن</string>
+    <string name="occasion_hijri_new_year">ہجری نیا سال</string>
+    <string name="occasion_notice_title">آج: %1$s</string>
+    <string name="occasion_notice_body">یہ دن کیا لاتا ہے دیکھنے کے لیے ایپ کھولیں۔</string>
+    <string name="notif_general_download">ڈاؤن لوڈ کا نتیجہ</string>
+    <string name="notif_general_update">ایپ اپ ڈیٹ دستیاب</string>
+    <string name="notif_general_backup">بیک اپ</string>
 </resources>

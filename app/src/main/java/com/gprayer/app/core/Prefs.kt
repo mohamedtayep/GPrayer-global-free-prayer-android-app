@@ -171,6 +171,26 @@ object Prefs {
         get() = "hafs"
         set(value) = p().edit().putString("quran_riwaya", value.takeIf { it in RIWAYAT } ?: "hafs").apply()
 
+    /** One switch per Islamic occasion; off until the reader asks for it. */
+    fun occasionOn(occasion: String): Boolean = p().getBoolean("occasion_$occasion", true)
+
+    fun setOccasion(occasion: String, on: Boolean) {
+        p().edit().putBoolean("occasion_$occasion", on).apply()
+    }
+
+    /** The three general notifications: a download, an update, a backup. */
+    var notifyDownload: Boolean
+        get() = p().getBoolean("notify_download", true)
+        set(value) = p().edit().putBoolean("notify_download", value).apply()
+
+    var notifyUpdate: Boolean
+        get() = p().getBoolean("notify_update", true)
+        set(value) = p().edit().putBoolean("notify_update", value).apply()
+
+    var notifyBackup: Boolean
+        get() = p().getBoolean("notify_backup", true)
+        set(value) = p().edit().putBoolean("notify_backup", value).apply()
+
     var preAlertMinutes: Int
         get() = p().getInt("pre_alert_minutes", 0)
         set(value) = p().edit().putInt("pre_alert_minutes", value.coerceIn(0, 30)).apply()

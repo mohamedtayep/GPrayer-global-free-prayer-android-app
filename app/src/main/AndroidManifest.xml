@@ -257,6 +257,9 @@
             </intent-filter>
         </receiver>
         <receiver
+            android:name=".notify.OccasionReceiver"
+            android:exported="false" />
+        <receiver
             android:name=".notify.WirdReceiver"
             android:exported="false" />
         <receiver

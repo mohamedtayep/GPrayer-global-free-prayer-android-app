@@ -309,6 +309,46 @@ object NotificationHelper {
         }
     }
 
+    /** SPEC: an Islamic occasion, announced once, in the reader's language. */
+    fun postOccasion(context: Context, occasion: String) {
+        if (!canNotify(context)) return
+        val localized = LocaleHelper.localized(context)
+        val name = localized.getString(occasionLabel(occasion))
+        val intent = android.app.PendingIntent.getActivity(
+            context,
+            7401,
+            android.content.Intent(context, com.gprayer.app.ui.MainActivity::class.java),
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M)
+                android.app.PendingIntent.FLAG_UPDATE_CURRENT or android.app.PendingIntent.FLAG_IMMUTABLE
+            else android.app.PendingIntent.FLAG_UPDATE_CURRENT
+        )
+        val notification = androidx.core.app.NotificationCompat.Builder(context, CHANNEL_REMINDER)
+            .setSmallIcon(com.gprayer.app.R.drawable.ic_notification)
+            .setContentTitle(localized.getString(R.string.occasion_notice_title, name))
+            .setContentText(localized.getString(R.string.occasion_notice_body))
+            .setAutoCancel(true)
+            .setContentIntent(intent)
+            .build()
+        try {
+            NotificationManagerCompat.from(context).notify(7401, notification)
+        } catch (e: SecurityException) {
+            // Permission revoked between the check and the call.
+        }
+    }
+
+    /** The name of an occasion, as the settings screen and the notification both show it. */
+    fun occasionLabel(occasion: String): Int = when (occasion) {
+        OccasionScheduler.RAMADAN -> R.string.occasion_ramadan
+        OccasionScheduler.QADR -> R.string.occasion_qadr
+        OccasionScheduler.EID_FITR -> R.string.occasion_eid_fitr
+        OccasionScheduler.EID_ADHA -> R.string.occasion_eid_adha
+        OccasionScheduler.ARAFAH -> R.string.occasion_arafah
+        OccasionScheduler.ASHURA -> R.string.occasion_ashura
+        OccasionScheduler.DHUL_HIJJAH -> R.string.occasion_dhul_hijjah
+        OccasionScheduler.HIJRI_NEW_YEAR -> R.string.occasion_hijri_new_year
+        else -> R.string.occasion_ramadan
+    }
+
     fun showAlert(
         context: Context,
         prayer: Prayer,

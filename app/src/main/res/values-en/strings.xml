@@ -180,7 +180,7 @@
     <string name="theme_preview_title">Theme preview</string>
     <string name="theme_preview_sample">In the name of Allah, the Most Gracious, the Most Merciful</string>
     <string name="theme_preview_note">This is how the colours and typeface look. Tabs and the widget follow the same theme.</string>
-    <string name="adhan_sound_1">Adhan 1 — Aaqib Azeez</string>
+    <string name="adhan_sound_1">Full adhan — Islam Sobhi</string>
     <string name="adhan_sound_none">No sound (alert only)</string>
     <string name="adhan_listen">Listen</string>
     <string name="widget_name_geometric">GPrayer — wide geometric</string>
@@ -633,7 +633,7 @@
     <string name="backup_title">Backup</string>
     <string name="backup_export">Export a file</string>
     <string name="backup_import">Import a file</string>
-    <string name="adhan_sound_mecca">Mecca adhan</string>
+    <string name="adhan_sound_mecca">Short adhan — Islam Sobhi</string>
     <string name="lic_adhan_mecca">Mecca adhan — recording by Seyfula Islam</string>
     <string name="tafsir_title">%1$s · verse %2$s</string>
     <string name="tafsir_tab_tafsir">Tafsir</string>
@@ -897,4 +897,22 @@
     <string name="first_run_language_current">Language: %1$s</string>
     <string name="first_run_place_search">Search for your city</string>
     <string name="translate_action">Translate</string>
+    <string name="notif_section_title">Notifications and occasions</string>
+    <string name="notif_group_prayer">Prayer and adhan</string>
+    <string name="notif_group_daily">Daily reminders</string>
+    <string name="notif_group_occasions">Occasions</string>
+    <string name="notif_group_general">General</string>
+    <string name="occasion_ramadan">Ramadan</string>
+    <string name="occasion_qadr">Laylat al-Qadr</string>
+    <string name="occasion_eid_fitr">Eid al-Fitr</string>
+    <string name="occasion_eid_adha">Eid al-Adha</string>
+    <string name="occasion_arafah">Day of Arafah</string>
+    <string name="occasion_ashura">Ashura</string>
+    <string name="occasion_dhul_hijjah">First ten of Dhul-Hijjah</string>
+    <string name="occasion_hijri_new_year">Hijri new year</string>
+    <string name="occasion_notice_title">Today: %1$s</string>
+    <string name="occasion_notice_body">Open the app to see what this day holds.</string>
+    <string name="notif_general_download">Download result</string>
+    <string name="notif_general_update">App update available</string>
+    <string name="notif_general_backup">Backup</string>
 </resources>

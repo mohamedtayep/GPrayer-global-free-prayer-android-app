@@ -180,7 +180,7 @@
     <string name="theme_preview_title">Pratinjau tema</string>
     <string name="theme_preview_sample">Dengan nama Allah, Yang Maha Pengasih, Maha Penyayang</string>
     <string name="theme_preview_note">Beginilah warna dan hurufnya. Tab dan widget mengikuti tema yang sama.</string>
-    <string name="adhan_sound_1">Azan 1 — Aaqib Azeez</string>
+    <string name="adhan_sound_1">Azan penuh — Islam Sobhi</string>
     <string name="adhan_sound_none">Tanpa suara (hanya pemberitahuan)</string>
     <string name="adhan_listen">Dengarkan</string>
     <string name="widget_name_geometric">GPrayer — geometris lebar</string>
@@ -633,7 +633,7 @@
     <string name="backup_title">Cadangan</string>
     <string name="backup_export">Ekspor berkas</string>
     <string name="backup_import">Impor berkas</string>
-    <string name="adhan_sound_mecca">Azan Makkah</string>
+    <string name="adhan_sound_mecca">Azan singkat — Islam Sobhi</string>
     <string name="lic_adhan_mecca">Azan Makkah — rekaman Seyfula Islam</string>
     <string name="tafsir_title">%1$s · ayat %2$s</string>
     <string name="tafsir_tab_tafsir">Tafsir</string>
@@ -1005,4 +1005,22 @@
     <string name="first_run_language_current">Bahasa: %1$s</string>
     <string name="first_run_place_search">Cari kotamu</string>
     <string name="translate_action">Terjemahkan</string>
+    <string name="notif_section_title">Notifikasi dan momen</string>
+    <string name="notif_group_prayer">Salat dan azan</string>
+    <string name="notif_group_daily">Pengingat harian</string>
+    <string name="notif_group_occasions">Momen islami</string>
+    <string name="notif_group_general">Umum</string>
+    <string name="occasion_ramadan">Ramadan</string>
+    <string name="occasion_qadr">Lailatul Qadar</string>
+    <string name="occasion_eid_fitr">Idul Fitri</string>
+    <string name="occasion_eid_adha">Idul Adha</string>
+    <string name="occasion_arafah">Hari Arafah</string>
+    <string name="occasion_ashura">Asyura</string>
+    <string name="occasion_dhul_hijjah">Sepuluh awal Zulhijah</string>
+    <string name="occasion_hijri_new_year">Tahun baru Hijriah</string>
+    <string name="occasion_notice_title">Hari ini: %1$s</string>
+    <string name="occasion_notice_body">Buka aplikasi untuk melihat apa yang ada di hari ini.</string>
+    <string name="notif_general_download">Hasil unduhan</string>
+    <string name="notif_general_update">Pembaruan aplikasi</string>
+    <string name="notif_general_backup">Cadangan</string>
 </resources>

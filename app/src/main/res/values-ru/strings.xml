@@ -180,7 +180,7 @@
     <string name="theme_preview_title">Предпросмотр темы</string>
     <string name="theme_preview_sample">Во имя Аллаха, Милостивого, Милосердного</string>
     <string name="theme_preview_note">Так выглядят цвета и шрифт. Вкладки и виджет следуют той же теме.</string>
-    <string name="adhan_sound_1">Азан 1 — Аакиб Азиз</string>
+    <string name="adhan_sound_1">Полный азан — Ислам Собхи</string>
     <string name="adhan_sound_none">Без звука (только оповещение)</string>
     <string name="adhan_listen">Слушать</string>
     <string name="widget_name_geometric">GPrayer — широкий геометрический</string>
@@ -633,7 +633,7 @@
     <string name="backup_title">Резервная копия</string>
     <string name="backup_export">Экспорт в файл</string>
     <string name="backup_import">Импорт из файла</string>
-    <string name="adhan_sound_mecca">Азан Мекки</string>
+    <string name="adhan_sound_mecca">Короткий азан — Ислам Собхи</string>
     <string name="lic_adhan_mecca">Азан Мекки — запись Seyfula Islam</string>
     <string name="tafsir_title">%1$s · аят %2$s</string>
     <string name="tafsir_tab_tafsir">Тафсир</string>
@@ -1005,4 +1005,22 @@
     <string name="first_run_language_current">Язык: %1$s</string>
     <string name="first_run_place_search">Найти свой город</string>
     <string name="translate_action">Перевести</string>
+    <string name="notif_section_title">Уведомления и даты</string>
+    <string name="notif_group_prayer">Намаз и азан</string>
+    <string name="notif_group_daily">Ежедневные напоминания</string>
+    <string name="notif_group_occasions">Памятные даты</string>
+    <string name="notif_group_general">Общие</string>
+    <string name="occasion_ramadan">Рамадан</string>
+    <string name="occasion_qadr">Ляйлятуль-Кадр</string>
+    <string name="occasion_eid_fitr">Ид аль-Фитр</string>
+    <string name="occasion_eid_adha">Ид аль-Адха</string>
+    <string name="occasion_arafah">День Арафат</string>
+    <string name="occasion_ashura">Ашура</string>
+    <string name="occasion_dhul_hijjah">Первые десять дней Зуль-Хиджи</string>
+    <string name="occasion_hijri_new_year">Хиджрийский новый год</string>
+    <string name="occasion_notice_title">Сегодня: %1$s</string>
+    <string name="occasion_notice_body">Откройте приложение, чтобы узнать, что несёт этот день.</string>
+    <string name="notif_general_download">Результат загрузки</string>
+    <string name="notif_general_update">Доступно обновление</string>
+    <string name="notif_general_backup">Резервная копия</string>
 </resources>

@@ -24,6 +24,7 @@ class MawaqitiApp : Application() {
             // SPEC: the alarms are not touched at launch — the main screen asks for them once it
             // is up, and only when the plan actually changed. See MainActivity.refreshAlarmsLater.
             runQuietly { WidgetScheduler.ensureTick(this) }
+            runQuietly { com.gprayer.app.notify.OccasionScheduler.reschedule(this) }
             runQuietly { com.gprayer.app.core.WordMeanings.warm(this) }
             // SPEC: the reader's own tables are read here, behind the first screen, so opening a
             // surah never pays for a parse that could have happened while the reader was typing.

@@ -147,7 +147,8 @@ sealed class AdhanSound {
     companion object {
         const val COUNT = 2
 
-        fun resId(id: Int): Int = if (id == 2) R.raw.mecca_2013 else R.raw.adhan_1
+        /** The two tones the app ships: the full adhan and its short takbir, both Islam Sobhi. */
+        fun resId(id: Int): Int = if (id == 2) R.raw.adhan_sobhi_short else R.raw.adhan_sobhi_full
 
         fun decode(raw: String?): AdhanSound = when {
             raw == null || raw.isEmpty() -> Bundled(1)

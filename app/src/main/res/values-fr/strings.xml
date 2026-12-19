@@ -180,7 +180,7 @@
     <string name="theme_preview_title">Aperçu du thème</string>
     <string name="theme_preview_sample">Au nom d’Allah, le Tout Miséricordieux, le Très Miséricordieux</string>
     <string name="theme_preview_note">Voici l’aspect des couleurs et de la police. Les onglets et le widget suivent le même thème.</string>
-    <string name="adhan_sound_1">Adhan 1 — Aaqib Azeez</string>
+    <string name="adhan_sound_1">Adhan complet — Islam Sobhi</string>
     <string name="adhan_sound_none">Sans son (alerte seulement)</string>
     <string name="adhan_listen">Écouter</string>
     <string name="widget_name_geometric">GPrayer — géométrique large</string>
@@ -633,7 +633,7 @@
     <string name="backup_title">Sauvegarde</string>
     <string name="backup_export">Exporter un fichier</string>
     <string name="backup_import">Importer un fichier</string>
-    <string name="adhan_sound_mecca">Adhan de La Mecque</string>
+    <string name="adhan_sound_mecca">Adhan court — Islam Sobhi</string>
     <string name="lic_adhan_mecca">Adhan de La Mecque — enregistrement de Seyfula Islam</string>
     <string name="tafsir_title">%1$s · verset %2$s</string>
     <string name="tafsir_tab_tafsir">Tafsir</string>
@@ -1005,4 +1005,22 @@
     <string name="first_run_language_current">Langue : %1$s</string>
     <string name="first_run_place_search">Rechercher votre ville</string>
     <string name="translate_action">Traduire</string>
+    <string name="notif_section_title">Notifications et occasions</string>
+    <string name="notif_group_prayer">Prière et adhan</string>
+    <string name="notif_group_daily">Rappels quotidiens</string>
+    <string name="notif_group_occasions">Occasions</string>
+    <string name="notif_group_general">Général</string>
+    <string name="occasion_ramadan">Ramadan</string>
+    <string name="occasion_qadr">Laylat al-Qadr</string>
+    <string name="occasion_eid_fitr">Aïd al-Fitr</string>
+    <string name="occasion_eid_adha">Aïd al-Adha</string>
+    <string name="occasion_arafah">Jour d\'Arafat</string>
+    <string name="occasion_ashura">Achoura</string>
+    <string name="occasion_dhul_hijjah">Les dix premiers de Dhul-Hijja</string>
+    <string name="occasion_hijri_new_year">Nouvelle année hégirienne</string>
+    <string name="occasion_notice_title">Aujourd\'hui : %1$s</string>
+    <string name="occasion_notice_body">Ouvrez l\'application pour voir ce que ce jour apporte.</string>
+    <string name="notif_general_download">Résultat du téléchargement</string>
+    <string name="notif_general_update">Mise à jour disponible</string>
+    <string name="notif_general_backup">Sauvegarde</string>
 </resources>

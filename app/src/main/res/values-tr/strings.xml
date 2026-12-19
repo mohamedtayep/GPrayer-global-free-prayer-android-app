@@ -180,7 +180,7 @@
     <string name="theme_preview_title">Tema önizlemesi</string>
     <string name="theme_preview_sample">Rahman ve Rahim olan Allah’ın adıyla</string>
     <string name="theme_preview_note">Renkler ve yazı tipi böyle görünür. Sekmeler ve widget aynı temayı izler.</string>
-    <string name="adhan_sound_1">Ezan 1 — Aaqib Azeez</string>
+    <string name="adhan_sound_1">Tam ezan — Islam Sobhi</string>
     <string name="adhan_sound_none">Sessiz (yalnızca uyarı)</string>
     <string name="adhan_listen">Dinle</string>
     <string name="widget_name_geometric">GPrayer — geniş geometrik</string>
@@ -633,7 +633,7 @@
     <string name="backup_title">Yedekleme</string>
     <string name="backup_export">Dosya olarak aktar</string>
     <string name="backup_import">Dosyadan yükle</string>
-    <string name="adhan_sound_mecca">Mekke ezanı</string>
+    <string name="adhan_sound_mecca">Kısa ezan — Islam Sobhi</string>
     <string name="lic_adhan_mecca">Mekke ezanı — Seyfula Islam kaydı</string>
     <string name="tafsir_title">%1$s · %2$s. ayet</string>
     <string name="tafsir_tab_tafsir">Tefsir</string>
@@ -1005,4 +1005,22 @@
     <string name="first_run_language_current">Dil: %1$s</string>
     <string name="first_run_place_search">Şehrini ara</string>
     <string name="translate_action">Çevir</string>
+    <string name="notif_section_title">Bildirimler ve günler</string>
+    <string name="notif_group_prayer">Namaz ve ezan</string>
+    <string name="notif_group_daily">Günlük hatırlatmalar</string>
+    <string name="notif_group_occasions">Mübarek günler</string>
+    <string name="notif_group_general">Genel</string>
+    <string name="occasion_ramadan">Ramazan</string>
+    <string name="occasion_qadr">Kadir Gecesi</string>
+    <string name="occasion_eid_fitr">Ramazan Bayramı</string>
+    <string name="occasion_eid_adha">Kurban Bayramı</string>
+    <string name="occasion_arafah">Arefe Günü</string>
+    <string name="occasion_ashura">Aşure</string>
+    <string name="occasion_dhul_hijjah">Zilhicce\'nin ilk on günü</string>
+    <string name="occasion_hijri_new_year">Hicri yılbaşı</string>
+    <string name="occasion_notice_title">Bugün: %1$s</string>
+    <string name="occasion_notice_body">Bugünün ne getirdiğini görmek için uygulamayı aç.</string>
+    <string name="notif_general_download">İndirme sonucu</string>
+    <string name="notif_general_update">Uygulama güncellemesi</string>
+    <string name="notif_general_backup">Yedekleme</string>
 </resources>

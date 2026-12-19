@@ -236,7 +236,7 @@
     <string name="theme_preview_note">ده شكل الألوان والخط. التابات والويدجت بيتبعوا نفس الثيم.</string>
 
     <!-- adhan sounds -->
-    <string name="adhan_sound_1">أذان المدينة (الافتراضي)</string>
+    <string name="adhan_sound_1">أذان كامل — إسلام صبحي</string>
     <string name="adhan_sound_none">بدون صوت (إشعار فقط)</string>
     <string name="adhan_listen">اسمع</string>
 
@@ -807,7 +807,7 @@
     <string name="backup_title">النسخة الاحتياطية</string>
     <string name="backup_export">تصدير ملف</string>
     <string name="backup_import">استيراد ملف</string>
-    <string name="adhan_sound_mecca">أذان مكي</string>
+    <string name="adhan_sound_mecca">أذان مختصر — إسلام صبحي</string>
     <string name="lic_adhan_mecca">الأذان المكي — تسجيل Seyfula Islam</string>
     <string name="tafsir_title">%1$s · الآية %2$s</string>
     <string name="tafsir_tab_tafsir">التفسير</string>
@@ -924,4 +924,22 @@
     <string name="first_run_language_current">اللغة: %1$s</string>
     <string name="first_run_place_search">ابحث عن مدينتك</string>
     <string name="translate_action">ترجمة</string>
+    <string name="notif_section_title">الإشعارات والمناسبات</string>
+    <string name="notif_group_prayer">الصلاة والأذان</string>
+    <string name="notif_group_daily">التذكيرات اليومية</string>
+    <string name="notif_group_occasions">المناسبات</string>
+    <string name="notif_group_general">إشعارات عامة</string>
+    <string name="occasion_ramadan">رمضان</string>
+    <string name="occasion_qadr">ليلة القدر</string>
+    <string name="occasion_eid_fitr">عيد الفطر</string>
+    <string name="occasion_eid_adha">عيد الأضحى</string>
+    <string name="occasion_arafah">يوم عرفة</string>
+    <string name="occasion_ashura">عاشوراء</string>
+    <string name="occasion_dhul_hijjah">العشر الأوائل من ذي الحجة</string>
+    <string name="occasion_hijri_new_year">أول السنة الهجرية</string>
+    <string name="occasion_notice_title">اليوم: %1$s</string>
+    <string name="occasion_notice_body">افتح التطبيق للاطلاع على ما يخص هذا اليوم.</string>
+    <string name="notif_general_download">نتيجة التنزيل</string>
+    <string name="notif_general_update">تحديث التطبيق متاح</string>
+    <string name="notif_general_backup">النسخة الاحتياطية</string>
 </resources>

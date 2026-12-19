@@ -167,18 +167,33 @@ class SettingsActivity : BaseActivity() {
                 PrayerAlarmScheduler.reschedule(this)
             }
         }
-        switchRow(R.string.dnd_bypass, dndAllowed()) {
-            // SPEC: the switch follows the system grant; refusing simply leaves it off.
-            openDndSettings()
-            build()
-        }
+        // ---- 4) الإشعارات والمناسبات ----
+        // SPEC: one section for everything that can speak to the reader, with four group
+        // headings inside it - prayer, daily reminders, occasions, general.
+        section(R.string.notif_section_title)
 
+        groupLabel(R.string.notif_group_prayer)
         switchRow(R.string.notifications_enabled, Prefs.notificationsEnabled) {
             Prefs.notificationsEnabled = it
             PrayerAlarmScheduler.reschedule(this)
         }
         // SPEC: each kind of reminder is switched on its own, so turning the adhkar off never
         // silences the khatma, and the master switch still stops everything.
+        switchRow(R.string.dnd_bypass, dndAllowed()) {
+            // SPEC: the switch follows the system grant; refusing simply leaves it off.
+            openDndSettings()
+            build()
+        }
+        valueRow(R.string.pre_alert_row, preAlertLabel()) {
+            val options = listOf(0, 5, 10, 15)
+            choose(getString(R.string.pre_alert_row), options.map { it to preAlertLabelFor(it) }, Prefs.preAlertMinutes) {
+                Prefs.preAlertMinutes = it
+                PrayerAlarmScheduler.reschedule(this)
+                build()
+            }
+        }
+
+        groupLabel(R.string.notif_group_daily)
         switchRow(R.string.notif_adhkar_switch, Prefs.adhkarRemindersOn) {
             Prefs.adhkarRemindersOn = it
             com.gprayer.app.notify.ReminderScheduler.reschedule(this)
@@ -191,16 +206,25 @@ class SettingsActivity : BaseActivity() {
             Prefs.wirdReminderOn = it
             com.gprayer.app.notify.WirdScheduler.reschedule(this)
         }
-        valueRow(R.string.pre_alert_row, preAlertLabel()) {
-            val options = listOf(0, 5, 10, 15)
-            choose(getString(R.string.pre_alert_row), options.map { it to preAlertLabelFor(it) }, Prefs.preAlertMinutes) {
-                Prefs.preAlertMinutes = it
-                PrayerAlarmScheduler.reschedule(this)
-                build()
+        // SPEC: the occasions are worked out on the phone from the Hijri table, each with its
+        // own switch, and the notification only lands on the day itself.
+        groupLabel(R.string.notif_group_occasions)
+        for (occasion in com.gprayer.app.notify.OccasionScheduler.ALL) {
+            switchRow(
+                com.gprayer.app.notify.NotificationHelper.occasionLabel(occasion),
+                Prefs.occasionOn(occasion)
+            ) { on ->
+                Prefs.setOccasion(occasion, on)
+                com.gprayer.app.notify.OccasionScheduler.reschedule(this)
             }
         }
 
-        // ---- 3) القرآن والقراءة ----
+        groupLabel(R.string.notif_group_general)
+        switchRow(R.string.notif_general_download, Prefs.notifyDownload) { Prefs.notifyDownload = it }
+        switchRow(R.string.notif_general_update, Prefs.notifyUpdate) { Prefs.notifyUpdate = it }
+        switchRow(R.string.notif_general_backup, Prefs.notifyBackup) { Prefs.notifyBackup = it }
+
+        // ---- 5) القرآن والقراءة ----
         section(R.string.sec_quran)
         // SPEC: tajweed colouring is a reading setting, so it also lives here and not only in
         // the reader's own sheet — that is where people look for it.
@@ -644,6 +668,18 @@ class SettingsActivity : BaseActivity() {
         dialog.setOnDismissListener { build() }
         dialog.show()
         tintDialog(dialog)
+    }
+
+    /** A small caption inside a section, so one long section still reads as four groups. */
+    private fun groupLabel(titleRes: Int) {
+        val caption = TextView(this).apply {
+            text = getString(titleRes)
+            textSize = 12f
+            setTextColor(palette.muted)
+            setPadding(dp(20f), dp(14f), dp(20f), dp(4f))
+            Fonts.body(this, this@SettingsActivity, isBold = true)
+        }
+        container.addView(caption)
     }
 
     private fun section(titleRes: Int) {
