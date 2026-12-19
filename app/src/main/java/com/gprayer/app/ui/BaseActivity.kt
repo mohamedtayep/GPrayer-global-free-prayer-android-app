@@ -220,9 +220,32 @@ open class BaseActivity : AppCompatActivity() {
         row.addView(back)
         row.layoutParams = android.widget.LinearLayout.LayoutParams(
             android.widget.LinearLayout.LayoutParams.MATCH_PARENT,
-            (44 * density).toInt()
+            android.widget.LinearLayout.LayoutParams.WRAP_CONTENT
         )
+        // The inset is added to this row's top padding, so a fixed height would cut the button
+        // underneath it. It wraps its own content and keeps the 44dp touch target as a minimum.
+        row.minimumHeight = (44 * density).toInt()
+        applyTopInset(row)
         return row
+    }
+
+    /**
+     * SPEC: Android 15 draws the app edge to edge, so the system's status bar is painted over the
+     * top of the screen. A screen's own top row takes the bar's height as its top padding, and
+     * only that row: padding the whole root would push every screen's content down whether it has
+     * a top row or not.
+     */
+    protected fun applyTopInset(view: android.view.View) {
+        // The row's own padding, read once: the bar's height is added to this number every time,
+        // never to the padding a previous pass left behind. A rotation or a split screen delivers
+        // the insets again, and a running total would walk the row down the screen.
+        val ownTop = view.paddingTop
+        androidx.core.view.ViewCompat.setOnApplyWindowInsetsListener(view) { v, insets ->
+            val bars = insets.getInsets(androidx.core.view.WindowInsetsCompat.Type.systemBars())
+            v.setPadding(v.paddingLeft, ownTop + bars.top, v.paddingRight, v.paddingBottom)
+            insets
+        }
+        androidx.core.view.ViewCompat.requestApplyInsets(view)
     }
 
     protected fun applyPaletteToStatusBar() {

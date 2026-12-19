@@ -220,6 +220,9 @@
     <string name="share_card_hadith">%1$s · %2$d. hadis</string>
     <string name="share_as_image">Görsel olarak paylaş</string>
     <string name="reader_share_page_image">Sayfayı görsel olarak paylaş</string>
+    <string name="reader_free_select">Serbest seçim</string>
+    <string name="reader_select_copy">Kopyala</string>
+    <string name="reader_share_failed">Görsel hazırlanamadı. Tekrar deneyin.</string>
     <string name="quran_search_title">Kur’an’da ara</string>
     <string name="quran_search_hint">Bir kelime veya ayetin bir bölümünü yazın</string>
     <string name="search_no_results">Hiçbir şey bulunamadı.</string>

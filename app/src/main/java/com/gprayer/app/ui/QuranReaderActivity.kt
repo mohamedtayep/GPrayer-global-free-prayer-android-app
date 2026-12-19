@@ -181,6 +181,9 @@ class QuranReaderActivity : BaseActivity() {
         // seen this screen must not have to guess that a tap reveals it. It still hides on a
         // page tap and after a few seconds, exactly as before.
         setChrome(true)
+        // SPEC: edge to edge - the top row takes the status bar's height so the buttons are never
+        // drawn under it. Only the row moves; the page keeps the whole screen.
+        applyTopInset(findViewById(R.id.readerTopRow))
         attachListening()
         paintReadingProgress()
         offerContinue(intent.hasExtra(EXTRA_PAGE) || intent.hasExtra(EXTRA_AYAH))
@@ -654,32 +657,36 @@ class QuranReaderActivity : BaseActivity() {
      */
     private fun sharePageAsImage(page: Int) {
         val target = pageViews().firstOrNull { it.tag == "text_$page" } ?: pageViews().firstOrNull() ?: return
-        if (target.width <= 0 || target.height <= 0) return
         val density = resources.displayMetrics.density
-        val header = (34 * density).toInt()
-        val bitmap = android.graphics.Bitmap.createBitmap(
-            target.width, target.height + header, android.graphics.Bitmap.Config.ARGB_8888
-        )
-        val canvas = android.graphics.Canvas(bitmap)
-        canvas.drawColor(palette.bgDeep)
-        // The page sits below the header band, never under the title.
-        canvas.save()
-        canvas.translate(0f, header.toFloat())
-        target.draw(canvas)
-        canvas.restore()
-        val paint = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG).apply {
-            color = palette.gold
-            textSize = 13 * density
-            textAlign = android.graphics.Paint.Align.CENTER
+        // SPEC: the picture is the whole page, not the part of it on the screen, and it is one
+        // bitmap from end to end - the band above and the page below are drawn into the same
+        // memory. A page too big for the phone is a message, never a crash.
+        val bitmap = try {
+            target.snapshot(palette, paperColor(), 2f) { canvas, factor, header ->
+                val paint = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG).apply {
+                    color = palette.gold
+                    textSize = 13 * density * factor
+                    textAlign = android.graphics.Paint.Align.CENTER
+                }
+                val surah = QuranPages.surahOfPage(this, page)
+                val label = getString(
+                    R.string.share_page_label,
+                    QuranMeta.name(surah.coerceIn(1, QuranMeta.SURAH_COUNT)),
+                    com.gprayer.app.core.Digits.of(page)
+                )
+                canvas.drawText(label, canvas.width / 2f, header - 10 * density * factor, paint)
+            }
+        } catch (e: OutOfMemoryError) {
+            null
+        } catch (e: RuntimeException) {
+            null
         }
-        val surah = QuranPages.surahOfPage(this, page)
-        val label = getString(
-            R.string.share_page_label,
-            QuranMeta.name(surah.coerceIn(1, QuranMeta.SURAH_COUNT)),
-            com.gprayer.app.core.Digits.of(page)
-        )
-        canvas.drawText(label, bitmap.width / 2f, header - 10 * density, paint)
+        if (bitmap == null) {
+            Toast.makeText(this, R.string.reader_share_failed, Toast.LENGTH_SHORT).show()
+            return
+        }
         ShareCard.shareBitmap(this, bitmap, "page-$page")
+        bitmap.recycle()
     }
 
     private fun shareVerse(
@@ -737,6 +744,11 @@ class QuranReaderActivity : BaseActivity() {
             labels.add(getString(R.string.reader_copy_both))
             actions.add { copyVerseWithTranslation(surahNumber, ayahNumber) }
         }
+        // SPEC: the user's request (19 Dec) - free selection, letter by letter, in the page's
+        // own text. It is offered here rather than always on, so the swipe, the scroll and the
+        // pinch keep the finger until the reader asks for the selection.
+        labels.add(getString(R.string.reader_free_select))
+        actions.add { beginFreeSelection(surahNumber, ayahNumber) }
         labels.add(getString(R.string.reader_action_share))
         actions.add { shareVerse(surahNumber, ayahNumber, ayahNumber, translation.isNotBlank()) }
         // The page picture keeps its own door: a long press now belongs to the verse, so the
@@ -754,6 +766,13 @@ class QuranReaderActivity : BaseActivity() {
             .setItems(labels.toTypedArray()) { _, which -> actions.getOrNull(which)?.invoke() }
             .setNegativeButton(R.string.close, null)
             .show()
+    }
+
+    /** Turns the visible page into free selection, with the verse the menu was opened on. */
+    private fun beginFreeSelection(surahNumber: Int, ayahNumber: Int) {
+        val view = pageViews().firstOrNull { it.tag == "text_$currentPage" }
+            ?: pageViews().firstOrNull() ?: return
+        view.setFreeSelection(true, surahNumber, ayahNumber)
     }
 
     private fun copyTranslation(surahNumber: Int, ayahNumber: Int) {

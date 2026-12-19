@@ -220,6 +220,9 @@
     <string name="share_card_hadith">%1$s · hadith %2$d</string>
     <string name="share_as_image">Partager en image</string>
     <string name="reader_share_page_image">Partager la page en image</string>
+    <string name="reader_free_select">Sélection libre</string>
+    <string name="reader_select_copy">Copier</string>
+    <string name="reader_share_failed">Impossible de préparer l\'image. Réessayez.</string>
     <string name="quran_search_title">Rechercher dans le Coran</string>
     <string name="quran_search_hint">Saisissez un mot ou une partie de verset</string>
     <string name="search_no_results">Rien trouvé.</string>

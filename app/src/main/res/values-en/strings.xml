@@ -220,6 +220,9 @@
     <string name="share_card_hadith">%1$s · hadith %2$d</string>
     <string name="share_as_image">Share as image</string>
     <string name="reader_share_page_image">Share the page as an image</string>
+    <string name="reader_free_select">Free selection</string>
+    <string name="reader_select_copy">Copy</string>
+    <string name="reader_share_failed">Could not prepare the image. Try again.</string>
     <string name="quran_search_title">Search the Quran</string>
     <string name="quran_search_hint">Type a word or part of a verse</string>
     <string name="search_no_results">Nothing found.</string>

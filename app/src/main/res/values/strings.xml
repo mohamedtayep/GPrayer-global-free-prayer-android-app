@@ -340,6 +340,9 @@
     <string name="share_card_hadith">%1$s · حديث %2$d</string>
     <string name="share_as_image">مشاركة كصورة</string>
     <string name="reader_share_page_image">مشاركة الصفحة كصورة</string>
+    <string name="reader_free_select">تحديد حر</string>
+    <string name="reader_select_copy">نسخ</string>
+    <string name="reader_share_failed">مش قادر أجهّز الصورة، جرّب تاني</string>
     <string name="share_tafsir_source">التفسير: الميسر</string>
     <string name="tafsir_pick">التفسير: %1$s</string>
     <string name="translation_download_needed">%1$s — تحميل (%2$d ك.ب)</string>

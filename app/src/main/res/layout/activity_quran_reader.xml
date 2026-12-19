@@ -33,7 +33,8 @@
     <LinearLayout
         android:id="@+id/readerTopRow"
         android:layout_width="match_parent"
-        android:layout_height="44dp"
+        android:layout_height="wrap_content"
+        android:minHeight="44dp"
         android:layout_gravity="top"
         android:orientation="horizontal"
         android:gravity="center_vertical"

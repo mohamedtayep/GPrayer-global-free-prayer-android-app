@@ -64,9 +64,11 @@ object Fonts {
     /**
      * SPEC: one riwaya ships - Hafs - so the mushaf always uses its own face: Scheherazade New
      * for complete tashkeel, or Amiri when the reader picks it. This is content, not interface.
+     * It asks for Amiri directly rather than through displayLight(): that one answers in the
+     * Latin face on a Russian or Turkish interface, which would leave the mushaf with no Arabic.
      */
     fun mushaf(context: Context): Typeface =
-        if (Prefs.quranFontFamily == "amiri") displayLight(context) else script(context)
+        if (Prefs.quranFontFamily == "amiri") amiri(context, false) else script(context)
 
     fun script(context: Context): Typeface {
         scriptReg?.let { return it }
