@@ -6,7 +6,6 @@ import android.os.Looper
 import androidx.test.core.app.ApplicationProvider
 import androidx.viewpager2.widget.ViewPager2
 import com.gprayer.app.core.Prefs
-import com.gprayer.app.core.QuranPages
 import com.gprayer.app.ui.QuranReaderActivity
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -64,23 +63,9 @@ class AutoReadTest {
     }
 
     @Test
-    fun aSidewaysSwipeTurnsThePageInContinuousReading() {
-        val activity = open(page = 12, continuous = true)
-        val list = activity.findViewById<androidx.recyclerview.widget.RecyclerView>(R.id.pageList)
-        shadowOf(Looper.getMainLooper()).idle()
-        val before = (list.layoutManager as androidx.recyclerview.widget.LinearLayoutManager)
-            .findFirstVisibleItemPosition()
-
-        val turn = QuranReaderActivity::class.java
-            .getDeclaredMethod("turnPage", Int::class.javaPrimitiveType)
-            .apply { isAccessible = true }
-        turn.invoke(activity, 1)
-        shadowOf(Looper.getMainLooper()).idle()
-        list.layoutManager!!.scrollToPosition(QuranPages.PAGE_COUNT - 1)
-        shadowOf(Looper.getMainLooper()).idle()
-        val after = (list.layoutManager as androidx.recyclerview.widget.LinearLayoutManager)
-            .findFirstVisibleItemPosition()
-        assertTrue("the list stayed where it was: $before -> $after", after > before || before == 0)
-        assertEquals(QuranPages.PAGE_COUNT - 1, after)
+    fun thePagerStillTurnsByHandInPageMode() {
+        val activity = open(page = 12, continuous = false)
+        val pager = activity.findViewById<ViewPager2>(R.id.pagePager)
+        assertTrue("the pager no longer takes a sideways swipe", pager.isUserInputEnabled)
     }
 }

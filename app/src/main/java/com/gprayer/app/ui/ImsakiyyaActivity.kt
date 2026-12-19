@@ -1,5 +1,6 @@
 package com.gprayer.app.ui
 
+import android.content.Context
 import android.os.Bundle
 import android.view.Gravity
 import android.view.View
@@ -101,16 +102,16 @@ class ImsakiyyaActivity : BaseActivity() {
         // The ten columns have to fit a 360dp phone, so each one is measured to its widest
         // word: «الأربعاء» needs 40dp, a time with ص/م needs 30dp.
         val columns: List<Pair<Int, Int>> = listOf(
-            R.string.imsakiyya_col_day to 42,
-            R.string.imsakiyya_col_ramadan to 26,
-            R.string.imsakiyya_col_greg to 44,
-            R.string.imsakiyya_col_fast to 38,
-            Prayer.FAJR.labelRes to 30,
-            Prayer.SUNRISE.labelRes to 30,
-            Prayer.DHUHR.labelRes to 30,
-            Prayer.ASR.labelRes to 30,
-            Prayer.MAGHRIB.labelRes to 30,
-            Prayer.ISHA.labelRes to 30
+            R.string.imsakiyya_col_day to 38,
+            R.string.imsakiyya_col_ramadan to 24,
+            R.string.imsakiyya_col_greg to 42,
+            R.string.imsakiyya_col_fast to 32,
+            Prayer.FAJR.labelRes to 31,
+            Prayer.SUNRISE.labelRes to 31,
+            Prayer.DHUHR.labelRes to 31,
+            Prayer.ASR.labelRes to 31,
+            Prayer.MAGHRIB.labelRes to 31,
+            Prayer.ISHA.labelRes to 31
         )
 
         val table = LinearLayout(this)
@@ -150,10 +151,47 @@ class ImsakiyyaActivity : BaseActivity() {
         val horizontal = android.widget.HorizontalScrollView(this)
         horizontal.isHorizontalScrollBarEnabled = false
         horizontal.addView(table)
-        val scroll = ScrollView(this)
+        val scroll = RowFitScroll(this, table)
+        scroll.isVerticalScrollBarEnabled = false
         scroll.addView(horizontal)
         root.addView(scroll, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f))
         return root
+    }
+
+    /**
+     * The month is read a line at a time, so the viewport must end on a row boundary: after every
+     * layout the rows are re-cut to the largest height that shows a whole number of them.
+     */
+    private class RowFitScroll(context: Context, private val table: LinearLayout) : ScrollView(context) {
+        private var fitting = false
+
+        // The cut has to land in the same measure pass that draws the frame: resizing the rows in
+        // onLayout only took effect on the next one, which is why the first render still showed a
+        // half row at the bottom.
+        override fun onMeasure(widthSpec: Int, heightSpec: Int) {
+            super.onMeasure(widthSpec, heightSpec)
+            if (fitRows(measuredHeight - table.paddingBottom)) super.onMeasure(widthSpec, heightSpec)
+        }
+
+        /** True when a row's height changed and the table has to be measured again. */
+        private fun fitRows(viewport: Int): Boolean {
+            if (fitting) return false
+            val rows = table.childCount
+            if (rows < 3 || viewport <= 0) return false
+            val sample = table.getChildAt(1).height
+            if (sample <= 0) return false
+            val fits = viewport / sample
+            if (fits < 1 || fits >= rows) return false
+            val target = viewport / fits
+            if (target == sample) return false
+            fitting = true
+            for (index in 0 until rows) {
+                val row = table.getChildAt(index)
+                row.layoutParams = row.layoutParams.also { it.height = target }
+            }
+            fitting = false
+            return true
+        }
     }
 
     /** «١٤:٠٦» - the fast, in hours and minutes, the way the printed table writes it. */
@@ -179,14 +217,21 @@ class ImsakiyyaActivity : BaseActivity() {
             cell.text = text
             cell.gravity = Gravity.CENTER
             cell.maxLines = 1
-            cell.textSize = if (header) 7.5f else 9f
+            cell.textSize = if (header) 7f else 9f
             cell.setTextColor(if (header) palette.gold else palette.text)
             Fonts.body(cell, this, isBold = header)
-            line.addView(cell, LinearLayout.LayoutParams(dp(widths[index].toFloat()), ViewGroup.LayoutParams.WRAP_CONTENT))
+            val cellParams = LinearLayout.LayoutParams(
+                dp(widths[index].toFloat()),
+                ViewGroup.LayoutParams.WRAP_CONTENT
+            )
+            // A gap between the columns, so two words never touch.
+            cellParams.marginEnd = dp(1f)
+            line.addView(cell, cellParams)
         }
-        val wrap = LinearLayout(this)
-        wrap.addView(line, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
-        wrap.setPadding(0, 0, 0, dp(4f))
-        return wrap
+        line.layoutParams = LinearLayout.LayoutParams(
+            ViewGroup.LayoutParams.MATCH_PARENT,
+            ViewGroup.LayoutParams.WRAP_CONTENT
+        ).also { it.bottomMargin = dp(4f) }
+        return line
     }
 }

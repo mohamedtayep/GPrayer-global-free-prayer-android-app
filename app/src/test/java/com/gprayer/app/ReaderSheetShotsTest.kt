@@ -65,6 +65,10 @@ class ReaderSheetShotsTest {
     @Test
     fun readerBar() = shoot("reader-bar") { }
 
+    /** The page itself, with the frame and the surah band, at a 360dp phone. */
+    @Test
+    fun readerPage() = shoot("reader-page") { }
+
     @Test
     fun readerBarNight() = shoot("reader-bar-night", night = true) { }
 
