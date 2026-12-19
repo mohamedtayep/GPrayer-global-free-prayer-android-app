@@ -39,6 +39,7 @@ a.hero:hover { background: #095a31; }
 ## صور من التطبيق · Screenshots
 
 <div class="gallery">
+  <img src="screenshots/01-home.png" alt="المواقيت">
   <img src="screenshots/02-reader.png" alt="صفحة المصحف">
   <img src="screenshots/03-library.png" alt="المكتبة">
   <img src="screenshots/04-settings.png" alt="الإعدادات">

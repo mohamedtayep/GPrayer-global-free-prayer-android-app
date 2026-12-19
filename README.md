@@ -15,6 +15,7 @@ Prayer times, the mushaf, adhkar and qibla — everything runs on the device, of
 ## الشاشات · Screenshots
 
 <p align="center">
+  <img src="screenshots/01-home.png" width="200" alt="المواقيت">
   <img src="screenshots/02-reader.png" width="200" alt="صفحة المصحف">
   <img src="screenshots/03-library.png" width="200" alt="المكتبة">
   <img src="screenshots/04-settings.png" width="200" alt="الإعدادات">
