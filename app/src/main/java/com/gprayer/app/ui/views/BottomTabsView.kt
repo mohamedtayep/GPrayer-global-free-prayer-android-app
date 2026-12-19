@@ -26,10 +26,10 @@ class BottomTabsView @JvmOverloads constructor(
 ) : LinearLayout(context, attrs, defStyle) {
 
     private val icons = intArrayOf(
-        R.drawable.ic_tab_clock,
-        R.drawable.ic_nav_quran,
-        R.drawable.ic_nav_library,
-        R.drawable.ic_settings
+        R.drawable.ic_set_clock,
+        R.drawable.ic_set_mushaf,
+        R.drawable.ic_set_shelf,
+        R.drawable.ic_set_sliders
     )
     private val labels = intArrayOf(
         R.string.home_title,

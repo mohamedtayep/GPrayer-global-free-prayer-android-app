@@ -69,7 +69,7 @@ class LibraryActivity : BaseActivity() {
             text = getString(titleRes)
             textSize = 12.5f
             setTextColor(palette.gold)
-            setPadding(dp(18f), dp(4f), dp(18f), dp(1f))
+            setPadding(dp(18f), dp(8f), dp(18f), dp(4f))
             Fonts.body(this, this@LibraryActivity, isBold = true)
         }
         container.addView(title)
@@ -90,7 +90,7 @@ class LibraryActivity : BaseActivity() {
         // padding and the two gaps, so the columns come out identical and nothing is cut at the edge.
         // SPEC: the user's decision (19 Dec) - the whole library on one screen, so the cards are
         // smaller than the screen would allow: the width gives the ceiling, this cap the size.
-        val side = dp(50f).toInt()
+        val side = dp(74f).toInt()
         for ((index, card) in cards.withIndex()) {
             val view = LinearLayout(this).apply {
                 orientation = LinearLayout.VERTICAL
@@ -108,10 +108,10 @@ class LibraryActivity : BaseActivity() {
                 setImageResource(card.first)
                 setColorFilter(palette.gold)
             }
-            view.addView(icon, LinearLayout.LayoutParams(dp(15f).toInt(), dp(15f).toInt()))
+            view.addView(icon, LinearLayout.LayoutParams(dp(22f).toInt(), dp(22f).toInt()))
             val label = TextView(this).apply {
                 text = getString(card.second)
-                textSize = 8.5f
+                textSize = 12f
                 gravity = Gravity.CENTER
                 setTextColor(palette.text)
                 // A long name wraps to two lines inside the card instead of being cut at its edge.
@@ -187,46 +187,46 @@ class LibraryActivity : BaseActivity() {
                 // headings, so a whole section is seen at once instead of scrolled through.
                 sectionTitle(R.string.lib_group_quran)
                 cardRow(
-                    Triple(R.drawable.ic_nav_index, R.string.lib_row_quran) {
+                    Triple(R.drawable.ic_set_mushaf, R.string.lib_row_quran) {
                         startActivity(Intent(this, com.gprayer.app.ui.QuranIndexActivity::class.java))
                     },
-                    Triple(R.drawable.ic_nav_radio, R.string.tools_radio) {
+                    Triple(R.drawable.ic_set_radio, R.string.tools_radio) {
                         startActivity(Intent(this, RadioActivity::class.java))
                     }
                 )
                 sectionTitle(R.string.lib_group_hadith)
                 cardRow(
-                    Triple(R.drawable.ic_nav_library, R.string.lib_row_hadith) {
+                    Triple(R.drawable.ic_set_book, R.string.lib_row_hadith) {
                         mode = Mode.BOOKS; build()
                     },
-                    Triple(R.drawable.ic_nav_index, R.string.lib_row_search) {
+                    Triple(R.drawable.ic_set_search, R.string.lib_row_search) {
                         startActivity(Intent(this, HadithSearchActivity::class.java))
                     }
                 )
                 sectionTitle(R.string.lib_group_adhkar)
                 cardRow(
-                    Triple(R.drawable.ic_reader_marks, R.string.lib_row_adhkar) {
+                    Triple(R.drawable.ic_set_tasbih, R.string.lib_row_adhkar) {
                         mode = Mode.ADHKAR; build()
                     },
-                    Triple(R.drawable.ic_reader_khatma, R.string.lib_row_duas) {
+                    Triple(R.drawable.ic_set_dua, R.string.lib_row_duas) {
                         startActivity(Intent(this, DuasActivity::class.java))
                     },
-                    Triple(R.drawable.ic_reader_marks, R.string.lib_row_ruqya) {
+                    Triple(R.drawable.ic_set_ruqya, R.string.lib_row_ruqya) {
                         startActivity(Intent(this, RuqyaActivity::class.java))
                     }
                 )
                 sectionTitle(R.string.lib_group_names)
                 cardRow(
-                    Triple(R.drawable.ic_nav_quran, R.string.lib_row_names) {
+                    Triple(R.drawable.ic_set_names, R.string.lib_row_names) {
                         startActivity(Intent(this, NamesActivity::class.java))
                     },
-                    Triple(R.drawable.ic_nav_prayer, R.string.lib_row_sunnah_books) {
+                    Triple(R.drawable.ic_set_mosque, R.string.lib_row_sunnah_books) {
                         startActivity(Intent(this, SunnahActivity::class.java))
                     }
                 )
                 sectionTitle(R.string.lib_group_books)
                 cardRow(
-                    Triple(R.drawable.ic_nav_library, R.string.lib_book_tibb) {
+                    Triple(R.drawable.ic_set_shelf, R.string.lib_book_tibb) {
                         startActivity(
                             Intent(this, BookActivity::class.java)
                                 .putExtra(BookActivity.EXTRA_BOOK, BookActivity.TIBB)
@@ -235,13 +235,13 @@ class LibraryActivity : BaseActivity() {
                 )
                 sectionTitle(R.string.lib_group_downloads)
                 cardRow(
-                    Triple(R.drawable.ic_reader_listen, R.string.downloads_title) {
+                    Triple(R.drawable.ic_set_headphones, R.string.downloads_title) {
                         startActivity(Intent(this, DownloadsActivity::class.java))
                     },
-                    Triple(R.drawable.ic_reader_tajweed, R.string.tools_month) {
+                    Triple(R.drawable.ic_set_calendar, R.string.tools_month) {
                         startActivity(Intent(this, MonthActivity::class.java))
                     },
-                    Triple(R.drawable.ic_nav_prayer, R.string.lib_row_imsakiyya) {
+                    Triple(R.drawable.ic_set_crescent, R.string.lib_row_imsakiyya) {
                         startActivity(Intent(this, ImsakiyyaActivity::class.java))
                     }
                 )

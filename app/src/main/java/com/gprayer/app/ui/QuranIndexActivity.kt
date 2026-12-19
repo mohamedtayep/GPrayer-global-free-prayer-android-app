@@ -54,6 +54,14 @@ class QuranIndexActivity : BaseActivity() {
         update()
 
         list.adapter = SurahAdapter()
+        // SPEC: the user's decision (19 Dec) - the table fills the screen: the rows are measured
+        // from the list's own height, so a hundred surahs are not a small block at the top.
+        list.addOnLayoutChangeListener { _, _, top, _, bottom, _, oldTop, _, oldBottom ->
+            if (bottom - top == oldBottom - oldTop && rowHeight != 0) return@addOnLayoutChangeListener
+            val rows = ((list.adapter as? android.widget.Adapter)?.count ?: 0).coerceAtLeast(1)
+            rowHeight = ((bottom - top) / rows).coerceIn(dp(18f), dp(44f))
+            (list.adapter as? android.widget.BaseAdapter)?.notifyDataSetChanged()
+        }
 
         // SPEC: wave 1 — search the index by name or by number, from the same screen.
         val search = android.widget.EditText(this).apply {
@@ -207,6 +215,9 @@ class QuranIndexActivity : BaseActivity() {
         }
     }
 
+    /** The height the rows are given so the table fills the list instead of hugging the top. */
+    private var rowHeight = 0
+
     /** One line of the index table: equal cells, each a tap away from its place. */
     private fun gridRow(cells: List<Pair<String, (() -> Unit)?>>, columns: Int): View {
         val line = LinearLayout(this)
@@ -216,14 +227,14 @@ class QuranIndexActivity : BaseActivity() {
             val entry = cells.getOrNull(index)
             val cell = TextView(this)
             cell.text = entry?.first.orEmpty()
-            cell.textSize = 7.5f
+            cell.textSize = if (rowHeight >= dp(30f)) 13f else 10.5f
             cell.maxLines = 1
             cell.ellipsize = android.text.TextUtils.TruncateAt.END
             cell.gravity = Gravity.CENTER
             cell.setTextColor(palette.text)
             Fonts.body(cell, this)
             entry?.second?.let { action -> cell.setOnClickListener { action() } }
-            line.addView(cell, LinearLayout.LayoutParams(0, dp(12.5f), 1f))
+            line.addView(cell, LinearLayout.LayoutParams(0, if (rowHeight > 0) rowHeight else dp(22f), 1f))
         }
         // A hairline under every line: 114 names in four columns read as a table only when the
         // lines are ruled.

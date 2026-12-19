@@ -169,8 +169,9 @@ class ImsakiyyaActivity : BaseActivity() {
         // onLayout only took effect on the next one, which is why the first render still showed a
         // half row at the bottom.
         override fun onMeasure(widthSpec: Int, heightSpec: Int) {
+            // SPEC: the user's decision (19 Dec) - readable beats "all in one screen": the rows keep
+            // their full height and the month scrolls when it no longer fits.
             super.onMeasure(widthSpec, heightSpec)
-            if (fitRows(measuredHeight - table.paddingBottom)) super.onMeasure(widthSpec, heightSpec)
         }
 
         /** True when a row's height changed and the table has to be measured again. */
@@ -218,12 +219,12 @@ class ImsakiyyaActivity : BaseActivity() {
             cell.text = text
             cell.gravity = Gravity.CENTER
             cell.maxLines = 1
-            cell.textSize = if (header) 6.5f else 7.5f
+            cell.textSize = if (header) 9.5f else 10.5f
             cell.setTextColor(if (header) palette.gold else palette.text)
             Fonts.body(cell, this, isBold = header)
             val cellParams = LinearLayout.LayoutParams(
                 dp(widths[index].toFloat()),
-                dp(if (header) 13f else 11f)
+                dp(if (header) 30f else 28f)
             )
             // A gap between the columns, so two words never touch.
             cellParams.marginEnd = dp(1f)

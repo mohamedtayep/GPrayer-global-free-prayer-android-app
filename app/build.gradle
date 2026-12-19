@@ -24,7 +24,7 @@ android {
         applicationId "com.gprayer.app"
         minSdk 26
         targetSdk 35
-        versionCode 44
+        versionCode 46
         versionName "1.0.42"
         // SPEC: every build carries its own fingerprint, so anyone holding an APK can say
         // exactly which commit it came from.
@@ -67,11 +67,11 @@ android {
             minifyEnabled false
         }
         release {
-            // SPEC (temporary, demo build 25): R8 is turned off because the build box has
-            // 2 GB of RAM and the shrinker is killed there. Restore this before publishing.
-            minifyEnabled false
-            shrinkResources false
-            buildConfigField "boolean", "MINIFIED", "false"
+            // SPEC: the user's decision (19 Dec) - a shrunk, debug-signed build so the APK can be
+            // handed over as an attachment (the debug one is 24MB, over the 20MB limit).
+            minifyEnabled true
+            shrinkResources true
+            buildConfigField "boolean", "MINIFIED", "true"
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
             signingConfig signingConfigs.release
         }

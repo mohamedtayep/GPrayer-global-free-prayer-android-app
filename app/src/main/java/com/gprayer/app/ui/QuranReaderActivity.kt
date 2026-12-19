@@ -815,7 +815,7 @@ class QuranReaderActivity : BaseActivity() {
         // SPEC: the user's decision (19 Dec) - the index is one tap from the page itself.
         (findViewById<View>(R.id.readerTopBar) as? android.widget.LinearLayout)?.let { bar ->
             val index = ImageButton(this).apply {
-                setImageResource(R.drawable.ic_list)
+                setImageResource(R.drawable.ic_set_mushaf)
                 background = null
                 scaleType = android.widget.ImageView.ScaleType.CENTER_INSIDE
                 setColorFilter(palette.text)

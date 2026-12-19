@@ -127,36 +127,40 @@ class QuranActivity : BaseActivity() {
         }
     }
 
+    /** SPEC: the juz tab is the same three-column table as the index, ten rows of thirty. */
     private inner class JuzAdapter : BaseAdapter() {
-        override fun getCount(): Int = QuranMeta.JUZ_COUNT
+        private val columns = 3
+
+        override fun getCount(): Int = (QuranMeta.JUZ_COUNT + columns - 1) / columns
         override fun getItem(position: Int): Any = position
         override fun getItemId(position: Int): Long = position.toLong()
 
         override fun getView(position: Int, convertView: View?, parent: ViewGroup?): View {
-            val (surah, ayah) = QuranRepository.juzStart(position + 1)
-            val row = LinearLayout(this@QuranActivity).apply {
+            val line = LinearLayout(this@QuranActivity).apply {
                 orientation = LinearLayout.HORIZONTAL
-                gravity = Gravity.CENTER_VERTICAL
-                setPadding(dp(18f), dp(14f), dp(18f), dp(14f))
+                setPadding(dp(6f), 0, dp(6f), 0)
             }
-            val title = TextView(this@QuranActivity).apply {
-                text = getString(R.string.juz_label, position + 1)
-                textSize = 17f
-                setTextColor(palette.text)
-                Fonts.body(this, this@QuranActivity, true)
+            for (column in 0 until columns) {
+                val juz = position * columns + column + 1
+                val cell = TextView(this@QuranActivity).apply {
+                    if (juz <= QuranMeta.JUZ_COUNT) {
+                        val (surah, ayah) = QuranRepository.juzStart(juz)
+                        text = com.gprayer.app.core.Digits.of(juz) + " " + QuranMeta.name(surah)
+                        setOnClickListener { open(surah, ayah) }
+                    } else {
+                        text = ""
+                    }
+                    textSize = 9f
+                    maxLines = 1
+                    gravity = Gravity.CENTER
+                    ellipsize = android.text.TextUtils.TruncateAt.END
+                    setTextColor(palette.text)
+                    Fonts.body(this, this@QuranActivity)
+                }
+                line.addView(cell, LinearLayout.LayoutParams(0, dp(34f), 1f))
             }
-            row.addView(title, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
-            val meta = TextView(this@QuranActivity).apply {
-                text = QuranMeta.name(surah) + " · " + ayah
-                textSize = 12f
-                setTextColor(palette.muted)
-                Fonts.body(this, this@QuranActivity)
-            }
-            row.addView(meta)
-            return row
+            return line
         }
     }
 
-    private fun toArabicDigits(value: Int): String =
-        value.toString().map { if (it in '0'..'9') ('٠'.code + (it - '0')).toChar() else it }.joinToString("")
 }

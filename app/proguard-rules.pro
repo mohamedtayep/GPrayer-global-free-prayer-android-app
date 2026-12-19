@@ -6,3 +6,8 @@
 -keepclassmembers class **.R$* {
     public static <fields>;
 }
+
+# Our own classes stay: the widget providers, the receivers and the JSON readers are reached by
+# name from the manifest and from strings, and a minified build must not rename them away.
+-keep class com.gprayer.app.** { *; }
+-keepclassmembers class com.gprayer.app.** { *; }

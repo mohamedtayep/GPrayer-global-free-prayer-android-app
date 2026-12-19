@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- One icon from the app's own set: gold hairline, round caps, 24dp grid. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <path android:pathData="M3,7 C7,10 17,10 21,7" android:strokeColor="#E0BC77" android:strokeWidth="1.2" android:strokeLineCap="round" android:strokeLineJoin="round" android:fillColor="#00000000" />
+    <path android:pathData="M12,7.5 L13.4,10.8 L16.8,11.1 L14.2,13.3 L15,16.6 L12,14.8 L9,16.6 L9.8,13.3 L7.2,11.1 L10.6,10.8 Z" android:strokeColor="#E0BC77" android:strokeWidth="1.4" android:strokeLineCap="round" android:strokeLineJoin="round" android:fillColor="#00000000" />
+</vector>
