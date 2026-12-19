@@ -30,6 +30,32 @@ open class BaseActivity : AppCompatActivity() {
     override fun onPostCreate(savedInstanceState: android.os.Bundle?) {
         super.onPostCreate(savedInstanceState)
         hideScrollbars(window.decorView)
+        addBackIfMissing()
+    }
+
+    /**
+     * SPEC: the user's decision (19 Dec) - every screen that opens from a library card carries a
+     * way back, drawn the same way on all of them. A screen that already has its own is left alone.
+     */
+    private fun addBackIfMissing() {
+        if (this is MainActivity || this is FirstRunActivity || this is QuranReaderActivity) return
+        val root = findViewById<android.view.ViewGroup>(android.R.id.content) ?: return
+        val content = root.getChildAt(0) as? android.view.ViewGroup ?: return
+        if (content.findViewById<android.view.View>(R.id.btnBack) != null) return
+        if (content.findViewById<android.view.View>(R.id.screenTitle) == null) return
+        val button = android.widget.ImageButton(this).apply {
+            setImageResource(R.drawable.ic_arrow_back)
+            background = null
+            setColorFilter(com.gprayer.app.core.Palette.of(this@BaseActivity).text)
+            contentDescription = getString(R.string.back)
+            setOnClickListener { finish() }
+        }
+        val side = (40 * resources.displayMetrics.density).toInt()
+        val params = android.widget.FrameLayout.LayoutParams(side, side)
+        params.gravity = android.view.Gravity.TOP or android.view.Gravity.START
+        params.topMargin = (8 * resources.displayMetrics.density).toInt()
+        params.marginStart = (8 * resources.displayMetrics.density).toInt()
+        content.addView(button, params)
     }
 
     private fun hideScrollbars(view: android.view.View) {

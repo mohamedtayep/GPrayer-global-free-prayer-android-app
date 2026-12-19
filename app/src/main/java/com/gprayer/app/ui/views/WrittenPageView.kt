@@ -56,6 +56,9 @@ class WrittenPageView @JvmOverloads constructor(
     /** SPEC: a long press on the page shares it as an image. */
     var onPageLongPress: (() -> Unit)? = null
 
+    /** SPEC: a pinch on the page changes the reading size, the way a pinch changes a map. */
+    var onPinch: ((Float) -> Unit)? = null
+
     /** SPEC: the user's decision (19 Dec) - the page sits inside a printed frame. */
     private val frame = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE }
 
@@ -659,7 +662,15 @@ class WrittenPageView @JvmOverloads constructor(
         return text.getSpans(offset, offset, VerseSpan::class.java).firstOrNull()
     }
 
+    private val pinch = android.view.ScaleGestureDetector(context, object : android.view.ScaleGestureDetector.SimpleOnScaleGestureListener() {
+        override fun onScale(detector: android.view.ScaleGestureDetector): Boolean {
+            onPinch?.invoke(detector.scaleFactor)
+            return true
+        }
+    })
+
     override fun onTouchEvent(event: MotionEvent): Boolean {
+        pinch.onTouchEvent(event)
         gestures.onTouchEvent(event)
         // A view that answers false on DOWN never sees the UP: the detector then never fires
         // and the page reads as dead to the finger. Consume the stream here; a real drag still

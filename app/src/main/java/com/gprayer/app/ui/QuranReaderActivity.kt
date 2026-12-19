@@ -419,6 +419,14 @@ class QuranReaderActivity : BaseActivity() {
         findViewById<View>(R.id.chromeHandle)?.setOnClickListener { setChrome(true) }
         view.onPageDoubleTap = { markCurrentPage() }
         view.onPageLongPress = { sharePageAsImage(page) }
+        // SPEC: a pinch changes the page's own size and keeps it, between 70% and 200%.
+        view.onPinch = { factor ->
+            val next = (Prefs.quranTextScale * factor).coerceIn(0.7f, 2f)
+            if (kotlin.math.abs(next - Prefs.quranTextScale) > 0.01f) {
+                Prefs.quranTextScale = next
+                reloadPage()
+            }
+        }
         view.onAyahClick = { s, a ->
             val state = controller().state
             if (!state.idle) {
