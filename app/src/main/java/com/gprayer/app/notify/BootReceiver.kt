@@ -23,9 +23,13 @@ class BootReceiver : BroadcastReceiver() {
                 Prefs.init(app)
                 runQuietly { NotificationHelper.ensureChannels(app) }
                 runQuietly { PrayerAlarmScheduler.reschedule(app) }
+                // SPEC: the user's request (19 Dec) - the daily ayah notification is a one-shot
+                // alarm too, so a reboot has to put it back on the clock.
+                runQuietly { com.gprayer.app.core.DailyScheduler.reschedule(app) }
                 runQuietly { com.gprayer.app.core.CountdownNotification.refresh(app) }
                 runQuietly { WidgetScheduler.ensureTick(app) }
                 runQuietly { PrayerWidgetProvider.refreshAll(app) }
+                runQuietly { com.gprayer.app.widget.ContinueWidgetProvider.refreshAll(app) }
             } finally {
                 pending.finish()
             }

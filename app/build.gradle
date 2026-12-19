@@ -94,7 +94,7 @@ android {
             includeAndroidResources = true
             returnDefaultValues = true
             all {
-                maxHeapSize = "500m"
+                maxHeapSize = "800m"
             }
         }
     }

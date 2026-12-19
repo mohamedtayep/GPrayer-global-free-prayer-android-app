@@ -59,7 +59,7 @@ class QuranIndexActivity : BaseActivity() {
         list.addOnLayoutChangeListener { _, _, top, _, bottom, _, oldTop, _, oldBottom ->
             if (bottom - top == oldBottom - oldTop && rowHeight != 0) return@addOnLayoutChangeListener
             val rows = ((list.adapter as? android.widget.Adapter)?.count ?: 0).coerceAtLeast(1)
-            rowHeight = ((bottom - top) / rows).coerceIn(dp(18f), dp(44f))
+            rowHeight = ((bottom - top) / rows).coerceIn(dp(20f), dp(44f))
             (list.adapter as? android.widget.BaseAdapter)?.notifyDataSetChanged()
         }
 
@@ -234,7 +234,7 @@ class QuranIndexActivity : BaseActivity() {
         // The ring sits at the cell's own edge, so the rings line up down every column instead
         // of drifting with the length of each name.
         cell.gravity = Gravity.CENTER_VERTICAL or Gravity.START
-        val ring = (height - dp(4f)).coerceIn(dp(14f), dp(18f))
+        val ring = (height - dp(2f)).coerceIn(dp(18f), dp(24f))
         cell.addView(badge(number), LinearLayout.LayoutParams(ring, ring))
         val label = TextView(this)
         label.text = name
@@ -253,18 +253,21 @@ class QuranIndexActivity : BaseActivity() {
         return cell
     }
 
-    /** The ring: a hairline in the app's gold, the number in the app's digits, dead centre. */
+    /** The ring: a gold circle with the number in the page's ink, dead centre. */
     private fun badge(number: Int): TextView = TextView(this).apply {
         text = com.gprayer.app.core.Digits.of(number)
         textSize = 11f
         gravity = Gravity.CENTER
         includeFontPadding = false
-        setTextColor(palette.gold)
+        maxLines = 1
+        // SPEC: the ring is the gold and the number is the ink: the mark never has to carry the
+        // letters too, which is what kept three-digit numbers inside a circle that was too small.
+        setTextColor(palette.text)
         typeface = Fonts.bold(this@QuranIndexActivity)
         background = android.graphics.drawable.GradientDrawable().apply {
             shape = android.graphics.drawable.GradientDrawable.OVAL
             setColor(0x00000000)
-            setStroke(dp(1f).coerceAtLeast(1), (palette.gold and 0x00FFFFFF) or 0x59000000)
+            setStroke(dp(1.2f).coerceAtLeast(1), palette.gold)
         }
     }
 

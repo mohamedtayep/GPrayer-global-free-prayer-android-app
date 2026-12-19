@@ -325,6 +325,10 @@ class QuranReaderActivity : BaseActivity() {
         Prefs.continuePage = currentPage
         Prefs.continueSurah = QuranPages.surahOfPage(this, currentPage)
         Prefs.continueTime = now
+        // SPEC: the user's request (19 Dec) - the «أكمل قراءتك» widget follows the position.
+        // recordReading is already throttled, so this is at most one redraw every four seconds,
+        // and it does nothing at all when no copy of the widget is placed.
+        com.gprayer.app.widget.ContinueWidgetProvider.refreshAll(this)
     }
 
     /** The 604 pages in a pager: the page follows the finger and settles on its own. */
@@ -343,7 +347,7 @@ class QuranReaderActivity : BaseActivity() {
     }
 
     /** The sheet's own paper colour, so the screen and the page read as one piece. */
-    private fun paperColor(): Int = if (palette.night) 0xFF14110E.toInt() else 0xFFF7F1E4.toInt()
+    private fun paperColor(): Int = com.gprayer.app.core.MushafStyle.paper(this, palette.night)
 
     private inner class PageHolder(val frame: FrameLayout) : RecyclerView.ViewHolder(frame)
 

@@ -1007,4 +1007,13 @@
         <item>نوفمبر</item>
         <item>ديسمبر</item>
     </string-array>
+
+    <!-- SPEC: the home cards, the daily ayah reminder and the «continue reading» widget. -->
+    <string name="ayah_card_ref">سورة %1$s · آية %2$s</string>
+    <string name="daily_ayah_notify">إشعار آية اليوم</string>
+    <string name="daily_ayah_time">وقت الإشعار</string>
+    <string name="wird_card_progress">ختمتك %1$s٪</string>
+    <string name="continue_widget_name">أكمل قراءتك</string>
+    <string name="continue_widget_empty">لسه ما فتحتش المصحف</string>
+    <string name="continue_widget_desc">يفتح آخر صفحة وقفت عندها بضغطة واحدة.</string>
 </resources>

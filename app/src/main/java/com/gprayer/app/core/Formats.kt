@@ -52,6 +52,16 @@ object Formats {
         return Digits.of(timeFormatter(locale, timePattern(context)).format(time))
     }
 
+    /** True when this interface writes the clock 24 hours, exactly as [time] does. */
+    fun uses24HourClock(context: Context): Boolean = uses24Hour(context)
+
+    /** A chosen hour and minute in the app's own style: 8:30 م / 8:30 AM / 20:30. */
+    fun clockTime(context: Context, hour: Int, minute: Int): String {
+        val locale = LocaleHelper.numberLocale(context)
+        val time = java.time.LocalTime.of(hour.coerceIn(0, 23), minute.coerceIn(0, 59))
+        return Digits.of(timeFormatter(locale, timePattern(context)).format(time))
+    }
+
     /** A short countdown such as 2:14:05 or 9:30. */
     fun countdown(duration: Duration): String {
         val total = duration.seconds.coerceAtLeast(0)

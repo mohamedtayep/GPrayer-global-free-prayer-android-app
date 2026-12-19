@@ -54,7 +54,7 @@ class PrayerTrackView @JvmOverloads constructor(
     private var fraction = 0f
 
     init {
-        labelTypeface = ResourcesCompat.getFont(context, R.font.tajawal_regular) ?: Typeface.DEFAULT
+        labelTypeface = com.gprayer.app.core.Fonts.regular(context)
         labelPaint.typeface = labelTypeface
     }
 

@@ -99,14 +99,14 @@
             android:textColor="?attr/mwGold"
             android:text="@string/update_check" />
 
-        <TextView
+        <!-- SPEC: the close mark is drawn, not typed: the app's own fonts carry no ✕. -->
+        <ImageButton
             android:id="@+id/updateClose"
-            android:layout_width="36dp"
-            android:layout_height="36dp"
-            android:gravity="center"
-            android:text="✕"
-            android:textSize="15sp"
-            android:textColor="?attr/mwTextMuted"
+            android:layout_width="44dp"
+            android:layout_height="44dp"
+            android:padding="10dp"
+            android:src="@drawable/ic_close"
+            android:tint="?attr/mwTextMuted"
             android:background="?attr/selectableItemBackgroundBorderless"
             android:contentDescription="@string/update_close" />
     </LinearLayout>
@@ -196,6 +196,96 @@
                 android:layout_height="wrap_content"
                 android:orientation="vertical"
                 android:layout_marginTop="2dp" />
+
+            <!-- SPEC: the user's request (19 Dec) - «وردك النهاردة»: the last page he reached and
+                 how much of the khatma is done. The screen hides it while neither is known, so a
+                 fresh install never shows an empty box. -->
+            <LinearLayout
+                android:id="@+id/wirdCard"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:layout_marginTop="12dp"
+                android:paddingStart="16dp"
+                android:paddingEnd="16dp"
+                android:paddingTop="12dp"
+                android:paddingBottom="14dp"
+                android:background="@drawable/card_bg"
+                android:visibility="gone">
+
+                <TextView
+                    android:id="@+id/wirdCardTitle"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    style="@style/MwText.Body"
+                    android:textSize="12sp"
+                    android:textColor="?attr/mwTextMuted"
+                    android:text="@string/wird_reminder_title" />
+
+                <TextView
+                    android:id="@+id/wirdCardPage"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    style="@style/MwText.Display"
+                    android:layout_marginTop="4dp"
+                    android:textSize="20sp"
+                    android:textColor="?attr/mwGold" />
+
+                <TextView
+                    android:id="@+id/wirdCardPercent"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    style="@style/MwText.Body"
+                    android:layout_marginTop="2dp"
+                    android:textSize="12sp"
+                    android:textColor="?attr/mwTextMuted" />
+            </LinearLayout>
+
+            <!-- SPEC: the user's request (19 Dec) - «آية اليوم»: one ayah a day from the bundled
+                 text, the same ayah the daily notification carries. No line cap: a long ayah
+                 grows the card instead of being cut off. -->
+            <LinearLayout
+                android:id="@+id/ayahCard"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:layout_marginTop="12dp"
+                android:paddingStart="16dp"
+                android:paddingEnd="16dp"
+                android:paddingTop="12dp"
+                android:paddingBottom="14dp"
+                android:background="@drawable/card_bg"
+                android:visibility="gone">
+
+                <TextView
+                    android:id="@+id/ayahCardTitle"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    style="@style/MwText.Body"
+                    android:textSize="12sp"
+                    android:textColor="?attr/mwTextMuted"
+                    android:text="@string/daily_ayah_title" />
+
+                <TextView
+                    android:id="@+id/ayahCardText"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="6dp"
+                    android:textSize="17sp"
+                    android:lineSpacingMultiplier="1.7"
+                    android:textColor="?attr/mwText"
+                    android:textDirection="rtl"
+                    android:gravity="right" />
+
+                <TextView
+                    android:id="@+id/ayahCardRef"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    style="@style/MwText.Body"
+                    android:layout_marginTop="6dp"
+                    android:textSize="12sp"
+                    android:textColor="?attr/mwGold" />
+            </LinearLayout>
 
         </LinearLayout>
     </ScrollView>

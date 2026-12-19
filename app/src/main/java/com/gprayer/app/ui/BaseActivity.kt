@@ -169,12 +169,20 @@ open class BaseActivity : AppCompatActivity() {
     private fun applyFont(view: android.view.View) {
         if (view is android.widget.TextView) {
             val tf = view.typeface
-            val system = tf == null || tf == android.graphics.Typeface.DEFAULT || tf == android.graphics.Typeface.DEFAULT_BOLD
-            if (system) {
-                view.typeface = if (tf == android.graphics.Typeface.DEFAULT_BOLD) {
+            // SPEC: a screen laid out with one of the app's own faces follows the language, so a
+            // phone's system font never draws a letter the app's own fonts do not carry.
+            if (com.gprayer.app.core.Fonts.followsLanguage(this, tf)) {
+                val bold = com.gprayer.app.core.Fonts.isBoldFace(this, tf)
+                val face = if (bold) {
                     com.gprayer.app.core.Fonts.bold(this)
                 } else {
                     com.gprayer.app.core.Fonts.regular(this)
+                }
+                view.typeface = face
+                // SPEC: the Latin face reports a taller line box than Tajawal's; the box is set
+                // back to the app's own height so a change of language never re-spaces a screen.
+                if (com.gprayer.app.core.Fonts.isLatinFace(this, face)) {
+                    view.setLineSpacing(0f, com.gprayer.app.core.Fonts.LATIN_LINE_FIX)
                 }
             }
         }

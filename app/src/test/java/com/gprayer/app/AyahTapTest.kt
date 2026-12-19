@@ -53,16 +53,32 @@ class AyahTapTest {
         root.layout(0, 0, w, h)
     }
 
+    /**
+     * The page's own text view, wherever the page keeps it: the sheet scrolls, so the text sits
+     * inside a scroll view and is no longer the page's direct child.
+     */
+    private fun bodyOf(page: WrittenPageView): TextView? {
+        val found = ArrayList<TextView>()
+        fun walk(view: View) {
+            if (view is TextView) found.add(view)
+            if (view is ViewGroup) for (i in 0 until view.childCount) walk(view.getChildAt(i))
+        }
+        walk(page)
+        return found.firstOrNull { it.text is android.text.Spanned && it.text.length > 0 }
+    }
+
     /** A point inside the page that sits on a verse, and the verse the page says is there. */
     private fun pointOnVerse(page: WrittenPageView): Triple<Float, Float, Pair<Int, Int>>? {
-        val body = (0 until page.childCount)
-            .map { page.getChildAt(it) }
-            .filterIsInstance<TextView>()
-            .firstOrNull { it.text is android.text.Spanned && it.text.length > 0 } ?: return null
+        val body = bodyOf(page) ?: return null
         val layout = body.layout ?: return null
         if (layout.lineCount == 0) return null
-        val offsetX = body.left + body.compoundPaddingLeft
-        val offsetY = body.top + body.extendedPaddingTop
+        // Where the text sits is measured against the page instead of assumed to be its corner.
+        val bodyAt = IntArray(2)
+        val pageAt = IntArray(2)
+        body.getLocationOnScreen(bodyAt)
+        page.getLocationOnScreen(pageAt)
+        val offsetX = (bodyAt[0] - pageAt[0]) + body.compoundPaddingLeft
+        val offsetY = (bodyAt[1] - pageAt[1]) + body.extendedPaddingTop
         for (line in 0 until layout.lineCount) {
             val baseline = layout.getLineBaseline(line)
             val y = offsetY + baseline.toFloat() - 4f

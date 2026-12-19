@@ -1088,4 +1088,13 @@
         <item>November</item>
         <item>Desember</item>
     </string-array>
+
+    <!-- SPEC: the home cards, the daily ayah reminder and the «continue reading» widget. -->
+    <string name="ayah_card_ref">Surah %1$s · ayat %2$s</string>
+    <string name="daily_ayah_notify">Notifikasi ayat hari ini</string>
+    <string name="daily_ayah_time">Waktu notifikasi</string>
+    <string name="wird_card_progress">Khatam %1$s%%</string>
+    <string name="continue_widget_name">Lanjutkan bacaan</string>
+    <string name="continue_widget_empty">Al-Qur\'an belum dibuka</string>
+    <string name="continue_widget_desc">Membuka halaman terakhir tempat Anda berhenti.</string>
 </resources>

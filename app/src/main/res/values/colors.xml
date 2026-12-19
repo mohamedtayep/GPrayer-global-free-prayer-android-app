@@ -1,12 +1,21 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- Night palette: deep teal-black with sand gold -->
+    <!--
+      SPEC: one gold for the whole app, defined here and nowhere else. The frame of the
+      reader's page, the surah's cartouche, the index's rings and the ayah's rosette all read
+      this one value, so no screen can drift into its own shade of gold. It is set at the
+      weight that still reads on the cream paper and on the night sheet alike (3.2:1 on the
+      paper, 5:1 on the night page).
+    -->
+    <color name="mushaf_gold">#A8802F</color>
+
+    <!-- Night palette: deep teal-black with the mushaf's gold -->
     <color name="night_900">#0E1512</color>
     <color name="night_800">#161F1A</color>
     <color name="teal_500">#1F6F7A</color>
     <color name="teal_300">#4E6A5A</color>
-    <color name="gold_500">#C9A356</color>
-    <color name="gold_400">#B08A3E</color>
+    <item type="color" name="gold_500">@color/mushaf_gold</item>
+    <item type="color" name="gold_400">@color/mushaf_gold</item>
     <color name="sand_100">#ECE6DA</color>
     <color name="muted_night">#A8AFA6</color>
     <color name="divider_night">#24302B</color>
@@ -19,7 +28,12 @@
     <color name="muted_day">#5C6660</color>
     <color name="divider_day">#E2D9C8</color>
     <color name="highlight_day">#F1E7D2</color>
-    <color name="gold_deep">#7A5C20</color>
+    <item type="color" name="gold_deep">@color/mushaf_gold</item>
+
+    <!-- The sheet the mushaf is printed on, day and night: one pair of values, so the page,
+         the pager behind it and the medallion that carries its number are one piece of paper. -->
+    <color name="mushaf_paper">#F7F1E4</color>
+    <color name="mushaf_paper_night">#14110E</color>
 
     <!-- Royal palette: navy and gold, the traditional mushaf look -->
 

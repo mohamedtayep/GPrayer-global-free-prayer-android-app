@@ -20,6 +20,7 @@ import androidx.core.content.ContextCompat
 import com.gprayer.app.R
 import com.gprayer.app.core.DayTimes
 import com.gprayer.app.core.CityLookup
+import com.gprayer.app.core.DailyAyah
 import com.gprayer.app.core.Digits
 import com.gprayer.app.core.Fonts
 import com.gprayer.app.core.Formats
@@ -28,13 +29,18 @@ import com.gprayer.app.core.Palette
 import com.gprayer.app.core.Prayer
 import com.gprayer.app.core.PrayerMode
 import com.gprayer.app.core.CalcMethod
+import com.gprayer.app.core.KhatmaScheduler
 import com.gprayer.app.core.Prefs
+import com.gprayer.app.core.QuranMeta
+import com.gprayer.app.core.QuranPages
+import com.gprayer.app.core.ReadingPosition
 import com.gprayer.app.core.TimesRepository
 import com.gprayer.app.notify.NotificationHelper
 import com.gprayer.app.notify.PrayerAlarmScheduler
 import com.gprayer.app.ui.views.NextPrayerView
 import com.gprayer.app.widget.PrayerWidgetProvider
 import java.time.Duration
+import java.time.LocalDate
 import java.time.ZonedDateTime
 import java.util.Locale
 
@@ -58,6 +64,9 @@ class MainActivity : BaseActivity() {
     private lateinit var prayerList: LinearLayout
     private val rows = LinkedHashMap<Prayer, View>()
     private var autoCityTried = false
+    /** The ayah card is read off the main thread; these keep that read to one at a time. */
+    private var ayahLoading = false
+    private var ayahFailedDay = Long.MIN_VALUE
     private val handler = Handler(Looper.getMainLooper())
 
     private val refresher = object : Runnable {
@@ -82,6 +91,7 @@ class MainActivity : BaseActivity() {
         prayerList = findViewById(R.id.prayerList)
 
         styleHeader()
+        styleCards()
         buildRows()
         wireUpdateBar()
         wireActions()
@@ -269,6 +279,110 @@ class MainActivity : BaseActivity() {
         periodProgress.progress = ((done * 1000) / total).coerceIn(0, 1000).toInt()
         prayerTrack.set(current, next.prayer, done.toFloat() / total.toFloat())
         updateRows(today, current, next.prayer)
+        paintCards()
+    }
+
+    // ------------------------------------------------------------- the two cards
+
+    private fun styleCards() {
+        findViewById<TextView?>(R.id.ayahCardTitle)?.let { Fonts.body(it, this, isBold = true) }
+        // Fully vocalised Quran text: the mushaf face, not the interface face.
+        findViewById<TextView?>(R.id.ayahCardText)?.let { it.typeface = Fonts.script(this) }
+        findViewById<TextView?>(R.id.ayahCardRef)?.let { Fonts.body(it, this) }
+        findViewById<TextView?>(R.id.wirdCardTitle)?.let { Fonts.body(it, this, isBold = true) }
+        findViewById<TextView?>(R.id.wirdCardPage)?.let { Fonts.headline(it, this) }
+        findViewById<TextView?>(R.id.wirdCardPercent)?.let { Fonts.body(it, this) }
+    }
+
+    /**
+     * SPEC: the user's request (19 Dec) - «آية اليوم» and «وردك النهاردة» sit under the times.
+     * Each card hides itself when it has nothing to say, so the screen never shows an empty
+     * box: the ayah card waits for the text, the wird card needs a position or a khatma.
+     */
+    private fun paintCards() {
+        paintAyahCard()
+        paintWirdCard()
+    }
+
+    private fun paintAyahCard() {
+        val card = findViewById<View?>(R.id.ayahCard) ?: return
+        val body = findViewById<TextView>(R.id.ayahCardText)
+        val ref = findViewById<TextView>(R.id.ayahCardRef)
+        val today = LocalDate.now(Prefs.zone())
+        val verse = DailyAyah.peek(today)
+        if (verse == null) {
+            card.visibility = View.GONE
+            loadAyahOnce(today)
+            return
+        }
+        body.text = verse.text
+        ref.text = getString(R.string.ayah_card_ref, QuranMeta.name(verse.surah), Digits.of(verse.ayah))
+        card.visibility = View.VISIBLE
+        card.setOnClickListener {
+            val intent = Intent(this, QuranReaderActivity::class.java)
+            intent.putExtra(QuranReaderActivity.EXTRA_SURAH, verse.surah)
+            intent.putExtra(QuranReaderActivity.EXTRA_AYAH, verse.ayah)
+            startActivity(intent)
+        }
+    }
+
+    /**
+     * The whole mushaf is one bundled file: reading it on the main thread would stall the first
+     * frame, so it is read once, off the main thread, and kept for the day. A day that fails is
+     * not retried on every repaint - the card simply stays away until tomorrow.
+     */
+    private fun loadAyahOnce(day: LocalDate) {
+        if (ayahLoading || ayahFailedDay == day.toEpochDay()) return
+        ayahLoading = true
+        val app = applicationContext
+        Thread {
+            val verse = try {
+                DailyAyah.get(app, day)
+            } catch (e: Exception) {
+                null
+            }
+            runOnUiThread {
+                ayahLoading = false
+                if (isFinishing || isDestroyed) return@runOnUiThread
+                if (verse == null) ayahFailedDay = day.toEpochDay() else paintAyahCard()
+            }
+        }.apply { isDaemon = true }.start()
+    }
+
+    /** «صفحة ١٢٣» and how much of the khatma is done; nothing at all when neither is known. */
+    private fun paintWirdCard() {
+        val card = findViewById<View?>(R.id.wirdCard) ?: return
+        val pageText = findViewById<TextView>(R.id.wirdCardPage)
+        val percentText = findViewById<TextView>(R.id.wirdCardPercent)
+        val spot = ReadingPosition.get(this)
+        val page = spot?.page?.takeIf { it in 1..QuranPages.PAGE_COUNT }
+            ?: Prefs.quranLastPage.takeIf { it in 2..QuranPages.PAGE_COUNT }
+        val khatma = KhatmaScheduler.started(this)
+        if (page == null && !khatma) {
+            card.visibility = View.GONE
+            return
+        }
+        card.visibility = View.VISIBLE
+        if (page == null) {
+            pageText.visibility = View.GONE
+        } else {
+            pageText.visibility = View.VISIBLE
+            pageText.text = getString(R.string.index_mark_meta, Digits.of(page))
+        }
+        if (khatma) {
+            percentText.visibility = View.VISIBLE
+            percentText.text = getString(
+                R.string.wird_card_progress,
+                Digits.of(KhatmaScheduler.progressPercent(this))
+            )
+        } else {
+            percentText.visibility = View.GONE
+        }
+        card.setOnClickListener {
+            val intent = Intent(this, QuranReaderActivity::class.java)
+            if (page != null) intent.putExtra(QuranReaderActivity.EXTRA_PAGE, page)
+            startActivity(intent)
+        }
     }
 
     /** «١:٢٣» — hours and minutes only, which is what the design prints under the time. */

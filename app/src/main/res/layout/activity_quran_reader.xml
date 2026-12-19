@@ -24,18 +24,72 @@
         android:layout_height="match_parent"
         android:visibility="gone" />
 
-    <!-- Where you are: a thin line over the page, never a bar that pushes it down. -->
-    <TextView
-        android:id="@+id/readerStatus"
+    <!--
+      SPEC: one top row, 44dp: the two page choices (the translation and the settings) at the
+      start, where you are in the middle, and the way home at the end. Every button keeps its own
+      44dp width, so none of them is stretched across the screen, and the whole row sits above the
+      frame's top rule: the ornament is never covered and the text area keeps every dp it had.
+    -->
+    <LinearLayout
+        android:id="@+id/readerTopRow"
         android:layout_width="match_parent"
-        android:layout_height="30dp"
+        android:layout_height="44dp"
         android:layout_gravity="top"
-        android:gravity="center"
-        android:maxLines="1"
-        android:ellipsize="end"
-        android:textSize="12sp"
-        android:textColor="?attr/mwGold"
-        style="@style/MwText.Display" />
+        android:orientation="horizontal"
+        android:gravity="center_vertical"
+        android:paddingStart="4dp"
+        android:paddingEnd="4dp">
+
+        <LinearLayout
+            android:id="@+id/readerTopBar"
+            android:layout_width="wrap_content"
+            android:layout_height="44dp"
+            android:orientation="horizontal"
+            android:gravity="center_vertical"
+            android:background="@drawable/reader_toolbar_bg"
+            android:paddingStart="2dp"
+            android:paddingEnd="2dp"
+            android:visibility="gone">
+
+            <ImageButton
+                android:id="@+id/topGlobe"
+                style="@style/ReaderToolButton"
+                android:layout_width="44dp"
+                android:layout_weight="0"
+                android:src="@drawable/ic_reader_globe"
+                android:contentDescription="@string/sheet_setting_translation" />
+            <ImageButton
+                android:id="@+id/topSettings"
+                style="@style/ReaderToolButton"
+                android:layout_width="44dp"
+                android:layout_weight="0"
+                android:src="@drawable/ic_reader_settings"
+                android:contentDescription="@string/sheet_tab_settings" />
+        </LinearLayout>
+
+        <TextView
+            android:id="@+id/readerStatus"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1"
+            android:gravity="center"
+            android:maxLines="1"
+            android:ellipsize="end"
+            android:textSize="12sp"
+            android:textColor="?attr/mwTextMuted"
+            style="@style/MwText.Display" />
+
+        <ImageButton
+            android:id="@+id/toolHome"
+            style="@style/ReaderToolButton"
+            android:layout_width="44dp"
+            android:layout_height="44dp"
+            android:layout_weight="0"
+            android:background="@drawable/reader_toolbar_bg"
+            android:src="@drawable/ic_home"
+            android:contentDescription="@string/nav_home"
+            android:visibility="gone" />
+    </LinearLayout>
 
     <!-- SPEC: reader v19 — recitation bar, 60dp, sitting right above the toolbar. -->
     <LinearLayout
@@ -143,7 +197,7 @@
         android:layout_width="match_parent"
         android:layout_height="2dp"
         android:layout_gravity="bottom"
-        android:background="#24302B" />
+        android:background="?attr/mwDivider" />
 
     <View
         android:id="@+id/readingProgress"
@@ -211,15 +265,17 @@
                     android:textColor="?attr/mwTextMuted" />
             </LinearLayout>
 
-            <TextView
+            <!-- SPEC: the close mark is a drawn icon, not a typed glyph: the app's own fonts
+                 carry no ✕, and a character would be drawn by the phone's font instead. 44dp
+                 touch target, 24dp icon inside it. -->
+            <ImageButton
                 android:id="@+id/sheetClose"
-                android:layout_width="28dp"
-                android:layout_height="28dp"
-                android:layout_marginStart="12dp"
-                android:gravity="center"
-                android:text="✕"
-                android:textSize="15sp"
-                android:textColor="?attr/mwTextMuted"
+                android:layout_width="44dp"
+                android:layout_height="44dp"
+                android:layout_marginStart="6dp"
+                android:padding="10dp"
+                android:src="@drawable/ic_close"
+                android:tint="?attr/mwTextMuted"
                 android:background="@drawable/chip_bg"
                 android:contentDescription="@string/sheet_close" />
         </LinearLayout>
@@ -240,48 +296,6 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content" />
     </com.gprayer.app.ui.views.MaxHeightLayout>
-    <!-- SPEC: the two choices that belong to the page itself sit at the top: the translation
-         (the globe) and the reading settings (the gear). Both are 48dp touch targets. -->
-    <LinearLayout
-        android:id="@+id/readerTopBar"
-        android:layout_width="wrap_content"
-        android:layout_height="48dp"
-        android:layout_gravity="top|start"
-        android:layout_marginStart="6dp"
-        android:layout_marginTop="42dp"
-        android:background="@drawable/reader_toolbar_bg"
-        android:gravity="center_vertical"
-        android:orientation="horizontal"
-        android:paddingStart="4dp"
-        android:paddingEnd="4dp"
-        android:visibility="gone">
-
-        <ImageButton
-            android:id="@+id/topGlobe"
-            style="@style/ReaderToolButton"
-            android:src="@drawable/ic_reader_globe"
-            android:contentDescription="@string/sheet_setting_translation" />
-        <ImageButton
-            android:id="@+id/topSettings"
-            style="@style/ReaderToolButton"
-            android:src="@drawable/ic_reader_settings"
-            android:contentDescription="@string/sheet_tab_settings" />
-    </LinearLayout>
-
-    <!-- SPEC: the way home sits at the top-left of the page (end in an RTL layout), in the same
-         style and weight as the other reader icons. -->
-    <ImageButton
-        android:id="@+id/toolHome"
-        style="@style/ReaderToolButton"
-        android:layout_width="48dp"
-        android:layout_height="48dp"
-        android:layout_gravity="top|end"
-        android:layout_marginEnd="6dp"
-        android:layout_marginTop="42dp"
-        android:background="@drawable/reader_toolbar_bg"
-        android:src="@drawable/ic_home"
-        android:contentDescription="@string/nav_home"
-        android:visibility="gone" />
 
     <!-- SPEC: the tools hide after a few still seconds and leave a small tail in their own
          place, at the bottom, so the way back is where the bar was, not an arrow at the top. -->

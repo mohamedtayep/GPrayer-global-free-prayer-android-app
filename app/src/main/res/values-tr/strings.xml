@@ -1088,4 +1088,13 @@
         <item>Kasım</item>
         <item>Aralık</item>
     </string-array>
+
+    <!-- SPEC: the home cards, the daily ayah reminder and the «continue reading» widget. -->
+    <string name="ayah_card_ref">Sure %1$s · ayet %2$s</string>
+    <string name="daily_ayah_notify">Günün ayeti bildirimi</string>
+    <string name="daily_ayah_time">Bildirim saati</string>
+    <string name="wird_card_progress">Hatim %1$s%%</string>
+    <string name="continue_widget_name">Okumana devam et</string>
+    <string name="continue_widget_empty">Kur\'an henüz açılmadı</string>
+    <string name="continue_widget_desc">Kaldığın son sayfayı tek dokunuşla açar.</string>
 </resources>

@@ -529,7 +529,12 @@ object Prefs {
 
     var dailyHour: Int
         get() = p().getInt("daily_hour", 8)
-        set(value) = p().edit().putInt("daily_hour", value).apply()
+        set(value) = p().edit().putInt("daily_hour", value.coerceIn(0, 23)).apply()
+
+    /** The minute of the same notification: the reader picks a time, not an hour. */
+    var dailyMinute: Int
+        get() = p().getInt("daily_minute", 0)
+        set(value) = p().edit().putInt("daily_minute", value.coerceIn(0, 59)).apply()
 
     /** 1.0 = default text size; the user can scale reading text 0.85–1.4. */
     var fontScale: Float

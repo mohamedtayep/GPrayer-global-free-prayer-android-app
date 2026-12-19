@@ -323,6 +323,24 @@
                 android:name="android.appwidget.provider"
                 android:resource="@xml/widget_wide_info" />
         </receiver>
+        <!-- SPEC: the user's request (19 Dec) - «أكمل قراءتك». Declared exactly like the prayer
+             widgets: APPWIDGET_UPDATE plus the clock, date, timezone and update actions, and the
+             provider info beside it. -->
+        <receiver
+            android:name=".widget.ContinueWidgetProvider"
+            android:exported="true"
+            android:label="@string/continue_widget_name">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+                <action android:name="android.intent.action.TIME_SET" />
+                <action android:name="android.intent.action.TIMEZONE_CHANGED" />
+                <action android:name="android.intent.action.DATE_CHANGED" />
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_continue_info" />
+        </receiver>
         <receiver
             android:name=".notify.OccasionReceiver"
             android:exported="false" />

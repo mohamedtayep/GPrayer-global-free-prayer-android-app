@@ -111,6 +111,17 @@ object KhatmaScheduler {
 
     fun remaining(context: Context): Int = (TOTAL - plan(context).done).coerceAtLeast(0)
 
+    /**
+     * True once a khatma plan was actually started or read from. A plan object always exists
+     * (it defaults to thirty days from today), so this is what tells a card whether the reader
+     * has ever used the khatma — without it a fresh install would show «٠٪ من الختمة».
+     */
+    fun started(context: Context): Boolean {
+        Prefs.init(context)
+        val p = Prefs.cache()
+        return p.getLong(K_START, 0L) > 0L || p.getInt(K_DONE, 0) > 0 || Prefs.khatmaPagesDone > 0
+    }
+
     /** Days still available, counting today. Never below one, so the sum always divides. */
     fun daysLeft(context: Context, today: Long = LocalDate.now().toEpochDay()): Int {
         val plan = plan(context, today)

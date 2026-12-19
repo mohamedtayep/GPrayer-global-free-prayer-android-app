@@ -233,6 +233,21 @@ class SettingsActivity : BaseActivity() {
             Prefs.wirdReminderOn = it
             com.gprayer.app.notify.WirdScheduler.reschedule(this)
         }
+        // SPEC: the user's request (19 Dec) - the ayah of the day has its own notification at a
+        // time he picks. It rides the silent reminder channel, so it never makes a sound.
+        switchRow(R.string.daily_ayah_notify, Prefs.dailyEnabled) { on ->
+            Prefs.dailyEnabled = on
+            Prefs.dailyKind = 0
+            if (on) askNotificationsIfNeeded()
+            DailyScheduler.reschedule(this)
+            build()
+        }
+        if (Prefs.dailyEnabled) {
+            valueRow(
+                R.string.daily_ayah_time,
+                Formats.clockTime(this, Prefs.dailyHour, Prefs.dailyMinute)
+            ) { pickDailyTime() }
+        }
         // SPEC: the occasions are worked out on the phone from the Hijri table, each with its
         // own switch, and the notification only lands on the day itself.
         groupLabel(R.string.notif_group_occasions)
@@ -277,6 +292,7 @@ class SettingsActivity : BaseActivity() {
                 // The widget is drawn once and then sits on the launcher: nothing else would
                 // redraw it in the new language before the next prayer.
                 com.gprayer.app.widget.Widgets.refreshAll(this)
+                com.gprayer.app.widget.ContinueWidgetProvider.refreshAll(this)
                 com.gprayer.app.widget.WidgetScheduler.ensureTick(this)
                 recreate()
             }
@@ -887,6 +903,22 @@ class SettingsActivity : BaseActivity() {
             .show()
     }
 
+    /** The time the ayah of the day arrives: one clock, kept in the prefs beside the hour. */
+    private fun pickDailyTime() {
+        android.app.TimePickerDialog(
+            this,
+            { _, hour, minute ->
+                Prefs.dailyHour = hour
+                Prefs.dailyMinute = minute
+                DailyScheduler.reschedule(this)
+                build()
+            },
+            Prefs.dailyHour,
+            Prefs.dailyMinute,
+            Formats.uses24HourClock(this)
+        ).show()
+    }
+
     private fun editCoordinates() {
         val wrapper = LinearLayout(this)
         wrapper.orientation = LinearLayout.VERTICAL
@@ -1174,7 +1206,13 @@ class SettingsActivity : BaseActivity() {
             val bg = GradientDrawable()
             bg.cornerRadius = 14 * density
             bg.setColor(preview.card)
-            bg.setStroke((1 * density).toInt(), preview.stroke)
+            // SPEC: the theme in use is marked by the card's own rule, not by a ✓ character: the
+            // app's fonts carry no check glyph, and a character would come from the phone's font.
+            val chosen = theme == Prefs.theme
+            bg.setStroke(
+                ((if (chosen) 2 else 1) * density).toInt(),
+                if (chosen) preview.gold else preview.stroke
+            )
             card.background = bg
             card.layoutParams = LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.MATCH_PARENT,
@@ -1185,7 +1223,7 @@ class SettingsActivity : BaseActivity() {
             name.text = when (theme) {
                 AppTheme.WHITE -> getString(R.string.theme_white)
                 AppTheme.DARK -> getString(R.string.theme_dark)
-                                            } + if (theme == Prefs.theme) "  ✓" else ""
+            }
             name.textSize = 15f
             name.setTextColor(preview.gold)
             name.typeface = ResourcesCompat.getFont(this, R.font.amiri_bold) ?: Fonts.bold(this)
@@ -1211,6 +1249,7 @@ class SettingsActivity : BaseActivity() {
                 dialog.dismiss()
                 NotificationHelper.ensureChannels(this)
                 PrayerWidgetProvider.refreshAll(this)
+                com.gprayer.app.widget.ContinueWidgetProvider.refreshAll(this)
                 startActivity(Intent(this, SettingsActivity::class.java))
                 finish()
                 overridePendingTransition(0, 0)

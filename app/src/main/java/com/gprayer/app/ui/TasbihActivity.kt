@@ -332,7 +332,10 @@ class TasbihActivity : BaseActivity() {
         dial?.target = Prefs.tasbihTarget
         totalText.text = getString(R.string.tasbih_total, com.gprayer.app.core.Digits.of(Prefs.tasbihTotal))
         hint.text = when {
-            target in 1..count && count % target == 0 -> getString(R.string.tasbih_done)
+            // SPEC: the strings carry a ✓ that no bundled font has, so the mark is taken off the
+            // text here rather than left to the phone's own font to draw.
+            target in 1..count && count % target == 0 ->
+                getString(R.string.tasbih_done).replace("\u2713", "").trim()
             else -> getString(R.string.tasbih_hint)
         }
         hint.setTextColor(if (target in 1..count && count % target == 0) palette.gold else palette.muted)

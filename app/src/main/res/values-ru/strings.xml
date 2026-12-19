@@ -1088,4 +1088,13 @@
         <item>ноября</item>
         <item>декабря</item>
     </string-array>
+
+    <!-- SPEC: the home cards, the daily ayah reminder and the «continue reading» widget. -->
+    <string name="ayah_card_ref">Сура %1$s · аят %2$s</string>
+    <string name="daily_ayah_notify">Уведомление об аяте дня</string>
+    <string name="daily_ayah_time">Время уведомления</string>
+    <string name="wird_card_progress">Хатм %1$s%%</string>
+    <string name="continue_widget_name">Продолжить чтение</string>
+    <string name="continue_widget_empty">Коран ещё не открывали</string>
+    <string name="continue_widget_desc">Открывает последнюю страницу, на которой вы остановились.</string>
 </resources>

@@ -216,11 +216,14 @@ class AlarmsActivity : BaseActivity() {
         head.orientation = LinearLayout.HORIZONTAL
         head.gravity = Gravity.CENTER_VERTICAL
 
-        val mark = TextView(this)
-        mark.text = if (granted) "✓" else "✕"
-        mark.textSize = 17f
-        mark.setTextColor(if (granted) palette.gold else palette.muted)
-        mark.setPaddingRelative(0, 0, dp(8f), 0)
+        // SPEC: the mark is drawn, not typed. The app's own fonts carry neither ✓ nor ✕, so a
+        // character here would be drawn by whatever font the phone happens to have.
+        val mark = android.widget.ImageView(this)
+        mark.setImageResource(if (granted) R.drawable.ic_check else R.drawable.ic_close)
+        mark.setColorFilter(if (granted) palette.gold else palette.muted)
+        mark.layoutParams = LinearLayout.LayoutParams(dp(18f), dp(18f)).apply {
+            marginEnd = dp(8f)
+        }
         head.addView(mark)
 
         val name = TextView(this)

@@ -54,7 +54,8 @@ object DailyScheduler {
             return
         }
         val zone = Prefs.zone()
-        var next = ZonedDateTime.now(zone).withHour(Prefs.dailyHour).withMinute(0).withSecond(0).withNano(0)
+        var next = ZonedDateTime.now(zone)
+            .withHour(Prefs.dailyHour).withMinute(Prefs.dailyMinute).withSecond(0).withNano(0)
         if (!next.isAfter(ZonedDateTime.now(zone))) next = next.plusDays(1)
         val millis = next.toInstant().toEpochMilli()
         try {
