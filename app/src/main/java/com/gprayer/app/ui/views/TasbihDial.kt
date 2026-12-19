@@ -17,7 +17,9 @@ class TasbihDial(context: Context) : View(context) {
     var count: Int = 0
         set(value) { field = value; invalidate() }
     var target: Int = 33
-        set(value) { field = value.coerceAtLeast(1); invalidate() }
+        // SPEC: zero is «بلا نهاية». Clamping it to one here turned the endless counter into a
+        // full ring with a target of ١ on the dial, which is the opposite of what was asked.
+        set(value) { field = value.coerceAtLeast(0); invalidate() }
     var ringColor: Int = 0xFFE0BC77.toInt()
         set(value) { field = value; invalidate() }
     var inkColor: Int = 0xFFF1E6CE.toInt()
@@ -81,7 +83,9 @@ class TasbihDial(context: Context) : View(context) {
         canvas.drawText(Digits.of(count), box.centerX(), box.centerY() + number.textSize * 0.22f, number)
 
         under.color = mutedColor
-        under.typeface = Fonts.regular(context)
+        // SPEC: Amiri (Urdu, and the royal theme's body face) and the Latin face (Russian,
+        // Turkish) carry no U+221E, so the endless marker would be a box there. Scheherazade does.
+        under.typeface = if (target > 0) Fonts.regular(context) else Fonts.script(context)
         under.textSize = box.width() * 0.085f
         val underText = if (target > 0) Digits.of(target) else "\u221E"
         canvas.drawText(underText, box.centerX(), box.centerY() + number.textSize * 0.62f, under)

@@ -92,9 +92,13 @@ class TasbihActivity : BaseActivity() {
             val chip = TextView(this)
             // SPEC: «بلا نهاية» is the endless counter: a target of zero, no ceiling at all.
             chip.text = if (target == 0) "\u221E" else com.gprayer.app.core.Digits.of(target)
-            chip.textSize = 13.5f
+            // SPEC: the ∞ sits small in its face, so the endless chip gets two points more; the
+            // numbers beside it stay at the size they had.
+            chip.textSize = if (target == 0) 16f else 13.5f
             chip.gravity = Gravity.CENTER
-            chip.typeface = Fonts.bold(this)
+            // SPEC: the ∞ marker needs a face that has it; the interface faces in Urdu, Russian,
+            // Turkish and on the royal theme have no U+221E and would draw a box.
+            chip.typeface = if (target == 0) Fonts.scriptBold(this) else Fonts.bold(this)
             chip.setTextColor(if (Prefs.tasbihTarget == target) palette.gold else palette.muted)
             chip.setBackgroundResource(R.drawable.chip_bg)
             val lp = LinearLayout.LayoutParams(0, (40 * density).toInt(), 1f)
