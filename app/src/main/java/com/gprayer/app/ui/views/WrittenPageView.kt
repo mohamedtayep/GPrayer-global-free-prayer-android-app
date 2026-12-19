@@ -448,6 +448,13 @@ class WrittenPageView @JvmOverloads constructor(
     private fun band(out: SpannableStringBuilder, context: Context, surah: Int) {
         val start = out.length
         out.append(context.getString(R.string.surah_band, QuranMeta.name(surah)))
+        // The cartouche the printed page puts round its surah name.
+        out.setSpan(
+            BandSpan(resources.displayMetrics.density, gold),
+            start,
+            out.length,
+            Spanned.SPAN_EXCLUSIVE_EXCLUSIVE
+        )
         out.setSpan(ForegroundColorSpan(gold), start, out.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
         out.setSpan(RelativeSizeSpan(0.68f), start, out.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
         out.setSpan(
@@ -538,7 +545,9 @@ class WrittenPageView @JvmOverloads constructor(
                 rect.left + dp(3f), rect.top + dp(2.5f), rect.right - dp(3f), rect.bottom - dp(2.5f)
             )
             stroke.strokeWidth = (density * 0.6f).coerceAtLeast(0.6f)
-            cartouche(canvas, inner, dp(6f).toFloat(), null, stroke)
+            if (inner.width() > dp(8f) && inner.height() > 0f) {
+                cartouche(canvas, inner, dp(6f).toFloat(), null, stroke)
+            }
             stroke.strokeWidth = density
             val size = dp(3.2f).toFloat()
             for (cx in floatArrayOf(rect.left + dp(7f), rect.right - dp(7f))) {
@@ -555,7 +564,11 @@ class WrittenPageView @JvmOverloads constructor(
         }
 
         /** A band whose two ends meet in a point, as the printed cartouche is drawn. */
-        private fun cartouche(canvas: Canvas, rect: RectF, tip: Float, fillPaint: Paint?, strokePaint: Paint) {
+        private fun cartouche(canvas: Canvas, rect: RectF, tipWanted: Float, fillPaint: Paint?, strokePaint: Paint) {
+            if (rect.width() <= 0f || rect.height() <= 0f) return
+            // The band line is short: a tip wider than the band would fold the shape inside out.
+            val tip = minOf(tipWanted, rect.width() * 0.2f, rect.height() * 0.9f)
+            if (tip <= 0f) return
             path.reset()
             path.moveTo(rect.left + tip, rect.top)
             path.lineTo(rect.right - tip, rect.top)

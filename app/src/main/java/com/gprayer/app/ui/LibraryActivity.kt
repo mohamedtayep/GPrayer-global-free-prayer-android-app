@@ -69,7 +69,7 @@ class LibraryActivity : BaseActivity() {
             text = getString(titleRes)
             textSize = 12.5f
             setTextColor(palette.gold)
-            setPadding(dp(18f), dp(9f), dp(18f), dp(4f))
+            setPadding(dp(18f), dp(7f), dp(18f), dp(3f))
             Fonts.body(this, this@LibraryActivity, isBold = true)
         }
         container.addView(title)
@@ -82,7 +82,7 @@ class LibraryActivity : BaseActivity() {
             // Smaller cards leave the row short of the edge; centring them keeps the group
             // balanced instead of hanging off the right side.
             gravity = Gravity.CENTER
-            setPadding(dp(12f), 0, dp(12f), dp(5f))
+            setPadding(dp(12f), 0, dp(12f), dp(4f))
         }
         val gap = dp(6f).toInt()
         val screen = resources.displayMetrics.widthPixels
@@ -90,7 +90,7 @@ class LibraryActivity : BaseActivity() {
         // padding and the two gaps, so the columns come out identical and nothing is cut at the edge.
         // SPEC: the user's decision (19 Dec) - the whole library on one screen, so the cards are
         // smaller than the screen would allow: the width gives the ceiling, this cap the size.
-        val side = minOf(((screen - dp(24f) - gap * 2) / 3f).toInt(), dp(66f).toInt())
+        val side = dp(64f).toInt()
         for ((index, card) in cards.withIndex()) {
             val view = LinearLayout(this).apply {
                 orientation = LinearLayout.VERTICAL
@@ -124,16 +124,11 @@ class LibraryActivity : BaseActivity() {
             // The name must wrap inside the card: without a width it was wider than the card
             // and «الرقية الشرعية» ran out over both edges.
             view.addView(label, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
-            row.addView(view, LinearLayout.LayoutParams(side, side).apply {
-                // No margin after the last card: it used to push the row past the screen edge
-                // and the last name was cut in half.
+            // SPEC: the user's decision (19 Dec) - the group fills the width: equal weights, so two
+            // cards share the row and three share it between them, with no empty slot left over.
+            row.addView(view, LinearLayout.LayoutParams(0, side, 1f).apply {
                 if (index < cards.size - 1) marginEnd = gap
             })
-        }
-        // A section with two cards keeps the third slot empty instead of stretching the two:
-        // every card in the library is the same square, whatever the group holds.
-        for (i in cards.size until 3) {
-            row.addView(android.view.View(this), LinearLayout.LayoutParams(side, side))
         }
         container.addView(row)
     }
