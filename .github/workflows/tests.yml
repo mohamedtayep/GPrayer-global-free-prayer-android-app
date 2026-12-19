@@ -116,7 +116,11 @@ jobs:
 
       - name: Render every screen to a PNG
         continue-on-error: true
-        run: ./gradlew --no-daemon testDebugUnitTest --tests 'com.gprayer.app.QaScreensTest'
+        run: |
+          ./gradlew --no-daemon testDebugUnitTest --tests 'com.gprayer.app.QaScreensTest' || true
+          mkdir -p app/build/screens
+          if [ -d /tmp/qa-shots ]; then cp -r /tmp/qa-shots/. app/build/screens/ ; fi
+          echo "PNGs collected: $(find app/build/screens -name '*.png' | wc -l)"
 
       - name: Keep the PNGs even when the job failed
         if: always()
