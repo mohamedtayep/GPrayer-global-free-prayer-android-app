@@ -35,6 +35,18 @@ user can point the app at an audio file of their own instead.
 No recording of a living reciter under an unclear or commercial licence is used.
 The user can also point the app at an audio file of their own.
 
+## Photographs
+
+| File | Subject | Author | Licence | Source |
+|---|---|---|---|---|
+| `res/drawable-nodpi/aqsa_bg_day.webp`, `aqsa_bg_night.webp`, and the `_blur` copies | The southern façade and silver dome of Al-Aqsa Mosque, Jerusalem | Godot13 | **CC BY-SA 4.0** | https://commons.wikimedia.org/wiki/File:Jerusalem-2013-Al-Aqsa_Mosque_04.jpg |
+
+The photograph was cropped, lightened for the day background and darkened for the night one, and a
+quarter-size blurred copy of each was made for the frosted panes. Those modified images stay under
+CC BY-SA 4.0; the licence covers the images only, not the app's code or the rest of the app.
+
+Attribution line: "Godot13, CC BY-SA 4.0, via Wikimedia Commons."
+
 ## Text content
 
 | Content | Source | Licence / terms |

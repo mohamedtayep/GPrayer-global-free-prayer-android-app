@@ -30,3 +30,5 @@ Tools
 • Recitation downloads manager.
 
 Arabic and English interface, light on storage, and it never asks for an account or sign-in.
+
+Background photograph of Al-Aqsa Mosque: Godot13, CC BY-SA 4.0, via Wikimedia Commons.

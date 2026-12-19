@@ -69,6 +69,9 @@ class MainActivity : BaseActivity() {
     private var ayahFailedDay = Long.MIN_VALUE
     private val handler = Handler(Looper.getMainLooper())
 
+    /** The photo behind this screen and the glass the blocks float on. */
+    private lateinit var aqsaBg: com.gprayer.app.ui.views.AqsaBackgroundView
+
     private val refresher = object : Runnable {
         override fun run() {
             refresh()
@@ -97,6 +100,7 @@ class MainActivity : BaseActivity() {
         wireActions()
         // SPEC: design v19 — the four-destination bar lives on this screen too.
         findViewById<com.gprayer.app.ui.views.BottomTabsView>(R.id.bottomTabs).show(BottomNav.PRAYER)
+        installAqsaGlass()
 
         // SPEC: the launch is instant — the country the coordinates fall in is resolved after
         // the first frame, off the main thread, and the times are repainted once it lands.
@@ -687,5 +691,46 @@ class MainActivity : BaseActivity() {
             Toast.makeText(this, R.string.no_mark_yet, Toast.LENGTH_SHORT).show()
         }
         startActivity(intent)
+    }
+
+    /**
+     * SPEC: the user's decision (19 Dec) — the photo is behind the whole screen, the next prayer,
+     * the times and the bar float on it as glass, and the status and navigation bars are see-
+     * through so the photo reaches the edges. The glass itself is drawn by [aqsaBg]; the blocks
+     * only register their rectangles, so nothing sits on top of anything else.
+     */
+    private fun installAqsaGlass() {
+        aqsaBg = findViewById(R.id.aqsaBg)
+        aqsaBg.bindPalette(palette)
+        aqsaBg.attachPane(findViewById(R.id.nextPane), 28f)
+        aqsaBg.attachPane(findViewById(R.id.timesPane), 28f)
+        aqsaBg.attachPane(findViewById(R.id.wirdCard), 28f)
+        aqsaBg.attachPane(findViewById(R.id.ayahCard), 28f)
+        aqsaBg.attachPane(
+            findViewById(R.id.bottomTabs), 0f,
+            tintAlpha = if (palette.night) 132 else 112, veilAlpha = 0
+        )
+        findViewById<com.gprayer.app.ui.views.BottomTabsView>(R.id.bottomTabs).setGlassMode(true)
+        findViewById<android.widget.ScrollView>(R.id.homeScroll)
+            .setOnScrollChangeListener { _, _, _, _, _ -> aqsaBg.invalidate() }
+        goEdgeToEdge()
+    }
+
+    /** The photo runs under both system bars; the content keeps its own distance from them. */
+    private fun goEdgeToEdge() {
+        androidx.core.view.WindowCompat.setDecorFitsSystemWindows(window, false)
+        window.statusBarColor = android.graphics.Color.TRANSPARENT
+        window.navigationBarColor = android.graphics.Color.TRANSPARENT
+        androidx.core.view.WindowInsetsControllerCompat(window, window.decorView)
+            .isAppearanceLightStatusBars = !palette.night
+        val content = findViewById<View>(R.id.homeContent)
+        androidx.core.view.ViewCompat.setOnApplyWindowInsetsListener(content) { view, insets ->
+            val bars = insets.getInsets(
+                androidx.core.view.WindowInsetsCompat.Type.systemBars() or
+                    androidx.core.view.WindowInsetsCompat.Type.displayCutout()
+            )
+            view.setPadding(bars.left, bars.top, bars.right, bars.bottom)
+            insets
+        }
     }
 }

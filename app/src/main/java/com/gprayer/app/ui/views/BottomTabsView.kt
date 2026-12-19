@@ -40,6 +40,14 @@ class BottomTabsView @JvmOverloads constructor(
 
     private var current = BottomNav.PRAYER
 
+    /**
+     * SPEC: the user's decision (19 Dec) — on the times screen the bar's glass is painted by the
+     * photo behind it, so the bar itself draws no surface. Every other screen keeps the solid bar.
+     */
+    fun setGlassMode(on: Boolean) {
+        setBackgroundColor(if (on) android.graphics.Color.TRANSPARENT else Palette.of(context).bg)
+    }
+
     init {
         orientation = HORIZONTAL
         gravity = Gravity.CENTER_VERTICAL
