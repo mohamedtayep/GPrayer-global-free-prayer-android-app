@@ -202,11 +202,11 @@ object NotificationHelper {
         val time = Instant.ofEpochMilli(atMillis).atZone(ZoneId.systemDefault())
         // SPEC: the alert names the coming prayer itself - "the Fajr prayer is near" - and the
         // body carries the minutes and the clock time.
-        val title = localized.getString(R.string.pre_alert_title, localized.getString(prayer.labelRes))
+        val title = localized.getString(R.string.pre_alert_title)
         val minutesText = localized.getString(R.string.pre_alert_minutes, minutes)
         val text = localized.getString(
             R.string.pre_alert_text,
-            minutesText,
+            localized.getString(prayer.labelRes),
             Formats.time(time, localized)
         )
         val stopIntent = Intent(context, AdhanService::class.java).setAction(AdhanService.ACTION_STOP)

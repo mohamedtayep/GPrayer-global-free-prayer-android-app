@@ -261,8 +261,8 @@
     <string name="offset_none">بدون تعديل</string>
     <string name="offset_minutes">%1$d دقيقة</string>
     <string name="offset_summary">%1$d صلوات معدّلة</string>
-    <string name="pre_alert_title">اقتربت صلاة %1$s</string>
-    <string name="pre_alert_text">باقي %1$s — الأذان الساعة %2$s. اضغط لإيقافه لما يبدأ.</string>
+    <string name="pre_alert_title">اقتربت الصلاة</string>
+    <string name="pre_alert_text">%1$s — الأذان %2$s</string>
     <string name="qibla_accuracy">دقة البوصلة: %1$s</string>
     <string name="accuracy_high">عالية</string>
     <string name="accuracy_medium">متوسطة</string>
