@@ -32,7 +32,8 @@ jobs:
       - name: Point AAPT2 at the runner's Android SDK
         run: |
           SDK="${ANDROID_SDK_ROOT:-$ANDROID_HOME}"
-          AAPT2=$(ls "$SDK"/build-tools/*/aapt2 2>/dev/null | sort -V | tail -1)
+          AAPT2="$SDK/build-tools/35.0.0/aapt2"
+          if [ ! -x "$AAPT2" ]; then AAPT2=$(ls "$SDK"/build-tools/*/aapt2 2>/dev/null | sort -V | tail -1); fi
           if [ -z "$AAPT2" ]; then echo "no aapt2 found under $SDK"; exit 1; fi
           echo "using $AAPT2"
           echo "AAPT2_OVERRIDE=-Pandroid.aapt2FromMavenOverride=$AAPT2" >> "$GITHUB_ENV"
@@ -116,14 +117,19 @@ jobs:
       - name: Point AAPT2 at the runner's Android SDK
         run: |
           SDK="${ANDROID_SDK_ROOT:-$ANDROID_HOME}"
-          AAPT2=$(ls "$SDK"/build-tools/*/aapt2 2>/dev/null | sort -V | tail -1)
+          AAPT2="$SDK/build-tools/35.0.0/aapt2"
+          if [ ! -x "$AAPT2" ]; then AAPT2=$(ls "$SDK"/build-tools/*/aapt2 2>/dev/null | sort -V | tail -1); fi
           if [ -z "$AAPT2" ]; then echo "no aapt2 found under $SDK"; exit 1; fi
           echo "using $AAPT2"
           echo "AAPT2_OVERRIDE=-Pandroid.aapt2FromMavenOverride=$AAPT2" >> "$GITHUB_ENV"
 
       - name: Render every screen to a PNG
         continue-on-error: true
-        run: ./gradlew --no-daemon testDebugUnitTest --tests 'com.gprayer.app.QaScreensTest' $AAPT2_OVERRIDE
+        run: |
+          ./gradlew --no-daemon testDebugUnitTest --tests 'com.gprayer.app.QaScreensTest' $AAPT2_OVERRIDE || true
+          mkdir -p app/build/screens
+          if [ -d /tmp/qa-shots ]; then cp -r /tmp/qa-shots/. app/build/screens/ ; fi
+          echo "PNGs collected: $(find app/build/screens -name '*.png' | wc -l)"
 
       - name: Keep the PNGs even when the job failed
         if: always()
@@ -135,10 +141,28 @@ jobs:
             app/build/test-results/testDebugUnitTest/**
           if-no-files-found: warn
 
-  # The failure report and the rendered screens are published to a throwaway `ci-reports`
-  # branch, force-pushed every run. It exists so a reader with only git access (no token, no
-  # artifact download) can see exactly which tests failed, why, and what each screen looked like.
-  # Nothing here touches main.
+      - name: Also attach the PNGs to a release so they can be downloaded without a login
+        if: always()
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -e
+          if [ ! -d app/build/screens ]; then echo "no screens directory"; exit 0; fi
+          COUNT=$(find app/build/screens -name '*.png' | wc -l)
+          echo "PNG files: $COUNT"
+          if [ "$COUNT" = "0" ]; then echo "nothing to attach"; exit 0; fi
+          (cd app/build/screens && zip -q -r "$RUNNER_TEMP/screens.zip" .)
+          if gh release view qa-screens >/dev/null 2>&1; then
+            echo "qa-screens release exists"
+          else
+            gh release create qa-screens --title "QA screens" --notes "Rendered screens from the latest run. Not an app release." --prerelease
+          fi
+          gh release upload qa-screens "$RUNNER_TEMP/screens.zip" --clobber
+          gh release view qa-screens --json url --jq .url
+
+  # A reader with only git access (no token, no artifact download) still needs to see which
+  # tests failed and why. Every run force-pushes one commit to a throwaway `ci-reports` branch
+  # holding unit-tests.txt and the rendered PNGs. It never touches main.
   publish-report:
     needs: [unit-tests, screenshots]
     if: always()
@@ -162,11 +186,9 @@ jobs:
       - name: Build the failure report
         run: |
           python3 - <<'PY'
-          import glob, os, re, xml.etree.ElementTree as ET
-          out = []
-          total = bad = skipped = 0
-          files = glob.glob('results/**/*.xml', recursive=True)
-          for f in sorted(files):
+          import glob, os, xml.etree.ElementTree as ET
+          out, total, bad, skipped = [], 0, 0, 0
+          for f in sorted(glob.glob('results/**/*.xml', recursive=True)):
               try:
                   root = ET.parse(f).getroot()
               except Exception as e:
@@ -176,17 +198,15 @@ jobs:
                   continue
               for case in root.iter('testcase'):
                   total += 1
-                  fails = list(case.findall('failure')) + list(case.findall('error'))
                   if case.find('skipped') is not None:
                       skipped += 1
+                  fails = list(case.findall('failure')) + list(case.findall('error'))
                   if not fails:
                       continue
                   bad += 1
-                  name = f"{case.get('classname')}.{case.get('name')}"
                   msg = (fails[0].get('message') or '').strip()
-                  body = (fails[0].text or '').strip()
-                  keep = [ln for ln in body.splitlines() if ln.strip()][:14]
-                  out.append(f"FAIL {name}\n  message: {msg[:400]}\n  " + "\n  ".join(keep))
+                  body = [ln for ln in (fails[0].text or '').splitlines() if ln.strip()][:14]
+                  out.append(f"FAIL {case.get('classname')}.{case.get('name')}\n  message: {msg[:400]}\n  " + "\n  ".join(body))
           header = [
               f"sha: {os.environ.get('GITHUB_SHA','')}",
               f"run: {os.environ.get('GITHUB_SERVER_URL','')}/{os.environ.get('GITHUB_REPOSITORY','')}/actions/runs/{os.environ.get('GITHUB_RUN_ID','')}",
@@ -198,7 +218,6 @@ jobs:
           open('report/unit-tests.txt','w').write("\n".join(header + out) + "\n")
           print("\n".join(header))
           PY
-          ls -la report
 
       - name: Publish to the ci-reports branch
         env:
@@ -215,4 +234,4 @@ jobs:
           git add -A
           git commit -q -m "CI report for ${GITHUB_SHA}" || echo "nothing to commit"
           git push -q --force "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" ci-reports
-          echo "published"
+          echo published
