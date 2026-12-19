@@ -361,6 +361,9 @@
     <string name="search_no_results">مفيش نتائج.</string>
     <string name="search_results">%1$s نتيجة</string>
     <string name="tasbih_title">المسبحة</string>
+    <string name="tasbih_session_position">الذكر %1$s من %2$s</string>
+    <string name="tasbih_session_repeat">التكرار: %1$s</string>
+    <string name="tasbih_session_done">خلصت الأذكار</string>
     <string name="tasbih_hint">اضغط للعد</string>
     <string name="tasbih_total">الإجمالي: %1$s</string>
     <string name="tasbih_reset">تصفير</string>

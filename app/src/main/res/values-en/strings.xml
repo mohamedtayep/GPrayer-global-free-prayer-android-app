@@ -228,6 +228,9 @@
     <string name="search_no_results">Nothing found.</string>
     <string name="search_results">%1$s results</string>
     <string name="tasbih_title">Tasbih counter</string>
+    <string name="tasbih_session_position">Dhikr %1$s of %2$s</string>
+    <string name="tasbih_session_repeat">Repeat: %1$s</string>
+    <string name="tasbih_session_done">The remembrances are done</string>
     <string name="tasbih_hint">Tap to count</string>
     <string name="tasbih_total">Total: %1$s</string>
     <string name="tasbih_reset">Reset</string>
