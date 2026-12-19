@@ -128,7 +128,7 @@
     <string name="sunnah_rakats">رکعتیں: %1$s</string>
     <string name="sunnah_time">وقت: %1$s</string>
     <string name="quran_tab_pages">صفحات</string>
-    <string name="index_title">اوزار</string>
+    <string name="index_title">مصحف کی فہرست</string>
     <string name="log_title">مطالعے کا ریکارڈ</string>
     <string name="log_tab_log">حالیہ مقامات</string>
     <string name="log_tab_marks">نشانیاں</string>
@@ -283,7 +283,7 @@
     <string name="meccan">مکی</string>
     <string name="medinan">مدنی</string>
     <string name="verses_count">%1$d آیات</string>
-    <string name="juz_label">پارہ %1$d</string>
+    <string name="juz_label">پارہ %1$s</string>
     <string name="page_label">صفحہ %1$d</string>
     <string name="index_surah_sub">پارہ %1$d · %2$d آیات</string>
     <string name="index_hadith_sub">%1$d احادیث · %2$d کتابیں</string>
@@ -780,6 +780,7 @@
     <string name="highlat_missing">The sun neither sets nor rises here today: the times cannot be computed.</string>
     <string name="lib_sub_offline">سب کچھ فون میں · بغیر نیٹ</string>
     <string name="lib_row_quran">مصحف کی فہرست</string>
+    <string name="lib_card_quran">قرآن</string>
     <string name="reader_tools_handle">پڑھنے کے اوزار</string>
     <string name="lib_row_quran_sub">۶۰۴ صفحات · المیسر</string>
     <string name="lib_row_hadith">حدیث</string>

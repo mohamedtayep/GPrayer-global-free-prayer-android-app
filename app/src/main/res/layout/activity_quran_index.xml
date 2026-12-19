@@ -26,13 +26,27 @@
 
         <TextView
             android:id="@+id/screenTitle"
-            android:layout_width="wrap_content"
+            android:layout_width="0dp"
             android:layout_height="wrap_content"
+            android:layout_weight="1"
             android:layout_marginStart="4dp"
             style="@style/MwText.Display"
             android:textSize="22sp"
             android:textColor="?attr/mwText"
             android:text="@string/index_title" />
+
+        <TextView
+            android:id="@+id/btnLog"
+            android:layout_width="wrap_content"
+            android:layout_height="36dp"
+            android:gravity="center"
+            android:paddingStart="12dp"
+            android:paddingEnd="12dp"
+            android:background="@drawable/chip_bg"
+            style="@style/MwText.Value"
+            android:textSize="12.5sp"
+            android:textColor="?attr/mwText"
+            android:text="@string/btn_reading_log" />
 
     </LinearLayout>
 

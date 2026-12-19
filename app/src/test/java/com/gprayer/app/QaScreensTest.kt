@@ -24,7 +24,7 @@ import com.gprayer.app.ui.MainActivity
 import com.gprayer.app.ui.MemorizationActivity
 import com.gprayer.app.ui.NamesActivity
 import com.gprayer.app.ui.QiblaActivity
-import com.gprayer.app.ui.QuranIndexActivity
+import com.gprayer.app.ui.QuranActivity
 import com.gprayer.app.ui.QuranReaderActivity
 import com.gprayer.app.ui.QuranSearchActivity
 import com.gprayer.app.ui.RuqyaActivity
@@ -172,21 +172,21 @@ class QaScreensTest {
             decor(QuranReaderActivity::class.java, intent)
         }
 
-        shoot("12-index-surahs") { decor(QuranIndexActivity::class.java) }
+        shoot("12-index-surahs") { decor(QuranActivity::class.java) }
         shoot("13-index-juz") {
-            val root = decor(QuranIndexActivity::class.java)
+            val root = decor(QuranActivity::class.java)
             root.findViewById<View>(R.id.tabJuz)?.performClick()
             shadowOf(Looper.getMainLooper()).idle()
             root
         }
         shoot("14-index-pages") {
-            val root = decor(QuranIndexActivity::class.java)
+            val root = decor(QuranActivity::class.java)
             root.findViewById<View>(R.id.tabPages)?.performClick()
             shadowOf(Looper.getMainLooper()).idle()
             root
         }
         shoot("15-index-marks") {
-            val root = decor(QuranIndexActivity::class.java)
+            val root = decor(QuranActivity::class.java)
             root.findViewById<View>(R.id.tabMarks)?.performClick()
             shadowOf(Looper.getMainLooper()).idle()
             root

@@ -187,7 +187,7 @@ class LibraryActivity : BaseActivity() {
                 // headings, so a whole section is seen at once instead of scrolled through.
                 sectionTitle(R.string.lib_group_quran)
                 cardRow(
-                    Triple(R.drawable.ic_set_mushaf, R.string.lib_row_quran) {
+                    Triple(R.drawable.ic_set_mushaf, R.string.lib_card_quran) {
                         // SPEC: the library opens the reader itself at the last position. The
                         // index lives inside the reader, so there is no index screen here.
                         startActivity(

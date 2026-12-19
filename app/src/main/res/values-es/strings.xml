@@ -128,7 +128,7 @@
     <string name="sunnah_rakats">Rakaas: %1$s</string>
     <string name="sunnah_time">Hora: %1$s</string>
     <string name="quran_tab_pages">Páginas</string>
-    <string name="index_title">Herramientas</string>
+    <string name="index_title">Indice del mushaf</string>
     <string name="log_title">Registro de lectura</string>
     <string name="log_tab_log">Últimas paradas</string>
     <string name="log_tab_marks">Marcadores</string>
@@ -283,7 +283,7 @@
     <string name="meccan">Mecana</string>
     <string name="medinan">Medinesa</string>
     <string name="verses_count">%1$d aleyas</string>
-    <string name="juz_label">Yaz %1$d</string>
+    <string name="juz_label">Yaz %1$s</string>
     <string name="page_label">Página %1$d</string>
     <string name="index_surah_sub">Yaz %1$d · %2$d aleyas</string>
     <string name="index_hadith_sub">%1$d hadices · %2$d libros</string>
@@ -780,6 +780,7 @@
     <string name="highlat_missing">The sun neither sets nor rises here today: the times cannot be computed.</string>
     <string name="lib_sub_offline">Todo en el teléfono · sin internet</string>
     <string name="lib_row_quran">Índice del mushaf</string>
+    <string name="lib_card_quran">Corán</string>
     <string name="reader_tools_handle">Herramientas de lectura</string>
     <string name="lib_row_quran_sub">604 páginas · al-Muyassar</string>
     <string name="lib_row_hadith">Hadiz</string>

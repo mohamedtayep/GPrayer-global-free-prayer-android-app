@@ -128,7 +128,7 @@
     <string name="sunnah_rakats">Rekât: %1$s</string>
     <string name="sunnah_time">Vakit: %1$s</string>
     <string name="quran_tab_pages">Sayfalar</string>
-    <string name="index_title">Araçlar</string>
+    <string name="index_title">Mushaf dizini</string>
     <string name="log_title">Okuma günlüğü</string>
     <string name="log_tab_log">Son kalınan yerler</string>
     <string name="log_tab_marks">Yer imleri</string>
@@ -283,7 +283,7 @@
     <string name="meccan">Mekkî</string>
     <string name="medinan">Medenî</string>
     <string name="verses_count">%1$d ayet</string>
-    <string name="juz_label">%1$d. cüz</string>
+    <string name="juz_label">%1$s. cüz</string>
     <string name="page_label">%1$d. sayfa</string>
     <string name="index_surah_sub">%1$d. cüz · %2$d ayet</string>
     <string name="index_hadith_sub">%1$d hadis · %2$d kitap</string>
@@ -780,6 +780,7 @@
     <string name="highlat_missing">The sun neither sets nor rises here today: the times cannot be computed.</string>
     <string name="lib_sub_offline">Her şey telefonda · internetsiz</string>
     <string name="lib_row_quran">Mushaf dizini</string>
+    <string name="lib_card_quran">Kur\'an</string>
     <string name="reader_tools_handle">Okuma araçları</string>
     <string name="lib_row_quran_sub">604 sayfa · el-Müyesser</string>
     <string name="lib_row_hadith">Hadis</string>

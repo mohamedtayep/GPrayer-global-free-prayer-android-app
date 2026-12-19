@@ -12,7 +12,7 @@ import com.gprayer.app.ui.BottomNav
 import com.gprayer.app.ui.LibraryActivity
 import com.gprayer.app.ui.MainActivity
 import com.gprayer.app.ui.QuranActivity
-import com.gprayer.app.ui.QuranIndexActivity
+import com.gprayer.app.ui.QuranActivity
 import com.gprayer.app.ui.QuranReaderActivity
 import com.gprayer.app.ui.TasbihActivity
 import org.junit.Assert.assertEquals
@@ -73,7 +73,7 @@ class QaReleaseGateTest {
     fun tappingASurahInTheIndexOpensTheReader() {
         val context = ApplicationProvider.getApplicationContext<Context>()
         Prefs.init(context)
-        val controller = Robolectric.buildActivity(QuranIndexActivity::class.java).setup()
+        val controller = Robolectric.buildActivity(QuranActivity::class.java).setup()
         shadowOf(Looper.getMainLooper()).idle()
         val activity = controller.get()
         val root: View = activity.window.decorView
@@ -176,7 +176,7 @@ class QaReleaseGateTest {
         val root: View = activity.window.decorView
         layout(root)
 
-        val card = clickableWithText(root, "فهرس المصحف")
+        val card = clickableWithText(root, context.getString(R.string.lib_card_quran))
         assertNotNull("the mushaf index card is not on the library screen: " + allViews(root).filterIsInstance<TextView>().map { it.text?.toString() }, card)
         card!!.performClick()
         shadowOf(Looper.getMainLooper()).idle()

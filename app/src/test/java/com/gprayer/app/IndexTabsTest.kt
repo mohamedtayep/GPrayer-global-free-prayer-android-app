@@ -11,7 +11,7 @@ import com.gprayer.app.core.Prefs
 import com.gprayer.app.core.ReadingHistory
 import com.gprayer.app.core.ReadingMark
 import com.gprayer.app.core.Sources
-import com.gprayer.app.ui.QuranIndexActivity
+import com.gprayer.app.ui.QuranActivity
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -73,7 +73,7 @@ class IndexTabsTest {
         ReadingHistory.addMark(context, 18, 10, ReadingMark.COLOR_RED, "break")
         AyahNotes.set(context, 36, 1, "ملاحظة تجريبية على يس")
 
-        val controller = Robolectric.buildActivity(QuranIndexActivity::class.java).setup()
+        val controller = Robolectric.buildActivity(QuranActivity::class.java).setup()
         shadowOf(android.os.Looper.getMainLooper()).idle()
         val activity = controller.get()
         activity.findViewById<View>(R.id.tabMarks).performClick()

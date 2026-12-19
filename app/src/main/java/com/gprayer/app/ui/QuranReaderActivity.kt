@@ -996,7 +996,7 @@ class QuranReaderActivity : BaseActivity() {
                 setColorFilter(palette.text)
                 contentDescription = getString(R.string.reader_index)
                 setOnClickListener {
-                    startActivity(android.content.Intent(this@QuranReaderActivity, QuranIndexActivity::class.java))
+                    startActivity(android.content.Intent(this@QuranReaderActivity, QuranActivity::class.java))
                 }
             }
             bar.addView(index, android.widget.LinearLayout.LayoutParams(dp(44f), dp(44f)))

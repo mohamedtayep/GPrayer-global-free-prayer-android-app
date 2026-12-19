@@ -37,17 +37,30 @@ object BottomNav {
         R.string.nav_settings
     )
 
+    /**
+     * SPEC: the Quran tab is where you read, not where you pick a surah. The index is opened
+     * from inside the reader, so the tab lands on the page you left.
+     */
     fun target(index: Int): Class<*> = when (index) {
-        QURAN -> QuranActivity::class.java
+        QURAN -> QuranReaderActivity::class.java
         LIBRARY -> LibraryActivity::class.java
         SETTINGS -> SettingsActivity::class.java
         else -> MainActivity::class.java
     }
 
+    /** The intent that opens a destination, with whatever that screen needs to land where it left. */
+    fun intent(activity: Activity, index: Int): Intent {
+        val intent = Intent(activity, target(index))
+        if (index == QURAN) {
+            intent.putExtra(QuranReaderActivity.EXTRA_PAGE, com.gprayer.app.core.Prefs.quranLastPage)
+        }
+        return intent
+    }
+
     /** Which of the four destinations a screen belongs to, or -1 for a screen that is none of them. */
     fun indexFor(activity: Activity): Int = when (activity) {
         is MainActivity -> PRAYER
-        is QuranActivity, is QuranReaderActivity, is QuranIndexActivity, is QuranSearchActivity -> QURAN
+        is QuranActivity, is QuranReaderActivity, is QuranSearchActivity -> QURAN
         is LibraryActivity, is HadithChapterActivity,
         is HadithSearchActivity, is AdhkarChapterActivity, is SunnahActivity,
         is NamesActivity, is DuasActivity, is TasbihActivity,

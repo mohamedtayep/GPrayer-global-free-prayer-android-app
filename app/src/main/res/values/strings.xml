@@ -160,7 +160,7 @@
     <string name="index_mark_meta">صفحة %1$s</string>
     <string name="index_mark_plain">علامة</string>
     <string name="index_mark_removed">حُذفت العلامة</string>
-    <string name="index_title">الأدوات</string>
+    <string name="index_title">فهرس المصحف</string>
     <string name="log_title">سجل التوقفات</string>
     <string name="log_tab_log">آخر المواضع</string>
     <string name="log_tab_marks">العلامات</string>
@@ -421,7 +421,7 @@
     <string name="meccan">مكية</string>
     <string name="medinan">مدنية</string>
     <string name="verses_count">%1$d آية</string>
-    <string name="juz_label">الجزء %1$d</string>
+    <string name="juz_label">الجزء %1$s</string>
     <string name="page_label">الصفحة %1$d</string>
     <string name="index_surah_sub">الجزء %1$d · %2$d آية</string>
     <string name="index_hadith_sub">%1$d حديث · %2$d كتاب</string>
@@ -852,6 +852,7 @@
     <string name="highlat_missing">الشمس لا تغيب أو لا تطلع في المدينة دي النهاردة — المواقيت مش قابلة للحساب.</string>
     <string name="lib_sub_offline">كله على الجهاز · بلا نت</string>
     <string name="lib_row_quran">فهرس المصحف</string>
+    <string name="lib_card_quran">القرآن</string>
     <string name="reader_tools_handle">أدوات القراءة</string>
     <string name="lib_row_quran_sub">٦٠٤ صفحة · الميسر</string>
     <string name="lib_row_hadith">الحديث</string>

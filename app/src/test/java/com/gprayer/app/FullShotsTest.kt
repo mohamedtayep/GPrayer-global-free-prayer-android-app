@@ -32,7 +32,7 @@ import com.gprayer.app.ui.MonthActivity
 import com.gprayer.app.ui.NamesActivity
 import com.gprayer.app.ui.QiblaActivity
 import com.gprayer.app.ui.QuranActivity
-import com.gprayer.app.ui.QuranIndexActivity
+import com.gprayer.app.ui.QuranActivity
 import com.gprayer.app.ui.QuranReaderActivity
 import com.gprayer.app.ui.QuranSearchActivity
 import com.gprayer.app.ui.RadioActivity
@@ -178,7 +178,7 @@ class FullShotsTest {
         shot("quran-reader") {
             decor(QuranReaderActivity::class.java, intent(QuranReaderActivity::class.java).putExtra(QuranReaderActivity.EXTRA_SURAH, 1))
         }
-        shot("quran-index") { decor(QuranIndexActivity::class.java) }
+        shot("quran-index") { decor(QuranActivity::class.java) }
         shot("quran-search") {
             decor(QuranSearchActivity::class.java, intent(QuranSearchActivity::class.java).putExtra(QuranSearchActivity.EXTRA_QUERY, "الرحمن"))
         }
@@ -193,7 +193,7 @@ class FullShotsTest {
         shot("book-tibb") {
             decor(BookActivity::class.java, intent(BookActivity::class.java).putExtra(BookActivity.EXTRA_BOOK, BookActivity.TIBB))
         }
-        shot("quran-index") { decor(QuranIndexActivity::class.java) }
+        shot("quran-index") { decor(QuranActivity::class.java) }
     }
 
     // ---------------------------------------------------------------- 3: library sections

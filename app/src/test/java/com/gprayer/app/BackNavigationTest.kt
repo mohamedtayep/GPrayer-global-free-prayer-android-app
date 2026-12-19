@@ -50,7 +50,7 @@ class BackNavigationTest {
         // of the tree - their way home is the bar's home button, not an arrow. Every screen
         // below them keeps its own arrow, and that is what this list holds.
         val screens = listOf(
-            com.gprayer.app.ui.QuranIndexActivity::class.java,
+            com.gprayer.app.ui.QuranActivity::class.java,
             com.gprayer.app.ui.NamesActivity::class.java,
             com.gprayer.app.ui.DuasActivity::class.java,
             com.gprayer.app.ui.ZakatActivity::class.java,

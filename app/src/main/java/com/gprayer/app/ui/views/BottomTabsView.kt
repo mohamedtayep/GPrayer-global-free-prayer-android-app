@@ -70,9 +70,11 @@ class BottomTabsView @JvmOverloads constructor(
                 isClickable = true
                 setOnClickListener {
                     if (i == current) return@setOnClickListener
+                    val activity = (context as? android.app.Activity)
+                    val intent = if (activity != null) BottomNav.intent(activity, i)
+                    else Intent(context, BottomNav.target(i))
                     context.startActivity(
-                        Intent(context, BottomNav.target(i))
-                            .addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP)
+                        intent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP)
                     )
                 }
             }

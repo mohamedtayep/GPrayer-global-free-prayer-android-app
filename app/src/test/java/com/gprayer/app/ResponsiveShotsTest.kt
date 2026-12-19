@@ -8,7 +8,7 @@ import android.view.View
 import androidx.test.core.app.ApplicationProvider
 import com.gprayer.app.core.Prefs
 import com.gprayer.app.ui.LibraryActivity
-import com.gprayer.app.ui.QuranIndexActivity
+import com.gprayer.app.ui.QuranActivity
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.Robolectric
@@ -52,15 +52,15 @@ class ResponsiveShotsTest {
 
     @Test
     @Config(qualifiers = "ar-rEG-w360dp-h633dp-xxhdpi")
-    fun index360() = shoot("size-index-360", QuranIndexActivity::class.java)
+    fun index360() = shoot("size-index-360", QuranActivity::class.java)
 
     @Test
     @Config(qualifiers = "ar-rEG-w411dp-h723dp-xxhdpi")
-    fun index411() = shoot("size-index-411", QuranIndexActivity::class.java)
+    fun index411() = shoot("size-index-411", QuranActivity::class.java)
 
     @Test
     @Config(qualifiers = "ar-rEG-w480dp-h844dp-xxhdpi")
-    fun index480() = shoot("size-index-480", QuranIndexActivity::class.java)
+    fun index480() = shoot("size-index-480", QuranActivity::class.java)
 
     @Test
     @Config(qualifiers = "ar-rEG-w360dp-h633dp-xxhdpi")

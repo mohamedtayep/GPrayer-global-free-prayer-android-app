@@ -7,7 +7,7 @@ import android.widget.EditText
 import android.widget.ListView
 import androidx.test.core.app.ApplicationProvider
 import com.gprayer.app.core.Prefs
-import com.gprayer.app.ui.QuranIndexActivity
+import com.gprayer.app.ui.QuranActivity
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -31,9 +31,9 @@ class IndexSearchTest {
         return null
     }
 
-    private fun open(): Pair<QuranIndexActivity, ListView> {
+    private fun open(): Pair<QuranActivity, ListView> {
         Prefs.init(ApplicationProvider.getApplicationContext())
-        val controller = Robolectric.buildActivity(QuranIndexActivity::class.java).setup()
+        val controller = Robolectric.buildActivity(QuranActivity::class.java).setup()
         shadowOf(Looper.getMainLooper()).idle()
         val activity = controller.get()
         val root: View = activity.window.decorView

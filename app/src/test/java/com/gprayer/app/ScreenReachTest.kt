@@ -11,7 +11,7 @@ import com.gprayer.app.ui.AlarmsActivity
 import com.gprayer.app.ui.DuasActivity
 import com.gprayer.app.ui.LibraryActivity
 import com.gprayer.app.ui.QuranActivity
-import com.gprayer.app.ui.QuranIndexActivity
+import com.gprayer.app.ui.QuranActivity
 import com.gprayer.app.ui.SettingsActivity
 import com.gprayer.app.ui.SunnahActivity
 import org.junit.Assert.assertEquals
@@ -57,7 +57,7 @@ class ScreenReachTest {
         Prefs.init(context)
         val activity = Robolectric.buildActivity(QuranActivity::class.java).setup().get()
         activity.findViewById<View>(R.id.btnIndex).performClick()
-        assertEquals(QuranIndexActivity::class.java.name, started(activity))
+        assertEquals(QuranActivity::class.java.name, started(activity))
     }
 
     @Test

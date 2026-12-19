@@ -324,7 +324,11 @@ class TasbihActivity : BaseActivity() {
             renderSession(started)
             return
         }
-        Prefs.tasbihCount = Prefs.tasbihCount + 1
+        // A target is a round, not a line to overrun: the tap that fills the round is the one
+        // that shows the finished line, and the tap after it starts the next round at one. The
+        // lifetime count lives in tasbihTotal, so nothing is lost by wrapping here.
+        val target = Prefs.tasbihTarget
+        Prefs.tasbihCount = if (target > 0 && Prefs.tasbihCount >= target) 1 else Prefs.tasbihCount + 1
         Prefs.recordTasbihTap()
         if (chosenDhikr.isNotEmpty()) {
             val next = AdhkarCounts.get(this, chosenChapter, chosenDhikr) + 1
@@ -390,9 +394,12 @@ class TasbihActivity : BaseActivity() {
         val target = Prefs.tasbihTarget
         countText.text = com.gprayer.app.core.Digits.of(count)
         dial?.target = Prefs.tasbihTarget
+        // A stored count from an older build can sit above the target; the dial must not draw a
+        // ring fuller than its own circle while it waits for the next tap to wrap it.
+        dial?.count = if (target > 0) count.coerceAtMost(target) else count
         totalText.text = getString(R.string.tasbih_total, com.gprayer.app.core.Digits.of(Prefs.tasbihTotal))
         // SPEC: «بلا نهاية» is a target of zero: no «خلصت» line, and no arithmetic on the target.
-        val reached = target > 0 && target in 1..count && count % target == 0
+        val reached = target > 0 && count >= target
         hint.text = when {
             // SPEC: the strings carry a ✓ that no bundled font has, so the mark is taken off the
             // text here rather than left to the phone's own font to draw.

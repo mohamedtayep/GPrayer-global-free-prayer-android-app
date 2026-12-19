@@ -128,7 +128,7 @@
     <string name="sunnah_rakats">Rakats: %1$s</string>
     <string name="sunnah_time">Time: %1$s</string>
     <string name="quran_tab_pages">Pages</string>
-    <string name="index_title">Tools</string>
+    <string name="index_title">Mushaf index</string>
     <string name="log_title">Reading log</string>
     <string name="log_tab_log">Recent stops</string>
     <string name="log_tab_marks">Bookmarks</string>
@@ -288,7 +288,7 @@
     <string name="meccan">Meccan</string>
     <string name="medinan">Medinan</string>
     <string name="verses_count">%1$d verses</string>
-    <string name="juz_label">Juz %1$d</string>
+    <string name="juz_label">Juz %1$s</string>
     <string name="page_label">Page %1$d</string>
     <string name="index_surah_sub">Juz %1$d · %2$d verses</string>
     <string name="index_hadith_sub">%1$d hadiths · %2$d books</string>
@@ -820,6 +820,7 @@
     <string name="sheet_close">Close</string>
     <string name="lib_sub_offline">Everything on the phone · no internet</string>
     <string name="lib_row_quran">Mushaf index</string>
+    <string name="lib_card_quran">Quran</string>
     <string name="reader_tools_handle">Reading tools</string>
     <string name="lib_row_quran_sub">604 pages · al-Muyassar</string>
     <string name="lib_row_hadith">Hadith</string>
