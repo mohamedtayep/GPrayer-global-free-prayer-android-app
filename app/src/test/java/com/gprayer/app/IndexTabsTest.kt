@@ -13,6 +13,7 @@ import com.gprayer.app.core.ReadingMark
 import com.gprayer.app.core.Sources
 import com.gprayer.app.ui.QuranIndexActivity
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -91,7 +92,9 @@ class IndexTabsTest {
         val shown = texts(root)
         assertTrue("no marks header", shown.contains("العلامات"))
         assertTrue("no notes header", shown.contains("الملاحظات"))
-        assertTrue("no references header", shown.contains("المراجع"))
+        // The sources and licences moved to Settings -> About -> Licences; the tab no longer
+        // repeats them. referencesCarryLicences() above proves that list still exists.
+        assertFalse("the tab must not repeat the licence list", shown.contains("المراجع"))
         assertTrue("the reading break is missing from the tab", shown.any { it.contains("فاصل القراءة") })
         assertTrue("the note is missing from the tab", shown.any { it.contains("ملاحظة تجريبية") })
 
