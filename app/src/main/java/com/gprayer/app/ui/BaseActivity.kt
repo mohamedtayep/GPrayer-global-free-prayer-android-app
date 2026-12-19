@@ -23,6 +23,28 @@ open class BaseActivity : AppCompatActivity() {
         super.attachBaseContext(base)
     }
 
+    /**
+     * SPEC: the user's decision (19 Dec) - the old grey scrollbar is gone from every screen. One
+     * sweep after the layout covers the lists this screen builds now and the ones it adds later.
+     */
+    override fun onPostCreate(savedInstanceState: android.os.Bundle?) {
+        super.onPostCreate(savedInstanceState)
+        hideScrollbars(window.decorView)
+    }
+
+    private fun hideScrollbars(view: android.view.View) {
+        when (view) {
+            is android.widget.ScrollView -> view.isVerticalScrollBarEnabled = false
+            is android.widget.HorizontalScrollView -> view.isHorizontalScrollBarEnabled = false
+            is android.widget.ListView -> view.isVerticalScrollBarEnabled = false
+            is android.widget.GridView -> view.isVerticalScrollBarEnabled = false
+            is androidx.recyclerview.widget.RecyclerView -> view.isVerticalScrollBarEnabled = false
+        }
+        if (view is android.view.ViewGroup) {
+            for (index in 0 until view.childCount) hideScrollbars(view.getChildAt(index))
+        }
+    }
+
     /** The theme in force: the user's pick, or day/night following the system. */
     protected open val activeTheme: com.gprayer.app.core.AppTheme
         get() {

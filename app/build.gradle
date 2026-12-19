@@ -24,7 +24,7 @@ android {
         applicationId "com.gprayer.app"
         minSdk 26
         targetSdk 35
-        versionCode 43
+        versionCode 44
         versionName "1.0.42"
         // SPEC: every build carries its own fingerprint, so anyone holding an APK can say
         // exactly which commit it came from.
