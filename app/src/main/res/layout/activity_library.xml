@@ -5,8 +5,25 @@
     android:orientation="vertical"
     android:background="?attr/mwBg">
 
-    <TextView
-        android:id="@+id/screenTitle"
+    <!-- SPEC: the way home at the top of the library, in the app's own icon style. -->
+    <FrameLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content">
+
+        <ImageButton
+            android:id="@+id/libHome"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
+            android:layout_gravity="top|end"
+            android:layout_marginTop="8dp"
+            android:layout_marginEnd="12dp"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:src="@drawable/ic_home"
+            android:contentDescription="@string/nav_home"
+            android:tint="?attr/mwGold" />
+
+        <TextView
+            android:id="@+id/screenTitle"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:paddingStart="20dp"
@@ -17,6 +34,7 @@
         android:textSize="24sp"
         android:textColor="?attr/mwText"
         android:text="@string/library_title" />
+    </FrameLayout>
 
     <TextView
         android:id="@+id/screenSub"

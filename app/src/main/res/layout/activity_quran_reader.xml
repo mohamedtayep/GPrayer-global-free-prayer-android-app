@@ -256,13 +256,6 @@
         android:paddingEnd="4dp"
         android:visibility="gone">
 
-        <!-- SPEC: the way home sits at the top of the page, in the same style and weight as the
-             other reader icons. -->
-        <ImageButton
-            android:id="@+id/toolHome"
-            style="@style/ReaderToolButton"
-            android:src="@drawable/ic_home"
-            android:contentDescription="@string/nav_home" />
         <ImageButton
             android:id="@+id/topGlobe"
             style="@style/ReaderToolButton"
@@ -274,6 +267,21 @@
             android:src="@drawable/ic_reader_settings"
             android:contentDescription="@string/sheet_tab_settings" />
     </LinearLayout>
+
+    <!-- SPEC: the way home sits at the top-left of the page (end in an RTL layout), in the same
+         style and weight as the other reader icons. -->
+    <ImageButton
+        android:id="@+id/toolHome"
+        style="@style/ReaderToolButton"
+        android:layout_width="48dp"
+        android:layout_height="48dp"
+        android:layout_gravity="top|end"
+        android:layout_marginEnd="6dp"
+        android:layout_marginTop="42dp"
+        android:background="@drawable/reader_toolbar_bg"
+        android:src="@drawable/ic_home"
+        android:contentDescription="@string/nav_home"
+        android:visibility="gone" />
 
     <!-- SPEC: the tools hide after a few still seconds and leave a small tail in their own
          place, at the bottom, so the way back is where the bar was, not an arrow at the top. -->

@@ -42,6 +42,15 @@ class LibraryActivity : BaseActivity() {
         palette = Palette.of(this)
         applyPaletteToStatusBar()
         container = findViewById(R.id.libraryContainer)
+        findViewById<android.widget.ImageButton>(R.id.libHome).apply {
+            setColorFilter(palette.gold)
+            setOnClickListener {
+                startActivity(
+                    android.content.Intent(this@LibraryActivity, MainActivity::class.java)
+                        .addFlags(android.content.Intent.FLAG_ACTIVITY_CLEAR_TOP or android.content.Intent.FLAG_ACTIVITY_SINGLE_TOP)
+                )
+            }
+        }
         screenTitle = findViewById(R.id.screenTitle)
         screenSub = findViewById(R.id.screenSub)
         Fonts.headline(screenTitle, this)

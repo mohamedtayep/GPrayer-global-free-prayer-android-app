@@ -190,7 +190,11 @@ class QuranReaderActivity : BaseActivity() {
     internal fun setChrome(show: Boolean) {
         val changed = chromeVisible != show
         chromeVisible = show
-        val strips = listOf(toolbar, recitationBar, findViewById<View>(R.id.readerTopBar))
+        val strips = listOf(
+            toolbar, recitationBar,
+            findViewById<View>(R.id.readerTopBar),
+            findViewById<View>(R.id.toolHome)
+        )
         handler.removeCallbacks(hideChrome)
         if (show) {
             for (view in strips) {
@@ -800,6 +804,7 @@ class QuranReaderActivity : BaseActivity() {
         }
         findViewById<ImageButton>(R.id.toolHome).apply {
             setColorFilter(palette.text)
+            background = paper
             setOnClickListener {
                 startActivity(
                     android.content.Intent(this@QuranReaderActivity, MainActivity::class.java)
