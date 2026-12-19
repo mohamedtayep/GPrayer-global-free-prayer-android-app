@@ -178,7 +178,8 @@ class ImsakiyyaActivity : BaseActivity() {
             if (fitting) return false
             val rows = table.childCount
             if (rows < 3 || viewport <= 0) return false
-            val sample = table.getChildAt(1).height
+            // During a measure pass the children have a measured height but no laid-out one.
+            val sample = table.getChildAt(1).measuredHeight
             if (sample <= 0) return false
             val fits = viewport / sample
             if (fits < 1 || fits >= rows) return false
