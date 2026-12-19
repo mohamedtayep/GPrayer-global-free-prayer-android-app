@@ -780,8 +780,15 @@ class QuranReaderActivity : BaseActivity() {
         // the reading settings, both one tap from the text.
         // SPEC: the top bar takes the page's own colour, never a dark scrim on a light page,
         // and its icons take the text colour so the contrast holds in both looks.
+        // SPEC: the top bar takes the page's own paper colour, not the card colour - on the
+        // cream page a card-coloured bar reads as a white patch stuck to the corner.
+        val paperGradient = android.graphics.drawable.GradientDrawable(
+            android.graphics.drawable.GradientDrawable.Orientation.BOTTOM_TOP,
+            intArrayOf(withAlpha(palette.bg, 0.97f), palette.bg and 0x00FFFFFF)
+        )
+        paperGradient.setStroke(density.toInt().coerceAtLeast(1), palette.stroke)
         findViewById<View>(R.id.readerTopBar).apply {
-            background = gradient
+            background = paperGradient
         }
         findViewById<ImageButton>(R.id.topGlobe).apply {
             setColorFilter(palette.text)
