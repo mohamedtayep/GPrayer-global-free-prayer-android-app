@@ -23,14 +23,12 @@ object LocaleHelper {
 
     /** Clock times and dates follow the in-app language: Arabic-Indic in Arabic, Latin in English. */
     fun numberLocale(context: Context): Locale {
-        return when (tag()) {
-            "en" -> Locale.US
-            // SPEC: design handoff §7.5 — Arabic-Indic digits in every Arabic screen.
-            else -> Locale.forLanguageTag("ar-EG-u-nu-arab")
-        }
+        // SPEC: Arabic-Indic digits belong to Arabic alone; every other interface counts in the
+        // Latin digits it reads. A French screen was showing «٥:١٢».
+        return if (tag() == "ar") Locale.forLanguageTag("ar-EG-u-nu-arab") else locale(context)
     }
 
-    fun isRtl(context: Context): Boolean = locale(context).language == "ar"
+    fun isRtl(context: Context): Boolean = locale(context).language in setOf("ar", "ur")
 
     private fun systemLocale(context: Context): Locale {
         val config = context.resources.configuration
@@ -44,7 +42,9 @@ object LocaleHelper {
 
     fun wrap(base: Context): Context {
         val tag = tag()
-        val locale = if (tag == "ar") Locale.forLanguageTag("ar-EG") else Locale.ENGLISH
+        // SPEC: the user's decision (19 Dec) - every shipped language keeps its own locale; only
+        // Arabic pins a region. The other languages were all being turned into English here.
+        val locale = if (tag == "ar") Locale.forLanguageTag("ar-EG") else Locale.forLanguageTag(tag)
         Locale.setDefault(locale)
         val config = Configuration(base.resources.configuration)
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {

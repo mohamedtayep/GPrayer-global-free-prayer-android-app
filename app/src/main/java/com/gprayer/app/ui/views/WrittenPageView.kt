@@ -377,11 +377,24 @@ class WrittenPageView @JvmOverloads constructor(
                 if (translated) {
                     val words = com.gprayer.app.core.TranslationRepository.ayah(context, s, n)
                     if (words.isNotBlank() && words != arabic) {
+                        // SPEC: the user's decision (19 Dec) - the translation is its own block
+                        // under the verse, never run into it: a line of its own, its own RTL
+                        // embedding so a Latin sentence keeps its order inside an Arabic page,
+                        // and a size in sp so it cannot shrink with the page.
                         val wordsStart = out.length
                         out.append("\n")
+                        out.append("\u202B")
                         out.append(words)
+                        out.append("\u202C")
+                        out.append("\n")
                         out.setSpan(
-                            RelativeSizeSpan(0.76f),
+                            android.text.style.AbsoluteSizeSpan(14, true),
+                            wordsStart,
+                            out.length,
+                            Spanned.SPAN_EXCLUSIVE_EXCLUSIVE
+                        )
+                        out.setSpan(
+                            ForegroundColorSpan((ink and 0x00FFFFFF) or 0xCC000000.toInt()),
                             wordsStart,
                             out.length,
                             Spanned.SPAN_EXCLUSIVE_EXCLUSIVE

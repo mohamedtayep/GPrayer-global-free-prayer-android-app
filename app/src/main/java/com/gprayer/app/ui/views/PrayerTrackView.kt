@@ -42,7 +42,7 @@ class PrayerTrackView @JvmOverloads constructor(
         strokeWidth = 1.5f * density
     }
     private val labelPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-        textSize = 10.5f * resources.displayMetrics.scaledDensity
+        textSize = 11f * resources.displayMetrics.scaledDensity
         textAlign = Paint.Align.CENTER
     }
 

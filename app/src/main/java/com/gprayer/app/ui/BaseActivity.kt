@@ -60,11 +60,11 @@ open class BaseActivity : AppCompatActivity() {
 
     /** The mushaf reader stays page-fullscreen and onboarding has no chrome. */
     protected open val showsBottomNav: Boolean
-        get() = this !is QuranReaderActivity && this !is OnboardingActivity && this !is FirstRunActivity
+        get() = this !is QuranReaderActivity && this !is FirstRunActivity
 
     /** Every screen except the main one gets its own way back, above the content. */
     protected open val showsBackArrow: Boolean
-        get() = this !is MainActivity && this !is OnboardingActivity
+        get() = this !is MainActivity
 
     override fun onCreate(savedInstanceState: android.os.Bundle?) {
         setTheme(activeTheme.styleRes)
