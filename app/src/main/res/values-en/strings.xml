@@ -227,6 +227,8 @@
     <string name="quran_search_hint">Type a word or part of a verse</string>
     <string name="search_no_results">Nothing found.</string>
     <string name="search_results">%1$s results</string>
+    <string name="tasbih_random">Random dhikr</string>
+    <string name="tasbih_chapters">Remembrances</string>
     <string name="tasbih_title">Tasbih counter</string>
     <string name="tasbih_session_position">Dhikr %1$s of %2$s</string>
     <string name="tasbih_session_repeat">Repeat: %1$s</string>

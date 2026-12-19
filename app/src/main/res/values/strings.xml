@@ -360,6 +360,8 @@
     <string name="quran_search_hint">اكتب كلمة أو جزء من آية</string>
     <string name="search_no_results">مفيش نتائج.</string>
     <string name="search_results">%1$s نتيجة</string>
+    <string name="tasbih_random">ذكر عشوائي</string>
+    <string name="tasbih_chapters">الأذكار</string>
     <string name="tasbih_title">المسبحة</string>
     <string name="tasbih_session_position">الذكر %1$s من %2$s</string>
     <string name="tasbih_session_repeat">التكرار: %1$s</string>
