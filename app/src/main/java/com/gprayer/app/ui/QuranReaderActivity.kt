@@ -99,6 +99,9 @@ class QuranReaderActivity : BaseActivity() {
         setContentView(R.layout.activity_quran_reader)
         palette = Palette.of(this)
         applyPaletteToStatusBar()
+        // SPEC: the printed page's layout is read here, before the first page is bound, so the
+        // reader never shows a flowing page and then swaps to the printed one.
+        com.gprayer.app.core.MushafLayout.prefetch(this)
 
         surah = intent.getIntExtra(EXTRA_SURAH, 1).coerceIn(1, QuranMeta.SURAH_COUNT)
         val startAyah = intent.getIntExtra(EXTRA_AYAH, 1).coerceIn(1, QuranMeta.ayahCounts[surah - 1])

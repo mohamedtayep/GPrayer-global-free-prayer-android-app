@@ -179,6 +179,11 @@ class WrittenPageView @JvmOverloads constructor(
     private var fittedSize = 0f
     /** The size the medallions were built for: a different one rebuilds the page's text. */
     private var medallionSize = -1f
+    /** The text width the page was stretched to, and the layout it was built from. */
+    private var builtWidth = -1
+    private var builtGeneration = Int.MIN_VALUE
+    /** One rebuild is queued at a time when the printed layout lands mid-draw. */
+    private var rebuildPosted = false
     /** The size on screen right now: the reader's setting, or the live value under two fingers. */
     private var viewScale = 1f
 
@@ -236,7 +241,7 @@ class WrittenPageView @JvmOverloads constructor(
             entries.clear()
         }
 
-        fun key(context: Context, page: Int, night: Boolean, sizeSp: Float): String = listOf(
+        fun key(context: Context, page: Int, night: Boolean, sizeSp: Float, width: Int): String = listOf(
             page,
             night,
             language,
@@ -246,16 +251,21 @@ class WrittenPageView @JvmOverloads constructor(
             Prefs.quranRiwaya,
             // The ayah's medallion is drawn at a diameter taken from the body's size, so a page
             // built at one size is not the same page at another.
-            (sizeSp * 10f).toInt()
+            (sizeSp * 10f).toInt(),
+            // The printed page's breaks come from the layout, and its lines are stretched to the
+            // width it has: a page built before the layout landed, or at another width, is not
+            // this page.
+            com.gprayer.app.core.MushafLayout.generation,
+            width
         ).joinToString("|")
 
         @Synchronized
-        fun get(context: Context, page: Int, night: Boolean, sizeSp: Float): android.text.SpannableStringBuilder? =
-            entries[key(context, page, night, sizeSp)]
+        fun get(context: Context, page: Int, night: Boolean, sizeSp: Float, width: Int): android.text.SpannableStringBuilder? =
+            entries[key(context, page, night, sizeSp, width)]
 
         @Synchronized
-        fun put(context: Context, page: Int, night: Boolean, sizeSp: Float, text: android.text.SpannableStringBuilder) {
-            entries[key(context, page, night, sizeSp)] = text
+        fun put(context: Context, page: Int, night: Boolean, sizeSp: Float, width: Int, text: android.text.SpannableStringBuilder) {
+            entries[key(context, page, night, sizeSp, width)] = text
             while (entries.size > MAX) {
                 val oldest = entries.keys.firstOrNull() ?: break
                 entries.remove(oldest)
@@ -280,10 +290,11 @@ class WrittenPageView @JvmOverloads constructor(
     private fun pageText(context: Context, page: Int): android.text.SpannableStringBuilder {
         PageTextCache.sync(com.gprayer.app.core.LocaleHelper.tag())
         val size = arabicBodySp()
-        val cached = PageTextCache.get(context, page, paletteNight, size)
+        val width = textBlockWidth()
+        val cached = PageTextCache.get(context, page, paletteNight, size, width)
         if (cached != null) return android.text.SpannableStringBuilder(cached)
         val built = build(context, page)
-        PageTextCache.put(context, page, paletteNight, size, android.text.SpannableStringBuilder(built))
+        PageTextCache.put(context, page, paletteNight, size, width, android.text.SpannableStringBuilder(built))
         return built
     }
 
@@ -292,6 +303,9 @@ class WrittenPageView @JvmOverloads constructor(
         if (isFreeSelecting) setFreeSelection(false)
         // The page reads the reader's size and font settings, so prefs must be up first.
         Prefs.init(context)
+        // SPEC: the printed page's own lines are read once, off this frame. Until they land the
+        // page flows, and it is built again the moment they do (see dispatchDraw).
+        com.gprayer.app.core.MushafLayout.prefetch(context)
         this.page = page
         paletteNight = palette.night
         ink = if (palette.night) 0xFFF1E6CE.toInt() else 0xFF2B2118.toInt()
@@ -352,6 +366,18 @@ class WrittenPageView @JvmOverloads constructor(
 
 
     override fun dispatchDraw(canvas: Canvas) {
+        // SPEC: the printed page's layout is read off this frame, so a page drawn before it landed
+        // is built again as soon as it does - once, and never inside the draw itself.
+        if (com.gprayer.app.core.MushafLayout.generation != builtGeneration && !rebuildPosted) {
+            rebuildPosted = true
+            post {
+                rebuildPosted = false
+                if (com.gprayer.app.core.MushafLayout.generation != builtGeneration) {
+                    builtGeneration = com.gprayer.app.core.MushafLayout.generation
+                    rebuild()
+                }
+            }
+        }
         if (gold != 0 && width > 0 && height > 0 && computeSheet()) {
             // SPEC: the sheet is the paper; round it is the reader's own background.
             fillPaint.color = paper
@@ -641,8 +667,14 @@ class WrittenPageView @JvmOverloads constructor(
         body.setTextSize(TypedValue.COMPLEX_UNIT_SP, size)
         body.setLineSpacing(leading, 1f)
         // The medallions are drawn by their spans, so a change of size has to rebuild the page.
-        if (kotlin.math.abs(size - medallionSize) > 0.05f) {
+        // The printed page's stretch is measured at the page's own width, and its breaks come from
+        // the layout, so a new width or an arriving layout rebuilds it too.
+        if (kotlin.math.abs(size - medallionSize) > 0.05f || width != builtWidth ||
+            com.gprayer.app.core.MushafLayout.generation != builtGeneration
+        ) {
             medallionSize = size
+            builtWidth = width
+            builtGeneration = com.gprayer.app.core.MushafLayout.generation
             rebuild()
         }
     }
@@ -1234,8 +1266,12 @@ class WrittenPageView @JvmOverloads constructor(
             .setIncludePad(true)
             .build()
 
-    /** The page as text: bands, basmalas and verses, exactly the verses the page holds. */
+    /**
+     * The page as text: the printed page's own lines when the layout is there, and the verses of
+     * the page in flow when it is not.
+     */
     internal fun build(context: Context, page: Int): SpannableStringBuilder {
+        buildPrinted(context, page)?.let { return it }
         val out = SpannableStringBuilder()
         val range = QuranPages.rangeOf(context, page) ?: return out
         val firstSurah = range.first.first
@@ -1256,22 +1292,8 @@ class WrittenPageView @JvmOverloads constructor(
                 band(out, context, s)
                 out.append("\n")
                 if (s != 9) {
-                    val start = out.length
-                    out.append(BASMALA)
-                    out.setSpan(ForegroundColorSpan(gold), start, out.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
-                    out.setSpan(RelativeSizeSpan(0.86f), start, out.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
-                    out.setSpan(
-                        AlignmentSpan.Standard(Layout.Alignment.ALIGN_CENTER),
-                        start, out.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE
-                    )
-                    // SPEC: in al-Fatiha the basmala is verse one. Drawing it here — styled like
-                    // every other surah's, and carrying the verse's own span — keeps the display
-                    // consistent, the numbering at 7 and the verse still tappable, with no copy
-                    // of it left in the text below.
-                    if (s == 1) {
-                        out.setSpan(VerseSpan(1, 1, ink, { s, a -> onAyahClick?.invoke(s, a) }), start, out.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
-                        if (from < 2) from = 2
-                    }
+                    appendBasmala(out, context, s)
+                    if (s == 1 && from < 2) from = 2
                     out.append("\n")
                 }
             }
@@ -1348,6 +1370,284 @@ class WrittenPageView @JvmOverloads constructor(
     }
 
     /**
+     * SPEC: the basmala as its own line of the page - gold, a little smaller than the body, and
+     * centred, the way the printed page sets it above the surah it opens.
+     */
+    private fun appendBasmala(out: SpannableStringBuilder, context: Context, surah: Int) {
+        if (surah == 9) return
+        val start = out.length
+        out.append(BASMALA)
+        out.setSpan(ForegroundColorSpan(gold), start, out.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+        out.setSpan(RelativeSizeSpan(0.86f), start, out.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+        out.setSpan(
+            AlignmentSpan.Standard(Layout.Alignment.ALIGN_CENTER),
+            start, out.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE
+        )
+        // SPEC: in al-Fatiha the basmala is verse one. Drawing it here — styled like every other
+        // surah's, and carrying the verse's own span — keeps the display consistent, the numbering
+        // at 7 and the verse still tappable, with no copy of it left in the text below.
+        if (surah == 1) {
+            out.setSpan(
+                VerseSpan(1, 1, ink, { s, a -> onAyahClick?.invoke(s, a) }),
+                start, out.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE
+            )
+        }
+    }
+
+    /**
+     * SPEC: the printed page - the layout's own lines in the layout's own order, broken where the
+     * printed page breaks them. A line never re-wraps: its words come from the layout file, and the
+     * only thing that grows to fill the sheet is the space between them. Null when this build has
+     * no layout, so the flowing page stands in until it arrives.
+     */
+    private fun buildPrinted(context: Context, page: Int): SpannableStringBuilder? {
+        val printed = com.gprayer.app.core.MushafLayout.await(context) ?: return null
+        if (!printed.has(page)) return null
+        val lines = printed.lineCount(page)
+        if (lines <= 0) return null
+        val verseCache = HashMap<Long, PrintedVerse>(8)
+        if (!fitsPrintedText(context, printed, page, lines, verseCache)) return null
+        val out = SpannableStringBuilder()
+        val scaled = resources.displayMetrics.scaledDensity
+        val size = arabicBodySp()
+        val paint = TextPaint(body.paint).apply { textSize = (size * scaled).coerceAtLeast(1f) }
+        val textWidth = textBlockWidth()
+        val space = if (textWidth > 0) paint.measureText(" ").coerceAtLeast(0.1f) else 0f
+        for (i in 0 until lines) {
+            when (printed.kind(page, i)) {
+                com.gprayer.app.core.MushafLayout.KIND_BAND -> {
+                    val s = printed.surahOfLine(page, i)
+                    if (s in 1..114) band(out, context, s)
+                }
+                com.gprayer.app.core.MushafLayout.KIND_BASMALA -> {
+                    val s = printed.surahOfLine(page, i)
+                    if (s in 1..114) appendBasmala(out, context, s)
+                }
+                else -> appendPrintedLine(
+                    context, printed, page, i, printed.isCentered(page, i),
+                    out, paint, space, textWidth, verseCache
+                )
+            }
+            // One line, one paragraph: the break stands where the printed page puts it.
+            if (i < lines - 1) out.append("\n")
+        }
+        return out
+    }
+
+    /**
+     * A page whose text and whose layout disagree on a word count is not built from the layout:
+     * the flowing page stands in rather than a page that has lost a word.
+     */
+    private fun fitsPrintedText(
+        context: Context,
+        printed: com.gprayer.app.core.MushafLayout,
+        page: Int,
+        lines: Int,
+        cache: HashMap<Long, PrintedVerse>
+    ): Boolean {
+        for (i in 0 until lines) {
+            if (printed.kind(page, i) != com.gprayer.app.core.MushafLayout.KIND_TEXT) continue
+            val count = printed.wordCount(page, i)
+            for (k in 0 until count) {
+                val word = printed.word(page, i, k)
+                val verse = printedVerse(
+                    context,
+                    cache,
+                    com.gprayer.app.core.MushafLayout.surahOf(word),
+                    com.gprayer.app.core.MushafLayout.ayahOf(word)
+                ) ?: return false
+                val index = com.gprayer.app.core.MushafLayout.indexOf(word)
+                if (index < 1 || index > verse.words.size) return false
+            }
+        }
+        return true
+    }
+
+    /** One verse's text, its words, and where each word starts in it: split once per page. */
+    private class PrintedVerse(val text: String, val words: List<String>, val offsets: IntArray)
+
+    private fun printedVerse(
+        context: Context,
+        cache: HashMap<Long, PrintedVerse>,
+        surah: Int,
+        ayah: Int
+    ): PrintedVerse? {
+        val key = (surah.toLong() shl 32) or (ayah.toLong() and 0xffffffffL)
+        cache[key]?.let { return it }
+        val verses = try {
+            QuranDisplay.surah(context, surah)
+        } catch (e: Exception) {
+            return null
+        }
+        if (ayah < 1 || ayah > verses.size) return null
+        val text = QuranDisplay.stripBasmala(context, surah, ayah, verses[ayah - 1])
+        val words = ArrayList<String>(16)
+        val offsets = ArrayList<Int>(16)
+        var i = 0
+        while (i < text.length) {
+            while (i < text.length && text[i].isWhitespace()) i++
+            val start = i
+            while (i < text.length && !text[i].isWhitespace()) i++
+            if (i > start) {
+                words.add(text.substring(start, i))
+                offsets.add(start)
+            }
+        }
+        if (words.isEmpty()) return null
+        val verse = PrintedVerse(text, words, offsets.toIntArray())
+        cache[key] = verse
+        return verse
+    }
+
+    /** One line of the printed page: its words, its marks, and the space between them. */
+    private fun appendPrintedLine(
+        context: Context,
+        printed: com.gprayer.app.core.MushafLayout,
+        page: Int,
+        line: Int,
+        centered: Boolean,
+        out: SpannableStringBuilder,
+        paint: TextPaint,
+        space: Float,
+        textWidth: Int,
+        cache: HashMap<Long, PrintedVerse>
+    ) {
+        val count = printed.wordCount(page, line)
+        if (count <= 0) return
+        val scaled = resources.displayMetrics.scaledDensity
+        val size = arabicBodySp()
+        val lineStart = out.length
+        var gaps = 0
+        var verseSurah = -1
+        var verseAyah = -1
+        var verseStart = -1
+        val ranges = ArrayList<IntArray>(3)
+        for (k in 0 until count) {
+            val word = printed.word(page, line, k)
+            val s = com.gprayer.app.core.MushafLayout.surahOf(word)
+            val a = com.gprayer.app.core.MushafLayout.ayahOf(word)
+            val index = com.gprayer.app.core.MushafLayout.indexOf(word)
+            val verse = printedVerse(context, cache, s, a) ?: continue
+            if (index < 1 || index > verse.words.size) continue
+            if (s != verseSurah || a != verseAyah) {
+                if (verseStart >= 0) ranges.add(intArrayOf(verseSurah, verseAyah, verseStart, out.length))
+                verseSurah = s
+                verseAyah = a
+                if (out.length > lineStart) {
+                    out.append(' ')
+                    gaps++
+                }
+                verseStart = out.length
+            } else {
+                out.append(' ')
+                gaps++
+            }
+            val text = verse.words[index - 1]
+            val pageStart = out.length
+            out.append(text)
+            if (Prefs.tajweed) {
+                val from = verse.offsets[index - 1]
+                colorTajweedPart(context, out, s, a, verse.text, from, from + text.length, pageStart)
+            }
+            if (com.gprayer.app.core.MushafLayout.endsAyah(word)) {
+                // The mark belongs to the verse's last word: the word joiner keeps a line from
+                // ever starting with it.
+                out.append("\u2060")
+                val markStart = out.length
+                out.append(Digits.of(a))
+                out.setSpan(
+                    MedallionSpan(
+                        resources.displayMetrics.density,
+                        gold,
+                        ink,
+                        MEDALLION_OF_EM * size * scaled,
+                        Digits.of(a)
+                    ),
+                    markStart, out.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE
+                )
+                if (TafsirPack.hasAsbab(context, s, a)) {
+                    val diamondStart = out.length
+                    out.append("\u2009")
+                    out.setSpan(
+                        DiamondSpan(resources.displayMetrics.density, gold),
+                        diamondStart, out.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE
+                    )
+                }
+            }
+        }
+        if (verseStart >= 0) ranges.add(intArrayOf(verseSurah, verseAyah, verseStart, out.length))
+        for (r in ranges) {
+            out.setSpan(
+                VerseSpan(r[0], r[1], ink, { vs, va -> onAyahClick?.invoke(vs, va) }),
+                r[2], r[3], Spanned.SPAN_EXCLUSIVE_EXCLUSIVE
+            )
+        }
+        if (centered) {
+            // SPEC: a line the printed page centres - the Fatiha's short verses, a surah's last
+            // line - is centred as it stands and is never stretched.
+            out.setSpan(
+                AlignmentSpan.Standard(Layout.Alignment.ALIGN_CENTER),
+                lineStart, out.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE
+            )
+            return
+        }
+        stretchLine(out, lineStart, out.length, gaps, paint, space, textWidth)
+    }
+
+    /**
+     * SPEC: the printed line fills the sheet's width, and only the space between its words grows.
+     * The words keep their own size and their own places in the line, so the break stands where the
+     * layout file put it. A line the print left short - the last line of a surah - is left short.
+     */
+    private fun stretchLine(
+        out: SpannableStringBuilder,
+        start: Int,
+        end: Int,
+        gaps: Int,
+        paint: TextPaint,
+        space: Float,
+        textWidth: Int
+    ) {
+        if (gaps <= 0 || textWidth <= 0 || space <= 0f || end <= start) return
+        val natural = measuredWidth(out, start, end, paint)
+        if (natural <= 0f || natural > textWidth) return
+        // A short line is the print's own short line; stretching it would be a gap, not a line.
+        if (natural < textWidth * 0.45f) return
+        val scale = ((textWidth - natural) / gaps + space) / space
+        if (scale <= 1.02f) return
+        val capped = scale.coerceAtMost(9f)
+        for (k in start until end) {
+            if (out[k] == ' ') {
+                out.setSpan(
+                    android.text.style.ScaleXSpan(capped),
+                    k, k + 1, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE
+                )
+            }
+        }
+    }
+
+    /** The width one line of the page takes when nothing is stretched. */
+    private fun measuredWidth(text: CharSequence, start: Int, end: Int, paint: TextPaint): Float {
+        if (end <= start) return 0f
+        return try {
+            val layout = StaticLayout.Builder.obtain(text, start, end, paint, 1000000)
+                .setIncludePad(false)
+                .build()
+            layout.getLineWidth(0)
+        } catch (e: Exception) {
+            0f
+        }
+    }
+
+    /** The width the page's text block has right now, in px; 0 before the first measure. */
+    private fun textBlockWidth(): Int {
+        val fromView = pageScroll.width - body.paddingLeft - body.paddingRight
+        if (fromView > 0) return fromView
+        if (sheet.width() > 0f) return (sheet.width() * TEXT_WIDTH_OF_SHEET).toInt()
+        return 0
+    }
+
+    /**
      * Colours the annotated ranges of one verse. Positions in the pack are code points and
      * its `end` is exclusive; they are mapped onto the very string that was appended, so a
      * span can never shift the text.
@@ -1359,6 +1659,21 @@ class WrittenPageView @JvmOverloads constructor(
         ayah: Int,
         text: String,
         verseStart: Int
+    ) = colorTajweedPart(context, out, surah, ayah, text, 0, text.length, verseStart)
+
+    /**
+     * Colours the annotated ranges of one verse, clipped to the part of it that stands on this
+     * line: a printed line can hold the middle of a verse, and the colours follow its words.
+     */
+    private fun colorTajweedPart(
+        context: Context,
+        out: SpannableStringBuilder,
+        surah: Int,
+        ayah: Int,
+        text: String,
+        partStart: Int,
+        partEnd: Int,
+        pageStart: Int
     ) {
         val pack = com.gprayer.app.core.TajweedPack.forContext(context) ?: return
         val spans = try {
@@ -1384,10 +1699,13 @@ class WrittenPageView @JvmOverloads constructor(
             val from = if (span.focusEnd > span.focusStart) span.focusStart else span.start
             val to = if (span.focusEnd > span.focusStart) span.focusEnd else span.end
             if (from < 0 || to > points || to <= from) continue
+            val a = charOf[from].coerceAtLeast(partStart)
+            val b = charOf[to].coerceAtMost(partEnd)
+            if (b <= a) continue
             out.setSpan(
                 TajweedSpan(span.ruleId, color),
-                verseStart + charOf[from],
-                verseStart + charOf[to],
+                pageStart + (a - partStart),
+                pageStart + (b - partStart),
                 Spanned.SPAN_EXCLUSIVE_EXCLUSIVE
             )
         }
