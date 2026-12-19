@@ -79,13 +79,15 @@ class LibraryActivity : BaseActivity() {
     private fun cardRow(vararg cards: Triple<Int, Int, () -> Unit>) {
         val row = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
-            setPadding(dp(12f), 0, dp(12f), dp(8f))
+            setPadding(dp(12f), 0, dp(12f), dp(5f))
         }
-        val gap = dp(8f).toInt()
+        val gap = dp(6f).toInt()
         val screen = resources.displayMetrics.widthPixels
         // Three equal squares in a row: the side is measured from the screen minus the row's own
         // padding and the two gaps, so the columns come out identical and nothing is cut at the edge.
-        val side = ((screen - dp(24f) - gap * 2) / 3f).toInt()
+        // SPEC: the user's decision (19 Dec) - the whole library on one screen, so the cards are
+        // smaller than the screen would allow: the width gives the ceiling, this cap the size.
+        val side = minOf(((screen - dp(24f) - gap * 2) / 3f).toInt(), dp(66f).toInt())
         for ((index, card) in cards.withIndex()) {
             val view = LinearLayout(this).apply {
                 orientation = LinearLayout.VERTICAL
@@ -103,17 +105,17 @@ class LibraryActivity : BaseActivity() {
                 setImageResource(card.first)
                 setColorFilter(palette.gold)
             }
-            view.addView(icon, LinearLayout.LayoutParams(dp(22f).toInt(), dp(22f).toInt()))
+            view.addView(icon, LinearLayout.LayoutParams(dp(17f).toInt(), dp(17f).toInt()))
             val label = TextView(this).apply {
                 text = getString(card.second)
-                textSize = 11.5f
+                textSize = 9.5f
                 gravity = Gravity.CENTER
                 setTextColor(palette.text)
                 // A long name wraps to two lines inside the card instead of being cut at its edge.
                 maxLines = 2
                 ellipsize = android.text.TextUtils.TruncateAt.END
                 includeFontPadding = false
-                setPadding(dp(6f).toInt(), dp(6f).toInt(), dp(6f).toInt(), dp(6f).toInt())
+                setPadding(dp(3f).toInt(), dp(3f).toInt(), dp(3f).toInt(), dp(3f).toInt())
                 Fonts.body(this, this@LibraryActivity, isBold = true)
             }
             view.addView(label)
