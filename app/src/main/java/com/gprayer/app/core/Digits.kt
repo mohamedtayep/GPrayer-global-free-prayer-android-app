@@ -24,6 +24,18 @@ object Digits {
     fun of(number: Int): String = of(number.toString())
 
     /**
+     * A tag for a view whose text is an identifier - a file name, a link, an address. Those are
+     * not numbers: `adhan_makkah.mp3` must read the way it does on the device, so [applyTo]
+     * leaves a tagged view alone. A number the app formats still goes through [of].
+     */
+    private val IDENTIFIER = Any()
+
+    /** Marks a view's text as an identifier, so [applyTo] never converts its digits. */
+    fun keepAsIs(view: android.view.View) {
+        view.tag = IDENTIFIER
+    }
+
+    /**
      * Converts every text under [root] that still shows a Latin digit, so a number that came
      * from the platform or a formatter cannot sit next to one that came from [of].
      * An EditText is left alone: the user is typing there, and moving the cursor is not ours.
@@ -38,6 +50,8 @@ object Digits {
                 for (i in 0 until view.childCount) pending.addLast(view.getChildAt(i))
             }
             if (view is android.widget.TextView && view !is android.widget.EditText) {
+                // A file name, a link or an address is an identifier: it keeps its own digits.
+                if (view.tag === IDENTIFIER) continue
                 val text = view.text ?: continue
                 var latin = false
                 for (c in text) if (c in '0'..'9') { latin = true; break }

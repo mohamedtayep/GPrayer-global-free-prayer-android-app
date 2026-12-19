@@ -58,9 +58,9 @@ class AyahTimingsTest {
     }
 
     @Test
-    fun theManifestCarriesSixteenRecitersAndTheirGaps() {
+    fun theManifestCarriesTwentyThreeRecitersAndTheirGaps() {
         val reciters = QuranAudio.reciters(context)
-        assertEquals(16, reciters.size)
+        assertEquals(23, reciters.size)
         assertTrue(reciters.all { it.base.startsWith("https://") })
         // Al-Hudhaify is missing four surahs, and they are reported as unavailable.
         assertFalse(QuranAudio.isAvailable(context, "ahmad-hudhaifi", 33))

@@ -291,16 +291,21 @@ internal class ReaderSheet(
             activity.rebuildSheet()
         })
         column.addView(section(activity.getString(R.string.sheet_tajweed_rules)))
-        // tokens.json → reader.tajweed.rules; the six rules the pack carries.
+        // SPEC: tokens.json → reader.tajweed.rules; the six rules the pack carries. The dot is
+        // the colour the page is actually drawn with - TajweedColors holds the dark values and
+        // the light ones checked against the day paper, so the legend cannot drift from the page.
         val rules = listOf(
-            R.string.tajweed_madd to 0xFFE3A857.toInt(),
-            R.string.tajweed_ghunna to 0xFF6FBF8B.toInt(),
-            R.string.tajweed_qalqala to 0xFF62A8DB.toInt(),
-            R.string.tajweed_ikhfa to 0xFFB48BD6.toInt(),
-            R.string.tajweed_idgham to 0xFFD98A6A.toInt(),
-            R.string.tajweed_iqlab to 0xFFE2738C.toInt()
+            R.string.tajweed_madd to com.gprayer.app.core.TajweedColors.MADD,
+            R.string.tajweed_ghunna to com.gprayer.app.core.TajweedColors.GHUNNAH,
+            R.string.tajweed_qalqala to com.gprayer.app.core.TajweedColors.QALQALAH,
+            R.string.tajweed_ikhfa to com.gprayer.app.core.TajweedColors.IKHFA,
+            R.string.tajweed_idgham to com.gprayer.app.core.TajweedColors.IDGHAM,
+            R.string.tajweed_iqlab to com.gprayer.app.core.TajweedColors.IQLAB
         )
-        for ((name, color) in rules) column.addView(legendRow(activity.getString(name), color))
+        for ((name, category) in rules) {
+            val color = com.gprayer.app.core.TajweedColors.colorFor(category, palette.night) ?: palette.text
+            column.addView(legendRow(activity.getString(name), color))
+        }
         column.addView(note(activity.getString(R.string.sheet_tajweed_note)))
         return column
     }

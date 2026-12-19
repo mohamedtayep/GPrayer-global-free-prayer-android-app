@@ -52,56 +52,108 @@ class Fixes1024Test {
         views(root).filterIsInstance<TextView>().map { it.text?.toString().orEmpty() }
 
     @Test
-    fun theBooksAreSmallSquaresInAGrid() {
+    fun theBooksAreRowsOnTheBooksPage() {
         val context = ApplicationProvider.getApplicationContext<Context>()
         Prefs.init(context)
         val controller = Robolectric.buildActivity(LibraryActivity::class.java).setup()
         shadowOf(Looper.getMainLooper()).idle()
         val activity = controller.get()
-        shot(activity.window.decorView, "library-grid")
+        val root: View = activity.window.decorView
+        shot(root, "library-home")
+
+        // HOME is the grid of square cards; the hadith card is the door to the books.
+        val hadithCard = views(root).filterIsInstance<TextView>()
+            .firstOrNull { it.text?.toString() == context.getString(R.string.lib_row_hadith) }
+        assertTrue("the hadith card is not on the library home: " + texts(root), hadithCard != null)
+        var card: View? = hadithCard!!.parent as? View
+        while (card != null && !card.isClickable) card = card.parent as? View
+        assertTrue("the hadith card does not open anything", card != null)
+        card!!.performClick()
+        shadowOf(Looper.getMainLooper()).idle()
+        shot(root, "library-books")
 
         val names = listOf("صحيح البخاري", "صحيح مسلم", "سنن أبي داود", "سنن الترمذي", "سنن النسائي", "سنن ابن ماجه")
-        val found = views(activity.window.decorView).filterIsInstance<TextView>()
-            .filter { it.text?.toString() in names }
-        assertTrue("the books are not on the screen: " + texts(activity.window.decorView), found.size >= 5)
-        // A square in a three-column grid: about a third of the width, and as tall as wide.
-        for (card in found) {
-            assertTrue("a book is still a wide strip: ${card.width}px", card.width <= activity.window.decorView.width / 3)
-            val square = card.parent as View
-            assertEquals("the book is not a square", square.width, square.height)
+        val books = views(root).filterIsInstance<TextView>().filter { it.text?.toString() in names }
+        assertEquals("the books are not on the books page: " + texts(root), names.size, books.size)
+
+        val screen = (root as ViewGroup).width
+        val density = context.resources.displayMetrics.density
+        for (book in books) {
+            val row = book.parent as View
+            // A row, not a card: a full-width strip, tall enough to tap, wider than it is tall.
+            assertTrue("${book.text} is not full width: ${row.width}px of $screen", row.width >= screen * 0.8f)
+            assertTrue("${book.text} is still a square card: ${row.width}x${row.height}", row.width > row.height)
+            assertTrue(
+                "${book.text}'s row is under 56dp tall: ${row.height}px",
+                row.height >= (56 * density).toInt()
+            )
+            assertTrue("${book.text}'s row is not tappable", row.isClickable)
+            // The name and its count share the one row.
+            val group = row as ViewGroup
+            assertEquals("${book.text}'s row does not carry a name and a count", 2, group.childCount)
+            assertTrue("the count of ${book.text} is not text", group.getChildAt(1) is TextView)
         }
+        // Every book row is the same width: the list is one column, not a ragged grid.
+        val widths = books.map { (it.parent as View).width }.toSet()
+        assertEquals("the book rows are not one column: $widths", 1, widths.size)
     }
 
     @Test
-    fun everySectionIsTheSameGrid() {
+    fun everyListPageUsesTheSameRowStructure() {
         val context = ApplicationProvider.getApplicationContext<Context>()
         Prefs.init(context)
         val controller = Robolectric.buildActivity(LibraryActivity::class.java).setup()
         shadowOf(Looper.getMainLooper()).idle()
         val activity = controller.get()
-        val root = activity.window.decorView
-        shot(root, "library-grid-top")
+        val root: View = activity.window.decorView
 
-        fun squares(expected: List<String>): Int {
-            var found = 0
-            for (label in views(root).filterIsInstance<TextView>()) {
-                if (label.text?.toString() !in expected) continue
-                found++
-                assertTrue("${label.text} is still a wide strip", label.width <= root.width / 3)
-                val square = label.parent as View
-                assertEquals("${label.text} is not a square", square.width, square.height)
-            }
-            return found
+        fun openTheBooks() {
+            val hadithCard = views(root).filterIsInstance<TextView>()
+                .firstOrNull { it.text?.toString() == context.getString(R.string.lib_row_hadith) }
+            var card: View? = hadithCard?.parent as? View
+            while (card != null && !card.isClickable) card = card.parent as? View
+            card?.performClick()
+            shadowOf(Looper.getMainLooper()).idle()
         }
 
-        // Adhkar: the two cards on the first screen.
-        assertEquals("the adhkar section is not a grid: " + texts(root),
-            2, squares(listOf("صباح ومساء", "حصن المسلم")))
+        // A row: a tappable horizontal strip whose first child is the 16sp name.
+        fun rowsOn(): List<View> = views(root).filter { v ->
+            v is android.widget.LinearLayout &&
+                v.orientation == android.widget.LinearLayout.HORIZONTAL &&
+                v.isClickable && v.childCount >= 1 &&
+                (v.getChildAt(0) as? TextView)?.textSize == 16f
+        }
 
-        // A tall render of the same screen, so the sunnah and tools sections are in evidence.
-        shot(root, "library-grid-bottom", 3600)
-        assertTrue("the sunnah and tools sections are not a grid: " + texts(root),
-            squares(listOf("النوافل", "المسبحة", "القبلة", "الزكاة", "القرآن")) >= 4)
+        openTheBooks()
+        shot(root, "library-books-rows")
+        val books = rowsOn()
+        assertTrue("no rows on the books page: " + texts(root), books.size >= 7)
+        // Search, the six books and the sunnah section are all the same row.
+        val heights = books.map { it.minimumHeight }.toSet()
+        val lefts = books.map { it.paddingLeft }.toSet()
+        val firstText = books.map { (it.getChildAt(0) as TextView).textSize }.toSet()
+        assertEquals("the books page rows differ in height: $heights", 1, heights.size)
+        assertEquals("the books page rows differ in padding: $lefts", 1, lefts.size)
+        assertEquals("the books page rows differ in title size: $firstText", 1, firstText.size)
+
+        // A chapter page uses the same row, so every list in the library reads the same.
+        val bukhari = books.first { (it.getChildAt(0) as TextView).text?.toString() == "صحيح البخاري" }
+        bukhari.performClick()
+        shadowOf(Looper.getMainLooper()).idle()
+        shot(root, "library-chapters-rows")
+        val chapters = rowsOn()
+        assertTrue("no rows on the chapters page: " + texts(root), chapters.size >= 5)
+        assertEquals("the chapters page rows differ in height", heights, chapters.map { it.minimumHeight }.toSet())
+        assertEquals("the chapters page rows differ in padding", lefts, chapters.map { it.paddingLeft }.toSet())
+        assertEquals(
+            "the chapters page rows differ in title size",
+            firstText, chapters.map { (it.getChildAt(0) as TextView).textSize }.toSet()
+        )
+        val screen = (root as ViewGroup).width
+        for (row in chapters) {
+            assertTrue("a chapter row is not full width: ${row.width}px of $screen", row.width >= screen * 0.8f)
+            assertTrue("a chapter row is not tappable", row.isClickable)
+        }
     }
 
     @Test

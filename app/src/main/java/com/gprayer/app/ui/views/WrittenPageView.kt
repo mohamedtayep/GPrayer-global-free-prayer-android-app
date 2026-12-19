@@ -68,7 +68,7 @@ class WrittenPageView @JvmOverloads constructor(
      * (copy, copy the translation, copy both, share). A long press that lands between verses
      * still shares the page.
      */
-    var onAyahLongPress: ((surah: Int, ayah: Int) -> Unit)? = null
+    var onAyahLongPress: ((surah: Int, ayah: Int, ruleId: String?) -> Unit)? = null
 
     /** SPEC: pinch-to-zoom - the reader holds the page turn while the fingers are down. */
     var onZoomStart: (() -> Unit)? = null
@@ -95,7 +95,8 @@ class WrittenPageView @JvmOverloads constructor(
         hyphenationFrequency = Layout.HYPHENATION_FREQUENCY_NONE
         letterSpacing = 0f
         if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.O) {
-            justificationMode = Layout.JUSTIFICATION_MODE_NONE
+            // SPEC: the approved page is one continuous column, justified from edge to edge.
+            justificationMode = Layout.JUSTIFICATION_MODE_INTER_WORD
         }
     }
 
@@ -105,6 +106,44 @@ class WrittenPageView @JvmOverloads constructor(
         layoutParams = LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT)
         isFillViewport = false
     }
+
+    /**
+     * SPEC: the approved page's top band - the surah's name in the middle and the juz's name at
+     * the page's own start, in the frame's gold, with the band's rule under them. It is a view of
+     * its own and not a line of the text: it belongs to the page, so it is drawn on every page,
+     * whether a surah starts there or not.
+     */
+    private class PageBand(context: Context) : View(context) {
+
+        var surah: String = ""
+        var juz: String = ""
+        var gold: Int = 0
+        var textSizePx: Float = 0f
+
+        private val paint = Paint(Paint.ANTI_ALIAS_FLAG)
+        private val rule = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE }
+
+        override fun onDraw(canvas: Canvas) {
+            val w = width.toFloat()
+            val h = height.toFloat()
+            if (w <= 0f || h <= 0f) return
+            paint.color = gold
+            paint.textAlign = Paint.Align.CENTER
+            paint.typeface = Fonts.bold(context)
+            paint.textSize = textSizePx
+            val baseline = h * 0.62f
+            if (surah.isNotEmpty()) canvas.drawText(surah, w / 2f, baseline, paint)
+            paint.typeface = Fonts.regular(context)
+            paint.textSize = textSizePx * 0.72f
+            paint.textAlign = Paint.Align.RIGHT
+            if (juz.isNotEmpty()) canvas.drawText(juz, w - textSizePx * 0.6f, baseline, paint)
+            rule.color = gold
+            rule.strokeWidth = (h * 0.05f).coerceAtLeast(1f)
+            canvas.drawLine(h * 0.25f, h - rule.strokeWidth, w - h * 0.25f, h - rule.strokeWidth, rule)
+        }
+    }
+
+    private val band = PageBand(context)
 
     private val number = TextView(context).apply {
         layoutParams = LayoutParams(
@@ -138,6 +177,8 @@ class WrittenPageView @JvmOverloads constructor(
     private var lastFitHeight = 0
     /** The size the page's fit last settled on, so a pinch re-applies it without a new search. */
     private var fittedSize = 0f
+    /** The size the medallions were built for: a different one rebuilds the page's text. */
+    private var medallionSize = -1f
     /** The size on screen right now: the reader's setting, or the live value under two fingers. */
     private var viewScale = 1f
 
@@ -165,6 +206,7 @@ class WrittenPageView @JvmOverloads constructor(
         addView(pageScroll)
         scroll.addView(column)
         addView(scroll)
+        addView(band)
         addView(number)
     }
 
@@ -194,23 +236,26 @@ class WrittenPageView @JvmOverloads constructor(
             entries.clear()
         }
 
-        fun key(context: Context, page: Int, night: Boolean): String = listOf(
+        fun key(context: Context, page: Int, night: Boolean, sizeSp: Float): String = listOf(
             page,
             night,
             language,
             Prefs.tajweed,
             Prefs.quranFontFamily,
             Prefs.quranTextScale,
-            Prefs.quranRiwaya
+            Prefs.quranRiwaya,
+            // The ayah's medallion is drawn at a diameter taken from the body's size, so a page
+            // built at one size is not the same page at another.
+            (sizeSp * 10f).toInt()
         ).joinToString("|")
 
         @Synchronized
-        fun get(context: Context, page: Int, night: Boolean): android.text.SpannableStringBuilder? =
-            entries[key(context, page, night)]
+        fun get(context: Context, page: Int, night: Boolean, sizeSp: Float): android.text.SpannableStringBuilder? =
+            entries[key(context, page, night, sizeSp)]
 
         @Synchronized
-        fun put(context: Context, page: Int, night: Boolean, text: android.text.SpannableStringBuilder) {
-            entries[key(context, page, night)] = text
+        fun put(context: Context, page: Int, night: Boolean, sizeSp: Float, text: android.text.SpannableStringBuilder) {
+            entries[key(context, page, night, sizeSp)] = text
             while (entries.size > MAX) {
                 val oldest = entries.keys.firstOrNull() ?: break
                 entries.remove(oldest)
@@ -222,12 +267,23 @@ class WrittenPageView @JvmOverloads constructor(
     }
 
     /** A fresh, editable copy: spans are per view, the built text is shared. */
+    /** The page's own text, built again at the size its medallions are drawn for. */
+    private fun rebuild() {
+        val built = pageText(context, page)
+        content = built
+        body.setText(built, TextView.BufferType.SPANNABLE)
+    }
+
+    /** The size the page's own body is set at right now, for the medallions it draws. */
+    private fun arabicBodySp(): Float = body.textSize / resources.displayMetrics.scaledDensity
+
     private fun pageText(context: Context, page: Int): android.text.SpannableStringBuilder {
         PageTextCache.sync(com.gprayer.app.core.LocaleHelper.tag())
-        val cached = PageTextCache.get(context, page, paletteNight)
+        val size = arabicBodySp()
+        val cached = PageTextCache.get(context, page, paletteNight, size)
         if (cached != null) return android.text.SpannableStringBuilder(cached)
         val built = build(context, page)
-        PageTextCache.put(context, page, paletteNight, android.text.SpannableStringBuilder(built))
+        PageTextCache.put(context, page, paletteNight, size, android.text.SpannableStringBuilder(built))
         return built
     }
 
@@ -251,6 +307,15 @@ class WrittenPageView @JvmOverloads constructor(
         // SPEC: edge to edge - the frame and the text both start below the system's status bar,
         // so no line of the page is ever drawn under it.
         applyPagePadding()
+        // SPEC: the approved page - the band at its head carries the surah and the juz, every page.
+        band.gold = gold
+        band.textSizePx = 13f * resources.displayMetrics.scaledDensity
+        band.surah = context.getString(R.string.surah_band, QuranMeta.name(QuranPages.surahOfPage(context, page)))
+        band.juz = context.getString(
+            R.string.juz_label,
+            Digits.of(QuranPages.juzOfPage(context, page))
+        )
+        band.invalidate()
         number.setTextColor(ink)
         number.typeface = Fonts.bold(context)
         number.textSize = 11f
@@ -287,7 +352,10 @@ class WrittenPageView @JvmOverloads constructor(
 
 
     override fun dispatchDraw(canvas: Canvas) {
-        if (gold != 0 && width > 0 && height > 0) {
+        if (gold != 0 && width > 0 && height > 0 && computeSheet()) {
+            // SPEC: the sheet is the paper; round it is the reader's own background.
+            fillPaint.color = paper
+            canvas.drawRoundRect(sheet, dp(6f).toFloat(), dp(6f).toFloat(), fillPaint)
             drawFrame(canvas)
             drawCorners(canvas)
             drawNumberTab(canvas)
@@ -295,11 +363,37 @@ class WrittenPageView @JvmOverloads constructor(
         super.dispatchDraw(canvas)
     }
 
-    /** The frame's rule stands this far in from the page's sides and foot. */
+    /**
+     * SPEC: the approved page is a sheet of paper with the printed page's own proportions - not a
+     * screen of text. Its height follows from its width (Madinah 14.5 x 20.5cm), it is centred in
+     * what the reader's row leaves, and the space round it is background, not paper.
+     */
+    private val sheet = RectF()
+
+    private fun computeSheet(): Boolean {
+        val w = width
+        val h = height
+        if (w <= 0 || h <= 0) return false
+        val top = statusInset() + dp(52f).toFloat()
+        val available = h - top - dp(10f)
+        if (available <= dp(80f)) return false
+        var sheetWidth = minOf(w - 2 * dp(8f), dp(MAX_SHEET_WIDTH_DP))
+        var sheetHeight = sheetWidth * SHEET_RATIO
+        if (sheetHeight > available) {
+            sheetHeight = available
+            sheetWidth = sheetHeight / SHEET_RATIO
+        }
+        val left = (w - sheetWidth) / 2f
+        val sheetTop = top + (available - sheetHeight) / 2f
+        sheet.set(left, sheetTop, left + sheetWidth, sheetTop + sheetHeight)
+        return true
+    }
+
+    /** The frame's rule stands this far in from the sheet's sides and foot. */
     private fun frameInset(): Float = dp(7f).toFloat()
 
-    /** The head rule stands under the system's bar, so the bar never cuts it. */
-    private fun frameTop(): Float = statusInset() + frameInset()
+    /** The head rule stands inside the sheet's head, so the reader's row never cuts it. */
+    private fun frameTop(): Float = sheet.top + frameInset()
 
     /**
      * SPEC: the printed sheet's frame - a rule at the edge and a quieter one inside it, so the
@@ -309,17 +403,17 @@ class WrittenPageView @JvmOverloads constructor(
     private fun drawFrame(canvas: Canvas) {
         val o = frameInset()
         val top = frameTop()
-        val bottom = height - o
+        val bottom = sheet.bottom - o
         if (bottom - top < dp(40f)) return
         val r = dp(12f).toFloat()
         framePaint.color = (gold and 0x00FFFFFF) or 0x59000000
         framePaint.strokeWidth = dp(2.4f).toFloat().coerceAtLeast(2f)
-        ruleRect.set(o, top, width - o, bottom)
+        ruleRect.set(sheet.left + o, top, sheet.right - o, bottom)
         canvas.drawRoundRect(ruleRect, r, r, framePaint)
         val i = dp(3.5f).toFloat()
         framePaint.color = (gold and 0x00FFFFFF) or 0x2E000000
         framePaint.strokeWidth = dp(1.2f).toFloat().coerceAtLeast(1f)
-        ruleRect.set(o + i, top + i, width - o - i, bottom - i)
+        ruleRect.set(sheet.left + o + i, top + i, sheet.right - o - i, bottom - i)
         canvas.drawRoundRect(ruleRect, (r - dp(3f)).coerceAtLeast(1f), (r - dp(3f)).coerceAtLeast(1f), framePaint)
     }
 
@@ -331,8 +425,11 @@ class WrittenPageView @JvmOverloads constructor(
         val size = dp(44f)
         val o = frameInset().toInt()
         val top = frameTop().toInt()
-        val xs = intArrayOf(o, width - o, width - o, o)
-        val ys = intArrayOf(top, top, height - o, height - o)
+        val left = sheet.left.toInt()
+        val right = sheet.right.toInt()
+        val foot = sheet.bottom.toInt()
+        val xs = intArrayOf(left + o, right - o, right - o, left + o)
+        val ys = intArrayOf(top, top, foot - o, foot - o)
         for (k in 0 until 4) {
             canvas.save()
             canvas.rotate(k * 90f, xs[k].toFloat(), ys[k].toFloat())
@@ -345,8 +442,8 @@ class WrittenPageView @JvmOverloads constructor(
     /** The page's number, set into a capsule that sits on the frame's foot rule. */
     private fun drawNumberTab(canvas: Canvas) {
         if (numberLabel.isEmpty()) return
-        val cx = width / 2f
-        val cy = height - dp(10f).toFloat()
+        val cx = sheet.centerX()
+        val cy = sheet.bottom - dp(10f).toFloat()
         val textWidth = number.paint.measureText(numberLabel)
         val half = kotlin.math.max(dp(22f).toFloat(), textWidth / 2f + dp(9f).toFloat())
         val h = dp(10f).toFloat()
@@ -429,24 +526,58 @@ class WrittenPageView @JvmOverloads constructor(
      * plus 12dp, so the first line never runs under the buttons. Every dp taken back here is a dp
      * the page's own fit turns into a larger line.
      */
-    private fun pageSide(): Int = dp(20f)
+    private fun pageSide(): Int =
+        if (sheet.width() <= 0f) dp(20f)
+        else (sheet.width() * (1f - TEXT_WIDTH_OF_SHEET) / 2f).toInt()
 
-    private fun pageTop(): Int = statusInset() + dp(72f)
+    /** The head of the sheet: the band stands in it, and no verse does. */
+    private fun headHeight(): Int =
+        if (sheet.height() <= 0f) dp(52f) else (sheet.height() * HEAD_OF_SHEET).toInt()
 
-    private fun pageBottom(): Int = dp(86f)
+    /** The foot of the sheet: the page's number in its capsule, and nothing else. */
+    private fun footHeight(): Int =
+        if (sheet.height() <= 0f) dp(40f) else (sheet.height() * FOOT_OF_SHEET).toInt()
 
-    /** The widest the verse column may run: on a tablet the printed page keeps its own width. */
-    private fun columnCap(): Int = dp(440f)
+    /** The band's own height: the surah's name, the juz's name and the rule under them. */
+    private fun bandHeight(): Int =
+        if (sheet.height() <= 0f) dp(34f)
+        else (headHeight() * 0.64f).toInt().coerceAtLeast(dp(22f))
+
+    private fun pageTop(): Int = (sheet.top + headHeight()).toInt()
+
+    private fun pageBottom(): Int = footHeight()
 
     private fun applyPagePadding() {
-        if (width <= 0) return
-        val extra = ((width - columnCap()) / 2).coerceAtLeast(0)
-        val side = pageSide() + extra
+        if (width <= 0 || !computeSheet()) return
+        // SPEC: the page keeps the printed sheet's own margins - a tenth of its width at each
+        // side, a tenth of its height at the head and six hundredths at the foot. Every one of
+        // them is a fraction of the sheet, never a fixed dp, so the printed rhythm survives every
+        // screen size instead of holding on one and drifting on the rest.
+        val side = pageSide()
+        // The band sits inside the frame's head, from the frame to the frame.
+        val inset = frameInset().toInt()
+        val bandParams = band.layoutParams as? LayoutParams
+        if (bandParams != null) {
+            val bandTop = (sheet.top + headHeight() * 0.16f).toInt()
+            if (bandParams.width != sheet.width().toInt() - 2 * inset ||
+                bandParams.height != bandHeight() ||
+                bandParams.topMargin != bandTop ||
+                bandParams.leftMargin != sheet.left.toInt() + inset
+            ) {
+                bandParams.width = sheet.width().toInt() - 2 * inset
+                bandParams.height = bandHeight()
+                bandParams.topMargin = bandTop
+                bandParams.leftMargin = sheet.left.toInt() + inset
+                bandParams.rightMargin = (width - sheet.right).toInt() + inset
+                band.layoutParams = bandParams
+            }
+        }
         val top = pageTop()
-        val bottom = pageBottom()
+        val bottom = (height - sheet.bottom + pageBottom()).toInt()
+        val right = (width - sheet.right).toInt() + side
         if (body.paddingLeft == side && body.paddingTop == top && body.paddingBottom == bottom) return
-        body.setPadding(side, top, side, bottom)
-        column.setPadding(side, top, side, bottom)
+        body.setPadding(side, top, right, bottom)
+        column.setPadding(side, top, right, bottom)
         lastFitWidth = 0
         lastFitHeight = 0
     }
@@ -468,27 +599,23 @@ class WrittenPageView @JvmOverloads constructor(
             applyFit(known)
             return
         }
-        val paint = TextPaint(body.paint)
+        // SPEC: one size for the whole book - the size at which the widest line of the printed
+        // mushaf fills the sheet's own text width. No per-page search, no stretching.
         val scaled = resources.displayMetrics.scaledDensity
-        var low = 7f
-        var high = 34f
-        var best = low
-        // SPEC: the search finds the size at which this page's own verses exactly fill the sheet
-        // at 100%; the reader's size setting then scales that, and anything past the screen
-        // scrolls instead of being cut.
-        repeat(14) {
+        val bookSize = width / WIDEST_LINE_EM / scaled
+        val paint = TextPaint(body.paint)
+        // SPEC: the printed page's rhythm is taken from the sheet, so fifteen lines stand in the
+        // sheet's own text height by construction - the page needs no floor and never scrolls.
+        // The walk only guards the pages that wrap tighter than the print: it comes down from the
+        // book's size until this page's own verses are no taller than the sheet.
+        var low = 5f
+        var high = bookSize
+        repeat(12) {
             val mid = (low + high) / 2f
             paint.textSize = mid * scaled
-            if (measure(text, paint, width, dp(9f).toFloat()).height <= height) {
-                best = mid
-                low = mid
-            } else {
-                high = mid
-            }
+            if (measure(text, paint, width, leadingFor(mid)).height <= height) low = mid else high = mid
         }
-        // SPEC: nothing on this screen is set under 11sp. A page whose natural fit would be
-        // smaller keeps 11sp and scrolls instead of shrinking under the reader's eyes.
-        if (best < MIN_SP) best = MIN_SP
+        val best = low.coerceAtMost(bookSize)
         FitCache.put(cacheKey, best)
         applyFit(best)
     }
@@ -502,30 +629,22 @@ class WrittenPageView @JvmOverloads constructor(
         if (width <= 0 || height <= 0) return
         val paint = TextPaint(body.paint)
         val scaled = resources.displayMetrics.scaledDensity
-        // SPEC: reader v19 - the page fills by default; the sheet's size control and a pinch scale
-        // it. The fitted size is this screen's own, so a small screen starts from a smaller size
-        // and the same setting lands proportionally smaller there: the largest step never asks a
-        // small screen for a page it cannot hold, and anything past the screen scrolls instead of
-        // being cut. No size under 11sp is ever set, whatever the setting says.
-        val size = (best * viewScale).coerceAtLeast(MIN_SP)
-        // The gap between the lines grows with the text; a fixed gap would crowd a big page.
-        val gap = dp(9f) * (size / best).coerceIn(1f, Prefs.QURAN_SCALE_MAX)
+        // SPEC: the sheet's size control and a pinch are one multiplier on the book's own size,
+        // the same on every page. There is no floor here: the page is always complete, and the
+        // multiplier is what the reader asked for.
+        val size = best * viewScale
+        // SPEC: the rhythm is the printed page's own - a pitch of 2.86 em, taken from the sheet -
+        // so it is the same on every page and every screen, and it is never stretched. Growing
+        // the size grows the sheet's text with it, so the page keeps its proportions.
         paint.textSize = size * scaled
-        val probe = measure(text, paint, width, gap)
-        // Whatever room is left over is shared between the lines, so the page's own verses
-        // fill the sheet the way the printed page does instead of stopping half way down.
-        // The probe is measured at the gap that will be set, and only the room actually left
-        // over is handed back to the lines: a page that no longer fits keeps its own gap and
-        // scrolls, so it is never cut at the bottom.
-        val lines = probe.lineCount.coerceAtLeast(1)
-        val slack = (height - probe.height).coerceAtLeast(0)
-        val extra = if (probe.height <= height && lines > 1) {
-            gap + (slack.toFloat() / (lines - 1)).coerceIn(0f, dp(12f).toFloat())
-        } else {
-            gap
-        }
+        val leading = leadingFor(size)
         body.setTextSize(TypedValue.COMPLEX_UNIT_SP, size)
-        body.setLineSpacing(extra, LINE_MULTIPLIER)
+        body.setLineSpacing(leading, 1f)
+        // The medallions are drawn by their spans, so a change of size has to rebuild the page.
+        if (kotlin.math.abs(size - medallionSize) > 0.05f) {
+            medallionSize = size
+            rebuild()
+        }
     }
 
     /**
@@ -710,6 +829,13 @@ class WrittenPageView @JvmOverloads constructor(
     /** The ranges of [text] that are ornament: the surah's band, and each verse's mark and number. */
     private fun skipRangesOf(text: Spanned): List<IntRange> {
         val out = ArrayList<IntRange>()
+        // The approved page draws the ayah's number inside a medallion instead of the mark, so
+        // its range is ornament too and never reaches the clipboard.
+        for (span in text.getSpans(0, text.length, MedallionSpan::class.java)) {
+            val start = text.getSpanStart(span)
+            val end = text.getSpanEnd(span)
+            if (start in 0 until end) out.add(start until end)
+        }
         var i = 0
         while (i < text.length) {
             if (text[i] == '\u06DD') {
@@ -938,8 +1064,22 @@ class WrittenPageView @JvmOverloads constructor(
             isClickable = true
             isFocusable = true
             setOnClickListener { onAyahClick?.invoke(surah, ayah) }
+            // A long click carries no coordinates, so the press point is kept from the touch.
+            var pressX = 0f
+            var pressY = 0f
+            setOnTouchListener { _, event ->
+                if (event.actionMasked == MotionEvent.ACTION_DOWN) {
+                    pressX = event.x
+                    pressY = event.y
+                }
+                false
+            }
             setOnLongClickListener {
-                onAyahLongPress?.invoke(surah, ayah)
+                onAyahLongPress?.invoke(
+                    surah,
+                    ayah,
+                    ruleAt(arabicView, pressX - arabicView.left, pressY - arabicView.top)
+                )
                 true
             }
         }
@@ -1072,9 +1212,21 @@ class WrittenPageView @JvmOverloads constructor(
         }
     )
 
+    /**
+     * SPEC: the printed page's pitch - the sheet's text height over its fifteen lines, which is
+     * 2.86 times the em - expressed as the spacing a line adds to its own height. It is the same
+     * ratio on every page and every screen, and it is never stretched: only the size grows.
+     */
+    private fun leadingFor(sizeSp: Float): Float {
+        val scaled = resources.displayMetrics.scaledDensity
+        val target = PITCH_OF_EM * sizeSp * scaled
+        val fm = body.paint.fontMetrics
+        return (target - (fm.descent - fm.ascent)).coerceAtLeast(0f)
+    }
+
     private fun measure(text: CharSequence, paint: TextPaint, width: Int, extra: Float): StaticLayout =
         StaticLayout.Builder.obtain(text, 0, text.length, paint, width)
-            .setLineSpacing(extra, LINE_MULTIPLIER)
+            .setLineSpacing(extra, 1f)
             .setAlignment(Layout.Alignment.ALIGN_CENTER)
             .setBreakStrategy(Layout.BREAK_STRATEGY_SIMPLE)
             .setHyphenationFrequency(Layout.HYPHENATION_FREQUENCY_NONE)
@@ -1123,7 +1275,6 @@ class WrittenPageView @JvmOverloads constructor(
                     out.append("\n")
                 }
             }
-            val paragraph = out.length
             // SPEC: the user's decision (19 Dec) - this text is the Arabic page, and nothing
             // else. A translation never enters it: it is drawn as its own block under its verse
             // (see buildVerseColumn), because one fitted sheet cannot hold both without
@@ -1134,10 +1285,22 @@ class WrittenPageView @JvmOverloads constructor(
                 out.append(arabic)
                 // The mark belongs to the verse's last word: the word joiner keeps a line
                 // from ever starting with it.
-                out.append("\u2060\u200F\u06DD")
-                val markStart = out.length - 3
+                out.append("\u2060")
+                val markStart = out.length
                 out.append(Digits.of(n))
-                out.setSpan(RelativeSizeSpan(0.88f), markStart, out.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+                // SPEC: the approved medallion - the number in a rosette seven tenths of the
+                // line's height, drawn inside the line it ends.
+                out.setSpan(
+                    MedallionSpan(
+                        resources.displayMetrics.density,
+                        gold,
+                        ink,
+                        MEDALLION_OF_EM * arabicBodySp() *
+                            resources.displayMetrics.scaledDensity,
+                        Digits.of(n)
+                    ),
+                    markStart, out.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE
+                )
                 // SPEC: the ayah marker — a 6x6 diamond for the verses that have an occasion.
                 if (TafsirPack.hasAsbab(context, s, n)) {
                     val diamondStart = out.length
@@ -1154,13 +1317,34 @@ class WrittenPageView @JvmOverloads constructor(
                 if (Prefs.tajweed) colorTajweed(context, out, s, n, arabic, verseStart)
                 out.append(" ")
             }
-            out.setSpan(
-                AlignmentSpan.Standard(Layout.Alignment.ALIGN_CENTER),
-                paragraph, out.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE
-            )
             out.append("\n")
         }
         return out
+    }
+
+    /**
+     * SPEC: a tajweed colour that remembers the rule behind it. The colour is what the reader
+     * sees; the id is what the verse's menu names and explains, and it costs nothing per span.
+     */
+    class TajweedSpan(val ruleId: String, color: Int) : ForegroundColorSpan(color)
+
+    /**
+     * The tajweed rule under a point of one of the page's text views, or null when the page is
+     * not coloured there. The slice named is the same focus range that is drawn.
+     */
+    private fun ruleAt(target: TextView, x: Float, y: Float): String? {
+        if (!Prefs.tajweed) return null
+        val layout = target.layout ?: return null
+        if (layout.lineCount == 0) return null
+        val localX = x - target.compoundPaddingLeft
+        val localY = y - target.extendedPaddingTop
+        if (localY < 0f || localY > layout.height) return null
+        val text = target.text as? Spanned ?: return null
+        if (text.isEmpty()) return null
+        val line = layout.getLineForVertical(localY.toInt())
+        val offset = layout.getOffsetForHorizontal(line, localX)
+            .coerceIn(0, text.length - 1)
+        return text.getSpans(offset, offset + 1, TajweedSpan::class.java).firstOrNull()?.ruleId
     }
 
     /**
@@ -1201,7 +1385,7 @@ class WrittenPageView @JvmOverloads constructor(
             val to = if (span.focusEnd > span.focusStart) span.focusEnd else span.end
             if (from < 0 || to > points || to <= from) continue
             out.setSpan(
-                ForegroundColorSpan(color),
+                TajweedSpan(span.ruleId, color),
                 verseStart + charOf[from],
                 verseStart + charOf[to],
                 Spanned.SPAN_EXCLUSIVE_EXCLUSIVE
@@ -1311,6 +1495,68 @@ class WrittenPageView @JvmOverloads constructor(
         }
     }
 
+    /**
+     * SPEC: the approved medallion - the ayah's number inside a gold rosette whose diameter is
+     * seven tenths of the line's height, so it always sits inside its own line and never pushes
+     * the leading apart. The number is drawn by the span itself, so the text it replaces stays
+     * clean for a copy and the tajweed colours on the verse around it are untouched.
+     */
+    private class MedallionSpan(
+        private val density: Float,
+        private val gold: Int,
+        private val ink: Int,
+        private val diameterPx: Float,
+        private val digits: String
+    ) : ReplacementSpan() {
+
+        private val ring = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE }
+        private val fill = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.FILL }
+        private val number = Paint(Paint.ANTI_ALIAS_FLAG)
+
+        override fun getSize(
+            paint: Paint,
+            text: CharSequence,
+            start: Int,
+            end: Int,
+            fm: Paint.FontMetricsInt?
+        ): Int {
+            // The line is told to make room for the medallion, so a rosette larger than the
+            // font's own box is never clipped by the line above it.
+            if (fm != null) {
+                val half = (diameterPx / 2f).toInt() + 1
+                if (fm.ascent > -half) fm.ascent = -half
+                if (fm.descent < half) fm.descent = half
+                if (fm.top > -half) fm.top = -half
+                if (fm.bottom < half) fm.bottom = half
+            }
+            return (diameterPx + density * 1.2f).toInt()
+        }
+
+        override fun draw(
+            canvas: Canvas,
+            text: CharSequence,
+            start: Int,
+            end: Int,
+            x: Float,
+            top: Int,
+            y: Int,
+            bottom: Int,
+            paint: Paint
+        ) {
+            val d = diameterPx
+            val cx = x + d / 2f + density * 0.6f
+            val cy = (top + bottom) / 2f
+            fill.color = gold
+            canvas.drawCircle(cx, cy, d / 2f, fill)
+            number.color = ink
+            number.typeface = paint.typeface
+            number.textAlign = Paint.Align.CENTER
+            number.textSize = d * 0.52f
+            val baseline = cy - (number.fontMetrics.ascent + number.fontMetrics.descent) / 2f
+            canvas.drawText(digits, cx, baseline, number)
+        }
+    }
+
     /** SPEC: the ayah marker — a small diamond after the number, only where a sabab exists. */
     /**
      * SPEC: the marks on the page are plain classes, not inner ones. An inner span holds the
@@ -1392,7 +1638,13 @@ class WrittenPageView @JvmOverloads constructor(
         override fun onLongPress(e: MotionEvent) {
             val span = verseAt(e.x, e.y)
             if (span != null) {
-                onAyahLongPress?.invoke(span.surah, span.ayah)
+                // The point is already resolved to a verse; the same point names the rule it
+                // landed on, so the verse's menu can explain it without a second gesture.
+                onAyahLongPress?.invoke(
+                    span.surah,
+                    span.ayah,
+                    ruleAt(body, e.x - body.left, e.y - body.top)
+                )
             } else if (verseRowAt(e) == null) {
                 // The block under the finger has its own long press; the page only takes the rest.
                 onPageLongPress?.invoke()
@@ -1597,5 +1849,43 @@ class WrittenPageView @JvmOverloads constructor(
         const val ID_COPY = 0x0100
         const val ID_SHARE = 0x0101
         const val ID_DONE = 0x0102
+        /** SPEC: the printed Madinah sheet - its height is its width times this. */
+        const val SHEET_RATIO = 1.414f
+        /**
+         * SPEC: the widest line of the printed mushaf in em of the reader's own font, measured on
+         * all 8,820 text lines of the 604 pages (page 591 line 5). The one book size is the size
+         * at which that line still fits the sheet's text width.
+         */
+        const val WIDEST_LINE_EM = 28.62f
+        /**
+         * SPEC: the printed sheet's own text block, as fractions of the sheet - the block runs
+         * 11.5 of the Madinah sheet's 14.5cm, its head takes a tenth of the height and its foot
+         * six hundredths. These are what make the page fill, and they are the reason a leading
+         * of 1.75 never could: the printed pitch is 2.86 em, not 1.75.
+         */
+        const val TEXT_WIDTH_OF_SHEET = 0.793f
+        const val HEAD_OF_SHEET = 0.10f
+        const val FOOT_OF_SHEET = 0.06f
+        /** The printed sheet's fifteen lines, the whole of its text block. */
+        const val LINES_PER_SHEET = 15
+        /**
+         * SPEC: the printed page's rhythm, derived and not chosen - the text block's height over
+         * its fifteen lines, divided by the em the widest line sets. It comes out at 2.86, the
+         * reference page's 54px pitch over its 18.9px em, and it is the same on every screen
+         * because every number it is made of is a fraction of the sheet.
+         */
+        val PITCH_OF_EM = (1f - HEAD_OF_SHEET - FOOT_OF_SHEET) * SHEET_RATIO * WIDEST_LINE_EM /
+            (LINES_PER_SHEET * TEXT_WIDTH_OF_SHEET)
+        /**
+         * SPEC: the ayah's medallion, in em of the body - the approved 0.7 of a 1.75 line. It is
+         * held in em of the letters and not of the new pitch, so the taller printed rhythm does
+         * not swell the rosette into the lines above and below it.
+         */
+        const val MEDALLION_OF_EM = 1.22f
+        /**
+         * The widest sheet, in dp: the printed page's 440dp column over its 0.793 share of the
+         * sheet. Past it the sheet stops growing, so a tablet reads the same page, larger.
+         */
+        const val MAX_SHEET_WIDTH_DP = 555f
     }
 }

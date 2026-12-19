@@ -157,7 +157,9 @@ class SettingsActivity : BaseActivity() {
             Prefs.adhanEnabled = it
             if (it) askNotificationsIfNeeded()
         }
-        valueRow(R.string.adhan_sound, soundLabel(Prefs.adhanSound)) { chooseSound() }
+        // SPEC: the row may carry a file name (`adhan_makkah.mp3`); it is an identifier, so it is
+        // never run through the digit converter.
+        identifierRow(R.string.adhan_sound, soundLabel(Prefs.adhanSound)) { chooseSound() }
         // The readiness check is a diagnostic, not a setting: محمد saw "٣ بنود ناقصة" on the
         // screen and it read like a fault in his phone. The check itself still runs from the
         // first-run tour (OnboardingActivity), which is where it belongs.
@@ -788,6 +790,17 @@ class SettingsActivity : BaseActivity() {
         row.setOnClickListener { onClick() }
     }
 
+    /**
+     * A row whose value is an identifier - the chosen adhan file, the contact address. The value
+     * is shown exactly as the device spells it: Latin letters, Latin digits, left to right.
+     */
+    private fun identifierRow(titleRes: Int, value: String, onClick: () -> Unit) {
+        val row = baseRow()
+        rowTitle(row, getString(titleRes))
+        com.gprayer.app.core.Digits.keepAsIs(rowValue(row, value, ltr = true))
+        row.setOnClickListener { onClick() }
+    }
+
     private fun actionRow(titleRes: Int, onClick: () -> Unit) {
         val row = baseRow()
         val tv = rowTitle(row, getString(titleRes))
@@ -819,7 +832,7 @@ class SettingsActivity : BaseActivity() {
         val row = baseRow()
         val title = rowTitle(row, getString(R.string.contact_email_label))
         title.setTextColor(palette.gold)
-        rowValue(row, email, ltr = true)
+        com.gprayer.app.core.Digits.keepAsIs(rowValue(row, email, ltr = true))
         row.setOnClickListener {
             val clipboard = getSystemService(android.content.ClipboardManager::class.java)
             clipboard?.setPrimaryClip(android.content.ClipData.newPlainText("email", email))
@@ -1493,20 +1506,24 @@ class SettingsActivity : BaseActivity() {
 
         fun entry(name: String, licence: String, url: String) {
             val t = TextView(this)
-            t.text = buildString {
-                append(name)
-                append(" — ")
-                append(licence)
-                if (url.isNotBlank()) {
-                    append("\n")
-                    append(url)
-                }
-            }
+            t.text = name + " — " + licence
             t.textSize = 12.5f
             t.setTextColor(palette.text)
             t.typeface = com.gprayer.app.core.Fonts.regular(this)
             t.setPadding(0, dp(7), 0, 0)
             column.addView(t)
+            if (url.isBlank()) return
+            // SPEC: the link is an identifier and often carries a file name; its digits are the
+            // device's own, so it is drawn as its own line and never converted.
+            val u = TextView(this)
+            u.text = url
+            u.textSize = 12.5f
+            u.setTextColor(palette.muted)
+            u.textDirection = View.TEXT_DIRECTION_LTR
+            u.typeface = com.gprayer.app.core.Fonts.regular(this)
+            u.setPadding(0, dp(2), 0, 0)
+            com.gprayer.app.core.Digits.keepAsIs(u)
+            column.addView(u)
         }
 
         for (group in com.gprayer.app.core.Sources.groups(this)) {

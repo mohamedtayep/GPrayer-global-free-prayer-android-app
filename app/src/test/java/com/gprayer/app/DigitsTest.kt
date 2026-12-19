@@ -36,6 +36,26 @@ class DigitsTest {
     }
 
     @Test
+    fun identifiersKeepTheirOwnDigits() {
+        val context = context()
+        Prefs.init(context)
+        Prefs.language = "ar"
+        Digits.init(context)
+        val name = android.widget.TextView(context)
+        name.text = "adhan_makkah.mp3"
+        Digits.keepAsIs(name)
+        Digits.applyTo(name)
+        assertTrue(
+            "a file name must read as it does on the device: ${name.text}",
+            name.text.toString() == "adhan_makkah.mp3"
+        )
+        val count = android.widget.TextView(context)
+        count.text = "604"
+        Digits.applyTo(count)
+        assertTrue("a plain number is still converted", count.text.toString() == "٦٠٤")
+    }
+
+    @Test
     fun englishScreensWriteLatinDigits() {
         val context = context()
         Prefs.init(context)

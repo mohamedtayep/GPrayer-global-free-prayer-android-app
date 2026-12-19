@@ -465,7 +465,7 @@ class QuranReaderActivity : BaseActivity() {
         view.onPageDoubleTap = { markCurrentPage() }
         view.onPageLongPress = { sharePageAsImage(page) }
         // SPEC: the user's decision (19 Dec) - a long press on the verse opens its menu.
-        view.onAyahLongPress = { s, a -> showAyahMenu(s, a) }
+        view.onAyahLongPress = { s, a, rule -> showAyahMenu(s, a, rule) }
         // SPEC: a pinch changes the page's own size and keeps it, inside the range the sheet
         // offers - the two write the same setting, so they must stop at the same place.
         view.onPinch = { factor ->
@@ -521,12 +521,19 @@ class QuranReaderActivity : BaseActivity() {
         }
         val head = TextView(this)
         val translation = com.gprayer.app.core.TranslationRepository.current(this)
+        // SPEC: the header names the translation in the reader's own language - an English or a
+        // French reader is not shown an Arabic name - and it takes its direction from the
+        // translation it names, once.
+        val translationName = if (com.gprayer.app.core.LocaleHelper.tag() == "ar") {
+            translation?.nameAr
+        } else {
+            translation?.nameEn ?: translation?.nameAr
+        }
         head.text = getString(R.string.translation_title) + " · " +
-            (translation?.nameAr ?: "") + " · " + com.gprayer.app.core.TranslationRepository.credit(this)
+            (translationName ?: "") + " · " + com.gprayer.app.core.TranslationRepository.credit(this)
         head.textDirection = if (translation?.isRtl == true) View.TEXT_DIRECTION_RTL else View.TEXT_DIRECTION_LTR
         head.textSize = 11f
         head.setTextColor(palette.muted)
-        head.textDirection = View.TEXT_DIRECTION_LTR
         head.gravity = Gravity.START
         Fonts.body(head, this)
         column.addView(head)
@@ -542,10 +549,14 @@ class QuranReaderActivity : BaseActivity() {
                     val text = com.gprayer.app.core.TranslationRepository.ayah(this, surah, ayah)
                     if (text.isBlank()) continue
                     val row = TextView(this)
-                    row.text = "${surah}:${ayah}  $text"
+                    // SPEC: the reference is written in the app's own digits - Arabic-Indic in an
+                    // Arabic interface - and the line runs the way the translation runs.
+                    row.text = com.gprayer.app.core.Digits.of(surah) + ":" +
+                        com.gprayer.app.core.Digits.of(ayah) + "  " + text
                     row.textSize = 12.5f
                     row.setTextColor(palette.text)
-                    row.textDirection = View.TEXT_DIRECTION_LTR
+                    row.textDirection =
+                        if (translation?.isRtl == true) View.TEXT_DIRECTION_RTL else View.TEXT_DIRECTION_LTR
                     row.gravity = Gravity.START
                     row.setPadding(0, dp(6f), 0, 0)
                     Fonts.body(row, this)
@@ -742,7 +753,7 @@ class QuranReaderActivity : BaseActivity() {
      * copy the Arabic, copy the translation, copy both, or share. The translation rows appear
      * only while a translation is on, so the menu never offers words the reader is not seeing.
      */
-    internal fun showAyahMenu(surahNumber: Int, ayahNumber: Int) {
+    internal fun showAyahMenu(surahNumber: Int, ayahNumber: Int, ruleId: String? = null) {
         val translation = if (Prefs.translationOn || Prefs.translationPrimary) {
             com.gprayer.app.core.TranslationRepository.ayah(this, surahNumber, ayahNumber)
         } else {
@@ -775,8 +786,14 @@ class QuranReaderActivity : BaseActivity() {
             QuranMeta.name(surahNumber.coerceIn(1, QuranMeta.SURAH_COUNT)),
             com.gprayer.app.core.Digits.of(ayahNumber)
         )
-        androidx.appcompat.app.AlertDialog.Builder(this)
-            .setTitle(title)
+        val builder = androidx.appcompat.app.AlertDialog.Builder(this).setTitle(title)
+        // SPEC: the tajweed pack ships the name and the explanation of all 185 rules and nothing
+        // read them. The verse's own menu is where they belong: a tap on the verse already plays
+        // it, and a long press is this menu, so the rule is named here instead of taking a gesture
+        // of its own. Nothing coloured under the finger means no line at all.
+        val rule = ruleId?.let { com.gprayer.app.core.TajweedRules.explain(this, it) }
+        if (!rule.isNullOrBlank()) builder.setMessage(rule)
+        builder
             .setItems(labels.toTypedArray()) { _, which -> actions.getOrNull(which)?.invoke() }
             .setNegativeButton(R.string.close, null)
             .show()
@@ -1153,6 +1170,9 @@ class QuranReaderActivity : BaseActivity() {
                 textSize = 12.5f
                 gravity = Gravity.CENTER
                 maxLines = 1
+                // SPEC: five tabs share the width; at a large system font a long label like
+                // «Memorise» runs out of slot, so it ends in an ellipsis instead of a cut word.
+                ellipsize = android.text.TextUtils.TruncateAt.END
                 layoutParams = android.widget.LinearLayout.LayoutParams(
                     ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f
                 )

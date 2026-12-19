@@ -183,7 +183,14 @@ class TasbihActivity : BaseActivity() {
 
     /** SPEC: the six short remembrances, each with its own count, and a way into every chapter. */
     private fun buildDhikrPicker() {
-        val root = findViewById<LinearLayout>(android.R.id.content).getChildAt(0) as LinearLayout
+        // SPEC: the picker goes under the activity's own root. AppCompat wraps the layout in a
+        // ContentFrameLayout on some API levels, so a hard cast crashed the screen there.
+        val content = findViewById<android.view.ViewGroup>(android.R.id.content)
+        val root = (0 until content.childCount)
+            .map { content.getChildAt(it) }
+            .filterIsInstance<LinearLayout>()
+            .firstOrNull()
+            ?: LinearLayout(this).also { content.addView(it) }
         val row = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
             setPadding(dp(12f), dp(4f), dp(12f), dp(8f))
