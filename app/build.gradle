@@ -24,7 +24,7 @@ android {
         buildConfigField "String", "BUILD_TIME", "\"${new Date().format('yyyy-MM-dd HH:mm')}\""
         // SPEC: the app ships eight interfaces; a resource filter that keeps two was the reason
         // six of them never reached the APK.
-        resConfigs "ar", "en", "es", "fr", "id", "ru", "tr", "ur"
+        resConfigs "ar", "en", "es", "fr", "in", "ru", "tr", "ur"
         vectorDrawables.useSupportLibrary = true
     }
 
