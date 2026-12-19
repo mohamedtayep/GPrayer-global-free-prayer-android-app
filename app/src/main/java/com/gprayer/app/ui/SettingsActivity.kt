@@ -76,6 +76,21 @@ class SettingsActivity : BaseActivity() {
         build()
     }
 
+    /**
+     * SPEC: the user's decision (19 Dec) - a permission is asked where it is needed. Turning the
+     * adhan on is the moment notifications matter, and it is asked once, not at every launch.
+     */
+    private fun askNotificationsIfNeeded() {
+        if (android.os.Build.VERSION.SDK_INT < android.os.Build.VERSION_CODES.TIRAMISU) return
+        val granted = androidx.core.content.ContextCompat.checkSelfPermission(
+            this, android.Manifest.permission.POST_NOTIFICATIONS
+        ) == android.content.pm.PackageManager.PERMISSION_GRANTED
+        if (granted) return
+        androidx.core.app.ActivityCompat.requestPermissions(
+            this, arrayOf(android.Manifest.permission.POST_NOTIFICATIONS), 21
+        )
+    }
+
     private fun dp(value: Float): Int = (value * resources.displayMetrics.density).toInt()
 
     // ------------------------------------------------------------------ UI kit
@@ -140,6 +155,7 @@ class SettingsActivity : BaseActivity() {
         section(R.string.sec_adhan)
         switchRow(R.string.adhan_enabled, Prefs.adhanEnabled) {
             Prefs.adhanEnabled = it
+            if (it) askNotificationsIfNeeded()
         }
         valueRow(R.string.adhan_sound, soundLabel(Prefs.adhanSound)) { chooseSound() }
         // The readiness check is a diagnostic, not a setting: محمد saw "٣ بنود ناقصة" on the

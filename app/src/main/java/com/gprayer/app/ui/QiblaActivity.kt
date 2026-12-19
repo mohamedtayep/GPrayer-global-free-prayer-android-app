@@ -14,6 +14,8 @@ import kotlin.math.roundToInt
 
 class QiblaActivity : BaseActivity() {
 
+    private val REQ_LOCATION = 31
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_qibla)
@@ -27,6 +29,15 @@ class QiblaActivity : BaseActivity() {
         val title = findViewById<TextView>(R.id.screenTitle)
         Fonts.headline(title, this)
 
+        // SPEC: the user's decision (19 Dec) - the permission is asked here, where the compass
+        // cannot work without a place, and the refusal only means a message, never a dead screen.
+        if (!com.gprayer.app.core.LocationHelper.hasPermission(this)) {
+            androidx.core.app.ActivityCompat.requestPermissions(
+                this,
+                arrayOf(android.Manifest.permission.ACCESS_FINE_LOCATION, android.Manifest.permission.ACCESS_COARSE_LOCATION),
+                REQ_LOCATION
+            )
+        }
         val compass = findViewById<QiblaCompassView>(R.id.compass)
         val city = findViewById<TextView>(R.id.cityText)
         Fonts.body(city, this)

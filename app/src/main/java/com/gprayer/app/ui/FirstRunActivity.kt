@@ -32,10 +32,9 @@ class FirstRunActivity : BaseActivity() {
         const val STEP_LANGUAGE = 0
         const val STEP_PLACE = 1
         const val STEP_METHOD = 2
-        const val STEP_PERMISSIONS = 3
-        const val STEP_ADHAN = 4
-        const val STEP_LOOK = 5
-        const val STEP_COUNT = 6
+        const val STEP_ADHAN = 3
+        const val STEP_LOOK = 4
+        const val STEP_COUNT = 5
         const val REQ_LOCATION = 41
         const val REQ_NOTIFICATIONS = 42
         const val REQ_TONE = 43
@@ -128,7 +127,6 @@ class FirstRunActivity : BaseActivity() {
             STEP_LANGUAGE -> languageStep()
             STEP_PLACE -> placeStep()
             STEP_METHOD -> methodStep()
-            STEP_PERMISSIONS -> permissionsStep()
             STEP_ADHAN -> adhanStep()
             else -> lookStep()
         }
@@ -137,7 +135,6 @@ class FirstRunActivity : BaseActivity() {
                 STEP_LANGUAGE -> R.string.first_run_welcome_title
                 STEP_PLACE -> R.string.first_run_place_title
                 STEP_METHOD -> R.string.first_run_method_title
-                STEP_PERMISSIONS -> R.string.first_run_permissions_title
                 STEP_ADHAN -> R.string.first_run_adhan_title
                 else -> R.string.first_run_look_title
             }
@@ -147,7 +144,6 @@ class FirstRunActivity : BaseActivity() {
                 STEP_LANGUAGE -> R.string.first_run_welcome_sub
                 STEP_PLACE -> R.string.first_run_place_sub
                 STEP_METHOD -> R.string.first_run_method_sub
-                STEP_PERMISSIONS -> R.string.first_run_permissions_sub
                 STEP_ADHAN -> R.string.first_run_adhan_sub
                 else -> R.string.first_run_look_sub
             }
@@ -258,27 +254,6 @@ class FirstRunActivity : BaseActivity() {
         body.addView(note(getString(R.string.first_run_method_note)))
     }
 
-    private fun permissionsStep() {
-        val location = LocationHelper.hasPermission(this)
-        // SPEC: the user's decision (19 Dec) - a tap on a permission row changes it: asked for
-        // while it is off, and sent to the system's own page while it is on, because only the
-        // system may take a permission away.
-        body.addView(choice(
-            getString(R.string.first_run_perm_location) + " · " + getString(if (location) R.string.on else R.string.off),
-            location
-        ) { if (location) openAppSettings() else askLocation() })
-        val notifications = NotificationHelper.canNotify(this)
-        body.addView(choice(
-            getString(R.string.first_run_perm_notifications) + " · " + getString(if (notifications) R.string.on else R.string.off),
-            notifications
-        ) { if (notifications) openAppSettings() else askNotifications() })
-        body.addView(note(getString(R.string.first_run_perm_note)))
-    }
-
-    /**
-     * SPEC: an adhan app asks how the adhan sounds, not whether to have one. The adhan is on
-     * here; switching it off is a settings decision for later, not a first-run question.
-     */
     private fun adhanStep() {
         Prefs.adhanEnabled = true
         val current = Prefs.adhanSound
