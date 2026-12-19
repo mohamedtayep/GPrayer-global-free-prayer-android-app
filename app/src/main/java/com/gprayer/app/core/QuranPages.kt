@@ -17,6 +17,9 @@ object QuranPages {
 
     const val PAGE_COUNT = 604
 
+    /** The last ayah of the mushaf as a page key: 114:6. Nothing may ask past it. */
+    private const val LAST_AYAH_KEY = 114 * 1000 + 6
+
     private var cached: IntArray? = null
     private var loaded = false
 
@@ -44,8 +47,9 @@ object QuranPages {
                     result[page] = row.getInt(1) * 1000 + row.getInt(2)
                 }
             }
-            // The page after the last one ends the mushaf.
-            result[PAGE_COUNT + 1] = 115 * 1000
+            // The page after the last one ends the mushaf: one past 114:6, the last ayah, so the
+            // last page never reports the invented ayah (114, 999).
+            result[PAGE_COUNT + 1] = LAST_AYAH_KEY + 1
             result
         } catch (e: Exception) {
             null
@@ -80,7 +84,7 @@ object QuranPages {
             }
         }
         val first = start / 1000 to start % 1000
-        val endKey = if (next == 0) 115 * 1000 else next - 1
+        val endKey = if (next == 0) LAST_AYAH_KEY else next - 1
         return first to (endKey / 1000 to endKey % 1000)
     }
 
@@ -88,13 +92,14 @@ object QuranPages {
     fun surahOfPage(context: Context, page: Int): Int = rangeOf(context, page)?.first?.first ?: 1
 
     fun juzOfPage(context: Context, page: Int): Int {
-        val surah = surahOfPage(context, page)
-        for (j in 0 until QuranMeta.JUZ_COUNT) {
-            if (QuranMeta.juzSurah[j] == surah) return j + 1
-        }
+        // SPEC: a page starts part-way through a juz, so the surah alone is not enough - page 2
+        // begins in Al-Baqara, which opens juz 1, but the page's first ayah decides.
+        val (surah, ayah) = rangeOf(context, page)?.first ?: (1 to 1)
         var juz = 1
         for (j in 0 until QuranMeta.JUZ_COUNT) {
-            if (QuranMeta.juzSurah[j] <= surah) juz = j + 1
+            val js = QuranMeta.juzSurah[j]
+            val ja = QuranMeta.juzAyah[j]
+            if (js < surah || (js == surah && ja <= ayah)) juz = j + 1
         }
         return juz
     }
