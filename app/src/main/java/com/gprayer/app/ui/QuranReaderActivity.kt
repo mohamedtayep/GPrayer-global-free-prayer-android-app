@@ -466,9 +466,11 @@ class QuranReaderActivity : BaseActivity() {
         view.onPageLongPress = { sharePageAsImage(page) }
         // SPEC: the user's decision (19 Dec) - a long press on the verse opens its menu.
         view.onAyahLongPress = { s, a -> showAyahMenu(s, a) }
-        // SPEC: a pinch changes the page's own size and keeps it, between 70% and 200%.
+        // SPEC: a pinch changes the page's own size and keeps it, inside the range the sheet
+        // offers - the two write the same setting, so they must stop at the same place.
         view.onPinch = { factor ->
-            val next = (Prefs.quranTextScale * factor).coerceIn(0.7f, 2f)
+            val next = (Prefs.quranTextScale * factor)
+                .coerceIn(Prefs.QURAN_SCALE_MIN, Prefs.QURAN_SCALE_MAX)
             if (kotlin.math.abs(next - Prefs.quranTextScale) > 0.01f) {
                 Prefs.quranTextScale = next
                 reloadPage()

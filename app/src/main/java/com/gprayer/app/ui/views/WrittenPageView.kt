@@ -259,7 +259,7 @@ class WrittenPageView @JvmOverloads constructor(
         // built again on every frame.
         numberLabel = Digits.of(page)
         content = pageText(context, page)
-        viewScale = Prefs.quranTextScale.coerceIn(0.8f, 1.3f)
+        viewScale = Prefs.quranTextScale
         // The old page's marks die with the old text; the new page starts unmarked.
         heardSpans.clear()
         heardRows.clear()
@@ -502,9 +502,16 @@ class WrittenPageView @JvmOverloads constructor(
         if (width <= 0 || height <= 0) return
         val paint = TextPaint(body.paint)
         val scaled = resources.displayMetrics.scaledDensity
-        // SPEC: reader v19 - the page fills by default; the sheet's size control and a pinch scale it.
-        paint.textSize = best * viewScale * scaled
-        val probe = measure(text, paint, width, dp(9f).toFloat())
+        // SPEC: reader v19 - the page fills by default; the sheet's size control and a pinch scale
+        // it. The fitted size is this screen's own, so a small screen starts from a smaller size
+        // and the same setting lands proportionally smaller there: the largest step never asks a
+        // small screen for a page it cannot hold, and anything past the screen scrolls instead of
+        // being cut. No size under 11sp is ever set, whatever the setting says.
+        val size = (best * viewScale).coerceAtLeast(MIN_SP)
+        // The gap between the lines grows with the text; a fixed gap would crowd a big page.
+        val gap = dp(9f) * (size / best).coerceIn(1f, Prefs.QURAN_SCALE_MAX)
+        paint.textSize = size * scaled
+        val probe = measure(text, paint, width, gap)
         // Whatever room is left over is shared between the lines, so the page's own verses
         // fill the sheet the way the printed page does instead of stopping half way down.
         // The probe is measured at the gap that will be set, and only the room actually left
@@ -513,12 +520,12 @@ class WrittenPageView @JvmOverloads constructor(
         val lines = probe.lineCount.coerceAtLeast(1)
         val slack = (height - probe.height).coerceAtLeast(0)
         val extra = if (probe.height <= height && lines > 1) {
-            dp(9f) + (slack / (lines - 1)).coerceIn(0, dp(12f))
+            gap + (slack.toFloat() / (lines - 1)).coerceIn(0f, dp(12f).toFloat())
         } else {
-            dp(9f)
+            gap
         }
-        body.setTextSize(TypedValue.COMPLEX_UNIT_SP, best * viewScale)
-        body.setLineSpacing(extra.toFloat(), LINE_MULTIPLIER)
+        body.setTextSize(TypedValue.COMPLEX_UNIT_SP, size)
+        body.setLineSpacing(extra, LINE_MULTIPLIER)
     }
 
     /**
@@ -527,7 +534,7 @@ class WrittenPageView @JvmOverloads constructor(
      * views already on screen.
      */
     fun setScale(scale: Float) {
-        viewScale = scale.coerceIn(0.8f, 1.3f)
+        viewScale = scale.coerceIn(Prefs.QURAN_SCALE_MIN, Prefs.QURAN_SCALE_MAX)
         if (scroll.visibility == View.VISIBLE) {
             for (row in verseRows) {
                 row.arabic.setTextSize(TypedValue.COMPLEX_UNIT_SP, arabicSp())

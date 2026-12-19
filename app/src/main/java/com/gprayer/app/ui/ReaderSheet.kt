@@ -92,7 +92,7 @@ internal class ReaderSheet(
             activity.getString(R.string.sheet_setting_size),
             Digits.of((Prefs.quranTextScale * 100).toInt()) + "%"
         ) { delta ->
-            Prefs.quranTextScale = (Prefs.quranTextScale + delta * 0.05f)
+            Prefs.quranTextScale = Prefs.quranTextScale + delta * Prefs.QURAN_SCALE_STEP
             activity.reloadPage()
             // The page grows, but the number beside it is drawn by this sheet: without this the
             // label sat at 100% while the text changed under it.

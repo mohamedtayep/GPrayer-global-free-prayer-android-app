@@ -449,10 +449,23 @@ object Prefs {
         set(value) = p().edit().putBoolean("quran_page_mode", value).apply()
 
     /** Show the printed page artwork instead of re-flowing the text. */
-    /** SPEC: reader v19 — how the page is set: fill by default, or a size of the reader's own. */
+    /** The smallest and largest reading size, as a multiple of the page's own fit. */
+    const val QURAN_SCALE_MIN = 0.8f
+    const val QURAN_SCALE_MAX = 1.6f
+    /** One press of the sheet's stepper: a tenth, so the whole range is nine steps. */
+    const val QURAN_SCALE_STEP = 0.1f
+
+    /**
+     * SPEC: the reader's size setting - the page's own fit is 100%, the sheet steps it by ten,
+     * and the range ends at 160%. One range in one place: the sheet's stepper and the pinch both
+     * write this value, so the pinch cannot stop at a size the sheet refuses to show.
+     */
     var quranTextScale: Float
-        get() = p().getFloat("quran_text_scale", 1f).coerceIn(0.8f, 1.3f)
-        set(value) = p().edit().putFloat("quran_text_scale", value.coerceIn(0.8f, 1.3f)).apply()
+        get() = p().getFloat("quran_text_scale", 1f)
+            .coerceIn(QURAN_SCALE_MIN, QURAN_SCALE_MAX)
+        set(value) = p().edit()
+            .putFloat("quran_text_scale", value.coerceIn(QURAN_SCALE_MIN, QURAN_SCALE_MAX))
+            .apply()
 
     /** "scheherazade" (the default) or "amiri" for the mushaf page. */
     var quranFontFamily: String
