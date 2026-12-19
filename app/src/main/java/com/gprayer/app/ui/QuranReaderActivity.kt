@@ -812,6 +812,20 @@ class QuranReaderActivity : BaseActivity() {
         findViewById<View>(R.id.readerTopBar).apply {
             background = paper
         }
+        // SPEC: the user's decision (19 Dec) - the index is one tap from the page itself.
+        (findViewById<View>(R.id.readerTopBar) as? android.widget.LinearLayout)?.let { bar ->
+            val index = ImageButton(this).apply {
+                setImageResource(R.drawable.ic_list)
+                background = null
+                scaleType = android.widget.ImageView.ScaleType.CENTER_INSIDE
+                setColorFilter(palette.text)
+                contentDescription = getString(R.string.reader_index)
+                setOnClickListener {
+                    startActivity(android.content.Intent(this@QuranReaderActivity, QuranIndexActivity::class.java))
+                }
+            }
+            bar.addView(index, android.widget.LinearLayout.LayoutParams(dp(44f), dp(44f)))
+        }
         findViewById<ImageButton>(R.id.topGlobe).apply {
             setColorFilter(palette.text)
             setOnClickListener { showTranslationPicker() }

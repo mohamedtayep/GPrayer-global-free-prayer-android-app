@@ -69,7 +69,7 @@ class LibraryActivity : BaseActivity() {
             text = getString(titleRes)
             textSize = 12.5f
             setTextColor(palette.gold)
-            setPadding(dp(18f), dp(14f), dp(18f), dp(6f))
+            setPadding(dp(18f), dp(9f), dp(18f), dp(4f))
             Fonts.body(this, this@LibraryActivity, isBold = true)
         }
         container.addView(title)
@@ -111,7 +111,7 @@ class LibraryActivity : BaseActivity() {
             view.addView(icon, LinearLayout.LayoutParams(dp(17f).toInt(), dp(17f).toInt()))
             val label = TextView(this).apply {
                 text = getString(card.second)
-                textSize = 9.5f
+                textSize = 8.5f
                 gravity = Gravity.CENTER
                 setTextColor(palette.text)
                 // A long name wraps to two lines inside the card instead of being cut at its edge.
@@ -121,7 +121,9 @@ class LibraryActivity : BaseActivity() {
                 setPadding(dp(3f).toInt(), dp(3f).toInt(), dp(3f).toInt(), dp(3f).toInt())
                 Fonts.body(this, this@LibraryActivity, isBold = true)
             }
-            view.addView(label)
+            // The name must wrap inside the card: without a width it was wider than the card
+            // and «الرقية الشرعية» ran out over both edges.
+            view.addView(label, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
             row.addView(view, LinearLayout.LayoutParams(side, side).apply {
                 // No margin after the last card: it used to push the row past the screen edge
                 // and the last name was cut in half.

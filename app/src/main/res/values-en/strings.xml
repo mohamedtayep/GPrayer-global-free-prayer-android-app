@@ -399,6 +399,7 @@
     <string name="index_screen_zakat">Zakat calculator</string>
     <string name="index_screen_zakat_sub">85 g gold nisab, 2.5%</string>
     <string name="ayah_word">verse</string>
+    <string name="reader_index">Index</string>
     <string name="reader_page_word">page</string>
     <string name="index_screen_marks">Bookmarks</string>
     <string name="index_screen_marks_sub">Your saved places in the mushaf</string>
