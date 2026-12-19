@@ -43,4 +43,14 @@
     <!-- design tokens 1.0 (tokens.json): readiness states -->
     <color name="readiness_ok">#4E6A5A</color>
     <color name="readiness_missing">#C0563F</color>
+    <!-- SPEC: the third look — warm paper and ink, easy on the eye in daylight. -->
+    <color name="sepia_100">#F6ECD8</color>
+    <color name="sepia_200">#EFE1C6</color>
+    <color name="sepia_card">#FBF4E4</color>
+    <color name="sepia_stroke">#D8C6A0</color>
+    <color name="sepia_ink">#2E2418</color>
+    <color name="sepia_muted">#6B5A42</color>
+    <color name="sepia_gold">#A9743A</color>
+    <color name="sepia_accent">#8C5A2B</color>
+    <color name="sepia_highlight">#EADBBB</color>
 </resources>

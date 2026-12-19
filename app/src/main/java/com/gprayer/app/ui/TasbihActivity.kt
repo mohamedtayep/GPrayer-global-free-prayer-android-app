@@ -34,6 +34,8 @@ class TasbihActivity : BaseActivity() {
     private var dhikrLabel: TextView? = null
     private var chosenDhikr: String = ""
     private var chosenTarget: Int = 33
+    /** The chapter the chosen dhikr came from; its count is stored under that chapter. */
+    private var chosenChapter: Int = 0
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -46,6 +48,7 @@ class TasbihActivity : BaseActivity() {
             setOnClickListener { finish() }
         }
         Fonts.headline(findViewById(R.id.screenTitle), this)
+        wireVibrateToggle()
 
         countText = findViewById(R.id.countText)
         totalText = findViewById(R.id.totalText)
@@ -65,7 +68,13 @@ class TasbihActivity : BaseActivity() {
                     renderSession(started)
                     return@setOnClickListener
                 }
+                // SPEC: «تصفير» must clear the number on the dial, which is the chosen dhikr's
+                // own count - not only the legacy global counter behind it.
                 Prefs.tasbihCount = 0
+                if (chosenDhikr.isNotEmpty()) {
+                    AdhkarCounts.set(this@TasbihActivity, chosenChapter, chosenDhikr, 0)
+                    dial?.count = 0
+                }
                 render()
             }
         }
@@ -79,10 +88,11 @@ class TasbihActivity : BaseActivity() {
     private fun buildTargets() {
         targetRow.removeAllViews()
         val density = resources.displayMetrics.density
-        for (target in intArrayOf(33, 99, 100)) {
+        for (target in intArrayOf(33, 99, 100, 1000, 0)) {
             val chip = TextView(this)
-            chip.text = com.gprayer.app.core.Digits.of(target)
-            chip.textSize = 14f
+            // SPEC: «بلا نهاية» is the endless counter: a target of zero, no ceiling at all.
+            chip.text = if (target == 0) "\u221E" else com.gprayer.app.core.Digits.of(target)
+            chip.textSize = 13.5f
             chip.gravity = Gravity.CENTER
             chip.typeface = Fonts.bold(this)
             chip.setTextColor(if (Prefs.tasbihTarget == target) palette.gold else palette.muted)
@@ -241,16 +251,40 @@ class TasbihActivity : BaseActivity() {
             setOnClickListener { showChapters() }
         }
         row.addView(more)
-        chooseDhikr(SHORT_DHIKR.first().first, SHORT_DHIKR.first().second)
+        restoreDhikr()
     }
 
-    private fun chooseDhikr(text: String, target: Int) {
+    /**
+     * SPEC: the dhikr the reader left the counter on comes back with it. Before this, reopening
+     * always dropped to «سبحان الله» whatever was being counted.
+     */
+    private fun restoreDhikr() {
+        val saved = Prefs.tasbihDhikr
+        if (saved.isEmpty()) {
+            chooseDhikr(SHORT_DHIKR.first().first, SHORT_DHIKR.first().second)
+            return
+        }
+        chosenDhikr = saved
+        chosenTarget = Prefs.tasbihDhikrTarget
+        chosenChapter = Prefs.tasbihDhikrChapter
+        dhikrLabel?.text = saved
+        val savedCount = AdhkarCounts.get(this, chosenChapter, saved)
+        dial?.count = savedCount
+        countText.text = com.gprayer.app.core.Digits.of(savedCount)
+        render()
+    }
+
+    private fun chooseDhikr(text: String, target: Int, chapter: Int = 0) {
         chosenDhikr = text
         chosenTarget = target
+        chosenChapter = chapter
         dhikrLabel?.text = text
         dial?.target = target
         Prefs.tasbihTarget = target
-        val saved = AdhkarCounts.get(this, 0, text)
+        Prefs.tasbihDhikr = text
+        Prefs.tasbihDhikrTarget = target
+        Prefs.tasbihDhikrChapter = chapter
+        val saved = AdhkarCounts.get(this, chapter, text)
         dial?.count = saved
         countText.text = com.gprayer.app.core.Digits.of(saved)
         render()
@@ -264,12 +298,7 @@ class TasbihActivity : BaseActivity() {
             .setItems(titles) { _, which ->
                 val chapter = chapters[which]
                 val first = chapter.items.firstOrNull() ?: return@setItems
-                chosenDhikr = first.text
-                chosenTarget = first.repeat.coerceAtLeast(1)
-                dhikrLabel?.text = first.text
-                dial?.target = chosenTarget
-                dial?.count = AdhkarCounts.get(this, chapter.id, first.text)
-                render()
+                chooseDhikr(first.text, first.repeat.coerceAtLeast(1), chapter.id)
             }
             .show()
     }
@@ -278,16 +307,17 @@ class TasbihActivity : BaseActivity() {
         session?.let { started ->
             val moved = started.tap()
             AdhkarCounts.set(this, started.chapterId, started.text, started.done)
+            Prefs.recordTasbihTap()
             buzz()
             if (moved && started.finished) AdhkarCounts.clearChapter(this, started.chapterId)
             renderSession(started)
             return
         }
         Prefs.tasbihCount = Prefs.tasbihCount + 1
-        Prefs.tasbihTotal = Prefs.tasbihTotal + 1
+        Prefs.recordTasbihTap()
         if (chosenDhikr.isNotEmpty()) {
-            val next = AdhkarCounts.get(this, 0, chosenDhikr) + 1
-            AdhkarCounts.set(this, 0, chosenDhikr, next)
+            val next = AdhkarCounts.get(this, chosenChapter, chosenDhikr) + 1
+            AdhkarCounts.set(this, chosenChapter, chosenDhikr, next)
             dial?.count = next
         }
         buzz()
@@ -295,6 +325,7 @@ class TasbihActivity : BaseActivity() {
     }
 
     private fun buzz() {
+        if (!Prefs.tasbihVibrate) return
         val vibrator = getSystemService(Vibrator::class.java) ?: return
         if (!vibrator.hasVibrator()) return
         try {
@@ -323,6 +354,24 @@ class TasbihActivity : BaseActivity() {
         const val EXTRA_CHAPTER = "tasbih_chapter"
     }
 
+    /** «اهتزاز»: on by default, remembered, and it silences the buzz on the spot. */
+    private fun wireVibrateToggle() {
+        val toggle = findViewById<TextView?>(R.id.vibrateToggle) ?: return
+        Fonts.body(toggle, this)
+        toggle.setOnClickListener {
+            Prefs.tasbihVibrate = !Prefs.tasbihVibrate
+            paintVibrateToggle(toggle)
+            buzz()
+        }
+        paintVibrateToggle(toggle)
+    }
+
+    private fun paintVibrateToggle(toggle: TextView) {
+        val on = Prefs.tasbihVibrate
+        toggle.setTextColor(if (on) palette.gold else palette.muted)
+        toggle.alpha = if (on) 1f else 0.65f
+    }
+
     private fun dp(value: Float): Int = (value * resources.displayMetrics.density).toInt()
 
     private fun render() {
@@ -331,13 +380,15 @@ class TasbihActivity : BaseActivity() {
         countText.text = com.gprayer.app.core.Digits.of(count)
         dial?.target = Prefs.tasbihTarget
         totalText.text = getString(R.string.tasbih_total, com.gprayer.app.core.Digits.of(Prefs.tasbihTotal))
+        // SPEC: «بلا نهاية» is a target of zero: no «خلصت» line, and no arithmetic on the target.
+        val reached = target > 0 && target in 1..count && count % target == 0
         hint.text = when {
             // SPEC: the strings carry a ✓ that no bundled font has, so the mark is taken off the
             // text here rather than left to the phone's own font to draw.
-            target in 1..count && count % target == 0 ->
+            reached ->
                 getString(R.string.tasbih_done).replace("\u2713", "").trim()
             else -> getString(R.string.tasbih_hint)
         }
-        hint.setTextColor(if (target in 1..count && count % target == 0) palette.gold else palette.muted)
+        hint.setTextColor(if (reached) palette.gold else palette.muted)
     }
 }

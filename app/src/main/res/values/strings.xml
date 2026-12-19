@@ -363,6 +363,8 @@
     <string name="tasbih_random">ذكر عشوائي</string>
     <string name="tasbih_chapters">الأذكار</string>
     <string name="tasbih_title">المسبحة</string>
+    <string name="tasbih_vibrate">اهتزاز</string>
+    <string name="stats_tasbih_line">التسبيح: %1$s · النهاردة: %2$s</string>
     <string name="tasbih_session_position">الذكر %1$s من %2$s</string>
     <string name="tasbih_session_repeat">التكرار: %1$s</string>
     <string name="tasbih_session_done">خلصت الأذكار</string>
@@ -1019,4 +1021,11 @@
     <string name="continue_widget_name">أكمل قراءتك</string>
     <string name="continue_widget_empty">لسه ما فتحتش المصحف</string>
     <string name="continue_widget_desc">يفتح آخر صفحة وقفت عندها بضغطة واحدة.</string>
+    <string name="downloads_wifi_only">التنزيل على الواي فاي بس</string>
+    <string name="downloads_wifi_only_note">التنزيل متوقف على الواي فاي. عايز تكمّل على الداتا؟</string>
+    <string name="theme_auto">تلقائي</string>
+    <string name="theme_auto_note">نهاري بعد الفجر، ليلي بعد المغرب. محسوب من مواقيت مكانك، من غير إنترنت.</string>
+    <string name="ayah_widget_desc">آية واحدة كل يوم من المصحف، بنفس النص اللي في التطبيق.</string>
+    <string name="ayah_widget_empty">افتح التطبيق تظهر آية اليوم</string>
+    <string name="theme_sepia">سيبيا</string>
 </resources>

@@ -11,7 +11,12 @@ object DailyContent {
 
     private val BOOKS = listOf("bukhari", "muslim", "abudawud", "tirmidhi", "nasai", "ibnmajah")
 
-    fun ayahOfDay(context: Context, date: LocalDate = LocalDate.now()): Ayah? = try {
+    /**
+     * The day's verse as a reference: date in, surah and ayah out, no text read at all.
+     * A broadcast that must answer inside ten seconds can ask this and decide whether it can
+     * afford the text; the pick itself stays one formula in one place.
+     */
+    fun ayahRefOfDay(date: LocalDate = LocalDate.now()): Pair<Int, Int> {
         val total = QuranMeta.ayahCounts.sum()
         var index = (date.toEpochDay() % total).toInt()
         if (index < 0) index += total
@@ -20,8 +25,13 @@ object DailyContent {
             index -= QuranMeta.ayahCounts[surah - 1]
             surah += 1
         }
-        val text = QuranRepository.ayah(context, surah, index + 1)
-        if (text.isBlank()) null else Ayah(surah, index + 1, text)
+        return surah to index + 1
+    }
+
+    fun ayahOfDay(context: Context, date: LocalDate = LocalDate.now()): Ayah? = try {
+        val (surah, ayah) = ayahRefOfDay(date)
+        val text = QuranRepository.ayah(context, surah, ayah)
+        if (text.isBlank()) null else Ayah(surah, ayah, text)
     } catch (e: Exception) {
         null
     }

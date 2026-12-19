@@ -25,13 +25,26 @@
 
         <TextView
             android:id="@+id/screenTitle"
-            android:layout_width="wrap_content"
+            android:layout_width="0dp"
+            android:layout_weight="1"
             android:layout_height="wrap_content"
             android:layout_marginStart="4dp"
             style="@style/MwText.Display"
             android:textSize="24sp"
             android:textColor="?attr/mwGold"
             android:text="@string/tasbih_title" />
+
+        <!-- SPEC: the buzz can be switched off, and the switch sits where the thumb already is. -->
+        <TextView
+            android:id="@+id/vibrateToggle"
+            android:layout_width="wrap_content"
+            android:layout_height="40dp"
+            android:gravity="center"
+            android:paddingStart="12dp"
+            android:paddingEnd="12dp"
+            android:textSize="12.5sp"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:text="@string/tasbih_vibrate" />
     </LinearLayout>
 
     <LinearLayout

@@ -62,6 +62,8 @@ class QuranReaderActivity : BaseActivity() {
     private var verseSurah = 1
     private var verseAyah = 1
     private var lastRecorded = 0L
+    /** The page the «أكمل قراءتك» widget was last given; -1 before the first push. */
+    private var widgetPage = -1
     private var chromeVisible = false
     private var zoomed = false
     /** When the last pinch ended: a swipe right after it is the end of the zoom, not a page turn. */
@@ -329,9 +331,19 @@ class QuranReaderActivity : BaseActivity() {
         Prefs.continueSurah = QuranPages.surahOfPage(this, currentPage)
         Prefs.continueTime = now
         // SPEC: the user's request (19 Dec) - the «أكمل قراءتك» widget follows the position.
-        // recordReading is already throttled, so this is at most one redraw every four seconds,
-        // and it does nothing at all when no copy of the widget is placed.
-        com.gprayer.app.widget.ContinueWidgetProvider.refreshAll(this)
+        // The redraw runs off the main thread and only when the page really changed: turning a
+        // page must never wait for a launcher update, and a still page never redraws at all.
+        if (widgetPage != currentPage) {
+            widgetPage = currentPage
+            val app = applicationContext
+            Thread {
+                try {
+                    com.gprayer.app.widget.ContinueWidgetProvider.refreshAll(app)
+                } catch (e: Exception) {
+                    // A launcher that refuses the update keeps the card it already shows.
+                }
+            }.apply { isDaemon = true }.start()
+        }
     }
 
     /** The 604 pages in a pager: the page follows the finger and settles on its own. */
@@ -1181,8 +1193,8 @@ class QuranReaderActivity : BaseActivity() {
         paintSheetHeader()
         for (index in 0 until sheetTabs.childCount) {
             val column = sheetTabs.getChildAt(index) as? android.widget.LinearLayout ?: continue
-            val tab = column.getChildAt(0) as TextView
-            val rule = column.getChildAt(1)
+            val tab = column.getChildAt(0) as? TextView ?: continue
+            val rule = column.getChildAt(1) ?: continue
             val active = index == sheetTab
             tab.setTextColor(if (active) palette.gold else palette.muted)
             tab.typeface = if (active) Fonts.bold(this) else Fonts.regular(this)
@@ -1427,6 +1439,11 @@ class QuranReaderActivity : BaseActivity() {
 
     /** SPEC: a surah downloads in the background; the tab shows the state when it lands. */
     internal fun downloadSurah(code: String, surah: Int) {
+        // SPEC: the same Wi-Fi rule as the downloads screen; here a line, not a dialog.
+        if (!com.gprayer.app.core.AudioLibrary.mayDownload(this)) {
+            Toast.makeText(this, R.string.downloads_wifi_only_note, Toast.LENGTH_LONG).show()
+            return
+        }
         Toast.makeText(this, R.string.listen_downloading, Toast.LENGTH_SHORT).show()
         Thread {
             val ok = com.gprayer.app.core.AudioLibrary.downloadSurah(this, code, surah)

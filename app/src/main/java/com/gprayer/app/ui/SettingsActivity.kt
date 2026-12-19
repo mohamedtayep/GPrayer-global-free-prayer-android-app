@@ -293,6 +293,7 @@ class SettingsActivity : BaseActivity() {
                 // redraw it in the new language before the next prayer.
                 com.gprayer.app.widget.Widgets.refreshAll(this)
                 com.gprayer.app.widget.ContinueWidgetProvider.refreshAll(this)
+                com.gprayer.app.widget.AyahWidgetProvider.refreshAll(this)
                 com.gprayer.app.widget.WidgetScheduler.ensureTick(this)
                 recreate()
             }
@@ -305,9 +306,16 @@ class SettingsActivity : BaseActivity() {
         // SPEC: settings → space and downloads — one screen for every downloaded pack.
         actionRow(R.string.space_title) { startActivity(Intent(this, SpaceActivity::class.java)) }
         actionRow(R.string.downloads_title) { startActivity(Intent(this, DownloadsActivity::class.java)) }
+        // SPEC: recitations are megabytes; the default is to wait for Wi-Fi.
+        switchRow(R.string.downloads_wifi_only, Prefs.wifiOnlyDownloads) { Prefs.wifiOnlyDownloads = it }
 
         // ---- 6) عن التطبيق ----
         section(R.string.sec_about)
+        // SPEC: the readiness screen is a real diagnostic that was declared in the manifest with
+        // no way in at all. One quiet row here, not a banner on the home screen.
+        actionRow(R.string.readiness_title) {
+            startActivity(Intent(this, AdhanReadinessActivity::class.java))
+        }
         // SPEC: the user's decision (19 Dec) - the build fingerprint is a diagnostic, not a
         // line for the screen: it stays behind a long press on the version row.
         infoRow(getString(R.string.about_app_name) + " · " + getString(R.string.about_version, versionName()))
@@ -1180,9 +1188,11 @@ class SettingsActivity : BaseActivity() {
         }
     }
 
-    private fun themeLabel(): String = when (Prefs.theme) {
-        AppTheme.WHITE -> getString(R.string.theme_white)
-        AppTheme.DARK -> getString(R.string.theme_dark)
+    private fun themeLabel(): String = when {
+        Prefs.autoNight -> getString(R.string.theme_auto)
+        Prefs.theme == AppTheme.WHITE -> getString(R.string.theme_white)
+        Prefs.theme == AppTheme.SEPIA -> getString(R.string.theme_sepia)
+        else -> getString(R.string.theme_dark)
     }
 
     /** Two live previews; tapping one applies it straight away. */
@@ -1223,6 +1233,7 @@ class SettingsActivity : BaseActivity() {
             name.text = when (theme) {
                 AppTheme.WHITE -> getString(R.string.theme_white)
                 AppTheme.DARK -> getString(R.string.theme_dark)
+                AppTheme.SEPIA -> getString(R.string.theme_sepia)
             }
             name.textSize = 15f
             name.setTextColor(preview.gold)
@@ -1246,16 +1257,61 @@ class SettingsActivity : BaseActivity() {
 
             card.setOnClickListener {
                 Prefs.theme = theme
+                // SPEC: a theme picked by hand wins; «تلقائي» is the only thing that flips by clock.
+                Prefs.autoNight = false
                 dialog.dismiss()
                 NotificationHelper.ensureChannels(this)
                 PrayerWidgetProvider.refreshAll(this)
                 com.gprayer.app.widget.ContinueWidgetProvider.refreshAll(this)
+                com.gprayer.app.widget.AyahWidgetProvider.refreshAll(this)
                 startActivity(Intent(this, SettingsActivity::class.java))
                 finish()
                 overridePendingTransition(0, 0)
             }
             content.addView(card)
         }
+
+        // SPEC: the third choice — the app flips itself at maghrib and back at fajr.
+        val auto = LinearLayout(this)
+        auto.orientation = LinearLayout.VERTICAL
+        auto.setPadding((16 * density).toInt(), (14 * density).toInt(), (16 * density).toInt(), (14 * density).toInt())
+        val autoBg = GradientDrawable()
+        autoBg.cornerRadius = 14 * density
+        autoBg.setColor(palette.card)
+        autoBg.setStroke(
+            ((if (Prefs.autoNight) 2 else 1) * density).toInt(),
+            if (Prefs.autoNight) palette.gold else palette.stroke
+        )
+        auto.background = autoBg
+        auto.layoutParams = LinearLayout.LayoutParams(
+            LinearLayout.LayoutParams.MATCH_PARENT,
+            LinearLayout.LayoutParams.WRAP_CONTENT
+        ).apply { bottomMargin = (12 * density).toInt() }
+        auto.addView(TextView(this).apply {
+            text = getString(R.string.theme_auto)
+            textSize = 15f
+            setTextColor(palette.gold)
+            typeface = ResourcesCompat.getFont(this@SettingsActivity, R.font.amiri_bold)
+                ?: Fonts.bold(this@SettingsActivity)
+        })
+        auto.addView(TextView(this).apply {
+            text = getString(R.string.theme_auto_note)
+            textSize = 11f
+            setTextColor(palette.muted)
+            setPadding(0, (8 * density).toInt(), 0, 0)
+            Fonts.body(this, this@SettingsActivity)
+        })
+        auto.setOnClickListener {
+            Prefs.autoNight = true
+            dialog.dismiss()
+            NotificationHelper.ensureChannels(this)
+            PrayerWidgetProvider.refreshAll(this)
+            com.gprayer.app.widget.ContinueWidgetProvider.refreshAll(this)
+            startActivity(Intent(this, SettingsActivity::class.java))
+            finish()
+            overridePendingTransition(0, 0)
+        }
+        content.addView(auto)
         dialog.show()
         tintDialog(dialog)
     }

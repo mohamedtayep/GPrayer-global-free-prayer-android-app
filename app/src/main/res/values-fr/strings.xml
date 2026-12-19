@@ -228,6 +228,8 @@
     <string name="search_no_results">Rien trouvé.</string>
     <string name="search_results">%1$s résultats</string>
     <string name="tasbih_title">Compteur de tasbih</string>
+    <string name="tasbih_vibrate">Vibration</string>
+    <string name="stats_tasbih_line">Tasbih : %1$s · aujourd\'hui : %2$s</string>
     <string name="tasbih_hint">Appuyez pour compter</string>
     <string name="tasbih_total">Total : %1$s</string>
     <string name="tasbih_reset">Réinitialiser</string>
@@ -1100,4 +1102,11 @@
     <string name="continue_widget_name">Reprendre la lecture</string>
     <string name="continue_widget_empty">Le Coran n\'a pas encore été ouvert</string>
     <string name="continue_widget_desc">Ouvre la dernière page où vous vous êtes arrêté, en un geste.</string>
+    <string name="downloads_wifi_only">Télécharger en Wi-Fi uniquement</string>
+    <string name="downloads_wifi_only_note">Les téléchargements attendent le Wi-Fi. Continuer en données mobiles ?</string>
+    <string name="theme_auto">Automatique</string>
+    <string name="theme_auto_note">Clair après le fajr, sombre après le maghrib. Calculé d\'après vos horaires, hors ligne.</string>
+    <string name="ayah_widget_desc">Un verset par jour du mushaf, le même texte que dans l\'application.</string>
+    <string name="ayah_widget_empty">Ouvrez l\'application pour voir le verset du jour</string>
+    <string name="theme_sepia">Sépia</string>
 </resources>

@@ -45,6 +45,7 @@ class ReadingLogActivity : BaseActivity() {
         Fonts.body(tabLog, this, true)
         Fonts.body(tabMarks, this, true)
         Fonts.body(empty, this)
+        findViewById<TextView?>(R.id.tasbihSummary)?.let { Fonts.body(it, this) }
         findViewById<ImageButton>(R.id.btnBack).apply {
             setColorFilter(palette.text)
             setOnClickListener { finish() }
@@ -90,6 +91,12 @@ class ReadingLogActivity : BaseActivity() {
     private fun reload() {
         tabLog.setTextColor(if (showingMarks) palette.muted else palette.gold)
         tabMarks.setTextColor(if (showingMarks) palette.gold else palette.muted)
+        // SPEC: the tasbih is part of what the reader did today, so it is counted here too.
+        findViewById<TextView?>(R.id.tasbihSummary)?.text = getString(
+            R.string.stats_tasbih_line,
+            com.gprayer.app.core.Digits.of(com.gprayer.app.core.Prefs.tasbihTotal),
+            com.gprayer.app.core.Digits.of(com.gprayer.app.core.Prefs.tasbihToday())
+        )
         items = if (showingMarks) ReadingHistory.marks(this) else ReadingHistory.log(this)
         list.adapter = MarkAdapter()
         empty.visibility = if (items.isEmpty()) View.VISIBLE else View.GONE

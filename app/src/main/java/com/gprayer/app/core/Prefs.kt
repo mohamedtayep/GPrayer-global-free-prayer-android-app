@@ -82,6 +82,11 @@ object Prefs {
         get() = p().getBoolean("method_by_hand", false)
         set(value) = p().edit().putBoolean("method_by_hand", value).apply()
 
+    /** Downloads wait for Wi-Fi unless the reader says otherwise; on by default. */
+    var wifiOnlyDownloads: Boolean
+        get() = p().getBoolean("downloads_wifi_only", true)
+        set(value) = p().edit().putBoolean("downloads_wifi_only", value).apply()
+
     /** True once the reader picked a city by hand; auto-detection then leaves it alone. */
     var cityManual: Boolean
         get() = p().getBoolean("city_manual", false)
@@ -130,9 +135,11 @@ object Prefs {
         get() = theme.night
         set(value) {
             theme = when {
-                !value -> AppTheme.WHITE
-                theme == AppTheme.WHITE -> AppTheme.DARK
-                else -> theme
+                // Turning night off always lands on a day look; turning it on always lands on
+                // the dark one, so a sepia reader is never stuck on a switch that does nothing.
+                !value -> if (theme == AppTheme.DARK) AppTheme.WHITE else theme
+                theme == AppTheme.DARK -> theme
+                else -> AppTheme.DARK
             }
         }
 
@@ -378,6 +385,46 @@ object Prefs {
     var tasbihTotal: Int
         get() = p().getInt("tasbih_total", 0)
         set(value) = p().edit().putInt("tasbih_total", value).apply()
+
+    /** A buzz on every tap; the reader can turn it off, and it stays off. */
+    var tasbihVibrate: Boolean
+        get() = p().getBoolean("tasbih_vibrate", true)
+        set(value) = p().edit().putBoolean("tasbih_vibrate", value).apply()
+
+    /** The dhikr the counter was left on, so reopening does not jump back to the first one. */
+    var tasbihDhikr: String
+        get() = p().getString("tasbih_dhikr", "").orEmpty()
+        set(value) = p().edit().putString("tasbih_dhikr", value).apply()
+
+    var tasbihDhikrTarget: Int
+        get() = p().getInt("tasbih_dhikr_target", 33)
+        set(value) = p().edit().putInt("tasbih_dhikr_target", value.coerceAtLeast(0)).apply()
+
+    /** The chapter that dhikr belongs to; zero for the short list on the counter itself. */
+    var tasbihDhikrChapter: Int
+        get() = p().getInt("tasbih_dhikr_chapter", 0)
+        set(value) = p().edit().putInt("tasbih_dhikr_chapter", value).apply()
+
+    /**
+     * One tap of the counter: the running total, and today's own count. The day is stored beside
+     * the count so the first tap after midnight starts a new day instead of carrying yesterday.
+     */
+    fun recordTasbihTap(today: Long = java.time.LocalDate.now(zone()).toEpochDay()) {
+        val prefs = p()
+        val storedDay = prefs.getLong("tasbih_day", 0L)
+        val todayCount = if (storedDay == today) prefs.getInt("tasbih_day_count", 0) else 0
+        prefs.edit()
+            .putLong("tasbih_day", today)
+            .putInt("tasbih_day_count", todayCount + 1)
+            .putInt("tasbih_total", prefs.getInt("tasbih_total", 0) + 1)
+            .apply()
+    }
+
+    /** How many taps were counted today; zero once the day has turned. */
+    fun tasbihToday(today: Long = java.time.LocalDate.now(zone()).toEpochDay()): Int {
+        val prefs = p()
+        return if (prefs.getLong("tasbih_day", 0L) == today) prefs.getInt("tasbih_day_count", 0) else 0
+    }
 
     /** Khatma plan: start day (epoch), length in days, pages finished. */
     var khatmaStart: Long

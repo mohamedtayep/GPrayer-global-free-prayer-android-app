@@ -56,6 +56,6 @@ class Palette(
         fun of(context: Context, night: Boolean): Palette =
             of(context, if (night) AppTheme.DARK else AppTheme.WHITE)
 
-        fun of(context: Context): Palette = of(context, Prefs.theme)
+        fun of(context: Context): Palette = of(context, DayNight.theme(context))
     }
 }

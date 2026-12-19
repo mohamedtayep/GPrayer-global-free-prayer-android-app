@@ -4,6 +4,7 @@ import android.content.Context
 import android.graphics.Canvas
 import android.graphics.Paint
 import android.graphics.Path
+import android.graphics.RectF
 import android.text.Layout
 import android.text.SpannableStringBuilder
 import android.text.Spanned
@@ -25,6 +26,7 @@ import android.widget.FrameLayout
 import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.TextView
+import androidx.core.content.ContextCompat
 import com.gprayer.app.R
 import com.gprayer.app.core.Digits
 import com.gprayer.app.core.Fonts
@@ -88,7 +90,7 @@ class WrittenPageView @JvmOverloads constructor(
         layoutParams = LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT)
         gravity = Gravity.CENTER_HORIZONTAL
         textDirection = View.TEXT_DIRECTION_RTL
-        setPadding(dp(16f), dp(12f), dp(16f), dp(12f))
+        setPadding(dp(20f), dp(72f), dp(20f), dp(86f))
         breakStrategy = Layout.BREAK_STRATEGY_SIMPLE
         hyphenationFrequency = Layout.HYPHENATION_FREQUENCY_NONE
         letterSpacing = 0f
@@ -111,8 +113,18 @@ class WrittenPageView @JvmOverloads constructor(
             Gravity.BOTTOM or Gravity.CENTER_HORIZONTAL
         )
         gravity = Gravity.CENTER
-        setPadding(0, 0, 0, dp(2f))
+        setPadding(0, 0, 0, dp(4f))
     }
+
+    /**
+     * SPEC: the user's decision (19 Dec) - the reader keeps the printed page's own frame: a gold
+     * hairline just inside the edge, a fainter one inside it, an ornament turned into each of the
+     * four corners, and the page's number in a capsule that sits on the foot rule.
+     */
+    private val framePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE }
+    private val fillPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.FILL }
+    private val ruleRect = RectF()
+    private var cornerArt: android.graphics.drawable.Drawable? = null
 
     private var page = 0
     private var paletteNight = true
@@ -274,6 +286,78 @@ class WrittenPageView @JvmOverloads constructor(
 
 
 
+    override fun dispatchDraw(canvas: Canvas) {
+        if (gold != 0 && width > 0 && height > 0) {
+            drawFrame(canvas)
+            drawCorners(canvas)
+            drawNumberTab(canvas)
+        }
+        super.dispatchDraw(canvas)
+    }
+
+    /** The frame's rule stands this far in from the page's sides and foot. */
+    private fun frameInset(): Float = dp(7f).toFloat()
+
+    /** The head rule stands under the system's bar, so the bar never cuts it. */
+    private fun frameTop(): Float = statusInset() + frameInset()
+
+    /**
+     * SPEC: the printed sheet's frame - a rule at the edge and a quieter one inside it, so the
+     * page reads as a page and not as a screen. It is drawn before the children, so no verse is
+     * ever covered, and every measurement comes from the view's own size.
+     */
+    private fun drawFrame(canvas: Canvas) {
+        val o = frameInset()
+        val top = frameTop()
+        val bottom = height - o
+        if (bottom - top < dp(40f)) return
+        val r = dp(12f).toFloat()
+        framePaint.color = (gold and 0x00FFFFFF) or 0x59000000
+        framePaint.strokeWidth = dp(2.4f).toFloat().coerceAtLeast(2f)
+        ruleRect.set(o, top, width - o, bottom)
+        canvas.drawRoundRect(ruleRect, r, r, framePaint)
+        val i = dp(3.5f).toFloat()
+        framePaint.color = (gold and 0x00FFFFFF) or 0x2E000000
+        framePaint.strokeWidth = dp(1.2f).toFloat().coerceAtLeast(1f)
+        ruleRect.set(o + i, top + i, width - o - i, bottom - i)
+        canvas.drawRoundRect(ruleRect, (r - dp(3f)).coerceAtLeast(1f), (r - dp(3f)).coerceAtLeast(1f), framePaint)
+    }
+
+    /** The printed frame's own corners: one vector turned into each of the four. */
+    private fun drawCorners(canvas: Canvas) {
+        val art = cornerArt
+            ?: ContextCompat.getDrawable(context, R.drawable.reader_corner_ornament)?.also { cornerArt = it }
+            ?: return
+        val size = dp(44f)
+        val o = frameInset().toInt()
+        val top = frameTop().toInt()
+        val xs = intArrayOf(o, width - o, width - o, o)
+        val ys = intArrayOf(top, top, height - o, height - o)
+        for (k in 0 until 4) {
+            canvas.save()
+            canvas.rotate(k * 90f, xs[k].toFloat(), ys[k].toFloat())
+            art.setBounds(xs[k], ys[k], xs[k] + size, ys[k] + size)
+            art.draw(canvas)
+            canvas.restore()
+        }
+    }
+
+    /** The page's number, set into a capsule that sits on the frame's foot rule. */
+    private fun drawNumberTab(canvas: Canvas) {
+        if (numberLabel.isEmpty()) return
+        val cx = width / 2f
+        val cy = height - dp(10f).toFloat()
+        val textWidth = number.paint.measureText(numberLabel)
+        val half = kotlin.math.max(dp(22f).toFloat(), textWidth / 2f + dp(9f).toFloat())
+        val h = dp(10f).toFloat()
+        ruleRect.set(cx - half, cy - h, cx + half, cy + h)
+        fillPaint.color = paper
+        canvas.drawRoundRect(ruleRect, h, h, fillPaint)
+        framePaint.color = gold
+        framePaint.strokeWidth = dp(1f).toFloat().coerceAtLeast(1f)
+        canvas.drawRoundRect(ruleRect, h, h, framePaint)
+    }
+
     /** The top of the system's bars, as the last inset pass reported it; -1 until one arrives. */
     private var lastTopInset = -1
 
@@ -345,11 +429,11 @@ class WrittenPageView @JvmOverloads constructor(
      * plus 12dp, so the first line never runs under the buttons. Every dp taken back here is a dp
      * the page's own fit turns into a larger line.
      */
-    private fun pageSide(): Int = dp(16f)
+    private fun pageSide(): Int = dp(20f)
 
-    private fun pageTop(): Int = statusInset() + dp(56f)
+    private fun pageTop(): Int = statusInset() + dp(72f)
 
-    private fun pageBottom(): Int = dp(12f)
+    private fun pageBottom(): Int = dp(86f)
 
     /** The widest the verse column may run: on a tablet the printed page keeps its own width. */
     private fun columnCap(): Int = dp(440f)
@@ -943,6 +1027,15 @@ class WrittenPageView @JvmOverloads constructor(
             swipes.onTouchEvent(event)
         }
         zoomer.onTouchEvent(event)
+        // SPEC: a gesture the system takes away - the shade pulled down, a call, another window
+        // taking the finger - never reaches onScaleEnd. Left alone, the pinch would stay open and
+        // the page turn would stay held for good, so its end is called here.
+        if (zooming && (event.actionMasked == MotionEvent.ACTION_CANCEL ||
+                event.actionMasked == MotionEvent.ACTION_UP)
+        ) {
+            zooming = false
+            onZoom?.invoke(viewScale)
+        }
     }
 
     private var zooming = false
@@ -1112,14 +1205,103 @@ class WrittenPageView @JvmOverloads constructor(
     private fun band(out: SpannableStringBuilder, context: Context, surah: Int) {
         val start = out.length
         out.append(context.getString(R.string.surah_band, QuranMeta.name(surah)))
-        // SPEC: the user's decision (19 Dec) - the surah's name is a plain centred line: no
-        // cartouche, no box. It is set in the page's ink and centred over the verses.
-        out.setSpan(ForegroundColorSpan(ink), start, out.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+        // SPEC: the user's decision (19 Dec) - the band runs the width of the page, from the frame
+        // to the frame, its ends pointed, a second rule inside it and a diamond at each end, and
+        // the surah's name set in the frame's own gold.
+        out.setSpan(
+            BandSpan(resources.displayMetrics.density, gold, dp(150f).toFloat()),
+            start, out.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE
+        )
+        out.setSpan(ForegroundColorSpan(gold), start, out.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
         out.setSpan(RelativeSizeSpan(0.82f), start, out.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
         out.setSpan(
             AlignmentSpan.Standard(Layout.Alignment.ALIGN_CENTER),
             start, out.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE
         )
+    }
+
+    /**
+     * SPEC: the user's decision (19 Dec) - the printed band the surah's name sits in: it runs from
+     * the frame to the frame, its ends come to a point, a second rule runs inside it, and a small
+     * diamond sits at each end of the name. Plain class, not an inner one, for the same reason the
+     * page's marks are: a cached page must not hold the view it was built for.
+     */
+    private class BandSpan(
+        private val density: Float,
+        private val gold: Int,
+        private val side: Float
+    ) : LineBackgroundSpan {
+        private fun dp(value: Float): Int = (value * density).toInt()
+        private val stroke = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            style = Paint.Style.STROKE
+            strokeWidth = density
+        }
+        private val fill = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.FILL }
+        private val path = android.graphics.Path()
+
+        override fun drawBackground(
+            canvas: Canvas,
+            paint: Paint,
+            left: Int,
+            right: Int,
+            top: Int,
+            baseline: Int,
+            bottom: Int,
+            text: CharSequence,
+            start: Int,
+            end: Int,
+            lineNumber: Int
+        ) {
+            val inset = dp(1f).toFloat()
+            val trim = ((bottom - top) * 0.30f).coerceAtLeast(dp(2f).toFloat())
+            val rect = RectF(left - side + inset, top + trim, right + side - inset, bottom - trim)
+            val minHeight = dp(30f).toFloat()
+            if (rect.height() < minHeight) {
+                val middle = rect.centerY()
+                rect.top = middle - minHeight / 2f
+                rect.bottom = middle + minHeight / 2f
+            }
+            fill.color = (gold and 0x00FFFFFF) or 0x1F000000
+            stroke.color = gold
+            stroke.strokeWidth = density
+            cartouche(canvas, rect, dp(9f).toFloat(), fill, stroke)
+            val inner = RectF(
+                rect.left + dp(3f), rect.top + dp(2.5f), rect.right - dp(3f), rect.bottom - dp(2.5f)
+            )
+            stroke.strokeWidth = (density * 0.6f).coerceAtLeast(0.6f)
+            if (inner.width() > dp(8f) && inner.height() > 0f) {
+                cartouche(canvas, inner, dp(6f).toFloat(), null, stroke)
+            }
+            stroke.strokeWidth = density
+            val size = dp(3.2f).toFloat()
+            for (cx in floatArrayOf(rect.left + dp(7f), rect.right - dp(7f))) {
+                val cy = rect.centerY()
+                path.reset()
+                path.moveTo(cx, cy - size)
+                path.lineTo(cx + size, cy)
+                path.lineTo(cx, cy + size)
+                path.lineTo(cx - size, cy)
+                path.close()
+                canvas.drawPath(path, fill)
+                canvas.drawPath(path, stroke)
+            }
+        }
+
+        /** A band whose two ends meet in a point, as the printed cartouche is drawn. */
+        private fun cartouche(canvas: Canvas, rect: RectF, tipWanted: Float, fillPaint: Paint?, strokePaint: Paint) {
+            if (rect.width() <= 0f || rect.height() <= 0f) return
+            val tip = minOf(tipWanted, rect.width() * 0.2f, rect.height() * 0.9f)
+            if (tip <= 0f) return
+            path.reset()
+            path.moveTo(rect.left + tip, rect.top)
+            path.lineTo(rect.right - tip, rect.top)
+            path.quadTo(rect.right + tip * 0.4f, rect.centerY(), rect.right - tip, rect.bottom)
+            path.lineTo(rect.left + tip, rect.bottom)
+            path.quadTo(rect.left - tip * 0.4f, rect.centerY(), rect.left + tip, rect.top)
+            path.close()
+            if (fillPaint != null) canvas.drawPath(path, fillPaint)
+            canvas.drawPath(path, strokePaint)
+        }
     }
 
     /** SPEC: the ayah marker — a small diamond after the number, only where a sabab exists. */

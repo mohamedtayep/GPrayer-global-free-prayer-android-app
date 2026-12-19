@@ -13,6 +13,14 @@ import java.io.File
  */
 object AudioLibrary {
 
+    /**
+     * SPEC: the reader's rule, in one place. Downloads wait for Wi-Fi unless the switch is off,
+     * so a recitation never eats a data plan by accident; the screens ask this before they start
+     * and offer to go ahead anyway.
+     */
+    fun mayDownload(context: Context): Boolean =
+        !Prefs.wifiOnlyDownloads || Net.unmetered(context)
+
     /** What one reader looks like from here: their name, and how much of the mushaf is here. */
     data class State(
         val code: String,

@@ -52,6 +52,39 @@
 
 
 
+    <style name="Theme.Mawaqiti.Sepia" parent="Theme.AppCompat.Light.NoActionBar">
+        <item name="android:windowBackground">@color/sepia_100</item>
+        <item name="android:statusBarColor">@color/sepia_100</item>
+        <item name="android:navigationBarColor">@color/sepia_100</item>
+        <item name="android:textColorPrimary">@color/sepia_ink</item>
+        <item name="android:textColorSecondary">@color/sepia_muted</item>
+        <item name="colorPrimary">@color/sepia_accent</item>
+        <item name="colorPrimaryDark">@color/sepia_ink</item>
+        <item name="colorAccent">@color/sepia_gold</item>
+        <item name="android:windowLightStatusBar">true</item>
+        <item name="mwBg">@color/sepia_100</item>
+        <item name="mwBgDeep">@color/sepia_200</item>
+        <item name="mwCard">@color/sepia_card</item>
+        <item name="mwCardStroke">@color/sepia_stroke</item>
+        <item name="mwText">@color/sepia_ink</item>
+        <item name="mwTextMuted">@color/sepia_muted</item>
+        <item name="mwAccent">@color/sepia_accent</item>
+        <item name="mwGold">@color/sepia_gold</item>
+        <item name="mwDivider">@color/sepia_stroke</item>
+        <item name="mwHighlight">@color/sepia_highlight</item>
+        <item name="mwIsNight">false</item>
+        <item name="android:alertDialogTheme">@style/MwDialog.Sepia</item>
+        <item name="alertDialogTheme">@style/MwDialog.Sepia</item>
+    </style>
+
+    <style name="MwDialog.Sepia" parent="Theme.AppCompat.Light.Dialog.Alert">
+        <item name="android:windowBackground">@drawable/dialog_bg_sepia</item>
+        <item name="android:textColorPrimary">@color/sepia_ink</item>
+        <item name="android:textColorSecondary">@color/sepia_muted</item>
+        <item name="colorAccent">@color/sepia_gold</item>
+        <item name="android:backgroundDimAmount">0.4</item>
+    </style>
+
     <style name="MwDialog.Dark" parent="Theme.AppCompat.Dialog.Alert">
         <item name="android:windowBackground">@drawable/dialog_bg_dark</item>
         <item name="android:textColorPrimary">@color/sand_100</item>

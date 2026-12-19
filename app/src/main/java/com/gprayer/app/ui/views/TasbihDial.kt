@@ -62,10 +62,14 @@ class TasbihDial(context: Context) : View(context) {
         arc.color = (ringColor and 0x00FFFFFF) or 0x33000000
         arc.strokeWidth = stroke
         canvas.drawArc(box, 0f, 360f, false, arc)
-        val done = (count % target).let { if (it == 0 && count > 0) target else it }
-        val sweep = 360f * done / target
-        arc.color = ringColor
-        canvas.drawArc(box, -90f, sweep, false, arc)
+        // SPEC: «بلا نهاية» is a target of zero, so the ring has no ratio to fill. It stays an
+        // open circle instead of dividing by zero.
+        if (target > 0) {
+            val done = (count % target).let { if (it == 0 && count > 0) target else it }
+            val sweep = 360f * done / target
+            arc.color = ringColor
+            canvas.drawArc(box, -90f, sweep, false, arc)
+        }
 
         edge.color = (ringColor and 0x00FFFFFF) or 0x66000000
         edge.strokeWidth = dp(1.2f)
@@ -79,6 +83,7 @@ class TasbihDial(context: Context) : View(context) {
         under.color = mutedColor
         under.typeface = Fonts.regular(context)
         under.textSize = box.width() * 0.085f
-        canvas.drawText(Digits.of(target), box.centerX(), box.centerY() + number.textSize * 0.62f, under)
+        val underText = if (target > 0) Digits.of(target) else "\u221E"
+        canvas.drawText(underText, box.centerX(), box.centerY() + number.textSize * 0.62f, under)
     }
 }

@@ -30,6 +30,7 @@ class BootReceiver : BroadcastReceiver() {
                 runQuietly { WidgetScheduler.ensureTick(app) }
                 runQuietly { PrayerWidgetProvider.refreshAll(app) }
                 runQuietly { com.gprayer.app.widget.ContinueWidgetProvider.refreshAll(app) }
+                runQuietly { com.gprayer.app.widget.AyahWidgetProvider.refreshAll(app) }
             } finally {
                 pending.finish()
             }

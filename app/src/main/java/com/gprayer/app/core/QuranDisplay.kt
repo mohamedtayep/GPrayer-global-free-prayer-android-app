@@ -87,6 +87,9 @@ object QuranDisplay {
         }
     }
 
+    /** True once the mushaf text is in memory: a caller with a deadline can ask first. */
+    fun isWarm(): Boolean = cache != null
+
     fun surah(context: Context, surah: Int): List<String> {
         if (surah < 1 || surah > QuranMeta.SURAH_COUNT) return emptyList()
         return load(context)[surah - 1].toList()

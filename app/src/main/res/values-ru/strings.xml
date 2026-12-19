@@ -228,6 +228,8 @@
     <string name="search_no_results">Ничего не найдено.</string>
     <string name="search_results">Результатов: %1$s</string>
     <string name="tasbih_title">Счётчик тасбиха</string>
+    <string name="tasbih_vibrate">Вибрация</string>
+    <string name="stats_tasbih_line">Тасбих: %1$s · сегодня: %2$s</string>
     <string name="tasbih_hint">Нажмите, чтобы считать</string>
     <string name="tasbih_total">Всего: %1$s</string>
     <string name="tasbih_reset">Сбросить</string>
@@ -1100,4 +1102,11 @@
     <string name="continue_widget_name">Продолжить чтение</string>
     <string name="continue_widget_empty">Коран ещё не открывали</string>
     <string name="continue_widget_desc">Открывает последнюю страницу, на которой вы остановились.</string>
+    <string name="downloads_wifi_only">Скачивать только по Wi-Fi</string>
+    <string name="downloads_wifi_only_note">Скачивание ждёт Wi-Fi. Продолжить через мобильную сеть?</string>
+    <string name="theme_auto">Авто</string>
+    <string name="theme_auto_note">Светлая тема после фаджра, тёмная после магриба. По вашим временам, офлайн.</string>
+    <string name="ayah_widget_desc">Один аят в день из мусхафа, тот же текст, что в приложении.</string>
+    <string name="ayah_widget_empty">Откройте приложение, чтобы увидеть аят дня</string>
+    <string name="theme_sepia">Сепия</string>
 </resources>

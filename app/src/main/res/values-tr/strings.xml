@@ -228,6 +228,8 @@
     <string name="search_no_results">Hiçbir şey bulunamadı.</string>
     <string name="search_results">%1$s sonuç</string>
     <string name="tasbih_title">Tesbih sayacı</string>
+    <string name="tasbih_vibrate">Titreşim</string>
+    <string name="stats_tasbih_line">Tesbih: %1$s · bugün: %2$s</string>
     <string name="tasbih_hint">Saymak için dokunun</string>
     <string name="tasbih_total">Toplam: %1$s</string>
     <string name="tasbih_reset">Sıfırla</string>
@@ -1100,4 +1102,11 @@
     <string name="continue_widget_name">Okumana devam et</string>
     <string name="continue_widget_empty">Kur\'an henüz açılmadı</string>
     <string name="continue_widget_desc">Kaldığın son sayfayı tek dokunuşla açar.</string>
+    <string name="downloads_wifi_only">Yalnızca Wi-Fi ile indir</string>
+    <string name="downloads_wifi_only_note">İndirmeler Wi-Fi bekliyor. Mobil veriyle devam edilsin mi?</string>
+    <string name="theme_auto">Otomatik</string>
+    <string name="theme_auto_note">İmsaktan sonra açık, akşamdan sonra koyu. Kendi vakitlerinizden, çevrimdışı.</string>
+    <string name="ayah_widget_desc">Mushaftan her gün bir ayet, uygulamadaki metnin aynısı.</string>
+    <string name="ayah_widget_empty">Günün ayetini görmek için uygulamayı açın</string>
+    <string name="theme_sepia">Sepya</string>
 </resources>

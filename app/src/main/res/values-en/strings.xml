@@ -230,6 +230,8 @@
     <string name="tasbih_random">Random dhikr</string>
     <string name="tasbih_chapters">Remembrances</string>
     <string name="tasbih_title">Tasbih counter</string>
+    <string name="tasbih_vibrate">Vibrate</string>
+    <string name="stats_tasbih_line">Tasbih: %1$s · today: %2$s</string>
     <string name="tasbih_session_position">Dhikr %1$s of %2$s</string>
     <string name="tasbih_session_repeat">Repeat: %1$s</string>
     <string name="tasbih_session_done">The remembrances are done</string>
@@ -992,4 +994,11 @@
     <string name="continue_widget_name">Continue your reading</string>
     <string name="continue_widget_empty">The Quran has not been opened yet</string>
     <string name="continue_widget_desc">Opens the last page you stopped on, in one tap.</string>
+    <string name="downloads_wifi_only">Download on Wi-Fi only</string>
+    <string name="downloads_wifi_only_note">Downloads wait for Wi-Fi. Continue on mobile data?</string>
+    <string name="theme_auto">Automatic</string>
+    <string name="theme_auto_note">Light after fajr, dark after maghrib. Worked out from your own times, offline.</string>
+    <string name="ayah_widget_desc">One ayah a day from the mushaf, the same text the app shows.</string>
+    <string name="ayah_widget_empty">Open the app to see today\'s ayah</string>
+    <string name="theme_sepia">Sepia</string>
 </resources>

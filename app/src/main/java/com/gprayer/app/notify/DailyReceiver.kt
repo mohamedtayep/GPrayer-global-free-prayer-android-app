@@ -27,15 +27,27 @@ class DailyReceiver : BroadcastReceiver() {
             } else {
                 // SPEC: the user's decision (19 Dec) - the notification carries exactly the ayah
                 // the home card carries, from the same Uthmani text with the basmala trimmed.
-                // The mushaf is one big bundled file, so it is read off the main thread: a
-                // broadcast has ten seconds and the first read is the expensive one.
+                // It is read off the main thread, and this run only reads a text already in
+                // memory: a broadcast has ten seconds and the first read of the mushaf is the
+                // expensive one. A cold first run comes back once, two minutes later, on the
+                // same receiver (ACTION_RETRY), where the text is warm by then.
                 val pending = goAsync()
                 val app = context.applicationContext
+                val finalTry = intent.action == DailyScheduler.ACTION_RETRY
                 Thread {
                     try {
                         // The same day the card uses: the reader's own zone, not the phone's.
-                        val verse = DailyAyah.get(app, java.time.LocalDate.now(Prefs.zone()))
-                        if (verse != null) post(app, verse.text)
+                        val today = java.time.LocalDate.now(Prefs.zone())
+                        val verse = if (finalTry) {
+                            DailyAyah.get(app, today)
+                        } else {
+                            DailyAyah.getIfWarm(app, today)
+                        }
+                        if (verse != null) {
+                            post(app, verse.text)
+                        } else if (!finalTry) {
+                            DailyScheduler.scheduleRetry(app)
+                        }
                     } catch (e: Exception) {
                         // No readable text means no notification, never a crash.
                     } finally {

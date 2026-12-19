@@ -228,6 +228,8 @@
     <string name="search_no_results">Tidak ada yang ditemukan.</string>
     <string name="search_results">%1$s hasil</string>
     <string name="tasbih_title">Penghitung tasbih</string>
+    <string name="tasbih_vibrate">Getaran</string>
+    <string name="stats_tasbih_line">Tasbih: %1$s · hari ini: %2$s</string>
     <string name="tasbih_hint">Ketuk untuk menghitung</string>
     <string name="tasbih_total">Total: %1$s</string>
     <string name="tasbih_reset">Atur ulang</string>
@@ -1100,4 +1102,11 @@
     <string name="continue_widget_name">Lanjutkan bacaan</string>
     <string name="continue_widget_empty">Al-Qur\'an belum dibuka</string>
     <string name="continue_widget_desc">Membuka halaman terakhir tempat Anda berhenti.</string>
+    <string name="downloads_wifi_only">Unduh hanya lewat Wi-Fi</string>
+    <string name="downloads_wifi_only_note">Unduhan menunggu Wi-Fi. Lanjutkan lewat data seluler?</string>
+    <string name="theme_auto">Otomatis</string>
+    <string name="theme_auto_note">Terang setelah subuh, gelap setelah magrib. Dihitung dari jadwal Anda, tanpa internet.</string>
+    <string name="ayah_widget_desc">Satu ayat sehari dari mushaf, teks yang sama dengan aplikasi.</string>
+    <string name="ayah_widget_empty">Buka aplikasi untuk melihat ayat hari ini</string>
+    <string name="theme_sepia">Sepia</string>
 </resources>

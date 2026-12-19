@@ -158,6 +158,20 @@ class DownloadsActivity : BaseActivity() {
 
     private fun startDownload(juz: Int = 0) {
         if (running) return
+        // SPEC: «الواي فاي بس» — said before the bytes, with a way to go ahead on purpose.
+        if (!AudioLibrary.mayDownload(this)) {
+            android.app.AlertDialog.Builder(this)
+                .setMessage(R.string.downloads_wifi_only_note)
+                .setPositiveButton(R.string.continue_yes) { _, _ -> startDownloadAnyway(juz) }
+                .setNegativeButton(R.string.cancel, null)
+                .show()
+            return
+        }
+        startDownloadAnyway(juz)
+    }
+
+    private fun startDownloadAnyway(juz: Int = 0) {
+        if (running) return
         // A warning before the bytes, not after: the estimate is from what is already here.
         val state = AudioLibrary.state(this, Prefs.quranReciter)
         val missing = (state.total - state.downloaded).coerceAtLeast(0)

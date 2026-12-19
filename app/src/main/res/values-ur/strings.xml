@@ -228,6 +228,8 @@
     <string name="search_no_results">کچھ نہیں ملا۔</string>
     <string name="search_results">%1$s نتائج</string>
     <string name="tasbih_title">تسبیح کاؤنٹر</string>
+    <string name="tasbih_vibrate">ویبریشن</string>
+    <string name="stats_tasbih_line">تسبیح: %1$s · آج: %2$s</string>
     <string name="tasbih_hint">گننے کے لیے دبائیں</string>
     <string name="tasbih_total">کل: %1$s</string>
     <string name="tasbih_reset">دوبارہ ترتیب دیں</string>
@@ -1100,4 +1102,11 @@
     <string name="continue_widget_name">اپنی تلاوت جاری رکھیں</string>
     <string name="continue_widget_empty">ابھی قرآن نہیں کھولا گیا</string>
     <string name="continue_widget_desc">جہاں آپ نے تلاوت روکی تھی، وہ آخری صفحہ ایک ٹیپ میں کھولتا ہے۔</string>
+    <string name="downloads_wifi_only">صرف وائی فائی پر ڈاؤن لوڈ</string>
+    <string name="downloads_wifi_only_note">ڈاؤن لوڈ وائی فائی کا انتظار کر رہا ہے۔ موبائل ڈیٹا پر جاری رکھیں؟</string>
+    <string name="theme_auto">خودکار</string>
+    <string name="theme_auto_note">فجر کے بعد روشن، مغرب کے بعد تاریک۔ آپ کے اوقات سے، بغیر انٹرنیٹ۔</string>
+    <string name="ayah_widget_desc">مصحف سے روزانہ ایک آیت، وہی متن جو ایپ میں ہے۔</string>
+    <string name="ayah_widget_empty">آج کی آیت دیکھنے کے لیے ایپ کھولیں</string>
+    <string name="theme_sepia">سیپیا</string>
 </resources>

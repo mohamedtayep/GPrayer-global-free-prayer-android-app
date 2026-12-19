@@ -271,7 +271,7 @@ class RecitationBarView @JvmOverloads constructor(
         rangeLabel.visibility = if (showRange) View.VISIBLE else View.GONE
         editChip.visibility = if (showRange) View.VISIBLE else View.GONE
         for (i in 0 until speedsRow.childCount) {
-            val option = speedsRow.getChildAt(i) as TextView
+            val option = speedsRow.getChildAt(i) as? TextView ?: continue
             style(option, RecitationController.SPEEDS[i] == speed)
         }
         paintResume()
@@ -409,11 +409,11 @@ class RecitationBarView @JvmOverloads constructor(
         }
         val fromRow = stepper(context.getString(R.string.rec_range_from), start) { delta ->
             start = (start + delta).coerceIn(1, end)
-            box.getChildAt(0)?.let { (it as LinearLayout).getChildAt(2).let { n -> (n as TextView).text = HifzDigits.of(start) } }
+            stepValue(box.getChildAt(0))?.text = HifzDigits.of(start)
         }
         val toRow = stepper(context.getString(R.string.rec_range_to), end) { delta ->
             end = (end + delta).coerceIn(start, total)
-            box.getChildAt(1)?.let { (it as LinearLayout).getChildAt(2).let { n -> (n as TextView).text = HifzDigits.of(end) } }
+            stepValue(box.getChildAt(1))?.text = HifzDigits.of(end)
         }
         box.addView(fromRow)
         box.addView(toRow)
@@ -431,6 +431,14 @@ class RecitationBarView @JvmOverloads constructor(
             .setNegativeButton(R.string.test_restart, null)
             .show()
     }
+
+    /**
+     * The number inside one of the stepper rows built below: the row's third child is its value.
+     * Reading it here, once, keeps a change to the row's shape from becoming a hard cast in two
+     * callbacks.
+     */
+    private fun stepValue(row: android.view.View?): TextView? =
+        (row as? LinearLayout)?.getChildAt(2) as? TextView
 
     /** A label with a number between two step buttons; the number sits at index 2. */
     private fun stepper(labelText: String, value: Int, onChange: (Int) -> Unit): LinearLayout {
