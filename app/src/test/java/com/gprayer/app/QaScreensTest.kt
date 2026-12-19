@@ -62,9 +62,13 @@ class QaScreensTest {
     // 411dp x 866dp at xxhdpi.
     private val width = 1233
     private val height = 2598
-    private val dir = File(System.getProperty("qa.shots.dir") ?: "/tmp/qa-shots").apply { mkdirs() }
+    // app/build/screens by default, so CI can upload the folder as an artifact; the same path
+    // the build sets through -Dqa.shots.dir. Never /tmp: a run whose PNGs land in /tmp is a run
+    // that produced no pictures as far as anyone reviewing it is concerned.
+    private val dir = File(System.getProperty("qa.shots.dir") ?: "build/screens").apply { mkdirs() }
 
     private val failures = ArrayList<String>()
+    private val saved = ArrayList<String>()
 
     private fun context(): Context = ApplicationProvider.getApplicationContext()
 
@@ -91,6 +95,7 @@ class QaScreensTest {
             FileOutputStream(File(dir, "$name.png")).use {
                 bitmap.compress(Bitmap.CompressFormat.PNG, 100, it)
             }
+            saved.add("$name.png")
 
             val pixels = IntArray(width * height)
             bitmap.getPixels(pixels, 0, width, 0, 0, width, height)
@@ -234,8 +239,18 @@ class QaScreensTest {
             decor(FirstRunActivity::class.java)
         }
 
+        // Written before the assertion, always: a red run that still leaves 27 pictures behind is
+        // the run we can act on, and a red run with nothing to look at is worthless.
+        File(dir, "index.txt").writeText(
+            "dir: " + dir.absolutePath + "\n" +
+                "rendered: " + saved.size + "\n" +
+                "failed: " + failures.size + "\n" +
+                saved.joinToString("\n") + "\n"
+        )
+
         assertTrue(
-            "screens that did not draw: " + failures.joinToString("\n"),
+            "screens that did not draw (" + failures.size + " of " + (saved.size + failures.size) +
+                "), pictures saved in " + dir.absolutePath + ":\n" + failures.joinToString("\n"),
             failures.isEmpty()
         )
     }

@@ -95,6 +95,10 @@ android {
             returnDefaultValues = true
             all {
                 maxHeapSize = "800m"
+                // Where the screenshot tests write their PNGs. Kept inside build/ so CI can
+                // upload the folder as an artifact; overridable with -Dqa.shots.dir=...
+                systemProperty "qa.shots.dir",
+                        System.getProperty("qa.shots.dir", "$buildDir/screens")
             }
         }
     }
