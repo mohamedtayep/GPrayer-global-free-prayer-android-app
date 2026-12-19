@@ -32,7 +32,8 @@ jobs:
       - name: Point AAPT2 at the runner's Android SDK
         run: |
           SDK="${ANDROID_SDK_ROOT:-$ANDROID_HOME}"
-          AAPT2=$(ls "$SDK"/build-tools/*/aapt2 2>/dev/null | sort -V | tail -1)
+          AAPT2="$SDK/build-tools/35.0.0/aapt2"
+          if [ ! -x "$AAPT2" ]; then AAPT2=$(ls "$SDK"/build-tools/*/aapt2 2>/dev/null | sort -V | tail -1); fi
           if [ -z "$AAPT2" ]; then echo "no aapt2 found under $SDK"; exit 1; fi
           echo "using $AAPT2"
           echo "AAPT2_OVERRIDE=-Pandroid.aapt2FromMavenOverride=$AAPT2" >> "$GITHUB_ENV"
