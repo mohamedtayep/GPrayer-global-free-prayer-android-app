@@ -95,6 +95,48 @@ open class BaseActivity : AppCompatActivity() {
         }
     }
 
+    /**
+     * Every screen gets the phone's own font shapes and the system bars' space:
+     * - a TextView drawn with the system typeface is switched to the bundled Arabic font, so a
+     *   phone without an Arabic system font cannot break the letter joining;
+     * - the content gets bottom padding the height of the system bar, so the last row of a list
+     *   never ends up under the navigation buttons.
+     */
+    override fun onContentChanged() {
+        super.onContentChanged()
+        val content = findViewById<android.view.ViewGroup>(android.R.id.content) ?: return
+        content.post {
+            applyFont(content)
+            applyInsets(content)
+        }
+    }
+
+    private fun applyFont(view: android.view.View) {
+        if (view is android.widget.TextView) {
+            val tf = view.typeface
+            val system = tf == null || tf == android.graphics.Typeface.DEFAULT || tf == android.graphics.Typeface.DEFAULT_BOLD
+            if (system) {
+                view.typeface = if (tf == android.graphics.Typeface.DEFAULT_BOLD) {
+                    com.gprayer.app.core.Fonts.bold(this)
+                } else {
+                    com.gprayer.app.core.Fonts.regular(this)
+                }
+            }
+        }
+        if (view is android.view.ViewGroup) {
+            for (i in 0 until view.childCount) applyFont(view.getChildAt(i))
+        }
+    }
+
+    private fun applyInsets(content: android.view.ViewGroup) {
+        androidx.core.view.ViewCompat.setOnApplyWindowInsetsListener(content) { v, insets ->
+            val bars = insets.getInsets(androidx.core.view.WindowInsetsCompat.Type.systemBars())
+            v.setPadding(v.paddingLeft, v.paddingTop, v.paddingRight, bars.bottom)
+            insets
+        }
+        androidx.core.view.ViewCompat.requestApplyInsets(content)
+    }
+
     /** A plain arrow above the content: the phone may have no back button at all. */
     private fun backRow(): android.view.View {
         val palette = com.gprayer.app.core.Palette.of(this)
