@@ -1023,4 +1023,9 @@
     <string name="notif_general_download">İndirme sonucu</string>
     <string name="notif_general_update">Uygulama güncellemesi</string>
     <string name="notif_general_backup">Yedekleme</string>
+    <string name="lib_group_quran">Kur\'an</string>
+    <string name="lib_group_hadith">Hadis</string>
+    <string name="lib_group_adhkar">Zikir ve dualar</string>
+    <string name="lib_group_names">İsimler ve sünnetler</string>
+    <string name="lib_group_downloads">İndirmeler ve araçlar</string>
 </resources>

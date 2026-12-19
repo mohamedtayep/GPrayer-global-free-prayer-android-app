@@ -942,4 +942,9 @@
     <string name="notif_general_download">نتيجة التنزيل</string>
     <string name="notif_general_update">تحديث التطبيق متاح</string>
     <string name="notif_general_backup">النسخة الاحتياطية</string>
+    <string name="lib_group_quran">القرآن</string>
+    <string name="lib_group_hadith">الحديث</string>
+    <string name="lib_group_adhkar">الأذكار والأدعية</string>
+    <string name="lib_group_names">الأسماء والسنن</string>
+    <string name="lib_group_downloads">تنزيلات وأدوات</string>
 </resources>

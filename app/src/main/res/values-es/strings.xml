@@ -1023,4 +1023,9 @@
     <string name="notif_general_download">Resultado de la descarga</string>
     <string name="notif_general_update">Actualización disponible</string>
     <string name="notif_general_backup">Copia de seguridad</string>
+    <string name="lib_group_quran">Corán</string>
+    <string name="lib_group_hadith">Hadiz</string>
+    <string name="lib_group_adhkar">Adhkar y duas</string>
+    <string name="lib_group_names">Nombres y sunnas</string>
+    <string name="lib_group_downloads">Descargas y herramientas</string>
 </resources>

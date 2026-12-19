@@ -1023,4 +1023,9 @@
     <string name="notif_general_download">Hasil unduhan</string>
     <string name="notif_general_update">Pembaruan aplikasi</string>
     <string name="notif_general_backup">Cadangan</string>
+    <string name="lib_group_quran">Al-Qur\'an</string>
+    <string name="lib_group_hadith">Hadis</string>
+    <string name="lib_group_adhkar">Zikir dan doa</string>
+    <string name="lib_group_names">Nama dan sunah</string>
+    <string name="lib_group_downloads">Unduhan dan alat</string>
 </resources>

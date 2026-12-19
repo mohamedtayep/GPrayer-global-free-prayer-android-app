@@ -63,6 +63,61 @@ class LibraryActivity : BaseActivity() {
 
     // ------------------------------------------------------------------ rows
 
+    /** A heading above a group of cards. */
+    private fun sectionTitle(titleRes: Int) {
+        val title = TextView(this).apply {
+            text = getString(titleRes)
+            textSize = 12.5f
+            setTextColor(palette.gold)
+            setPadding(dp(18f), dp(14f), dp(18f), dp(6f))
+            Fonts.body(this, this@LibraryActivity, isBold = true)
+        }
+        container.addView(title)
+    }
+
+    /** Two square cards side by side: the icon above, the name under it. */
+    private fun cardRow(vararg cards: Triple<Int, Int, () -> Unit>) {
+        val row = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            setPadding(dp(12f), 0, dp(12f), dp(6f))
+        }
+        val gap = dp(10f).toInt()
+        val screen = resources.displayMetrics.widthPixels
+        val side = ((screen - dp(24f) - gap) / 2f).toInt()
+        for (card in cards) {
+            val view = LinearLayout(this).apply {
+                orientation = LinearLayout.VERTICAL
+                gravity = Gravity.CENTER
+                isClickable = true
+                isFocusable = true
+                background = android.graphics.drawable.GradientDrawable().apply {
+                    cornerRadius = dp(16f).toFloat()
+                    setColor(palette.card)
+                    setStroke(dp(1f), palette.stroke)
+                }
+                setOnClickListener { card.third() }
+            }
+            val icon = android.widget.ImageView(this).apply {
+                setImageResource(card.first)
+                setColorFilter(palette.gold)
+            }
+            view.addView(icon, LinearLayout.LayoutParams(dp(26f).toInt(), dp(26f).toInt()))
+            val label = TextView(this).apply {
+                text = getString(card.second)
+                textSize = 13f
+                gravity = Gravity.CENTER
+                setTextColor(palette.text)
+                setPadding(dp(6f).toInt(), dp(8f).toInt(), dp(6f).toInt(), 0)
+                Fonts.body(this, this@LibraryActivity, isBold = true)
+            }
+            view.addView(label)
+            row.addView(view, LinearLayout.LayoutParams(side, side).apply {
+                marginEnd = gap
+            })
+        }
+        container.addView(row)
+    }
+
     private fun row(title: String, sub: String, accent: Boolean = false, open: () -> Unit) {
         // SPEC screen 04: the name sits on the right, the detail on the left of the same line.
         val wrap = LinearLayout(this)
@@ -113,34 +168,53 @@ class LibraryActivity : BaseActivity() {
         when (mode) {
             Mode.HOME -> {
                 header(getString(R.string.library_title), getString(R.string.lib_sub_offline))
-                // SPEC: the mushaf index lives inside the Quran tab, so the library does not
-                // repeat it — the user asked for one place, not two.
-                row(getString(R.string.lib_row_hadith), getString(R.string.lib_row_hadith_sub)) {
-                    mode = Mode.BOOKS; build()
-                }
-                row(getString(R.string.lib_row_adhkar), getString(R.string.lib_row_adhkar_sub)) {
-                    mode = Mode.ADHKAR; build()
-                }
-                row(getString(R.string.lib_row_names), getString(R.string.lib_row_names_sub)) {
-                    startActivity(Intent(this, NamesActivity::class.java))
-                }
-                row(getString(R.string.lib_row_duas), getString(R.string.lib_row_duas_sub)) {
-                    startActivity(Intent(this, DuasActivity::class.java))
-                }
-                row(getString(R.string.lib_row_sunnah_books), getString(R.string.lib_row_sunnah_books_sub)) {
-                    startActivity(Intent(this, SunnahActivity::class.java))
-                }
-                // SPEC: the times and the qibla are on the bottom bar already, so the library
-                // does not repeat them; the radio and the counter, which have no other door,
-                // live here on the front page instead of behind a second tap.
-                row(getString(R.string.tools_radio), getString(R.string.lib_tool_radio_sub)) {
-                    startActivity(Intent(this, RadioActivity::class.java))
-                }
-                // SPEC: the counter is not a screen of its own — it lives beside every dhikr in
-                // the morning and evening adhkar, so the library does not offer it separately.
-                row(getString(R.string.downloads_title), getString(R.string.downloads_library_sub)) {
-                    startActivity(Intent(this, DownloadsActivity::class.java))
-                }
+                // SPEC: the library is a grid of small square cards, grouped under clear
+                // headings, so a whole section is seen at once instead of scrolled through.
+                sectionTitle(R.string.lib_group_quran)
+                cardRow(
+                    Triple(R.drawable.ic_nav_index, R.string.lib_row_quran) {
+                        startActivity(Intent(this, com.gprayer.app.ui.QuranIndexActivity::class.java))
+                    },
+                    Triple(R.drawable.ic_nav_radio, R.string.tools_radio) {
+                        startActivity(Intent(this, RadioActivity::class.java))
+                    }
+                )
+                sectionTitle(R.string.lib_group_hadith)
+                cardRow(
+                    Triple(R.drawable.ic_nav_library, R.string.lib_row_hadith) {
+                        mode = Mode.BOOKS; build()
+                    },
+                    Triple(R.drawable.ic_nav_index, R.string.lib_row_search) {
+                        startActivity(Intent(this, HadithSearchActivity::class.java))
+                    }
+                )
+                sectionTitle(R.string.lib_group_adhkar)
+                cardRow(
+                    Triple(R.drawable.ic_reader_marks, R.string.lib_row_adhkar) {
+                        mode = Mode.ADHKAR; build()
+                    },
+                    Triple(R.drawable.ic_reader_khatma, R.string.lib_row_duas) {
+                        startActivity(Intent(this, DuasActivity::class.java))
+                    }
+                )
+                sectionTitle(R.string.lib_group_names)
+                cardRow(
+                    Triple(R.drawable.ic_nav_quran, R.string.lib_row_names) {
+                        startActivity(Intent(this, NamesActivity::class.java))
+                    },
+                    Triple(R.drawable.ic_nav_prayer, R.string.lib_row_sunnah_books) {
+                        startActivity(Intent(this, SunnahActivity::class.java))
+                    }
+                )
+                sectionTitle(R.string.lib_group_downloads)
+                cardRow(
+                    Triple(R.drawable.ic_reader_listen, R.string.downloads_title) {
+                        startActivity(Intent(this, DownloadsActivity::class.java))
+                    },
+                    Triple(R.drawable.ic_reader_tajweed, R.string.tools_month) {
+                        startActivity(Intent(this, MonthActivity::class.java))
+                    }
+                )
             }
 
             Mode.BOOKS -> {

@@ -1023,4 +1023,9 @@
     <string name="notif_general_download">Результат загрузки</string>
     <string name="notif_general_update">Доступно обновление</string>
     <string name="notif_general_backup">Резервная копия</string>
+    <string name="lib_group_quran">Коран</string>
+    <string name="lib_group_hadith">Хадисы</string>
+    <string name="lib_group_adhkar">Азкары и дуа</string>
+    <string name="lib_group_names">Имена и сунны</string>
+    <string name="lib_group_downloads">Загрузки и инструменты</string>
 </resources>

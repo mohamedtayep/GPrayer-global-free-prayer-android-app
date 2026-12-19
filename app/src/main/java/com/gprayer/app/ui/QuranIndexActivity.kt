@@ -338,23 +338,7 @@ class QuranIndexActivity : BaseActivity() {
                 out.add(view)
             }
 
-            out.add(sectionHeader(getString(R.string.index_refs_header)))
-            for (group in sources) {
-                out.add(hintRow(group.title))
-                for (source in group.rows) {
-                    val view = row(source.name, source.licence, 15f)
-                    if (source.url.isNotBlank()) {
-                        view.setOnClickListener {
-                            try {
-                                startActivity(Intent(Intent.ACTION_VIEW, android.net.Uri.parse(source.url)))
-                            } catch (e: Exception) {
-                                android.widget.Toast.makeText(this@QuranIndexActivity, R.string.error_generic, android.widget.Toast.LENGTH_SHORT).show()
-                            }
-                        }
-                    }
-                    out.add(view)
-                }
-            }
+            // SPEC: the sources and licences live in Settings → About → Licences, not here.
             return out
         }
 

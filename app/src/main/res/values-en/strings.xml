@@ -915,4 +915,9 @@
     <string name="notif_general_download">Download result</string>
     <string name="notif_general_update">App update available</string>
     <string name="notif_general_backup">Backup</string>
+    <string name="lib_group_quran">Quran</string>
+    <string name="lib_group_hadith">Hadith</string>
+    <string name="lib_group_adhkar">Adhkar and duas</string>
+    <string name="lib_group_names">Names and sunnahs</string>
+    <string name="lib_group_downloads">Downloads and tools</string>
 </resources>
