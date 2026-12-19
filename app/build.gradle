@@ -109,6 +109,10 @@ dependencies {
     implementation 'com.batoulapps.adhan:adhan:1.2.1'
     // XZ for Java (public domain) — decodes the bundled hadith/adhkar/city tables at runtime.
     implementation 'org.tukaani:xz:1.9'
+    // Media3 / ExoPlayer (Apache-2.0) — background playback with a media session, gapless surahs.
+    implementation 'androidx.media3:media3-exoplayer:1.4.1'
+    implementation 'androidx.media3:media3-session:1.4.1'
+    implementation 'androidx.media3:media3-ui:1.4.1'
 
     coreLibraryDesugaring 'com.android.tools:desugar_jdk_libs:2.0.3'
 
