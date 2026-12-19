@@ -3,6 +3,9 @@
 Every library and asset in this app is free and openly licensed. Nothing here is
 paid, unlicensed, or of unknown origin.
 
+> Content is not code: the Quran translations and hadith texts carry their own terms, which
+> are not the Unlicense — see `THIRD-PARTY-NOTICES.md`.
+
 ## Code libraries
 
 | Component | Use | Version | Licence | Source |

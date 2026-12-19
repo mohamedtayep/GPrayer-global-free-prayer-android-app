@@ -87,6 +87,7 @@
     <string name="about_calc">Расчёт времени намаза: открытая библиотека Adhan (MIT).</string>
     <string name="about_font">Шрифты: Tajawal и Amiri — SIL Open Font License 1.1.</string>
     <string name="about_audio">Азан: запись CC0 с Wikimedia Commons.</string>
+    <string name="about_quran_tanzil">Переводы Корана: проект Tanzil — некоммерческое использование. tanzil.net/trans</string>
     <string name="about_licenses">Полные лицензии</string>
 
     <string name="month_title">Календарь на месяц</string>

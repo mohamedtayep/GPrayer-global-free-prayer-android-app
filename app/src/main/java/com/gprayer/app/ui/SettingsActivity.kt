@@ -331,6 +331,18 @@ class SettingsActivity : BaseActivity() {
             startActivity(Intent(this, AlarmsActivity::class.java))
         }
         valueRow(R.string.about_licenses, getString(R.string.licences_count, licenseCount())) { showLicenses() }
+        // SPEC: Tanzil's terms ask for a link back because we ship more than three translations.
+        // The URL is printed in the line itself, so the attribution reads without a tap; the row
+        // opens the page for anyone who wants the terms.
+        val tanzil = infoRow(getString(R.string.about_quran_tanzil))
+        tanzil.setTextColor(palette.gold)
+        tanzil.setOnClickListener {
+            try {
+                startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://tanzil.net/trans/")))
+            } catch (e: Exception) {
+                // A phone with no browser keeps the line, which already carries the address.
+            }
+        }
         infoRow(getString(R.string.about_privacy_net))
     }
 

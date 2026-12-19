@@ -87,6 +87,7 @@
     <string name="about_calc">Perhitungan waktu salat: pustaka sumber terbuka Adhan (MIT).</string>
     <string name="about_font">Huruf: Tajawal dan Amiri — SIL Open Font License 1.1.</string>
     <string name="about_audio">Audio azan: rekaman CC0 dari Wikimedia Commons.</string>
+    <string name="about_quran_tanzil">Terjemahan Al-Qur\'an: Proyek Tanzil — penggunaan nonkomersial. tanzil.net/trans</string>
     <string name="about_licenses">Lisensi lengkap</string>
 
     <string name="month_title">Kalender bulanan</string>

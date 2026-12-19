@@ -87,6 +87,7 @@
     <string name="about_calc">Cálculo de las horas de oración: la biblioteca libre Adhan (MIT).</string>
     <string name="about_font">Tipografías: Tajawal y Amiri — SIL Open Font License 1.1.</string>
     <string name="about_audio">Audio del adhan: grabación CC0 de Wikimedia Commons.</string>
+    <string name="about_quran_tanzil">Traducciones del Corán: proyecto Tanzil — uso no comercial. tanzil.net/trans</string>
     <string name="about_licenses">Licencias completas</string>
 
     <string name="month_title">Calendario mensual</string>

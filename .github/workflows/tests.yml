@@ -97,3 +97,30 @@ jobs:
           fi
           gh release upload "$TAG" "${{ steps.apk.outputs.path }}" --clobber
           gh release view "$TAG" --json url,assets --jq '.url, (.assets[] | "\(.name)  \(.size) bytes  downloads=\(.downloadCount)")'
+
+  screenshots:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Check out
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Render every screen to a PNG
+        continue-on-error: true
+        run: ./gradlew --no-daemon testDebugUnitTest --tests 'com.gprayer.app.QaScreensTest'
+
+      - name: Keep the PNGs even when the job failed
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: screens-qa
+          path: |
+            app/build/screens/**
+            app/build/test-results/testDebugUnitTest/**
+          if-no-files-found: warn

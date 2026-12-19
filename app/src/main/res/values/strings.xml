@@ -98,6 +98,7 @@
     <string name="about_calc">حساب المواقيت: مكتبة Adhan مفتوحة المصدر (رخصة MIT).</string>
     <string name="about_font">الخطوط: Tajawal و Amiri — رخصة SIL Open Font License 1.1.</string>
     <string name="about_audio">صوت الأذان: تسجيل CC0 من Wikimedia Commons.</string>
+    <string name="about_quran_tanzil">ترجمة القرآن: مشروع تنزيل — للاستخدام غير التجاري. tanzil.net/trans</string>
     <string name="about_licenses">التراخيص الكاملة</string>
 
     <!-- Month -->

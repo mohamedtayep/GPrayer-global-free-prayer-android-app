@@ -87,6 +87,7 @@
     <string name="about_calc">نماز کے اوقات کا حساب: اوپن سورس لائبریری Adhan (MIT)۔</string>
     <string name="about_font">فونٹ: تجوال اور امیری — SIL Open Font License 1.1۔</string>
     <string name="about_audio">اذان کی آڈیو: Wikimedia Commons سے CC0 ریکارڈنگ۔</string>
+    <string name="about_quran_tanzil">قرآن کے تراجم: منصوبہ تنزیل — غیر تجارتی استعمال۔ tanzil.net/trans</string>
     <string name="about_licenses">مکمل لائسنس</string>
 
     <string name="month_title">ماہانہ کیلنڈر</string>

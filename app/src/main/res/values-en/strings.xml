@@ -87,6 +87,7 @@
     <string name="about_calc">Prayer time calculation: the open source Adhan library (MIT).</string>
     <string name="about_font">Fonts: Tajawal and Amiri — SIL Open Font License 1.1.</string>
     <string name="about_audio">Adhan audio: CC0 recording from Wikimedia Commons.</string>
+    <string name="about_quran_tanzil">Quran translations: Tanzil Project — non-commercial use. tanzil.net/trans</string>
     <string name="about_licenses">Full licenses</string>
 
     <string name="month_title">Monthly calendar</string>

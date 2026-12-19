@@ -200,9 +200,9 @@ class QuranReaderActivity : BaseActivity() {
     private fun wireBack() {
         onBackPressedDispatcher.addCallback(this, object : androidx.activity.OnBackPressedCallback(true) {
             override fun handleOnBackPressed() {
-                if (isTaskRoot) {
-                    startActivity(Intent(this@QuranReaderActivity, QuranActivity::class.java))
-                }
+                // SPEC: back leaves the page for the screen that opened it. It never opens the
+                // index - that is the index button's job, and doing it here is what made back
+                // read as "the back button opens the index".
                 finish()
             }
         })
@@ -1105,19 +1105,21 @@ class QuranReaderActivity : BaseActivity() {
         val state = recitation?.state
         val (surahNumber, ayahNumber) = currentVerse()
         val surahName = QuranMeta.name(surahNumber)
-        findViewById<TextView>(R.id.barText).text = getString(
+        // SPEC: the recitation bar is drawn by one layout, but a screen built before it exists
+        // must not crash on a null view - that is a crash on the way into the reader.
+        findViewById<TextView?>(R.id.barText)?.text = getString(
             R.string.reader_bar_verse,
             surahName,
             Digits.of(ayahNumber)
         )
-        findViewById<TextView>(R.id.barTime).text = getString(
+        findViewById<TextView?>(R.id.barTime)?.text = getString(
             R.string.reader_bar_reciter,
             com.gprayer.app.core.QuranAudio.current(this).arabic
         )
         val speed = state?.speed ?: 1f
         // SPEC: design v19 — the badge reads «١×» or «١٫٢٥×», never a percentage.
-        findViewById<TextView>(R.id.barSpeed).text = speedLabel(speed)
-        findViewById<ImageButton>(R.id.barPlay).setImageResource(
+        findViewById<TextView?>(R.id.barSpeed)?.text = speedLabel(speed)
+        findViewById<ImageButton?>(R.id.barPlay)?.setImageResource(
             if (state?.playing == true) R.drawable.ic_reader_pause else R.drawable.ic_reader_listen
         )
     }
@@ -1132,8 +1134,15 @@ class QuranReaderActivity : BaseActivity() {
         track.post {
             val width = (track.width * (currentPage.toFloat() / QuranPages.PAGE_COUNT)).toInt()
             bar.animate().cancel()
-            bar.layoutParams = (bar.layoutParams as android.widget.FrameLayout.LayoutParams).apply {
-                this.width = width.coerceIn(0, track.width)
+            // SPEC: the bar sits in whichever layout the screen uses. A hard cast to
+            // FrameLayout.LayoutParams threw whenever it was a LinearLayout - a crash on entry.
+            val params = bar.layoutParams
+            if (params is android.widget.FrameLayout.LayoutParams) {
+                bar.layoutParams = params.apply { this.width = width.coerceIn(0, track.width) }
+            } else if (params is android.widget.LinearLayout.LayoutParams) {
+                bar.layoutParams = params.apply { this.width = width.coerceIn(0, track.width) }
+            } else {
+                bar.layoutParams = params.apply { this.width = width.coerceIn(0, track.width) }
             }
             bar.requestLayout()
             bar.animate().alpha(1f).setDuration(200L).start()

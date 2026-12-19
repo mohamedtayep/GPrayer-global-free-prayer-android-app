@@ -87,6 +87,7 @@
     <string name="about_calc">Calcul des heures de prière : la bibliothèque libre Adhan (MIT).</string>
     <string name="about_font">Polices : Tajawal et Amiri — licence libre SIL Open Font 1.1.</string>
     <string name="about_audio">Audio de l’adhan : enregistrement CC0 de Wikimedia Commons.</string>
+    <string name="about_quran_tanzil">Traductions du Coran : projet Tanzil — usage non commercial. tanzil.net/trans</string>
     <string name="about_licenses">Licences complètes</string>
 
     <string name="month_title">Calendrier mensuel</string>

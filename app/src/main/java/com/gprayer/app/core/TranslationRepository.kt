@@ -74,14 +74,34 @@ object TranslationRepository {
 
     fun info(context: Context, code: String): TranslationInfo? = index(context).firstOrNull { it.code == code }
 
-    /** The language the reader picked; English when nothing is chosen or the choice is gone. */
+    /**
+     * The translation the reader picked, or nothing. There is deliberately no fallback to
+     * another language: a page whose language has no pack reads the Arabic text, and a reader
+     * who asked for French is never handed English words.
+     */
     fun current(context: Context): TranslationInfo? {
         Prefs.init(context)
         val code = Prefs.translationLanguage
-        val all = index(context)
-        return all.firstOrNull { it.code == code && it.bundled }
-            ?: all.firstOrNull { it.code == "en" }
-            ?: all.firstOrNull()
+        if (code.isBlank()) return null
+        index(context).firstOrNull { it.code == code && it.bundled }?.let { return it }
+        // A downloaded pack is a translation the app can read; describe it the same way so the
+        // page, the credit line and the direction rule do not care where the text came from.
+        val pack = ContentPacks.quranTranslation(context, code) ?: return null
+        if (!ContentPacks.isDownloaded(context, pack)) return null
+        return TranslationInfo(
+            code = pack.lang,
+            nameAr = pack.translator,
+            nameEn = pack.translator,
+            direction = if (code == "ur") "RTL" else "LTR",
+            translator = pack.translator,
+            publisher = "",
+            sizeBytes = pack.bytes,
+            bundled = true,
+            path = "",
+            hasFootnotes = false,
+            licenceUrl = "https://tanzil.net/trans/",
+            version = ""
+        )
     }
 
     /**
@@ -97,13 +117,19 @@ object TranslationRepository {
         }
         if (select(context, language)) {
             Prefs.translationOn = true
+        } else {
+            // No pack for this interface yet: the page reads Arabic, never another language.
+            Prefs.translationOn = false
+            Prefs.translationLanguage = ""
         }
     }
 
     fun select(context: Context, code: String): Boolean {
         Prefs.init(context)
-        val target = info(context, code) ?: return false
-        if (!target.bundled) return false
+        val bundled = info(context, code)?.bundled == true
+        val pack = ContentPacks.quranTranslation(context, code)
+        val downloaded = pack != null && ContentPacks.isDownloaded(context, pack)
+        if (!bundled && !downloaded) return false
         Prefs.translationLanguage = code
         cache = null
         cacheCode = null
@@ -121,6 +147,7 @@ object TranslationRepository {
         if (cache != null && cacheCode == code) return cache!!
         val data = Array(QuranMeta.SURAH_COUNT) { arrayOfNulls<String>(QuranMeta.ayahCounts[it]) }
         val target = info(context, code)?.takeIf { it.bundled }
+        val pack = if (target == null) ContentPacks.quranTranslation(context, code) else null
         if (target != null) {
             try {
                 val raw = Assets.unxz(context, target.path.removePrefix("assets/content/"))
@@ -141,6 +168,25 @@ object TranslationRepository {
                 }
             } catch (e: Exception) {
                 // An unreadable pack leaves the language empty rather than borrowing another's text.
+            }
+        } else if (pack != null) {
+            // A downloaded pack keeps the shape the CDN serves: {"quran":[{"chapter","verse","text"}]}.
+            try {
+                val raw = ContentPacks.text(context, pack)
+                val list = if (raw == null) null else JSONObject(raw).optJSONArray("quran")
+                if (list != null) {
+                    for (i in 0 until list.length()) {
+                        val item = list.optJSONObject(i) ?: continue
+                        val surah = item.optInt("chapter", 0)
+                        val ayah = item.optInt("verse", 0)
+                        if (surah !in 1..QuranMeta.SURAH_COUNT) continue
+                        val row = data[surah - 1]
+                        if (ayah < 1 || ayah > row.size) continue
+                        row[ayah - 1] = item.optString("text", "")
+                    }
+                }
+            } catch (e: Exception) {
+                // Same rule as above: a broken pack leaves the language empty.
             }
         }
         val filled = Array(QuranMeta.SURAH_COUNT) { index ->

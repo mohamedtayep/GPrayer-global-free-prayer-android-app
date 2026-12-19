@@ -87,6 +87,7 @@
     <string name="about_calc">Vakit hesabı: açık kaynak Adhan kütüphanesi (MIT).</string>
     <string name="about_font">Yazı tipleri: Tajawal ve Amiri — SIL Open Font License 1.1.</string>
     <string name="about_audio">Ezan sesi: Wikimedia Commons’tan CC0 kaydı.</string>
+    <string name="about_quran_tanzil">Kur\'an çevirileri: Tanzil Projesi — ticari olmayan kullanım. tanzil.net/trans</string>
     <string name="about_licenses">Tüm lisanslar</string>
 
     <string name="month_title">Aylık takvim</string>

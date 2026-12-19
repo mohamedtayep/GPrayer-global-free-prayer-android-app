@@ -1,0 +1,111 @@
+{
+  "version": 1,
+  "generated": "2026-12-20",
+  "source": {
+    "repo": "fawazahmed0/quran-api",
+    "commit": "93e6f64925ae76273520d636fcaaf061129f2316",
+    "repoLicence": "Unlicense",
+    "contentTerms": "Tanzil Project Terms of Use — non-commercial, link back",
+    "contentTermsUrl": "https://tanzil.net/trans/"
+  },
+  "packs": [
+    {
+      "id": "quran_en",
+      "kind": "quran_translation",
+      "lang": "en",
+      "edition": "eng-abdullahyusufal",
+      "translator": "Abdullah Yusuf Ali",
+      "url": "https://cdn.jsdelivr.net/gh/fawazahmed0/quran-api@93e6f64925ae76273520d636fcaaf061129f2316/editions/eng-abdullahyusufal.min.json",
+      "fallbackUrl": "https://cdn.jsdelivr.net/gh/fawazahmed0/quran-api@93e6f64925ae76273520d636fcaaf061129f2316/editions/eng-abdullahyusufal.json",
+      "bytes": 1113851,
+      "sha256": "139ad8298114e56acc85fa194cc818c01db19edcba8608fdad561415389336bd",
+      "entries": 6236,
+      "bundled": false,
+      "needs": []
+    },
+    {
+      "id": "quran_fr",
+      "kind": "quran_translation",
+      "lang": "fr",
+      "edition": "fra-muhammadhamidul",
+      "translator": "Muhammad Hamidullah",
+      "url": "https://cdn.jsdelivr.net/gh/fawazahmed0/quran-api@93e6f64925ae76273520d636fcaaf061129f2316/editions/fra-muhammadhamidul.min.json",
+      "fallbackUrl": "https://cdn.jsdelivr.net/gh/fawazahmed0/quran-api@93e6f64925ae76273520d636fcaaf061129f2316/editions/fra-muhammadhamidul.json",
+      "bytes": 1122651,
+      "sha256": "6fda4ba80681c922eee5412d9d3fad04a108c3d39cfcae0c26a6a96772b827b7",
+      "entries": 6236,
+      "bundled": false,
+      "needs": []
+    },
+    {
+      "id": "quran_es",
+      "kind": "quran_translation",
+      "lang": "es",
+      "edition": "spa-muhammadisagarc",
+      "translator": "Muhammad Isa Garcia",
+      "url": "https://cdn.jsdelivr.net/gh/fawazahmed0/quran-api@93e6f64925ae76273520d636fcaaf061129f2316/editions/spa-muhammadisagarc.min.json",
+      "fallbackUrl": "https://cdn.jsdelivr.net/gh/fawazahmed0/quran-api@93e6f64925ae76273520d636fcaaf061129f2316/editions/spa-muhammadisagarc.json",
+      "bytes": 1101686,
+      "sha256": "61853735b87d06a6b6b584564b948a1f479f58d4633f6b4b75aac6a883d630e5",
+      "entries": 6236,
+      "bundled": false,
+      "needs": []
+    },
+    {
+      "id": "quran_tr",
+      "kind": "quran_translation",
+      "lang": "tr",
+      "edition": "tur-diyanetisleri",
+      "translator": "Diyanet Isleri",
+      "url": "https://cdn.jsdelivr.net/gh/fawazahmed0/quran-api@93e6f64925ae76273520d636fcaaf061129f2316/editions/tur-diyanetisleri.min.json",
+      "fallbackUrl": "https://cdn.jsdelivr.net/gh/fawazahmed0/quran-api@93e6f64925ae76273520d636fcaaf061129f2316/editions/tur-diyanetisleri.json",
+      "bytes": 1190382,
+      "sha256": "73529ea26a39dfffb4a2e4fdea0d11e58e28991cf83721906370c190caf9dc32",
+      "entries": 6236,
+      "bundled": false,
+      "needs": []
+    },
+    {
+      "id": "quran_ru",
+      "kind": "quran_translation",
+      "lang": "ru",
+      "edition": "rus-elmirkuliev",
+      "translator": "Elmir Kuliev",
+      "url": "https://cdn.jsdelivr.net/gh/fawazahmed0/quran-api@93e6f64925ae76273520d636fcaaf061129f2316/editions/rus-elmirkuliev.min.json",
+      "fallbackUrl": "https://cdn.jsdelivr.net/gh/fawazahmed0/quran-api@93e6f64925ae76273520d636fcaaf061129f2316/editions/rus-elmirkuliev.json",
+      "bytes": 1628777,
+      "sha256": "940fbb16dd106a8921e0599c6f485ff6c430fb5c7bfdde95a99da471b7fae303",
+      "entries": 6236,
+      "bundled": false,
+      "needs": []
+    },
+    {
+      "id": "quran_in",
+      "kind": "quran_translation",
+      "lang": "in",
+      "edition": "ind-indonesianislam",
+      "translator": "Indonesian Islamic Affairs Ministry",
+      "url": "https://cdn.jsdelivr.net/gh/fawazahmed0/quran-api@93e6f64925ae76273520d636fcaaf061129f2316/editions/ind-indonesianislam.min.json",
+      "fallbackUrl": "https://cdn.jsdelivr.net/gh/fawazahmed0/quran-api@93e6f64925ae76273520d636fcaaf061129f2316/editions/ind-indonesianislam.json",
+      "bytes": 1296902,
+      "sha256": "9b398e7c15062b1df8875240e3900448b6fe84423218350c2cf17b7581f97e81",
+      "entries": 6236,
+      "bundled": false,
+      "needs": []
+    },
+    {
+      "id": "quran_ur",
+      "kind": "quran_translation",
+      "lang": "ur",
+      "edition": "urd-muhammadjunagar",
+      "translator": "Muhammad Junagarhi",
+      "url": "https://cdn.jsdelivr.net/gh/fawazahmed0/quran-api@93e6f64925ae76273520d636fcaaf061129f2316/editions/urd-muhammadjunagar.min.json",
+      "fallbackUrl": "https://cdn.jsdelivr.net/gh/fawazahmed0/quran-api@93e6f64925ae76273520d636fcaaf061129f2316/editions/urd-muhammadjunagar.json",
+      "bytes": 1631747,
+      "sha256": "0b52f8fc6c894a61de8efa788530bccbcf0847e7d5fa5ee9a4141fb66d74e070",
+      "entries": 6236,
+      "bundled": false,
+      "needs": []
+    }
+  ]
+}

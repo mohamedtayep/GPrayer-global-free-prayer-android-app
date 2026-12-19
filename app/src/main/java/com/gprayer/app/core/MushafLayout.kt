@@ -170,6 +170,9 @@ class MushafLayout private constructor(
             val stream: InputStream = try {
                 context.assets.open(ASSET)
             } catch (e: Exception) {
+                // SPEC: a missing layout is why a page can come out blank - say so instead of
+                // returning null into a screen that then draws nothing.
+                android.util.Log.e("GPrayer", "mushaf layout asset missing: $ASSET", e)
                 return null
             }
             XZInputStream(stream.buffered()).use { input ->

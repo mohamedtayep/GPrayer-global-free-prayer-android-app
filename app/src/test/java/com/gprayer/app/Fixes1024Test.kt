@@ -117,7 +117,7 @@ class Fixes1024Test {
         }
 
         // A row: a tappable horizontal strip whose first child is the 16sp name.
-        fun rowsOn(): List<View> = views(root).filter { v ->
+        fun rowsOn(): List<android.view.ViewGroup> = views(root).filterIsInstance<android.view.ViewGroup>().filter { v ->
             v is android.widget.LinearLayout &&
                 v.orientation == android.widget.LinearLayout.HORIZONTAL &&
                 v.isClickable && v.childCount >= 1 &&

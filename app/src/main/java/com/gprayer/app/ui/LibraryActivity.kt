@@ -188,7 +188,12 @@ class LibraryActivity : BaseActivity() {
                 sectionTitle(R.string.lib_group_quran)
                 cardRow(
                     Triple(R.drawable.ic_set_mushaf, R.string.lib_row_quran) {
-                        startActivity(Intent(this, com.gprayer.app.ui.QuranIndexActivity::class.java))
+                        // SPEC: the library opens the reader itself at the last position. The
+                        // index lives inside the reader, so there is no index screen here.
+                        startActivity(
+                            Intent(this, QuranReaderActivity::class.java)
+                                .putExtra(QuranReaderActivity.EXTRA_PAGE, com.gprayer.app.core.Prefs.quranLastPage)
+                        )
                     },
                     Triple(R.drawable.ic_set_radio, R.string.tools_radio) {
                         startActivity(Intent(this, RadioActivity::class.java))

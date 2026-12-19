@@ -5,13 +5,20 @@ import org.json.JSONObject
 import java.util.zip.GZIPInputStream
 
 /**
- * The text the reader shows: the Uthmani (rasm) edition, the same edition the tajweed
- * annotations are measured against. Search and tafsir stay on [QuranRepository], which is
- * keyed by surah and ayah, so the two never disagree about which verse is which.
+ * The text the reader shows: an Uthmani (rasm) Hafs text. Search and tafsir stay on
+ * [QuranRepository], keyed by surah and ayah, so the two never disagree about which verse is
+ * which.
  *
- * Text edition: King Fahd Glorious Qur'an Printing Complex Hafs text, as published in
- * quran-ws/quran-tajweed (editions/hafs-quran-text.json), used under the Complex's
- * published usage rights (free use in software, inside and outside Saudi Arabia).
+ * Provenance, measured on 20 Dec 2026 and stated as it is:
+ * - The bundled text is NOT quran-ws/quran-tajweed's editions/uthmani-hafs.json. Compared ayah
+ *   by ayah: 2,715 of 6,236 identical, 3,521 different, and the difference is the tanween
+ *   convention - ours uses the tone marks U+08F0/U+08F1/U+08F2 (2,901 / 1,807 / 1,935 uses,
+ *   U+065E never), theirs uses U+065E and the standard U+064B..U+064D. That is the mark set
+ *   associated with the King Fahd Complex's Uthmanic Hafs text.
+ * - The exact upstream file this asset was made from is NOT recorded in this repository, so
+ *   this comment does not claim one. It also means the quran-ws tajweed offsets do not apply
+ *   to this text as they stand, and no tajweed pack ships until one is generated for it.
+ * - Licence wording for the text is a pending item, not a claim: see THIRD-PARTY-NOTICES.md.
  */
 object QuranDisplay {
 
