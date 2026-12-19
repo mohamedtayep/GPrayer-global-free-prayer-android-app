@@ -141,6 +141,21 @@ object CityLookup {
     }
 
     /** The governorate of a place already chosen by name, so the home screen can show «جرجا · سوهاج». */
+    /**
+     * The city name the interface should show: the Latin name in an English interface, the Arabic
+     * one in an Arabic interface. A place with no Latin name keeps its Arabic name rather than
+     * being shown as an empty label.
+     */
+    fun displayName(context: Context, name: String): String {
+        if (name.isBlank()) return name
+        if (LocaleHelper.tag() != "en") return name
+        val key = normalize(name)
+        for (c in load(context)) {
+            if (normalize(c.ar) == key) return c.en.ifBlank { c.ar }
+        }
+        return name
+    }
+
     fun governorateOf(context: Context, name: String): String {
         if (name.isBlank()) return ""
         val key = normalize(name)

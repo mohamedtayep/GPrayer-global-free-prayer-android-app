@@ -64,7 +64,7 @@ class OnboardingActivity : BaseActivity() {
 
     /** SPEC: design v19 screen 38 — the four rows say what they will do, right now. */
     private fun paintFirstRunRows() {
-        val city = Prefs.city.ifBlank { getString(R.string.city_unknown) }
+        val city = com.gprayer.app.core.CityLookup.displayName(this, Prefs.city).ifBlank { getString(R.string.city_unknown) }
         findViewById<TextView>(R.id.locBody).text = city
         findViewById<TextView>(R.id.methodValue).text = getString(Prefs.method.labelRes)
         findViewById<TextView>(R.id.adhanValue).text = getString(

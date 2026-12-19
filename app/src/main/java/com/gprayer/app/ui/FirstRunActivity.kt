@@ -214,7 +214,7 @@ class FirstRunActivity : BaseActivity() {
                 gravity = Gravity.CENTER_HORIZONTAL
             }
         })
-        body.addView(note(getString(R.string.first_run_place_current, Prefs.city.ifBlank { getString(R.string.city_unknown) })))
+        body.addView(note(getString(R.string.first_run_place_current, com.gprayer.app.core.CityLookup.displayName(this, Prefs.city).ifBlank { getString(R.string.city_unknown) })))
         body.addView(choice(getString(R.string.first_run_place_gps), false) { askLocation() })
         body.addView(choice(getString(R.string.first_run_place_search), false) {
             startActivity(android.content.Intent(this, com.gprayer.app.ui.CityPickerActivity::class.java))

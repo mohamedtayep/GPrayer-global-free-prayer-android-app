@@ -163,8 +163,10 @@ class MainActivity : BaseActivity() {
         if (name.isBlank()) return getString(R.string.city_unknown)
         // SPEC: the launch is instant — the governorate was resolved once and stored beside the
         // city, so drawing this line never opens the place table.
-        val gov = Prefs.storedGovernorate()
-        return if (gov.isBlank() || gov == name) name else "$name · $gov"
+        // SPEC: an English interface shows the Latin name of the place, never an Arabic one.
+        val shown = com.gprayer.app.core.CityLookup.displayName(this, name)
+        val gov = com.gprayer.app.core.CityLookup.displayName(this, Prefs.storedGovernorate())
+        return if (gov.isBlank() || gov == shown || gov == name) shown else "$shown · $gov"
     }
 
     private fun styleHeader() {
@@ -429,9 +431,9 @@ class MainActivity : BaseActivity() {
         if (permitted && serviceOn) return
         note.visibility = View.VISIBLE
         note.text = if (!permitted) {
-            getString(R.string.location_permission_off, Prefs.city)
+            getString(R.string.location_permission_off, com.gprayer.app.core.CityLookup.displayName(this, Prefs.city))
         } else {
-            getString(R.string.location_service_off, Prefs.city)
+            getString(R.string.location_service_off, com.gprayer.app.core.CityLookup.displayName(this, Prefs.city))
         }
         note.setOnClickListener {
             if (!permitted) {

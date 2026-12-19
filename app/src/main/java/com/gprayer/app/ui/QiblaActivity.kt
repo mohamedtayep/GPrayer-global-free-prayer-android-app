@@ -32,7 +32,7 @@ class QiblaActivity : BaseActivity() {
         Fonts.body(city, this)
         city.text = getString(
             R.string.qibla_place,
-            Prefs.city.ifBlank { getString(R.string.city_unknown) },
+            com.gprayer.app.core.CityLookup.displayName(this, Prefs.city).ifBlank { getString(R.string.city_unknown) },
             com.gprayer.app.core.Digits.of(String.format(java.util.Locale.US, "%.4f", Prefs.lat)),
             com.gprayer.app.core.Digits.of(String.format(java.util.Locale.US, "%.4f", Prefs.lon))
         )
