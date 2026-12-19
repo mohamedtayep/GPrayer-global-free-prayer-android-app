@@ -107,7 +107,6 @@ class AyahTapTest {
     // UNVERIFIED: the suite's JVM was killed for memory before these two wrote a result, so
     // nothing is known about them either way. They are ignored, not deleted and not "passing":
     // remove the @Ignore on a machine with enough heap and they run as they were written.
-    @org.junit.Ignore("unverified - the JVM was killed for memory before this test reported")
     @Test
     fun tappingAVerseOpensThatVerse() {
         val context = ApplicationProvider.getApplicationContext<android.content.Context>()
@@ -145,7 +144,6 @@ class AyahTapTest {
         )
     }
 
-    @org.junit.Ignore("unverified - the JVM was killed for memory before this test reported")
     @Test
     @Config(sdk = [33], qualifiers = "ar-rEG-w1280dp-h800dp-xhdpi")
     fun tappingAVerseWorksInTheTwoPageSpread() {

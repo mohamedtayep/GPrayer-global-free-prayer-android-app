@@ -96,6 +96,8 @@ jobs:
               --latest
           fi
           gh release upload "$TAG" "${{ steps.apk.outputs.path }}" --clobber
+          cp "${{ steps.apk.outputs.path }}" "$RUNNER_TEMP/GPrayer-latest.apk"
+          gh release upload "$TAG" "$RUNNER_TEMP/GPrayer-latest.apk" --clobber
           gh release view "$TAG" --json url,assets --jq '.url, (.assets[] | "\(.name)  \(.size) bytes  downloads=\(.downloadCount)")'
 
   screenshots:
