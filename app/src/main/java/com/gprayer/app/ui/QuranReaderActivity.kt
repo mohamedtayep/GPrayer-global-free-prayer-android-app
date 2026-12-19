@@ -6,6 +6,7 @@ import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
 import android.util.TypedValue
+import android.view.GestureDetector
 import android.view.Gravity
 import android.view.MotionEvent
 import android.view.View
@@ -111,7 +112,24 @@ class QuranReaderActivity : BaseActivity() {
         pageList.layoutManager = androidx.recyclerview.widget.LinearLayoutManager(this)
         pageList.adapter = ContinuousAdapter()
         // SPEC: the place is the same in both modes — scrolling moves the page, turning keeps it.
-        pageList.setOnTouchListener { _, _ -> stopAutoScroll(); false }
+        // SPEC: a sideways swipe turns the page. The pager does this by itself; the continuous
+        // list is vertical, so its own swipe has to be read here. Right to left is the next page.
+        val sideways = GestureDetector(this, object : GestureDetector.SimpleOnGestureListener() {
+            override fun onDown(e: MotionEvent): Boolean = false
+            override fun onFling(from: MotionEvent?, to: MotionEvent, vx: Float, vy: Float): Boolean {
+                if (from == null) return false
+                val dx = to.x - from.x
+                val dy = to.y - from.y
+                if (Math.abs(dx) < dp(56f) || Math.abs(dx) < Math.abs(dy) * 1.4f) return false
+                turnPage(if (dx < 0) 1 else -1)
+                return true
+            }
+        })
+        pageList.setOnTouchListener { _, event ->
+            sideways.onTouchEvent(event)
+            stopAutoScroll()
+            false
+        }
         pager.setOnTouchListener { _, _ -> stopAutoScroll(); false }
         pageList.addOnScrollListener(object : RecyclerView.OnScrollListener() {
             override fun onScrolled(list: RecyclerView, dx: Int, dy: Int) {
@@ -1147,6 +1165,19 @@ class QuranReaderActivity : BaseActivity() {
         return panel
     }
 
+    /** One page forward (+1) or back (-1), in whichever reading mode is on. */
+    private fun turnPage(delta: Int) {
+        val target = (currentPage + delta).coerceIn(1, QuranPages.PAGE_COUNT)
+        if (target == currentPage) return
+        if (Prefs.quranContinuous) {
+            currentPage = target
+            Prefs.quranLastPage = target
+            pageList.smoothScrollToPosition((target - 1).coerceIn(0, QuranPages.PAGE_COUNT - 1))
+        } else {
+            pager.setCurrentItem(positionOfPage(target).coerceIn(0, pagerCount() - 1), true)
+        }
+    }
+
     /** How long between steps: level 10 is fast, level 1 is a slow read. */
     private fun intervalMs(): Long = (7000L - (Prefs.quranAutoScroll - 1) * 700L).coerceAtLeast(700L)
 
@@ -1167,6 +1198,14 @@ class QuranReaderActivity : BaseActivity() {
             // Nothing was playing; stopping twice is not an error worth a screen.
         }
         listening?.refresh()
+    }
+
+    /** The speed changed while the text is moving: the next step is timed from now. */
+    internal fun setAutoScrollSpeed(level: Int) {
+        Prefs.quranAutoScroll = level.coerceIn(1, 10)
+        if (!autoScrollOn) return
+        handler.removeCallbacks(autoTick)
+        handler.postDelayed(autoTick, intervalMs())
     }
 
     internal fun stopAutoScroll() {

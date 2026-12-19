@@ -56,11 +56,14 @@ class WrittenPageView @JvmOverloads constructor(
     /** SPEC: a long press on the page shares it as an image. */
     var onPageLongPress: (() -> Unit)? = null
 
+    /** SPEC: the user's decision (19 Dec) - the page sits inside a printed frame. */
+    private val frame = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE }
+
     private val body = TextView(context).apply {
         layoutParams = LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT)
         gravity = Gravity.CENTER_HORIZONTAL
         textDirection = View.TEXT_DIRECTION_RTL
-        setPadding(dp(18f), dp(44f), dp(18f), dp(96f))
+        setPadding(dp(26f), dp(46f), dp(26f), dp(96f))
         breakStrategy = Layout.BREAK_STRATEGY_SIMPLE
         hyphenationFrequency = Layout.HYPHENATION_FREQUENCY_NONE
         letterSpacing = 0f
@@ -165,6 +168,26 @@ class WrittenPageView @JvmOverloads constructor(
         lastFitWidth = 0
         lastFitHeight = 0
         fit()
+    }
+
+    /**
+     * The frame the printed mushaf puts round the sheet: a gold hairline just inside the edge
+     * and a fainter one inside it, so the page reads as a page and not as a screen.
+     */
+    override fun dispatchDraw(canvas: Canvas) {
+        if (gold != 0 && width > 0 && height > 0) {
+            val outer = dp(7f).toFloat()
+            frame.style = Paint.Style.STROKE
+            frame.color = (gold and 0x00FFFFFF) or 0x59000000
+            frame.strokeWidth = dp(1.4f).coerceAtLeast(1).toFloat()
+            val r = dp(12f).toFloat()
+            canvas.drawRoundRect(RectF(outer, outer, width - outer, height - outer), r, r, frame)
+            val inner = outer + dp(3.5f)
+            frame.color = (gold and 0x00FFFFFF) or 0x2E000000
+            frame.strokeWidth = dp(0.8f).coerceAtLeast(1).toFloat()
+            canvas.drawRoundRect(RectF(inner, inner, width - inner, height - inner), r - dp(3f), r - dp(3f), frame)
+        }
+        super.dispatchDraw(canvas)
     }
 
     override fun onLayout(changed: Boolean, left: Int, top: Int, right: Int, bottom: Int) {
@@ -476,10 +499,33 @@ class WrittenPageView @JvmOverloads constructor(
             val rect = RectF(left + inset, top + trim, right - inset, bottom - trim)
             fill.color = (gold and 0x00FFFFFF) or 0x1F000000
             stroke.color = gold
+            stroke.strokeWidth = density
             val radius = dp(5f).toFloat()
             canvas.drawRoundRect(rect, radius, radius, fill)
             canvas.drawRoundRect(rect, radius, radius, stroke)
+            // The band is drawn twice, as the printed page rules it, and a small diamond sits
+            // at each end of the name.
+            val inner = RectF(
+                rect.left + dp(3f), rect.top + dp(2.5f), rect.right - dp(3f), rect.bottom - dp(2.5f)
+            )
+            stroke.strokeWidth = (density * 0.6f).coerceAtLeast(0.6f)
+            canvas.drawRoundRect(inner, radius / 1.5f, radius / 1.5f, stroke)
+            stroke.strokeWidth = density
+            val size = dp(3.2f).toFloat()
+            for (cx in floatArrayOf(rect.left + dp(7f), rect.right - dp(7f))) {
+                val cy = rect.centerY()
+                path.reset()
+                path.moveTo(cx, cy - size)
+                path.lineTo(cx + size, cy)
+                path.lineTo(cx, cy + size)
+                path.lineTo(cx - size, cy)
+                path.close()
+                canvas.drawPath(path, fill)
+                canvas.drawPath(path, stroke)
+            }
         }
+
+        private val path = android.graphics.Path()
     }
 
     private class VerseSpan(

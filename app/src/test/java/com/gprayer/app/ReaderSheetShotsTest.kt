@@ -54,6 +54,12 @@ class ReaderSheetShotsTest {
     fun readingSettings() = shoot("sheet-settings") { it.openSheet(ReaderSheet.TAB_SETTINGS) }
 
     @Test
+    fun autoReadRunning() = shoot("sheet-autoread") {
+        it.toggleAutoScroll()
+        it.openSheet(ReaderSheet.TAB_SETTINGS)
+    }
+
+    @Test
     fun marksTab() = shoot("sheet-marks") { it.openSheet(ReaderSheet.TAB_MARKS) }
 
     @Test

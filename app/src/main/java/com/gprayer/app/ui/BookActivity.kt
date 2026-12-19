@@ -126,6 +126,8 @@ class BookActivity : BaseActivity() {
 
         scroller = ScrollView(this).apply {
             layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f)
+            // The page is printed text, not a list: no grey bar down its edge.
+            isVerticalScrollBarEnabled = false
         }
         body = TextView(this).apply {
             textSize = Prefs.bookTextScale

@@ -185,6 +185,17 @@ class FullShotsTest {
         shot("library") { decor(LibraryActivity::class.java) }
     }
 
+    /** The two screens the user asked about by name: the imsakiyya table and the tibb book. */
+    @Test
+    fun reviewShots() {
+        start()
+        shot("imsakiyya") { decor(ImsakiyyaActivity::class.java) }
+        shot("book-tibb") {
+            decor(BookActivity::class.java, intent(BookActivity::class.java).putExtra(BookActivity.EXTRA_BOOK, BookActivity.TIBB))
+        }
+        shot("quran-index") { decor(QuranIndexActivity::class.java) }
+    }
+
     // ---------------------------------------------------------------- 3: library sections
     @Test
     fun g3() {

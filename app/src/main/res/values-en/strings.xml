@@ -647,6 +647,7 @@
     <string name="lic_quranpedia">Data from the Quran Encyclopaedia quranpedia.net — dump 2026-08-10</string>
     <string name="tafsir_credit_source_ar">Data from the Quran Encyclopaedia</string>
     <string name="tafsir_asbab_heading">Occasion of verse %1$s</string>
+    <string name="sheet_setting_auto_read">Automatic reading</string>
     <string name="sheet_setting_continuous">Continuous scroll</string>
     <string name="sheet_auto_scroll_start">Start auto-scroll</string>
     <string name="sheet_auto_scroll_stop">Stop auto-scroll</string>
@@ -940,4 +941,9 @@
     <string name="imsakiyya_maghrib">Iftar</string>
     <string name="lib_row_imsakiyya">Ramadan imsakiyya</string>
     <string name="pick_city_save">Save the city</string>
+    <string name="imsakiyya_col_day">Day</string>
+    <string name="imsakiyya_col_ramadan">Ramadan</string>
+    <string name="imsakiyya_col_greg">Gregorian</string>
+    <string name="imsakiyya_fast_value">%1$s h %2$s m</string>
+    <string name="imsakiyya_col_fast">Fast</string>
 </resources>

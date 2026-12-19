@@ -177,56 +177,63 @@ class QuranIndexActivity : BaseActivity() {
         }
     }
 
-    /** The printed index: all 114 surahs in four columns, no scrolling. */
     /**
-     * SPEC: the surahs are a table, not a grid of numbers — one row per surah, the name on one
-     * side and the page it opens on the other, under the two column headings. The page number
-     * is what a reader looks for when someone says "page ٢٥٤".
+     * SPEC: the user's decision (19 Dec) - the whole index on one screen the way the printed
+     * mushaf carries it: four surahs to a line, twenty-nine lines, and no page number to hunt.
      */
     private inner class SurahAdapter : BaseAdapter() {
-        override fun getCount(): Int = QuranMeta.SURAH_COUNT + 1
+        private val columns = 4
+
+        override fun getCount(): Int = (QuranMeta.SURAH_COUNT + columns - 1) / columns
         override fun getItem(position: Int): Any = position
         override fun getItemId(position: Int): Long = position.toLong()
 
         override fun getView(position: Int, convertView: View?, parent: ViewGroup?): View {
-            if (position == 0) {
-                val head = LinearLayout(this@QuranIndexActivity).apply {
-                    orientation = LinearLayout.HORIZONTAL
-                    setPadding(dp(18f), dp(4f), dp(18f), dp(8f))
+            val cells = ArrayList<Pair<String, (() -> Unit)?>>(columns)
+            for (column in 0 until columns) {
+                val surah = position * columns + column + 1
+                if (surah > QuranMeta.SURAH_COUNT) {
+                    cells.add(Pair<String, (() -> Unit)?>("", null))
+                } else {
+                    cells.add(
+                        Pair(
+                            com.gprayer.app.core.Digits.of(surah) + " " + QuranMeta.name(surah),
+                            { openSurah(surah) }
+                        )
+                    )
                 }
-                head.addView(cellText(getString(R.string.index_col_surah), palette.gold, 12.5f, true),
-                    LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
-                head.addView(cellText(getString(R.string.index_col_page), palette.gold, 12.5f, true),
-                    LinearLayout.LayoutParams(dp(64f), ViewGroup.LayoutParams.WRAP_CONTENT))
-                return head
             }
-            val surah = position
-            val page = com.gprayer.app.core.QuranPages.pageOf(this@QuranIndexActivity, surah, 1)
-            val row = LinearLayout(this@QuranIndexActivity).apply {
-                orientation = LinearLayout.HORIZONTAL
-                gravity = Gravity.CENTER_VERTICAL
-                setPadding(dp(18f), dp(12f), dp(18f), dp(12f))
-                background = androidx.core.content.ContextCompat.getDrawable(
-                    this@QuranIndexActivity, R.drawable.row_bottom_border
-                )
-                isClickable = true
-                setOnClickListener { openSurah(surah) }
-            }
-            row.addView(cellText(QuranMeta.name(surah), palette.text, 15f, false),
-                LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
-            row.addView(cellText(com.gprayer.app.core.Digits.of(page), palette.muted, 13f, false),
-                LinearLayout.LayoutParams(dp(64f), ViewGroup.LayoutParams.WRAP_CONTENT))
-            return row
+            return gridRow(cells, columns)
         }
+    }
 
-        private fun cellText(text: String, color: Int, size: Float, bold: Boolean): TextView =
-            TextView(this@QuranIndexActivity).apply {
-                this.text = text
-                textSize = size
-                setTextColor(color)
-                if (bold) typeface = Fonts.bold(this@QuranIndexActivity)
-                else Fonts.body(this, this@QuranIndexActivity)
-            }
+    /** One line of the index table: equal cells, each a tap away from its place. */
+    private fun gridRow(cells: List<Pair<String, (() -> Unit)?>>, columns: Int): View {
+        val line = LinearLayout(this)
+        line.orientation = LinearLayout.HORIZONTAL
+        line.setPadding(dp(6f), 0, dp(6f), 0)
+        for (index in 0 until columns) {
+            val entry = cells.getOrNull(index)
+            val cell = TextView(this)
+            cell.text = entry?.first.orEmpty()
+            cell.textSize = 7.5f
+            cell.maxLines = 1
+            cell.ellipsize = android.text.TextUtils.TruncateAt.END
+            cell.gravity = Gravity.CENTER
+            cell.setTextColor(palette.text)
+            Fonts.body(cell, this)
+            entry?.second?.let { action -> cell.setOnClickListener { action() } }
+            line.addView(cell, LinearLayout.LayoutParams(0, dp(12.5f), 1f))
+        }
+        // A hairline under every line: 114 names in four columns read as a table only when the
+        // lines are ruled.
+        val wrap = LinearLayout(this)
+        wrap.orientation = LinearLayout.VERTICAL
+        wrap.addView(line, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
+        val rule = View(this)
+        rule.setBackgroundColor((palette.stroke and 0x00FFFFFF) or 0x33000000)
+        wrap.addView(rule, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(0.6f).coerceAtLeast(1)))
+        return wrap
     }
 
     private fun sectionHeader(text: String): View = TextView(this).apply {
@@ -367,13 +374,39 @@ class QuranIndexActivity : BaseActivity() {
         // SPEC: the index stays in the back stack, so coming back from the reader is instant.
     }
 
+    /**
+     * SPEC: the user's decision (19 Dec) - the thirty juz as a three-column, ten-row table.
+     */
     private inner class JuzAdapter : BaseAdapter() {
-        override fun getCount(): Int = QuranMeta.JUZ_COUNT
+        private val columns = 3
+
+        override fun getCount(): Int = (QuranMeta.JUZ_COUNT + columns - 1) / columns
         override fun getItem(position: Int): Any = position
         override fun getItemId(position: Int): Long = position.toLong()
+
         override fun getView(position: Int, convertView: View?, parent: ViewGroup?): View {
-            val (surah, ayah) = QuranRepository.juzStart(position + 1)
-            return row(getString(R.string.juz_label, position + 1), QuranMeta.name(surah) + " · " + ayah)
+            val cells = ArrayList<Pair<String, (() -> Unit)?>>(columns)
+            for (column in 0 until columns) {
+                val juz = position * columns + column + 1
+                if (juz > QuranMeta.JUZ_COUNT) {
+                    cells.add(Pair<String, (() -> Unit)?>("", null))
+                } else {
+                    val (surah, ayah) = QuranRepository.juzStart(juz)
+                    cells.add(
+                        Pair(
+                            com.gprayer.app.core.Digits.of(juz) + " " + QuranMeta.name(surah),
+                            {
+                                startActivity(
+                                    Intent(this@QuranIndexActivity, QuranReaderActivity::class.java)
+                                        .putExtra(QuranReaderActivity.EXTRA_SURAH, surah)
+                                        .putExtra(QuranReaderActivity.EXTRA_AYAH, ayah)
+                                )
+                            }
+                        )
+                    )
+                }
+            }
+            return gridRow(cells, columns)
         }
     }
 

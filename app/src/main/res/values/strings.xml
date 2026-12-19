@@ -821,6 +821,7 @@
     <string name="lic_quranpedia">البيانات من الموسوعة القرآنية quranpedia.net — نسخة 2026-08-10</string>
     <string name="tafsir_credit_source_ar">البيانات من الموسوعة القرآنية</string>
     <string name="tafsir_asbab_heading">سبب نزول الآية %1$s</string>
+    <string name="sheet_setting_auto_read">القراءة التلقائية</string>
     <string name="sheet_setting_continuous">التمرير المستمر</string>
     <string name="sheet_auto_scroll_start">ابدأ التمرير التلقائي</string>
     <string name="sheet_auto_scroll_stop">وقّف التمرير التلقائي</string>
@@ -967,4 +968,9 @@
     <string name="imsakiyya_maghrib">الإفطار</string>
     <string name="lib_row_imsakiyya">إمساكية رمضان</string>
     <string name="pick_city_save">حفظ المدينة</string>
+    <string name="imsakiyya_col_day">اليوم</string>
+    <string name="imsakiyya_col_ramadan">رمضان</string>
+    <string name="imsakiyya_col_greg">ميلادي</string>
+    <string name="imsakiyya_fast_value">%1$s س %2$s د</string>
+    <string name="imsakiyya_col_fast">مدة الصيام</string>
 </resources>

@@ -102,6 +102,7 @@ internal class ReaderSheet(
         // SPEC: continuous reading and the automatic scroll are one thing, so they are one row:
         // on or off, and how fast it moves (1-10). The page still turns by hand when it is off.
         column.addView(scrollRow())
+        column.addView(autoReadRow())
 
         column.addView(row(
             activity.getString(R.string.sheet_setting_two_page),
@@ -116,8 +117,8 @@ internal class ReaderSheet(
     }
 
     /**
-     * One row for the reading that moves by itself: the label switches it on and off, and the
-     * stepper beside it sets the speed from ١ to ١٠. Nothing is offered twice.
+     * One row for the page's own layout: continuous scrolling, or one page at a time. The
+     * automatic reading and its speed are the row below.
      */
     private fun scrollRow(): View {
         val wrap = LinearLayout(activity).apply {
@@ -147,19 +148,53 @@ internal class ReaderSheet(
             }
         }
         wrap.addView(toggle)
-        if (!Prefs.quranContinuous) return wrap
+        return wrap
+    }
+
+    /**
+     * The reading that moves by itself: the switch turns the text into a slow, steady read and
+     * the stepper beside it sets how fast it goes from ١ to ١٠. A touch on the page stops it.
+     * The engine was in the reader all along, but nothing turned it on after the settings rows
+     * were removed, so the switch here is the one that starts it.
+     */
+    private fun autoReadRow(): View {
+        val wrap = LinearLayout(activity).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+            setPadding(dp(16), dp(6), dp(16), dp(6))
+            minimumHeight = dp(56)
+        }
+        val running = activity.isAutoScrolling()
+        val label = TextView(activity).apply {
+            text = activity.getString(R.string.sheet_setting_auto_read)
+            textSize = 15f
+            setTextColor(if (running) palette.text else palette.muted)
+            Fonts.body(this, activity)
+        }
+        wrap.addView(label, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
+        val toggle = com.gprayer.app.ui.views.LampSwitchView(activity).apply {
+            isChecked = running
+            onColor = palette.gold
+            offColor = palette.muted
+            ringColor = palette.stroke
+            onToggle = { on ->
+                if (on != activity.isAutoScrolling()) activity.toggleAutoScroll()
+                activity.rebuildSheet()
+            }
+        }
+        wrap.addView(toggle)
 
         val value = TextView(activity).apply {
             text = Digits.of(Prefs.quranAutoScroll)
             textSize = 14f
             gravity = Gravity.CENTER
-            setTextColor(if (Prefs.quranContinuous) palette.gold else palette.muted)
+            setTextColor(palette.gold)
             Fonts.body(this, activity, isBold = true)
         }
         fun step(delta: Int) {
             Prefs.quranAutoScroll = (Prefs.quranAutoScroll + delta).coerceIn(1, 10)
             value.text = Digits.of(Prefs.quranAutoScroll)
-            if (Prefs.quranContinuous) activity.reloadPage()
+            activity.setAutoScrollSpeed(Prefs.quranAutoScroll)
             activity.rebuildSheet()
         }
         fun stepChip(label: String, delta: Int): TextView {
@@ -170,11 +205,6 @@ internal class ReaderSheet(
         }
         val minus = stepChip("−", -1)
         val plus = stepChip("+", 1)
-        val enabled = Prefs.quranContinuous
-        for (view in listOf(minus, plus)) {
-            view.alpha = if (enabled) 1f else 0.4f
-            view.isEnabled = enabled
-        }
         wrap.addView(minus)
         wrap.addView(value, LinearLayout.LayoutParams(dp(34), ViewGroup.LayoutParams.WRAP_CONTENT))
         wrap.addView(plus)

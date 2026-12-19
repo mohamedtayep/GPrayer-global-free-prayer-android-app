@@ -95,51 +95,98 @@ class ImsakiyyaActivity : BaseActivity() {
         hint.setPadding(dp(20f), 0, dp(20f), dp(10f))
         root.addView(hint)
 
-        val scroll = ScrollView(this)
+        // SPEC: the user's decision (19 Dec) - the printed imsakiyya's own columns, worked out on
+        // the phone for the reader's place: the day, its Ramadan and Gregorian dates, how long
+        // the fast lasts, then the six times from fajr to isha.
+        // The ten columns have to fit a 360dp phone, so each one is measured to its widest
+        // word: «الأربعاء» needs 40dp, a time with ص/م needs 30dp.
+        val columns: List<Pair<Int, Int>> = listOf(
+            R.string.imsakiyya_col_day to 42,
+            R.string.imsakiyya_col_ramadan to 20,
+            R.string.imsakiyya_col_greg to 46,
+            R.string.imsakiyya_col_fast to 40,
+            Prayer.FAJR.labelRes to 30,
+            Prayer.SUNRISE.labelRes to 30,
+            Prayer.DHUHR.labelRes to 30,
+            Prayer.ASR.labelRes to 30,
+            Prayer.MAGHRIB.labelRes to 30,
+            Prayer.ISHA.labelRes to 30
+        )
+
         val table = LinearLayout(this)
         table.orientation = LinearLayout.VERTICAL
-        table.setPadding(dp(16f), 0, dp(16f), dp(24f))
-        table.addView(row(getString(R.string.imsakiyya_day), getString(R.string.imsakiyya_fajr), getString(R.string.imsakiyya_maghrib), header = true))
+        table.setPadding(dp(6f), 0, dp(6f), dp(24f))
+        table.addView(tableRow(columns.map { getString(it.first) }, columns.map { it.second }, header = true))
         for (day in days) {
             val times = TimesRepository.day(day)
             val (_, _, hijriDay) = HijriTable.toHijri(day)
-            table.addView(
-                row(
-                    Digits.of(hijriDay),
-                    Formats.time(times.at(Prayer.FAJR), this),
-                    Formats.time(times.at(Prayer.MAGHRIB), this)
-                )
+            val fast = java.time.Duration.between(times.at(Prayer.FAJR), times.at(Prayer.MAGHRIB))
+            val weekday = day.dayOfWeek.getDisplayName(
+                java.time.format.TextStyle.SHORT,
+                com.gprayer.app.core.LocaleHelper.locale(this)
             )
+            val monthName = day.month.getDisplayName(
+                java.time.format.TextStyle.SHORT,
+                com.gprayer.app.core.LocaleHelper.locale(this)
+            )
+            val gregorian = Digits.of(day.dayOfMonth.toString()) + " " + monthName
+            val cells = listOf(
+                weekday,
+                Digits.of(hijriDay),
+                gregorian,
+                fastLabel(fast),
+                Formats.time(times.at(Prayer.FAJR), this),
+                Formats.time(times.at(Prayer.SUNRISE), this),
+                Formats.time(times.at(Prayer.DHUHR), this),
+                Formats.time(times.at(Prayer.ASR), this),
+                Formats.time(times.at(Prayer.MAGHRIB), this),
+                Formats.time(times.at(Prayer.ISHA), this)
+            )
+            table.addView(tableRow(cells, columns.map { it.second }, header = false))
         }
-        scroll.addView(table)
+
+        // The table is the whole width of the phone; if a narrower screen cannot hold it, it
+        // scrolls sideways rather than dropping a column.
+        val horizontal = android.widget.HorizontalScrollView(this)
+        horizontal.isHorizontalScrollBarEnabled = false
+        horizontal.addView(table)
+        val scroll = ScrollView(this)
+        scroll.addView(horizontal)
         root.addView(scroll, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f))
         return root
     }
 
-    private fun row(a: String, b: String, c: String, header: Boolean = false): View {
+    /** «١٤:٠٦» - the fast, in hours and minutes, the way the printed table writes it. */
+    private fun fastLabel(duration: java.time.Duration): String {
+        val minutes = duration.toMinutes().toInt()
+        val hours = minutes / 60
+        val rest = minutes % 60
+        return getString(R.string.imsakiyya_fast_value, Digits.of(hours), Digits.of(rest))
+    }
+
+    private fun tableRow(cells: List<String>, widths: List<Int>, header: Boolean): View {
         val line = LinearLayout(this)
         line.orientation = LinearLayout.HORIZONTAL
         line.gravity = Gravity.CENTER_VERTICAL
-        line.setPadding(dp(14f), dp(12f), dp(14f), dp(12f))
+        line.setPadding(dp(2f), if (header) dp(6f) else dp(5f), dp(2f), if (header) dp(6f) else dp(5f))
         val bg = android.graphics.drawable.GradientDrawable()
-        bg.cornerRadius = dp(12f).toFloat()
+        bg.cornerRadius = dp(8f).toFloat()
         bg.setColor(if (header) palette.card else palette.bg)
         if (!header) bg.setStroke(dp(1f), palette.stroke)
         line.background = bg
-        line.setPadding(dp(14f), dp(12f), dp(14f), dp(12f))
-        (line.layoutParams as? ViewGroup.MarginLayoutParams)?.bottomMargin = dp(6f).toInt()
-        for (text in listOf(a, b, c)) {
+        cells.forEachIndexed { index, text ->
             val cell = TextView(this)
             cell.text = text
             cell.gravity = Gravity.CENTER
-            cell.textSize = if (header) 12.5f else 15f
+            cell.maxLines = 1
+            cell.textSize = if (header) 7.5f else 9f
             cell.setTextColor(if (header) palette.gold else palette.text)
             Fonts.body(cell, this, isBold = header)
-            line.addView(cell, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
+            line.addView(cell, LinearLayout.LayoutParams(dp(widths[index].toFloat()), ViewGroup.LayoutParams.WRAP_CONTENT))
         }
         val wrap = LinearLayout(this)
         wrap.addView(line, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
-        wrap.setPadding(0, 0, 0, dp(6f))
+        wrap.setPadding(0, 0, 0, dp(4f))
         return wrap
     }
 }
