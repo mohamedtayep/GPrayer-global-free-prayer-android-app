@@ -1028,4 +1028,11 @@
     <string name="lib_group_adhkar">Азкары и дуа</string>
     <string name="lib_group_names">Имена и сунны</string>
     <string name="lib_group_downloads">Загрузки и инструменты</string>
+    <string name="book_index">Содержание</string>
+    <string name="book_page_of">Страница %1$s из %2$s</string>
+    <string name="book_smaller">Меньше текст</string>
+    <string name="book_larger">Крупнее текст</string>
+    <string name="book_missing">Книга недоступна</string>
+    <string name="lib_group_books">Книги</string>
+    <string name="lib_book_tibb">Пророческая медицина</string>
 </resources>

@@ -920,4 +920,11 @@
     <string name="lib_group_adhkar">Adhkar and duas</string>
     <string name="lib_group_names">Names and sunnahs</string>
     <string name="lib_group_downloads">Downloads and tools</string>
+    <string name="book_index">Contents</string>
+    <string name="book_page_of">Page %1$s of %2$s</string>
+    <string name="book_smaller">Smaller text</string>
+    <string name="book_larger">Larger text</string>
+    <string name="book_missing">The book is not available</string>
+    <string name="lib_group_books">Books</string>
+    <string name="lib_book_tibb">Prophetic medicine</string>
 </resources>

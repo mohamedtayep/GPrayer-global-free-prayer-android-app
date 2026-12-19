@@ -947,4 +947,11 @@
     <string name="lib_group_adhkar">الأذكار والأدعية</string>
     <string name="lib_group_names">الأسماء والسنن</string>
     <string name="lib_group_downloads">تنزيلات وأدوات</string>
+    <string name="book_index">الفهرس</string>
+    <string name="book_page_of">صفحة %1$s من %2$s</string>
+    <string name="book_smaller">تصغير النص</string>
+    <string name="book_larger">تكبير النص</string>
+    <string name="book_missing">الكتاب غير متاح</string>
+    <string name="lib_group_books">كتب</string>
+    <string name="lib_book_tibb">الطب النبوي</string>
 </resources>

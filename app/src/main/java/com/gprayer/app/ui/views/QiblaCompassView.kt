@@ -166,8 +166,14 @@ class QiblaCompassView @JvmOverloads constructor(
             )
         }
 
-        // SPEC: design 08 — the four directions are written in Arabic, not N/E/S/W.
-        val labels = listOf("ش" to 0f, "ق" to 90f, "ج" to 180f, "غ" to 270f)
+        // SPEC: the four directions are named in the app's own language — Arabic letters in an
+        // Arabic interface, N/E/S/W in English.
+        val english = java.util.Locale.getDefault().language == "en"
+        val labels = if (english) {
+            listOf("N" to 0f, "E" to 90f, "S" to 180f, "W" to 270f)
+        } else {
+            listOf("ش" to 0f, "ق" to 90f, "ج" to 180f, "غ" to 270f)
+        }
         paint.style = Paint.Style.FILL
         paint.typeface = bold
         paint.textSize = sp(14f)

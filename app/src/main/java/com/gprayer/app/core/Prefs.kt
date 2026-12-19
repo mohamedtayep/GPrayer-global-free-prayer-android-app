@@ -179,6 +179,11 @@ object Prefs {
     }
 
     /** The three general notifications: a download, an update, a backup. */
+    /** The reading size of a library book, in sp. */
+    var bookTextScale: Float
+        get() = p().getFloat("book_text_scale", 18f)
+        set(value) = p().edit().putFloat("book_text_scale", value.coerceIn(14f, 30f)).apply()
+
     var notifyDownload: Boolean
         get() = p().getBoolean("notify_download", true)
         set(value) = p().edit().putBoolean("notify_download", value).apply()

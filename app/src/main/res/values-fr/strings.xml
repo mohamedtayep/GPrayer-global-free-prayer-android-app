@@ -1028,4 +1028,11 @@
     <string name="lib_group_adhkar">Adhkar et invocations</string>
     <string name="lib_group_names">Noms et sunan</string>
     <string name="lib_group_downloads">Téléchargements et outils</string>
+    <string name="book_index">Sommaire</string>
+    <string name="book_page_of">Page %1$s sur %2$s</string>
+    <string name="book_smaller">Texte plus petit</string>
+    <string name="book_larger">Texte plus grand</string>
+    <string name="book_missing">Le livre n\'est pas disponible</string>
+    <string name="lib_group_books">Livres</string>
+    <string name="lib_book_tibb">Médecine prophétique</string>
 </resources>

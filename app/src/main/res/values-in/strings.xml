@@ -1028,4 +1028,11 @@
     <string name="lib_group_adhkar">Zikir dan doa</string>
     <string name="lib_group_names">Nama dan sunah</string>
     <string name="lib_group_downloads">Unduhan dan alat</string>
+    <string name="book_index">Daftar isi</string>
+    <string name="book_page_of">Halaman %1$s dari %2$s</string>
+    <string name="book_smaller">Teks lebih kecil</string>
+    <string name="book_larger">Teks lebih besar</string>
+    <string name="book_missing">Buku tidak tersedia</string>
+    <string name="lib_group_books">Buku</string>
+    <string name="lib_book_tibb">Kedokteran nabawi</string>
 </resources>

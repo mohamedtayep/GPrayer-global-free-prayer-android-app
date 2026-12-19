@@ -1028,4 +1028,11 @@
     <string name="lib_group_adhkar">Zikir ve dualar</string>
     <string name="lib_group_names">İsimler ve sünnetler</string>
     <string name="lib_group_downloads">İndirmeler ve araçlar</string>
+    <string name="book_index">İçindekiler</string>
+    <string name="book_page_of">Sayfa %1$s / %2$s</string>
+    <string name="book_smaller">Daha küçük yazı</string>
+    <string name="book_larger">Daha büyük yazı</string>
+    <string name="book_missing">Kitap yok</string>
+    <string name="lib_group_books">Kitaplar</string>
+    <string name="lib_book_tibb">Tıbb-ı Nebevî</string>
 </resources>

@@ -1028,4 +1028,11 @@
     <string name="lib_group_adhkar">اذکار و دعائیں</string>
     <string name="lib_group_names">اسماء اور سنتیں</string>
     <string name="lib_group_downloads">ڈاؤن لوڈ اور اوزار</string>
+    <string name="book_index">فہرست</string>
+    <string name="book_page_of">صفحہ %1$s از %2$s</string>
+    <string name="book_smaller">چھوٹا متن</string>
+    <string name="book_larger">بڑا متن</string>
+    <string name="book_missing">کتاب دستیاب نہیں</string>
+    <string name="lib_group_books">کتابیں</string>
+    <string name="lib_book_tibb">طب نبوی</string>
 </resources>

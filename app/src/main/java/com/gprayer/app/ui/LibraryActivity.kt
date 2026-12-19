@@ -206,6 +206,15 @@ class LibraryActivity : BaseActivity() {
                         startActivity(Intent(this, SunnahActivity::class.java))
                     }
                 )
+                sectionTitle(R.string.lib_group_books)
+                cardRow(
+                    Triple(R.drawable.ic_nav_library, R.string.lib_book_tibb) {
+                        startActivity(
+                            Intent(this, BookActivity::class.java)
+                                .putExtra(BookActivity.EXTRA_BOOK, BookActivity.TIBB)
+                        )
+                    }
+                )
                 sectionTitle(R.string.lib_group_downloads)
                 cardRow(
                     Triple(R.drawable.ic_reader_listen, R.string.downloads_title) {
