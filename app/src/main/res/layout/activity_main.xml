@@ -3,6 +3,7 @@
      period bar, the horizontal prayer track, then one row per prayer. No cards, no dial, no
      readiness banner on this screen. -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:orientation="vertical"
@@ -16,14 +17,34 @@
         android:paddingEnd="16dp"
         android:paddingTop="4dp">
 
-        <TextView
-            android:id="@+id/appTitle"
-            android:layout_width="wrap_content"
+        <!-- SPEC: the user's decision (19 Dec) - a small shortcut to the radio, above and to
+             the left of the title, so the radio is one tap from the times screen. -->
+        <LinearLayout
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            style="@style/MwText.Display"
-            android:textSize="24sp"
-            android:textColor="?attr/mwText"
-            android:text="@string/home_title" />
+            android:orientation="horizontal"
+            android:gravity="center_vertical">
+
+            <TextView
+                android:id="@+id/appTitle"
+                android:layout_width="0dp"
+                android:layout_weight="1"
+                android:layout_height="wrap_content"
+                style="@style/MwText.Display"
+                android:textSize="24sp"
+                android:textColor="?attr/mwText"
+                android:text="@string/home_title" />
+
+            <ImageButton
+                android:id="@+id/radioShortcut"
+                android:layout_width="34dp"
+                android:layout_height="34dp"
+                android:background="@android:color/transparent"
+                android:padding="6dp"
+                android:src="@drawable/ic_nav_radio"
+                android:contentDescription="@string/tools_radio"
+                app:tint="?attr/mwGold" />
+        </LinearLayout>
 
         <TextView
             android:id="@+id/metaText"

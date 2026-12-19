@@ -196,6 +196,10 @@ class MainActivity : BaseActivity() {
     }
 
     private fun wireActions() {
+        // SPEC: the user's decision (19 Dec) - the small shortcut above the title opens the radio.
+        findViewById<android.view.View?>(R.id.radioShortcut)?.setOnClickListener {
+            startActivity(Intent(this, RadioActivity::class.java))
+        }
         // SPEC: design v19 — the header carries no buttons; every destination is on the
         // bottom bar, and the city is changed from the picker in Settings.
         metaText.setOnClickListener {

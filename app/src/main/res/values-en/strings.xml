@@ -865,7 +865,7 @@
     <string name="first_run_adhan_title">Adhan</string>
     <string name="first_run_done">Done</string>
     <string name="first_run_language_sub">Pick your language; the whole app follows it.</string>
-    <string name="first_run_language_title">App language</string>
+    <string name="first_run_language_title">Language</string>
     <string name="first_run_look_day">Day</string>
     <string name="first_run_look_night">Night</string>
     <string name="first_run_look_sub">Day, night, or follow the phone.</string>
@@ -892,7 +892,7 @@
     <string name="translation_show_primary">Read the page in translation</string>
     <string name="wird_reminder_body">Open your wird and continue where you stopped.</string>
     <string name="wird_reminder_title">Your wird today</string>
-    <string name="first_run_adhan_preview">Hear a sample</string>
+    <string name="first_run_adhan_preview">Listen to the adhan</string>
     <string name="first_run_welcome_title">Peace be upon you and God\'s mercy and blessings</string>
     <string name="first_run_welcome_sub">Welcome</string>
     <string name="first_run_language_current">Language: %1$s</string>
@@ -939,4 +939,5 @@
     <string name="imsakiyya_fajr">Imsak</string>
     <string name="imsakiyya_maghrib">Iftar</string>
     <string name="lib_row_imsakiyya">Ramadan imsakiyya</string>
+    <string name="pick_city_save">Save the city</string>
 </resources>

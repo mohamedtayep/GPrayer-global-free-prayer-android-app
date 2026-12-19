@@ -189,8 +189,7 @@ class SettingsActivity : BaseActivity() {
         valueRow(R.string.pre_alert_row, preAlertLabel()) {
             val options = listOf(0, 5, 10, 15)
             choose(getString(R.string.pre_alert_row), options.map { it to preAlertLabelFor(it) }, Prefs.preAlertMinutes) {
-                Prefs.preAlertMinutes = it
-                PrayerAlarmScheduler.reschedule(this)
+                PrayerAlarmScheduler.setPreAlertMinutes(this, it)
                 build()
             }
         }

@@ -28,11 +28,18 @@ import java.util.Locale
  */
 class CityPickerActivity : BaseActivity() {
 
+    /** SPEC: the user's decision (19 Dec) - the place picker is a full screen, no bottom bar. */
+    override val showsBottomNav: Boolean get() = false
+
     private lateinit var palette: Palette
     private lateinit var results: LinearLayout
     private lateinit var hint: TextView
     private lateinit var typed: TextView
     private var countries: List<Pair<String, String>> = emptyList()
+    private var save: android.widget.CheckBox? = null
+    private var pending: Hit? = null
+
+    private data class Hit(val name: String, val lat: Double, val lon: Double, val country: String)
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -62,15 +69,6 @@ class CityPickerActivity : BaseActivity() {
         }
         Fonts.body(sub, this)
         root.addView(sub)
-
-        val label = TextView(this).apply {
-            text = getString(R.string.pick_city_label)
-            textSize = 12.5f
-            setTextColor(palette.muted)
-            setPadding(0, (10 * density).toInt(), 0, (2 * density).toInt())
-        }
-        Fonts.body(label, this)
-        root.addView(label)
 
         val input = EditText(this).apply {
             hint = getString(R.string.pick_city_hint)
@@ -111,6 +109,23 @@ class CityPickerActivity : BaseActivity() {
             )
         }
         root.addView(scroll)
+
+        // SPEC: the user's decision (19 Dec) - a tick at the bottom of the page saves the place.
+        // Tapping a row only picks it, so a stray tap cannot move the prayer times by itself.
+        save = android.widget.CheckBox(this).apply {
+            text = getString(R.string.pick_city_save)
+            textSize = 15f
+            setTextColor(palette.text)
+            buttonTintList = android.content.res.ColorStateList.valueOf(palette.gold)
+            isEnabled = false
+            setPadding(0, (12 * density).toInt(), 0, 0)
+            Fonts.body(this, this@CityPickerActivity, isBold = true)
+            setOnCheckedChangeListener { _, checked ->
+                val hit = pending ?: return@setOnCheckedChangeListener
+                if (checked) choose(hit.name, hit.lat, hit.lon, hit.country)
+            }
+        }
+        root.addView(save)
         setContentView(root)
 
         countries = countryList()
@@ -199,14 +214,21 @@ class CityPickerActivity : BaseActivity() {
 
     private fun addRow(name: String, secondary: String, lat: Double, lon: Double, country: String) {
         val density = resources.displayMetrics.density
+        // SPEC: the same word twice is noise - «القاهرة», never «القاهرة · القاهرة».
+        val second = if (secondary == name) "" else secondary
         val row = TextView(this).apply {
-            text = if (secondary.isBlank()) name else "$name · $secondary"
+            text = if (second.isBlank()) name else "$name · $second"
             textSize = 15f
             setTextColor(palette.text)
             setPadding(0, (12 * density).toInt(), 0, (12 * density).toInt())
         }
         Fonts.body(row, this)
-        row.setOnClickListener { choose(name, lat, lon, country) }
+        row.setOnClickListener {
+            pending = Hit(name, lat, lon, country)
+            save?.isEnabled = true
+            save?.isChecked = false
+            row.setTextColor(palette.gold)
+        }
         results.addView(row)
     }
 

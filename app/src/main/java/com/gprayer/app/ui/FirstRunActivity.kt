@@ -63,11 +63,13 @@ class FirstRunActivity : BaseActivity() {
         }
         title = TextView(this).apply {
             textSize = 24f
+            gravity = Gravity.CENTER
             setTextColor(palette.text)
             Fonts.headline(this, this@FirstRunActivity)
         }
         sub = TextView(this).apply {
             textSize = 14f
+            gravity = Gravity.CENTER_HORIZONTAL
             setTextColor(palette.muted)
             setPadding(0, dp(6f), 0, dp(18f))
             Fonts.body(this, this@FirstRunActivity)
@@ -90,15 +92,24 @@ class FirstRunActivity : BaseActivity() {
             Fonts.body(this, this@FirstRunActivity, isBold = true)
             setOnClickListener { advance() }
         }
-        root.addView(title)
-        root.addView(sub)
+        // SPEC: the user's decision (19 Dec) - the step's words sit in the middle of the page.
+        // The title and the line under it travel with the body, so a short step centres as one
+        // block instead of leaving the heading at the top and the choice in the middle.
+        val column = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            gravity = Gravity.CENTER_VERTICAL
+            setPadding(0, dp(10f), 0, dp(10f))
+        }
+        column.addView(title)
+        column.addView(sub)
+        column.addView(body)
         root.addView(ScrollView(this).apply {
             isFillViewport = true
             isVerticalScrollBarEnabled = false
             isVerticalFadingEdgeEnabled = true
             setFadingEdgeLength(dp(28f).toInt())
-            addView(body, android.widget.FrameLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT
+            addView(column, android.widget.FrameLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT
             ))
         },
             LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f))
@@ -180,10 +191,9 @@ class FirstRunActivity : BaseActivity() {
             setOnClickListener { pickLanguage() }
         }
         body.addView(globe)
-        val current = LANGUAGES.firstOrNull { it.first == Prefs.language }?.second
-            ?: getString(R.string.first_run_language_title)
+        // SPEC: the user's decision (19 Dec) - the word under the icon is «اللغة» alone.
         val shown = TextView(this).apply {
-            text = getString(R.string.first_run_language_current, current)
+            text = getString(R.string.first_run_language_title)
             textSize = 15f
             gravity = Gravity.CENTER
             setTextColor(palette.text)
@@ -210,9 +220,9 @@ class FirstRunActivity : BaseActivity() {
     }
 
     private fun placeStep() {
-        // SPEC: a globe on the place page, and two clear ways to set it - find me, or search.
+        // SPEC: the user's decision (19 Dec) - a place pin on the place page, not a globe.
         body.addView(android.widget.ImageButton(this).apply {
-            setImageResource(R.drawable.ic_reader_globe)
+            setImageResource(R.drawable.ic_place_pin)
             setColorFilter(palette.gold)
             background = android.graphics.drawable.GradientDrawable().apply {
                 cornerRadius = dp(28f).toFloat()
@@ -250,15 +260,18 @@ class FirstRunActivity : BaseActivity() {
 
     private fun permissionsStep() {
         val location = LocationHelper.hasPermission(this)
+        // SPEC: the user's decision (19 Dec) - a tap on a permission row changes it: asked for
+        // while it is off, and sent to the system's own page while it is on, because only the
+        // system may take a permission away.
         body.addView(choice(
             getString(R.string.first_run_perm_location) + " · " + getString(if (location) R.string.on else R.string.off),
-            false
-        ) { askLocation() })
+            location
+        ) { if (location) openAppSettings() else askLocation() })
         val notifications = NotificationHelper.canNotify(this)
         body.addView(choice(
             getString(R.string.first_run_perm_notifications) + " · " + getString(if (notifications) R.string.on else R.string.off),
-            false
-        ) { askNotifications() })
+            notifications
+        ) { if (notifications) openAppSettings() else askNotifications() })
         body.addView(note(getString(R.string.first_run_perm_note)))
     }
 
@@ -282,13 +295,14 @@ class FirstRunActivity : BaseActivity() {
         body.addView(choice(getString(R.string.adhan_sound_device), current is com.gprayer.app.core.AdhanSound.DeviceFile) {
             pickDeviceTone()
         })
-        body.addView(choice(getString(R.string.iqama_title), false) {
-            startActivity(android.content.Intent(this, com.gprayer.app.ui.IqamaActivity::class.java))
-        })
-        body.addView(choice(
-            getString(R.string.first_run_adhan_pre, com.gprayer.app.core.Digits.of(Prefs.preAlertMinutes)),
-            false
-        ) { pickPreAlert() })
+        // SPEC: the row must always show what is set - a number of minutes, or that it is off.
+        val preMinutes = Prefs.preAlertMinutes
+        val preLabel = if (preMinutes <= 0) {
+            getString(R.string.pre_alert_off)
+        } else {
+            getString(R.string.pre_alert_minutes, preMinutes)
+        }
+        body.addView(choice(getString(R.string.pre_alert_row) + ": " + preLabel, false) { pickPreAlert() })
     }
 
     private fun lookStep() {
@@ -457,8 +471,24 @@ class FirstRunActivity : BaseActivity() {
         render()
     }
 
+    /** Only the system may take a permission back, so an "on" row opens the system's own page. */
+    private fun openAppSettings() {
+        try {
+            startActivity(
+                android.content.Intent(
+                    android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
+                    android.net.Uri.parse("package:$packageName")
+                )
+            )
+        } catch (e: Exception) {
+            android.widget.Toast.makeText(this, R.string.error_generic, android.widget.Toast.LENGTH_SHORT).show()
+        }
+    }
+
     private fun pickPreAlert() {
-        val values = intArrayOf(0, 5, 10, 15, 20, 30)
+        // SPEC: the user's decision (19 Dec) - the minutes he asked for, and the way to switch
+        // the reminder off again.
+        val values = intArrayOf(0, 5, 10, 15)
         // SPEC: a compact list that is only as wide as it needs to be, one row per value, each
         // row a comfortable touch target. The title is a plain label - the chosen minutes are
         // shown on the row, never inside a format string that was never formatted.
@@ -480,7 +510,7 @@ class FirstRunActivity : BaseActivity() {
                 setPadding(dp(14f), dp(14f), dp(14f), dp(14f))
                 isClickable = true
                 setOnClickListener {
-                    Prefs.preAlertMinutes = value
+                    com.gprayer.app.notify.PrayerAlarmScheduler.setPreAlertMinutes(this@FirstRunActivity, value)
                     dialog.dismiss()
                     render()
                 }

@@ -121,6 +121,21 @@ object PrayerAlarmScheduler {
         return out
     }
 
+    /**
+     * The one way to change the reminder before the adhan: the setting is written and the plan
+     * is re-armed in the same breath, so the change lands whether it was made in the settings,
+     * on the first run, or anywhere else that ever offers it.
+     */
+    fun setPreAlertMinutes(context: Context, minutes: Int) {
+        Prefs.init(context)
+        Prefs.preAlertMinutes = minutes
+        try {
+            reschedule(context)
+        } catch (e: Exception) {
+            // The signature check on the next launch re-arms it if this attempt failed.
+        }
+    }
+
     /** How many alarms the rolling window holds right now; the readiness log reports it. */
     fun plannedCount(context: Context): Int {
         Prefs.init(context)

@@ -288,7 +288,7 @@
     <string name="index_col_page">الصفحة</string>
     <string name="downloads_unavailable">غير متاح للتنزيل</string>
     <string name="downloads_unavailable_note">ملفات %1$s على المصدر غير صالحة (أصفار) — اختر قارئ آخر</string>
-    <string name="first_run_language_title">لغة التطبيق</string>
+    <string name="first_run_language_title">اللغة</string>
     <string name="first_run_language_sub">اختار لغتك، والتطبيق كله هيبقى بيها.</string>
     <string name="first_run_place_title">مكانك</string>
     <string name="first_run_place_sub">المواقيت بتتحسب على مكانك. تحب نجيبه تلقائي؟</string>
@@ -919,7 +919,7 @@
     <string name="space_pack_backup">النسخ الاحتياطية</string>
     <string name="space_pack_cache">ملفات مؤقتة</string>
     <string name="space_pack_cache_named">ملفات مؤقتة: %1$s</string>
-    <string name="first_run_adhan_preview">استمع للعينة</string>
+    <string name="first_run_adhan_preview">استمع الأذان</string>
     <string name="first_run_welcome_title">السلام عليكم ورحمة الله وبركاته</string>
     <string name="first_run_welcome_sub">أهلاً وسهلاً</string>
     <string name="first_run_language_current">اللغة: %1$s</string>
@@ -966,4 +966,5 @@
     <string name="imsakiyya_fajr">الإمساك</string>
     <string name="imsakiyya_maghrib">الإفطار</string>
     <string name="lib_row_imsakiyya">إمساكية رمضان</string>
+    <string name="pick_city_save">حفظ المدينة</string>
 </resources>
