@@ -43,7 +43,7 @@ object Prefs {
     fun countryCodeOrDefault(): String = country.ifBlank { "EG" }
 
     /** The riwayat the app ships, in the order the index offers them. */
-    val RIWAYAT = listOf("hafs", "shubah")
+    val RIWAYAT = listOf("hafs")
 
     /** A neutral starting point until the app has a fix: Cairo. */
     const val DEFAULT_LAT = 30.0444
@@ -168,7 +168,7 @@ object Prefs {
         set(value) = p().edit().putString("translation_language", value).apply()
 
     var quranRiwaya: String
-        get() = p().getString("quran_riwaya", "hafs")?.takeIf { it in RIWAYAT } ?: "hafs"
+        get() = "hafs"
         set(value) = p().edit().putString("quran_riwaya", value.takeIf { it in RIWAYAT } ?: "hafs").apply()
 
     var preAlertMinutes: Int

@@ -90,19 +90,6 @@ class ReaderControlsClickTest {
     }
 
     @Test
-    fun theRiwayaSwitchFlipsBothWays() {
-        val context = ApplicationProvider.getApplicationContext<Context>()
-        Prefs.init(context)
-        Prefs.quranRiwaya = "hafs"
-        val activity = Robolectric.buildActivity(QuranIndexActivity::class.java).setup().get()
-        idle()
-        assertTrue(clickText(activity.window.decorView, "شعبة"))
-        idle()
-        assertTrue("choosing shubah did not stick", Prefs.quranRiwaya == "shubah")
-        Prefs.quranRiwaya = "hafs"
-    }
-
-    @Test
     fun theVersePanelOpensEverySectionItHas() {
         val activity = reader(2, 255)
         activity.showAyah(2, 255)

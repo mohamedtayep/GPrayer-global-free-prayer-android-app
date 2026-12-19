@@ -131,15 +131,23 @@ internal class ReaderSheet(
             textSize = 15f
             setTextColor(if (Prefs.quranContinuous) palette.text else palette.muted)
             Fonts.body(this, activity)
-            isClickable = true
-            setOnClickListener {
-                Prefs.quranContinuous = !Prefs.quranContinuous
-                if (!Prefs.quranContinuous) activity.stopAutoScroll()
+        }
+        wrap.addView(label, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
+        // SPEC: an explicit on/off switch; the speed stepper appears only while it is on.
+        val toggle = com.gprayer.app.ui.views.LampSwitchView(activity).apply {
+            isChecked = Prefs.quranContinuous
+            onColor = palette.gold
+            offColor = palette.muted
+            ringColor = palette.stroke
+            onToggle = { on ->
+                Prefs.quranContinuous = on
+                if (!on) activity.stopAutoScroll()
                 activity.reloadPage()
                 activity.rebuildSheet()
             }
         }
-        wrap.addView(label, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
+        wrap.addView(toggle)
+        if (!Prefs.quranContinuous) return wrap
 
         val value = TextView(activity).apply {
             text = Digits.of(Prefs.quranAutoScroll)

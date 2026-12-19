@@ -56,22 +56,11 @@ object Fonts {
      */
     /**
      * SPEC: reader v19 — the mushaf page follows the reader's font choice.
-     * SPEC: the riwaya brings its own Uthmanic face; shubah's letters differ from hafs's, so
-     * drawing it in the hafs face would show the wrong consonants.
      */
-    fun mushaf(context: Context): Typeface {
-        if (Prefs.quranRiwaya == "shubah") {
-            shubahFace?.let { return it }
-            val tf = ResourcesCompat.getFont(context, R.font.uthmanic_shubah)
-            if (tf != null) {
-                shubahFace = tf
-                return tf
-            }
-        }
-        return if (Prefs.quranFontFamily == "amiri") displayLight(context) else script(context)
-    }
+    /** SPEC: one riwaya ships - Hafs - so the mushaf always uses its own face. */
+    fun mushaf(context: Context): Typeface =
+        if (Prefs.quranFontFamily == "amiri") displayLight(context) else script(context)
 
-    private var shubahFace: Typeface? = null
 
     fun script(context: Context): Typeface {
         scriptRegular?.let { return it }

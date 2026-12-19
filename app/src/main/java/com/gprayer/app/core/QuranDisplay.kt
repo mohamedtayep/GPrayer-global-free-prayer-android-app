@@ -19,8 +19,8 @@ object QuranDisplay {
     private var cacheRiwaya: String? = null
 
     /** The asset each riwaya reads: same shape, same verse keys, different consonants. */
-    private fun assetFor(riwaya: String): String =
-        if (riwaya == "shubah") "content/quran_shubah" else "content/quran_uthmani"
+    /** SPEC: one riwaya ships — Hafs, the Uthmani text. */
+    private fun assetFor(riwaya: String): String = "content/quran_uthmani"
 
     /**
      * Reads the whole text once, off the main thread, so the first surah opened is instant.

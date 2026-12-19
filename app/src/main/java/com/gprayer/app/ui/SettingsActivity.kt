@@ -208,9 +208,6 @@ class SettingsActivity : BaseActivity() {
             Prefs.tajweed = it
             build()
         }
-        if (Prefs.quranRiwaya != "hafs") {
-            valueRow(R.string.tajweed_pack_note_title, getString(R.string.tajweed_pack_note)) { }
-        }
         valueRow(R.string.continue_reading_title, continueLabel()) {
             Prefs.continuePage = 0
             build()
@@ -719,11 +716,11 @@ class SettingsActivity : BaseActivity() {
     private fun switchRow(titleRes: Int, checked: Boolean, onChange: (Boolean) -> Unit) {
         val row = baseRow()
         rowTitle(row, getString(titleRes))
-        val toggle = SwitchCompat(this)
+        val toggle = com.gprayer.app.ui.views.LampSwitchView(this)
         toggle.isChecked = checked
-        toggle.setOnCheckedChangeListener { _, value -> onChange(value) }
+        toggle.onToggle = { value -> onChange(value) }
         row.addView(toggle)
-        row.setOnClickListener { toggle.toggle() }
+        row.setOnClickListener { toggle.performClick() }
     }
 
     /** The address is tappable: one tap copies it, which is all a widget app needs. */
