@@ -147,7 +147,11 @@ class StoreShotsTest {
         val intent = Intent(context, AdhkarChapterActivity::class.java)
             .putExtra(AdhkarChapterActivity.EXTRA_ID, AdhkarRepository.MORNING_EVENING)
             .putExtra(AdhkarChapterActivity.EXTRA_TITLE, "أذكار الصباح والمساء")
-        shoot(intent, AdhkarChapterActivity::class.java, "04-adhkar")
+        // The list is scrolled by one row so the remembrance and its counter are whole on the
+        // picture instead of the counter being cut by the bottom edge.
+        shoot(intent, AdhkarChapterActivity::class.java, "04-adhkar") { activity ->
+            activity.findViewById<android.widget.ListView?>(R.id.readerList)?.setSelection(1)
+        }
     }
 
     @Test

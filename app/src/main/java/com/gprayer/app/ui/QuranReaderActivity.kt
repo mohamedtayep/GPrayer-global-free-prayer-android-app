@@ -782,13 +782,14 @@ class QuranReaderActivity : BaseActivity() {
         // and its icons take the text colour so the contrast holds in both looks.
         // SPEC: the top bar takes the page's own paper colour, not the card colour - on the
         // cream page a card-coloured bar reads as a white patch stuck to the corner.
-        val paperGradient = android.graphics.drawable.GradientDrawable(
-            android.graphics.drawable.GradientDrawable.Orientation.BOTTOM_TOP,
-            intArrayOf(withAlpha(palette.bg, 0.97f), palette.bg and 0x00FFFFFF)
-        )
-        paperGradient.setStroke(density.toInt().coerceAtLeast(1), palette.stroke)
+        // SPEC: solid paper colour and no outline - a translucent bar with a stroke reads as a
+        // white box stuck to the corner of the page.
+        val paper = android.graphics.drawable.GradientDrawable().apply {
+            setColor(palette.bg)
+            cornerRadius = 24f * density
+        }
         findViewById<View>(R.id.readerTopBar).apply {
-            background = paperGradient
+            background = paper
         }
         findViewById<ImageButton>(R.id.topGlobe).apply {
             setColorFilter(palette.text)

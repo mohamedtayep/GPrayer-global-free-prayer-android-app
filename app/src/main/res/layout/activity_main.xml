@@ -125,6 +125,15 @@
                     android:text="@string/next_prayer" />
 
                 <TextView
+                    android:id="@+id/nextName"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    style="@style/MwText.Body"
+                    android:layout_marginTop="2dp"
+                    android:textSize="16sp"
+                    android:textColor="?attr/mwText" />
+
+                <TextView
                     android:id="@+id/nextTime"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
@@ -134,15 +143,6 @@
                     android:lineSpacingMultiplier="0.85"
                     android:includeFontPadding="false"
                     android:textColor="?attr/mwGold" />
-
-                <TextView
-                    android:id="@+id/nextName"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    style="@style/MwText.Body"
-                    android:layout_marginTop="2dp"
-                    android:textSize="16sp"
-                    android:textColor="?attr/mwText" />
 
                 <TextView
                     android:id="@+id/nextCountdown"

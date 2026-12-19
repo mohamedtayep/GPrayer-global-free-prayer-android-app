@@ -300,16 +300,19 @@ class FirstRunActivity : BaseActivity() {
                 cornerRadius = dp(14f).toFloat()
                 setColor(if (selected) palette.gold else palette.card)
                 setStroke(dp(1f), palette.stroke)
+                // SPEC: the gap between two cards lives on the card itself, so its caller adds
+                // it once. The card must never add itself as well - a view cannot have two
+                // parents, and that is what closed the app on a fresh install.
             }
             isClickable = true
+            layoutParams = LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT,
+                ViewGroup.LayoutParams.WRAP_CONTENT
+            ).apply { bottomMargin = dp(8f) }
             Fonts.body(this, this@FirstRunActivity, isBold = selected)
             setOnClickListener { onTap() }
         }
-        return view.also {
-            body.addView(it, LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT
-            ).apply { bottomMargin = dp(8f) })
-        }
+        return view
     }
 
     private fun note(text: String): View = TextView(this).apply {
