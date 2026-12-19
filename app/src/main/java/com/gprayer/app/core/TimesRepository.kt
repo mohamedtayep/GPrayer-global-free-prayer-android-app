@@ -253,7 +253,9 @@ object TimesRepository {
         val sb = StringBuilder(days.size * 60)
         for (d in days) {
             sb.append(d.date.toEpochDay())
-            for (p in Prayer.all) sb.append('|').append(d.at(p).toEpochSecond())
+            // SPEC: a prayer the sun never reaches is written as an empty field. Serialising it
+            // through at() stored "now" and the month table printed invented times.
+            for (p in Prayer.all) sb.append('|').append(d.atOrNull(p)?.toEpochSecond() ?: "")
             sb.append('\n')
         }
         return sb.toString()
@@ -269,10 +271,13 @@ object TimesRepository {
                 if (parts.size != 7) continue
                 val date = LocalDate.ofEpochDay(parts[0].toLong())
                 val map = HashMap<Prayer, ZonedDateTime>(6)
+                val missing = HashSet<Prayer>(2)
                 Prayer.all.forEachIndexed { index, prayer ->
-                    map[prayer] = Instant.ofEpochSecond(parts[index + 1].toLong()).atZone(zone)
+                    val raw = parts[index + 1]
+                    if (raw.isEmpty()) missing.add(prayer)
+                    else map[prayer] = Instant.ofEpochSecond(raw.toLong()).atZone(zone)
                 }
-                out.add(DayTimes(date, map))
+                out.add(DayTimes(date, map, missing))
             }
             if (out.isEmpty()) null else out
         } catch (e: Exception) {

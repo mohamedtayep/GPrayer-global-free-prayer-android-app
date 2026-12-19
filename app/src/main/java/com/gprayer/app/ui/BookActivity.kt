@@ -37,6 +37,7 @@ class BookActivity : BaseActivity() {
 
     private var pages: List<String> = emptyList()
     private var chapters: List<Triple<String, Int, Int>> = emptyList()
+    private var loadError = false
     private var page = 1
     private var bookTitle = ""
 
@@ -45,9 +46,55 @@ class BookActivity : BaseActivity() {
         palette = Palette.of(this)
         applyPaletteToStatusBar()
         val key = intent.getStringExtra(EXTRA_BOOK) ?: TIBB
-        load(key)
-        buildUi()
-        show(1)
+        openBook(key)
+    }
+
+    /**
+     * SPEC: the book is a 300KB compressed asset - it is unpacked and parsed off the main thread,
+     * and a book that cannot be read says so with a retry instead of showing a blank page.
+     */
+    private fun openBook(key: String) {
+        showNotice(getString(R.string.book_loading))
+        Thread {
+            load(key)
+            runOnUiThread {
+                if (loadError) {
+                    showNotice(getString(R.string.book_missing), retry = true, key = key)
+                } else {
+                    buildUi()
+                    show(1)
+                }
+            }
+        }.apply { name = "book-load"; isDaemon = true }.start()
+    }
+
+    private fun showNotice(message: String, retry: Boolean = false, key: String = TIBB) {
+        val root = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(dp(24f), dp(48f), dp(24f), dp(24f))
+            setBackgroundColor(palette.bg)
+        }
+        root.addView(TextView(this).apply {
+            text = message
+            textSize = 16f
+            setTextColor(palette.muted)
+            gravity = Gravity.CENTER
+            Fonts.body(this, this@BookActivity)
+        }, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f).apply {
+            gravity = Gravity.CENTER
+        })
+        if (retry) {
+            root.addView(TextView(this).apply {
+                text = getString(R.string.book_retry)
+                textSize = 16f
+                setTextColor(palette.gold)
+                gravity = Gravity.CENTER
+                setPadding(0, dp(16f), 0, dp(16f))
+                Fonts.body(this, this@BookActivity, isBold = true)
+                setOnClickListener { openBook(key) }
+            }, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
+        }
+        setContentView(root)
     }
 
     private fun load(key: String) {
@@ -72,7 +119,8 @@ class BookActivity : BaseActivity() {
             }
             chapters = chapterList
         } catch (e: Exception) {
-            // A missing asset leaves an empty book rather than a crash.
+            // A missing asset is reported to the screen, not hidden behind an empty page.
+            loadError = true
         }
     }
 

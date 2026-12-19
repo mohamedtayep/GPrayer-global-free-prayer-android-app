@@ -230,7 +230,7 @@ class MemorizationActivity : BaseActivity() {
             showPractice()
         })
         container.addView(ghost(getString(R.string.hifz_next_ayah)) {
-            HifzPrefs.save(this, item.copy(lastSeen = LocalDate.now().toEpochDay()))
+            HifzPrefs.save(this, item.copy(lastSeen = LocalDate.now(com.gprayer.app.core.Prefs.zone()).toEpochDay()))
             if (index + 1 < queue.size) {
                 index++
                 revealed.clear()

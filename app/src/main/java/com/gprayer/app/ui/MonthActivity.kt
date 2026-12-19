@@ -138,7 +138,9 @@ class MonthActivity : BaseActivity() {
 
         for (prayer in Prayer.five) {
             val tv = TextView(this)
-            tv.text = Formats.time(times.at(prayer), this)
+            // SPEC: a prayer the sun never reaches shows a dash, never a made-up time.
+            val when0 = times.atOrNull(prayer)
+            tv.text = if (when0 == null) "—" else Formats.time(when0, this)
             tv.textSize = 12f
             tv.gravity = Gravity.CENTER
             tv.setTextColor(if (isToday) palette.text else palette.muted)

@@ -938,6 +938,8 @@
     <string name="book_page_of">Page %1$s of %2$s</string>
     <string name="book_smaller">Smaller text</string>
     <string name="book_larger">Larger text</string>
+    <string name="book_loading">Opening the book…</string>
+    <string name="book_retry">Try again</string>
     <string name="book_missing">The book is not available</string>
     <string name="lib_group_books">Books</string>
     <string name="lib_book_tibb">Prophetic medicine</string>

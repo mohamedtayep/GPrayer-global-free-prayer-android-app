@@ -53,7 +53,7 @@ object KhatmaScheduler {
 
     // ---- the plan ---------------------------------------------------------
 
-    fun plan(context: Context, today: Long = LocalDate.now().toEpochDay()): Plan {
+    fun plan(context: Context, today: Long = LocalDate.now(com.gprayer.app.core.Prefs.zone()).toEpochDay()): Plan {
         Prefs.init(context)
         migrate(context)
         val p = Prefs.cache()
@@ -77,7 +77,7 @@ object KhatmaScheduler {
         )
     }
 
-    fun setDuration(context: Context, days: Int, today: Long = LocalDate.now().toEpochDay()) {
+    fun setDuration(context: Context, days: Int, today: Long = LocalDate.now(com.gprayer.app.core.Prefs.zone()).toEpochDay()) {
         Prefs.init(context)
         val safe = days.coerceIn(1, 3650)
         Prefs.cache().edit()
@@ -88,7 +88,7 @@ object KhatmaScheduler {
             .apply()
     }
 
-    fun setEndDate(context: Context, end: LocalDate, today: Long = LocalDate.now().toEpochDay()) {
+    fun setEndDate(context: Context, end: LocalDate, today: Long = LocalDate.now(com.gprayer.app.core.Prefs.zone()).toEpochDay()) {
         Prefs.init(context)
         val endDay = end.toEpochDay().coerceAtLeast(today)
         Prefs.cache().edit()
@@ -99,7 +99,7 @@ object KhatmaScheduler {
             .apply()
     }
 
-    fun restart(context: Context, today: Long = LocalDate.now().toEpochDay()) {
+    fun restart(context: Context, today: Long = LocalDate.now(com.gprayer.app.core.Prefs.zone()).toEpochDay()) {
         Prefs.init(context)
         Prefs.cache().edit()
             .putInt(K_DONE, 0)
@@ -123,7 +123,7 @@ object KhatmaScheduler {
     }
 
     /** Days still available, counting today. Never below one, so the sum always divides. */
-    fun daysLeft(context: Context, today: Long = LocalDate.now().toEpochDay()): Int {
+    fun daysLeft(context: Context, today: Long = LocalDate.now(com.gprayer.app.core.Prefs.zone()).toEpochDay()): Int {
         val plan = plan(context, today)
         return (plan.end - today + 1).toInt().coerceAtLeast(1)
     }
@@ -132,7 +132,7 @@ object KhatmaScheduler {
      * Today's portion: what is left, over the days that are left. A missed day needs no
      * special case - the next morning this number is simply bigger.
      */
-    fun dailyAyahs(context: Context, today: Long = LocalDate.now().toEpochDay()): Int {
+    fun dailyAyahs(context: Context, today: Long = LocalDate.now(com.gprayer.app.core.Prefs.zone()).toEpochDay()): Int {
         val left = remaining(context)
         if (left <= 0) return 0
         val days = daysLeft(context, today)
@@ -140,7 +140,7 @@ object KhatmaScheduler {
     }
 
     /** Records that today's portion was read. Returns how many ayahs are done in total. */
-    fun markRead(context: Context, today: Long = LocalDate.now().toEpochDay()): Int {
+    fun markRead(context: Context, today: Long = LocalDate.now(com.gprayer.app.core.Prefs.zone()).toEpochDay()): Int {
         Prefs.init(context)
         val plan = plan(context, today)
         val portion = dailyAyahs(context, today)
@@ -158,11 +158,11 @@ object KhatmaScheduler {
      * Spreads what is left over the days that are left and returns the new daily portion.
      * The plan's end date does not move: the reading bends, the deadline does not.
      */
-    fun redistribute(context: Context, today: Long = LocalDate.now().toEpochDay()): Int =
+    fun redistribute(context: Context, today: Long = LocalDate.now(com.gprayer.app.core.Prefs.zone()).toEpochDay()): Int =
         dailyAyahs(context, today)
 
     /** How the reader is doing against the straight line from start to end. */
-    fun status(context: Context, today: Long = LocalDate.now().toEpochDay()): Pair<Status, Int> {
+    fun status(context: Context, today: Long = LocalDate.now(com.gprayer.app.core.Prefs.zone()).toEpochDay()): Pair<Status, Int> {
         val plan = plan(context, today)
         val elapsed = (today - plan.start + 1).toInt().coerceIn(1, plan.days)
         val expected = (TOTAL.toLong() * elapsed / plan.days).toInt().coerceIn(0, TOTAL)
@@ -208,10 +208,10 @@ object KhatmaScheduler {
      * Where today's portion starts and ends, in ayahs. The portion is a run of the mushaf
      * from what has been read, so the notification can name it instead of only counting it.
      */
-    fun portionStart(context: Context, today: Long = LocalDate.now().toEpochDay()): Pair<Int, Int> =
+    fun portionStart(context: Context, today: Long = LocalDate.now(com.gprayer.app.core.Prefs.zone()).toEpochDay()): Pair<Int, Int> =
         ReadingPosition.at(plan(context, today).done + 1)
 
-    fun portionEnd(context: Context, today: Long = LocalDate.now().toEpochDay()): Pair<Int, Int> {
+    fun portionEnd(context: Context, today: Long = LocalDate.now(com.gprayer.app.core.Prefs.zone()).toEpochDay()): Pair<Int, Int> {
         val plan = plan(context, today)
         val portion = dailyAyahs(context, today)
         if (portion <= 0) return ReadingPosition.at(TOTAL)
@@ -219,7 +219,7 @@ object KhatmaScheduler {
     }
 
     /** "البقرة ٢٥–٢٩", the way the portion reads on the notification and on the screen. */
-    fun portionLabel(context: Context, today: Long = LocalDate.now().toEpochDay()): String {
+    fun portionLabel(context: Context, today: Long = LocalDate.now(com.gprayer.app.core.Prefs.zone()).toEpochDay()): String {
         val start = portionStart(context, today)
         val end = portionEnd(context, today)
         val name = QuranMeta.name(start.first)
@@ -231,7 +231,7 @@ object KhatmaScheduler {
     }
 
     /** Puts the reminder back on the calendar after a day was read or skipped. */
-    fun afterPortionRead(context: Context, today: Long = LocalDate.now().toEpochDay()) {
+    fun afterPortionRead(context: Context, today: Long = LocalDate.now(com.gprayer.app.core.Prefs.zone()).toEpochDay()) {
         reschedule(context)
     }
 
@@ -271,7 +271,7 @@ object KhatmaScheduler {
     fun expectedByToday(): Int {
         val start = Prefs.khatmaStart
         if (start <= 0L) return 0
-        val elapsed = (LocalDate.now().toEpochDay() - start + 1).coerceAtLeast(0)
+        val elapsed = (LocalDate.now(com.gprayer.app.core.Prefs.zone()).toEpochDay() - start + 1).coerceAtLeast(0)
         return (elapsed * dailyPages()).coerceAtMost(604).toInt()
     }
 }

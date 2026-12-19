@@ -163,7 +163,13 @@ class HijriActivity : BaseActivity() {
 
     private fun showGregorian(date: LocalDate) {
         picked = date
-        val (year, month, day) = HijriTable.toHijri(date)
+        val hijri = HijriTable.toHijriOrNull(date)
+        if (hijri == null) {
+            gregResult.text = getString(R.string.hijri_gregorian_line, Formats.gregorian(this, date)) +
+                "\n" + "—"
+            return
+        }
+        val (year, month, day) = hijri
         val months = resources.getStringArray(R.array.hijri_months)
         val monthName = months.getOrElse(month - 1) { "" }
         gregResult.text = getString(R.string.hijri_gregorian_line, Formats.gregorian(this, date)) +

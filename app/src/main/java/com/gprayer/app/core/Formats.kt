@@ -78,7 +78,7 @@ object Formats {
 
     fun hijri(context: Context, date: LocalDate, offsetDays: Int): String {
         val shifted = date.plusDays(offsetDays.toLong())
-        val (year, month, day) = HijriTable.toHijri(shifted)
+        val (year, month, day) = HijriTable.toHijriOrNull(shifted) ?: return "—"
         val months = context.resources.getStringArray(R.array.hijri_months)
         val monthName = months.getOrElse(month - 1) { "" }
         return Digits.of(day) + " " + monthName + " " + Digits.of(year)

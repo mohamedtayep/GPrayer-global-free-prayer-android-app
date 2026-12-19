@@ -233,7 +233,7 @@ class HifzTestActivity : BaseActivity() {
     }
 
     private fun grade(value: HifzGrade) {
-        val today = LocalDate.now().toEpochDay()
+        val today = LocalDate.now(com.gprayer.app.core.Prefs.zone()).toEpochDay()
         val (spotSurah, spotAyah) = spot()
         val item = HifzPrefs.item(this, spotSurah, spotAyah) ?: HifzItem(spotSurah, spotAyah)
         val next = HifzScheduler.review(item, value, today)

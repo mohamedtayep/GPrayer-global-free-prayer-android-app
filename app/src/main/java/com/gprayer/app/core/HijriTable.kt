@@ -46,6 +46,13 @@ object HijriTable {
 
     fun isSupported(date: LocalDate): Boolean = inRange(date.toEpochDay())
 
+    /**
+     * The Hijri date, or null outside the table's years. The tabular estimate is not a date a
+     * screen may show: it reads as fact and is wrong, so the caller prints a dash instead.
+     */
+    fun toHijriOrNull(date: LocalDate): Triple<Int, Int, Int>? =
+        if (!isSupported(date)) null else toHijri(date)
+
     /** Returns (year, month 1..12, day) for a Gregorian date. */
     fun toHijri(date: LocalDate): Triple<Int, Int, Int> {
         val epoch = date.toEpochDay()
@@ -68,9 +75,15 @@ object HijriTable {
     }
 
     fun toGregorian(hijriYear: Int, hijriMonth: Int, hijriDay: Int): LocalDate? {
+        // SPEC: the fields are typed by hand, so impossible input is rejected instead of rolling
+        // into a neighbouring month (month 13 became next Muharram, day 0 the previous month).
+        if (hijriMonth !in 1..12) return null
         val index = (hijriYear - FIRST_YEAR) * 12 + (hijriMonth - 1)
         if (index < 0 || index >= MONTH_COUNT) return null
-        return LocalDate.ofEpochDay(monthStarts[index] + hijriDay - 1)
+        val start = monthStarts[index]
+        val length = if (index + 1 < MONTH_COUNT) (monthStarts[index + 1] - start) else 30
+        if (hijriDay < 1 || hijriDay > length) return null
+        return LocalDate.ofEpochDay(start + hijriDay - 1)
     }
 
 }

@@ -60,7 +60,7 @@ object HifzPrefs {
     /** Adds the plan's ayahs that have no record yet. Existing progress is never touched. */
     fun seed(context: Context, plan: Plan) {
         val existing = items(context).associateBy { it.key }.toMutableMap()
-        val today = LocalDate.now().toEpochDay()
+        val today = LocalDate.now(com.gprayer.app.core.Prefs.zone()).toEpochDay()
         var changed = false
         for (ayah in plan.from..plan.to) {
             val key = "${plan.surah}:$ayah"
@@ -123,7 +123,7 @@ object HifzPrefs {
     }
 
     /** The ayahs of the plan that are due today, in the order the scheduler wants them. */
-    fun dueToday(context: Context, today: Long = LocalDate.now().toEpochDay()): List<HifzItem> {
+    fun dueToday(context: Context, today: Long = LocalDate.now(com.gprayer.app.core.Prefs.zone()).toEpochDay()): List<HifzItem> {
         val plan = plan(context)
         val inPlan = items(context).filter { it.surah == plan.surah && it.ayah in plan.from..plan.to }
         return HifzScheduler.due(inPlan, today)
@@ -167,7 +167,7 @@ object HifzPrefs {
      * Counts a day of practice. Two days in a row keeps the streak going, a gap starts it
      * again at one, and doing nothing twice in the same day changes nothing.
      */
-    fun touchDay(context: Context, today: Long = LocalDate.now().toEpochDay()): Int {
+    fun touchDay(context: Context, today: Long = LocalDate.now(com.gprayer.app.core.Prefs.zone()).toEpochDay()): Int {
         Prefs.init(context)
         val last = Prefs.cache().getLong(K_LAST_DAY, 0L)
         val streak = Prefs.cache().getInt(K_STREAK, 0)
@@ -199,14 +199,14 @@ object HifzPrefs {
         Prefs.cache().edit().putInt(K_DAYS, mask).apply()
     }
 
-    fun isPlanDay(context: Context, date: java.time.LocalDate = java.time.LocalDate.now()): Boolean =
+    fun isPlanDay(context: Context, date: java.time.LocalDate = LocalDate.now(com.gprayer.app.core.Prefs.zone())): Boolean =
         planDays(context).contains(date.dayOfWeek)
 
     /**
      * What to sit down with today: the ayahs due, capped by the daily target when one is set.
      * The plan's days only decide whether there is a portion at all, not what is due.
      */
-    fun todayQueue(context: Context, today: Long = java.time.LocalDate.now().toEpochDay()): List<HifzItem> {
+    fun todayQueue(context: Context, today: Long = LocalDate.now(com.gprayer.app.core.Prefs.zone()).toEpochDay()): List<HifzItem> {
         val due = dueToday(context, today)
         val target = dailyTarget(context)
         return if (target > 0) due.take(target) else due

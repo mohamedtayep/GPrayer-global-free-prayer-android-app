@@ -79,7 +79,9 @@ object HifzScheduler {
             )
             HifzGrade.EASY -> item.copy(
                 strength = min(LADDER.size - 1, strength + 2),
-                dueDay = today + max(14, LADDER[min(LADDER.size - 1, strength + 1)]),
+                // SPEC: the wait follows the strength the answer lands on, so an easier answer can
+                // never come back sooner than a harder one.
+                dueDay = today + LADDER[min(LADDER.size - 1, strength + 2)],
                 lastSeen = today,
                 reps = item.reps + 1,
                 hidePercent = min(MAX_HIDE, item.hidePercent + 20)
