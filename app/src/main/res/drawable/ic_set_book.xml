@@ -1,12 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- One icon from the app's own set: gold hairline, round caps, 24dp grid. -->
+<!-- GPrayer solid icon family: 24dp grid, solid silhouettes, no stroke. -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
-    android:width="24dp"
-    android:height="24dp"
-    android:viewportWidth="24"
-    android:viewportHeight="24">
-    <path android:pathData="M5,4 L17,4 C18.1,4 19,4.9 19,6 L19,18 C19,19.1 18.1,20 17,20 L5,20 Z" android:strokeColor="@color/mushaf_gold" android:strokeWidth="1.7" android:strokeLineCap="round" android:strokeLineJoin="round" android:fillColor="#00000000" />
-    <path android:pathData="M5,4 L5,20" android:strokeColor="@color/mushaf_gold" android:strokeWidth="1.7" android:strokeLineCap="round" android:strokeLineJoin="round" android:fillColor="#00000000" />
-    <path android:pathData="M8.5,8 L15.5,8" android:strokeColor="@color/mushaf_gold" android:strokeWidth="1.7" android:strokeLineCap="round" android:strokeLineJoin="round" android:fillColor="#00000000" />
-    <path android:pathData="M8.5,11.5 L15.5,11.5" android:strokeColor="@color/mushaf_gold" android:strokeWidth="1.7" android:strokeLineCap="round" android:strokeLineJoin="round" android:fillColor="#00000000" />
+    android:width="24dp" android:height="24dp"
+    android:viewportWidth="24" android:viewportHeight="24">
+    <path android:pathData="M4.6,6 L4.61,5.73 L4.66,5.5 L4.73,5.29 L4.82,5.1 L4.95,4.95 L5.1,4.82 L5.29,4.73 L5.5,4.66 L5.73,4.61 L6,4.6 L18,4.6 L18.27,4.61 L18.5,4.66 L18.71,4.73 L18.9,4.82 L19.05,4.95 L19.18,5.1 L19.27,5.29 L19.34,5.5 L19.39,5.73 L19.4,6 L19.4,19 L19.39,19.27 L19.34,19.5 L19.27,19.71 L19.18,19.9 L19.05,20.05 L18.9,20.18 L18.71,20.27 L18.5,20.34 L18.27,20.39 L18,20.4 L6,20.4 L5.73,20.39 L5.5,20.34 L5.29,20.27 L5.1,20.18 L4.95,20.05 L4.82,19.9 L4.73,19.71 L4.66,19.5 L4.61,19.27 L4.6,19 Z M7,4.6 L6.88,4.61 L6.77,4.63 L6.67,4.66 L6.58,4.7 L6.51,4.76 L6.45,4.83 L6.41,4.92 L6.38,5.02 L6.36,5.13 L6.35,5.25 L6.35,19.75 L6.36,19.87 L6.38,19.98 L6.41,20.08 L6.45,20.17 L6.51,20.24 L6.58,20.3 L6.67,20.34 L6.77,20.37 L6.88,20.39 L7,20.4 L7,20.4 L7.12,20.39 L7.23,20.37 L7.33,20.34 L7.42,20.3 L7.49,20.24 L7.55,20.17 L7.59,20.08 L7.62,19.98 L7.64,19.87 L7.65,19.75 L7.65,5.25 L7.64,5.13 L7.62,5.02 L7.59,4.92 L7.55,4.83 L7.49,4.76 L7.42,4.7 L7.33,4.66 L7.23,4.63 L7.12,4.61 L7,4.6 Z M10.2,9 L10.21,9.1 L10.22,9.2 L10.25,9.28 L10.29,9.35 L10.34,9.41 L10.4,9.46 L10.47,9.5 L10.55,9.53 L10.65,9.54 L10.75,9.55 L16.45,9.55 L16.55,9.54 L16.65,9.53 L16.73,9.5 L16.8,9.46 L16.86,9.41 L16.91,9.35 L16.95,9.28 L16.98,9.2 L16.99,9.1 L17,9 L17,9 L16.99,8.9 L16.98,8.8 L16.95,8.72 L16.91,8.65 L16.86,8.59 L16.8,8.54 L16.73,8.5 L16.65,8.47 L16.55,8.46 L16.45,8.45 L10.75,8.45 L10.65,8.46 L10.55,8.47 L10.47,8.5 L10.4,8.54 L10.34,8.59 L10.29,8.65 L10.25,8.72 L10.22,8.8 L10.21,8.9 L10.2,9 Z M10.2,12.4 L10.21,12.5 L10.22,12.6 L10.25,12.68 L10.29,12.75 L10.34,12.81 L10.4,12.86 L10.47,12.9 L10.55,12.93 L10.65,12.94 L10.75,12.95 L16.45,12.95 L16.55,12.94 L16.65,12.93 L16.73,12.9 L16.8,12.86 L16.86,12.81 L16.91,12.75 L16.95,12.68 L16.98,12.6 L16.99,12.5 L17,12.4 L17,12.4 L16.99,12.3 L16.98,12.2 L16.95,12.12 L16.91,12.05 L16.86,11.99 L16.8,11.94 L16.73,11.9 L16.65,11.87 L16.55,11.86 L16.45,11.85 L10.75,11.85 L10.65,11.86 L10.55,11.87 L10.47,11.9 L10.4,11.94 L10.34,11.99 L10.29,12.05 L10.25,12.12 L10.22,12.2 L10.21,12.3 L10.2,12.4 Z"
+        android:fillColor="@color/mushaf_gold"
+        android:fillType="evenOdd" />
 </vector>

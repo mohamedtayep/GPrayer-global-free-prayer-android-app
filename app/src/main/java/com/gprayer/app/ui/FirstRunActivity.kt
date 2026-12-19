@@ -121,6 +121,15 @@ class FirstRunActivity : BaseActivity() {
 
     // ---------------------------------------------------------------- steps
 
+    /**
+     * SPEC: the city picker returns here, so the step must show the city it just set. Without
+     * this the screen kept saying "not set" after a city was chosen.
+     */
+    override fun onResume() {
+        super.onResume()
+        if (step == STEP_PLACE) render()
+    }
+
     private fun render() {
         body.removeAllViews()
         when (step) {

@@ -814,7 +814,7 @@
     <string name="readiness_required_title">لازمی</string>
     <string name="adhkar_reference">حصن المسلم، ذکر نمبر %1$s</string>
     <string name="qibla_caption">حقیقی شمال سے</string>
-    <string name="qibla_place">%1$s · %2$s، %3$s</string>
+    <string name="qibla_place">%1$s · %2$s, %3$s</string>
     <string name="adhkar_counter">%1$s / %2$s</string>
     <string name="tafsir_tab_translation">ترجمہ</string>
     <string name="index_search_hint">سورت کے نام یا نمبر سے تلاش</string>

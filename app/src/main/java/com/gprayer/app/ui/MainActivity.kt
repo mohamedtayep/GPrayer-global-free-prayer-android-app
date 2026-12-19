@@ -45,6 +45,9 @@ import java.time.ZonedDateTime
 import java.util.Locale
 
 class MainActivity : BaseActivity() {
+    /** The one-shot fix still running, so the screen can stop it when it goes away. */
+    private var pendingFix: (() -> Unit)? = null
+
 
     companion object {
         const val REQ_LOCATION = 11
@@ -503,7 +506,7 @@ class MainActivity : BaseActivity() {
             applyAutoCityInBackground(last.latitude, last.longitude)
             return
         }
-        LocationHelper.requestOnce(this, 12000) { location ->
+        pendingFix = LocationHelper.requestOnce(this, 12000) { location ->
             if (location != null) applyAutoCityInBackground(location.latitude, location.longitude)
         }
     }
@@ -732,5 +735,11 @@ class MainActivity : BaseActivity() {
             view.setPadding(bars.left, bars.top, bars.right, bars.bottom)
             insets
         }
+    }
+
+    override fun onDestroy() {
+        pendingFix?.invoke()
+        pendingFix = null
+        super.onDestroy()
     }
 }

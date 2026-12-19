@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- GPrayer solid icon family: 24dp grid, solid silhouettes, no stroke. -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="24dp" android:height="24dp"
     android:viewportWidth="24" android:viewportHeight="24">
-    <path android:pathData="M4.5 15v-3a7.5 7.5 0 0 1 15 0v3" android:strokeColor="#FFFFFFFF"
-        android:strokeLineJoin="round" android:strokeWidth="1.7" android:strokeLineCap="round" android:fillColor="#00000000" />
-    <path android:pathData="M4.5 14.5h2.2a1 1 0 0 1 1 1v4a1 1 0 0 1-1 1H5.5a1 1 0 0 1-1-1zM19.5 14.5h-2.2a1 1 0 0 0-1 1v4a1 1 0 0 0 1 1h1.2a1 1 0 0 0 1-1z"
-        android:strokeColor="#FFFFFFFF" android:strokeLineCap="round" android:strokeWidth="1.7" android:strokeLineJoin="round" android:fillColor="#00000000" />
+    <path android:pathData="M20.8,12 L20.77,12.77 L20.67,13.53 L20.5,14.28 L20.27,15.01 L19.98,15.72 L19.62,16.4 L19.21,17.05 L18.74,17.66 L18.22,18.22 L17.66,18.74 L17.05,19.21 L16.4,19.62 L15.72,19.98 L15.01,20.27 L14.28,20.5 L13.53,20.67 L12.77,20.77 L12,20.8 L11.23,20.77 L10.47,20.67 L9.72,20.5 L8.99,20.27 L8.28,19.98 L7.6,19.62 L6.95,19.21 L6.34,18.74 L5.78,18.22 L5.26,17.66 L4.79,17.05 L4.38,16.4 L4.02,15.72 L3.73,15.01 L3.5,14.28 L3.33,13.53 L3.23,12.77 L3.2,12 L3.23,11.23 L3.33,10.47 L3.5,9.72 L3.73,8.99 L4.02,8.28 L4.38,7.6 L4.79,6.95 L5.26,6.34 L5.78,5.78 L6.34,5.26 L6.95,4.79 L7.6,4.38 L8.28,4.02 L8.99,3.73 L9.72,3.5 L10.47,3.33 L11.23,3.23 L12,3.2 L12.77,3.23 L13.53,3.33 L14.28,3.5 L15.01,3.73 L15.72,4.02 L16.4,4.38 L17.05,4.79 L17.66,5.26 L18.22,5.78 L18.74,6.34 L19.21,6.95 L19.62,7.6 L19.98,8.28 L20.27,8.99 L20.5,9.72 L20.67,10.47 L20.77,11.23 Z M10,8.4 L10.01,8.22 L10.03,8.06 L10.08,7.94 L10.13,7.85 L10.21,7.78 L10.3,7.75 L10.41,7.75 L10.54,7.78 L10.68,7.85 L10.84,7.94 L16.36,11.46 L16.51,11.57 L16.63,11.68 L16.71,11.78 L16.76,11.89 L16.78,12 L16.76,12.11 L16.71,12.22 L16.63,12.32 L16.51,12.43 L16.36,12.54 L10.84,16.06 L10.68,16.15 L10.54,16.22 L10.41,16.25 L10.3,16.25 L10.21,16.22 L10.13,16.15 L10.08,16.06 L10.03,15.94 L10.01,15.78 L10,15.6 Z"
+        android:fillColor="@color/mushaf_gold"
+        android:fillType="evenOdd" />
 </vector>

@@ -51,10 +51,17 @@ class AdhanNameTest {
         )
         root.layout(0, 0, 1080, 1900)
 
+        // SPEC: the user's decision (20 Dec) - a file name is an identifier, not a number:
+        // it reads exactly as it does on the phone, never through the interface's digit converter.
         val shown = texts(root)
         assertTrue(
             "the file name is not on the screen: " + shown.filter { it.contains("أذان", ignoreCase = true) },
             shown.any { it.contains("adhan_makkah.mp3") }
+        )
+        val converted = com.gprayer.app.core.Digits.of("adhan_makkah.mp3")
+        assertTrue(
+            "the file name was digit-converted on the screen: $shown",
+            shown.none { it.contains(converted) }
         )
         assertTrue("no current-adhan line", shown.any { it.contains("الأذان الحالي") })
 

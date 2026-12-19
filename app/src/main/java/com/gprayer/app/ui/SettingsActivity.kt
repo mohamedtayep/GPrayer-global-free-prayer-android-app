@@ -161,8 +161,7 @@ class SettingsActivity : BaseActivity() {
         // never run through the digit converter.
         identifierRow(R.string.adhan_sound, soundLabel(Prefs.adhanSound)) { chooseSound() }
         // The readiness check is a diagnostic, not a setting: محمد saw "٣ بنود ناقصة" on the
-        // screen and it read like a fault in his phone. The check itself still runs from the
-        // first-run tour (OnboardingActivity), which is where it belongs.
+        // screen and it read like a fault in his phone, so it sits in About, behind one quiet row.
         // SPEC: the iqama times live here, not on a library card.
         valueRow(
             R.string.iqama_title,

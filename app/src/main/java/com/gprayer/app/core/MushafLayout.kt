@@ -25,7 +25,8 @@ class MushafLayout private constructor(
     private val lineFirstWord: IntArray,
     private val lineWordCount: IntArray,
     private val lineSurah: IntArray,
-    private val words: IntArray
+    private val words: IntArray,
+    private val verseWords: IntArray
 ) {
 
     fun has(page: Int): Boolean = page in 1..PAGE_COUNT && pageFirstLine[page] >= 0
@@ -53,6 +54,16 @@ class MushafLayout private constructor(
     fun word(page: Int, line: Int, index: Int): Int =
         words[lineFirstWord[pageFirstLine[page] + line] + index]
 
+    /**
+     * How many words the printed page gives a verse. The app's own text agrees with it everywhere
+     * but on the two verses [MushafLayout.JOINED] names, and a verse whose count differs is not
+     * mapped: its line would take the wrong marks from that word on.
+     */
+    fun verseWordCount(surah: Int, ayah: Int): Int {
+        if (surah !in 1..114 || ayah < 1 || ayah >= VERSE_SLOT) return 0
+        return verseWords[surah * VERSE_SLOT + ayah]
+    }
+
     companion object {
 
         const val PAGE_COUNT = 604
@@ -68,6 +79,21 @@ class MushafLayout private constructor(
         private const val AYAH_MASK = 0x1FF
         private const val SURAH_SHIFT = 15
         private const val AYAH_END = 1 shl 23
+
+        /** The room one surah's ayahs take in [verseWords]: the longest surah has 286. */
+        private const val VERSE_SLOT = 400
+
+        /**
+         * SPEC: two ayahs are stored in this app's text with a word the printed page keeps whole -
+         * 27:20 "مَالِيَ" and 36:22 "وَمَالِيَ". The layout's references count the printed word, so
+         * the split pair is joined before the words are mapped, or every word after it on the line
+         * would carry the wrong mark and the wrong colour. The value is the joined word with its
+         * marks taken off, which is how the pair is recognised whatever marks the edition carries.
+         */
+        private val JOINED = mapOf((27 to 20) to "مالي", (36 to 22) to "ومالي")
+
+        /** The printed word this app's text splits in two, marks off; null for every other verse. */
+        fun joinedWord(surah: Int, ayah: Int): String? = JOINED[surah to ayah]
 
         /** A line the printed page centres: the Fatiha's short verses, a surah's last line. */
         private const val CENTERED = 0x10
@@ -161,6 +187,7 @@ class MushafLayout private constructor(
             val wordCounts = ArrayList<Int>(9400)
             val surahs = ArrayList<Int>(9400)
             val words = ArrayList<Int>(80000)
+            val verseWords = IntArray(115 * VERSE_SLOT)
             val pageFirst = IntArray(PAGE_COUNT + 2) { -1 }
             var pages = 0
 
@@ -214,6 +241,11 @@ class MushafLayout private constructor(
                                                             (a shl AYAH_SHIFT) or
                                                             (w and WORD_MASK)
                                                     )
+                                                    if (s in 1..114 && a in 1 until VERSE_SLOT &&
+                                                        w > verseWords[s * VERSE_SLOT + a]
+                                                    ) {
+                                                        verseWords[s * VERSE_SLOT + a] = w
+                                                    }
                                                     count++
                                                 }
                                                 reader.endArray()
@@ -282,7 +314,8 @@ class MushafLayout private constructor(
                 firstWord.toIntArray(),
                 wordCounts.toIntArray(),
                 surahs.toIntArray(),
-                words.toIntArray()
+                words.toIntArray(),
+                verseWords
             )
         }
     }

@@ -1,3 +1,10 @@
-<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="24dp" android:height="24dp" android:viewportWidth="24" android:viewportHeight="24">
-    <path android:fillColor="#FFFFFFFF" android:pathData="M15.41,7.41L14,6l-6,6 6,6 1.41,-1.41L10.83,12z" />
+<?xml version="1.0" encoding="utf-8"?>
+<!-- GPrayer solid icon family: 24dp grid, solid silhouettes, no stroke. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp" android:height="24dp"
+    android:viewportWidth="24" android:viewportHeight="24">
+    <path android:pathData="M15.2,5.4 L14.99,5.21 L14.78,5.05 L14.57,4.95 L14.36,4.88 L14.15,4.85 L13.93,4.87 L13.72,4.93 L13.51,5.04 L13.29,5.18 L13.08,5.37 L8.43,9.88 L8.24,10.09 L8.09,10.3 L7.98,10.51 L7.91,10.72 L7.89,10.93 L7.9,11.14 L7.96,11.36 L8.07,11.57 L8.21,11.79 L8.4,12 L8.4,12 L8.61,12.19 L8.82,12.35 L9.03,12.45 L9.24,12.52 L9.45,12.55 L9.67,12.53 L9.88,12.47 L10.09,12.36 L10.31,12.22 L10.52,12.03 L15.17,7.52 L15.36,7.31 L15.51,7.1 L15.62,6.89 L15.69,6.68 L15.71,6.47 L15.7,6.26 L15.64,6.04 L15.53,5.83 L15.39,5.61 L15.2,5.4 Z"
+        android:fillColor="@color/mushaf_gold" />
+    <path android:pathData="M8.4,12 L8.21,12.21 L8.07,12.43 L7.96,12.64 L7.9,12.86 L7.89,13.07 L7.91,13.28 L7.98,13.49 L8.09,13.7 L8.24,13.91 L8.43,14.12 L13.08,18.63 L13.29,18.82 L13.51,18.96 L13.72,19.07 L13.93,19.13 L14.15,19.15 L14.36,19.12 L14.57,19.05 L14.78,18.95 L14.99,18.79 L15.2,18.6 L15.2,18.6 L15.39,18.39 L15.53,18.17 L15.64,17.96 L15.7,17.74 L15.71,17.53 L15.69,17.32 L15.62,17.11 L15.51,16.9 L15.36,16.69 L15.17,16.48 L10.52,11.97 L10.31,11.78 L10.09,11.64 L9.88,11.53 L9.67,11.47 L9.45,11.45 L9.24,11.48 L9.03,11.55 L8.82,11.65 L8.61,11.81 L8.4,12 Z"
+        android:fillColor="@color/mushaf_gold" />
 </vector>

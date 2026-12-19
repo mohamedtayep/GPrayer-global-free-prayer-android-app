@@ -1454,23 +1454,45 @@ class WrittenPageView @JvmOverloads constructor(
                     context,
                     cache,
                     com.gprayer.app.core.MushafLayout.surahOf(word),
-                    com.gprayer.app.core.MushafLayout.ayahOf(word)
+                    com.gprayer.app.core.MushafLayout.ayahOf(word),
+                    printed.verseWordCount(
+                        com.gprayer.app.core.MushafLayout.surahOf(word),
+                        com.gprayer.app.core.MushafLayout.ayahOf(word)
+                    )
                 ) ?: return false
                 val index = com.gprayer.app.core.MushafLayout.indexOf(word)
                 if (index < 1 || index > verse.words.size) return false
+                // SPEC: the printed page's count is the one the marks are mapped by. The two
+                // verses the layout keeps whole are joined before this, so a count that still
+                // differs is a page the flowing text draws better than a page drawn wrong.
+                val expected = printed.verseWordCount(
+                    com.gprayer.app.core.MushafLayout.surahOf(word),
+                    com.gprayer.app.core.MushafLayout.ayahOf(word)
+                )
+                if (expected > 0 && verse.words.size != expected) return false
             }
         }
         return true
     }
 
-    /** One verse's text, its words, and where each word starts in it: split once per page. */
-    private class PrintedVerse(val text: String, val words: List<String>, val offsets: IntArray)
+    /**
+     * One verse's text, its words, and where each word starts in it: split once per page. A word
+     * the printed page keeps whole is one entry here with two runs in [merged] - its two halves in
+     * the verse's own coordinates - so each half keeps its own colour.
+     */
+    private class PrintedVerse(
+        val text: String,
+        val words: List<String>,
+        val offsets: IntArray,
+        val merged: List<IntArray?>
+    )
 
     private fun printedVerse(
         context: Context,
         cache: HashMap<Long, PrintedVerse>,
         surah: Int,
-        ayah: Int
+        ayah: Int,
+        expected: Int
     ): PrintedVerse? {
         val key = (surah.toLong() shl 32) or (ayah.toLong() and 0xffffffffL)
         cache[key]?.let { return it }
@@ -1494,7 +1516,25 @@ class WrittenPageView @JvmOverloads constructor(
             }
         }
         if (words.isEmpty()) return null
-        val verse = PrintedVerse(text, words, offsets.toIntArray())
+        val merged = ArrayList<IntArray?>(words.size)
+        for (i in words.indices) merged.add(null)
+        // SPEC: the app's text splits a word the printed page keeps whole. The pair is joined
+        // here, before any word is mapped, so the word after it keeps its own mark.
+        if (expected > 0 && words.size == expected + 1) {
+            val whole = com.gprayer.app.core.MushafLayout.joinedWord(surah, ayah)
+            if (whole != null) {
+                for (i in 0 until words.size - 1) {
+                    if (bareWord(words[i] + words[i + 1]) != whole) continue
+                    merged[i] = intArrayOf(offsets[i], words[i].length, offsets[i + 1], words[i + 1].length)
+                    words[i] = words[i] + words[i + 1]
+                    words.removeAt(i + 1)
+                    offsets.removeAt(i + 1)
+                    merged.removeAt(i + 1)
+                    break
+                }
+            }
+        }
+        val verse = PrintedVerse(text, words, offsets.toIntArray(), merged)
         cache[key] = verse
         return verse
     }
@@ -1527,7 +1567,7 @@ class WrittenPageView @JvmOverloads constructor(
             val s = com.gprayer.app.core.MushafLayout.surahOf(word)
             val a = com.gprayer.app.core.MushafLayout.ayahOf(word)
             val index = com.gprayer.app.core.MushafLayout.indexOf(word)
-            val verse = printedVerse(context, cache, s, a) ?: continue
+            val verse = printedVerse(context, cache, s, a, printed.verseWordCount(s, a)) ?: continue
             if (index < 1 || index > verse.words.size) continue
             if (s != verseSurah || a != verseAyah) {
                 if (verseStart >= 0) ranges.add(intArrayOf(verseSurah, verseAyah, verseStart, out.length))
@@ -1546,8 +1586,17 @@ class WrittenPageView @JvmOverloads constructor(
             val pageStart = out.length
             out.append(text)
             if (Prefs.tajweed) {
-                val from = verse.offsets[index - 1]
-                colorTajweedPart(context, out, s, a, verse.text, from, from + text.length, pageStart)
+                val runs = verse.merged[index - 1]
+                if (runs != null) {
+                    colorTajweedPart(context, out, s, a, verse.text, runs[0], runs[0] + runs[1], pageStart)
+                    colorTajweedPart(
+                        context, out, s, a, verse.text,
+                        runs[2], runs[2] + runs[3], pageStart + runs[1]
+                    )
+                } else {
+                    val from = verse.offsets[index - 1]
+                    colorTajweedPart(context, out, s, a, verse.text, from, from + text.length, pageStart)
+                }
             }
             if (com.gprayer.app.core.MushafLayout.endsAyah(word)) {
                 // The mark belongs to the verse's last word: the word joiner keeps a line from
@@ -1637,6 +1686,20 @@ class WrittenPageView @JvmOverloads constructor(
         } catch (e: Exception) {
             0f
         }
+    }
+
+    /** A word with its marks taken off, so two spellings of the same word compare equal. */
+    private fun bareWord(text: String): String {
+        val out = StringBuilder(text.length)
+        for (c in text) {
+            when (Character.getType(c)) {
+                Character.NON_SPACING_MARK.toInt(),
+                Character.COMBINING_SPACING_MARK.toInt(),
+                Character.ENCLOSING_MARK.toInt() -> Unit
+                else -> out.append(c)
+            }
+        }
+        return out.toString()
     }
 
     /** The width the page's text block has right now, in px; 0 before the first measure. */

@@ -1,10 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- One icon from the app's own set: gold hairline, round caps, 24dp grid. -->
+<!-- GPrayer solid icon family: 24dp grid, solid silhouettes, no stroke. -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
-    android:width="24dp"
-    android:height="24dp"
-    android:viewportWidth="24"
-    android:viewportHeight="24">
-    <path android:pathData="M3,7 C7,10 17,10 21,7" android:strokeColor="@color/mushaf_gold" android:strokeWidth="1.7" android:strokeLineCap="round" android:strokeLineJoin="round" android:fillColor="#00000000" />
-    <path android:pathData="M12,7.5 L13.4,10.8 L16.8,11.1 L14.2,13.3 L15,16.6 L12,14.8 L9,16.6 L9.8,13.3 L7.2,11.1 L10.6,10.8 Z" android:strokeColor="@color/mushaf_gold" android:strokeWidth="1.7" android:strokeLineCap="round" android:strokeLineJoin="round" android:fillColor="#00000000" />
+    android:width="24dp" android:height="24dp"
+    android:viewportWidth="24" android:viewportHeight="24">
+    <path android:pathData="M12,2.8 L13.76,7.75 L18.51,5.49 L16.25,10.24 L21.2,12 L16.25,13.76 L18.51,18.51 L13.76,16.25 L12,21.2 L10.24,16.25 L5.49,18.51 L7.75,13.76 L2.8,12 L7.75,10.24 L5.49,5.49 L10.24,7.75 Z M12,7.6 L12.77,10.15 L15.11,8.89 L13.85,11.23 L16.4,12 L13.85,12.77 L15.11,15.11 L12.77,13.85 L12,16.4 L11.23,13.85 L8.89,15.11 L10.15,12.77 L7.6,12 L10.15,11.23 L8.89,8.89 L11.23,10.15 Z"
+        android:fillColor="@color/mushaf_gold"
+        android:fillType="evenOdd" />
 </vector>

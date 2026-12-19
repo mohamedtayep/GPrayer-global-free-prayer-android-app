@@ -194,7 +194,12 @@ class Fixes1024Test {
         shot(activity.window.decorView, "settings-adhan-name")
 
         val all = texts(activity.window.decorView)
+        // SPEC: the user's decision (20 Dec) - a file name reads exactly as it does on the phone.
         assertTrue("the row does not show the file name: $all", all.any { it.contains("adhan_from_phone.mp3") })
+        assertTrue(
+            "the file name was digit-converted on the screen: $all",
+            all.none { it.contains(com.gprayer.app.core.Digits.of("adhan_from_phone.mp3")) }
+        )
     }
 
     @Test
@@ -210,5 +215,9 @@ class Fixes1024Test {
         assertEquals("the name was not recovered from the stored uri", "fajr_adhan.mp3", Prefs.adhanDeviceName)
         val all = texts(activity.window.decorView)
         assertTrue("the row still shows the placeholder: $all", all.any { it.contains("fajr_adhan.mp3") })
+        assertTrue(
+            "the recovered name was digit-converted on the screen: $all",
+            all.none { it.contains(com.gprayer.app.core.Digits.of("fajr_adhan.mp3")) }
+        )
     }
 }

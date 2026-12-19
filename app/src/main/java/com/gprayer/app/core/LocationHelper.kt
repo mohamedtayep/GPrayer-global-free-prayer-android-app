@@ -42,15 +42,15 @@ object LocationHelper {
     /**
      * Asks for a single fix; calls back on the main thread with null on failure or timeout.
      */
-    fun requestOnce(context: Context, timeoutMs: Long = 20000, callback: (Location?) -> Unit) {
+    fun requestOnce(context: Context, timeoutMs: Long = 20000, callback: (Location?) -> Unit): () -> Unit {
         if (!hasPermission(context)) {
             callback(null)
-            return
+            return {}
         }
         val manager = context.getSystemService(Context.LOCATION_SERVICE) as? LocationManager
         if (manager == null) {
             callback(lastKnown(context))
-            return
+            return {}
         }
         val handler = Handler(Looper.getMainLooper())
         var finished = false
@@ -70,6 +70,7 @@ object LocationHelper {
         }
 
         handler.postDelayed({ finish(null) }, timeoutMs)
+        // SPEC: the caller holds the activity, so it must be able to stop the wait in onDestroy.
         try {
             val provider = when {
                 manager.isProviderEnabled(LocationManager.GPS_PROVIDER) -> LocationManager.GPS_PROVIDER
@@ -78,12 +79,16 @@ object LocationHelper {
             }
             if (provider == null) {
                 finish(null)
-                return
+                return {}
             }
             manager.requestSingleUpdate(provider, listener, Looper.getMainLooper())
         } catch (e: SecurityException) {
             finish(null)
         } catch (e: Exception) {
+            finish(null)
+        }
+        return {
+            try { manager.removeUpdates(listener) } catch (e: Exception) { /* already gone */ }
             finish(null)
         }
     }
