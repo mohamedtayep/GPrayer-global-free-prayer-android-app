@@ -970,7 +970,7 @@
     <string name="first_run_adhan_pre">Pengingat sebelum salat: %1$s menit</string>
     <string name="first_run_adhan_sub">Putar azan saat waktu masuk, dan pengingat sebelumnya bila mau.</string>
     <string name="first_run_adhan_title">Azan</string>
-    <string name="first_run_done">Selesai — buka aplikasi</string>
+    <string name="first_run_done">Selesai</string>
     <string name="first_run_language_sub">Pilih bahasamu; seluruh aplikasi mengikutinya.</string>
     <string name="first_run_language_title">Bahasa aplikasi</string>
     <string name="first_run_look_day">Siang</string>
@@ -999,4 +999,5 @@
     <string name="translation_show_primary">Baca halaman dalam terjemahan</string>
     <string name="wird_reminder_body">Buka wiridmu dan lanjutkan dari tempat berhenti.</string>
     <string name="wird_reminder_title">Wiridmu hari ini</string>
+    <string name="first_run_adhan_preview">Dengar contoh</string>
 </resources>

@@ -862,7 +862,7 @@
     <string name="first_run_adhan_pre">Reminder before prayer: %1$s min</string>
     <string name="first_run_adhan_sub">Play the adhan when the time enters, and a reminder before it if you like.</string>
     <string name="first_run_adhan_title">Adhan</string>
-    <string name="first_run_done">Done — open the app</string>
+    <string name="first_run_done">Done</string>
     <string name="first_run_language_sub">Pick your language; the whole app follows it.</string>
     <string name="first_run_language_title">App language</string>
     <string name="first_run_look_day">Day</string>
@@ -891,4 +891,5 @@
     <string name="translation_show_primary">Read the page in translation</string>
     <string name="wird_reminder_body">Open your wird and continue where you stopped.</string>
     <string name="wird_reminder_title">Your wird today</string>
+    <string name="first_run_adhan_preview">Hear a sample</string>
 </resources>

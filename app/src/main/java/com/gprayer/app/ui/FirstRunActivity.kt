@@ -38,6 +38,7 @@ class FirstRunActivity : BaseActivity() {
         const val STEP_COUNT = 6
         const val REQ_LOCATION = 41
         const val REQ_NOTIFICATIONS = 42
+        const val REQ_TONE = 43
     }
 
     private lateinit var palette: Palette
@@ -47,6 +48,7 @@ class FirstRunActivity : BaseActivity() {
     private lateinit var next: TextView
 
     private var step = STEP_LANGUAGE
+    private var sample: android.media.MediaPlayer? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -127,16 +129,20 @@ class FirstRunActivity : BaseActivity() {
                 else -> R.string.first_run_look_sub
             }
         )
-        // SPEC: the last step confirms with a tick, not a word - the reader has just chosen a
-        // language and the button must not be in a language they may not read yet.
+        // SPEC: a step confirms with a tick, never with a word - the reader has just chosen a
+        // language and must not meet a button in a language they may not read. The very last
+        // step says "تم" and opens the app.
         if (step == STEP_COUNT - 1) {
+            next.text = getString(R.string.first_run_done)
+            next.textSize = 16f
+        } else {
             next.text = "\u2713"
             next.textSize = 22f
-            next.contentDescription = getString(R.string.first_run_done)
+        }
+        next.contentDescription = if (step == STEP_COUNT - 1) {
+            getString(R.string.first_run_done)
         } else {
-            next.text = getString(R.string.first_run_next)
-            next.textSize = 16f
-            next.contentDescription = getString(R.string.first_run_next)
+            getString(R.string.first_run_next)
         }
     }
 
@@ -200,6 +206,10 @@ class FirstRunActivity : BaseActivity() {
                 render()
             })
         }
+        body.addView(choice(getString(R.string.first_run_adhan_preview), false) { playSample() })
+        body.addView(choice(getString(R.string.adhan_sound_device), current is com.gprayer.app.core.AdhanSound.DeviceFile) {
+            pickDeviceTone()
+        })
         body.addView(choice(getString(R.string.iqama_title), false) {
             startActivity(android.content.Intent(this, com.gprayer.app.ui.IqamaActivity::class.java))
         })
@@ -227,6 +237,92 @@ class FirstRunActivity : BaseActivity() {
                 recreate()
             })
         }
+    }
+
+    /** SPEC: hear the tone before choosing it - a preview, never a surprise at prayer time. */
+    private fun playSample() {
+        val sound = Prefs.adhanSound
+        val resId = when (sound) {
+            is com.gprayer.app.core.AdhanSound.Bundled -> com.gprayer.app.core.AdhanSound.resId(sound.id)
+            is com.gprayer.app.core.AdhanSound.DeviceFile -> {
+                playUri(android.net.Uri.parse(sound.uri))
+                return
+            }
+            else -> return
+        }
+        try {
+            sample?.release()
+            sample = android.media.MediaPlayer.create(this, resId)?.apply {
+                setOnCompletionListener { it.release(); sample = null }
+                start()
+            }
+        } catch (e: Exception) {
+            // A missing sample never blocks the first run.
+        }
+    }
+
+    private fun playUri(uri: android.net.Uri) {
+        try {
+            sample?.release()
+            sample = android.media.MediaPlayer().apply {
+                setDataSource(this@FirstRunActivity, uri)
+                setOnPreparedListener { it.start() }
+                setOnCompletionListener { it.release(); sample = null }
+                prepareAsync()
+            }
+        } catch (e: Exception) {
+            // An unreadable file is reported by the settings row, not here.
+        }
+    }
+
+    /** SPEC: a tone already on the phone, kept across restarts, falling back if it disappears. */
+    private fun pickDeviceTone() {
+        val current = (Prefs.adhanSound as? com.gprayer.app.core.AdhanSound.DeviceFile)
+            ?.uri?.let { android.net.Uri.parse(it) }
+        val intent = android.content.Intent(android.media.RingtoneManager.ACTION_RINGTONE_PICKER).apply {
+            putExtra(android.media.RingtoneManager.EXTRA_RINGTONE_TYPE, android.media.RingtoneManager.TYPE_ALARM)
+            putExtra(android.media.RingtoneManager.EXTRA_RINGTONE_TITLE, getString(R.string.adhan_sound_device))
+            putExtra(android.media.RingtoneManager.EXTRA_RINGTONE_SHOW_SILENT, false)
+            putExtra(android.media.RingtoneManager.EXTRA_RINGTONE_EXISTING_URI, current)
+        }
+        try {
+            startActivityForResult(intent, REQ_TONE)
+        } catch (e: Exception) {
+            android.widget.Toast.makeText(this, R.string.error_generic, android.widget.Toast.LENGTH_SHORT).show()
+        }
+    }
+
+    @Deprecated("Deprecated in Java")
+    override fun onActivityResult(requestCode: Int, resultCode: Int, data: android.content.Intent?) {
+        super.onActivityResult(requestCode, resultCode, data)
+        if (requestCode != REQ_TONE || resultCode != RESULT_OK) return
+        val picked = data?.getParcelableExtra<android.net.Uri>(android.media.RingtoneManager.EXTRA_RINGTONE_PICKED_URI)
+        val uri = picked ?: return
+        try {
+            contentResolver.takePersistableUriPermission(
+                uri,
+                android.content.Intent.FLAG_GRANT_READ_URI_PERMISSION
+            )
+        } catch (e: Exception) {
+            // Some providers grant nothing persistable; the readability check below decides.
+        }
+        val readable = try {
+            contentResolver.openInputStream(uri)?.use { true } ?: false
+        } catch (e: Exception) {
+            false
+        }
+        Prefs.adhanSound = if (readable) {
+            com.gprayer.app.core.AdhanSound.DeviceFile(uri.toString())
+        } else {
+            com.gprayer.app.core.AdhanSound.Bundled(1)
+        }
+        render()
+    }
+
+    override fun onDestroy() {
+        sample?.release()
+        sample = null
+        super.onDestroy()
     }
 
     // ---------------------------------------------------------------- actions
@@ -291,14 +387,36 @@ class FirstRunActivity : BaseActivity() {
 
     private fun pickPreAlert() {
         val values = intArrayOf(0, 5, 10, 15, 20, 30)
-        val labels = values.map { com.gprayer.app.core.Digits.of(it) }.toTypedArray()
-        android.app.AlertDialog.Builder(this)
-            .setTitle(R.string.first_run_adhan_pre)
-            .setItems(labels) { _, which ->
-                Prefs.preAlertMinutes = values[which]
-                render()
-            }
-            .show()
+        // SPEC: a compact list that is only as wide as it needs to be, one row per value, each
+        // row a comfortable touch target. The title is a plain label - the chosen minutes are
+        // shown on the row, never inside a format string that was never formatted.
+        val column = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(dp(8f), dp(8f), dp(8f), dp(8f))
+        }
+        val dialog = android.app.AlertDialog.Builder(this)
+            .setTitle(getString(R.string.pre_alert_row))
+            .setView(column)
+            .create()
+        for (value in values) {
+            val label = if (value == 0) getString(R.string.pre_alert_off)
+            else getString(R.string.pre_alert_minutes, com.gprayer.app.core.Digits.of(value))
+            column.addView(TextView(this).apply {
+                text = label
+                textSize = 16f
+                setTextColor(palette.text)
+                setPadding(dp(14f), dp(14f), dp(14f), dp(14f))
+                isClickable = true
+                setOnClickListener {
+                    Prefs.preAlertMinutes = value
+                    dialog.dismiss()
+                    render()
+                }
+                Fonts.body(this, this@FirstRunActivity)
+            })
+        }
+        dialog.show()
+        dialog.window?.setLayout(dp(240f), ViewGroup.LayoutParams.WRAP_CONTENT)
     }
 
     override fun onRequestPermissionsResult(requestCode: Int, permissions: Array<out String>, grantResults: IntArray) {

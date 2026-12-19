@@ -970,7 +970,7 @@
     <string name="first_run_adhan_pre">نماز سے پہلے یاد دہانی: %1$s منٹ</string>
     <string name="first_run_adhan_sub">وقت آنے پر اذان چلائیں، اور چاہیں تو پہلے یاد دہانی۔</string>
     <string name="first_run_adhan_title">اذان</string>
-    <string name="first_run_done">ہو گیا — ایپ کھولیں</string>
+    <string name="first_run_done">ہو گیا</string>
     <string name="first_run_language_sub">اپنی زبان چنیں؛ پوری ایپ اسی میں ہوگی۔</string>
     <string name="first_run_language_title">ایپ کی زبان</string>
     <string name="first_run_look_day">دن</string>
@@ -999,4 +999,5 @@
     <string name="translation_show_primary">صفحہ ترجمے کے ساتھ پڑھیں</string>
     <string name="wird_reminder_body">اپنا ورد کھولیں اور جہاں چھوڑا تھا وہیں سے جاری رکھیں۔</string>
     <string name="wird_reminder_title">آج کا آپ کا ورد</string>
+    <string name="first_run_adhan_preview">نمونہ سنیں</string>
 </resources>

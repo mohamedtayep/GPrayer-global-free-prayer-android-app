@@ -970,7 +970,7 @@
     <string name="first_run_adhan_pre">Rappel avant la prière : %1$s min</string>
     <string name="first_run_adhan_sub">Jouer l\'adhan à l\'entrée de l\'heure, et un rappel avant si vous voulez.</string>
     <string name="first_run_adhan_title">Adhan</string>
-    <string name="first_run_done">Terminé — ouvrir l\'application</string>
+    <string name="first_run_done">Terminé</string>
     <string name="first_run_language_sub">Choisissez votre langue ; toute l\'application la suivra.</string>
     <string name="first_run_language_title">Langue de l\'application</string>
     <string name="first_run_look_day">Jour</string>
@@ -999,4 +999,5 @@
     <string name="translation_show_primary">Lire la page en traduction</string>
     <string name="wird_reminder_body">Ouvrez votre wird et reprenez où vous vous êtes arrêté.</string>
     <string name="wird_reminder_title">Votre wird aujourd\'hui</string>
+    <string name="first_run_adhan_preview">Écouter un extrait</string>
 </resources>

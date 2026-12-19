@@ -314,7 +314,7 @@
     <string name="first_run_look_day">نهاري</string>
     <string name="first_run_look_night">ليلي</string>
     <string name="first_run_next">التالي</string>
-    <string name="first_run_done">خلصنا — افتح التطبيق</string>
+    <string name="first_run_done">تم</string>
     <string name="downloads_juz">تنزيل جزء محدد</string>
     <string name="downloads_juz_pick">اختار الجزء</string>
     <string name="downloads_size_confirm">هينزل حوالي %1$s. تحب نكمل؟</string>
@@ -918,4 +918,5 @@
     <string name="space_pack_backup">النسخ الاحتياطية</string>
     <string name="space_pack_cache">ملفات مؤقتة</string>
     <string name="space_pack_cache_named">ملفات مؤقتة: %1$s</string>
+    <string name="first_run_adhan_preview">استمع للعينة</string>
 </resources>

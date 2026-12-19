@@ -970,7 +970,7 @@
     <string name="first_run_adhan_pre">Напоминание перед намазом: %1$s мин</string>
     <string name="first_run_adhan_sub">Включать азан с началом времени и напоминание перед ним, если хотите.</string>
     <string name="first_run_adhan_title">Азан</string>
-    <string name="first_run_done">Готово — открыть приложение</string>
+    <string name="first_run_done">Готово</string>
     <string name="first_run_language_sub">Выберите язык — всё приложение будет на нём.</string>
     <string name="first_run_language_title">Язык приложения</string>
     <string name="first_run_look_day">День</string>
@@ -999,4 +999,5 @@
     <string name="translation_show_primary">Читать страницу в переводе</string>
     <string name="wird_reminder_body">Откройте свой вирд и продолжите с места, где остановились.</string>
     <string name="wird_reminder_title">Ваш вирд на сегодня</string>
+    <string name="first_run_adhan_preview">Послушать образец</string>
 </resources>

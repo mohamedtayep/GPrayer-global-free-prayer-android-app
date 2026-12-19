@@ -970,7 +970,7 @@
     <string name="first_run_adhan_pre">Namazdan önce hatırlatma: %1$s dk</string>
     <string name="first_run_adhan_sub">Vakit girince ezanı oku, istersen öncesinde hatırlat.</string>
     <string name="first_run_adhan_title">Ezan</string>
-    <string name="first_run_done">Bitti — uygulamayı aç</string>
+    <string name="first_run_done">Tamam</string>
     <string name="first_run_language_sub">Dilini seç; tüm uygulama bu dili kullanır.</string>
     <string name="first_run_language_title">Uygulama dili</string>
     <string name="first_run_look_day">Gündüz</string>
@@ -999,4 +999,5 @@
     <string name="translation_show_primary">Sayfayı çeviriyle oku</string>
     <string name="wird_reminder_body">Evradını aç ve kaldığın yerden devam et.</string>
     <string name="wird_reminder_title">Bugünkü evradın</string>
+    <string name="first_run_adhan_preview">Örneği dinle</string>
 </resources>
