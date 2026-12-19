@@ -193,6 +193,13 @@ class SettingsActivity : BaseActivity() {
             }
         }
 
+        switchRow(
+            R.string.countdown_channel,
+            com.gprayer.app.core.CountdownNotification.enabled(this)
+        ) { on ->
+            com.gprayer.app.core.CountdownNotification.setEnabled(this, on)
+        }
+
         groupLabel(R.string.notif_group_daily)
         switchRow(R.string.notif_adhkar_switch, Prefs.adhkarRemindersOn) {
             Prefs.adhkarRemindersOn = it

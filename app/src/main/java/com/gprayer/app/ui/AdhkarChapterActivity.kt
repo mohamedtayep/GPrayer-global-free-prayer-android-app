@@ -53,6 +53,15 @@ class AdhkarChapterActivity : BaseActivity() {
         sub.text = getString(R.string.adhkar_source)
 
         chapterId = id
+        // SPEC: the masbaha belongs to the morning and evening adhkar, not to a library card of
+        // its own - it opens from the chapter the reader is already counting in.
+        if (id == AdhkarRepository.MORNING_EVENING) {
+            sub.isClickable = true
+            sub.setOnClickListener {
+                startActivity(android.content.Intent(this, com.gprayer.app.ui.TasbihActivity::class.java))
+            }
+            sub.text = getString(R.string.adhkar_source) + " · " + getString(R.string.tools_tasbih)
+        }
         val chapter = AdhkarRepository.chapter(this, id)
         items = chapter?.items ?: emptyList()
 

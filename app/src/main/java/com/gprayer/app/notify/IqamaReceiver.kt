@@ -36,6 +36,10 @@ class IqamaReceiver : BroadcastReceiver() {
             .setContentTitle(localized.getString(R.string.iqama_done_title))
             .setContentText(localized.getString(R.string.iqama_done_text))
             .setPriority(NotificationCompat.PRIORITY_HIGH)
+            // SPEC: the iqama call is its own short recording, shipped with the app.
+            .setSound(
+                android.net.Uri.parse("android.resource://" + context.packageName + "/" + R.raw.iqama_call)
+            )
             .setCategory(NotificationCompat.CATEGORY_REMINDER)
             .setAutoCancel(true)
             .setContentIntent(open)

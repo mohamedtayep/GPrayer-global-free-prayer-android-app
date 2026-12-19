@@ -202,8 +202,8 @@
     <string name="offset_none">کوئی تعدیل نہیں</string>
     <string name="offset_minutes">%1$d منٹ</string>
     <string name="offset_summary">%1$d نمازوں میں تعدیل</string>
-    <string name="pre_alert_title">%2$s سے %1$d منٹ پہلے</string>
-    <string name="pre_alert_text">%1$s — %2$s۔ اذان شروع ہونے پر بند کرنے کے لیے دبائیں۔</string>
+    <string name="pre_alert_title">%1$s کی نماز قریب ہے</string>
+    <string name="pre_alert_text">%1$s باقی — اذان %2$s پر۔ شروع ہونے پر روکنے کے لیے دبائیں۔</string>
     <string name="qibla_accuracy">قطب نما کی درستگی: %1$s</string>
     <string name="accuracy_high">زیادہ</string>
     <string name="accuracy_medium">درمیانہ</string>

@@ -216,9 +216,6 @@ class LibraryActivity : BaseActivity() {
                 row(getString(R.string.tools_hijri), getString(R.string.lib_tool_hijri_sub)) {
                     startActivity(Intent(this, HijriActivity::class.java))
                 }
-                row(getString(R.string.tools_tasbih), getString(R.string.lib_tool_tasbih_sub)) {
-                    startActivity(Intent(this, TasbihActivity::class.java))
-                }
                 row(getString(R.string.tools_zakat), getString(R.string.lib_tool_zakat_sub)) {
                     startActivity(Intent(this, ZakatActivity::class.java))
                 }

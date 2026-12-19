@@ -202,8 +202,8 @@
     <string name="offset_none">Aucun ajustement</string>
     <string name="offset_minutes">%1$d min</string>
     <string name="offset_summary">%1$d prières ajustées</string>
-    <string name="pre_alert_title">%1$d minutes avant %2$s</string>
-    <string name="pre_alert_text">%1$s à %2$s — appuyez pour arrêter l’adhan quand il commence.</string>
+    <string name="pre_alert_title">La prière de %1$s approche</string>
+    <string name="pre_alert_text">%1$s restant — adhan à %2$s. Touchez pour l\'arrêter.</string>
     <string name="qibla_accuracy">Précision de la boussole : %1$s</string>
     <string name="accuracy_high">élevée</string>
     <string name="accuracy_medium">moyenne</string>
