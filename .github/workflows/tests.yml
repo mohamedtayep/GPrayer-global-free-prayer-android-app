@@ -1,0 +1,91 @@
+name: tests
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: tests-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: write
+
+jobs:
+  unit-tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Check out
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Run unit tests
+        run: ./gradlew --no-daemon --stacktrace testDebugUnitTest
+
+      - name: Upload test reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: unit-test-reports
+          path: |
+            app/build/reports/tests/
+            app/build/test-results/
+          if-no-files-found: ignore
+
+  publish-apk:
+    if: github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Check out
+        uses: actions/checkout@v4
+
+      - name: Find the signed APK committed by the builder
+        id: apk
+        run: |
+          set -e
+          APK=$(ls -t dist/*.apk 2>/dev/null | head -1 || true)
+          if [ -z "$APK" ]; then
+            echo "no APK under dist/ in this commit; nothing to publish"
+            echo "found=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          VERSION=$(grep -m1 versionName app/build.gradle | sed -E 's/.*"([^"]+)".*/\1/')
+          CODE=$(grep -m1 versionCode app/build.gradle | sed -E 's/[^0-9]*([0-9]+).*/\1/')
+          SHORT=$(echo "${GITHUB_SHA}" | cut -c1-7)
+          sha256sum "$APK"
+          ls -l "$APK"
+          echo "found=true" >> "$GITHUB_OUTPUT"
+          echo "path=$APK" >> "$GITHUB_OUTPUT"
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+          echo "code=$CODE" >> "$GITHUB_OUTPUT"
+          echo "short=$SHORT" >> "$GITHUB_OUTPUT"
+
+      - name: Publish it on the release
+        if: steps.apk.outputs.found == 'true'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -e
+          V="${{ steps.apk.outputs.version }}"
+          TAG="v${V}"
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            echo "release $TAG exists; keeping its title and notes and adding the APK"
+          else
+            gh release create "$TAG" \
+              --title "GPrayer ${V}" \
+              --notes "versionName ${V} · versionCode ${{ steps.apk.outputs.code }} · signed build, commit ${{ steps.apk.outputs.short }}" \
+              --latest
+          fi
+          gh release upload "$TAG" "${{ steps.apk.outputs.path }}" --clobber
+          gh release view "$TAG" --json url,assets --jq '.url, (.assets[] | "\(.name)  \(.size) bytes  downloads=\(.downloadCount)")'
