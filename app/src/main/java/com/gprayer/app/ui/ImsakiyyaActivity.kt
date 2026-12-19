@@ -41,13 +41,26 @@ class ImsakiyyaActivity : BaseActivity() {
 
     /** The next Ramadan that starts today or later, and its thirty days. */
     private fun ramadanDays(): List<LocalDate> {
-        var date = LocalDate.now(com.gprayer.app.core.Prefs.zone())
-        var guard = 0
-        while (guard < 400) {
-            val (_, month, day) = HijriTable.toHijri(date)
-            if (month == 9 && day == 1) break
-            date = date.plusDays(1)
-            guard++
+        val today = LocalDate.now(com.gprayer.app.core.Prefs.zone())
+        var date = today
+        // SPEC: the user's decision (19 Dec) - inside Ramadan the screen shows the month being
+        // fasted, not the next one. Walking forward to the 1st skipped the current month entirely.
+        if (HijriTable.toHijri(today).second == 9) {
+            var back = today
+            var steps = 0
+            while (steps < 40 && HijriTable.toHijri(back.minusDays(1)).second == 9) {
+                back = back.minusDays(1)
+                steps++
+            }
+            date = back
+        } else {
+            var guard = 0
+            while (guard < 400) {
+                val (_, month, day) = HijriTable.toHijri(date)
+                if (month == 9 && day == 1) break
+                date = date.plusDays(1)
+                guard++
+            }
         }
         val out = ArrayList<LocalDate>()
         var d = date

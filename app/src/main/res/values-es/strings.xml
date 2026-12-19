@@ -223,6 +223,7 @@
     <string name="share_card_ayah">Sura %1$s · aleya %2$d</string>
     <string name="share_card_hadith">%1$s · hadiz %2$d</string>
     <string name="share_as_image">Compartir como imagen</string>
+    <string name="reader_share_page_image">Compartir la página como imagen</string>
     <string name="quran_search_title">Buscar en el Corán</string>
     <string name="quran_search_hint">Escriba una palabra o parte de una aleya</string>
     <string name="search_no_results">No se encontró nada.</string>
@@ -443,6 +444,9 @@
     <string name="surah_band">Sura %1$s</string>
     <string name="reader_action_copy">Copiar</string>
     <string name="reader_action_share">Compartir</string>
+    <string name="reader_copy_ayah">Copiar la aleya</string>
+    <string name="reader_copy_translation">Copiar la traducción</string>
+    <string name="reader_copy_both">Copiar aleya y traducción</string>
     <string name="reader_menu">Índice</string>
     <string name="mushaf_download_title">Páginas del mushaf</string>
     <string name="mushaf_download_body">La aplicación descarga una vez las páginas del mushaf de Medina (604 páginas, ~129 MB). Después la lectura es totalmente sin conexión.</string>
@@ -796,6 +800,8 @@
     <string name="lib_tool_log_sub">Lo último que leíste</string>
     <string name="lib_tool_radio_sub">Radio Corán</string>
     <string name="sheet_setting_translation">Traducción</string>
+    <string name="sheet_setting_translation_language">Idioma de la traducción</string>
+    <string name="translation_none">Sin traducción</string>
     <string name="translation_english">Inglés — Pickthall</string>
     <string name="translation_title">Traducción</string>
     <string name="readiness_row_ok">Todo está listo</string>

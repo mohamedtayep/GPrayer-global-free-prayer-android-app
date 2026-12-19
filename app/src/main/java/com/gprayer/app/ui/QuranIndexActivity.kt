@@ -197,14 +197,14 @@ class QuranIndexActivity : BaseActivity() {
         override fun getItemId(position: Int): Long = position.toLong()
 
         override fun getView(position: Int, convertView: View?, parent: ViewGroup?): View {
-            val cells = ArrayList<Pair<CharSequence, (() -> Unit)?>>(columns)
+            val cells = ArrayList<Pair<View, (() -> Unit)?>>(columns)
             for (column in 0 until columns) {
                 val surah = position * columns + column + 1
                 if (surah > QuranMeta.SURAH_COUNT) {
-                    cells.add(Pair<CharSequence, (() -> Unit)?>("", null))
+                    cells.add(Pair(View(this@QuranIndexActivity), null))
                 } else {
                     cells.add(
-                        Pair(numberedName(surah), { openSurah(surah) })
+                        Pair(numberedCell(surah, QuranMeta.name(surah)), { openSurah(surah) })
                     )
                 }
             }
@@ -217,38 +217,59 @@ class QuranIndexActivity : BaseActivity() {
 
 
     /**
-     * SPEC: the user's decision (19 Dec) - the number beside a surah is a quiet counter, not part
-     * of its name: smaller, in the muted colour, with a real space after it.
+     * SPEC: the user's decision (19 Dec) - the number is a mark of its own, not a run of the
+     * name's text: one ring, one size, one alignment for every surah and every juz. It used to be
+     * a smaller copy of the name's own letters, which read as a number glued to the word.
      */
-    private fun numberedName(surah: Int): CharSequence {
-        val number = com.gprayer.app.core.Digits.of(surah)
-        val text = android.text.SpannableStringBuilder(number + "\u2002" + QuranMeta.name(surah))
-        text.setSpan(
-            android.text.style.RelativeSizeSpan(0.82f), 0, number.length,
-            android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE
+    private fun numberedCell(number: Int, name: String): View {
+        val height = if (rowHeight > 0) rowHeight else dp(22f)
+        val cell = LinearLayout(this)
+        cell.orientation = LinearLayout.HORIZONTAL
+        // The ring sits at the cell's own edge, so the rings line up down every column instead
+        // of drifting with the length of each name.
+        cell.gravity = Gravity.CENTER_VERTICAL or Gravity.START
+        val ring = (height - dp(4f)).coerceIn(dp(14f), dp(18f))
+        cell.addView(badge(number), LinearLayout.LayoutParams(ring, ring))
+        val label = TextView(this)
+        label.text = name
+        label.textSize = if (height >= dp(30f)) 13f else 11.5f
+        label.maxLines = 1
+        label.ellipsize = android.text.TextUtils.TruncateAt.END
+        label.setTextColor(palette.text)
+        label.gravity = Gravity.CENTER_VERTICAL or Gravity.START
+        Fonts.body(label, this)
+        cell.addView(
+            label,
+            LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT, 1f).apply {
+                marginStart = dp(4f)
+            }
         )
-        text.setSpan(
-            android.text.style.ForegroundColorSpan(palette.muted), 0, number.length,
-            android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE
-        )
-        return text
+        return cell
+    }
+
+    /** The ring: a hairline in the app's gold, the number in the app's digits, dead centre. */
+    private fun badge(number: Int): TextView = TextView(this).apply {
+        text = com.gprayer.app.core.Digits.of(number)
+        textSize = 11f
+        gravity = Gravity.CENTER
+        includeFontPadding = false
+        setTextColor(palette.gold)
+        typeface = Fonts.bold(this@QuranIndexActivity)
+        background = android.graphics.drawable.GradientDrawable().apply {
+            shape = android.graphics.drawable.GradientDrawable.OVAL
+            setColor(0x00000000)
+            setStroke(dp(1f).coerceAtLeast(1), (palette.gold and 0x00FFFFFF) or 0x59000000)
+        }
     }
 
     /** One line of the index table: equal cells, each a tap away from its place. */
-    private fun gridRow(cells: List<Pair<CharSequence, (() -> Unit)?>>, columns: Int): View {
+    private fun gridRow(cells: List<Pair<View, (() -> Unit)?>>, columns: Int): View {
         val line = LinearLayout(this)
         line.orientation = LinearLayout.HORIZONTAL
         line.setPadding(dp(6f), 0, dp(6f), 0)
         for (index in 0 until columns) {
             val entry = cells.getOrNull(index)
-            val cell = TextView(this)
-            cell.text = entry?.first ?: ""
-            cell.textSize = if (rowHeight >= dp(30f)) 13f else 10.5f
-            cell.maxLines = 1
-            cell.ellipsize = android.text.TextUtils.TruncateAt.END
-            cell.gravity = Gravity.CENTER
-            cell.setTextColor(palette.text)
-            Fonts.body(cell, this)
+            val cell = entry?.first ?: View(this)
             entry?.second?.let { action -> cell.setOnClickListener { action() } }
             line.addView(cell, LinearLayout.LayoutParams(0, if (rowHeight > 0) rowHeight else dp(22f), 1f))
         }
@@ -412,16 +433,16 @@ class QuranIndexActivity : BaseActivity() {
         override fun getItemId(position: Int): Long = position.toLong()
 
         override fun getView(position: Int, convertView: View?, parent: ViewGroup?): View {
-            val cells = ArrayList<Pair<CharSequence, (() -> Unit)?>>(columns)
+            val cells = ArrayList<Pair<View, (() -> Unit)?>>(columns)
             for (column in 0 until columns) {
                 val juz = position * columns + column + 1
                 if (juz > QuranMeta.JUZ_COUNT) {
-                    cells.add(Pair<CharSequence, (() -> Unit)?>("", null))
+                    cells.add(Pair(View(this@QuranIndexActivity), null))
                 } else {
                     val (surah, ayah) = QuranRepository.juzStart(juz)
                     cells.add(
                         Pair(
-                            com.gprayer.app.core.Digits.of(juz) + " " + QuranMeta.name(surah),
+                            numberedCell(juz, QuranMeta.name(surah)),
                             {
                                 startActivity(
                                     Intent(this@QuranIndexActivity, QuranReaderActivity::class.java)

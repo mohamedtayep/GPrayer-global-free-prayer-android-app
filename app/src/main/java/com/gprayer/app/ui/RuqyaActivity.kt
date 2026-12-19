@@ -119,7 +119,9 @@ class RuqyaActivity : BaseActivity() {
             heading.text = item.title
             heading.setTextColor(palette.gold)
             heading.textSize = 15f
-            Fonts.headline(heading, this)
+            // SPEC: the user's decision (19 Dec) - one face for headings everywhere: the bold
+            // text face. The display face is for screen titles, not for a 15sp card heading.
+            Fonts.body(heading, this, true)
             card.addView(heading)
         }
 
@@ -129,11 +131,11 @@ class RuqyaActivity : BaseActivity() {
         body.textSize = 19f
         body.textDirection = View.TEXT_DIRECTION_RTL
         body.gravity = Gravity.START
-        // SPEC: the user's decision (19 Dec) - the ruqya is long Arabic text, so it uses the same
-        // script face as the adhkar, the hadith and the tibb book. It was the odd one out with the
-        // interface face while every other text page used the script.
+        // SPEC: the user's decision (19 Dec) - the ruqya is long Arabic text, so it is set
+        // exactly as the adhkar page sets it: 19sp, the same face, and the same line rhythm.
+        // It was the odd one out with a 1.0 line multiplier and an extra 6dp on every line.
         Fonts.body(body, this)
-        body.setLineSpacing(dp(6f).toFloat(), 1f)
+        body.setLineSpacing(0f, 1.95f)
         if (item.title != null) body.setPadding(0, dp(8f), 0, 0)
         card.addView(body)
 
@@ -153,8 +155,8 @@ class RuqyaActivity : BaseActivity() {
             val times = TextView(this)
             times.text = item.repeats
             times.setTextColor(palette.gold)
-            times.textSize = 13f
-            Fonts.headline(times, this)
+            times.textSize = 12.5f
+            Fonts.body(times, this, true)
             foot.addView(times)
         }
         card.addView(foot)
@@ -175,15 +177,18 @@ class RuqyaActivity : BaseActivity() {
         heading.text = getString(R.string.ruqya_note_title)
         heading.setTextColor(palette.gold)
         heading.textSize = 15f
-        Fonts.headline(heading, this)
+        Fonts.body(heading, this, true)
         card.addView(heading)
 
         val body = TextView(this)
         body.text = note
         body.setTextColor(palette.text)
-        body.textSize = 16f
+        // SPEC: the note is the reader's own words beside the verses, so it sits one clear step
+        // under them: 15sp, the same step the settings rows use, with a readable line rhythm.
+        body.textSize = 15f
         body.textDirection = View.TEXT_DIRECTION_RTL
         Fonts.body(body, this)
+        body.setLineSpacing(0f, 1.6f)
         body.setPadding(0, dp(8f), 0, 0)
         card.addView(body)
         return card

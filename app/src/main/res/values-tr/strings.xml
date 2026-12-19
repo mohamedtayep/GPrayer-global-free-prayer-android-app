@@ -223,6 +223,7 @@
     <string name="share_card_ayah">%1$s suresi · %2$d. ayet</string>
     <string name="share_card_hadith">%1$s · %2$d. hadis</string>
     <string name="share_as_image">Görsel olarak paylaş</string>
+    <string name="reader_share_page_image">Sayfayı görsel olarak paylaş</string>
     <string name="quran_search_title">Kur’an’da ara</string>
     <string name="quran_search_hint">Bir kelime veya ayetin bir bölümünü yazın</string>
     <string name="search_no_results">Hiçbir şey bulunamadı.</string>
@@ -443,6 +444,9 @@
     <string name="surah_band">%1$s suresi</string>
     <string name="reader_action_copy">Kopyala</string>
     <string name="reader_action_share">Paylaş</string>
+    <string name="reader_copy_ayah">Ayeti kopyala</string>
+    <string name="reader_copy_translation">Çeviriyi kopyala</string>
+    <string name="reader_copy_both">Ayeti ve çeviriyi kopyala</string>
     <string name="reader_menu">Dizin</string>
     <string name="mushaf_download_title">Mushaf sayfaları</string>
     <string name="mushaf_download_body">Uygulama Medine mushafı sayfalarını (604 sayfa, ~129 MB) bir kez indirir. Sonrasında okuma tamamen çevrimdışıdır.</string>
@@ -796,6 +800,8 @@
     <string name="lib_tool_log_sub">Son okuduğun</string>
     <string name="lib_tool_radio_sub">Kur\'an radyosu</string>
     <string name="sheet_setting_translation">Çeviri</string>
+    <string name="sheet_setting_translation_language">Çeviri dili</string>
+    <string name="translation_none">Çeviri yok</string>
     <string name="translation_english">İngilizce — Pickthall</string>
     <string name="translation_title">Çeviri</string>
     <string name="readiness_row_ok">Her şey hazır</string>

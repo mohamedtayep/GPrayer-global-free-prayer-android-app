@@ -73,6 +73,10 @@ class QuranSearchActivity : BaseActivity() {
             input.setSelection(initial.length)
         }
 
+        // SPEC: the screen is opened to search, so the field is ready to type in.
+        input.requestFocus()
+        window.setSoftInputMode(android.view.WindowManager.LayoutParams.SOFT_INPUT_STATE_VISIBLE)
+
         fun run(query: String) {
             if (query.trim().length < 2) {
                 hits = emptyList()
@@ -110,7 +114,12 @@ class QuranSearchActivity : BaseActivity() {
             row.setPadding((20 * density).toInt(), (12 * density).toInt(), (20 * density).toInt(), (12 * density).toInt())
 
             val meta = TextView(this@QuranSearchActivity)
-            meta.text = getString(R.string.share_card_ayah, QuranMeta.name(hit.surah), hit.ayah)
+            // SPEC: the surah and the ayah number in the app's own digits, as everywhere else.
+            meta.text = getString(
+                R.string.share_ayah_one,
+                QuranMeta.name(hit.surah),
+                com.gprayer.app.core.Digits.of(hit.ayah)
+            )
             meta.textSize = 11.5f
             meta.setTextColor(palette.gold)
             meta.typeface = Fonts.bold(this@QuranSearchActivity)

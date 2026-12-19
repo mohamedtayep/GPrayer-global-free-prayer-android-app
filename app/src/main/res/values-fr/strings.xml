@@ -223,6 +223,7 @@
     <string name="share_card_ayah">Sourate %1$s · verset %2$d</string>
     <string name="share_card_hadith">%1$s · hadith %2$d</string>
     <string name="share_as_image">Partager en image</string>
+    <string name="reader_share_page_image">Partager la page en image</string>
     <string name="quran_search_title">Rechercher dans le Coran</string>
     <string name="quran_search_hint">Saisissez un mot ou une partie de verset</string>
     <string name="search_no_results">Rien trouvé.</string>
@@ -443,6 +444,9 @@
     <string name="surah_band">Sourate %1$s</string>
     <string name="reader_action_copy">Copier</string>
     <string name="reader_action_share">Partager</string>
+    <string name="reader_copy_ayah">Copier le verset</string>
+    <string name="reader_copy_translation">Copier la traduction</string>
+    <string name="reader_copy_both">Copier le verset et la traduction</string>
     <string name="reader_menu">Index</string>
     <string name="mushaf_download_title">Pages du mushaf</string>
     <string name="mushaf_download_body">L’application télécharge une fois les pages du mushaf de Médine (604 pages, ~129 Mo). Ensuite la lecture est entièrement hors ligne.</string>
@@ -796,6 +800,8 @@
     <string name="lib_tool_log_sub">Vos dernières lectures</string>
     <string name="lib_tool_radio_sub">Radio Coran</string>
     <string name="sheet_setting_translation">Traduction</string>
+    <string name="sheet_setting_translation_language">Langue de traduction</string>
+    <string name="translation_none">Sans traduction</string>
     <string name="translation_english">Anglais — Pickthall</string>
     <string name="translation_title">Traduction</string>
     <string name="readiness_row_ok">Tout est prêt</string>

@@ -343,6 +343,7 @@
     <string name="share_card_ayah">سورة %1$s · الآية %2$d</string>
     <string name="share_card_hadith">%1$s · حديث %2$d</string>
     <string name="share_as_image">مشاركة كصورة</string>
+    <string name="reader_share_page_image">مشاركة الصفحة كصورة</string>
     <string name="share_tafsir_source">التفسير: الميسر</string>
     <string name="tafsir_pick">التفسير: %1$s</string>
     <string name="translation_download_needed">%1$s — تحميل (%2$d ك.ب)</string>
@@ -592,6 +593,9 @@
     <string name="surah_band">سُورَةُ %1$s</string>
     <string name="reader_action_copy">نسخ</string>
     <string name="reader_action_share">مشاركة</string>
+    <string name="reader_copy_ayah">نسخ الآية</string>
+    <string name="reader_copy_translation">نسخ الترجمة</string>
+    <string name="reader_copy_both">نسخ الآية والترجمة</string>
     <string name="reader_menu">الفهرس</string>
     <string name="mushaf_download_title">صفحات المصحف</string>
     <string name="mushaf_download_body">التطبيق بيحمّل صفحات مصحف المدينة (604 صفحة، ~129 ميجا) مرة واحدة بس. بعد كده القراءة كلها بدون إنترنت.</string>
@@ -868,6 +872,8 @@
     <string name="lib_tool_log_sub">آخر ما قرأت</string>
     <string name="lib_tool_radio_sub">إذاعة القرآن</string>
     <string name="sheet_setting_translation">الترجمة</string>
+    <string name="sheet_setting_translation_language">لغة الترجمة</string>
+    <string name="translation_none">بدون ترجمة</string>
     <string name="translation_english">إنجليزي — بيكثال</string>
     <string name="translation_title">الترجمة</string>
     <string name="readiness_row_ok">كل حاجة تمام</string>

@@ -108,22 +108,61 @@ class QuranActivity : BaseActivity() {
                 orientation = LinearLayout.HORIZONTAL
                 setPadding(dp(6f), 0, dp(6f), 0)
             }
+            val rowHeight = dp(20f)
             for (column in 0 until columns) {
                 val surah = position * columns + column + 1
-                val cell = TextView(this@QuranActivity).apply {
-                    text = if (surah > QuranMeta.SURAH_COUNT) "" else
-                        com.gprayer.app.core.Digits.of(surah) + " " + QuranMeta.name(surah)
-                    textSize = 7.5f
-                    maxLines = 1
-                    gravity = Gravity.CENTER
-                    ellipsize = android.text.TextUtils.TruncateAt.END
-                    setTextColor(palette.text)
-                    Fonts.body(this, this@QuranActivity)
-                    if (surah <= QuranMeta.SURAH_COUNT) setOnClickListener { open(surah, 1) }
+                val cell = if (surah > QuranMeta.SURAH_COUNT) {
+                    View(this@QuranActivity)
+                } else {
+                    numberedCell(surah, QuranMeta.name(surah), rowHeight).also {
+                        it.setOnClickListener { open(surah, 1) }
+                    }
                 }
-                line.addView(cell, LinearLayout.LayoutParams(0, dp(14f), 1f))
+                line.addView(cell, LinearLayout.LayoutParams(0, rowHeight, 1f))
             }
             return line
+        }
+    }
+
+    /**
+     * SPEC: the same cell the index uses - the number in its own ring, the name beside it, one
+     * size and one alignment for every row - so the Quran tab and the index read as one table.
+     */
+    private fun numberedCell(number: Int, name: String, rowHeight: Int): View {
+        val cell = LinearLayout(this@QuranActivity)
+        cell.orientation = LinearLayout.HORIZONTAL
+        cell.gravity = Gravity.CENTER_VERTICAL or Gravity.START
+        val ring = (rowHeight - dp(4f)).coerceIn(dp(14f), dp(18f))
+        cell.addView(badge(number), LinearLayout.LayoutParams(ring, ring))
+        val label = TextView(this@QuranActivity)
+        label.text = name
+        label.textSize = 11f
+        label.maxLines = 1
+        label.ellipsize = android.text.TextUtils.TruncateAt.END
+        label.setTextColor(palette.text)
+        label.gravity = Gravity.CENTER_VERTICAL or Gravity.START
+        Fonts.body(label, this@QuranActivity)
+        cell.addView(
+            label,
+            LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT, 1f).apply {
+                marginStart = dp(4f)
+            }
+        )
+        return cell
+    }
+
+    /** The ring: a hairline in the app's gold, the number in the app's digits, dead centre. */
+    private fun badge(number: Int): TextView = TextView(this@QuranActivity).apply {
+        text = com.gprayer.app.core.Digits.of(number)
+        textSize = 11f
+        gravity = Gravity.CENTER
+        includeFontPadding = false
+        setTextColor(palette.gold)
+        typeface = Fonts.bold(this@QuranActivity)
+        background = android.graphics.drawable.GradientDrawable().apply {
+            shape = android.graphics.drawable.GradientDrawable.OVAL
+            setColor(0x00000000)
+            setStroke(dp(1f).coerceAtLeast(1), (palette.gold and 0x00FFFFFF) or 0x59000000)
         }
     }
 
@@ -150,7 +189,8 @@ class QuranActivity : BaseActivity() {
                     } else {
                         text = ""
                     }
-                    textSize = 9f
+                    // SPEC: nothing in this app is set under 11sp, the Quran tab included.
+                    textSize = 11.5f
                     maxLines = 1
                     gravity = Gravity.CENTER
                     ellipsize = android.text.TextUtils.TruncateAt.END

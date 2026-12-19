@@ -64,6 +64,8 @@ class QuranReaderActivity : BaseActivity() {
     private var lastRecorded = 0L
     private var chromeVisible = false
     private var zoomed = false
+    /** When the last pinch ended: a swipe right after it is the end of the zoom, not a page turn. */
+    private var lastZoomAt = 0L
     private val handler = Handler(Looper.getMainLooper())
     private val hideChrome = Runnable { setChrome(false) }
 
@@ -120,13 +122,15 @@ class QuranReaderActivity : BaseActivity() {
                 if (from == null) return false
                 val dx = to.x - from.x
                 val dy = to.y - from.y
+                // Two fingers are a zoom, not a page turn.
+                if (zoomed || System.currentTimeMillis() - lastZoomAt < 400L) return false
                 if (Math.abs(dx) < dp(56f) || Math.abs(dx) < Math.abs(dy) * 1.4f) return false
                 turnPage(if (dx < 0) 1 else -1)
                 return true
             }
         })
         pageList.setOnTouchListener { _, event ->
-            sideways.onTouchEvent(event)
+            if (!zoomed) sideways.onTouchEvent(event)
             stopAutoScroll()
             false
         }
@@ -415,10 +419,34 @@ class QuranReaderActivity : BaseActivity() {
         view.tag = "text_$page"
         view.setPage(this, page, palette)
         view.onPageTap = { setChrome(!chromeVisible) }
+        // SPEC: pinch-to-zoom - two fingers on the page set its size, the same setting the
+        // sheet's stepper writes. The page turn is held while the fingers are down, so a zoom
+        // is never read as a swipe.
+        view.onZoomStart = {
+            zoomed = true
+            pager.isUserInputEnabled = false
+        }
+        view.onZoom = { scale ->
+            zoomed = false
+            lastZoomAt = System.currentTimeMillis()
+            pager.isUserInputEnabled = true
+            // The pages are rebuilt after the finger is off the glass, never during the gesture.
+            handler.post {
+                Prefs.quranTextScale = scale
+                reloadPage()
+                if (isSheetOpen()) rebuildSheet()
+            }
+        }
+        // SPEC: the page now scrolls inside itself, so the list under it no longer hears the
+        // finger: a touch stops the automatic read, and a sideways fling turns the page.
+        view.onTouchDown = { stopAutoScroll() }
+        view.onPageSwipe = { delta -> if (Prefs.quranContinuous) turnPage(delta) }
         // SPEC: the handle is the second, explicit way back to the tools.
         findViewById<View>(R.id.chromeHandle)?.setOnClickListener { setChrome(true) }
         view.onPageDoubleTap = { markCurrentPage() }
         view.onPageLongPress = { sharePageAsImage(page) }
+        // SPEC: the user's decision (19 Dec) - a long press on the verse opens its menu.
+        view.onAyahLongPress = { s, a -> showAyahMenu(s, a) }
         // SPEC: a pinch changes the page's own size and keeps it, between 70% and 200%.
         view.onPinch = { factor ->
             val next = (Prefs.quranTextScale * factor).coerceIn(0.7f, 2f)
@@ -526,6 +554,10 @@ class QuranReaderActivity : BaseActivity() {
 
     override fun onPause() {
         autoMark()
+        // SPEC: a pinch that was still under the fingers when the screen went away must not leave
+        // the page turn locked: the lock is lifted here, not only when the gesture ends.
+        zoomed = false
+        if (::pager.isInitialized) pager.isUserInputEnabled = true
         super.onPause()
     }
 
@@ -646,9 +678,17 @@ class QuranReaderActivity : BaseActivity() {
         ShareCard.shareBitmap(this, bitmap, "page-$page")
     }
 
-    private fun shareVerse(surahNumber: Int, ayahNumber: Int, toAyah: Int = ayahNumber) {
+    private fun shareVerse(
+        surahNumber: Int,
+        ayahNumber: Int,
+        toAyah: Int = ayahNumber,
+        withTranslation: Boolean = false
+    ) {
         val span = com.gprayer.app.core.AyahShare.Span(surahNumber, ayahNumber, toAyah)
-        if (com.gprayer.app.core.AyahShare.shareText(this, span, getString(R.string.share_ayah))) {
+        if (com.gprayer.app.core.AyahShare.shareText(
+                this, span, getString(R.string.share_ayah), withTranslation
+            )
+        ) {
             return
         }
         // Text sharing failed: fall back to the image card that already exists.
@@ -672,7 +712,63 @@ class QuranReaderActivity : BaseActivity() {
         }
     }
 
-    /** SPEC: tapping a verse opens the tafsir sheet — commentary and occasion, one sheet. */
+    /**
+     * SPEC: the user's decision (19 Dec) - a long press on a verse opens the verse's own menu:
+     * copy the Arabic, copy the translation, copy both, or share. The translation rows appear
+     * only while a translation is on, so the menu never offers words the reader is not seeing.
+     */
+    internal fun showAyahMenu(surahNumber: Int, ayahNumber: Int) {
+        val translation = if (Prefs.translationOn || Prefs.translationPrimary) {
+            com.gprayer.app.core.TranslationRepository.ayah(this, surahNumber, ayahNumber)
+        } else {
+            ""
+        }
+        val labels = ArrayList<String>()
+        val actions = ArrayList<() -> Unit>()
+        labels.add(getString(R.string.reader_copy_ayah))
+        actions.add { copyVerse(surahNumber, ayahNumber) }
+        if (translation.isNotBlank()) {
+            labels.add(getString(R.string.reader_copy_translation))
+            actions.add { copyTranslation(surahNumber, ayahNumber) }
+            labels.add(getString(R.string.reader_copy_both))
+            actions.add { copyVerseWithTranslation(surahNumber, ayahNumber) }
+        }
+        labels.add(getString(R.string.reader_action_share))
+        actions.add { shareVerse(surahNumber, ayahNumber, ayahNumber, translation.isNotBlank()) }
+        // The page picture keeps its own door: a long press now belongs to the verse, so the
+        // whole page is shared from this menu instead of from the page's empty margins.
+        labels.add(getString(R.string.reader_share_page_image))
+        actions.add { sharePageAsImage(currentPage) }
+
+        val title = getString(
+            R.string.share_ayah_one,
+            QuranMeta.name(surahNumber.coerceIn(1, QuranMeta.SURAH_COUNT)),
+            com.gprayer.app.core.Digits.of(ayahNumber)
+        )
+        androidx.appcompat.app.AlertDialog.Builder(this)
+            .setTitle(title)
+            .setItems(labels.toTypedArray()) { _, which -> actions.getOrNull(which)?.invoke() }
+            .setNegativeButton(R.string.close, null)
+            .show()
+    }
+
+    private fun copyTranslation(surahNumber: Int, ayahNumber: Int) {
+        val span = com.gprayer.app.core.AyahShare.Span(surahNumber, ayahNumber)
+        if (com.gprayer.app.core.AyahShare.copyTranslation(this, span)) {
+            Toast.makeText(this, R.string.copied, Toast.LENGTH_SHORT).show()
+        }
+    }
+
+    private fun copyVerseWithTranslation(surahNumber: Int, ayahNumber: Int) {
+        val span = com.gprayer.app.core.AyahShare.Span(surahNumber, ayahNumber)
+        if (com.gprayer.app.core.AyahShare.copyWithTranslation(this, span)) {
+            Toast.makeText(this, R.string.copied, Toast.LENGTH_SHORT).show()
+        }
+    }
+
+    /**
+     * SPEC: tapping a verse opens the tafsir sheet — commentary and occasion, one sheet.
+     */
     internal fun showAyah(surahNumber: Int, ayahNumber: Int) {
         closeTafsir()
         val overlay = TafsirSheet(
@@ -822,6 +918,20 @@ class QuranReaderActivity : BaseActivity() {
         }
         // SPEC: the user's decision (19 Dec) - the index is one tap from the page itself.
         (findViewById<View>(R.id.readerTopBar) as? android.widget.LinearLayout)?.let { bar ->
+            // SPEC: search is one tap from the page itself, beside the index.
+            val search = ImageButton(this).apply {
+                setImageResource(R.drawable.ic_set_search)
+                background = null
+                scaleType = android.widget.ImageView.ScaleType.CENTER_INSIDE
+                setColorFilter(palette.text)
+                contentDescription = getString(R.string.quran_search_title)
+                setOnClickListener {
+                    startActivity(
+                        android.content.Intent(this@QuranReaderActivity, QuranSearchActivity::class.java)
+                    )
+                }
+            }
+            bar.addView(search, android.widget.LinearLayout.LayoutParams(dp(44f), dp(44f)))
             val index = ImageButton(this).apply {
                 setImageResource(R.drawable.ic_set_mushaf)
                 background = null
@@ -1128,10 +1238,21 @@ class QuranReaderActivity : BaseActivity() {
         val labels = all.map { info ->
             if (info.bundled) info.nameAr
             else getString(R.string.translation_download_needed, info.nameAr, info.sizeBytes / 1024)
-        }.toTypedArray()
+        }.toMutableList()
+        // SPEC: the user's decision (19 Dec) - "no translation" is an explicit choice of its own,
+        // so the translation can be turned off from the page itself. It sits last, so the
+        // languages keep the order the index gives them.
+        labels.add(getString(R.string.translation_none))
         android.app.AlertDialog.Builder(this)
             .setTitle(R.string.sheet_setting_translation)
-            .setItems(labels) { _, which ->
+            .setItems(labels.toTypedArray()) { _, which ->
+                if (which == all.size) {
+                    Prefs.translationOn = false
+                    Prefs.translationPrimary = false
+                    reloadPage()
+                    if (isSheetOpen()) rebuildSheet()
+                    return@setItems
+                }
                 val info = all[which]
                 if (info.bundled) {
                     com.gprayer.app.core.TranslationRepository.select(this, info.code)

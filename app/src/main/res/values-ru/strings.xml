@@ -223,6 +223,7 @@
     <string name="share_card_ayah">Сура %1$s · аят %2$d</string>
     <string name="share_card_hadith">%1$s · хадис %2$d</string>
     <string name="share_as_image">Поделиться как изображение</string>
+    <string name="reader_share_page_image">Поделиться страницей как изображением</string>
     <string name="quran_search_title">Поиск по Корану</string>
     <string name="quran_search_hint">Введите слово или часть аята</string>
     <string name="search_no_results">Ничего не найдено.</string>
@@ -443,6 +444,9 @@
     <string name="surah_band">Сура %1$s</string>
     <string name="reader_action_copy">Копировать</string>
     <string name="reader_action_share">Поделиться</string>
+    <string name="reader_copy_ayah">Копировать аят</string>
+    <string name="reader_copy_translation">Копировать перевод</string>
+    <string name="reader_copy_both">Копировать аят и перевод</string>
     <string name="reader_menu">Указатель</string>
     <string name="mushaf_download_title">Страницы мусхафа</string>
     <string name="mushaf_download_body">Приложение один раз скачивает страницы мусхафа Медины (604 страницы, ~129 МБ). После этого чтение полностью офлайн.</string>
@@ -796,6 +800,8 @@
     <string name="lib_tool_log_sub">Что вы читали последним</string>
     <string name="lib_tool_radio_sub">Радио Корана</string>
     <string name="sheet_setting_translation">Перевод</string>
+    <string name="sheet_setting_translation_language">Язык перевода</string>
+    <string name="translation_none">Без перевода</string>
     <string name="translation_english">Английский — Пиктолл</string>
     <string name="translation_title">Перевод</string>
     <string name="readiness_row_ok">Всё готово</string>

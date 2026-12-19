@@ -223,6 +223,7 @@
     <string name="share_card_ayah">Surah %1$s · ayat %2$d</string>
     <string name="share_card_hadith">%1$s · hadis %2$d</string>
     <string name="share_as_image">Bagikan sebagai gambar</string>
+    <string name="reader_share_page_image">Bagikan halaman sebagai gambar</string>
     <string name="quran_search_title">Cari di Al-Qur’an</string>
     <string name="quran_search_hint">Ketik satu kata atau bagian ayat</string>
     <string name="search_no_results">Tidak ada yang ditemukan.</string>
@@ -443,6 +444,9 @@
     <string name="surah_band">Surah %1$s</string>
     <string name="reader_action_copy">Salin</string>
     <string name="reader_action_share">Bagikan</string>
+    <string name="reader_copy_ayah">Salin ayat</string>
+    <string name="reader_copy_translation">Salin terjemahan</string>
+    <string name="reader_copy_both">Salin ayat dan terjemahan</string>
     <string name="reader_menu">Indeks</string>
     <string name="mushaf_download_title">Halaman mushaf</string>
     <string name="mushaf_download_body">Aplikasi mengunduh halaman mushaf Madinah (604 halaman, ~129 MB) satu kali. Setelah itu membaca sepenuhnya luring.</string>
@@ -796,6 +800,8 @@
     <string name="lib_tool_log_sub">Terakhir kamu baca</string>
     <string name="lib_tool_radio_sub">Radio Al-Qur\'an</string>
     <string name="sheet_setting_translation">Terjemahan</string>
+    <string name="sheet_setting_translation_language">Bahasa terjemahan</string>
+    <string name="translation_none">Tanpa terjemahan</string>
     <string name="translation_english">Inggris — Pickthall</string>
     <string name="translation_title">Terjemahan</string>
     <string name="readiness_row_ok">Semua siap</string>

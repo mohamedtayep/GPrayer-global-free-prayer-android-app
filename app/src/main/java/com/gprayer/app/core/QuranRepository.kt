@@ -10,6 +10,13 @@ object QuranRepository {
 
     private var surahs: Array<Array<String>>? = null
 
+    /**
+     * SPEC: the text folded once, so a keystroke is a scan and not 6,236 normalisations. The
+     * fold is [AppIndex.normalize]: diacritics, alef forms, taa marbuta and alef maqsura all
+     * come down to one letter, so "الرحمن" finds "الرَّحْمَنِ" and "الصلاه" finds "الصلاة".
+     */
+    private var foldedCache: Array<Array<String>>? = null
+
     private fun load(context: Context): Array<Array<String>> {
         surahs?.let { return it }
         val data = Array(QuranMeta.SURAH_COUNT) { arrayOfNulls<String>(QuranMeta.ayahCounts[it]) }
@@ -46,16 +53,26 @@ object QuranRepository {
         return list.getOrElse(ayah - 1) { "" }
     }
 
+    private fun folded(context: Context): Array<Array<String>> {
+        foldedCache?.let { return it }
+        val all = load(context)
+        val out = Array(all.size) { s -> Array(all[s].size) { a -> AppIndex.normalize(all[s][a]) } }
+        foldedCache = out
+        return out
+    }
+
     /** Searches the whole text. Diacritics are ignored, so "الرحمن" finds "الرَّحْمَنِ". */
     fun search(context: Context, query: String, limit: Int = 80): List<Triple<Int, Int, String>> {
         val needle = AppIndex.normalize(query)
         if (needle.length < 2) return emptyList()
         val out = ArrayList<Triple<Int, Int, String>>()
         val all = load(context)
+        val cache = folded(context)
         for (surah in 0 until QuranMeta.SURAH_COUNT) {
             val ayahs = all[surah]
+            val foldedRow = cache[surah]
             for (index in ayahs.indices) {
-                if (AppIndex.normalize(ayahs[index]).contains(needle)) {
+                if (foldedRow[index].contains(needle)) {
                     out.add(Triple(surah + 1, index + 1, ayahs[index]))
                     if (out.size >= limit) return out
                 }

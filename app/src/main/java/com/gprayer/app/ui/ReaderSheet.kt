@@ -99,6 +99,10 @@ internal class ReaderSheet(
             activity.rebuildSheet()
         })
 
+        // SPEC: the user's decision (19 Dec) - the translation is a reading setting, so it
+        // lives here: a switch, and the language under it. Off is a choice of its own.
+        column.addView(translationRow())
+
         // SPEC: continuous reading and the automatic scroll are one thing, so they are one row:
         // on or off, and how fast it moves (1-10). The page still turns by hand when it is off.
         column.addView(scrollRow())
@@ -117,6 +121,59 @@ internal class ReaderSheet(
     }
 
     /**
+     * SPEC: the user's decision (19 Dec) - the translation switch and its language, in the
+     * reader's own settings. Turning it off leaves the printed page exactly as it was, and the
+     * language row opens the same list the globe does, "no translation" included.
+     */
+    private fun translationRow(): View {
+        val wrap = LinearLayout(activity).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(0, 0, 0, dp(8))
+        }
+        val on = Prefs.translationOn
+        val line = LinearLayout(activity).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+            // SPEC: the switch is 44dp and the row pads 4dp, so this row is the same 52dp as the
+            // rows that carry only text. A 48dp switch made it 60dp and it stood out.
+            minimumHeight = dp(52)
+            setPadding(dp(14), dp(4), dp(14), dp(4))
+            background = card()
+        }
+        line.addView(TextView(activity).apply {
+            text = activity.getString(R.string.sheet_setting_translation)
+            textSize = 15f
+            setTextColor(if (on) palette.text else palette.muted)
+            Fonts.body(this, activity)
+            layoutParams = LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f)
+        })
+        val toggle = com.gprayer.app.ui.views.LampSwitchView(activity).apply {
+            isChecked = on
+            onColor = palette.gold
+            offColor = palette.muted
+            ringColor = palette.stroke
+            onToggle = { checked ->
+                Prefs.translationOn = checked
+                if (!checked) Prefs.translationPrimary = false
+                activity.reloadPage()
+                activity.rebuildSheet()
+            }
+        }
+        line.addView(toggle, LinearLayout.LayoutParams(dp(44), dp(44)))
+        wrap.addView(line)
+        val language = if (on) {
+            com.gprayer.app.core.TranslationRepository.current(activity)?.nameAr.orEmpty()
+        } else {
+            activity.getString(R.string.translation_none)
+        }
+        wrap.addView(row(
+            activity.getString(R.string.sheet_setting_translation_language),
+            language
+        ) { activity.showTranslationPicker() })
+        return wrap
+    }
+
+    /**
      * One row for the page's own layout: continuous scrolling, or one page at a time. The
      * automatic reading and its speed are the row below.
      */
@@ -124,8 +181,8 @@ internal class ReaderSheet(
         val wrap = LinearLayout(activity).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
-            setPadding(dp(14), dp(6), dp(14), dp(6))
-            minimumHeight = dp(56)
+            setPadding(dp(14), dp(4), dp(14), dp(4))
+            minimumHeight = dp(52)
             background = card()
             layoutParams = LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT,
@@ -152,7 +209,7 @@ internal class ReaderSheet(
                 activity.rebuildSheet()
             }
         }
-        wrap.addView(toggle)
+        wrap.addView(toggle, LinearLayout.LayoutParams(dp(44), dp(44)))
         return wrap
     }
 
@@ -166,8 +223,8 @@ internal class ReaderSheet(
         val wrap = LinearLayout(activity).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
-            setPadding(dp(14), dp(6), dp(14), dp(6))
-            minimumHeight = dp(56)
+            setPadding(dp(14), dp(4), dp(14), dp(4))
+            minimumHeight = dp(52)
             background = card()
             layoutParams = LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT,
@@ -192,7 +249,7 @@ internal class ReaderSheet(
                 activity.rebuildSheet()
             }
         }
-        wrap.addView(toggle)
+        wrap.addView(toggle, LinearLayout.LayoutParams(dp(44), dp(44)))
 
         val value = TextView(activity).apply {
             text = Digits.of(Prefs.quranAutoScroll)

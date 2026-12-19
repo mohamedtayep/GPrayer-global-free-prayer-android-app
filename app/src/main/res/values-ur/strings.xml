@@ -223,6 +223,7 @@
     <string name="share_card_ayah">سورۃ %1$s · آیت %2$d</string>
     <string name="share_card_hadith">%1$s · حدیث %2$d</string>
     <string name="share_as_image">تصویر کے طور پر شیئر کریں</string>
+    <string name="reader_share_page_image">صفحہ تصویر کے طور پر شیئر کریں</string>
     <string name="quran_search_title">قرآن میں تلاش کریں</string>
     <string name="quran_search_hint">کوئی لفظ یا آیت کا کوئی حصہ لکھیں</string>
     <string name="search_no_results">کچھ نہیں ملا۔</string>
@@ -443,6 +444,9 @@
     <string name="surah_band">سورۃ %1$s</string>
     <string name="reader_action_copy">نقل کریں</string>
     <string name="reader_action_share">شیئر کریں</string>
+    <string name="reader_copy_ayah">آیت کاپی کریں</string>
+    <string name="reader_copy_translation">ترجمہ کاپی کریں</string>
+    <string name="reader_copy_both">آیت اور ترجمہ کاپی کریں</string>
     <string name="reader_menu">اشاریہ</string>
     <string name="mushaf_download_title">مصحف کے صفحات</string>
     <string name="mushaf_download_body">ایپ مدینہ مصحف کے صفحات (604 صفحات، ~129 MB) ایک بار ڈاؤن لوڈ کرتی ہے۔ اس کے بعد پڑھائی مکمل آف لائن ہوتی ہے۔</string>
@@ -796,6 +800,8 @@
     <string name="lib_tool_log_sub">آپ نے آخری بار کیا پڑھا</string>
     <string name="lib_tool_radio_sub">قرآن ریڈیو</string>
     <string name="sheet_setting_translation">ترجمہ</string>
+    <string name="sheet_setting_translation_language">ترجمے کی زبان</string>
+    <string name="translation_none">ترجمہ نہیں</string>
     <string name="translation_english">انگریزی — پک تھال</string>
     <string name="translation_title">ترجمہ</string>
     <string name="readiness_row_ok">سب کچھ تیار ہے</string>

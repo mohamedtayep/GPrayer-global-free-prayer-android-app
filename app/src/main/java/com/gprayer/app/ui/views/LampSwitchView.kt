@@ -6,6 +6,7 @@ import android.graphics.Color
 import android.graphics.Paint
 import android.util.AttributeSet
 import android.view.View
+import com.gprayer.app.R
 
 /**
  * SPEC: one switch look for the whole app — a ring with a lamp inside. Green lamp means on,
@@ -24,7 +25,8 @@ class LampSwitchView @JvmOverloads constructor(
     var isChecked: Boolean = false
         set(value) {
             field = value
-            contentDescription = if (value) "on" else "off"
+            // SPEC: a screen reader in an Arabic interface says «مفعّل» / «متوقف», not "on"/"off".
+            contentDescription = context.getString(if (value) R.string.on else R.string.off)
             invalidate()
         }
 
@@ -33,7 +35,7 @@ class LampSwitchView @JvmOverloads constructor(
     init {
         isClickable = true
         isFocusable = true
-        contentDescription = "off"
+        contentDescription = context.getString(R.string.off)
         setOnClickListener {
             isChecked = !isChecked
             onToggle?.invoke(isChecked)
