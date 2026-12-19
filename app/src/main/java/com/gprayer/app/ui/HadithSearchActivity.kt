@@ -138,7 +138,7 @@ class HadithSearchActivity : BaseActivity() {
             body.textSize = 16f
             body.maxLines = 3
             body.setTextColor(palette.text)
-            body.typeface = Fonts.script(this@HadithSearchActivity)
+            Fonts.body(body, this@HadithSearchActivity)
             body.setLineSpacing((4 * density).toFloat(), 1.62f)
             body.gravity = Gravity.START
             body.layoutParams = LinearLayout.LayoutParams(

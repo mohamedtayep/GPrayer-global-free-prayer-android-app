@@ -197,17 +197,14 @@ class QuranIndexActivity : BaseActivity() {
         override fun getItemId(position: Int): Long = position.toLong()
 
         override fun getView(position: Int, convertView: View?, parent: ViewGroup?): View {
-            val cells = ArrayList<Pair<String, (() -> Unit)?>>(columns)
+            val cells = ArrayList<Pair<CharSequence, (() -> Unit)?>>(columns)
             for (column in 0 until columns) {
                 val surah = position * columns + column + 1
                 if (surah > QuranMeta.SURAH_COUNT) {
-                    cells.add(Pair<String, (() -> Unit)?>("", null))
+                    cells.add(Pair<CharSequence, (() -> Unit)?>("", null))
                 } else {
                     cells.add(
-                        Pair(
-                            com.gprayer.app.core.Digits.of(surah) + " " + QuranMeta.name(surah),
-                            { openSurah(surah) }
-                        )
+                        Pair(numberedName(surah), { openSurah(surah) })
                     )
                 }
             }
@@ -218,15 +215,34 @@ class QuranIndexActivity : BaseActivity() {
     /** The height the rows are given so the table fills the list instead of hugging the top. */
     private var rowHeight = 0
 
+
+    /**
+     * SPEC: the user's decision (19 Dec) - the number beside a surah is a quiet counter, not part
+     * of its name: smaller, in the muted colour, with a real space after it.
+     */
+    private fun numberedName(surah: Int): CharSequence {
+        val number = com.gprayer.app.core.Digits.of(surah)
+        val text = android.text.SpannableStringBuilder(number + "\u2002" + QuranMeta.name(surah))
+        text.setSpan(
+            android.text.style.RelativeSizeSpan(0.82f), 0, number.length,
+            android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE
+        )
+        text.setSpan(
+            android.text.style.ForegroundColorSpan(palette.muted), 0, number.length,
+            android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE
+        )
+        return text
+    }
+
     /** One line of the index table: equal cells, each a tap away from its place. */
-    private fun gridRow(cells: List<Pair<String, (() -> Unit)?>>, columns: Int): View {
+    private fun gridRow(cells: List<Pair<CharSequence, (() -> Unit)?>>, columns: Int): View {
         val line = LinearLayout(this)
         line.orientation = LinearLayout.HORIZONTAL
         line.setPadding(dp(6f), 0, dp(6f), 0)
         for (index in 0 until columns) {
             val entry = cells.getOrNull(index)
             val cell = TextView(this)
-            cell.text = entry?.first.orEmpty()
+            cell.text = entry?.first ?: ""
             cell.textSize = if (rowHeight >= dp(30f)) 13f else 10.5f
             cell.maxLines = 1
             cell.ellipsize = android.text.TextUtils.TruncateAt.END
@@ -396,11 +412,11 @@ class QuranIndexActivity : BaseActivity() {
         override fun getItemId(position: Int): Long = position.toLong()
 
         override fun getView(position: Int, convertView: View?, parent: ViewGroup?): View {
-            val cells = ArrayList<Pair<String, (() -> Unit)?>>(columns)
+            val cells = ArrayList<Pair<CharSequence, (() -> Unit)?>>(columns)
             for (column in 0 until columns) {
                 val juz = position * columns + column + 1
                 if (juz > QuranMeta.JUZ_COUNT) {
-                    cells.add(Pair<String, (() -> Unit)?>("", null))
+                    cells.add(Pair<CharSequence, (() -> Unit)?>("", null))
                 } else {
                     val (surah, ayah) = QuranRepository.juzStart(juz)
                     cells.add(

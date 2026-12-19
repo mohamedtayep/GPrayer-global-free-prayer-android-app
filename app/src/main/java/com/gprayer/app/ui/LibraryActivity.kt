@@ -215,6 +215,12 @@ class LibraryActivity : BaseActivity() {
                         startActivity(Intent(this, RuqyaActivity::class.java))
                     }
                 )
+                // SPEC: the counter had no door anywhere in the app: it opens from its own card.
+                cardRow(
+                    Triple(R.drawable.ic_set_tasbih, R.string.tasbih_title) {
+                        startActivity(Intent(this, com.gprayer.app.ui.TasbihActivity::class.java))
+                    }
+                )
                 sectionTitle(R.string.lib_group_names)
                 cardRow(
                     Triple(R.drawable.ic_set_names, R.string.lib_row_names) {

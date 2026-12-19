@@ -41,7 +41,7 @@ object HadithSheet {
         body.text = text
         body.textSize = 18f
         body.setTextColor(palette.text)
-        body.typeface = Fonts.script(activity)
+        Fonts.body(body, activity)
         body.setLineSpacing(6f * density, 1.35f)
         body.setPadding((20 * density).toInt(), (10 * density).toInt(), (20 * density).toInt(), (6 * density).toInt())
 

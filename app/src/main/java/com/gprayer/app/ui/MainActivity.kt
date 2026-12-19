@@ -200,6 +200,23 @@ class MainActivity : BaseActivity() {
         findViewById<android.view.View?>(R.id.radioShortcut)?.setOnClickListener {
             startActivity(Intent(this, RadioActivity::class.java))
         }
+        // SPEC: the counter is one tap from the home screen, beside the radio shortcut.
+        val shortcut = findViewById<android.view.View?>(R.id.radioShortcut)
+        val parent = shortcut?.parent as? android.view.ViewGroup
+        if (shortcut != null && parent != null) {
+            val counter = android.widget.ImageButton(this).apply {
+                setImageResource(R.drawable.ic_set_tasbih)
+                background = null
+                scaleType = android.widget.ImageView.ScaleType.CENTER_INSIDE
+                setColorFilter(palette.gold)
+                contentDescription = getString(R.string.tasbih_title)
+                setOnClickListener {
+                    startActivity(Intent(this@MainActivity, com.gprayer.app.ui.TasbihActivity::class.java))
+                }
+            }
+            val side = (44 * resources.displayMetrics.density).toInt()
+            parent.addView(counter, parent.indexOfChild(shortcut), android.view.ViewGroup.LayoutParams(side, side))
+        }
         // SPEC: design v19 — the header carries no buttons; every destination is on the
         // bottom bar, and the city is changed from the picker in Settings.
         metaText.setOnClickListener {

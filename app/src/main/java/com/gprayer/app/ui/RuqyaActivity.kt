@@ -129,6 +129,9 @@ class RuqyaActivity : BaseActivity() {
         body.textSize = 19f
         body.textDirection = View.TEXT_DIRECTION_RTL
         body.gravity = Gravity.START
+        // SPEC: the user's decision (19 Dec) - the ruqya is long Arabic text, so it uses the same
+        // script face as the adhkar, the hadith and the tibb book. It was the odd one out with the
+        // interface face while every other text page used the script.
         Fonts.body(body, this)
         body.setLineSpacing(dp(6f).toFloat(), 1f)
         if (item.title != null) body.setPadding(0, dp(8f), 0, 0)

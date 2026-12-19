@@ -122,7 +122,7 @@ class QuranSearchActivity : BaseActivity() {
             body.maxLines = 3
             body.ellipsize = android.text.TextUtils.TruncateAt.END
             body.setTextColor(palette.text)
-            body.typeface = Fonts.script(this@QuranSearchActivity)
+            Fonts.body(body, this@QuranSearchActivity)
             body.setLineSpacing(6f, 1.62f)
             body.gravity = Gravity.START
             body.layoutParams = LinearLayout.LayoutParams(

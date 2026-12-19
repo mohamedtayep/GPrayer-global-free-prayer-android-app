@@ -219,12 +219,12 @@ class ImsakiyyaActivity : BaseActivity() {
             cell.text = text
             cell.gravity = Gravity.CENTER
             cell.maxLines = 1
-            cell.textSize = if (header) 9.5f else 10.5f
+            cell.textSize = if (header) 10.5f else 11.5f
             cell.setTextColor(if (header) palette.gold else palette.text)
             Fonts.body(cell, this, isBold = header)
             val cellParams = LinearLayout.LayoutParams(
                 dp(widths[index].toFloat()),
-                dp(if (header) 30f else 28f)
+                dp(if (header) 32f else 30f)
             )
             // A gap between the columns, so two words never touch.
             cellParams.marginEnd = dp(1f)

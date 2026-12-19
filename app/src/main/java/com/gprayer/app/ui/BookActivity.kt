@@ -132,7 +132,7 @@ class BookActivity : BaseActivity() {
         body = TextView(this).apply {
             textSize = Prefs.bookTextScale
             setTextColor(palette.text)
-            typeface = Fonts.script(this@BookActivity)
+            typeface = Fonts.regular(this@BookActivity)
             setLineSpacing(dp(6f).toFloat(), 1.35f)
             setPadding(dp(20f), dp(8f), dp(20f), dp(24f))
         }

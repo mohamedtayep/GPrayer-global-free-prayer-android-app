@@ -100,7 +100,7 @@ class AdhkarChapterActivity : BaseActivity() {
             body.text = item.text
             body.textSize = 19f
             body.setTextColor(palette.text)
-            body.typeface = Fonts.script(this@AdhkarChapterActivity)
+            Fonts.body(body, this@AdhkarChapterActivity)
             body.setLineSpacing(0f, 1.95f)
             body.gravity = Gravity.START
             row.addView(body)

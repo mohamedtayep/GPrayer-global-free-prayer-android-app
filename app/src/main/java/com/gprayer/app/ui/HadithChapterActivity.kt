@@ -98,7 +98,7 @@ class HadithChapterActivity : BaseActivity() {
             body.text = text
             body.textSize = 17f
             body.setTextColor(palette.text)
-            body.typeface = Fonts.script(this@HadithChapterActivity)
+            Fonts.body(body, this@HadithChapterActivity)
             body.setLineSpacing(0f, 1.38f)
             body.gravity = Gravity.START
             body.layoutParams = LinearLayout.LayoutParams(
