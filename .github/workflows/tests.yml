@@ -127,3 +127,22 @@ jobs:
             app/build/screens/**
             app/build/test-results/testDebugUnitTest/**
           if-no-files-found: warn
+
+      - name: Also attach the PNGs to a release so they can be downloaded without a login
+        if: always()
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -e
+          if [ ! -d app/build/screens ]; then echo "no screens directory"; exit 0; fi
+          COUNT=$(find app/build/screens -name '*.png' | wc -l)
+          echo "PNG files: $COUNT"
+          if [ "$COUNT" = "0" ]; then echo "nothing to attach"; exit 0; fi
+          (cd app/build/screens && zip -q -r "$RUNNER_TEMP/screens.zip" .)
+          if gh release view qa-screens >/dev/null 2>&1; then
+            echo "qa-screens release exists"
+          else
+            gh release create qa-screens --title "QA screens" --notes "Rendered screens from the latest run. Not an app release." --prerelease
+          fi
+          gh release upload qa-screens "$RUNNER_TEMP/screens.zip" --clobber
+          gh release view qa-screens --json url --jq .url
