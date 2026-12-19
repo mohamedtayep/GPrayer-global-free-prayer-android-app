@@ -798,6 +798,15 @@ class QuranReaderActivity : BaseActivity() {
             setColorFilter(palette.text)
             setOnClickListener { openSheet(ReaderSheet.TAB_SETTINGS) }
         }
+        findViewById<ImageButton>(R.id.toolHome).apply {
+            setColorFilter(palette.text)
+            setOnClickListener {
+                startActivity(
+                    android.content.Intent(this@QuranReaderActivity, MainActivity::class.java)
+                        .addFlags(android.content.Intent.FLAG_ACTIVITY_CLEAR_TOP or android.content.Intent.FLAG_ACTIVITY_SINGLE_TOP)
+                )
+            }
+        }
         ids.forEachIndexed { index, id ->
             findViewById<ImageButton>(id).apply {
                 setColorFilter(palette.text)

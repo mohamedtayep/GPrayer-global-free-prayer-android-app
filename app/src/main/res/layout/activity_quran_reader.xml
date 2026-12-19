@@ -256,6 +256,13 @@
         android:paddingEnd="4dp"
         android:visibility="gone">
 
+        <!-- SPEC: the way home sits at the top of the page, in the same style and weight as the
+             other reader icons. -->
+        <ImageButton
+            android:id="@+id/toolHome"
+            style="@style/ReaderToolButton"
+            android:src="@drawable/ic_home"
+            android:contentDescription="@string/nav_home" />
         <ImageButton
             android:id="@+id/topGlobe"
             style="@style/ReaderToolButton"
