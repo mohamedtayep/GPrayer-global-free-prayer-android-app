@@ -1004,4 +1004,5 @@
     <string name="first_run_welcome_sub">Hoş geldiniz</string>
     <string name="first_run_language_current">Dil: %1$s</string>
     <string name="first_run_place_search">Şehrini ara</string>
+    <string name="translate_action">Çevir</string>
 </resources>

@@ -923,4 +923,5 @@
     <string name="first_run_welcome_sub">أهلاً وسهلاً</string>
     <string name="first_run_language_current">اللغة: %1$s</string>
     <string name="first_run_place_search">ابحث عن مدينتك</string>
+    <string name="translate_action">ترجمة</string>
 </resources>

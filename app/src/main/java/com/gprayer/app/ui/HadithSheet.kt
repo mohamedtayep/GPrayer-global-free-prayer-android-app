@@ -47,6 +47,20 @@ object HadithSheet {
 
         column.addView(body)
 
+        // SPEC: translation is Google Translate's own reader, opened with the text — never an
+        // API of ours and never a library.
+        val translate = TextView(activity)
+        translate.text = activity.getString(R.string.translate_action)
+        translate.textSize = 13f
+        translate.setTextColor(palette.gold)
+        translate.typeface = Fonts.bold(activity)
+        translate.setPadding((20 * density).toInt(), 0, (20 * density).toInt(), (8 * density).toInt())
+        translate.isClickable = true
+        translate.setOnClickListener {
+            com.gprayer.app.core.TranslateLink.open(activity, text)
+        }
+        column.addView(translate)
+
         // SPEC: there is no licensed commentary book on the device, so this opens the hadith
         // encyclopedia online — and says so, rather than looking like a local explanation.
         val explain = TextView(activity)

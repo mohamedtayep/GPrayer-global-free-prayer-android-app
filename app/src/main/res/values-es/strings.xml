@@ -1004,4 +1004,5 @@
     <string name="first_run_welcome_sub">Bienvenido</string>
     <string name="first_run_language_current">Idioma: %1$s</string>
     <string name="first_run_place_search">Buscar tu ciudad</string>
+    <string name="translate_action">Traducir</string>
 </resources>

@@ -1004,4 +1004,5 @@
     <string name="first_run_welcome_sub">Добро пожаловать</string>
     <string name="first_run_language_current">Язык: %1$s</string>
     <string name="first_run_place_search">Найти свой город</string>
+    <string name="translate_action">Перевести</string>
 </resources>

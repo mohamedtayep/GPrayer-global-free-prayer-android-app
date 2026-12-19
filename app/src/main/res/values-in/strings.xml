@@ -1004,4 +1004,5 @@
     <string name="first_run_welcome_sub">Selamat datang</string>
     <string name="first_run_language_current">Bahasa: %1$s</string>
     <string name="first_run_place_search">Cari kotamu</string>
+    <string name="translate_action">Terjemahkan</string>
 </resources>

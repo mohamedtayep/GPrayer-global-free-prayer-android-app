@@ -896,4 +896,5 @@
     <string name="first_run_welcome_sub">Welcome</string>
     <string name="first_run_language_current">Language: %1$s</string>
     <string name="first_run_place_search">Search for your city</string>
+    <string name="translate_action">Translate</string>
 </resources>
