@@ -69,6 +69,15 @@ class ReaderSheetShotsTest {
     @Test
     fun readerPage() = shoot("reader-page") { }
 
+    /** The same page in the app's Arabic: the Quran's own text, no translation in the way. */
+    @Test
+    fun readerPageArabic() = shoot("reader-page-ar") {
+        Prefs.language = "ar"
+        Prefs.translationOn = false
+        Prefs.translationPrimary = false
+        it.reloadPage()
+    }
+
     @Test
     fun readerBarNight() = shoot("reader-bar-night", night = true) { }
 

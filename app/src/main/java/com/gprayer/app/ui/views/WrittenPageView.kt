@@ -285,7 +285,7 @@ class WrittenPageView @JvmOverloads constructor(
             .build()
 
     /** The page as text: bands, basmalas and verses, exactly the verses the page holds. */
-    private fun build(context: Context, page: Int): SpannableStringBuilder {
+    internal fun build(context: Context, page: Int): SpannableStringBuilder {
         val out = SpannableStringBuilder()
         val range = QuranPages.rangeOf(context, page) ?: return out
         val firstSurah = range.first.first
@@ -326,20 +326,14 @@ class WrittenPageView @JvmOverloads constructor(
                 }
             }
             val paragraph = out.length
-            // SPEC: a reader whose language is not Arabic can read the page itself in their own
-            // translation, verse by verse, with the verse numbers where they were.
-            // SPEC: a reader reads the page in their own language. Arabic is the text only when
-            // the language is Arabic; there is no second panel mixing two languages.
-            val translated = Prefs.language != "ar"
+            // SPEC: the user's decision (19 Dec) - the Arabic is the page. A translation, when the
+            // reader has asked for one, sits under its own verse in a smaller size. It never
+            // stands in for the Arabic: a phone set to another language was losing the Quran.
+            val translated = Prefs.translationOn || Prefs.translationPrimary
             for (n in from..to) {
                 val arabic = QuranDisplay.stripBasmala(context, s, n, verses[n - 1])
-                val text = if (translated) {
-                    com.gprayer.app.core.TranslationRepository.ayah(context, s, n).ifBlank { arabic }
-                } else {
-                    arabic
-                }
                 val verseStart = out.length
-                out.append(text)
+                out.append(arabic)
                 // The mark belongs to the verse's last word: the word joiner keeps a line
                 // from ever starting with it.
                 out.append("\u2060\u200F\u06DD")
@@ -356,8 +350,22 @@ class WrittenPageView @JvmOverloads constructor(
                 // SPEC: tajweed — the colour goes on the documented focus range only, over the
                 // verse's own text. It is added after the verse span because that span paints
                 // the verse in the page's ink and would otherwise cover the rule colour.
-                // The rules are colours on Arabic letters; a translation has none to colour.
-                if (Prefs.tajweed && !translated) colorTajweed(context, out, s, n, text, verseStart)
+                // The rules are colours on Arabic letters, so only the Arabic is coloured.
+                if (Prefs.tajweed) colorTajweed(context, out, s, n, arabic, verseStart)
+                if (translated) {
+                    val words = com.gprayer.app.core.TranslationRepository.ayah(context, s, n)
+                    if (words.isNotBlank() && words != arabic) {
+                        val wordsStart = out.length
+                        out.append("\n")
+                        out.append(words)
+                        out.setSpan(
+                            RelativeSizeSpan(0.76f),
+                            wordsStart,
+                            out.length,
+                            Spanned.SPAN_EXCLUSIVE_EXCLUSIVE
+                        )
+                    }
+                }
                 out.append(" ")
             }
             out.setSpan(
