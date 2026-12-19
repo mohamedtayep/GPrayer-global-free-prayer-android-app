@@ -63,7 +63,7 @@ class WrittenPageView @JvmOverloads constructor(
         layoutParams = LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT)
         gravity = Gravity.CENTER_HORIZONTAL
         textDirection = View.TEXT_DIRECTION_RTL
-        setPadding(dp(26f), dp(46f), dp(26f), dp(96f))
+        setPadding(dp(32f), dp(48f), dp(32f), dp(96f))
         breakStrategy = Layout.BREAK_STRATEGY_SIMPLE
         hyphenationFrequency = Layout.HYPHENATION_FREQUENCY_NONE
         letterSpacing = 0f
@@ -180,12 +180,12 @@ class WrittenPageView @JvmOverloads constructor(
             val outer = dp(7f).toFloat()
             frame.style = Paint.Style.STROKE
             frame.color = (gold and 0x00FFFFFF) or 0x59000000
-            frame.strokeWidth = dp(1.4f).coerceAtLeast(1).toFloat()
+            frame.strokeWidth = dp(2.4f).coerceAtLeast(2).toFloat()
             val r = dp(12f).toFloat()
             canvas.drawRoundRect(RectF(outer, outer, width - outer, height - outer), r, r, frame)
             val inner = outer + dp(3.5f)
             frame.color = (gold and 0x00FFFFFF) or 0x2E000000
-            frame.strokeWidth = dp(0.8f).coerceAtLeast(1).toFloat()
+            frame.strokeWidth = dp(1.2f).coerceAtLeast(1).toFloat()
             canvas.drawRoundRect(RectF(inner, inner, width - inner, height - inner), r - dp(3f), r - dp(3f), frame)
         }
         super.dispatchDraw(canvas)
@@ -195,7 +195,7 @@ class WrittenPageView @JvmOverloads constructor(
     private fun drawCorners(canvas: Canvas) {
         val ornament = androidx.core.content.ContextCompat.getDrawable(context, R.drawable.reader_corner_ornament)
             ?: return
-        val size = dp(34f)
+        val size = dp(46f)
         val inset = dp(4f)
         ornament.setTint(gold)
         val spots = intArrayOf(inset, inset, 0, width - inset, inset, 90, width - inset, height - inset, 180, inset, height - inset, 270)
@@ -450,13 +450,13 @@ class WrittenPageView @JvmOverloads constructor(
         out.append(context.getString(R.string.surah_band, QuranMeta.name(surah)))
         // The cartouche the printed page puts round its surah name.
         out.setSpan(
-            BandSpan(resources.displayMetrics.density, gold),
+            BandSpan(resources.displayMetrics.density, gold, dp(30f).toFloat()),
             start,
             out.length,
             Spanned.SPAN_EXCLUSIVE_EXCLUSIVE
         )
         out.setSpan(ForegroundColorSpan(gold), start, out.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
-        out.setSpan(RelativeSizeSpan(0.68f), start, out.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+        out.setSpan(RelativeSizeSpan(0.82f), start, out.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
         out.setSpan(
             AlignmentSpan.Standard(Layout.Alignment.ALIGN_CENTER),
             start, out.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE
@@ -509,7 +509,11 @@ class WrittenPageView @JvmOverloads constructor(
     }
 
     /** The framed strip the printed page puts its surah name in, drawn behind that line. */
-    private class BandSpan(private val density: Float, private val gold: Int) : LineBackgroundSpan {
+    private class BandSpan(
+        private val density: Float,
+        private val gold: Int,
+        private val side: Float
+    ) : LineBackgroundSpan {
         private fun dp(value: Float): Int = (value * density).toInt()
         private val stroke = Paint(Paint.ANTI_ALIAS_FLAG).apply {
             style = Paint.Style.STROKE
@@ -533,7 +537,17 @@ class WrittenPageView @JvmOverloads constructor(
             // A slim strip inside the line the band occupies, as the printed page draws it.
             val inset = dp(1f).toFloat()
             val trim = ((bottom - top) * 0.30f).coerceAtLeast(dp(2f).toFloat())
-            val rect = RectF(left + inset, top + trim, right - inset, bottom - trim)
+            // SPEC: the user's decision (19 Dec) - the band runs the width of the page, from the
+            // frame to the frame, with the surah's name in the middle of it.
+            val rect = RectF(left - side + inset, top + trim, right + side - inset, bottom - trim)
+            // A band has to be tall enough to be a band: the line box alone is only a few pixels,
+            // and a cartouche that thin draws as a hairline.
+            val minHeight = dp(30f).toFloat()
+            if (rect.height() < minHeight) {
+                val middle = rect.centerY()
+                rect.top = middle - minHeight / 2f
+                rect.bottom = middle + minHeight / 2f
+            }
             fill.color = (gold and 0x00FFFFFF) or 0x1F000000
             stroke.color = gold
             stroke.strokeWidth = density
