@@ -71,7 +71,6 @@
 
     <string name="khatma_mode_days">مدة</string>
     <string name="khatma_mode_date">تاريخ نهاية</string>
-    <string name="khatma_days_value">%1$s يوم</string>
     <string name="khatma_end_date">ينتهي في %1$s</string>
     <string name="khatma_remaining">فاضل %1$s يوم</string>
     <string name="khatma_daily_now">الورد اليومي دلوقتي: %1$s آية</string>

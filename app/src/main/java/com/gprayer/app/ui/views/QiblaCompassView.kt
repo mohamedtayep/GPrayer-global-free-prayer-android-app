@@ -12,6 +12,7 @@ import android.hardware.SensorEventListener
 import android.hardware.SensorManager
 import android.util.AttributeSet
 import android.view.View
+import com.gprayer.app.R
 import com.gprayer.app.core.Fonts
 import com.gprayer.app.core.Palette
 import kotlin.math.abs
@@ -166,14 +167,15 @@ class QiblaCompassView @JvmOverloads constructor(
             )
         }
 
-        // SPEC: the four directions are named in the app's own language — Arabic letters in an
-        // Arabic interface, N/E/S/W in English.
-        val english = java.util.Locale.getDefault().language == "en"
-        val labels = if (english) {
-            listOf("N" to 0f, "E" to 90f, "S" to 180f, "W" to 270f)
-        } else {
-            listOf("ش" to 0f, "ق" to 90f, "ج" to 180f, "غ" to 270f)
-        }
+        // SPEC: the four directions are named in the app's own language, from strings.xml.
+        // The system locale was deciding this, so every interface except English got Arabic
+        // letters — including French, Turkish and Russian.
+        val labels = listOf(
+            context.getString(R.string.compass_n) to 0f,
+            context.getString(R.string.compass_e) to 90f,
+            context.getString(R.string.compass_s) to 180f,
+            context.getString(R.string.compass_w) to 270f
+        )
         paint.style = Paint.Style.FILL
         paint.typeface = bold
         paint.textSize = sp(14f)

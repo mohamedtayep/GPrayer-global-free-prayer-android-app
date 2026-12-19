@@ -39,15 +39,24 @@ object WidgetScheduler {
         Prefs.init(context)
         val stored = context.getSharedPreferences("widget_tick", android.content.Context.MODE_PRIVATE)
             .getString("signature", "").orEmpty()
-        val wanted = listOf(hasWidgets(context), Prefs.lat, Prefs.lon, Prefs.method.key).joinToString("|")
-        return stored == wanted
+        return stored == signature(context)
+    }
+
+    /**
+     * What the drawn card depends on. The language, the design and the Hijri offset change the
+     * picture just as the place does, so a phone that only switched language has to re-arm.
+     */
+    private fun signature(context: Context): String {
+        Prefs.init(context)
+        return listOf(
+            hasWidgets(context), Prefs.lat, Prefs.lon, Prefs.method.key,
+            Prefs.language, Prefs.widgetStyle, Prefs.hijriOffset, Prefs.theme.name
+        ).joinToString("|")
     }
 
     private fun storeSignature(context: Context) {
-        Prefs.init(context)
-        val wanted = listOf(hasWidgets(context), Prefs.lat, Prefs.lon, Prefs.method.key).joinToString("|")
         context.getSharedPreferences("widget_tick", android.content.Context.MODE_PRIVATE)
-            .edit().putString("signature", wanted).apply()
+            .edit().putString("signature", signature(context)).apply()
     }
 
     fun ensureTick(context: Context) {
@@ -64,10 +73,16 @@ object WidgetScheduler {
             System.currentTimeMillis() + 60 * 60 * 1000L
         }
         val pi = pendingIntent(context)
+        // Android 12 can withhold exact alarms. Asking first keeps the card on a batched alarm
+        // instead of throwing at every prayer boundary; the launcher's own 30-minute update is
+        // the backstop when the system delays it.
+        val exact = Build.VERSION.SDK_INT < Build.VERSION_CODES.S || manager.canScheduleExactAlarms()
         try {
             when {
-                Build.VERSION.SDK_INT >= Build.VERSION_CODES.M ->
+                Build.VERSION.SDK_INT >= Build.VERSION_CODES.M && exact ->
                     manager.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, next, pi)
+                Build.VERSION.SDK_INT >= Build.VERSION_CODES.M ->
+                    manager.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, next, pi)
                 else ->
                     manager.setExact(AlarmManager.RTC_WAKEUP, next, pi)
             }

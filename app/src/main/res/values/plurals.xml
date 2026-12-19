@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Counted labels. Each language carries the plural forms it actually uses:
+         Arabic has six, Russian four, Turkish and Urdu two, Indonesian one. -->
+    <plurals name="hadith_count">
+        <item quantity="zero">%1$d حديث</item>
+        <item quantity="one">%1$d حديث</item>
+        <item quantity="two">%1$d حديث</item>
+        <item quantity="few">%1$d أحاديث</item>
+        <item quantity="many">%1$d حديثًا</item>
+        <item quantity="other">%1$d حديث</item>
+    </plurals>
+    <plurals name="adhkar_count">
+        <item quantity="zero">%1$d ذكر</item>
+        <item quantity="one">%1$d ذكر</item>
+        <item quantity="two">%1$d ذكر</item>
+        <item quantity="few">%1$d أذكار</item>
+        <item quantity="many">%1$d ذكرًا</item>
+        <item quantity="other">%1$d ذكر</item>
+    </plurals>
+    <plurals name="offset_minutes">
+        <item quantity="zero">%1$d دقيقة</item>
+        <item quantity="one">%1$d دقيقة</item>
+        <item quantity="two">%1$d دقيقة</item>
+        <item quantity="few">%1$d دقائق</item>
+        <item quantity="many">%1$d دقيقة</item>
+        <item quantity="other">%1$d دقيقة</item>
+    </plurals>
+    <plurals name="pre_alert_minutes">
+        <item quantity="zero">%1$d دقيقة</item>
+        <item quantity="one">%1$d دقيقة</item>
+        <item quantity="two">%1$d دقيقة</item>
+        <item quantity="few">%1$d دقائق</item>
+        <item quantity="many">%1$d دقيقة</item>
+        <item quantity="other">%1$d دقيقة</item>
+    </plurals>
+    <plurals name="khatma_days_value">
+        <item quantity="zero">%1$s يوم</item>
+        <item quantity="one">%1$s يوم</item>
+        <item quantity="two">%1$s يوم</item>
+        <item quantity="few">%1$s أيام</item>
+        <item quantity="many">%1$s يومًا</item>
+        <item quantity="other">%1$s يوم</item>
+    </plurals>
+    <plurals name="iqama_minutes">
+        <item quantity="zero">%1$d دقيقة</item>
+        <item quantity="one">%1$d دقيقة</item>
+        <item quantity="two">%1$d دقيقة</item>
+        <item quantity="few">%1$d دقائق</item>
+        <item quantity="many">%1$d دقيقة</item>
+        <item quantity="other">%1$d دقيقة</item>
+    </plurals>
+</resources>

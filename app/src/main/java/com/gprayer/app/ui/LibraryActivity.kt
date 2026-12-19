@@ -261,7 +261,10 @@ class LibraryActivity : BaseActivity() {
                 }
                 for (key in listOf("bukhari", "muslim") + sunanKeys) {
                     val collection = HadithRepository.collection(this, key) ?: continue
-                    row(collection.name, getString(R.string.hadith_count, collection.count)) {
+                    row(
+                        collection.name,
+                        resources.getQuantityString(R.plurals.hadith_count, collection.count, collection.count)
+                    ) {
                         openCollection = key
                         mode = Mode.CHAPTERS
                         build()
@@ -276,12 +279,13 @@ class LibraryActivity : BaseActivity() {
                 val key = openCollection
                 val collection = key?.let { HadithRepository.collection(this, it) }
                 if (collection == null) { mode = Mode.BOOKS; build(); return }
-                header(collection.name, getString(R.string.hadith_count, collection.count))
+                header(collection.name, resources.getQuantityString(R.plurals.hadith_count, collection.count, collection.count))
                 back()
                 val marks = com.gprayer.app.core.HadithMarks.all(this).size
                 if (marks > 0) row(getString(R.string.marks_title), com.gprayer.app.core.Digits.of(marks)) { showMarks() }
                 for (chapter in collection.chapters) {
-                    row(chapter.title, getString(R.string.hadith_count, chapter.last - chapter.first + 1)) {
+                    val count = chapter.last - chapter.first + 1
+                    row(chapter.title, resources.getQuantityString(R.plurals.hadith_count, count, count)) {
                         openChapter(collection, chapter.id, chapter.title)
                     }
                 }
@@ -292,13 +296,13 @@ class LibraryActivity : BaseActivity() {
                 back()
                 val morning = AdhkarRepository.chapter(this, AdhkarRepository.MORNING_EVENING)
                 if (morning != null) {
-                    row(morning.title, getString(R.string.adhkar_count, morning.items.size)) {
+                    row(morning.title, resources.getQuantityString(R.plurals.adhkar_count, morning.items.size, morning.items.size)) {
                         openAdhkar(morning.id, morning.title)
                     }
                 }
                 for (chapter in AdhkarRepository.chapters(this)) {
                     if (morning != null && chapter.id == morning.id) continue
-                    row(chapter.title, getString(R.string.adhkar_count, chapter.items.size)) {
+                    row(chapter.title, resources.getQuantityString(R.plurals.adhkar_count, chapter.items.size, chapter.items.size)) {
                         openAdhkar(chapter.id, chapter.title)
                     }
                 }

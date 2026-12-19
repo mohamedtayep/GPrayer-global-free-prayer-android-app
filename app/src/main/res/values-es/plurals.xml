@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Counted labels. Each language carries the plural forms it actually uses:
+         Arabic has six, Russian four, Turkish and Urdu two, Indonesian one. -->
+    <plurals name="hadith_count">
+        <item quantity="one">%1$d hadiz</item>
+        <item quantity="other">%1$d hadices</item>
+    </plurals>
+    <plurals name="adhkar_count">
+        <item quantity="one">%1$d dhikr</item>
+        <item quantity="other">%1$d dhikrs</item>
+    </plurals>
+    <plurals name="offset_minutes">
+        <item quantity="one">%1$d minuto</item>
+        <item quantity="other">%1$d minutos</item>
+    </plurals>
+    <plurals name="pre_alert_minutes">
+        <item quantity="one">%1$d minuto</item>
+        <item quantity="other">%1$d minutos</item>
+    </plurals>
+    <plurals name="khatma_days_value">
+        <item quantity="one">%1$s día</item>
+        <item quantity="other">%1$s días</item>
+    </plurals>
+    <plurals name="iqama_minutes">
+        <item quantity="one">%1$d minuto</item>
+        <item quantity="other">%1$d minutos</item>
+    </plurals>
+</resources>

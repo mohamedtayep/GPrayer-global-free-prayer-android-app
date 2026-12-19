@@ -167,7 +167,6 @@
     <string name="lib_tab_sunnah">Sunah</string>
     <string name="lib_hint_collection">Pilih kitab untuk melihat babnya</string>
     <string name="lib_hint_chapter">Pilih bab untuk melihat hadisnya</string>
-    <string name="hadith_count">%1$d hadis</string>
     <string name="hadith_number">Hadis %1$d</string>
     <string name="hadith_source">Sumber: %1$s</string>
     <string name="adhkar_repeat">Baca %1$d kali</string>
@@ -189,7 +188,6 @@
     <string name="widget_desc_geometric">Tata letak geometris bersih untuk widget lebar.</string>
     <string name="widget_desc_minimal">Hanya salat berikutnya, waktu, dan hitungan mundur, dalam ukuran kecil.</string>
     <string name="widget_desc_bar">Satu baris dengan kelima salat.</string>
-    <string name="adhkar_count">%1$d zikir</string>
     <string name="close">Tutup</string>
     <string name="loading">Memuat…</string>
     <string name="sec_prayer">Salat</string>
@@ -200,9 +198,8 @@
     <string name="mode_vibrate">Getar</string>
     <string name="mode_silent">Senyap</string>
     <string name="offset_none">Tanpa penyesuaian</string>
-    <string name="offset_minutes">%1$d mnt</string>
     <string name="offset_summary">%1$d salat disesuaikan</string>
-    <string name="pre_alert_title">Salat sudah dekat</string>
+    <string name="pre_alert_title">Salat %1$s sebentar lagi</string>
     <string name="pre_alert_text">%1$s — azan pukul %2$s</string>
     <string name="qibla_accuracy">Akurasi kompas: %1$s</string>
     <string name="accuracy_high">tinggi</string>
@@ -212,7 +209,6 @@
     <string name="qibla_calibrate">Gerakkan ponsel membentuk angka 8 beberapa kali untuk mengalibrasi kompas.</string>
     <string name="pre_alert_row">Pengingat sebelum azan</string>
     <string name="pre_alert_off">Nonaktif</string>
-    <string name="pre_alert_minutes">%1$d menit</string>
     <string name="places_title">Lokasi tersimpan</string>
     <string name="place_add">Simpan lokasi ini</string>
     <string name="place_name_hint">Nama tempat (rumah, kantor…)</string>
@@ -730,7 +726,6 @@
     <string name="lib_row_duas_sub">Doa dari Al-Qur\'an dan sunah</string>
     <string name="lib_row_sunnah_books">Sunah dan salat</string>
     <string name="lib_row_sunnah_books_sub">Sunah, nawafil, dan salat khusus</string>
-    <string name="iqama_minutes">%1$d menit</string>
     <string name="reader_action_listen">Dengar</string>
     <string name="home_title">Waktu salat</string>
     <string name="home_meta_line">%1$s · %2$s · %3$s</string>
@@ -918,7 +913,6 @@
     <string name="rec_apply">Selesai</string>
     <string name="khatma_mode_days">Durasi</string>
     <string name="khatma_mode_date">Tanggal selesai</string>
-    <string name="khatma_days_value">%1$s hari</string>
     <string name="khatma_end_date">Selesai %1$s</string>
     <string name="khatma_remaining">%1$s hari lagi</string>
     <string name="khatma_daily_now">Porsi hari ini sekarang: %1$s ayat</string>
@@ -1041,4 +1035,57 @@
     <string name="book_missing">Buku tidak tersedia</string>
     <string name="lib_group_books">Buku</string>
     <string name="lib_book_tibb">Kedokteran nabawi</string>
+
+    <string name="imsakiyya_col_day">Hari</string>
+    <string name="imsakiyya_col_fast">Puasa</string>
+    <string name="imsakiyya_col_greg">Masehi</string>
+    <string name="imsakiyya_col_ramadan">Ramadan</string>
+    <string name="imsakiyya_day">Hari</string>
+    <string name="imsakiyya_fajr">Imsak</string>
+    <string name="imsakiyya_fast_value">%1$s j %2$s mnt</string>
+    <string name="imsakiyya_hint">Setiap hari Ramadan dengan imsak dan iftar, dihitung di ponsel.</string>
+    <string name="imsakiyya_maghrib">Iftar</string>
+    <string name="imsakiyya_none">Data Ramadan tidak tersedia.</string>
+    <string name="imsakiyya_title">Imsakiyah Ramadan</string>
+    <string name="lib_row_imsakiyya">Imsakiyah Ramadan</string>
+    <string name="lib_row_ruqya">Ruqyah</string>
+    <string name="lic_surah_names">Nama surah (transliterasi Inggris)</string>
+    <string name="pick_city_save">Simpan kota</string>
+    <string name="reader_index">Daftar isi</string>
+    <string name="ruqya_hint">Ayat dan doa berurutan, masing-masing dengan sumbernya.</string>
+    <string name="ruqya_note_title">Cara melakukannya</string>
+    <string name="ruqya_title">Ruqyah</string>
+    <string name="sheet_setting_auto_read">Pembacaan otomatis</string>
+    <string name="tasbih_chapters">Zikir</string>
+    <string name="tasbih_random">Zikir acak</string>
+    <string name="tasbih_session_done">Zikir sudah selesai</string>
+    <string name="tasbih_session_position">Zikir %1$s dari %2$s</string>
+    <string name="tasbih_session_repeat">Ulangi: %1$s</string>
+
+    <string name="widget_name_ornament">GPrayer — berhias</string>
+    <string name="widget_name_bar">GPrayer — bilah</string>
+    <string name="widget_name_tall">GPrayer — tinggi</string>
+    <string name="widget_name_wide">GPrayer — lebar</string>
+
+    <string name="compass_n">U</string>
+    <string name="compass_e">T</string>
+    <string name="compass_s">S</string>
+    <string name="compass_w">B</string>
+
+    <!-- The same months in the form a date needs: Russian writes "5 января",
+         not "5 январь". -->
+    <string-array name="gregorian_months_date">
+        <item>Januari</item>
+        <item>Februari</item>
+        <item>Maret</item>
+        <item>April</item>
+        <item>Mei</item>
+        <item>Juni</item>
+        <item>Juli</item>
+        <item>Agustus</item>
+        <item>September</item>
+        <item>Oktober</item>
+        <item>November</item>
+        <item>Desember</item>
+    </string-array>
 </resources>

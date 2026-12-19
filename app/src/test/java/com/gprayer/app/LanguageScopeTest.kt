@@ -14,8 +14,8 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 
 /**
- * b40 ships Arabic and English only. A phone or a stored setting left over from the eight-language
- * build must land on Arabic, not on an interface whose strings are half translated.
+ * The app ships eight interfaces. A stored setting that names none of them must land on Arabic,
+ * and a surah name follows the script of the interface, never the Arabic file.
  */
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [33], qualifiers = "ar-rEG-w411dp-h891dp-xxhdpi")
@@ -24,14 +24,14 @@ class LanguageScopeTest {
     private fun context() = ApplicationProvider.getApplicationContext<android.content.Context>()
 
     @Test
-    fun onlyArabicAndEnglishAreOffered() {
-        assertEquals(listOf("ar", "en"), LocaleHelper.SUPPORTED)
+    fun everyShippedLanguageIsOffered() {
+        assertEquals(listOf("ar", "en", "fr", "es", "tr", "ru", "in", "ur"), LocaleHelper.SUPPORTED)
     }
 
     @Test
     fun aStoredLanguageOutsideTheScopeFallsBackToArabic() {
         Prefs.init(context())
-        for (leftover in listOf("fr", "tr", "id", "ur", "es", "ru", "zz", "")) {
+        for (leftover in listOf("de", "it", "pt", "zz", "", "id-ID")) {
             Prefs.language = leftover
             assertEquals("stored '$leftover' must fall back to Arabic", "ar", LocaleHelper.tag())
         }
@@ -40,13 +40,29 @@ class LanguageScopeTest {
     }
 
     @Test
+    fun surahNamesFollowTheScriptOfTheInterface() {
+        Prefs.init(context())
+        for (tag in listOf("en", "fr", "es", "tr", "ru", "in")) {
+            Prefs.language = tag
+            assertEquals("$tag must read the Latin name", "Al-Baqara", QuranMeta.name(2))
+            assertEquals("$tag must read the Latin name", "An-Naas", QuranMeta.name(114))
+        }
+        // Urdu is written in the Arabic script, so it reads the Arabic name too.
+        for (tag in listOf("ar", "ur")) {
+            Prefs.language = tag
+            assertEquals("$tag must read the Arabic name", "البقرة", QuranMeta.name(2))
+            assertEquals("$tag must read the Arabic name", "الناس", QuranMeta.name(114))
+        }
+    }
+
+    @Test
     fun surahNamesFollowTheInterfaceLanguage() {
         Prefs.init(context())
         Prefs.language = "en"
-        assertEquals("Al-Baqara", QuranMeta.name(2, english = true))
-        assertEquals("An-Naas", QuranMeta.name(114, english = true))
+        assertEquals("Al-Baqara", QuranMeta.name(2, latin = true))
+        assertEquals("An-Naas", QuranMeta.name(114, latin = true))
         Prefs.language = "ar"
-        assertEquals("البقرة", QuranMeta.name(2, english = false))
+        assertEquals("البقرة", QuranMeta.name(2, latin = false))
     }
 
     @Test

@@ -69,11 +69,15 @@ class KhatmaActivity : BaseActivity() {
         })
         container.addView(modes)
 
-        container.addView(row(getString(R.string.khatma_mode_days), getString(R.string.khatma_days_value, HifzDigits.of(plan.days))) { pickDays() })
+        container.addView(row(
+            getString(R.string.khatma_mode_days),
+            resources.getQuantityString(R.plurals.khatma_days_value, plan.days, HifzDigits.of(plan.days))
+        ) { pickDays() })
         container.addView(row(getString(R.string.khatma_mode_date), getString(R.string.khatma_end_date, dateText(LocalDate.ofEpochDay(plan.end)))) { pickEndDate() })
+        val daysLeft = KhatmaScheduler.daysLeft(this, today)
         container.addView(row(
             getString(R.string.khatma_remaining_label),
-            getString(R.string.khatma_days_value, HifzDigits.of(KhatmaScheduler.daysLeft(this, today)))
+            resources.getQuantityString(R.plurals.khatma_days_value, daysLeft, HifzDigits.of(daysLeft))
         ) {})
         container.addView(row(
             getString(R.string.khatma_daily_label),
@@ -175,7 +179,9 @@ class KhatmaActivity : BaseActivity() {
 
     private fun pickDays() {
         val options = intArrayOf(7, 15, 30, 60, 90, 180, 365)
-        val labels = options.map { getString(R.string.khatma_days_value, HifzDigits.of(it)) }.toTypedArray()
+        val labels = options.map {
+            resources.getQuantityString(R.plurals.khatma_days_value, it, HifzDigits.of(it))
+        }.toTypedArray()
         androidx.appcompat.app.AlertDialog.Builder(this)
             .setTitle(R.string.khatma_mode_days)
             .setItems(labels) { _, which ->

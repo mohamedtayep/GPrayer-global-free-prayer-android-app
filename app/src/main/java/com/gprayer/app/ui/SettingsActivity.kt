@@ -162,7 +162,10 @@ class SettingsActivity : BaseActivity() {
         // screen and it read like a fault in his phone. The check itself still runs from the
         // first-run tour (OnboardingActivity), which is where it belongs.
         // SPEC: the iqama times live here, not on a library card.
-        valueRow(R.string.iqama_title, getString(R.string.iqama_minutes, Prefs.iqamaMinutes)) {
+        valueRow(
+            R.string.iqama_title,
+            resources.getQuantityString(R.plurals.iqama_minutes, Prefs.iqamaMinutes, Prefs.iqamaMinutes)
+        ) {
             startActivity(Intent(this, IqamaActivity::class.java))
         }
         // SPEC: adhan, vibrate or silent, prayer by prayer. The chooser existed but nothing
@@ -267,12 +270,14 @@ class SettingsActivity : BaseActivity() {
         valueRow(R.string.language_title, languageLabel()) {
             // SPEC: the interface speaks the eight languages the app ships, and the list says
             // each one in its own script, never in the language of the screen it is listed on.
-            choose(getString(R.string.language_title), listOf(
-                "ar" to "العربية",
-                "en" to "English"
-            ), Prefs.language) { lang ->
+            choose(getString(R.string.language_title), com.gprayer.app.core.LocaleHelper.DISPLAY,
+                Prefs.language) { lang ->
                 Prefs.language = lang
                 com.gprayer.app.core.TranslationRepository.followLanguage(this)
+                // The widget is drawn once and then sits on the launcher: nothing else would
+                // redraw it in the new language before the next prayer.
+                com.gprayer.app.widget.Widgets.refreshAll(this)
+                com.gprayer.app.widget.WidgetScheduler.ensureTick(this)
                 recreate()
             }
         }
@@ -375,7 +380,8 @@ class SettingsActivity : BaseActivity() {
     }
 
     private fun preAlertLabelFor(minutes: Int): String =
-        if (minutes <= 0) getString(R.string.pre_alert_off) else getString(R.string.pre_alert_minutes, minutes)
+        if (minutes <= 0) getString(R.string.pre_alert_off)
+        else resources.getQuantityString(R.plurals.pre_alert_minutes, minutes, minutes)
 
 
     private fun fontScaleLabel(): String = when {
@@ -513,11 +519,13 @@ class SettingsActivity : BaseActivity() {
 
     private fun preAlertLabel(): String {
         val minutes = Prefs.preAlertMinutes
-        return if (minutes == 0) getString(R.string.pre_alert_off) else getString(R.string.pre_alert_minutes, minutes)
+        return if (minutes == 0) getString(R.string.pre_alert_off)
+        else resources.getQuantityString(R.plurals.pre_alert_minutes, minutes, minutes)
     }
 
     private fun preAlertOption(minutes: Int): String =
-        if (minutes == 0) getString(R.string.pre_alert_off) else getString(R.string.pre_alert_minutes, minutes)
+        if (minutes == 0) getString(R.string.pre_alert_off)
+        else resources.getQuantityString(R.plurals.pre_alert_minutes, minutes, minutes)
 
     private fun offsetSummary(): String {
         val changed = Prayer.all.count { Prefs.minuteOffset(it) != 0 }
@@ -547,7 +555,8 @@ class SettingsActivity : BaseActivity() {
         fun refreshLabels() {
             for ((prayer, view) in labels) {
                 val offset = Prefs.minuteOffset(prayer)
-                view.text = if (offset == 0) getString(R.string.offset_none) else getString(R.string.offset_minutes, offset)
+                view.text = if (offset == 0) getString(R.string.offset_none)
+                else resources.getQuantityString(R.plurals.offset_minutes, offset, offset)
                 view.setTextColor(if (offset == 0) palette.muted else palette.gold)
             }
         }
@@ -1311,7 +1320,9 @@ class SettingsActivity : BaseActivity() {
     }
 
     private fun languageLabel(): String =
-        if (Prefs.language == "en") getString(R.string.language_english) else getString(R.string.language_arabic)
+        com.gprayer.app.core.LocaleHelper.DISPLAY
+            .firstOrNull { it.first == com.gprayer.app.core.LocaleHelper.tag() }?.second
+            ?: getString(R.string.language_arabic)
 
     /** The public label the user sees: V001, from the build's version code. */
     private fun publicVersion(): String = try {

@@ -167,7 +167,6 @@
     <string name="lib_tab_sunnah">Сунна</string>
     <string name="lib_hint_collection">Выберите книгу, чтобы увидеть её главы</string>
     <string name="lib_hint_chapter">Выберите главу, чтобы увидеть хадисы</string>
-    <string name="hadith_count">%1$d хадисов</string>
     <string name="hadith_number">Хадис %1$d</string>
     <string name="hadith_source">Источник: %1$s</string>
     <string name="adhkar_repeat">Повторить %1$d раз</string>
@@ -189,7 +188,6 @@
     <string name="widget_desc_geometric">Чистая геометрическая раскладка для широкого виджета.</string>
     <string name="widget_desc_minimal">Только следующий намаз, время и отсчёт — в малом размере.</string>
     <string name="widget_desc_bar">Одна строка со всеми пятью намазами.</string>
-    <string name="adhkar_count">%1$d поминаний</string>
     <string name="close">Закрыть</string>
     <string name="loading">Загрузка…</string>
     <string name="sec_prayer">Намаз</string>
@@ -200,9 +198,8 @@
     <string name="mode_vibrate">Вибрация</string>
     <string name="mode_silent">Без звука</string>
     <string name="offset_none">Без поправки</string>
-    <string name="offset_minutes">%1$d мин</string>
     <string name="offset_summary">Изменено намазов: %1$d</string>
-    <string name="pre_alert_title">Приближается намаз</string>
+    <string name="pre_alert_title">Скоро намаз %1$s</string>
     <string name="pre_alert_text">%1$s — азан в %2$s</string>
     <string name="qibla_accuracy">Точность компаса: %1$s</string>
     <string name="accuracy_high">высокая</string>
@@ -212,7 +209,6 @@
     <string name="qibla_calibrate">Несколько раз проведите телефоном по восьмёрке, чтобы откалибровать компас.</string>
     <string name="pre_alert_row">Напоминание перед азаном</string>
     <string name="pre_alert_off">Выключено</string>
-    <string name="pre_alert_minutes">%1$d минут</string>
     <string name="places_title">Сохранённые места</string>
     <string name="place_add">Сохранить это место</string>
     <string name="place_name_hint">Название места (дом, работа…)</string>
@@ -730,7 +726,6 @@
     <string name="lib_row_duas_sub">Дуа из Корана и Сунны</string>
     <string name="lib_row_sunnah_books">Сунны и намазы</string>
     <string name="lib_row_sunnah_books_sub">Сунны, нафиль и особые намазы</string>
-    <string name="iqama_minutes">%1$d мин</string>
     <string name="reader_action_listen">Слушать</string>
     <string name="home_title">Времена намаза</string>
     <string name="home_meta_line">%1$s · %2$s · %3$s</string>
@@ -918,7 +913,6 @@
     <string name="rec_apply">Готово</string>
     <string name="khatma_mode_days">Длительность</string>
     <string name="khatma_mode_date">Дата окончания</string>
-    <string name="khatma_days_value">Дней: %1$s</string>
     <string name="khatma_end_date">Завершится %1$s</string>
     <string name="khatma_remaining">Осталось дней: %1$s</string>
     <string name="khatma_daily_now">Порция на сегодня: аятов %1$s</string>
@@ -1041,4 +1035,57 @@
     <string name="book_missing">Книга недоступна</string>
     <string name="lib_group_books">Книги</string>
     <string name="lib_book_tibb">Пророческая медицина</string>
+
+    <string name="imsakiyya_col_day">День</string>
+    <string name="imsakiyya_col_fast">Пост</string>
+    <string name="imsakiyya_col_greg">Григорианский</string>
+    <string name="imsakiyya_col_ramadan">Рамадан</string>
+    <string name="imsakiyya_day">День</string>
+    <string name="imsakiyya_fajr">Имсак</string>
+    <string name="imsakiyya_fast_value">%1$s ч %2$s мин</string>
+    <string name="imsakiyya_hint">Каждый день Рамадана: имсак и ифтар рассчитаны на самом телефоне.</string>
+    <string name="imsakiyya_maghrib">Ифтар</string>
+    <string name="imsakiyya_none">Данных о Рамадане нет.</string>
+    <string name="imsakiyya_title">Имсакия Рамадана</string>
+    <string name="lib_row_imsakiyya">Имсакия Рамадана</string>
+    <string name="lib_row_ruqya">Рукья</string>
+    <string name="lic_surah_names">Названия сур (английская транслитерация)</string>
+    <string name="pick_city_save">Сохранить город</string>
+    <string name="reader_index">Оглавление</string>
+    <string name="ruqya_hint">Аяты и мольбы по порядку, каждый со своим источником.</string>
+    <string name="ruqya_note_title">Как совершать</string>
+    <string name="ruqya_title">Рукья</string>
+    <string name="sheet_setting_auto_read">Автоматическое чтение</string>
+    <string name="tasbih_chapters">Поминания</string>
+    <string name="tasbih_random">Случайное поминание</string>
+    <string name="tasbih_session_done">Поминания завершены</string>
+    <string name="tasbih_session_position">Поминание %1$s из %2$s</string>
+    <string name="tasbih_session_repeat">Повторы: %1$s</string>
+
+    <string name="widget_name_ornament">GPrayer — с орнаментом</string>
+    <string name="widget_name_bar">GPrayer — полоса</string>
+    <string name="widget_name_tall">GPrayer — вертикальный</string>
+    <string name="widget_name_wide">GPrayer — широкий</string>
+
+    <string name="compass_n">С</string>
+    <string name="compass_e">В</string>
+    <string name="compass_s">Ю</string>
+    <string name="compass_w">З</string>
+
+    <!-- The same months in the form a date needs: Russian writes "5 января",
+         not "5 январь". -->
+    <string-array name="gregorian_months_date">
+        <item>января</item>
+        <item>февраля</item>
+        <item>марта</item>
+        <item>апреля</item>
+        <item>мая</item>
+        <item>июня</item>
+        <item>июля</item>
+        <item>августа</item>
+        <item>сентября</item>
+        <item>октября</item>
+        <item>ноября</item>
+        <item>декабря</item>
+    </string-array>
 </resources>

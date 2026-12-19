@@ -217,7 +217,6 @@
     <string name="lib_tab_sunnah">النوافل</string>
     <string name="lib_hint_collection">اختر كتابًا لعرض أبوابه</string>
     <string name="lib_hint_chapter">اختر بابًا لعرض أحاديثه</string>
-    <string name="hadith_count">%1$d حديث</string>
     <string name="hadith_number">حديث %1$d</string>
     <string name="hadith_source">المصدر: %1$s</string>
     <string name="adhkar_repeat">تُقال %1$d مرات</string>
@@ -247,7 +246,6 @@
     <string name="widget_desc_geometric">تصميم هندسي بسيط، مناسب للعرض العريض.</string>
     <string name="widget_desc_minimal">الصلاة الجاية والوقت والعداد بس، بحجم صغير.</string>
     <string name="widget_desc_bar">سطر واحد فيه الخمس صلوات.</string>
-    <string name="adhkar_count">%1$d ذكر</string>
     <string name="close">إغلاق</string>
     <string name="loading">جارٍ التحميل…</string>
     <string name="sec_prayer">الصلاة والمواقيت</string>
@@ -259,7 +257,6 @@
     <string name="mode_vibrate">اهتزاز</string>
     <string name="mode_silent">صامت</string>
     <string name="offset_none">بدون تعديل</string>
-    <string name="offset_minutes">%1$d دقيقة</string>
     <string name="offset_summary">%1$d صلوات معدّلة</string>
     <string name="pre_alert_title">اقتربت صلاة %1$s</string>
     <string name="pre_alert_text">الأذان %1$s — بعد %2$s دقيقة</string>
@@ -271,7 +268,6 @@
     <string name="qibla_calibrate">حرّك الجهاز على شكل ٨ كام مرة لمعايرة البوصلة.</string>
     <string name="pre_alert_row">تنبيه قبل الأذان</string>
     <string name="pre_alert_off">مقفول</string>
-    <string name="pre_alert_minutes">%1$d دقايق</string>
     <string name="places_title">الأماكن المحفوظة</string>
     <string name="place_add">حفظ الموقع الحالي</string>
     <string name="place_name_hint">اسم المكان (بيت، شغل…)</string>
@@ -562,7 +558,6 @@
     <string name="index_screen_hijri_sub">أم القرى ↔ ميلادي</string>
     <string name="iqama_title">مؤقت الإقامة</string>
     <string name="iqama_hint">اختار المدة بين الأذان والإقامة، وهنبعتلك تنبيه لما تخلص.</string>
-    <string name="iqama_minutes">%1$d دقيقة</string>
     <string name="iqama_start">ابدأ</string>
     <string name="iqama_stop">إلغاء</string>
     <string name="iqama_ready">الإقامة الآن</string>
@@ -985,4 +980,31 @@
     <string name="imsakiyya_col_greg">ميلادي</string>
     <string name="imsakiyya_fast_value">%1$s س %2$s د</string>
     <string name="imsakiyya_col_fast">مدة الصيام</string>
+
+    <string name="widget_name_ornament">العائد — مزخرف</string>
+    <string name="widget_name_bar">العائد — شريط</string>
+    <string name="widget_name_tall">العائد — طويل</string>
+    <string name="widget_name_wide">العائد — عريض</string>
+
+    <string name="compass_n">ش</string>
+    <string name="compass_e">ق</string>
+    <string name="compass_s">ج</string>
+    <string name="compass_w">غ</string>
+
+    <!-- The same months in the form a date needs: Russian writes "5 января",
+         not "5 январь". -->
+    <string-array name="gregorian_months_date">
+        <item>يناير</item>
+        <item>فبراير</item>
+        <item>مارس</item>
+        <item>أبريل</item>
+        <item>مايو</item>
+        <item>يونيو</item>
+        <item>يوليو</item>
+        <item>أغسطس</item>
+        <item>سبتمبر</item>
+        <item>أكتوبر</item>
+        <item>نوفمبر</item>
+        <item>ديسمبر</item>
+    </string-array>
 </resources>

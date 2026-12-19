@@ -68,7 +68,6 @@
 
     <string name="khatma_mode_days">Duration</string>
     <string name="khatma_mode_date">End date</string>
-    <string name="khatma_days_value">%1$s days</string>
     <string name="khatma_end_date">Ends on %1$s</string>
     <string name="khatma_remaining">%1$s days left</string>
     <string name="khatma_daily_now">Daily portion now: %1$s ayahs</string>

@@ -194,7 +194,10 @@ class IqamaActivity : BaseActivity() {
         }
         val minutes = (left / 60_000).toInt()
         val seconds = ((left / 1000) % 60).toInt()
-        countdown.text = Digits.of(minutes) + ":" + String.format("%02d", seconds)
+        // Both halves from the same switch: a Latin "05" next to an Arabic-Indic minute read
+        // as two different clocks on one line.
+        countdown.text = Digits.of(minutes) + ":" +
+            Digits.of(String.format(java.util.Locale.US, "%02d", seconds))
     }
 
     override fun onResume() {

@@ -19,7 +19,15 @@ object Fonts {
     private var scriptRegular: Typeface? = null
     private var scriptBold: Typeface? = null
 
+    /**
+     * Urdu writes letters Tajawal and Amiri do not carry (ٹ ڈ ڑ ں ے ھ). The device's own face
+     * draws them, so the whole interface switches rather than mixing two fonts on one line.
+     * Not cached: the reader can change language without restarting the app.
+     */
+    private fun urduScript(): Boolean = LocaleHelper.tag() == "ur"
+
     fun regular(context: Context): Typeface {
+        if (urduScript()) return Typeface.create("sans-serif", Typeface.NORMAL)
         if (Prefs.theme.amiriBody) return displayLight(context)
         regular?.let { return it }
         val tf = ResourcesCompat.getFont(context, R.font.tajawal_regular) ?: Typeface.DEFAULT
@@ -28,6 +36,7 @@ object Fonts {
     }
 
     fun bold(context: Context): Typeface {
+        if (urduScript()) return Typeface.create("sans-serif", Typeface.BOLD)
         if (Prefs.theme.amiriBody) return display(context)
         bold?.let { return it }
         val tf = ResourcesCompat.getFont(context, R.font.tajawal_bold) ?: Typeface.DEFAULT_BOLD
@@ -36,6 +45,7 @@ object Fonts {
     }
 
     fun display(context: Context): Typeface {
+        if (urduScript()) return Typeface.create("sans-serif-medium", Typeface.NORMAL)
         displayBold?.let { return it }
         val tf = ResourcesCompat.getFont(context, R.font.amiri_bold) ?: Typeface.DEFAULT_BOLD
         displayBold = tf

@@ -156,13 +156,19 @@ class QuranIndexActivity : BaseActivity() {
         return container
     }
 
-    /** The surahs that match what was typed: by name, or by their number. */
+    /**
+     * The surahs that match what was typed: by name, or by their number. Outside Arabic the row
+     * shows the Latin name, so the search matches that in any case — and still matches the
+     * Arabic name, which is how most readers know the surah whatever the screen says.
+     */
     private fun matches(): List<Int> {
         val q = query
         if (q.isBlank()) return emptyList()
         val digits = com.gprayer.app.core.Digits.of(q).filter { it.isDigit() }
         return (1..QuranMeta.SURAH_COUNT).filter { surah ->
-            QuranMeta.name(surah).contains(q) || (digits.isNotEmpty() && digits.toIntOrNull() == surah)
+            QuranMeta.name(surah).contains(q, ignoreCase = true) ||
+                QuranMeta.names[surah - 1].contains(q) ||
+                (digits.isNotEmpty() && digits.toIntOrNull() == surah)
         }
     }
 

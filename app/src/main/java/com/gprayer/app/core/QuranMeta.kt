@@ -126,9 +126,19 @@ object QuranMeta {
         1, 142, 253, 93, 24, 148, 82, 111, 88, 41, 93, 6, 53, 1, 1, 75, 1, 1, 21, 56, 46, 31, 28, 32, 47, 1, 31, 1, 1, 1,
     )
 
-    /** The surah's name in the interface's own language: Arabic, or Tanzil's transliteration. */
-    fun name(surah: Int, english: Boolean = com.gprayer.app.core.LocaleHelper.tag() == "en"): String {
+    /** The interfaces that read the surah names in the Arabic script. */
+    private val ARABIC_SCRIPT = setOf("ar", "ur")
+
+    /**
+     * The surah's name in the script the interface reads. Arabic and Urdu are both written in
+     * the Arabic script, so both read the Arabic name; every other language gets Tanzil's
+     * transliteration. This used to switch on English alone, so French, Turkish, Russian and
+     * Indonesian indexes listed «البقرة» — a word their reader cannot read.
+     *
+     * `latin` is for the callers that pin one of the two scripts on purpose.
+     */
+    fun name(surah: Int, latin: Boolean = com.gprayer.app.core.LocaleHelper.tag() !in ARABIC_SCRIPT): String {
         val i = (surah - 1).coerceIn(0, SURAH_COUNT - 1)
-        return if (english) com.gprayer.app.core.QuranMetaLatin.names[i] else names[i]
+        return if (latin) com.gprayer.app.core.QuranMetaLatin.names[i] else names[i]
     }
 }

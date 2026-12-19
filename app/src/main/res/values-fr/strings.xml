@@ -167,7 +167,6 @@
     <string name="lib_tab_sunnah">Sunna</string>
     <string name="lib_hint_collection">Choisissez un livre pour voir ses chapitres</string>
     <string name="lib_hint_chapter">Choisissez un chapitre pour voir ses hadiths</string>
-    <string name="hadith_count">%1$d hadiths</string>
     <string name="hadith_number">Hadith %1$d</string>
     <string name="hadith_source">Source : %1$s</string>
     <string name="adhkar_repeat">À dire %1$d fois</string>
@@ -189,7 +188,6 @@
     <string name="widget_desc_geometric">Une mise en page géométrique sobre pour un widget large.</string>
     <string name="widget_desc_minimal">Prochaine prière, heure et compte à rebours seulement, en petit format.</string>
     <string name="widget_desc_bar">Une ligne avec les cinq prières.</string>
-    <string name="adhkar_count">%1$d invocations</string>
     <string name="close">Fermer</string>
     <string name="loading">Chargement…</string>
     <string name="sec_prayer">Prière</string>
@@ -200,9 +198,8 @@
     <string name="mode_vibrate">Vibreur</string>
     <string name="mode_silent">Silencieux</string>
     <string name="offset_none">Aucun ajustement</string>
-    <string name="offset_minutes">%1$d min</string>
     <string name="offset_summary">%1$d prières ajustées</string>
-    <string name="pre_alert_title">La prière approche</string>
+    <string name="pre_alert_title">La prière de %1$s approche</string>
     <string name="pre_alert_text">%1$s — adhan à %2$s</string>
     <string name="qibla_accuracy">Précision de la boussole : %1$s</string>
     <string name="accuracy_high">élevée</string>
@@ -212,7 +209,6 @@
     <string name="qibla_calibrate">Faites plusieurs fois un mouvement en 8 avec le téléphone pour calibrer la boussole.</string>
     <string name="pre_alert_row">Rappel avant l’adhan</string>
     <string name="pre_alert_off">Désactivé</string>
-    <string name="pre_alert_minutes">%1$d minutes</string>
     <string name="places_title">Lieux enregistrés</string>
     <string name="place_add">Enregistrer cette position</string>
     <string name="place_name_hint">Nom du lieu (maison, travail…)</string>
@@ -730,7 +726,6 @@
     <string name="lib_row_duas_sub">Invocations du Livre et de la Sunna</string>
     <string name="lib_row_sunnah_books">Sunan et prières</string>
     <string name="lib_row_sunnah_books_sub">Sunan, nawafil et prières particulières</string>
-    <string name="iqama_minutes">%1$d minutes</string>
     <string name="reader_action_listen">Écouter</string>
     <string name="home_title">Horaires de prière</string>
     <string name="home_meta_line">%1$s · %2$s · %3$s</string>
@@ -918,7 +913,6 @@
     <string name="rec_apply">Terminé</string>
     <string name="khatma_mode_days">Durée</string>
     <string name="khatma_mode_date">Date de fin</string>
-    <string name="khatma_days_value">%1$s jours</string>
     <string name="khatma_end_date">Se termine le %1$s</string>
     <string name="khatma_remaining">%1$s jours restants</string>
     <string name="khatma_daily_now">Portion du jour : %1$s versets</string>
@@ -1041,4 +1035,57 @@
     <string name="book_missing">Le livre n\'est pas disponible</string>
     <string name="lib_group_books">Livres</string>
     <string name="lib_book_tibb">Médecine prophétique</string>
+
+    <string name="imsakiyya_col_day">Jour</string>
+    <string name="imsakiyya_col_fast">Jeûne</string>
+    <string name="imsakiyya_col_greg">Grégorien</string>
+    <string name="imsakiyya_col_ramadan">Ramadan</string>
+    <string name="imsakiyya_day">Jour</string>
+    <string name="imsakiyya_fajr">Imsak</string>
+    <string name="imsakiyya_fast_value">%1$s h %2$s min</string>
+    <string name="imsakiyya_hint">Chaque jour du Ramadan avec son imsak et son iftar, calculés sur le téléphone.</string>
+    <string name="imsakiyya_maghrib">Iftar</string>
+    <string name="imsakiyya_none">Aucune donnée de Ramadan disponible.</string>
+    <string name="imsakiyya_title">Imsakiyya du Ramadan</string>
+    <string name="lib_row_imsakiyya">Imsakiyya du Ramadan</string>
+    <string name="lib_row_ruqya">Roqya</string>
+    <string name="lic_surah_names">Noms des sourates (translittération anglaise)</string>
+    <string name="pick_city_save">Enregistrer la ville</string>
+    <string name="reader_index">Sommaire</string>
+    <string name="ruqya_hint">Les versets et les invocations dans l\'ordre, chacun avec sa référence.</string>
+    <string name="ruqya_note_title">Comment la pratiquer</string>
+    <string name="ruqya_title">Roqya</string>
+    <string name="sheet_setting_auto_read">Lecture automatique</string>
+    <string name="tasbih_chapters">Invocations</string>
+    <string name="tasbih_random">Dhikr aléatoire</string>
+    <string name="tasbih_session_done">Les invocations sont terminées</string>
+    <string name="tasbih_session_position">Dhikr %1$s sur %2$s</string>
+    <string name="tasbih_session_repeat">Répétition : %1$s</string>
+
+    <string name="widget_name_ornament">GPrayer — ornemental</string>
+    <string name="widget_name_bar">GPrayer — bandeau</string>
+    <string name="widget_name_tall">GPrayer — vertical</string>
+    <string name="widget_name_wide">GPrayer — large</string>
+
+    <string name="compass_n">N</string>
+    <string name="compass_e">E</string>
+    <string name="compass_s">S</string>
+    <string name="compass_w">O</string>
+
+    <!-- The same months in the form a date needs: Russian writes "5 января",
+         not "5 январь". -->
+    <string-array name="gregorian_months_date">
+        <item>janvier</item>
+        <item>février</item>
+        <item>mars</item>
+        <item>avril</item>
+        <item>mai</item>
+        <item>juin</item>
+        <item>juillet</item>
+        <item>août</item>
+        <item>septembre</item>
+        <item>octobre</item>
+        <item>novembre</item>
+        <item>décembre</item>
+    </string-array>
 </resources>

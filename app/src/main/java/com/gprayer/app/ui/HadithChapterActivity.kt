@@ -64,7 +64,8 @@ class HadithChapterActivity : BaseActivity() {
             }
             runOnUiThread {
                 items = loaded
-                sub.text = "$collectionName (" + getString(R.string.hadith_count, loaded.size) + ")"
+                sub.text = "$collectionName (" +
+                    resources.getQuantityString(R.plurals.hadith_count, loaded.size, loaded.size) + ")"
                 (list.adapter as Adapter).notifyDataSetChanged()
             }
         }.start()

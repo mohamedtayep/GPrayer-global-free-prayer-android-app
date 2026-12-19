@@ -25,10 +25,18 @@ import java.time.ZonedDateTime
  */
 object Widgets {
 
-    /** Two designs only: the geometric one and the small one. */
+    /**
+     * Every provider the manifest declares. A provider missing from this list is never
+     * refreshed and - worse - `hasAny` does not see it, so a phone carrying only that widget
+     * cancels the prayer-boundary alarm and the card freezes on yesterday's times.
+     */
     val providers: List<Class<out BaseWidget>> = listOf(
         GeometricWidgetProvider::class.java,
-        MinimalWidgetProvider::class.java
+        MinimalWidgetProvider::class.java,
+        PrayerWidgetProvider::class.java,
+        BarWidgetProvider::class.java,
+        TallWidgetProvider::class.java,
+        WideWidgetProvider::class.java
     )
 
     fun render(context: Context, manager: AppWidgetManager, widgetId: Int, style: String) {
@@ -108,8 +116,8 @@ object Widgets {
     }
 
     fun styleOf(provider: Class<*>): String = when (provider) {
-        GeometricWidgetProvider::class.java -> "geometric"
-        MinimalWidgetProvider::class.java -> "minimal"
+        GeometricWidgetProvider::class.java, WideWidgetProvider::class.java -> "geometric"
+        MinimalWidgetProvider::class.java, TallWidgetProvider::class.java -> "minimal"
         BarWidgetProvider::class.java -> "bar"
         else -> "ornament"
     }

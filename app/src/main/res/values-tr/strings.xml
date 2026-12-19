@@ -167,7 +167,6 @@
     <string name="lib_tab_sunnah">Sünnet</string>
     <string name="lib_hint_collection">Bölümlerini görmek için bir kitap seçin</string>
     <string name="lib_hint_chapter">Hadislerini görmek için bir bölüm seçin</string>
-    <string name="hadith_count">%1$d hadis</string>
     <string name="hadith_number">Hadis %1$d</string>
     <string name="hadith_source">Kaynak: %1$s</string>
     <string name="adhkar_repeat">%1$d kez okuyun</string>
@@ -189,7 +188,6 @@
     <string name="widget_desc_geometric">Geniş widget için temiz geometrik düzen.</string>
     <string name="widget_desc_minimal">Yalnızca sonraki vakit, saat ve geri sayım; küçük boyutta.</string>
     <string name="widget_desc_bar">Beş vaktin tamamı tek satırda.</string>
-    <string name="adhkar_count">%1$d zikir</string>
     <string name="close">Kapat</string>
     <string name="loading">Yükleniyor…</string>
     <string name="sec_prayer">Namaz</string>
@@ -200,9 +198,8 @@
     <string name="mode_vibrate">Titreşim</string>
     <string name="mode_silent">Sessiz</string>
     <string name="offset_none">Ayar yok</string>
-    <string name="offset_minutes">%1$d dk</string>
     <string name="offset_summary">%1$d vakit ayarlandı</string>
-    <string name="pre_alert_title">Namaz yaklaşıyor</string>
+    <string name="pre_alert_title">%1$s vakti yaklaşıyor</string>
     <string name="pre_alert_text">%1$s — ezan %2$s</string>
     <string name="qibla_accuracy">Pusula doğruluğu: %1$s</string>
     <string name="accuracy_high">yüksek</string>
@@ -212,7 +209,6 @@
     <string name="qibla_calibrate">Pusulayı kalibre etmek için telefonu birkaç kez 8 çizerek hareket ettirin.</string>
     <string name="pre_alert_row">Ezandan önce hatırlatma</string>
     <string name="pre_alert_off">Kapalı</string>
-    <string name="pre_alert_minutes">%1$d dakika</string>
     <string name="places_title">Kayıtlı yerler</string>
     <string name="place_add">Bu konumu kaydet</string>
     <string name="place_name_hint">Yer adı (ev, iş…)</string>
@@ -730,7 +726,6 @@
     <string name="lib_row_duas_sub">Kitap ve sünnetten dualar</string>
     <string name="lib_row_sunnah_books">Sünnetler ve namazlar</string>
     <string name="lib_row_sunnah_books_sub">Sünnetler, nafileler ve özel namazlar</string>
-    <string name="iqama_minutes">%1$d dakika</string>
     <string name="reader_action_listen">Dinle</string>
     <string name="home_title">Vakitler</string>
     <string name="home_meta_line">%1$s · %2$s · %3$s</string>
@@ -918,7 +913,6 @@
     <string name="rec_apply">Tamam</string>
     <string name="khatma_mode_days">Süre</string>
     <string name="khatma_mode_date">Bitiş tarihi</string>
-    <string name="khatma_days_value">%1$s gün</string>
     <string name="khatma_end_date">%1$s tarihinde biter</string>
     <string name="khatma_remaining">%1$s gün kaldı</string>
     <string name="khatma_daily_now">Bugünün payı: %1$s ayet</string>
@@ -1041,4 +1035,57 @@
     <string name="book_missing">Kitap yok</string>
     <string name="lib_group_books">Kitaplar</string>
     <string name="lib_book_tibb">Tıbb-ı Nebevî</string>
+
+    <string name="imsakiyya_col_day">Gün</string>
+    <string name="imsakiyya_col_fast">Oruç</string>
+    <string name="imsakiyya_col_greg">Miladi</string>
+    <string name="imsakiyya_col_ramadan">Ramazan</string>
+    <string name="imsakiyya_day">Gün</string>
+    <string name="imsakiyya_fajr">İmsak</string>
+    <string name="imsakiyya_fast_value">%1$s sa %2$s dk</string>
+    <string name="imsakiyya_hint">Ramazanın her günü, imsak ve iftar vakti telefonun kendisinde hesaplanır.</string>
+    <string name="imsakiyya_maghrib">İftar</string>
+    <string name="imsakiyya_none">Ramazan verisi yok.</string>
+    <string name="imsakiyya_title">Ramazan imsakiyesi</string>
+    <string name="lib_row_imsakiyya">Ramazan imsakiyesi</string>
+    <string name="lib_row_ruqya">Rukye</string>
+    <string name="lic_surah_names">Sure adları (İngilizce okunuş)</string>
+    <string name="pick_city_save">Şehri kaydet</string>
+    <string name="reader_index">Dizin</string>
+    <string name="ruqya_hint">Ayetler ve dualar sırasıyla, her biri kaynağıyla.</string>
+    <string name="ruqya_note_title">Nasıl yapılır</string>
+    <string name="ruqya_title">Rukye</string>
+    <string name="sheet_setting_auto_read">Otomatik okuma</string>
+    <string name="tasbih_chapters">Zikirler</string>
+    <string name="tasbih_random">Rastgele zikir</string>
+    <string name="tasbih_session_done">Zikirler tamamlandı</string>
+    <string name="tasbih_session_position">Zikir %1$s / %2$s</string>
+    <string name="tasbih_session_repeat">Tekrar: %1$s</string>
+
+    <string name="widget_name_ornament">GPrayer — süslü</string>
+    <string name="widget_name_bar">GPrayer — şerit</string>
+    <string name="widget_name_tall">GPrayer — dikey</string>
+    <string name="widget_name_wide">GPrayer — geniş</string>
+
+    <string name="compass_n">K</string>
+    <string name="compass_e">D</string>
+    <string name="compass_s">G</string>
+    <string name="compass_w">B</string>
+
+    <!-- The same months in the form a date needs: Russian writes "5 января",
+         not "5 январь". -->
+    <string-array name="gregorian_months_date">
+        <item>Ocak</item>
+        <item>Şubat</item>
+        <item>Mart</item>
+        <item>Nisan</item>
+        <item>Mayıs</item>
+        <item>Haziran</item>
+        <item>Temmuz</item>
+        <item>Ağustos</item>
+        <item>Eylül</item>
+        <item>Ekim</item>
+        <item>Kasım</item>
+        <item>Aralık</item>
+    </string-array>
 </resources>

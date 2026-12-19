@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Counted labels. Each language carries the plural forms it actually uses:
+         Arabic has six, Russian four, Turkish and Urdu two, Indonesian one. -->
+    <plurals name="hadith_count">
+        <item quantity="one">%1$d хадис</item>
+        <item quantity="few">%1$d хадиса</item>
+        <item quantity="many">%1$d хадисов</item>
+        <item quantity="other">%1$d хадиса</item>
+    </plurals>
+    <plurals name="adhkar_count">
+        <item quantity="one">%1$d зикр</item>
+        <item quantity="few">%1$d зикра</item>
+        <item quantity="many">%1$d зикров</item>
+        <item quantity="other">%1$d зикра</item>
+    </plurals>
+    <plurals name="offset_minutes">
+        <item quantity="one">%1$d минута</item>
+        <item quantity="few">%1$d минуты</item>
+        <item quantity="many">%1$d минут</item>
+        <item quantity="other">%1$d минуты</item>
+    </plurals>
+    <plurals name="pre_alert_minutes">
+        <item quantity="one">%1$d минута</item>
+        <item quantity="few">%1$d минуты</item>
+        <item quantity="many">%1$d минут</item>
+        <item quantity="other">%1$d минуты</item>
+    </plurals>
+    <plurals name="khatma_days_value">
+        <item quantity="one">%1$s день</item>
+        <item quantity="few">%1$s дня</item>
+        <item quantity="many">%1$s дней</item>
+        <item quantity="other">%1$s дня</item>
+    </plurals>
+    <plurals name="iqama_minutes">
+        <item quantity="one">%1$d минута</item>
+        <item quantity="few">%1$d минуты</item>
+        <item quantity="many">%1$d минут</item>
+        <item quantity="other">%1$d минуты</item>
+    </plurals>
+</resources>

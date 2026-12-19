@@ -107,7 +107,7 @@ class MonthActivity : BaseActivity() {
     private fun render() {
         val months = resources.getStringArray(R.array.gregorian_months)
         title.text = months[month.monthValue - 1]
-        yearLabel.text = String.format(java.util.Locale.US, "%d", month.year)
+        yearLabel.text = com.gprayer.app.core.Digits.of(month.year)
         container.removeAllViews()
 
         val yearDays = TimesRepository.year(this, month.year)

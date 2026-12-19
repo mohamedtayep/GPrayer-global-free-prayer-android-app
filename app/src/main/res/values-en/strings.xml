@@ -167,7 +167,6 @@
     <string name="lib_tab_sunnah">Sunnah</string>
     <string name="lib_hint_collection">Pick a book to see its chapters</string>
     <string name="lib_hint_chapter">Pick a chapter to see its hadith</string>
-    <string name="hadith_count">%1$d hadith</string>
     <string name="hadith_number">Hadith %1$d</string>
     <string name="hadith_source">Source: %1$s</string>
     <string name="adhkar_repeat">Say it %1$d times</string>
@@ -189,7 +188,6 @@
     <string name="widget_desc_geometric">A clean geometric layout for a wide widget.</string>
     <string name="widget_desc_minimal">Next prayer, time and countdown only, in a small size.</string>
     <string name="widget_desc_bar">One line with all five prayers.</string>
-    <string name="adhkar_count">%1$d remembrances</string>
     <string name="close">Close</string>
     <string name="loading">Loading…</string>
     <string name="sec_prayer">Prayer</string>
@@ -200,7 +198,6 @@
     <string name="mode_vibrate">Vibrate</string>
     <string name="mode_silent">Silent</string>
     <string name="offset_none">No adjustment</string>
-    <string name="offset_minutes">%1$d min</string>
     <string name="offset_summary">%1$d prayers adjusted</string>
     <string name="pre_alert_title">The %1$s prayer is near</string>
     <string name="pre_alert_text">Adhan at %1$s — in %2$s minutes</string>
@@ -212,7 +209,6 @@
     <string name="qibla_calibrate">Move the phone in a figure eight a few times to calibrate the compass.</string>
     <string name="pre_alert_row">Reminder before the adhan</string>
     <string name="pre_alert_off">Off</string>
-    <string name="pre_alert_minutes">%1$d minutes</string>
     <string name="places_title">Saved places</string>
     <string name="place_add">Save this location</string>
     <string name="place_name_hint">Place name (home, work…)</string>
@@ -784,7 +780,6 @@
     <string name="lib_row_duas_sub">Duas from the Book and the Sunnah</string>
     <string name="lib_row_sunnah_books">Sunnahs and prayers</string>
     <string name="lib_row_sunnah_books_sub">Sunnahs, nawafil and special prayers</string>
-    <string name="iqama_minutes">%1$d minutes</string>
     <string name="reader_action_listen">Listen</string>
     <string name="home_title">Prayer times</string>
     <string name="home_meta_line">%1$s · %2$s · %3$s</string>
@@ -958,4 +953,31 @@
     <string name="imsakiyya_col_greg">Gregorian</string>
     <string name="imsakiyya_fast_value">%1$s h %2$s m</string>
     <string name="imsakiyya_col_fast">Fast</string>
+
+    <string name="widget_name_ornament">GPrayer — ornamental</string>
+    <string name="widget_name_bar">GPrayer — bar</string>
+    <string name="widget_name_tall">GPrayer — tall</string>
+    <string name="widget_name_wide">GPrayer — wide</string>
+
+    <string name="compass_n">N</string>
+    <string name="compass_e">E</string>
+    <string name="compass_s">S</string>
+    <string name="compass_w">W</string>
+
+    <!-- The same months in the form a date needs: Russian writes "5 января",
+         not "5 январь". -->
+    <string-array name="gregorian_months_date">
+        <item>January</item>
+        <item>February</item>
+        <item>March</item>
+        <item>April</item>
+        <item>May</item>
+        <item>June</item>
+        <item>July</item>
+        <item>August</item>
+        <item>September</item>
+        <item>October</item>
+        <item>November</item>
+        <item>December</item>
+    </string-array>
 </resources>

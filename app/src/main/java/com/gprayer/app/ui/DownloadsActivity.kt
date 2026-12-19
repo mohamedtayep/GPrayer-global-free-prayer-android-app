@@ -102,7 +102,7 @@ class DownloadsActivity : BaseActivity() {
             R.string.downloads_state,
             Digits.of(state.downloaded),
             Digits.of(state.total),
-            AudioLibrary.sizeLabel(state.bytes)
+            AudioLibrary.sizeLabel(this, state.bytes)
         )
         progress.max = state.total.coerceAtLeast(1)
         progress.progress = state.downloaded
@@ -165,9 +165,13 @@ class DownloadsActivity : BaseActivity() {
             val estimate = AudioLibrary.estimatedMissingBytes(this, Prefs.quranReciter)
             val free = AudioLibrary.freeBytes(this)
             val message = if (free in 1 until estimate) {
-                getString(R.string.downloads_space_warning, AudioLibrary.sizeLabel(estimate), AudioLibrary.sizeLabel(free))
+                getString(
+                    R.string.downloads_space_warning,
+                    AudioLibrary.sizeLabel(this, estimate),
+                    AudioLibrary.sizeLabel(this, free)
+                )
             } else {
-                getString(R.string.downloads_size_confirm, AudioLibrary.sizeLabel(estimate))
+                getString(R.string.downloads_size_confirm, AudioLibrary.sizeLabel(this, estimate))
             }
             android.app.AlertDialog.Builder(this)
                 .setMessage(message)
@@ -242,7 +246,7 @@ class DownloadsActivity : BaseActivity() {
     private fun confirmDelete() {
         val state = AudioLibrary.state(this, Prefs.quranReciter)
         android.app.AlertDialog.Builder(this)
-            .setMessage(getString(R.string.downloads_delete_confirm, AudioLibrary.sizeLabel(state.bytes)))
+            .setMessage(getString(R.string.downloads_delete_confirm, AudioLibrary.sizeLabel(this, state.bytes)))
             .setPositiveButton(R.string.bookmark_remove) { _, _ ->
                 Thread {
                     AudioLibrary.deleteAll(this, Prefs.quranReciter)

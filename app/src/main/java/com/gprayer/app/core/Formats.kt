@@ -15,28 +15,41 @@ object Formats {
 
     private val timeCache = HashMap<String, DateTimeFormatter>()
 
-    private fun timeFormatter(locale: Locale): DateTimeFormatter =
-        timeCache.getOrPut(locale.toLanguageTag()) {
-            DateTimeFormatter.ofPattern("h:mm a", locale)
+    /**
+     * The languages whose clock is written 24 hours. A Russian or French screen reading
+     * «5:12 م» is as wrong as an Arabic one reading «17:12».
+     */
+    private fun uses24Hour(context: Context): Boolean =
+        LocaleHelper.tag() in setOf("ru", "fr", "es", "tr")
+
+    private fun timePattern(context: Context): String =
+        if (uses24Hour(context)) "HH:mm" else "h:mm a"
+
+    private fun timeFormatter(locale: Locale, pattern: String): DateTimeFormatter =
+        timeCache.getOrPut(locale.toLanguageTag() + "|" + pattern) {
+            DateTimeFormatter.ofPattern(pattern, locale)
         }
 
-    /** 5:12 ص / 5:12 AM */
+    /** 5:12 ص / 5:12 AM / 17:12 */
     fun time(time: ZonedDateTime, context: Context): String =
-        Digits.of(timeFormatter(LocaleHelper.numberLocale(context)).format(time))
+        Digits.of(timeFormatter(LocaleHelper.numberLocale(context), timePattern(context)).format(time))
 
     /** Clock digits and the AM/PM marker, kept apart so the marker can be set smaller. */
     fun timeParts(context: Context, time: ZonedDateTime): Pair<String, String> {
         val locale = LocaleHelper.numberLocale(context)
+        if (uses24Hour(context)) {
+            return Digits.of(timeFormatter(locale, "HH:mm").format(time)) to ""
+        }
         val digits = Digits.of(DateTimeFormatter.ofPattern("h:mm", locale).format(time))
         val suffix = DateTimeFormatter.ofPattern("a", locale).format(time)
         return digits to suffix
     }
 
-    /** A clock hour in the app's own style: 9:00 م / 9:00 PM. */
+    /** A clock hour in the app's own style: 9:00 م / 9:00 AM / 21:00. */
     fun clockHour(context: Context, hour: Int): String {
         val locale = LocaleHelper.numberLocale(context)
         val time = java.time.LocalTime.of(hour.coerceIn(0, 23), 0)
-        return DateTimeFormatter.ofPattern("h:mm a", locale).format(time)
+        return Digits.of(timeFormatter(locale, timePattern(context)).format(time))
     }
 
     /** A short countdown such as 2:14:05 or 9:30. */
@@ -65,21 +78,22 @@ object Formats {
     fun monthTitle(context: Context, month: java.time.YearMonth): String {
         val months = context.resources.getStringArray(R.array.gregorian_months)
         val name = months.getOrElse(month.monthValue - 1) { "" }
-        return "$name ${month.year}"
+        return Digits.of("$name ${month.year}")
     }
 
     fun gregorian(context: Context, date: LocalDate): String {
-        val months = context.resources.getStringArray(R.array.gregorian_months)
+        // The genitive table: "5 января", not "5 январь".
+        val months = context.resources.getStringArray(R.array.gregorian_months_date)
         val weekdays = context.resources.getStringArray(R.array.weekdays_short)
         val monthName = months.getOrElse(date.monthValue - 1) { "" }
         val weekday = weekdays.getOrElse(date.dayOfWeek.value % 7) { "" }
-        return "$weekday ${date.dayOfMonth} $monthName ${date.year}"
+        return Digits.of("$weekday ${date.dayOfMonth} $monthName ${date.year}")
     }
 
     fun gregorianShort(context: Context, date: LocalDate): String {
-        val months = context.resources.getStringArray(R.array.gregorian_months)
+        val months = context.resources.getStringArray(R.array.gregorian_months_date)
         val monthName = months.getOrElse(date.monthValue - 1) { "" }
-        return "${date.dayOfMonth} $monthName"
+        return Digits.of("${date.dayOfMonth} $monthName")
     }
 
     fun hijriDay(date: LocalDate, offsetDays: Int): Int {

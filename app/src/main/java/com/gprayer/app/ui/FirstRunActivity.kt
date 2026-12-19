@@ -275,7 +275,7 @@ class FirstRunActivity : BaseActivity() {
         val preLabel = if (preMinutes <= 0) {
             getString(R.string.pre_alert_off)
         } else {
-            getString(R.string.pre_alert_minutes, preMinutes)
+            resources.getQuantityString(R.plurals.pre_alert_minutes, preMinutes, preMinutes)
         }
         body.addView(choice(getString(R.string.pre_alert_row) + ": " + preLabel, false) { pickPreAlert() })
     }
@@ -476,8 +476,10 @@ class FirstRunActivity : BaseActivity() {
             .setView(column)
             .create()
         for (value in values) {
+            // The number goes in as an Int: "%1$d" formatted with a String throws, and the
+            // wrapped context already writes Arabic-Indic digits where the language wants them.
             val label = if (value == 0) getString(R.string.pre_alert_off)
-            else getString(R.string.pre_alert_minutes, com.gprayer.app.core.Digits.of(value))
+            else resources.getQuantityString(R.plurals.pre_alert_minutes, value, value)
             column.addView(TextView(this).apply {
                 text = label
                 textSize = 16f
@@ -539,8 +541,5 @@ class FirstRunActivity : BaseActivity() {
     private fun dp(value: Float): Int = (value * resources.displayMetrics.density).toInt()
 
     /** The languages the app actually carries. Nothing is offered that is not there. */
-    private val LANGUAGES = listOf(
-        "ar" to "العربية",
-        "en" to "English"
-    )
+    private val LANGUAGES = com.gprayer.app.core.LocaleHelper.DISPLAY
 }
