@@ -21,7 +21,11 @@ android {
         buildConfigField "String", "GIT_COMMIT", "\"${gitCommit}\""
         buildConfigField "String", "GIT_BRANCH", "\"${gitBranch}\""
         buildConfigField "boolean", "MINIFIED", "true"
-        buildConfigField "String", "BUILD_TIME", "\"${new Date().format('yyyy-MM-dd HH:mm')}\""
+        // The build stamp is the commit's own time, not the wall clock: a clock stamp changed
+        // BuildConfig on every run, which made Kotlin recompile the whole app each time and left
+        // no room for the unit tests inside one command. Same commit -> same stamp.
+        def gitTime = 'git log -1 --format=%cd --date=format:%Y-%m-%d_%H:%M'.execute([], rootProject.projectDir).text.trim().replace('_', ' ')
+        buildConfigField "String", "BUILD_TIME", "\"${gitTime}\""
         // SPEC: the app ships eight interfaces; a resource filter that keeps two was the reason
         // six of them never reached the APK.
         resConfigs "ar", "en"
