@@ -561,10 +561,16 @@ internal class ReaderSheet(
         setPadding(0, dp(8), 0, dp(4))
     }
 
+    /**
+     * One line of the settings table: the name in its own column, the value in a column of fixed
+     * width so every value starts at the same place, and a hairline under the row.
+     */
     private fun row(title: String, value: String, onClick: () -> Unit): View {
+        val wrap = LinearLayout(activity).apply { orientation = LinearLayout.VERTICAL }
         val row = LinearLayout(activity).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
+            minimumHeight = dp(48)
             setPadding(dp(4), dp(12), dp(4), dp(12))
             setOnClickListener { onClick() }
         }
@@ -572,22 +578,33 @@ internal class ReaderSheet(
             text = title
             textSize = 15f
             setTextColor(palette.text)
-            
             layoutParams = LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f)
         })
         row.addView(TextView(activity).apply {
             text = value
             textSize = 14f
+            gravity = Gravity.END or Gravity.CENTER_VERTICAL
             setTextColor(palette.gold)
-            
+            maxLines = 1
+            ellipsize = android.text.TextUtils.TruncateAt.END
+            layoutParams = LinearLayout.LayoutParams(dp(120), ViewGroup.LayoutParams.WRAP_CONTENT)
         })
-        return row
+        wrap.addView(row)
+        wrap.addView(divider())
+        return wrap
+    }
+
+    private fun divider(): View = View(activity).apply {
+        setBackgroundColor(palette.stroke)
+        layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, Math.max(1, dp(1)))
     }
 
     private fun stepper(title: String, value: String, onStep: (Int) -> Unit): View {
+        val wrap = LinearLayout(activity).apply { orientation = LinearLayout.VERTICAL }
         val row = LinearLayout(activity).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
+            minimumHeight = dp(48)
             setPadding(dp(4), dp(8), dp(4), dp(8))
         }
         row.addView(TextView(activity).apply {
@@ -607,7 +624,9 @@ internal class ReaderSheet(
             width = dp(56)
         })
         row.addView(stepButton("+") { onStep(1) })
-        return row
+        wrap.addView(row)
+        wrap.addView(divider())
+        return wrap
     }
 
     private fun stepButton(symbol: String, onClick: () -> Unit): TextView = TextView(activity).apply {

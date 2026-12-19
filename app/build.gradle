@@ -8,6 +8,18 @@ android {
     // SPEC: day 1 item 0 — raised to 35 on day one, so any breakage shows up early.
     compileSdk 35
 
+    // `-PabiOnly=arm64-v8a` builds one ABI's APK, small enough to send as an attachment.
+    // Without it the release is the single universal APK, exactly as before.
+    if (project.hasProperty("abiOnly")) {
+        splits {
+            abi {
+                enable true
+                include project.property("abiOnly")
+                universalApk false
+            }
+        }
+    }
+
     defaultConfig {
         applicationId "com.gprayer.app"
         minSdk 26

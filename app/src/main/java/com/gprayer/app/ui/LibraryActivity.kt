@@ -123,6 +123,11 @@ class LibraryActivity : BaseActivity() {
                 if (index < cards.size - 1) marginEnd = gap
             })
         }
+        // A section with two cards keeps the third slot empty instead of stretching the two:
+        // every card in the library is the same square, whatever the group holds.
+        for (i in cards.size until 3) {
+            row.addView(android.view.View(this), LinearLayout.LayoutParams(side, side))
+        }
         container.addView(row)
     }
 
