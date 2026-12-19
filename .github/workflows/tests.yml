@@ -29,8 +29,16 @@ jobs:
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
 
+      - name: Point AAPT2 at the runner's Android SDK
+        run: |
+          SDK="${ANDROID_SDK_ROOT:-$ANDROID_HOME}"
+          AAPT2=$(ls "$SDK"/build-tools/*/aapt2 2>/dev/null | sort -V | tail -1)
+          if [ -z "$AAPT2" ]; then echo "no aapt2 found under $SDK"; exit 1; fi
+          echo "using $AAPT2"
+          echo "AAPT2_OVERRIDE=-Pandroid.aapt2FromMavenOverride=$AAPT2" >> "$GITHUB_ENV"
+
       - name: Run unit tests
-        run: ./gradlew --no-daemon --stacktrace testDebugUnitTest
+        run: ./gradlew --no-daemon --stacktrace testDebugUnitTest $AAPT2_OVERRIDE
 
       - name: Upload test reports
         if: always()
