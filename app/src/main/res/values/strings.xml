@@ -919,4 +919,8 @@
     <string name="space_pack_cache">ملفات مؤقتة</string>
     <string name="space_pack_cache_named">ملفات مؤقتة: %1$s</string>
     <string name="first_run_adhan_preview">استمع للعينة</string>
+    <string name="first_run_welcome_title">السلام عليكم ورحمة الله وبركاته</string>
+    <string name="first_run_welcome_sub">أهلاً وسهلاً</string>
+    <string name="first_run_language_current">اللغة: %1$s</string>
+    <string name="first_run_place_search">ابحث عن مدينتك</string>
 </resources>

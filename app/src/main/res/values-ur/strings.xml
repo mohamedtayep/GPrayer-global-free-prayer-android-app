@@ -1000,4 +1000,8 @@
     <string name="wird_reminder_body">اپنا ورد کھولیں اور جہاں چھوڑا تھا وہیں سے جاری رکھیں۔</string>
     <string name="wird_reminder_title">آج کا آپ کا ورد</string>
     <string name="first_run_adhan_preview">نمونہ سنیں</string>
+    <string name="first_run_welcome_title">السلام علیکم ورحمۃ اللہ وبرکاتہ</string>
+    <string name="first_run_welcome_sub">خوش آمدید</string>
+    <string name="first_run_language_current">زبان: %1$s</string>
+    <string name="first_run_place_search">اپنا شہر تلاش کریں</string>
 </resources>

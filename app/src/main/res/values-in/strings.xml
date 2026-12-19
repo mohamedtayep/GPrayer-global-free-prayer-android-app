@@ -1000,4 +1000,8 @@
     <string name="wird_reminder_body">Buka wiridmu dan lanjutkan dari tempat berhenti.</string>
     <string name="wird_reminder_title">Wiridmu hari ini</string>
     <string name="first_run_adhan_preview">Dengar contoh</string>
+    <string name="first_run_welcome_title">Semoga salam dan rahmat Allah atasmu</string>
+    <string name="first_run_welcome_sub">Selamat datang</string>
+    <string name="first_run_language_current">Bahasa: %1$s</string>
+    <string name="first_run_place_search">Cari kotamu</string>
 </resources>

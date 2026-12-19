@@ -1000,4 +1000,8 @@
     <string name="wird_reminder_body">Откройте свой вирд и продолжите с места, где остановились.</string>
     <string name="wird_reminder_title">Ваш вирд на сегодня</string>
     <string name="first_run_adhan_preview">Послушать образец</string>
+    <string name="first_run_welcome_title">Мир вам и милость Аллаха</string>
+    <string name="first_run_welcome_sub">Добро пожаловать</string>
+    <string name="first_run_language_current">Язык: %1$s</string>
+    <string name="first_run_place_search">Найти свой город</string>
 </resources>

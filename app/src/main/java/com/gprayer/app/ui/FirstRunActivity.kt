@@ -111,7 +111,7 @@ class FirstRunActivity : BaseActivity() {
         }
         title.text = getString(
             when (step) {
-                STEP_LANGUAGE -> R.string.first_run_language_title
+                STEP_LANGUAGE -> R.string.first_run_welcome_title
                 STEP_PLACE -> R.string.first_run_place_title
                 STEP_METHOD -> R.string.first_run_method_title
                 STEP_PERMISSIONS -> R.string.first_run_permissions_title
@@ -121,7 +121,7 @@ class FirstRunActivity : BaseActivity() {
         )
         sub.text = getString(
             when (step) {
-                STEP_LANGUAGE -> R.string.first_run_language_sub
+                STEP_LANGUAGE -> R.string.first_run_welcome_sub
                 STEP_PLACE -> R.string.first_run_place_sub
                 STEP_METHOD -> R.string.first_run_method_sub
                 STEP_PERMISSIONS -> R.string.first_run_permissions_sub
@@ -146,19 +146,78 @@ class FirstRunActivity : BaseActivity() {
         }
     }
 
+    /**
+     * SPEC: the first screen greets, and the language sits behind one globe button - the reader
+     * chooses a language without being handed a list of words they may not read.
+     */
     private fun languageStep() {
-        for ((tag, label) in LANGUAGES) {
-            body.addView(choice(label, Prefs.language == tag) {
-                Prefs.language = tag
+        val globe = android.widget.ImageButton(this).apply {
+            setImageResource(R.drawable.ic_reader_globe)
+            setColorFilter(palette.gold)
+            background = android.graphics.drawable.GradientDrawable().apply {
+                cornerRadius = dp(28f).toFloat()
+                setColor(palette.card)
+                setStroke(dp(1f), palette.stroke)
+            }
+            contentDescription = getString(R.string.first_run_language_title)
+            layoutParams = LinearLayout.LayoutParams(dp(56f), dp(56f)).apply {
+                topMargin = dp(8f)
+                bottomMargin = dp(10f)
+                gravity = Gravity.CENTER_HORIZONTAL
+            }
+            setOnClickListener { pickLanguage() }
+        }
+        body.addView(globe)
+        val current = LANGUAGES.firstOrNull { it.first == Prefs.language }?.second
+            ?: getString(R.string.first_run_language_title)
+        val shown = TextView(this).apply {
+            text = getString(R.string.first_run_language_current, current)
+            textSize = 15f
+            gravity = Gravity.CENTER
+            setTextColor(palette.text)
+            Fonts.body(this, this@FirstRunActivity)
+        }
+        body.addView(shown)
+    }
+
+    /** The list behind the globe: the languages whose interface ships inside the app. */
+    private fun pickLanguage() {
+        val tags = LANGUAGES.map { it.first }.toTypedArray()
+        val labels = LANGUAGES.map { it.second }.toTypedArray()
+        val dialog = android.app.AlertDialog.Builder(this)
+            .setTitle(R.string.first_run_language_title)
+            .setItems(labels) { _, which ->
+                Prefs.language = tags[which]
                 NotificationHelper.ensureChannels(this)
                 recreate()
-            })
-        }
+            }
+            .create()
+        dialog.show()
+        dialog.window?.setLayout(dp(240f), ViewGroup.LayoutParams.WRAP_CONTENT)
     }
 
     private fun placeStep() {
+        // SPEC: a globe on the place page, and two clear ways to set it - find me, or search.
+        body.addView(android.widget.ImageButton(this).apply {
+            setImageResource(R.drawable.ic_reader_globe)
+            setColorFilter(palette.gold)
+            background = android.graphics.drawable.GradientDrawable().apply {
+                cornerRadius = dp(28f).toFloat()
+                setColor(palette.card)
+                setStroke(dp(1f), palette.stroke)
+            }
+            contentDescription = getString(R.string.first_run_place_title)
+            layoutParams = LinearLayout.LayoutParams(dp(56f), dp(56f)).apply {
+                topMargin = dp(4f)
+                bottomMargin = dp(10f)
+                gravity = Gravity.CENTER_HORIZONTAL
+            }
+        })
         body.addView(note(getString(R.string.first_run_place_current, Prefs.city.ifBlank { getString(R.string.city_unknown) })))
         body.addView(choice(getString(R.string.first_run_place_gps), false) { askLocation() })
+        body.addView(choice(getString(R.string.first_run_place_search), false) {
+            startActivity(android.content.Intent(this, com.gprayer.app.ui.CityPickerActivity::class.java))
+        })
         body.addView(choice(getString(R.string.first_run_place_keep), false) {
             step = STEP_METHOD
             saveStep()

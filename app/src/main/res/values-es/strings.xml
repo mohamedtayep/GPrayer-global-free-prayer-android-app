@@ -1000,4 +1000,8 @@
     <string name="wird_reminder_body">Abre tu wird y continúa donde lo dejaste.</string>
     <string name="wird_reminder_title">Tu wird de hoy</string>
     <string name="first_run_adhan_preview">Escuchar una muestra</string>
+    <string name="first_run_welcome_title">La paz y la misericordia de Dios sean contigo</string>
+    <string name="first_run_welcome_sub">Bienvenido</string>
+    <string name="first_run_language_current">Idioma: %1$s</string>
+    <string name="first_run_place_search">Buscar tu ciudad</string>
 </resources>
