@@ -1,0 +1,101 @@
+name: tests
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: tests-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: write
+
+jobs:
+  unit-tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Check out
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Run unit tests
+        run: ./gradlew --no-daemon --stacktrace testDebugUnitTest
+
+      - name: Upload test reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: unit-test-reports
+          path: |
+            app/build/reports/tests/
+            app/build/test-results/
+          if-no-files-found: ignore
+
+  release-apk:
+    needs: unit-tests
+    if: always() && github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Check out
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Build release APK (arm64-v8a)
+        run: ./gradlew --no-daemon --stacktrace assembleRelease -PabiOnly=arm64-v8a
+
+      - name: Collect APK and version
+        id: apk
+        run: |
+          set -e
+          APK=$(find app/build/outputs/apk/release -name '*.apk' | head -1)
+          if [ -z "$APK" ]; then echo "no APK produced"; exit 1; fi
+          VERSION=$(grep -m1 versionName app/build.gradle | sed -E "s/.*\"([^\"]+)\".*/\1/")
+          CODE=$(grep -m1 versionCode app/build.gradle | sed -E "s/[^0-9]*([0-9]+).*/\1/")
+          SHORT=$(echo "${GITHUB_SHA}" | cut -c1-7)
+          NAME="GPrayer-${VERSION}-${SHORT}.apk"
+          cp "$APK" "$RUNNER_TEMP/$NAME"
+          echo "path=$RUNNER_TEMP/$NAME" >> "$GITHUB_OUTPUT"
+          echo "name=$NAME" >> "$GITHUB_OUTPUT"
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+          echo "code=$CODE" >> "$GITHUB_OUTPUT"
+          echo "short=$SHORT" >> "$GITHUB_OUTPUT"
+          sha256sum "$RUNNER_TEMP/$NAME"
+          ls -l "$RUNNER_TEMP/$NAME"
+
+      - name: Publish the release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -e
+          V="${{ steps.apk.outputs.version }}"
+          TAG="v${V}"
+          TITLE="GPrayer ${V} · build ${{ steps.apk.outputs.short }}"
+          NOTE="Built by GitHub Actions from commit ${{ github.sha }}.
+          versionName ${V} · versionCode ${{ steps.apk.outputs.code }} · arm64-v8a."
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            echo "release $TAG already exists; adding the asset without touching its title or notes"
+          else
+            gh release create "$TAG" --title "$TITLE" --notes "$NOTE" --latest
+          fi
+          gh release upload "$TAG" "${{ steps.apk.outputs.path }}" --clobber
+          gh release view "$TAG" --json assets,url --jq '.url, (.assets[] | .name)'
