@@ -232,13 +232,11 @@ object NotificationHelper {
     fun showAfterPrayerAdhkar(context: Context, prayer: Prayer) {
         if (!canNotify(context)) return
         val localized = LocaleHelper.localized(context)
-        val open = Intent(context, com.gprayer.app.ui.AdhkarChapterActivity::class.java).apply {
+        // SPEC: the user's decision (19 Dec) - the reminder opens the counter on the remembrance
+        // itself: the text on screen, the count the hadith gives, then the next dhikr by itself.
+        val open = Intent(context, com.gprayer.app.ui.TasbihActivity::class.java).apply {
             flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP
-            putExtra(com.gprayer.app.ui.AdhkarChapterActivity.EXTRA_ID, 25)
-            putExtra(
-                com.gprayer.app.ui.AdhkarChapterActivity.EXTRA_TITLE,
-                localized.getString(R.string.after_prayer_chapter)
-            )
+            putExtra(com.gprayer.app.ui.TasbihActivity.EXTRA_CHAPTER, 25)
         }
         var flags = PendingIntent.FLAG_UPDATE_CURRENT
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) flags = flags or PendingIntent.FLAG_IMMUTABLE
