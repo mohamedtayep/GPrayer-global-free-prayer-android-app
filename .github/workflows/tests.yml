@@ -135,13 +135,8 @@ jobs:
             echo "qa-shots exists: $([ -d /tmp/qa-shots ] && echo yes || echo no)"
             echo "collected PNGs: $(find app/build/screens -name '*.png' | wc -l)"
             echo "first files:"; find app/build/screens -name '*.png' | sort | head -30
-            python3 -c 'import glob,xml.etree.ElementTree as ET
-for f in glob.glob("app/build/test-results/testDebugUnitTest/*QaScreensTest*.xml"):
-    t=ET.parse(f).getroot()
-    print("tests=%s failures=%s errors=%s"%(t.get("tests"),t.get("failures"),t.get("errors")))
-    for tc in t.iter("testcase"):
-        for fl in tc.iter("failure"):
-            print("FAIL",tc.get("name"),(fl.get("message") or "")[:1500])' || true
+            echo "test result files:"; ls app/build/test-results/testDebugUnitTest/ 2>/dev/null | head
+            sed -n 's/.*<failure message="\([^"]\{0,700\}\).*/FAIL: \1/p' app/build/test-results/testDebugUnitTest/*QaScreensTest*.xml 2>/dev/null | head -60
           } >> "$GITHUB_STEP_SUMMARY"
 
       - name: Keep the PNGs even when the job failed
