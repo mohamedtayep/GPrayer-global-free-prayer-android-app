@@ -305,7 +305,9 @@ class WrittenPageView @JvmOverloads constructor(
             val paragraph = out.length
             // SPEC: a reader whose language is not Arabic can read the page itself in their own
             // translation, verse by verse, with the verse numbers where they were.
-            val translated = Prefs.translationPrimary && Prefs.translationOn
+            // SPEC: a reader reads the page in their own language. Arabic is the text only when
+            // the language is Arabic; there is no second panel mixing two languages.
+            val translated = Prefs.language != "ar"
             for (n in from..to) {
                 val arabic = QuranDisplay.stripBasmala(context, s, n, verses[n - 1])
                 val text = if (translated) {

@@ -188,6 +188,7 @@ class FirstRunActivity : BaseActivity() {
             .setTitle(R.string.first_run_language_title)
             .setItems(labels) { _, which ->
                 Prefs.language = tags[which]
+                com.gprayer.app.core.TranslationRepository.followLanguage(this)
                 NotificationHelper.ensureChannels(this)
                 recreate()
             }

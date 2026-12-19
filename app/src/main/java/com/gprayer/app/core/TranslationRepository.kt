@@ -84,6 +84,22 @@ object TranslationRepository {
             ?: all.firstOrNull()
     }
 
+    /**
+     * SPEC: the interface language is the page's language. A language whose translation ships
+     * inside the app reads the page in it; Arabic reads the Uthmani text.
+     */
+    fun followLanguage(context: Context) {
+        Prefs.init(context)
+        val language = com.gprayer.app.core.LocaleHelper.tag()
+        if (language == "ar") {
+            Prefs.translationOn = false
+            return
+        }
+        if (select(context, language)) {
+            Prefs.translationOn = true
+        }
+    }
+
     fun select(context: Context, code: String): Boolean {
         Prefs.init(context)
         val target = info(context, code) ?: return false

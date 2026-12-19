@@ -230,6 +230,7 @@ class SettingsActivity : BaseActivity() {
                 "ru" to "Русский"
             ), Prefs.language) { lang ->
                 Prefs.language = lang
+                com.gprayer.app.core.TranslationRepository.followLanguage(this)
                 recreate()
             }
         }
