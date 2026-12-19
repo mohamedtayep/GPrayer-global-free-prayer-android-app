@@ -207,7 +207,7 @@ class ImsakiyyaActivity : BaseActivity() {
         val line = LinearLayout(this)
         line.orientation = LinearLayout.HORIZONTAL
         line.gravity = Gravity.CENTER_VERTICAL
-        line.setPadding(dp(2f), if (header) dp(6f) else dp(5f), dp(2f), if (header) dp(6f) else dp(5f))
+        line.setPadding(dp(2f), 0, dp(2f), 0)
         val bg = android.graphics.drawable.GradientDrawable()
         bg.cornerRadius = dp(8f).toFloat()
         bg.setColor(if (header) palette.card else palette.bg)
@@ -218,12 +218,12 @@ class ImsakiyyaActivity : BaseActivity() {
             cell.text = text
             cell.gravity = Gravity.CENTER
             cell.maxLines = 1
-            cell.textSize = if (header) 7f else 9f
+            cell.textSize = if (header) 6.5f else 7.5f
             cell.setTextColor(if (header) palette.gold else palette.text)
             Fonts.body(cell, this, isBold = header)
             val cellParams = LinearLayout.LayoutParams(
                 dp(widths[index].toFloat()),
-                ViewGroup.LayoutParams.WRAP_CONTENT
+                dp(if (header) 13f else 11f)
             )
             // A gap between the columns, so two words never touch.
             cellParams.marginEnd = dp(1f)
@@ -232,7 +232,7 @@ class ImsakiyyaActivity : BaseActivity() {
         line.layoutParams = LinearLayout.LayoutParams(
             ViewGroup.LayoutParams.MATCH_PARENT,
             ViewGroup.LayoutParams.WRAP_CONTENT
-        ).also { it.bottomMargin = dp(4f) }
+        ).also { it.bottomMargin = dp(1f) }
         return line
     }
 }
