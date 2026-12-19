@@ -272,22 +272,16 @@ class SettingsActivity : BaseActivity() {
 
         // ---- 6) عن التطبيق ----
         section(R.string.sec_about)
+        // SPEC: the user's decision (19 Dec) - the build fingerprint is a diagnostic, not a
+        // line for the screen: it stays behind a long press on the version row.
         infoRow(getString(R.string.about_app_name) + " · " + getString(R.string.about_version, versionName()))
+            .setOnLongClickListener {
+                showBuildFingerprint()
+                true
+            }
         infoRow(getString(R.string.about_installed_version, versionName(), versionCode().toString()))
-        // SPEC: the build fingerprint, visible in the app — which commit, from which branch, when.
-        infoRow(
-            getString(
-                R.string.about_build_fingerprint,
-                com.gprayer.app.BuildConfig.GIT_COMMIT,
-                com.gprayer.app.BuildConfig.GIT_BRANCH,
-                com.gprayer.app.BuildConfig.BUILD_TIME
-            )
-        )
         actionRow(R.string.update_check) { runUpdateCheck() }
-        actionRow(R.string.rate_title) {
-            // SPEC: no in-app rating form — the button opens the store page.
-            startActivity(Intent(Intent.ACTION_VIEW, android.net.Uri.parse(com.gprayer.app.core.UpdateLinks.ratingTarget())))
-        }
+        // SPEC: the user's decision (19 Dec) - no rating prompt and no rating row anywhere.
         valueRow(R.string.alarms_title, getString(R.string.alarms_row_sub)) {
             startActivity(Intent(this, AlarmsActivity::class.java))
         }
@@ -810,7 +804,7 @@ class SettingsActivity : BaseActivity() {
         Toast.makeText(this, R.string.email_copied, Toast.LENGTH_SHORT).show()
     }
 
-    private fun infoRow(text: String) {
+    private fun infoRow(text: String): TextView {
         val tv = TextView(this)
         tv.text = text
         tv.textSize = 13f
@@ -822,6 +816,21 @@ class SettingsActivity : BaseActivity() {
         lp.marginStart = dp(10f)
         lp.marginEnd = dp(10f)
         container.addView(tv, lp)
+        return tv
+    }
+
+    /** The build fingerprint, for a diagnosis - never on the screen itself. */
+    private fun showBuildFingerprint() {
+        val text = getString(
+            R.string.about_build_fingerprint,
+            com.gprayer.app.BuildConfig.GIT_COMMIT,
+            com.gprayer.app.BuildConfig.GIT_BRANCH,
+            com.gprayer.app.BuildConfig.BUILD_TIME
+        )
+        androidx.appcompat.app.AlertDialog.Builder(this)
+            .setMessage(text)
+            .setPositiveButton(android.R.string.ok, null)
+            .show()
     }
 
     // ------------------------------------------------------------------ dialogs

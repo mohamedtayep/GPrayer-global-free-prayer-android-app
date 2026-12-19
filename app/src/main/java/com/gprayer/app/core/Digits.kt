@@ -23,6 +23,29 @@ object Digits {
 
     fun of(number: Int): String = of(number.toString())
 
+    /**
+     * Converts every text under [root] that still shows a Latin digit, so a number that came
+     * from the platform or a formatter cannot sit next to one that came from [of].
+     * An EditText is left alone: the user is typing there, and moving the cursor is not ours.
+     */
+    fun applyTo(root: android.view.View) {
+        if (!arabic) return
+        val pending = ArrayDeque<android.view.View>()
+        pending.addLast(root)
+        while (pending.isNotEmpty()) {
+            val view = pending.removeLast()
+            if (view is android.view.ViewGroup) {
+                for (i in 0 until view.childCount) pending.addLast(view.getChildAt(i))
+            }
+            if (view is android.widget.TextView && view !is android.widget.EditText) {
+                val text = view.text ?: continue
+                var latin = false
+                for (c in text) if (c in '0'..'9') { latin = true; break }
+                if (latin) view.text = of(text.toString())
+            }
+        }
+    }
+
     fun of(number: Long): String = of(number.toString())
 
     /** Converts the digits inside any already-formatted string (times, dates, counts). */

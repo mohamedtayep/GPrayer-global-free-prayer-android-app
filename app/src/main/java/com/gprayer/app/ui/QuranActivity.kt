@@ -33,10 +33,8 @@ class QuranActivity : BaseActivity() {
         applyPaletteToStatusBar()
         findViewById<com.gprayer.app.ui.views.BottomTabsView>(R.id.bottomTabs).show(BottomNav.QURAN)
 
-        findViewById<ImageButton>(R.id.btnBack).apply {
-            setColorFilter(palette.text)
-            setOnClickListener { finish() }
-        }
+        // SPEC: the Quran tab is a destination of the bottom bar, not a screen you leave.
+        findViewById<ImageButton>(R.id.btnBack).visibility = View.GONE
         Fonts.headline(findViewById(R.id.screenTitle), this)
         list = findViewById(R.id.quranList)
         // SPEC: the mushaf index lives in the Quran tab, so this is where it is opened from.

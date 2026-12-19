@@ -31,7 +31,8 @@
             android:layout_weight="1"
             android:layout_marginStart="4dp"
             style="@style/MwText.Display"
-            android:textSize="24sp"
+            android:maxLines="1"
+            android:textSize="21sp"
             android:textColor="?attr/mwText"
             android:text="@string/quran_title" />
 

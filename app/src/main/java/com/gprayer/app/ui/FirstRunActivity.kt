@@ -72,7 +72,11 @@ class FirstRunActivity : BaseActivity() {
             setPadding(0, dp(6f), 0, dp(18f))
             Fonts.body(this, this@FirstRunActivity)
         }
-        body = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
+        body = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            // SPEC: a short step sits in the middle of the screen instead of hugging the top.
+            gravity = Gravity.CENTER_VERTICAL
+        }
         next = TextView(this).apply {
             textSize = 16f
             gravity = Gravity.CENTER
@@ -88,7 +92,15 @@ class FirstRunActivity : BaseActivity() {
         }
         root.addView(title)
         root.addView(sub)
-        root.addView(ScrollView(this).apply { addView(body) },
+        root.addView(ScrollView(this).apply {
+            isFillViewport = true
+            isVerticalScrollBarEnabled = false
+            isVerticalFadingEdgeEnabled = true
+            setFadingEdgeLength(dp(28f).toInt())
+            addView(body, android.widget.FrameLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT
+            ))
+        },
             LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f))
         root.addView(next, LinearLayout.LayoutParams(
             ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT

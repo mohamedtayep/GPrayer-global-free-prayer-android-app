@@ -55,7 +55,7 @@ class QuranSearchActivity : BaseActivity() {
 
         hint = findViewById(R.id.searchHint)
         Fonts.body(hint, this)
-        hint.text = getString(R.string.index_hint)
+        hint.text = getString(R.string.quran_search_hint)
 
         list = findViewById(R.id.searchList)
         list.adapter = Adapter()
@@ -73,22 +73,26 @@ class QuranSearchActivity : BaseActivity() {
             input.setSelection(initial.length)
         }
 
+        fun run(query: String) {
+            if (query.trim().length < 2) {
+                hits = emptyList()
+                hint.text = getString(R.string.quran_search_hint)
+                (list.adapter as Adapter).notifyDataSetChanged()
+                return
+            }
+            hits = QuranRepository.search(this, query).map { Hit(it.first, it.second, it.third) }
+            hint.text = if (hits.isEmpty()) getString(R.string.search_no_results)
+            else getString(R.string.search_results, hits.size)
+            (list.adapter as Adapter).notifyDataSetChanged()
+        }
+
+        intent.getStringExtra(EXTRA_QUERY)?.takeIf { it.isNotBlank() }?.let { run(it) }
+
         input.addTextChangedListener(object : TextWatcher {
             override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) {}
             override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) {}
             override fun afterTextChanged(s: Editable?) {
-                val query = s?.toString().orEmpty()
-                if (query.trim().length < 2) {
-                    hits = emptyList()
-                    hint.text = getString(R.string.index_hint)
-                    (list.adapter as Adapter).notifyDataSetChanged()
-                    return
-                }
-                hits = QuranRepository.search(this@QuranSearchActivity, query)
-                    .map { Hit(it.first, it.second, it.third) }
-                hint.text = if (hits.isEmpty()) getString(R.string.search_no_results)
-                else getString(R.string.search_results, hits.size)
-                (list.adapter as Adapter).notifyDataSetChanged()
+                run(s?.toString().orEmpty())
             }
         })
     }

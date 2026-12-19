@@ -108,6 +108,13 @@ open class BaseActivity : AppCompatActivity() {
         content.post {
             applyFont(content)
             applyInsets(content)
+            // SPEC: Arabic-Indic digits on every Arabic screen - a number the platform wrote
+            // gets the same digits as one the app wrote. Re-checked on each layout pass so a
+            // list row bound after the screen was up is covered too.
+            com.gprayer.app.core.Digits.applyTo(content)
+            content.viewTreeObserver.addOnGlobalLayoutListener {
+                content.post { com.gprayer.app.core.Digits.applyTo(content) }
+            }
         }
     }
 
