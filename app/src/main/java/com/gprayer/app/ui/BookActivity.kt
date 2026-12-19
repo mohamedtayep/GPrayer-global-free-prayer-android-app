@@ -55,7 +55,7 @@ class BookActivity : BaseActivity() {
             else -> "content/book_tibb_nabawi.json.gz"
         }
         try {
-            val raw = assets.open(asset).use { it.readBytes() }
+            val raw = openAsset(asset)
             val text = org.json.JSONTokener(
                 String(decompress(raw), Charsets.UTF_8)
             ).nextValue() as JSONObject
@@ -74,6 +74,24 @@ class BookActivity : BaseActivity() {
         } catch (e: Exception) {
             // A missing asset leaves an empty book rather than a crash.
         }
+    }
+
+    /**
+     * AAPT unpacks a .gz asset at build time and stores it without the suffix, so the file in
+     * the APK is «book_tibb_nabawi.json» while the source is «book_tibb_nabawi.json.gz».
+     * Asking for the source name alone left the book empty and the screen said «غير متاح».
+     * The name is tried as written, then without .gz, then with it.
+     */
+    private fun openAsset(name: String): ByteArray {
+        val candidates = listOf(name, name.removeSuffix(".gz"), name + ".gz").distinct()
+        for (candidate in candidates) {
+            try {
+                return assets.open(candidate).use { it.readBytes() }
+            } catch (e: Exception) {
+                // Try the next spelling.
+            }
+        }
+        throw java.io.FileNotFoundException(name)
     }
 
     /** The book ships gzipped; the platform decoder reads it without a dependency. */
