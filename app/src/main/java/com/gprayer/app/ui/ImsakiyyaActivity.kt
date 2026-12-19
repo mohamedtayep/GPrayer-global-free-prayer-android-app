@@ -102,9 +102,9 @@ class ImsakiyyaActivity : BaseActivity() {
         // word: «الأربعاء» needs 40dp, a time with ص/م needs 30dp.
         val columns: List<Pair<Int, Int>> = listOf(
             R.string.imsakiyya_col_day to 42,
-            R.string.imsakiyya_col_ramadan to 20,
-            R.string.imsakiyya_col_greg to 46,
-            R.string.imsakiyya_col_fast to 40,
+            R.string.imsakiyya_col_ramadan to 26,
+            R.string.imsakiyya_col_greg to 44,
+            R.string.imsakiyya_col_fast to 38,
             Prayer.FAJR.labelRes to 30,
             Prayer.SUNRISE.labelRes to 30,
             Prayer.DHUHR.labelRes to 30,
