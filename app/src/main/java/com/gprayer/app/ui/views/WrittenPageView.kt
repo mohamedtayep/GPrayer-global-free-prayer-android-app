@@ -377,10 +377,10 @@ class WrittenPageView @JvmOverloads constructor(
         val top = statusInset() + dp(52f).toFloat()
         val available = h - top - dp(10f)
         if (available <= dp(80f)) return false
-        var sheetWidth = minOf(w - 2 * dp(8f), dp(MAX_SHEET_WIDTH_DP))
+        var sheetWidth = minOf(w - 2 * dp(8f), dp(MAX_SHEET_WIDTH_DP)).toFloat()
         var sheetHeight = sheetWidth * SHEET_RATIO
         if (sheetHeight > available) {
-            sheetHeight = available
+            sheetHeight = available.toFloat()
             sheetWidth = sheetHeight / SHEET_RATIO
         }
         val left = (w - sheetWidth) / 2f
