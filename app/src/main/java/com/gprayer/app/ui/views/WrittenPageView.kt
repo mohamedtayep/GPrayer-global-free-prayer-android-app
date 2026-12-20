@@ -91,7 +91,7 @@ class WrittenPageView @JvmOverloads constructor(
         gravity = Gravity.CENTER_HORIZONTAL
         textDirection = View.TEXT_DIRECTION_RTL
         setPadding(dp(20f), dp(72f), dp(20f), dp(86f))
-        breakStrategy = Layout.BREAK_STRATEGY_SIMPLE
+        breakStrategy = Layout.BREAK_STRATEGY_HIGH_QUALITY
         hyphenationFrequency = Layout.HYPHENATION_FREQUENCY_NONE
         letterSpacing = 0f
         if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.O) {
@@ -1457,7 +1457,9 @@ class WrittenPageView @JvmOverloads constructor(
                 if (Prefs.tajweed) colorTajweed(context, out, s, n, arabic, verseStart)
                 out.append(" ")
             }
-            out.append("\n")
+            // SPEC: the page is one continuous column. A verse does not end its line - the text
+            // flows on to the page's width and the lines are justified edge to edge, the way the
+            // printed page sets them. Only a band or a basmala takes a line of its own.
         }
         return out
     }

@@ -483,20 +483,52 @@ class QuranReaderActivity : BaseActivity() {
             qcfPage(page)
         } else {
             // SPEC: the reader always shows a mushaf. The page whose own font is missing is drawn
-            // in the Unicode layer, and a thin bar over it says what is being fetched and how far
-            // it has gone. The download runs by itself; the page becomes the printed page the
-            // moment the pack lands.
-            writtenPage(page).also { fontPackBar(page) }
+            // in the Unicode layer, and a thin bar above it - a row of the page's own layout, never
+            // a layer over the text - says what is being fetched and how far it has gone. The
+            // download runs by itself; the page becomes the printed page the moment the pack lands.
+            fontPackPage(page)
         }
+
+    /**
+     * SPEC (the user's decision, 20 Dec): the Unicode page with a thin bar above it while that
+     * page's own font downloads. The bar is a row of this column, so it never covers a line of the
+     * page and never takes a tap meant for a verse.
+     */
+    private fun fontPackPage(page: Int): View {
+        val column = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            layoutParams = FrameLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT,
+                ViewGroup.LayoutParams.MATCH_PARENT
+            )
+            tag = "font_pack_page"
+        }
+        column.addView(
+            fontPackBar(page),
+            LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT,
+                ViewGroup.LayoutParams.WRAP_CONTENT
+            )
+        )
+        column.addView(
+            writtenPage(page),
+            LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f)
+        )
+        return column
+    }
 
     /**
      * SPEC (the user's decision, 20 Dec): a thin bar over the Unicode page while the page's own
      * font downloads. It starts by itself, shows the percentage, and offers itself again if the
      * download fails. The page underneath is never empty and never waits for a tap.
      */
-    private fun fontPackBar(pageNumber: Int) {
-        val pack = com.gprayer.app.core.QcfFonts.packOf(this, pageNumber) ?: return
-        if (pack.bytes <= 0L) return
+    private fun fontPackBar(pageNumber: Int): View {
+        val pack = com.gprayer.app.core.QcfFonts.packOf(this, pageNumber)
+        if (pack == null || pack.bytes <= 0L) {
+            // Nothing to fetch means no bar at all: a rule of the page's own width would read as
+            // a broken state over a page that is complete as it stands.
+            return View(this).apply { layoutParams = LinearLayout.LayoutParams(0, 0) }
+        }
         val sizeMb = String.format(java.util.Locale.US, "%.0f", pack.bytes / 1048576.0)
         val bar = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
@@ -534,12 +566,10 @@ class QuranReaderActivity : BaseActivity() {
             isClickable = true
         }
         bar.addView(retry)
-        val host = findViewById<ViewGroup>(R.id.readerRoot) ?: return
-        host.addView(bar, FrameLayout.LayoutParams(
+        bar.layoutParams = LinearLayout.LayoutParams(
             ViewGroup.LayoutParams.MATCH_PARENT,
-            ViewGroup.LayoutParams.WRAP_CONTENT,
-            Gravity.TOP
-        ).apply { topMargin = dp(58f); leftMargin = dp(10f); rightMargin = dp(10f) })
+            ViewGroup.LayoutParams.WRAP_CONTENT
+        ).apply { leftMargin = dp(10f); rightMargin = dp(10f); topMargin = dp(6f); bottomMargin = dp(2f) }
 
         fun begin() {
             retry.visibility = View.GONE
@@ -557,7 +587,9 @@ class QuranReaderActivity : BaseActivity() {
             }.start()
         }
         retry.setOnClickListener { begin() }
+        // SPEC: it starts by itself. The reader opened a page; the page fetches what it needs.
         bar.post { begin() }
+        return bar
     }
 
     /** The printed page in its own font, with the Unicode layer under it. */

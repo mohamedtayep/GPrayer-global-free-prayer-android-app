@@ -353,6 +353,38 @@ internal class TafsirSheet(
                     Fonts.body(this, activity)
                 })
             }
+            // SPEC: the word meanings belong to the same verse, so the row that opens them sits
+            // on every tab of this panel and not only behind the sections menu.
+            if (tab != TAB_MEANINGS && com.gprayer.app.core.WordMeanings.hasAyah(activity, surah, ayah)) {
+                val row = LinearLayout(activity).apply {
+                    orientation = LinearLayout.HORIZONTAL
+                    gravity = android.view.Gravity.CENTER_VERTICAL
+                    setPadding(0, dp(14), 0, dp(2))
+                    isClickable = true
+                    tag = "word_meanings_row"
+                    setOnClickListener { this@TafsirSheet.tab = TAB_MEANINGS; repaint() }
+                }
+                val labels = LinearLayout(activity).apply { orientation = LinearLayout.VERTICAL }
+                labels.addView(TextView(activity).apply {
+                    text = com.gprayer.app.core.WordMeanings.title(activity)
+                    textSize = 15f
+                    setTextColor(palette.gold)
+                    typeface = Fonts.bold(activity)
+                })
+                labels.addView(TextView(activity).apply {
+                    text = activity.getString(R.string.word_meanings_sub)
+                    textSize = 11.5f
+                    setTextColor(palette.muted)
+                    Fonts.body(this, activity)
+                })
+                row.addView(labels, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
+                row.addView(TextView(activity).apply {
+                    text = "\u2039"
+                    textSize = 20f
+                    setTextColor(palette.gold)
+                })
+                column.addView(row)
+            }
             column.addView(footer())
             body.removeAllViews()
             body.addView(column)
