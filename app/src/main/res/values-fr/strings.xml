@@ -222,6 +222,7 @@
     <string name="share_card_ayah">Sourate %1$s · verset %2$d</string>
     <string name="share_card_hadith">%1$s · hadith %2$d</string>
     <string name="share_as_image">Partager en image</string>
+    <string name="reader_share_ayah_text">Partager le verset en texte</string>
     <string name="reader_share_page_image">Partager la page en image</string>
     <string name="reader_free_select">Sélection libre</string>
     <string name="reader_select_copy">Copier</string>
@@ -619,6 +620,10 @@
     <string name="sheet_marks_save">Enregistrer le repère</string>
     <string name="sheet_marks_update">Mettre à jour le repère</string>
     <string name="sheet_marks_list">Repères</string>
+    <string name="sheet_marks_page_save">Enregistrer la page %1$s</string>
+    <string name="sheet_marks_page_remove">Retirer la marque de la page %1$s</string>
+    <string name="sheet_marks_pages">Pages enregistrées</string>
+    <string name="sheet_marks_page_item">Page %1$s</string>
     <string name="sheet_marks_empty">Aucun repère pour l’instant.</string>
     <string name="mark_tadabbur">Méditation</string>
     <string name="mark_wird">Wird</string>
@@ -725,6 +730,13 @@
     <string name="translation_not_bundled">%1$s n\'est pas sur le téléphone — prévu dans une mise à jour</string>
     <string name="tajweed_pack_note_title">Tajwid</string>
     <string name="tajweed_pack_note">Notre pack de tajwid est pour Hafs — en riwaya Shu\'bah la page s\'affiche sans couleurs.</string>
+    <string name="tafsir_state_bundled">Inclus</string>
+    <string name="tafsir_state_downloaded">Téléchargé</string>
+    <string name="tafsir_state_download">Télécharger</string>
+    <string name="tafsir_state_missing">Indisponible</string>
+    <string name="tafsir_state_downloading">%1$s%%</string>
+    <string name="tafsir_download_failed">Le téléchargement a échoué, réessayez</string>
+    <string name="tafsir_size">%1$s %2$s</string>
     <string name="tafsir_pick_title">Choisir le tafsir</string>
     <string name="tafsir_not_bundled">%1$s — non chargé</string>
     <string name="tafsir_not_bundled_toast">Ce tafsir n\'est pas encore chargé dans l\'application</string>

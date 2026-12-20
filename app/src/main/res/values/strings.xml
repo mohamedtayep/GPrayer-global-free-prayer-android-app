@@ -342,6 +342,7 @@
     <string name="share_card_ayah">سورة %1$s · الآية %2$d</string>
     <string name="share_card_hadith">%1$s · حديث %2$d</string>
     <string name="share_as_image">مشاركة كصورة</string>
+    <string name="reader_share_ayah_text">مشاركة الآية كنص</string>
     <string name="reader_share_page_image">مشاركة الصفحة كصورة</string>
     <string name="reader_free_select">تحديد حر</string>
     <string name="reader_select_copy">نسخ</string>
@@ -355,6 +356,13 @@
     <string name="translation_not_bundled">%1$s مش محمّلة على الجهاز — هتتنزّل في تحديث قادم</string>
     <string name="tajweed_pack_note_title">التجويد</string>
     <string name="tajweed_pack_note">حزمة التجويد عندنا لحفص — في رواية شعبة الصفحة بتظهر من غير تلوين.</string>
+    <string name="tafsir_state_bundled">مدمج</string>
+    <string name="tafsir_state_downloaded">محمّل</string>
+    <string name="tafsir_state_download">تنزيل</string>
+    <string name="tafsir_state_missing">مش متاح</string>
+    <string name="tafsir_state_downloading">%1$s٪</string>
+    <string name="tafsir_download_failed">التنزيل فشل، جرّب تاني</string>
+    <string name="tafsir_size">%1$s %2$s</string>
     <string name="tafsir_pick_title">اختار التفسير</string>
     <string name="tafsir_not_bundled">%1$s — مش محمّل</string>
     <string name="tafsir_not_bundled_toast">التفسير ده لسه مش محمّل في التطبيق</string>
@@ -799,6 +807,10 @@
     <string name="sheet_marks_save">حفظ العلامة</string>
     <string name="sheet_marks_update">تحديث العلامة</string>
     <string name="sheet_marks_list">العلامات</string>
+    <string name="sheet_marks_page_save">حفظ الصفحة %1$s</string>
+    <string name="sheet_marks_page_remove">شيل علامة الصفحة %1$s</string>
+    <string name="sheet_marks_pages">الصفحات المحفوظة</string>
+    <string name="sheet_marks_page_item">صفحة %1$s</string>
     <string name="sheet_marks_empty">مفيش علامات لسه.</string>
     <string name="mark_tadabbur">تدبر</string>
     <string name="mark_wird">ورد</string>

@@ -35,6 +35,12 @@ data class ReadingMark(
 }
 
 /**
+ * SPEC: the user's decision (20 Dec) - a page is a place of its own: it can be saved without a
+ * verse under the finger, listed beside the verse marks, and gone back to in one tap.
+ */
+data class PageBookmark(val page: Int, val time: Long)
+
+/**
  * Reading positions and manual bookmarks, stored on the device only.
  * The log keeps the latest stops; bookmarks stay until the reader removes them.
  */
@@ -42,7 +48,9 @@ object ReadingHistory {
 
     private const val KEY_LOG = "reading_log"
     private const val KEY_MARKS = "reading_marks"
+    private const val KEY_PAGES = "reading_page_marks"
     private const val MAX_LOG = 60
+    private const val MAX_PAGES = 200
 
     fun record(context: Context, surah: Int, ayah: Int) {
         if (surah < 1 || ayah < 1) return
@@ -105,6 +113,57 @@ object ReadingHistory {
 
     fun hasMark(context: Context, surah: Int, ayah: Int): Boolean =
         marks(context).any { it.surah == surah && it.ayah == ayah }
+
+    /** The saved pages, the newest first. */
+    fun pageBookmarks(context: Context): List<PageBookmark> {
+        Prefs.init(context)
+        val raw = Prefs.cache().getString(KEY_PAGES, null) ?: return emptyList()
+        return try {
+            val array = JSONArray(raw)
+            (0 until array.length()).mapNotNull { index ->
+                val item = array.optJSONObject(index) ?: return@mapNotNull null
+                PageBookmark(
+                    page = item.optInt("page", 0),
+                    time = item.optLong("time", 0L)
+                )
+            }.filter { it.page in 1..604 }
+        } catch (e: Exception) {
+            emptyList()
+        }
+    }
+
+    fun hasPageBookmark(context: Context, page: Int): Boolean =
+        pageBookmarks(context).any { it.page == page }
+
+    fun addPageBookmark(context: Context, page: Int) {
+        if (page !in 1..604) return
+        val list = pageBookmarks(context).filterNot { it.page == page }.toMutableList()
+        list.add(0, PageBookmark(page, System.currentTimeMillis()))
+        writePages(context, list.take(MAX_PAGES))
+    }
+
+    fun removePageBookmark(context: Context, page: Int) {
+        writePages(context, pageBookmarks(context).filterNot { it.page == page })
+    }
+
+    /** Saves the page, or takes the save off it; says which it did. */
+    fun togglePageBookmark(context: Context, page: Int): Boolean {
+        val saved = !hasPageBookmark(context, page)
+        if (saved) addPageBookmark(context, page) else removePageBookmark(context, page)
+        return saved
+    }
+
+    private fun writePages(context: Context, list: List<PageBookmark>) {
+        Prefs.init(context)
+        val array = JSONArray()
+        for (item in list) {
+            array.put(JSONObject().apply {
+                put("page", item.page)
+                put("time", item.time)
+            })
+        }
+        Prefs.cache().edit().putString(KEY_PAGES, array.toString()).apply()
+    }
 
     private fun read(context: Context, key: String): List<ReadingMark> {
         Prefs.init(context)

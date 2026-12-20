@@ -29,6 +29,17 @@ class MarksTest {
     }
 
     @Test
+    fun aPageIsSavedOnItsOwnAndRemovedAgain() {
+        Prefs.cache().edit().remove("reading_page_marks").commit()
+        org.junit.Assert.assertFalse(ReadingHistory.hasPageBookmark(context, 42))
+        assertTrue(ReadingHistory.togglePageBookmark(context, 42))
+        assertTrue(ReadingHistory.hasPageBookmark(context, 42))
+        assertEquals(listOf(42), ReadingHistory.pageBookmarks(context).map { it.page })
+        org.junit.Assert.assertFalse(ReadingHistory.togglePageBookmark(context, 42))
+        org.junit.Assert.assertFalse(ReadingHistory.hasPageBookmark(context, 42))
+    }
+
+    @Test
     fun plainMarkGetsBrassAndNoLabel() {
         ReadingHistory.addMark(context, 2, 25)
         val mark = ReadingHistory.markOf(context, 2, 25)

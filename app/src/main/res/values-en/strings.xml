@@ -222,6 +222,7 @@
     <string name="share_card_ayah">Surah %1$s · verse %2$d</string>
     <string name="share_card_hadith">%1$s · hadith %2$d</string>
     <string name="share_as_image">Share as image</string>
+    <string name="reader_share_ayah_text">Share the verse as text</string>
     <string name="reader_share_page_image">Share the page as an image</string>
     <string name="reader_free_select">Free selection</string>
     <string name="reader_select_copy">Copy</string>
@@ -626,6 +627,10 @@
     <string name="sheet_marks_save">Save mark</string>
     <string name="sheet_marks_update">Update mark</string>
     <string name="sheet_marks_list">Marks</string>
+    <string name="sheet_marks_page_save">Save page %1$s</string>
+    <string name="sheet_marks_page_remove">Remove page mark %1$s</string>
+    <string name="sheet_marks_pages">Saved pages</string>
+    <string name="sheet_marks_page_item">Page %1$s</string>
     <string name="sheet_marks_empty">No marks yet.</string>
     <string name="mark_tadabbur">Reflect</string>
     <string name="mark_wird">Wird</string>
@@ -779,6 +784,13 @@
     <string name="translation_not_bundled">%1$s is not on the phone — it will come in a future update</string>
     <string name="tajweed_pack_note_title">Tajweed</string>
     <string name="tajweed_pack_note">Our tajweed pack is for Hafs — in the Shu\'bah riwaya the page shows without colouring.</string>
+    <string name="tafsir_state_bundled">Bundled</string>
+    <string name="tafsir_state_downloaded">Downloaded</string>
+    <string name="tafsir_state_download">Download</string>
+    <string name="tafsir_state_missing">Not available</string>
+    <string name="tafsir_state_downloading">%1$s%%</string>
+    <string name="tafsir_download_failed">The download failed, try again</string>
+    <string name="tafsir_size">%1$s %2$s</string>
     <string name="tafsir_pick_title">Choose the tafsir</string>
     <string name="tafsir_not_bundled">%1$s — not loaded</string>
     <string name="tafsir_not_bundled_toast">This tafsir is not loaded in the app yet</string>

@@ -470,6 +470,25 @@ internal class ReaderSheet(
         var label = existing?.label ?: ""
 
         val head = column()
+        // SPEC: the user's decision (20 Dec) - the page is saved on its own, from the panel that
+        // lists the marks, without a verse having to be picked first.
+        val pageNumber = activity.currentPageNumber()
+        head.addView(row(
+            activity.getString(
+                if (ReadingHistory.hasPageBookmark(activity, pageNumber)) R.string.sheet_marks_page_remove
+                else R.string.sheet_marks_page_save,
+                Digits.of(pageNumber)
+            ),
+            ""
+        ) {
+            val saved = ReadingHistory.togglePageBookmark(activity, pageNumber)
+            Toast.makeText(
+                activity,
+                if (saved) R.string.bookmark_saved else R.string.index_mark_removed,
+                Toast.LENGTH_SHORT
+            ).show()
+            activity.rebuildSheet()
+        })
         head.addView(section(activity.getString(
             R.string.sheet_marks_add,
             QuranMeta.name(surah),
@@ -557,13 +576,22 @@ internal class ReaderSheet(
         outer.addView(head)
 
         val marks = ReadingHistory.marks(activity)
-        if (marks.isEmpty()) {
+        val pages = ReadingHistory.pageBookmarks(activity)
+        if (marks.isEmpty() && pages.isEmpty()) {
             outer.addView(note(activity.getString(R.string.sheet_marks_empty)))
         } else {
             val list = column()
-            list.addView(section(activity.getString(R.string.sheet_marks_list)))
-            for (mark in marks) {
-                list.addView(markRow(mark))
+            if (marks.isNotEmpty()) {
+                list.addView(section(activity.getString(R.string.sheet_marks_list)))
+                for (mark in marks) {
+                    list.addView(markRow(mark))
+                }
+            }
+            if (pages.isNotEmpty()) {
+                list.addView(section(activity.getString(R.string.sheet_marks_pages)))
+                for (bookmark in pages) {
+                    list.addView(pageRow(bookmark))
+                }
             }
             val scroller = ScrollView(activity)
             scroller.addView(list)
@@ -572,6 +600,44 @@ internal class ReaderSheet(
             ))
         }
         return outer
+    }
+
+    /** One saved page: its number, the way back to it, and a long press that takes it off. */
+    private fun pageRow(bookmark: com.gprayer.app.core.PageBookmark): View {
+        val row = LinearLayout(activity).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+            setPadding(dp(16), dp(10), dp(16), dp(10))
+            setOnClickListener { activity.goToPage(bookmark.page) }
+            setOnLongClickListener {
+                android.app.AlertDialog.Builder(activity)
+                    .setMessage(R.string.bookmark_remove_confirm)
+                    .setPositiveButton(R.string.bookmark_remove) { _, _ ->
+                        com.gprayer.app.core.ReadingHistory.removePageBookmark(activity, bookmark.page)
+                        android.widget.Toast.makeText(
+                            activity, R.string.index_mark_removed, android.widget.Toast.LENGTH_SHORT
+                        ).show()
+                        activity.rebuildSheet()
+                    }
+                    .setNegativeButton(R.string.close, null)
+                    .show()
+                true
+            }
+        }
+        row.addView(View(activity).apply {
+            layoutParams = LinearLayout.LayoutParams(dp(10), dp(10)).apply { marginEnd = dp(10) }
+            background = GradientDrawable().apply {
+                shape = GradientDrawable.OVAL
+                setColor(palette.gold)
+            }
+        })
+        row.addView(TextView(activity).apply {
+            text = activity.getString(R.string.sheet_marks_page_item, Digits.of(bookmark.page))
+            textSize = 14f
+            setTextColor(palette.text)
+            layoutParams = LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f)
+        })
+        return row
     }
 
     private fun markRow(mark: ReadingMark): View {

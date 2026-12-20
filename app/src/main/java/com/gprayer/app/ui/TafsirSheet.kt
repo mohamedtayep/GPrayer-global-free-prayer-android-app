@@ -104,31 +104,21 @@ internal class TafsirSheet(
         // SPEC: the commentary is chosen here. With one bundled source this is a short list,
         // and anything not on the device is shown greyed rather than silently substituted.
         val picker = TextView(activity).apply {
-            val current = com.gprayer.app.core.TafsirSources.current(activity)
-            text = activity.getString(R.string.tafsir_pick, current.name)
+            val current = com.gprayer.app.core.TafsirLibrary.current(activity)
+            text = activity.getString(R.string.tafsir_pick, current?.name.orEmpty())
             textSize = 12.5f
             setTextColor(palette.gold)
             typeface = Fonts.bold(activity)
             setPadding(dp(20), 0, dp(20), dp(8))
             isClickable = true
+            // SPEC: the list names every commentary with its author and its size, and a pick that
+            // is not on the phone is fetched before the sheet reads it.
             setOnClickListener {
-                val sources = com.gprayer.app.core.TafsirSources.all()
-                val labels = sources.map {
-                    if (it.available) it.name else activity.getString(R.string.tafsir_not_bundled, it.name)
-                }.toTypedArray()
-                androidx.appcompat.app.AlertDialog.Builder(activity)
-                    .setTitle(R.string.tafsir_pick_title)
-                    .setItems(labels) { _, which ->
-                        val source = sources[which]
-                        if (source.available) {
-                            com.gprayer.app.core.TafsirSources.select(activity, source.key)
-                            text = activity.getString(R.string.tafsir_pick, source.name)
-                        } else {
-                            android.widget.Toast.makeText(activity, R.string.tafsir_not_bundled_toast, android.widget.Toast.LENGTH_SHORT).show()
-                        }
-                    }
-                    .setNegativeButton(R.string.close, null)
-                    .show()
+                com.gprayer.app.ui.TafsirPicker(activity, palette) { chosen ->
+                    com.gprayer.app.core.TafsirLibrary.select(activity, chosen.key)
+                    text = activity.getString(R.string.tafsir_pick, chosen.name)
+                    repaintRef()
+                }.show()
             }
         }
         panel.addView(picker)
@@ -207,7 +197,7 @@ internal class TafsirSheet(
                 // Only what we actually ship: no greyed "coming soon" rows for things we lack.
                 sectionRow(
                     activity.getString(R.string.tafsir_tab_tafsir),
-                    com.gprayer.app.core.TafsirSources.current(activity).name
+                    com.gprayer.app.core.TafsirLibrary.current(activity)?.name.orEmpty()
                 ) { tab = TAB_TAFSIR; repaint() }
                 sectionRow(
                     activity.getString(R.string.sheet_setting_translation),
@@ -403,10 +393,16 @@ internal class TafsirSheet(
             layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(1))
             setBackgroundColor(palette.stroke)
         })
+        val source = com.gprayer.app.core.TafsirLibrary.current(activity)
         column.addView(TextView(activity).apply {
-            text = activity.getString(
-                if (tab == TAB_ASBAB) R.string.tafsir_credit_asbab else R.string.tafsir_credit_tafsir
-            )
+            // SPEC: the credit follows the commentary on screen: its own name and its author.
+            text = if (tab == TAB_ASBAB) {
+                activity.getString(R.string.tafsir_credit_asbab)
+            } else if (source != null) {
+                source.name + " · " + source.author
+            } else {
+                activity.getString(R.string.tafsir_credit_tafsir)
+            }
             textSize = 11f
             setTextColor(palette.muted)
             Fonts.body(this, activity)

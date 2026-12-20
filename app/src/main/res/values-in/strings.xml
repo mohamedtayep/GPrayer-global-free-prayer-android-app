@@ -222,6 +222,7 @@
     <string name="share_card_ayah">Surah %1$s · ayat %2$d</string>
     <string name="share_card_hadith">%1$s · hadis %2$d</string>
     <string name="share_as_image">Bagikan sebagai gambar</string>
+    <string name="reader_share_ayah_text">Bagikan ayat sebagai teks</string>
     <string name="reader_share_page_image">Bagikan halaman sebagai gambar</string>
     <string name="reader_free_select">Pilih bebas</string>
     <string name="reader_select_copy">Salin</string>
@@ -619,6 +620,10 @@
     <string name="sheet_marks_save">Simpan tanda</string>
     <string name="sheet_marks_update">Perbarui tanda</string>
     <string name="sheet_marks_list">Tanda</string>
+    <string name="sheet_marks_page_save">Simpan halaman %1$s</string>
+    <string name="sheet_marks_page_remove">Hapus tanda halaman %1$s</string>
+    <string name="sheet_marks_pages">Halaman tersimpan</string>
+    <string name="sheet_marks_page_item">Halaman %1$s</string>
     <string name="sheet_marks_empty">Belum ada tanda.</string>
     <string name="mark_tadabbur">Renungkan</string>
     <string name="mark_wird">Wird</string>
@@ -725,6 +730,13 @@
     <string name="translation_not_bundled">%1$s belum ada di ponsel — akan datang lewat pembaruan</string>
     <string name="tajweed_pack_note_title">Tajwid</string>
     <string name="tajweed_pack_note">Paket tajwid kami untuk Hafs — pada riwayat Syu\'bah halaman tampil tanpa warna.</string>
+    <string name="tafsir_state_bundled">Bawaan</string>
+    <string name="tafsir_state_downloaded">Terunduh</string>
+    <string name="tafsir_state_download">Unduh</string>
+    <string name="tafsir_state_missing">Tidak tersedia</string>
+    <string name="tafsir_state_downloading">%1$s%%</string>
+    <string name="tafsir_download_failed">Unduhan gagal, coba lagi</string>
+    <string name="tafsir_size">%1$s %2$s</string>
     <string name="tafsir_pick_title">Pilih tafsir</string>
     <string name="tafsir_not_bundled">%1$s — belum dimuat</string>
     <string name="tafsir_not_bundled_toast">Tafsir ini belum dimuat di aplikasi</string>

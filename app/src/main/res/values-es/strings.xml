@@ -222,6 +222,7 @@
     <string name="share_card_ayah">Sura %1$s · aleya %2$d</string>
     <string name="share_card_hadith">%1$s · hadiz %2$d</string>
     <string name="share_as_image">Compartir como imagen</string>
+    <string name="reader_share_ayah_text">Compartir la aleya como texto</string>
     <string name="reader_share_page_image">Compartir la página como imagen</string>
     <string name="reader_free_select">Selección libre</string>
     <string name="reader_select_copy">Copiar</string>
@@ -619,6 +620,10 @@
     <string name="sheet_marks_save">Guardar marca</string>
     <string name="sheet_marks_update">Actualizar marca</string>
     <string name="sheet_marks_list">Marcas</string>
+    <string name="sheet_marks_page_save">Guardar la página %1$s</string>
+    <string name="sheet_marks_page_remove">Quitar la marca de la página %1$s</string>
+    <string name="sheet_marks_pages">Páginas guardadas</string>
+    <string name="sheet_marks_page_item">Página %1$s</string>
     <string name="sheet_marks_empty">Aún no hay marcas.</string>
     <string name="mark_tadabbur">Reflexión</string>
     <string name="mark_wird">Wird</string>
@@ -725,6 +730,13 @@
     <string name="translation_not_bundled">%1$s no está en el teléfono: llegará en una actualización</string>
     <string name="tajweed_pack_note_title">Tajwid</string>
     <string name="tajweed_pack_note">Nuestro paquete de tajwid es para Hafs: en la riwaya Shu\'bah la página se muestra sin colores.</string>
+    <string name="tafsir_state_bundled">Incluido</string>
+    <string name="tafsir_state_downloaded">Descargado</string>
+    <string name="tafsir_state_download">Descargar</string>
+    <string name="tafsir_state_missing">No disponible</string>
+    <string name="tafsir_state_downloading">%1$s%%</string>
+    <string name="tafsir_download_failed">La descarga falló, inténtalo de nuevo</string>
+    <string name="tafsir_size">%1$s %2$s</string>
     <string name="tafsir_pick_title">Elegir el tafsir</string>
     <string name="tafsir_not_bundled">%1$s — no cargado</string>
     <string name="tafsir_not_bundled_toast">Este tafsir aún no está cargado en la aplicación</string>

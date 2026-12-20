@@ -222,6 +222,7 @@
     <string name="share_card_ayah">سورۃ %1$s · آیت %2$d</string>
     <string name="share_card_hadith">%1$s · حدیث %2$d</string>
     <string name="share_as_image">تصویر کے طور پر شیئر کریں</string>
+    <string name="reader_share_ayah_text">آیت متن کے طور پر شیئر کریں</string>
     <string name="reader_share_page_image">صفحہ تصویر کے طور پر شیئر کریں</string>
     <string name="reader_free_select">آزاد انتخاب</string>
     <string name="reader_select_copy">نقل کریں</string>
@@ -619,6 +620,10 @@
     <string name="sheet_marks_save">نشان محفوظ کریں</string>
     <string name="sheet_marks_update">نشان اپ ڈیٹ کریں</string>
     <string name="sheet_marks_list">نشانات</string>
+    <string name="sheet_marks_page_save">صفحہ %1$s محفوظ کریں</string>
+    <string name="sheet_marks_page_remove">صفحہ %1$s کا نشان ہٹائیں</string>
+    <string name="sheet_marks_pages">محفوظ صفحات</string>
+    <string name="sheet_marks_page_item">صفحہ %1$s</string>
     <string name="sheet_marks_empty">ابھی کوئی نشان نہیں۔</string>
     <string name="mark_tadabbur">تدبر</string>
     <string name="mark_wird">ورد</string>
@@ -725,6 +730,13 @@
     <string name="translation_not_bundled">%1$s فون میں نہیں — آئندہ اپ ڈیٹ میں آئے گا</string>
     <string name="tajweed_pack_note_title">تجوید</string>
     <string name="tajweed_pack_note">ہمارا تجوید پیکٹ حفص کے لیے ہے — شعبہ روایت میں صفحہ بغیر رنگ کے دکھتا ہے۔</string>
+    <string name="tafsir_state_bundled">شامل</string>
+    <string name="tafsir_state_downloaded">ڈاؤن لوڈ شدہ</string>
+    <string name="tafsir_state_download">ڈاؤن لوڈ</string>
+    <string name="tafsir_state_missing">دستیاب نہیں</string>
+    <string name="tafsir_state_downloading">%1$s%%</string>
+    <string name="tafsir_download_failed">ڈاؤن لوڈ ناکام، دوبارہ کوشش کریں</string>
+    <string name="tafsir_size">%1$s %2$s</string>
     <string name="tafsir_pick_title">تفسیر چنیں</string>
     <string name="tafsir_not_bundled">%1$s — لوڈ نہیں</string>
     <string name="tafsir_not_bundled_toast">یہ تفسیر ایپ میں ابھی لوڈ نہیں</string>

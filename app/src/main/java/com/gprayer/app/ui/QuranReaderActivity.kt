@@ -701,6 +701,9 @@ class QuranReaderActivity : BaseActivity() {
         val surah = QuranPages.surahOfPage(this, page)
         val ayah = firstVerseOf(page)?.second ?: 1
         ReadingHistory.addMark(this, surah, ayah)
+        // SPEC: the page itself is saved too, so the marks list can send the reader back to the
+        // sheet they were looking at and not only to its first verse.
+        ReadingHistory.addPageBookmark(this, page)
         Prefs.continuePage = page
         Prefs.continueSurah = surah
         Prefs.continueTime = System.currentTimeMillis()
@@ -878,6 +881,19 @@ class QuranReaderActivity : BaseActivity() {
         actions.add { beginFreeSelection(surahNumber, ayahNumber) }
         labels.add(getString(R.string.reader_action_share))
         actions.add { shareVerse(surahNumber, ayahNumber, ayahNumber, translation.isNotBlank()) }
+        // SPEC: the user's decision (20 Dec) - sharing the verse as text is its own door: the
+        // words with the surah's name and the verse's number, and nothing else. It never turns
+        // into an image and never adds a translation the reader did not ask for.
+        labels.add(getString(R.string.reader_share_ayah_text))
+        actions.add {
+            val span = com.gprayer.app.core.AyahShare.Span(surahNumber, ayahNumber)
+            if (!com.gprayer.app.core.AyahShare.shareText(
+                    this, span, getString(R.string.reader_share_ayah_text)
+                )
+            ) {
+                Toast.makeText(this, R.string.error_generic, Toast.LENGTH_SHORT).show()
+            }
+        }
         // The page picture keeps its own door: a long press now belongs to the verse, so the
         // whole page is shared from this menu instead of from the page's empty margins.
         labels.add(getString(R.string.reader_share_page_image))
@@ -1424,6 +1440,9 @@ class QuranReaderActivity : BaseActivity() {
     internal fun isSheetOpen(): Boolean = ::sheet.isInitialized && sheet.visibility == View.VISIBLE
 
     /** The verse the reader is looking at: the tapped one, or the page's first verse. */
+    /** The page on screen, for the marks panel. */
+    internal fun currentPageNumber(): Int = currentPage.coerceIn(1, QuranPages.PAGE_COUNT)
+
     internal fun currentVerse(): Pair<Int, Int> {
         val page = currentPage.coerceIn(1, QuranPages.PAGE_COUNT)
         if (pageMode) {
@@ -1431,6 +1450,23 @@ class QuranReaderActivity : BaseActivity() {
             if (first != null) return first
         }
         return verseSurah.coerceAtLeast(1) to verseAyah.coerceAtLeast(1)
+    }
+
+    /** SPEC: a saved page opens the way any page does - the sheet closes and the page arrives. */
+    internal fun goToPage(page: Int) {
+        closeSheet()
+        currentPage = page.coerceIn(1, QuranPages.PAGE_COUNT)
+        firstVerseOf(currentPage)?.let {
+            verseSurah = it.first
+            verseAyah = it.second
+        }
+        if (Prefs.quranContinuous && ::pageList.isInitialized) {
+            pageList.scrollToPosition((currentPage - 1).coerceIn(0, QuranPages.PAGE_COUNT - 1))
+        } else if (::pager.isInitialized) {
+            pager.setCurrentItem(positionOfPage(currentPage).coerceIn(0, pagerCount() - 1), true)
+        }
+        updateStatus()
+        paintBar()
     }
 
     internal fun goToVerse(surahNumber: Int, ayahNumber: Int) {

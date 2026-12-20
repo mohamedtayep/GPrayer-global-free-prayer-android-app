@@ -222,6 +222,7 @@
     <string name="share_card_ayah">Сура %1$s · аят %2$d</string>
     <string name="share_card_hadith">%1$s · хадис %2$d</string>
     <string name="share_as_image">Поделиться как изображение</string>
+    <string name="reader_share_ayah_text">Поделиться аятом текстом</string>
     <string name="reader_share_page_image">Поделиться страницей как изображением</string>
     <string name="reader_free_select">Свободный выбор</string>
     <string name="reader_select_copy">Копировать</string>
@@ -619,6 +620,10 @@
     <string name="sheet_marks_save">Сохранить отметку</string>
     <string name="sheet_marks_update">Обновить отметку</string>
     <string name="sheet_marks_list">Отметки</string>
+    <string name="sheet_marks_page_save">Сохранить страницу %1$s</string>
+    <string name="sheet_marks_page_remove">Убрать метку страницы %1$s</string>
+    <string name="sheet_marks_pages">Сохранённые страницы</string>
+    <string name="sheet_marks_page_item">Страница %1$s</string>
     <string name="sheet_marks_empty">Отметок пока нет.</string>
     <string name="mark_tadabbur">Размышление</string>
     <string name="mark_wird">Вирд</string>
@@ -725,6 +730,13 @@
     <string name="translation_not_bundled">%1$s нет на телефоне — появится в будущем обновлении</string>
     <string name="tajweed_pack_note_title">Таджвид</string>
     <string name="tajweed_pack_note">Наш пакет таджвида — для Хафса; в риваяте Шу\'бы страница показывается без цвета.</string>
+    <string name="tafsir_state_bundled">Встроен</string>
+    <string name="tafsir_state_downloaded">Загружен</string>
+    <string name="tafsir_state_download">Скачать</string>
+    <string name="tafsir_state_missing">Недоступен</string>
+    <string name="tafsir_state_downloading">%1$s%%</string>
+    <string name="tafsir_download_failed">Загрузка не удалась, попробуйте снова</string>
+    <string name="tafsir_size">%1$s %2$s</string>
     <string name="tafsir_pick_title">Выбрать тафсир</string>
     <string name="tafsir_not_bundled">%1$s — не загружен</string>
     <string name="tafsir_not_bundled_toast">Этот тафсир ещё не загружен в приложение</string>

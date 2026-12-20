@@ -222,6 +222,7 @@
     <string name="share_card_ayah">%1$s suresi · %2$d. ayet</string>
     <string name="share_card_hadith">%1$s · %2$d. hadis</string>
     <string name="share_as_image">Görsel olarak paylaş</string>
+    <string name="reader_share_ayah_text">Ayeti metin olarak paylaş</string>
     <string name="reader_share_page_image">Sayfayı görsel olarak paylaş</string>
     <string name="reader_free_select">Serbest seçim</string>
     <string name="reader_select_copy">Kopyala</string>
@@ -619,6 +620,10 @@
     <string name="sheet_marks_save">İşareti kaydet</string>
     <string name="sheet_marks_update">İşareti güncelle</string>
     <string name="sheet_marks_list">İşaretler</string>
+    <string name="sheet_marks_page_save">%1$s sayfasını kaydet</string>
+    <string name="sheet_marks_page_remove">%1$s sayfa işaretini kaldır</string>
+    <string name="sheet_marks_pages">Kayıtlı sayfalar</string>
+    <string name="sheet_marks_page_item">Sayfa %1$s</string>
     <string name="sheet_marks_empty">Henüz işaret yok.</string>
     <string name="mark_tadabbur">Tefekkür</string>
     <string name="mark_wird">Vird</string>
@@ -725,6 +730,13 @@
     <string name="translation_not_bundled">%1$s telefonda yok — gelecek bir güncellemeyle gelecek</string>
     <string name="tajweed_pack_note_title">Tecvid</string>
     <string name="tajweed_pack_note">Tecvid paketimiz Hafs içindir — Şu\'be rivayetinde sayfa renksiz görünür.</string>
+    <string name="tafsir_state_bundled">Yerleşik</string>
+    <string name="tafsir_state_downloaded">İndirildi</string>
+    <string name="tafsir_state_download">İndir</string>
+    <string name="tafsir_state_missing">Kullanılamıyor</string>
+    <string name="tafsir_state_downloading">%1$s%%</string>
+    <string name="tafsir_download_failed">İndirme başarısız, tekrar deneyin</string>
+    <string name="tafsir_size">%1$s %2$s</string>
     <string name="tafsir_pick_title">Tefsiri seç</string>
     <string name="tafsir_not_bundled">%1$s — yüklü değil</string>
     <string name="tafsir_not_bundled_toast">Bu tefsir uygulamada henüz yüklü değil</string>

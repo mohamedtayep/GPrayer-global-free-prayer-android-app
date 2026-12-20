@@ -1,0 +1,130 @@
+{
+  "version": 1,
+  "generated": "2026-12-20",
+  "format": "one JSON object: {\"ayahs\": {\"<surah>:<ayah>\": \"<text>\"}}, 6236 keys",
+  "bundledNote": "A bundled tafsir rides in the APK as assets/content/<file> and is read with XZ.",
+  "downloadNote": "A downloadable tafsir is fetched from <url>, stored as filesDir/tafsir/<file> (plain JSON, no XZ) and read offline from there. bytes and sha256 are the checks the download must pass; an entry with an empty url is not downloadable in this build.",
+  "tafsirs": [
+    {
+      "id": "muyassar",
+      "name": "التفسير الميسر",
+      "author": "مجمع الملك فهد لطباعة المصحف الشريف",
+      "bundled": true,
+      "file": "tafsir_muyassar.json.xz",
+      "bytes": 404596,
+      "sha256": "",
+      "url": "",
+      "entries": 6236
+    },
+    {
+      "id": "saadi",
+      "name": "تيسير الكريم الرحمن",
+      "author": "عبد الرحمن بن ناصر السعدي",
+      "bundled": true,
+      "file": "tafsir_saadi.json.xz",
+      "bytes": 0,
+      "sha256": "",
+      "url": "",
+      "entries": 6236
+    },
+    {
+      "id": "ibn-kathir",
+      "name": "تفسير ابن كثير",
+      "author": "إسماعيل بن عمر بن كثير",
+      "bundled": true,
+      "file": "tafsir_ibn_kathir.json.xz",
+      "bytes": 0,
+      "sha256": "",
+      "url": "",
+      "entries": 6236
+    },
+    {
+      "id": "jalalayn",
+      "name": "تفسير الجلالين",
+      "author": "جلال الدين المحلي وجلال الدين السيوطي",
+      "bundled": true,
+      "file": "tafsir_jalalayn.json.xz",
+      "bytes": 0,
+      "sha256": "",
+      "url": "",
+      "entries": 6236
+    },
+    {
+      "id": "baghawi",
+      "name": "معالم التنزيل",
+      "author": "أبو محمد الحسين بن مسعود البغوي",
+      "bundled": true,
+      "file": "tafsir_baghawi.json.xz",
+      "bytes": 0,
+      "sha256": "",
+      "url": "",
+      "entries": 6236
+    },
+    {
+      "id": "tabari",
+      "name": "جامع البيان",
+      "author": "أبو جعفر محمد بن جرير الطبري",
+      "bundled": false,
+      "file": "tafsir_tabari.json",
+      "bytes": 0,
+      "sha256": "",
+      "url": "",
+      "entries": 6236
+    },
+    {
+      "id": "qurtubi",
+      "name": "الجامع لأحكام القرآن",
+      "author": "أبو عبد الله محمد بن أحمد القرطبي",
+      "bundled": false,
+      "file": "tafsir_qurtubi.json",
+      "bytes": 0,
+      "sha256": "",
+      "url": "",
+      "entries": 6236
+    },
+    {
+      "id": "durr-manthur",
+      "name": "الدر المنثور",
+      "author": "جلال الدين عبد الرحمن السيوطي",
+      "bundled": false,
+      "file": "tafsir_durr_manthur.json",
+      "bytes": 0,
+      "sha256": "",
+      "url": "",
+      "entries": 6236
+    },
+    {
+      "id": "fath-al-qadir",
+      "name": "فتح القدير",
+      "author": "محمد بن علي الشوكاني",
+      "bundled": false,
+      "file": "tafsir_fath_al_qadir.json",
+      "bytes": 0,
+      "sha256": "",
+      "url": "",
+      "entries": 6236
+    },
+    {
+      "id": "nadm-ad-durar",
+      "name": "نظم الدرر",
+      "author": "برهان الدين إبراهيم البقاعي",
+      "bundled": false,
+      "file": "tafsir_nadm_ad_durar.json",
+      "bytes": 0,
+      "sha256": "",
+      "url": "",
+      "entries": 6236
+    },
+    {
+      "id": "samani",
+      "name": "تفسير القرآن",
+      "author": "أبو المظفر منصور السمعاني",
+      "bundled": false,
+      "file": "tafsir_samani.json",
+      "bytes": 0,
+      "sha256": "",
+      "url": "",
+      "entries": 6236
+    }
+  ]
+}

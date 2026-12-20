@@ -44,8 +44,19 @@ object TafsirPack {
 
     private fun key(surah: Int, ayah: Int) = "$surah:$ayah"
 
-    fun tafsir(context: Context, surah: Int, ayah: Int): String? =
-        tafsirMap(context)[key(surah, ayah)]
+    /**
+     * SPEC: the user's decision (20 Dec) - the sheet shows the commentary the reader chose from
+     * the library, bundled or downloaded. When that pack is not on the phone (or does not cover
+     * the verse) the bundled Muyassar answers, so the sheet is never empty for a missing pack.
+     */
+    fun tafsir(context: Context, surah: Int, ayah: Int): String? {
+        val source = TafsirLibrary.current(context)
+        if (source != null && source.key != TafsirSources.MUYASSAR) {
+            val chosen = TafsirLibrary.text(context, source, surah, ayah)
+            if (chosen != null) return chosen
+        }
+        return tafsirMap(context)[key(surah, ayah)]
+    }
 
     fun asbab(context: Context, surah: Int, ayah: Int): String? =
         asbabMap(context)[key(surah, ayah)]
