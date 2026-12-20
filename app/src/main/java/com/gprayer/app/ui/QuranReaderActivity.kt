@@ -351,10 +351,17 @@ class QuranReaderActivity : BaseActivity() {
         } else {
             QuranMeta.name(surah)
         }
-        status.text = if (pageMode) {
-            statusLabel(name, Digits.of(currentPage))
+        // The name and the number are two views: the name shortens with an ellipsis when the row
+        // is narrow, and the number keeps its own width so it is always on screen.
+        val pageLabel = findViewById<TextView?>(R.id.readerStatusPage)
+        if (pageMode) {
+            status.text = name
+            pageLabel?.text = getString(R.string.reader_status_page_short, Digits.of(currentPage))
+            pageLabel?.visibility = View.VISIBLE
         } else {
-            getString(R.string.reader_status, name, Digits.of(currentAyah))
+            status.text = getString(R.string.reader_status, name, Digits.of(currentAyah))
+            pageLabel?.text = ""
+            pageLabel?.visibility = View.GONE
         }
         // The recitation bar's own position line is the same position: it used to keep whatever
         // verse the reader was opened on, so a page 562 sheet still said الفاتحة · الآية ١.

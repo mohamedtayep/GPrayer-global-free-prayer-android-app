@@ -80,6 +80,20 @@
             android:textColor="?attr/mwTextMuted"
             style="@style/MwText.Display" />
 
+        <!-- SPEC (the user's decision, 20 Dec): the page number is its own view, so a long
+             surah name gives way first and the number is never the part that gets cut. -->
+        <TextView
+            android:id="@+id/readerStatusPage"
+            android:layout_width="wrap_content"
+            android:layout_height="match_parent"
+            android:gravity="center"
+            android:maxLines="1"
+            android:paddingStart="6dp"
+            android:paddingEnd="6dp"
+            android:textSize="12sp"
+            android:textColor="?attr/mwText"
+            style="@style/MwText.Display" />
+
         <ImageButton
             android:id="@+id/toolHome"
             style="@style/ReaderToolButton"

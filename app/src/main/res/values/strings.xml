@@ -602,6 +602,7 @@
     <string name="about_features_title">عن التطبيق</string>
     <string name="reader_status">%1$s · الآية %2$s</string>
     <string name="reader_status_page">%1$s · صفحة %2$s</string>
+    <string name="reader_status_page_short">· %1$s</string>
     <string name="reader_action_mark">علامة</string>
     <string name="reader_action_listen">سماع</string>
     <string name="surah_band">سُورَةُ %1$s</string>
