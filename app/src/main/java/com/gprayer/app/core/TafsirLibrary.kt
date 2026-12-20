@@ -26,7 +26,7 @@ data class Tafsir(
 
 object TafsirLibrary {
 
-    private const val MANIFEST = "content/tafsir_index.json"
+    private const val MANIFEST = "tafsir_index.json"
 
     private var cache: List<Tafsir>? = null
     private val ready = HashMap<String, Boolean>()
