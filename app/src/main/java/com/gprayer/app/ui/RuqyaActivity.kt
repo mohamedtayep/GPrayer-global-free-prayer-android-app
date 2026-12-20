@@ -194,6 +194,7 @@ class RuqyaActivity : BaseActivity() {
         // app's own Quran text, a dua is its own words.
         var first = true
         val references = ArrayList<String>()
+        val ayahRefs = LinkedHashMap<Int, MutableList<Int>>()
         val repeats = ArrayList<String>()
         for (part in item.parts) {
             val text = TextView(this)
@@ -206,6 +207,9 @@ class RuqyaActivity : BaseActivity() {
                     text.setTextColor(palette.text)
                     text.textSize = 19f
                     text.text = com.gprayer.app.core.QuranRepository.ayah(this, part.surah, part.ayah)
+                    // An ayah part carries no source object, but the reader still needs to know
+                    // where it is from: the surah's name and the verses it covers.
+                    ayahRefs.getOrPut(part.surah) { ArrayList() }.add(part.ayah)
                 }
                 is Part.Words -> {
                     text.setTextColor(palette.text)
@@ -225,6 +229,16 @@ class RuqyaActivity : BaseActivity() {
         foot.gravity = Gravity.CENTER_VERTICAL
         foot.setPadding(0, dp(10f), 0, 0)
 
+        for ((surah, ayahs) in ayahRefs) {
+            val from = ayahs.min()
+            val to = ayahs.max()
+            val range = if (from == to) {
+                com.gprayer.app.core.Digits.of(from)
+            } else {
+                com.gprayer.app.core.Digits.of(from) + "-" + com.gprayer.app.core.Digits.of(to)
+            }
+            references.add(0, com.gprayer.app.core.QuranMeta.name(surah) + " " + range)
+        }
         val ref = TextView(this)
         ref.text = references.distinct().joinToString("\n")
         ref.setTextColor(palette.muted)

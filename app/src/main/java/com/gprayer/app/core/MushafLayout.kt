@@ -156,14 +156,30 @@ class MushafLayout private constructor(
         fun await(context: Context, timeoutMs: Long = 1500L): MushafLayout? {
             loaded?.let { return it }
             prefetch(context)
-            val thread = worker ?: return loaded
-            if (thread === Thread.currentThread()) return loaded
-            try {
-                thread.join(timeoutMs)
-            } catch (e: InterruptedException) {
-                Thread.currentThread().interrupt()
+            val thread = worker
+            if (thread !== null && thread !== Thread.currentThread()) {
+                try {
+                    thread.join(timeoutMs)
+                } catch (e: InterruptedException) {
+                    Thread.currentThread().interrupt()
+                }
             }
-            return loaded
+            loaded?.let { return it }
+            // SPEC: the page is either the printed page or it is not, and a background read that
+            // has not landed is no reason to hand the reader the flowing text. Read it here, once,
+            // on the thread that asked: a hundred kilobytes of xz parses in a few milliseconds,
+            // and every page after this one finds it already read.
+            synchronized(this) {
+                loaded?.let { return it }
+                val layout = try {
+                    open(context.applicationContext ?: context)
+                } catch (e: Exception) {
+                    null
+                }
+                loaded = layout
+                generation = if (layout == null) -1 else 1
+                return layout
+            }
         }
 
         private fun open(context: Context): MushafLayout? {
