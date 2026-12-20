@@ -303,18 +303,13 @@ class WrittenPageView @JvmOverloads constructor(
                 }
             }
             val paragraph = out.length
-            // SPEC: a reader whose language is not Arabic can read the page itself in their own
-            // translation, verse by verse, with the verse numbers where they were.
-            // SPEC: a reader reads the page in their own language. Arabic is the text only when
-            // the language is Arabic; there is no second panel mixing two languages.
-            val translated = Prefs.language != "ar"
+            // SPEC: the page is the mushaf, in Arabic, always. A translation is never drawn in
+            // place of the verse: the reader's language decides the app's own words, never the
+            // Quran's. The old branch swapped the Arabic for an English translation whenever the
+            // stored language was anything but "ar" - including when it was never set at all,
+            // which is how a fresh install opened the Quran tab on an English page.
             for (n in from..to) {
-                val arabic = QuranDisplay.stripBasmala(context, s, n, verses[n - 1])
-                val text = if (translated) {
-                    com.gprayer.app.core.TranslationRepository.ayah(context, s, n).ifBlank { arabic }
-                } else {
-                    arabic
-                }
+                val text = QuranDisplay.stripBasmala(context, s, n, verses[n - 1])
                 val verseStart = out.length
                 out.append(text)
                 // The mark belongs to the verse's last word: the word joiner keeps a line
@@ -334,7 +329,7 @@ class WrittenPageView @JvmOverloads constructor(
                 // verse's own text. It is added after the verse span because that span paints
                 // the verse in the page's ink and would otherwise cover the rule colour.
                 // The rules are colours on Arabic letters; a translation has none to colour.
-                if (Prefs.tajweed && !translated) colorTajweed(context, out, s, n, text, verseStart)
+                if (Prefs.tajweed) colorTajweed(context, out, s, n, text, verseStart)
                 out.append(" ")
             }
             out.setSpan(
