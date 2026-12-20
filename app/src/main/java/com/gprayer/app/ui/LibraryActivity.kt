@@ -198,10 +198,8 @@ class LibraryActivity : BaseActivity() {
                 // headings, so a whole section is seen at once instead of scrolled through.
                 sectionTitle(R.string.lib_group_quran)
                 cardRow(
-                    // SPEC: the mushaf index lives in the reader, not here - one way in, not two.
-                    Triple(R.drawable.ic_nav_quran, R.string.lib_row_quran) {
-                        startActivity(Intent(this, QuranActivity::class.java))
-                    },
+                    // SPEC: the mushaf index lives in the reader only - the library card for it
+                    // was removed on the user's instruction, so the reader is the one way in.
                     Triple(R.drawable.ic_tool_radio, R.string.tools_radio) {
                         startActivity(Intent(this, RadioActivity::class.java))
                     }
