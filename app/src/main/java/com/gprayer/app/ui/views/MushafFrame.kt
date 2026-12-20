@@ -32,7 +32,7 @@ object MushafFrame {
      * screen. The band is 43/622 of the width; the corner and edge pieces are the measured
      * multiples of it.
      */
-    const val BAND_RATIO = 0.0691f
+    const val BAND_RATIO = 0.077f
     private const val CORNER_RATIO = 1.63f
     private const val EDGE_H_RATIO = 1.54f
     private const val EDGE_V_RATIO = 1.58f
