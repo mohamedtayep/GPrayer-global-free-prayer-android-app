@@ -78,6 +78,8 @@ class QcfPageView @JvmOverloads constructor(
     private var surahStartLine = -1
     private var firstUsedLine = 1
     private val cartouche = RectF()
+    private val bandSlip = RectF()
+    private val paperRect = RectF()
     private var juzLabel = ""
     private var pageLabel = ""
 
@@ -326,20 +328,20 @@ class QcfPageView @JvmOverloads constructor(
         // clears its ribbon, so neither the frame nor the page's number is ever drawn under one.
         val head = 56f * density
         sheet.set(inset, inset + head, width - inset, height - inset - bottomInsetPx)
-        // SPEC (spec-page-styles): the printed band is 55dp, the text stands 4dp inside it, and
-        // the page's own header strip takes the next 30dp.
+        // SPEC (the reference the user sent): the frame's band is a share of the page's width, and
+        // the paper is what the band leaves - every word stands inside `paper`, never inside the
+        // band, which is what put the text over the frame on both edges.
         val band = MushafFrame.bandOf(sheet.width())
-        val side = band + 4f * density
-        textLeft = sheet.left + side
-        textRight = sheet.right - side
-        // SPEC: the text stands inside the frame's own band, not under a second head that the
-        // page does not need: the band is the page's head, and the foot clears the same band.
-        // The text stands on the print's own grid from its first row: no extra head strip, because
-        // the rows the print leaves blank above a surah's first line are where the cartouche goes.
+        paperRect.set(sheet.left + band, sheet.top + band, sheet.right - band, sheet.bottom - band)
         headStrip = 0f
-        textTop = sheet.top + band + 4f * density
-        // A clear gap between the last line and the foot ornament, not a hairline.
-        val bottom = sheet.bottom - band * 1.15f
+        textLeft = paperRect.left
+        textRight = paperRect.right
+        // The grid is measured on the paper: 2.0% of the page's height of air above the first
+        // line and 2.7% below the last, and fifteen lines between them.
+        val padTop = 0.020f * sheet.height()
+        val padBottom = 0.027f * sheet.height()
+        textTop = paperRect.top + padTop
+        val bottom = paperRect.bottom - padBottom
         // The page's own line count, not the highest line it happens to use: page 1 carries lines
         // 2-8 of 8 and page 562 lines 3-15 of 15, and dividing by the last used line doubled the
         // pitch on page 1 and lifted 562's text off its foot.
@@ -481,7 +483,11 @@ class QcfPageView @JvmOverloads constructor(
         drawFoot(canvas)
     }
 
-    /** SPEC: the surah's name at the head's right and the juz's at its left, both in the red. */
+    /**
+     * SPEC (the reference the user sent): the surah's name and the juz stand inside the frame's
+     * own top band, on every page - the juz at the right, the surah at the left - not on the
+     * paper and not in the margin.
+     */
     private fun drawHeader(canvas: Canvas) {
         val density = resources.displayMetrics.density
         val red = if (palette.night || com.gprayer.app.core.Prefs.nightTheme) {
@@ -489,69 +495,42 @@ class QcfPageView @JvmOverloads constructor(
         } else {
             0xFFB03A2A.toInt()
         }
-        header.color = red
-        header.typeface = com.gprayer.app.core.Fonts.bold(context)
-        header.textSize = 13f * density
+        val band = MushafFrame.bandOf(sheet.width())
+        // 2.9% of the page's width, the measured height of the reference's own label.
+        header.textSize = 0.029f * sheet.width()
         val fm = header.fontMetrics
-        // The cartouche stands in the rows the print leaves blank above the surah's first line -
-        // the same rows the print gives its own ornament - so the page carries no empty band and
-        // no second head. A page that starts its text on row 1 has no such room: there it stands
-        // in the frame's band above the text.
-        // SPEC (the user's decision, 20 Dec): every page names the surah it belongs to; only a
-        // page where a surah begins gives that name a cartouche.
-        val blankRows = (firstUsedLine - 1).coerceAtLeast(0)
-        val baseline = if (surahStartLine >= 0 && blankRows > 0) {
-            textTop + blankRows * lineHeight / 2f - (fm.ascent + fm.descent) / 2f
-        } else {
-            textTop - 6f * density
-        }
-        val middle = (textLeft + textRight) / 2f
-        var size = 13f * density
-        header.textSize = size
-        header.textAlign = Paint.Align.CENTER
-        // The name comes down until it clears the juz's room at the left.
-        val room = (textRight - textLeft) / 2f - 10f * density
-        while (size > 9f * density && header.measureText(surahLabel) / 2f > room) {
-            size -= 0.5f * density
-            header.textSize = size
-        }
-        val surahSize = size
-        val surahWidth = header.measureText(surahLabel)
-        // SPEC (the print, and the site's own head): the ornamented cartouche stands only on a
-        // page where a surah begins; a page that continues one carries the name plain.
-        if (surahStartLine >= 0) {
-            val half = surahWidth / 2f + 10f * density
-            val cy = baseline + (fm.ascent + fm.descent) / 2f
-            // The box is tall enough for the name it holds: a shallower one ran its inner rule
-            // straight through the letters.
-            val h = (fm.descent - fm.ascent) / 2f + 2.5f * density
-            cartouche.set(middle - half, cy - h, middle + half, cy + h)
-            header.style = Paint.Style.FILL
-            header.color = palette.bg
-            canvas.drawRoundRect(cartouche, 3f * density, 3f * density, header)
-            header.style = Paint.Style.STROKE
-            header.color = red
-            header.strokeWidth = 1.1f * density
-            canvas.drawRoundRect(cartouche, 3f * density, 3f * density, header)
-            header.strokeWidth = 0.6f * density
-            cartouche.inset(2.5f * density, 1.5f * density)
-            canvas.drawRoundRect(cartouche, 2f * density, 2f * density, header)
-            header.style = Paint.Style.FILL
-        }
+        val baseline = sheet.top + band * 0.5f - (fm.ascent + fm.descent) / 2f
+        // The band is ornament, so the two labels stand on a slip of the page's own paper laid
+        // along the band's middle: printed on the ornament they were unreadable.
+        header.style = Paint.Style.FILL
+        header.color = palette.bg
+        header.typeface = com.gprayer.app.core.Fonts.bold(context)
+        val pad = 5f * density
+        bandSlip.set(
+            textLeft - pad,
+            baseline + fm.ascent - pad * 0.5f,
+            textRight + pad,
+            baseline + fm.descent + pad * 0.5f
+        )
+        canvas.drawRoundRect(bandSlip, bandSlip.height() / 2f, bandSlip.height() / 2f, header)
         header.color = red
-        header.textSize = surahSize
-        header.textAlign = Paint.Align.CENTER
-        canvas.drawText(surahLabel, middle, baseline, header)
+        // The juz at the right and the surah at the left, the way the reference lays them out.
+        header.textAlign = Paint.Align.RIGHT
+        canvas.drawText(juzLabel, textRight - pad, baseline, header)
+        header.textAlign = Paint.Align.LEFT
+        canvas.drawText(surahLabel, textLeft + pad, baseline, header)
     }
 
     /** SPEC: the page's number in its 38 x 17dp medallion on the frame's foot edge. */
     private fun drawFoot(canvas: Canvas) {
         val density = resources.displayMetrics.density
         val red = if (palette.night) MushafFrame.NIGHT_TINT else 0xFFB03A2A.toInt()
+        val band = MushafFrame.bandOf(sheet.width())
         val cx = sheet.centerX()
-        val cy = sheet.bottom - 8.5f * density
-        val half = 19f * density
-        val h = 8.5f * density
+        val cy = sheet.bottom - band * 0.5f
+        // 14.5% x 4.2% of the page's width, the reference's own medallion.
+        val half = 0.0725f * sheet.width()
+        val h = 0.021f * sheet.width()
         footRect.set(cx - half, cy - h, cx + half, cy + h)
         header.color = palette.bg
         header.style = Paint.Style.FILL
