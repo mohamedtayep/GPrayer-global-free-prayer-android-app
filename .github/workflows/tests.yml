@@ -414,3 +414,48 @@ jobs:
             gh release upload "$TAG" "$f" --clobber
           done
           gh release view "$TAG" --json url,assets --jq '.url, (.assets | length | "assets: \(.)")'
+
+  translation-packs:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Check out
+        uses: actions/checkout@v4
+
+      - name: Check whether the release already carries every translation pack
+        id: check
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -e
+          HAVE=$(gh release view translation-packs --json assets --jq '.assets[] | "\(.name) \(.size)"' 2>/dev/null || true)
+          MISSING=0
+          for f in dist/translations/*.xz; do
+            [ -e "$f" ] || continue
+            name=$(basename "$f"); size=$(stat -c%s "$f")
+            if ! echo "$HAVE" | grep -qx "$name $size"; then
+              echo "missing or wrong size on the release: $name ($size)"
+              MISSING=$((MISSING+1))
+            fi
+          done
+          echo "translation packs missing from the release: $MISSING"
+          [ "$MISSING" = "0" ] && echo "need=false" >> "$GITHUB_OUTPUT" || echo "need=true" >> "$GITHUB_OUTPUT"
+
+      - name: Upload the translation packs on the translation-packs prerelease
+        if: steps.check.outputs.need == 'true'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -e
+          TAG="translation-packs"
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            echo "release $TAG exists; adding the packs that are missing"
+          else
+            gh release create "$TAG" --title "Translation packs — not an app release" \
+              --notes "The 128 Quran translation packs the app downloads, one xz-compressed JSON per translation. Not an app release. translations_packs.json names each pack with its size and sha256." \
+              --prerelease
+          fi
+          for f in dist/translations/*.xz; do
+            gh release upload "$TAG" "$f" --clobber
+          done
+          gh release view "$TAG" --json url,assets --jq '.url, (.assets | length | "assets: \(.)")'
