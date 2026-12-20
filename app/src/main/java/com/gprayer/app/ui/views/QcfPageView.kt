@@ -317,9 +317,10 @@ class QcfPageView @JvmOverloads constructor(
         textTop = sheet.top + band + 4f * density
         // A clear gap between the last line and the foot ornament, not a hairline.
         val bottom = sheet.bottom - band * 1.15f
-        // The page's own last line, so a page that ends a surah does not carry blank pitch.
-        val used = if (wordLine.isEmpty()) lines else wordLine.max().coerceIn(1, lines)
-        lineHeight = (bottom - textTop) / used.coerceAtLeast(1)
+        // The page's own line count, not the highest line it happens to use: page 1 carries lines
+        // 2-8 of 8 and page 562 lines 3-15 of 15, and dividing by the last used line doubled the
+        // pitch on page 1 and lifted 562's text off its foot.
+        lineHeight = (bottom - textTop) / lines.coerceAtLeast(1)
         ink.textSize = lineHeight / 2.86f
         boxes.clear()
         for (i in glyphs.indices) boxes.add(RectF())
@@ -347,9 +348,19 @@ class QcfPageView @JvmOverloads constructor(
                 sum += widths[k]
             }
             val count = indices.size
-            val gap = if (count <= 1) 0f else ((textRight - textLeft) - sum) / (count - 1)
+            // SPEC (the user's decision, 20 Dec): a full line is filled edge to edge, but a short
+            // line keeps the print's own spacing. Stretching every line to the margin opened
+            // holes between the words of the basmala and the Fatiha's short verses.
+            val natural = (ink.measureText(" ") * 2.2f).coerceAtLeast(1f)
+            val spread = if (count <= 1) 0f else ((textRight - textLeft) - sum) / (count - 1)
+            // A line that fills the measure is set edge to edge; a short line keeps the print's
+            // own spacing and stands in the middle of the measure, which is what the basmala and
+            // the Fatiha's short verses do on the page.
+            val gap = if (count <= 1) 0f else minOf(spread, natural)
+            val total = sum + gap * (count - 1)
+            val slack = ((textRight - textLeft) - total).coerceAtLeast(0f)
             val lineTop = textTop + (line - 1) * lineHeight
-            var x = textRight
+            var x = textRight - slack / 2f
             for (k in indices.indices) {
                 x -= widths[k]
                 boxes[indices[k]].set(x, lineTop, x + widths[k], lineTop + lineHeight)
@@ -396,9 +407,42 @@ class QcfPageView @JvmOverloads constructor(
         header.color = red
         header.typeface = com.gprayer.app.core.Fonts.bold(context)
         header.textSize = 13f * density
-        val baseline = sheet.top + MushafFrame.BAND_DP * density + 4f * density + 20f * density
-        header.textAlign = Paint.Align.RIGHT
-        canvas.drawText(surahLabel, textRight, baseline, header)
+        // The label stands in the band's own strip, just above the first line of the page: drawn
+        // 20dp lower it landed on the first verse, which is what a page carrying both the surah
+        // and the juz showed.
+        val baseline = textTop - 6f * density
+        header.textAlign = Paint.Align.LEFT
+        header.textSize = 12f * density
+        val juzWidth = header.measureText(juzLabel)
+        header.textSize = 13f * density
+        // The surah's name stands in a cartouche at the middle of the band and the juz stands
+        // clear of it at the band's left, the way the print lays its head out: one label per
+        // place, never two on one line.
+        val fm = header.fontMetrics
+        val pad = 4f * density
+        var size = 13f * density
+        header.textSize = size
+        val middle = (textLeft + textRight) / 2f
+        header.textAlign = Paint.Align.CENTER
+        // A long name comes down until it clears the juz's own room at the left.
+        val juzRoom = header.measureText(juzLabel) + 24f * density
+        val room = (textRight - textLeft) / 2f - juzRoom / 2f
+        while (size > 9f * density && header.measureText(surahLabel) / 2f > room) {
+            size -= 0.5f * density
+            header.textSize = size
+        }
+        val surahSize = size
+        val surahWidth = header.measureText(surahLabel)
+        header.style = Paint.Style.FILL
+        header.color = palette.bg
+        canvas.drawRoundRect(
+            middle - surahWidth / 2f - pad, baseline + fm.ascent - pad * 0.4f,
+            middle + surahWidth / 2f + pad, baseline + fm.descent + pad * 0.4f, pad, pad, header
+        )
+        header.color = red
+        header.textSize = surahSize
+        header.textAlign = Paint.Align.CENTER
+        canvas.drawText(surahLabel, middle, baseline, header)
         header.textSize = 12f * density
         header.textAlign = Paint.Align.LEFT
         canvas.drawText(juzLabel, textLeft, baseline, header)
