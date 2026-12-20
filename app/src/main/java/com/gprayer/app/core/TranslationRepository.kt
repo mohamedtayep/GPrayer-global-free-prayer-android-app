@@ -225,10 +225,41 @@ object TranslationRepository {
      * is cleaned: every digit is Latin, and a bracketed footnote reference is dropped instead of
      * standing in the middle of a sentence. The reader of an English page sees English.
      */
+    /** How many characters of a leading «(١)» / «[1]» / «﴿١﴾» reference to drop. */
+    private fun dropLeadingReference(text: String): Int {
+        var i = 0
+        while (i < text.length && text[i].isWhitespace()) i++
+        if (i >= text.length) return 0
+        val open = text[i]
+        val close = when (open) {
+            '(' -> ')'
+            '[' -> ']'
+            '\uFD3E' -> '\uFD3F'
+            else -> return 0
+        }
+        var j = i + 1
+        var digits = 0
+        while (j < text.length && text[j] != close) {
+            val c = text[j]
+            val isDigit = c.isDigit() || c in '\u0660'..'\u0669' || c in '\u06F0'..'\u06F9'
+            if (!isDigit && !c.isWhitespace() && c != '-' && c != ':') return 0
+            if (isDigit) digits++
+            j++
+        }
+        if (j >= text.length || digits == 0) return 0
+        j++
+        while (j < text.length && text[j].isWhitespace()) j++
+        return j
+    }
+
     fun forDisplay(text: String): String {
         if (text.isEmpty()) return text
-        val out = StringBuilder(text.length)
-        var i = 0
+        // A pack that numbers its verses in front of the words shows the reader a reference the
+        // page already carries in its own mark: the leading reference is dropped, whatever
+        // brackets it uses and whatever digits it is written in.
+        val start = dropLeadingReference(text)
+        val out = StringBuilder(text.length - start)
+        var i = start
         while (i < text.length) {
             val c = text[i]
             if (c == '[' || c == '\uFD3E') {
