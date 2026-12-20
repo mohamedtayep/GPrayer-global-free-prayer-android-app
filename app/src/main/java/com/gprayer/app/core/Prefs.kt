@@ -497,7 +497,11 @@ object Prefs {
         get() = p().getInt("quran_auto_scroll", 4).coerceIn(1, 10)
         set(value) = p().edit().putInt("quran_auto_scroll", value.coerceIn(1, 10)).apply()
 
-    /** SPEC: reader v19 — continuous scroll instead of turning pages. */
+    /**
+     * SPEC: the user's decision (20 Dec, 03:48) - the reader turns pages with a sideways swipe,
+     * left and right, and that is what it does out of the box. The continuous vertical strip is
+     * the option the reader switches on, and its speed slider lives beside that switch.
+     */
     var quranContinuous: Boolean
         get() = p().getBoolean("quran_continuous", false)
         set(value) = p().edit().putBoolean("quran_continuous", value).apply()

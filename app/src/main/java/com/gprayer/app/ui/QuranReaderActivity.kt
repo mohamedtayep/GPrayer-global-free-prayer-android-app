@@ -84,15 +84,24 @@ class QuranReaderActivity : BaseActivity() {
     private var listenPanel: com.gprayer.app.ui.RecitationBarView? = null
     private var tafsirOverlay: View? = null
     private var autoScrollOn = false
+    /** The part of a pixel the last tick could not spend; the strip never loses it. */
+    private var autoCarry = 0f
 
-    /** SPEC: reader v19 — auto-scroll, levels 1 (slowest) to 10 (fastest). */
+    /**
+     * SPEC: the user's decision (20 Dec) - the continuous strip moves by itself at a speed the
+     * reader sets from the tools sheet. The tick is short and the step is a few pixels, so the
+     * text glides down instead of jumping a screenful at a time.
+     */
     private val autoTick = object : Runnable {
         override fun run() {
             if (!autoScrollOn) return
             step()
-            handler.postDelayed(this, intervalMs())
+            handler.postDelayed(this, tickMs())
         }
     }
+
+    /** A gliding strip is ticked every frame; a page turn is one page per tick. */
+    private fun tickMs(): Long = if (Prefs.quranContinuous) 33L else intervalMs()
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -117,6 +126,11 @@ class QuranReaderActivity : BaseActivity() {
         pager = findViewById(R.id.pagePager)
         pageList = findViewById(R.id.pageList)
         pageList.layoutManager = androidx.recyclerview.widget.LinearLayoutManager(this)
+        // SPEC: the strip keeps the page on screen and the two either side of it, so a scroll
+        // never waits for a page to be built, and a jump between two juz lands on a page that is
+        // already there.
+        pageList.setItemViewCacheSize(3)
+        pageList.itemAnimator = null
         pageList.adapter = ContinuousAdapter()
         // SPEC: the place is the same in both modes — scrolling moves the page, turning keeps it.
         // SPEC: a sideways swipe turns the page. The pager does this by itself; the continuous
@@ -360,9 +374,10 @@ class QuranReaderActivity : BaseActivity() {
         applyReadingMode()
         pager.visibility = if (Prefs.quranContinuous) View.GONE else View.VISIBLE
         zoomed = false
-        pager.isUserInputEnabled = true
+        pager.isUserInputEnabled = !Prefs.quranContinuous && !::curl.isInitialized
         pager.adapter = PagesAdapter()
         pager.setCurrentItem(positionOfPage(currentPage).coerceIn(0, pagerCount() - 1), animate)
+        installCurl()
         pager.setBackgroundColor(paperColor())
         updateStatus()
     }
@@ -434,6 +449,49 @@ class QuranReaderActivity : BaseActivity() {
     /** One page of the mushaf: the published artwork, or the same verses set in the app font. */
     private fun pageView(page: Int): View = writtenPage(page)
 
+    /** The leaf over the pager: it is the page turn when the reader turns pages. */
+    private lateinit var curl: com.gprayer.app.ui.views.PageCurlOverlay
+
+    private fun installCurl() {
+        if (::curl.isInitialized) return
+        val overlay = com.gprayer.app.ui.views.PageCurlOverlay(this)
+        overlay.layoutParams = FrameLayout.LayoutParams(
+            ViewGroup.LayoutParams.MATCH_PARENT,
+            ViewGroup.LayoutParams.MATCH_PARENT
+        )
+        overlay.visibility = if (Prefs.quranContinuous) View.GONE else View.VISIBLE
+        // The page under the leaf is the page being turned to; the leaf is the one being left.
+        overlay.snapshot = { snapshotOfPage() }
+        overlay.onPeelStart = { delta ->
+            val target = (pager.currentItem + delta).coerceIn(0, pagerCount() - 1)
+            if (target != pager.currentItem) pager.setCurrentItem(target, false)
+        }
+        overlay.onPeelCommit = { }
+        overlay.onPeelCancel = { delta ->
+            val target = (pager.currentItem - delta).coerceIn(0, pagerCount() - 1)
+            pager.setCurrentItem(target, false)
+        }
+        (findViewById<ViewGroup>(R.id.readerRoot)).addView(overlay)
+        curl = overlay
+        // The peel reads the drag; the pager keeps its pages where they are.
+        if (!Prefs.quranContinuous && ::pager.isInitialized) pager.isUserInputEnabled = false
+    }
+
+    /** The page as it is drawn right now, for the leaf to carry. */
+    private fun snapshotOfPage(): android.graphics.Bitmap? {
+        if (!::pager.isInitialized || pager.width <= 0 || pager.height <= 0) return null
+        val child = pager.getChildAt(0) ?: return null
+        return try {
+            val bitmap = android.graphics.Bitmap.createBitmap(
+                pager.width, pager.height, android.graphics.Bitmap.Config.ARGB_8888
+            )
+            child.draw(android.graphics.Canvas(bitmap))
+            bitmap
+        } catch (e: Exception) {
+            null
+        }
+    }
+
     /** The written page: the same page of the mushaf, set in the app's own script font. */
     private fun writtenPage(page: Int): View {
         val view = com.gprayer.app.ui.views.WrittenPageView(this)
@@ -457,7 +515,7 @@ class QuranReaderActivity : BaseActivity() {
         view.onZoom = { scale ->
             zoomed = false
             lastZoomAt = System.currentTimeMillis()
-            pager.isUserInputEnabled = true
+            pager.isUserInputEnabled = !::curl.isInitialized || curl.visibility != View.VISIBLE
             // The pages are rebuilt after the finger is off the glass, never during the gesture.
             handler.post {
                 Prefs.quranTextScale = scale
@@ -598,8 +656,20 @@ class QuranReaderActivity : BaseActivity() {
         // SPEC: a pinch that was still under the fingers when the screen went away must not leave
         // the page turn locked: the lock is lifted here, not only when the gesture ends.
         zoomed = false
-        if (::pager.isInitialized) pager.isUserInputEnabled = true
+        if (::pager.isInitialized) {
+            pager.isUserInputEnabled = !::curl.isInitialized || curl.visibility != View.VISIBLE
+        }
+        // SPEC: nothing moves behind another app; the strip picks the speed up again on return.
+        handler.removeCallbacks(autoTick)
         super.onPause()
+    }
+
+    override fun onResume() {
+        super.onResume()
+        if (autoScrollOn) {
+            handler.removeCallbacks(autoTick)
+            handler.postDelayed(autoTick, tickMs())
+        }
     }
 
     /** Marks the page on screen, and says so. One button, one meaning. */
@@ -1611,7 +1681,8 @@ class QuranReaderActivity : BaseActivity() {
     internal fun toggleAutoScroll() {
         autoScrollOn = !autoScrollOn
         handler.removeCallbacks(autoTick)
-        if (autoScrollOn) handler.postDelayed(autoTick, intervalMs())
+        autoCarry = 0f
+        if (autoScrollOn) handler.postDelayed(autoTick, tickMs())
     }
 
     /** A touch is the reader taking over: the automatic scroll stops at once. */
@@ -1630,7 +1701,8 @@ class QuranReaderActivity : BaseActivity() {
         Prefs.quranAutoScroll = level.coerceIn(1, 10)
         if (!autoScrollOn) return
         handler.removeCallbacks(autoTick)
-        handler.postDelayed(autoTick, intervalMs())
+        autoCarry = 0f
+        handler.postDelayed(autoTick, tickMs())
     }
 
     internal fun stopAutoScroll() {
@@ -1641,7 +1713,15 @@ class QuranReaderActivity : BaseActivity() {
 
     private fun step() {
         if (Prefs.quranContinuous) {
-            pageList.scrollBy(0, (resources.displayMetrics.heightPixels * 0.04f).toInt())
+            // Level 1 is a slow read, level 10 is a quick one: about 14 to 140 pixels a second,
+            // spent in whole pixels so a slow level still moves.
+            val perSecond = 14f + (Prefs.quranAutoScroll - 1) * 14f
+            autoCarry += perSecond * 0.033f
+            val whole = autoCarry.toInt()
+            if (whole > 0) {
+                autoCarry -= whole
+                pageList.scrollBy(0, whole)
+            }
         } else {
             val next = currentPage + 1
             if (next in 1..QuranPages.PAGE_COUNT) {
@@ -1655,6 +1735,12 @@ class QuranReaderActivity : BaseActivity() {
     /** SPEC: reader v19 — continuous scroll or page turning, and the place survives the switch. */
     private fun applyReadingMode() {
         val continuous = Prefs.quranContinuous
+        if (::curl.isInitialized) {
+            // SPEC: turning a page is the leaf being lifted, so the peel takes the drag and the
+            // pager keeps its own pages still.
+            curl.visibility = if (continuous) View.GONE else View.VISIBLE
+            if (::pager.isInitialized) pager.isUserInputEnabled = false
+        }
         pageList.visibility = if (continuous) View.VISIBLE else View.GONE
         pager.visibility = if (continuous) View.GONE else View.VISIBLE
         if (continuous) {
@@ -1679,7 +1765,9 @@ class QuranReaderActivity : BaseActivity() {
         override fun onBindViewHolder(holder: PageHolder, position: Int) {
             val frame = holder.frame
             frame.removeAllViews()
-            frame.addView(writtenPage(position + 1))
+            // SPEC: the strip carries the same page the pager does - the printed image when it is
+            // on the phone, the written page when it is not.
+            frame.addView(pageView(position + 1))
             frame.tag = "cont_${position + 1}"
         }
     }

@@ -219,16 +219,20 @@ internal class ReaderSheet(
      */
     private fun autoReadRow(): View {
         val wrap = LinearLayout(activity).apply {
-            orientation = LinearLayout.HORIZONTAL
-            gravity = Gravity.CENTER_VERTICAL
-            setPadding(dp(14), dp(4), dp(14), dp(4))
-            minimumHeight = dp(52)
+            orientation = LinearLayout.VERTICAL
             background = card()
             layoutParams = LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT,
                 ViewGroup.LayoutParams.WRAP_CONTENT
             ).also { it.bottomMargin = dp(8) }
         }
+        val head = LinearLayout(activity).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+            setPadding(dp(14), dp(4), dp(14), dp(4))
+            minimumHeight = dp(52)
+        }
+        wrap.addView(head)
         val running = activity.isAutoScrolling()
         val label = TextView(activity).apply {
             text = activity.getString(R.string.sheet_setting_auto_read)
@@ -236,7 +240,7 @@ internal class ReaderSheet(
             setTextColor(if (running) palette.text else palette.muted)
             Fonts.body(this, activity)
         }
-        wrap.addView(label, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
+        head.addView(label, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
         val toggle = com.gprayer.app.ui.views.LampSwitchView(activity).apply {
             isChecked = running
             onColor = palette.gold
@@ -247,7 +251,7 @@ internal class ReaderSheet(
                 activity.rebuildSheet()
             }
         }
-        wrap.addView(toggle, LinearLayout.LayoutParams(dp(44), dp(44)))
+        head.addView(toggle, LinearLayout.LayoutParams(dp(44), dp(44)))
 
         val value = TextView(activity).apply {
             text = Digits.of(Prefs.quranAutoScroll)
@@ -256,23 +260,33 @@ internal class ReaderSheet(
             setTextColor(palette.gold)
             Fonts.body(this, activity, isBold = true)
         }
-        fun step(delta: Int) {
-            Prefs.quranAutoScroll = (Prefs.quranAutoScroll + delta).coerceIn(1, 10)
-            value.text = Digits.of(Prefs.quranAutoScroll)
-            activity.setAutoScrollSpeed(Prefs.quranAutoScroll)
-            activity.rebuildSheet()
+        head.addView(value, LinearLayout.LayoutParams(dp(34), ViewGroup.LayoutParams.WRAP_CONTENT))
+
+        // SPEC: the user's decision (20 Dec) - the speed is a slider, not a pair of buttons: the
+        // finger sets it and the strip follows at once. The sheet is not rebuilt under the finger,
+        // so the slider keeps its place while it is dragged.
+        val slider = android.widget.SeekBar(activity).apply {
+            max = 9
+            progress = (Prefs.quranAutoScroll - 1).coerceIn(0, 9)
+            progressTintList = android.content.res.ColorStateList.valueOf(palette.gold)
+            thumbTintList = android.content.res.ColorStateList.valueOf(palette.gold)
+            progressBackgroundTintList = android.content.res.ColorStateList.valueOf(palette.stroke)
+            setPadding(dp(14), 0, dp(14), dp(4))
+            setOnSeekBarChangeListener(object : android.widget.SeekBar.OnSeekBarChangeListener {
+                override fun onProgressChanged(bar: android.widget.SeekBar, progress: Int, fromUser: Boolean) {
+                    if (!fromUser) return
+                    val level = (progress + 1).coerceIn(1, 10)
+                    value.text = Digits.of(level)
+                    activity.setAutoScrollSpeed(level)
+                }
+                override fun onStartTrackingTouch(bar: android.widget.SeekBar) { }
+                override fun onStopTrackingTouch(bar: android.widget.SeekBar) { }
+            })
         }
-        fun stepChip(label: String, delta: Int): TextView {
-            val view = chip(label)
-            view.isClickable = true
-            view.setOnClickListener { step(delta) }
-            return view
-        }
-        val minus = stepChip("−", -1)
-        val plus = stepChip("+", 1)
-        wrap.addView(minus)
-        wrap.addView(value, LinearLayout.LayoutParams(dp(34), ViewGroup.LayoutParams.WRAP_CONTENT))
-        wrap.addView(plus)
+        wrap.addView(slider, LinearLayout.LayoutParams(
+            ViewGroup.LayoutParams.MATCH_PARENT,
+            ViewGroup.LayoutParams.WRAP_CONTENT
+        ))
         return wrap
     }
 
