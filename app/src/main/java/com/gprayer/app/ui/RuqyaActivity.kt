@@ -28,7 +28,17 @@ class RuqyaActivity : BaseActivity() {
     private var items: List<Item> = emptyList()
     private var note: String = ""
 
-    private data class Item(val title: String?, val text: String, val reference: String, val repeats: String?)
+    /**
+     * SPEC: the ruqya is a list of parts, not a block of text. An ayah part is a reference into
+     * the Quran the app already ships, so a Quranic passage can never be mistyped; a text part
+     * carries its own words and its own source.
+     */
+    private sealed class Part {
+        class Ayah(val surah: Int, val ayah: Int) : Part()
+        class Words(val text: String, val reference: String, val repeat: String?) : Part()
+    }
+
+    private data class Item(val title: String?, val guidance: String?, val parts: List<Part>)
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -48,16 +58,57 @@ class RuqyaActivity : BaseActivity() {
         val array = doc.optJSONArray("items") ?: return
         for (i in 0 until array.length()) {
             val o = array.optJSONObject(i) ?: continue
+            val parts = ArrayList<Part>()
+            val partArray = o.optJSONArray("parts")
+            if (partArray != null) {
+                for (j in 0 until partArray.length()) {
+                    val part = partArray.optJSONObject(j) ?: continue
+                    when (part.optString("kind")) {
+                        "ayah" -> parts.add(
+                            Part.Ayah(
+                                surah = part.optInt("surah"),
+                                ayah = part.optInt("ayah")
+                            )
+                        )
+                        else -> parts.add(
+                            Part.Words(
+                                text = part.optString("text"),
+                                reference = referenceOf(part.optJSONObject("source")),
+                                repeat = part.optString("repeat").takeIf { it.isNotBlank() }
+                            )
+                        )
+                    }
+                }
+            }
+            if (parts.isEmpty()) continue
             list.add(
                 Item(
                     title = o.optString("title").takeIf { it.isNotBlank() },
-                    text = o.optString("text"),
-                    reference = o.optString("reference"),
-                    repeats = o.optString("repeats").takeIf { it.isNotBlank() }
+                    guidance = o.optString("guidance").takeIf { it.isNotBlank() },
+                    parts = parts
                 )
             )
         }
         items = list
+    }
+
+    /** The source object as one line: collection, book, and the number in the reader's digits. */
+    private fun referenceOf(source: JSONObject?): String {
+        if (source == null) return ""
+        val collection = source.optString("collection").trim()
+        val book = source.optString("book").trim()
+        val number = source.optInt("number", 0)
+        val out = StringBuilder()
+        if (collection.isNotEmpty()) out.append(collection)
+        if (book.isNotEmpty()) {
+            if (out.isNotEmpty()) out.append(" — ")
+            out.append(book)
+        }
+        if (number > 0) {
+            if (out.isNotEmpty()) out.append("، ")
+            out.append(com.gprayer.app.core.Digits.of(number))
+        }
+        return out.toString()
     }
 
     private fun build(): View {
@@ -114,6 +165,20 @@ class RuqyaActivity : BaseActivity() {
         bg.setColor(palette.card)
         card.background = bg
 
+        // SPEC: the guidance is the Prophet's own instruction about how to say it, so it sits
+        // above the item in a quieter voice — never inside the dua's own words.
+        if (item.guidance != null) {
+            val guidance = TextView(this)
+            guidance.text = item.guidance
+            guidance.setTextColor(palette.muted)
+            guidance.textSize = 13f
+            guidance.textDirection = View.TEXT_DIRECTION_RTL
+            guidance.setLineSpacing(0f, 1.5f)
+            Fonts.body(guidance, this)
+            guidance.setPadding(0, 0, 0, dp(8f))
+            card.addView(guidance)
+        }
+
         if (item.title != null) {
             val heading = TextView(this)
             heading.text = item.title
@@ -125,19 +190,35 @@ class RuqyaActivity : BaseActivity() {
             card.addView(heading)
         }
 
-        val body = TextView(this)
-        body.text = item.text
-        body.setTextColor(palette.text)
-        body.textSize = 19f
-        body.textDirection = View.TEXT_DIRECTION_RTL
-        body.gravity = Gravity.START
-        // SPEC: the user's decision (19 Dec) - the ruqya is long Arabic text, so it is set
-        // exactly as the adhkar page sets it: 19sp, the same face, and the same line rhythm.
-        // It was the odd one out with a 1.0 line multiplier and an extra 6dp on every line.
-        Fonts.body(body, this)
-        body.setLineSpacing(0f, 1.95f)
-        if (item.title != null) body.setPadding(0, dp(8f), 0, 0)
-        card.addView(body)
+        // The parts, in the order the reference sheet gives them: an ayah is read out of the
+        // app's own Quran text, a dua is its own words.
+        var first = true
+        val references = ArrayList<String>()
+        val repeats = ArrayList<String>()
+        for (part in item.parts) {
+            val text = TextView(this)
+            text.textDirection = View.TEXT_DIRECTION_RTL
+            text.gravity = Gravity.START
+            Fonts.body(text, this)
+            text.setLineSpacing(0f, 1.95f)
+            when (part) {
+                is Part.Ayah -> {
+                    text.setTextColor(palette.text)
+                    text.textSize = 19f
+                    text.text = com.gprayer.app.core.QuranRepository.ayah(this, part.surah, part.ayah)
+                }
+                is Part.Words -> {
+                    text.setTextColor(palette.text)
+                    text.textSize = 19f
+                    text.text = part.text
+                    if (part.reference.isNotEmpty()) references.add(part.reference)
+                    if (part.repeat != null) repeats.add(part.repeat)
+                }
+            }
+            if (!first) text.setPadding(0, dp(8f), 0, 0)
+            card.addView(text)
+            first = false
+        }
 
         val foot = LinearLayout(this)
         foot.orientation = LinearLayout.HORIZONTAL
@@ -145,15 +226,16 @@ class RuqyaActivity : BaseActivity() {
         foot.setPadding(0, dp(10f), 0, 0)
 
         val ref = TextView(this)
-        ref.text = item.reference
+        ref.text = references.distinct().joinToString("\n")
         ref.setTextColor(palette.muted)
         ref.textSize = 12f
         Fonts.body(ref, this)
         foot.addView(ref, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
 
-        if (item.repeats != null) {
+        if (repeats.isNotEmpty()) {
+            // SPEC: the repeat is a hint about how many times, never part of the words.
             val times = TextView(this)
-            times.text = item.repeats
+            times.text = repeats.joinToString(" · ")
             times.setTextColor(palette.gold)
             times.textSize = 12.5f
             Fonts.body(times, this, true)

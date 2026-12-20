@@ -619,6 +619,20 @@ class WrittenPageView @JvmOverloads constructor(
         val top = pageTop()
         val bottom = (height - sheet.bottom + pageBottom()).toInt()
         val right = (width - sheet.right).toInt() + side
+        // SPEC: the text is laid into the sheet's own inner height, not into its natural one:
+        // a box that hugs the text leaves the paper under the last line empty, which is what the
+        // page looked like. With the box fixed, the leading distribution fills it.
+        val inner = (sheet.height() - headHeight() - footHeight()).toInt().coerceAtLeast(1)
+        // The view's height carries its own padding, so the box the text draws in is exactly the
+        // sheet's inner height and nothing more.
+        val boxHeight = inner + top + bottom
+        val params = body.layoutParams
+        if (params != null && params.height != boxHeight) {
+            params.height = boxHeight
+            body.layoutParams = params
+            lastFitWidth = 0
+            lastFitHeight = 0
+        }
         if (body.paddingLeft == side && body.paddingTop == top && body.paddingBottom == bottom) return
         body.setPadding(side, top, right, bottom)
         column.setPadding(side, top, right, bottom)
