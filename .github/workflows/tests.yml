@@ -459,3 +459,57 @@ jobs:
             gh release upload "$TAG" "$f" --clobber
           done
           gh release view "$TAG" --json url,assets --jq '.url, (.assets | length | "assets: \(.)")'
+
+  release-apk:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Check out
+        uses: actions/checkout@v4
+
+      - name: Read the release descriptor and check the APK against it
+        id: apk
+        run: |
+          set -e
+          if [ ! -f release-assets/release.json ]; then echo "no release descriptor"; echo "ok=false" >> "$GITHUB_OUTPUT"; exit 0; fi
+          python3 - <<'PY' > "$RUNNER_TEMP/rel.env"
+          import json
+          d = json.load(open("release-assets/release.json"))
+          for k in ("tag", "title", "asset", "sha256"):
+              print("%s=%s" % (k.upper(), d[k]))
+          print("BYTES=%d" % d["bytes"])
+          print("PRERELEASE=%s" % ("true" if d.get("prerelease") else "false"))
+          print("LATEST=%s" % ("true" if d.get("latest") else "false"))
+          PY
+          cat "$RUNNER_TEMP/rel.env"
+          set -a; . "$RUNNER_TEMP/rel.env"; set +a
+          ACTUAL=$(sha256sum "release-assets/$ASSET" | cut -d' ' -f1)
+          SIZE=$(stat -c%s "release-assets/$ASSET")
+          echo "size $SIZE, sha256 $ACTUAL"
+          if [ "$ACTUAL" != "$SHA256" ] || [ "$SIZE" != "$BYTES" ]; then
+            echo "::error::the APK does not match release.json - refusing to publish"
+            exit 1
+          fi
+          echo "ok=true" >> "$GITHUB_OUTPUT"
+
+      - name: Publish the release
+        if: steps.apk.outputs.ok == 'true'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -e
+          set -a; . "$RUNNER_TEMP/rel.env"; set +a
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            echo "release $TAG exists; keeping its title and notes"
+          else
+            NOTES="sha256 $SHA256 · $BYTES bytes · signed release build"
+            if [ "$PRERELEASE" = "true" ]; then
+              gh release create "$TAG" --title "$TITLE" --notes "$NOTES" --prerelease
+            elif [ "$LATEST" = "true" ]; then
+              gh release create "$TAG" --title "$TITLE" --notes "$NOTES" --latest
+            else
+              gh release create "$TAG" --title "$TITLE" --notes "$NOTES"
+            fi
+          fi
+          gh release upload "$TAG" "release-assets/$ASSET" --clobber
+          gh release view "$TAG" --json url,tagName,isPrerelease,assets --jq '.url, "prerelease: \(.isPrerelease)", (.assets[] | "\(.name)  \(.size) bytes")'
