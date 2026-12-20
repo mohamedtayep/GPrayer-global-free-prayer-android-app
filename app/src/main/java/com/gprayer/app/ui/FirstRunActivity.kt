@@ -244,8 +244,13 @@ class FirstRunActivity : BaseActivity() {
     private fun adhanStep() {
         Prefs.adhanEnabled = true
         // SPEC: with the permissions page gone, the notification permission is asked for at the
-        // moment the adhan is turned on, which is the only thing that needs it.
-        askNotifications()
+        // moment the adhan is turned on, which is the only thing that needs it. A refusal or a
+        // device that cannot ask must not stop the tour.
+        try {
+            askNotifications()
+        } catch (t: Throwable) {
+            // The step still renders; the permission can be granted later from the alerts screen.
+        }
         val current = Prefs.adhanSound
         for (sound in listOf(
             com.gprayer.app.core.AdhanSound.Bundled(1) to R.string.adhan_sound_1,
@@ -378,7 +383,21 @@ class FirstRunActivity : BaseActivity() {
         if (step < STEP_COUNT - 1) {
             step++
             saveStep()
-            render()
+            // SPEC: the tick always moves the tour on. A step that cannot build its own screen
+            // (a permission dialog that fails, a device with no adhan sound) is skipped rather
+            // than trapping the reader on a screen whose button appears to do nothing.
+            var guard = 0
+            while (true) {
+                val built = try {
+                    render()
+                    true
+                } catch (t: Throwable) {
+                    false
+                }
+                if (built || step >= STEP_COUNT - 1 || guard++ > STEP_COUNT) break
+                step++
+                saveStep()
+            }
             return
         }
         Prefs.onboardingStep = STEP_COUNT
