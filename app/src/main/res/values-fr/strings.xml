@@ -1070,4 +1070,5 @@
     <string name="adhkar_after_title">Adhkar après la prière</string>
     <string name="adhkar_after_body">N\'oubliez pas les adhkar après la prière.</string>
     <string name="times_polar_note">Certaines prières n\'ont pas d\'horaire aujourd\'hui à cette latitude.</string>
+    <string name="alarms_readiness">Préparation de l\'adhan</string>
 </resources>

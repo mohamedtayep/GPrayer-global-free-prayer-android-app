@@ -943,4 +943,5 @@
     <string name="adhkar_after_title">Adhkar dopo la preghiera</string>
     <string name="adhkar_after_body">Non dimenticare gli adhkar dopo la preghiera.</string>
     <string name="times_polar_note">Oggi alcune preghiere non hanno orario a questa latitudine.</string>
+    <string name="alarms_readiness">Preparazione dell\'adhan</string>
 </resources>

@@ -989,4 +989,5 @@
     <string name="adhkar_after_title">أذكار بعد الصلاة</string>
     <string name="adhkar_after_body">لا تنسَ أذكار ما بعد الصلاة.</string>
     <string name="times_polar_note">النهاردة بعض المواقيت مش موجودة في خط العرض ده (الشمس مش بتوصلها)، وبنعرضها من غير وقت.</string>
+    <string name="alarms_readiness">جاهزية الأذان</string>
 </resources>

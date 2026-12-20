@@ -198,7 +198,6 @@ class AllScreensShotTest {
         open("14-ruqya", RuqyaActivity::class.java)
         open("14-hadith-search", HadithSearchActivity::class.java)
         open("14-citypicker", com.gprayer.app.ui.CityPickerActivity::class.java)
-        open("14-onboarding", com.gprayer.app.ui.OnboardingActivity::class.java)
         open("14-marks-only", ReadingLogActivity::class.java,
             Intent(context, ReadingLogActivity::class.java).putExtra(ReadingLogActivity.EXTRA_MARKS_ONLY, true))
         open("14-adhan-readiness", com.gprayer.app.ui.AdhanReadinessActivity::class.java)

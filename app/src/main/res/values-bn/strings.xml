@@ -943,4 +943,5 @@
     <string name="adhkar_after_title">নামাজের পরের জিকির</string>
     <string name="adhkar_after_body">নামাজের পরের জিকির ভুলবেন না।</string>
     <string name="times_polar_note">আজ এই অক্ষাংশে কিছু নামাজের সময় হয় না।</string>
+    <string name="alarms_readiness">আজান প্রস্তুতি</string>
 </resources>

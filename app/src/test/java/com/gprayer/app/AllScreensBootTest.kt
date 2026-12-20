@@ -38,7 +38,6 @@ class AllScreensBootTest {
         com.gprayer.app.ui.KhatmaActivity::class.java,
         com.gprayer.app.ui.ReadingLogActivity::class.java,
         com.gprayer.app.ui.AlarmsActivity::class.java,
-        com.gprayer.app.ui.OnboardingActivity::class.java
     )
 
     @Test

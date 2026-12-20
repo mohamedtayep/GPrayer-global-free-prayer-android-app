@@ -943,4 +943,5 @@
     <string name="adhkar_after_title">Dhikri baada ya swala</string>
     <string name="adhkar_after_body">Usisahau dhikri baada ya swala.</string>
     <string name="times_polar_note">Leo katika latitudo hii baadhi ya swala hazina muda.</string>
+    <string name="alarms_readiness">Utayari wa adhana</string>
 </resources>

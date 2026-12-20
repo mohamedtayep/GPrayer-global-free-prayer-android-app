@@ -943,4 +943,5 @@
     <string name="adhkar_after_title">Adhkar após a oração</string>
     <string name="adhkar_after_body">Não esqueça os adhkar após a oração.</string>
     <string name="times_polar_note">Hoje algumas orações não têm horário nesta latitude.</string>
+    <string name="alarms_readiness">Preparação do adhan</string>
 </resources>

@@ -962,4 +962,5 @@
     <string name="adhkar_after_title">Adhkar after prayer</string>
     <string name="adhkar_after_body">Do not forget the adhkar after the prayer.</string>
     <string name="times_polar_note">Some prayer times do not occur at this latitude today (the sun never reaches them).</string>
+    <string name="alarms_readiness">Adhan readiness</string>
 </resources>

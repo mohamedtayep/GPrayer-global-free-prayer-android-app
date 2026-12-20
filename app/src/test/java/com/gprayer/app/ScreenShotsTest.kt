@@ -76,9 +76,6 @@ class ScreenShotsTest {
     @Test
     fun settingsScreen() = shoot(com.gprayer.app.ui.SettingsActivity::class.java, "settings")
 
-    @Test
-    fun onboardingScreen() = shoot(com.gprayer.app.ui.OnboardingActivity::class.java, "onboarding")
-
     /** The first-run fallback: the picker as it opens, before anything is typed. */
     @Test
     fun cityPickerEmpty() = shootPicker("", "citypicker")

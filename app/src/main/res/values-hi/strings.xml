@@ -943,4 +943,5 @@
     <string name="adhkar_after_title">नमाज़ के बाद के ज़िक्र</string>
     <string name="adhkar_after_body">नमाज़ के बाद के ज़िक्र न भूलें।</string>
     <string name="times_polar_note">आज इस अक्षांश पर कुछ नमाज़ों का समय नहीं बनता।</string>
+    <string name="alarms_readiness">अज़ान तैयारी</string>
 </resources>

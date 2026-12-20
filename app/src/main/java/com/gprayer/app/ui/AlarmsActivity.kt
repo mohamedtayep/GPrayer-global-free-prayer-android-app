@@ -56,6 +56,14 @@ class AlarmsActivity : BaseActivity() {
         content.removeAllViews()
         content.addView(title(getString(R.string.alarms_title)))
 
+        // SPEC: the adhan readiness check needs a way in. It is a diagnostic, so it belongs on
+        // the alerts screen next to the other checks, not among the settings.
+        content.addView(
+            button(getString(R.string.alarms_readiness)) {
+                startActivity(android.content.Intent(this, AdhanReadinessActivity::class.java))
+            }
+        )
+
         content.addView(sectionLabel(getString(R.string.alarms_perms_title)))
 
         val notificationsOn = NotificationHelper.canNotify(this)
