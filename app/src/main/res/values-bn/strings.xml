@@ -930,4 +930,16 @@
     <string name="iqama_tone_none">কোনো সুর নেই</string>
     <string name="iqama_tone_channel">ইকামতের সুর</string>
     <string name="iqama_tone_channel_desc">ইকামতের কাউন্টডাউন শেষে যে সুর বাজে</string>
+    <string name="time_format_title">সময়ের ধরন</string>
+    <string name="time_format_12">১২ ঘণ্টা (AM/PM)</string>
+    <string name="time_format_24">২৪ ঘণ্টা</string>
+    <string name="imsakiyya_gregorian">গ্রেগরিয়ান</string>
+    <string name="imsakiyya_hijri">হিজরি</string>
+    <string name="imsakiyya_ramadan_day">রমজান</string>
+    <string name="imsakiyya_hijri_year">%1$s হিজরি সন</string>
+    <string name="tasbih_pick">জিকির বাছুন</string>
+    <string name="settings_adhkar_after">নামাজের পর জিকির স্মরণ</string>
+    <string name="settings_adhkar_delay">আজানের পর</string>
+    <string name="adhkar_after_title">নামাজের পরের জিকির</string>
+    <string name="adhkar_after_body">নামাজের পরের জিকির ভুলবেন না।</string>
 </resources>

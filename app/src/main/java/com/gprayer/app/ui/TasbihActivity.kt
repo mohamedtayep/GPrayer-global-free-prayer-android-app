@@ -6,15 +6,19 @@ import android.os.VibrationEffect
 import android.os.Vibrator
 import android.view.Gravity
 import android.widget.ImageButton
+import android.view.ViewGroup
 import android.widget.LinearLayout
 import android.widget.TextView
 import com.gprayer.app.R
+import com.gprayer.app.core.AdhkarRepository
 import com.gprayer.app.core.Fonts
 import com.gprayer.app.core.Palette
 import com.gprayer.app.core.Prefs
 
 /** A counter that keeps the running total and buzzes on every tap. */
 class TasbihActivity : BaseActivity() {
+
+    private lateinit var dhikrText: TextView
 
     private lateinit var palette: Palette
     private lateinit var countText: TextView
@@ -50,8 +54,62 @@ class TasbihActivity : BaseActivity() {
                 render()
             }
         }
+        buildDhikrRow()
         buildTargets()
         render()
+    }
+
+    /** SPEC: the tasbih is not a bare counter - the adhkar are chosen from inside it. */
+    private fun buildDhikrRow() {
+        val density = resources.displayMetrics.density
+        val row = LinearLayout(this)
+        row.orientation = LinearLayout.HORIZONTAL
+        row.gravity = Gravity.CENTER_VERTICAL
+        row.setPadding((18 * density).toInt(), (4 * density).toInt(), (18 * density).toInt(), (8 * density).toInt())
+
+        val pick = TextView(this)
+        pick.text = getString(R.string.tasbih_pick)
+        pick.textSize = 13f
+        pick.gravity = Gravity.CENTER
+        pick.typeface = Fonts.bold(this)
+        pick.setTextColor(palette.gold)
+        pick.setBackgroundResource(R.drawable.chip_bg)
+        pick.setPadding((14 * density).toInt(), 0, (14 * density).toInt(), 0)
+        pick.setOnClickListener { showDhikrPicker() }
+        row.addView(pick, LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, (38 * density).toInt()))
+
+        dhikrText = TextView(this)
+        dhikrText.textSize = 13f
+        dhikrText.setTextColor(palette.muted)
+        dhikrText.maxLines = 2
+        Fonts.body(dhikrText, this)
+        val lp = LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f)
+        lp.marginStart = (10 * density).toInt()
+        row.addView(dhikrText, lp)
+
+        val root = findViewById<ViewGroup>(android.R.id.content).getChildAt(0) as? ViewGroup ?: return
+        root.addView(row, minOf(1, root.childCount))
+        showDhikr()
+    }
+
+    private fun showDhikr() {
+        val chapter = AdhkarRepository.chapter(this, Prefs.tasbihChapter)
+        dhikrText.text = chapter?.items?.firstOrNull()?.text ?: getString(R.string.tasbih_hint)
+    }
+
+    private fun showDhikrPicker() {
+        val chapters = AdhkarRepository.chapters(this)
+        if (chapters.isEmpty()) return
+        val titles = chapters.map { it.title }.toTypedArray()
+        androidx.appcompat.app.AlertDialog.Builder(this)
+            .setTitle(R.string.tasbih_pick)
+            .setItems(titles) { _, which ->
+                Prefs.tasbihChapter = chapters[which].id
+                Prefs.tasbihCount = 0
+                showDhikr()
+                render()
+            }
+            .show()
     }
 
     private fun buildTargets() {

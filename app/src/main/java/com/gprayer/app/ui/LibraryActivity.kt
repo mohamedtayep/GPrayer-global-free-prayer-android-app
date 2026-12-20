@@ -125,13 +125,21 @@ class LibraryActivity : BaseActivity() {
             }
             row.addView(cell, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT).apply {
                 weight = 1f
-                if (index < cards.size - 1) marginEnd = gap
+                // SPEC: every column is the same width in every row - the empty slot of a
+                // two-card row keeps its gap, so no card is ever a different size.
+                if (index < columns - 1) marginEnd = gap
             })
         }
         // A section with two cards keeps the third slot empty instead of stretching the two:
         // every card in the library is the same square, whatever the group holds.
         for (i in cards.size until columns) {
-            row.addView(android.view.View(this), LinearLayout.LayoutParams(0, 0).apply { weight = 1f })
+            row.addView(
+                android.view.View(this),
+                LinearLayout.LayoutParams(0, 0).apply {
+                    weight = 1f
+                    if (i < columns - 1) marginEnd = gap
+                }
+            )
         }
         container.addView(row)
     }
@@ -190,10 +198,11 @@ class LibraryActivity : BaseActivity() {
                 // headings, so a whole section is seen at once instead of scrolled through.
                 sectionTitle(R.string.lib_group_quran)
                 cardRow(
-                    Triple(R.drawable.ic_nav_index, R.string.lib_row_quran) {
-                        startActivity(Intent(this, com.gprayer.app.ui.QuranIndexActivity::class.java))
+                    // SPEC: the mushaf index lives in the reader, not here - one way in, not two.
+                    Triple(R.drawable.ic_nav_quran, R.string.lib_row_quran) {
+                        startActivity(Intent(this, QuranActivity::class.java))
                     },
-                    Triple(R.drawable.ic_nav_radio, R.string.tools_radio) {
+                    Triple(R.drawable.ic_tool_radio, R.string.tools_radio) {
                         startActivity(Intent(this, RadioActivity::class.java))
                     }
                 )
@@ -208,57 +217,57 @@ class LibraryActivity : BaseActivity() {
                 )
                 sectionTitle(R.string.lib_group_adhkar)
                 cardRow(
-                    Triple(R.drawable.ic_reader_marks, R.string.lib_row_adhkar) {
+                    Triple(R.drawable.ic_tool_adhkar, R.string.lib_row_adhkar) {
                         mode = Mode.ADHKAR; build()
                     },
-                    Triple(R.drawable.ic_reader_khatma, R.string.lib_row_duas) {
+                    Triple(R.drawable.ic_tool_dua, R.string.lib_row_duas) {
                         startActivity(Intent(this, DuasActivity::class.java))
                     },
-                    Triple(R.drawable.ic_reader_marks, R.string.lib_row_ruqya) {
+                    Triple(R.drawable.ic_tool_ruqya, R.string.lib_row_ruqya) {
                         startActivity(Intent(this, RuqyaActivity::class.java))
                     }
                 )
                 sectionTitle(R.string.lib_group_names)
                 cardRow(
-                    Triple(R.drawable.ic_nav_quran, R.string.lib_row_names) {
+                    Triple(R.drawable.ic_tool_names, R.string.lib_row_names) {
                         startActivity(Intent(this, NamesActivity::class.java))
                     },
-                    Triple(R.drawable.ic_nav_prayer, R.string.lib_row_sunnah_books) {
+                    Triple(R.drawable.ic_tool_sunnah, R.string.lib_row_sunnah_books) {
                         startActivity(Intent(this, SunnahActivity::class.java))
                     },
                     // SPEC: the occasions are their own card, not a tail inside "السنن والنوافل".
-                    Triple(R.drawable.ic_reader_marks, R.string.sunnah_occasions) {
+                    Triple(R.drawable.ic_reader_khatma, R.string.sunnah_occasions) {
                         mode = Mode.OCCASIONS; build()
                     }
                 )
                 sectionTitle(R.string.lib_group_books)
                 cardRow(
-                    Triple(R.drawable.ic_nav_library, R.string.lib_book_tibb) { openBook(BookActivity.TIBB) },
-                    Triple(R.drawable.ic_nav_library, R.string.lib_book_riyad) { openBook(BookActivity.RIYAD) },
-                    Triple(R.drawable.ic_nav_library, R.string.lib_book_nawawi) { openBook(BookActivity.NAWAWI) }
+                    Triple(R.drawable.ic_tool_book_leaf, R.string.lib_book_tibb) { openBook(BookActivity.TIBB) },
+                    Triple(R.drawable.ic_tool_book_riyad, R.string.lib_book_riyad) { openBook(BookActivity.RIYAD) },
+                    Triple(R.drawable.ic_tool_book_scroll, R.string.lib_book_nawawi) { openBook(BookActivity.NAWAWI) }
                 )
                 // SPEC: the tools have a section of their own on this page. They used to sit
                 // behind Mode.TOOLS, which nothing ever opened, so the qibla had no way in.
                 sectionTitle(R.string.lib_group_tools)
                 cardRow(
-                    Triple(R.drawable.ic_nav_prayer, R.string.tools_qibla) {
+                    Triple(R.drawable.ic_tool_qibla, R.string.tools_qibla) {
                         startActivity(Intent(this, QiblaActivity::class.java))
                     },
-                    Triple(R.drawable.ic_reader_tajweed, R.string.tools_hijri) {
+                    Triple(R.drawable.ic_tool_calendar, R.string.tools_hijri) {
                         startActivity(Intent(this, HijriActivity::class.java))
                     },
-                    Triple(R.drawable.ic_nav_prayer, R.string.tools_zakat) {
+                    Triple(R.drawable.ic_tool_zakat, R.string.tools_zakat) {
                         startActivity(Intent(this, ZakatActivity::class.java))
                     }
                 )
                 cardRow(
-                    Triple(R.drawable.ic_reader_khatma, R.string.khatma_title) {
+                    Triple(R.drawable.ic_tool_khatma, R.string.khatma_title) {
                         startActivity(Intent(this, KhatmaActivity::class.java))
                     },
-                    Triple(R.drawable.ic_reader_marks, R.string.log_title) {
+                    Triple(R.drawable.ic_tool_log, R.string.log_title) {
                         startActivity(Intent(this, ReadingLogActivity::class.java))
                     },
-                    Triple(R.drawable.ic_nav_radio, R.string.tools_radio) {
+                    Triple(R.drawable.ic_tool_radio, R.string.tools_radio) {
                         startActivity(Intent(this, RadioActivity::class.java))
                     }
                 )
@@ -267,10 +276,10 @@ class LibraryActivity : BaseActivity() {
                     Triple(R.drawable.ic_reader_listen, R.string.downloads_title) {
                         startActivity(Intent(this, DownloadsActivity::class.java))
                     },
-                    Triple(R.drawable.ic_reader_tajweed, R.string.tools_month) {
+                    Triple(R.drawable.ic_tool_calendar, R.string.tools_month) {
                         startActivity(Intent(this, MonthActivity::class.java))
                     },
-                    Triple(R.drawable.ic_nav_prayer, R.string.lib_row_imsakiyya) {
+                    Triple(R.drawable.ic_tool_calendar, R.string.lib_row_imsakiyya) {
                         startActivity(Intent(this, ImsakiyyaActivity::class.java))
                     }
                 )
@@ -313,6 +322,10 @@ class LibraryActivity : BaseActivity() {
             Mode.ADHKAR -> {
                 header(getString(R.string.lib_row_adhkar), getString(R.string.lib_row_adhkar_sub))
                 back()
+                // SPEC: the tasbih is reachable from the adhkar, and the adhkar from the tasbih.
+                row(getString(R.string.tools_tasbih), getString(R.string.lib_tool_tasbih_sub)) {
+                    startActivity(Intent(this, TasbihActivity::class.java))
+                }
                 val morning = AdhkarRepository.chapter(this, AdhkarRepository.MORNING_EVENING)
                 if (morning != null) {
                     row(morning.title, getString(R.string.adhkar_count, morning.items.size)) {

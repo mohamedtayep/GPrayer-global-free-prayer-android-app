@@ -21,7 +21,6 @@ import com.gprayer.app.core.Prefs
 import com.gprayer.app.core.Prayer
 import com.gprayer.app.notify.NotificationHelper
 import com.gprayer.app.ui.BookActivity
-import com.gprayer.app.ui.IqamaActivity
 import com.gprayer.app.ui.LibraryActivity
 import com.gprayer.app.ui.MainActivity
 import com.gprayer.app.ui.QiblaActivity
@@ -134,13 +133,6 @@ class QaShotsB40Test {
 
     @Test
     fun adhanPickerEnglish() = settingsSection("adhan", "en", R.string.adhan_sound)
-
-    // ---- الإقامة ------------------------------------------------------------------------
-    @Test
-    fun iqamaArabic() = activityShot("iqama", "ar") { decor(IqamaActivity::class.java) }
-
-    @Test
-    fun iqamaEnglish() = activityShot("iqama", "en") { decor(IqamaActivity::class.java) }
 
     // ---- المناسبات ----------------------------------------------------------------------
     @Test

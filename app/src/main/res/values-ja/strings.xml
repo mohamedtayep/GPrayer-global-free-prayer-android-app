@@ -930,4 +930,16 @@
     <string name="iqama_tone_none">音なし</string>
     <string name="iqama_tone_channel">イカーマ音</string>
     <string name="iqama_tone_channel_desc">イカーマのカウントダウン終了時に鳴る音</string>
+    <string name="time_format_title">時刻の表示</string>
+    <string name="time_format_12">12時間（午前/午後）</string>
+    <string name="time_format_24">24時間</string>
+    <string name="imsakiyya_gregorian">西暦</string>
+    <string name="imsakiyya_hijri">ヒジュラ暦</string>
+    <string name="imsakiyya_ramadan_day">ラマダン</string>
+    <string name="imsakiyya_hijri_year">ヒジュラ暦 %1$s 年</string>
+    <string name="tasbih_pick">ズィクルを選ぶ</string>
+    <string name="settings_adhkar_after">礼拝後のズィクルの通知</string>
+    <string name="settings_adhkar_delay">アザーン後</string>
+    <string name="adhkar_after_title">礼拝後のズィクル</string>
+    <string name="adhkar_after_body">礼拝後のズィクルを忘れずに。</string>
 </resources>

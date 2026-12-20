@@ -4,12 +4,15 @@ import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.graphics.Canvas
+import android.graphics.ColorMatrix
+import android.graphics.ColorMatrixColorFilter
 import android.graphics.Paint
 import android.graphics.Rect
 import android.graphics.RectF
 import android.view.GestureDetector
 import android.view.MotionEvent
 import android.view.View
+import com.gprayer.app.core.Digits
 import java.io.File
 
 /**
@@ -26,10 +29,46 @@ class MushafImageView(context: Context) : View(context) {
     var onDoubleTap: (() -> Unit)? = null
     var onLongPress: (() -> Unit)? = null
 
+    /** The printed page's number, drawn in its own medallion under the page. */
+    var pageNumber: Int = 0
+    var medallionColor: Int = 0xFFB08A3E.toInt()
+
+    /** Night mode: the printed sheet is turned into dark paper with light ink. */
+    var night: Boolean = false
+        set(value) {
+            field = value
+            paint.colorFilter = if (value) ColorMatrixColorFilter(NIGHT_MATRIX) else null
+            invalidate()
+        }
+
     private var page: Bitmap? = null
     private val paint = Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG)
     private val source = Rect()
     private val target = RectF()
+    private companion object {
+        /**
+         * White paper to near black, black ink to warm cream: out = -0.75 * in + 201.
+         * A plain inversion would leave the page glaring; the scale keeps the night page dim.
+         */
+        val NIGHT_MATRIX = ColorMatrix(
+            floatArrayOf(
+                -0.75f, 0f, 0f, 0f, 201f,
+                0f, -0.75f, 0f, 0f, 197f,
+                0f, 0f, -0.75f, 0f, 193f,
+                0f, 0f, 0f, 1f, 0f
+            )
+        )
+    }
+
+    private val paperPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.FILL }
+
+    private val medallionPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        style = Paint.Style.STROKE
+        strokeWidth = 2.2f * context.resources.displayMetrics.density
+    }
+    private val numberPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        textAlign = Paint.Align.CENTER
+    }
 
     private val gestures = GestureDetector(context, object : GestureDetector.SimpleOnGestureListener() {
         override fun onDown(e: MotionEvent): Boolean = true
@@ -73,14 +112,39 @@ class MushafImageView(context: Context) : View(context) {
         val boxRight = (width - paddingRight).toFloat()
         val boxBottom = (height - paddingBottom).toFloat()
         if (boxRight <= boxLeft || boxBottom <= boxTop) return
+        // SPEC: the page's number sits in a medallion of its own under the page, so it is on
+        // screen for every page - the printed sheets carry no page number in the image.
+        val density = resources.displayMetrics.density
+        val strip = if (pageNumber > 0 && boxBottom - boxTop > 160f * density) 30f * density else 0f
+        val pageBottom = boxBottom - strip
         source.set(0, 0, bitmap.width, bitmap.height)
-        val scale = minOf((boxRight - boxLeft) / bitmap.width, (boxBottom - boxTop) / bitmap.height)
+        val scale = minOf((boxRight - boxLeft) / bitmap.width, (pageBottom - boxTop) / bitmap.height)
         val drawnWidth = bitmap.width * scale
         val drawnHeight = bitmap.height * scale
         val left = boxLeft + (boxRight - boxLeft - drawnWidth) / 2f
-        val top = boxTop + (boxBottom - boxTop - drawnHeight) / 2f
+        val top = boxTop + (pageBottom - boxTop - drawnHeight) / 2f
         target.set(left, top, left + drawnWidth, top + drawnHeight)
         canvas.drawBitmap(bitmap, source, target, paint)
+        if (strip > 0f) {
+            // SPEC: the page number sits in the page's own bottom margin, centred, as printed -
+            // a band of the same paper under the sheet carries the medallion.
+            paperPaint.color = if (night) 0xFF14110E.toInt() else 0xFFF7F1E4.toInt()
+            canvas.drawRect(left, pageBottom, left + drawnWidth, boxBottom, paperPaint)
+            drawMedallion(canvas, (left + left + drawnWidth) / 2f, pageBottom + strip / 2f, strip)
+        }
+    }
+
+    /** A ring in the page's ink with the page number inside it. */
+    private fun drawMedallion(canvas: Canvas, cx: Float, cy: Float, strip: Float) {
+        val density = resources.displayMetrics.density
+        val radius = minOf(strip / 2f - 2f * density, 15f * density)
+        if (radius <= 0f) return
+        medallionPaint.color = medallionColor
+        numberPaint.color = medallionColor
+        numberPaint.textSize = radius * 1.25f
+        canvas.drawCircle(cx, cy, radius, medallionPaint)
+        val baseline = cy - (numberPaint.descent() + numberPaint.ascent()) / 2f
+        canvas.drawText(Digits.of(pageNumber), cx, baseline, numberPaint)
     }
 
     override fun onTouchEvent(event: MotionEvent): Boolean {

@@ -185,6 +185,8 @@ object PrayerAlarmScheduler {
         ReminderScheduler.reschedule(context)
         // SPEC: day 1 — the nightly renewal keeps the rolling window from running out.
         DailyScheduler.scheduleRenewal(context)
+        // SPEC: the post-prayer adhkar reminder rides the same daily re-arm.
+        com.gprayer.app.core.AdhkarReminder.schedule(context)
         val manager = alarmManager(context) ?: return
 
         pruneLegacyWindow(context, manager)

@@ -51,7 +51,7 @@ object BottomNav {
         is LibraryActivity, is HadithChapterActivity,
         is HadithSearchActivity, is AdhkarChapterActivity, is SunnahActivity,
         is NamesActivity, is DuasActivity, is TasbihActivity,
-        is RadioActivity, is IqamaActivity, is QiblaActivity, is MonthActivity,
+        is RadioActivity, is QiblaActivity, is MonthActivity,
         is HijriActivity, is ZakatActivity, is KhatmaActivity, is ReadingLogActivity,
         is AlarmsActivity -> LIBRARY
         is SettingsActivity -> SETTINGS

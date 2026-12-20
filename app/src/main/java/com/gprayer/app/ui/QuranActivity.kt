@@ -37,7 +37,14 @@ class QuranActivity : BaseActivity() {
             setColorFilter(palette.text)
             setOnClickListener { finish() }
         }
-        Fonts.headline(findViewById(R.id.screenTitle), this)
+        // SPEC: the word goes, the mark stays - a mushaf mark says what the screen is in any
+        // language, and the header no longer carries a line of text above the list.
+        val screenTitle = findViewById<TextView>(R.id.screenTitle)
+        Fonts.headline(screenTitle, this)
+        screenTitle.text = ""
+        screenTitle.setCompoundDrawablesWithIntrinsicBounds(R.drawable.ic_nav_quran, 0, 0, 0)
+        screenTitle.compoundDrawablePadding = dp(8f).toInt()
+        screenTitle.compoundDrawables.getOrNull(0)?.setTint(palette.gold)
         list = findViewById(R.id.quranList)
         // SPEC: the mushaf index lives in the Quran tab, so this is where it is opened from.
         findViewById<TextView>(R.id.btnIndex).setOnClickListener {
@@ -72,9 +79,15 @@ class QuranActivity : BaseActivity() {
         findViewById<View>(R.id.btnResume).visibility =
             if (Prefs.quranBookmarkSurah > 0) View.VISIBLE else View.GONE
         Fonts.body(findViewById(R.id.btnResume), this, true)
-        findViewById<View>(R.id.btnLog).apply {
-            Fonts.body(this as TextView, this@QuranActivity, true)
-            setOnClickListener { startActivity(Intent(this@QuranActivity, ReadingLogActivity::class.java)) }
+        // SPEC: the log is gone; the marks button opens the stored marks with their kind.
+        findViewById<ImageButton>(R.id.btnLog).apply {
+            setColorFilter(palette.gold)
+            setOnClickListener {
+                startActivity(
+                    Intent(this@QuranActivity, ReadingLogActivity::class.java)
+                        .putExtra(ReadingLogActivity.EXTRA_MARKS_ONLY, true)
+                )
+            }
         }
     }
 

@@ -930,4 +930,16 @@
     <string name="iqama_tone_none">소리 없음</string>
     <string name="iqama_tone_channel">이카마 소리</string>
     <string name="iqama_tone_channel_desc">이카마 카운트다운이 끝날 때 재생되는 소리</string>
+    <string name="time_format_title">시간 형식</string>
+    <string name="time_format_12">12시간 (오전/오후)</string>
+    <string name="time_format_24">24시간</string>
+    <string name="imsakiyya_gregorian">양력</string>
+    <string name="imsakiyya_hijri">힐즈리</string>
+    <string name="imsakiyya_ramadan_day">라마단</string>
+    <string name="imsakiyya_hijri_year">힐즈리 %1$s년</string>
+    <string name="tasbih_pick">지크르 선택</string>
+    <string name="settings_adhkar_after">예배 후 지크르 알림</string>
+    <string name="settings_adhkar_delay">아잔 후</string>
+    <string name="adhkar_after_title">예배 후 지크르</string>
+    <string name="adhkar_after_body">예배 후 지크르를 잊지 마세요.</string>
 </resources>

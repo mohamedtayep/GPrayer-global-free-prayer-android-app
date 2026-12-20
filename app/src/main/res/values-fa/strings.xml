@@ -930,4 +930,16 @@
     <string name="iqama_tone_none">بدون صدا</string>
     <string name="iqama_tone_channel">صدای اقامه</string>
     <string name="iqama_tone_channel_desc">صدایی که در پایان شمارش اقامه پخش می‌شود</string>
+    <string name="time_format_title">قالب زمان</string>
+    <string name="time_format_12">۱۲ ساعته (ق.ظ/ب.ظ)</string>
+    <string name="time_format_24">۲۴ ساعته</string>
+    <string name="imsakiyya_gregorian">میلادی</string>
+    <string name="imsakiyya_hijri">قمری</string>
+    <string name="imsakiyya_ramadan_day">رمضان</string>
+    <string name="imsakiyya_hijri_year">سال %1$s هجری</string>
+    <string name="tasbih_pick">انتخاب ذکر</string>
+    <string name="settings_adhkar_after">یادآوری اذکار پس از نماز</string>
+    <string name="settings_adhkar_delay">پس از اذان</string>
+    <string name="adhkar_after_title">اذکار پس از نماز</string>
+    <string name="adhkar_after_body">اذکار پس از نماز را فراموش نکنید.</string>
 </resources>

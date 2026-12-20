@@ -288,7 +288,7 @@
     <string name="index_col_page">الصفحة</string>
     <string name="downloads_unavailable">غير متاح للتنزيل</string>
     <string name="downloads_unavailable_note">ملفات %1$s على المصدر غير صالحة (أصفار) — اختر قارئ آخر</string>
-    <string name="first_run_language_title">لغة التطبيق</string>
+    <string name="first_run_language_title">اللغة</string>
     <string name="first_run_language_sub">اختار لغتك، والتطبيق كله هيبقى بيها.</string>
     <string name="first_run_place_title">مكانك</string>
     <string name="first_run_place_sub">المواقيت بتتحسب على مكانك. تحب نجيبه تلقائي؟</string>
@@ -453,7 +453,7 @@
     <string name="riwaya_hafs">حفص</string>
     <string name="riwaya_shubah">شعبة</string>
     <string name="alarms_row_sub">الأذان والإشعارات والاختبارات</string>
-    <string name="lib_row_duas">الأدعية والرقية</string>
+    <string name="lib_row_duas">الأدعية</string>
     <string name="lib_row_duas_sub">أدعية من الكتاب والسنة</string>
     <string name="lib_row_sunnah_books">السنن والصلوات</string>
     <string name="lib_row_sunnah_books_sub">السنن والنوافل والصلوات الخاصة</string>
@@ -976,4 +976,16 @@
     <string name="iqama_tone_none">بدون نغمة</string>
     <string name="iqama_tone_channel">نغمة الإقامة</string>
     <string name="iqama_tone_channel_desc">الصوت اللي بيتشغل لما ينتهي عدّاد الإقامة</string>
+    <string name="time_format_title">نظام الوقت</string>
+    <string name="time_format_12">١٢ ساعة (ص/م)</string>
+    <string name="time_format_24">٢٤ ساعة</string>
+    <string name="imsakiyya_gregorian">ميلادي</string>
+    <string name="imsakiyya_hijri">هجري</string>
+    <string name="imsakiyya_ramadan_day">رمضان</string>
+    <string name="imsakiyya_hijri_year">لسنة %1$s هـ</string>
+    <string name="tasbih_pick">اختر الذكر</string>
+    <string name="settings_adhkar_after">إشعار أذكار بعد الصلاة</string>
+    <string name="settings_adhkar_delay">بعد الأذان</string>
+    <string name="adhkar_after_title">أذكار بعد الصلاة</string>
+    <string name="adhkar_after_body">لا تنسَ أذكار ما بعد الصلاة.</string>
 </resources>

@@ -930,4 +930,16 @@
     <string name="iqama_tone_none">Babu sauti</string>
     <string name="iqama_tone_channel">Sautin iqama</string>
     <string name="iqama_tone_channel_desc">Sautin da ake kunna idan ƙidayar iqama ta ƙare</string>
+    <string name="time_format_title">Tsarin lokaci</string>
+    <string name="time_format_12">Sa\'a 12 (AM/PM)</string>
+    <string name="time_format_24">Sa\'a 24</string>
+    <string name="imsakiyya_gregorian">Gregorian</string>
+    <string name="imsakiyya_hijri">Hijira</string>
+    <string name="imsakiyya_ramadan_day">Ramadan</string>
+    <string name="imsakiyya_hijri_year">Shekarar %1$s H</string>
+    <string name="tasbih_pick">Zaɓi zikiri</string>
+    <string name="settings_adhkar_after">Tunatarwa ta zikiri bayan sallah</string>
+    <string name="settings_adhkar_delay">Bayan adhan</string>
+    <string name="adhkar_after_title">Zikirin bayan sallah</string>
+    <string name="adhkar_after_body">Kada ka manta zikirin bayan sallah.</string>
 </resources>

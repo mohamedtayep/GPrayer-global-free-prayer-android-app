@@ -930,4 +930,16 @@
     <string name="iqama_tone_none">Geen toon</string>
     <string name="iqama_tone_channel">Iqama-toon</string>
     <string name="iqama_tone_channel_desc">De toon die klinkt aan het einde van de iqama-aftelling</string>
+    <string name="time_format_title">Tijdnotatie</string>
+    <string name="time_format_12">12 uur (AM/PM)</string>
+    <string name="time_format_24">24 uur</string>
+    <string name="imsakiyya_gregorian">Gregoriaans</string>
+    <string name="imsakiyya_hijri">Hijri</string>
+    <string name="imsakiyya_ramadan_day">Ramadan</string>
+    <string name="imsakiyya_hijri_year">Jaar %1$s AH</string>
+    <string name="tasbih_pick">Dhikr kiezen</string>
+    <string name="settings_adhkar_after">Adhkar-herinnering na het gebed</string>
+    <string name="settings_adhkar_delay">Na de adhan</string>
+    <string name="adhkar_after_title">Adhkar na het gebed</string>
+    <string name="adhkar_after_body">Vergeet de adhkar na het gebed niet.</string>
 </resources>

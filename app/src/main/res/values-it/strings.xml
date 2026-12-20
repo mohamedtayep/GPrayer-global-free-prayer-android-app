@@ -930,4 +930,16 @@
     <string name="iqama_tone_none">Nessun suono</string>
     <string name="iqama_tone_channel">Suono dell\'iqama</string>
     <string name="iqama_tone_channel_desc">Il suono che suona alla fine del conto alla rovescia dell\'iqama</string>
+    <string name="time_format_title">Formato ora</string>
+    <string name="time_format_12">12 ore (AM/PM)</string>
+    <string name="time_format_24">24 ore</string>
+    <string name="imsakiyya_gregorian">Gregoriano</string>
+    <string name="imsakiyya_hijri">Hijri</string>
+    <string name="imsakiyya_ramadan_day">Ramadan</string>
+    <string name="imsakiyya_hijri_year">Anno %1$s H</string>
+    <string name="tasbih_pick">Scegli dhikr</string>
+    <string name="settings_adhkar_after">Promemoria adhkar dopo la preghiera</string>
+    <string name="settings_adhkar_delay">Dopo l\'adhan</string>
+    <string name="adhkar_after_title">Adhkar dopo la preghiera</string>
+    <string name="adhkar_after_body">Non dimenticare gli adhkar dopo la preghiera.</string>
 </resources>

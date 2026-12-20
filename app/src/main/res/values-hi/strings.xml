@@ -930,4 +930,16 @@
     <string name="iqama_tone_none">कोई ध्वनि नहीं</string>
     <string name="iqama_tone_channel">इक़ामा की ध्वनि</string>
     <string name="iqama_tone_channel_desc">इक़ामा की उलटी गिनती पूरी होने पर बजने वाली ध्वनि</string>
+    <string name="time_format_title">समय प्रारूप</string>
+    <string name="time_format_12">12 घंटे (AM/PM)</string>
+    <string name="time_format_24">24 घंटे</string>
+    <string name="imsakiyya_gregorian">ग्रेगोरियन</string>
+    <string name="imsakiyya_hijri">हिजरी</string>
+    <string name="imsakiyya_ramadan_day">रमज़ान</string>
+    <string name="imsakiyya_hijri_year">वर्ष %1$s हिजरी</string>
+    <string name="tasbih_pick">ज़िक्र चुनें</string>
+    <string name="settings_adhkar_after">नमाज़ के बाद ज़िक्र याददेहानी</string>
+    <string name="settings_adhkar_delay">अज़ान के बाद</string>
+    <string name="adhkar_after_title">नमाज़ के बाद के ज़िक्र</string>
+    <string name="adhkar_after_body">नमाज़ के बाद के ज़िक्र न भूलें।</string>
 </resources>

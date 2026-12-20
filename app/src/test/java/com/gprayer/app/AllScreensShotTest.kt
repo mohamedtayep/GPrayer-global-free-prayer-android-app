@@ -20,7 +20,6 @@ import com.gprayer.app.ui.FirstRunActivity
 import com.gprayer.app.ui.HadithSearchActivity
 import com.gprayer.app.ui.HijriActivity
 import com.gprayer.app.ui.ImsakiyyaActivity
-import com.gprayer.app.ui.IqamaActivity
 import com.gprayer.app.ui.KhatmaActivity
 import com.gprayer.app.ui.LibraryActivity
 import com.gprayer.app.ui.MainActivity
@@ -151,7 +150,6 @@ class AllScreensShotTest {
         open("07-radio", RadioActivity::class.java)
         open("07-month", MonthActivity::class.java)
         open("07-imsakiyya", ImsakiyyaActivity::class.java)
-        open("07-iqama", IqamaActivity::class.java)
         open("07-alarms", AlarmsActivity::class.java)
 
         // 8 — sunnah and occasions

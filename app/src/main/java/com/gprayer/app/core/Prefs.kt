@@ -388,6 +388,20 @@ object Prefs {
         get() = p().getInt("tasbih_total", 0)
         set(value) = p().edit().putInt("tasbih_total", value).apply()
 
+    /** A reminder for the adhkar after each prayer, some minutes after the adhan. */
+    var adhkarAfterPrayer: Boolean
+        get() = p().getBoolean("adhkar_after_prayer", false)
+        set(value) = p().edit().putBoolean("adhkar_after_prayer", value).apply()
+
+    var adhkarAfterMinutes: Int
+        get() = p().getInt("adhkar_after_minutes", 15)
+        set(value) = p().edit().putInt("adhkar_after_minutes", value).apply()
+
+    /** The adhkar chapter the tasbih counts, or 0 for the plain count. */
+    var tasbihChapter: Int
+        get() = p().getInt("tasbih_chapter", 0)
+        set(value) = p().edit().putInt("tasbih_chapter", value).apply()
+
     /** Khatma plan: start day (epoch), length in days, pages finished. */
     var khatmaStart: Long
         get() = p().getLong("khatma_start", 0L)
@@ -549,6 +563,11 @@ object Prefs {
     var autoNight: Boolean
         get() = p().getBoolean("auto_night", false)
         set(value) = p().edit().putBoolean("auto_night", value).apply()
+
+    /** The clock on every screen: 12 hours with ص/م by default, 24 hours when the reader asks. */
+    var use24Hour: Boolean
+        get() = p().getBoolean("use_24_hour", false)
+        set(value) = p().edit().putBoolean("use_24_hour", value).apply()
 
     /** English translation under each ayah in the reader. */
     var translationOn: Boolean

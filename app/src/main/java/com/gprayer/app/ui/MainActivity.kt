@@ -236,8 +236,11 @@ class MainActivity : BaseActivity() {
         )
         val nextAt = today.atOrNull(next.prayer)
         // SPEC: design v19 prints the clock time alone — no ص/م suffix on this screen.
-        nextTime.text = nextAt?.let { Formats.timeParts(this, it).first }
-            ?: getString(R.string.time_unavailable)
+        // SPEC: the clock carries its own ص/م beside it, so 5:13 is never read as a 24-hour time.
+        nextTime.text = nextAt?.let {
+            val (digits, suffix) = Formats.timeParts(this, it)
+            if (suffix.isBlank()) digits else "$digits $suffix"
+        } ?: getString(R.string.time_unavailable)
         nextName.text = getString(next.prayer.labelRes)
         val remaining = next.remainingAt(now)
         nextCountdown.text = getString(R.string.next_countdown, shortCountdown(remaining))
@@ -271,7 +274,9 @@ class MainActivity : BaseActivity() {
             // A polar day has no such time at all: the row says so instead of crashing.
             val at = today.atOrNull(prayer)
             time.text = if (at != null) {
-                Formats.timeParts(this, at).first
+                Formats.timeParts(this, at).let { (digits, suffix) ->
+                    if (suffix.isBlank()) digits else "$digits $suffix"
+                }
             } else {
                 getString(R.string.time_unavailable)
             }

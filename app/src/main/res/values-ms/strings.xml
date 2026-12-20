@@ -930,4 +930,16 @@
     <string name="iqama_tone_none">Tiada nada</string>
     <string name="iqama_tone_channel">Nada iqamah</string>
     <string name="iqama_tone_channel_desc">Nada yang dimainkan apabila kiraan iqamah tamat</string>
+    <string name="time_format_title">Format masa</string>
+    <string name="time_format_12">12 jam (AM/PM)</string>
+    <string name="time_format_24">24 jam</string>
+    <string name="imsakiyya_gregorian">Masihi</string>
+    <string name="imsakiyya_hijri">Hijrah</string>
+    <string name="imsakiyya_ramadan_day">Ramadan</string>
+    <string name="imsakiyya_hijri_year">Tahun %1$s H</string>
+    <string name="tasbih_pick">Pilih zikir</string>
+    <string name="settings_adhkar_after">Peringatan zikir selepas solat</string>
+    <string name="settings_adhkar_delay">Selepas azan</string>
+    <string name="adhkar_after_title">Zikir selepas solat</string>
+    <string name="adhkar_after_body">Jangan lupa zikir selepas solat.</string>
 </resources>

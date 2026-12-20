@@ -25,6 +25,11 @@ import java.time.format.DateTimeFormatter
 /** Every place the reader stopped, and the bookmarks the reader set. */
 class ReadingLogActivity : BaseActivity() {
 
+    companion object {
+        /** Opened from the reader's marks button: the marks alone, with no log tab beside them. */
+        const val EXTRA_MARKS_ONLY = "marks_only"
+    }
+
     private lateinit var palette: Palette
     private lateinit var list: ListView
     private lateinit var empty: TextView
@@ -53,6 +58,13 @@ class ReadingLogActivity : BaseActivity() {
 
         tabLog.setOnClickListener { showingMarks = false; reload() }
         tabMarks.setOnClickListener { showingMarks = true; reload() }
+        // SPEC: opened for the marks, this screen is the marks - the log tab is not offered.
+        if (intent.getBooleanExtra(EXTRA_MARKS_ONLY, false)) {
+            showingMarks = true
+            tabLog.visibility = View.GONE
+            tabMarks.visibility = View.GONE
+            findViewById<TextView>(R.id.screenTitle).setText(R.string.marks_title)
+        }
         reload()
 
         list.setOnItemClickListener { _, _, position, _ ->

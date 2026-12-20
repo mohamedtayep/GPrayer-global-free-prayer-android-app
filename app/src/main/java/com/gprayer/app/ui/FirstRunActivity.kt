@@ -30,13 +30,14 @@ import com.gprayer.app.notify.NotificationHelper
 class FirstRunActivity : BaseActivity() {
 
     private companion object {
+        // SPEC: the permissions page is gone - it told the reader nothing the two prompts that
+        // ask for location and notifications do not say at the moment they ask.
         const val STEP_LANGUAGE = 0
         const val STEP_PLACE = 1
         const val STEP_METHOD = 2
-        const val STEP_PERMISSIONS = 3
-        const val STEP_ADHAN = 4
-        const val STEP_LOOK = 5
-        const val STEP_COUNT = 6
+        const val STEP_ADHAN = 3
+        const val STEP_LOOK = 4
+        const val STEP_COUNT = 5
         const val REQ_LOCATION = 41
         const val REQ_NOTIFICATIONS = 42
         const val REQ_TONE = 43
@@ -64,16 +65,22 @@ class FirstRunActivity : BaseActivity() {
         }
         title = TextView(this).apply {
             textSize = 24f
+            gravity = Gravity.CENTER_HORIZONTAL
             setTextColor(palette.text)
             Fonts.headline(this, this@FirstRunActivity)
         }
         sub = TextView(this).apply {
             textSize = 14f
+            gravity = Gravity.CENTER_HORIZONTAL
             setTextColor(palette.muted)
             setPadding(0, dp(6f), 0, dp(18f))
             Fonts.body(this, this@FirstRunActivity)
         }
-        body = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
+        // SPEC: the content of every step sits in the middle of the screen, not against one edge.
+        body = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            gravity = Gravity.CENTER_HORIZONTAL
+        }
         next = TextView(this).apply {
             textSize = 16f
             gravity = Gravity.CENTER
@@ -106,7 +113,6 @@ class FirstRunActivity : BaseActivity() {
             STEP_LANGUAGE -> languageStep()
             STEP_PLACE -> placeStep()
             STEP_METHOD -> methodStep()
-            STEP_PERMISSIONS -> permissionsStep()
             STEP_ADHAN -> adhanStep()
             else -> lookStep()
         }
@@ -115,7 +121,6 @@ class FirstRunActivity : BaseActivity() {
                 STEP_LANGUAGE -> R.string.first_run_welcome_title
                 STEP_PLACE -> R.string.first_run_place_title
                 STEP_METHOD -> R.string.first_run_method_title
-                STEP_PERMISSIONS -> R.string.first_run_permissions_title
                 STEP_ADHAN -> R.string.first_run_adhan_title
                 else -> R.string.first_run_look_title
             }
@@ -125,7 +130,6 @@ class FirstRunActivity : BaseActivity() {
                 STEP_LANGUAGE -> R.string.first_run_welcome_sub
                 STEP_PLACE -> R.string.first_run_place_sub
                 STEP_METHOD -> R.string.first_run_method_sub
-                STEP_PERMISSIONS -> R.string.first_run_permissions_sub
                 STEP_ADHAN -> R.string.first_run_adhan_sub
                 else -> R.string.first_run_look_sub
             }
@@ -153,7 +157,8 @@ class FirstRunActivity : BaseActivity() {
      */
     private fun languageStep() {
         val globe = android.widget.ImageButton(this).apply {
-            setImageResource(R.drawable.ic_reader_globe)
+            // SPEC: a translation mark, not a globe - it reads as "languages" in any language.
+            setImageResource(R.drawable.ic_translate)
             setColorFilter(palette.gold)
             background = android.graphics.drawable.GradientDrawable().apply {
                 cornerRadius = dp(28f).toFloat()
@@ -169,8 +174,7 @@ class FirstRunActivity : BaseActivity() {
             setOnClickListener { pickLanguage() }
         }
         body.addView(globe)
-        val current = LANGUAGES.firstOrNull { it.first == Prefs.language }?.second
-            ?: getString(R.string.first_run_language_title)
+        val current = LANGUAGES.firstOrNull { it.first == Prefs.language }?.second ?: LANGUAGES[0].second
         val shown = TextView(this).apply {
             text = getString(R.string.first_run_language_current, current)
             textSize = 15f
@@ -201,7 +205,7 @@ class FirstRunActivity : BaseActivity() {
     private fun placeStep() {
         // SPEC: a globe on the place page, and two clear ways to set it - find me, or search.
         body.addView(android.widget.ImageButton(this).apply {
-            setImageResource(R.drawable.ic_reader_globe)
+            setImageResource(R.drawable.ic_place_pin)
             setColorFilter(palette.gold)
             background = android.graphics.drawable.GradientDrawable().apply {
                 cornerRadius = dp(28f).toFloat()
@@ -237,26 +241,11 @@ class FirstRunActivity : BaseActivity() {
         body.addView(note(getString(R.string.first_run_method_note)))
     }
 
-    private fun permissionsStep() {
-        val location = LocationHelper.hasPermission(this)
-        body.addView(choice(
-            getString(R.string.first_run_perm_location) + " · " + getString(if (location) R.string.on else R.string.off),
-            false
-        ) { askLocation() })
-        val notifications = NotificationHelper.canNotify(this)
-        body.addView(choice(
-            getString(R.string.first_run_perm_notifications) + " · " + getString(if (notifications) R.string.on else R.string.off),
-            false
-        ) { askNotifications() })
-        body.addView(note(getString(R.string.first_run_perm_note)))
-    }
-
-    /**
-     * SPEC: an adhan app asks how the adhan sounds, not whether to have one. The adhan is on
-     * here; switching it off is a settings decision for later, not a first-run question.
-     */
     private fun adhanStep() {
         Prefs.adhanEnabled = true
+        // SPEC: with the permissions page gone, the notification permission is asked for at the
+        // moment the adhan is turned on, which is the only thing that needs it.
+        askNotifications()
         val current = Prefs.adhanSound
         for (sound in listOf(
             com.gprayer.app.core.AdhanSound.Bundled(1) to R.string.adhan_sound_1,
@@ -270,9 +259,6 @@ class FirstRunActivity : BaseActivity() {
         body.addView(choice(getString(R.string.first_run_adhan_preview), false) { playSample() })
         body.addView(choice(getString(R.string.adhan_sound_device), current is com.gprayer.app.core.AdhanSound.DeviceFile) {
             pickDeviceTone()
-        })
-        body.addView(choice(getString(R.string.iqama_title), false) {
-            startActivity(android.content.Intent(this, com.gprayer.app.ui.IqamaActivity::class.java))
         })
         body.addView(choice(
             getString(R.string.first_run_adhan_pre, com.gprayer.app.core.Digits.of(Prefs.preAlertMinutes)),

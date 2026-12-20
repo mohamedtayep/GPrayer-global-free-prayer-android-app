@@ -769,7 +769,7 @@
     <string name="riwaya_hafs">Hafs</string>
     <string name="riwaya_shubah">Shu\'bah</string>
     <string name="alarms_row_sub">Adhan, notifications and tests</string>
-    <string name="lib_row_duas">Duas and ruqya</string>
+    <string name="lib_row_duas">Duas</string>
     <string name="lib_row_duas_sub">Duas from the Book and the Sunnah</string>
     <string name="lib_row_sunnah_books">Sunnahs and prayers</string>
     <string name="lib_row_sunnah_books_sub">Sunnahs, nawafil and special prayers</string>
@@ -865,7 +865,7 @@
     <string name="first_run_adhan_title">Adhan</string>
     <string name="first_run_done">Done</string>
     <string name="first_run_language_sub">Pick your language; the whole app follows it.</string>
-    <string name="first_run_language_title">App language</string>
+    <string name="first_run_language_title">Language</string>
     <string name="first_run_look_day">Day</string>
     <string name="first_run_look_night">Night</string>
     <string name="first_run_look_sub">Day, night, or follow the phone.</string>
@@ -949,4 +949,16 @@
     <string name="iqama_tone_none">No tone</string>
     <string name="iqama_tone_channel">Iqama tone</string>
     <string name="iqama_tone_channel_desc">The sound that plays when the iqama countdown ends</string>
+    <string name="time_format_title">Time format</string>
+    <string name="time_format_12">12-hour (AM/PM)</string>
+    <string name="time_format_24">24-hour</string>
+    <string name="imsakiyya_gregorian">Gregorian</string>
+    <string name="imsakiyya_hijri">Hijri</string>
+    <string name="imsakiyya_ramadan_day">Ramadan</string>
+    <string name="imsakiyya_hijri_year">Year %1$s AH</string>
+    <string name="tasbih_pick">Choose dhikr</string>
+    <string name="settings_adhkar_after">Adhkar reminder after prayer</string>
+    <string name="settings_adhkar_delay">After the adhan</string>
+    <string name="adhkar_after_title">Adhkar after prayer</string>
+    <string name="adhkar_after_body">Do not forget the adhkar after the prayer.</string>
 </resources>

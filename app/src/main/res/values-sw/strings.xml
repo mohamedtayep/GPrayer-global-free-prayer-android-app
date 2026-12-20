@@ -930,4 +930,16 @@
     <string name="iqama_tone_none">Hakuna sauti</string>
     <string name="iqama_tone_channel">Sauti ya iqama</string>
     <string name="iqama_tone_channel_desc">Sauti inayopigwa mwisho wa hesabu ya iqama</string>
+    <string name="time_format_title">Muundo wa saa</string>
+    <string name="time_format_12">Saa 12 (AM/PM)</string>
+    <string name="time_format_24">Saa 24</string>
+    <string name="imsakiyya_gregorian">Kigregori</string>
+    <string name="imsakiyya_hijri">Hijri</string>
+    <string name="imsakiyya_ramadan_day">Ramadhani</string>
+    <string name="imsakiyya_hijri_year">Mwaka %1$s H</string>
+    <string name="tasbih_pick">Chagua dhikri</string>
+    <string name="settings_adhkar_after">Kikumbusho cha dhikri baada ya swala</string>
+    <string name="settings_adhkar_delay">Baada ya adhana</string>
+    <string name="adhkar_after_title">Dhikri baada ya swala</string>
+    <string name="adhkar_after_body">Usisahau dhikri baada ya swala.</string>
 </resources>

@@ -930,4 +930,16 @@
     <string name="iqama_tone_none">无音</string>
     <string name="iqama_tone_channel">内宣礼音</string>
     <string name="iqama_tone_channel_desc">内宣礼倒计时结束时播放的音</string>
+    <string name="time_format_title">时间格式</string>
+    <string name="time_format_12">12 小时（上午/下午）</string>
+    <string name="time_format_24">24 小时</string>
+    <string name="imsakiyya_gregorian">公历</string>
+    <string name="imsakiyya_hijri">回历</string>
+    <string name="imsakiyya_ramadan_day">斋月</string>
+    <string name="imsakiyya_hijri_year">伊历 %1$s 年</string>
+    <string name="tasbih_pick">选择赞念</string>
+    <string name="settings_adhkar_after">礼拜后的记念提醒</string>
+    <string name="settings_adhkar_delay">宣礼之后</string>
+    <string name="adhkar_after_title">礼拜后的记念</string>
+    <string name="adhkar_after_body">不要忘记礼拜后的记念。</string>
 </resources>

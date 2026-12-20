@@ -146,9 +146,6 @@ class SettingsActivity : BaseActivity() {
         // screen and it read like a fault in his phone. The check itself still runs from the
         // first-run tour (OnboardingActivity), which is where it belongs.
         // SPEC: the iqama times live here, not on a library card.
-        valueRow(R.string.iqama_title, getString(R.string.iqama_minutes, Prefs.iqamaMinutes)) {
-            startActivity(Intent(this, IqamaActivity::class.java))
-        }
         // SPEC: the early reminder belongs to the adhan section, not to the general reminder
         // list, and its chooser is a small column of values rather than a full-width list.
         valueRow(R.string.pre_alert_row, preAlertLabel()) {
@@ -162,7 +159,23 @@ class SettingsActivity : BaseActivity() {
                 build()
             }
         }
-        valueRow(R.string.iqama_tone, iqamaToneLabel()) { chooseIqamaTone() }
+        // SPEC: an adhkar reminder after each prayer, at the minute the user picks.
+        switchRow(R.string.settings_adhkar_after, Prefs.adhkarAfterPrayer) {
+            Prefs.adhkarAfterPrayer = it
+            com.gprayer.app.core.AdhkarReminder.schedule(this)
+            build()
+        }
+        valueRow(R.string.settings_adhkar_delay, adhkarDelayLabel()) {
+            chooseCompact(
+                getString(R.string.settings_adhkar_delay),
+                listOf(15, 20, 25).map { it to adhkarDelayLabelFor(it) },
+                Prefs.adhkarAfterMinutes
+            ) {
+                Prefs.adhkarAfterMinutes = it
+                com.gprayer.app.core.AdhkarReminder.schedule(this)
+                build()
+            }
+        }
         // SPEC: adhan, vibrate or silent, prayer by prayer. The chooser existed but nothing
         // opened it, so vibrate could not be chosen at all.
         valueRow(R.string.prayer_mode_title, getString(R.string.prayer_mode_row_sub)) { editModes() }
@@ -255,6 +268,17 @@ class SettingsActivity : BaseActivity() {
         // ---- 4) المظهر واللغة ----
         section(R.string.sec_theme)
         valueRow(R.string.theme_title, themeLabel()) { chooseTheme() }
+        // SPEC: the clock is the reader's: twelve hours with ص/م, or twenty-four.
+        valueRow(R.string.time_format_title, timeFormatLabel()) {
+            chooseCompact(
+                getString(R.string.time_format_title),
+                listOf(false to getString(R.string.time_format_12), true to getString(R.string.time_format_24)),
+                Prefs.use24Hour
+            ) { use24 ->
+                Prefs.use24Hour = use24
+                build()
+            }
+        }
         valueRow(R.string.language_title, languageLabel()) {
             // SPEC: the interface speaks the eight languages the app ships, and the list says
             // each one in its own script, never in the language of the screen it is listed on.
@@ -757,6 +781,11 @@ class SettingsActivity : BaseActivity() {
     }
 
 
+    private fun adhkarDelayLabel(): String = adhkarDelayLabelFor(Prefs.adhkarAfterMinutes)
+
+    private fun adhkarDelayLabelFor(minutes: Int): String =
+        getString(R.string.pre_alert_minutes, minutes)
+
     private fun modeLabel(mode: PrayerMode): String = getString(
         when (mode) {
             PrayerMode.ADHAN -> R.string.mode_adhan
@@ -866,27 +895,6 @@ class SettingsActivity : BaseActivity() {
             .setNegativeButton(R.string.cancel, null)
             .create()
         dialog.show()
-    }
-
-    private fun iqamaToneLabel(): String = when {
-        Prefs.iqamaTone == "none" -> getString(R.string.iqama_tone_none)
-        Prefs.iqamaTone.isEmpty() || Prefs.iqamaTone == "call" -> getString(R.string.iqama_tone_call)
-        (AdhanSound.decode(Prefs.iqamaTone) as? AdhanSound.Bundled)?.id == 2 -> getString(R.string.iqama_tone_short)
-        else -> getString(R.string.iqama_tone_full)
-    }
-
-    private fun chooseIqamaTone() {
-        val items = listOf(
-            "call" to getString(R.string.iqama_tone_call),
-            AdhanSound.Bundled(1).encode() to getString(R.string.iqama_tone_full),
-            AdhanSound.Bundled(2).encode() to getString(R.string.iqama_tone_short),
-            "none" to getString(R.string.iqama_tone_none)
-        )
-        chooseCompact(getString(R.string.iqama_tone), items, Prefs.iqamaTone) { picked ->
-            Prefs.iqamaTone = picked
-            NotificationHelper.ensureChannels(this)
-            build()
-        }
     }
 
     private fun <T> choose(title: String, items: List<Pair<T, String>>, selected: T, onPick: (T) -> Unit) {
@@ -1348,6 +1356,9 @@ class SettingsActivity : BaseActivity() {
         }
         return fromProvider?.takeIf { it.isNotBlank() } ?: uri.lastPathSegment.orEmpty()
     }
+
+    private fun timeFormatLabel(): String =
+        if (Prefs.use24Hour) getString(R.string.time_format_24) else getString(R.string.time_format_12)
 
     private fun languageLabel(): String =
         com.gprayer.app.core.LocaleHelper.DISPLAY.firstOrNull { it.first == Prefs.language }?.second

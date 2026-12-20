@@ -19,9 +19,10 @@ import com.gprayer.app.core.TimesRepository
 import java.time.LocalDate
 
 /**
- * إمساكية رمضان: every day of the coming Ramadan with its fajr (the moment eating stops) and its
- * maghrib (the moment it starts again). Worked out on the phone from the same prayer times the
- * rest of the app uses, so it needs no network and no table copied from somewhere else.
+ * إمساكية رمضان: a full table for every day of the coming Ramadan - the day of the month, its
+ * Gregorian and Hijri dates, and the five prayer times, fajr (when eating stops) through isha.
+ * Worked out on the phone from the same prayer times the rest of the app uses, so it needs no
+ * network and no table copied from somewhere else.
  */
 class ImsakiyyaActivity : BaseActivity() {
 
@@ -88,7 +89,11 @@ class ImsakiyyaActivity : BaseActivity() {
 
         val days = ramadanDays()
         val hint = TextView(this)
-        hint.text = if (days.isEmpty()) getString(R.string.imsakiyya_none) else getString(R.string.imsakiyya_hint)
+        hint.text = if (days.isEmpty()) {
+            getString(R.string.imsakiyya_none)
+        } else {
+            getString(R.string.imsakiyya_hint) + " " + getString(R.string.imsakiyya_hijri_year, Digits.of(HijriTable.toHijri(days.first()).first))
+        }
         hint.setTextColor(palette.muted)
         hint.textSize = 12f
         Fonts.body(hint, this)
@@ -98,16 +103,37 @@ class ImsakiyyaActivity : BaseActivity() {
         val scroll = ScrollView(this)
         val table = LinearLayout(this)
         table.orientation = LinearLayout.VERTICAL
-        table.setPadding(dp(16f), 0, dp(16f), dp(24f))
-        table.addView(row(getString(R.string.imsakiyya_day), getString(R.string.imsakiyya_fajr), getString(R.string.imsakiyya_maghrib), header = true))
+        table.setPadding(dp(10f), 0, dp(10f), dp(24f))
+        table.addView(
+            row(
+                listOf(
+                    getString(R.string.imsakiyya_ramadan_day),
+                    getString(R.string.imsakiyya_gregorian),
+                    getString(R.string.imsakiyya_hijri),
+                    getString(R.string.prayer_fajr),
+                    getString(R.string.prayer_dhuhr),
+                    getString(R.string.prayer_asr),
+                    getString(R.string.prayer_maghrib),
+                    getString(R.string.prayer_isha)
+                ),
+                header = true
+            )
+        )
         for (day in days) {
             val times = TimesRepository.day(day)
-            val (_, _, hijriDay) = HijriTable.toHijri(day)
+            val (hijriYear, hijriMonth, hijriDay) = HijriTable.toHijri(day)
             table.addView(
                 row(
-                    Digits.of(hijriDay),
-                    Formats.time(times.at(Prayer.FAJR), this),
-                    Formats.time(times.at(Prayer.MAGHRIB), this)
+                    listOf(
+                        Digits.of(hijriDay),
+                        Digits.of(day.dayOfMonth) + "/" + Digits.of(day.monthValue),
+                        Digits.of(hijriDay) + "/" + Digits.of(hijriMonth),
+                        Formats.time(times.at(Prayer.FAJR), this),
+                        Formats.time(times.at(Prayer.DHUHR), this),
+                        Formats.time(times.at(Prayer.ASR), this),
+                        Formats.time(times.at(Prayer.MAGHRIB), this),
+                        Formats.time(times.at(Prayer.ISHA), this)
+                    )
                 )
             )
         }
@@ -116,27 +142,33 @@ class ImsakiyyaActivity : BaseActivity() {
         return root
     }
 
-    private fun row(a: String, b: String, c: String, header: Boolean = false): View {
+    /** One table line; every cell keeps the same width so the columns line up down the page. */
+    private fun row(cells: List<String>, header: Boolean = false): View {
+        val weights = floatArrayOf(0.85f, 1.15f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f)
         val line = LinearLayout(this)
         line.orientation = LinearLayout.HORIZONTAL
         line.gravity = Gravity.CENTER_VERTICAL
-        line.setPadding(dp(14f), dp(12f), dp(14f), dp(12f))
         val bg = android.graphics.drawable.GradientDrawable()
-        bg.cornerRadius = dp(12f).toFloat()
+        bg.cornerRadius = dp(10f).toFloat()
         bg.setColor(if (header) palette.card else palette.bg)
         if (!header) bg.setStroke(dp(1f), palette.stroke)
         line.background = bg
-        line.setPadding(dp(14f), dp(12f), dp(14f), dp(12f))
-        (line.layoutParams as? ViewGroup.MarginLayoutParams)?.bottomMargin = dp(6f).toInt()
-        for (text in listOf(a, b, c)) {
+        line.setPadding(dp(4f), dp(10f), dp(4f), dp(10f))
+
+        cells.forEachIndexed { index, text ->
             val cell = TextView(this)
             cell.text = text
             cell.gravity = Gravity.CENTER
-            cell.textSize = if (header) 12.5f else 15f
+            cell.textSize = if (header) 10.5f else 12f
+            cell.maxLines = 1
             cell.setTextColor(if (header) palette.gold else palette.text)
             Fonts.body(cell, this, isBold = header)
-            line.addView(cell, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
+            line.addView(
+                cell,
+                LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, weights.getOrElse(index) { 1f })
+            )
         }
+
         val wrap = LinearLayout(this)
         wrap.addView(line, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
         wrap.setPadding(0, 0, 0, dp(6f))
