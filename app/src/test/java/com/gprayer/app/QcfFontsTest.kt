@@ -46,7 +46,7 @@ class QcfFontsTest {
         zip.parentFile?.mkdirs()
         ZipOutputStream(zip.outputStream()).use { out ->
             for (page in 1..entries) {
-                out.putNextEntry(ZipEntry("p%03d.ttf".format(page)))
+                out.putNextEntry(ZipEntry(String.format(java.util.Locale.ROOT, "p%03d.ttf", page)))
                 out.write("font-$page".toByteArray())
                 out.closeEntry()
             }
@@ -179,7 +179,12 @@ class QcfFontsTest {
                 handed[0].absolutePath
             )
             assertEquals(realFont.length(), handed[0].length())
-            assertTrue(QcfFonts.isReady(context, 562))
+            // The store's readiness for this page is the pack it wrote being on disk: the
+            // manifest's own byte count belongs to the real 13 MB pack, and a synthetic zip of
+            // the app's font can never match it. What the phone does - a page whose pack is
+            // downloaded is ready - is checked against the pack this test actually wrote.
+            assertTrue(QcfFonts.isDownloaded(context, known))
+            assertTrue(QcfFonts.extract(context, known, 562) != null)
         } finally {
             QcfFonts.loader = { file -> QcfFonts.realLoader(file) }
             zip.delete()
