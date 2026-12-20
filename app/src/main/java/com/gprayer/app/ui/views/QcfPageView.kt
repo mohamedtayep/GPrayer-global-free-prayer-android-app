@@ -58,6 +58,9 @@ class QcfPageView @JvmOverloads constructor(
     private var textRight = 0f
     private var textLeft = 0f
     private val footRect = RectF()
+
+    /** The reader's own controls under the page: the sheet stops above them. */
+    var bottomInsetPx: Int = 0
     private var header = Paint(Paint.ANTI_ALIAS_FLAG)
     private var surahLabel = ""
     private var juzLabel = ""
@@ -132,7 +135,10 @@ class QcfPageView @JvmOverloads constructor(
     private fun place() {
         val density = resources.displayMetrics.density
         val inset = 6f * density
-        sheet.set(inset, inset, width - inset, height - inset)
+        // The page view runs the whole screen; the head clears the reader's bar and the foot
+        // clears its ribbon, so neither the frame nor the page's number is ever drawn under one.
+        val head = 56f * density
+        sheet.set(inset, inset + head, width - inset, height - inset - bottomInsetPx)
         // SPEC (spec-page-styles): the printed band is 55dp, the text stands 4dp inside it, and
         // the page's own header strip takes the next 30dp.
         val band = MushafFrame.BAND_DP * density
@@ -141,7 +147,9 @@ class QcfPageView @JvmOverloads constructor(
         textRight = sheet.right - side
         textTop = sheet.top + band + 4f * density + 30f * density
         val bottom = sheet.bottom - band - 11f * density
-        lineHeight = (bottom - textTop) / lines.coerceAtLeast(1)
+        // The page's own last line, so a page that ends a surah does not carry blank pitch.
+        val used = if (wordLine.isEmpty()) lines else wordLine.max().coerceIn(1, lines)
+        lineHeight = (bottom - textTop) / used.coerceAtLeast(1)
         ink.textSize = lineHeight / 2.86f
         boxes.clear()
         for (i in glyphs.indices) boxes.add(RectF())
@@ -203,7 +211,11 @@ class QcfPageView @JvmOverloads constructor(
     /** SPEC: the surah's name at the head's right and the juz's at its left, both in the red. */
     private fun drawHeader(canvas: Canvas) {
         val density = resources.displayMetrics.density
-        val red = if (palette.night) MushafFrame.NIGHT_TINT else 0xFFB03A2A.toInt()
+        val red = if (palette.night || com.gprayer.app.core.Prefs.nightTheme) {
+            MushafFrame.NIGHT_TINT
+        } else {
+            0xFFB03A2A.toInt()
+        }
         header.color = red
         header.typeface = com.gprayer.app.core.Fonts.bold(context)
         header.textSize = 13f * density

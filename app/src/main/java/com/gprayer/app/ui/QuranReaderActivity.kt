@@ -492,6 +492,8 @@ class QuranReaderActivity : BaseActivity() {
             ViewGroup.LayoutParams.MATCH_PARENT
         )
         view.tag = "qcf_" + page
+        // The same ribbon the written page clears, so no line or number is drawn under it.
+        view.bottomInsetPx = dp(64f) + if (Prefs.quranShowRecitationBar) dp(60f) else 0
         view.setPage(this, page, palette)
         if (!view.isReady()) return writtenPage(page)
         view.onPageTap = { setChrome(!chromeVisible) }
