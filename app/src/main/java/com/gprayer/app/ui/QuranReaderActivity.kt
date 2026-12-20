@@ -846,14 +846,28 @@ class QuranReaderActivity : BaseActivity() {
                 val firstAyah = if (surah == from.first) from.second else 1
                 val lastAyah = if (surah == to.first) to.second else QuranMeta.ayahCounts[surah - 1]
                 for (ayah in firstAyah..lastAyah) {
-                    val text = com.gprayer.app.core.TranslationRepository.ayah(this, surah, ayah)
+                    // SPEC: the words the reader sees are the cleaned ones (forDisplay), never the
+                    // stored string, and the reference is a view of its own so the translation is
+                    // exactly the translation - nothing prefixed to it.
+                    val text = com.gprayer.app.core.TranslationRepository.forDisplay(
+                        com.gprayer.app.core.TranslationRepository.ayah(this, surah, ayah)
+                    )
                     if (text.isBlank()) continue
-                    val row = TextView(this)
+                    val reference = TextView(this)
                     // SPEC: the reference is written in the app's own digits - Arabic-Indic in an
                     // Arabic interface - and the line runs the way the translation runs.
-                    row.text = com.gprayer.app.core.Digits.of(surah) + ":" +
-                        com.gprayer.app.core.Digits.of(ayah) + "  " + text
-                    row.textSize = 12.5f
+                    reference.text = com.gprayer.app.core.Digits.of(surah) + ":" +
+                        com.gprayer.app.core.Digits.of(ayah)
+                    reference.textSize = 11f
+                    reference.setTextColor(palette.gold)
+                    reference.gravity = Gravity.START
+                    Fonts.body(reference, this)
+                    column.addView(reference)
+                    val row = TextView(this)
+                    row.text = text
+                    // SPEC: the translation never drops under 13sp and stays under the Arabic's
+                    // own size, so it reads as the translation and not as a second Qur'an.
+                    row.textSize = 13.5f
                     row.setTextColor(palette.text)
                     row.textDirection =
                         if (translation?.isRtl == true) View.TEXT_DIRECTION_RTL else View.TEXT_DIRECTION_LTR
