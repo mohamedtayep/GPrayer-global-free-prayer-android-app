@@ -597,6 +597,34 @@ class WrittenPageView @JvmOverloads constructor(
     override fun onLayout(changed: Boolean, left: Int, top: Int, right: Int, bottom: Int) {
         super.onLayout(changed, left, top, right, bottom)
         fit()
+        spreadLines()
+    }
+
+    /** The line gap the page is set at now, so a spread is applied once and never in a loop. */
+    private var appliedGap = -1f
+
+    /**
+     * SPEC: the page's lines stand on its whole inner height - the last line on the foot rule,
+     * not floating in the middle of the sheet. The gap is measured from the layout the page
+     * really set, because the verses flow into each other and the text's own newlines say nothing
+     * about how many lines the sheet holds.
+     */
+    private fun spreadLines() {
+        if (scroll.visibility == View.VISIBLE) return
+        if (fittedSize <= 0f) return
+        val layout = body.layout ?: return
+        if (layout.lineCount < 2) return
+        val available = pageScroll.height - body.paddingTop - body.paddingBottom
+        if (available <= 0) return
+        val base = leadingFor(fittedSize * viewScale)
+        val wanted = if (layout.height < available) {
+            base + (available - layout.height).toFloat() / (layout.lineCount - 1).toFloat()
+        } else {
+            base
+        }
+        if (kotlin.math.abs(wanted - appliedGap) < 0.5f) return
+        appliedGap = wanted
+        body.setLineSpacing(wanted, 1f)
     }
 
     /** The largest size at which this page's own verses still fill, and not overflow, the sheet. */
@@ -764,9 +792,18 @@ class WrittenPageView @JvmOverloads constructor(
         // SPEC: the sheet's height is filled line for line. The size comes from the width, as
         // before; whatever height is left over is shared out between the page's own line gaps, so
         // the last line stands on the foot rule instead of hanging in the middle of the sheet.
-        val lines = printedLines.coerceAtLeast(2)
+        // The lines this page really sets, measured here instead of counted from the text: the
+        // verses flow into each other, so the page's own breaks are the only count that is true.
         val probe = TextPaint(body.paint).apply { textSize = size * scaled }
-        val natural = measure(text, probe, width, leading).height
+        val layout = android.text.StaticLayout.Builder
+            .obtain(text, 0, text.length, probe, width)
+            .setLineSpacing(leading, 1f)
+            .setBreakStrategy(Layout.BREAK_STRATEGY_HIGH_QUALITY)
+            .setHyphenationFrequency(Layout.HYPHENATION_FREQUENCY_NONE)
+            .setTextDirection(android.text.TextDirectionHeuristics.RTL)
+            .build()
+        val natural = layout.height
+        val lines = layout.lineCount.coerceAtLeast(2)
         val slack = ((height - natural).coerceAtLeast(0)).toFloat() / (lines - 1).toFloat()
         body.setLineSpacing(leading + slack, 1f)
         // The medallions are drawn by their spans, so a change of size has to rebuild the page.
