@@ -508,12 +508,15 @@ class QcfPageView @JvmOverloads constructor(
         val night = palette.night || com.gprayer.app.core.Prefs.nightTheme
         val inkBrown = if (night) MushafFrame.NIGHT_TINT else 0xFF4A3520.toInt()
         val band = MushafFrame.bandOf(sheet.width())
-        // 2.7% of the page's width, thin and vowelled, as the print sets its own band.
-        header.textSize = 0.027f * sheet.width()
+        // 3.0% of the page's width - the reference's own size, and the smallest that stays readable.
+        header.textSize = 0.030f * sheet.width()
         header.typeface = com.gprayer.app.core.Fonts.regular(context)
         val fm = header.fontMetrics
-        val sliceTop = sheet.top + band * 1.20f
-        val sliceBottom = sheet.top + band * 1.62f
+        // The panel's own base stands on the inner rule, so the name reads as part of the band
+        // rather than as a label left on the frame's outer edge.
+        val panelH = 0.055f * sheet.width()
+        val sliceBottom = paperRect.top
+        val sliceTop = sliceBottom - panelH
         val baseline = (sliceTop + sliceBottom) / 2f - (fm.ascent + fm.descent) / 2f
         val pad = 8f * density
         val panel = androidx.core.content.ContextCompat.getDrawable(
@@ -572,7 +575,7 @@ class QcfPageView @JvmOverloads constructor(
             art.draw(canvas)
         }
         header.typeface = com.gprayer.app.core.Fonts.regular(context)
-        header.textSize = 0.030f * sheet.width()
+        header.textSize = 0.033f * sheet.width()
         header.color = if (night) MushafFrame.NIGHT_TINT else 0xFF4A3520.toInt()
         header.textAlign = Paint.Align.CENTER
         val fm = header.fontMetrics
@@ -592,7 +595,7 @@ class QcfPageView @JvmOverloads constructor(
         val cx = sheet.centerX()
         val cy = sheet.bottom - band * 0.5f
         // 14.5% x 4.2% of the page's width, the reference's own medallion.
-        val half = 0.0725f * sheet.width()
+        val half = 0.062f * sheet.width()
         val h = 0.021f * sheet.width()
         footRect.set(cx - half, cy - h, cx + half, cy + h)
         header.color = palette.bg
