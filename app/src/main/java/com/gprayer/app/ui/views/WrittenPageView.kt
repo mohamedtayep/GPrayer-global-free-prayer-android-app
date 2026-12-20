@@ -197,6 +197,9 @@ class WrittenPageView @JvmOverloads constructor(
     private var fittedSize = 0f
     /** The size the medallions were built for: a different one rebuilds the page's text. */
     private var medallionSize = -1f
+
+    /** Whether the page's lines have already been stretched to the foot rule. */
+    private var fillDone = false
     /** The text width the page was stretched to, and the layout it was built from. */
     private var builtWidth = -1
     private var builtGeneration = Int.MIN_VALUE
@@ -300,6 +303,25 @@ class WrittenPageView @JvmOverloads constructor(
         val built = pageText(context, page)
         content = built
         body.setText(built, TextView.BufferType.SPANNABLE)
+        fillLines()
+    }
+
+    /**
+     * SPEC: the block fills the inner area line for line. The count comes from the page that was
+     * actually built, not from the printed page's fifteen, so a page that came out shorter still
+     * ends on the foot rule instead of hanging in the middle of the sheet.
+     */
+    private fun fillLines() {
+        val text = content ?: return
+        val width = pageScroll.width - body.paddingLeft - body.paddingRight
+        val height = pageScroll.height - body.paddingTop - body.paddingBottom
+        if (width <= 0 || height <= 0 || fittedSize <= 0f) return
+        val leading = leadingFor(fittedSize)
+        val probe = TextPaint(body.paint)
+        val natural = measure(text, probe, width, leading).height
+        val lines = printedLines.coerceAtLeast(2)
+        val slack = ((height - natural).coerceAtLeast(0)).toFloat() / (lines - 1).toFloat()
+        body.setLineSpacing(leading + slack, 1f)
     }
 
     /** The size the page's own body is set at right now, for the medallions it draws. */
@@ -358,6 +380,7 @@ class WrittenPageView @JvmOverloads constructor(
         // SPEC: the frame draws every time the page does; the string it measures is kept, not
         // built again on every frame.
         numberLabel = Digits.of(page)
+        fillDone = false
         content = pageText(context, page)
         viewScale = Prefs.quranTextScale
         // The old page's marks die with the old text; the new page starts unmarked.
@@ -424,7 +447,7 @@ class WrittenPageView @JvmOverloads constructor(
         val top = statusInset() + dp(52f).toFloat()
         // SPEC: the sheet keeps the reader's ribbon clear - the page number sits at its foot and
         // the toolbar used to be drawn straight over it.
-        val available = h - top - dp(10f) - bottomInsetPx
+        val available = h - top - bottomInsetPx
         if (available <= dp(80f)) return false
         // SPEC: the printed page uses the height it is given. The width is what fits the screen,
         // and the fifteen lines stand in the sheet from the head rule to the foot rule: a sheet
@@ -468,17 +491,27 @@ class WrittenPageView @JvmOverloads constructor(
     /** The page's number, set into a capsule that sits on the frame's foot rule. */
     private fun drawNumberTab(canvas: Canvas) {
         if (numberLabel.isEmpty()) return
+        // SPEC: 38 x 17dp, paper inside, the page's number 11sp in the page's own red on the
+        // frame's foot edge. The number is drawn here, with the medallion it belongs to, so it
+        // can never be laid out somewhere else.
         val cx = sheet.centerX()
-        val cy = sheet.bottom - dp(10f).toFloat()
-        val textWidth = number.paint.measureText(numberLabel)
-        val half = kotlin.math.max(dp(22f).toFloat(), textWidth / 2f + dp(9f).toFloat())
-        val h = dp(10f).toFloat()
+        val cy = sheet.bottom - dp(8.5f).toFloat()
+        val half = dp(19f).toFloat()
+        val h = dp(8.5f).toFloat()
         ruleRect.set(cx - half, cy - h, cx + half, cy + h)
         fillPaint.color = paper
         canvas.drawRoundRect(ruleRect, h, h, fillPaint)
-        framePaint.color = gold
-        framePaint.strokeWidth = dp(1f).toFloat().coerceAtLeast(1f)
+        val edge = if (paletteNight) MushafFrame.NIGHT_TINT else 0xFFB03A2A.toInt()
+        framePaint.color = edge
+        framePaint.strokeWidth = dp(0.7f).toFloat().coerceAtLeast(1f)
         canvas.drawRoundRect(ruleRect, h, h, framePaint)
+        val np = number.paint
+        np.color = edge
+        np.typeface = Fonts.bold(context)
+        np.textAlign = Paint.Align.CENTER
+        np.textSize = dp(11f).toFloat()
+        val baseline = cy - (np.fontMetrics.ascent + np.fontMetrics.descent) / 2f
+        canvas.drawText(numberLabel, cx, baseline, np)
     }
 
     /** The top of the system's bars, as the last inset pass reported it; -1 until one arrives. */
@@ -534,6 +567,23 @@ class WrittenPageView @JvmOverloads constructor(
     override fun onLayout(changed: Boolean, left: Int, top: Int, right: Int, bottom: Int) {
         super.onLayout(changed, left, top, right, bottom)
         fit()
+        // The padding and the box are only known here, so the block is filled to the foot rule
+        // from this pass, not from the one that built the text.
+        fillLines()
+        // The text view's own line count is only known once it has been laid out, so the last
+        // stretch is shared over the lines that are really on the page.
+        if (!fillDone && body.lineCount > 1 && body.height > 0) {
+            val room = pageScroll.height - body.paddingTop - body.paddingBottom
+            val spare = room - body.height
+            if (spare > 2) {
+                val per = spare.toFloat() / (body.lineCount - 1).toFloat()
+                body.setLineSpacing(body.lineSpacingExtra + per, body.lineSpacingMultiplier)
+                fillDone = true
+                body.requestLayout()
+            } else {
+                fillDone = true
+            }
+        }
     }
 
     /** The largest size at which this page's own verses still fill, and not overflow, the sheet. */
@@ -1372,7 +1422,9 @@ class WrittenPageView @JvmOverloads constructor(
                         ink,
                         MEDALLION_OF_EM * arabicBodySp() *
                             resources.displayMetrics.scaledDensity,
-                        Digits.of(n)
+                        Digits.of(n),
+                        paper,
+                        if (paletteNight) MushafFrame.NIGHT_TINT else 0xFFB03A2A.toInt()
                     ),
                     markStart, out.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE
                 )
@@ -1674,7 +1726,9 @@ class WrittenPageView @JvmOverloads constructor(
                         gold,
                         ink,
                         MEDALLION_OF_EM * size * scaled,
-                        Digits.of(a)
+                        Digits.of(a),
+                        paper,
+                        if (paletteNight) MushafFrame.NIGHT_TINT else 0xFFB03A2A.toInt()
                     ),
                     markStart, out.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE
                 )
@@ -1953,12 +2007,15 @@ class WrittenPageView @JvmOverloads constructor(
         private val gold: Int,
         private val ink: Int,
         private val diameterPx: Float,
-        private val digits: String
+        private val digits: String,
+        private val paperColour: Int,
+        private val ringColour: Int
     ) : ReplacementSpan() {
 
         private val ring = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE }
         private val fill = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.FILL }
         private val number = Paint(Paint.ANTI_ALIAS_FLAG)
+        private val oval = RectF()
 
         override fun getSize(
             paint: Paint,
@@ -1993,14 +2050,24 @@ class WrittenPageView @JvmOverloads constructor(
             val d = diameterPx
             val cx = x + d / 2f + density * 0.6f
             val cy = (top + bottom) / 2f
-            fill.color = gold
-            canvas.drawCircle(cx, cy, d / 2f, fill)
-            number.color = ink
+            // SPEC: the printed page's mark - an oval, the paper inside it, the ink line round
+            // it, and the number small and red in the middle of it.
+            val halfW = d * 0.5f
+            val halfH = d * 0.66f
+            oval.set(cx - halfW, cy - halfH, cx + halfW, cy + halfH)
+            fill.color = paperColour
+            canvas.drawOval(oval, fill)
+            ring.color = ringColour
+            ring.strokeWidth = density * 0.45f
+            canvas.drawOval(oval, ring)
+            number.color = ringColour
             number.typeface = paint.typeface
             number.textAlign = Paint.Align.CENTER
-            number.textSize = d * 0.52f
-            val baseline = cy - (number.fontMetrics.ascent + number.fontMetrics.descent) / 2f
-            canvas.drawText(digits, cx, baseline, number)
+            number.textSize = density * 6f
+            // The number sits on the mark's centre by its own ink, not by the font's box.
+            val fm = number.fontMetrics
+            val inkCentre = (fm.ascent + fm.descent) / 2f
+            canvas.drawText(digits, cx, cy - inkCentre, number)
         }
     }
 
