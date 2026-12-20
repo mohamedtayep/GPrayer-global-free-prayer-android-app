@@ -641,7 +641,7 @@ class WrittenPageView @JvmOverloads constructor(
         // SPEC: the text never stands on the frame's own ornament. The printed band is drawn at
         // the sheet's edge, so the head is at least as deep as that band plus a line of air,
         // whatever fraction of the sheet the print's own head would be.
-        val floor = dp(MushafFrame.BAND_DP) + dp(22f)
+        val floor = dp(MushafFrame.BAND_DP)
         val fraction = headFraction()
         return fraction.coerceAtLeast(floor)
     }
@@ -750,7 +750,7 @@ class WrittenPageView @JvmOverloads constructor(
         // SPEC (the user's decision, 20 Dec): the size is found from the page's own width and its
         // own words, so the page fills its sheet instead of hanging in the top third of it. The
         // book's size is the starting point, and a page with room left grows into it.
-        var high = bookSize * 1.45f
+        var high = bookSize
         repeat(12) {
             val mid = (low + high) / 2f
             paint.textSize = mid * scaled
@@ -1439,8 +1439,9 @@ class WrittenPageView @JvmOverloads constructor(
             val to = if (s == lastSurah) lastAyah.coerceAtMost(verses.size) else verses.size
             if (from > to) continue
             if (from == 1) {
-                band(out, context, s)
-                out.append("\n")
+                // SPEC (the user's decision, 20 Dec): the page carries no band of its own. The
+                // frame is the page's title, and a band line at the head left the first third of
+                // the sheet empty above the text.
                 if (s != 9) {
                     appendBasmala(out, context, s)
                     if (s == 1 && from < 2) from = 2
