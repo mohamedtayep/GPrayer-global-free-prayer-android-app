@@ -243,3 +243,77 @@ jobs:
           git commit -q -m "CI report for ${GITHUB_SHA}" || echo "nothing to commit"
           git push -q --force "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" ci-reports
           echo published
+
+  mushaf-packs:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Check out
+        uses: actions/checkout@v4
+
+      - name: Check whether the release already carries every pack
+        id: check
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -e
+          python3 - <<'PY' > "$RUNNER_TEMP/wanted.txt"
+          import json
+          m = json.load(open("app/src/main/assets/content/mushaf_packs.json"))
+          for p in m["parts"]:
+              print("mushaf-%03d.zip %d" % (int(p["index"]), int(p["bytes"])))
+          PY
+          HAVE=$(gh release view mushaf-pages --json assets --jq '.assets[] | "\(.name) \(.size)"' 2>/dev/null || true)
+          MISSING=0
+          while read -r name size; do
+            if ! echo "$HAVE" | grep -qx "$name $size"; then
+              echo "missing or wrong size on the release: $name ($size)"
+              MISSING=$((MISSING+1))
+            fi
+          done < "$RUNNER_TEMP/wanted.txt"
+          echo "packs missing from the release: $MISSING"
+          if [ "$MISSING" = "0" ]; then
+            echo "need=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "need=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Build the sixty packs from mushaf/pages
+        if: steps.check.outputs.need == 'true'
+        run: python3 tools/build_mushaf_packs.py
+
+      - name: Upload them on the mushaf-pages prerelease
+        if: steps.check.outputs.need == 'true'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -e
+          TAG="mushaf-pages"
+          TITLE="Mushaf page packs — not an app release"
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            echo "release $TAG exists; adding the packs that are missing"
+          else
+            gh release create "$TAG" --title "$TITLE" \
+              --notes "The 604 Madinah mushaf pages, in sixty zip parts. Not an app release. The manifest in the app (assets/content/mushaf_packs.json) names each part with its page range, byte size and sha256." \
+              --prerelease
+          fi
+          for f in dist/mushaf-packs/mushaf-*.zip; do
+            gh release upload "$TAG" "$f" --clobber
+          done
+          gh release view "$TAG" --json url,assets --jq '.url, (.assets | length | "assets: \(.)")'
+
+      - name: Keep the manifest's sizes and hashes true to the uploaded files
+        if: steps.check.outputs.need == 'true'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -e
+          if git diff --quiet -- app/src/main/assets/content/mushaf_packs.json app/src/main/assets/content/mushaf; then
+            echo "manifest already matches the built packs"
+            exit 0
+          fi
+          git config user.name "GPrayer CI"
+          git config user.email "ci@users.noreply.github.com"
+          git add app/src/main/assets/content/mushaf_packs.json app/src/main/assets/content/mushaf
+          git commit -q -m "mushaf packs: sizes and hashes from the files CI uploaded [skip ci]"
+          git push "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" HEAD:main

@@ -14,3 +14,6 @@ keystore.properties
 app/build/
 .gradle/
 *.apk.idsig
+
+# built by tools/build_mushaf_packs.py, uploaded to the mushaf-pages release
+dist/mushaf-packs/
