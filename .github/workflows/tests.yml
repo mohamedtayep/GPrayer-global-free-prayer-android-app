@@ -71,6 +71,16 @@ jobs:
           fi
           VERSION=$(grep -m1 versionName app/build.gradle | sed -E 's/.*"([^"]+)".*/\1/')
           CODE=$(grep -m1 versionCode app/build.gradle | sed -E 's/[^0-9]*([0-9]+).*/\1/')
+          # A described release wins over whatever sits in dist/: dist/ still holds the
+          # previous build, and publishing that under a new tag puts the wrong binary up.
+          if [ -f release-assets/release.json ]; then
+            DESC_TAG=$(python3 -c "import json;print(json.load(open('release-assets/release.json'))['tag'])")
+            DESC_ASSET=$(python3 -c "import json;print(json.load(open('release-assets/release.json'))['asset'])")
+            if [ "v${VERSION}" = "$DESC_TAG" ] && [ -f "release-assets/$DESC_ASSET" ]; then
+              echo "using release-assets/$DESC_ASSET for $DESC_TAG instead of $APK"
+              APK="release-assets/$DESC_ASSET"
+            fi
+          fi
           SHORT=$(echo "${GITHUB_SHA}" | cut -c1-7)
           sha256sum "$APK"
           ls -l "$APK"
@@ -475,8 +485,9 @@ jobs:
           python3 - <<'PY' > "$RUNNER_TEMP/rel.env"
           import json
           d = json.load(open("release-assets/release.json"))
+          import shlex
           for k in ("tag", "title", "asset", "sha256"):
-              print("%s=%s" % (k.upper(), d[k]))
+              print("%s=%s" % (k.upper(), shlex.quote(str(d[k]))))
           print("BYTES=%d" % d["bytes"])
           print("PRERELEASE=%s" % ("true" if d.get("prerelease") else "false"))
           print("LATEST=%s" % ("true" if d.get("latest") else "false"))
@@ -511,5 +522,13 @@ jobs:
               gh release create "$TAG" --title "$TITLE" --notes "$NOTES"
             fi
           fi
+          for name in $(gh release view "$TAG" --json assets --jq '.assets[].name'); do
+            if [ "$name" != "$ASSET" ] && [ "$name" != "GPrayer-latest.apk" ]; then
+              echo "removing a stale asset: $name"
+              gh release delete-asset "$TAG" "$name" --yes
+            fi
+          done
           gh release upload "$TAG" "release-assets/$ASSET" --clobber
+          cp "release-assets/$ASSET" "$RUNNER_TEMP/GPrayer-latest.apk"
+          gh release upload "$TAG" "$RUNNER_TEMP/GPrayer-latest.apk" --clobber
           gh release view "$TAG" --json url,tagName,isPrerelease,assets --jq '.url, "prerelease: \(.isPrerelease)", (.assets[] | "\(.name)  \(.size) bytes")'
