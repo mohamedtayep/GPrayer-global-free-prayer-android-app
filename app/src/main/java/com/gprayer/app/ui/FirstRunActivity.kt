@@ -64,7 +64,7 @@ class FirstRunActivity : BaseActivity() {
             textSize = 24f
             gravity = Gravity.CENTER
             setTextColor(palette.text)
-            Fonts.headline(this, this@FirstRunActivity)
+            Fonts.title(this, this@FirstRunActivity)
         }
         sub = TextView(this).apply {
             textSize = 14f

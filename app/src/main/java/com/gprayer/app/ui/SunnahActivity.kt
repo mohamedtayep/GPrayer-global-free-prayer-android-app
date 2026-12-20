@@ -65,7 +65,7 @@ class SunnahActivity : BaseActivity() {
             text = item.title
             textSize = 18f
             setTextColor(palette.text)
-            Fonts.headline(this, this@SunnahActivity)
+            typeface = Fonts.bold(this@SunnahActivity)
         })
 
         card.addView(line(getString(R.string.sunnah_rakats, item.rakats), palette.text, 13.5f, top = 8))

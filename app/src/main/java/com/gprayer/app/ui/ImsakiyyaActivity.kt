@@ -96,7 +96,7 @@ class ImsakiyyaActivity : BaseActivity() {
         title.text = getString(R.string.imsakiyya_title)
         title.setTextColor(palette.gold)
         title.textSize = 24f
-        Fonts.headline(title, this)
+        Fonts.title(title, this)
         header.addView(title, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
         root.addView(header)
 

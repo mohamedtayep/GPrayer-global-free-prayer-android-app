@@ -47,7 +47,7 @@ class AdhkarChapterActivity : BaseActivity() {
         }
         val header = findViewById<TextView>(R.id.screenTitle)
         header.text = title
-        Fonts.headline(header, this)
+        Fonts.title(header, this)
         val sub = findViewById<TextView>(R.id.screenSub)
         Fonts.body(sub, this)
         sub.text = getString(R.string.adhkar_source)

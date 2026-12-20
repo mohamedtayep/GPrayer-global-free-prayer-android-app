@@ -71,7 +71,7 @@ class RadioActivity : BaseActivity() {
         title.textSize = 24f
         title.setTextColor(palette.gold)
         title.setPadding(0, dp(6f), 0, dp(4f))
-        Fonts.headline(title, this)
+        Fonts.title(title, this)
         content.addView(title)
 
         val note = TextView(this)

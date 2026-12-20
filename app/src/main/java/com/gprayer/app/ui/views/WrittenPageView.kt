@@ -172,6 +172,8 @@ class WrittenPageView @JvmOverloads constructor(
     private var paper = 0
     /** The page's number as the frame measures it: built once per page, never per frame. */
     private var numberLabel = ""
+    /** How many lines the page actually sets: the printed count less any band line. */
+    private var printedLines = 15
     private var content: SpannableStringBuilder? = null
     private var lastFitWidth = 0
     private var lastFitHeight = 0
@@ -684,8 +686,7 @@ class WrittenPageView @JvmOverloads constructor(
         // SPEC: the sheet's height is filled line for line. The size comes from the width, as
         // before; whatever height is left over is shared out between the page's own line gaps, so
         // the last line stands on the foot rule instead of hanging in the middle of the sheet.
-        val printed = com.gprayer.app.core.MushafLayout.await(context)
-        val lines = (printed?.lineCount(page) ?: 15).coerceAtLeast(2)
+        val lines = printedLines.coerceAtLeast(2)
         val probe = TextPaint(body.paint).apply { textSize = size * scaled }
         val natural = measure(text, probe, width, leading).height
         val slack = ((height - natural).coerceAtLeast(0)).toFloat() / (lines - 1).toFloat()
@@ -1440,8 +1441,11 @@ class WrittenPageView @JvmOverloads constructor(
         for (i in 0 until lines) {
             when (printed.kind(page, i)) {
                 com.gprayer.app.core.MushafLayout.KIND_BAND -> {
-                    val s = printed.surahOfLine(page, i)
-                    if (s in 1..114) band(out, context, s)
+                    // SPEC: the sheet's own cartouche already names the surah, so the printed
+                    // band that repeats it a line later is not drawn: the same words twice on
+                    // one page read as a mistake.
+                    out.append("")
+                    continue
                 }
                 com.gprayer.app.core.MushafLayout.KIND_BASMALA -> {
                     val s = printed.surahOfLine(page, i)
@@ -1455,6 +1459,9 @@ class WrittenPageView @JvmOverloads constructor(
             // One line, one paragraph: the break stands where the printed page puts it.
             if (i < lines - 1) out.append("\n")
         }
+        // The lines that were actually set: the band is gone, so the stretch is shared over what
+        // is on the page, not over the printed count.
+        printedLines = out.count { it == '\n' } + 1
         return out
     }
 

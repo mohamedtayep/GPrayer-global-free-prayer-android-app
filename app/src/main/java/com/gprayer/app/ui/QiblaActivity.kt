@@ -27,7 +27,7 @@ class QiblaActivity : BaseActivity() {
             setOnClickListener { finish() }
         }
         val title = findViewById<TextView>(R.id.screenTitle)
-        Fonts.headline(title, this)
+        Fonts.title(title, this)
 
         // SPEC: the user's decision (19 Dec) - the permission is asked here, where the compass
         // cannot work without a place, and the refusal only means a message, never a dead screen.

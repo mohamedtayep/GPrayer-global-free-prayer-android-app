@@ -59,7 +59,7 @@ class ZakatActivity : BaseActivity() {
             textSize = 21f
             setPadding(dp(6f), 0, 0, 0)
         }
-        Fonts.headline(title, this)
+        Fonts.title(title, this)
         bar.addView(title)
         root.addView(bar)
 

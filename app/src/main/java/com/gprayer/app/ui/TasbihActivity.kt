@@ -98,7 +98,8 @@ class TasbihActivity : BaseActivity() {
             chip.gravity = Gravity.CENTER
             // SPEC: the ∞ marker needs a face that has it; the interface faces in Urdu, Russian,
             // Turkish and on the royal theme have no U+221E and would draw a box.
-            chip.typeface = if (target == 0) Fonts.scriptBold(this) else Fonts.bold(this)
+            // A chip label is interface text, not scripture: the normal family, bold.
+            chip.typeface = Fonts.bold(this)
             chip.setTextColor(if (Prefs.tasbihTarget == target) palette.gold else palette.muted)
             chip.setBackgroundResource(R.drawable.chip_bg)
             val lp = LinearLayout.LayoutParams(0, (40 * density).toInt(), 1f)

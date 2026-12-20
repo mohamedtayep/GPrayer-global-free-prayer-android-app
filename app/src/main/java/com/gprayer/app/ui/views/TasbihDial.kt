@@ -85,7 +85,8 @@ class TasbihDial(context: Context) : View(context) {
         under.color = mutedColor
         // SPEC: Amiri (Urdu, and the royal theme's body face) and the Latin face (Russian,
         // Turkish) carry no U+221E, so the endless marker would be a box there. Scheherazade does.
-        under.typeface = if (target > 0) Fonts.regular(context) else Fonts.script(context)
+        // The label under the number is interface text: the normal family either way.
+        under.typeface = Fonts.regular(context)
         under.textSize = box.width() * 0.085f
         val underText = if (target > 0) Digits.of(target) else "\u221E"
         canvas.drawText(underText, box.centerX(), box.centerY() + number.textSize * 0.62f, under)

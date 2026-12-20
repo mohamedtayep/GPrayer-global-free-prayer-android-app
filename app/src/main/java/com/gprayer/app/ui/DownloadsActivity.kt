@@ -52,7 +52,7 @@ class DownloadsActivity : BaseActivity() {
             text = getString(R.string.downloads_title)
             textSize = 20f
             setTextColor(palette.text)
-            Fonts.headline(this, this@DownloadsActivity)
+            Fonts.title(this, this@DownloadsActivity)
         }, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f).apply { marginStart = dp(8f) })
         root.addView(header)
 

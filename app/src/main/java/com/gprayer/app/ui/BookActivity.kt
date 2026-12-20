@@ -165,7 +165,7 @@ class BookActivity : BaseActivity() {
             textSize = 18f
             gravity = Gravity.CENTER
             setTextColor(palette.text)
-            Fonts.headline(this, this@BookActivity)
+            typeface = Fonts.bold(this@BookActivity)
         }
         bar.addView(title, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
         bar.addView(iconButton(R.drawable.ic_reader_marks, getString(R.string.book_smaller)) { stepSize(-1) })

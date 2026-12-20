@@ -267,7 +267,7 @@ class AlarmsActivity : BaseActivity() {
         tv.textSize = 24f
         tv.setTextColor(palette.gold)
         tv.setPadding(0, dp(6f), 0, dp(14f))
-        Fonts.headline(tv, this)
+        Fonts.title(tv, this)
         return tv
     }
 

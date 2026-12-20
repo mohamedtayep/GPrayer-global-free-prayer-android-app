@@ -47,7 +47,7 @@ class HadithChapterActivity : BaseActivity() {
         }
         val header = findViewById<TextView>(R.id.screenTitle)
         header.text = title
-        Fonts.headline(header, this)
+        Fonts.title(header, this)
         val sub = findViewById<TextView>(R.id.screenSub)
         Fonts.body(sub, this)
         list = findViewById(R.id.readerList)

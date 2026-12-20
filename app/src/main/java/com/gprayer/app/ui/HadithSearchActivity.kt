@@ -41,7 +41,7 @@ class HadithSearchActivity : BaseActivity() {
         }
         val title = findViewById<TextView>(R.id.screenTitle)
         title.text = getString(R.string.hadith_search_title)
-        Fonts.headline(title, this)
+        Fonts.title(title, this)
 
         val input = findViewById<EditText>(R.id.searchInput)
         input.hint = getString(R.string.hadith_search_hint)

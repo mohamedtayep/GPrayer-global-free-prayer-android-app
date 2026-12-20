@@ -58,7 +58,7 @@ class CityPickerActivity : BaseActivity() {
             textSize = 20f
             setTextColor(palette.text)
         }
-        Fonts.headline(title, this)
+        Fonts.title(title, this)
         root.addView(title)
 
         val sub = TextView(this).apply {
