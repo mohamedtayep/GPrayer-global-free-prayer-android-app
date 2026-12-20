@@ -636,6 +636,8 @@
     <string name="mark_wird">Wird</string>
     <string name="mark_murajaa">Review</string>
     <string name="reader_bar_verse">%1$s · verse %2$s</string>
+    <string name="reader_bar_range">%1$s · verses %2$s–%3$s</string>
+    <string name="reader_bar_range_juz">%1$s · Juz %2$s · verses %3$s–%4$s</string>
     <string name="reader_bar_reciter">Reciter: %1$s</string>
     <string name="reader_bar_speed">Speed %1$s%%</string>
     <string name="reader_action_play">Play</string>

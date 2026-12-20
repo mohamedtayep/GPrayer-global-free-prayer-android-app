@@ -1530,9 +1530,12 @@ class QuranReaderActivity : BaseActivity() {
             val from = range.first
             val to = range.second
             if (from.first == to.first && to.second > from.second) {
+                // SPEC (the user's decision, 20 Dec): the juz has no place in the page's own head;
+                // it stands in this bar beside the surah and the page's verse range.
                 getString(
-                    R.string.reader_bar_range,
+                    R.string.reader_bar_range_juz,
                     surahName,
+                    Digits.of(QuranPages.juzOfPage(this, currentPage)),
                     Digits.of(from.second),
                     Digits.of(to.second)
                 )

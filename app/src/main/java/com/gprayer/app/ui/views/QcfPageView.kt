@@ -492,14 +492,11 @@ class QcfPageView @JvmOverloads constructor(
         val baseline = textTop - headStrip / 2f - 2f * density
         val fm = header.fontMetrics
         val middle = (textLeft + textRight) / 2f
-        header.textAlign = Paint.Align.LEFT
-        header.textSize = 11f * density
-        val juzWidth = header.measureText(juzLabel)
         var size = 13f * density
         header.textSize = size
         header.textAlign = Paint.Align.CENTER
         // The name comes down until it clears the juz's room at the left.
-        val room = (textRight - textLeft) / 2f - juzWidth - 20f * density
+        val room = (textRight - textLeft) / 2f - 10f * density
         while (size > 9f * density && header.measureText(surahLabel) / 2f > room) {
             size -= 0.5f * density
             header.textSize = size
@@ -511,7 +508,9 @@ class QcfPageView @JvmOverloads constructor(
         if (surahStartLine >= 0) {
             val half = surahWidth / 2f + 10f * density
             val cy = baseline + (fm.ascent + fm.descent) / 2f
-            val h = headStrip / 2f - 1f * density
+            // The box is tall enough for the name it holds: a shallower one ran its inner rule
+            // straight through the letters.
+            val h = (fm.descent - fm.ascent) / 2f + 2.5f * density
             cartouche.set(middle - half, cy - h, middle + half, cy + h)
             header.style = Paint.Style.FILL
             header.color = palette.bg
@@ -521,7 +520,7 @@ class QcfPageView @JvmOverloads constructor(
             header.strokeWidth = 1.1f * density
             canvas.drawRoundRect(cartouche, 3f * density, 3f * density, header)
             header.strokeWidth = 0.6f * density
-            cartouche.inset(2.5f * density, 2f * density)
+            cartouche.inset(2.5f * density, 1.5f * density)
             canvas.drawRoundRect(cartouche, 2f * density, 2f * density, header)
             header.style = Paint.Style.FILL
         }
@@ -529,9 +528,6 @@ class QcfPageView @JvmOverloads constructor(
         header.textSize = surahSize
         header.textAlign = Paint.Align.CENTER
         canvas.drawText(surahLabel, middle, baseline, header)
-        header.textSize = 11f * density
-        header.textAlign = Paint.Align.LEFT
-        canvas.drawText(juzLabel, textLeft, baseline, header)
     }
 
     /** SPEC: the page's number in its 38 x 17dp medallion on the frame's foot edge. */

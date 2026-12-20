@@ -818,6 +818,7 @@
     <string name="mark_murajaa">مراجعة</string>
     <string name="reader_bar_verse">%1$s · الآية %2$s</string>
     <string name="reader_bar_range">%1$s · الآيات %2$s–%3$s</string>
+    <string name="reader_bar_range_juz">%1$s · الجزء %2$s · الآيات %3$s–%4$s</string>
     <string name="reader_bar_reciter">القارئ: %1$s</string>
     <string name="reader_bar_speed">السرعة %1$s٪</string>
     <string name="reader_action_play">تشغيل</string>
