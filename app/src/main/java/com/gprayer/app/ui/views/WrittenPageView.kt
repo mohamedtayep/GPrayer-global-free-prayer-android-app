@@ -1083,6 +1083,10 @@ class WrittenPageView @JvmOverloads constructor(
             val first = range.first
             val last = range.second
             val info = com.gprayer.app.core.TranslationRepository.current(context)
+            // SPEC: the translation-only page carries no Arabic at all - not the verses, not the
+            // basmala. The surah's own name stays, because it is the page's own label.
+            val showArabic =
+                com.gprayer.app.core.TranslationMode.of(context) != com.gprayer.app.core.TranslationMode.TRANSLATION
             for (s in first.first..last.first) {
                 val verses = try {
                     QuranDisplay.surah(context, s)
@@ -1095,12 +1099,12 @@ class WrittenPageView @JvmOverloads constructor(
                 if (from > to) continue
                 if (from == 1) {
                     column.addView(surahHeader(context, s))
-                    if (s != 9) {
+                    if (s != 9 && showArabic) {
                         val basmalaView = basmalaRow(context)
                         // In al-Fatiha the basmala is verse one, so it is a verse block like any
                         // other: its translation sits under it and a tap opens that verse.
                         if (s == 1) {
-                            val (block, translation) = verseBlock(context, 1, 1, BASMALA, info, basmalaView)
+                            val (block, translation) = verseBlock(context, 1, 1, BASMALA, info, basmalaView, showArabic)
                             column.addView(block)
                             rows.add(VerseRow(1, 1, block, basmalaView, translation))
                             if (from < 2) from = 2
@@ -1113,7 +1117,7 @@ class WrittenPageView @JvmOverloads constructor(
                     val arabic = QuranDisplay.stripBasmala(context, s, n, verses[n - 1])
                     if (arabic.isBlank()) continue
                     val arabicView = verseArabicView(context, s, n, arabic)
-                    val (block, translation) = verseBlock(context, s, n, arabic, info, arabicView)
+                    val (block, translation) = verseBlock(context, s, n, arabic, info, arabicView, showArabic)
                     column.addView(block)
                     rows.add(VerseRow(s, n, block, arabicView, translation))
                 }
@@ -1148,8 +1152,10 @@ class WrittenPageView @JvmOverloads constructor(
         ayah: Int,
         arabic: String,
         info: com.gprayer.app.core.TranslationInfo?,
-        arabicView: TextView
+        arabicView: TextView,
+        showArabic: Boolean
     ): Pair<LinearLayout, TextView?> {
+        var translationView: TextView? = null
         val block = LinearLayout(context).apply {
             orientation = LinearLayout.VERTICAL
             layoutParams = fill()
@@ -1168,20 +1174,21 @@ class WrittenPageView @JvmOverloads constructor(
                 false
             }
             setOnLongClickListener {
+                // A page with no Arabic has no tajweed to name, so the press maps to what is there.
+                val target = if (showArabic) arabicView else translationView ?: arabicView
                 onAyahLongPress?.invoke(
                     surah,
                     ayah,
-                    ruleAt(arabicView, pressX - arabicView.left, pressY - arabicView.top)
+                    ruleAt(target, pressX - target.left, pressY - target.top)
                 )
                 true
             }
         }
-        block.addView(arabicView)
-        var translationView: TextView? = null
+        if (showArabic) block.addView(arabicView)
         val words = com.gprayer.app.core.TranslationRepository.ayah(context, surah, ayah)
         if (words.isNotBlank() && words != arabic) {
             val rtl = info?.isRtl == true
-            translationView = SelectableText(context) { copySelection(it) }.apply {
+            val view = SelectableText(context) { copySelection(it) }.apply {
                 text = words
                 setTextSize(TypedValue.COMPLEX_UNIT_SP, translationSp())
                 setTextColor((ink and 0x00FFFFFF) or 0xCC000000.toInt())
@@ -1191,8 +1198,9 @@ class WrittenPageView @JvmOverloads constructor(
                 setLineSpacing(dp(3f).toFloat(), 1.30f)
                 layoutParams = fill()
             }
-            Fonts.body(translationView, context)
-            block.addView(translationView)
+            Fonts.body(view, context)
+            block.addView(view)
+            translationView = view
         }
         return block to translationView
     }

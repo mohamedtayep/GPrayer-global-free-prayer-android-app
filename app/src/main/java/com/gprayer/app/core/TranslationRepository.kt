@@ -22,6 +22,7 @@ data class TranslationInfo(
     val path: String,
     val hasFootnotes: Boolean,
     val licenceUrl: String,
+    val licenceName: String,
     val version: String
 ) {
     val isRtl: Boolean get() = direction.equals("RTL", ignoreCase = true)
@@ -29,9 +30,22 @@ data class TranslationInfo(
 
 object TranslationRepository {
 
+    /** The most language packs kept in memory; the search walks past more than this. */
+    private const val MAX_PACKS = 6
+
     private var indexCache: List<TranslationInfo>? = null
-    private var cache: Array<Array<String>>? = null
-    private var cacheCode: String? = null
+
+    /** Six packs at most: the search reads all 22 in turn, and only the recent ones stay. */
+    private val packs = object : java.util.LinkedHashMap<String, Array<Array<String>>>(8, 0.75f, true) {
+        override fun removeEldestEntry(eldest: MutableMap.MutableEntry<String, Array<Array<String>>>): Boolean =
+            size > MAX_PACKS
+    }
+
+    /** The Arabic-script languages folded for search, dropped in the same order and for the same reason. */
+    private val folded = object : java.util.LinkedHashMap<String, Array<Array<String>>>(8, 0.75f, true) {
+        override fun removeEldestEntry(eldest: MutableMap.MutableEntry<String, Array<Array<String>>>): Boolean =
+            size > MAX_PACKS
+    }
 
     fun index(context: Context): List<TranslationInfo> {
         indexCache?.let { return it }
@@ -61,6 +75,8 @@ object TranslationRepository {
                         path = item.optString("path"),
                         hasFootnotes = item.optBoolean("has_footnotes", false),
                         licenceUrl = licence?.optString("url").orEmpty(),
+                        // SPEC: the list shows every language's licence by name, not by its URL.
+                        licenceName = licence?.optString("name").orEmpty(),
                         version = item.optString("version")
                     )
                 )
@@ -100,6 +116,7 @@ object TranslationRepository {
             path = "",
             hasFootnotes = false,
             licenceUrl = "https://tanzil.net/trans/",
+            licenceName = "",
             version = ""
         )
     }
@@ -131,8 +148,6 @@ object TranslationRepository {
         val downloaded = pack != null && ContentPacks.isDownloaded(context, pack)
         if (!bundled && !downloaded) return false
         Prefs.translationLanguage = code
-        cache = null
-        cacheCode = null
         return true
     }
 
@@ -144,7 +159,7 @@ object TranslationRepository {
     }
 
     private fun load(context: Context, code: String): Array<Array<String>> {
-        if (cache != null && cacheCode == code) return cache!!
+        synchronized(packs) { packs[code] }?.let { return it }
         val data = Array(QuranMeta.SURAH_COUNT) { arrayOfNulls<String>(QuranMeta.ayahCounts[it]) }
         val target = info(context, code)?.takeIf { it.bundled }
         val pack = if (target == null) ContentPacks.quranTranslation(context, code) else null
@@ -192,8 +207,7 @@ object TranslationRepository {
         val filled = Array(QuranMeta.SURAH_COUNT) { index ->
             Array(QuranMeta.ayahCounts[index]) { i -> data[index][i] ?: "" }
         }
-        cache = filled
-        cacheCode = code
+        synchronized(packs) { packs[code] = filled }
         return filled
     }
 
@@ -207,4 +221,79 @@ object TranslationRepository {
     }
 
     fun creditLegacy(): String = "M. Pickthall (1930), public domain"
+
+    /** One match in one language, with the ayah it belongs to. */
+    data class Hit(val surah: Int, val ayah: Int, val text: String, val language: String)
+
+    /** The bundled languages written in Arabic script; the rest are searched as plain text. */
+    private val arabicScript = setOf("ur", "fa")
+
+    /**
+     * SPEC: one search box covers the whole library. The Quran text is searched first, then
+     * every translation that ships inside the app, each hit carrying its language so the row
+     * can say where it came from. Nothing here touches the network.
+     *
+     * A Latin-script language is compared case-insensitively on the text itself, so a keystroke
+     * does not build 6,236 normalised strings per language; the two Arabic-script languages are
+     * folded once and kept.
+     */
+    fun search(context: Context, query: String, limit: Int = 40, perLanguage: Int = 6): List<Hit> {
+        val needle = query.trim()
+        if (needle.length < 2) return emptyList()
+        val out = ArrayList<Hit>()
+        for (info in index(context)) {
+            if (!info.bundled) continue
+            val rows = try {
+                load(context, info.code)
+            } catch (e: Exception) {
+                continue
+            }
+            val arabic = info.code in arabicScript
+            val foldedNeedle = if (arabic) AppIndex.normalize(needle) else needle
+            if (foldedNeedle.length < 2) continue
+            val foldedRows = if (arabic) folded(context, info.code) else null
+            var found = 0
+            var stop = false
+            for (s in rows.indices) {
+                val row = rows[s]
+                for (a in row.indices) {
+                    val text = row[a]
+                    if (text.isEmpty()) continue
+                    val hit = if (foldedRows != null) {
+                        foldedRows[s][a].contains(foldedNeedle)
+                    } else {
+                        text.contains(needle, ignoreCase = true)
+                    }
+                    if (hit) {
+                        out.add(Hit(s + 1, a + 1, text, info.nameAr.ifBlank { info.nameEn }))
+                        found++
+                        if (found >= perLanguage || out.size >= limit) {
+                            stop = true
+                            break
+                        }
+                    }
+                }
+                if (stop) break
+            }
+            if (out.size >= limit) break
+        }
+        return out
+    }
+
+    private fun folded(context: Context, code: String): Array<Array<String>> {
+        synchronized(folded) { folded[code] }?.let { return it }
+        val rows = load(context, code)
+        val out = Array(rows.size) { s -> Array(rows[s].size) { a -> AppIndex.normalize(rows[s][a]) } }
+        synchronized(folded) { folded[code] = out }
+        return out
+    }
+
+    /**
+     * SPEC: the search reads languages the reader may never open again, so the system can ask for
+     * that memory back at any point; the next search simply reads the packs off the disk again.
+     */
+    fun trimMemory() {
+        synchronized(packs) { packs.clear() }
+        synchronized(folded) { folded.clear() }
+    }
 }

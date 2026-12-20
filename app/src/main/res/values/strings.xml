@@ -142,6 +142,8 @@
     <string name="quran_title">القرآن الكريم</string>
     <string name="quran_tab_surahs">السور</string>
     <string name="quran_tab_juz">الأجزاء</string>
+    <string name="index_hizb">الأحزاب</string>
+    <string name="index_rub">الأرباع</string>
     <string name="quran_resume">متابعة القراءة</string>
     <string name="quran_mode_toggle">تبديل بين صورة الصفحة والنص</string>
     <string name="quran_font_size">حجم خط المصحف</string>
@@ -359,6 +361,9 @@
     <string name="hadith_explain_online">شرح الحديث — يفتح الدرر السنية أونلاين (مش محمّل في التطبيق)</string>
     <string name="quran_search_title">بحث في القرآن</string>
     <string name="quran_search_hint">اكتب كلمة أو جزء من آية</string>
+    <string name="quran_search_hint_all">اكتب كلمة — بيدوّر في النص وفي كل التراجم المدمجة</string>
+    <string name="search_translation_tag">ترجمة: %1$s</string>
+    <string name="search_running">بيدوّر…</string>
     <string name="search_no_results">مفيش نتائج.</string>
     <string name="search_results">%1$s نتيجة</string>
     <string name="tasbih_random">ذكر عشوائي</string>
@@ -876,6 +881,12 @@
     <string name="sheet_setting_translation">الترجمة</string>
     <string name="sheet_setting_translation_language">لغة الترجمة</string>
     <string name="translation_none">بدون ترجمة</string>
+    <!-- SPEC: the three ways the reader's page can read, and the size of a pack the phone
+         does not have yet. -->
+    <string name="translation_mode_arabic">عربي</string>
+    <string name="translation_mode_translation">ترجمة</string>
+    <string name="translation_mode_both">الاثنان</string>
+    <string name="translation_download_size">%1$d ك.ب</string>
     <string name="translation_english">إنجليزي — بيكثال</string>
     <string name="translation_title">الترجمة</string>
     <string name="readiness_row_ok">كل حاجة تمام</string>

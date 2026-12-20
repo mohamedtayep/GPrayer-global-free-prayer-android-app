@@ -8,6 +8,17 @@ import com.gprayer.app.widget.WidgetScheduler
 
 class MawaqitiApp : Application() {
 
+    /**
+     * SPEC: the translation search keeps up to six language packs warm; when the system says it is
+     * short of memory they are the first thing to go, before any screen loses its state.
+     */
+    override fun onTrimMemory(level: Int) {
+        super.onTrimMemory(level)
+        if (level >= android.content.ComponentCallbacks2.TRIM_MEMORY_RUNNING_LOW) {
+            com.gprayer.app.core.TranslationRepository.trimMemory()
+        }
+    }
+
     override fun onCreate() {
         super.onCreate()
         // Only what the first frame cannot do without: the settings, the prayer-time cache's

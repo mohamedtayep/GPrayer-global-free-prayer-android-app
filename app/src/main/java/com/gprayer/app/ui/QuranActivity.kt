@@ -108,8 +108,8 @@ class QuranActivity : BaseActivity() {
         val holder = tabsRow.parent as ViewGroup
         holder.addView(search, holder.indexOfChild(tabsRow))
         list.setOnItemClickListener { _, _, position, _ ->
-            // The marks tab builds its own rows, each with its own click.
-            if (mode == 3) return@setOnItemClickListener
+            // The marks tab and the juz tab build their own rows, each with its own click.
+            if (mode == 1 || mode == 3) return@setOnItemClickListener
             val target = when (mode) {
                 0 -> position + 1 to 1
                 1 -> QuranRepository.juzStart(position + 1)
@@ -444,33 +444,46 @@ class QuranActivity : BaseActivity() {
     /**
      * SPEC: the user's decision (19 Dec) - the thirty juz as a three-column, ten-row table.
      */
+    /**
+     * SPEC: the juz tab carries the three divisions of the mushaf - thirty juz, sixty hizb and
+     * two hundred and forty quarters - each under its own header in the same grid, so the screen
+     * keeps four tabs and no label has to shrink to fit.
+     */
     private inner class JuzAdapter : BaseAdapter() {
         private val columns = 3
+        private val juzRows = (QuranMeta.JUZ_COUNT + columns - 1) / columns
+        private val hizbRows = (QuranMeta.HIZB_COUNT + columns - 1) / columns
+        private val rubRows = (QuranMeta.RUB_COUNT + columns - 1) / columns
+        private val headerJuz = juzRows
+        private val headerHizb = headerJuz + 1 + hizbRows
+        private val count = headerHizb + 1 + rubRows
 
-        override fun getCount(): Int = (QuranMeta.JUZ_COUNT + columns - 1) / columns
+        override fun getCount(): Int = count
         override fun getItem(position: Int): Any = position
         override fun getItemId(position: Int): Long = position.toLong()
 
-        override fun getView(position: Int, convertView: View?, parent: ViewGroup?): View {
+        override fun getView(position: Int, convertView: View?, parent: ViewGroup?): View = when {
+            position == headerJuz -> sectionHeader(getString(R.string.quran_tab_juz))
+            position < headerJuz -> grid(position, QuranMeta.JUZ_COUNT, 0)
+            position == headerHizb -> sectionHeader(getString(R.string.index_hizb))
+            position < headerHizb -> grid(position - headerJuz - 1, QuranMeta.HIZB_COUNT, 1)
+            else -> grid(position - headerHizb - 1, QuranMeta.RUB_COUNT, 2)
+        }
+
+        /** One line of the grid; `kind` picks which division the number belongs to. */
+        private fun grid(rowIndex: Int, total: Int, kind: Int): View {
             val cells = ArrayList<Pair<View, (() -> Unit)?>>(columns)
             for (column in 0 until columns) {
-                val juz = position * columns + column + 1
-                if (juz > QuranMeta.JUZ_COUNT) {
+                val number = rowIndex * columns + column + 1
+                if (number > total) {
                     cells.add(Pair(View(this@QuranActivity), null))
                 } else {
-                    val (surah, ayah) = QuranRepository.juzStart(juz)
-                    cells.add(
-                        Pair(
-                            numberedCell(juz, QuranMeta.name(surah)),
-                            {
-                                startActivity(
-                                    Intent(this@QuranActivity, QuranReaderActivity::class.java)
-                                        .putExtra(QuranReaderActivity.EXTRA_SURAH, surah)
-                                        .putExtra(QuranReaderActivity.EXTRA_AYAH, ayah)
-                                )
-                            }
-                        )
-                    )
+                    val (surah, ayah) = when (kind) {
+                        0 -> QuranRepository.juzStart(number)
+                        1 -> QuranRepository.hizbStart(number)
+                        else -> QuranRepository.rubStart(number)
+                    }
+                    cells.add(Pair(numberedCell(number, QuranMeta.name(surah)), { openAt(surah, ayah) }))
                 }
             }
             return gridRow(cells, columns)

@@ -1303,52 +1303,260 @@ class QuranReaderActivity : BaseActivity() {
     }
 
     /**
-     * SPEC: one list, every language, with its size. What is inside the app can be chosen; what
-     * is not says so instead of quietly showing another language's words. The globe and the
-     * reading settings both open this same list.
+     * SPEC: the user's decision (20 Dec) - one list, every language, with its translator and its
+     * licence. The three ways to read sit at the top of it, and they are the same three the
+     * reader's settings show.
+     *
+     * A language whose pack is on the phone is chosen with a tap. A language whose pack is not is
+     * downloaded in its own row, with its size and then its progress: nothing on the page waits
+     * for it, the Arabic keeps reading while the bytes come, and the pack is applied the moment it
+     * lands. A download that fails leaves the reader on Arabic and offers itself again in the same
+     * row - no dialog says a word about it.
      */
     internal fun showTranslationPicker() {
         val all = com.gprayer.app.core.TranslationRepository.index(this)
-        val labels = all.map { info ->
-            if (info.bundled) info.nameAr
-            else getString(R.string.translation_download_needed, info.nameAr, info.sizeBytes / 1024)
-        }.toMutableList()
-        // SPEC: the user's decision (19 Dec) - "no translation" is an explicit choice of its own,
-        // so the translation can be turned off from the page itself. It sits last, so the
-        // languages keep the order the index gives them.
-        labels.add(getString(R.string.translation_none))
-        android.app.AlertDialog.Builder(this)
-            .setTitle(R.string.sheet_setting_translation)
-            .setItems(labels.toTypedArray()) { _, which ->
-                if (which == all.size) {
-                    Prefs.translationOn = false
-                    Prefs.translationPrimary = false
+        val packs = HashMap<String, com.gprayer.app.core.ContentPack?>()
+        for (info in all) {
+            packs[info.code] = com.gprayer.app.core.ContentPacks.quranTranslation(this, info.code)
+        }
+        val progress = HashMap<String, Int>()
+        val running = HashSet<String>()
+        val failed = HashSet<String>()
+        val names = HashMap<String, TextView>()
+        val actions = HashMap<String, TextView>()
+        val bars = HashMap<String, android.widget.ProgressBar>()
+
+        val dialog = android.app.Dialog(this)
+        val root = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(dp(16f), dp(14f), dp(16f), dp(14f))
+            background = rounded(palette.card, palette.stroke, 18)
+        }
+        root.addView(TextView(this).apply {
+            text = getString(R.string.sheet_setting_translation)
+            textSize = 16f
+            setTextColor(palette.text)
+            typeface = Fonts.bold(this@QuranReaderActivity)
+            setPadding(dp(2f), 0, dp(2f), dp(10f))
+        })
+
+        // The three ways to read, the same three the settings row carries.
+        val segments = ArrayList<TextView>()
+        val segmented = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            setPadding(dp(4f), dp(4f), dp(4f), dp(4f))
+            background = rounded(palette.bgDeep, palette.bgDeep, 14)
+        }
+        val modeLabels = com.gprayer.app.core.TranslationMode.labels(this)
+        var paintMode: () -> Unit = {}
+        for (i in modeLabels.indices) {
+            val cell = TextView(this).apply {
+                text = modeLabels[i]
+                textSize = 14f
+                gravity = Gravity.CENTER
+                Fonts.body(this, this@QuranReaderActivity)
+                layoutParams = LinearLayout.LayoutParams(0, dp(38f), 1f)
+                isClickable = true
+                setOnClickListener {
+                    com.gprayer.app.core.TranslationMode.set(this@QuranReaderActivity, i)
+                    paintMode()
                     reloadPage()
                     if (isSheetOpen()) rebuildSheet()
-                    return@setItems
-                }
-                val info = all[which]
-                if (info.bundled) {
-                    com.gprayer.app.core.TranslationRepository.select(this, info.code)
-                    Prefs.translationOn = true
-                    // SPEC: the chosen language is the page's own language.
-                    Prefs.translationPrimary = info.code == com.gprayer.app.core.LocaleHelper.tag()
-                    reloadPage()
-                    if (isSheetOpen()) rebuildSheet()
-                } else {
-                    android.widget.Toast.makeText(
-                        this,
-                        getString(R.string.translation_not_bundled, info.nameAr),
-                        android.widget.Toast.LENGTH_LONG
-                    ).show()
                 }
             }
-            .setNeutralButton(R.string.close) { _, _ ->
-                // Closing the list is not a choice: the translation stays as it was.
+            segments.add(cell)
+            segmented.addView(cell)
+        }
+        root.addView(segmented)
+        root.addView(View(this).apply { layoutParams = LinearLayout.LayoutParams(1, dp(10f)) })
+
+        var choose: (String) -> Unit = {}
+        var start: (String, com.gprayer.app.core.ContentPack) -> Unit = { _, _ -> }
+        var render: (String) -> Unit = {}
+
+        val listColumn = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
+        for (info in all) {
+            val texts = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
+            val name = TextView(this).apply {
+                text = info.nameAr
+                textSize = 15f
+                setTextColor(palette.text)
+                Fonts.body(this, this@QuranReaderActivity)
+            }
+            val credit = TextView(this).apply {
+                text = listOf(info.translator, info.licenceName)
+                    .filter { it.isNotBlank() }
+                    .joinToString(" · ")
+                textSize = 12f
+                setTextColor(palette.muted)
+                Fonts.body(this, this@QuranReaderActivity)
+            }
+            texts.addView(name)
+            texts.addView(credit)
+            val bar = android.widget.ProgressBar(this, null, android.R.attr.progressBarStyleHorizontal).apply {
+                max = 100
+                visibility = View.GONE
+                layoutParams = LinearLayout.LayoutParams(dp(58f), dp(6f))
+            }
+            val action = TextView(this).apply {
+                textSize = 13f
+                setTextColor(palette.gold)
+                gravity = Gravity.END
+                setPadding(dp(8f), 0, 0, 0)
+                Fonts.body(this, this@QuranReaderActivity)
+            }
+            val row = LinearLayout(this).apply {
+                orientation = LinearLayout.HORIZONTAL
+                gravity = Gravity.CENTER_VERTICAL
+                minimumHeight = dp(54f)
+                setPadding(dp(10f), dp(8f), dp(10f), dp(8f))
+                addView(texts, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
+                addView(bar)
+                addView(action)
+                setOnClickListener {
+                    val pack = packs[info.code]
+                    val downloaded = pack != null &&
+                        com.gprayer.app.core.ContentPacks.isDownloaded(this@QuranReaderActivity, pack)
+                    when {
+                        info.bundled || downloaded -> choose(info.code)
+                        pack != null && !running.contains(info.code) -> start(info.code, pack)
+                    }
+                }
+            }
+            names[info.code] = name
+            actions[info.code] = action
+            bars[info.code] = bar
+            listColumn.addView(row)
+        }
+
+        paintMode = {
+            val mode = com.gprayer.app.core.TranslationMode.of(this)
+            for (i in segments.indices) {
+                val chosen = i == mode
+                segments[i].setTextColor(if (chosen) palette.bg else palette.muted)
+                segments[i].background = if (chosen) rounded(palette.gold, palette.gold, 11) else null
+            }
+        }
+
+        choose = { code ->
+            if (com.gprayer.app.core.TranslationRepository.select(this, code)) {
+                // SPEC: the user asked for that language by tapping it. If the page was reading
+                // Arabic alone it now reads both; a page already showing a translation keeps the
+                // way it was reading.
+                if (com.gprayer.app.core.TranslationMode.of(this) == com.gprayer.app.core.TranslationMode.ARABIC) {
+                    com.gprayer.app.core.TranslationMode.set(this, com.gprayer.app.core.TranslationMode.BOTH)
+                }
+                reloadPage()
                 if (isSheetOpen()) rebuildSheet()
+                for (info in all) render(info.code)
             }
-            .show()
+        }
+
+        start = { code, pack ->
+            running.add(code)
+            failed.remove(code)
+            progress[code] = -1
+            render(code)
+            Thread({
+                val ok = com.gprayer.app.core.ContentPacks.download(this, pack) { bytes ->
+                    val pct = if (pack.bytes > 0) {
+                        ((bytes * 100) / pack.bytes).toInt().coerceIn(0, 100)
+                    } else {
+                        -1
+                    }
+                    runOnUiThread {
+                        if (dialog.isShowing) {
+                            progress[code] = pct
+                            render(code)
+                        }
+                    }
+                }
+                runOnUiThread {
+                    running.remove(code)
+                    progress.remove(code)
+                    if (ok) {
+                        choose(code)
+                    } else {
+                        // SPEC: a failed download leaves the reader on the Arabic page and offers
+                        // itself again in its own row. No dialog, no lost page.
+                        failed.add(code)
+                    }
+                    if (dialog.isShowing) render(code)
+                }
+            }, "translation-pack").start()
+        }
+
+        render = { code ->
+            val info = all.firstOrNull { it.code == code }
+            val name = names[code]
+            val action = actions[code]
+            val bar = bars[code]
+            if (info != null && name != null && action != null && bar != null) {
+                val pack = packs[code]
+                val downloaded = pack != null &&
+                    com.gprayer.app.core.ContentPacks.isDownloaded(this, pack)
+                val available = info.bundled || downloaded
+                val selected = available &&
+                    com.gprayer.app.core.TranslationRepository.current(this)?.code == code
+                name.setTextColor(if (available) palette.text else palette.muted)
+                bar.visibility = View.GONE
+                when {
+                    running.contains(code) -> {
+                        val pct = progress[code] ?: -1
+                        action.text = if (pct >= 0) "$pct%" else ""
+                        action.setTextColor(palette.gold)
+                        bar.visibility = View.VISIBLE
+                        bar.progress = pct.coerceAtLeast(0)
+                    }
+                    failed.contains(code) -> {
+                        action.text = getString(R.string.radio_retry)
+                        action.setTextColor(palette.gold)
+                    }
+                    selected -> {
+                        action.text = "✓"
+                        action.setTextColor(palette.gold)
+                    }
+                    available -> {
+                        action.text = ""
+                    }
+                    pack != null -> {
+                        action.text = getString(
+                            R.string.translation_download_size,
+                            (pack.bytes / 1024L).toInt()
+                        )
+                        action.setTextColor(palette.gold)
+                    }
+                    else -> {
+                        action.text = getString(R.string.downloads_unavailable)
+                        action.setTextColor(palette.muted)
+                    }
+                }
+            }
+        }
+
+        val scroll = android.widget.ScrollView(this).apply { isFillViewport = false }
+        scroll.addView(listColumn)
+        root.addView(scroll, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f))
+        dialog.setContentView(root)
+        dialog.window?.setBackgroundDrawable(
+            android.graphics.drawable.ColorDrawable(android.graphics.Color.TRANSPARENT)
+        )
+        val metrics = resources.displayMetrics
+        dialog.window?.setLayout((metrics.widthPixels * 0.92f).toInt(), (metrics.heightPixels * 0.8f).toInt())
+        // Closing the list is not a choice: the page keeps reading the way it was.
+        dialog.setOnDismissListener { if (isSheetOpen()) rebuildSheet() }
+        paintMode()
+        for (info in all) render(info.code)
+        dialog.show()
     }
+
+    /** A rounded fill for the picker's own card and its segments. */
+    private fun rounded(fill: Int, stroke: Int, radiusDp: Int): android.graphics.drawable.GradientDrawable =
+        android.graphics.drawable.GradientDrawable().apply {
+            cornerRadius = dp(radiusDp.toFloat()).toFloat()
+            setColor(fill)
+            setStroke(dp(1f), stroke)
+        }
 
     /** The whole recitation panel, shown inside the listen tab; one controller behind both. */
     /**

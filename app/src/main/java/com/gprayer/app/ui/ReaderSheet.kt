@@ -121,51 +121,49 @@ internal class ReaderSheet(
     }
 
     /**
-     * SPEC: the user's decision (19 Dec) - the translation switch and its language, in the
-     * reader's own settings. Turning it off leaves the printed page exactly as it was, and the
-     * language row opens the same list the globe does, "no translation" included.
+     * SPEC: the user's decision (20 Dec) - the page reads in three ways, and the row is the three
+     * of them: the Arabic alone, the translation alone, or both together. The same three stand at
+     * the top of the language list the globe opens, and both write the same setting.
      */
     private fun translationRow(): View {
         val wrap = LinearLayout(activity).apply {
             orientation = LinearLayout.VERTICAL
             setPadding(0, 0, 0, dp(8))
         }
-        val on = Prefs.translationOn
-        val line = LinearLayout(activity).apply {
+        val mode = com.gprayer.app.core.TranslationMode.of(activity)
+        val labels = com.gprayer.app.core.TranslationMode.labels(activity)
+        val segmented = LinearLayout(activity).apply {
             orientation = LinearLayout.HORIZONTAL
-            gravity = Gravity.CENTER_VERTICAL
-            // SPEC: the switch is 44dp and the row pads 4dp, so this row is the same 52dp as the
-            // rows that carry only text. A 48dp switch made it 60dp and it stood out.
             minimumHeight = dp(52)
-            setPadding(dp(14), dp(4), dp(14), dp(4))
+            setPadding(dp(5), dp(5), dp(5), dp(5))
             background = card()
         }
-        line.addView(TextView(activity).apply {
-            text = activity.getString(R.string.sheet_setting_translation)
-            textSize = 15f
-            setTextColor(if (on) palette.text else palette.muted)
-            Fonts.body(this, activity)
-            layoutParams = LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f)
-        })
-        val toggle = com.gprayer.app.ui.views.LampSwitchView(activity).apply {
-            isChecked = on
-            onColor = palette.gold
-            offColor = palette.muted
-            ringColor = palette.stroke
-            onToggle = { checked ->
-                Prefs.translationOn = checked
-                if (!checked) Prefs.translationPrimary = false
-                activity.reloadPage()
-                activity.rebuildSheet()
-            }
+        for (i in labels.indices) {
+            val chosen = i == mode
+            segmented.addView(TextView(activity).apply {
+                text = labels[i]
+                textSize = 14f
+                gravity = Gravity.CENTER
+                setTextColor(if (chosen) palette.bg else palette.muted)
+                Fonts.body(this, activity)
+                if (chosen) {
+                    background = GradientDrawable().apply {
+                        cornerRadius = dp(11).toFloat()
+                        setColor(palette.gold)
+                    }
+                }
+                isClickable = true
+                setOnClickListener {
+                    com.gprayer.app.core.TranslationMode.set(activity, i)
+                    activity.reloadPage()
+                    activity.rebuildSheet()
+                }
+                layoutParams = LinearLayout.LayoutParams(0, dp(42), 1f)
+            })
         }
-        line.addView(toggle, LinearLayout.LayoutParams(dp(44), dp(44)))
-        wrap.addView(line)
-        val language = if (on) {
-            com.gprayer.app.core.TranslationRepository.current(activity)?.nameAr.orEmpty()
-        } else {
-            activity.getString(R.string.translation_none)
-        }
+        wrap.addView(segmented)
+        val language = com.gprayer.app.core.TranslationRepository.current(activity)?.nameAr
+            ?: activity.getString(R.string.translation_none)
         wrap.addView(row(
             activity.getString(R.string.sheet_setting_translation_language),
             language

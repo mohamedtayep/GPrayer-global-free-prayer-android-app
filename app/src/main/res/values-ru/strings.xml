@@ -119,6 +119,8 @@
     <string name="quran_title">Коран</string>
     <string name="quran_tab_surahs">Суры</string>
     <string name="quran_tab_juz">Джузы</string>
+    <string name="index_hizb">Хизбы</string>
+    <string name="index_rub">Руб</string>
     <string name="quran_resume">Продолжить чтение</string>
     <string name="quran_mode_toggle">Переключить между изображением страницы и текстом</string>
     <string name="quran_font_size">Размер шрифта Корана</string>
@@ -226,6 +228,9 @@
     <string name="reader_share_failed">Не удалось подготовить изображение. Попробуйте снова.</string>
     <string name="quran_search_title">Поиск по Корану</string>
     <string name="quran_search_hint">Введите слово или часть аята</string>
+    <string name="quran_search_hint_all">Введите слово — поиск идёт по тексту и всем встроенным переводам</string>
+    <string name="search_translation_tag">Перевод: %1$s</string>
+    <string name="search_running">Поиск…</string>
     <string name="search_no_results">Ничего не найдено.</string>
     <string name="search_results">Результатов: %1$s</string>
     <string name="tasbih_title">Счётчик тасбиха</string>
@@ -804,6 +809,12 @@
     <string name="sheet_setting_translation">Перевод</string>
     <string name="sheet_setting_translation_language">Язык перевода</string>
     <string name="translation_none">Без перевода</string>
+    <!-- SPEC: the three ways the reader's page can read, and the size of a pack the phone
+         does not have yet. -->
+    <string name="translation_mode_arabic">Арабский</string>
+    <string name="translation_mode_translation">Перевод</string>
+    <string name="translation_mode_both">Оба</string>
+    <string name="translation_download_size">%1$d КБ</string>
     <string name="translation_english">Английский — Пиктолл</string>
     <string name="translation_title">Перевод</string>
     <string name="readiness_row_ok">Всё готово</string>

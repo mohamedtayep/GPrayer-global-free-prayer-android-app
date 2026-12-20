@@ -119,6 +119,8 @@
     <string name="quran_title">The Quran</string>
     <string name="quran_tab_surahs">Surahs</string>
     <string name="quran_tab_juz">Juz</string>
+    <string name="index_hizb">Hizb</string>
+    <string name="index_rub">Quarters</string>
     <string name="quran_resume">Continue reading</string>
     <string name="quran_mode_toggle">Switch between page image and text</string>
     <string name="quran_font_size">Quran font size</string>
@@ -226,6 +228,9 @@
     <string name="reader_share_failed">Could not prepare the image. Try again.</string>
     <string name="quran_search_title">Search the Quran</string>
     <string name="quran_search_hint">Type a word or part of a verse</string>
+    <string name="quran_search_hint_all">Type a word — it searches the text and every bundled translation</string>
+    <string name="search_translation_tag">Translation: %1$s</string>
+    <string name="search_running">Searching…</string>
     <string name="search_no_results">Nothing found.</string>
     <string name="search_results">%1$s results</string>
     <string name="tasbih_random">Random dhikr</string>
@@ -844,6 +849,12 @@
     <string name="sheet_setting_translation">Translation</string>
     <string name="sheet_setting_translation_language">Translation language</string>
     <string name="translation_none">No translation</string>
+    <!-- SPEC: the three ways the reader's page can read, and the size of a pack the phone
+         does not have yet. -->
+    <string name="translation_mode_arabic">Arabic</string>
+    <string name="translation_mode_translation">Translation</string>
+    <string name="translation_mode_both">Both</string>
+    <string name="translation_download_size">%1$d KB</string>
     <string name="translation_english">English — Pickthall</string>
     <string name="translation_title">Translation</string>
     <string name="readiness_row_ok">Everything is ready</string>

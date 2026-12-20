@@ -119,6 +119,8 @@
     <string name="quran_title">Le Coran</string>
     <string name="quran_tab_surahs">Sourates</string>
     <string name="quran_tab_juz">Juz</string>
+    <string name="index_hizb">Hizb</string>
+    <string name="index_rub">Quarts</string>
     <string name="quran_resume">Reprendre la lecture</string>
     <string name="quran_mode_toggle">Basculer entre l’image de la page et le texte</string>
     <string name="quran_font_size">Taille de police du Coran</string>
@@ -226,6 +228,9 @@
     <string name="reader_share_failed">Impossible de préparer l\'image. Réessayez.</string>
     <string name="quran_search_title">Rechercher dans le Coran</string>
     <string name="quran_search_hint">Saisissez un mot ou une partie de verset</string>
+    <string name="quran_search_hint_all">Saisissez un mot : la recherche couvre le texte et toutes les traductions integrees</string>
+    <string name="search_translation_tag">Traduction : %1$s</string>
+    <string name="search_running">Recherche…</string>
     <string name="search_no_results">Rien trouvé.</string>
     <string name="search_results">%1$s résultats</string>
     <string name="tasbih_title">Compteur de tasbih</string>
@@ -804,6 +809,12 @@
     <string name="sheet_setting_translation">Traduction</string>
     <string name="sheet_setting_translation_language">Langue de traduction</string>
     <string name="translation_none">Sans traduction</string>
+    <!-- SPEC: the three ways the reader's page can read, and the size of a pack the phone
+         does not have yet. -->
+    <string name="translation_mode_arabic">Arabe</string>
+    <string name="translation_mode_translation">Traduction</string>
+    <string name="translation_mode_both">Les deux</string>
+    <string name="translation_download_size">%1$d Ko</string>
     <string name="translation_english">Anglais — Pickthall</string>
     <string name="translation_title">Traduction</string>
     <string name="readiness_row_ok">Tout est prêt</string>

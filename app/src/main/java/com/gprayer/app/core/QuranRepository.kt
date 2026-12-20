@@ -87,6 +87,18 @@ object QuranRepository {
         return QuranMeta.juzSurah[index] to QuranMeta.juzAyah[index]
     }
 
+    /** Position of a hizb start as (surah, ayah), both 1-based. */
+    fun hizbStart(hizb: Int): Pair<Int, Int> {
+        val index = (hizb - 1).coerceIn(0, QuranMeta.HIZB_COUNT - 1)
+        return QuranMeta.hizbSurah[index] to QuranMeta.hizbAyah[index]
+    }
+
+    /** Position of a quarter (rub) start as (surah, ayah), both 1-based. */
+    fun rubStart(rub: Int): Pair<Int, Int> {
+        val index = (rub - 1).coerceIn(0, QuranMeta.RUB_COUNT - 1)
+        return QuranMeta.rubSurah[index] to QuranMeta.rubAyah[index]
+    }
+
     /**
      * Tanzil's text prefixes the basmala to the first ayah of every surah except
      * Al-Fatiha (where it is ayah 1) and At-Tawba (which has none). The reader shows

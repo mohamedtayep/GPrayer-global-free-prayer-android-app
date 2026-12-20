@@ -119,6 +119,8 @@
     <string name="quran_title">قرآنِ کریم</string>
     <string name="quran_tab_surahs">سورتیں</string>
     <string name="quran_tab_juz">پارہ</string>
+    <string name="index_hizb">احزاب</string>
+    <string name="index_rub">اربع</string>
     <string name="quran_resume">پڑھنا جاری رکھیں</string>
     <string name="quran_mode_toggle">صفحے کی تصویر اور متن کے درمیان تبدیلی</string>
     <string name="quran_font_size">قرآن کا فونٹ سائز</string>
@@ -226,6 +228,9 @@
     <string name="reader_share_failed">تصویر تیار نہیں ہو سکی۔ دوبارہ کوشش کریں۔</string>
     <string name="quran_search_title">قرآن میں تلاش کریں</string>
     <string name="quran_search_hint">کوئی لفظ یا آیت کا کوئی حصہ لکھیں</string>
+    <string name="quran_search_hint_all">ایک لفظ لکھیں — تلاش متن اور شامل تراجم سب میں ہوتی ہے</string>
+    <string name="search_translation_tag">ترجمہ: %1$s</string>
+    <string name="search_running">تلاش جاری ہے…</string>
     <string name="search_no_results">کچھ نہیں ملا۔</string>
     <string name="search_results">%1$s نتائج</string>
     <string name="tasbih_title">تسبیح کاؤنٹر</string>
@@ -804,6 +809,12 @@
     <string name="sheet_setting_translation">ترجمہ</string>
     <string name="sheet_setting_translation_language">ترجمے کی زبان</string>
     <string name="translation_none">ترجمہ نہیں</string>
+    <!-- SPEC: the three ways the reader's page can read, and the size of a pack the phone
+         does not have yet. -->
+    <string name="translation_mode_arabic">عربی</string>
+    <string name="translation_mode_translation">ترجمہ</string>
+    <string name="translation_mode_both">دونوں</string>
+    <string name="translation_download_size">%1$d ک.ب</string>
     <string name="translation_english">انگریزی — پک تھال</string>
     <string name="translation_title">ترجمہ</string>
     <string name="readiness_row_ok">سب کچھ تیار ہے</string>

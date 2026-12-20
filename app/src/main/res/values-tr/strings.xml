@@ -119,6 +119,8 @@
     <string name="quran_title">Kur’an</string>
     <string name="quran_tab_surahs">Sureler</string>
     <string name="quran_tab_juz">Cüz</string>
+    <string name="index_hizb">Hizb</string>
+    <string name="index_rub">Rub</string>
     <string name="quran_resume">Okumaya devam et</string>
     <string name="quran_mode_toggle">Sayfa görüntüsü ile metin arasında geçiş yap</string>
     <string name="quran_font_size">Kur’an yazı boyutu</string>
@@ -226,6 +228,9 @@
     <string name="reader_share_failed">Görsel hazırlanamadı. Tekrar deneyin.</string>
     <string name="quran_search_title">Kur’an’da ara</string>
     <string name="quran_search_hint">Bir kelime veya ayetin bir bölümünü yazın</string>
+    <string name="quran_search_hint_all">Bir kelime yazın — metinde ve paketteki tüm çevirilerde arar</string>
+    <string name="search_translation_tag">Çeviri: %1$s</string>
+    <string name="search_running">Aranıyor…</string>
     <string name="search_no_results">Hiçbir şey bulunamadı.</string>
     <string name="search_results">%1$s sonuç</string>
     <string name="tasbih_title">Tesbih sayacı</string>
@@ -804,6 +809,12 @@
     <string name="sheet_setting_translation">Çeviri</string>
     <string name="sheet_setting_translation_language">Çeviri dili</string>
     <string name="translation_none">Çeviri yok</string>
+    <!-- SPEC: the three ways the reader's page can read, and the size of a pack the phone
+         does not have yet. -->
+    <string name="translation_mode_arabic">Arapça</string>
+    <string name="translation_mode_translation">Çeviri</string>
+    <string name="translation_mode_both">İkisi</string>
+    <string name="translation_download_size">%1$d KB</string>
     <string name="translation_english">İngilizce — Pickthall</string>
     <string name="translation_title">Çeviri</string>
     <string name="readiness_row_ok">Her şey hazır</string>

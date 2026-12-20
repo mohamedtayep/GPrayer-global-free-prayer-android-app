@@ -119,6 +119,8 @@
     <string name="quran_title">Al-Qur’an</string>
     <string name="quran_tab_surahs">Surah</string>
     <string name="quran_tab_juz">Juz</string>
+    <string name="index_hizb">Hizb</string>
+    <string name="index_rub">Rubu</string>
     <string name="quran_resume">Lanjutkan membaca</string>
     <string name="quran_mode_toggle">Beralih antara gambar halaman dan teks</string>
     <string name="quran_font_size">Ukuran huruf Al-Qur’an</string>
@@ -226,6 +228,9 @@
     <string name="reader_share_failed">Gambar tidak bisa disiapkan. Coba lagi.</string>
     <string name="quran_search_title">Cari di Al-Qur’an</string>
     <string name="quran_search_hint">Ketik satu kata atau bagian ayat</string>
+    <string name="quran_search_hint_all">Ketik satu kata — pencarian mencakup teks dan semua terjemahan yang disertakan</string>
+    <string name="search_translation_tag">Terjemahan: %1$s</string>
+    <string name="search_running">Mencari…</string>
     <string name="search_no_results">Tidak ada yang ditemukan.</string>
     <string name="search_results">%1$s hasil</string>
     <string name="tasbih_title">Penghitung tasbih</string>
@@ -804,6 +809,12 @@
     <string name="sheet_setting_translation">Terjemahan</string>
     <string name="sheet_setting_translation_language">Bahasa terjemahan</string>
     <string name="translation_none">Tanpa terjemahan</string>
+    <!-- SPEC: the three ways the reader's page can read, and the size of a pack the phone
+         does not have yet. -->
+    <string name="translation_mode_arabic">Arab</string>
+    <string name="translation_mode_translation">Terjemahan</string>
+    <string name="translation_mode_both">Keduanya</string>
+    <string name="translation_download_size">%1$d KB</string>
     <string name="translation_english">Inggris — Pickthall</string>
     <string name="translation_title">Terjemahan</string>
     <string name="readiness_row_ok">Semua siap</string>
