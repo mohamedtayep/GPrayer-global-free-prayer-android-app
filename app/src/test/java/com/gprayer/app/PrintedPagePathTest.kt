@@ -41,6 +41,12 @@ class PrintedPagePathTest {
         val context = ApplicationProvider.getApplicationContext<Context>()
         Prefs.init(context)
         // The layout loads off the main thread; this waits for it the way the page does.
+        val reason = MushafLayout.probe(context)
+        assertTrue(
+            "the printed layout could not be read, so every page falls back to the flowing " +
+                "text: $reason",
+            reason.isEmpty()
+        )
         assertNotNull(
             "the printed layout never loaded, so every page falls back to the flowing text",
             MushafLayout.await(context)

@@ -182,6 +182,21 @@ class MushafLayout private constructor(
             }
         }
 
+        /**
+         * Why the layout could not be read, for a test to say out loud. Empty when it reads.
+         * A page that falls back to the flowing text must never be a silent fallback.
+         */
+        fun probe(context: Context): String {
+            val app = context.applicationContext ?: context
+            return try {
+                val stream = app.assets.open(ASSET)
+                val parsed = XZInputStream(stream.buffered()).use { parse(it) }
+                if (parsed == null) "the layout parsed to nothing" else ""
+            } catch (e: Throwable) {
+                "${e::class.java.simpleName}: ${e.message}"
+            }
+        }
+
         private fun open(context: Context): MushafLayout? {
             val stream: InputStream = try {
                 context.assets.open(ASSET)
