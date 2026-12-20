@@ -366,16 +366,42 @@ class QuranReaderActivity : BaseActivity() {
      * gives way first - the label drops the word «صفحة», then shortens the name itself - so the
      * reader never sees «الملك · صفحة ...» with the number missing.
      */
+    private var statusQueued = false
+
+    /** The width the status label was last fitted to, so a layout pass re-fits it exactly once. */
+    private var statusFittedWidth = -1
+
     private fun statusLabel(name: String, number: String): String {
         val full = getString(R.string.reader_status_page, name, number)
         val width = status.width - status.paddingLeft - status.paddingRight
-        if (width <= 0) return full
+        if (width <= 0) {
+            // The row has not been laid out yet, so the width is unknown. Ask again once it has
+            // a width instead of setting a label that will be cut with an ellipsis.
+            if (!statusQueued) {
+                statusQueued = true
+                status.addOnLayoutChangeListener(object : View.OnLayoutChangeListener {
+                    override fun onLayoutChange(
+                        v: View, l: Int, t: Int, r: Int, b: Int,
+                        ol: Int, ot: Int, or: Int, ob: Int
+                    ) {
+                        v.removeOnLayoutChangeListener(this)
+                        statusQueued = false
+                        updateStatus()
+                    }
+                })
+            }
+            return full
+        }
+        statusFittedWidth = width
         val paint = android.text.TextPaint(status.paint)
-        if (paint.measureText(full) <= width) return full
+        // A margin is kept back: the row shares its width with the reader's own buttons, and a
+        // label measured to the last pixel comes out with an ellipsis in the running app.
+        val room = (width * 0.86f).toInt()
+        if (paint.measureText(full) <= room) return full
         val compact = name + " · " + number
-        if (paint.measureText(compact) <= width) return compact
+        if (paint.measureText(compact) <= room) return compact
         var cut = name.length
-        while (cut > 1 && paint.measureText(name.take(cut) + "… · " + number) > width) cut--
+        while (cut > 1 && paint.measureText(name.take(cut) + "… · " + number) > room) cut--
         return name.take(cut) + "… · " + number
     }
 
