@@ -62,7 +62,11 @@ class TranslationDisplayTest {
 
     @Test
     fun theEnglishTextIsOnThePageWhenTheOptionIsOn() {
-        val expected = TranslationRepository.ayah(ApplicationProvider.getApplicationContext(), 1, 1)
+        // SPEC: the stored text is not what the screen shows - forDisplay drops a bracketed
+        // reference and makes the digits Latin. The test compares against what is displayed.
+        val expected = TranslationRepository.forDisplay(
+            TranslationRepository.ayah(ApplicationProvider.getApplicationContext(), 1, 1)
+        )
         assertTrue("translation pack is empty for 1:1", expected.isNotBlank())
         val shown = render(on = true, shot = "reader-translation")
         assertTrue(
@@ -81,7 +85,7 @@ class TranslationDisplayTest {
         shadowOf(Looper.getMainLooper()).idle()
         val shown = texts(controller.get().window.decorView)
         // Al-Fatiha page 1 ends at 1:7 — the strip must carry the whole page, not its head.
-        val last = TranslationRepository.ayah(context, 1, 7)
+        val last = TranslationRepository.forDisplay(TranslationRepository.ayah(context, 1, 7))
         assertTrue("last ayah of the page missing", shown.any { it.contains(last.take(18)) })
     }
 
