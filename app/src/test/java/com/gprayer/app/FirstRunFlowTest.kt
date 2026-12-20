@@ -19,7 +19,7 @@ import org.robolectric.annotation.Config
  * This walks the whole flow the way a finger does, one click per step.
  */
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [33], qualifiers = "ar-rEG-w411dp-h891dp-xxhdpi")
+@Config(sdk = [31], qualifiers = "ar-rEG-w411dp-h891dp-xxhdpi")
 class FirstRunFlowTest {
 
     private val context: Context get() = ApplicationProvider.getApplicationContext()
@@ -30,6 +30,24 @@ class FirstRunFlowTest {
             for (i in 0 until view.childCount) findNext(view.getChildAt(i), label)?.let { return it }
         }
         return null
+    }
+
+    @Test
+    fun everyStepAdvancesWithThePermissionAlreadyGranted() {
+        org.robolectric.Shadows.shadowOf(androidx.test.core.app.ApplicationProvider.getApplicationContext<android.app.Application>())
+            .grantPermissions(android.Manifest.permission.POST_NOTIFICATIONS)
+        everyStepAdvances()
+    }
+
+    private fun texts(view: View?): String {
+        val sb = StringBuilder()
+        fun walk(v: View?) {
+            if (v == null || v.visibility != View.VISIBLE) return
+            if (v is TextView) sb.append(v.text).append('|')
+            if (v is ViewGroup) for (i in 0 until v.childCount) walk(v.getChildAt(i))
+        }
+        walk(view)
+        return sb.toString()
     }
 
     @Test
@@ -57,6 +75,16 @@ class FirstRunFlowTest {
             }
             shadowOf(android.os.Looper.getMainLooper()).idle()
             println("FLOW after step $step: saved step = ${Prefs.onboardingStep}, finishing = ${activity.isFinishing}")
+            // SPEC: the next step has to be ON SCREEN, not skipped: the adhan step is the one
+            // that used to trap the tour, so its own title must appear after the method step.
+            if (step == 2) {
+                val shown = texts(activity.window.decorView)
+                val adhanTitle = activity.getString(R.string.first_run_adhan_title)
+                println("FLOW adhan step visible: ${shown.contains(adhanTitle)}")
+                if (!shown.contains(adhanTitle)) {
+                    throw AssertionError("the adhan step was skipped instead of shown; screen says: ${shown.take(160)}")
+                }
+            }
         }
         val started = shadowOf(activity).nextStartedActivity
         println("FLOW next activity: ${started?.component?.className}")

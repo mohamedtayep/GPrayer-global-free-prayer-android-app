@@ -48,6 +48,7 @@ class FirstRunActivity : BaseActivity() {
     private lateinit var title: TextView
     private lateinit var sub: TextView
     private lateinit var next: TextView
+    private var isRendering = false
 
     private var step = STEP_LANGUAGE
     private var sample: android.media.MediaPlayer? = null
@@ -108,6 +109,19 @@ class FirstRunActivity : BaseActivity() {
     // ---------------------------------------------------------------- steps
 
     private fun render() {
+        if (isRendering) {
+            // SPEC: a step that asks for a permission must never re-enter the builder.
+            return
+        }
+        isRendering = true
+        try {
+            renderStep()
+        } finally {
+            isRendering = false
+        }
+    }
+
+    private fun renderStep() {
         body.removeAllViews()
         when (step) {
             STEP_LANGUAGE -> languageStep()
@@ -380,18 +394,21 @@ class FirstRunActivity : BaseActivity() {
     // ---------------------------------------------------------------- actions
 
     private fun advance() {
+        android.util.Log.i("GPrayerFirstRun", "tick pressed at step $step")
         if (step < STEP_COUNT - 1) {
             step++
             saveStep()
             // SPEC: the tick always moves the tour on. A step that cannot build its own screen
             // (a permission dialog that fails, a device with no adhan sound) is skipped rather
             // than trapping the reader on a screen whose button appears to do nothing.
+            android.util.Log.i("GPrayerFirstRun", "moving to step $step")
             var guard = 0
             while (true) {
                 val built = try {
                     render()
                     true
                 } catch (t: Throwable) {
+                    android.util.Log.e("GPrayerFirstRun", "step $step failed to build", t)
                     false
                 }
                 if (built || step >= STEP_COUNT - 1 || guard++ > STEP_COUNT) break
@@ -447,8 +464,10 @@ class FirstRunActivity : BaseActivity() {
             requestPermissions(arrayOf(Manifest.permission.POST_NOTIFICATIONS), REQ_NOTIFICATIONS)
             return
         }
+        // SPEC: this function is called while a step is being built. Re-rendering from here
+        // re-entered the builder forever on Android 12 and below (StackOverflow, the tick then
+        // looked dead), so the channels are all it does - the caller's own build shows the step.
         NotificationHelper.ensureChannels(this)
-        render()
     }
 
     private fun pickPreAlert() {
