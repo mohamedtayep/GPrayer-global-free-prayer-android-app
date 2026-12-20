@@ -102,6 +102,7 @@ internal class ReaderSheet(
         // SPEC: the user's decision (19 Dec) - the translation is a reading setting, so it
         // lives here: a switch, and the language under it. Off is a choice of its own.
         column.addView(translationRow())
+        column.addView(mushafRow())
 
         // SPEC: continuous reading and the automatic scroll are one thing, so they are one row:
         // on or off, and how fast it moves (1-10). The page still turns by hand when it is off.
@@ -169,6 +170,23 @@ internal class ReaderSheet(
             language
         ) { activity.showTranslationPicker() })
         return wrap
+    }
+
+    /**
+     * SPEC: the user's decision (20 Dec) - the reader's page is the printed mushaf's own image,
+     * and the images are fetched once. The row says how many of the 604 pages are on the phone
+     * and opens the download.
+     */
+    private fun mushafRow(): View {
+        val pages = com.gprayer.app.core.MushafPages.count(activity)
+        return row(
+            activity.getString(R.string.mushaf_download_title),
+            activity.getString(
+                R.string.downloads_progress,
+                pages.toString(),
+                com.gprayer.app.core.MushafPages.PAGE_COUNT.toString()
+            )
+        ) { activity.showMushafDownload() }
     }
 
     /**

@@ -497,9 +497,12 @@ object Prefs {
         get() = p().getInt("quran_auto_scroll", 4).coerceIn(1, 10)
         set(value) = p().edit().putInt("quran_auto_scroll", value.coerceIn(1, 10)).apply()
 
-    /** SPEC: reader v19 — continuous scroll instead of turning pages. */
+    /**
+     * SPEC: the user's decision (20 Dec) - the reader is one continuous strip of pages that the
+     * finger scrolls down; turning a page is the option, not the other way round.
+     */
     var quranContinuous: Boolean
-        get() = p().getBoolean("quran_continuous", false)
+        get() = p().getBoolean("quran_continuous", true)
         set(value) = p().edit().putBoolean("quran_continuous", value).apply()
 
     /** Two facing pages when the phone is held sideways, like an open mushaf. */

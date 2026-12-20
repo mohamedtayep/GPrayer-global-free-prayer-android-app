@@ -40,6 +40,9 @@ class QuranReaderActivity : BaseActivity() {
 
 
     companion object {
+        /** The printed page's height over its width: the Madinah sheet is 14.5 by 20.5cm. */
+        const val PAGE_RATIO = 1.414f
+
         const val EXTRA_SURAH = "surah"
         const val EXTRA_AYAH = "ayah"
         const val EXTRA_PAGE = "page"
@@ -99,6 +102,15 @@ class QuranReaderActivity : BaseActivity() {
         setContentView(R.layout.activity_quran_reader)
         palette = Palette.of(this)
         applyPaletteToStatusBar()
+        // SPEC: the first pack of printed pages ships inside the app. It is unpacked once, off this
+        // frame, so the very first page opens as a real printed page with no network at all.
+        Thread({
+            try {
+                com.gprayer.app.core.MushafPages.unpackBundled(this@QuranReaderActivity)
+            } catch (e: Exception) {
+                // A build with no bundled pack simply reads the written page.
+            }
+        }, "mushaf-unpack").start()
         // SPEC: the printed page's layout is read here, before the first page is bound, so the
         // reader never shows a flowing page and then swaps to the printed one.
         com.gprayer.app.core.MushafLayout.prefetch(this)
@@ -117,6 +129,11 @@ class QuranReaderActivity : BaseActivity() {
         pager = findViewById(R.id.pagePager)
         pageList = findViewById(R.id.pageList)
         pageList.layoutManager = androidx.recyclerview.widget.LinearLayoutManager(this)
+        // SPEC: the strip keeps the page on screen and the two either side of it, so a scroll
+        // never waits for a page to be built, and a jump between two juz lands on a page that is
+        // already there.
+        pageList.setItemViewCacheSize(3)
+        pageList.itemAnimator = null
         pageList.adapter = ContinuousAdapter()
         // SPEC: the place is the same in both modes — scrolling moves the page, turning keeps it.
         // SPEC: a sideways swipe turns the page. The pager does this by itself; the continuous
@@ -432,7 +449,66 @@ class QuranReaderActivity : BaseActivity() {
     }
 
     /** One page of the mushaf: the published artwork, or the same verses set in the app font. */
-    private fun pageView(page: Int): View = writtenPage(page)
+    /**
+     * SPEC: the user's decision (20 Dec) - the page is the printed mushaf's own image whenever
+     * that image is on the phone, and the written page stands in only where it is not.
+     */
+    private fun pageView(page: Int): View =
+        if (com.gprayer.app.core.MushafPages.available(this, page)) imagePage(page) else writtenPage(page)
+
+    /**
+     * SPEC: the printed page itself. Its own image is the page; the invisible layer over it knows
+     * where every verse stands, so the tap, the long press and the mark are the same three the
+     * written page offers.
+     *
+     * With a translation on, the three ways to read decide the shape: the image alone, the image
+     * with its verses' translation under it in one scroll, or - when the mode is the translation
+     * alone - the text column with no image at all, which is the written page's own column.
+     */
+    private fun imagePage(page: Int): View {
+        val image = com.gprayer.app.ui.views.MushafPageView(this)
+        image.layoutParams = FrameLayout.LayoutParams(
+            ViewGroup.LayoutParams.MATCH_PARENT,
+            ViewGroup.LayoutParams.MATCH_PARENT
+        )
+        image.bottomInsetPx = dp(64f) + if (Prefs.quranShowRecitationBar) dp(60f) else 0
+        image.setPage(this, page, palette)
+        image.onPageTap = { setChrome(!chromeVisible) }
+        image.onPageDoubleTap = { markCurrentPage() }
+        image.onAyahLongPress = { s, a, _, _ -> showAyahMenu(s, a) }
+        image.onAyahClick = { s, a -> onVerseTap(s, a) }
+        // SPEC: the user's decision (20 Dec) - a coloured word says which rule it carries and
+        // why, without leaving the page.
+        image.onTajweedWord = { _, _, rule, _, _ -> showTajweedRule(rule) }
+        val mode = com.gprayer.app.core.TranslationMode.of(this)
+        if (mode != com.gprayer.app.core.TranslationMode.BOTH) return image
+        // SPEC: both together - the page on top, its verses' translation under it, one scroll.
+        val scroll = android.widget.ScrollView(this).apply { isFillViewport = false }
+        val column = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
+        image.bottomInsetPx = 0
+        image.layoutParams = LinearLayout.LayoutParams(
+            ViewGroup.LayoutParams.MATCH_PARENT,
+            (resources.displayMetrics.widthPixels * PAGE_RATIO).toInt()
+        )
+        column.addView(image)
+        val translation = com.gprayer.app.ui.views.TranslationColumnView(this)
+        translation.onAyahClick = { s, a -> onVerseTap(s, a) }
+        translation.setPage(this, page, palette)
+        column.addView(translation)
+        scroll.addView(column)
+        return scroll
+    }
+
+    /** A tap on a verse: it plays when the recitation is running, and opens the verse otherwise. */
+    private fun onVerseTap(surah: Int, ayah: Int) {
+        val state = controller().state
+        if (!state.idle) {
+            if (surah != state.surah) controller().play(surah, ayah, ayah) else controller().jumpTo(ayah)
+            setChrome(true)
+        } else {
+            openVerse(surah, ayah)
+        }
+    }
 
     /** The written page: the same page of the mushaf, set in the app's own script font. */
     private fun writtenPage(page: Int): View {
@@ -857,10 +933,24 @@ class QuranReaderActivity : BaseActivity() {
     internal fun paintVerseHighlight(surahNumber: Int, ayahNumber: Int) {
         val tint = (palette.gold and 0x00FFFFFF) or 0x33000000
         for (view in pageViews()) view.highlightVerse(surahNumber, ayahNumber, tint)
+        // SPEC: on a printed page the wash is drawn over the image, never into it.
+        for (view in imagePageViews()) view.setHighlight(surahNumber, ayahNumber)
     }
 
     internal fun clearVerseHighlight() {
         for (view in pageViews()) view.clearHighlight()
+        for (view in imagePageViews()) view.clearHighlight()
+    }
+
+    /** The printed pages on screen: the same walk the written pages take. */
+    private fun imagePageViews(): List<com.gprayer.app.ui.views.MushafPageView> {
+        val out = ArrayList<com.gprayer.app.ui.views.MushafPageView>()
+        fun walk(view: View) {
+            if (view is com.gprayer.app.ui.views.MushafPageView) out.add(view)
+            if (view is ViewGroup) for (i in 0 until view.childCount) walk(view.getChildAt(i))
+        }
+        walk(findViewById(R.id.readerRoot))
+        return out
     }
 
     private fun pageViews(): List<com.gprayer.app.ui.views.WrittenPageView> {
@@ -1550,6 +1640,156 @@ class QuranReaderActivity : BaseActivity() {
         dialog.show()
     }
 
+    /**
+     * SPEC: the user's decision (20 Dec) - a word the tajweed pack coloured is a door to its own
+     * rule: its name and its explanation, in the rule's own colour, over the page it came from.
+     */
+    internal fun showTajweedRule(ruleId: String) {
+        val text = com.gprayer.app.core.TajweedRules.explain(this, ruleId)
+        if (text.isNullOrBlank()) return
+        val category = com.gprayer.app.core.TajweedColors.categoryOf(this, ruleId)
+        val color = com.gprayer.app.core.TajweedColors.colorFor(category, palette.night) ?: palette.gold
+        val dialog = android.app.Dialog(this)
+        val root = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(dp(18f), dp(16f), dp(18f), dp(16f))
+            background = rounded(palette.card, palette.stroke, 18)
+            setOnClickListener { dialog.dismiss() }
+        }
+        root.addView(View(this).apply {
+            layoutParams = LinearLayout.LayoutParams(dp(28f), dp(4f)).also { it.bottomMargin = dp(10f) }
+            background = rounded(color, color, 2)
+        })
+        root.addView(TextView(this).apply {
+            this.text = text
+            textSize = 15f
+            setTextColor(palette.text)
+            Fonts.body(this, this@QuranReaderActivity)
+            textDirection = View.TEXT_DIRECTION_RTL
+            setLineSpacing(dp(4f).toFloat(), 1.35f)
+        })
+        dialog.setContentView(root)
+        dialog.window?.setBackgroundDrawable(
+            android.graphics.drawable.ColorDrawable(android.graphics.Color.TRANSPARENT)
+        )
+        val metrics = resources.displayMetrics
+        dialog.window?.setLayout((metrics.widthPixels * 0.86f).toInt(), ViewGroup.LayoutParams.WRAP_CONTENT)
+        dialog.show()
+    }
+
+    /** True while the page packs are being fetched; the download's stop button clears it. */
+    private var mushafStopped = false
+
+    /**
+     * SPEC: the user's decision (20 Dec) - the printed pages are fetched once, in packs, with the
+     * size and the progress in front of the reader. Stopping keeps what has already landed; the
+     * next start resumes each pack from the part file it left.
+     */
+    internal fun showMushafDownload() {
+        val dialog = android.app.Dialog(this)
+        val root = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(dp(18f), dp(16f), dp(18f), dp(14f))
+            background = rounded(palette.card, palette.stroke, 18)
+        }
+        root.addView(TextView(this).apply {
+            text = getString(R.string.mushaf_download_title)
+            textSize = 16f
+            setTextColor(palette.text)
+            typeface = Fonts.bold(this@QuranReaderActivity)
+        })
+        root.addView(TextView(this).apply {
+            text = getString(R.string.mushaf_download_body)
+            textSize = 13f
+            setTextColor(palette.muted)
+            Fonts.body(this, this@QuranReaderActivity)
+            setPadding(0, dp(8f), 0, dp(12f))
+        })
+        val bar = android.widget.ProgressBar(this, null, android.R.attr.progressBarStyleHorizontal).apply {
+            max = 100
+        }
+        root.addView(bar, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(8f)))
+        val state = TextView(this).apply {
+            textSize = 12f
+            setTextColor(palette.muted)
+            Fonts.body(this, this@QuranReaderActivity)
+            setPadding(0, dp(8f), 0, dp(12f))
+        }
+        root.addView(state)
+        val action = TextView(this).apply {
+            text = getString(R.string.mushaf_download_start)
+            textSize = 14f
+            setTextColor(palette.bg)
+            gravity = Gravity.CENTER
+            setPadding(0, dp(12f), 0, dp(12f))
+            background = rounded(palette.gold, palette.gold, 12)
+        }
+        root.addView(action)
+        val close = TextView(this).apply {
+            text = getString(R.string.close)
+            textSize = 13f
+            setTextColor(palette.muted)
+            gravity = Gravity.CENTER
+            setPadding(0, dp(12f), 0, dp(4f))
+            setOnClickListener { dialog.dismiss() }
+        }
+        root.addView(close)
+
+        fun paint() {
+            val pages = com.gprayer.app.core.MushafPages.count(this)
+            bar.progress = com.gprayer.app.core.MushafPages.progress(this)
+            state.text = getString(
+                R.string.downloads_progress,
+                pages.toString(),
+                com.gprayer.app.core.MushafPages.PAGE_COUNT.toString()
+            )
+        }
+
+        var running = false
+        action.setOnClickListener {
+            if (running) {
+                mushafStopped = true
+                return@setOnClickListener
+            }
+            mushafStopped = false
+            running = true
+            action.text = getString(R.string.downloads_stop)
+            Thread({
+                val packs = com.gprayer.app.core.MushafPages.missing(this)
+                var failed = false
+                for (pack in packs) {
+                    if (mushafStopped) break
+                    val ok = com.gprayer.app.core.MushafPages.download(this, pack) {
+                        runOnUiThread { if (dialog.isShowing) paint() }
+                    }
+                    if (!ok) {
+                        failed = !mushafStopped
+                        break
+                    }
+                    runOnUiThread { if (dialog.isShowing) paint() }
+                }
+                runOnUiThread {
+                    running = false
+                    if (dialog.isShowing) {
+                        action.text = if (failed) getString(R.string.radio_retry) else getString(R.string.mushaf_download_start)
+                        paint()
+                    }
+                    reloadPage()
+                }
+            }, "mushaf-packs").start()
+        }
+
+        dialog.setContentView(root)
+        dialog.window?.setBackgroundDrawable(
+            android.graphics.drawable.ColorDrawable(android.graphics.Color.TRANSPARENT)
+        )
+        val metrics = resources.displayMetrics
+        dialog.window?.setLayout((metrics.widthPixels * 0.92f).toInt(), ViewGroup.LayoutParams.WRAP_CONTENT)
+        dialog.setOnDismissListener { mushafStopped = true }
+        paint()
+        dialog.show()
+    }
+
     /** A rounded fill for the picker's own card and its segments. */
     private fun rounded(fill: Int, stroke: Int, radiusDp: Int): android.graphics.drawable.GradientDrawable =
         android.graphics.drawable.GradientDrawable().apply {
@@ -1679,7 +1919,9 @@ class QuranReaderActivity : BaseActivity() {
         override fun onBindViewHolder(holder: PageHolder, position: Int) {
             val frame = holder.frame
             frame.removeAllViews()
-            frame.addView(writtenPage(position + 1))
+            // SPEC: the strip carries the same page the pager does - the printed image when it is
+            // on the phone, the written page when it is not.
+            frame.addView(pageView(position + 1))
             frame.tag = "cont_${position + 1}"
         }
     }
