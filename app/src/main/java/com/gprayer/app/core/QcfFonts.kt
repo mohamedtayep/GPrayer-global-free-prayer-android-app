@@ -213,6 +213,9 @@ object QcfFonts {
         val entry = pack.pages.firstOrNull { it.page == page } ?: return null
         if (entry.file.isBlank()) return null
         val target = pageFile(context, page)
+        // The page directory is made here, not assumed: a phone that cleared its cache has no
+        // qcf folder, and the unpack used to fail silently and leave the page on the Unicode layer.
+        target.parentFile?.mkdirs()
         if (target.isFile && target.length() > 0L) return target
         return try {
             ZipFile(zip(context, pack)).use { archive ->
