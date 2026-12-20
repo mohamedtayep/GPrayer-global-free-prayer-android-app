@@ -41,7 +41,8 @@ android {
         // SPEC: the app ships eight interfaces; a resource filter that keeps two was the reason
         // six of them never reached the APK.
         // SPEC: every interface LocaleHelper.SUPPORTED names is built into the APK.
-        resConfigs "ar", "en", "fr", "es", "tr", "ru", "in", "ur"
+        resConfigs "ar", "en", "fr", "es", "tr", "ru", "in", "ur",
+            "de", "it", "pt", "nl", "pl", "zh", "ja", "ko", "fa", "bn", "ms", "hi", "sw", "ha"
         vectorDrawables.useSupportLibrary = true
     }
 

@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+    <!-- Listening tab: the passage, what has been heard, and where the listener stopped. -->
+    <string name="listen_mode_single">এক আয়াত</string>
+    <string name="listen_mode_to_end">সূরার শেষ পর্যন্ত</string>
+    <string name="listen_mode_range">উত্তরণ</string>
+    <string name="listen_resume_from">%1$s থেকে চালিয়ে যান, আয়াত %2$s</string>
+    <string name="listen_progress">%2$s আয়াতের মধ্যে %1$sটি শুনা হয়েছে</string>
+    <string name="listen_no_timings">এই সূরাতে এই তিলাওয়াতকারীর জন্য আয়াতের সময় পাওয়া যায় না, তাই রেকর্ডিংটি আয়াত হাইলাইট করে আয়াত ছাড়াই পুরো প্লে হয়।</string>
+</resources>

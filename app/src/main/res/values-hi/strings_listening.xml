@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+    <!-- Listening tab: the passage, what has been heard, and where the listener stopped. -->
+    <string name="listen_mode_single">एक अयाह</string>
+    <string name="listen_mode_to_end">सूरा के अंत तक</string>
+    <string name="listen_mode_range">मार्ग</string>
+    <string name="listen_resume_from">%1$s से आगे बढ़ें, अयाह %2$s</string>
+    <string name="listen_progress">%2$s में से %1$s आयतें सुनी गईं</string>
+    <string name="listen_no_timings">इस सूरह में इस वाचक के लिए अयाह समय उपलब्ध नहीं है, इसलिए रिकॉर्डिंग अयाह को हाइलाइट किए बिना पूरी तरह से चलती है।</string>
+</resources>

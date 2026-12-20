@@ -66,12 +66,19 @@ class MushafImageView(context: Context) : View(context) {
     override fun onDraw(canvas: Canvas) {
         super.onDraw(canvas)
         val bitmap = page ?: return
+        // SPEC: the page is fitted inside the padding, not behind it - the recitation bar
+        // floats over the bottom of the screen and must never sit on the last line of a page.
+        val boxLeft = paddingLeft.toFloat()
+        val boxTop = paddingTop.toFloat()
+        val boxRight = (width - paddingRight).toFloat()
+        val boxBottom = (height - paddingBottom).toFloat()
+        if (boxRight <= boxLeft || boxBottom <= boxTop) return
         source.set(0, 0, bitmap.width, bitmap.height)
-        val scale = minOf(width.toFloat() / bitmap.width, height.toFloat() / bitmap.height)
+        val scale = minOf((boxRight - boxLeft) / bitmap.width, (boxBottom - boxTop) / bitmap.height)
         val drawnWidth = bitmap.width * scale
         val drawnHeight = bitmap.height * scale
-        val left = (width - drawnWidth) / 2f
-        val top = (height - drawnHeight) / 2f
+        val left = boxLeft + (boxRight - boxLeft - drawnWidth) / 2f
+        val top = boxTop + (boxBottom - boxTop - drawnHeight) / 2f
         target.set(left, top, left + drawnWidth, top + drawnHeight)
         canvas.drawBitmap(bitmap, source, target, paint)
     }

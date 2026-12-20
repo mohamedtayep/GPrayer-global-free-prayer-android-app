@@ -406,6 +406,9 @@ class QuranReaderActivity : BaseActivity() {
             ViewGroup.LayoutParams.MATCH_PARENT
         )
         view.tag = "page_$page"
+        // The recitation bar and the bottom tabs float over the page: the printed page is
+        // fitted above them so no line of the mushaf is ever covered.
+        view.setPadding(dp(4f), dp(34f), dp(4f), dp(132f))
         view.show(file)
         view.onTap = { setChrome(!chromeVisible) }
         view.onDoubleTap = { markCurrentPage() }

@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+    <!-- Listening tab: the passage, what has been heard, and where the listener stopped. -->
+    <string name="listen_mode_single">یک آیه</string>
+    <string name="listen_mode_to_end">تا آخر سوره</string>
+    <string name="listen_mode_range">پاساژ</string>
+    <string name="listen_resume_from">از %1$s ادامه دهید، بله %2$s</string>
+    <string name="listen_progress">%1$s از %2$s آیات شنیده شد</string>
+    <string name="listen_no_timings">زمان بندی آیه برای این قاری در این سوره در دسترس نیست، بنابراین ضبط به طور کامل بدون آیات با برجسته کردن آیه پخش می شود.</string>
+</resources>

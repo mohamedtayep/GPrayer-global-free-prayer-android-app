@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+    <!-- Listening tab: the passage, what has been heard, and where the listener stopped. -->
+    <string name="listen_mode_single">Ayah moja</string>
+    <string name="listen_mode_to_end">Hadi mwisho wa surah</string>
+    <string name="listen_mode_range">Kifungu</string>
+    <string name="listen_resume_from">Endelea kutoka %1$s, ayah %2$s</string>
+    <string name="listen_progress">Ayah %1$s kati ya %2$s zimesikika</string>
+    <string name="listen_no_timings">Muda wa Ayah haupatikani kwa msomaji huyu katika surah hii, kwa hivyo rekodi inachezwa nzima bila ayah kwa kuangazia aya.</string>
+</resources>

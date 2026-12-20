@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+    <!-- Listening tab: the passage, what has been heard, and where the listener stopped. -->
+    <string name="listen_mode_single">Satu ayah</string>
+    <string name="listen_mode_to_end">Hingga akhir surah</string>
+    <string name="listen_mode_range">Laluan</string>
+    <string name="listen_resume_from">Teruskan dari %1$s, ayah %2$s</string>
+    <string name="listen_progress">%1$s daripada %2$s ayah terdengar</string>
+    <string name="listen_no_timings">Pemasaan ayah tidak tersedia untuk qari ini dalam surah ini, jadi rakaman akan dimainkan secara keseluruhan tanpa tanda ayah oleh ayah.</string>
+</resources>

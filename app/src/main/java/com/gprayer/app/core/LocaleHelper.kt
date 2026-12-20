@@ -13,7 +13,10 @@ object LocaleHelper {
      * read this one list, so a language can never be built in and missing from the picker, or
      * offered with no resources behind it.
      */
-    val SUPPORTED = listOf("ar", "en", "fr", "es", "tr", "ru", "in", "ur")
+    val SUPPORTED = listOf(
+        "ar", "en", "fr", "es", "tr", "ru", "in", "ur",
+        "de", "it", "pt", "nl", "pl", "zh", "ja", "ko", "fa", "bn", "ms", "hi", "sw", "ha"
+    )
 
     /** Each language named in its own script, so a reader finds theirs whatever the screen says. */
     val DISPLAY: List<Pair<String, String>> = listOf(
@@ -24,7 +27,21 @@ object LocaleHelper {
         "tr" to "Türkçe",
         "ru" to "Русский",
         "in" to "Bahasa Indonesia",
-        "ur" to "اردو"
+        "ur" to "اردو",
+        "de" to "Deutsch",
+        "it" to "Italiano",
+        "pt" to "Português",
+        "nl" to "Nederlands",
+        "pl" to "Polski",
+        "zh" to "中文",
+        "ja" to "日本語",
+        "ko" to "한국어",
+        "fa" to "فارسی",
+        "bn" to "বাংলা",
+        "ms" to "Bahasa Melayu",
+        "hi" to "हिन्दी",
+        "sw" to "Kiswahili",
+        "ha" to "Hausa"
     )
 
     fun tag(): String {

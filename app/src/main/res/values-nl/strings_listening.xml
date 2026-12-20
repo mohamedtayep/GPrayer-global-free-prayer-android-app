@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+    <!-- Listening tab: the passage, what has been heard, and where the listener stopped. -->
+    <string name="listen_mode_single">Eén aya</string>
+    <string name="listen_mode_to_end">Tot het einde van de soera</string>
+    <string name="listen_mode_range">Doorgang</string>
+    <string name="listen_resume_from">Ga door vanaf %1$s, aja %2$s</string>
+    <string name="listen_progress">%1$s van %2$s ayahs gehoord</string>
+    <string name="listen_no_timings">Ayah-timings zijn niet beschikbaar voor deze voordrager in deze soera, dus de opname wordt geheel afgespeeld zonder ayah door ayah-markering.</string>
+</resources>

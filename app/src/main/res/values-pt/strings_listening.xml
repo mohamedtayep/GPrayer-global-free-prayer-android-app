@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+    <!-- Listening tab: the passage, what has been heard, and where the listener stopped. -->
+    <string name="listen_mode_single">Um versículo</string>
+    <string name="listen_mode_to_end">Até o final da surata</string>
+    <string name="listen_mode_range">Passagem</string>
+    <string name="listen_resume_from">Continue a partir de %1$s, ayah %2$s</string>
+    <string name="listen_progress">%1$s de %2$s versículos ouvidos</string>
+    <string name="listen_no_timings">Os tempos dos versículos não estão disponíveis para este recitador nesta surata, então a gravação é reproduzida inteira sem o destaque do versículo.</string>
+</resources>
