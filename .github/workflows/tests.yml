@@ -211,6 +211,26 @@ jobs:
             sed -n 's/.*<failure message="\([^"]\{0,700\}\).*/FAIL: \1/p' app/build/test-results/testDebugUnitTest/*QaScreensTest*.xml 2>/dev/null | head -60
           } >> "$GITHUB_STEP_SUMMARY"
 
+      - name: Render the real qcf pages with PageStyleShotsTest
+        continue-on-error: true
+        run: |
+          set -e
+          mkdir -p /tmp/pageshots
+          for n in 01 02 10; do
+            curl -fL --retry 3 -o "/tmp/qcf-$n.zip" \
+              "https://github.com/${GITHUB_REPOSITORY}/releases/download/mushaf-packs/qcf-$n.zip" || echo "no qcf-$n.zip"
+          done
+          ./gradlew --no-daemon testDebugUnitTest --tests 'com.gprayer.app.PageStyleShotsTest' $AAPT2_OVERRIDE || true
+          mkdir -p app/build/screens/pageshots
+          if [ -d /tmp/pageshots ]; then cp -r /tmp/pageshots/. app/build/screens/pageshots/ ; fi
+          echo "page shots: $(find app/build/screens/pageshots -name '*.png' | wc -l)"
+          {
+            echo "### Page shots"
+            find app/build/screens/pageshots -name '*.png' | sort
+            cat /tmp/pageshots/manifest.txt 2>/dev/null || true
+            sed -n 's/.*<failure message="\([^"]\{0,700\}\).*/FAIL: \1/p' app/build/test-results/testDebugUnitTest/*PageStyleShots*.xml 2>/dev/null | head -20
+          } >> "$GITHUB_STEP_SUMMARY"
+
       - name: Keep the PNGs even when the job failed
         if: always()
         uses: actions/upload-artifact@v4

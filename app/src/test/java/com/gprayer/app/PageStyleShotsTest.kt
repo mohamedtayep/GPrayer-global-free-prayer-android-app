@@ -47,6 +47,12 @@ class PageStyleShotsTest {
     @Test
     fun page562Tajweed() = shot("page-562-tajweed", night = false, page = 562, tajweed = true)
 
+    @Test
+    fun page1Day() = shot("page-001-classic", night = false, page = 1)
+
+    @Test
+    fun page100Day() = shot("page-100-classic", night = false, page = 100)
+
     /** The reader with the page's font pack missing: the Unicode page and the download bar. */
     @Test
     fun page100NoPack() = shot("page-100-no-pack", night = false, page = 100)
@@ -57,10 +63,14 @@ class PageStyleShotsTest {
         // shortcut: what this render proves is the path the app really runs.
         System.clearProperty("qcf.font.dir")
         val packDir = java.io.File(context().filesDir, "qcf").apply { mkdirs() }
-        val pack = java.io.File("/tmp/qcf-10.zip")
-        if (pack.isFile && !java.io.File(packDir, "qcf-10.zip").isFile) {
-            pack.copyTo(java.io.File(packDir, "qcf-10.zip"), overwrite = true)
-        }
+        // Every pack handed to the run is put where the app looks for it, so a shot of any page
+        // can be drawn from its own pack instead of the one the test happened to name.
+        java.io.File("/tmp").listFiles { f -> f.name.matches(Regex("qcf-\\d+\\.zip")) }
+            ?.sortedBy { it.name }
+            ?.forEach { pack ->
+                val target = java.io.File(packDir, pack.name)
+                if (!target.isFile) pack.copyTo(target, overwrite = true)
+            }
         Prefs.init(context())
         Prefs.language = "ar"
         Prefs.tajweed = tajweed
