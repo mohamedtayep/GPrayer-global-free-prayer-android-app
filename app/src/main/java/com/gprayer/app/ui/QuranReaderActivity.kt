@@ -482,109 +482,82 @@ class QuranReaderActivity : BaseActivity() {
         ) {
             qcfPage(page)
         } else {
-            // SPEC: the user's decision (20 Dec) - a page whose font pack is missing shows one
-            // clean state in the middle of the screen and starts fetching the pack by itself.
-            // No broken page behind it, nothing for the reader to press to begin.
-            fontPackState(page)
+            // SPEC: the reader always shows a mushaf. The page whose own font is missing is drawn
+            // in the Unicode layer, and a thin bar over it says what is being fetched and how far
+            // it has gone. The download runs by itself; the page becomes the printed page the
+            // moment the pack lands.
+            writtenPage(page).also { fontPackBar(page) }
         }
 
     /**
-     * SPEC (the user's decision, 20 Dec): the page's own font is not on the phone yet. One clean
-     * state in the middle of the page - what it is, how big, and the download running by itself -
-     * and the moment the pack lands the page becomes the printed page. Nothing is pressed to
-     * begin, and a failure offers itself again instead of sitting silent.
+     * SPEC (the user's decision, 20 Dec): a thin bar over the Unicode page while the page's own
+     * font downloads. It starts by itself, shows the percentage, and offers itself again if the
+     * download fails. The page underneath is never empty and never waits for a tap.
      */
-    private fun fontPackState(pageNumber: Int): View {
-        val pack = com.gprayer.app.core.QcfFonts.packOf(this, pageNumber)
-        val sizeMb = if (pack != null && pack.bytes > 0L) {
-            String.format(java.util.Locale.US, "%.0f", pack.bytes / 1048576.0)
-        } else {
-            "13"
+    private fun fontPackBar(pageNumber: Int) {
+        val pack = com.gprayer.app.core.QcfFonts.packOf(this, pageNumber) ?: return
+        if (pack.bytes <= 0L) return
+        val sizeMb = String.format(java.util.Locale.US, "%.0f", pack.bytes / 1048576.0)
+        val bar = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+            setPadding(dp(12f), dp(7f), dp(12f), dp(7f))
+            background = android.graphics.drawable.GradientDrawable().apply {
+                cornerRadius = dp(12f).toFloat()
+                setColor(palette.card)
+                setStroke(dp(1f), palette.stroke)
+            }
+            tag = "font_pack_bar"
         }
-        val root = FrameLayout(this).apply {
-            layoutParams = FrameLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT,
-                ViewGroup.LayoutParams.MATCH_PARENT
-            )
-            setBackgroundColor(palette.bg)
-            tag = "font_pack_state"
+        val label = TextView(this).apply {
+            text = getString(R.string.qcf_pack_missing, sizeMb)
+            textSize = 12f
+            setTextColor(palette.text)
+            com.gprayer.app.core.Fonts.body(this, this@QuranReaderActivity)
         }
-        val column = LinearLayout(this).apply {
-            orientation = LinearLayout.VERTICAL
-            gravity = Gravity.CENTER
-            setPadding(dp(32f), dp(32f), dp(32f), dp(32f))
-        }
-        column.addView(TextView(this).apply {
-            text = getString(R.string.qcf_state_title)
-            textSize = 19f
+        bar.addView(label, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
+        val percent = TextView(this).apply {
+            text = getString(R.string.qcf_pack_downloading, 0)
+            textSize = 12f
             setTextColor(palette.gold)
             typeface = com.gprayer.app.core.Fonts.bold(this@QuranReaderActivity)
-            gravity = Gravity.CENTER
-        })
-        column.addView(TextView(this).apply {
-            text = getString(R.string.qcf_pack_missing, sizeMb)
-            textSize = 14f
-            setTextColor(palette.muted)
-            gravity = Gravity.CENTER
-            setPadding(0, dp(10f), 0, dp(18f))
-            com.gprayer.app.core.Fonts.body(this, this@QuranReaderActivity)
-        })
-        val progress = ProgressBar(this, null, android.R.attr.progressBarStyleHorizontal).apply {
-            max = 100
-            progress = 0
+            setPadding(dp(8f), 0, 0, 0)
         }
-        column.addView(progress, LinearLayout.LayoutParams(dp(180f), dp(6f)).apply {
-            gravity = Gravity.CENTER_HORIZONTAL
-        })
-        val status = TextView(this).apply {
-            text = getString(R.string.qcf_pack_downloading, 0)
-            textSize = 13f
-            setTextColor(palette.text)
-            gravity = Gravity.CENTER
-            setPadding(0, dp(12f), 0, dp(6f))
-        }
-        column.addView(status)
+        bar.addView(percent)
         val retry = TextView(this).apply {
             text = getString(R.string.qcf_state_retry)
-            textSize = 14f
+            textSize = 12f
             setTextColor(palette.gold)
             typeface = com.gprayer.app.core.Fonts.bold(this@QuranReaderActivity)
-            setPadding(dp(14f), dp(10f), dp(14f), dp(10f))
+            setPadding(dp(8f), 0, 0, 0)
             visibility = View.GONE
             isClickable = true
         }
-        column.addView(retry)
-        root.addView(column, FrameLayout.LayoutParams(
+        bar.addView(retry)
+        val host = findViewById<ViewGroup>(R.id.readerRoot) ?: return
+        host.addView(bar, FrameLayout.LayoutParams(
+            ViewGroup.LayoutParams.MATCH_PARENT,
             ViewGroup.LayoutParams.WRAP_CONTENT,
-            ViewGroup.LayoutParams.WRAP_CONTENT,
-            Gravity.CENTER
-        ))
+            Gravity.TOP
+        ).apply { topMargin = dp(58f); leftMargin = dp(10f); rightMargin = dp(10f) })
 
         fun begin() {
-            if (pack == null) return
             retry.visibility = View.GONE
-            status.visibility = View.VISIBLE
-            progress.visibility = View.VISIBLE
+            percent.visibility = View.VISIBLE
             Thread {
-                val ok = com.gprayer.app.core.QcfFonts.download(this, pack) { percent ->
-                    runOnUiThread {
-                        progress.progress = percent
-                        status.text = getString(R.string.qcf_pack_downloading, percent)
-                    }
+                val ok = com.gprayer.app.core.QcfFonts.download(this, pack) { p ->
+                    runOnUiThread { percent.text = getString(R.string.qcf_pack_downloading, p) }
                 }
                 runOnUiThread {
                     if (ok) reloadPage() else {
-                        status.visibility = View.GONE
-                        progress.visibility = View.GONE
+                        percent.visibility = View.GONE
                         retry.visibility = View.VISIBLE
                     }
                 }
             }.start()
         }
         retry.setOnClickListener { begin() }
-        // SPEC: it starts by itself. The reader opened a page; the page fetches what it needs.
-        root.post { begin() }
-        return root
+        bar.post { begin() }
     }
 
     /** The printed page in its own font, with the Unicode layer under it. */
