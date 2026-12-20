@@ -1137,4 +1137,6 @@
     <string name="qcf_pack_missing">Font mushaf belum diunduh — %1$s MB</string>
     <string name="qcf_pack_download">Unduh (%1$s MB)</string>
     <string name="qcf_pack_downloading">%1$d%%</string>
+    <string name="qcf_state_title">Font mushaf</string>
+    <string name="qcf_state_retry">Coba lagi</string>
 </resources>

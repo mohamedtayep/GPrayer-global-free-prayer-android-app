@@ -1137,4 +1137,6 @@
     <string name="qcf_pack_missing">Шрифты мусхафа не загружены — %1$s МБ</string>
     <string name="qcf_pack_download">Скачать (%1$s МБ)</string>
     <string name="qcf_pack_downloading">%1$d%%</string>
+    <string name="qcf_state_title">Шрифты мусхафа</string>
+    <string name="qcf_state_retry">Повторить</string>
 </resources>

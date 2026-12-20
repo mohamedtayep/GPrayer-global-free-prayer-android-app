@@ -1058,4 +1058,6 @@
     <string name="qcf_pack_missing">خطوط المصحف مش منزّلة — %1$s م.ب</string>
     <string name="qcf_pack_download">تنزيل (%1$s م.ب)</string>
     <string name="qcf_pack_downloading">%1$d%%</string>
+    <string name="qcf_state_title">خطوط المصحف</string>
+    <string name="qcf_state_retry">إعادة المحاولة</string>
 </resources>

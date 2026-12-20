@@ -1137,4 +1137,6 @@
     <string name="qcf_pack_missing">Mushaf yazı tipleri indirilmedi — %1$s MB</string>
     <string name="qcf_pack_download">İndir (%1$s MB)</string>
     <string name="qcf_pack_downloading">%1$d%%</string>
+    <string name="qcf_state_title">Mushaf yazı tipleri</string>
+    <string name="qcf_state_retry">Tekrar dene</string>
 </resources>

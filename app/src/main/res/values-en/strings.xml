@@ -1031,4 +1031,6 @@
     <string name="qcf_pack_missing">The mushaf fonts are not downloaded — %1$s MB</string>
     <string name="qcf_pack_download">Download (%1$s MB)</string>
     <string name="qcf_pack_downloading">%1$d%%</string>
+    <string name="qcf_state_title">Mushaf fonts</string>
+    <string name="qcf_state_retry">Try again</string>
 </resources>

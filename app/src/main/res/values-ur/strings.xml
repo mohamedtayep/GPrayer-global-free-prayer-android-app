@@ -1137,4 +1137,6 @@
     <string name="qcf_pack_missing">مصحف کے فونٹ ڈاؤن لوڈ نہیں ہیں — %1$s ایم بی</string>
     <string name="qcf_pack_download">ڈاؤن لوڈ (%1$s ایم بی)</string>
     <string name="qcf_pack_downloading">%1$d%%</string>
+    <string name="qcf_state_title">مصحف کے فونٹ</string>
+    <string name="qcf_state_retry">دوبارہ کوشش</string>
 </resources>
