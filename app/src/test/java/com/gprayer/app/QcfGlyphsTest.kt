@@ -23,9 +23,9 @@ class QcfGlyphsTest {
 
     @Test
     fun aPageWithNoGlyphTableSaysSoInsteadOfGuessing() {
-        assertFalse(QcfGlyphs.has(context, 1))
-        assertNull(QcfGlyphs.words(context, 1))
-        assertEquals(0, QcfGlyphs.count(context, 1))
+        assertFalse(QcfGlyphs.has(context, 999))
+        assertNull(QcfGlyphs.words(context, 999))
+        assertEquals(0, QcfGlyphs.count(context, 999))
     }
 
     @Test

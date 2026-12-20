@@ -57,6 +57,11 @@ class QcfPageView @JvmOverloads constructor(
     private var textTop = 0f
     private var textRight = 0f
     private var textLeft = 0f
+    private val footRect = RectF()
+    private var header = Paint(Paint.ANTI_ALIAS_FLAG)
+    private var surahLabel = ""
+    private var juzLabel = ""
+    private var pageLabel = ""
 
     private var selecting = false
     private var anchorWord = -1
@@ -99,6 +104,15 @@ class QcfPageView @JvmOverloads constructor(
             wordAyah.add(word.ayah)
         }
         lines = QcfGlyphs.lines(context, page)
+        surahLabel = context.getString(
+            com.gprayer.app.R.string.surah_band,
+            com.gprayer.app.core.QuranMeta.name(com.gprayer.app.core.QuranPages.surahOfPage(context, page))
+        )
+        juzLabel = context.getString(
+            com.gprayer.app.R.string.juz_label,
+            com.gprayer.app.core.Digits.of(com.gprayer.app.core.QuranPages.juzOfPage(context, page))
+        )
+        pageLabel = com.gprayer.app.core.Digits.of(page)
         ink.typeface = face
         ink.color = palette.text
         wash.color = (palette.gold and 0x00FFFFFF) or 0x33000000
@@ -116,13 +130,17 @@ class QcfPageView @JvmOverloads constructor(
 
     /** The printed page's own proportions: side margin, head, foot and its fifteen lines. */
     private fun place() {
-        val inset = 6f * resources.displayMetrics.density
+        val density = resources.displayMetrics.density
+        val inset = 6f * density
         sheet.set(inset, inset, width - inset, height - inset)
-        val side = width * 0.1035f
+        // SPEC (spec-page-styles): the printed band is 55dp, the text stands 4dp inside it, and
+        // the page's own header strip takes the next 30dp.
+        val band = MushafFrame.BAND_DP * density
+        val side = band + 4f * density
         textLeft = sheet.left + side
         textRight = sheet.right - side
-        textTop = sheet.top + height * 0.10f
-        val bottom = sheet.bottom - height * 0.06f
+        textTop = sheet.top + band + 4f * density + 30f * density
+        val bottom = sheet.bottom - band - 11f * density
         lineHeight = (bottom - textTop) / lines.coerceAtLeast(1)
         ink.textSize = lineHeight / 2.86f
         boxes.clear()
@@ -164,6 +182,8 @@ class QcfPageView @JvmOverloads constructor(
         if (!ready) return
         if (boxes.isEmpty() || boxes[0].width() == 0f) layoutWords()
         canvas.drawRect(sheet, frame)
+        // SPEC: the print's own frame, the same three pieces as the written page.
+        MushafFrame.draw(canvas, context, sheet, palette.night, palette.bg, resources.displayMetrics.density)
         if (selecting) {
             val from = minOf(anchorWord, lastWord).coerceAtLeast(0)
             val to = maxOf(anchorWord, lastWord).coerceAtMost(boxes.size - 1)
@@ -176,6 +196,46 @@ class QcfPageView @JvmOverloads constructor(
             if (box.width() == 0f) continue
             canvas.drawText(glyphs[i], box.left, box.bottom - lineHeight * 0.22f, ink)
         }
+        drawHeader(canvas)
+        drawFoot(canvas)
+    }
+
+    /** SPEC: the surah's name at the head's right and the juz's at its left, both in the red. */
+    private fun drawHeader(canvas: Canvas) {
+        val density = resources.displayMetrics.density
+        val red = if (palette.night) MushafFrame.NIGHT_TINT else 0xFFB03A2A.toInt()
+        header.color = red
+        header.typeface = com.gprayer.app.core.Fonts.bold(context)
+        header.textSize = 13f * density
+        val baseline = sheet.top + MushafFrame.BAND_DP * density + 4f * density + 20f * density
+        header.textAlign = Paint.Align.RIGHT
+        canvas.drawText(surahLabel, textRight, baseline, header)
+        header.textSize = 12f * density
+        header.textAlign = Paint.Align.LEFT
+        canvas.drawText(juzLabel, textLeft, baseline, header)
+    }
+
+    /** SPEC: the page's number in its 38 x 17dp medallion on the frame's foot edge. */
+    private fun drawFoot(canvas: Canvas) {
+        val density = resources.displayMetrics.density
+        val red = if (palette.night) MushafFrame.NIGHT_TINT else 0xFFB03A2A.toInt()
+        val cx = sheet.centerX()
+        val cy = sheet.bottom - 8.5f * density
+        val half = 19f * density
+        val h = 8.5f * density
+        footRect.set(cx - half, cy - h, cx + half, cy + h)
+        header.color = palette.bg
+        header.style = Paint.Style.FILL
+        canvas.drawRoundRect(footRect, h, h, header)
+        header.color = red
+        header.style = Paint.Style.STROKE
+        header.strokeWidth = 0.7f * density
+        canvas.drawRoundRect(footRect, h, h, header)
+        header.style = Paint.Style.FILL
+        header.textAlign = Paint.Align.CENTER
+        header.textSize = 11f * density
+        val fm = header.fontMetrics
+        canvas.drawText(pageLabel, cx, cy - (fm.ascent + fm.descent) / 2f, header)
     }
 
     /** The word under a point, or -1 when the point is between the lines. */

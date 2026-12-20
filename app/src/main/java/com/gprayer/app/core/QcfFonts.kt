@@ -32,8 +32,11 @@ data class QcfPack(
 
 object QcfFonts {
 
-    private const val MANIFEST = "content/qcf_fonts.json"
+    private const val MANIFEST = "qcf_fonts.json"
     private const val CACHE_KEEP = 8
+
+    /** Where a render reads its page fonts from, when it has no network. Never set in a release. */
+    private const val LOCAL_DIR_PROPERTY = "qcf.font.dir"
 
     private var cache: List<QcfPack>? = null
     private val fonts = LruCache<String, Typeface>(6)
@@ -247,6 +250,19 @@ object QcfFonts {
      */
     fun font(context: Context, page: Int): Typeface? {
         fonts.get(page.toString())?.let { return it }
+        // A local directory of page fonts, for a render or a test that has no network: nothing is
+        // bundled in the APK, and the release build never sets this.
+        localFont(page)?.let { file ->
+            val typeface = try {
+                Typeface.createFromFile(file)
+            } catch (e: Exception) {
+                null
+            }
+            if (typeface != null) {
+                fonts.put(page.toString(), typeface)
+                return typeface
+            }
+        }
         val pack = packOf(context, page) ?: return null
         val file = pageFile(context, page).takeIf { it.isFile && it.length() > 0L }
             ?: extract(context, pack, page)
@@ -261,7 +277,14 @@ object QcfFonts {
     }
 
     fun isReady(context: Context, page: Int): Boolean =
-        packOf(context, page)?.let { isDownloaded(context, it) } == true
+        localFont(page) != null || packOf(context, page)?.let { isDownloaded(context, it) } == true
+
+    /** The page's font in the local directory a render or a test points us at, when there is one. */
+    private fun localFont(page: Int): File? {
+        val dir = System.getProperty(LOCAL_DIR_PROPERTY)?.takeIf { it.isNotBlank() } ?: return null
+        val file = File(dir, "p" + page.toString().padStart(3, '0') + ".ttf")
+        return file.takeIf { it.isFile && it.length() > 0L }
+    }
 
     /**
      * Unpacks the pages around the one on screen - five of them - so a page turn never waits for

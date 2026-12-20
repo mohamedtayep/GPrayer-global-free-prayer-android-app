@@ -38,12 +38,20 @@ class PageStyleShotsTest {
     @Test
     fun page294Night() = shot("page-294-night", night = true)
 
-    private fun shot(name: String, night: Boolean) {
+    @Test
+    fun page562Day() = shot("page-562-classic", night = false, page = 562)
+
+    @Test
+    fun page562Night() = shot("page-562-night", night = true, page = 562)
+
+    private fun shot(name: String, night: Boolean, page: Int = 294) {
+        // SPEC: a render has no network, so the page's own font is read from a local directory.
+        System.setProperty("qcf.font.dir", "/tmp/qcf-fonts")
         Prefs.init(context())
         Prefs.language = "ar"
         Prefs.nightTheme = night
         val intent = Intent(context(), QuranReaderActivity::class.java)
-            .putExtra(QuranReaderActivity.EXTRA_PAGE, 294)
+            .putExtra(QuranReaderActivity.EXTRA_PAGE, page)
         val root: View = Robolectric.buildActivity(QuranReaderActivity::class.java, intent).setup().get().window.decorView
         shadowOf(Looper.getMainLooper()).idle()
         root.measure(
