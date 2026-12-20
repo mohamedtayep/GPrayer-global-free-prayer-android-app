@@ -415,7 +415,9 @@ class QuranReaderActivity : BaseActivity() {
         // fitted above them so no line of the mushaf is ever covered.
         // The top inset clears the reader's own chrome, so the page's header band is not
         // hidden behind the title and the tools.
-        view.setPadding(dp(4f), dp(56f), dp(4f), dp(132f))
+        // SPEC: the page starts below the reader's tool row, so the page's own header band
+        // (juz on the right, surah on the left) never sits under the icons.
+        view.setPadding(dp(4f), dp(110f), dp(4f), dp(132f))
         view.pageNumber = page
         view.medallionColor = palette.gold
         view.night = palette.night
