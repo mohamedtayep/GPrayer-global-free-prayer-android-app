@@ -2,7 +2,9 @@ package com.gprayer.app
 
 import android.content.Context
 import androidx.test.core.app.ApplicationProvider
+import com.gprayer.app.core.ContentPacks
 import com.gprayer.app.core.QcfFonts
+import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
@@ -16,14 +18,29 @@ import java.io.File
 import java.util.zip.ZipEntry
 import java.util.zip.ZipOutputStream
 
-/** SPEC: the user's decision (20 Dec) - ten packs, one page font each, 604 pages. */
+/**
+ * SPEC: the user's decision (20 Dec) - ten packs, one page font each, 604 pages.
+ *
+ * The manifest ships with the real size and hash of every pack, so a test that builds a pack of
+ * its own has to say so: it copies the pack and blanks the hash it did not produce. Everything
+ * else - the size check, the hash check, the unpack, the Typeface - runs exactly as it does on the
+ * phone.
+ */
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [33], qualifiers = "ar-rEG-w411dp-h891dp-xxhdpi")
 class QcfFontsTest {
 
     private val context: Context get() = ApplicationProvider.getApplicationContext()
 
-    private fun packZip(entries: Int): File {
+    @After
+    fun cleanUp() {
+        File(context.cacheDir, "qcf").deleteRecursively()
+        File(context.filesDir, "qcf").deleteRecursively()
+        QcfFonts.forget()
+    }
+
+    /** A pack of this test's own: the given entries, written at the pack's own path. */
+    private fun packZip(entries: Int): Pair<com.gprayer.app.core.QcfPack, File> {
         val pack = QcfFonts.packs(context).first()
         val zip = QcfFonts.zip(context, pack)
         zip.parentFile?.mkdirs()
@@ -34,7 +51,8 @@ class QcfFontsTest {
                 out.closeEntry()
             }
         }
-        return zip
+        // The hash in the manifest belongs to the real pack, not to this one.
+        return pack.copy(bytes = zip.length(), sha256 = "") to zip
     }
 
     @Test
@@ -48,12 +66,21 @@ class QcfFontsTest {
     }
 
     @Test
+    fun everyPackInTheManifestCarriesItsOwnSizeAndHashAndUrl() {
+        val packs = QcfFonts.packs(context)
+        assertTrue("a pack has no size", packs.all { it.bytes > 0L })
+        assertTrue("a pack has no hash", packs.all { it.sha256.length == 64 })
+        assertTrue("a pack has no url", packs.all { it.url.startsWith("https://") })
+    }
+
+    @Test
     fun aPageKnowsItsPackAndItsFile() {
         assertEquals("qcf-07", QcfFonts.packOf(context, 378)?.id)
         assertEquals("p378.ttf", QcfFonts.page(context, 378)?.file)
         assertEquals("qcf-08", QcfFonts.packOf(context, 441)?.id)
         assertEquals("p441.ttf", QcfFonts.page(context, 441)?.file)
         assertEquals("qcf-10", QcfFonts.packOf(context, 604)?.id)
+        assertEquals("p562.ttf", QcfFonts.page(context, 562)?.file)
     }
 
     @Test
@@ -67,23 +94,18 @@ class QcfFontsTest {
 
     @Test
     fun aPageIsUnpackedFromItsOwnPackAndNothingElse() {
-        val pack = QcfFonts.packs(context).first()
-        val zip = packZip(2)
-        val known = pack.copy(bytes = zip.length())
+        val (known, zip) = packZip(2)
         assertTrue(QcfFonts.isDownloaded(context, known))
         val file = QcfFonts.extract(context, known, 1)
         assertNotNull("the page was not unpacked", file)
         assertEquals("font-1", file!!.readText())
         assertEquals(file.absolutePath, QcfFonts.extract(context, known, 1)?.absolutePath)
         zip.delete()
-        File(context.cacheDir, "qcf").deleteRecursively()
     }
 
     @Test
     fun thePagesAroundTheOneOnScreenAreUnpacked() {
-        val pack = QcfFonts.packs(context).first()
-        val zip = packZip(10)
-        val known = pack.copy(bytes = zip.length())
+        val (known, zip) = packZip(10)
         QcfFonts.prefetchAround(context, known, 5, radius = 2)
         val cached = File(context.cacheDir, "qcf").listFiles()
             ?.filter { it.name.endsWith(".ttf") } ?: emptyList()
@@ -91,6 +113,42 @@ class QcfFontsTest {
         assertTrue(cached.any { it.name == "p003.ttf" })
         assertTrue(cached.any { it.name == "p007.ttf" })
         zip.delete()
-        File(context.cacheDir, "qcf").deleteRecursively()
+    }
+
+    @Test
+    fun aPackWhoseBytesDoNotMatchItsHashIsNeverRead() {
+        val (known, zip) = packZip(2)
+        val tampered = known.copy(sha256 = "0".repeat(64))
+        assertFalse(QcfFonts.isDownloaded(context, tampered))
+        assertNull(QcfFonts.extract(context, tampered, 1))
+        zip.delete()
+    }
+
+    /**
+     * The whole path the phone takes for one real page: a pack on disk, its size and hash checked,
+     * the page unpacked out of the zip, and a Typeface made from that file. Page 562 lives in
+     * qcf-10; the pack here is built from the app's own font so the test needs no network.
+     */
+    @Test
+    fun page562EndsAsARealTypeface() {
+        val pack = QcfFonts.packs(context).first { it.id == "qcf-10" }
+        val realFont = File("src/main/res/font/scheherazade_regular.ttf")
+        assertTrue("the app font is missing from the test tree", realFont.isFile)
+        val zip = QcfFonts.zip(context, pack)
+        zip.parentFile?.mkdirs()
+        ZipOutputStream(zip.outputStream()).use { out ->
+            out.putNextEntry(ZipEntry("p562.ttf"))
+            realFont.inputStream().use { it.copyTo(out) }
+            out.closeEntry()
+        }
+        val known = pack.copy(bytes = zip.length(), sha256 = ContentPacks.sha256(zip))
+        assertTrue("the size and hash check rejected a pack that matches", QcfFonts.isDownloaded(context, known))
+        val file = QcfFonts.extract(context, known, 562)
+        assertNotNull("page 562 was not unpacked", file)
+        assertEquals(realFont.length(), file!!.length())
+        val typeface = QcfFonts.font(context, 562)
+        assertNotNull("page 562 gave no Typeface", typeface)
+        assertTrue(QcfFonts.isReady(context, 562))
+        zip.delete()
     }
 }
