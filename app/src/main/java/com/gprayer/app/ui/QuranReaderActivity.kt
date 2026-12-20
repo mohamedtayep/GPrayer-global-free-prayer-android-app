@@ -481,8 +481,70 @@ class QuranReaderActivity : BaseActivity() {
         ) {
             qcfPage(page)
         } else {
-            writtenPage(page)
+            // SPEC: the page is the Unicode page until its own font lands, and a plain bar says
+            // what is missing and how big it is. The page is never empty and never pretends.
+            writtenPage(page).also { fontPackBar(it, page) }
         }
+
+    /**
+     * SPEC (the user's request, 20 Dec): one bar over the page when its font pack is not on the
+     * phone - what is missing, its size, a download button and a percentage - and the page turns
+     * into its own font when the pack lands.
+     */
+    private fun fontPackBar(page: View, pageNumber: Int) {
+        val pack = com.gprayer.app.core.QcfFonts.packOf(this, pageNumber) ?: return
+        if (pack.bytes <= 0L) return
+        val sizeMb = String.format(java.util.Locale.US, "%.0f", pack.bytes / 1048576.0)
+        val bar = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+            setPadding(dp(14f), dp(8f), dp(14f), dp(8f))
+            background = android.graphics.drawable.GradientDrawable().apply {
+                cornerRadius = dp(14f).toFloat()
+                setColor(palette.card)
+                setStroke(dp(1f), palette.stroke)
+            }
+            tag = "font_pack_bar"
+        }
+        val label = TextView(this).apply {
+            text = getString(R.string.qcf_pack_missing, sizeMb)
+            textSize = 12.5f
+            setTextColor(palette.text)
+            com.gprayer.app.core.Fonts.body(this, this@QuranReaderActivity)
+        }
+        bar.addView(label, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
+        val button = TextView(this).apply {
+            text = getString(R.string.qcf_pack_download, sizeMb)
+            textSize = 12.5f
+            setTextColor(palette.gold)
+            typeface = com.gprayer.app.core.Fonts.bold(this@QuranReaderActivity)
+            setPadding(dp(10f), dp(4f), dp(10f), dp(4f))
+            isClickable = true
+            setOnClickListener {
+                isEnabled = false
+                text = getString(R.string.qcf_pack_downloading, 0)
+                Thread {
+                    val ok = com.gprayer.app.core.QcfFonts.download(this@QuranReaderActivity, pack) { percent ->
+                        runOnUiThread { if (isEnabled || percent < 100) text = getString(R.string.qcf_pack_downloading, percent) }
+                    }
+                    runOnUiThread {
+                        if (ok) reloadPage() else {
+                            isEnabled = true
+                            text = getString(R.string.qcf_pack_download, sizeMb)
+                        }
+                    }
+                }.start()
+            }
+        }
+        bar.addView(button)
+        val host = findViewById<ViewGroup>(R.id.readerRoot) ?: return
+        val params = FrameLayout.LayoutParams(
+            ViewGroup.LayoutParams.MATCH_PARENT,
+            ViewGroup.LayoutParams.WRAP_CONTENT,
+            Gravity.TOP
+        ).apply { topMargin = dp(64f) }
+        host.addView(bar, params)
+    }
 
     /** The printed page in its own font, with the Unicode layer under it. */
     private fun qcfPage(page: Int): View {

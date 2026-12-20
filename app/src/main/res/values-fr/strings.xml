@@ -1136,4 +1136,7 @@
     <string name="theme_sepia">Sépia</string>
     <string name="book_loading">Ouverture du livre…</string>
     <string name="book_retry">Réessayer</string>
+    <string name="qcf_pack_missing">Les polices du mushaf ne sont pas téléchargées — %1$s Mo</string>
+    <string name="qcf_pack_download">Télécharger (%1$s Mo)</string>
+    <string name="qcf_pack_downloading">%1$d%%</string>
 </resources>

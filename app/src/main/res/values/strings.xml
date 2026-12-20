@@ -1055,4 +1055,7 @@
     <string name="ayah_widget_desc">آية واحدة كل يوم من المصحف، بنفس النص اللي في التطبيق.</string>
     <string name="ayah_widget_empty">افتح التطبيق تظهر آية اليوم</string>
     <string name="theme_sepia">سيبيا</string>
+    <string name="qcf_pack_missing">خطوط المصحف مش منزّلة — %1$s م.ب</string>
+    <string name="qcf_pack_download">تنزيل (%1$s م.ب)</string>
+    <string name="qcf_pack_downloading">%1$d%%</string>
 </resources>

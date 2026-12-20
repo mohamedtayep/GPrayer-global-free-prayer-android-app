@@ -1028,4 +1028,7 @@
     <string name="ayah_widget_desc">One ayah a day from the mushaf, the same text the app shows.</string>
     <string name="ayah_widget_empty">Open the app to see today\'s ayah</string>
     <string name="theme_sepia">Sepia</string>
+    <string name="qcf_pack_missing">The mushaf fonts are not downloaded — %1$s MB</string>
+    <string name="qcf_pack_download">Download (%1$s MB)</string>
+    <string name="qcf_pack_downloading">%1$d%%</string>
 </resources>

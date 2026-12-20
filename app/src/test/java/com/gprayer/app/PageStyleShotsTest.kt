@@ -47,6 +47,10 @@ class PageStyleShotsTest {
     @Test
     fun page562Tajweed() = shot("page-562-tajweed", night = false, page = 562, tajweed = true)
 
+    /** The reader with the page's font pack missing: the Unicode page and the download bar. */
+    @Test
+    fun page100NoPack() = shot("page-100-no-pack", night = false, page = 100)
+
     private fun shot(name: String, night: Boolean, page: Int = 294, tajweed: Boolean = false) {
         // SPEC: the page is drawn the way a phone draws it - the real pack in the store's own
         // directory, verified by its size and sha256, unpacked, and read as a Typeface. No

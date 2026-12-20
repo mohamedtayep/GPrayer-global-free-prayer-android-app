@@ -1134,4 +1134,7 @@
     <string name="ayah_widget_desc">مصحف سے روزانہ ایک آیت، وہی متن جو ایپ میں ہے۔</string>
     <string name="ayah_widget_empty">آج کی آیت دیکھنے کے لیے ایپ کھولیں</string>
     <string name="theme_sepia">سیپیا</string>
+    <string name="qcf_pack_missing">مصحف کے فونٹ ڈاؤن لوڈ نہیں ہیں — %1$s ایم بی</string>
+    <string name="qcf_pack_download">ڈاؤن لوڈ (%1$s ایم بی)</string>
+    <string name="qcf_pack_downloading">%1$d%%</string>
 </resources>

@@ -1134,4 +1134,7 @@
     <string name="ayah_widget_desc">Una aleya al día del mushaf, el mismo texto que muestra la app.</string>
     <string name="ayah_widget_empty">Abre la aplicación para ver la aleya del día</string>
     <string name="theme_sepia">Sepia</string>
+    <string name="qcf_pack_missing">Las fuentes del mushaf no están descargadas — %1$s MB</string>
+    <string name="qcf_pack_download">Descargar (%1$s MB)</string>
+    <string name="qcf_pack_downloading">%1$d%%</string>
 </resources>

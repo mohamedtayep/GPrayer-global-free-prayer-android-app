@@ -1134,4 +1134,7 @@
     <string name="ayah_widget_desc">Один аят в день из мусхафа, тот же текст, что в приложении.</string>
     <string name="ayah_widget_empty">Откройте приложение, чтобы увидеть аят дня</string>
     <string name="theme_sepia">Сепия</string>
+    <string name="qcf_pack_missing">Шрифты мусхафа не загружены — %1$s МБ</string>
+    <string name="qcf_pack_download">Скачать (%1$s МБ)</string>
+    <string name="qcf_pack_downloading">%1$d%%</string>
 </resources>
