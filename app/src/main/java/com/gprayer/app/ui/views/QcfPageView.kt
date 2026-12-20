@@ -312,8 +312,10 @@ class QcfPageView @JvmOverloads constructor(
         val side = band + 4f * density
         textLeft = sheet.left + side
         textRight = sheet.right - side
-        textTop = sheet.top + band + 4f * density + 30f * density
-        val bottom = sheet.bottom - band - 11f * density
+        // SPEC: the text stands inside the frame's own band, not under a second head that the
+        // page does not need: the band is the page's head, and the foot clears the same band.
+        textTop = sheet.top + band + 4f * density
+        val bottom = sheet.bottom - band
         // The page's own last line, so a page that ends a surah does not carry blank pitch.
         val used = if (wordLine.isEmpty()) lines else wordLine.max().coerceIn(1, lines)
         lineHeight = (bottom - textTop) / used.coerceAtLeast(1)

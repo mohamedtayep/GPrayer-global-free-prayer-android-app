@@ -566,10 +566,19 @@ class QuranReaderActivity : BaseActivity() {
             isClickable = true
         }
         bar.addView(retry)
+        // The page is drawn behind the reader's own top row, so the bar starts below it: the
+        // bar's text must never stand on the surah and page title.
+        val header = findViewById<View>(R.id.readerTopRow)
+        val headerBottom = (header?.bottom ?: 0).coerceAtLeast(dp(48f))
         bar.layoutParams = LinearLayout.LayoutParams(
             ViewGroup.LayoutParams.MATCH_PARENT,
             ViewGroup.LayoutParams.WRAP_CONTENT
-        ).apply { leftMargin = dp(10f); rightMargin = dp(10f); topMargin = dp(6f); bottomMargin = dp(2f) }
+        ).apply {
+            leftMargin = dp(10f)
+            rightMargin = dp(10f)
+            topMargin = headerBottom + dp(6f)
+            bottomMargin = dp(2f)
+        }
 
         fun begin() {
             retry.visibility = View.GONE

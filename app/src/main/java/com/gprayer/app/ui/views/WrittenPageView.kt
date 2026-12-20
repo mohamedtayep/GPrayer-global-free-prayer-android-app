@@ -600,7 +600,31 @@ class WrittenPageView @JvmOverloads constructor(
         spreadLines()
         // The line count is only known once the text has been laid out, so the spread is asked
         // for again on the next frame instead of being lost to the pass that had no layout yet.
-        post { spreadLines() }
+        post {
+            enforceFit()
+            spreadLines()
+        }
+    }
+
+    private var shrinking = false
+
+    /**
+     * SPEC: the page never runs over the frame. The measure is a promise, the layout is the fact:
+     * when the text the page really set is taller than the box the sheet gives it, the size comes
+     * down a step at a time until the last line stands inside the foot rule.
+     */
+    private fun enforceFit() {
+        if (scroll.visibility == View.VISIBLE) return
+        if (fittedSize <= 0f || shrinking) return
+        val layout = body.layout ?: return
+        val box = body.height - body.paddingTop - body.paddingBottom
+        if (box <= 0 || layout.height <= box) return
+        shrinking = true
+        appliedGap = -1f
+        lastFitWidth = 0
+        lastFitHeight = 0
+        applyFit((fittedSize * 0.96f).coerceAtLeast(8f))
+        post { shrinking = false }
     }
 
     /** The line gap the page is set at now, so a spread is applied once and never in a loop. */
@@ -668,7 +692,16 @@ class WrittenPageView @JvmOverloads constructor(
         else (sheet.width() * (1f - TEXT_WIDTH_OF_SHEET) / 2f).toInt()
 
     /** The head of the sheet: the band stands in it, and no verse does. */
-    private fun headHeight(): Int =
+    private fun headHeight(): Int {
+        // SPEC: the text never stands on the frame's own ornament. The printed band is drawn at
+        // the sheet's edge, so the head is at least as deep as that band plus a line of air,
+        // whatever fraction of the sheet the print's own head would be.
+        val floor = dp(MushafFrame.BAND_DP) + dp(22f)
+        val fraction = headFraction()
+        return fraction.coerceAtLeast(floor)
+    }
+
+    private fun headFraction(): Int =
         if (!SHOW_CARTOUCHE) {
             // No cartouche: the printed band is the page's first line, so the head keeps only the
             // frame's own margin.
@@ -676,8 +709,13 @@ class WrittenPageView @JvmOverloads constructor(
         } else if (sheet.height() <= 0f) dp(52f) else (sheet.height() * HEAD_OF_SHEET).toInt()
 
     /** The foot of the sheet: the page's number in its capsule, and nothing else. */
-    private fun footHeight(): Int =
-        if (sheet.height() <= 0f) dp(40f) else (sheet.height() * FOOT_OF_SHEET).toInt()
+    private fun footHeight(): Int {
+        // Same rule at the foot: the ornament is drawn there too, and the last line must stand
+        // above it, not on it.
+        val floor = dp(MushafFrame.BAND_DP).toInt()
+        val fraction = if (sheet.height() <= 0f) dp(40f) else (sheet.height() * FOOT_OF_SHEET).toInt()
+        return fraction.coerceAtLeast(floor)
+    }
 
     /** The band's own height: the surah's name, the juz's name and the rule under them. */
     private fun bandHeight(): Int =
@@ -767,7 +805,7 @@ class WrittenPageView @JvmOverloads constructor(
         // SPEC (the user's decision, 20 Dec): the size is found from the page's own width and its
         // own words, so the page fills its sheet instead of hanging in the top third of it. The
         // book's size is the starting point, and a page with room left grows into it.
-        var high = bookSize * 1.8f
+        var high = bookSize * 1.45f
         repeat(12) {
             val mid = (low + high) / 2f
             paint.textSize = mid * scaled
@@ -803,13 +841,7 @@ class WrittenPageView @JvmOverloads constructor(
         // The lines this page really sets, measured here instead of counted from the text: the
         // verses flow into each other, so the page's own breaks are the only count that is true.
         val probe = TextPaint(body.paint).apply { textSize = size * scaled }
-        val layout = android.text.StaticLayout.Builder
-            .obtain(text, 0, text.length, probe, width)
-            .setLineSpacing(leading, 1f)
-            .setBreakStrategy(Layout.BREAK_STRATEGY_HIGH_QUALITY)
-            .setHyphenationFrequency(Layout.HYPHENATION_FREQUENCY_NONE)
-            .setTextDirection(android.text.TextDirectionHeuristics.RTL)
-            .build()
+        val layout = measure(text, probe, width, leading)
         val natural = layout.height
         val lines = layout.lineCount.coerceAtLeast(2)
         val slack = ((height - natural).coerceAtLeast(0)).toFloat() / (lines - 1).toFloat()
@@ -1418,9 +1450,12 @@ class WrittenPageView @JvmOverloads constructor(
         StaticLayout.Builder.obtain(text, 0, text.length, paint, width)
             .setLineSpacing(extra, 1f)
             .setAlignment(Layout.Alignment.ALIGN_CENTER)
-            .setBreakStrategy(Layout.BREAK_STRATEGY_SIMPLE)
+            // The measure has to be the layout the page really draws: justified, high quality
+            // breaking, centred. A measure that breaks differently reports a shorter page than
+            // the one that appears, and the text runs over the foot ornament.
+            .setBreakStrategy(Layout.BREAK_STRATEGY_HIGH_QUALITY)
             .setHyphenationFrequency(Layout.HYPHENATION_FREQUENCY_NONE)
-            .setJustificationMode(Layout.JUSTIFICATION_MODE_NONE)
+            .setJustificationMode(Layout.JUSTIFICATION_MODE_INTER_WORD)
             .setIncludePad(true)
             .build()
 

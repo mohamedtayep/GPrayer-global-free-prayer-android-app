@@ -20,6 +20,16 @@ android {
         }
     }
 
+    // The unit-test JVM was dying before it wrote a single result on this box: the tests never
+    // ran, so a red build looked like a green one with no numbers. One fork, a heap this machine
+    // can actually hold.
+    testOptions {
+        unitTests.all {
+            maxHeapSize = "1280m"
+            maxParallelForks = 1
+        }
+    }
+
     defaultConfig {
         applicationId "com.gprayer.app"
         minSdk 26
