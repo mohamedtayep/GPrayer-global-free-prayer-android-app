@@ -47,6 +47,10 @@ class PageStyleShotsTest {
     @Test
     fun page562Tajweed() = shot("page-562-tajweed", night = false, page = 562, tajweed = true)
 
+    /** SPEC: the night page with tajweed on - the colours must be the night ones, not the day's. */
+    @Test
+    fun page562NightTajweed() = shot("page-562-night-tajweed", night = true, page = 562, tajweed = true)
+
     @Test
     fun page1Day() = shot("page-001-classic", night = false, page = 1)
 

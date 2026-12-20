@@ -55,13 +55,30 @@ class TajweedPixelTest {
         return null
     }
 
-    private fun count(bitmap: Bitmap, color: Int, tolerance: Int = 24): Int {
+    /** The body's own box inside the page, so the frame's gold is never counted as a rule. */
+    private fun bodyBounds(root: View, text: android.widget.TextView): android.graphics.Rect {
+        var x = 0
+        var y = 0
+        var v: View? = text
+        while (v != null && v !== root) {
+            x += v.left
+            y += v.top
+            v = v.parent as? View
+        }
+        return android.graphics.Rect(x, y, x + text.width, y + text.height)
+    }
+
+    private fun count(bitmap: Bitmap, color: Int, tolerance: Int = 24, within: android.graphics.Rect? = null): Int {
         var hits = 0
         val r = (color shr 16) and 0xFF
         val g = (color shr 8) and 0xFF
         val b = color and 0xFF
-        for (y in 0 until bitmap.height step 2) {
-            for (x in 0 until bitmap.width step 2) {
+        val x0 = within?.left ?: 0
+        val x1 = within?.right?.coerceAtMost(bitmap.width) ?: bitmap.width
+        val y0 = within?.top ?: 0
+        val y1 = within?.bottom?.coerceAtMost(bitmap.height) ?: bitmap.height
+        for (y in y0 until y1 step 2) {
+            for (x in x0 until x1 step 2) {
                 val p = bitmap.getPixel(x, y)
                 if (abs(((p shr 16) and 0xFF) - r) <= tolerance &&
                     abs(((p shr 8) and 0xFF) - g) <= tolerance &&
@@ -78,11 +95,16 @@ class TajweedPixelTest {
             val bitmap = render(night, true)
             val name = if (night) "pixel-night" else "pixel-day"
             FileOutputStream("/tmp/$name.png").use { bitmap.compress(Bitmap.CompressFormat.PNG, 100, it) }
+            val tv = firstText(lastView!!)
+            // The page's frame is gold, and the rule colours are close to it: counted over the
+            // whole sheet the frame alone read as a coloured rule. The body's own box is the
+            // surface a rule can appear on.
+            val box = bodyBounds(lastView!!, tv!!)
+            println("BODY night=$night box=$box")
             val counts = listOf(
                 TajweedColors.MADD, TajweedColors.GHUNNAH, TajweedColors.QALQALAH,
                 TajweedColors.IKHFA, TajweedColors.IDGHAM, TajweedColors.IQLAB
-            ).associateWith { count(bitmap, TajweedColors.colorFor(it, night)!!) }
-            val tv = firstText(lastView!!)
+            ).associateWith { count(bitmap, TajweedColors.colorFor(it, night)!!, within = box) }
             val sp = (tv?.text as? android.text.Spanned)
             val spanCount = sp?.getSpans(0, sp.length, android.text.style.ForegroundColorSpan::class.java)?.size ?: -1
             println("PIXELS night=$night spans=$spanCount tajweed=${Prefs.tajweed} $counts")
@@ -94,10 +116,11 @@ class TajweedPixelTest {
     @Test
     fun withTheSwitchOffNoRuleColourAppears() {
         val bitmap = render(true, false)
+        val box = bodyBounds(lastView!!, firstText(lastView!!)!!)
         val counts = listOf(
             TajweedColors.MADD, TajweedColors.GHUNNAH, TajweedColors.QALQALAH,
             TajweedColors.IKHFA, TajweedColors.IDGHAM, TajweedColors.IQLAB
-        ).associateWith { count(bitmap, TajweedColors.colorFor(it, true)!!) }
+        ).associateWith { count(bitmap, TajweedColors.colorFor(it, true)!!, within = box) }
         println("PIXELS off $counts")
         assertTrue("colours appeared with the switch off: $counts", counts.values.all { it < 40 })
     }

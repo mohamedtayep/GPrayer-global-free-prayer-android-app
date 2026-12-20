@@ -76,6 +76,7 @@ class QcfPageView @JvmOverloads constructor(
     private var surahLabel = ""
     private var headStrip = 0f
     private var surahStartLine = -1
+    private var firstUsedLine = 1
     private val cartouche = RectF()
     private var juzLabel = ""
     private var pageLabel = ""
@@ -149,6 +150,10 @@ class QcfPageView @JvmOverloads constructor(
         frame.color = palette.stroke
         frame.strokeWidth = resources.displayMetrics.density
         ready = true
+        // The coloured line layouts carry the colours they were built with, so a page that keeps
+        // them across a theme change draws yesterday's ink on today's paper: they are thrown away
+        // here and built again by place().
+        lineLayouts.clear()
         if (width > 0 && height > 0) place()
         if (tajweed) buildTajweedLines(context)
         invalidate()
@@ -329,11 +334,10 @@ class QcfPageView @JvmOverloads constructor(
         textRight = sheet.right - side
         // SPEC: the text stands inside the frame's own band, not under a second head that the
         // page does not need: the band is the page's head, and the foot clears the same band.
-        // The head's own strip, on the paper inside the frame, where the surah's cartouche and the
-        // juz stand: drawn over the band's ornament they were unreadable, and drawn on the first
-        // line they covered the verse.
-        headStrip = 20f * density
-        textTop = sheet.top + band + 4f * density + headStrip
+        // The text stands on the print's own grid from its first row: no extra head strip, because
+        // the rows the print leaves blank above a surah's first line are where the cartouche goes.
+        headStrip = 0f
+        textTop = sheet.top + band + 4f * density
         // A clear gap between the last line and the foot ornament, not a hairline.
         val bottom = sheet.bottom - band * 1.15f
         // The page's own line count, not the highest line it happens to use: page 1 carries lines
@@ -342,6 +346,7 @@ class QcfPageView @JvmOverloads constructor(
         lineHeight = (bottom - textTop) / lines.coerceAtLeast(1)
         ink.textSize = lineHeight / 2.86f
         fitInk()
+        firstUsedLine = wordLine.minOrNull()?.coerceAtLeast(1) ?: 1
         boxes.clear()
         for (i in glyphs.indices) boxes.add(RectF())
         layoutWords()
@@ -487,10 +492,19 @@ class QcfPageView @JvmOverloads constructor(
         header.color = red
         header.typeface = com.gprayer.app.core.Fonts.bold(context)
         header.textSize = 13f * density
-        // The head's own strip, on the paper inside the frame: the surah's name in the middle and
-        // the juz clear of it at the left, one label to a place.
-        val baseline = textTop - headStrip / 2f - 2f * density
         val fm = header.fontMetrics
+        // The cartouche stands in the rows the print leaves blank above the surah's first line -
+        // the same rows the print gives its own ornament - so the page carries no empty band and
+        // no second head. A page that starts its text on row 1 has no such room: there it stands
+        // in the frame's band above the text.
+        // SPEC (the user's decision, 20 Dec): every page names the surah it belongs to; only a
+        // page where a surah begins gives that name a cartouche.
+        val blankRows = (firstUsedLine - 1).coerceAtLeast(0)
+        val baseline = if (surahStartLine >= 0 && blankRows > 0) {
+            textTop + blankRows * lineHeight / 2f - (fm.ascent + fm.descent) / 2f
+        } else {
+            textTop - 6f * density
+        }
         val middle = (textLeft + textRight) / 2f
         var size = 13f * density
         header.textSize = size
