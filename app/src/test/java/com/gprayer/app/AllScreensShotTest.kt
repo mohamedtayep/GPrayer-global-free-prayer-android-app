@@ -9,6 +9,7 @@ import android.os.Looper
 import android.view.View
 import android.view.ViewGroup
 import android.widget.ScrollView
+import android.widget.TextView
 import androidx.test.core.app.ApplicationProvider
 import com.gprayer.app.core.Prefs
 import com.gprayer.app.ui.AdhkarChapterActivity
@@ -49,9 +50,12 @@ import java.io.File
 import java.io.FileOutputStream
 
 /**
- * A sweep of every screen, rendered to a PNG at phone size so the reader can write notes on
- * them. Each shot is independent: a screen that cannot be built in the test harness is skipped
- * and named in the log instead of stopping the sweep.
+ * A sweep of every screen, rendered to a PNG at phone size and recorded in sweep.tsv: did the
+ * screen open, how much text did it show, and what threw. A screen that cannot be built in the
+ * harness is recorded and named instead of stopping the sweep.
+ *
+ * Robolectric cannot hold every screen in one JVM, so the sweep runs in three chunks chosen by
+ * the SWEEP_CHUNK environment variable.
  */
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [33], qualifiers = "ar-rEG-w411dp-h891dp-xxhdpi")
@@ -60,6 +64,9 @@ class AllScreensShotTest {
 
     private val out = File("/tmp/shots").apply { mkdirs() }
     private val context: Context get() = ApplicationProvider.getApplicationContext()
+    private val chunk: Int = System.getenv("SWEEP_CHUNK")?.toIntOrNull() ?: -1
+    private var index = 0
+    private var current: View? = null
 
     private fun draw(name: String, scrollTo: Float = 0f) {
         val root = current ?: return
@@ -69,16 +76,14 @@ class AllScreensShotTest {
         }
         shadowOf(Looper.getMainLooper()).idle()
         root.measure(
-            View.MeasureSpec.makeMeasureSpec(1080, View.MeasureSpec.EXACTLY),
-            View.MeasureSpec.makeMeasureSpec(2200, View.MeasureSpec.EXACTLY)
+            View.MeasureSpec.makeMeasureSpec(810, View.MeasureSpec.EXACTLY),
+            View.MeasureSpec.makeMeasureSpec(1650, View.MeasureSpec.EXACTLY)
         )
-        root.layout(0, 0, 1080, 2200)
-        val bitmap = Bitmap.createBitmap(1080, 2200, Bitmap.Config.ARGB_8888)
+        root.layout(0, 0, 810, 1650)
+        val bitmap = Bitmap.createBitmap(810, 1650, Bitmap.Config.ARGB_8888)
         root.draw(Canvas(bitmap))
         FileOutputStream(File(out, "$name.png")).use { bitmap.compress(Bitmap.CompressFormat.PNG, 100, it) }
     }
-
-    private var current: View? = null
 
     private fun findScroll(view: View): ScrollView? {
         if (view is ScrollView) return view
@@ -90,32 +95,51 @@ class AllScreensShotTest {
         return null
     }
 
+    /** How much text a screen actually shows: a screen with almost none is a blank screen. */
+    private fun countText(view: View?): Int {
+        if (view == null) return 0
+        var count = 0
+        if (view is TextView && view.visibility == View.VISIBLE && view.text.isNotBlank()) count++
+        if (view is ViewGroup) {
+            for (i in 0 until view.childCount) count += countText(view.getChildAt(i))
+        }
+        return count
+    }
+
+    private fun record(line: String) {
+        val file = File(out, "sweep.tsv")
+        if (!file.exists()) file.writeText("screen\tstatus\ttexts\tnote\n")
+        file.appendText(line + "\n")
+    }
+
     private fun open(name: String, activity: Class<out Activity>, intent: Intent? = null, scroll: Float = 0f) {
+        val position = index++
+        if (chunk >= 0 && position % 3 != chunk) return
         try {
             val controller = if (intent == null) Robolectric.buildActivity(activity)
             else Robolectric.buildActivity(activity, intent)
             val created = controller.setup().get()
             shadowOf(Looper.getMainLooper()).idle()
             current = created.window.decorView
+            val texts = countText(current)
             draw(name, scroll)
+            record("$name\tOPENED\t$texts\t")
             controller.destroy()
         } catch (e: Throwable) {
-            println("SKIPPED $name: ${e.javaClass.simpleName}: ${e.message}")
+            val where = e.stackTrace.firstOrNull { it.className.startsWith("com.gprayer") }?.toString() ?: ""
+            record("$name\tFAILED\t0\t${e.javaClass.simpleName}: ${e.message} @ $where")
+            println("FAILED $name: ${e.javaClass.simpleName}: ${e.message} @ $where")
         }
         current = null
     }
 
-    private fun intent(cls: Class<out Activity>, vararg extras: Pair<String, Any>): Intent =
-        Intent(context, cls).apply { extras.forEach { putExtra(it.first, it.second as String) } }
-
     @Test
     fun everyScreen() {
-        val prefs = context.getSharedPreferences("gprayer", Context.MODE_PRIVATE)
         Prefs.init(context)
         Prefs.onboarded = true
 
         // 1 — first run, one shot per step
-        for (step in 0..5) {
+        for (step in 0..4) {
             Prefs.onboardingStep = step
             open("01-firstrun-$step", FirstRunActivity::class.java)
         }
@@ -126,23 +150,18 @@ class AllScreensShotTest {
         Prefs.nightTheme = false
         open("02-times-day", MainActivity::class.java)
 
-        // 3 — qibla
         open("03-qibla", QiblaActivity::class.java)
 
-        // 4 — adhkar and tasbih
         open("04-tasbih", TasbihActivity::class.java)
-        open("04-adhkar", com.gprayer.app.ui.AdhkarChapterActivity::class.java)
+        open("04-adhkar", AdhkarChapterActivity::class.java)
 
-        // 5 — library, top and bottom
         open("05-library-top", LibraryActivity::class.java)
         open("05-library-bottom", LibraryActivity::class.java, null, 1f)
 
-        // 6 — books
         open("06-book-riyad", BookActivity::class.java, Intent(context, BookActivity::class.java).putExtra(BookActivity.EXTRA_BOOK, BookActivity.RIYAD))
         open("06-book-nawawi", BookActivity::class.java, Intent(context, BookActivity::class.java).putExtra(BookActivity.EXTRA_BOOK, BookActivity.NAWAWI))
         open("06-book-tibb", BookActivity::class.java, Intent(context, BookActivity::class.java).putExtra(BookActivity.EXTRA_BOOK, BookActivity.TIBB))
 
-        // 7 — tools
         open("07-hijri", HijriActivity::class.java)
         open("07-zakat", ZakatActivity::class.java)
         open("07-khatma", KhatmaActivity::class.java)
@@ -152,10 +171,8 @@ class AllScreensShotTest {
         open("07-imsakiyya", ImsakiyyaActivity::class.java)
         open("07-alarms", AlarmsActivity::class.java)
 
-        // 8 — sunnah and occasions
         open("08-sunnah", SunnahActivity::class.java)
 
-        // 9 — quran
         open("09-quran-index-tab", QuranActivity::class.java)
         open("09-index", QuranIndexActivity::class.java)
         open("09-search", QuranSearchActivity::class.java)
@@ -168,21 +185,25 @@ class AllScreensShotTest {
             Intent(context, QuranReaderActivity::class.java).putExtra(QuranReaderActivity.EXTRA_SURAH, 1).putExtra(QuranReaderActivity.EXTRA_AYAH, 1).putExtra(QuranReaderActivity.EXTRA_PAGE, 1))
         Prefs.nightTheme = false
 
-        // 11 — settings, top and the adhan section
         open("11-settings-top", SettingsActivity::class.java)
         open("11-settings-adhan", SettingsActivity::class.java, null, 0.18f)
         open("11-settings-middle", SettingsActivity::class.java, null, 0.45f)
         open("11-settings-bottom", SettingsActivity::class.java, null, 1f)
 
-        // 12 — space and downloads
         open("12-space", SpaceActivity::class.java)
         open("12-downloads", DownloadsActivity::class.java)
 
-        // 14 — the rest
         open("14-names", NamesActivity::class.java)
         open("14-duas", DuasActivity::class.java)
         open("14-ruqya", RuqyaActivity::class.java)
         open("14-hadith-search", HadithSearchActivity::class.java)
         open("14-citypicker", com.gprayer.app.ui.CityPickerActivity::class.java)
+        open("14-onboarding", com.gprayer.app.ui.OnboardingActivity::class.java)
+        open("14-marks-only", ReadingLogActivity::class.java,
+            Intent(context, ReadingLogActivity::class.java).putExtra(ReadingLogActivity.EXTRA_MARKS_ONLY, true))
+        open("14-adhan-readiness", com.gprayer.app.ui.AdhanReadinessActivity::class.java)
+        open("14-hadith-chapter", com.gprayer.app.ui.HadithChapterActivity::class.java)
+        open("14-hifz", com.gprayer.app.ui.HifzTestActivity::class.java)
+        open("14-memorization", com.gprayer.app.ui.MemorizationActivity::class.java)
     }
 }

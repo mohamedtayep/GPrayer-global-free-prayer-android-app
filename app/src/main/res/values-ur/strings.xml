@@ -202,7 +202,7 @@
     <string name="offset_none">کوئی تعدیل نہیں</string>
     <string name="offset_minutes">%1$d منٹ</string>
     <string name="offset_summary">%1$d نمازوں میں تعدیل</string>
-    <string name="pre_alert_title">نماز قریب ہے</string>
+    <string name="pre_alert_title">%1$s کی نماز قریب ہے</string>
     <string name="pre_alert_text">%1$s — اذان %2$s</string>
     <string name="qibla_accuracy">قطب نما کی درستگی: %1$s</string>
     <string name="accuracy_high">زیادہ</string>

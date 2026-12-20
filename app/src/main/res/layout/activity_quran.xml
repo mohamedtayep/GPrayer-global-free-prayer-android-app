@@ -58,7 +58,7 @@
             android:textColor="?attr/mwText"
             android:text="@string/quran_index_chip" />
 
-        <TextView
+        <ImageButton
             android:id="@+id/btnLog"
             android:layout_width="40dp"
             android:layout_height="36dp"

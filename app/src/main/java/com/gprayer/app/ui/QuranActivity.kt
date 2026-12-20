@@ -80,8 +80,9 @@ class QuranActivity : BaseActivity() {
             if (Prefs.quranBookmarkSurah > 0) View.VISIBLE else View.GONE
         Fonts.body(findViewById(R.id.btnResume), this, true)
         // SPEC: the log is gone; the marks button opens the stored marks with their kind.
-        findViewById<ImageButton>(R.id.btnLog).apply {
-            setColorFilter(palette.gold)
+        // The marks button is an icon, not the old "سجل" chip: it opens the stored marks.
+        findViewById<View>(R.id.btnLog).apply {
+            if (this is ImageButton) setColorFilter(palette.gold)
             setOnClickListener {
                 startActivity(
                     Intent(this@QuranActivity, ReadingLogActivity::class.java)

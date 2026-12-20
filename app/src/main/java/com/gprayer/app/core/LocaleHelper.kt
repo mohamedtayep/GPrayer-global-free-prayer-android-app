@@ -66,7 +66,8 @@ object LocaleHelper {
         }
     }
 
-    fun isRtl(context: Context): Boolean = locale(context).language == "ar"
+    // SPEC: Persian and Urdu read right to left too, not only Arabic.
+    fun isRtl(context: Context): Boolean = locale(context).language in setOf("ar", "fa", "ur")
 
     private fun systemLocale(context: Context): Locale {
         val config = context.resources.configuration

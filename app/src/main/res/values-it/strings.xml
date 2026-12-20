@@ -566,7 +566,7 @@
     <string name="lib_section_books">Libri</string>
     <string name="home_title">Tempi di preghiera</string>
     <string name="home_meta_line">%1$s · %2$s · %3$s</string>
-    <string name="next_countdown">%1$ rimasti</string>
+    <string name="next_countdown">%1$s rimasti</string>
     <string name="prayer_status_adhan">Adhan</string>
     <string name="prayer_status_none">—</string>
     <string name="city_search_title">Cerca una città</string>

@@ -487,7 +487,7 @@
     <string name="zakat_calc">Yi lissafi</string>
     <string name="zakat_due">Sakamakon Zakka: %1$s</string>
     <string name="zakat_need_price">Shigar da farashin gwal a kowace gram don yin aikin nisab.</string>
-    <string name="zakat_detail">Net: %1$s - nisab (85 g na zinariya): %2$s - ƙimar 2.5%</string>
+    <string name="zakat_detail">Net: %1$s - nisab (85 g na zinariya): %2$s - kimar 2.5%%</string>
     <string name="index_screen_zakat">Kalkuletar zakka</string>
     <string name="index_screen_zakat_sub">85 g nisab zinariya, 2.5%</string>
     <string name="ayah_word">aya</string>

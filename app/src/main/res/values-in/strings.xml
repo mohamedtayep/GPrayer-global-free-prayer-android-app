@@ -202,7 +202,7 @@
     <string name="offset_none">Tanpa penyesuaian</string>
     <string name="offset_minutes">%1$d mnt</string>
     <string name="offset_summary">%1$d salat disesuaikan</string>
-    <string name="pre_alert_title">Salat sudah dekat</string>
+    <string name="pre_alert_title">Salat %1$s sudah dekat</string>
     <string name="pre_alert_text">%1$s — azan pukul %2$s</string>
     <string name="qibla_accuracy">Akurasi kompas: %1$s</string>
     <string name="accuracy_high">tinggi</string>

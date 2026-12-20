@@ -92,8 +92,16 @@ class MushafImageView(context: Context) : View(context) {
 
     /** Shows the page file; a file that cannot be decoded leaves the view blank rather than throwing. */
     fun show(file: File) {
+        // A full page is 1240x2480: decoded whole it is ~12 MB, and the pager holds several.
+        // The page is only ever drawn at screen size, so it is decoded at screen size.
+        val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
+        BitmapFactory.decodeFile(file.absolutePath, bounds)
+        var sample = 1
+        val target = (resources.displayMetrics.widthPixels.coerceAtLeast(720) * 1.6f).toInt()
+        while (bounds.outWidth / (sample * 2) >= target) sample *= 2
+        val options = BitmapFactory.Options().apply { inSampleSize = sample }
         page = try {
-            BitmapFactory.decodeFile(file.absolutePath)
+            BitmapFactory.decodeFile(file.absolutePath, options)
         } catch (e: Exception) {
             null
         } catch (o: OutOfMemoryError) {
