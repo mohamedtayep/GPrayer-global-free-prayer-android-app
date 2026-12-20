@@ -126,11 +126,15 @@ class QcfFontsTest {
 
     /**
      * The whole path the phone takes for one real page: a pack on disk, its size and hash checked,
-     * the page unpacked out of the zip, and a Typeface made from that file. Page 562 lives in
+     * the page unpacked out of the zip, and the file handed to the font layer. Page 562 lives in
      * qcf-10; the pack here is built from the app's own font so the test needs no network.
+     *
+     * The font layer is stubbed here on purpose: this test is about the plumbing (does the right
+     * file arrive?), and a JVM without a native font engine cannot answer the other question. That
+     * one is asked by [theRealFontLayerMakesATypefaceFromARealFont].
      */
     @Test
-    fun page562EndsAsARealTypeface() {
+    fun page562ReachesTheFontLayerAsARealFile() {
         val pack = QcfFonts.packs(context).first { it.id == "qcf-10" }
         val realFont = File("src/main/res/font/scheherazade_regular.ttf")
         assertTrue("the app font is missing from the test tree", realFont.isFile)
@@ -142,13 +146,49 @@ class QcfFontsTest {
             out.closeEntry()
         }
         val known = pack.copy(bytes = zip.length(), sha256 = ContentPacks.sha256(zip))
-        assertTrue("the size and hash check rejected a pack that matches", QcfFonts.isDownloaded(context, known))
-        val file = QcfFonts.extract(context, known, 562)
-        assertNotNull("page 562 was not unpacked", file)
-        assertEquals(realFont.length(), file!!.length())
-        val typeface = QcfFonts.font(context, 562)
-        assertNotNull("page 562 gave no Typeface", typeface)
-        assertTrue(QcfFonts.isReady(context, 562))
-        zip.delete()
+        assertTrue(
+            "the size and hash check rejected a pack that matches its own bytes",
+            QcfFonts.isDownloaded(context, known)
+        )
+
+        val handed: MutableList<File> = ArrayList()
+        val stub = android.graphics.Typeface.create("serif", android.graphics.Typeface.NORMAL)
+        QcfFonts.loader = { file -> handed.add(file); stub }
+        try {
+            val file = QcfFonts.extract(context, known, 562)
+            assertNotNull("page 562 was not unpacked", file)
+            assertEquals(realFont.length(), file!!.length())
+
+            val typeface = QcfFonts.font(context, 562)
+            assertNotNull(
+                "font(562) gave nothing (file=" + file.absolutePath +
+                    ", exists=" + file.isFile + ", size=" + file.length() + ")",
+                typeface
+            )
+            assertEquals("the font layer was not handed the page's own file", 1, handed.size)
+            assertEquals(file.absolutePath, handed[0].absolutePath)
+            assertEquals(realFont.length(), handed[0].length())
+            assertTrue(QcfFonts.isReady(context, 562))
+        } finally {
+            QcfFonts.loader = { file -> QcfFonts.realLoader(file) }
+            zip.delete()
+        }
+    }
+
+    /**
+     * The real font layer, asked directly. A JVM that cannot build a Typeface from a file skips
+     * this instead of failing: the phone is where this one has to be true, and the test above
+     * already proves the file arrives.
+     */
+    @Test
+    fun theRealFontLayerMakesATypefaceFromARealFont() {
+        val realFont = File("src/main/res/font/scheherazade_regular.ttf")
+        assertTrue("the app font is missing from the test tree", realFont.isFile)
+        val typeface = QcfFonts.realLoader(realFont)
+        org.junit.Assume.assumeNotNull(
+            "this JVM cannot build a Typeface from a file; the phone can",
+            typeface
+        )
+        assertNotNull(typeface)
     }
 }

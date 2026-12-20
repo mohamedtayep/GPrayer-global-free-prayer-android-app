@@ -248,16 +248,31 @@ object QcfFonts {
      * The page's own font, or null. A null here is the reader's signal to show the Unicode layer:
      * a page is never set in a font that is not the one it was printed with.
      */
+    /**
+     * Where a page's Typeface comes from. A seam on purpose: the test that proves page 562 ends as
+     * a font can watch the file arrive here even on a JVM that cannot build a real Typeface.
+     */
+    internal var loader: (File) -> Typeface? = { file -> realLoader(file) }
+
+    /** The real font layer: the file on disk turned into a Typeface, or null when it cannot be. */
+    internal fun realLoader(file: File): Typeface? {
+        try {
+            Typeface.createFromFile(file)?.let { return it }
+        } catch (e: Exception) {
+        }
+        return try {
+            Typeface.createFromFile(file.absolutePath)
+        } catch (e: Exception) {
+            null
+        }
+    }
+
     fun font(context: Context, page: Int): Typeface? {
         fonts.get(page.toString())?.let { return it }
         // A local directory of page fonts, for a render or a test that has no network: nothing is
         // bundled in the APK, and the release build never sets this.
         localFont(page)?.let { file ->
-            val typeface = try {
-                Typeface.createFromFile(file)
-            } catch (e: Exception) {
-                null
-            }
+            val typeface = loader(file)
             if (typeface != null) {
                 fonts.put(page.toString(), typeface)
                 return typeface
@@ -267,11 +282,7 @@ object QcfFonts {
         val file = pageFile(context, page).takeIf { it.isFile && it.length() > 0L }
             ?: extract(context, pack, page)
             ?: return null
-        val typeface = try {
-            Typeface.createFromFile(file)
-        } catch (e: Exception) {
-            null
-        } ?: return null
+        val typeface = loader(file) ?: return null
         fonts.put(page.toString(), typeface)
         return typeface
     }
