@@ -103,11 +103,12 @@ internal class ReaderSheet(
         // on or off, and how fast it moves (1-10). The page still turns by hand when it is off.
         column.addView(scrollRow())
 
-        column.addView(row(
+        // SPEC: every on/off row in this sheet is a switch, never the words on/off.
+        column.addView(switchRow(
             activity.getString(R.string.sheet_setting_two_page),
-            activity.getString(if (Prefs.quranTwoPage) R.string.on else R.string.off)
-        ) {
-            Prefs.quranTwoPage = !Prefs.quranTwoPage
+            Prefs.quranTwoPage
+        ) { on ->
+            Prefs.quranTwoPage = on
             activity.reloadPage()
             activity.rebuildSheet()
         })
@@ -134,9 +135,10 @@ internal class ReaderSheet(
         }
         wrap.addView(label, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
         // SPEC: an explicit on/off switch; the speed stepper appears only while it is on.
+        // SPEC: the lamp is green when it is on, in the reader as everywhere else - gold is
+        // the accent for a value, not for a state.
         val toggle = com.gprayer.app.ui.views.LampSwitchView(activity).apply {
             isChecked = Prefs.quranContinuous
-            onColor = palette.gold
             offColor = palette.muted
             ringColor = palette.stroke
             onToggle = { on ->
@@ -185,11 +187,11 @@ internal class ReaderSheet(
 
     private fun tajweedBody(): View {
         val column = column()
-        column.addView(row(
+        column.addView(switchRow(
             activity.getString(R.string.sheet_tajweed_switch),
-            activity.getString(if (Prefs.tajweed) R.string.on else R.string.off)
-        ) {
-            Prefs.tajweed = !Prefs.tajweed
+            Prefs.tajweed
+        ) { on ->
+            Prefs.tajweed = on
             activity.reloadPage()
             activity.rebuildSheet()
         })
@@ -559,6 +561,32 @@ internal class ReaderSheet(
         setTextColor(palette.muted)
         
         setPadding(0, dp(8), 0, dp(4))
+    }
+
+    /**
+     * An on/off row: the name on one side, the green lamp switch on the other. Used wherever the
+     * old row printed the word on or off instead of a control the reader can actually flip.
+     */
+    private fun switchRow(title: String, checked: Boolean, onChange: (Boolean) -> Unit): View {
+        val wrap = LinearLayout(activity).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+            setPadding(dp(16), dp(6), dp(16), dp(6))
+            minimumHeight = dp(56)
+        }
+        wrap.addView(TextView(activity).apply {
+            text = title
+            textSize = 15f
+            setTextColor(if (checked) palette.text else palette.muted)
+            Fonts.body(this, activity)
+        }, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
+        wrap.addView(com.gprayer.app.ui.views.LampSwitchView(activity).apply {
+            isChecked = checked
+            offColor = palette.muted
+            ringColor = palette.stroke
+            onToggle = onChange
+        })
+        return wrap
     }
 
     /**

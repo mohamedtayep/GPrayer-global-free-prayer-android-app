@@ -1035,4 +1035,14 @@
     <string name="book_missing">کتاب دستیاب نہیں</string>
     <string name="lib_group_books">کتابیں</string>
     <string name="lib_book_tibb">طب نبوی</string>
+    <string name="lib_group_tools">اوزار</string>
+    <string name="lib_book_riyad">رياض الصالحين</string>
+    <string name="lib_book_nawawi">چالیس نووی احادیث</string>
+    <string name="iqama_tone">اقامہ کی آواز</string>
+    <string name="iqama_tone_call">ایپ میں شامل اقامہ</string>
+    <string name="iqama_tone_full">مکمل اذان</string>
+    <string name="iqama_tone_short">مختصر اذان</string>
+    <string name="iqama_tone_none">بغیر آواز</string>
+    <string name="iqama_tone_channel">اقامہ کی آواز</string>
+    <string name="iqama_tone_channel_desc">اقامہ کا وقت ختم ہونے پر بجنے والی آواز</string>
 </resources>

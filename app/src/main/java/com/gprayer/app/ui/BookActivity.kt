@@ -27,6 +27,8 @@ class BookActivity : BaseActivity() {
     companion object {
         const val EXTRA_BOOK = "book"
         const val TIBB = "tibb"
+        const val RIYAD = "riyad"
+        const val NAWAWI = "nawawi"
     }
 
     private lateinit var palette: Palette
@@ -52,6 +54,8 @@ class BookActivity : BaseActivity() {
 
     private fun load(key: String) {
         val asset = when (key) {
+            RIYAD -> "content/book_riyad_salihin.json.gz"
+            NAWAWI -> "content/book_nawawi40.json.gz"
             else -> "content/book_tibb_nabawi.json.gz"
         }
         try {
@@ -93,7 +97,11 @@ class BookActivity : BaseActivity() {
             gravity = Gravity.CENTER_VERTICAL
             setPadding(dp(12f), dp(10f), dp(12f), dp(8f))
         }
-        bar.addView(iconButton(R.drawable.ic_reader_listen, getString(R.string.book_index)) { showIndex() })
+        // A book whose text carries no chapter boundaries opens without an index button,
+        // rather than with a button that opens an empty list.
+        if (chapters.isNotEmpty()) {
+            bar.addView(iconButton(R.drawable.ic_reader_listen, getString(R.string.book_index)) { showIndex() })
+        }
         title = TextView(this).apply {
             text = bookTitle
             textSize = 18f

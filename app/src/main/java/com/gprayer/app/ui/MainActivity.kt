@@ -91,7 +91,8 @@ class MainActivity : BaseActivity() {
         // SPEC: the launch is instant — the country the coordinates fall in is resolved after
         // the first frame, off the main thread, and the times are repainted once it lands.
         window.decorView.post {
-            paintLocationNotice()
+            // SPEC: the times screen carries the five prayers and nothing else - the notes that
+            // used to appear under them (location off, high latitude) are gone from this screen.
             refreshAlarmsLater()
             resolveCountryInBackground()
         }
@@ -418,56 +419,6 @@ class MainActivity : BaseActivity() {
      * given the one button that fixes it. The saved city keeps the times right meanwhile, and
      * the fix is asked for once per launch, never in a loop.
      */
-    private fun paintLocationNotice() {
-        val note = findViewById<TextView>(R.id.highLatNote) ?: return
-        val permitted = LocationHelper.hasPermission(this)
-        val manager = getSystemService(android.content.Context.LOCATION_SERVICE) as? android.location.LocationManager
-        val serviceOn = manager != null && (
-            manager.isProviderEnabled(android.location.LocationManager.GPS_PROVIDER) ||
-                manager.isProviderEnabled(android.location.LocationManager.NETWORK_PROVIDER)
-            )
-        if (permitted && serviceOn) return
-        note.visibility = View.VISIBLE
-        note.text = if (!permitted) {
-            getString(R.string.location_permission_off, Prefs.city)
-        } else {
-            getString(R.string.location_service_off, Prefs.city)
-        }
-        note.setOnClickListener {
-            if (!permitted) {
-                requestLocation()
-            } else {
-                try {
-                    startActivity(Intent(android.provider.Settings.ACTION_LOCATION_SOURCE_SETTINGS))
-                } catch (e: Exception) {
-                    android.widget.Toast.makeText(this, R.string.error_generic, android.widget.Toast.LENGTH_SHORT).show()
-                }
-            }
-        }
-    }
-
-    /**
-     * SPEC: above 48° the sun may never reach the twilight angle, so the rule decides Fajr
-     * and Isha. The screen says which rule is in force instead of quietly differing.
-     */
-    private fun paintHighLatNote() {
-        val note = findViewById<TextView>(R.id.highLatNote) ?: return
-        val latitude = kotlin.math.abs(Prefs.lat)
-        if (latitude < 48.0) {
-            note.visibility = View.GONE
-            return
-        }
-        val today = com.gprayer.app.core.TimesRepository.day(java.time.LocalDate.now())
-        note.text = if (today.missing.isNotEmpty()) {
-            getString(R.string.highlat_missing)
-        } else {
-            getString(R.string.highlat_note, getString(Prefs.highLat.labelRes))
-        }
-        note.setTextColor(Palette.of(this).muted)
-        Fonts.body(note, this)
-        note.visibility = View.VISIBLE
-    }
-
     private fun requestLocation() {
         if (!LocationHelper.hasPermission(this)) {
             ActivityCompat.requestPermissions(

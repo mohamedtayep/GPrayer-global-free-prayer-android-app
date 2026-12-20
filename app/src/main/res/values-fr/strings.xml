@@ -1035,4 +1035,14 @@
     <string name="book_missing">Le livre n\'est pas disponible</string>
     <string name="lib_group_books">Livres</string>
     <string name="lib_book_tibb">Médecine prophétique</string>
+    <string name="lib_group_tools">Outils</string>
+    <string name="lib_book_riyad">Riyad as-Salihin</string>
+    <string name="lib_book_nawawi">Les Quarante Hadiths de Nawawi</string>
+    <string name="iqama_tone">Son de l\'iqama</string>
+    <string name="iqama_tone_call">Appel à l\'iqama fourni</string>
+    <string name="iqama_tone_full">Adhan complet</string>
+    <string name="iqama_tone_short">Adhan court</string>
+    <string name="iqama_tone_none">Aucun son</string>
+    <string name="iqama_tone_channel">Son de l\'iqama</string>
+    <string name="iqama_tone_channel_desc">Le son joué à la fin du compte à rebours de l\'iqama</string>
 </resources>

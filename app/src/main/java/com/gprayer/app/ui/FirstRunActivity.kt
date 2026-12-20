@@ -14,6 +14,7 @@ import android.widget.TextView
 import androidx.core.app.ActivityCompat
 import com.gprayer.app.R
 import com.gprayer.app.core.Fonts
+import com.gprayer.app.core.LocaleHelper
 import com.gprayer.app.core.LocationHelper
 import com.gprayer.app.core.Palette
 import com.gprayer.app.core.Prefs
@@ -522,8 +523,5 @@ class FirstRunActivity : BaseActivity() {
     private fun dp(value: Float): Int = (value * resources.displayMetrics.density).toInt()
 
     /** The languages the app actually carries. Nothing is offered that is not there. */
-    private val LANGUAGES = listOf(
-        "ar" to "العربية",
-        "en" to "English"
-    )
+    private val LANGUAGES = LocaleHelper.DISPLAY
 }

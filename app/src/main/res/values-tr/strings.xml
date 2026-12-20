@@ -1035,4 +1035,14 @@
     <string name="book_missing">Kitap yok</string>
     <string name="lib_group_books">Kitaplar</string>
     <string name="lib_book_tibb">Tıbb-ı Nebevî</string>
+    <string name="lib_group_tools">Araçlar</string>
+    <string name="lib_book_riyad">Riyâzü\'s-Sâlihîn</string>
+    <string name="lib_book_nawawi">Nevâvî\'nin Kırk Hadisi</string>
+    <string name="iqama_tone">Kamet sesi</string>
+    <string name="iqama_tone_call">Uygulamadaki kamet sesi</string>
+    <string name="iqama_tone_full">Tam ezan</string>
+    <string name="iqama_tone_short">Kısa ezan</string>
+    <string name="iqama_tone_none">Ses yok</string>
+    <string name="iqama_tone_channel">Kamet sesi</string>
+    <string name="iqama_tone_channel_desc">Kamet geri sayımı bittiğinde çalan ses</string>
 </resources>

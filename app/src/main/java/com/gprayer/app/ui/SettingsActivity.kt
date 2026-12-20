@@ -149,6 +149,20 @@ class SettingsActivity : BaseActivity() {
         valueRow(R.string.iqama_title, getString(R.string.iqama_minutes, Prefs.iqamaMinutes)) {
             startActivity(Intent(this, IqamaActivity::class.java))
         }
+        // SPEC: the early reminder belongs to the adhan section, not to the general reminder
+        // list, and its chooser is a small column of values rather than a full-width list.
+        valueRow(R.string.pre_alert_row, preAlertLabel()) {
+            chooseCompact(
+                getString(R.string.pre_alert_row),
+                listOf(0, 5, 10, 15).map { it to preAlertLabelFor(it) },
+                Prefs.preAlertMinutes
+            ) {
+                Prefs.preAlertMinutes = it
+                PrayerAlarmScheduler.reschedule(this)
+                build()
+            }
+        }
+        valueRow(R.string.iqama_tone, iqamaToneLabel()) { chooseIqamaTone() }
         // SPEC: adhan, vibrate or silent, prayer by prayer. The chooser existed but nothing
         // opened it, so vibrate could not be chosen at all.
         valueRow(R.string.prayer_mode_title, getString(R.string.prayer_mode_row_sub)) { editModes() }
@@ -185,14 +199,6 @@ class SettingsActivity : BaseActivity() {
             // SPEC: the switch follows the system grant; refusing simply leaves it off.
             openDndSettings()
             build()
-        }
-        valueRow(R.string.pre_alert_row, preAlertLabel()) {
-            val options = listOf(0, 5, 10, 15)
-            choose(getString(R.string.pre_alert_row), options.map { it to preAlertLabelFor(it) }, Prefs.preAlertMinutes) {
-                Prefs.preAlertMinutes = it
-                PrayerAlarmScheduler.reschedule(this)
-                build()
-            }
         }
 
         switchRow(
@@ -252,10 +258,7 @@ class SettingsActivity : BaseActivity() {
         valueRow(R.string.language_title, languageLabel()) {
             // SPEC: the interface speaks the eight languages the app ships, and the list says
             // each one in its own script, never in the language of the screen it is listed on.
-            choose(getString(R.string.language_title), listOf(
-                "ar" to "العربية",
-                "en" to "English"
-            ), Prefs.language) { lang ->
+            choose(getString(R.string.language_title), com.gprayer.app.core.LocaleHelper.DISPLAY, Prefs.language) { lang ->
                 Prefs.language = lang
                 com.gprayer.app.core.TranslationRepository.followLanguage(this)
                 recreate()
@@ -826,6 +829,66 @@ class SettingsActivity : BaseActivity() {
 
     // ------------------------------------------------------------------ dialogs
 
+    /**
+     * A chooser only as wide as its own words: four short values sit in a narrow column
+     * instead of stretching a single-choice list across the whole screen.
+     */
+    private fun <T> chooseCompact(title: String, items: List<Pair<T, String>>, selected: T, onPick: (T) -> Unit) {
+        val column = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(dp(8f), dp(6f), dp(8f), dp(6f))
+        }
+        var dialog: AlertDialog? = null
+        for ((value, label) in items) {
+            val picked = value == selected
+            column.addView(TextView(this).apply {
+                text = label
+                textSize = 15.5f
+                setTextColor(if (picked) palette.gold else palette.text)
+                setPadding(dp(18f), dp(13f), dp(18f), dp(13f))
+                isClickable = true
+                setOnClickListener {
+                    onPick(value)
+                    dialog?.dismiss()
+                }
+            })
+        }
+        val wrapper = android.widget.FrameLayout(this).apply {
+            setPadding(dp(10f), 0, dp(10f), 0)
+        }
+        wrapper.addView(column, android.widget.FrameLayout.LayoutParams(
+            android.view.ViewGroup.LayoutParams.WRAP_CONTENT,
+            android.view.ViewGroup.LayoutParams.WRAP_CONTENT
+        ).apply { gravity = android.view.Gravity.CENTER_HORIZONTAL })
+        dialog = AlertDialog.Builder(this)
+            .setTitle(title)
+            .setView(wrapper)
+            .setNegativeButton(R.string.cancel, null)
+            .create()
+        dialog.show()
+    }
+
+    private fun iqamaToneLabel(): String = when {
+        Prefs.iqamaTone == "none" -> getString(R.string.iqama_tone_none)
+        Prefs.iqamaTone.isEmpty() || Prefs.iqamaTone == "call" -> getString(R.string.iqama_tone_call)
+        (AdhanSound.decode(Prefs.iqamaTone) as? AdhanSound.Bundled)?.id == 2 -> getString(R.string.iqama_tone_short)
+        else -> getString(R.string.iqama_tone_full)
+    }
+
+    private fun chooseIqamaTone() {
+        val items = listOf(
+            "call" to getString(R.string.iqama_tone_call),
+            AdhanSound.Bundled(1).encode() to getString(R.string.iqama_tone_full),
+            AdhanSound.Bundled(2).encode() to getString(R.string.iqama_tone_short),
+            "none" to getString(R.string.iqama_tone_none)
+        )
+        chooseCompact(getString(R.string.iqama_tone), items, Prefs.iqamaTone) { picked ->
+            Prefs.iqamaTone = picked
+            NotificationHelper.ensureChannels(this)
+            build()
+        }
+    }
+
     private fun <T> choose(title: String, items: List<Pair<T, String>>, selected: T, onPick: (T) -> Unit) {
         val labels = items.map { it.second }.toTypedArray()
         val index = items.indexOfFirst { it.first == selected }
@@ -1287,7 +1350,8 @@ class SettingsActivity : BaseActivity() {
     }
 
     private fun languageLabel(): String =
-        if (Prefs.language == "en") getString(R.string.language_english) else getString(R.string.language_arabic)
+        com.gprayer.app.core.LocaleHelper.DISPLAY.firstOrNull { it.first == Prefs.language }?.second
+            ?: getString(R.string.language_arabic)
 
     /** The public label the user sees: V001, from the build's version code. */
     private fun publicVersion(): String = try {

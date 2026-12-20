@@ -1035,4 +1035,14 @@
     <string name="book_missing">Buku tidak tersedia</string>
     <string name="lib_group_books">Buku</string>
     <string name="lib_book_tibb">Kedokteran nabawi</string>
+    <string name="lib_group_tools">Alat</string>
+    <string name="lib_book_riyad">Riyad as-Salihin</string>
+    <string name="lib_book_nawawi">Empat Puluh Hadis Nawawi</string>
+    <string name="iqama_tone">Nada iqamah</string>
+    <string name="iqama_tone_call">Suara iqamah bawaan</string>
+    <string name="iqama_tone_full">Azan lengkap</string>
+    <string name="iqama_tone_short">Azan pendek</string>
+    <string name="iqama_tone_none">Tanpa nada</string>
+    <string name="iqama_tone_channel">Nada iqamah</string>
+    <string name="iqama_tone_channel_desc">Suara yang diputar saat hitungan iqamah selesai</string>
 </resources>

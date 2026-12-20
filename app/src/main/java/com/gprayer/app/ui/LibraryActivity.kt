@@ -25,7 +25,7 @@ import com.gprayer.app.core.SunnahContent
  */
 class LibraryActivity : BaseActivity() {
 
-    private enum class Mode { HOME, BOOKS, CHAPTERS, ADHKAR, SUNNAH, TOOLS }
+    private enum class Mode { HOME, BOOKS, CHAPTERS, ADHKAR, SUNNAH, OCCASIONS, TOOLS }
 
     private lateinit var palette: Palette
     private lateinit var container: LinearLayout
@@ -220,15 +220,41 @@ class LibraryActivity : BaseActivity() {
                     },
                     Triple(R.drawable.ic_nav_prayer, R.string.lib_row_sunnah_books) {
                         startActivity(Intent(this, SunnahActivity::class.java))
+                    },
+                    // SPEC: the occasions are their own card, not a tail inside "السنن والنوافل".
+                    Triple(R.drawable.ic_reader_marks, R.string.sunnah_occasions) {
+                        mode = Mode.OCCASIONS; build()
                     }
                 )
                 sectionTitle(R.string.lib_group_books)
                 cardRow(
-                    Triple(R.drawable.ic_nav_library, R.string.lib_book_tibb) {
-                        startActivity(
-                            Intent(this, BookActivity::class.java)
-                                .putExtra(BookActivity.EXTRA_BOOK, BookActivity.TIBB)
-                        )
+                    Triple(R.drawable.ic_nav_library, R.string.lib_book_tibb) { openBook(BookActivity.TIBB) },
+                    Triple(R.drawable.ic_nav_library, R.string.lib_book_riyad) { openBook(BookActivity.RIYAD) },
+                    Triple(R.drawable.ic_nav_library, R.string.lib_book_nawawi) { openBook(BookActivity.NAWAWI) }
+                )
+                // SPEC: the tools have a section of their own on this page. They used to sit
+                // behind Mode.TOOLS, which nothing ever opened, so the qibla had no way in.
+                sectionTitle(R.string.lib_group_tools)
+                cardRow(
+                    Triple(R.drawable.ic_nav_prayer, R.string.tools_qibla) {
+                        startActivity(Intent(this, QiblaActivity::class.java))
+                    },
+                    Triple(R.drawable.ic_reader_tajweed, R.string.tools_hijri) {
+                        startActivity(Intent(this, HijriActivity::class.java))
+                    },
+                    Triple(R.drawable.ic_nav_prayer, R.string.tools_zakat) {
+                        startActivity(Intent(this, ZakatActivity::class.java))
+                    }
+                )
+                cardRow(
+                    Triple(R.drawable.ic_reader_khatma, R.string.khatma_title) {
+                        startActivity(Intent(this, KhatmaActivity::class.java))
+                    },
+                    Triple(R.drawable.ic_reader_marks, R.string.log_title) {
+                        startActivity(Intent(this, ReadingLogActivity::class.java))
+                    },
+                    Triple(R.drawable.ic_nav_radio, R.string.tools_radio) {
+                        startActivity(Intent(this, RadioActivity::class.java))
                     }
                 )
                 sectionTitle(R.string.lib_group_downloads)
@@ -306,6 +332,16 @@ class LibraryActivity : BaseActivity() {
                 }
             }
 
+            Mode.OCCASIONS -> {
+                header(getString(R.string.sunnah_occasions), getString(R.string.lib_hint_sunnah))
+                back()
+                for (item in SunnahContent.occasions) {
+                    row(item.title, item.time) {
+                        showSunnah(item.title, item.rakats, item.time, item.note, item.source)
+                    }
+                }
+            }
+
             Mode.TOOLS -> {
                 header(getString(R.string.lib_row_times), getString(R.string.lib_row_times_sub))
                 back()
@@ -332,6 +368,12 @@ class LibraryActivity : BaseActivity() {
                 }
             }
         }
+    }
+
+    private fun openBook(key: String) {
+        startActivity(
+            Intent(this, BookActivity::class.java).putExtra(BookActivity.EXTRA_BOOK, key)
+        )
     }
 
     private fun goHome() {

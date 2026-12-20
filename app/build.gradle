@@ -24,8 +24,8 @@ android {
         applicationId "com.gprayer.app"
         minSdk 26
         targetSdk 35
-        versionCode 40
-        versionName "1.0.42"
+        versionCode 41
+        versionName "1.0.43"
         // SPEC: every build carries its own fingerprint, so anyone holding an APK can say
         // exactly which commit it came from.
         def gitCommit = 'git rev-parse --short HEAD'.execute([], rootProject.projectDir).text.trim()
@@ -40,7 +40,8 @@ android {
         buildConfigField "String", "BUILD_TIME", "\"${gitTime}\""
         // SPEC: the app ships eight interfaces; a resource filter that keeps two was the reason
         // six of them never reached the APK.
-        resConfigs "ar", "en"
+        // SPEC: every interface LocaleHelper.SUPPORTED names is built into the APK.
+        resConfigs "ar", "en", "fr", "es", "tr", "ru", "in", "ur"
         vectorDrawables.useSupportLibrary = true
     }
 

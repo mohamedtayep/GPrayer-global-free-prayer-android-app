@@ -31,15 +31,15 @@ class IqamaReceiver : BroadcastReceiver() {
             },
             flags
         )
-        val notification = NotificationCompat.Builder(context, NotificationHelper.CHANNEL_REMINDER)
+        // SPEC: the tone is the reader's own choice, and the channel id carries it because
+        // Android freezes a channel's sound after creation.
+        val notification = NotificationCompat.Builder(
+            context, NotificationHelper.iqamaChannel(context, Prefs.iqamaTone)
+        )
             .setSmallIcon(R.drawable.ic_notification)
             .setContentTitle(localized.getString(R.string.iqama_done_title))
             .setContentText(localized.getString(R.string.iqama_done_text))
             .setPriority(NotificationCompat.PRIORITY_HIGH)
-            // SPEC: the iqama call is its own short recording, shipped with the app.
-            .setSound(
-                android.net.Uri.parse("android.resource://" + context.packageName + "/" + R.raw.iqama_call)
-            )
             .setCategory(NotificationCompat.CATEGORY_REMINDER)
             .setAutoCancel(true)
             .setContentIntent(open)

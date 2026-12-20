@@ -38,18 +38,6 @@
             android:ellipsize="end" />
     </LinearLayout>
 
-    <!-- SPEC: high latitudes — says so plainly when the rule decides Fajr and Isha. -->
-    <TextView
-        android:id="@+id/highLatNote"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:paddingStart="16dp"
-        android:paddingEnd="16dp"
-        android:paddingTop="6dp"
-        android:textSize="12sp"
-        android:textColor="?attr/mwTextMuted"
-        android:visibility="gone" />
-
     <LinearLayout
         android:id="@+id/updateBar"
         android:layout_width="match_parent"

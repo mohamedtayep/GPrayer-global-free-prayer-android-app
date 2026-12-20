@@ -939,4 +939,14 @@
     <string name="imsakiyya_fajr">Imsak</string>
     <string name="imsakiyya_maghrib">Iftar</string>
     <string name="lib_row_imsakiyya">Ramadan imsakiyya</string>
+    <string name="lib_group_tools">Tools</string>
+    <string name="lib_book_riyad">Riyad as-Salihin</string>
+    <string name="lib_book_nawawi">Forty Hadith of an-Nawawi</string>
+    <string name="iqama_tone">Iqama tone</string>
+    <string name="iqama_tone_call">Bundled iqama call</string>
+    <string name="iqama_tone_full">Full adhan</string>
+    <string name="iqama_tone_short">Short adhan</string>
+    <string name="iqama_tone_none">No tone</string>
+    <string name="iqama_tone_channel">Iqama tone</string>
+    <string name="iqama_tone_channel_desc">The sound that plays when the iqama countdown ends</string>
 </resources>

@@ -44,6 +44,48 @@ object NotificationHelper {
     /** Vibrate mode gets its own channel: on O+ the channel owns vibration, not the builder. */
     const val CHANNEL_VIBRATE = "prayer_vibrate"
 
+    /** The iqama call the app ships: the one tone here that is not an adhan. */
+    const val IQAMA_CALL = "call"
+
+    /** The iqama tone the reader chose, as something the notification can play. */
+    fun iqamaSoundUri(context: Context, tone: String): Uri? = when {
+        tone == "none" -> null
+        tone.isEmpty() || tone == IQAMA_CALL ->
+            Uri.parse("android.resource://" + context.packageName + "/" + R.raw.iqama_call)
+        else -> soundUri(context, AdhanSound.decode(tone))
+    }
+
+    /**
+     * Android freezes a channel's sound the moment the channel is created, so the tone rides
+     * in the id: choosing another iqama tone makes another channel, and the choice takes
+     * effect on the next countdown instead of being ignored.
+     */
+    fun iqamaChannel(context: Context, tone: String): String {
+        val id = "iqama_" + Integer.toHexString(tone.ifEmpty { IQAMA_CALL }.hashCode())
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            val manager = context.getSystemService(NotificationManager::class.java)
+            if (manager != null && manager.getNotificationChannel(id) == null) {
+                val localized = LocaleHelper.localized(context)
+                val channel = NotificationChannel(
+                    id,
+                    localized.getString(R.string.iqama_tone_channel),
+                    NotificationManager.IMPORTANCE_HIGH
+                )
+                channel.description = localized.getString(R.string.iqama_tone_channel_desc)
+                channel.setSound(
+                    iqamaSoundUri(context, tone),
+                    AudioAttributes.Builder()
+                        .setUsage(AudioAttributes.USAGE_ALARM)
+                        .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
+                        .build()
+                )
+                channel.enableVibration(false)
+                manager.createNotificationChannel(channel)
+            }
+        }
+        return id
+    }
+
     private fun soundUri(context: Context, sound: AdhanSound): Uri? = when (sound) {
         AdhanSound.None -> null
         is AdhanSound.Bundled -> Uri.parse("android.resource://" + context.packageName + "/" + AdhanSound.resId(sound.id))
@@ -163,6 +205,7 @@ object NotificationHelper {
         vibrateOnly: Boolean = false
     ): Notification {
         val localized = LocaleHelper.localized(context)
+        // SPEC: atMillis here is the adhan's own time, never the moment the reminder fires.
         val time = Instant.ofEpochMilli(atMillis).atZone(ZoneId.systemDefault())
         val title = localized.getString(R.string.notify_prayer_title, localized.getString(prayer.labelRes))
         val text = localized.getString(
@@ -200,6 +243,7 @@ object NotificationHelper {
     fun showPreAlert(context: Context, prayer: Prayer, atMillis: Long, minutes: Int) {
         if (!canNotify(context)) return
         val localized = LocaleHelper.localized(context)
+        // SPEC: atMillis here is the adhan's own time, never the moment the reminder fires.
         val time = Instant.ofEpochMilli(atMillis).atZone(ZoneId.systemDefault())
         // SPEC: the alert names the coming prayer itself - "the Fajr prayer is near" - and the
         // body carries the minutes and the clock time.
@@ -261,6 +305,7 @@ object NotificationHelper {
     /** The ongoing notification that owns the adhan playback service. */
     fun buildPlayback(context: Context, prayer: Prayer, atMillis: Long): Notification {
         val localized = LocaleHelper.localized(context)
+        // SPEC: atMillis here is the adhan's own time, never the moment the reminder fires.
         val time = Instant.ofEpochMilli(atMillis).atZone(ZoneId.systemDefault())
         val title = localized.getString(R.string.notify_prayer_title, localized.getString(prayer.labelRes))
         val text = localized.getString(

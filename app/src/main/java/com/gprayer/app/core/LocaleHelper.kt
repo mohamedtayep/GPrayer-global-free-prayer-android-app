@@ -8,8 +8,24 @@ import java.util.Locale
 /** In-app language. Arabic is the default whatever the phone is set to; English is opt-in. */
 object LocaleHelper {
 
-    /** The interfaces b40 ships: Arabic and English only. A stored tag outside this list falls back to Arabic. */
-    val SUPPORTED = listOf("ar", "en")
+    /**
+     * Every interface the app ships. `resConfigs` in app/build.gradle and both language pickers
+     * read this one list, so a language can never be built in and missing from the picker, or
+     * offered with no resources behind it.
+     */
+    val SUPPORTED = listOf("ar", "en", "fr", "es", "tr", "ru", "in", "ur")
+
+    /** Each language named in its own script, so a reader finds theirs whatever the screen says. */
+    val DISPLAY: List<Pair<String, String>> = listOf(
+        "ar" to "العربية",
+        "en" to "English",
+        "fr" to "Français",
+        "es" to "Español",
+        "tr" to "Türkçe",
+        "ru" to "Русский",
+        "in" to "Bahasa Indonesia",
+        "ur" to "اردو"
+    )
 
     fun tag(): String {
         val picked = Prefs.language.lowercase(java.util.Locale.ROOT).take(2)

@@ -152,6 +152,15 @@ object Prefs {
         get() = AdhanSound.decode(p().getString(K_ADHAN_SOUND, null))
         set(value) = p().edit().putString(K_ADHAN_SOUND, value.encode()).apply()
 
+    /**
+     * The tone that plays when the iqama countdown ends: the iqama call the app ships by
+     * default ("call"), one of the two bundled adhans, or "none". Stored in the same encoding
+     * AdhanSound uses, so a file picked on the device keeps working too.
+     */
+    var iqamaTone: String
+        get() = p().getString("iqama_tone", "call").orEmpty()
+        set(value) = p().edit().putString("iqama_tone", value).apply()
+
     /** Minutes before the adhan for the optional early reminder; 0 turns it off. */
     /**
      * SPEC: which riwaya the mushaf is read in. Hafs is the default and the only one that was

@@ -24,6 +24,12 @@ object PrayerAlarmScheduler {
     const val EXTRA_PRAYER = "prayer"
     const val EXTRA_TIME = "time"
     const val EXTRA_PRE = "pre"
+    /**
+     * The prayer's own clock time, carried on an early reminder. The reminder fires a few
+     * minutes before the adhan, so the time it fires at is not the time the adhan is - the
+     * notification said "the adhan is at 5:30" while the adhan was at 5:45.
+     */
+    const val EXTRA_ADHAN = "adhan"
 
     // SPEC: day 1 — a rolling week instead of a month: seven days of alarms, renewed
     // every night at 00:05 by DailyScheduler, keeps the system alarm table small.
@@ -51,7 +57,8 @@ object PrayerAlarmScheduler {
         requestCode: Int,
         prayer: Prayer?,
         atMillis: Long,
-        pre: Boolean = false
+        pre: Boolean = false,
+        adhanMillis: Long = atMillis
     ): PendingIntent {
         val intent = Intent(context, PrayerAlarmReceiver::class.java).apply {
             action = ACTION_PRAYER_ALARM
@@ -59,6 +66,7 @@ object PrayerAlarmScheduler {
                 putExtra(EXTRA_PRAYER, prayer.key)
                 putExtra(EXTRA_TIME, atMillis)
                 putExtra(EXTRA_PRE, pre)
+                putExtra(EXTRA_ADHAN, adhanMillis)
             }
         }
         var flags = PendingIntent.FLAG_UPDATE_CURRENT
@@ -77,7 +85,13 @@ object PrayerAlarmScheduler {
     }
 
     /** One alarm the rolling window would set: the prayer itself or its early reminder. */
-    private data class Plan(val requestCode: Int, val prayer: Prayer, val atMillis: Long, val pre: Boolean)
+    private data class Plan(
+        val requestCode: Int,
+        val prayer: Prayer,
+        val atMillis: Long,
+        val pre: Boolean,
+        val adhanMillis: Long = atMillis
+    )
 
     /** One alarm the window would hold, with the clock supplied — so a test is not time-of-day. */
     internal data class PlannedAlarm(val requestCode: Int, val prayer: Prayer, val atMillis: Long, val pre: Boolean)
@@ -113,7 +127,12 @@ object PrayerAlarmScheduler {
                     val preAt = at.minusMinutes(preMinutes.toLong())
                     if (preAt.isAfter(now)) {
                         val preRc = PRE_BASE + day * 10 + prayer.ordinal
-                        out.add(Plan(preRc, prayer, preAt.toInstant().toEpochMilli(), pre = true))
+                        out.add(
+                            Plan(
+                                preRc, prayer, preAt.toInstant().toEpochMilli(),
+                                pre = true, adhanMillis = millis
+                            )
+                        )
                     }
                 }
             }
@@ -175,7 +194,9 @@ object PrayerAlarmScheduler {
         val plans = plan(context)
         var fallbacks = 0
         for (item in plans) {
-            val pi = pendingIntent(context, item.requestCode, item.prayer, item.atMillis, item.pre)
+            val pi = pendingIntent(
+                context, item.requestCode, item.prayer, item.atMillis, item.pre, item.adhanMillis
+            )
             if (item.pre) {
                 scheduleExact(manager, item.atMillis, pi)
             } else if (!scheduleAlarmClock(context, manager, item.atMillis, pi)) {

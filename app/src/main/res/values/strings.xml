@@ -966,4 +966,14 @@
     <string name="imsakiyya_fajr">الإمساك</string>
     <string name="imsakiyya_maghrib">الإفطار</string>
     <string name="lib_row_imsakiyya">إمساكية رمضان</string>
+    <string name="lib_group_tools">الأدوات</string>
+    <string name="lib_book_riyad">رياض الصالحين</string>
+    <string name="lib_book_nawawi">الأربعين النووية</string>
+    <string name="iqama_tone">نغمة الإقامة</string>
+    <string name="iqama_tone_call">نغمة الإقامة المصحوبة</string>
+    <string name="iqama_tone_full">الأذان الكامل</string>
+    <string name="iqama_tone_short">الأذان القصير</string>
+    <string name="iqama_tone_none">بدون نغمة</string>
+    <string name="iqama_tone_channel">نغمة الإقامة</string>
+    <string name="iqama_tone_channel_desc">الصوت اللي بيتشغل لما ينتهي عدّاد الإقامة</string>
 </resources>

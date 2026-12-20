@@ -1035,4 +1035,14 @@
     <string name="book_missing">Книга недоступна</string>
     <string name="lib_group_books">Книги</string>
     <string name="lib_book_tibb">Пророческая медицина</string>
+    <string name="lib_group_tools">Инструменты</string>
+    <string name="lib_book_riyad">Рияд ас-Салихин</string>
+    <string name="lib_book_nawawi">Сорок хадисов ан-Навави</string>
+    <string name="iqama_tone">Звук икамы</string>
+    <string name="iqama_tone_call">Встроенный призыв к икаме</string>
+    <string name="iqama_tone_full">Полный азан</string>
+    <string name="iqama_tone_short">Короткий азан</string>
+    <string name="iqama_tone_none">Без звука</string>
+    <string name="iqama_tone_channel">Звук икамы</string>
+    <string name="iqama_tone_channel_desc">Звук, который играет по окончании отсчёта икамы</string>
 </resources>

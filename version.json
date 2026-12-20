@@ -1,8 +1,8 @@
 {
-  "versionCode": 23,
-  "versionName": "1.0.25",
-  "downloadUrl": "https://com-gprayer-app.ar.uptodown.com/android",
-  "notes": "المكتبة: كل الأقسام بقت شبكة مربعات صغيرة (٣ أعمدة، أو عمودين على الشاشة الضيقة) — الكتب، الأذكار، السنن والنوافل، الأدوات — كل مربع فيه الاسم وسطر العدد",
-  "sha256": "6c62e576c6909becc931661bd2cd0c020fe5a1d6dae284a09209da4f2c2126d0",
-  "size": 6734947
+  "versionCode": 41,
+  "versionName": "1.0.43",
+  "downloadUrl": "https://github.com/mohamedtayep/GPrayer-global-free-prayer-android-app/releases/download/v1.0.43/GPrayer-1.0.43.apk",
+  "notes": "١٠ بنود اتقفلوا + باج التنبيه: صفحة الأذونات في أول تشغيل، القبلة والأدوات والمناسبات بقوا كروت ظاهرة في المكتبة، رياض الصالحين والأربعين النووية في الكتب، نغمة إقامة تختارها، مفاتيح القارئ خضرا، شاشة مواقيت من غير ملاحظات، ٨ لغات، ونص التنبيه بقى يقول وقت الأذان مش وقت التنبيه.",
+  "sha256": "70e4807f61cc2de014dfcfc17255e3d0bb94fd41038739eb259024ca9e5a191f",
+  "size": 23261158
 }
