@@ -512,11 +512,11 @@ class QcfPageView @JvmOverloads constructor(
         header.textSize = 0.030f * sheet.width()
         header.typeface = com.gprayer.app.core.Fonts.regular(context)
         val fm = header.fontMetrics
-        // The panel's own base stands on the inner rule, so the name reads as part of the band
-        // rather than as a label left on the frame's outer edge.
-        val panelH = 0.055f * sheet.width()
-        val sliceBottom = paperRect.top
-        val sliceTop = sliceBottom - panelH
+        // SPEC (the reference, measured off the band itself): 19% ornament, then the cream panel
+        // for 47% of the band, then 34% ornament down to the inner rule - so the ornament runs both
+        // above and below the name and nothing of the panel reaches the page's outer edge.
+        val sliceTop = sheet.top + band * 0.19f
+        val sliceBottom = sheet.top + band * 0.66f
         val baseline = (sliceTop + sliceBottom) / 2f - (fm.ascent + fm.descent) / 2f
         val pad = 8f * density
         val panel = androidx.core.content.ContextCompat.getDrawable(
@@ -593,11 +593,12 @@ class QcfPageView @JvmOverloads constructor(
         val red = if (palette.night) MushafFrame.NIGHT_TINT else 0xFFB03A2A.toInt()
         val band = MushafFrame.bandOf(sheet.width())
         val cx = sheet.centerX()
-        val cy = sheet.bottom - band * 0.5f
-        // 14.5% x 4.2% of the page's width, the reference's own medallion.
+        // The same share of the foot band as the name panel takes of the head band: 19% ornament,
+        // then the medallion for 47% of the band, then 34% ornament to the inner rule.
         val half = 0.062f * sheet.width()
-        val h = 0.021f * sheet.width()
-        footRect.set(cx - half, cy - h, cx + half, cy + h)
+        val h = band * 0.235f
+        val my = sheet.bottom - band * 0.425f
+        footRect.set(cx - half, my - h, cx + half, my + h)
         header.color = palette.bg
         header.style = Paint.Style.FILL
         canvas.drawRoundRect(footRect, h, h, header)
@@ -609,7 +610,7 @@ class QcfPageView @JvmOverloads constructor(
         header.textAlign = Paint.Align.CENTER
         header.textSize = 11f * density
         val fm = header.fontMetrics
-        canvas.drawText(pageLabel, cx, cy - (fm.ascent + fm.descent) / 2f, header)
+        canvas.drawText(pageLabel, cx, footRect.centerY() - (fm.ascent + fm.descent) / 2f, header)
     }
 
     /** Each printed line stretched inside its own strip, about the right edge it starts from. */
