@@ -466,7 +466,7 @@ class WrittenPageView @JvmOverloads constructor(
     }
 
     /** The frame's rule stands this far in from the sheet's sides and foot. */
-    private fun frameInset(): Float = dp(MushafFrame.BAND_DP).toFloat()
+    private fun frameInset(): Float = MushafFrame.bandOf(width.toFloat())
 
     /** The head rule stands inside the sheet's head, so the reader's row never cuts it. */
     private fun frameTop(): Float = sheet.top + frameInset()
@@ -643,7 +643,7 @@ class WrittenPageView @JvmOverloads constructor(
         // SPEC: the text never stands on the frame's own ornament. The printed band is drawn at
         // the sheet's edge, so the head is at least as deep as that band plus a line of air,
         // whatever fraction of the sheet the print's own head would be.
-        val floor = dp(MushafFrame.BAND_DP)
+        val floor = MushafFrame.bandOf(width.toFloat()).toInt()
         val fraction = headFraction()
         return fraction.coerceAtLeast(floor)
     }
@@ -659,7 +659,7 @@ class WrittenPageView @JvmOverloads constructor(
     private fun footHeight(): Int {
         // Same rule at the foot: the ornament is drawn there too, and the last line must stand
         // above it, not on it.
-        val floor = dp(MushafFrame.BAND_DP).toInt()
+        val floor = MushafFrame.bandOf(width.toFloat()).toInt()
         val fraction = if (sheet.height() <= 0f) dp(40f) else (sheet.height() * FOOT_OF_SHEET).toInt()
         return fraction.coerceAtLeast(floor)
     }

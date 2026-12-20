@@ -26,15 +26,19 @@ import com.gprayer.app.R
  */
 object MushafFrame {
 
-    /** The printed band. */
-    const val BAND_DP = 55f
+    /**
+     * SPEC (the reference the user sent, measured on a 622 x 917 page): every part of the frame
+     * is a share of the page's own width, not a dp count, so the page keeps its shape on any
+     * screen. The band is 43/622 of the width; the corner and edge pieces are the measured
+     * multiples of it.
+     */
+    const val BAND_RATIO = 0.0691f
+    private const val CORNER_RATIO = 1.63f
+    private const val EDGE_H_RATIO = 1.54f
+    private const val EDGE_V_RATIO = 1.58f
 
-    private const val CORNER_W_DP = 91.6f
-    private const val CORNER_H_DP = 64.1f
-    private const val EDGE_H_W_DP = 55.8f
-    private const val EDGE_H_H_DP = 55.0f
-    private const val EDGE_V_W_DP = 55.0f
-    private const val EDGE_V_H_DP = 57.7f
+    /** The band in pixels for a sheet of this width. */
+    fun bandOf(width: Float): Float = BAND_RATIO * width
 
     /** The frame's own gold on the night page. */
     const val NIGHT_TINT = 0xFFD6B45C.toInt()
@@ -80,15 +84,16 @@ object MushafFrame {
         val edgeH = piece(context, R.drawable.ic_mushaf_edge_h, night)
         val edgeV = piece(context, R.drawable.ic_mushaf_edge_v, night)
 
-        val cw = CORNER_W_DP * density
-        val ch = CORNER_H_DP * density
+        val band = bandOf(w.toFloat())
+        val cw = CORNER_RATIO * band
+        val ch = CORNER_RATIO * band
         if (cw * 2f >= w || ch * 2f >= h) return bmp
 
         if (edgeH != null) {
             val gap = w - 2f * cw
-            val count = Math.max(1, Math.round(gap / (EDGE_H_W_DP * density)))
+            val count = Math.max(1, Math.round(gap / (EDGE_H_RATIO * band)))
             val unit = gap / count
-            val uh = (EDGE_H_H_DP * density).toInt()
+            val uh = (EDGE_H_RATIO * band).toInt()
             for (i in 0 until count) {
                 val x = cw + i * unit
                 edgeH.setBounds(x.toInt(), 0, Math.round(x + unit), uh)
@@ -101,9 +106,9 @@ object MushafFrame {
 
         if (edgeV != null) {
             val gap = h - 2f * ch
-            val count = Math.max(1, Math.round(gap / (EDGE_V_H_DP * density)))
+            val count = Math.max(1, Math.round(gap / (EDGE_V_RATIO * band)))
             val unit = gap / count
-            val uw = (EDGE_V_W_DP * density).toInt()
+            val uw = band.toInt()
             for (i in 0 until count) {
                 val y = ch + i * unit
                 edgeV.setBounds(0, y.toInt(), uw, Math.round(y + unit))

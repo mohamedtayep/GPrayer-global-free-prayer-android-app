@@ -328,7 +328,7 @@ class QcfPageView @JvmOverloads constructor(
         sheet.set(inset, inset + head, width - inset, height - inset - bottomInsetPx)
         // SPEC (spec-page-styles): the printed band is 55dp, the text stands 4dp inside it, and
         // the page's own header strip takes the next 30dp.
-        val band = MushafFrame.BAND_DP * density
+        val band = MushafFrame.bandOf(sheet.width())
         val side = band + 4f * density
         textLeft = sheet.left + side
         textRight = sheet.right - side
