@@ -413,10 +413,18 @@ class QuranReaderActivity : BaseActivity() {
         view.tag = "page_$page"
         // The recitation bar and the bottom tabs float over the page: the printed page is
         // fitted above them so no line of the mushaf is ever covered.
-        view.setPadding(dp(4f), dp(34f), dp(4f), dp(132f))
+        // The top inset clears the reader's own chrome, so the page's header band is not
+        // hidden behind the title and the tools.
+        view.setPadding(dp(4f), dp(56f), dp(4f), dp(132f))
         view.pageNumber = page
         view.medallionColor = palette.gold
         view.night = palette.night
+        // SPEC: the printed header band - the juz on the right, the surah on the left.
+        val juz = com.gprayer.app.core.QuranPages.juzOfPage(this, page)
+        val surah = com.gprayer.app.core.QuranPages.surahOfPage(this, page)
+        // juz_label is "%1$d": the number goes in as an integer, never as a formatted string.
+        view.headerRight = getString(R.string.juz_label, juz)
+        view.headerLeft = com.gprayer.app.core.QuranMeta.name(surah)
         view.show(file)
         view.onTap = { setChrome(!chromeVisible) }
         view.onDoubleTap = { markCurrentPage() }

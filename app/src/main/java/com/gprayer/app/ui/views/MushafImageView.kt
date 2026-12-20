@@ -37,6 +37,10 @@ class MushafImageView(context: Context) : View(context) {
     var pageNumber: Int = 0
     var medallionColor: Int = 0xFFB08A3E.toInt()
 
+    /** The printed header band: the juz on the right, the surah on the left. */
+    var headerRight: String = ""
+    var headerLeft: String = ""
+
     /** Night mode: the printed sheet is turned into dark paper with light ink. */
     var night: Boolean = false
         set(value) {
@@ -75,6 +79,12 @@ class MushafImageView(context: Context) : View(context) {
     }
 
     private val paperPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.FILL }
+
+    private val headerPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        textSize = 15f * context.resources.displayMetrics.density
+        typeface = android.graphics.Typeface.DEFAULT_BOLD
+    }
+    private val rulePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE }
 
     private val medallionPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         style = Paint.Style.STROKE
@@ -155,15 +165,22 @@ class MushafImageView(context: Context) : View(context) {
         // screen for every page - the printed sheets carry no page number in the image.
         val density = resources.displayMetrics.density
         val strip = if (pageNumber > 0 && boxBottom - boxTop > 160f * density) 30f * density else 0f
+        val band = if ((headerRight.isNotBlank() || headerLeft.isNotBlank()) && boxBottom - boxTop > 220f * density) {
+            30f * density
+        } else {
+            0f
+        }
+        val pageTop = boxTop + band
         val pageBottom = boxBottom - strip
         source.set(0, 0, bitmap.width, bitmap.height)
-        val scale = minOf((boxRight - boxLeft) / bitmap.width, (pageBottom - boxTop) / bitmap.height)
+        val scale = minOf((boxRight - boxLeft) / bitmap.width, (pageBottom - pageTop) / bitmap.height)
         val drawnWidth = bitmap.width * scale
         val drawnHeight = bitmap.height * scale
         val left = boxLeft + (boxRight - boxLeft - drawnWidth) / 2f
-        val top = boxTop + (pageBottom - boxTop - drawnHeight) / 2f
+        val top = pageTop + (pageBottom - pageTop - drawnHeight) / 2f
         target.set(left, top, left + drawnWidth, top + drawnHeight)
         canvas.drawBitmap(bitmap, source, target, paint)
+        if (band > 0f) drawHeader(canvas, left, left + drawnWidth, boxTop, band)
         if (strip > 0f) {
             // SPEC: the page number sits in the page's own bottom margin, centred, as printed -
             // a band of the same paper under the sheet carries the medallion.
@@ -171,6 +188,28 @@ class MushafImageView(context: Context) : View(context) {
             canvas.drawRect(left, pageBottom, left + drawnWidth, boxBottom, paperPaint)
             drawMedallion(canvas, (left + left + drawnWidth) / 2f, pageBottom + strip / 2f, strip)
         }
+    }
+
+    /**
+     * SPEC: the page's own header - the juz on the right, the surah on the left, over a band of
+     * the page's paper with a rule under it, the way a printed mushaf carries them.
+     */
+    private fun drawHeader(canvas: Canvas, left: Float, right: Float, top: Float, band: Float) {
+        val density = resources.displayMetrics.density
+        val paper = if (night) 0xFF14110E.toInt() else 0xFFF7F1E4.toInt()
+        val ink = if (night) 0xFFEDE4D2.toInt() else 0xFF2A2118.toInt()
+        paperPaint.color = paper
+        canvas.drawRect(left, top, right, top + band, paperPaint)
+        rulePaint.color = ink
+        rulePaint.strokeWidth = 1.2f * density
+        canvas.drawLine(left + 8f * density, top + band - 2f * density, right - 8f * density, top + band - 2f * density, rulePaint)
+        headerPaint.color = ink
+        headerPaint.textSize = 14f * density
+        val baseline = top + band / 2f - (headerPaint.descent() + headerPaint.ascent()) / 2f
+        headerPaint.textAlign = Paint.Align.RIGHT
+        if (headerRight.isNotBlank()) canvas.drawText(headerRight, right - 10f * density, baseline, headerPaint)
+        headerPaint.textAlign = Paint.Align.LEFT
+        if (headerLeft.isNotBlank()) canvas.drawText(headerLeft, left + 10f * density, baseline, headerPaint)
     }
 
     /** A ring in the page's ink with the page number inside it. */

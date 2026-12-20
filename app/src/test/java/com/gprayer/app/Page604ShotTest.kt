@@ -26,6 +26,40 @@ import java.util.concurrent.TimeUnit
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 class Page604ShotTest {
 
+    /** A page in another juz: the header band's juz number must change with the page. */
+    @Test
+    fun pageThirty() {
+        val context = ApplicationProvider.getApplicationContext<Context>()
+        Prefs.init(context)
+        val latch = CountDownLatch(1)
+        MushafPages.ensure(context, 30) { latch.countDown() }
+        var waited = 0
+        while (waited < 60 && latch.count > 0) {
+            shadowOf(Looper.getMainLooper()).idle()
+            Thread.sleep(500)
+            waited++
+        }
+        val intent = Intent(context, QuranReaderActivity::class.java).apply {
+            putExtra(QuranReaderActivity.EXTRA_SURAH, 2)
+            putExtra(QuranReaderActivity.EXTRA_AYAH, 1)
+            putExtra(QuranReaderActivity.EXTRA_PAGE, 30)
+        }
+        val controller = Robolectric.buildActivity(QuranReaderActivity::class.java, intent).setup()
+        for (i in 0 until 20) {
+            shadowOf(Looper.getMainLooper()).idle()
+            Thread.sleep(150)
+        }
+        val root = controller.get().window.decorView
+        root.measure(
+            android.view.View.MeasureSpec.makeMeasureSpec(1080, android.view.View.MeasureSpec.EXACTLY),
+            android.view.View.MeasureSpec.makeMeasureSpec(2200, android.view.View.MeasureSpec.EXACTLY)
+        )
+        root.layout(0, 0, 1080, 2200)
+        val bitmap = Bitmap.createBitmap(1080, 2200, Bitmap.Config.ARGB_8888)
+        root.draw(Canvas(bitmap))
+        FileOutputStream("/tmp/shots/09-page-30.png").use { bitmap.compress(Bitmap.CompressFormat.PNG, 100, it) }
+    }
+
     @Test
     fun theLastPage() {
         val context = ApplicationProvider.getApplicationContext<Context>()
