@@ -290,6 +290,10 @@ class MushafLayout private constructor(
                                                     reader.beginArray()
                                                     val s = reader.nextInt()
                                                     val a = reader.nextInt()
+                                                    // The line table ends a verse at its word, so
+                                                    // every entry is a triple; the word is not
+                                                    // needed here, only the verse it ends.
+                                                    if (reader.hasNext()) reader.nextInt()
                                                     reader.endArray()
                                                     ends.add(intArrayOf(s, a))
                                                 }
