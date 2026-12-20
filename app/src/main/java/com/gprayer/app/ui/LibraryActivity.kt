@@ -3,6 +3,7 @@ package com.gprayer.app.ui
 import android.content.Intent
 import android.os.Bundle
 import android.view.Gravity
+import android.view.View
 import android.view.ViewGroup
 import android.widget.LinearLayout
 import android.widget.TextView
@@ -75,62 +76,90 @@ class LibraryActivity : BaseActivity() {
         container.addView(title)
     }
 
-    /** Square cards, three to a row: the icon above, the name under it. */
-    private fun cardRow(vararg cards: Triple<Int, Int, () -> Unit>) {
-        val row = LinearLayout(this).apply {
-            orientation = LinearLayout.HORIZONTAL
-            // Smaller cards leave the row short of the edge; centring them keeps the group
-            // balanced instead of hanging off the right side.
-            gravity = Gravity.CENTER
-            setPadding(dp(12f), 0, dp(12f), dp(2f))
-        }
-        val gap = dp(6f).toInt()
+    /**
+     * SPEC: one flat grid, three columns, no section headings - seven headings cost about 168dp
+     * of the vertical budget, and that is what pushed the grid off the screen.
+     *
+     * The cards are start-aligned on the column line, never centred: a partial row used to drift
+     * away from the gutter.
+     */
+    private fun grid(cards: List<Card>) {
+        val columns = 3
+        val gap = dp(14f).toInt()
         val screen = resources.displayMetrics.widthPixels
-        // Three equal squares in a row: the side is measured from the screen minus the row's own
-        // padding and the two gaps, so the columns come out identical and nothing is cut at the edge.
-        // SPEC: the user's decision (19 Dec) - the whole library on one screen, so the cards are
-        // smaller than the screen would allow: the width gives the ceiling, this cap the size.
-        val side = dp(74f).toInt()
-        for ((index, card) in cards.withIndex()) {
-            val view = LinearLayout(this).apply {
-                orientation = LinearLayout.VERTICAL
-                gravity = Gravity.CENTER
-                isClickable = true
-                isFocusable = true
-                background = android.graphics.drawable.GradientDrawable().apply {
-                    cornerRadius = dp(14f).toFloat()
-                    setColor(palette.card)
-                    setStroke(dp(1f), palette.stroke)
+        val gutters = dp(20f).toInt()
+        // (screen - two gutters - two gaps) / 3, so the three columns come out identical.
+        val width = ((screen - 2 * gutters - 2 * gap) / columns).coerceAtLeast(dp(60f).toInt())
+        var index = 0
+        while (index < cards.size) {
+            val row = LinearLayout(this).apply {
+                orientation = LinearLayout.HORIZONTAL
+                gravity = Gravity.START
+                setPadding(gutters, 0, gutters, 0)
+            }
+            for (column in 0 until columns) {
+                val card = cards.getOrNull(index + column)
+                if (card == null) {
+                    // No ghost tile: an empty slot stays empty.
+                    row.addView(View(this), LinearLayout.LayoutParams(width, cardHeight()))
+                } else {
+                    row.addView(cardView(card, width), LinearLayout.LayoutParams(width, cardHeight()).apply {
+                        if (column < columns - 1) marginEnd = gap
+                    })
                 }
-                setOnClickListener { card.third() }
             }
-            val icon = android.widget.ImageView(this).apply {
-                setImageResource(card.first)
-                setColorFilter(palette.gold)
-            }
-            view.addView(icon, LinearLayout.LayoutParams(dp(22f).toInt(), dp(22f).toInt()))
-            val label = TextView(this).apply {
-                text = getString(card.second)
-                textSize = 12f
-                gravity = Gravity.CENTER
-                setTextColor(palette.text)
-                // A long name wraps to two lines inside the card instead of being cut at its edge.
-                maxLines = 2
-                ellipsize = android.text.TextUtils.TruncateAt.END
-                includeFontPadding = false
-                setPadding(dp(3f).toInt(), dp(3f).toInt(), dp(3f).toInt(), dp(3f).toInt())
-                Fonts.body(this, this@LibraryActivity, isBold = true)
-            }
-            // The name must wrap inside the card: without a width it was wider than the card
-            // and «الرقية الشرعية» ran out over both edges.
-            view.addView(label, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
-            // SPEC: the user's decision (19 Dec) - the group fills the width: equal weights, so two
-            // cards share the row and three share it between them, with no empty slot left over.
-            row.addView(view, LinearLayout.LayoutParams(0, side, 1f).apply {
-                if (index < cards.size - 1) marginEnd = gap
-            })
+            container.addView(row, LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT
+            ).apply { bottomMargin = gap })
+            index += columns
         }
-        container.addView(row)
+    }
+
+    /** SPEC: 84dp at the default scale, grown by the label's own two lines at a larger one. */
+    private fun cardHeight(): Int {
+        val scale = resources.configuration.fontScale
+        val label = (2 * 12f * 1.15f * scale * resources.displayMetrics.scaledDensity).toInt()
+        return (dp(8f) + dp(22f) + dp(6f) + label + dp(8f)).coerceAtLeast(dp(84f))
+    }
+
+    private class Card(val icon: Int, val label: Int, val open: () -> Unit)
+
+    private fun cardView(card: Card, width: Int): View {
+        val view = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            gravity = Gravity.CENTER_HORIZONTAL
+            isClickable = true
+            isFocusable = true
+            // SPEC: the refined card radius, no shadow and no icon plate.
+            background = android.graphics.drawable.GradientDrawable().apply {
+                cornerRadius = dp(20f).toFloat()
+                setColor(palette.card)
+                setStroke(dp(1f), palette.stroke)
+            }
+            setOnClickListener { card.open() }
+        }
+        val icon = android.widget.ImageView(this).apply {
+            setImageResource(card.icon)
+            setColorFilter(palette.gold)
+        }
+        view.addView(icon, LinearLayout.LayoutParams(dp(22f), dp(22f)).apply { topMargin = dp(8f) })
+        val label = TextView(this).apply {
+            text = getString(card.label)
+            textSize = 12f
+            gravity = Gravity.CENTER
+            setTextColor(palette.text)
+            maxLines = 2
+            ellipsize = android.text.TextUtils.TruncateAt.END
+            includeFontPadding = false
+            setLineSpacing(0f, 1.15f)
+            // SPEC: card labels stay Regular at 12sp - the bold reads heavier than the Medium
+            // this family does not ship.
+            Fonts.body(this, this@LibraryActivity)
+        }
+        view.addView(label, LinearLayout.LayoutParams(
+            ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT
+        ).apply { topMargin = dp(6f) })
+        return view
     }
 
     private fun row(title: String, sub: String, accent: Boolean = false, open: () -> Unit) {
@@ -183,78 +212,60 @@ class LibraryActivity : BaseActivity() {
         when (mode) {
             Mode.HOME -> {
                 header(getString(R.string.library_title), getString(R.string.lib_sub_offline))
-                // SPEC: the library is a grid of small square cards, grouped under clear
-                // headings, so a whole section is seen at once instead of scrolled through.
-                sectionTitle(R.string.lib_group_quran)
-                cardRow(
-                    Triple(R.drawable.ic_set_mushaf, R.string.lib_card_quran) {
-                        // SPEC: the library opens the reader itself at the last position. The
-                        // index lives inside the reader, so there is no index screen here.
-                        startActivity(
-                            Intent(this, QuranReaderActivity::class.java)
-                                .putExtra(QuranReaderActivity.EXTRA_PAGE, com.gprayer.app.core.Prefs.quranLastPage)
-                        )
-                    },
-                    Triple(R.drawable.ic_set_radio, R.string.tools_radio) {
-                        startActivity(Intent(this, RadioActivity::class.java))
-                    }
-                )
-                sectionTitle(R.string.lib_group_hadith)
-                cardRow(
-                    Triple(R.drawable.ic_set_book, R.string.lib_row_hadith) {
-                        mode = Mode.BOOKS; build()
-                    },
-                    Triple(R.drawable.ic_set_search, R.string.lib_row_search) {
-                        startActivity(Intent(this, HadithSearchActivity::class.java))
-                    }
-                )
-                sectionTitle(R.string.lib_group_adhkar)
-                cardRow(
-                    Triple(R.drawable.ic_set_tasbih, R.string.lib_row_adhkar) {
-                        mode = Mode.ADHKAR; build()
-                    },
-                    Triple(R.drawable.ic_set_dua, R.string.lib_row_duas) {
-                        startActivity(Intent(this, DuasActivity::class.java))
-                    },
-                    Triple(R.drawable.ic_set_ruqya, R.string.lib_row_ruqya) {
-                        startActivity(Intent(this, RuqyaActivity::class.java))
-                    }
-                )
-                // SPEC: the counter had no door anywhere in the app: it opens from its own card.
-                cardRow(
-                    Triple(R.drawable.ic_set_tasbih, R.string.tasbih_title) {
-                        startActivity(Intent(this, com.gprayer.app.ui.TasbihActivity::class.java))
-                    }
-                )
-                sectionTitle(R.string.lib_group_names)
-                cardRow(
-                    Triple(R.drawable.ic_set_names, R.string.lib_row_names) {
-                        startActivity(Intent(this, NamesActivity::class.java))
-                    },
-                    Triple(R.drawable.ic_set_mosque, R.string.lib_row_sunnah_books) {
-                        startActivity(Intent(this, SunnahActivity::class.java))
-                    }
-                )
-                sectionTitle(R.string.lib_group_books)
-                cardRow(
-                    Triple(R.drawable.ic_set_shelf, R.string.lib_book_tibb) {
-                        startActivity(
-                            Intent(this, BookActivity::class.java)
-                                .putExtra(BookActivity.EXTRA_BOOK, BookActivity.TIBB)
-                        )
-                    }
-                )
-                sectionTitle(R.string.lib_group_downloads)
-                cardRow(
-                    Triple(R.drawable.ic_set_headphones, R.string.downloads_title) {
-                        startActivity(Intent(this, DownloadsActivity::class.java))
-                    },
-                    Triple(R.drawable.ic_set_calendar, R.string.tools_month) {
-                        startActivity(Intent(this, MonthActivity::class.java))
-                    },
-                    Triple(R.drawable.ic_set_crescent, R.string.lib_row_imsakiyya) {
-                        startActivity(Intent(this, ImsakiyyaActivity::class.java))
-                    }
+                // SPEC: the order carries the grouping, so no heading is drawn. Card one is the
+                // Quran: the reader itself at the last position, because the index lives inside
+                // the reader and there is no second index screen.
+                grid(
+                    listOf(
+                        Card(R.drawable.ic_set_mushaf, R.string.lib_card_quran) {
+                            startActivity(
+                                Intent(this, QuranReaderActivity::class.java)
+                                    .putExtra(QuranReaderActivity.EXTRA_PAGE, com.gprayer.app.core.Prefs.quranLastPage)
+                            )
+                        },
+                        Card(R.drawable.ic_set_radio, R.string.tools_radio) {
+                            startActivity(Intent(this, RadioActivity::class.java))
+                        },
+                        Card(R.drawable.ic_set_book, R.string.lib_row_hadith) {
+                            mode = Mode.BOOKS; build()
+                        },
+                        Card(R.drawable.ic_set_search, R.string.lib_row_search) {
+                            startActivity(Intent(this, HadithSearchActivity::class.java))
+                        },
+                        Card(R.drawable.ic_set_tasbih, R.string.lib_row_adhkar) {
+                            mode = Mode.ADHKAR; build()
+                        },
+                        Card(R.drawable.ic_set_dua, R.string.lib_row_duas) {
+                            startActivity(Intent(this, DuasActivity::class.java))
+                        },
+                        Card(R.drawable.ic_set_ruqya, R.string.lib_row_ruqya) {
+                            startActivity(Intent(this, RuqyaActivity::class.java))
+                        },
+                        Card(R.drawable.ic_set_clock, R.string.tasbih_title) {
+                            startActivity(Intent(this, com.gprayer.app.ui.TasbihActivity::class.java))
+                        },
+                        Card(R.drawable.ic_set_names, R.string.lib_row_names) {
+                            startActivity(Intent(this, NamesActivity::class.java))
+                        },
+                        Card(R.drawable.ic_set_mosque, R.string.lib_row_sunnah_books) {
+                            startActivity(Intent(this, SunnahActivity::class.java))
+                        },
+                        Card(R.drawable.ic_set_shelf, R.string.lib_book_tibb) {
+                            startActivity(
+                                Intent(this, BookActivity::class.java)
+                                    .putExtra(BookActivity.EXTRA_BOOK, BookActivity.TIBB)
+                            )
+                        },
+                        Card(R.drawable.ic_set_headphones, R.string.downloads_title) {
+                            startActivity(Intent(this, DownloadsActivity::class.java))
+                        },
+                        Card(R.drawable.ic_set_calendar, R.string.tools_month) {
+                            startActivity(Intent(this, MonthActivity::class.java))
+                        },
+                        Card(R.drawable.ic_set_crescent, R.string.lib_row_imsakiyya) {
+                            startActivity(Intent(this, ImsakiyyaActivity::class.java))
+                        }
+                    )
                 )
             }
 
