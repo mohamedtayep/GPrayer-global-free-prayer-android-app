@@ -7,7 +7,8 @@ downloads that is not code.
 
 The code is Unlicense. The content is not covered by it. Every Quran translation, hadith
 text or other pack, whether it ships inside the APK or is downloaded later, carries its own
-terms, and those terms travel with the pack.
+terms, and those terms travel with the pack. The catalogue draws on two translation
+publishers, and they do not ask for the same things.
 
 ## Quran text
 
@@ -87,6 +88,26 @@ Licence texts, as published at tag v0.5.0:
 - `assets/licenses/quran-tajweed-schemes-LICENSE.txt` — `@quran.ws/tajweed-schemes` (1,072 bytes)
 
 Total 31,485 bytes.
+
+## Quran translations — QuranEnc
+
+The QuranEnc editions in the catalogue are used under QuranEnc's terms, summarised in the
+catalogue as: republication is permitted with the source and the version named, **the text may
+not be modified**, and the publisher must be given an update path and a way to report an error.
+
+Source page: https://quranenc.com/en/#terms
+
+Three obligations follow, and the app meets all three:
+
+- **Attribution with source and version** — the credit line in the reader names the translator
+  and the publisher, and the catalogue records the version each edition was taken at.
+- **No modification** — the text is converted from QuranEnc's format into this app's container
+  and is otherwise untouched. No edition is edited, corrected or shortened.
+- **An update path and a reporting channel** — Settings offers "report an error" on a
+  translation, and the catalogue can be refreshed without a new APK.
+
+The QuranEnc entries carry their own `licence` block in `translations_index.json`, so a reader
+can always see which publisher's terms apply to the page in front of them.
 
 ## Hadith
 
