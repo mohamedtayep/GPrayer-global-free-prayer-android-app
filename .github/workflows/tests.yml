@@ -368,3 +368,49 @@ jobs:
             gh release upload "$TAG" "$f" --clobber
           done
           gh release view "$TAG" --json url,assets --jq '.url, (.assets | length | "assets: \(.)")'
+
+  tafsir-packs:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Check out
+        uses: actions/checkout@v4
+
+      - name: Check whether the release already carries every tafsir pack
+        id: check
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -e
+          HAVE=$(gh release view tafsir-packs --json assets --jq '.assets[] | "\(.name) \(.size)"' 2>/dev/null || true)
+          MISSING=0
+          for f in dist/tafsir/*.xz; do
+            [ -e "$f" ] || continue
+            name=$(basename "$f"); size=$(stat -c%s "$f")
+            if ! echo "$HAVE" | grep -qx "$name $size"; then
+              echo "missing or wrong size on the release: $name ($size)"
+              MISSING=$((MISSING+1))
+            fi
+          done
+          echo "tafsir packs missing from the release: $MISSING"
+          [ "$MISSING" = "0" ] && echo "need=false" >> "$GITHUB_OUTPUT" || echo "need=true" >> "$GITHUB_OUTPUT"
+
+      - name: Upload the tafsir packs on the tafsir-packs prerelease
+        if: steps.check.outputs.need == 'true'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -e
+          TAG="tafsir-packs"
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            echo "release $TAG exists; adding the packs that are missing"
+          else
+            gh release create "$TAG" --title "Tafsir packs — not an app release" \
+              --notes "The eleven tafsir packs the app downloads, as xz-compressed JSON. Not an app release. tafsir_packs.json names each pack with its size and sha256." \
+              --prerelease
+          fi
+          for f in dist/tafsir/*.xz; do
+            echo "$(sha256sum "$f")"
+            gh release upload "$TAG" "$f" --clobber
+          done
+          gh release view "$TAG" --json url,assets --jq '.url, (.assets | length | "assets: \(.)")'
