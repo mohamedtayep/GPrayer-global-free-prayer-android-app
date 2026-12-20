@@ -48,8 +48,15 @@ class PageStyleShotsTest {
     fun page562Tajweed() = shot("page-562-tajweed", night = false, page = 562, tajweed = true)
 
     private fun shot(name: String, night: Boolean, page: Int = 294, tajweed: Boolean = false) {
-        // SPEC: a render has no network, so the page's own font is read from a local directory.
-        System.setProperty("qcf.font.dir", "/tmp/qcf-fonts")
+        // SPEC: the page is drawn the way a phone draws it - the real pack in the store's own
+        // directory, verified by its size and sha256, unpacked, and read as a Typeface. No
+        // shortcut: what this render proves is the path the app really runs.
+        System.clearProperty("qcf.font.dir")
+        val packDir = java.io.File(context().filesDir, "qcf").apply { mkdirs() }
+        val pack = java.io.File("/tmp/qcf-10.zip")
+        if (pack.isFile && !java.io.File(packDir, "qcf-10.zip").isFile) {
+            pack.copyTo(java.io.File(packDir, "qcf-10.zip"), overwrite = true)
+        }
         Prefs.init(context())
         Prefs.language = "ar"
         Prefs.tajweed = tajweed

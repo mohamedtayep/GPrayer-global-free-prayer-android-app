@@ -71,6 +71,7 @@ class QcfPageView @JvmOverloads constructor(
      */
     private var tajweed = false
     private val lineLayouts = ArrayList<android.text.StaticLayout?>()
+    private val lineNumbers = ArrayList<Int>()
     private var header = Paint(Paint.ANTI_ALIAS_FLAG)
     private var surahLabel = ""
     private var juzLabel = ""
@@ -143,15 +144,65 @@ class QcfPageView @JvmOverloads constructor(
      * coloured. The line is drawn inside its own strip and stretched about its right edge, which
      * is where an Arabic line starts, so a short line grows to the left and never leaves the page.
      */
+    /**
+     * SPEC: the print's own mark for the end of a verse - an oval in the page's paper with the
+     * ink line round it and the number small and red in the middle. Drawn by the span so it
+     * travels with the line it ends, and stretched with the line like the words around it.
+     */
+    private class MarkSpan(
+        private val density: Float,
+        private val paper: Int,
+        private val red: Int,
+        private val digits: String
+    ) : android.text.style.ReplacementSpan() {
+
+        private val fill = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.FILL }
+        private val ring = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE }
+        private val number = Paint(Paint.ANTI_ALIAS_FLAG)
+
+        override fun getSize(paint: Paint, text: CharSequence, start: Int, end: Int, fm: Paint.FontMetricsInt?): Int {
+            val d = (paint.textSize * 1.05f).toInt()
+            if (fm != null) {
+                if (fm.ascent > -d) fm.ascent = -d
+                if (fm.descent < d) fm.descent = d
+                if (fm.top > -d) fm.top = -d
+                if (fm.bottom < d) fm.bottom = d
+            }
+            return (d * 0.85f).toInt() + (density * 2f).toInt()
+        }
+
+        override fun draw(canvas: Canvas, text: CharSequence, start: Int, end: Int, x: Float, top: Int, y: Int, bottom: Int, paint: Paint) {
+            val d = paint.textSize * 0.62f
+            val cx = x + d * 0.6f
+            val cy = (top + bottom) / 2f
+            oval.set(cx - d * 0.5f, cy - d * 0.68f, cx + d * 0.5f, cy + d * 0.68f)
+            fill.color = paper
+            canvas.drawOval(oval, fill)
+            ring.color = red
+            ring.strokeWidth = density * 0.45f
+            canvas.drawOval(oval, ring)
+            number.color = red
+            number.typeface = paint.typeface
+            number.textAlign = Paint.Align.CENTER
+            number.textSize = paint.textSize * 0.30f
+            val fm = number.fontMetrics
+            canvas.drawText(digits, cx, cy - (fm.ascent + fm.descent) / 2f, number)
+        }
+
+        private val oval = RectF()
+    }
+
     private fun buildTajweedLines(context: Context) {
         lineLayouts.clear()
+        lineNumbers.clear()
         if (textRight - textLeft <= 0f) return
         val pack = com.gprayer.app.core.TajweedPack.forContext(context) ?: return
         val night = palette.night
         val paint = TextPaint(Paint.ANTI_ALIAS_FLAG).apply {
             typeface = com.gprayer.app.core.Fonts.mushaf(context)
             color = palette.text
-            textSize = ink.textSize
+            // SPEC: the same weight as the page's own line, so tajweed does not thin the page.
+            textSize = (lineHeight / 2.05f).coerceAtLeast(1f)
         }
         val cpOf = HashMap<Int, Int>()
         var verseSurah = -1
@@ -177,6 +228,23 @@ class QcfPageView @JvmOverloads constructor(
                 if (k > 0) builder.append(' ')
                 starts[k] = builder.length
                 builder.append(texts[i])
+                // The print marks the end of a verse: the number in its oval, after its last word.
+                val lastOfVerse = i == texts.size - 1 ||
+                    wordSurah[i + 1] != wordSurah[i] || wordAyah[i + 1] != wordAyah[i]
+                if (lastOfVerse && wordAyah[i] > 0) {
+                    val markStart = builder.length
+                    builder.append(com.gprayer.app.core.Digits.of(wordAyah[i]))
+                    builder.setSpan(
+                        MarkSpan(
+                            resources.displayMetrics.density,
+                            palette.bg,
+                            if (palette.night) MushafFrame.NIGHT_TINT else 0xFFB03A2A.toInt(),
+                            com.gprayer.app.core.Digits.of(wordAyah[i])
+                        ),
+                        markStart, builder.length,
+                        android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE
+                    )
+                }
             }
             for ((k, i) in indices.withIndex()) {
                 val spans = try {
@@ -221,6 +289,7 @@ class QcfPageView @JvmOverloads constructor(
                 .setBreakStrategy(android.text.Layout.BREAK_STRATEGY_SIMPLE)
                 .build()
             lineLayouts.add(layout)
+            lineNumbers.add(line)
         }
     }
 
@@ -363,10 +432,14 @@ class QcfPageView @JvmOverloads constructor(
         for (k in lineLayouts.indices) {
             val layout = lineLayouts[k] ?: continue
             if (layout.lineCount <= 0) continue
-            val top = textTop + k * lineHeight
-            val natural = layout.getLineWidth(0)
-            // The page's last line keeps its own length, right aligned, the way a page ends.
-            val stretch = if (k == last || natural <= 0f) 1f else width / natural
+            // The line stands on its own printed line number, so a page whose first lines are the
+            // surah's band keeps its fifteen lines in the same places as the print.
+            val lineNo = if (k < lineNumbers.size) lineNumbers[k] else k + 1
+            val top = textTop + (lineNo - 1) * lineHeight
+            // SPEC: every line reaches the inner width, like the printed page: the line's own
+            // ink is what is stretched, measured from its left edge to its right one.
+            val natural = layout.getLineRight(0) - layout.getLineLeft(0)
+            val stretch = if (natural <= 0f) 1f else width / natural
             canvas.save()
             canvas.clipRect(textLeft, top, textRight, top + lineHeight)
             canvas.translate(textLeft, top)
