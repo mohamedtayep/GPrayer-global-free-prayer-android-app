@@ -51,9 +51,10 @@ class IndexTableShotTest {
             bitmap.compress(Bitmap.CompressFormat.PNG, 100, it)
         }
         val shown = texts(root)
-        assertTrue("no surah column header", shown.any { it == "السورة" })
-        assertTrue("no page column header", shown.any { it == "الصفحة" })
+        // SPEC: the index is the printed table - four surahs to a line, no column headers. The
+        // coverage is that the table carries the surahs and a page number beside them.
         assertTrue("the first surah is missing", shown.any { it == "الفاتحة" })
         assertTrue("no page number beside it", shown.any { it.matches(Regex("[٠-٩]+")) })
+        assertTrue("the last surah is missing", shown.any { it == "الناس" })
     }
 }

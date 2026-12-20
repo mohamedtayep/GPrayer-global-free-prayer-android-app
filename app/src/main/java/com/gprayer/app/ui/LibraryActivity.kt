@@ -53,7 +53,7 @@ class LibraryActivity : BaseActivity() {
         }
         screenTitle = findViewById(R.id.screenTitle)
         screenSub = findViewById(R.id.screenSub)
-        Fonts.headline(screenTitle, this)
+        Fonts.title(screenTitle, this)
         Fonts.body(screenSub, this)
         findViewById<com.gprayer.app.ui.views.BottomTabsView>(R.id.bottomTabs)?.show(BottomNav.LIBRARY)
         build()

@@ -191,7 +191,7 @@ class MainActivity : BaseActivity() {
 
     private fun styleHeader() {
         // SPEC: design v19 — the screen title is Amiri 400, not the interface face.
-        findViewById<TextView>(R.id.appTitle).let { it.typeface = Fonts.displayLight(this) }
+        findViewById<TextView>(R.id.appTitle).let { Fonts.title(it, this) }
         Fonts.body(metaText, this)
         Fonts.body(findViewById(R.id.nextLabel), this)
         Fonts.body(nextName, this)

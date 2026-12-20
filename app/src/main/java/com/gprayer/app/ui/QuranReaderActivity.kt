@@ -318,6 +318,9 @@ class QuranReaderActivity : BaseActivity() {
         } else {
             getString(R.string.reader_status, name, Digits.of(currentAyah))
         }
+        // The recitation bar's own position line is the same position: it used to keep whatever
+        // verse the reader was opened on, so a page 562 sheet still said الفاتحة · الآية ١.
+        paintBar()
     }
 
     private fun recordReading() {
@@ -439,6 +442,9 @@ class QuranReaderActivity : BaseActivity() {
             ViewGroup.LayoutParams.MATCH_PARENT
         )
         view.tag = "text_$page"
+        // The reader's own controls sit over the bottom of the screen; the sheet stops above
+        // them so its foot rule and page number are never drawn under the ribbon.
+        view.bottomInsetPx = dp(64f) + if (Prefs.quranShowRecitationBar) dp(60f) else 0
         view.setPage(this, page, palette)
         view.onPageTap = { setChrome(!chromeVisible) }
         // SPEC: pinch-to-zoom - two fingers on the page set its size, the same setting the
@@ -1009,15 +1015,14 @@ class QuranReaderActivity : BaseActivity() {
             setColorFilter(palette.text)
             setOnClickListener { openSheet(ReaderSheet.TAB_SETTINGS) }
         }
+        // SPEC: the reader's leading control is the way back out of it - to the library card it
+        // was opened from - not a house that jumps to the times screen.
         findViewById<ImageButton>(R.id.toolHome).apply {
+            setImageResource(R.drawable.ic_arrow_back)
+            contentDescription = getString(R.string.back)
             setColorFilter(palette.text)
             background = paper
-            setOnClickListener {
-                startActivity(
-                    android.content.Intent(this@QuranReaderActivity, MainActivity::class.java)
-                        .addFlags(android.content.Intent.FLAG_ACTIVITY_CLEAR_TOP or android.content.Intent.FLAG_ACTIVITY_SINGLE_TOP)
-                )
-            }
+            setOnClickListener { finish() }
         }
         ids.forEachIndexed { index, id ->
             findViewById<ImageButton>(id).apply {

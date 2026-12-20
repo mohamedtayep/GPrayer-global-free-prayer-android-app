@@ -1111,4 +1111,6 @@
     <string name="ayah_widget_desc">Un verset par jour du mushaf, le même texte que dans l\'application.</string>
     <string name="ayah_widget_empty">Ouvrez l\'application pour voir le verset du jour</string>
     <string name="theme_sepia">Sépia</string>
+    <string name="book_loading">Ouverture du livre…</string>
+    <string name="book_retry">Réessayer</string>
 </resources>

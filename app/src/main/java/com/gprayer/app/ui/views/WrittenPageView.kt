@@ -401,16 +401,17 @@ class WrittenPageView @JvmOverloads constructor(
         val h = height
         if (w <= 0 || h <= 0) return false
         val top = statusInset() + dp(52f).toFloat()
-        val available = h - top - dp(10f)
+        // SPEC: the sheet keeps the reader's ribbon clear - the page number sits at its foot and
+        // the toolbar used to be drawn straight over it.
+        val available = h - top - dp(10f) - bottomInsetPx
         if (available <= dp(80f)) return false
-        var sheetWidth = minOf(w - 2 * dp(8f), dp(MAX_SHEET_WIDTH_DP)).toFloat()
-        var sheetHeight = sheetWidth * SHEET_RATIO
-        if (sheetHeight > available) {
-            sheetHeight = available.toFloat()
-            sheetWidth = sheetHeight / SHEET_RATIO
-        }
+        // SPEC: the printed page uses the height it is given. The width is what fits the screen,
+        // and the fifteen lines stand in the sheet from the head rule to the foot rule: a sheet
+        // that stopped two thirds of the way down was not a page of the mushaf.
+        val sheetWidth = minOf(w - 2 * dp(8f), dp(MAX_SHEET_WIDTH_DP)).toFloat()
+        val sheetHeight = available.toFloat()
         val left = (w - sheetWidth) / 2f
-        val sheetTop = top + (available - sheetHeight) / 2f
+        val sheetTop = top
         sheet.set(left, sheetTop, left + sheetWidth, sheetTop + sheetHeight)
         return true
     }
@@ -483,6 +484,21 @@ class WrittenPageView @JvmOverloads constructor(
 
     /** The top of the system's bars, as the last inset pass reported it; -1 until one arrives. */
     private var lastTopInset = -1
+
+    /**
+     * How much of the bottom the reader's own controls cover: the sheet stops above them, so the
+     * page number is never drawn under the ribbon.
+     */
+    var bottomInsetPx: Int = 0
+        set(value) {
+            if (field == value) return
+            field = value
+            lastFitWidth = 0
+            lastFitHeight = 0
+            applyPagePadding()
+            requestLayout()
+            invalidate()
+        }
 
     /**
      * The height the system's status bar takes at the top of the screen, in pixels.
@@ -665,7 +681,15 @@ class WrittenPageView @JvmOverloads constructor(
         paint.textSize = size * scaled
         val leading = leadingFor(size)
         body.setTextSize(TypedValue.COMPLEX_UNIT_SP, size)
-        body.setLineSpacing(leading, 1f)
+        // SPEC: the sheet's height is filled line for line. The size comes from the width, as
+        // before; whatever height is left over is shared out between the page's own line gaps, so
+        // the last line stands on the foot rule instead of hanging in the middle of the sheet.
+        val printed = com.gprayer.app.core.MushafLayout.await(context)
+        val lines = (printed?.lineCount(page) ?: 15).coerceAtLeast(2)
+        val probe = TextPaint(body.paint).apply { textSize = size * scaled }
+        val natural = measure(text, probe, width, leading).height
+        val slack = ((height - natural).coerceAtLeast(0)).toFloat() / (lines - 1).toFloat()
+        body.setLineSpacing(leading + slack, 1f)
         // The medallions are drawn by their spans, so a change of size has to rebuild the page.
         // The printed page's stretch is measured at the page's own width, and its breaks come from
         // the layout, so a new width or an arriving layout rebuilds it too.

@@ -19,7 +19,7 @@
             android:id="@+id/screenTitle"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            style="@style/MwText.Display"
+            style="@style/MwText.Title"
             android:textSize="24sp"
             android:textColor="?attr/mwText"
             android:text="@string/nav_settings" />

@@ -26,7 +26,7 @@ class SunnahActivity : BaseActivity() {
             setColorFilter(palette.text)
             setOnClickListener { finish() }
         }
-        Fonts.headline(findViewById(R.id.screenTitle), this)
+        Fonts.title(findViewById(R.id.screenTitle), this)
 
         section(R.string.sunnah_nawafil)
         SunnahContent.nawafil.forEach { card(it) }

@@ -21,6 +21,7 @@ import com.gprayer.app.core.Prefs
 import com.gprayer.app.core.Prayer
 import com.gprayer.app.notify.NotificationHelper
 import com.gprayer.app.ui.BookActivity
+import com.gprayer.app.ui.QuranActivity
 import com.gprayer.app.ui.IqamaActivity
 import com.gprayer.app.ui.LibraryActivity
 import com.gprayer.app.ui.MainActivity
@@ -173,23 +174,17 @@ class QaShotsB40Test {
     fun bookIndexEnglish() = activityShot("book-index", "en") { bookIndex() }
 
     private fun bookIndex(): View {
-        val controller = Robolectric.buildActivity(BookActivity::class.java, bookIntent()).setup()
+        // SPEC: the index is a screen of its own now, reached from the reader, so the shot is of
+        // that screen rather than of the old dialog behind the book bar's list button.
+        val controller = Robolectric.buildActivity(QuranActivity::class.java).setup()
         shadowOf(Looper.getMainLooper()).idle()
-        val activity = controller.get()
-        val root: View = activity.window.decorView
-        root.measure(
+        val indexRoot: View = controller.get().window.decorView
+        indexRoot.measure(
             View.MeasureSpec.makeMeasureSpec(width, View.MeasureSpec.EXACTLY),
             View.MeasureSpec.makeMeasureSpec(height, View.MeasureSpec.EXACTLY)
         )
-        root.layout(0, 0, width, height)
-        // The index lives behind the bar's list button: press the same button a finger would.
-        val button = findButton(root as ViewGroup)
-        requireNotNull(button) { "no index button on the book bar" }
-        button.performClick()
-        shadowOf(Looper.getMainLooper()).idle()
-        val dialog = ShadowDialog.getLatestDialog()
-        requireNotNull(dialog) { "the book index dialog never opened" }
-        return dialog.window!!.decorView
+        indexRoot.layout(0, 0, width, height)
+        return indexRoot
     }
 
     private fun findButton(parent: ViewGroup): View? {

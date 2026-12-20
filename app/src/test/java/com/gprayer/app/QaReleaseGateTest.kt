@@ -55,7 +55,7 @@ class QaReleaseGateTest {
     /** The nearest clickable ancestor of a label: what a finger actually hits. */
     private fun clickableWithText(root: View, text: String): View? {
         val label = allViews(root).filterIsInstance<TextView>()
-            .firstOrNull { it.text?.toString()?.contains(text) == true } ?: return null
+            .firstOrNull { it.text?.toString() == text } ?: return null
         var node: View? = label
         while (node != null) {
             if (node.isClickable) return node

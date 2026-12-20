@@ -108,7 +108,8 @@
     </style>
     <style name="MwText.Section" parent="MwText.App">
         <item name="android:textSize">13sp</item>
-        <item name="android:letterSpacing">0.08</item>
+        <!-- SPEC: 0.08 tracking inserts gaps inside joined Arabic words; there is no tracking. -->
+        <item name="android:letterSpacing">0</item>
         <item name="android:textColor">?attr/mwTextMuted</item>
         <item name="android:fontFamily">@font/tajawal_bold</item>
     </style>
@@ -129,6 +130,16 @@
         <item name="android:scaleType">fitCenter</item>
     </style>
 
+    <!-- SPEC: the screen titles are an interface heading, not calligraphy: Tajawal Bold at 24sp.
+         MwText.Display is left exactly as it is - it is shared with the number views, and those
+         must stay in Amiri or every prayer time and counter changes face. -->
+    <style name="MwText.Title" parent="MwText.App">
+        <item name="android:fontFamily">@font/tajawal_bold</item>
+        <item name="android:textSize">24sp</item>
+        <item name="android:letterSpacing">0</item>
+        <item name="android:lineSpacingMultiplier">1.2</item>
+        <item name="android:textColor">?attr/mwText</item>
+    </style>
     <style name="MwText.Display" parent="MwText.App">
         <item name="android:fontFamily">@font/amiri_bold</item>
     </style>

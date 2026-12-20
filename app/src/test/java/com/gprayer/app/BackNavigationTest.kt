@@ -5,6 +5,7 @@ import android.os.Looper
 import android.view.View
 import android.view.ViewGroup
 import android.widget.ImageButton
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -104,7 +105,22 @@ class BackNavigationTest {
     }
 
     @Test
-    fun quranScreenIsTopLevelWithAWayHome() = checkTopLevel(com.gprayer.app.ui.QuranActivity::class.java)
+    fun theQuranTabOpensTheReaderAndBackLeavesIt() {
+        // SPEC: the index is not a bottom-bar destination any more. The Quran tab opens the
+        // reader, and the way out of the reader is back - it returns to whatever opened it.
+        assertEquals(
+            com.gprayer.app.ui.QuranReaderActivity::class.java,
+            com.gprayer.app.ui.BottomNav.target(com.gprayer.app.ui.BottomNav.QURAN)
+        )
+        val controller = Robolectric.buildActivity(
+            com.gprayer.app.ui.QuranReaderActivity::class.java
+        ).setup()
+        shadowOf(Looper.getMainLooper()).idle()
+        val instance = controller.get()
+        (instance as androidx.appcompat.app.AppCompatActivity)
+            .onBackPressedDispatcher.onBackPressed()
+        assertTrue("the reader did not close on back", instance.isFinishing)
+    }
 
     @Test
     fun libraryScreenIsTopLevelWithAWayHome() = checkTopLevel(com.gprayer.app.ui.LibraryActivity::class.java)

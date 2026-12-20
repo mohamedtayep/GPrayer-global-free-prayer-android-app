@@ -71,7 +71,7 @@ class SettingsActivity : BaseActivity() {
         container = findViewById(R.id.settingsContainer)
 
         // SPEC: design v19 screen 06 — this is a tab destination, so it carries no back arrow.
-        Fonts.headline(findViewById(R.id.screenTitle), this)
+        Fonts.title(findViewById(R.id.screenTitle), this)
         findViewById<com.gprayer.app.ui.views.BottomTabsView>(R.id.bottomTabs)?.show(BottomNav.SETTINGS)
         build()
     }

@@ -37,7 +37,7 @@ class MonthActivity : BaseActivity() {
         headerRow = findViewById(R.id.monthHeaderRow)
         title = findViewById(R.id.monthTitle)
         yearLabel = findViewById(R.id.monthYear)
-        Fonts.headline(title, this)
+        Fonts.title(title, this)
         Fonts.body(yearLabel, this)
 
         findViewById<ImageButton>(R.id.btnBack).apply {

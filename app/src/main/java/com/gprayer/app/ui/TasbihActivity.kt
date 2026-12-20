@@ -47,7 +47,7 @@ class TasbihActivity : BaseActivity() {
             setColorFilter(palette.text)
             setOnClickListener { finish() }
         }
-        Fonts.headline(findViewById(R.id.screenTitle), this)
+        Fonts.title(findViewById(R.id.screenTitle), this)
         wireVibrateToggle()
 
         countText = findViewById(R.id.countText)

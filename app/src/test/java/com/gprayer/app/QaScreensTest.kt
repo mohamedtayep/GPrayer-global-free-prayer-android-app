@@ -72,6 +72,23 @@ class QaScreensTest {
 
     private fun context(): Context = ApplicationProvider.getApplicationContext()
 
+    /**
+     * Lets whatever a screen loads off the main thread land before the picture is taken. A list
+     * that is still loading draws as one flat colour, and that is a picture of the harness, not
+     * of the screen: three screens were flagged blank only because the shot came too early.
+     */
+    private fun settle(rounds: Int = 8) {
+        repeat(rounds) {
+            shadowOf(Looper.getMainLooper()).idle()
+            try {
+                Thread.sleep(25)
+            } catch (e: InterruptedException) {
+                Thread.currentThread().interrupt()
+            }
+        }
+        shadowOf(Looper.getMainLooper()).idle()
+    }
+
     private fun start() {
         Prefs.init(context())
         Prefs.language = "ar"
@@ -88,7 +105,15 @@ class QaScreensTest {
                 View.MeasureSpec.makeMeasureSpec(height, View.MeasureSpec.EXACTLY)
             )
             root.layout(0, 0, width, height)
-            shadowOf(Looper.getMainLooper()).idle()
+            settle()
+            // The list may have filled in after the first measure: measure again so the shot is
+            // of the screen as it ends up, not of the frame it had while it was loading.
+            root.measure(
+                View.MeasureSpec.makeMeasureSpec(width, View.MeasureSpec.EXACTLY),
+                View.MeasureSpec.makeMeasureSpec(height, View.MeasureSpec.EXACTLY)
+            )
+            root.layout(0, 0, width, height)
+            settle(2)
 
             val bitmap = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888)
             root.draw(Canvas(bitmap))
@@ -129,7 +154,7 @@ class QaScreensTest {
         } else {
             Robolectric.buildActivity(clazz, intent).setup()
         }
-        shadowOf(Looper.getMainLooper()).idle()
+        settle()
         return controller.get().window.decorView
     }
 
@@ -176,19 +201,19 @@ class QaScreensTest {
         shoot("13-index-juz") {
             val root = decor(QuranActivity::class.java)
             root.findViewById<View>(R.id.tabJuz)?.performClick()
-            shadowOf(Looper.getMainLooper()).idle()
+            settle()
             root
         }
         shoot("14-index-pages") {
             val root = decor(QuranActivity::class.java)
             root.findViewById<View>(R.id.tabPages)?.performClick()
-            shadowOf(Looper.getMainLooper()).idle()
+            settle()
             root
         }
         shoot("15-index-marks") {
             val root = decor(QuranActivity::class.java)
             root.findViewById<View>(R.id.tabMarks)?.performClick()
-            shadowOf(Looper.getMainLooper()).idle()
+            settle()
             root
         }
 

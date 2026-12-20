@@ -42,7 +42,7 @@
                 android:layout_width="0dp"
                 android:layout_weight="1"
                 android:layout_height="wrap_content"
-                style="@style/MwText.Display"
+                style="@style/MwText.Title"
                 android:textSize="24sp"
                 android:textColor="?attr/mwText"
                 android:text="@string/home_title" />

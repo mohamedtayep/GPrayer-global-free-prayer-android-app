@@ -30,7 +30,7 @@
         android:paddingEnd="20dp"
         android:paddingTop="16dp"
         android:paddingBottom="2dp"
-        style="@style/MwText.Display"
+        style="@style/MwText.Title"
         android:textSize="24sp"
         android:textColor="?attr/mwText"
         android:text="@string/library_title" />

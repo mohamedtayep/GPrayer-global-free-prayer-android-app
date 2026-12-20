@@ -29,13 +29,27 @@ class AudioAvailabilityTest {
         Prefs.init(context)
         val reciters = QuranAudio.reciters(context)
         assertTrue("manifest lists no reciters", reciters.isNotEmpty())
-        val refused = ArrayList<String>()
+        // The app does not claim every reciter has every surah: a few are documented as missing
+        // in audio_missing.json and shown as unavailable. What must hold is that the refusals are
+        // exactly the documented ones - a surah refused that the manifest says exists is a bug,
+        // and a documented gap that is not refused is a lie on screen.
+        val documented = org.json.JSONObject(
+            com.gprayer.app.core.Assets.text(context, "audio_missing.json")
+        )
+        val wrong = ArrayList<String>()
         for (reciter in reciters) {
+            val missing = documented.optJSONObject(reciter.code)
+                ?.optJSONArray("missing")
+                ?.let { array -> (0 until array.length()).map { array.getInt(it) }.toSet() }
+                ?: emptySet<Int>()
             for (surah in 1..114) {
-                if (!QuranAudio.isAvailable(context, reciter.code, surah)) refused.add("${reciter.code}#$surah")
+                val refused = !QuranAudio.isAvailable(context, reciter.code, surah)
+                if (refused != (surah in missing)) {
+                    wrong.add("${reciter.code}#$surah refused=$refused documented=${surah in missing}")
+                }
             }
         }
-        assertEquals("surahs refused by the blocklist: $refused", 0, refused.size)
+        assertEquals("surahs refused against the documented blocklist: $wrong", 0, wrong.size)
     }
 
     @Test

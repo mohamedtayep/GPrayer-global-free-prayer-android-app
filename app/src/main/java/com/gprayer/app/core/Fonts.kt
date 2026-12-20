@@ -162,4 +162,12 @@ object Fonts {
     fun headline(view: TextView, context: Context) {
         view.typeface = display(context)
     }
+
+    /**
+     * SPEC: a screen title is an interface heading, not calligraphy — Tajawal Bold. headline()
+     * stays what it was: it is also the face of the numbers a person reads, and those are Amiri.
+     */
+    fun title(view: TextView, context: Context) {
+        view.typeface = tajawal(context, true)
+    }
 }

@@ -50,7 +50,7 @@ class ReadingLogActivity : BaseActivity() {
             setColorFilter(palette.text)
             setOnClickListener { finish() }
         }
-        Fonts.headline(findViewById(R.id.screenTitle), this)
+        Fonts.title(findViewById(R.id.screenTitle), this)
 
         tabLog.setOnClickListener { showingMarks = false; reload() }
         tabMarks.setOnClickListener { showingMarks = true; reload() }

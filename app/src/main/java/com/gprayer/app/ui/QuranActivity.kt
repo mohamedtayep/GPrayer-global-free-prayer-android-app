@@ -50,7 +50,7 @@ class QuranActivity : BaseActivity() {
             setColorFilter(palette.text)
             setOnClickListener { finish() }
         }
-        Fonts.headline(findViewById(R.id.screenTitle), this)
+        Fonts.title(findViewById(R.id.screenTitle), this)
         // Kept from the old index: the reading log stays one tap from the index.
         findViewById<View>(R.id.btnLog)?.setOnClickListener {
             startActivity(Intent(this@QuranActivity, ReadingLogActivity::class.java))
