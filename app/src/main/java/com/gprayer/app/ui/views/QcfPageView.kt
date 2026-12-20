@@ -499,19 +499,19 @@ class QcfPageView @JvmOverloads constructor(
         // 2.9% of the page's width, the measured height of the reference's own label.
         header.textSize = 0.029f * sheet.width()
         val fm = header.fontMetrics
-        val baseline = sheet.top + band * 0.5f - (fm.ascent + fm.descent) / 2f
+        // The frame's art sits one band inside the sheet's own top edge, so the labels take the
+        // slice of the band that is actually drawn: from 1.20 to 1.62 of the band below the
+        // sheet's top, which is the light slice between the outer ornament and the inner rule.
+        val sliceTop = sheet.top + band * 1.20f
+        val sliceBottom = sheet.top + band * 1.62f
+        val baseline = (sliceTop + sliceBottom) / 2f - (fm.ascent + fm.descent) / 2f
         // The band is ornament, so the two labels stand on a slip of the page's own paper laid
         // along the band's middle: printed on the ornament they were unreadable.
         header.style = Paint.Style.FILL
         header.color = palette.bg
         header.typeface = com.gprayer.app.core.Fonts.bold(context)
         val pad = 5f * density
-        bandSlip.set(
-            textLeft - pad,
-            baseline + fm.ascent - pad * 0.5f,
-            textRight + pad,
-            baseline + fm.descent + pad * 0.5f
-        )
+        bandSlip.set(textLeft, sliceTop, textRight, sliceBottom)
         canvas.drawRoundRect(bandSlip, bandSlip.height() / 2f, bandSlip.height() / 2f, header)
         header.color = red
         // The juz at the right and the surah at the left, the way the reference lays them out.
