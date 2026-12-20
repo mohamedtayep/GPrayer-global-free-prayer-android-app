@@ -317,3 +317,54 @@ jobs:
           git add app/src/main/assets/content/mushaf_packs.json app/src/main/assets/content/mushaf
           git commit -q -m "mushaf packs: sizes and hashes from the files CI uploaded [skip ci]"
           git push "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" HEAD:main
+
+  qcf-packs:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Check out
+        uses: actions/checkout@v4
+
+      - name: Check whether the release already carries every font pack
+        id: check
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -e
+          HAVE=$(gh release view mushaf-packs --json assets --jq '.assets[] | "\(.name) \(.size)"' 2>/dev/null || true)
+          MISSING=0
+          for f in dist/qcf/qcf-*.zip; do
+            [ -e "$f" ] || continue
+            name=$(basename "$f")
+            size=$(stat -c%s "$f")
+            if ! echo "$HAVE" | grep -qx "$name $size"; then
+              echo "missing or wrong size on the release: $name ($size)"
+              MISSING=$((MISSING+1))
+            fi
+          done
+          echo "font packs missing from the release: $MISSING"
+          if [ "$MISSING" = "0" ]; then
+            echo "need=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "need=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Upload the font packs on the mushaf-packs prerelease
+        if: steps.check.outputs.need == 'true'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -e
+          TAG="mushaf-packs"
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            echo "release $TAG exists; adding the packs that are missing"
+          else
+            gh release create "$TAG" --title "QCF font packs — not an app release" \
+              --notes "The QCF page fonts for the 604 Madinah pages, in ten zip parts of sixty fonts each (the last part carries sixty-four). Not an app release." \
+              --prerelease
+          fi
+          for f in dist/qcf/qcf-*.zip; do
+            echo "$(sha256sum "$f")"
+            gh release upload "$TAG" "$f" --clobber
+          done
+          gh release view "$TAG" --json url,assets --jq '.url, (.assets | length | "assets: \(.)")'
