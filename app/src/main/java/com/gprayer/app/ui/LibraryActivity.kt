@@ -82,10 +82,11 @@ class LibraryActivity : BaseActivity() {
             setPadding(dp(12f), 0, dp(12f), dp(8f))
         }
         val gap = dp(8f).toInt()
-        val screen = resources.displayMetrics.widthPixels
-        // Three equal squares in a row: the side is measured from the screen minus the row's own
-        // padding and the two gaps, so the columns come out identical and nothing is cut at the edge.
-        val side = ((screen - dp(24f) - gap * 2) / 3f).toInt()
+        // Three equal columns, laid out by weight instead of a measured side: a side computed
+        // from displayMetrics came out a few pixels too wide on a real phone, and the leftmost
+        // card of every three-card row was cut at the edge. A weighted column can never overflow
+        // the row, whatever the screen says its width is.
+        val columns = 3
         for ((index, card) in cards.withIndex()) {
             val view = LinearLayout(this).apply {
                 orientation = LinearLayout.VERTICAL
@@ -117,16 +118,20 @@ class LibraryActivity : BaseActivity() {
                 Fonts.body(this, this@LibraryActivity, isBold = true)
             }
             view.addView(label)
-            row.addView(view, LinearLayout.LayoutParams(side, side).apply {
-                // No margin after the last card: it used to push the row past the screen edge
-                // and the last name was cut in half.
+            val cell = com.gprayer.app.ui.views.SquareLayout(this).apply {
+                addView(view, LinearLayout.LayoutParams(
+                    ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT
+                ))
+            }
+            row.addView(cell, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT).apply {
+                weight = 1f
                 if (index < cards.size - 1) marginEnd = gap
             })
         }
         // A section with two cards keeps the third slot empty instead of stretching the two:
         // every card in the library is the same square, whatever the group holds.
-        for (i in cards.size until 3) {
-            row.addView(android.view.View(this), LinearLayout.LayoutParams(side, side))
+        for (i in cards.size until columns) {
+            row.addView(android.view.View(this), LinearLayout.LayoutParams(0, 0).apply { weight = 1f })
         }
         container.addView(row)
     }

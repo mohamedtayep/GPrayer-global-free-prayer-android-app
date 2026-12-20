@@ -54,12 +54,16 @@ class BookActivity : BaseActivity() {
 
     private fun load(key: String) {
         val asset = when (key) {
-            RIYAD -> "content/book_riyad_salihin.json.gz"
-            NAWAWI -> "content/book_nawawi40.json.gz"
-            else -> "content/book_tibb_nabawi.json.gz"
+            RIYAD -> "content/book_riyad_salihin"
+            NAWAWI -> "content/book_nawawi40"
+            else -> "content/book_tibb_nabawi"
         }
         try {
-            val raw = assets.open(asset).use { it.readBytes() }
+            // The build unpacks a `.gz` asset while it packages the APK, so the name inside the
+            // app has no `.gz` - asking for the compressed name found nothing and every book
+            // opened on "الكتاب غير متاح". Both names are tried, and the bytes are only
+            // decompressed when they really are gzip.
+            val raw = openAsset(asset)
             val text = org.json.JSONTokener(
                 String(decompress(raw), Charsets.UTF_8)
             ).nextValue() as JSONObject
@@ -78,6 +82,18 @@ class BookActivity : BaseActivity() {
         } catch (e: Exception) {
             // A missing asset leaves an empty book rather than a crash.
         }
+    }
+
+    /** The book's bytes, under the name the APK actually carries. */
+    private fun openAsset(base: String): ByteArray {
+        for (name in listOf("$base.json", "$base.json.gz")) {
+            try {
+                return assets.open(name).use { it.readBytes() }
+            } catch (e: Exception) {
+                // Try the other name.
+            }
+        }
+        throw java.io.FileNotFoundException(base)
     }
 
     /** The book ships gzipped; the platform decoder reads it without a dependency. */

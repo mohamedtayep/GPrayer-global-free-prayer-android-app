@@ -49,17 +49,20 @@ object LocaleHelper {
         return if (picked in SUPPORTED) picked else "ar"
     }
 
-    fun locale(context: Context): Locale {
-        val tag = tag()
-        return if (tag == "ar") Locale.forLanguageTag("ar-EG") else Locale.forLanguageTag(tag)
-    }
+    fun locale(context: Context): Locale = localeFor(tag())
+
+    /** Arabic is Egyptian Arabic; every other interface is its own tag, unchanged. */
+    private fun localeFor(tag: String): Locale =
+        if (tag == "ar") Locale.forLanguageTag("ar-EG") else Locale.forLanguageTag(tag)
 
     /** Clock times and dates follow the in-app language: Arabic-Indic in Arabic, Latin in English. */
     fun numberLocale(context: Context): Locale {
-        return when (tag()) {
-            "en" -> Locale.US
-            // SPEC: design handoff §7.5 — Arabic-Indic digits in every Arabic screen.
-            else -> Locale.forLanguageTag("ar-EG-u-nu-arab")
+        return when (val tag = tag()) {
+            // SPEC: design handoff §7.5 — Arabic-Indic digits in every Arabic screen, and only
+            // there: German or Chinese clocks were reading ١٢:٣٤ because everything but English
+            // was handed the Arabic digit set.
+            "ar" -> Locale.forLanguageTag("ar-EG-u-nu-arab")
+            else -> localeFor(tag)
         }
     }
 
@@ -77,7 +80,10 @@ object LocaleHelper {
 
     fun wrap(base: Context): Context {
         val tag = tag()
-        val locale = if (tag == "ar") Locale.forLanguageTag("ar-EG") else Locale.ENGLISH
+        // SPEC: the interface follows the language the reader picked. This used to be Arabic or
+        // English and nothing else - every other language fell back to English however many
+        // packs the APK carried, which is why the eight interfaces never really appeared.
+        val locale = localeFor(tag)
         Locale.setDefault(locale)
         val config = Configuration(base.resources.configuration)
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {

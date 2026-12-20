@@ -22,8 +22,9 @@ object MushafPages {
 
     const val COUNT = 604
 
-    /** Pages per pack in the `mushaf-pages` release. Pack one carries eleven: 001..011. */
+    /** Pages per pack in the `mushaf-pages` release, and how many packs that release carries. */
     private const val PER_PACK = 10
+    private const val PACKS = 60
 
     private const val URL_TEMPLATE =
         "https://github.com/mohamedtayep/GPrayer-global-free-prayer-android-app/releases/download/mushaf-pages/mushaf-%03d.zip"
@@ -53,7 +54,7 @@ object MushafPages {
         }
     }
 
-    fun packOf(page: Int): Int = (page - 1) / PER_PACK + 1
+    fun packOf(page: Int): Int = ((page - 1) / PER_PACK + 1).coerceIn(1, PACKS)
 
     /**
      * Fetches the pack that holds [page], saves every page in it, and calls [onReady] on the main
@@ -66,38 +67,54 @@ object MushafPages {
             onReady()
             return
         }
-        val pack = packOf(page)
-        if (!running.add(pack)) return
+        val first = packOf(page)
+        if (!running.add(first)) return
         val app = context.applicationContext
         Thread {
+            // The packs do not divide 604 exactly, so a page can sit in the pack either side of
+            // the one the arithmetic names: pack 60 carries 595..604. The neighbours are tried
+            // before giving up, which is what left the last pages of the mushaf unreachable.
+            val candidates = listOf(first, first + 1, first - 1).filter { it in 1..PACKS }
             var ready = false
             try {
-                val connection = URL(String.format(Locale.US, URL_TEMPLATE, pack))
-                    .openConnection() as HttpURLConnection
-                connection.connectTimeout = 15000
-                connection.readTimeout = 40000
-                connection.instanceFollowRedirects = true
-                connection.inputStream.use { stream ->
-                    ZipInputStream(stream).use { zip ->
-                        while (true) {
-                            val entry = zip.nextEntry ?: break
-                            val fileName = entry.name.substringAfterLast('/')
-                            if (!fileName.endsWith(".webp")) continue
-                            val target = File(dir(app), fileName)
-                            if (target.exists() && target.length() > 0) continue
-                            val temp = File(dir(app), fileName + ".part")
-                            temp.outputStream().use { out -> zip.copyTo(out) }
-                            if (temp.length() > 0) temp.renameTo(target) else temp.delete()
-                        }
+                for (pack in candidates) {
+                    if (download(app, pack, page)) {
+                        ready = true
+                        break
                     }
                 }
-                ready = existing(app, page) != null
             } catch (e: Exception) {
                 ready = false
             } finally {
-                running.remove(pack)
+                running.remove(first)
             }
             if (ready) Handler(Looper.getMainLooper()).post { onReady() }
         }.apply { isDaemon = true }.start()
+    }
+
+    /** Fetches one pack and keeps every page in it. True when [page] really arrived. */
+    private fun download(context: Context, pack: Int, page: Int): Boolean = try {
+        val connection = URL(String.format(Locale.US, URL_TEMPLATE, pack))
+            .openConnection() as HttpURLConnection
+        connection.connectTimeout = 15000
+        connection.readTimeout = 40000
+        connection.instanceFollowRedirects = true
+        connection.inputStream.use { stream ->
+            ZipInputStream(stream).use { zip ->
+                while (true) {
+                    val entry = zip.nextEntry ?: break
+                    val fileName = entry.name.substringAfterLast('/')
+                    if (!fileName.endsWith(".webp")) continue
+                    val target = File(dir(context), fileName)
+                    if (target.exists() && target.length() > 0) continue
+                    val temp = File(dir(context), fileName + ".part")
+                    temp.outputStream().use { out -> zip.copyTo(out) }
+                    if (temp.length() > 0) temp.renameTo(target) else temp.delete()
+                }
+            }
+        }
+        existing(context, page) != null
+    } catch (e: Exception) {
+        false
     }
 }
