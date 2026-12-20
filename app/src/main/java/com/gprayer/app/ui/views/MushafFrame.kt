@@ -34,7 +34,7 @@ object MushafFrame {
      */
     const val BAND_RATIO = 0.077f
     private const val CORNER_RATIO = 1.63f
-    private const val EDGE_H_RATIO = 1.54f
+    private const val EDGE_H_RATIO = 1.085f
     private const val EDGE_V_RATIO = 1.58f
 
     /** The band in pixels for a sheet of this width. */
