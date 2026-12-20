@@ -44,11 +44,15 @@ class PageStyleShotsTest {
     @Test
     fun page562Night() = shot("page-562-night", night = true, page = 562)
 
-    private fun shot(name: String, night: Boolean, page: Int = 294) {
+    @Test
+    fun page562Tajweed() = shot("page-562-tajweed", night = false, page = 562, tajweed = true)
+
+    private fun shot(name: String, night: Boolean, page: Int = 294, tajweed: Boolean = false) {
         // SPEC: a render has no network, so the page's own font is read from a local directory.
         System.setProperty("qcf.font.dir", "/tmp/qcf-fonts")
         Prefs.init(context())
         Prefs.language = "ar"
+        Prefs.tajweed = tajweed
         Prefs.nightTheme = night
         val intent = Intent(context(), QuranReaderActivity::class.java)
             .putExtra(QuranReaderActivity.EXTRA_PAGE, page)

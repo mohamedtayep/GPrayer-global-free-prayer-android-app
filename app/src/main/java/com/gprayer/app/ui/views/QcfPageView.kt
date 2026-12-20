@@ -6,6 +6,7 @@ import android.content.Context
 import android.graphics.Canvas
 import android.graphics.Paint
 import android.graphics.RectF
+import android.text.TextPaint
 import android.util.AttributeSet
 import android.view.MotionEvent
 import android.view.View
@@ -61,6 +62,15 @@ class QcfPageView @JvmOverloads constructor(
 
     /** The reader's own controls under the page: the sheet stops above them. */
     var bottomInsetPx: Int = 0
+
+    /**
+     * SPEC: the tajweed colours never go on the page's own font - one glyph there is a whole
+     * word, so a rule inside a word cannot be coloured. With tajweed on, each printed line is set
+     * as that line's Unicode words, coloured, and stretched to the page's own width line by line
+     * inside its own strip, so the print's line breaks stay exactly where the page puts them.
+     */
+    private var tajweed = false
+    private val lineLayouts = ArrayList<android.text.StaticLayout?>()
     private var header = Paint(Paint.ANTI_ALIAS_FLAG)
     private var surahLabel = ""
     private var juzLabel = ""
@@ -118,12 +128,100 @@ class QcfPageView @JvmOverloads constructor(
         pageLabel = com.gprayer.app.core.Digits.of(page)
         ink.typeface = face
         ink.color = palette.text
+        tajweed = com.gprayer.app.core.Prefs.tajweed
         wash.color = (palette.gold and 0x00FFFFFF) or 0x33000000
         frame.color = palette.stroke
         frame.strokeWidth = resources.displayMetrics.density
         ready = true
         if (width > 0 && height > 0) place()
+        if (tajweed) buildTajweedLines(context)
         invalidate()
+    }
+
+    /**
+     * One layout per printed line, in that line's own Unicode words with the annotated ranges
+     * coloured. The line is drawn inside its own strip and stretched about its right edge, which
+     * is where an Arabic line starts, so a short line grows to the left and never leaves the page.
+     */
+    private fun buildTajweedLines(context: Context) {
+        lineLayouts.clear()
+        if (textRight - textLeft <= 0f) return
+        val pack = com.gprayer.app.core.TajweedPack.forContext(context) ?: return
+        val night = palette.night
+        val paint = TextPaint(Paint.ANTI_ALIAS_FLAG).apply {
+            typeface = com.gprayer.app.core.Fonts.mushaf(context)
+            color = palette.text
+            textSize = ink.textSize
+        }
+        val cpOf = HashMap<Int, Int>()
+        var verseSurah = -1
+        var verseAyah = -1
+        var cursor = 0
+        for (i in texts.indices) {
+            if (wordSurah[i] != verseSurah || wordAyah[i] != verseAyah) {
+                verseSurah = wordSurah[i]
+                verseAyah = wordAyah[i]
+                cursor = 0
+            }
+            cpOf[i] = cursor
+            cursor += texts[i].codePointCount(0, texts[i].length) + 1
+        }
+        val byLine = HashMap<Int, MutableList<Int>>()
+        for (i in texts.indices) byLine.getOrPut(wordLine[i]) { ArrayList() }.add(i)
+        val width = (textRight - textLeft).toInt().coerceAtLeast(1)
+        for (line in byLine.keys.sorted()) {
+            val indices = byLine[line] ?: continue
+            val builder = android.text.SpannableStringBuilder()
+            val starts = IntArray(indices.size)
+            for ((k, i) in indices.withIndex()) {
+                if (k > 0) builder.append(' ')
+                starts[k] = builder.length
+                builder.append(texts[i])
+            }
+            for ((k, i) in indices.withIndex()) {
+                val spans = try {
+                    pack.spans(wordSurah[i], wordAyah[i])
+                } catch (e: Exception) {
+                    emptyList()
+                }
+                if (spans.isEmpty()) continue
+                val text = texts[i]
+                val points = text.codePointCount(0, text.length)
+                if (points <= 0) continue
+                val charOf = IntArray(points + 1)
+                var cp = 0
+                var ch = 0
+                while (ch < text.length) {
+                    charOf[cp] = ch
+                    cp++
+                    ch += Character.charCount(text.codePointAt(ch))
+                }
+                charOf[points] = text.length
+                val base = cpOf[i] ?: 0
+                for (span in spans) {
+                    val category = com.gprayer.app.core.TajweedColors.categoryOf(context, span.ruleId)
+                    if (category == com.gprayer.app.core.TajweedColors.NONE) continue
+                    val colour = com.gprayer.app.core.TajweedColors.colorFor(category, night) ?: continue
+                    val from = if (span.focusEnd > span.focusStart) span.focusStart else span.start
+                    val to = if (span.focusEnd > span.focusStart) span.focusEnd else span.end
+                    val a = (from - base).coerceIn(0, points)
+                    val b = (to - base).coerceIn(0, points)
+                    if (b <= a) continue
+                    builder.setSpan(
+                        android.text.style.ForegroundColorSpan(colour),
+                        starts[k] + charOf[a], starts[k] + charOf[b],
+                        android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE
+                    )
+                }
+            }
+            val layout = android.text.StaticLayout.Builder
+                .obtain(builder, 0, builder.length, paint, width)
+                .setAlignment(android.text.Layout.Alignment.ALIGN_NORMAL)
+                .setIncludePad(false)
+                .setBreakStrategy(android.text.Layout.BREAK_STRATEGY_SIMPLE)
+                .build()
+            lineLayouts.add(layout)
+        }
     }
 
     override fun onSizeChanged(w: Int, h: Int, oldw: Int, oldh: Int) {
@@ -154,6 +252,9 @@ class QcfPageView @JvmOverloads constructor(
         boxes.clear()
         for (i in glyphs.indices) boxes.add(RectF())
         layoutWords()
+        // The line widths are only known once the page has a size, so the coloured lines are
+        // built here, on every placement, not once when the page was set.
+        if (tajweed) buildTajweedLines(context)
     }
 
     /** Each printed line: its glyphs right to left, filled from edge to edge. */
@@ -199,10 +300,14 @@ class QcfPageView @JvmOverloads constructor(
                 boxes.getOrNull(i)?.let { canvas.drawRoundRect(it, 3f, 3f, wash) }
             }
         }
-        for (i in glyphs.indices) {
-            val box = boxes[i]
-            if (box.width() == 0f) continue
-            canvas.drawText(glyphs[i], box.left, box.bottom - lineHeight * 0.22f, ink)
+        if (tajweed && lineLayouts.isNotEmpty()) {
+            drawTajweedLines(canvas)
+        } else {
+            for (i in glyphs.indices) {
+                val box = boxes[i]
+                if (box.width() == 0f) continue
+                canvas.drawText(glyphs[i], box.left, box.bottom - lineHeight * 0.22f, ink)
+            }
         }
         drawHeader(canvas)
         drawFoot(canvas)
@@ -248,6 +353,27 @@ class QcfPageView @JvmOverloads constructor(
         header.textSize = 11f * density
         val fm = header.fontMetrics
         canvas.drawText(pageLabel, cx, cy - (fm.ascent + fm.descent) / 2f, header)
+    }
+
+    /** Each printed line stretched inside its own strip, about the right edge it starts from. */
+    private fun drawTajweedLines(canvas: Canvas) {
+        val width = textRight - textLeft
+        if (width <= 0f) return
+        val last = lineLayouts.size - 1
+        for (k in lineLayouts.indices) {
+            val layout = lineLayouts[k] ?: continue
+            if (layout.lineCount <= 0) continue
+            val top = textTop + k * lineHeight
+            val natural = layout.getLineWidth(0)
+            // The page's last line keeps its own length, right aligned, the way a page ends.
+            val stretch = if (k == last || natural <= 0f) 1f else width / natural
+            canvas.save()
+            canvas.clipRect(textLeft, top, textRight, top + lineHeight)
+            canvas.translate(textLeft, top)
+            canvas.scale(stretch, 1f, width, 0f)
+            layout.draw(canvas)
+            canvas.restore()
+        }
     }
 
     /** The word under a point, or -1 when the point is between the lines. */
