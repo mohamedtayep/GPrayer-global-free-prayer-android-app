@@ -76,6 +76,13 @@ class TranslationScrollTest {
     private fun shown(activity: QuranReaderActivity): List<String> =
         textViews(page(activity, 1)).map { it.text.toString() }
 
+    /** Prints what the page actually holds, so a failure names the real gap. */
+    private fun dump(activity: QuranReaderActivity, tag: String) {
+        for (v in textViews(page(activity, 1))) {
+            println("DUMP[$tag] size=${v.textSize} visible=${v.visibility} text=${v.text.toString().take(70)}")
+        }
+    }
+
     private fun isArabic(text: String): Boolean = text.any { it in '\u0600'..'\u06FF' }
 
     /** The page number is set in Arabic-Indic digits; it is not a verse. */
@@ -88,6 +95,7 @@ class TranslationScrollTest {
     fun theLastVerseOfThePageCarriesItsWholeTranslation() {
         val context = ApplicationProvider.getApplicationContext<Context>()
         val activity = open(on = true)
+        dump(activity, "last")
         val expected = TranslationRepository.forDisplay(TranslationRepository.ayah(context, 1, 7))
         assertTrue("the translation pack has nothing for 1:7", expected.isNotBlank())
         val texts = shown(activity)
@@ -124,6 +132,7 @@ class TranslationScrollTest {
     @Test
     fun theTranslationIsSmallerThanTheArabicAndNeverUnderThirteenSp() {
         val activity = open(on = true)
+        dump(activity, "size")
         val views = textViews(page(activity, 1))
             .filter { it.text.isNotBlank() && !isPageNumber(it) }
         val arabic = views.filter { isArabic(it.text.toString()) }
