@@ -38,8 +38,41 @@ jobs:
           echo "using $AAPT2"
           echo "AAPT2_OVERRIDE=-Pandroid.aapt2FromMavenOverride=$AAPT2" >> "$GITHUB_ENV"
 
+      - name: Cache the maven and gradle downloads
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.m2/repository
+            ~/.gradle/caches
+          key: robolectric-13-9030017-${{ runner.os }}-${{ hashFiles('**/*.gradle', '**/*.gradle.kts', 'gradle/wrapper/gradle-wrapper.properties') }}
+          restore-keys: |
+            robolectric-13-9030017-${{ runner.os }}-
+
+      - name: Warm the Robolectric SDK jar
+        run: |
+          set -e
+          JAR=android-all-instrumented-13-robolectric-9030017-i7.jar
+          DIR="$HOME/.m2/repository/org/robolectric/android-all-instrumented/13-robolectric-9030017"
+          mkdir -p "$DIR"
+          if [ -s "$DIR/$JAR" ]; then echo "already cached: $(stat -c%s "$DIR/$JAR") bytes"; exit 0; fi
+          URL="https://repo1.maven.org/maven2/org/robolectric/android-all-instrumented/13-robolectric-9030017/$JAR"
+          for attempt in 1 2 3 4 5; do
+            echo "attempt $attempt"
+            if curl -fL --retry 3 --retry-delay 5 --connect-timeout 20 --max-time 600 -o "$DIR/$JAR.part" "$URL"; then
+              mv "$DIR/$JAR.part" "$DIR/$JAR"
+              echo "downloaded $(stat -c%s "$DIR/$JAR") bytes"
+              exit 0
+            fi
+            sleep $((attempt * 5))
+          done
+          echo "could not fetch the Robolectric jar; the tests will try to fetch it themselves"
+
       - name: Run unit tests
-        run: ./gradlew --no-daemon --stacktrace testDebugUnitTest $AAPT2_OVERRIDE
+        run: |
+          ./gradlew --no-daemon --stacktrace testDebugUnitTest $AAPT2_OVERRIDE && exit 0
+          echo "first attempt failed; trying once more in case a download broke it"
+          sleep 20
+          ./gradlew --no-daemon --stacktrace testDebugUnitTest $AAPT2_OVERRIDE
 
       - name: Upload test reports
         if: always()
@@ -132,6 +165,35 @@ jobs:
           if [ -z "$AAPT2" ]; then echo "no aapt2 found under $SDK"; exit 1; fi
           echo "using $AAPT2"
           echo "AAPT2_OVERRIDE=-Pandroid.aapt2FromMavenOverride=$AAPT2" >> "$GITHUB_ENV"
+
+      - name: Cache the maven and gradle downloads
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.m2/repository
+            ~/.gradle/caches
+          key: robolectric-13-9030017-${{ runner.os }}-${{ hashFiles('**/*.gradle', '**/*.gradle.kts', 'gradle/wrapper/gradle-wrapper.properties') }}
+          restore-keys: |
+            robolectric-13-9030017-${{ runner.os }}-
+
+      - name: Warm the Robolectric SDK jar
+        run: |
+          set -e
+          JAR=android-all-instrumented-13-robolectric-9030017-i7.jar
+          DIR="$HOME/.m2/repository/org/robolectric/android-all-instrumented/13-robolectric-9030017"
+          mkdir -p "$DIR"
+          if [ -s "$DIR/$JAR" ]; then echo "already cached: $(stat -c%s "$DIR/$JAR") bytes"; exit 0; fi
+          URL="https://repo1.maven.org/maven2/org/robolectric/android-all-instrumented/13-robolectric-9030017/$JAR"
+          for attempt in 1 2 3 4 5; do
+            echo "attempt $attempt"
+            if curl -fL --retry 3 --retry-delay 5 --connect-timeout 20 --max-time 600 -o "$DIR/$JAR.part" "$URL"; then
+              mv "$DIR/$JAR.part" "$DIR/$JAR"
+              echo "downloaded $(stat -c%s "$DIR/$JAR") bytes"
+              exit 0
+            fi
+            sleep $((attempt * 5))
+          done
+          echo "could not fetch the Robolectric jar; the tests will try to fetch it themselves"
 
       - name: Render every screen to a PNG
         continue-on-error: true
