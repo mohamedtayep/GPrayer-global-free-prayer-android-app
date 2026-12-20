@@ -1012,7 +1012,11 @@ class QuranReaderActivity : BaseActivity() {
                 setChrome(true)
             }
         ).build()
-        (findViewById<ViewGroup>(R.id.readerRoot)).addView(overlay)
+        // SPEC: the sheet goes over the page wherever the reader's own root is; a root that is
+        // not there yet must not swallow the sheet silently.
+        val host = findViewById<ViewGroup>(R.id.readerRoot)
+            ?: (window?.decorView as? ViewGroup)
+        host?.addView(overlay)
         tafsirOverlay = overlay
     }
 

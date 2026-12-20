@@ -33,7 +33,9 @@ internal class TafsirSheet(
     private val onNote: () -> Unit = {}
 ) {
 
-    private var tab = TAB_MENU
+    // SPEC: the verse opens on its commentary, which is what the reader tapped for; the sections
+    // menu is one tap away behind the sheet's own back row.
+    private var tab = TAB_TAFSIR
 
     /** Set once the panel's repaint function exists; the back row is built before it. */
     private var repaintRef: () -> Unit = {}
@@ -145,6 +147,10 @@ internal class TafsirSheet(
             isClickable = true
             setOnClickListener { tab = TAB_MENU; repaintRef() }
         }
+        // The tabs were built and never added to the panel, so the commentary, the occasion and
+        // the translation could not be reached by tapping at all - only through the sections
+        // menu. They are part of the sheet now.
+        panel.addView(tabs)
         panel.addView(back)
 
         val body = ScrollView(activity).apply {
