@@ -74,6 +74,9 @@ class QcfPageView @JvmOverloads constructor(
     private val lineNumbers = ArrayList<Int>()
     private var header = Paint(Paint.ANTI_ALIAS_FLAG)
     private var surahLabel = ""
+    private var headStrip = 0f
+    private var surahStartLine = -1
+    private val cartouche = RectF()
     private var juzLabel = ""
     private var pageLabel = ""
 
@@ -118,6 +121,18 @@ class QcfPageView @JvmOverloads constructor(
             wordAyah.add(word.ayah)
         }
         lines = QcfGlyphs.lines(context, page)
+        // A page carries a cartouche only where a surah begins on it: the first word whose surah
+        // differs from the word before it. A page that continues one surah has none.
+        // A surah's own first verse is ayah 1, so the first word of the page carrying ayah 1 is
+        // where a surah begins: at the page's top when it opens one, further down when one starts
+        // in the middle of the page. A page that only continues a surah carries no cartouche.
+        surahStartLine = -1
+        for (i in wordAyah.indices) {
+            if (wordAyah[i] == 1) {
+                surahStartLine = wordLine[i]
+                break
+            }
+        }
         surahLabel = context.getString(
             com.gprayer.app.R.string.surah_band,
             com.gprayer.app.core.QuranMeta.name(com.gprayer.app.core.QuranPages.surahOfPage(context, page))
@@ -314,7 +329,11 @@ class QcfPageView @JvmOverloads constructor(
         textRight = sheet.right - side
         // SPEC: the text stands inside the frame's own band, not under a second head that the
         // page does not need: the band is the page's head, and the foot clears the same band.
-        textTop = sheet.top + band + 4f * density
+        // The head's own strip, on the paper inside the frame, where the surah's cartouche and the
+        // juz stand: drawn over the band's ornament they were unreadable, and drawn on the first
+        // line they covered the verse.
+        headStrip = 20f * density
+        textTop = sheet.top + band + 4f * density + headStrip
         // A clear gap between the last line and the foot ornament, not a hairline.
         val bottom = sheet.bottom - band * 1.15f
         // The page's own line count, not the highest line it happens to use: page 1 carries lines
@@ -322,12 +341,73 @@ class QcfPageView @JvmOverloads constructor(
         // pitch on page 1 and lifted 562's text off its foot.
         lineHeight = (bottom - textTop) / lines.coerceAtLeast(1)
         ink.textSize = lineHeight / 2.86f
+        fitInk()
         boxes.clear()
         for (i in glyphs.indices) boxes.add(RectF())
         layoutWords()
         // The line widths are only known once the page has a size, so the coloured lines are
         // built here, on every placement, not once when the page was set.
         if (tajweed) buildTajweedLines(context)
+    }
+
+    /**
+     * The qcf face draws a printed line at the width the print gives it. At the page's real pitch
+     * that width can pass the measure, and then a full line has nothing left to give: the words
+     * run into each other, which is what page 1 showed once the pitch was right. One factor for
+     * the whole page, taken from its widest line, brings the ink down until no line can overlap.
+     */
+    private fun fitInk() {
+        val measure = textRight - textLeft
+        if (measure <= 0f || glyphs.isEmpty()) return
+        var widest = 0f
+        var sum = 0f
+        var words = 0
+        var line = wordLine.firstOrNull() ?: 0
+        // A line's own width includes the gap the print leaves between its words: measured on the
+        // glyphs alone the ink came down too little and page 1's words still touched.
+        val between = 1.6f * resources.displayMetrics.density
+        for (i in glyphs.indices) {
+            if (wordLine[i] != line) {
+                val width = sum + between * (words - 1).coerceAtLeast(0)
+                if (width > widest) widest = width
+                sum = 0f
+                words = 0
+                line = wordLine[i]
+            }
+            sum += ink.measureText(glyphs[i])
+            words++
+        }
+        val last = sum + between * (words - 1).coerceAtLeast(0)
+        if (last > widest) widest = last
+        if (widest > measure) {
+            inkFit = measure / widest * 0.995f
+            ink.textSize = ink.textSize * inkFit
+        } else {
+            inkFit = 1f
+        }
+    }
+
+    /** Test hook: how far the page's ink had to come down so no line could overlap. */
+    internal var inkFit = 1f
+        private set
+
+    /** Test hook: the widest line's share of the measure at the size the page is drawn at. */
+    internal fun widestLineShare(): Float {
+        val measure = textRight - textLeft
+        if (measure <= 0f || glyphs.isEmpty()) return 0f
+        var widest = 0f
+        var sum = 0f
+        var line = wordLine.firstOrNull() ?: 0
+        for (i in glyphs.indices) {
+            if (wordLine[i] != line) {
+                if (sum > widest) widest = sum
+                sum = 0f
+                line = wordLine[i]
+            }
+            sum += ink.measureText(glyphs[i])
+        }
+        if (sum > widest) widest = sum
+        return widest / measure
     }
 
     /** Each printed line: its glyphs right to left, filled from edge to edge. */
@@ -407,43 +487,49 @@ class QcfPageView @JvmOverloads constructor(
         header.color = red
         header.typeface = com.gprayer.app.core.Fonts.bold(context)
         header.textSize = 13f * density
-        // The label stands in the band's own strip, just above the first line of the page: drawn
-        // 20dp lower it landed on the first verse, which is what a page carrying both the surah
-        // and the juz showed.
-        val baseline = textTop - 6f * density
-        header.textAlign = Paint.Align.LEFT
-        header.textSize = 12f * density
-        val juzWidth = header.measureText(juzLabel)
-        header.textSize = 13f * density
-        // The surah's name stands in a cartouche at the middle of the band and the juz stands
-        // clear of it at the band's left, the way the print lays its head out: one label per
-        // place, never two on one line.
+        // The head's own strip, on the paper inside the frame: the surah's name in the middle and
+        // the juz clear of it at the left, one label to a place.
+        val baseline = textTop - headStrip / 2f - 2f * density
         val fm = header.fontMetrics
-        val pad = 4f * density
+        val middle = (textLeft + textRight) / 2f
+        header.textAlign = Paint.Align.LEFT
+        header.textSize = 11f * density
+        val juzWidth = header.measureText(juzLabel)
         var size = 13f * density
         header.textSize = size
-        val middle = (textLeft + textRight) / 2f
         header.textAlign = Paint.Align.CENTER
-        // A long name comes down until it clears the juz's own room at the left.
-        val juzRoom = header.measureText(juzLabel) + 24f * density
-        val room = (textRight - textLeft) / 2f - juzRoom / 2f
+        // The name comes down until it clears the juz's room at the left.
+        val room = (textRight - textLeft) / 2f - juzWidth - 20f * density
         while (size > 9f * density && header.measureText(surahLabel) / 2f > room) {
             size -= 0.5f * density
             header.textSize = size
         }
         val surahSize = size
         val surahWidth = header.measureText(surahLabel)
-        header.style = Paint.Style.FILL
-        header.color = palette.bg
-        canvas.drawRoundRect(
-            middle - surahWidth / 2f - pad, baseline + fm.ascent - pad * 0.4f,
-            middle + surahWidth / 2f + pad, baseline + fm.descent + pad * 0.4f, pad, pad, header
-        )
+        // SPEC (the print, and the site's own head): the ornamented cartouche stands only on a
+        // page where a surah begins; a page that continues one carries the name plain.
+        if (surahStartLine >= 0) {
+            val half = surahWidth / 2f + 10f * density
+            val cy = baseline + (fm.ascent + fm.descent) / 2f
+            val h = headStrip / 2f - 1f * density
+            cartouche.set(middle - half, cy - h, middle + half, cy + h)
+            header.style = Paint.Style.FILL
+            header.color = palette.bg
+            canvas.drawRoundRect(cartouche, 3f * density, 3f * density, header)
+            header.style = Paint.Style.STROKE
+            header.color = red
+            header.strokeWidth = 1.1f * density
+            canvas.drawRoundRect(cartouche, 3f * density, 3f * density, header)
+            header.strokeWidth = 0.6f * density
+            cartouche.inset(2.5f * density, 2f * density)
+            canvas.drawRoundRect(cartouche, 2f * density, 2f * density, header)
+            header.style = Paint.Style.FILL
+        }
         header.color = red
         header.textSize = surahSize
         header.textAlign = Paint.Align.CENTER
         canvas.drawText(surahLabel, middle, baseline, header)
-        header.textSize = 12f * density
+        header.textSize = 11f * density
         header.textAlign = Paint.Align.LEFT
         canvas.drawText(juzLabel, textLeft, baseline, header)
     }
