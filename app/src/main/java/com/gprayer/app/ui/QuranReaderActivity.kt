@@ -470,7 +470,51 @@ class QuranReaderActivity : BaseActivity() {
     }
 
     /** One page of the mushaf: the published artwork, or the same verses set in the app font. */
-    private fun pageView(page: Int): View = writtenPage(page)
+    /**
+     * SPEC: the user's decision (20 Dec) - a page whose own QCF font is on the phone is drawn
+     * with that font, word by word. Every other page is the Unicode page: the same words in the
+     * app's font. A page is never drawn with a font that is not the one it was printed with.
+     */
+    private fun pageView(page: Int): View =
+        if (com.gprayer.app.core.QcfFonts.isReady(this, page) &&
+            com.gprayer.app.core.QcfGlyphs.has(this, page)
+        ) {
+            qcfPage(page)
+        } else {
+            writtenPage(page)
+        }
+
+    /** The printed page in its own font, with the Unicode layer under it. */
+    private fun qcfPage(page: Int): View {
+        val view = com.gprayer.app.ui.views.QcfPageView(this)
+        view.layoutParams = FrameLayout.LayoutParams(
+            ViewGroup.LayoutParams.MATCH_PARENT,
+            ViewGroup.LayoutParams.MATCH_PARENT
+        )
+        view.tag = "qcf_" + page
+        view.setPage(this, page, palette)
+        if (!view.isReady()) return writtenPage(page)
+        view.onPageTap = { setChrome(!chromeVisible) }
+        view.onAyahClick = { s, a ->
+            val state = controller().state
+            if (!state.idle) {
+                if (s != state.surah) controller().play(s, a, a) else controller().jumpTo(a)
+                setChrome(true)
+            } else {
+                openVerse(s, a)
+            }
+        }
+        view.onAyahLongPress = { s, a -> showAyahMenu(s, a) }
+        view.onSelectionChanged = { paintSelectionBar() }
+        handler.post {
+            try {
+                com.gprayer.app.core.QcfFonts.prefetchAround(this, page, 2)
+            } catch (e: Exception) {
+                // A cache that cannot be filled only means the next page is unpacked later.
+            }
+        }
+        return view
+    }
 
     /** The leaf over the pager: it is the page turn when the reader turns pages. */
     private lateinit var curl: com.gprayer.app.ui.views.PageCurlOverlay
@@ -919,6 +963,14 @@ class QuranReaderActivity : BaseActivity() {
 
     /** Turns the visible page into free selection, with the verse the menu was opened on. */
     private fun beginFreeSelection(surahNumber: Int, ayahNumber: Int) {
+        // SPEC: the words of a page drawn in its own font are marked word by word, on the same
+        // Unicode layer that copy and search read.
+        val qcf = qcfPageOnScreen()
+        if (qcf != null && qcf.isReady()) {
+            qcf.beginSelection(surahNumber, ayahNumber)
+            paintSelectionBar()
+            return
+        }
         val view = pageViews().firstOrNull { it.tag == "text_$currentPage" }
             ?: pageViews().firstOrNull() ?: return
         view.setFreeSelection(true, surahNumber, ayahNumber)
@@ -972,6 +1024,72 @@ class QuranReaderActivity : BaseActivity() {
         for (view in pageViews()) view.clearHighlight()
     }
 
+    /** The pages drawn in their own QCF font, wherever they sit in the pager or the strip. */
+    private fun qcfPageViews(): List<com.gprayer.app.ui.views.QcfPageView> {
+        val out = ArrayList<com.gprayer.app.ui.views.QcfPageView>()
+        fun walk(view: View) {
+            if (view is com.gprayer.app.ui.views.QcfPageView) out.add(view)
+            if (view is ViewGroup) for (i in 0 until view.childCount) walk(view.getChildAt(i))
+        }
+        walk(findViewById(R.id.readerRoot))
+        return out
+    }
+
+    /** The page on screen, when it is drawn in its own font. */
+    private fun qcfPageOnScreen(): com.gprayer.app.ui.views.QcfPageView? =
+        qcfPageViews().firstOrNull { it.tag == "qcf_" + currentPage } ?: qcfPageViews().firstOrNull()
+
+    private var selectionBar: View? = null
+
+    /** The copy bar over a page whose words are being marked, and nothing while nothing is. */
+    private fun paintSelectionBar() {
+        val page = qcfPageOnScreen()
+        if (page?.isSelecting() != true) {
+            selectionBar?.let { bar -> (bar.parent as? ViewGroup)?.removeView(bar) }
+            selectionBar = null
+            return
+        }
+        if (selectionBar != null) return
+        val bar = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+            setPadding(dp(6f), dp(4f), dp(6f), dp(4f))
+            background = rounded(palette.card, palette.stroke, 16)
+        }
+        fun chip(label: Int, action: () -> Unit): TextView = TextView(this).apply {
+            text = getString(label)
+            textSize = 13f
+            setTextColor(palette.gold)
+            setPadding(dp(12f), dp(8f), dp(12f), dp(8f))
+            isClickable = true
+            typeface = Fonts.bold(this@QuranReaderActivity)
+            setOnClickListener { action() }
+        }
+        bar.addView(chip(R.string.reader_copy_ayah) {
+            val text = page.selectedText()
+            if (text.isNotBlank()) {
+                val manager = getSystemService(android.content.Context.CLIPBOARD_SERVICE)
+                    as? android.content.ClipboardManager
+                manager?.setPrimaryClip(android.content.ClipData.newPlainText("quran", text))
+                Toast.makeText(this, R.string.copied, Toast.LENGTH_SHORT).show()
+            }
+            page.endSelection()
+            paintSelectionBar()
+        })
+        bar.addView(chip(R.string.close) {
+            page.endSelection()
+            paintSelectionBar()
+        })
+        val params = FrameLayout.LayoutParams(
+            ViewGroup.LayoutParams.WRAP_CONTENT,
+            ViewGroup.LayoutParams.WRAP_CONTENT
+        ).apply {
+            gravity = Gravity.BOTTOM or Gravity.CENTER_HORIZONTAL
+            bottomMargin = dp(96f)
+        }
+        (findViewById<ViewGroup>(R.id.readerRoot)).addView(bar, params)
+        selectionBar = bar
+    }
     private fun pageViews(): List<com.gprayer.app.ui.views.WrittenPageView> {
         val out = ArrayList<com.gprayer.app.ui.views.WrittenPageView>()
         fun walk(view: View) {

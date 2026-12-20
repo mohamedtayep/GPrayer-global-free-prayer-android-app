@@ -176,6 +176,9 @@ class WrittenPageView @JvmOverloads constructor(
     /** How many lines the page actually sets: the printed count less any band line. */
     private var printedLines = 15
 
+    /** Why the printed page was refused, for a test to say out loud. Empty when it is used. */
+    var printedReject: String = ""
+
     /**
      * SPEC: which of the page's two surah names is drawn. true keeps the printed band from the
      * layout file (and leaves the sheet's own cartouche above it); false keeps the cartouche
@@ -564,26 +567,36 @@ class WrittenPageView @JvmOverloads constructor(
         return super.onApplyWindowInsets(insets)
     }
 
+    /**
+     * SPEC: the page's block fills the inner area line for line. The pitch cannot be set after
+     * the text view has been laid out - a requestLayout raised inside onLayout does not run
+     * again before the next draw - so the page's own line count is taken here, before the
+     * measure that matters, and the spare height is shared over the lines the page really has.
+     */
+    override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
+        super.onMeasure(widthMeasureSpec, heightMeasureSpec)
+        if (pageScroll.visibility == View.VISIBLE) return
+        val text = content ?: return
+        val width = pageScroll.width - body.paddingLeft - body.paddingRight
+        val height = pageScroll.height - body.paddingTop - body.paddingBottom
+        if (width <= 0 || height <= 0 || fittedSize <= 0f) return
+        val scaled = resources.displayMetrics.scaledDensity
+        val probe = TextPaint(body.paint).apply { textSize = fittedSize * scaled }
+        val natural = measure(text, probe, width, leadingFor(fittedSize))
+        val lines = natural.lineCount
+        if (lines < 2) return
+        val spare = height - natural.height
+        val per = if (spare > 0) spare.toFloat() / (lines - 1).toFloat() else 0f
+        if (kotlin.math.abs(body.lineSpacingExtra - per) > 0.4f) {
+            body.setLineSpacing(leadingFor(fittedSize) + per, 1f)
+            // Measure again with the pitch the page will be drawn at.
+            super.onMeasure(widthMeasureSpec, heightMeasureSpec)
+        }
+    }
+
     override fun onLayout(changed: Boolean, left: Int, top: Int, right: Int, bottom: Int) {
         super.onLayout(changed, left, top, right, bottom)
         fit()
-        // The padding and the box are only known here, so the block is filled to the foot rule
-        // from this pass, not from the one that built the text.
-        fillLines()
-        // The text view's own line count is only known once it has been laid out, so the last
-        // stretch is shared over the lines that are really on the page.
-        if (!fillDone && body.lineCount > 1 && body.height > 0) {
-            val room = pageScroll.height - body.paddingTop - body.paddingBottom
-            val spare = room - body.height
-            if (spare > 2) {
-                val per = spare.toFloat() / (body.lineCount - 1).toFloat()
-                body.setLineSpacing(body.lineSpacingExtra + per, body.lineSpacingMultiplier)
-                fillDone = true
-                body.requestLayout()
-            } else {
-                fillDone = true
-            }
-        }
     }
 
     /** The largest size at which this page's own verses still fill, and not overflow, the sheet. */
@@ -1575,9 +1588,15 @@ class WrittenPageView @JvmOverloads constructor(
                         com.gprayer.app.core.MushafLayout.surahOf(word),
                         com.gprayer.app.core.MushafLayout.ayahOf(word)
                     )
-                ) ?: return false
+                ) ?: run {
+                    printedReject = "no verse for ${com.gprayer.app.core.MushafLayout.surahOf(word)}:${com.gprayer.app.core.MushafLayout.ayahOf(word)}"
+                    return false
+                }
                 val index = com.gprayer.app.core.MushafLayout.indexOf(word)
-                if (index < 1 || index > verse.words.size) return false
+                if (index < 1 || index > verse.words.size) {
+                    printedReject = "word index $index out of ${verse.words.size} in ${com.gprayer.app.core.MushafLayout.surahOf(word)}:${com.gprayer.app.core.MushafLayout.ayahOf(word)}"
+                    return false
+                }
                 // SPEC: the printed page's count is the one the marks are mapped by. The two
                 // verses the layout keeps whole are joined before this, so a count that still
                 // differs is a page the flowing text draws better than a page drawn wrong.
@@ -1585,7 +1604,11 @@ class WrittenPageView @JvmOverloads constructor(
                     com.gprayer.app.core.MushafLayout.surahOf(word),
                     com.gprayer.app.core.MushafLayout.ayahOf(word)
                 )
-                if (expected > 0 && verse.words.size != expected) return false
+                if (expected > 0 && verse.words.size != expected) {
+                    printedReject = "count ${verse.words.size} != printed $expected in " +
+                        "${com.gprayer.app.core.MushafLayout.surahOf(word)}:${com.gprayer.app.core.MushafLayout.ayahOf(word)}"
+                    return false
+                }
             }
         }
         return true
