@@ -12,6 +12,7 @@ import com.gprayer.app.core.TranslationRepository
 import com.gprayer.app.ui.QuranReaderActivity
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
+import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.Robolectric
@@ -58,6 +59,11 @@ class TranslationDisplayTest {
             FileOutputStream("/tmp/shot-$shot.png").use { bitmap.compress(Bitmap.CompressFormat.PNG, 100, it) }
         }
         return texts(root)
+    }
+
+    @Before
+    fun freshSettings() {
+        TestState.reset(androidx.test.core.app.ApplicationProvider.getApplicationContext())
     }
 
     @Test

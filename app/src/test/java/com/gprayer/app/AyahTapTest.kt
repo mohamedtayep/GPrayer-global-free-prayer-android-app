@@ -13,6 +13,7 @@ import com.gprayer.app.core.QuranPages
 import com.gprayer.app.ui.QuranReaderActivity
 import com.gprayer.app.ui.views.WrittenPageView
 import org.junit.Assert.assertEquals
+import org.junit.Before
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -30,6 +31,12 @@ import java.time.Duration
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [33], qualifiers = "ar-rEG-w411dp-h891dp-xxhdpi")
 class AyahTapTest {
+
+    @Before
+    fun freshReader() {
+        // Nothing a test before this one set survives into the page this test taps.
+        TestState.reset(ApplicationProvider.getApplicationContext())
+    }
 
     private fun texts(view: View): List<String> {
         val out = ArrayList<String>()

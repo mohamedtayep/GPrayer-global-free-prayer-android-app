@@ -9,6 +9,7 @@ import com.gprayer.app.core.Prefs
 import com.gprayer.app.core.TajweedColors
 import com.gprayer.app.ui.views.WrittenPageView
 import org.junit.Assert.assertTrue
+import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
@@ -87,6 +88,11 @@ class TajweedPixelTest {
             }
         }
         return hits
+    }
+
+    @Before
+    fun freshSettings() {
+        TestState.reset(androidx.test.core.app.ApplicationProvider.getApplicationContext())
     }
 
     @Test

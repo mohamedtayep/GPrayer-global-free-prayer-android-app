@@ -2419,7 +2419,10 @@ class WrittenPageView @JvmOverloads constructor(
 
     private fun dp(value: Float): Int = (value * resources.displayMetrics.density).toInt()
 
-    private companion object {
+    companion object {
+        /** Test hook: the pages built under one set of settings are not the pages of another. */
+        fun clearBuiltPages() = PageTextCache.clear()
+
         const val BASMALA = "بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ"
         const val LINE_MULTIPLIER = 1.12f
         /** The Arabic size of the verse column before the reader's own scale. */

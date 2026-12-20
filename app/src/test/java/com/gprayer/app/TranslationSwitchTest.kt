@@ -15,6 +15,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
+import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.Robolectric
@@ -44,6 +45,11 @@ class TranslationSwitchTest {
             for (i in 0 until view.childCount) tagIn(view.getChildAt(i), tag)?.let { return it }
         }
         return null
+    }
+
+    @Before
+    fun freshSettings() {
+        TestState.reset(androidx.test.core.app.ApplicationProvider.getApplicationContext())
     }
 
     @Test

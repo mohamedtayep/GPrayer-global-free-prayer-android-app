@@ -13,6 +13,7 @@ import com.gprayer.app.core.TranslationRepository
 import com.gprayer.app.ui.QuranReaderActivity
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
+import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.Robolectric
@@ -89,6 +90,11 @@ class TranslationScrollTest {
     private fun isPageNumber(view: TextView): Boolean {
         val text = view.text.toString()
         return text.length <= 2 && text.all { it in '\u0660'..'\u0669' || it.isDigit() }
+    }
+
+    @Before
+    fun freshSettings() {
+        TestState.reset(androidx.test.core.app.ApplicationProvider.getApplicationContext())
     }
 
     @Test

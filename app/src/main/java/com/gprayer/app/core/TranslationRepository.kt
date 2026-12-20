@@ -211,6 +211,11 @@ object TranslationRepository {
         return filled
     }
 
+    /** Test hook: a suite that changes the chosen edition must not read the one before it. */
+    fun clearLoadedPacks() {
+        synchronized(packs) { packs.clear() }
+    }
+
     fun ayah(context: Context, surah: Int, ayah: Int): String {
         return try {
             val code = current(context)?.code ?: return ""
