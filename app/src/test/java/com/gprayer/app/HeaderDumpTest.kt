@@ -32,7 +32,7 @@ class HeaderDumpTest {
         }
         Prefs.init(context)
         Prefs.language = "ar"
-        Prefs.translationOn = true
+        Prefs.translationOn = false
         Prefs.translationPrimary = false
         val intent = Intent(context, QuranReaderActivity::class.java)
             .putExtra(QuranReaderActivity.EXTRA_PAGE, 1)
@@ -67,6 +67,29 @@ class HeaderDumpTest {
         val raw = com.gprayer.app.core.TranslationRepository.ayah(context, 1, 1)
         println("RAW=" + raw.take(10).map { "U+%04X".format(it.code) }.joinToString(" "))
         println("CLEAN=" + com.gprayer.app.core.TranslationRepository.forDisplay(raw).take(10).map { "U+%04X".format(it.code) }.joinToString(" "))
+        fun findPage(v: View): View? {
+            if (v.tag is String && (v.tag as String).startsWith("text_")) return v
+            if (v is ViewGroup) for (i in 0 until v.childCount) findPage(v.getChildAt(i))?.let { return it }
+            return null
+        }
+        val pageView = findPage(root)
+        println("PAGEVIEW=" + (pageView?.javaClass?.simpleName ?: "none"))
+        if (pageView is ViewGroup) {
+            for (i in 0 until pageView.childCount) {
+                val c = pageView.getChildAt(i)
+                println("  child" + i + "=" + c.javaClass.simpleName + " h=" + c.height)
+                if (c is ViewGroup) for (j in 0 until c.childCount) {
+                    val t = c.getChildAt(j)
+                    println("    sub" + j + "=" + t.javaClass.simpleName + " h=" + t.height +
+                        " pad=" + t.paddingTop + "/" + t.paddingBottom)
+                    if (t is TextView) {
+                        println("      tv size=" + t.textSize + " spacing=" + t.lineSpacingExtra +
+                            " lines=" + (t.layout?.lineCount ?: -1) +
+                            " layoutH=" + (t.layout?.height ?: -1))
+                    }
+                }
+            }
+        }
         walk(root, 0)
         fun texts(view: View, out: MutableList<TextView>) {
             if (view is TextView) out.add(view)

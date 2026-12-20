@@ -598,6 +598,9 @@ class WrittenPageView @JvmOverloads constructor(
         super.onLayout(changed, left, top, right, bottom)
         fit()
         spreadLines()
+        // The line count is only known once the text has been laid out, so the spread is asked
+        // for again on the next frame instead of being lost to the pass that had no layout yet.
+        post { spreadLines() }
     }
 
     /** The line gap the page is set at now, so a spread is applied once and never in a loop. */
@@ -612,13 +615,15 @@ class WrittenPageView @JvmOverloads constructor(
     private fun spreadLines() {
         if (scroll.visibility == View.VISIBLE) return
         if (fittedSize <= 0f) return
-        val layout = body.layout ?: return
-        if (layout.lineCount < 2) return
+        val lines = body.lineCount
+        if (lines < 2) return
         val available = pageScroll.height - body.paddingTop - body.paddingBottom
         if (available <= 0) return
+        val textHeight = body.height - body.paddingTop - body.paddingBottom
+        if (textHeight <= 0) return
         val base = leadingFor(fittedSize * viewScale)
-        val wanted = if (layout.height < available) {
-            base + (available - layout.height).toFloat() / (layout.lineCount - 1).toFloat()
+        val wanted = if (textHeight < available) {
+            base + (available - textHeight).toFloat() / (lines - 1).toFloat()
         } else {
             base
         }
@@ -759,13 +764,16 @@ class WrittenPageView @JvmOverloads constructor(
         // The walk only guards the pages that wrap tighter than the print: it comes down from the
         // book's size until this page's own verses are no taller than the sheet.
         var low = 5f
-        var high = bookSize
+        // SPEC (the user's decision, 20 Dec): the size is found from the page's own width and its
+        // own words, so the page fills its sheet instead of hanging in the top third of it. The
+        // book's size is the starting point, and a page with room left grows into it.
+        var high = bookSize * 1.8f
         repeat(12) {
             val mid = (low + high) / 2f
             paint.textSize = mid * scaled
             if (measure(text, paint, width, leadingFor(mid)).height <= height) low = mid else high = mid
         }
-        val best = low.coerceAtMost(bookSize)
+        val best = low
         FitCache.put(cacheKey, best)
         applyFit(best)
     }
