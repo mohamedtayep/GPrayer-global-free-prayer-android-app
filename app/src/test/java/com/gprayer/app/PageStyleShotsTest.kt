@@ -1,0 +1,62 @@
+package com.gprayer.app
+
+import android.content.Context
+import android.content.Intent
+import android.os.Looper
+import android.view.View
+import androidx.test.core.app.ApplicationProvider
+import com.gprayer.app.core.Prefs
+import com.gprayer.app.ui.QuranReaderActivity
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.Robolectric
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.Shadows.shadowOf
+import org.robolectric.annotation.Config
+import org.robolectric.annotation.GraphicsMode
+import java.io.File
+import java.io.FileOutputStream
+
+/**
+ * The printed page, day and night, as pictures: page 294 at 411 x 891dp, drawn by Robolectric
+ * from the real reader. This is a render, not a device screenshot.
+ */
+@RunWith(RobolectricTestRunner::class)
+@Config(sdk = [33], qualifiers = "ar-rEG-w411dp-h891dp-xxhdpi")
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
+class PageStyleShotsTest {
+
+    private val width = 1233
+    private val height = 2673
+    private val dir = File("/tmp/pageshots").apply { mkdirs() }
+
+    private fun context(): Context = ApplicationProvider.getApplicationContext()
+
+    @Test
+    fun page294Day() = shot("page-294-classic", night = false)
+
+    @Test
+    fun page294Night() = shot("page-294-night", night = true)
+
+    private fun shot(name: String, night: Boolean) {
+        Prefs.init(context())
+        Prefs.language = "ar"
+        Prefs.nightTheme = night
+        val intent = Intent(context(), QuranReaderActivity::class.java)
+            .putExtra(QuranReaderActivity.EXTRA_PAGE, 294)
+        val root: View = Robolectric.buildActivity(QuranReaderActivity::class.java, intent).setup().get().window.decorView
+        shadowOf(Looper.getMainLooper()).idle()
+        root.measure(
+            View.MeasureSpec.makeMeasureSpec(width, View.MeasureSpec.EXACTLY),
+            View.MeasureSpec.makeMeasureSpec(height, View.MeasureSpec.EXACTLY)
+        )
+        root.layout(0, 0, width, height)
+        shadowOf(Looper.getMainLooper()).idle()
+        val bitmap = android.graphics.Bitmap.createBitmap(width, height, android.graphics.Bitmap.Config.ARGB_8888)
+        root.draw(android.graphics.Canvas(bitmap))
+        FileOutputStream(File(dir, "$name.png")).use {
+            bitmap.compress(android.graphics.Bitmap.CompressFormat.PNG, 100, it)
+        }
+        File(dir, "manifest.txt").appendText("$name OK\n")
+    }
+}

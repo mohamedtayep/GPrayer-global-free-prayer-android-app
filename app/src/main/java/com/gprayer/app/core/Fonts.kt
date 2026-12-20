@@ -28,6 +28,7 @@ object Fonts {
     private var amiriBld: Typeface? = null
     private var latinReg: Typeface? = null
     private var latinBld: Typeface? = null
+    private var hafsReg: Typeface? = null
     private var scriptReg: Typeface? = null
     private var scriptBld: Typeface? = null
 
@@ -67,8 +68,20 @@ object Fonts {
      * It asks for Amiri directly rather than through displayLight(): that one answers in the
      * Latin face on a Russian or Turkish interface, which would leave the mushaf with no Arabic.
      */
-    fun mushaf(context: Context): Typeface =
-        if (Prefs.quranFontFamily == "amiri") amiri(context, false) else script(context)
+    fun mushaf(context: Context): Typeface = when (Prefs.quranFontFamily) {
+        "amiri" -> amiri(context, false)
+        "scheherazade" -> script(context)
+        // SPEC (spec-page-styles): the printed page's own face, shipped unmodified.
+        else -> hafs(context)
+    }
+
+    /** KFGQPC Hafs V3.0, the Complex's own face, as the page spec requires. */
+    fun hafs(context: Context): Typeface {
+        hafsReg?.let { return it }
+        val tf = ResourcesCompat.getFont(context, R.font.kfgqpc_hafs) ?: script(context)
+        hafsReg = tf
+        return tf
+    }
 
     fun script(context: Context): Typeface {
         scriptReg?.let { return it }

@@ -326,7 +326,8 @@ class WrittenPageView @JvmOverloads constructor(
         com.gprayer.app.core.MushafLayout.prefetch(context)
         this.page = page
         paletteNight = palette.night
-        ink = if (palette.night) 0xFFF1E6CE.toInt() else 0xFF2B2118.toInt()
+        // SPEC (spec-page-styles): the page's own ink, day and night.
+        ink = if (palette.night) 0xFFE8DFC8.toInt() else 0xFF1A1814.toInt()
         // SPEC: one gold, from one resource, on both sheets (see MushafStyle).
         gold = MushafStyle.gold(context)
         paper = MushafStyle.paper(context, palette.night)
@@ -437,7 +438,7 @@ class WrittenPageView @JvmOverloads constructor(
     }
 
     /** The frame's rule stands this far in from the sheet's sides and foot. */
-    private fun frameInset(): Float = dp(7f).toFloat()
+    private fun frameInset(): Float = dp(MushafFrame.BAND_DP).toFloat()
 
     /** The head rule stands inside the sheet's head, so the reader's row never cuts it. */
     private fun frameTop(): Float = sheet.top + frameInset()
@@ -448,42 +449,20 @@ class WrittenPageView @JvmOverloads constructor(
      * ever covered, and every measurement comes from the view's own size.
      */
     private fun drawFrame(canvas: Canvas) {
-        val o = frameInset()
-        val top = frameTop()
-        val bottom = sheet.bottom - o
-        if (bottom - top < dp(40f)) return
-        val r = dp(12f).toFloat()
-        framePaint.color = (gold and 0x00FFFFFF) or 0x59000000
-        framePaint.strokeWidth = dp(2.4f).toFloat().coerceAtLeast(2f)
-        ruleRect.set(sheet.left + o, top, sheet.right - o, bottom)
-        canvas.drawRoundRect(ruleRect, r, r, framePaint)
-        val i = dp(3.5f).toFloat()
-        framePaint.color = (gold and 0x00FFFFFF) or 0x2E000000
-        framePaint.strokeWidth = dp(1.2f).toFloat().coerceAtLeast(1f)
-        ruleRect.set(sheet.left + o + i, top + i, sheet.right - o - i, bottom - i)
-        canvas.drawRoundRect(ruleRect, (r - dp(3f)).coerceAtLeast(1f), (r - dp(3f)).coerceAtLeast(1f), framePaint)
+        if (sheet.width() <= 0f || sheet.height() <= 0f) return
+        MushafFrame.draw(
+            canvas,
+            context,
+            sheet,
+            paletteNight,
+            paper,
+            resources.displayMetrics.density
+        )
     }
 
     /** The printed frame's own corners: one vector turned into each of the four. */
     private fun drawCorners(canvas: Canvas) {
-        val art = cornerArt
-            ?: ContextCompat.getDrawable(context, R.drawable.reader_corner_ornament)?.also { cornerArt = it }
-            ?: return
-        val size = dp(44f)
-        val o = frameInset().toInt()
-        val top = frameTop().toInt()
-        val left = sheet.left.toInt()
-        val right = sheet.right.toInt()
-        val foot = sheet.bottom.toInt()
-        val xs = intArrayOf(left + o, right - o, right - o, left + o)
-        val ys = intArrayOf(top, top, foot - o, foot - o)
-        for (k in 0 until 4) {
-            canvas.save()
-            canvas.rotate(k * 90f, xs[k].toFloat(), ys[k].toFloat())
-            art.setBounds(xs[k], ys[k], xs[k] + size, ys[k] + size)
-            art.draw(canvas)
-            canvas.restore()
-        }
+        // The traced frame carries its own corners.
     }
 
     /** The page's number, set into a capsule that sits on the frame's foot rule. */
@@ -2331,7 +2310,7 @@ class WrittenPageView @JvmOverloads constructor(
          * six hundredths. These are what make the page fill, and they are the reason a leading
          * of 1.75 never could: the printed pitch is 2.86 em, not 1.75.
          */
-        const val TEXT_WIDTH_OF_SHEET = 0.793f
+        const val TEXT_WIDTH_OF_SHEET = 0.613f
         const val HEAD_OF_SHEET = 0.10f
         const val FOOT_OF_SHEET = 0.06f
         /** The printed sheet's fifteen lines, the whole of its text block. */
