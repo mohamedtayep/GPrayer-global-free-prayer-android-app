@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- KSU-style edge-v, day. Generated from the design svg, no pixel copy. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="69dp" android:height="69dp"
+    android:viewportWidth="69" android:viewportHeight="69">
+    <path android:pathData="M0,1.6 L69,1.6 M0,67.4 L69,67.4" android:fillColor="#00000000" android:strokeColor="#FF8C6B33" android:strokeWidth="1.2"/>
+    <path android:pathData="M0,7 L69,7 M0,62 L69,62" android:fillColor="#00000000" android:strokeColor="#FFC9A227" android:strokeWidth="0.6"/>
+    <path android:pathData="M0,34.5 C11,20 23,20 34.5,34.5 C46,49 58,49 69,34.5" android:fillColor="#00000000" android:strokeColor="#FF4E7358" android:strokeWidth="1.1"/>
+    <path android:pathData="M0,34.5 C11,49 23,49 34.5,34.5 C46,20 58,20 69,34.5" android:fillColor="#00000000" android:strokeColor="#FF4E7358" android:strokeWidth="1.1"/>
+    <path android:pathData="M34.500,34.500 C31.360,29.313 26.285,27.466 21.814,29.883 C23.686,34.608 28.760,36.455 34.500,34.500 Z M34.500,34.500 C34.903,28.450 31.805,24.026 26.757,23.441 C25.580,28.386 28.677,32.809 34.500,34.500 Z M34.500,34.500 C38.300,29.775 38.300,24.375 34.500,21.000 C30.700,24.375 30.700,29.775 34.500,34.500 Z M34.500,34.500 C40.323,32.809 43.420,28.386 42.243,23.441 C37.195,24.026 34.097,28.450 34.500,34.500 Z M34.500,34.500 C40.240,36.455 45.314,34.608 47.186,29.883 C42.715,27.466 37.640,29.313 34.500,34.500 Z" android:fillColor="#FF6E9B7A" android:strokeColor="#FF4E7358" android:strokeWidth="0.5"/>
+    <path android:pathData="M0.000,34.500 C4.666,33.067 7.189,29.463 6.309,25.489 C2.275,26.021 -0.249,29.626 0.000,34.500 Z M0.000,34.500 C3.850,37.500 8.250,37.500 11.000,34.500 C8.250,31.500 3.850,31.500 0.000,34.500 Z M0.000,34.500 C-0.249,39.374 2.275,42.979 6.309,43.511 C7.189,39.537 4.666,35.933 0.000,34.500 Z" android:fillColor="#FFC4713F" android:strokeColor="#FF8C6B33" android:strokeWidth="0.45"/>
+    <path android:pathData="M69.000,34.500 C64.334,35.933 61.811,39.537 62.691,43.511 C66.725,42.979 69.249,39.374 69.000,34.500 Z M69.000,34.500 C65.150,31.500 60.750,31.500 58.000,34.500 C60.750,37.500 65.150,37.500 69.000,34.500 Z M69.000,34.500 C69.249,29.626 66.725,26.021 62.691,25.489 C61.811,29.463 64.334,33.067 69.000,34.500 Z" android:fillColor="#FFC4713F" android:strokeColor="#FF8C6B33" android:strokeWidth="0.45"/>
+</vector>

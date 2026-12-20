@@ -32,7 +32,7 @@ object MushafFrame {
      * screen. The band is 43/622 of the width; the corner and edge pieces are the measured
      * multiples of it.
      */
-    const val BAND_RATIO = 0.0691f
+    const val BAND_RATIO = 0.077f
     private const val CORNER_RATIO = 1.63f
     private const val EDGE_H_RATIO = 1.54f
     private const val EDGE_V_RATIO = 1.58f
@@ -68,69 +68,46 @@ object MushafFrame {
     private fun compose(context: Context, w: Int, h: Int, night: Boolean, paper: Int, density: Float): Bitmap {
         val bmp = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888)
         val c = Canvas(bmp)
-        // Day art carries its own cream plate, so the paper behind it is the same cream.
         c.drawColor(paper)
-        if (night) {
-            // SPEC: night is mono only - the five-ink art glares and its dark linework vanishes.
-            // The mono frame is the same geometry in the one gold, drawn whole into the sheet.
-            val mono = ContextCompat.getDrawable(context, R.drawable.ic_mushaf_frame_night)
-            if (mono != null) {
-                mono.setBounds(0, 0, w, h)
-                mono.draw(c)
-                return bmp
-            }
-        }
-        val corner = piece(context, R.drawable.ic_mushaf_corner, night)
-        val edgeH = piece(context, R.drawable.ic_mushaf_edge_h, night)
-        val edgeV = piece(context, R.drawable.ic_mushaf_edge_v, night)
-
         val band = bandOf(w.toFloat())
-        val cw = CORNER_RATIO * band
-        val ch = CORNER_RATIO * band
-        if (cw * 2f >= w || ch * 2f >= h) return bmp
-
-        if (edgeH != null) {
-            val gap = w - 2f * cw
-            val count = Math.max(1, Math.round(gap / (EDGE_H_RATIO * band)))
-            val unit = gap / count
-            val uh = (EDGE_H_RATIO * band).toInt()
-            for (i in 0 until count) {
-                val x = cw + i * unit
-                edgeH.setBounds(x.toInt(), 0, Math.round(x + unit), uh)
-                c.save(); edgeH.draw(c); c.restore()
-                c.save(); c.translate(0f, h.toFloat()); c.scale(1f, -1f)
-                edgeH.setBounds(x.toInt(), 0, Math.round(x + unit), uh)
-                edgeH.draw(c); c.restore()
-            }
+        // Each piece has its own night art, so nothing is tinted: the design's night palette is
+        // already in the file.
+        val corner = piece(context, if (night) R.drawable.ic_ksu_corner_night else R.drawable.ic_ksu_corner, false) ?: return bmp
+        val edgeH = piece(context, if (night) R.drawable.ic_ksu_edge_h_night else R.drawable.ic_ksu_edge_h, false) ?: return bmp
+        val edgeV = piece(context, if (night) R.drawable.ic_ksu_edge_v_night else R.drawable.ic_ksu_edge_v, false) ?: return bmp
+        // The design's own unit is 69 of the page's width and the band here is 77, so every
+        // piece is drawn at the band's size: the corner is one band square, an edge is one band
+        // long, and the paper is what the band leaves.
+        fun draw(d: android.graphics.drawable.Drawable, x: Float, y: Float, ww: Float, hh: Float,
+                 flipX: Boolean, flipY: Boolean) {
+            c.save()
+            c.translate(x + if (flipX) ww else 0f, y + if (flipY) hh else 0f)
+            c.scale(if (flipX) -1f else 1f, if (flipY) -1f else 1f)
+            d.setBounds(0, 0, Math.round(ww), Math.round(hh))
+            d.draw(c)
+            c.restore()
         }
-
-        if (edgeV != null) {
-            val gap = h - 2f * ch
-            val count = Math.max(1, Math.round(gap / (EDGE_V_RATIO * band)))
-            val unit = gap / count
-            val uw = band.toInt()
-            for (i in 0 until count) {
-                val y = ch + i * unit
-                edgeV.setBounds(0, y.toInt(), uw, Math.round(y + unit))
-                c.save(); edgeV.draw(c); c.restore()
-                c.save(); c.translate(w.toFloat(), 0f); c.scale(-1f, 1f)
-                edgeV.setBounds(0, y.toInt(), uw, Math.round(y + unit))
-                edgeV.draw(c); c.restore()
-            }
+        // The four corners, mirrored so the ornament runs the same way round the page.
+        draw(corner, 0f, 0f, band, band, false, false)
+        draw(corner, w - band, 0f, band, band, true, false)
+        draw(corner, 0f, h - band, band, band, false, true)
+        draw(corner, w - band, h - band, band, band, true, true)
+        // The edges repeat between the corners: one band each, no vertical lines of their own.
+        val innerW = w - 2f * band
+        val across = Math.max(1, Math.round(innerW / band))
+        val unitW = innerW / across
+        for (i in 0 until across) {
+            val x = band + i * unitW
+            draw(edgeH, x, 0f, unitW, band, false, false)
+            draw(edgeH, x, h - band, unitW, band, false, true)
         }
-
-        // The corners go on last, over the seams.
-        if (corner != null) {
-            val bw = cw.toInt()
-            val bh = ch.toInt()
-            corner.setBounds(0, 0, bw, bh)
-            c.save(); corner.draw(c); c.restore()
-            c.save(); c.translate(w.toFloat(), 0f); c.scale(-1f, 1f)
-            corner.setBounds(0, 0, bw, bh); corner.draw(c); c.restore()
-            c.save(); c.translate(0f, h.toFloat()); c.scale(1f, -1f)
-            corner.setBounds(0, 0, bw, bh); corner.draw(c); c.restore()
-            c.save(); c.translate(w.toFloat(), h.toFloat()); c.scale(-1f, -1f)
-            corner.setBounds(0, 0, bw, bh); corner.draw(c); c.restore()
+        val innerH = h - 2f * band
+        val down = Math.max(1, Math.round(innerH / band))
+        val unitH = innerH / down
+        for (i in 0 until down) {
+            val y = band + i * unitH
+            draw(edgeV, 0f, y, band, unitH, false, false)
+            draw(edgeV, w - band, y, band, unitH, true, false)
         }
         return bmp
     }

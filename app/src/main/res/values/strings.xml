@@ -435,6 +435,7 @@
     <string name="medinan">مدنية</string>
     <string name="verses_count">%1$d آية</string>
     <string name="juz_label">الجزء %1$s</string>
+    <string name="juz_word">الْجُزْءُ %1$s</string>
     <string name="page_label">الصفحة %1$d</string>
     <string name="index_surah_sub">الجزء %1$d · %2$d آية</string>
     <string name="index_hadith_sub">%1$d حديث · %2$d كتاب</string>

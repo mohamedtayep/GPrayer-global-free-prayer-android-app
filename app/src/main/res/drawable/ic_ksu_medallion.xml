@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- KSU-style page-medallion, day. Generated from the design svg, no pixel copy. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="145dp" android:height="42dp"
+    android:viewportWidth="145" android:viewportHeight="42">
+    <path android:pathData="M0,21 C36,1.2 46,0.8 72.5,0.8 C99,0.8 109,1.2 145,21 C109,40.8 99,40.8 72.5,40.8 C46,40.8 36,40.8 0,21 Z" android:fillColor="#FFFBF3E2" android:strokeColor="#FF8C6B33" android:strokeWidth="1.2"/>
+    <path android:pathData="M9,21 C40,5 48,5.0 72.5,5.0 C97,5.0 105,5 136,21 C105,37 97,37 72.5,37 C48,37 40,37 9,21 Z" android:fillColor="#00000000" android:strokeColor="#FFC9A227" android:strokeWidth="0.55"/>
+    <path android:pathData="M12.000,21.000 C7.450,17.800 2.250,17.800 -1.000,21.000 C2.250,24.200 7.450,24.200 12.000,21.000 Z" android:fillColor="#FFC4713F" android:strokeColor="#FF8C6B33" android:strokeWidth="0.4"/>
+    <path android:pathData="M133.000,21.000 C137.550,24.200 142.750,24.200 146.000,21.000 C142.750,17.800 137.550,17.800 133.000,21.000 Z" android:fillColor="#FFC4713F" android:strokeColor="#FF8C6B33" android:strokeWidth="0.4"/>
+</vector>
