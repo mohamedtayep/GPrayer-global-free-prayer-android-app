@@ -282,15 +282,6 @@
                 android:contentDescription="@string/sheet_close" />
         </LinearLayout>
 
-        <LinearLayout
-            android:id="@+id/sheetTabs"
-            android:layout_width="match_parent"
-            android:layout_height="44dp"
-            android:orientation="horizontal"
-            android:gravity="center_vertical"
-            android:paddingStart="8dp"
-            android:paddingEnd="8dp" />
-
         <!-- SPEC: the body grows with the tab's content; MaxHeightLayout caps the whole sheet
              at 80% of the screen, so a long tab scrolls instead of pushing the sheet up. -->
         <FrameLayout
@@ -318,6 +309,57 @@
             android:layout_width="30dp"
             android:layout_height="3dp"
             android:background="?attr/mwGold" />
+    </LinearLayout>
+
+    <!--
+      SPEC: the user's decision (20 Dec) - one side drawer, opened from the page, holds the
+      eight places the reader goes: the khatma, the memorisation, the tajweed, the translation,
+      the tafsir, the index, the marks and the settings. It takes the place of the strip of
+      horizontal tabs the sheet used to carry, so the sheet opens straight into its body.
+    -->
+    <View
+        android:id="@+id/drawerScrim"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:background="#00000000"
+        android:visibility="gone" />
+
+    <LinearLayout
+        android:id="@+id/readerDrawer"
+        android:layout_width="250dp"
+        android:layout_height="match_parent"
+        android:layout_gravity="start"
+        android:orientation="vertical"
+        android:background="?attr/mwCard"
+        android:paddingTop="16dp"
+        android:paddingBottom="16dp"
+        android:visibility="gone">
+
+        <TextView
+            android:id="@+id/drawerTitle"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:paddingStart="20dp"
+            android:paddingEnd="20dp"
+            android:paddingBottom="10dp"
+            android:textSize="15sp"
+            android:textColor="?attr/mwText"
+            android:text="@string/reader_tools_handle" />
+
+        <View
+            android:layout_width="match_parent"
+            android:layout_height="1dp"
+            android:layout_marginStart="20dp"
+            android:layout_marginEnd="20dp"
+            android:layout_marginBottom="6dp"
+            android:background="?attr/mwDivider" />
+
+        <LinearLayout
+            android:id="@+id/drawerItems"
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="1"
+            android:orientation="vertical" />
     </LinearLayout>
 
 </FrameLayout>

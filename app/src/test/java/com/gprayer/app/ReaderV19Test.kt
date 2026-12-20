@@ -112,18 +112,24 @@ class ReaderV19Test {
     }
 
     @Test
-    fun sheetOpensOnTheTabWhoseIconWasTappedAndHasSixTabs() {
+    fun theDrawerListsTheReadersEightPlacesAndOpensTheSheet() {
         val reader = open()
         reader.setChrome(true)
+        reader.openDrawer()
+        shadowOf(Looper.getMainLooper()).idle()
+        val drawer = reader.findViewById<android.widget.LinearLayout>(R.id.drawerItems)
+        assertEquals(8, drawer.childCount)
+        val labels = (0 until drawer.childCount).map { (drawer.getChildAt(it) as TextView).text.toString() }
+        assertEquals(
+            listOf("الختمة", "الحفظ", "التجويد", "الترجمة", "التفسير", "الفهرس", "العلامات", "إعدادات"),
+            labels
+        )
+        shot(reader.window.decorView, "v20-drawer")
+        reader.closeDrawer()
         reader.openSheet(5)
         shadowOf(Looper.getMainLooper()).idle()
         val sheet = reader.findViewById<View>(R.id.toolsSheet)
-        val tabs = reader.findViewById<android.widget.LinearLayout>(R.id.sheetTabs)
         assertEquals(View.VISIBLE, sheet.visibility)
-        assertEquals(6, tabs.childCount)
-        val labels = (0 until tabs.childCount).map { (tabs.getChildAt(it) as TextView).text.toString() }
-        assertEquals(listOf("إعدادات", "تجويد", "استماع", "حفظ", "ختمة", "علامات"), labels)
-        shot(reader.window.decorView, "v19-marks-tab")
     }
 
     @Test

@@ -76,7 +76,22 @@ class QuranReaderActivity : BaseActivity() {
     private lateinit var recitationBar: View
     private lateinit var sheet: View
     private lateinit var sheetScrim: View
-    private lateinit var sheetTabs: android.widget.LinearLayout
+    private lateinit var drawer: View
+    private lateinit var drawerScrim: View
+    private lateinit var drawerItems: android.widget.LinearLayout
+    private var drawerOpen = false
+
+    /** The drawer's eight doors, in the order the reader meets them. */
+    private val DRAWER_TABS = intArrayOf(
+        ReaderSheet.TAB_KHATMA, ReaderSheet.TAB_HIFZ, ReaderSheet.TAB_TAJWEED,
+        -1, -1, -1,
+        ReaderSheet.TAB_MARKS, ReaderSheet.TAB_SETTINGS
+    )
+    private val DRAWER_LABELS = intArrayOf(
+        R.string.sheet_title_khatma, R.string.sheet_title_hifz, R.string.sheet_title_tajweed,
+        R.string.sheet_setting_translation, R.string.tafsir_tab_tafsir, R.string.reader_index,
+        R.string.sheet_title_marks, R.string.sheet_tab_settings
+    )
     private lateinit var sheetBody: FrameLayout
     private var sheetTab = ReaderSheet.TAB_SETTINGS
     private var readerSheet: ReaderSheet? = null
@@ -214,9 +229,17 @@ class QuranReaderActivity : BaseActivity() {
     private fun wireBack() {
         onBackPressedDispatcher.addCallback(this, object : androidx.activity.OnBackPressedCallback(true) {
             override fun handleOnBackPressed() {
-                // SPEC: back leaves the page for the screen that opened it. It never opens the
-                // index - that is the index button's job, and doing it here is what made back
-                // read as "the back button opens the index".
+                // SPEC: back closes what is open over the page before it leaves it - the drawer,
+                // then the sheet - and only then goes to the screen that opened the reader. It
+                // never opens the index: that is the index button's job.
+                if (drawerOpen) {
+                    closeDrawer()
+                    return
+                }
+                if (isSheetOpen()) {
+                    closeSheet()
+                    return
+                }
                 finish()
             }
         })
@@ -1001,13 +1024,16 @@ class QuranReaderActivity : BaseActivity() {
         recitationBar = findViewById(R.id.recitationBar)
         sheet = findViewById(R.id.toolsSheet)
         sheetScrim = findViewById(R.id.sheetScrim)
-        sheetTabs = findViewById(R.id.sheetTabs)
+        drawer = findViewById(R.id.readerDrawer)
+        drawerScrim = findViewById(R.id.drawerScrim)
+        drawerItems = findViewById(R.id.drawerItems)
         sheetBody = findViewById(R.id.sheetBody)
         readerSheet = ReaderSheet(this, palette)
 
         paintToolbar()
         paintRecitationBar()
-        buildTabs()
+        buildDrawer()
+        drawerScrim.setOnClickListener { closeDrawer() }
 
         sheetScrim.setOnClickListener { closeSheet() }
         setChrome(false)
@@ -1051,6 +1077,17 @@ class QuranReaderActivity : BaseActivity() {
         }
         // SPEC: the user's decision (19 Dec) - the index is one tap from the page itself.
         (findViewById<View>(R.id.readerTopBar) as? android.widget.LinearLayout)?.let { bar ->
+            // SPEC: the user's decision (20 Dec) - the drawer is the one door to the reader's
+            // other places, so it is the first button of the bar.
+            val menu = ImageButton(this).apply {
+                setImageResource(R.drawable.ic_reader_menu)
+                background = null
+                scaleType = android.widget.ImageView.ScaleType.CENTER_INSIDE
+                setColorFilter(palette.text)
+                contentDescription = getString(R.string.reader_tools_handle)
+                setOnClickListener { toggleDrawer() }
+            }
+            bar.addView(menu, 0, android.widget.LinearLayout.LayoutParams(dp(44f), dp(44f)))
             // SPEC: search is one tap from the page itself, beside the index.
             val search = ImageButton(this).apply {
                 setImageResource(R.drawable.ic_set_search)
@@ -1238,43 +1275,82 @@ class QuranReaderActivity : BaseActivity() {
         return "\u2066" + com.gprayer.app.core.Digits.of(text) + "×" + "\u2069"
     }
 
-    private fun buildTabs() {
-        sheetTabs.removeAllViews()
-        val density = resources.displayMetrics.density
-        ReaderSheet.TAB_LABELS.forEachIndexed { index, label ->
-            // Each tab is a label with a 2dp rule underneath it, so the active one shows the
-            // copper line without the label sitting on top of it.
-            val column = android.widget.LinearLayout(this).apply {
-                orientation = android.widget.LinearLayout.VERTICAL
-                gravity = Gravity.CENTER
-                layoutParams = android.widget.LinearLayout.LayoutParams(
-                    0, ViewGroup.LayoutParams.MATCH_PARENT, 1f
-                )
-                setOnClickListener { showTab(index) }
-            }
-            val tab = TextView(this).apply {
+    /**
+     * SPEC: the user's decision (20 Dec) - the drawer lists the reader's eight places in one
+     * column. Each row is a word, not an icon: a door that names itself is read faster than one
+     * that has to be guessed. The row of the open panel carries the copper colour.
+     */
+    private fun buildDrawer() {
+        drawerItems.removeAllViews()
+        val ripple = android.util.TypedValue()
+        theme.resolveAttribute(android.R.attr.selectableItemBackground, ripple, true)
+        DRAWER_LABELS.forEachIndexed { index, label ->
+            val row = TextView(this).apply {
                 text = getString(label)
-                textSize = 12.5f
-                gravity = Gravity.CENTER
+                textSize = 15f
+                gravity = Gravity.CENTER_VERTICAL
                 maxLines = 1
-                // SPEC: five tabs share the width; at a large system font a long label like
-                // «Memorise» runs out of slot, so it ends in an ellipsis instead of a cut word.
                 ellipsize = android.text.TextUtils.TruncateAt.END
+                setPadding(dp(20f), 0, dp(20f), 0)
+                setTextColor(palette.text)
+                typeface = Fonts.regular(this@QuranReaderActivity)
                 layoutParams = android.widget.LinearLayout.LayoutParams(
-                    ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f
+                    ViewGroup.LayoutParams.MATCH_PARENT, dp(48f)
                 )
+                isClickable = true
+                isFocusable = true
+                if (ripple.resourceId != 0) setBackgroundResource(ripple.resourceId)
+                setOnClickListener { drawerChose(index) }
             }
-            val rule = View(this).apply {
-                layoutParams = android.widget.LinearLayout.LayoutParams(
-                    ViewGroup.LayoutParams.MATCH_PARENT, (2 * density).toInt()
-                )
-                visibility = View.INVISIBLE
-            }
-            column.addView(tab)
-            column.addView(rule)
-            sheetTabs.addView(column)
+            drawerItems.addView(row)
         }
+    }
+
+    /** What each row of the drawer does; the sheet tabs are five of the eight. */
+    private fun drawerChose(index: Int) {
+        closeDrawer()
+        when (index) {
+            3 -> showTranslationPicker()
+            4 -> firstVerseOf(currentPage)?.let { showAyah(it.first, it.second) }
+            5 -> startActivity(
+                android.content.Intent(this@QuranReaderActivity, QuranActivity::class.java)
+            )
+            else -> openSheet(DRAWER_TABS[index])
+        }
+    }
+
+    internal fun toggleDrawer() {
+        if (drawerOpen) closeDrawer() else openDrawer()
+    }
+
+    /** SPEC: the drawer slides in from the reading edge and the page dims behind it. */
+    internal fun openDrawer() {
+        if (drawerOpen) return
+        stopAutoScroll()
+        drawerOpen = true
         paintTabs()
+        val width = if (drawer.width > 0) drawer.width.toFloat() else dp(250f).toFloat()
+        val off = if (drawer.layoutDirection == View.LAYOUT_DIRECTION_RTL) width else -width
+        drawer.visibility = View.VISIBLE
+        drawer.translationX = off
+        drawer.animate().translationX(0f).setDuration(200L).start()
+        drawerScrim.setBackgroundColor(if (palette.night) 0x94000000.toInt() else 0x47000000)
+        drawerScrim.alpha = 0f
+        drawerScrim.visibility = View.VISIBLE
+        drawerScrim.animate().alpha(1f).setDuration(160L).start()
+        handler.removeCallbacks(hideChrome)
+    }
+
+    internal fun closeDrawer() {
+        if (!drawerOpen) return
+        drawerOpen = false
+        val width = if (drawer.width > 0) drawer.width.toFloat() else dp(250f).toFloat()
+        val off = if (drawer.layoutDirection == View.LAYOUT_DIRECTION_RTL) width else -width
+        drawer.animate().translationX(off).setDuration(180L)
+            .withEndAction { drawer.visibility = View.GONE }.start()
+        drawerScrim.animate().alpha(0f).setDuration(140L)
+            .withEndAction { drawerScrim.visibility = View.GONE }.start()
+        if (chromeVisible) handler.postDelayed(hideChrome, 4000L)
     }
 
     /** SPEC: design v19 — every tab names itself at the top of the sheet. */
@@ -1300,15 +1376,11 @@ class QuranReaderActivity : BaseActivity() {
 
     private fun paintTabs() {
         paintSheetHeader()
-        for (index in 0 until sheetTabs.childCount) {
-            val column = sheetTabs.getChildAt(index) as? android.widget.LinearLayout ?: continue
-            val tab = column.getChildAt(0) as? TextView ?: continue
-            val rule = column.getChildAt(1) ?: continue
-            val active = index == sheetTab
-            tab.setTextColor(if (active) palette.gold else palette.muted)
-            tab.typeface = if (active) Fonts.bold(this) else Fonts.regular(this)
-            rule.setBackgroundColor(palette.gold)
-            rule.visibility = if (active) View.VISIBLE else View.INVISIBLE
+        for (index in 0 until drawerItems.childCount) {
+            val row = drawerItems.getChildAt(index) as? TextView ?: continue
+            val active = DRAWER_TABS.getOrNull(index) == sheetTab
+            row.setTextColor(if (active) palette.gold else palette.text)
+            row.typeface = if (active) Fonts.bold(this) else Fonts.regular(this)
         }
     }
 
