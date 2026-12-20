@@ -116,7 +116,7 @@ class ImsakiyyaActivity : BaseActivity() {
         // word: «الأربعاء» needs 40dp, a time with ص/م needs 30dp.
         val columns: List<Pair<Int, Int>> = listOf(
             R.string.imsakiyya_col_day to 38,
-            R.string.imsakiyya_col_ramadan to 24,
+            R.string.imsakiyya_col_ramadan to 46,
             R.string.imsakiyya_col_greg to 42,
             R.string.imsakiyya_col_fast to 32,
             Prayer.FAJR.labelRes to 31,
@@ -146,7 +146,9 @@ class ImsakiyyaActivity : BaseActivity() {
             val gregorian = Digits.of(day.dayOfMonth.toString()) + " " + monthName
             val cells = listOf(
                 weekday,
-                Digits.of(hijriDay),
+                // One cell carries the whole Ramadan date: the day on its own left the column
+                // beside it holding the month, so ten headers did not meet ten cells.
+                Digits.of(hijriDay) + " " + getString(R.string.imsakiyya_col_ramadan),
                 gregorian,
                 fastLabel(fast),
                 Formats.time(times.at(Prayer.FAJR), this),

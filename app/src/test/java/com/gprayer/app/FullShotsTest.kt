@@ -32,7 +32,6 @@ import com.gprayer.app.ui.MonthActivity
 import com.gprayer.app.ui.NamesActivity
 import com.gprayer.app.ui.QiblaActivity
 import com.gprayer.app.ui.QuranActivity
-import com.gprayer.app.ui.QuranActivity
 import com.gprayer.app.ui.QuranReaderActivity
 import com.gprayer.app.ui.QuranSearchActivity
 import com.gprayer.app.ui.RadioActivity

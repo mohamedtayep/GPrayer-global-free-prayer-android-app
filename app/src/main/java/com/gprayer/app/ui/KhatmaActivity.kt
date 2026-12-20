@@ -4,6 +4,8 @@ import android.content.Intent
 import android.os.Bundle
 import android.view.Gravity
 import android.view.View
+import android.widget.ImageButton
+import android.view.ViewGroup
 import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.TextView
@@ -52,7 +54,9 @@ class KhatmaActivity : BaseActivity() {
         val done = plan.done
         val percent = KhatmaScheduler.progressPercent(this)
 
-        container.addView(title(getString(R.string.khatma_title)))
+        // SPEC: every screen except home, the library cards, first run and the reader carries a
+        // back control at its top. The khatma screen is not one of the exceptions.
+        container.addView(topBar(getString(R.string.khatma_title)))
 
         // How the plan is set: a number of days, or the day it should end.
         val modes = LinearLayout(this).apply {
@@ -236,6 +240,25 @@ class KhatmaActivity : BaseActivity() {
     // ---- building blocks --------------------------------------------------
 
     private fun dp(value: Float): Int = (value * resources.displayMetrics.density).toInt()
+
+    /** The title with its back arrow on one line: what a finger looks for at the top. */
+    private fun topBar(text: String): View {
+        val bar = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+        }
+        val back = ImageButton(this).apply {
+            setImageResource(R.drawable.ic_arrow_back)
+            contentDescription = getString(R.string.back)
+            background = null
+            setColorFilter(palette.text)
+            setPadding(dp(10f), dp(10f), dp(10f), dp(10f))
+            setOnClickListener { finish() }
+        }
+        bar.addView(back, LinearLayout.LayoutParams(dp(44f), dp(44f)))
+        bar.addView(title(text), LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
+        return bar
+    }
 
     private fun title(text: String): TextView = TextView(this).apply {
         this.text = text

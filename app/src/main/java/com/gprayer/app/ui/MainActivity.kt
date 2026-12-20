@@ -95,6 +95,9 @@ class MainActivity : BaseActivity() {
         prayerTrack = findViewById(R.id.prayerTrack)
         metaText = findViewById(R.id.metaText)
         prayerList = findViewById(R.id.prayerList)
+        // SPEC: the six prayers are drawn once, as the list that carries their times. The track
+        // above it repeated the same six names and made the screen say everything twice.
+        prayerTrack.visibility = View.GONE
 
         styleHeader()
         styleCards()

@@ -281,6 +281,11 @@ object Prefs {
                 java.time.ZoneId.systemDefault()
             }
         }
+        // SPEC: the times belong to the place they are for. With location denied the app falls
+        // back to a city, and that city can sit in another zone than the phone: a phone set to
+        // UTC was showing Cairo's times two hours early. The place decides, the phone is the
+        // last resort.
+        ZoneLookup.forPlace(countryCode, lon)?.let { return it }
         return java.time.ZoneId.systemDefault()
     }
 

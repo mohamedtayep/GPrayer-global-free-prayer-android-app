@@ -12,7 +12,6 @@ import com.gprayer.app.ui.BottomNav
 import com.gprayer.app.ui.LibraryActivity
 import com.gprayer.app.ui.MainActivity
 import com.gprayer.app.ui.QuranActivity
-import com.gprayer.app.ui.QuranActivity
 import com.gprayer.app.ui.QuranReaderActivity
 import com.gprayer.app.ui.TasbihActivity
 import org.junit.Assert.assertEquals
