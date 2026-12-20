@@ -26,8 +26,8 @@ import java.io.FileOutputStream
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 class PageStyleShotsTest {
 
-    private val width = 1233
-    private val height = 2673
+    private val width = 1080
+    private val height = 2400
     private val dir = File("/tmp/pageshots").apply { mkdirs() }
 
     private fun context(): Context = ApplicationProvider.getApplicationContext()

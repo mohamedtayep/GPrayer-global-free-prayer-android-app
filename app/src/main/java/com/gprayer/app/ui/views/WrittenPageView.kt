@@ -596,64 +596,9 @@ class WrittenPageView @JvmOverloads constructor(
 
     override fun onLayout(changed: Boolean, left: Int, top: Int, right: Int, bottom: Int) {
         super.onLayout(changed, left, top, right, bottom)
+        // One pass, no post-layout rewrites: the size and the leading are decided in fit() from
+        // the sheet's own numbers, so what the page measures is what it draws.
         fit()
-        spreadLines()
-        // The line count is only known once the text has been laid out, so the spread is asked
-        // for again on the next frame instead of being lost to the pass that had no layout yet.
-        post {
-            enforceFit()
-            spreadLines()
-        }
-    }
-
-    private var shrinking = false
-
-    /**
-     * SPEC: the page never runs over the frame. The measure is a promise, the layout is the fact:
-     * when the text the page really set is taller than the box the sheet gives it, the size comes
-     * down a step at a time until the last line stands inside the foot rule.
-     */
-    private fun enforceFit() {
-        if (scroll.visibility == View.VISIBLE) return
-        if (fittedSize <= 0f || shrinking) return
-        val layout = body.layout ?: return
-        val box = body.height - body.paddingTop - body.paddingBottom
-        if (box <= 0 || layout.height <= box) return
-        shrinking = true
-        appliedGap = -1f
-        lastFitWidth = 0
-        lastFitHeight = 0
-        applyFit((fittedSize * 0.96f).coerceAtLeast(8f))
-        post { shrinking = false }
-    }
-
-    /** The line gap the page is set at now, so a spread is applied once and never in a loop. */
-    private var appliedGap = -1f
-
-    /**
-     * SPEC: the page's lines stand on its whole inner height - the last line on the foot rule,
-     * not floating in the middle of the sheet. The gap is measured from the layout the page
-     * really set, because the verses flow into each other and the text's own newlines say nothing
-     * about how many lines the sheet holds.
-     */
-    private fun spreadLines() {
-        if (scroll.visibility == View.VISIBLE) return
-        if (fittedSize <= 0f) return
-        val lines = body.lineCount
-        if (lines < 2) return
-        val available = pageScroll.height - body.paddingTop - body.paddingBottom
-        if (available <= 0) return
-        val textHeight = body.height - body.paddingTop - body.paddingBottom
-        if (textHeight <= 0) return
-        val base = leadingFor(fittedSize * viewScale)
-        val wanted = if (textHeight < available) {
-            base + (available - textHeight).toFloat() / (lines - 1).toFloat()
-        } else {
-            base
-        }
-        if (kotlin.math.abs(wanted - appliedGap) < 0.5f) return
-        appliedGap = wanted
-        body.setLineSpacing(wanted, 1f)
     }
 
     /** The largest size at which this page's own verses still fill, and not overflow, the sheet. */
@@ -809,7 +754,11 @@ class WrittenPageView @JvmOverloads constructor(
         repeat(12) {
             val mid = (low + high) / 2f
             paint.textSize = mid * scaled
-            if (measure(text, paint, width, leadingFor(mid)).height <= height) low = mid else high = mid
+            // SPEC (the user's decision, 20 Dec): a whole printed line is kept back at the foot.
+            // The measure that decided the size stopped a line short of the frame, so the last
+            // line of the longest page stands inside the ornament instead of under it.
+            val reserve = PITCH_OF_EM * 1.5f * mid * scaled
+            if (measure(text, paint, width, leadingFor(mid)).height <= height - reserve) low = mid else high = mid
         }
         val best = low
         FitCache.put(cacheKey, best)
@@ -844,7 +793,10 @@ class WrittenPageView @JvmOverloads constructor(
         val layout = measure(text, probe, width, leading)
         val natural = layout.height
         val lines = layout.lineCount.coerceAtLeast(2)
-        val slack = ((height - natural).coerceAtLeast(0)).toFloat() / (lines - 1).toFloat()
+        // The same line that the size search keeps back stays back here: the spread fills the
+        // page up to that reserve, never past it.
+        val reserve = (PITCH_OF_EM * size * scaled).toInt()
+        val slack = ((height - reserve - natural).coerceAtLeast(0)).toFloat() / (lines - 1).toFloat()
         body.setLineSpacing(leading + slack, 1f)
         // The medallions are drawn by their spans, so a change of size has to rebuild the page.
         // The printed page's stretch is measured at the page's own width, and its breaks come from

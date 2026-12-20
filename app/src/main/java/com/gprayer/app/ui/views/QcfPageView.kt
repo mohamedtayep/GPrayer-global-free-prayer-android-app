@@ -315,7 +315,8 @@ class QcfPageView @JvmOverloads constructor(
         // SPEC: the text stands inside the frame's own band, not under a second head that the
         // page does not need: the band is the page's head, and the foot clears the same band.
         textTop = sheet.top + band + 4f * density
-        val bottom = sheet.bottom - band
+        // A clear gap between the last line and the foot ornament, not a hairline.
+        val bottom = sheet.bottom - band * 1.15f
         // The page's own last line, so a page that ends a surah does not carry blank pitch.
         val used = if (wordLine.isEmpty()) lines else wordLine.max().coerceIn(1, lines)
         lineHeight = (bottom - textTop) / used.coerceAtLeast(1)
