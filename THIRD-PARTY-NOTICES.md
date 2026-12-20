@@ -94,3 +94,15 @@ The six Arabic hadith books ship inside the APK and are read offline. No licence
 accompanies their digital source, and none is claimed here beyond the fact that the Arabic
 text is a classical work long out of copyright. Hadith translations and hadith grades are
 not shipped.
+
+## Fonts
+
+- `res/font/kfgqpc_hafs.ttf` — KFGQPC Hafs V3.0, © 2010 King Fahd Glorious Quran Printing Complex,
+  AlMadinah AlMunawarrah. Used free of cost under the KFGQPC EULA; the font is unmodified
+  (no subsetting, no format conversion, no metric changes). 301,356 bytes,
+  sha256 `c9dd7e71a454565b13d89e5e6f2663a918acb0a20a23eea31eccb32a3aeec47a`, taken from
+  `qurancomplex.gov.sa/files/fonts/hafs-3.0.zip`. The EULA grants use, copying and distribution
+  free of cost and forbids selling the font or modifying it. The font stays the Complex's
+  property. If GPrayer is ever sold, this font needs a fresh agreement with the Complex.
+- `res/font/amiri_quran.ttf` — Amiri Quran, © Khaled Hosny and the Amiri project, SIL Open Font
+  License 1.1. The licence ships at `assets/licenses/OFL-AmiriQuran.txt`. 136,920 bytes.
