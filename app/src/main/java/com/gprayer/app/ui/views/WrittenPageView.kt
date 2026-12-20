@@ -214,7 +214,7 @@ class WrittenPageView @JvmOverloads constructor(
         val paint = TextPaint(body.paint)
         val scaled = resources.displayMetrics.scaledDensity
         var low = 7f
-        var high = 34f
+        var high = 42f
         var best = low
         repeat(14) {
             val mid = (low + high) / 2f
@@ -246,7 +246,9 @@ class WrittenPageView @JvmOverloads constructor(
         // fill the sheet the way the printed page does instead of stopping half way down.
         val lines = probe.lineCount.coerceAtLeast(1)
         val slack = (height - probe.height).coerceAtLeast(0)
-        val extra = dp(9f) + if (lines > 1) (slack / (lines - 1)).coerceIn(0, dp(12f)) else 0
+        // SPEC: the page fills the sheet - the leftover room is spread over every gap between the
+        // lines, so a short page such as the Fatiha reaches the bottom the way the print does.
+        val extra = dp(9f) + if (lines > 1) (slack / (lines - 1)).coerceIn(0, dp(34f)) else 0
         body.setTextSize(TypedValue.COMPLEX_UNIT_SP, best * scale)
         body.setLineSpacing(extra.toFloat(), LINE_MULTIPLIER)
     }
