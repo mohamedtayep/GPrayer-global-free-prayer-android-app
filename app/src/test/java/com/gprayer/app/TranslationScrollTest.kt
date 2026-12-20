@@ -88,7 +88,7 @@ class TranslationScrollTest {
     fun theLastVerseOfThePageCarriesItsWholeTranslation() {
         val context = ApplicationProvider.getApplicationContext<Context>()
         val activity = open(on = true)
-        val expected = TranslationRepository.ayah(context, 1, 7)
+        val expected = TranslationRepository.forDisplay(TranslationRepository.ayah(context, 1, 7))
         assertTrue("the translation pack has nothing for 1:7", expected.isNotBlank())
         val texts = shown(activity)
         assertTrue(
@@ -101,7 +101,7 @@ class TranslationScrollTest {
     fun theBasmalaOfAlFatihaCarriesItsTranslationToo() {
         val context = ApplicationProvider.getApplicationContext<Context>()
         val activity = open(on = true)
-        val expected = TranslationRepository.ayah(context, 1, 1)
+        val expected = TranslationRepository.forDisplay(TranslationRepository.ayah(context, 1, 1))
         assertTrue("the translation pack has nothing for 1:1", expected.isNotBlank())
         assertTrue(
             "verse one of al-Fatiha lost its translation",

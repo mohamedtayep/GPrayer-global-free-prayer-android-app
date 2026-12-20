@@ -1227,7 +1227,9 @@ class WrittenPageView @JvmOverloads constructor(
             }
         }
         if (showArabic) block.addView(arabicView)
-        val words = com.gprayer.app.core.TranslationRepository.ayah(context, surah, ayah)
+        val words = com.gprayer.app.core.TranslationRepository.forDisplay(
+            com.gprayer.app.core.TranslationRepository.ayah(context, surah, ayah)
+        )
         if (words.isNotBlank() && words != arabic) {
             val rtl = info?.isRtl == true
             val view = SelectableText(context) { copySelection(it) }.apply {

@@ -220,6 +220,42 @@ object TranslationRepository {
         }
     }
 
+    /**
+     * SPEC (the user's decision, 20 Dec): the stored text is never touched. What the screen shows
+     * is cleaned: every digit is Latin, and a bracketed footnote reference is dropped instead of
+     * standing in the middle of a sentence. The reader of an English page sees English.
+     */
+    fun forDisplay(text: String): String {
+        if (text.isEmpty()) return text
+        val out = StringBuilder(text.length)
+        var i = 0
+        while (i < text.length) {
+            val c = text[i]
+            if (c == '[' || c == '\uFD3E') {
+                // A reference is a bracket holding nothing but digits and spaces.
+                val close = when (c) {
+                    '[' -> ']'
+                    '\uFD3E' -> '\uFD3F'
+                    else -> ']'
+                }
+                var j = i + 1
+                var digitsOnly = true
+                while (j < text.length && text[j] != close) {
+                    if (!text[j].isDigit() && !text[j].isWhitespace()) { digitsOnly = false; break }
+                    j++
+                }
+                if (digitsOnly && j < text.length) { i = j + 1; continue }
+            }
+            out.append(when (c) {
+                in '\u0660'..'\u0669' -> '0' + (c - '\u0660')
+                in '\u06F0'..'\u06F9' -> '0' + (c - '\u06F0')
+                else -> c
+            })
+            i++
+        }
+        return out.toString().replace("  ", " ").trim()
+    }
+
     fun creditLegacy(): String = "M. Pickthall (1930), public domain"
 
     /** One match in one language, with the ayah it belongs to. */

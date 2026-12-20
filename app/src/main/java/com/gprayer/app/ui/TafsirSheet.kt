@@ -233,7 +233,9 @@ internal class TafsirSheet(
 
             val bodyText = when (tab) {
                 TAB_ASBAB -> TafsirPack.asbab(activity, surah, ayah)
-                TAB_TRANSLATION -> com.gprayer.app.core.TranslationRepository.ayah(activity, surah, ayah)
+                TAB_TRANSLATION -> com.gprayer.app.core.TranslationRepository.forDisplay(
+                    com.gprayer.app.core.TranslationRepository.ayah(activity, surah, ayah)
+                )
                 TAB_MEANINGS -> null
                 else -> TafsirPack.tafsir(activity, surah, ayah)
             }
