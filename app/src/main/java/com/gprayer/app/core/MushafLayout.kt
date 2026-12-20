@@ -99,7 +99,10 @@ class MushafLayout private constructor(
         private const val CENTERED = 0x10
         private const val KIND_MASK = 0x0F
 
-        fun surahOf(word: Int): Int = word ushr SURAH_SHIFT
+        // The verse-end flag sits above the surah's own bits, so the surah is read through a
+        // mask: without it every word that ends a verse reads as surah 323 and the printed page
+        // is refused for the whole book, leaving the reader on the flowing text.
+        fun surahOf(word: Int): Int = (word ushr SURAH_SHIFT) and 0xFF
         fun ayahOf(word: Int): Int = (word ushr AYAH_SHIFT) and AYAH_MASK
         fun indexOf(word: Int): Int = word and WORD_MASK
         fun endsAyah(word: Int): Boolean = (word and AYAH_END) != 0
