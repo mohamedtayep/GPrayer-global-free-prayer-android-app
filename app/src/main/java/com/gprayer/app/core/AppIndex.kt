@@ -27,7 +27,7 @@ object AppIndex {
     /** Screens the index can jump to; the labels are looked up per language. */
     private val screenKeys = listOf(
         "prayer", "quran", "library", "qibla", "month", "sunnah",
-        "settings", "alarms", "radio", "rate", "index", "tasbih", "khatma", "names", "duas", "zakat", "marks", "hijri", "iqama"
+        "settings", "alarms", "radio", "rate", "index", "tasbih", "khatma", "names", "duas", "zakat", "marks", "hijri"
     )
 
     fun screenKeysPublic(): List<String> = screenKeys
@@ -61,7 +61,6 @@ object AppIndex {
         "zakat" -> if (subtitle) R.string.index_screen_zakat_sub else R.string.index_screen_zakat
         "marks" -> if (subtitle) R.string.index_screen_marks_sub else R.string.index_screen_marks
         "hijri" -> if (subtitle) R.string.index_screen_hijri_sub else R.string.index_screen_hijri
-        "iqama" -> if (subtitle) R.string.index_screen_iqama_sub else R.string.index_screen_iqama
         else -> R.string.index_title
     }
 

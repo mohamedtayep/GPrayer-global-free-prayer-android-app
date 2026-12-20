@@ -58,8 +58,20 @@ object Fonts {
      * SPEC: reader v19 — the mushaf page follows the reader's font choice.
      */
     /** SPEC: one riwaya ships - Hafs - so the mushaf always uses its own face. */
-    fun mushaf(context: Context): Typeface =
-        if (Prefs.quranFontFamily == "amiri") displayLight(context) else script(context)
+    private var uthmanic: Typeface? = null
+
+    /**
+     * The face the mushaf page is set in: KFGQPC HAFS Uthmanic Script, the font of the Madinah
+     * printed mushaf itself, bundled unmodified under its own licence. The reader's Amiri choice
+     * still wins when the reader picked it.
+     */
+    fun mushaf(context: Context): Typeface {
+        if (Prefs.quranFontFamily == "amiri") return displayLight(context)
+        uthmanic?.let { return it }
+        val tf = ResourcesCompat.getFont(context, R.font.quran_uthmanic_hafs) ?: script(context)
+        uthmanic = tf
+        return tf
+    }
 
 
     fun script(context: Context): Typeface {

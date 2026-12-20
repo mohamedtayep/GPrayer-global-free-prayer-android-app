@@ -944,4 +944,6 @@
     <string name="adhkar_after_body">Kada ka manta zikirin bayan sallah.</string>
     <string name="times_polar_note">Yau a wannan latitude wasu sallah ba su da lokaci.</string>
     <string name="alarms_readiness">Shirye-shiryen adhan</string>
+    <string name="tasbih_chapter_done">An kammala wannan jerin zikiri.</string>
+    <string name="tasbih_position">Zikiri %1$s cikin %2$s · maimaita %3$s</string>
 </resources>

@@ -685,7 +685,6 @@
     <string name="space_unit_mb">MB</string>
     <string name="space_unit_kb">KB</string>
     <string name="space_pack_tajweed">Tajweed pack</string>
-    <string name="space_pack_mushaf">Mushaf page images</string>
     <string name="space_pack_tafsir">The Muyassar commentary</string>
     <string name="space_pack_asbab">Occasions of revelation</string>
     <string name="space_pack_quran_text">Uthmani Quran text</string>
@@ -963,4 +962,7 @@
     <string name="adhkar_after_body">Do not forget the adhkar after the prayer.</string>
     <string name="times_polar_note">Some prayer times do not occur at this latitude today (the sun never reaches them).</string>
     <string name="alarms_readiness">Adhan readiness</string>
+    <string name="tasbih_chapter_done">This set of adhkar is complete.</string>
+    <string name="tasbih_position">Dhikr %1$s of %2$s · repeat %3$s</string>
+    <string name="space_pack_mushaf">Mushaf page boundaries</string>
 </resources>

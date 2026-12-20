@@ -944,4 +944,6 @@
     <string name="adhkar_after_body">礼拝後のズィクルを忘れずに。</string>
     <string name="times_polar_note">この緯度では今日、一部の礼拝時刻がありません。</string>
     <string name="alarms_readiness">アザーンの準備</string>
+    <string name="tasbih_chapter_done">このズィクルの組は完了しました。</string>
+    <string name="tasbih_position">ズィクル %1$s / %2$s · 繰り返し %3$s</string>
 </resources>

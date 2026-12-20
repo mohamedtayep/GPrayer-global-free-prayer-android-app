@@ -944,4 +944,6 @@
     <string name="adhkar_after_body">Não esqueça os adhkar após a oração.</string>
     <string name="times_polar_note">Hoje algumas orações não têm horário nesta latitude.</string>
     <string name="alarms_readiness">Preparação do adhan</string>
+    <string name="tasbih_chapter_done">Esta série de adhkar está completa.</string>
+    <string name="tasbih_position">Dhikr %1$s de %2$s · repetição %3$s</string>
 </resources>

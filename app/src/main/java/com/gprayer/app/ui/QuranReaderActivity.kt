@@ -393,46 +393,7 @@ class QuranReaderActivity : BaseActivity() {
      * One page of the mushaf: the printed page when it is on the device, and the app's own
      * written page only until the pack that holds it has been fetched once.
      */
-    private fun pageView(page: Int): View {
-        val file = com.gprayer.app.core.MushafPages.existing(this, page)
-        if (file != null) return printedPage(page, file)
-        val written = writtenPage(page)
-        com.gprayer.app.core.MushafPages.ensure(this, page) {
-            if (!isFinishing) pager.adapter?.notifyItemChanged(pager.currentItem)
-        }
-        return written
-    }
-
-    /** The printed page itself, with the reader's own gestures. */
-    private fun printedPage(page: Int, file: java.io.File): View {
-        val view = com.gprayer.app.ui.views.MushafImageView(this)
-        view.layoutParams = FrameLayout.LayoutParams(
-            ViewGroup.LayoutParams.MATCH_PARENT,
-            ViewGroup.LayoutParams.MATCH_PARENT
-        )
-        view.tag = "page_$page"
-        // The recitation bar and the bottom tabs float over the page: the printed page is
-        // fitted above them so no line of the mushaf is ever covered.
-        // The top inset clears the reader's own chrome, so the page's header band is not
-        // hidden behind the title and the tools.
-        // SPEC: the page starts below the reader's tool row, so the page's own header band
-        // (juz on the right, surah on the left) never sits under the icons.
-        view.setPadding(dp(4f), dp(110f), dp(4f), dp(132f))
-        view.pageNumber = page
-        view.medallionColor = palette.gold
-        view.night = palette.night
-        // SPEC: the printed header band - the juz on the right, the surah on the left.
-        val juz = com.gprayer.app.core.QuranPages.juzOfPage(this, page)
-        val surah = com.gprayer.app.core.QuranPages.surahOfPage(this, page)
-        // juz_label is "%1$d": the number goes in as an integer, never as a formatted string.
-        view.headerRight = getString(R.string.juz_label, juz)
-        view.headerLeft = com.gprayer.app.core.QuranMeta.name(surah)
-        view.show(file)
-        view.onTap = { setChrome(!chromeVisible) }
-        view.onDoubleTap = { markCurrentPage() }
-        view.onLongPress = { sharePageAsImage(page) }
-        return view
-    }
+    private fun pageView(page: Int): View = writtenPage(page)
 
     /** The written page: the same page of the mushaf, set in the app's own script font. */
     private fun writtenPage(page: Int): View {

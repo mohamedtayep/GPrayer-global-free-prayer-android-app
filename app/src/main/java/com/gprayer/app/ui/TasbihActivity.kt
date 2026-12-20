@@ -19,6 +19,7 @@ import com.gprayer.app.core.Prefs
 class TasbihActivity : BaseActivity() {
 
     private lateinit var dhikrText: TextView
+    private var positionText: TextView? = null
 
     private lateinit var palette: Palette
     private lateinit var countText: TextView
@@ -88,6 +89,14 @@ class TasbihActivity : BaseActivity() {
         dhikrText.setBackgroundResource(R.drawable.chip_bg)
         dhikrText.maxLines = 4
         Fonts.headline(dhikrText, this)
+
+        val position = TextView(this)
+        position.textSize = 13f
+        position.gravity = Gravity.CENTER
+        position.setTextColor(palette.muted)
+        position.setPadding(0, (6 * density).toInt(), 0, 0)
+        Fonts.body(position, this)
+        positionText = position
         val root = findViewById<ViewGroup>(android.R.id.content).getChildAt(0) as? ViewGroup ?: return
         root.addView(row, minOf(1, root.childCount))
         val cardLp = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)
@@ -95,12 +104,38 @@ class TasbihActivity : BaseActivity() {
         cardLp.marginEnd = (18 * density).toInt()
         cardLp.topMargin = (6 * density).toInt()
         root.addView(dhikrText, minOf(2, root.childCount), cardLp)
+        val posLp = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)
+        posLp.topMargin = (2 * density).toInt()
+        root.addView(position, minOf(3, root.childCount), posLp)
         showDhikr()
+    }
+
+    /** The dhikr of the moment: a chapter's items are counted one after another. */
+    private fun currentItem(): com.gprayer.app.core.DhikrItem? {
+        val chapter = AdhkarRepository.chapter(this, Prefs.tasbihChapter) ?: return null
+        return chapter.items.getOrNull(Prefs.tasbihIndex)
     }
 
     private fun showDhikr() {
         val chapter = AdhkarRepository.chapter(this, Prefs.tasbihChapter)
-        dhikrText.text = chapter?.items?.firstOrNull()?.text ?: getString(R.string.tasbih_hint)
+        val item = currentItem()
+        dhikrText.text = when {
+            item != null -> item.text
+            chapter != null -> getString(R.string.tasbih_chapter_done)
+            else -> getString(R.string.tasbih_hint)
+        }
+        // The line under the card says where in the chapter the reader stands and the repeats.
+        val text = if (chapter != null && item != null) {
+            getString(
+                R.string.tasbih_position,
+                com.gprayer.app.core.Digits.of(Prefs.tasbihIndex + 1),
+                com.gprayer.app.core.Digits.of(chapter.items.size),
+                com.gprayer.app.core.Digits.of(item.repeat.coerceAtLeast(1))
+            )
+        } else {
+            ""
+        }
+        positionText?.text = text
     }
 
     private fun showDhikrPicker() {
@@ -141,10 +176,26 @@ class TasbihActivity : BaseActivity() {
         }
     }
 
+    /**
+     * SPEC: a chapter is counted dhikr by dhikr. Reaching a dhikr's own repeat count moves the
+     * tasbih to the next one by itself, so a whole set of adhkar is walked with the counter only.
+     */
+    private fun advanceChapterIfDone() {
+        val item = currentItem() ?: return
+        val target = item.repeat.coerceAtLeast(1)
+        if (Prefs.tasbihCount >= target) {
+            Prefs.tasbihIndex = Prefs.tasbihIndex + 1
+            Prefs.tasbihCount = 0
+            showDhikr()
+        }
+    }
+
     private fun addOne() {
         Prefs.tasbihCount = Prefs.tasbihCount + 1
         Prefs.tasbihTotal = Prefs.tasbihTotal + 1
         buzz()
+        // A chapter counts itself on: each dhikr hands over to the next at its own repeat count.
+        advanceChapterIfDone()
         render()
     }
 

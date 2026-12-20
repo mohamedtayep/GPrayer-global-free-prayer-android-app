@@ -1071,4 +1071,6 @@
     <string name="adhkar_after_body">N\'oubliez pas les adhkar après la prière.</string>
     <string name="times_polar_note">Certaines prières n\'ont pas d\'horaire aujourd\'hui à cette latitude.</string>
     <string name="alarms_readiness">Préparation de l\'adhan</string>
+    <string name="tasbih_chapter_done">Cette série d\'adhkar est terminée.</string>
+    <string name="tasbih_position">Dhikr %1$s sur %2$s · répétition %3$s</string>
 </resources>

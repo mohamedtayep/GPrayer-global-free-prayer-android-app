@@ -402,6 +402,11 @@ object Prefs {
         get() = p().getInt("tasbih_chapter", 0)
         set(value) = p().edit().putInt("tasbih_chapter", value).apply()
 
+    /** Where in that chapter the tasbih stands: each dhikr is counted on its own turn. */
+    var tasbihIndex: Int
+        get() = p().getInt("tasbih_index", 0)
+        set(value) = p().edit().putInt("tasbih_index", value).apply()
+
     /** Khatma plan: start day (epoch), length in days, pages finished. */
     var khatmaStart: Long
         get() = p().getLong("khatma_start", 0L)
@@ -460,10 +465,10 @@ object Prefs {
         get() = p().getBoolean("after_prayer_adhkar", true)
         set(value) = p().edit().putBoolean("after_prayer_adhkar", value).apply()
 
-    /** Minutes between the adhan and the iqama, and when the running countdown ends. */
+    /** Minutes between the adhan and the iqama: the reader picks 10 to 25, fifteen by default. */
     var iqamaMinutes: Int
-        get() = p().getInt("iqama_minutes", 5)
-        set(value) = p().edit().putInt("iqama_minutes", value).apply()
+        get() = p().getInt("iqama_minutes", 15).coerceIn(10, 25)
+        set(value) = p().edit().putInt("iqama_minutes", value.coerceIn(10, 25)).apply()
 
     var iqamaEndAt: Long
         get() = p().getLong("iqama_end_at", 0L)

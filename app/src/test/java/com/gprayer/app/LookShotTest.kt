@@ -48,6 +48,10 @@ class LookShotTest {
         shoot(times.get(), "21-times-labels")
         times.get().finish()
 
+        // A chapter chosen, so the card shows the dhikr of the moment and its position.
+        Prefs.tasbihChapter = com.gprayer.app.core.AdhkarRepository.MORNING_EVENING
+        Prefs.tasbihIndex = 0
+        Prefs.tasbihCount = 3
         val tasbih = Robolectric.buildActivity(com.gprayer.app.ui.TasbihActivity::class.java).setup()
         shadowOf(Looper.getMainLooper()).idle()
         shoot(tasbih.get(), "21-tasbih-card")

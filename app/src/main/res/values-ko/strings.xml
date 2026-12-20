@@ -944,4 +944,6 @@
     <string name="adhkar_after_body">예배 후 지크르를 잊지 마세요.</string>
     <string name="times_polar_note">오늘 이 위도에서는 일부 예배 시간이 없습니다.</string>
     <string name="alarms_readiness">아잔 준비</string>
+    <string name="tasbih_chapter_done">이 지크르 모음이 완료되었습니다.</string>
+    <string name="tasbih_position">지크르 %1$s / %2$s · 반복 %3$s</string>
 </resources>

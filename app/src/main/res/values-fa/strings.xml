@@ -944,4 +944,6 @@
     <string name="adhkar_after_body">اذکار پس از نماز را فراموش نکنید.</string>
     <string name="times_polar_note">امروز در این عرض جغرافیایی برخی نمازها وقت ندارند.</string>
     <string name="alarms_readiness">آمادگی اذان</string>
+    <string name="tasbih_chapter_done">این مجموعه اذکار کامل شد.</string>
+    <string name="tasbih_position">ذکر %1$s از %2$s · تکرار %3$s</string>
 </resources>

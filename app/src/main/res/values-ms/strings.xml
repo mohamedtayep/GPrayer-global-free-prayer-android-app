@@ -944,4 +944,6 @@
     <string name="adhkar_after_body">Jangan lupa zikir selepas solat.</string>
     <string name="times_polar_note">Hari ini di latitud ini sesetengah solat tiada waktu.</string>
     <string name="alarms_readiness">Kesiapan azan</string>
+    <string name="tasbih_chapter_done">Set zikir ini selesai.</string>
+    <string name="tasbih_position">Zikir %1$s daripada %2$s · ulangan %3$s</string>
 </resources>

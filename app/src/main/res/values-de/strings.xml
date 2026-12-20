@@ -944,4 +944,6 @@
     <string name="adhkar_after_body">Vergiss die Adhkar nach dem Gebet nicht.</string>
     <string name="times_polar_note">Manche Gebetszeiten gibt es auf diesem Breitengrad heute nicht.</string>
     <string name="alarms_readiness">Adhan-Bereitschaft</string>
+    <string name="tasbih_chapter_done">Diese Adhkar-Reihe ist vollständig.</string>
+    <string name="tasbih_position">Dhikr %1$s von %2$s · Wiederholung %3$s</string>
 </resources>

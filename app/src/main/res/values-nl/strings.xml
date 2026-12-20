@@ -944,4 +944,6 @@
     <string name="adhkar_after_body">Vergeet de adhkar na het gebed niet.</string>
     <string name="times_polar_note">Sommige gebedstijden bestaan vandaag niet op deze breedtegraad.</string>
     <string name="alarms_readiness">Adhan-gereedheid</string>
+    <string name="tasbih_chapter_done">Deze adhkar-reeks is compleet.</string>
+    <string name="tasbih_position">Dhikr %1$s van %2$s · herhaling %3$s</string>
 </resources>

@@ -1071,4 +1071,6 @@
     <string name="adhkar_after_body">Namazdan sonraki zikirleri unutma.</string>
     <string name="times_polar_note">Bugün bu enlemde bazı namaz vakitleri oluşmuyor.</string>
     <string name="alarms_readiness">Ezan hazırlığı</string>
+    <string name="tasbih_chapter_done">Bu zikir seti tamamlandı.</string>
+    <string name="tasbih_position">Zikir %1$s / %2$s · tekrar %3$s</string>
 </resources>

@@ -1071,4 +1071,6 @@
     <string name="adhkar_after_body">Не забудьте азкары после намаза.</string>
     <string name="times_polar_note">Сегодня на этой широте некоторых намазов по времени нет.</string>
     <string name="alarms_readiness">Готовность азана</string>
+    <string name="tasbih_chapter_done">Этот набор азкаров завершён.</string>
+    <string name="tasbih_position">Азкар %1$s из %2$s · повторов %3$s</string>
 </resources>

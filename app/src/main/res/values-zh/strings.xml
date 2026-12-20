@@ -944,4 +944,6 @@
     <string name="adhkar_after_body">不要忘记礼拜后的记念。</string>
     <string name="times_polar_note">今天在这个纬度上有些礼拜没有时间。</string>
     <string name="alarms_readiness">宣礼准备</string>
+    <string name="tasbih_chapter_done">这组记念已完成。</string>
+    <string name="tasbih_position">第 %1$s / %2$s 个记念 · 重复 %3$s</string>
 </resources>

@@ -554,15 +554,10 @@
     <string name="index_screen_hijri">التحويل الهجري/الميلادي</string>
     <string name="index_screen_hijri_sub">أم القرى ↔ ميلادي</string>
     <string name="iqama_title">مؤقت الإقامة</string>
-    <string name="iqama_hint">اختار المدة بين الأذان والإقامة، وهنبعتلك تنبيه لما تخلص.</string>
     <string name="iqama_minutes">%1$d دقيقة</string>
-    <string name="iqama_start">ابدأ</string>
-    <string name="iqama_stop">إلغاء</string>
     <string name="iqama_ready">الإقامة الآن</string>
     <string name="iqama_done_title">الإقامة</string>
     <string name="iqama_done_text">حان وقت الإقامة.</string>
-    <string name="index_screen_iqama">مؤقت الإقامة</string>
-    <string name="index_screen_iqama_sub">عدّاد بين الأذان والإقامة</string>
     <string name="tools_quran">القرآن</string>
     <string name="tools_marks">العلامات</string>
     <string name="tools_names">الأسماء</string>
@@ -908,7 +903,6 @@
     <string name="space_unit_mb">م.ب</string>
     <string name="space_unit_kb">ك.ب</string>
     <string name="space_pack_tajweed">حزمة التجويد</string>
-    <string name="space_pack_mushaf">صور صفحات المصحف</string>
     <string name="space_pack_tafsir">التفسير الميسر</string>
     <string name="space_pack_asbab">أسباب النزول</string>
     <string name="space_pack_quran_text">نص المصحف العثماني</string>
@@ -990,4 +984,7 @@
     <string name="adhkar_after_body">لا تنسَ أذكار ما بعد الصلاة.</string>
     <string name="times_polar_note">النهاردة بعض المواقيت مش موجودة في خط العرض ده (الشمس مش بتوصلها)، وبنعرضها من غير وقت.</string>
     <string name="alarms_readiness">جاهزية الأذان</string>
+    <string name="tasbih_chapter_done">تمت أذكار المجموعة.</string>
+    <string name="tasbih_position">الذكر %1$s من %2$s · التكرار %3$s</string>
+    <string name="space_pack_mushaf">حدود صفحات المصحف</string>
 </resources>

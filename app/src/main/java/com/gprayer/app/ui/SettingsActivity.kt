@@ -145,6 +145,18 @@ class SettingsActivity : BaseActivity() {
         // The readiness check is a diagnostic, not a setting: محمد saw "٣ بنود ناقصة" on the
         // screen and it read like a fault in his phone. The check itself still runs from the
         // first-run tour (OnboardingActivity), which is where it belongs.
+        // SPEC: the iqama minutes live here, 10 to 25 in one-minute steps, fifteen by default.
+        valueRow(R.string.iqama_title, getString(R.string.iqama_minutes, Prefs.iqamaMinutes)) {
+            chooseCompact(
+                getString(R.string.iqama_title),
+                (10..25).map { it to getString(R.string.iqama_minutes, it) },
+                Prefs.iqamaMinutes
+            ) {
+                Prefs.iqamaMinutes = it
+                com.gprayer.app.notify.PrayerAlarmScheduler.reschedule(this)
+                build()
+            }
+        }
         // SPEC: the iqama times live here, not on a library card.
         // SPEC: the early reminder belongs to the adhan section, not to the general reminder
         // list, and its chooser is a small column of values rather than a full-width list.

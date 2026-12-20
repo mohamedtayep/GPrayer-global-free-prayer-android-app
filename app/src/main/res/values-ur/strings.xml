@@ -1071,4 +1071,6 @@
     <string name="adhkar_after_body">نماز کے بعد کے اذکار نہ بھولیں۔</string>
     <string name="times_polar_note">آج اس عرض بلد پر بعض نمازوں کا وقت نہیں بنتا۔</string>
     <string name="alarms_readiness">اذان کی تیاری</string>
+    <string name="tasbih_chapter_done">اذکار کا یہ مجموعہ مکمل ہوا۔</string>
+    <string name="tasbih_position">ذکر %1$s از %2$s · تکرار %3$s</string>
 </resources>

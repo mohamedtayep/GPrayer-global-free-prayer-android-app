@@ -944,4 +944,6 @@
     <string name="adhkar_after_body">Usisahau dhikri baada ya swala.</string>
     <string name="times_polar_note">Leo katika latitudo hii baadhi ya swala hazina muda.</string>
     <string name="alarms_readiness">Utayari wa adhana</string>
+    <string name="tasbih_chapter_done">Seti ya dhikri imekamilika.</string>
+    <string name="tasbih_position">Dhikri %1$s kati ya %2$s · marudio %3$s</string>
 </resources>

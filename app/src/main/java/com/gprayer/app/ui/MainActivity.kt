@@ -72,6 +72,7 @@ class MainActivity : BaseActivity() {
         setContentView(R.layout.activity_main)
         palette = Palette.of(this)
         applyPaletteToStatusBar()
+        com.gprayer.app.core.Storage.purgeLegacy(this)
 
         nextTime = findViewById(R.id.nextTime)
         nextName = findViewById(R.id.nextName)
