@@ -113,6 +113,11 @@ class AyahTapTest {
         Prefs.init(context)
         Prefs.quranContinuous = false
         Prefs.quranTwoPage = false
+        // The reader's own settings are global, and a suite that ran before this one may have
+        // left a translation on: a page read verse by verse has no verse map to tap through.
+        Prefs.translationOn = false
+        Prefs.translationPrimary = false
+        Prefs.tajweed = false
 
         val intent = Intent(context, QuranReaderActivity::class.java)
             .putExtra(QuranReaderActivity.EXTRA_SURAH, 2)
