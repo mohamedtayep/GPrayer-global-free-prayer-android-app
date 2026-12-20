@@ -1566,7 +1566,9 @@ class WrittenPageView @JvmOverloads constructor(
         if (!fitsPrintedText(context, printed, page, lines, verseCache)) return null
         val out = SpannableStringBuilder()
         val scaled = resources.displayMetrics.scaledDensity
-        val size = arabicBodySp()
+        // The size the page will really be set at, when it is known: a line measured with another
+        // size is stretched to a width it does not have, and the box then breaks it into pieces.
+        val size = if (fittedSize > 0f) fittedSize * viewScale else arabicBodySp()
         val paint = TextPaint(body.paint).apply { textSize = (size * scaled).coerceAtLeast(1f) }
         val textWidth = textBlockWidth()
         val space = if (textWidth > 0) paint.measureText(" ").coerceAtLeast(0.1f) else 0f
@@ -1820,7 +1822,12 @@ class WrittenPageView @JvmOverloads constructor(
             )
             return
         }
-        stretchLine(out, lineStart, out.length, gaps, paint, space, textWidth)
+        // SPEC (the user's decision, 20 Dec): no hand stretch. A line measured against a width
+        // the page does not really draw in came out longer than its box, and the box broke it into
+        // single words on their own lines. The line is left as the print set it; the sheet's own
+        // leading spreads the page over its height.
+        @Suppress("UNUSED_EXPRESSION")
+        gaps
     }
 
     /**
