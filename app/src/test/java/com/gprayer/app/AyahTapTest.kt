@@ -156,6 +156,9 @@ class AyahTapTest {
         Prefs.init(context)
         Prefs.quranContinuous = false
         Prefs.quranTwoPage = true
+        Prefs.translationOn = false
+        Prefs.translationPrimary = false
+        Prefs.tajweed = false
 
         val intent = Intent(context, QuranReaderActivity::class.java)
             .putExtra(QuranReaderActivity.EXTRA_SURAH, 2)
