@@ -38,6 +38,14 @@ class TranslationSwitchTest {
         return out
     }
 
+    private fun tagIn(view: android.view.View, tag: String): android.view.View? {
+        if (view.tag == tag) return view
+        if (view is android.view.ViewGroup) {
+            for (i in 0 until view.childCount) tagIn(view.getChildAt(i), tag)?.let { return it }
+        }
+        return null
+    }
+
     @Test
     fun switchingLanguageKeepsTheReaderOpen() {
         val context = ApplicationProvider.getApplicationContext<Context>()
@@ -59,13 +67,17 @@ class TranslationSwitchTest {
         globe.performClick()
         shadowOf(android.os.Looper.getMainLooper()).idle()
 
-        val dialog = ShadowAlertDialog.getLatestAlertDialog()
+        // The list is the reader's own dialog, not a platform AlertDialog: it carries the three
+        // ways to read and a row per language, with the download's own progress on it.
+        val dialog = org.robolectric.shadows.ShadowDialog.getLatestDialog()
             ?: throw AssertionError("the language list did not open")
         val languages = TranslationRepository.index(context)
         assertEquals("the list must offer every language", 22, languages.size)
         val indonesian = languages.indexOfFirst { it.code == "id" }
         assertTrue("Indonesian is not in the list", indonesian >= 0)
-        shadowOf(dialog).clickOnItem(indonesian)
+        val row = tagIn(dialog.window!!.decorView, "lang_id")
+            ?: throw AssertionError("Indonesian has no row in the list")
+        row.performClick()
         shadowOf(android.os.Looper.getMainLooper()).idle()
 
         assertEquals("the language was not applied", "id", TranslationRepository.current(context)?.code)

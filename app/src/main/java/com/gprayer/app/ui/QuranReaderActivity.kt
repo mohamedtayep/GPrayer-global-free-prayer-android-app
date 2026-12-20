@@ -1926,6 +1926,9 @@ class QuranReaderActivity : BaseActivity() {
             names[info.code] = name
             actions[info.code] = action
             bars[info.code] = bar
+            // The row answers to its language's code, so the list can be driven by a test the
+            // same way a finger drives it.
+            row.tag = "lang_" + info.code
             listColumn.addView(row)
         }
 
