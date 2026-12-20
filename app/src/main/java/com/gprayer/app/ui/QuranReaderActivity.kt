@@ -352,13 +352,31 @@ class QuranReaderActivity : BaseActivity() {
             QuranMeta.name(surah)
         }
         status.text = if (pageMode) {
-            getString(R.string.reader_status_page, name, Digits.of(currentPage))
+            statusLabel(name, Digits.of(currentPage))
         } else {
             getString(R.string.reader_status, name, Digits.of(currentAyah))
         }
         // The recitation bar's own position line is the same position: it used to keep whatever
         // verse the reader was opened on, so a page 562 sheet still said الفاتحة · الآية ١.
         paintBar()
+    }
+
+    /**
+     * SPEC (the user's decision, 20 Dec): the page number is always on screen. A long surah name
+     * gives way first - the label drops the word «صفحة», then shortens the name itself - so the
+     * reader never sees «الملك · صفحة ...» with the number missing.
+     */
+    private fun statusLabel(name: String, number: String): String {
+        val full = getString(R.string.reader_status_page, name, number)
+        val width = status.width - status.paddingLeft - status.paddingRight
+        if (width <= 0) return full
+        val paint = android.text.TextPaint(status.paint)
+        if (paint.measureText(full) <= width) return full
+        val compact = name + " · " + number
+        if (paint.measureText(compact) <= width) return compact
+        var cut = name.length
+        while (cut > 1 && paint.measureText(name.take(cut) + "… · " + number) > width) cut--
+        return name.take(cut) + "… · " + number
     }
 
     private fun recordReading() {
@@ -1476,7 +1494,24 @@ class QuranReaderActivity : BaseActivity() {
         val surahName = QuranMeta.name(surahNumber)
         // SPEC: the recitation bar is drawn by one layout, but a screen built before it exists
         // must not crash on a null view - that is a crash on the way into the reader.
-        findViewById<TextView?>(R.id.barText)?.text = getString(
+        // SPEC: the bar names the verse the reader is standing on, not the first verse of the
+        // page: a page 562 sheet used to say «الآية ١» while the page runs 1 to 12.
+        val pageRange = if (pageMode) QuranPages.rangeOf(this, currentPage) else null
+        val rangeLabel = pageRange?.let { range ->
+            val from = range.first
+            val to = range.second
+            if (from.first == to.first && to.second > from.second) {
+                getString(
+                    R.string.reader_bar_range,
+                    surahName,
+                    Digits.of(from.second),
+                    Digits.of(to.second)
+                )
+            } else {
+                null
+            }
+        }
+        findViewById<TextView?>(R.id.barText)?.text = rangeLabel ?: getString(
             R.string.reader_bar_verse,
             surahName,
             Digits.of(ayahNumber)

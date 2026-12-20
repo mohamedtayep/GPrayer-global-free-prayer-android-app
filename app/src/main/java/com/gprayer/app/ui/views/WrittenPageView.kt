@@ -352,7 +352,9 @@ class WrittenPageView @JvmOverloads constructor(
         this.page = page
         paletteNight = palette.night
         // SPEC (spec-page-styles): the page's own ink, day and night.
-        ink = if (palette.night) 0xFFE8DFC8.toInt() else 0xFF1A1814.toInt()
+        // SPEC (the user's decision, 20 Dec): the night page is read more than the day page, so
+        // its ink is lifted until it stands clear of the black plate instead of greying into it.
+        ink = if (palette.night) 0xFFF6EFDC.toInt() else 0xFF1A1814.toInt()
         // SPEC: one gold, from one resource, on both sheets (see MushafStyle).
         gold = MushafStyle.gold(context)
         paper = MushafStyle.paper(context, palette.night)
