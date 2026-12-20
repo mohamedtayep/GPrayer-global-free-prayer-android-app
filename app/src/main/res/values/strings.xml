@@ -357,7 +357,7 @@
     <string name="tafsir_not_bundled_toast">التفسير ده لسه مش محمّل في التطبيق</string>
     <string name="hadith_explain_online">شرح الحديث — يفتح الدرر السنية أونلاين (مش محمّل في التطبيق)</string>
     <string name="quran_search_title">بحث في القرآن</string>
-    <string name="quran_search_hint">اكتب كلمة أو جزء من آية</string>
+    <string name="quran_search_hint">ابحث في القرآن</string>
     <string name="search_no_results">مفيش نتائج.</string>
     <string name="search_results">%1$s نتيجة</string>
     <string name="tasbih_title">المسبحة</string>
@@ -366,7 +366,7 @@
     <string name="tasbih_reset">تصفير</string>
     <string name="tasbih_done">تم الهدف ✓</string>
     <string name="hadith_search_title">بحث في الأحاديث</string>
-    <string name="hadith_search_hint">اكتب كلمة من الحديث</string>
+    <string name="hadith_search_hint">ابحث في الحديث</string>
     <string name="hadith_search_note">البحث بيمر على ٣٤٬١٥٣ حديث، فممكن ياخد ثانية أو اتنين.</string>
     <string name="mark_add">حفظ علامة</string>
     <string name="mark_remove">مسح العلامة</string>
@@ -630,7 +630,7 @@
     <string name="pick_city_open">اختار مدينة يدويًا</string>
     <string name="about_not_minified">نسخة تجريبية غير مُصغّرة (R8 متوقف مؤقتًا)</string>
     <string name="about_build_fingerprint">بصمة البيلد: %1$s · فرع %2$s · %3$s</string>
-    <string name="city_search_hint">اكتب اسم المدينة بالعربي أو الإنجليزي</string>
+    <string name="city_search_hint">ابحث عن مدينة</string>
     <string name="theme_white">أبيض</string>
     <string name="lib_section_adhkar">الأذكار</string>
     <string name="lib_section_sunnah">السنن والنوافل</string>

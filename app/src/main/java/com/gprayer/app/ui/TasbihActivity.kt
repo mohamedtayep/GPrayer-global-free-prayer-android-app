@@ -69,26 +69,32 @@ class TasbihActivity : BaseActivity() {
 
         val pick = TextView(this)
         pick.text = getString(R.string.tasbih_pick)
-        pick.textSize = 13f
+        pick.textSize = 15f
         pick.gravity = Gravity.CENTER
         pick.typeface = Fonts.bold(this)
         pick.setTextColor(palette.gold)
         pick.setBackgroundResource(R.drawable.chip_bg)
-        pick.setPadding((14 * density).toInt(), 0, (14 * density).toInt(), 0)
+        pick.setPadding((20 * density).toInt(), 0, (20 * density).toInt(), 0)
         pick.setOnClickListener { showDhikrPicker() }
-        row.addView(pick, LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, (38 * density).toInt()))
+        row.addView(pick, LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, (46 * density).toInt()))
 
+        // SPEC: the dhikr being counted is the subject of the screen, so it sits in a card of
+        // its own in a readable size, not as a grey caption beside the button.
         dhikrText = TextView(this)
-        dhikrText.textSize = 13f
-        dhikrText.setTextColor(palette.muted)
-        dhikrText.maxLines = 2
-        Fonts.body(dhikrText, this)
-        val lp = LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f)
-        lp.marginStart = (10 * density).toInt()
-        row.addView(dhikrText, lp)
-
+        dhikrText.textSize = 18f
+        dhikrText.gravity = Gravity.CENTER
+        dhikrText.setTextColor(palette.text)
+        dhikrText.setPadding((16 * density).toInt(), (14 * density).toInt(), (16 * density).toInt(), (14 * density).toInt())
+        dhikrText.setBackgroundResource(R.drawable.chip_bg)
+        dhikrText.maxLines = 4
+        Fonts.headline(dhikrText, this)
         val root = findViewById<ViewGroup>(android.R.id.content).getChildAt(0) as? ViewGroup ?: return
         root.addView(row, minOf(1, root.childCount))
+        val cardLp = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)
+        cardLp.marginStart = (18 * density).toInt()
+        cardLp.marginEnd = (18 * density).toInt()
+        cardLp.topMargin = (6 * density).toInt()
+        root.addView(dhikrText, minOf(2, root.childCount), cardLp)
         showDhikr()
     }
 

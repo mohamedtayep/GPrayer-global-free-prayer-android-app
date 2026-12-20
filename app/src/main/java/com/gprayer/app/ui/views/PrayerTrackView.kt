@@ -97,10 +97,13 @@ class PrayerTrackView @JvmOverloads constructor(
             dotRing.color = if (isNext) palette.gold else palette.stroke
             canvas.drawCircle(cx, lineY, r, dot)
             labelPaint.color = if (isCurrent) palette.gold else palette.muted
+            // SPEC: six names on one line ran into each other ("الفجرالشروق"). They sit on two
+            // staggered rows instead, each still over its own dot.
+            labelPaint.textSize = 9f * resources.displayMetrics.scaledDensity
             canvas.drawText(
                 context.getString(prayer.labelRes),
-                cx.coerceIn(left + step * 0.4f, right - step * 0.4f),
-                height * 0.82f,
+                cx.coerceIn(left + step * 0.42f, right - step * 0.42f),
+                if (index % 2 == 0) height * 0.78f else height * 0.96f,
                 labelPaint
             )
         }

@@ -155,7 +155,7 @@
             <com.gprayer.app.ui.views.PrayerTrackView
                 android:id="@+id/prayerTrack"
                 android:layout_width="match_parent"
-                android:layout_height="40dp" />
+                android:layout_height="56dp" />
 
             <!-- SPEC: a polar day has no such time at all; the screen says so once. -->
             <TextView

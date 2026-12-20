@@ -224,7 +224,7 @@
     <string name="share_card_hadith">%1$s · hadith %2$d</string>
     <string name="share_as_image">Share as image</string>
     <string name="quran_search_title">Search the Quran</string>
-    <string name="quran_search_hint">Type a word or part of a verse</string>
+    <string name="quran_search_hint">Search the Quran</string>
     <string name="search_no_results">Nothing found.</string>
     <string name="search_results">%1$s results</string>
     <string name="tasbih_title">Tasbih counter</string>
@@ -233,7 +233,7 @@
     <string name="tasbih_reset">Reset</string>
     <string name="tasbih_done">Target reached ✓</string>
     <string name="hadith_search_title">Search the hadith</string>
-    <string name="hadith_search_hint">Type a word from the hadith</string>
+    <string name="hadith_search_hint">Search the hadith</string>
     <string name="hadith_search_note">Searching 34,153 hadith can take a second or two.</string>
     <string name="mark_add">Bookmark</string>
     <string name="mark_remove">Remove bookmark</string>
@@ -469,7 +469,7 @@
     <string name="lib_section_tools">Tools</string>
     <string name="lib_section_books">Books</string>
     <string name="city_search_title">Search for a city</string>
-    <string name="city_search_hint">Type a city name in Arabic or English</string>
+    <string name="city_search_hint">Search for a city</string>
     <string name="theme_white">White</string>
     <string name="lib_section_adhkar">Remembrances</string>
     <string name="lib_section_sunnah">Sunnah prayers</string>
