@@ -78,7 +78,6 @@ class QcfPageView @JvmOverloads constructor(
     private var surahStartLine = -1
     private var firstUsedLine = 1
     private val cartouche = RectF()
-    private val bandSlip = RectF()
     /** The thirty juz by name, vowelled, as the print's own band sets them. */
     private val JUZ_WORDS = listOf(
         "الْأَوَّلُ", "الثَّانِي", "الثَّالِثُ", "الرَّابِعُ", "الْخَامِسُ", "السَّادِسُ",
@@ -90,7 +89,8 @@ class QcfPageView @JvmOverloads constructor(
         "السَّادِسُ وَالْعِشْرُونَ", "السَّابِعُ وَالْعِشْرُونَ", "الثَّامِنُ وَالْعِشْرُونَ",
         "التَّاسِعُ وَالْعِشْرُونَ", "الثَّلَاثُونَ"
     )
-    private val plaque = RectF()
+    private val bandSlip = RectF()
+    private val stripRect = RectF()
     private val paperRect = RectF()
     private var juzLabel = ""
     private var pageLabel = ""
@@ -493,58 +493,95 @@ class QcfPageView @JvmOverloads constructor(
                 canvas.drawText(glyphs[i], box.left, box.bottom - lineHeight * 0.22f, ink)
             }
         }
+        drawSurahBand(canvas)
         drawHeader(canvas)
         drawFoot(canvas)
     }
 
     /**
-     * SPEC (the reference the user sent): the surah's name and the juz sit in cream plaques set
-     * into the frame's own top band - the juz at the right, the surah at the left - with the
-     * ornament running above and below them, and a thin dark rule closing the band against the
-     * paper. The names are thin and dark brown, with their diacritics, as the print sets them.
+     * SPEC (the reference the user sent): the surah's name and the juz stand inside the frame's
+     * own top band, on every page - the juz at the right, the surah at the left - not on the
+     * paper and not in the margin.
      */
     private fun drawHeader(canvas: Canvas) {
         val density = resources.displayMetrics.density
         val night = palette.night || com.gprayer.app.core.Prefs.nightTheme
         val inkBrown = if (night) MushafFrame.NIGHT_TINT else 0xFF4A3520.toInt()
-        val cream = if (night) 0xFF221E16.toInt() else 0xFFFBF4E2.toInt()
-        // 2.7% of the page's width: the reference's own name size, thin and fully vowelled.
+        val band = MushafFrame.bandOf(sheet.width())
+        // 2.7% of the page's width, thin and vowelled, as the print sets its own band.
         header.textSize = 0.027f * sheet.width()
-        // Amiri, thin and vowelled, the way the print sets its own band.
         header.typeface = com.gprayer.app.core.Fonts.regular(context)
         val fm = header.fontMetrics
-        val plaqueH = 0.055f * sheet.width()
-        val bottom = paperRect.top
-        val top = bottom - plaqueH
-        val pad = 6f * density
+        val sliceTop = sheet.top + band * 1.20f
+        val sliceBottom = sheet.top + band * 1.62f
+        val baseline = (sliceTop + sliceBottom) / 2f - (fm.ascent + fm.descent) / 2f
+        val pad = 8f * density
+        val panel = androidx.core.content.ContextCompat.getDrawable(
+            context,
+            if (night) com.gprayer.app.R.drawable.ic_ksu_names_night else com.gprayer.app.R.drawable.ic_ksu_names
+        )
         for (label in listOf(juzLabel to true, surahLabel to false)) {
             val text = label.first
             val width = header.measureText(text) + pad * 2f
             val left = if (label.second) textRight - width else textLeft
-            plaque.set(left, top, left + width, bottom)
-            // Cream plaque with an ogee top, set into the band.
-            header.style = Paint.Style.FILL
-            header.color = cream
-            val r = plaqueH * 0.55f
-            canvas.drawRoundRect(plaque, r, r, header)
-            header.style = Paint.Style.STROKE
-            header.color = inkBrown
-            header.strokeWidth = 1f * density
-            canvas.drawRoundRect(plaque, r, r, header)
-            header.style = Paint.Style.FILL
+            bandSlip.set(left, sliceTop, left + width, sliceBottom)
+            if (panel != null) {
+                panel.setBounds(
+                    Math.round(bandSlip.left), Math.round(bandSlip.top),
+                    Math.round(bandSlip.right), Math.round(bandSlip.bottom)
+                )
+                panel.draw(canvas)
+            }
+            // The name is clipped to its panel: a letter never leaves the cream.
+            val save = canvas.save()
+            canvas.clipRect(bandSlip)
             header.color = inkBrown
             header.textAlign = Paint.Align.CENTER
             canvas.drawText(
                 text,
-                plaque.centerX(),
-                plaque.centerY() - (fm.ascent + fm.descent) / 2f,
+                bandSlip.centerX(),
+                baseline,
                 header
             )
+            canvas.restoreToCount(save)
         }
-        // The thin rule that closes the band against the paper.
-        header.color = if (night) MushafFrame.NIGHT_TINT else 0xFF3B2A18.toInt()
-        header.strokeWidth = 1f * density
-        canvas.drawLine(paperRect.left, paperRect.top, paperRect.right, paperRect.top, header)
+    }
+
+    /**
+     * SPEC (the design): a page where a surah begins carries the print's own band in the rows it
+     * leaves blank for it - the text block never moves a line, and the band is cut down if those
+     * rows are shorter than the band.
+     */
+    private fun drawSurahBand(canvas: Canvas) {
+        if (surahStartLine < 0) return
+        val space = (firstUsedLine - 1) * lineHeight
+        if (space <= 0f) return
+        val night = palette.night || com.gprayer.app.core.Prefs.nightTheme
+        val bandH = minOf(0.087f * sheet.height(), space * 0.92f)
+        val top = paperRect.top + (space - bandH) / 2f
+        stripRect.set(paperRect.left, top, paperRect.right, top + bandH)
+        val art = androidx.core.content.ContextCompat.getDrawable(
+            context,
+            if (night) com.gprayer.app.R.drawable.ic_ksu_surah_band_night else com.gprayer.app.R.drawable.ic_ksu_surah_band
+        )
+        if (art != null) {
+            art.setBounds(
+                Math.round(stripRect.left), Math.round(stripRect.top),
+                Math.round(stripRect.right), Math.round(stripRect.bottom)
+            )
+            art.draw(canvas)
+        }
+        header.typeface = com.gprayer.app.core.Fonts.regular(context)
+        header.textSize = 0.030f * sheet.width()
+        header.color = if (night) MushafFrame.NIGHT_TINT else 0xFF4A3520.toInt()
+        header.textAlign = Paint.Align.CENTER
+        val fm = header.fontMetrics
+        canvas.drawText(
+            surahLabel,
+            stripRect.centerX(),
+            stripRect.centerY() - (fm.ascent + fm.descent) / 2f,
+            header
+        )
     }
 
     /** SPEC: the page's number in its 38 x 17dp medallion on the frame's foot edge. */
