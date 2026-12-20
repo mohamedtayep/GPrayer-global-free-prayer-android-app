@@ -1069,4 +1069,5 @@
     <string name="settings_adhkar_delay">Setelah azan</string>
     <string name="adhkar_after_title">Zikir setelah salat</string>
     <string name="adhkar_after_body">Jangan lupa zikir setelah salat.</string>
+    <string name="times_polar_note">Hari ini di lintang ini beberapa salat tidak memiliki waktu.</string>
 </resources>

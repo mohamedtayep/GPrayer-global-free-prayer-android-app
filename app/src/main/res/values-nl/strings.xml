@@ -942,4 +942,5 @@
     <string name="settings_adhkar_delay">Na de adhan</string>
     <string name="adhkar_after_title">Adhkar na het gebed</string>
     <string name="adhkar_after_body">Vergeet de adhkar na het gebed niet.</string>
+    <string name="times_polar_note">Sommige gebedstijden bestaan vandaag niet op deze breedtegraad.</string>
 </resources>

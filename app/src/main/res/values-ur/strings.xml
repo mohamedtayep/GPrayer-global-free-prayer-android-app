@@ -1069,4 +1069,5 @@
     <string name="settings_adhkar_delay">اذان کے بعد</string>
     <string name="adhkar_after_title">نماز کے بعد کے اذکار</string>
     <string name="adhkar_after_body">نماز کے بعد کے اذکار نہ بھولیں۔</string>
+    <string name="times_polar_note">آج اس عرض بلد پر بعض نمازوں کا وقت نہیں بنتا۔</string>
 </resources>

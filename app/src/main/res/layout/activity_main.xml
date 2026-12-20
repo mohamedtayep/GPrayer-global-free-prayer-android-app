@@ -157,6 +157,18 @@
                 android:layout_width="match_parent"
                 android:layout_height="40dp" />
 
+            <!-- SPEC: a polar day has no such time at all; the screen says so once. -->
+            <TextView
+                android:id="@+id/polarNote"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:visibility="gone"
+                android:paddingTop="6dp"
+                android:paddingBottom="6dp"
+                android:textSize="12.5sp"
+                android:textColor="?attr/mwGold"
+                android:text="@string/times_polar_note" />
+
             <LinearLayout
                 android:id="@+id/prayerList"
                 android:layout_width="match_parent"

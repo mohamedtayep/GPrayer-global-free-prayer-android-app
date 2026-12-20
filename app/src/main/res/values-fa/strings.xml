@@ -942,4 +942,5 @@
     <string name="settings_adhkar_delay">پس از اذان</string>
     <string name="adhkar_after_title">اذکار پس از نماز</string>
     <string name="adhkar_after_body">اذکار پس از نماز را فراموش نکنید.</string>
+    <string name="times_polar_note">امروز در این عرض جغرافیایی برخی نمازها وقت ندارند.</string>
 </resources>

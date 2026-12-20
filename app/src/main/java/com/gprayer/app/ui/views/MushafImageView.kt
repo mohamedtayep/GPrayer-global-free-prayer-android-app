@@ -9,11 +9,15 @@ import android.graphics.ColorMatrixColorFilter
 import android.graphics.Paint
 import android.graphics.Rect
 import android.graphics.RectF
+import android.os.Handler
+import android.os.Looper
+import android.util.LruCache
 import android.view.GestureDetector
 import android.view.MotionEvent
 import android.view.View
 import com.gprayer.app.core.Digits
 import java.io.File
+import java.util.concurrent.Executors
 
 /**
  * One printed page of the mushaf, drawn as it was printed: the page image, fitted to the screen
@@ -42,10 +46,20 @@ class MushafImageView(context: Context) : View(context) {
         }
 
     private var page: Bitmap? = null
+
+    /** The file this view is waiting for; a late decode for an older page is dropped. */
+    private var wantedKey: String? = null
     private val paint = Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG)
     private val source = Rect()
     private val target = RectF()
     private companion object {
+        /** Four pages of screen-sized bitmaps: the page in hand and its neighbours. */
+        val CACHE = object : LruCache<String, Bitmap>(4) {
+            override fun sizeOf(key: String, value: Bitmap): Int = 1
+        }
+        val LOADER = Executors.newSingleThreadExecutor { r -> Thread(r, "mushaf-page").apply { isDaemon = true } }
+        val MAIN = Handler(Looper.getMainLooper())
+
         /**
          * White paper to near black, black ink to warm cream: out = -0.75 * in + 201.
          * A plain inversion would leave the page glaring; the scale keeps the night page dim.
@@ -92,6 +106,13 @@ class MushafImageView(context: Context) : View(context) {
 
     /** Shows the page file; a file that cannot be decoded leaves the view blank rather than throwing. */
     fun show(file: File) {
+        val key = file.absolutePath
+        wantedKey = key
+        CACHE.get(key)?.let {
+            page = it
+            invalidate()
+            return
+        }
         // A full page is 1240x2480: decoded whole it is ~12 MB, and the pager holds several.
         // The page is only ever drawn at screen size, so it is decoded at screen size.
         val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
@@ -100,14 +121,24 @@ class MushafImageView(context: Context) : View(context) {
         val target = (resources.displayMetrics.widthPixels.coerceAtLeast(720) * 1.6f).toInt()
         while (bounds.outWidth / (sample * 2) >= target) sample *= 2
         val options = BitmapFactory.Options().apply { inSampleSize = sample }
-        page = try {
-            BitmapFactory.decodeFile(file.absolutePath, options)
-        } catch (e: Exception) {
-            null
-        } catch (o: OutOfMemoryError) {
-            null
+        // SPEC: the decode runs off the main thread and the result is kept in a small cache,
+        // so turning pages never blocks the finger and the same page is never decoded twice.
+        LOADER.execute {
+            val decoded = try {
+                BitmapFactory.decodeFile(file.absolutePath, options)
+            } catch (e: Exception) {
+                null
+            } catch (o: OutOfMemoryError) {
+                null
+            }
+            if (decoded != null) CACHE.put(key, decoded)
+            MAIN.post {
+                if (wantedKey == key) {
+                    page = decoded
+                    invalidate()
+                }
+            }
         }
-        invalidate()
     }
 
     override fun onDraw(canvas: Canvas) {

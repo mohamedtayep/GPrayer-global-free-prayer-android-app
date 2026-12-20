@@ -1069,4 +1069,5 @@
     <string name="settings_adhkar_delay">После азана</string>
     <string name="adhkar_after_title">Азкары после намаза</string>
     <string name="adhkar_after_body">Не забудьте азкары после намаза.</string>
+    <string name="times_polar_note">Сегодня на этой широте некоторых намазов по времени нет.</string>
 </resources>

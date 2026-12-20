@@ -942,4 +942,5 @@
     <string name="settings_adhkar_delay">Po adhanie</string>
     <string name="adhkar_after_title">Adhkar po modlitwie</string>
     <string name="adhkar_after_body">Nie zapomnij o adhkar po modlitwie.</string>
+    <string name="times_polar_note">Dziś niektóre modlitwy nie mają czasu na tej szerokości geograficznej.</string>
 </resources>

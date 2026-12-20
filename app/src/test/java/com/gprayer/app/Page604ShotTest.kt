@@ -46,6 +46,11 @@ class Page604ShotTest {
             putExtra(QuranReaderActivity.EXTRA_PAGE, 604)
         }
         val controller = Robolectric.buildActivity(QuranReaderActivity::class.java, intent).setup()
+        // The page image is decoded on a background thread now: give it a moment, then idle.
+        for (i in 0 until 20) {
+            shadowOf(Looper.getMainLooper()).idle()
+            Thread.sleep(150)
+        }
         shadowOf(Looper.getMainLooper()).idle()
         val root = controller.get().window.decorView
         root.measure(

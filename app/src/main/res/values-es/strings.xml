@@ -1069,4 +1069,5 @@
     <string name="settings_adhkar_delay">Tras el adhan</string>
     <string name="adhkar_after_title">Adhkar tras la oración</string>
     <string name="adhkar_after_body">No olvides los adhkar tras la oración.</string>
+    <string name="times_polar_note">Hoy algunas oraciones no tienen horario en esta latitud.</string>
 </resources>

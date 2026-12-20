@@ -942,4 +942,5 @@
     <string name="settings_adhkar_delay">アザーン後</string>
     <string name="adhkar_after_title">礼拝後のズィクル</string>
     <string name="adhkar_after_body">礼拝後のズィクルを忘れずに。</string>
+    <string name="times_polar_note">この緯度では今日、一部の礼拝時刻がありません。</string>
 </resources>

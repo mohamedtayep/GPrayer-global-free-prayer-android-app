@@ -116,7 +116,10 @@ object PrayerAlarmScheduler {
             val dayTimes = TimesRepository.day(date)
             for (prayer in Prayer.five) {
                 if (!Prefs.notifyFor(prayer)) continue
-                val at = dayTimes.at(prayer)
+                // SPEC: a prayer the sun never reaches at this latitude has no time at all -
+                // the alarm is skipped instead of ringing at the fallback (Fajr) moment.
+                if (prayer in dayTimes.missing) continue
+                val at = dayTimes.atOrNull(prayer) ?: continue
                 if (!at.isAfter(now)) continue
                 val millis = at.toInstant().toEpochMilli()
                 val rc = REQUEST_BASE + day * 10 + prayer.ordinal

@@ -121,6 +121,11 @@ class QuranReaderActivity : BaseActivity() {
             }
         })
         pager.offscreenPageLimit = 1
+        // SPEC: the mushaf reads right to left, so the pager does too - otherwise the pages
+        // turn the wrong way in Arabic, Persian and Urdu.
+        pager.layoutDirection =
+            if (com.gprayer.app.core.LocaleHelper.isRtl(this)) View.LAYOUT_DIRECTION_RTL
+            else View.LAYOUT_DIRECTION_LTR
         pager.registerOnPageChangeCallback(object : ViewPager2.OnPageChangeCallback() {
             override fun onPageSelected(position: Int) {
                 val page = pageOfPosition(position)

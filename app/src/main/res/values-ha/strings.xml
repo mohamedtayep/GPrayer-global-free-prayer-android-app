@@ -942,4 +942,5 @@
     <string name="settings_adhkar_delay">Bayan adhan</string>
     <string name="adhkar_after_title">Zikirin bayan sallah</string>
     <string name="adhkar_after_body">Kada ka manta zikirin bayan sallah.</string>
+    <string name="times_polar_note">Yau a wannan latitude wasu sallah ba su da lokaci.</string>
 </resources>
