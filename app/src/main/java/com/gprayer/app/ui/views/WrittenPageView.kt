@@ -165,7 +165,8 @@ class WrittenPageView @JvmOverloads constructor(
     private val ruleRect = RectF()
     private var cornerArt: android.graphics.drawable.Drawable? = null
 
-    private var page = 0
+    internal var page = 0
+        private set
     private var paletteNight = true
     private var ink = 0
     private var gold = 0
@@ -174,6 +175,21 @@ class WrittenPageView @JvmOverloads constructor(
     private var numberLabel = ""
     /** How many lines the page actually sets: the printed count less any band line. */
     private var printedLines = 15
+
+    /**
+     * SPEC: which of the page's two surah names is drawn. true keeps the printed band from the
+     * layout file (and leaves the sheet's own cartouche above it); false keeps the cartouche
+     * alone. One line to switch, both paths kept.
+     */
+    private val SHOW_PRINTED_BAND = false
+
+    /**
+     * SPEC: the reader answered with a photograph of a printed Madinah page - one band at the top
+     * inside the border, the text block under it, the number at the foot inside the border. Our
+     * own cartouche above the band is not part of that page, so it is not drawn; the flag keeps
+     * the path for a one-line reversal.
+     */
+    private val SHOW_CARTOUCHE = false
     private var content: SpannableStringBuilder? = null
     private var lastFitWidth = 0
     private var lastFitHeight = 0
@@ -213,7 +229,7 @@ class WrittenPageView @JvmOverloads constructor(
         addView(pageScroll)
         scroll.addView(column)
         addView(scroll)
-        addView(band)
+        if (SHOW_CARTOUCHE) addView(band)
         addView(number)
     }
 
@@ -324,14 +340,16 @@ class WrittenPageView @JvmOverloads constructor(
         // so no line of the page is ever drawn under it.
         applyPagePadding()
         // SPEC: the approved page - the band at its head carries the surah and the juz, every page.
-        band.gold = gold
-        band.textSizePx = 13f * resources.displayMetrics.scaledDensity
-        band.surah = context.getString(R.string.surah_band, QuranMeta.name(QuranPages.surahOfPage(context, page)))
-        band.juz = context.getString(
-            R.string.juz_label,
-            Digits.of(QuranPages.juzOfPage(context, page))
-        )
-        band.invalidate()
+        if (SHOW_CARTOUCHE) {
+            band.gold = gold
+            band.textSizePx = 13f * resources.displayMetrics.scaledDensity
+            band.surah = context.getString(R.string.surah_band, QuranMeta.name(QuranPages.surahOfPage(context, page)))
+            band.juz = context.getString(
+                R.string.juz_label,
+                Digits.of(QuranPages.juzOfPage(context, page))
+            )
+            band.invalidate()
+        }
         number.setTextColor(ink)
         number.typeface = Fonts.bold(context)
         number.textSize = 11f
@@ -576,7 +594,11 @@ class WrittenPageView @JvmOverloads constructor(
 
     /** The head of the sheet: the band stands in it, and no verse does. */
     private fun headHeight(): Int =
-        if (sheet.height() <= 0f) dp(52f) else (sheet.height() * HEAD_OF_SHEET).toInt()
+        if (!SHOW_CARTOUCHE) {
+            // No cartouche: the printed band is the page's first line, so the head keeps only the
+            // frame's own margin.
+            if (sheet.height() <= 0f) dp(18f) else (sheet.height() * 0.03f).toInt().coerceAtLeast(dp(12f))
+        } else if (sheet.height() <= 0f) dp(52f) else (sheet.height() * HEAD_OF_SHEET).toInt()
 
     /** The foot of the sheet: the page's number in its capsule, and nothing else. */
     private fun footHeight(): Int =
@@ -600,7 +622,7 @@ class WrittenPageView @JvmOverloads constructor(
         val side = pageSide()
         // The band sits inside the frame's head, from the frame to the frame.
         val inset = frameInset().toInt()
-        val bandParams = band.layoutParams as? LayoutParams
+        val bandParams = if (SHOW_CARTOUCHE) band.layoutParams as? LayoutParams else null
         if (bandParams != null) {
             val bandTop = (sheet.top + headHeight() * 0.16f).toInt()
             if (bandParams.width != sheet.width().toInt() - 2 * inset ||
@@ -1309,8 +1331,13 @@ class WrittenPageView @JvmOverloads constructor(
      * The page as text: the printed page's own lines when the layout is there, and the verses of
      * the page in flow when it is not.
      */
+    /** True when this page was set from the printed layout, false when it fell back to flowing. */
+    internal var printedPath = false
+        private set
+
     internal fun build(context: Context, page: Int): SpannableStringBuilder {
-        buildPrinted(context, page)?.let { return it }
+        buildPrinted(context, page)?.let { printedPath = true; return it }
+        printedPath = false
         val out = SpannableStringBuilder()
         val range = QuranPages.rangeOf(context, page) ?: return out
         val firstSurah = range.first.first
@@ -1455,11 +1482,16 @@ class WrittenPageView @JvmOverloads constructor(
         for (i in 0 until lines) {
             when (printed.kind(page, i)) {
                 com.gprayer.app.core.MushafLayout.KIND_BAND -> {
-                    // SPEC: the sheet's own cartouche already names the surah, so the printed
-                    // band that repeats it a line later is not drawn: the same words twice on
-                    // one page read as a mistake.
-                    out.append("")
-                    continue
+                    // SPEC: the page names the surah twice - our cartouche in the sheet's head and
+                    // the printed band a line under it. Which one stays is the reader's call and
+                    // is still open, so both paths are kept and one flag switches between them.
+                    if (SHOW_PRINTED_BAND) {
+                        val s = printed.surahOfLine(page, i)
+                        if (s in 1..114) band(out, context, s)
+                    } else {
+                        out.append("")
+                        continue
+                    }
                 }
                 com.gprayer.app.core.MushafLayout.KIND_BASMALA -> {
                     val s = printed.surahOfLine(page, i)
@@ -1821,6 +1853,8 @@ class WrittenPageView @JvmOverloads constructor(
 
     private fun band(out: SpannableStringBuilder, context: Context, surah: Int) {
         val start = out.length
+        // SPEC: the in-text band is not drawn any more - the frame carries the page's one title -
+        // but the line stays whole for the flowing path, which still uses it.
         out.append(context.getString(R.string.surah_band, QuranMeta.name(surah)))
         // SPEC: the user's decision (19 Dec) - the band runs the width of the page, from the frame
         // to the frame, its ends pointed, a second rule inside it and a diamond at each end, and

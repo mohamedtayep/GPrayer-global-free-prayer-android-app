@@ -285,7 +285,17 @@ object Prefs {
         // back to a city, and that city can sit in another zone than the phone: a phone set to
         // UTC was showing Cairo's times two hours early. The place decides, the phone is the
         // last resort.
-        ZoneLookup.forPlace(countryCode, lon)?.let { return it }
+        // The country is resolved off the main thread, so on the first frames it is still empty:
+        // the place's own coordinates answer for it, out of the offline table, without waiting.
+        val country = countryCode.ifEmpty {
+            val owner = spOwner
+            if (owner == null) "" else try {
+                com.gprayer.app.core.CityLookup.countryAt(owner, lat, lon).orEmpty()
+            } catch (e: Exception) {
+                ""
+            }
+        }
+        ZoneLookup.forPlace(country, lon)?.let { return it }
         return java.time.ZoneId.systemDefault()
     }
 
