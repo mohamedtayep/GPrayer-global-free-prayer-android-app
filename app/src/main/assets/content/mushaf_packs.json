@@ -1,0 +1,608 @@
+{
+ "version": 1,
+ "pages": 604,
+ "format": "webp",
+ "width": 1240,
+ "parts": [
+  {
+   "index": 1,
+   "from": 1,
+   "to": 11,
+   "bytes": 2157942,
+   "sha256": "c29737c7273aa60de6f55fad9727bc2134464365bbde181cee18f954d417b533",
+   "url": "https://github.com/mohamedtayep/GPrayer-global-free-prayer-android-app/releases/download/mushaf-pages/mushaf-001.zip",
+   "fallbackUrl": "",
+   "bundled": true
+  },
+  {
+   "index": 2,
+   "from": 12,
+   "to": 22,
+   "bytes": 2308642,
+   "sha256": "ef4276d827c537991f8a8b5d1067a08687e22cecf542da5839bae47cb5356839",
+   "url": "https://github.com/mohamedtayep/GPrayer-global-free-prayer-android-app/releases/download/mushaf-pages/mushaf-002.zip",
+   "fallbackUrl": "",
+   "bundled": false
+  },
+  {
+   "index": 3,
+   "from": 23,
+   "to": 33,
+   "bytes": 2403200,
+   "sha256": "ea96888bedfc43b68af181aed44a09b25a79d1e6765f561349f961bc83f91c83",
+   "url": "https://github.com/mohamedtayep/GPrayer-global-free-prayer-android-app/releases/download/mushaf-pages/mushaf-003.zip",
+   "fallbackUrl": "",
+   "bundled": false
+  },
+  {
+   "index": 4,
+   "from": 34,
+   "to": 44,
+   "bytes": 2404024,
+   "sha256": "6cc4b323622e71cd557685cd9a6d5c261b6db1f3927efcd92eed8e243031dc53",
+   "url": "https://github.com/mohamedtayep/GPrayer-global-free-prayer-android-app/releases/download/mushaf-pages/mushaf-004.zip",
+   "fallbackUrl": "",
+   "bundled": false
+  },
+  {
+   "index": 5,
+   "from": 45,
+   "to": 54,
+   "bytes": 2154738,
+   "sha256": "d5fc106ccba8f8b39d69ff8b0c9c9dbb3dc0768daf393e5440af5782ad970e15",
+   "url": "https://github.com/mohamedtayep/GPrayer-global-free-prayer-android-app/releases/download/mushaf-pages/mushaf-005.zip",
+   "fallbackUrl": "",
+   "bundled": false
+  },
+  {
+   "index": 6,
+   "from": 55,
+   "to": 64,
+   "bytes": 2170374,
+   "sha256": "2e6c5556cc7c1cd25a0db1b21e0472edc2c2003ffdbf456b6d793bb039d32c0c",
+   "url": "https://github.com/mohamedtayep/GPrayer-global-free-prayer-android-app/releases/download/mushaf-pages/mushaf-006.zip",
+   "fallbackUrl": "",
+   "bundled": false
+  },
+  {
+   "index": 7,
+   "from": 65,
+   "to": 74,
+   "bytes": 2161190,
+   "sha256": "e0079f442917697138af54d392d1739c08b813abb14f2b45be3fd2a7524692f9",
+   "url": "https://github.com/mohamedtayep/GPrayer-global-free-prayer-android-app/releases/download/mushaf-pages/mushaf-007.zip",
+   "fallbackUrl": "",
+   "bundled": false
+  },
+  {
+   "index": 8,
+   "from": 75,
+   "to": 84,
+   "bytes": 2066108,
+   "sha256": "9bdf6a878367230a97aef956dbc810fad5c5b4a815a1a70e4c923415a0a615c2",
+   "url": "https://github.com/mohamedtayep/GPrayer-global-free-prayer-android-app/releases/download/mushaf-pages/mushaf-008.zip",
+   "fallbackUrl": "",
+   "bundled": false
+  },
+  {
+   "index": 9,
+   "from": 85,
+   "to": 94,
+   "bytes": 2225666,
+   "sha256": "85080fc1067eda29082dea70149edf88d133f8debe429ac8f23e73a951739e92",
+   "url": "https://github.com/mohamedtayep/GPrayer-global-free-prayer-android-app/releases/download/mushaf-pages/mushaf-009.zip",
+   "fallbackUrl": "",
+   "bundled": false
+  },
+  {
+   "index": 10,
+   "from": 95,
+   "to": 104,
+   "bytes": 2152864,
+   "sha256": "831fbeafa33986b92e9623dc18b846aa54fa679af941f3e649d269817932ae7b",
+   "url": "https://github.com/mohamedtayep/GPrayer-global-free-prayer-android-app/releases/download/mushaf-pages/mushaf-010.zip",
+   "fallbackUrl": "",
+   "bundled": false
+  },
+  {
+   "index": 11,
+   "from": 105,
+   "to": 114,
+   "bytes": 2101884,
+   "sha256": "d1dc19e8192116a8fdaf3554da02025045ace2469ef03e3e507bb858487a0180",
+   "url": "https://github.com/mohamedtayep/GPrayer-global-free-prayer-android-app/releases/download/mushaf-pages/mushaf-011.zip",
+   "fallbackUrl": "",
+   "bundled": false
+  },
+  {
+   "index": 12,
+   "from": 115,
+   "to": 124,
+   "bytes": 2220178,
+   "sha256": "741ce038a8e9afc0a9fc0afb8f4897a32ddc85d407679865c260f2efde833c2c",
+   "url": "https://github.com/mohamedtayep/GPrayer-global-free-prayer-android-app/releases/download/mushaf-pages/mushaf-012.zip",
+   "fallbackUrl": "",
+   "bundled": false
+  },
+  {
+   "index": 13,
+   "from": 125,
+   "to": 134,
+   "bytes": 2282338,
+   "sha256": "5040b99c3643493c21e264dafab8371721b828c2d83bd359045ed0fdbf9cf546",
+   "url": "https://github.com/mohamedtayep/GPrayer-global-free-prayer-android-app/releases/download/mushaf-pages/mushaf-013.zip",
+   "fallbackUrl": "",
+   "bundled": false
+  },
+  {
+   "index": 14,
+   "from": 135,
+   "to": 144,
+   "bytes": 2169560,
+   "sha256": "820db124d54523ccde2fe34eaf2a8310c59cd2a0df0ada9da79bd7c6e7f80992",
+   "url": "https://github.com/mohamedtayep/GPrayer-global-free-prayer-android-app/releases/download/mushaf-pages/mushaf-014.zip",
+   "fallbackUrl": "",
+   "bundled": false
+  },
+  {
+   "index": 15,
+   "from": 145,
+   "to": 154,
+   "bytes": 2174244,
+   "sha256": "6e8015f73c7d0cc197b3fa2f1f82aa4535298c45b0c865ca90c6264360eae3a9",
+   "url": "https://github.com/mohamedtayep/GPrayer-global-free-prayer-android-app/releases/download/mushaf-pages/mushaf-015.zip",
+   "fallbackUrl": "",
+   "bundled": false
+  },
+  {
+   "index": 16,
+   "from": 155,
+   "to": 164,
+   "bytes": 2149562,
+   "sha256": "f2c45fe9cc58c4ebc5b0583d412a71b7009f7c2fc15cd994be645fda301b87ec",
+   "url": "https://github.com/mohamedtayep/GPrayer-global-free-prayer-android-app/releases/download/mushaf-pages/mushaf-016.zip",
+   "fallbackUrl": "",
+   "bundled": false
+  },
+  {
+   "index": 17,
+   "from": 165,
+   "to": 174,
+   "bytes": 2145288,
+   "sha256": "75027412ed383e1b4d02d7d86f0142e717012c2a18e5cce69e95a2db5d1b02a3",
+   "url": "https://github.com/mohamedtayep/GPrayer-global-free-prayer-android-app/releases/download/mushaf-pages/mushaf-017.zip",
+   "fallbackUrl": "",
+   "bundled": false
+  },
+  {
+   "index": 18,
+   "from": 175,
+   "to": 184,
+   "bytes": 2150428,
+   "sha256": "7e4603c2b6e0644269aeebd89d1fa3a2af0caa1d09e05f199f25d1da6129c787",
+   "url": "https://github.com/mohamedtayep/GPrayer-global-free-prayer-android-app/releases/download/mushaf-pages/mushaf-018.zip",
+   "fallbackUrl": "",
+   "bundled": false
+  },
+  {
+   "index": 19,
+   "from": 185,
+   "to": 194,
+   "bytes": 2111830,
+   "sha256": "e949fc2ba0373a4c50ad75c359124cf48a578508beef4878b26d8e2a42ef12f5",
+   "url": "https://github.com/mohamedtayep/GPrayer-global-free-prayer-android-app/releases/download/mushaf-pages/mushaf-019.zip",
+   "fallbackUrl": "",
+   "bundled": false
+  },
+  {
+   "index": 20,
+   "from": 195,
+   "to": 204,
+   "bytes": 2098202,
+   "sha256": "1db66758785c7bd7664d240ff61c43d82fc235d4ff98f9cf3b7845eb7dda04ae",
+   "url": "https://github.com/mohamedtayep/GPrayer-global-free-prayer-android-app/releases/download/mushaf-pages/mushaf-020.zip",
+   "fallbackUrl": "",
+   "bundled": false
+  },
+  {
+   "index": 21,
+   "from": 205,
+   "to": 214,
+   "bytes": 2173266,
+   "sha256": "230189ba6a887a97fcc0e62cecf8adbc064399ef0faf2fe142847ba9585a02db",
+   "url": "https://github.com/mohamedtayep/GPrayer-global-free-prayer-android-app/releases/download/mushaf-pages/mushaf-021.zip",
+   "fallbackUrl": "",
+   "bundled": false
+  },
+  {
+   "index": 22,
+   "from": 215,
+   "to": 224,
+   "bytes": 2199676,
+   "sha256": "dc3baefe59608f801837085b481416b34337461c541238a508d783582c7b9d54",
+   "url": "https://github.com/mohamedtayep/GPrayer-global-free-prayer-android-app/releases/download/mushaf-pages/mushaf-022.zip",
+   "fallbackUrl": "",
+   "bundled": false
+  },
+  {
+   "index": 23,
+   "from": 225,
+   "to": 234,
+   "bytes": 2188090,
+   "sha256": "d421765581f31ced0382878f601836d11862a1cb552efc651423143d5e0d7217",
+   "url": "https://github.com/mohamedtayep/GPrayer-global-free-prayer-android-app/releases/download/mushaf-pages/mushaf-023.zip",
+   "fallbackUrl": "",
+   "bundled": false
+  },
+  {
+   "index": 24,
+   "from": 235,
+   "to": 244,
+   "bytes": 2177608,
+   "sha256": "5232799b2bee2024f3983b7e1ae15c4a27ef83c31488f6a4a04f55691fd3e860",
+   "url": "https://github.com/mohamedtayep/GPrayer-global-free-prayer-android-app/releases/download/mushaf-pages/mushaf-024.zip",
+   "fallbackUrl": "",
+   "bundled": false
+  },
+  {
+   "index": 25,
+   "from": 245,
+   "to": 254,
+   "bytes": 2210524,
+   "sha256": "69e1f265c80433e5490490095758c5fa3fb98d829faa79f3362ea897f8b434cf",
+   "url": "https://github.com/mohamedtayep/GPrayer-global-free-prayer-android-app/releases/download/mushaf-pages/mushaf-025.zip",
+   "fallbackUrl": "",
+   "bundled": false
+  },
+  {
+   "index": 26,
+   "from": 255,
+   "to": 264,
+   "bytes": 2130016,
+   "sha256": "1a92a57ed1df225bd5d6109c574180998006603e0558d828cde1d84a8b8dd3eb",
+   "url": "https://github.com/mohamedtayep/GPrayer-global-free-prayer-android-app/releases/download/mushaf-pages/mushaf-026.zip",
+   "fallbackUrl": "",
+   "bundled": false
+  },
+  {
+   "index": 27,
+   "from": 265,
+   "to": 274,
+   "bytes": 2242792,
+   "sha256": "f12c278b651832e4c7649f738c3c0eef35b18922ef3afa6fde12895f5d9c4061",
+   "url": "https://github.com/mohamedtayep/GPrayer-global-free-prayer-android-app/releases/download/mushaf-pages/mushaf-027.zip",
+   "fallbackUrl": "",
+   "bundled": false
+  },
+  {
+   "index": 28,
+   "from": 275,
+   "to": 284,
+   "bytes": 2125468,
+   "sha256": "8b75794bea1d655e87d73e4f430a9497e2266291b50c7dab5a0d58fbd0215007",
+   "url": "https://github.com/mohamedtayep/GPrayer-global-free-prayer-android-app/releases/download/mushaf-pages/mushaf-028.zip",
+   "fallbackUrl": "",
+   "bundled": false
+  },
+  {
+   "index": 29,
+   "from": 285,
+   "to": 294,
+   "bytes": 2253462,
+   "sha256": "471ab85fd285283cae2b511dd050750775da9dcce479dcf184008455e5d8dbd2",
+   "url": "https://github.com/mohamedtayep/GPrayer-global-free-prayer-android-app/releases/download/mushaf-pages/mushaf-029.zip",
+   "fallbackUrl": "",
+   "bundled": false
+  },
+  {
+   "index": 30,
+   "from": 295,
+   "to": 304,
+   "bytes": 2244896,
+   "sha256": "e1208e799a3a9540602345334cfaf6f3ac160f7ebdb8f1d7072387685df741b9",
+   "url": "https://github.com/mohamedtayep/GPrayer-global-free-prayer-android-app/releases/download/mushaf-pages/mushaf-030.zip",
+   "fallbackUrl": "",
+   "bundled": false
+  },
+  {
+   "index": 31,
+   "from": 305,
+   "to": 314,
+   "bytes": 2265922,
+   "sha256": "a05a6b5f97d278ce75bb1f5be118e7b6aaeaae03d039daed2825841fc99957fa",
+   "url": "https://github.com/mohamedtayep/GPrayer-global-free-prayer-android-app/releases/download/mushaf-pages/mushaf-031.zip",
+   "fallbackUrl": "",
+   "bundled": false
+  },
+  {
+   "index": 32,
+   "from": 315,
+   "to": 324,
+   "bytes": 2254024,
+   "sha256": "44c107e938446b6d51d7bf09fc85f6b9ee23437602629195c5c02279c6379e80",
+   "url": "https://github.com/mohamedtayep/GPrayer-global-free-prayer-android-app/releases/download/mushaf-pages/mushaf-032.zip",
+   "fallbackUrl": "",
+   "bundled": false
+  },
+  {
+   "index": 33,
+   "from": 325,
+   "to": 334,
+   "bytes": 2093286,
+   "sha256": "74502c6526b52277d256a47db0beea6cb720ffba5190778aa6c04eccce8ff41d",
+   "url": "https://github.com/mohamedtayep/GPrayer-global-free-prayer-android-app/releases/download/mushaf-pages/mushaf-033.zip",
+   "fallbackUrl": "",
+   "bundled": false
+  },
+  {
+   "index": 34,
+   "from": 335,
+   "to": 344,
+   "bytes": 2176962,
+   "sha256": "fd87d999a6c60a09e6e40c06b9105e8084626aa412f277b47f1340403df569bc",
+   "url": "https://github.com/mohamedtayep/GPrayer-global-free-prayer-android-app/releases/download/mushaf-pages/mushaf-034.zip",
+   "fallbackUrl": "",
+   "bundled": false
+  },
+  {
+   "index": 35,
+   "from": 345,
+   "to": 354,
+   "bytes": 2298760,
+   "sha256": "6a0fce7939f4105f64352a648af7b7533f5a32e7e50cc145e1a19bf7e7eaf45b",
+   "url": "https://github.com/mohamedtayep/GPrayer-global-free-prayer-android-app/releases/download/mushaf-pages/mushaf-035.zip",
+   "fallbackUrl": "",
+   "bundled": false
+  },
+  {
+   "index": 36,
+   "from": 355,
+   "to": 364,
+   "bytes": 2192118,
+   "sha256": "729d12885fb3880aa04258b9c5a3ee50e3c7b4aaccef35a9197b50ea870499a9",
+   "url": "https://github.com/mohamedtayep/GPrayer-global-free-prayer-android-app/releases/download/mushaf-pages/mushaf-036.zip",
+   "fallbackUrl": "",
+   "bundled": false
+  },
+  {
+   "index": 37,
+   "from": 365,
+   "to": 374,
+   "bytes": 2363340,
+   "sha256": "cd57b75c09474f58c3bfda3d48d5fb3e22b687ca48d4a878ae812d42cc4525fb",
+   "url": "https://github.com/mohamedtayep/GPrayer-global-free-prayer-android-app/releases/download/mushaf-pages/mushaf-037.zip",
+   "fallbackUrl": "",
+   "bundled": false
+  },
+  {
+   "index": 38,
+   "from": 375,
+   "to": 384,
+   "bytes": 2265518,
+   "sha256": "29b1b8ec544da4ce397f6ba38419445dd7610e731510d5295859c85d54b827e9",
+   "url": "https://github.com/mohamedtayep/GPrayer-global-free-prayer-android-app/releases/download/mushaf-pages/mushaf-038.zip",
+   "fallbackUrl": "",
+   "bundled": false
+  },
+  {
+   "index": 39,
+   "from": 385,
+   "to": 394,
+   "bytes": 2140190,
+   "sha256": "90ac90d289d7da87863ab6e12af450e2a8eba492906f9c7fd429ca9db00a9124",
+   "url": "https://github.com/mohamedtayep/GPrayer-global-free-prayer-android-app/releases/download/mushaf-pages/mushaf-039.zip",
+   "fallbackUrl": "",
+   "bundled": false
+  },
+  {
+   "index": 40,
+   "from": 395,
+   "to": 404,
+   "bytes": 2138914,
+   "sha256": "ad28d5a8731de6644616264ae129f4a1b7c0ecd5137d291a50f7cf5304c4106f",
+   "url": "https://github.com/mohamedtayep/GPrayer-global-free-prayer-android-app/releases/download/mushaf-pages/mushaf-040.zip",
+   "fallbackUrl": "",
+   "bundled": false
+  },
+  {
+   "index": 41,
+   "from": 405,
+   "to": 414,
+   "bytes": 2202240,
+   "sha256": "c2dfd985e5e09210c877a16f9923ca8ca043b27c02b782e04b74ef7f76f0b3b9",
+   "url": "https://github.com/mohamedtayep/GPrayer-global-free-prayer-android-app/releases/download/mushaf-pages/mushaf-041.zip",
+   "fallbackUrl": "",
+   "bundled": false
+  },
+  {
+   "index": 42,
+   "from": 415,
+   "to": 424,
+   "bytes": 2207778,
+   "sha256": "83750ba8c07f207e6bd43d6c87a97bb0febbbe46357f1136a44d2300091b6149",
+   "url": "https://github.com/mohamedtayep/GPrayer-global-free-prayer-android-app/releases/download/mushaf-pages/mushaf-042.zip",
+   "fallbackUrl": "",
+   "bundled": false
+  },
+  {
+   "index": 43,
+   "from": 425,
+   "to": 434,
+   "bytes": 2217100,
+   "sha256": "5f1e0af9ad5fd9bf3b95daba6817800a6187882f040b29c01e535ddfbc62bc65",
+   "url": "https://github.com/mohamedtayep/GPrayer-global-free-prayer-android-app/releases/download/mushaf-pages/mushaf-043.zip",
+   "fallbackUrl": "",
+   "bundled": false
+  },
+  {
+   "index": 44,
+   "from": 435,
+   "to": 444,
+   "bytes": 2227028,
+   "sha256": "9339007cd901039cecbf85e277f6bd5bb956d203c68d897e2d5bf2b0db5dcc91",
+   "url": "https://github.com/mohamedtayep/GPrayer-global-free-prayer-android-app/releases/download/mushaf-pages/mushaf-044.zip",
+   "fallbackUrl": "",
+   "bundled": false
+  },
+  {
+   "index": 45,
+   "from": 445,
+   "to": 454,
+   "bytes": 2403044,
+   "sha256": "e915419310f7be07c6eb69c56da3fa692e0a238a4573df51d85ad7b752203b35",
+   "url": "https://github.com/mohamedtayep/GPrayer-global-free-prayer-android-app/releases/download/mushaf-pages/mushaf-045.zip",
+   "fallbackUrl": "",
+   "bundled": false
+  },
+  {
+   "index": 46,
+   "from": 455,
+   "to": 464,
+   "bytes": 2268676,
+   "sha256": "2f5bf76144fdbdb00385c02ee2fc2aedab88eec3d30d9a07060f3afcd5a943a8",
+   "url": "https://github.com/mohamedtayep/GPrayer-global-free-prayer-android-app/releases/download/mushaf-pages/mushaf-046.zip",
+   "fallbackUrl": "",
+   "bundled": false
+  },
+  {
+   "index": 47,
+   "from": 465,
+   "to": 474,
+   "bytes": 2100184,
+   "sha256": "a97e901a6074aecaa21098290a7d9eb62375cb89a495ad2f1788cbbab3379815",
+   "url": "https://github.com/mohamedtayep/GPrayer-global-free-prayer-android-app/releases/download/mushaf-pages/mushaf-047.zip",
+   "fallbackUrl": "",
+   "bundled": false
+  },
+  {
+   "index": 48,
+   "from": 475,
+   "to": 484,
+   "bytes": 2214278,
+   "sha256": "adffde91e700ac4e0bec90d425fd6f22a762460d3c06d52b04b3ee7a703869a3",
+   "url": "https://github.com/mohamedtayep/GPrayer-global-free-prayer-android-app/releases/download/mushaf-pages/mushaf-048.zip",
+   "fallbackUrl": "",
+   "bundled": false
+  },
+  {
+   "index": 49,
+   "from": 485,
+   "to": 494,
+   "bytes": 2219740,
+   "sha256": "64fced0992f22d401ace8ab2acaa376944038aeac028118b036356e46617ab8d",
+   "url": "https://github.com/mohamedtayep/GPrayer-global-free-prayer-android-app/releases/download/mushaf-pages/mushaf-049.zip",
+   "fallbackUrl": "",
+   "bundled": false
+  },
+  {
+   "index": 50,
+   "from": 495,
+   "to": 504,
+   "bytes": 2320034,
+   "sha256": "a828fe3b91d801c2ab4a601dff95d5917708f59d674a5a9452508674f1bbf5ce",
+   "url": "https://github.com/mohamedtayep/GPrayer-global-free-prayer-android-app/releases/download/mushaf-pages/mushaf-050.zip",
+   "fallbackUrl": "",
+   "bundled": false
+  },
+  {
+   "index": 51,
+   "from": 505,
+   "to": 514,
+   "bytes": 2293174,
+   "sha256": "8ecc9333bc671c792cf55d47fdc190aa8c6ec76433d953798d0d8c20d8dd5ae0",
+   "url": "https://github.com/mohamedtayep/GPrayer-global-free-prayer-android-app/releases/download/mushaf-pages/mushaf-051.zip",
+   "fallbackUrl": "",
+   "bundled": false
+  },
+  {
+   "index": 52,
+   "from": 515,
+   "to": 524,
+   "bytes": 2390216,
+   "sha256": "f12c9b3137318f0bb7cc93c709d626c93c5d90fd64ca2ea138a86971cb489ef2",
+   "url": "https://github.com/mohamedtayep/GPrayer-global-free-prayer-android-app/releases/download/mushaf-pages/mushaf-052.zip",
+   "fallbackUrl": "",
+   "bundled": false
+  },
+  {
+   "index": 53,
+   "from": 525,
+   "to": 534,
+   "bytes": 2436244,
+   "sha256": "5bc76618720bd0f492cb89990a8f615a3fdd708a7ccf5695a1b67220c4439112",
+   "url": "https://github.com/mohamedtayep/GPrayer-global-free-prayer-android-app/releases/download/mushaf-pages/mushaf-053.zip",
+   "fallbackUrl": "",
+   "bundled": false
+  },
+  {
+   "index": 54,
+   "from": 535,
+   "to": 544,
+   "bytes": 2369622,
+   "sha256": "881301262dff34bb0d8813f257f4c0cff31950039725f2c8adcdede858dddbe7",
+   "url": "https://github.com/mohamedtayep/GPrayer-global-free-prayer-android-app/releases/download/mushaf-pages/mushaf-054.zip",
+   "fallbackUrl": "",
+   "bundled": false
+  },
+  {
+   "index": 55,
+   "from": 545,
+   "to": 554,
+   "bytes": 2338466,
+   "sha256": "8b62a10d31018ff17cef1d1945f85ee1ae16ade9a67e3426f9df09aa136fe2e9",
+   "url": "https://github.com/mohamedtayep/GPrayer-global-free-prayer-android-app/releases/download/mushaf-pages/mushaf-055.zip",
+   "fallbackUrl": "",
+   "bundled": false
+  },
+  {
+   "index": 56,
+   "from": 555,
+   "to": 564,
+   "bytes": 2324306,
+   "sha256": "7cada7c03829cbbc933f61892d43f65078fb05731708964d4d7c29187c0865fd",
+   "url": "https://github.com/mohamedtayep/GPrayer-global-free-prayer-android-app/releases/download/mushaf-pages/mushaf-056.zip",
+   "fallbackUrl": "",
+   "bundled": false
+  },
+  {
+   "index": 57,
+   "from": 565,
+   "to": 574,
+   "bytes": 2494214,
+   "sha256": "ef2a7201ae61c1057fcc3a0541131c1685f94471b7d572435603a2ac4249b5bf",
+   "url": "https://github.com/mohamedtayep/GPrayer-global-free-prayer-android-app/releases/download/mushaf-pages/mushaf-057.zip",
+   "fallbackUrl": "",
+   "bundled": false
+  },
+  {
+   "index": 58,
+   "from": 575,
+   "to": 584,
+   "bytes": 2565034,
+   "sha256": "247f92dbe0544e8649ee485bc52ce8a7e7f162cd33a9a3cff0b3d6dfc8117ba7",
+   "url": "https://github.com/mohamedtayep/GPrayer-global-free-prayer-android-app/releases/download/mushaf-pages/mushaf-058.zip",
+   "fallbackUrl": "",
+   "bundled": false
+  },
+  {
+   "index": 59,
+   "from": 585,
+   "to": 594,
+   "bytes": 2542014,
+   "sha256": "c2619e15a980cb2f92346e7899827459e54effb918112f1b1cdc94a27375d912",
+   "url": "https://github.com/mohamedtayep/GPrayer-global-free-prayer-android-app/releases/download/mushaf-pages/mushaf-059.zip",
+   "fallbackUrl": "",
+   "bundled": false
+  },
+  {
+   "index": 60,
+   "from": 595,
+   "to": 604,
+   "bytes": 2390054,
+   "sha256": "2105283a0039f4f0288c914fb000f5a146688e7311900b64ace98b830904c851",
+   "url": "https://github.com/mohamedtayep/GPrayer-global-free-prayer-android-app/releases/download/mushaf-pages/mushaf-060.zip",
+   "fallbackUrl": "",
+   "bundled": false
+  }
+ ]
+}
