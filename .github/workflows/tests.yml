@@ -211,6 +211,24 @@ jobs:
             sed -n 's/.*<failure message="\([^"]\{0,700\}\).*/FAIL: \1/p' app/build/test-results/testDebugUnitTest/*QaScreensTest*.xml 2>/dev/null | head -60
           } >> "$GITHUB_STEP_SUMMARY"
 
+      - name: Render the real qcf page with PageStyleShotsTest
+        continue-on-error: true
+        run: |
+          set -e
+          mkdir -p /tmp/pageshots
+          curl -fL --retry 3 -o /tmp/qcf-10.zip \
+            "https://github.com/${GITHUB_REPOSITORY}/releases/download/mushaf-packs/qcf-10.zip" || echo "no qcf-10.zip; the shot will fall back"
+          ./gradlew --no-daemon testDebugUnitTest --tests 'com.gprayer.app.PageStyleShotsTest' $AAPT2_OVERRIDE || true
+          mkdir -p app/build/screens/pageshots
+          if [ -d /tmp/pageshots ]; then cp -r /tmp/pageshots/. app/build/screens/pageshots/ ; fi
+          echo "page shots: $(find app/build/screens/pageshots -name '*.png' | wc -l)"
+          {
+            echo "### Page shots"
+            find app/build/screens/pageshots -name '*.png' | sort
+            cat /tmp/pageshots/manifest.txt 2>/dev/null || true
+            sed -n 's/.*<failure message="\([^"]\{0,700\}\).*/FAIL: \1/p' app/build/test-results/testDebugUnitTest/*PageStyleShots*.xml 2>/dev/null | head -20
+          } >> "$GITHUB_STEP_SUMMARY"
+
       - name: Keep the PNGs even when the job failed
         if: always()
         uses: actions/upload-artifact@v4
@@ -329,9 +347,15 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           set -e
-          python3 - <<'PY' > "$RUNNER_TEMP/wanted.txt"
-          import json
-          m = json.load(open("app/src/main/assets/content/mushaf_packs.json"))
+          MANIFEST=app/src/main/assets/content/mushaf_packs.json
+          if [ ! -f "$MANIFEST" ]; then
+            echo "no $MANIFEST in this tree; the release is left as it is"
+            echo "need=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          python3 - "$MANIFEST" > "$RUNNER_TEMP/wanted.txt" <<'PY'
+          import json, sys
+          m = json.load(open(sys.argv[1]))
           for p in m["parts"]:
               print("mushaf-%03d.zip %d" % (int(p["index"]), int(p["bytes"])))
           PY
