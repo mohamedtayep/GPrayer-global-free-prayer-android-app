@@ -1,11 +1,8 @@
 package com.gprayer.app
 
-import android.content.Context
-import android.content.Intent
-import android.graphics.Bitmap
-import android.graphics.Canvas
 import android.os.Looper
 import android.view.View
+import androidx.recyclerview.widget.RecyclerView
 import androidx.test.core.app.ApplicationProvider
 import com.gprayer.app.core.Prefs
 import com.gprayer.app.ui.QuranReaderActivity
@@ -17,47 +14,66 @@ import org.robolectric.Robolectric
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
-import org.robolectric.annotation.GraphicsMode
-import java.io.FileOutputStream
 
-/** SPEC: reader v19 — continuous scroll, and the place survives the switch back to pages. */
+/**
+ * SPEC: the continuous mode is a real vertical scroll of the 604 pages, not the page turner with
+ * a hidden pager behind it: the list is what is on screen, and it moves down the mushaf.
+ */
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [33], qualifiers = "ar-rEG-w411dp-h891dp-xxhdpi")
-@GraphicsMode(GraphicsMode.Mode.NATIVE)
 class ContinuousScrollTest {
 
-    private fun shot(root: View, name: String) {
+    private fun reader(continuous: Boolean): QuranReaderActivity {
+        val context = ApplicationProvider.getApplicationContext<android.content.Context>()
+        Prefs.init(context)
+        Prefs.quranContinuous = continuous
+        val intent = android.content.Intent(context, QuranReaderActivity::class.java)
+            .putExtra(QuranReaderActivity.EXTRA_PAGE, 2)
+        val controller = Robolectric.buildActivity(QuranReaderActivity::class.java, intent).setup()
+        shadowOf(Looper.getMainLooper()).idle()
+        val activity = controller.get()
+        val root: View = activity.window.decorView
         root.measure(
             View.MeasureSpec.makeMeasureSpec(1080, View.MeasureSpec.EXACTLY),
             View.MeasureSpec.makeMeasureSpec(1900, View.MeasureSpec.EXACTLY)
         )
         root.layout(0, 0, 1080, 1900)
-        val bitmap = Bitmap.createBitmap(1080, 1900, Bitmap.Config.ARGB_8888)
-        root.draw(Canvas(bitmap))
-        FileOutputStream("/tmp/shot-$name.png").use { bitmap.compress(Bitmap.CompressFormat.PNG, 100, it) }
+        shadowOf(Looper.getMainLooper()).idle()
+        return activity
     }
 
     @Test
-    fun continuousModeShowsPagesInAListAndKeepsThePlace() {
-        val context = ApplicationProvider.getApplicationContext<Context>()
-        Prefs.init(context)
-        Prefs.quranContinuous = true
-        val intent = Intent(context, QuranReaderActivity::class.java)
-            .putExtra(QuranReaderActivity.EXTRA_PAGE, 12)
-        val activity = Robolectric.buildActivity(QuranReaderActivity::class.java, intent).setup().get()
-        shadowOf(Looper.getMainLooper()).idle()
-
-        val list = activity.findViewById<androidx.recyclerview.widget.RecyclerView>(R.id.pageList)
+    fun continuousModeShowsTheListAndTheListScrolls() {
+        val activity = reader(true)
+        val list = activity.findViewById<RecyclerView>(R.id.pageList)
         val pager = activity.findViewById<View>(R.id.pagePager)
-        assertEquals(View.VISIBLE, list.visibility)
-        assertEquals(View.GONE, pager.visibility)
-        assertTrue("the list has no pages", list.adapter!!.itemCount == 604)
-        shot(activity.window.decorView, "continuous")
-
-        Prefs.quranContinuous = false
-        activity.reloadPage()
+        assertEquals("the continuous list is not on screen", View.VISIBLE, list.visibility)
+        assertEquals("the page turner is still on screen", View.GONE, pager.visibility)
+        val manager = list.layoutManager as androidx.recyclerview.widget.LinearLayoutManager
+        assertTrue(
+            "the list holds only one screen: range ${list.computeVerticalScrollRange()} in ${list.height}",
+            list.computeVerticalScrollRange() > list.height
+        )
+        val before = manager.findFirstVisibleItemPosition()
+        list.scrollBy(0, 1200)
         shadowOf(Looper.getMainLooper()).idle()
-        assertEquals(View.VISIBLE, pager.visibility)
-        assertEquals(View.GONE, list.visibility)
+        // A scroll asks for a layout pass; give the list the one it asked for.
+        list.measure(
+            View.MeasureSpec.makeMeasureSpec(list.width, View.MeasureSpec.EXACTLY),
+            View.MeasureSpec.makeMeasureSpec(list.height, View.MeasureSpec.EXACTLY)
+        )
+        list.layout(list.left, list.top, list.right, list.bottom)
+        shadowOf(Looper.getMainLooper()).idle()
+        val after = manager.findFirstVisibleItemPosition()
+        assertTrue("the list did not move: first visible stayed at $before", after > before)
+    }
+
+    @Test
+    fun turningItOffPutsThePagerBack() {
+        val activity = reader(false)
+        val list = activity.findViewById<RecyclerView>(R.id.pageList)
+        val pager = activity.findViewById<View>(R.id.pagePager)
+        assertEquals("the list is still on screen", View.GONE, list.visibility)
+        assertEquals("the page turner is not on screen", View.VISIBLE, pager.visibility)
     }
 }

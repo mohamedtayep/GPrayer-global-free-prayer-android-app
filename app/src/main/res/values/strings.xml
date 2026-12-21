@@ -1006,7 +1006,7 @@
     <string name="sheet_setting_language">اللغة</string>
     <string name="sheet_setting_direction">اتجاه القراءة</string>
     <string name="sheet_direction_vertical">رأسي (تمرير)</string>
-    <string name="sheet_direction_horizontal">أفقي (تقليب)</string>
+    <string name="sheet_direction_horizontal">أفقي</string>
     <string name="sheet_setting_rotation">دوران الشاشة</string>
     <string name="sheet_rotation_auto">تلقائي</string>
     <string name="sheet_rotation_locked">مقفول</string>

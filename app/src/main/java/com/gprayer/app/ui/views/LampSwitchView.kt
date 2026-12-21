@@ -17,7 +17,8 @@ class LampSwitchView @JvmOverloads constructor(
     defStyle: Int = 0
 ) : View(context, attrs, defStyle) {
 
-    var onColor: Int = Color.parseColor("#2E9E4F")
+    // SPEC: the lamp is the app's own gold, never the platform green.
+    var onColor: Int = Color.parseColor("#C9A45C")
     var offColor: Int = Color.parseColor("#4A4A4A")
     var ringColor: Int = Color.parseColor("#8A8A8A")
 

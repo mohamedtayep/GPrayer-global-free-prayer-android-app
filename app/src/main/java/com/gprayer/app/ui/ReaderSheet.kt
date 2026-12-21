@@ -712,6 +712,7 @@ internal class ReaderSheet(
         }, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
         wrap.addView(com.gprayer.app.ui.views.LampSwitchView(activity).apply {
             isChecked = checked
+            onColor = palette.gold
             offColor = palette.muted
             ringColor = palette.stroke
             onToggle = onChange

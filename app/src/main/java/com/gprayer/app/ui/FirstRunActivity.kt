@@ -494,6 +494,10 @@ class FirstRunActivity : BaseActivity() {
                 isClickable = true
                 setOnClickListener {
                     Prefs.preAlertMinutes = value
+                    // SPEC: choosing the early reminder here is choosing it for real - the alarm
+                    // table is rebuilt now, not left waiting for a later screen to notice.
+                    if (value > 0) Prefs.notificationsEnabled = true
+                    com.gprayer.app.notify.PrayerAlarmScheduler.reschedule(this@FirstRunActivity)
                     dialog.dismiss()
                     render()
                 }

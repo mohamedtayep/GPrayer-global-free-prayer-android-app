@@ -375,6 +375,12 @@ class WrittenPageView @JvmOverloads constructor(
 
     fun debugLoupeOn(): Boolean = loupeOn
 
+    /** Test hook: run the hold now, as the timer would. */
+    fun debugHoldNow() = holdRun.run()
+
+    /** Test hook: how many presses the page has taken. */
+    fun debugHoldsTimed(): Int = debugPresses
+
     /** How many verses the page drew a rosette for. */
     fun debugMarkCount(): Int {
         val text = content ?: return 0

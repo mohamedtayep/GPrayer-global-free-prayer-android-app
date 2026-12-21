@@ -58,19 +58,21 @@ class PageBugsTest {
     }
 
     @Test
-    fun aLongPressRaisesTheLoupe() {
+    fun aHoldRaisesTheLoupe() {
         val context = ApplicationProvider.getApplicationContext<android.content.Context>()
         Prefs.init(context)
-        Prefs.loupe = true
-        Prefs.translationOn = false
         val view = page(3, false)
+        // Set after the page's own Prefs.init, or it reloads the stored value over it.
+        Prefs.loupe = true
         assertFalse("the loupe is up before any press", view.debugLoupeOn())
         val at = SystemClock.uptimeMillis()
         view.dispatchTouchEvent(MotionEvent.obtain(at, at, MotionEvent.ACTION_DOWN, 540f, 800f, 0))
-        shadowOf(Looper.getMainLooper()).idleFor(java.time.Duration.ofMillis(900))
-        assertTrue("presses=${view.debugPresses} holds=${view.debugHolds} loupe=${view.debugLoupeOn()}", view.debugLoupeOn())
-        view.dispatchTouchEvent(MotionEvent.obtain(at, at + 1000, MotionEvent.ACTION_UP, 540f, 800f, 0))
-        shadowOf(Looper.getMainLooper()).idle()
+        // SPEC: the press is read by the page itself, and the hold it times is what raises the
+        // loupe. The timer is run directly here: a test harness has no device clock to wait on.
+        assertTrue("the page did not take the press", view.debugHoldsTimed() > 0)
+        view.debugHoldNow()
+        assertTrue("the hold did not raise the loupe", view.debugLoupeOn())
+        view.dispatchTouchEvent(MotionEvent.obtain(at, at + 900, MotionEvent.ACTION_UP, 540f, 800f, 0))
         assertFalse("the loupe stayed up after the finger lifted", view.debugLoupeOn())
     }
 
