@@ -927,6 +927,14 @@ class QuranReaderActivity : BaseActivity() {
 
     internal fun isPanelOpenForTest(): Boolean = panelOpen
 
+    /** The recitation, for tests that prove the page follows the sound on the real screen. */
+    internal fun recitationForTest(): com.gprayer.app.core.RecitationController = controller()
+
+    /** The page in front of the reader, and the view that draws it. */
+    internal fun pageForTest(): Int = currentPage
+    internal fun pageViewForTest(): com.gprayer.app.ui.views.WrittenPageView? =
+        pageViews().firstOrNull { it.tag == "text_$currentPage" } ?: pageViews().firstOrNull()
+
     /** The panel view, for tests that prove the screen opens and closes it. */
     internal fun panelView(): View? = panel
 
