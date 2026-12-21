@@ -398,6 +398,7 @@ class QuranReaderActivity : BaseActivity() {
         )
         view.tag = "text_$page"
         view.setPage(this, page, palette)
+        view.onPageTouchDown = { stopAutoScroll() }
         view.onPageTap = {
             if (selection != null) clearSelection() else setChrome(!chromeVisible)
         }

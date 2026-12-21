@@ -158,6 +158,9 @@ class WrittenPageView @JvmOverloads constructor(
     /** SPEC: a long press on the page shares it as an image. */
     var onPageLongPress: (() -> Unit)? = null
 
+    /** SPEC: the reader's finger is the reader taking over - the automatic scroll stops on it. */
+    var onPageTouchDown: (() -> Unit)? = null
+
     private val body = TextView(context).apply {
         layoutParams = LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT)
         gravity = Gravity.CENTER_HORIZONTAL
@@ -185,7 +188,7 @@ class WrittenPageView @JvmOverloads constructor(
     private var paletteNight = true
     private var ink = 0
     private var gold = 0
-    private var content: SpannableStringBuilder? = null
+    private var content: android.text.Spannable? = null
     private var lastFitWidth = 0
     private var lastFitHeight = 0
 
@@ -273,6 +276,10 @@ class WrittenPageView @JvmOverloads constructor(
         // SPANNABLE keeps the builder live, so the verse tint can be added and lifted later
         // without rebuilding the page (setText alone hands the view a frozen SpannedString).
         body.setText(content, TextView.BufferType.SPANNABLE)
+        // The view keeps the text it will draw, and it is not always the object it was handed.
+        // Every mark - the verse being recited, the verses already heard, the word the reader
+        // picked - has to go on the copy the view draws, or it is set on a text nothing paints.
+        content = (body.text as? android.text.Spannable) ?: content
         holdRun = Runnable {
             debugHolds++
             if (Prefs.loupe) {
@@ -316,6 +323,7 @@ class WrittenPageView @JvmOverloads constructor(
 
             when (event.actionMasked) {
                 android.view.MotionEvent.ACTION_DOWN -> {
+                    onPageTouchDown?.invoke()
                     downX = event.x
                     downY = event.y
                     // SPEC: the hold is timed here, not left to the text view's own long click:
@@ -1279,6 +1287,9 @@ class WrittenPageView @JvmOverloads constructor(
 
     /** The page's own text, for tests that check what was painted on it. */
     internal fun pageText(): CharSequence? = content
+
+    /** The text the view is really drawing, for tests about marks on the page. */
+    internal fun drawnText(): CharSequence = body.text
 
     /** The verse under a point in this view's coordinates, for the touch test. */
     internal fun verseUnder(x: Float, y: Float): Pair<Int, Int>? =

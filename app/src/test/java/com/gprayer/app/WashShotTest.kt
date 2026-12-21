@@ -22,7 +22,7 @@ class WashShotTest {
     fun theVerseBeingRecitedIsWashedWhole() {
         val context = ApplicationProvider.getApplicationContext<Context>()
         Prefs.init(context)
-        Prefs.nightMode = true
+        Prefs.nightTheme = false
         val view = WrittenPageView(context)
         view.setPage(context, 2, Palette.of(context))
         view.measure(
@@ -35,8 +35,20 @@ class WashShotTest {
         view.markListened(2, 1, heard)
         view.markListened(2, 2, heard)
         view.highlightVerse(2, 3, tint)
+        val spannable = view.pageText() as android.text.Spannable
+        val marks = spannable.getSpans(0, spannable.length, android.text.style.BackgroundColorSpan::class.java)
+        println("background spans: " + marks.size + " at " + marks.map { spannable.getSpanStart(it) to spannable.getSpanEnd(it) })
+        println("text length: " + spannable.length)
+        val drawn = view.drawnText()
+        println("body text is the content: " + (drawn === spannable))
+        println("marks on the drawn text: " + (drawn as? android.text.Spanned)?.let {
+            it.getSpans(0, it.length, android.text.style.BackgroundColorSpan::class.java).size
+        })
+        view.invalidate()
         val bitmap = android.graphics.Bitmap.createBitmap(1080, 1900, android.graphics.Bitmap.Config.ARGB_8888)
-        view.draw(android.graphics.Canvas(bitmap))
+        val canvas = android.graphics.Canvas(bitmap)
+        canvas.drawColor(Palette.of(context).bg)
+        view.draw(canvas)
         java.io.FileOutputStream("/tmp/wash-page2.png").use {
             bitmap.compress(android.graphics.Bitmap.CompressFormat.PNG, 100, it)
         }

@@ -57,6 +57,12 @@ class AutoScrollTest {
         return out
     }
 
+    private fun findText(view: View, text: String): TextView? {
+        if (view is TextView && view.text?.toString() == text) return view
+        if (view is ViewGroup) for (i in 0 until view.childCount) findText(view.getChildAt(i), text)?.let { return it }
+        return null
+    }
+
     private fun lamps(view: View): List<LampSwitchView> {
         val out = ArrayList<LampSwitchView>()
         if (view is LampSwitchView) out.add(view)
@@ -77,7 +83,10 @@ class AutoScrollTest {
         activity.openSheet(ReaderSheet.TAB_SETTINGS)
         shadowOf(Looper.getMainLooper()).idle()
         assertTrue("the auto-scroll row is in the settings", texts(root).contains("التمرير التلقائي"))
-        val lamp = lamps(root).lastOrNull() ?: throw AssertionError("the settings carry no switch")
+        // the switch that belongs to the auto-scroll row, not the one that switches the mode
+        val label = findText(root, "التمرير التلقائي") ?: throw AssertionError("no auto-scroll label")
+        val row = label.parent as? ViewGroup ?: throw AssertionError("the label has no row")
+        val lamp = lamps(row).firstOrNull() ?: throw AssertionError("the auto-scroll row has no switch")
         lamp.isChecked = true
         lamp.onToggle?.invoke(true)
         shadowOf(Looper.getMainLooper()).idle()
