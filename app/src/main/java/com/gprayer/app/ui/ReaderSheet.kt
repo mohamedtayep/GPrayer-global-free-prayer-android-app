@@ -103,6 +103,37 @@ internal class ReaderSheet(
         // on or off, and how fast it moves (1-10). The page still turns by hand when it is off.
         column.addView(scrollRow())
 
+        // SPEC: the tajweed colouring is a reading setting, and it is the reader's to switch.
+        column.addView(switchRow(
+            activity.getString(R.string.sheet_tab_tajweed),
+            Prefs.tajweed
+        ) { on ->
+            Prefs.tajweed = on
+            activity.reloadPage()
+            activity.rebuildSheet()
+        })
+
+        // SPEC: the translation is one switch and one language, side by side with the rest.
+        column.addView(switchRow(
+            activity.getString(R.string.sheet_setting_translation),
+            Prefs.translationPrimary
+        ) { on ->
+            Prefs.translationPrimary = on
+            activity.reloadPage()
+            activity.rebuildSheet()
+        })
+        if (Prefs.translationPrimary) {
+            column.addView(row(
+                activity.getString(R.string.sheet_setting_language),
+                com.gprayer.app.core.TranslationRepository.index(activity)
+                    .firstOrNull { it.code == Prefs.translationLanguage }
+                    ?.let { if (Prefs.language == "ar") it.nameAr else it.nameEn }
+                    ?: Prefs.translationLanguage
+            ) {
+                activity.showTranslationPicker()
+            })
+        }
+
         // SPEC: every on/off row in this sheet is a switch, never the words on/off.
         column.addView(switchRow(
             activity.getString(R.string.sheet_setting_two_page),

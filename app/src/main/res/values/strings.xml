@@ -1003,4 +1003,5 @@
     <string name="log_position_empty">مفيش قراءة محفوظة بعد — افتح المصحف واقرأ صفحة.</string>
     <string name="log_khatma_row">خطة الختمة</string>
     <string name="log_khatma_meta">%1$s يوم · %2$s صفحة</string>
+    <string name="sheet_setting_language">اللغة</string>
 </resources>

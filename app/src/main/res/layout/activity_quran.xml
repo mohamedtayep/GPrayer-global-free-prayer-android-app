@@ -43,7 +43,7 @@
             android:background="@drawable/chip_bg"
             android:padding="9dp"
             android:scaleType="fitCenter"
-            android:src="@drawable/ic_reader_marks"
+            android:src="@drawable/ic_nav_quran"
             android:contentDescription="@string/log_title" />
     </LinearLayout>
 
