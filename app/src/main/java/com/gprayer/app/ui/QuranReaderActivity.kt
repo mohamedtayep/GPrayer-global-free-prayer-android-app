@@ -1444,9 +1444,11 @@ class QuranReaderActivity : BaseActivity() {
             pageList.visibility = View.GONE
             pager.visibility = View.GONE
             view.visibility = View.VISIBLE
+            (findViewById<ViewGroup>(R.id.readerRoot)?.findViewWithTag<View>("large_controls"))?.visibility = View.VISIBLE
             return
         }
         largeReading?.visibility = View.GONE
+        (findViewById<ViewGroup>(R.id.readerRoot)?.findViewWithTag<View>("large_controls"))?.visibility = View.GONE
         val continuous = Prefs.quranContinuous
         pageList.visibility = if (continuous) View.VISIBLE else View.GONE
         pager.visibility = if (continuous) View.GONE else View.VISIBLE
@@ -1492,16 +1494,56 @@ class QuranReaderActivity : BaseActivity() {
             val text = QuranDisplay.stripBasmala(this, surahNumber, ayahNumber, raw)
             column.addView(TextView(this).apply {
                 this.text = text
-                textSize = 26f
+                // SPEC: the large mode is for a reader with weak eyesight. The size is the
+                // reader's to set, in sp, so the system's own font size scales it too, and the
+                // verses are spaced so the eye can find where one ends and the next begins.
+                setTextSize(android.util.TypedValue.COMPLEX_UNIT_SP, Prefs.quranLargeSize.toFloat())
                 setTextColor(palette.text)
                 typeface = Fonts.mushaf(this@QuranReaderActivity)
-                setLineSpacing(dp(10f).toFloat(), 1.5f)
-                setPadding(0, dp(10f), 0, dp(10f))
+                setLineSpacing(dp(12f).toFloat(), 1.6f)
+                setPadding(0, dp(16f), 0, dp(16f))
                 textDirection = View.TEXT_DIRECTION_RTL
                 setOnClickListener { openVerse(surahNumber, ayahNumber) }
             })
         }
         scroll.addView(column)
+
+        // The size control lives in the mode itself: two large targets at the foot of the page.
+        val controls = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = android.view.Gravity.CENTER
+            setBackgroundColor(palette.card)
+            setPadding(dp(8f), dp(6f), dp(8f), dp(6f))
+            layoutParams = android.widget.FrameLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT,
+                ViewGroup.LayoutParams.WRAP_CONTENT,
+                android.view.Gravity.BOTTOM
+            )
+        }
+        fun sizeButton(label: String, delta: Int) = TextView(this).apply {
+            text = label
+            textSize = 22f
+            setTextColor(palette.gold)
+            setPadding(dp(24f), dp(10f), dp(24f), dp(10f))
+            isClickable = true
+            setOnClickListener {
+                Prefs.quranLargeSize = Prefs.quranLargeSize + delta
+                largeReading = null
+                applyReadingMode()
+            }
+        }
+        controls.addView(sizeButton("أ−", -2))
+        controls.addView(TextView(this).apply {
+            text = getString(R.string.size_large)
+            textSize = 13f
+            setTextColor(palette.muted)
+            setPadding(dp(10f), 0, dp(10f), 0)
+        })
+        controls.addView(sizeButton("أ+", 2))
+        val root = findViewById<ViewGroup>(R.id.readerRoot)
+        root.addView(controls)
+        controls.tag = "large_controls"
+
         scroll.post {
             val target = column.getChildAt((currentAyah - 1).coerceIn(0, (column.childCount - 1).coerceAtLeast(0)))
             if (target != null) scroll.scrollTo(0, (target.top - dp(20f)).coerceAtLeast(0))
