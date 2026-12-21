@@ -6,6 +6,7 @@ import android.view.Gravity
 import android.view.View
 import android.view.ViewGroup
 import android.widget.BaseAdapter
+import android.widget.FrameLayout
 import android.widget.ImageButton
 import android.widget.LinearLayout
 import android.widget.ListView
@@ -150,6 +151,18 @@ class QuranActivity : BaseActivity() {
 
     private fun dp(value: Float): Int = (value * resources.displayMetrics.density).toInt()
 
+    /** SPEC: every row is a card of its own, with air between the cards. */
+    private fun cardOf(row: View): View {
+        val card = FrameLayout(this)
+        card.setPadding(dp(14f), dp(4f), dp(14f), dp(4f))
+        row.background = androidx.core.content.ContextCompat.getDrawable(this, R.drawable.card_bg)
+        card.addView(
+            row,
+            FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)
+        )
+        return card
+    }
+
     private inner class SurahAdapter : BaseAdapter() {
         override fun getCount(): Int = QuranMeta.SURAH_COUNT
         override fun getItem(position: Int): Any = position
@@ -186,7 +199,7 @@ class QuranActivity : BaseActivity() {
                 Fonts.body(this, this@QuranActivity)
             }
             row.addView(meta)
-            return row
+            return cardOf(row)
         }
     }
 
@@ -217,7 +230,7 @@ class QuranActivity : BaseActivity() {
                 Fonts.body(this, this@QuranActivity)
             }
             row.addView(meta)
-            return row
+            return cardOf(row)
         }
     }
 
@@ -247,7 +260,7 @@ class QuranActivity : BaseActivity() {
                 Fonts.body(this, this@QuranActivity)
             }
             row.addView(meta)
-            return row
+            return cardOf(row)
         }
     }
 

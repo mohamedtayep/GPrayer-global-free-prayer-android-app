@@ -6,6 +6,7 @@ import android.view.Gravity
 import android.view.View
 import android.view.ViewGroup
 import android.widget.BaseAdapter
+import android.widget.FrameLayout
 import android.widget.ImageButton
 import android.widget.LinearLayout
 import android.widget.ListView
@@ -174,8 +175,20 @@ class ReadingLogActivity : BaseActivity() {
             row.setOnClickListener {
                 startActivity(Intent(this@ReadingLogActivity, KhatmaActivity::class.java))
             }
-            return row
+            return cardOf(row)
         }
+    }
+
+    /** SPEC: every row is a card of its own, with air between the cards. */
+    private fun cardOf(row: View): View {
+        val card = FrameLayout(this)
+        card.setPadding(dp(14f), dp(4f), dp(14f), dp(4f))
+        row.background = androidx.core.content.ContextCompat.getDrawable(this, R.drawable.card_bg)
+        card.addView(
+            row,
+            FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)
+        )
+        return card
     }
 
     private fun dp(value: Float): Int = (value * resources.displayMetrics.density).toInt()
@@ -241,7 +254,7 @@ class ReadingLogActivity : BaseActivity() {
                     }
                 })
             }
-            return row
+            return cardOf(row)
         }
     }
 }
