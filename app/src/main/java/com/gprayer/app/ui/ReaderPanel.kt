@@ -10,6 +10,7 @@ import android.widget.LinearLayout
 import android.widget.TextView
 import com.gprayer.app.R
 import com.gprayer.app.core.Fonts
+import com.gprayer.app.core.Symbols
 import com.gprayer.app.core.Palette
 
 /**
@@ -101,9 +102,10 @@ internal class ReaderPanel(
 
     private fun cells(half: Int): List<View> {
         // Material Symbols codepoints: the approved icon set, drawn from the bundled face.
+        // "settings" (E8B8) is not in the subset, so the reading settings cell uses "tune" (E429).
         val icons = intArrayOf(
-            0xEA19, 0xE8E2, 0xEB94, 0xE88E, 0xE40A,
-            0xF01F, 0xE8E7, 0xE8B8, 0xE80C, 0xEBCC
+            Symbols.MENU_BOOK, Symbols.TRANSLATE, Symbols.ABC, Symbols.INFO, Symbols.PALETTE,
+            Symbols.HEADPHONES, Symbols.BOOKMARK, Symbols.TUNE, Symbols.SCHOOL, Symbols.CALENDAR_MONTH
         )
         val titles = intArrayOf(
             R.string.panel_tafsir, R.string.panel_translation,
