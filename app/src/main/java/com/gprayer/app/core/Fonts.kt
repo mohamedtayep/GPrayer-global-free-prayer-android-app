@@ -65,6 +65,23 @@ object Fonts {
      * printed mushaf itself, bundled unmodified under its own licence. The reader's Amiri choice
      * still wins when the reader picked it.
      */
+    /**
+     * SPEC: the end-of-ayah ornament is the printed one, and it is drawn by the face that carries
+     * it: Amiri Quran sets U+06DD with the number inside it, the way the Madinah page prints it.
+     */
+    private var quranMark: Typeface? = null
+
+    fun ayahMark(context: Context): Typeface {
+        quranMark?.let { return it }
+        val tf = try {
+            Typeface.createFromAsset(context.assets, "fonts/AmiriQuran.ttf")
+        } catch (e: Exception) {
+            mushaf(context)
+        }
+        quranMark = tf
+        return tf
+    }
+
     fun mushaf(context: Context): Typeface {
         if (Prefs.quranFontFamily == "amiri") return displayLight(context)
         uthmanic?.let { return it }

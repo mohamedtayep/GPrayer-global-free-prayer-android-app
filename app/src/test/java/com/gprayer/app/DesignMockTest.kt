@@ -262,15 +262,15 @@ class DesignMockTest {
         val col = column()
         col.addView(heading("القراءة"))
         col.addView(card(listOf(
-            row(R.drawable.ic_m_settings, "الوضع", null, "ليلي"),
-            row(R.drawable.ic_m_menu_book, "الخط", null, "شهرزاد"),
-            row(R.drawable.ic_m_translate, "حجم النص", "يُحفظ كما تختاره", "متوسط"),
-            row(R.drawable.ic_m_bookmark, "اتجاه القراءة", null, "أفقي")
+            row(R.drawable.ic_m_dark_mode, "الوضع", null, "ليلي"),
+            row(R.drawable.ic_m_font_download, "الخط", null, "شهرزاد"),
+            row(R.drawable.ic_m_format_size, "حجم النص", "يُحفظ كما تختاره", "متوسط"),
+            row(R.drawable.ic_m_screen_rotation, "اتجاه القراءة", null, "أفقي")
         )))
         col.addView(heading("التمرير"))
         col.addView(card(listOf(
-            row(R.drawable.ic_m_record_voice_over, "التمرير المستمر", "ينزل بالمصحف بدل تقليب الصفحات", "مفتوح"),
-            row(R.drawable.ic_m_palette, "التمرير التلقائي", "مع التلاوة، الآية تفضل في نص الشاشة", "مفتوح")
+            row(R.drawable.ic_m_swap_vert, "التمرير المستمر", "ينزل بالمصحف بدل تقليب الصفحات", "مفتوح"),
+            row(R.drawable.ic_m_play_circle, "التمرير التلقائي", "مع التلاوة، الآية تفضل في نص الشاشة", "مفتوح")
         )))
         shoot(ScrollView(context).apply { addView(col) }, "3-settings")
     }
@@ -282,13 +282,13 @@ class DesignMockTest {
         col.addView(heading("القارئ"))
         col.addView(card(listOf(
             row(R.drawable.ic_m_record_voice_over, "مشاري راشد العفاسي", "مرتل · ١١٤ سورة", "تغيير"),
-            row(R.drawable.ic_m_translate, "السرعة", "١×", "١.٠×"),
-            row(R.drawable.ic_m_bookmark, "التكرار", "الآية الحالية", "٣ مرات")
+            row(R.drawable.ic_m_speed, "السرعة", null, "١.٠×"),
+            row(R.drawable.ic_m_repeat, "التكرار", "الآية الحالية", "٣ مرات")
         )))
         col.addView(heading("التنزيل"))
         col.addView(card(listOf(
-            row(R.drawable.ic_m_menu_book, "سورة البقرة", "٢٨٦ آية · ٣٤ ميجا", "منزّلة"),
-            row(R.drawable.ic_m_menu_book, "سورة آل عمران", "٢٠٠ آية · ٢٦ ميجا", "تنزيل")
+            row(R.drawable.ic_m_download, "سورة البقرة", "٢٨٦ آية · ٣٤ ميجا", "منزّلة"),
+            row(R.drawable.ic_m_download, "سورة آل عمران", "٢٠٠ آية · ٢٦ ميجا", "تنزيل")
         )))
         shoot(ScrollView(context).apply { addView(col) }, "4-listening")
     }
@@ -300,7 +300,7 @@ class DesignMockTest {
         col.addView(heading("التلوين"))
         col.addView(card(listOf(
             row(R.drawable.ic_m_palette, "تلوين التجويد", "يُطبَّق على الصفحة فورًا", "مفتوح"),
-            row(R.drawable.ic_m_translate, "شدة الألوان", "هادية", "متوسط")
+            row(R.drawable.ic_m_format_size, "شدة الألوان", "هادية", "متوسط")
         )))
         col.addView(heading("القواعد"))
         val rules = listOf("مدّ لازم" to 0xFFD96A6A.toInt(), "غنة" to 0xFF6AC5D9.toInt(),

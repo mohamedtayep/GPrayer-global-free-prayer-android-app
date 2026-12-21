@@ -694,9 +694,10 @@ class WrittenPageView @JvmOverloads constructor(
                 // from ever starting with it.
                 out.append("\u2060")
                 val markStart = out.length
+                out.append("\u06DD")
                 out.append(Digits.of(n))
                 out.setSpan(
-                    AyahMark(Digits.of(n), ink, gold),
+                    PrintMark(Digits.of(n), Fonts.ayahMark(context), gold),
                     markStart, out.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE
                 )
                 out.setSpan(RelativeSizeSpan(0.88f), markStart, out.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
@@ -769,15 +770,15 @@ class WrittenPageView @JvmOverloads constructor(
                             // SPEC: one rosette per verse, with the number inside it. The page no
                             // longer relies on the font's own end-of-ayah glyph, which drew the
                             // number beside the ornament instead of inside it.
-                            // SPEC: the end-of-ayah mark is drawn here, not left to the font: the
-                            // bundled Hafs face carries U+06DD as a bare ornament and puts the
-                            // number outside it. The ring is the print's shape and the number sits
-                            // inside it, one mark per verse.
+                            // SPEC: the printed end-of-ayah ornament, drawn by Amiri Quran from
+                            // U+06DD and the Arabic-Indic number after it - nothing is drawn by
+                            // hand, so the page matches the printed mushaf.
                             out.append("\u2060")
                             val markStart = out.length
+                            out.append("\u06DD")
                             out.append(endText)
                             out.setSpan(
-                                AyahMark(endText, ink, gold),
+                                PrintMark(endText, Fonts.ayahMark(context), gold),
                                 markStart, out.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE
                             )
                         }
@@ -1030,6 +1031,84 @@ class WrittenPageView @JvmOverloads constructor(
             paint.strokeWidth = oldStroke
             paint.textSize = oldSize
         }
+    }
+
+    /**
+     * The printed end-of-ayah ornament: the shape is the font's own U+06DD glyph from Amiri Quran,
+     * stretched just enough to hold the number, with the Arabic-Indic number set inside it. Nothing
+     * is drawn by hand - no ring, no circle - the ornament comes from the face that prints it.
+     */
+    private class PrintMark(
+        private val number: String,
+        private val face: android.graphics.Typeface,
+        private val color: Int
+    ) : ReplacementSpan() {
+        private val markPaint = TextPaint(Paint.ANTI_ALIAS_FLAG).apply {
+            typeface = face
+            this.color = this@PrintMark.color
+            isSubpixelText = true
+        }
+        private val numberPaint = TextPaint(Paint.ANTI_ALIAS_FLAG).apply {
+            typeface = face
+            this.color = this@PrintMark.color
+            isSubpixelText = true
+        }
+
+        private fun size(paint: Paint) {
+            markPaint.textSize = paint.textSize
+            numberPaint.textSize = paint.textSize * 0.60f
+            // the ornament is Amiri Quran's; the number keeps the page's own face, whose digits
+            // are the printed ones and are always present
+            paint.typeface?.let { numberPaint.typeface = it }
+        }
+
+        private fun width(paint: Paint): Float {
+            size(paint)
+            val ow = markPaint.measureText(ORN)
+            val nw = numberPaint.measureText(number)
+            return maxOf(ow, nw * 1.35f)
+        }
+
+        override fun getSize(
+            paint: Paint, text: CharSequence, start: Int, end: Int, fm: Paint.FontMetricsInt?
+        ): Int {
+            size(paint)
+            if (fm != null) {
+                val m = markPaint.fontMetricsInt
+                fm.ascent = m.ascent
+                fm.descent = m.descent
+                fm.top = m.top
+                fm.bottom = m.bottom
+                fm.leading = 0
+            }
+            return width(paint).toInt()
+        }
+
+        override fun draw(
+            canvas: Canvas, text: CharSequence, start: Int, end: Int,
+            x: Float, top: Int, y: Int, bottom: Int, paint: Paint
+        ) {
+            size(paint)
+            val ow = markPaint.measureText(ORN)
+            val w = width(paint)
+            val base = y.toFloat()
+            canvas.save()
+            if (w > ow + 0.5f) canvas.scale(w / ow, 1f, x + w / 2f, base)
+            canvas.drawText(ORN, x, base, markPaint)
+            canvas.restore()
+            // the ornament's body sits just above the baseline, so the number rides the baseline;
+            // digits are placed one by one so the Arabic-Indic order survives the page's RTL run
+            val nw = number.sumOf { numberPaint.measureText(it.toString()).toDouble() }.toFloat()
+            val nBase = base - paint.textSize * 0.02f
+            var dx = x + (w - nw) / 2f
+            for (c in number) {
+                val cw = numberPaint.measureText(c.toString())
+                canvas.drawText(c.toString(), dx, nBase, numberPaint)
+                dx += cw
+            }
+        }
+
+        private companion object { const val ORN = "\u06DD" }
     }
 
     /** Marks the row a translation occupies, so the fit can give that row its own height. */

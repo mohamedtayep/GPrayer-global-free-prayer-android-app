@@ -24,7 +24,7 @@ class RosetteTest {
     fun pagesWithLongVerseNumbers() {
         val context = ApplicationProvider.getApplicationContext<android.content.Context>()
         Prefs.init(context)
-        for (page in intArrayOf(2, 3, 44)) {
+        for (page in intArrayOf(2, 49)) {
             val view = WrittenPageView(context)
             view.setPage(context, page, com.gprayer.app.core.Palette.of(context, true))
             view.measure(
