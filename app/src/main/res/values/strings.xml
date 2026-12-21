@@ -987,4 +987,10 @@
     <string name="tasbih_chapter_done">تمت أذكار المجموعة.</string>
     <string name="tasbih_position">الذكر %1$s من %2$s · التكرار %3$s</string>
     <string name="space_pack_mushaf">حدود صفحات المصحف</string>
+    <string name="reader_bar_marks">علامة</string>
+    <string name="reader_bar_index">فهرس</string>
+    <string name="reader_bar_listen">صوت</string>
+    <string name="reader_bar_share">مشاركة</string>
+    <string name="reader_title">%1$s · ج%2$s · ص%3$s</string>
+    <string name="nav_back">رجوع</string>
 </resources>

@@ -50,7 +50,8 @@ class QuranReaderActivity : BaseActivity() {
     private lateinit var palette: Palette
     private lateinit var pager: ViewPager2
     private lateinit var pageList: RecyclerView
-    private lateinit var status: TextView
+    private lateinit var topBar: View
+    private lateinit var topTitle: TextView
 
     private var pageMode = false
     private var twoPage = false
@@ -103,8 +104,9 @@ class QuranReaderActivity : BaseActivity() {
         verseAyah = startAyah
         currentAyah = startAyah
 
-        status = findViewById(R.id.readerStatus)
-        Fonts.body(status, this, true)
+        topBar = findViewById(R.id.readerTopBar)
+        topTitle = findViewById(R.id.topTitle)
+        Fonts.body(topTitle, this, true)
 
         pager = findViewById(R.id.pagePager)
         pageList = findViewById(R.id.pageList)
@@ -184,8 +186,7 @@ class QuranReaderActivity : BaseActivity() {
     }
 
     private fun wireChrome() {
-        // SPEC: reader v19 — no buttons in the header: one thin line, and the page below it.
-        findViewById<View>(R.id.readerStatus)?.visibility = View.VISIBLE
+        // SPEC: the chrome is one top bar and one bottom bar, both wired in paintToolbar.
     }
 
     /**
@@ -195,11 +196,7 @@ class QuranReaderActivity : BaseActivity() {
     internal fun setChrome(show: Boolean) {
         val changed = chromeVisible != show
         chromeVisible = show
-        val strips = listOf(
-            toolbar, recitationBar,
-            findViewById<View>(R.id.readerTopBar),
-            findViewById<View>(R.id.toolHome)
-        )
+        val strips = listOf(toolbar, recitationBar, topBar)
         handler.removeCallbacks(hideChrome)
         if (show) {
             for (view in strips) {
@@ -215,7 +212,6 @@ class QuranReaderActivity : BaseActivity() {
                     view.animate().alpha(1f).translationY(0f).setDuration(200L).start()
                 }
             }
-            findViewById<View>(R.id.readerStatus).visibility = View.VISIBLE
             findViewById<View>(R.id.chromeHandle)?.visibility = View.GONE
             // SPEC: v20 — three seconds of stillness, then the page is alone again.
             handler.postDelayed(hideChrome, 3000L)
@@ -228,7 +224,6 @@ class QuranReaderActivity : BaseActivity() {
                     view.visibility = View.GONE
                 }
             }
-            findViewById<View>(R.id.readerStatus).visibility = View.INVISIBLE
             findViewById<View>(R.id.chromeHandle)?.visibility = View.VISIBLE
         }
     }
@@ -282,17 +277,18 @@ class QuranReaderActivity : BaseActivity() {
     /** First verse on a printed page. */
     private fun firstVerseOf(page: Int): Pair<Int, Int>? = QuranPages.rangeOf(this, page)?.first
 
+    /**
+     * SPEC: the one top bar says where the reader is - the surah, the juz and the page - and
+     * nothing repeats it: the page's number is not drawn anywhere else on the screen.
+     */
     private fun updateStatus() {
         val name = if (pageMode) {
             QuranMeta.name(QuranPages.surahOfPage(this, currentPage))
         } else {
             QuranMeta.name(surah)
         }
-        status.text = if (pageMode) {
-            getString(R.string.reader_status_page, name, Digits.of(currentPage))
-        } else {
-            getString(R.string.reader_status, name, Digits.of(currentAyah))
-        }
+        val juz = QuranPages.juzOfPage(this, currentPage)
+        topTitle.text = getString(R.string.reader_title, name, Digits.of(juz), Digits.of(currentPage))
     }
 
     private fun recordReading() {
@@ -779,14 +775,6 @@ class QuranReaderActivity : BaseActivity() {
         // have no width and would draw a stub in the middle of the bar.
         gradient.setStroke(density.toInt().coerceAtLeast(1), palette.stroke)
         toolbar.background = gradient
-        // SPEC: the marks have one door — this bookmark — so it opens the list itself instead of
-        // switching to a tab that no longer exists.
-        findViewById<ImageButton>(R.id.toolMarks).apply {
-            setColorFilter(palette.text)
-            setOnClickListener { openSheet(ReaderSheet.TAB_MARKS) }
-        }
-        // The ribbon's four page actions, in the order of the sheet's own tabs after settings.
-        val ids = intArrayOf(R.id.toolTajweed, R.id.toolListen, R.id.toolHifz, R.id.toolKhatma)
         // SPEC: the globe and the gear sit in the top bar, above the page: the translation and
         // the reading settings, both one tap from the text.
         // SPEC: the top bar takes the page's own colour, never a dark scrim on a light page,
@@ -802,29 +790,31 @@ class QuranReaderActivity : BaseActivity() {
         findViewById<View>(R.id.readerTopBar).apply {
             background = paper
         }
-        findViewById<ImageButton>(R.id.topGlobe).apply {
+        // SPEC: the top bar is the reader's own - back to the index, where you are, and the
+        // display sheet. Nothing else sits above the page.
+        topBar.background = paper
+        findViewById<ImageButton>(R.id.topBack).apply {
             setColorFilter(palette.text)
-            setOnClickListener { showTranslationPicker() }
+            setOnClickListener { finish() }
         }
-        findViewById<ImageButton>(R.id.topSettings).apply {
+        findViewById<ImageButton>(R.id.topDisplay).apply {
             setColorFilter(palette.text)
             setOnClickListener { openSheet(ReaderSheet.TAB_SETTINGS) }
         }
-        findViewById<ImageButton>(R.id.toolHome).apply {
-            setColorFilter(palette.text)
-            background = paper
-            setOnClickListener {
-                startActivity(
-                    android.content.Intent(this@QuranReaderActivity, MainActivity::class.java)
-                        .addFlags(android.content.Intent.FLAG_ACTIVITY_CLEAR_TOP or android.content.Intent.FLAG_ACTIVITY_SINGLE_TOP)
-                )
-            }
+        // SPEC: one bottom bar, four labelled doors - a mark, the index, the recitation, and the
+        // page as a picture. Everything else the reader can do is one tap inside them.
+        val bar = listOf<Pair<Int, () -> Unit>>(
+            R.id.barMarks to { openSheet(ReaderSheet.TAB_MARKS) },
+            R.id.barIndex to { finish() },
+            R.id.barListen to { openSheet(ReaderSheet.TAB_LISTEN) },
+            R.id.barShare to { sharePageAsImage(currentPage) }
+        )
+        for ((id, action) in bar) findViewById<View>(id).setOnClickListener { action() }
+        for (icon in intArrayOf(R.id.barMarksIcon, R.id.barIndexIcon, R.id.barListenIcon, R.id.barShareIcon)) {
+            findViewById<ImageButton>(icon).setColorFilter(palette.text)
         }
-        ids.forEachIndexed { index, id ->
-            findViewById<ImageButton>(id).apply {
-                setColorFilter(palette.text)
-                setOnClickListener { openSheet(index + ReaderSheet.TAB_TAJWEED) }
-            }
+        for (label in intArrayOf(R.id.barMarksLabel, R.id.barIndexLabel, R.id.barListenLabel, R.id.barShareLabel)) {
+            findViewById<TextView>(label).setTextColor(palette.muted)
         }
     }
 

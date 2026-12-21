@@ -440,9 +440,9 @@ object Prefs {
         get() = p().getString("quran_font_family", "scheherazade") ?: "scheherazade"
         set(value) = p().edit().putString("quran_font_family", value).apply()
 
-    /** SPEC: reader v19 — the recitation bar shows and hides with the toolbar. */
+    /** SPEC: the recitation bar belongs to the recitation - it is not part of the resting page. */
     var quranShowRecitationBar: Boolean
-        get() = p().getBoolean("quran_show_recitation_bar", true)
+        get() = p().getBoolean("quran_show_recitation_bar", false)
         set(value) = p().edit().putBoolean("quran_show_recitation_bar", value).apply()
 
     /** Auto-scroll speed, 1 (slowest) to 10 (fastest); 4 is the design's default. */

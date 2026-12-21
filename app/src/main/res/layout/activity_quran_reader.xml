@@ -24,18 +24,42 @@
         android:layout_height="match_parent"
         android:visibility="gone" />
 
-    <!-- Where you are: a thin line over the page, never a bar that pushes it down. -->
-    <TextView
-        android:id="@+id/readerStatus"
+    <!-- SPEC: the reader's one top bar - back to the index, where you are, and the display sheet. -->
+    <LinearLayout
+        android:id="@+id/readerTopBar"
         android:layout_width="match_parent"
-        android:layout_height="30dp"
+        android:layout_height="44dp"
         android:layout_gravity="top"
-        android:gravity="center"
-        android:maxLines="1"
-        android:ellipsize="end"
-        android:textSize="12sp"
-        android:textColor="?attr/mwGold"
-        style="@style/MwText.Display" />
+        android:orientation="horizontal"
+        android:gravity="center_vertical"
+        android:background="@drawable/reader_bar_bg"
+        android:paddingStart="4dp"
+        android:paddingEnd="4dp"
+        android:visibility="gone">
+
+        <ImageButton
+            android:id="@+id/topBack"
+            style="@style/ReaderToolButton"
+            android:src="@drawable/ic_arrow_back"
+            android:contentDescription="@string/nav_back" />
+
+        <TextView
+            android:id="@+id/topTitle"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1"
+            android:gravity="center"
+            android:maxLines="1"
+            android:ellipsize="end"
+            android:textSize="12sp"
+            android:textColor="?attr/mwText" />
+
+        <ImageButton
+            android:id="@+id/topDisplay"
+            style="@style/ReaderToolButton"
+            android:src="@drawable/ic_reader_settings"
+            android:contentDescription="@string/sheet_tab_settings" />
+    </LinearLayout>
 
     <!-- SPEC: reader v19 — recitation bar, 60dp, sitting right above the toolbar. -->
     <LinearLayout
@@ -97,7 +121,7 @@
             android:textColor="?attr/mwGold" />
     </LinearLayout>
 
-    <!-- SPEC: reader v19 — the floating toolbar: 56dp, six icons, tap target 44. -->
+    <!-- SPEC: one bottom bar, four icons, a word under each: the page's own actions. -->
     <LinearLayout
         android:id="@+id/readerToolbar"
         android:layout_width="match_parent"
@@ -105,36 +129,66 @@
         android:layout_gravity="bottom"
         android:orientation="horizontal"
         android:gravity="center_vertical"
-        android:background="@drawable/reader_toolbar_bg"
+        android:background="@drawable/reader_bar_bg"
         android:paddingStart="6dp"
         android:paddingEnd="6dp"
         android:visibility="gone">
 
-        <ImageButton
-            android:id="@+id/toolTajweed"
-            style="@style/ReaderToolButton"
-            android:src="@drawable/ic_reader_tajweed"
-            android:contentDescription="@string/sheet_tab_tajweed" />
-        <ImageButton
-            android:id="@+id/toolListen"
-            style="@style/ReaderToolButton"
-            android:src="@drawable/ic_reader_listen"
-            android:contentDescription="@string/sheet_tab_listen" />
-        <ImageButton
-            android:id="@+id/toolHifz"
-            style="@style/ReaderToolButton"
-            android:src="@drawable/ic_reader_hifz"
-            android:contentDescription="@string/sheet_tab_hifz" />
-        <ImageButton
-            android:id="@+id/toolKhatma"
-            style="@style/ReaderToolButton"
-            android:src="@drawable/ic_reader_khatma"
-            android:contentDescription="@string/sheet_tab_khatma" />
-        <ImageButton
-            android:id="@+id/toolMarks"
-            style="@style/ReaderToolButton"
-            android:src="@drawable/ic_reader_marks"
-            android:contentDescription="@string/sheet_tab_marks" />
+        <LinearLayout
+            android:id="@+id/barMarks"
+            style="@style/ReaderBarItem">
+            <ImageButton
+                android:id="@+id/barMarksIcon"
+                style="@style/ReaderBarIcon"
+                android:src="@drawable/ic_reader_marks"
+                android:contentDescription="@string/reader_bar_marks" />
+            <TextView
+                android:id="@+id/barMarksLabel"
+                style="@style/ReaderBarLabel"
+                android:text="@string/reader_bar_marks" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:id="@+id/barIndex"
+            style="@style/ReaderBarItem">
+            <ImageButton
+                android:id="@+id/barIndexIcon"
+                style="@style/ReaderBarIcon"
+                android:src="@drawable/ic_list"
+                android:contentDescription="@string/reader_bar_index" />
+            <TextView
+                android:id="@+id/barIndexLabel"
+                style="@style/ReaderBarLabel"
+                android:text="@string/reader_bar_index" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:id="@+id/barListen"
+            style="@style/ReaderBarItem">
+            <ImageButton
+                android:id="@+id/barListenIcon"
+                style="@style/ReaderBarIcon"
+                android:src="@drawable/ic_reader_listen"
+                android:contentDescription="@string/reader_bar_listen" />
+            <TextView
+                android:id="@+id/barListenLabel"
+                style="@style/ReaderBarLabel"
+                android:text="@string/reader_bar_listen" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:id="@+id/barShare"
+            style="@style/ReaderBarItem">
+            <ImageButton
+                android:id="@+id/barShareIcon"
+                style="@style/ReaderBarIcon"
+                android:src="@drawable/ic_share"
+                android:contentDescription="@string/reader_bar_share" />
+            <TextView
+                android:id="@+id/barShareLabel"
+                style="@style/ReaderBarLabel"
+                android:text="@string/reader_bar_share" />
+        </LinearLayout>
     </LinearLayout>
 
     <!-- SPEC: v20 item 6 — a 2dp reading progress line at the very bottom of the screen. -->
@@ -240,48 +294,9 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content" />
     </com.gprayer.app.ui.views.MaxHeightLayout>
-    <!-- SPEC: the two choices that belong to the page itself sit at the top: the translation
-         (the globe) and the reading settings (the gear). Both are 48dp touch targets. -->
-    <LinearLayout
-        android:id="@+id/readerTopBar"
-        android:layout_width="wrap_content"
-        android:layout_height="48dp"
-        android:layout_gravity="top|start"
-        android:layout_marginStart="6dp"
-        android:layout_marginTop="42dp"
-        android:background="@drawable/reader_toolbar_bg"
-        android:gravity="center_vertical"
-        android:orientation="horizontal"
-        android:paddingStart="4dp"
-        android:paddingEnd="4dp"
-        android:visibility="gone">
 
-        <ImageButton
-            android:id="@+id/topGlobe"
-            style="@style/ReaderToolButton"
-            android:src="@drawable/ic_reader_globe"
-            android:contentDescription="@string/sheet_setting_translation" />
-        <ImageButton
-            android:id="@+id/topSettings"
-            style="@style/ReaderToolButton"
-            android:src="@drawable/ic_reader_settings"
-            android:contentDescription="@string/sheet_tab_settings" />
-    </LinearLayout>
 
-    <!-- SPEC: the way home sits at the top-left of the page (end in an RTL layout), in the same
-         style and weight as the other reader icons. -->
-    <ImageButton
-        android:id="@+id/toolHome"
-        style="@style/ReaderToolButton"
-        android:layout_width="48dp"
-        android:layout_height="48dp"
-        android:layout_gravity="top|end"
-        android:layout_marginEnd="6dp"
-        android:layout_marginTop="42dp"
-        android:background="@drawable/reader_toolbar_bg"
-        android:src="@drawable/ic_home"
-        android:contentDescription="@string/nav_home"
-        android:visibility="gone" />
+
 
     <!-- SPEC: the tools hide after a few still seconds and leave a small tail in their own
          place, at the bottom, so the way back is where the bar was, not an arrow at the top. -->

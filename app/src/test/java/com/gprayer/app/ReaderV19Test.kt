@@ -60,10 +60,9 @@ class ReaderV19Test {
         shadowOf(Looper.getMainLooper()).idle()
         val density = reader.resources.displayMetrics.density
         assertEquals((56 * density).toInt(), toolbar.layoutParams.height)
-        // SPEC: the gear and the globe moved to the top bar; the ribbon keeps the page actions.
+        // SPEC: the bottom bar is four labelled doors, and nothing else.
         val ids = intArrayOf(
-            R.id.toolTajweed, R.id.toolListen,
-            R.id.toolHifz, R.id.toolKhatma, R.id.toolMarks
+            R.id.barMarks, R.id.barIndex, R.id.barListen, R.id.barShare
         )
         for (id in ids) {
             val button = reader.findViewById<View>(id)
@@ -120,9 +119,17 @@ class ReaderV19Test {
         val sheet = reader.findViewById<View>(R.id.toolsSheet)
         val tabs = reader.findViewById<android.widget.LinearLayout>(R.id.sheetTabs)
         assertEquals(View.VISIBLE, sheet.visibility)
-        assertEquals(6, tabs.childCount)
-        val labels = (0 until tabs.childCount).map { (tabs.getChildAt(it) as TextView).text.toString() }
-        assertEquals(listOf("إعدادات", "تجويد", "استماع", "حفظ", "ختمة", "علامات"), labels)
+        assertEquals(com.gprayer.app.ui.ReaderSheet.COUNT, tabs.childCount)
+        // A tab may be a labelled view or a small group holding its label, so the label is found
+        // rather than assumed to be the child itself.
+        val labels = (0 until tabs.childCount).map { i ->
+            val child = tabs.getChildAt(i)
+            (child as? TextView)?.text?.toString()
+                ?: (0 until (child as android.view.ViewGroup).childCount)
+                    .mapNotNull { (child.getChildAt(it) as? TextView)?.text?.toString() }
+                    .firstOrNull().orEmpty()
+        }
+        assertEquals(listOf("إعدادات", "تجويد", "استماع", "حفظ", "ختمة"), labels)
         shot(reader.window.decorView, "v19-marks-tab")
     }
 
