@@ -48,9 +48,14 @@
             style="@style/MwText.Value" android:textSize="13.5sp" android:text="@string/log_tab_log" />
 
         <TextView android:id="@+id/tabMarks" android:layout_width="0dp" android:layout_height="40dp"
-            android:layout_weight="1" android:layout_marginStart="10dp" android:gravity="center"
+            android:layout_weight="1" android:layout_marginStart="8dp" android:gravity="center"
             android:background="@drawable/btn_ghost_bg" style="@style/MwText.Value" android:textSize="13.5sp"
             android:text="@string/log_tab_marks" />
+
+        <TextView android:id="@+id/tabKhatma" android:layout_width="0dp" android:layout_height="40dp"
+            android:layout_weight="1" android:layout_marginStart="8dp" android:gravity="center"
+            android:background="@drawable/btn_ghost_bg" style="@style/MwText.Value" android:textSize="13.5sp"
+            android:text="@string/log_tab_khatma" />
     </LinearLayout>
 
     <ListView

@@ -160,7 +160,7 @@
     <string name="index_mark_plain">علامة</string>
     <string name="index_mark_removed">حُذفت العلامة</string>
     <string name="index_title">الأدوات</string>
-    <string name="log_title">سجل التوقفات</string>
+    <string name="log_title">سجل القراءة</string>
     <string name="log_tab_log">آخر المواضع</string>
     <string name="log_tab_marks">العلامات</string>
     <string name="log_empty">لا يوجد سجل بعد. افتح سورة واقرأ، وسيُسجَّل موضعك تلقائيًا.</string>
@@ -997,4 +997,10 @@
     <string name="quran_start_fatiha">ابدأ من الفاتحة</string>
     <string name="quran_resume_meta">%1$s · آية %2$s · صفحة %3$s</string>
     <string name="quran_progress">%1$s٪ من المصحف</string>
+    <string name="log_tab_position">آخر موضع</string>
+    <string name="log_tab_khatma">الختمة</string>
+    <string name="log_open">افتح</string>
+    <string name="log_position_empty">مفيش قراءة محفوظة بعد — افتح المصحف واقرأ صفحة.</string>
+    <string name="log_khatma_row">خطة الختمة</string>
+    <string name="log_khatma_meta">%1$s يوم · %2$s صفحة</string>
 </resources>
