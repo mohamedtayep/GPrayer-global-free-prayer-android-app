@@ -24,11 +24,12 @@ android {
         applicationId "com.gprayer.app"
         minSdk 26
         targetSdk 35
-        // SPEC: one higher than the build already on the phone, so the update installs over it.
-        versionCode 42
+        // SPEC: one higher than the build already on the phone (42), so the update installs over
+        // it without an uninstall and keeps the reader's data.
+        versionCode 43
         // SPEC: the build stamp is visible in the phone's app info, so the version on a device
         // can always be told apart from an older one with the same number.
-        versionName "1.0.43-bd7e273"
+        versionName "1.0.44-bd7e273"
         // SPEC: every build carries its own fingerprint, so anyone holding an APK can say
         // exactly which commit it came from.
         def gitCommit = 'git rev-parse --short HEAD'.execute([], rootProject.projectDir).text.trim()
