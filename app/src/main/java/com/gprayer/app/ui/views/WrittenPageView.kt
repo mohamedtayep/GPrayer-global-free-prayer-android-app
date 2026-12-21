@@ -203,6 +203,15 @@ class WrittenPageView @JvmOverloads constructor(
         val height = body.height - body.paddingTop - body.paddingBottom
         if (width <= 0 || height <= 0) return
         if (width == lastFitWidth && height == lastFitHeight) return
+        // SPEC: the print fixes how many lines a page carries, so the sheet is divided by that
+        // number: every line takes the same band and the last one reaches the bottom edge.
+        val printed = com.gprayer.app.core.MushafLines.of(context, page)
+        if (printed != null && printed.isNotEmpty()) {
+            lastFitWidth = width
+            lastFitHeight = height
+            fitPrinted(printed, width, height)
+            return
+        }
         lastFitWidth = width
         lastFitHeight = height
         val cacheKey = FitCache.key(page, width, height, Prefs.quranTextScale, Prefs.quranFontFamily)
@@ -228,6 +237,34 @@ class WrittenPageView @JvmOverloads constructor(
         }
         FitCache.put(cacheKey, best)
         applyFit(best)
+    }
+
+    /**
+     * SPEC: the printed page fills the sheet. The band each line gets is the height divided by
+     * the print's own line count; the face is the largest that keeps every printed line whole,
+     * so a line is never wrapped and no space is left at the foot of the page.
+     */
+    private fun fitPrinted(
+        lines: List<com.gprayer.app.core.MushafLines.Line>,
+        width: Int,
+        height: Int
+    ) {
+        val scaled = resources.displayMetrics.scaledDensity
+        val band = height.toFloat() / lines.size
+        var size = band / (scaled * 1.35f) * Prefs.quranTextScale
+        val paint = TextPaint(body.paint)
+        var guard = 0
+        while (guard++ < 90) {
+            paint.textSize = size * scaled
+            var widest = 0f
+            for (line in lines) widest = maxOf(widest, paint.measureText(line.flat))
+            if (widest <= width || size <= 5f) break
+            size *= 0.975f
+        }
+        body.setTextSize(TypedValue.COMPLEX_UNIT_SP, size)
+        val fm = body.paint.fontMetrics
+        val extra = (band - (fm.descent - fm.ascent)).coerceAtLeast(0f)
+        body.setLineSpacing(extra, 1f)
     }
 
     /** Puts a known size on the page: the same steps the search ends with, without the search. */
@@ -265,6 +302,8 @@ class WrittenPageView @JvmOverloads constructor(
 
     /** The page as text: bands, basmalas and verses, exactly the verses the page holds. */
     private fun build(context: Context, page: Int): SpannableStringBuilder {
+        val printed = com.gprayer.app.core.MushafLines.of(context, page)
+        if (printed != null) return buildPrinted(context, printed)
         val out = SpannableStringBuilder()
         val range = QuranPages.rangeOf(context, page) ?: return out
         val firstSurah = range.first.first
@@ -339,6 +378,57 @@ class WrittenPageView @JvmOverloads constructor(
                 paragraph, out.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE
             )
             out.append("\n")
+        }
+        return out
+    }
+
+    /**
+     * SPEC: the page is the print's own page - the same fifteen lines, in the same order, each
+     * line holding the verses the KFGQPC page holds. A line is never re-wrapped by the device.
+     */
+    private fun buildPrinted(
+        context: Context,
+        lines: List<com.gprayer.app.core.MushafLines.Line>
+    ): SpannableStringBuilder {
+        val out = SpannableStringBuilder()
+        for (line in lines) {
+            val paragraph = out.length
+            when (line.kind) {
+                'h' -> {
+                    val start = out.length
+                    out.append(context.getString(R.string.surah_band, line.segments.firstOrNull()?.second.orEmpty()))
+                    out.setSpan(ForegroundColorSpan(gold), start, out.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+                    out.setSpan(RelativeSizeSpan(0.7f), start, out.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+                }
+                'b' -> {
+                    val start = out.length
+                    out.append(line.segments.firstOrNull()?.second.orEmpty())
+                    out.setSpan(ForegroundColorSpan(gold), start, out.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+                    out.setSpan(RelativeSizeSpan(0.86f), start, out.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+                }
+                else -> {
+                    for ((verse, text) in line.segments) {
+                        val parts = verse.split(":")
+                        val s = parts.getOrNull(0)?.toIntOrNull() ?: 0
+                        val n = parts.getOrNull(1)?.toIntOrNull() ?: 0
+                        val verseStart = out.length
+                        out.append(text)
+                        if (s > 0 && n > 0) {
+                            out.setSpan(
+                                VerseSpan(s, n, ink) { vs, va -> onAyahClick?.invoke(vs, va) },
+                                verseStart, out.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE
+                            )
+                            if (Prefs.tajweed) colorTajweed(context, out, s, n, text, verseStart)
+                        }
+                        out.append(" ")
+                    }
+                }
+            }
+            out.setSpan(
+                AlignmentSpan.Standard(Layout.Alignment.ALIGN_CENTER),
+                paragraph, out.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE
+            )
+            if (line !== lines.last()) out.append("\n")
         }
         return out
     }
