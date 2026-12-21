@@ -181,6 +181,9 @@ class WrittenPageView @JvmOverloads constructor(
         number.typeface = Fonts.bold(context)
         number.textSize = 11f
         number.text = Digits.of(page)
+        // SPEC: the page number lives in the top bar with the surah and the juz; drawn again at
+        // the foot of the page it sat under the tool bar and read as a stray vertical stroke.
+        number.visibility = View.GONE
         content = pageText(context, page)
         // The old page's marks die with the old text; the new page starts unmarked.
         heardSpans.clear()
@@ -579,7 +582,15 @@ class WrittenPageView @JvmOverloads constructor(
             when (line.kind) {
                 'h' -> {
                     val start = out.length
-                    out.append(context.getString(R.string.surah_band, line.segments.firstOrNull()?.second.orEmpty()))
+                    // SPEC: the printed header already carries its own «سورة», so the band's
+                    // prefix is only added to a bare name - never doubled.
+                    val name = line.segments.firstOrNull()?.second.orEmpty().trim()
+                    val bandText = if (name.contains("سورة")) {
+                        name.replaceFirst("سورة", "سُورَةُ")
+                    } else {
+                        context.getString(R.string.surah_band, name)
+                    }
+                    out.append(bandText)
                     out.setSpan(ForegroundColorSpan(gold), start, out.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
                     out.setSpan(RelativeSizeSpan(0.7f), start, out.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
                 }
