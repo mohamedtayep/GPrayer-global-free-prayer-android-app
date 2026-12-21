@@ -14,9 +14,9 @@ import java.util.zip.GZIPInputStream
 object MushafLines {
 
     /** One printed line: its kind ('h' surah band, 'b' basmala, 't' text) and its verses. */
-    class Line(val kind: Char, val segments: List<Pair<String, String>>) {
-        /** The whole line as one string, for measuring it. */
-        val flat: String = segments.joinToString(" ") { it.second }
+    class Line(val kind: Char, val segments: List<Triple<String, String, String>>) {
+        /** The whole line as one string, for measuring it, with the verse numbers it carries. */
+        val flat: String = segments.joinToString(" ") { it.second + if (it.third.isNotEmpty()) " " + it.third else "" }
     }
 
     private var pages: List<List<Line>>? = null
@@ -41,14 +41,14 @@ object MushafLines {
                 for (j in 0 until pageArray.length()) {
                     val line = pageArray.getJSONObject(j)
                     val kind = line.optString("k", "t").firstOrNull() ?: 't'
-                    val segs = ArrayList<Pair<String, String>>()
+                    val segs = ArrayList<Triple<String, String, String>>()
                     val x = line.optJSONArray("x")
                     if (x != null) for (k in 0 until x.length()) {
                         val item = x.opt(k)
                         if (item is JSONArray) {
-                            segs.add(item.optString(0) to item.optString(1))
+                            segs.add(Triple(item.optString(0), item.optString(1), item.optString(2)))
                         } else if (item != null) {
-                            segs.add("" to item.toString())
+                            segs.add(Triple("", item.toString(), ""))
                         }
                     }
                     lines.add(Line(kind, segs))

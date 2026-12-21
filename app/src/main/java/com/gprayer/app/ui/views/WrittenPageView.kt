@@ -252,14 +252,23 @@ class WrittenPageView @JvmOverloads constructor(
         val scaled = resources.displayMetrics.scaledDensity
         val band = height.toFloat() / lines.size
         var size = band / (scaled * 1.35f) * Prefs.quranTextScale
-        val paint = TextPaint(body.paint)
-        var guard = 0
-        while (guard++ < 90) {
-            paint.textSize = size * scaled
-            var widest = 0f
-            for (line in lines) widest = maxOf(widest, paint.measureText(line.flat))
-            if (widest <= width || size <= 5f) break
-            size *= 0.975f
+        val text = content
+        if (text != null) {
+            // SPEC: the size is proved by the layout itself - the page is measured as it will be
+            // drawn, and shrunk until the print's own line breaks are the only breaks there are.
+            val paint = TextPaint(body.paint)
+            var guard = 0
+            while (guard++ < 24 && size > 5f) {
+                paint.textSize = size * scaled
+                val probe = StaticLayout.Builder.obtain(text, 0, text.length, paint, width)
+                    .setLineSpacing(0f, 1f)
+                    .setAlignment(Layout.Alignment.ALIGN_CENTER)
+                    .setBreakStrategy(Layout.BREAK_STRATEGY_SIMPLE)
+                    .setHyphenationFrequency(Layout.HYPHENATION_FREQUENCY_NONE)
+                    .build()
+                if (probe.lineCount <= lines.size) break
+                size *= 0.96f
+            }
         }
         body.setTextSize(TypedValue.COMPLEX_UNIT_SP, size)
         val fm = body.paint.fontMetrics
@@ -407,12 +416,18 @@ class WrittenPageView @JvmOverloads constructor(
                     out.setSpan(RelativeSizeSpan(0.86f), start, out.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
                 }
                 else -> {
-                    for ((verse, text) in line.segments) {
+                    for ((verse, text, endText) in line.segments) {
                         val parts = verse.split(":")
                         val s = parts.getOrNull(0)?.toIntOrNull() ?: 0
                         val n = parts.getOrNull(1)?.toIntOrNull() ?: 0
                         val verseStart = out.length
                         out.append(text)
+                        if (endText.isNotEmpty()) {
+                            // SPEC: the verse number sits in the print's own end-of-ayah mark,
+                            // glued to the verse's last word so a line never starts with it.
+                            out.append("\u2060\u200F\u06DD")
+                            out.append(endText)
+                        }
                         if (s > 0 && n > 0) {
                             out.setSpan(
                                 VerseSpan(s, n, ink) { vs, va -> onAyahClick?.invoke(vs, va) },

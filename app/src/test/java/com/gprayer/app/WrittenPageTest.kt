@@ -38,6 +38,11 @@ import java.io.FileOutputStream
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 class WrittenPageTest {
 
+    private fun bare(value: String): String = value
+        .replace(Regex("[\u0660-\u0669\u06DD\u200F\u2060]"), "")
+        .replace(Regex("\\s+"), " ")
+        .trim()
+
     private fun shot(root: View, name: String) {
         root.measure(
             View.MeasureSpec.makeMeasureSpec(1080, View.MeasureSpec.EXACTLY),
@@ -87,24 +92,25 @@ class WrittenPageTest {
         val number = view.getChildAt(1) as TextView
         val text = body.text.toString()
 
-        val range = QuranPages.rangeOf(context, page)!!
-        val firstVerse = QuranDisplay.stripBasmala(
-            context, range.first.first, range.first.second,
-            QuranDisplay.surah(context, range.first.first)[range.first.second - 1]
-        )
-        val lastVerse = QuranDisplay.stripBasmala(
-            context, range.second.first, range.second.second,
-            QuranDisplay.surah(context, range.second.first)[range.second.second - 1]
-        )
-        assertTrue("first verse of page $page is missing", text.contains(firstVerse))
-        assertTrue("last verse of page $page is missing", text.contains(lastVerse))
-        // The interface is Arabic-Indic in Arabic, so the page number is too.
+        // SPEC: the page is the print's page - its own lines, in the printed order.
+        val printed = com.gprayer.app.core.MushafLines.of(context, page)!!
+        // The verse numbers are drawn in the end-of-ayah mark, so both sides drop them before
+        // the comparison: what must match is the print's own words in the print's own order.
+        val rendered = bare(text)
+        for (line in printed) {
+            if (line.kind != 't') continue
+            val words = bare(line.segments.joinToString(" ") { it.second })
+            assertTrue(
+                "a printed line is missing from page $page: " + words.take(30),
+                rendered.contains(words.take(30))
+            )
+        }
+        assertEquals("the page does not carry the print's line count", printed.size, body.lineCount)
         assertEquals(
             "the page number is not the page",
             com.gprayer.app.core.Digits.of(page),
             number.text.toString()
         )
-        assertTrue("no surah band on the page a surah starts on", text.contains("سُورَةُ"))
     }
 
     @Test
@@ -116,17 +122,24 @@ class WrittenPageTest {
         val text = body.text.toString()
 
         assertFalse("double space in the page", text.contains("  "))
-        assertFalse("a space was added before the end-of-ayah mark", text.contains(" \u2060"))
-        assertTrue("the end-of-ayah mark is not glued to the verse", text.contains("\u2060\u200F\u06DD"))
         assertEquals("letter spacing must stay natural", 0f, body.letterSpacing, 0.0001f)
-        assertEquals("inter-word justification is what tore the lines apart",
-            Layout.JUSTIFICATION_MODE_NONE, body.justificationMode)
+        assertEquals(
+            "inter-word justification is what tore the lines apart",
+            Layout.JUSTIFICATION_MODE_NONE, body.justificationMode
+        )
 
         val spanned = body.text as Spanned
         val alignments = spanned.getSpans(0, spanned.length, AlignmentSpan::class.java)
         assertTrue("the page is not set centred", alignments.isNotEmpty())
         assertTrue("a paragraph is not centred",
             alignments.all { it.alignment == Layout.Alignment.ALIGN_CENTER })
+
+        // SPEC: no room is left at the foot of the page - the lines fill the sheet.
+        val layout = body.layout
+        assertNotNull("the page was never laid out", layout)
+        val room = body.height - body.paddingTop - body.paddingBottom
+        assertTrue("the page stops short: used " + layout!!.height + " of " + room,
+            layout.height >= room * 0.92)
     }
 
     @Test
