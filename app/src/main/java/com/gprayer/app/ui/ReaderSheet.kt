@@ -103,6 +103,37 @@ internal class ReaderSheet(
         // on or off, and how fast it moves (1-10). The page still turns by hand when it is off.
         column.addView(scrollRow())
 
+        // SPEC: the direction of reading is one switch with two named states, not a hidden mode.
+        column.addView(row(
+            activity.getString(R.string.sheet_setting_direction),
+            activity.getString(
+                if (Prefs.quranContinuous) R.string.sheet_direction_vertical else R.string.sheet_direction_horizontal
+            )
+        ) {
+            Prefs.quranContinuous = !Prefs.quranContinuous
+            activity.reloadPage()
+            activity.rebuildSheet()
+        })
+
+        // SPEC: the page keeps its own way up unless the reader says otherwise.
+        column.addView(switchRow(
+            activity.getString(R.string.sheet_setting_rotation),
+            Prefs.quranRotationLocked
+        ) { on ->
+            Prefs.quranRotationLocked = on
+            activity.applyRotationLock()
+            activity.rebuildSheet()
+        })
+
+        // SPEC: one switch quiets every animation in the reader.
+        column.addView(switchRow(
+            activity.getString(R.string.sheet_setting_reduce_motion),
+            Prefs.reduceMotion
+        ) { on ->
+            Prefs.reduceMotion = on
+            activity.rebuildSheet()
+        })
+
         // SPEC: the tajweed colouring is a reading setting, and it is the reader's to switch.
         column.addView(switchRow(
             activity.getString(R.string.sheet_tab_tajweed),

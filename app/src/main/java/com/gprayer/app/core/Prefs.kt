@@ -445,6 +445,16 @@ object Prefs {
         get() = p().getBoolean("quran_show_recitation_bar", false)
         set(value) = p().edit().putBoolean("quran_show_recitation_bar", value).apply()
 
+    /** The reader's screen rotation: true keeps the page upright whatever the device does. */
+    var quranRotationLocked: Boolean
+        get() = p().getBoolean("quran_rotation_locked", false)
+        set(value) = p().edit().putBoolean("quran_rotation_locked", value).apply()
+
+    /** One switch that quiets every animation in the reader. */
+    var reduceMotion: Boolean
+        get() = p().getBoolean("reduce_motion", false)
+        set(value) = p().edit().putBoolean("reduce_motion", value).apply()
+
     /** Auto-scroll speed, 1 (slowest) to 10 (fastest); 4 is the design's default. */
     var quranAutoScroll: Int
         get() = p().getInt("quran_auto_scroll", 4).coerceIn(1, 10)

@@ -1034,6 +1034,15 @@ class QuranReaderActivity : BaseActivity() {
     }
 
     /** Rebuilds the open tab in place, so a setting that changes the page shows at once. */
+    /** SPEC: the reader's own way up - locked to what it is now, or free to follow the device. */
+    internal fun applyRotationLock() {
+        requestedOrientation = if (Prefs.quranRotationLocked) {
+            android.content.pm.ActivityInfo.SCREEN_ORIENTATION_LOCKED
+        } else {
+            android.content.pm.ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED
+        }
+    }
+
     internal fun rebuildSheet() {
         if (sheet.visibility != View.VISIBLE) return
         sheetBody.removeAllViews()
