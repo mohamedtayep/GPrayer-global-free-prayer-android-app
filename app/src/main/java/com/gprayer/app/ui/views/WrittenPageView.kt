@@ -279,7 +279,10 @@ class WrittenPageView @JvmOverloads constructor(
                 startLoupe(downX, downY)
                 return@Runnable
             }
-            if (selectWordAt(downX, downY)) {
+            // SPEC: a hold on a word picks that word and nothing more - the verse is not taken
+            // over it, so the reader can pick any word on the page and drag to extend the pick.
+            // A hold that lands where there is no word still selects the verse under it.
+            if (!selectWordAt(downX, downY)) {
                 val verse = verseAt(body.getOffsetForPosition(downX, downY))
                 if (verse != null) {
                     anchor = verse.surah to verse.ayah

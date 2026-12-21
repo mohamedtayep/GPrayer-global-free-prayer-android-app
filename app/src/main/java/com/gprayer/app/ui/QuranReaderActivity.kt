@@ -407,7 +407,7 @@ class QuranReaderActivity : BaseActivity() {
         view.onPageDoubleTap = { markCurrentPage() }
         view.onPageLongPress = { sharePageAsImage(page) }
         view.onAyahLongPress = { vs, va -> selectVerse(vs, va) }
-        view.onWordSelected = { _, _, _ -> }
+        view.onWordSelected = { s, a, _ -> showWordBar(s, a) }
         view.onAyahRangeChanged = { vs, from, to -> selectVerse(vs, from, to) }
         view.onAyahClick = { s, a ->
             val state = controller().state
@@ -524,6 +524,15 @@ class QuranReaderActivity : BaseActivity() {
             else page.selectRange(surahNumber, ayahNumber, toAyah)
         }
         showSelectionBar(surahNumber, ayahNumber, toAyah)
+    }
+
+    /**
+     * SPEC: the reader picks a word on the page and the bar acts on it. The word is what copy and
+     * share take; every other door on the bar is the verse the word sits in.
+     */
+    private fun showWordBar(surahNumber: Int, ayahNumber: Int) {
+        selection = Triple(surahNumber, ayahNumber, ayahNumber)
+        showSelectionBar(surahNumber, ayahNumber, ayahNumber)
     }
 
     /** The words the reader picked on the page, if the hold landed on one. */

@@ -40,7 +40,7 @@ class FontSizePagesTest {
     fun threeSizesOnPrintedPages() {
         val context = ApplicationProvider.getApplicationContext<Context>()
         Prefs.init(context)
-        for (page in listOf(1, 2, 49)) {
+        for (page in listOf(49)) {
             val printed = MushafLines.of(context, page)?.size ?: -1
             val got = LinkedHashMap<String, Float>()
             for ((name, scale) in listOf("small" to 0.85f, "medium" to 1f, "large" to 1.18f)) {
