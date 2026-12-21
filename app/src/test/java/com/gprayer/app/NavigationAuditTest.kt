@@ -49,6 +49,4 @@ class NavigationAuditTest {
 
     @Test
     fun theLibraryFrontPageIsWalkable() = sweep(LibraryActivity::class.java, "library")
-
-    @Test
 }

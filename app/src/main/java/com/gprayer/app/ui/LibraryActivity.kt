@@ -204,25 +204,18 @@ class LibraryActivity : BaseActivity() {
                         startActivity(Intent(this, RadioActivity::class.java))
                     }
                 )
+                // SPEC: three cards on the front page and no more - the radio, the hadith (which
+                // carries its own search) and the adhkar (which carry the duas and the ruqya).
                 sectionTitle(R.string.lib_group_hadith)
                 cardRow(
                     Triple(R.drawable.ic_nav_library, R.string.lib_row_hadith) {
                         mode = Mode.BOOKS; build()
-                    },
-                    Triple(R.drawable.ic_nav_index, R.string.lib_row_search) {
-                        startActivity(Intent(this, HadithSearchActivity::class.java))
                     }
                 )
                 sectionTitle(R.string.lib_group_adhkar)
                 cardRow(
                     Triple(R.drawable.ic_tool_adhkar, R.string.lib_row_adhkar) {
                         mode = Mode.ADHKAR; build()
-                    },
-                    Triple(R.drawable.ic_tool_dua, R.string.lib_row_duas) {
-                        startActivity(Intent(this, DuasActivity::class.java))
-                    },
-                    Triple(R.drawable.ic_tool_ruqya, R.string.lib_row_ruqya) {
-                        startActivity(Intent(this, RuqyaActivity::class.java))
                     }
                 )
                 sectionTitle(R.string.lib_group_names)
@@ -320,6 +313,13 @@ class LibraryActivity : BaseActivity() {
             Mode.ADHKAR -> {
                 header(getString(R.string.lib_row_adhkar), getString(R.string.lib_row_adhkar_sub))
                 back()
+                // SPEC: the duas and the ruqya live inside the adhkar, not beside them on the front.
+                row(getString(R.string.lib_row_duas), getString(R.string.lib_hint_duas)) {
+                    startActivity(Intent(this, DuasActivity::class.java))
+                }
+                row(getString(R.string.lib_row_ruqya), getString(R.string.lib_hint_ruqya)) {
+                    startActivity(Intent(this, RuqyaActivity::class.java))
+                }
                 // SPEC: the tasbih is reachable from the adhkar, and the adhkar from the tasbih.
                 row(getString(R.string.tools_tasbih), getString(R.string.lib_tool_tasbih_sub)) {
                     startActivity(Intent(this, TasbihActivity::class.java))

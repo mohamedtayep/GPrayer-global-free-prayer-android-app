@@ -393,8 +393,9 @@ object Prefs {
         get() = p().getBoolean("adhkar_after_prayer", false)
         set(value) = p().edit().putBoolean("adhkar_after_prayer", value).apply()
 
+    /** Half an hour after the adhan, as the reader asked: the adhkar are for after the prayer. */
     var adhkarAfterMinutes: Int
-        get() = p().getInt("adhkar_after_minutes", 15)
+        get() = p().getInt("adhkar_after_minutes", 30)
         set(value) = p().edit().putInt("adhkar_after_minutes", value).apply()
 
     /** The adhkar chapter the tasbih counts, or 0 for the plain count. */

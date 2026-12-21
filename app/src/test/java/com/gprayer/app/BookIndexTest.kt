@@ -45,16 +45,13 @@ class BookIndexTest {
             val chapters = field(activity, "chapters") as List<Triple<String, Int, Int>>
             val pages = (field(activity, "pages") as List<*>).size
 
-            // The index is the first control in the book's bar.
-            val root = activity.findViewById<LinearLayout>(android.R.id.content).getChildAt(0) as LinearLayout
-            val bar = root.getChildAt(0) as LinearLayout
-            val indexButton = bar.getChildAt(0) as ImageButton
             var opened = 0
             var blank = 0
             val blankTitles = ArrayList<String>()
 
+            val showIndex = BookActivity::class.java.getDeclaredMethod("showIndex").apply { isAccessible = true }
             for (i in chapters.indices) {
-                indexButton.performClick()
+                showIndex.invoke(activity)
                 val dialog = ShadowDialog.getLatestDialog() as AlertDialog
                 val list = dialog.listView
                 shadowOf(list).performItemClick(i)

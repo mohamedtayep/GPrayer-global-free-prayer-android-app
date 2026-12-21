@@ -180,7 +180,9 @@ class SettingsActivity : BaseActivity() {
         valueRow(R.string.settings_adhkar_delay, adhkarDelayLabel()) {
             chooseCompact(
                 getString(R.string.settings_adhkar_delay),
-                listOf(15, 20, 25).map { it to adhkarDelayLabelFor(it) },
+                // SPEC: thirty minutes is the default the reader asked for, with a quarter of an
+                // hour either side of it and the longer waits a reader may want.
+                listOf(15, 20, 25, 30, 45, 60).map { it to adhkarDelayLabelFor(it) },
                 Prefs.adhkarAfterMinutes
             ) {
                 Prefs.adhkarAfterMinutes = it
