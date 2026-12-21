@@ -14,6 +14,7 @@ import com.gprayer.app.ui.QuranReaderActivity
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
+import android.widget.TextView
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.Robolectric
@@ -52,6 +53,17 @@ class TafsirSheetTest {
         return activity
     }
 
+    /** The first view whose own text is exactly this, wherever it sits in the tree. */
+    private fun clickableWithText(root: android.view.View, text: String): android.view.View? {
+        if (root is TextView && root.text?.toString() == text) return root
+        if (root is android.view.ViewGroup) {
+            for (i in 0 until root.childCount) {
+                clickableWithText(root.getChildAt(i), text)?.let { return it }
+            }
+        }
+        return null
+    }
+
     private fun findTagged(root: View, tag: String): View? {
         if (root.tag == tag) return root
         if (root is ViewGroup) {
@@ -73,16 +85,16 @@ class TafsirSheetTest {
     }
 
     @Test
-    fun bothTabsShowRealText() {
+    fun theOccasionAppearsAsASectionOnlyWhenTheVerseHasOne() {
         val reader = open(2, 26)
         reader.showAyah(2, 26)
         shadowOf(Looper.getMainLooper()).idle()
-        shot(reader.window.decorView, "tafsir-tab")
-        val asbabTab = findTagged(reader.window.decorView, "tab_asbab")
-        assertNotNull("the occasion tab is missing for a verse that has one", asbabTab)
-        asbabTab!!.performClick()
+        shot(reader.window.decorView, "tafsir-menu")
+        val occasion = clickableWithText(reader.window.decorView, "سبب النزول")
+        assertNotNull("the occasion is not offered for a verse that has one", occasion)
+        occasion!!.performClick()
         shadowOf(Looper.getMainLooper()).idle()
-        shot(reader.window.decorView, "asbab-tab")
+        shot(reader.window.decorView, "asbab-section")
     }
 
     @Test
@@ -90,7 +102,8 @@ class TafsirSheetTest {
         val reader = open(2, 255)
         reader.showAyah(2, 255)
         shadowOf(Looper.getMainLooper()).idle()
-        assertEquals(null, findTagged(reader.window.decorView, "tab_asbab"))
-        assertNotNull(findTagged(reader.window.decorView, "tab_tafsir"))
+        // SPEC: a verse with no occasion shows no occasion row at all - not an empty one.
+        assertEquals(null, clickableWithText(reader.window.decorView, "سبب النزول"))
+        assertNotNull("the commentary row is missing", clickableWithText(reader.window.decorView, "التفسير"))
     }
 }

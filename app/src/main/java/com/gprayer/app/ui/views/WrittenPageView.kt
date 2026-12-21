@@ -131,7 +131,11 @@ class WrittenPageView @JvmOverloads constructor(
             Prefs.tajweed,
             Prefs.quranFontFamily,
             Prefs.quranTextScale,
-            Prefs.quranRiwaya
+            Prefs.quranRiwaya,
+            // SPEC: the translation is drawn into the page text, so the switch and the chosen
+            // language belong in the key - otherwise turning it on shows a cached page.
+            Prefs.translationOn,
+            com.gprayer.app.core.TranslationRepository.current(context)?.code.orEmpty()
         ).joinToString("|")
 
         @Synchronized
@@ -586,6 +590,7 @@ class WrittenPageView @JvmOverloads constructor(
                     out.setSpan(RelativeSizeSpan(0.86f), start, out.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
                 }
                 else -> {
+                    val endedHere = ArrayList<Pair<Int, Int>>()
                     for ((verse, text, endText) in line.segments) {
                         val parts = verse.split(":")
                         val s = parts.getOrNull(0)?.toIntOrNull() ?: 0
@@ -613,8 +618,13 @@ class WrittenPageView @JvmOverloads constructor(
                             )
                             if (Prefs.tajweed) colorTajweed(context, out, s, n, text, verseStart)
                         }
+                        if (s > 0 && n > 0 && endText.isNotEmpty()) endedHere.add(s to n)
                         out.append(" ")
                     }
+                    // SPEC: the translation sits under the line where its verse ends - small,
+                    // muted and never in place of the Arabic. A verse split across two lines is
+                    // translated once, under the line it finishes on.
+                    if (Prefs.translationOn && endedHere.isNotEmpty()) appendTranslation(context, out, endedHere)
                 }
             }
             out.setSpan(
@@ -624,6 +634,32 @@ class WrittenPageView @JvmOverloads constructor(
             if (line !== lines.last()) out.append("\n")
         }
         return out
+    }
+
+    /** Appends the translation of these verses under the line, in the page's own ink palette. */
+    private fun appendTranslation(
+        context: Context,
+        out: SpannableStringBuilder,
+        verses: List<Pair<Int, Int>>
+    ) {
+        val muted = if (paletteNight) 0xFFBCAC90.toInt() else 0xFF6E5E48.toInt()
+        for ((surah, ayah) in verses) {
+            val words = try {
+                com.gprayer.app.core.TranslationRepository.ayah(context, surah, ayah)
+            } catch (e: Exception) {
+                ""
+            }
+            if (words.isBlank()) continue
+            out.append("\n")
+            val start = out.length
+            out.append(words)
+            out.setSpan(RelativeSizeSpan(0.5f), start, out.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+            out.setSpan(ForegroundColorSpan(muted), start, out.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+            out.setSpan(
+                AlignmentSpan.Standard(Layout.Alignment.ALIGN_NORMAL),
+                start, out.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE
+            )
+        }
     }
 
     /**
