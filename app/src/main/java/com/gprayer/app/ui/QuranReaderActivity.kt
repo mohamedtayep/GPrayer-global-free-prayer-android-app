@@ -1053,7 +1053,10 @@ class QuranReaderActivity : BaseActivity() {
     }
 
     private fun buildTabs() {
+        // SPEC: the sheet is one list now; the tab strip is gone, not just empty.
         sheetTabs.removeAllViews()
+        sheetTabs.visibility = View.GONE
+        if (true) return
         val density = resources.displayMetrics.density
         ReaderSheet.TAB_LABELS.forEachIndexed { index, label ->
             // Each tab is a label with a 2dp rule underneath it, so the active one shows the
@@ -1153,8 +1156,22 @@ class QuranReaderActivity : BaseActivity() {
     internal fun rebuildSheet() {
         if (sheet.visibility != View.VISIBLE) return
         sheetBody.removeAllViews()
-        val view = readerSheet?.build(sheetTab) ?: return
+        val sheet = readerSheet ?: return
+        val view = if (sheetTab == ReaderSheet.TAB_MARKS) sheet.build(ReaderSheet.TAB_MARKS)
+        else sheet.buildAll()
         sheetBody.addView(view)
+        if (sheetTab != ReaderSheet.TAB_MARKS) {
+            // SPEC: the sheet is one list - a control that opens it lands on its own section.
+            sheetBody.post {
+                val index = sheet.sectionIndexFor(sheetTab)
+                val root = view as? android.view.ViewGroup
+                val inner = if (root != null && root.childCount > 0) root.getChildAt(0) as? android.view.ViewGroup else null
+                val heading = inner?.getChildAt(index.coerceAtLeast(0))
+                val scroller = (root as? android.widget.ScrollView)
+                    ?: inner?.parent as? android.widget.ScrollView
+                if (heading != null && scroller != null) scroller.smoothScrollTo(0, heading.top)
+            }
+        }
         paintTabs()
     }
 

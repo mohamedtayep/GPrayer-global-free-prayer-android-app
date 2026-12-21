@@ -749,6 +749,9 @@ class SettingsActivity : BaseActivity() {
         container.addView(caption)
     }
 
+    /** The card the next rows belong to: one rounded group per section, separated by space. */
+    private var card: LinearLayout? = null
+
     private fun section(titleRes: Int) {
         val tv = TextView(this)
         tv.text = getString(titleRes)
@@ -760,6 +763,20 @@ class SettingsActivity : BaseActivity() {
         lp.bottomMargin = dp(5f)
         lp.marginStart = dp(4f)
         container.addView(tv, lp)
+        // SPEC: rows are grouped in rounded cards, not separated by hairlines - the section
+        // heading opens the card that holds its rows.
+        val group = LinearLayout(this)
+        group.orientation = LinearLayout.VERTICAL
+        group.background = ContextCompat.getDrawable(this, R.drawable.card_bg)
+        group.clipToOutline = true
+        val cardLp = LinearLayout.LayoutParams(
+            ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT
+        )
+        cardLp.bottomMargin = dp(12f)
+        cardLp.marginStart = dp(2f)
+        cardLp.marginEnd = dp(2f)
+        container.addView(group, cardLp)
+        card = group
     }
 
     private fun baseRow(): LinearLayout {
@@ -770,9 +787,10 @@ class SettingsActivity : BaseActivity() {
         row.minimumHeight = dp(46f)
         row.setPadding(dp(2f), dp(12f), dp(2f), dp(12f))
         row.isClickable = true
-        row.background = ContextCompat.getDrawable(this, R.drawable.row_bottom_border)
+        // SPEC: no hairline between rows - the card is the separator.
+        row.background = ContextCompat.getDrawable(this, R.drawable.row_card_item)
         val lp = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)
-        container.addView(row, lp)
+        (card ?: container).addView(row, lp)
         return row
     }
 

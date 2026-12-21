@@ -54,6 +54,42 @@ internal class ReaderSheet(
         )
     }
 
+    /**
+     * SPEC: one sheet, one list. The reader scrolls it; the sections run down it in reading order,
+     * and there are no tabs to squeeze. A control that opens the sheet lands on its own section.
+     */
+    fun buildAll(): View {
+        val column = column()
+        appendInto(column, settingsBody())
+        appendInto(column, tajweedBody())
+        appendInto(column, listenBody())
+        appendInto(column, hifzBody())
+        appendInto(column, khatmaBody())
+        return scroll(column)
+    }
+
+    /** Where a control's section starts in the one list, as a child index. */
+    fun sectionIndexFor(tab: Int): Int = when (tab) {
+        TAB_TAJWEED -> 1
+        TAB_LISTEN -> 2
+        TAB_HIFZ -> 3
+        TAB_KHATMA -> 4
+        else -> 0
+    }
+
+    /** Moves a section's rows from its own body into the one list. */
+    private fun appendInto(target: LinearLayout, view: View) {
+        val group = when (view) {
+            is android.widget.ScrollView -> view.getChildAt(0) as? ViewGroup
+            else -> view as? ViewGroup
+        } ?: return
+        while (group.childCount > 0) {
+            val child = group.getChildAt(0)
+            group.removeViewAt(0)
+            target.addView(child)
+        }
+    }
+
     fun build(tab: Int): View = when (tab) {
         TAB_SETTINGS -> scroll(settingsBody())
         TAB_TAJWEED -> scroll(tajweedBody())
