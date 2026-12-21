@@ -347,6 +347,8 @@ class WrittenPageView @JvmOverloads constructor(
 
     fun debugRoom(): Int = body.height - body.paddingTop - body.paddingBottom
 
+    fun debugLineCount(): Int = body.layout?.lineCount ?: -1
+
     fun debugDrawnText(): String = body.text?.toString().orEmpty()
 
     override fun onLayout(changed: Boolean, left: Int, top: Int, right: Int, bottom: Int) {
@@ -457,11 +459,17 @@ class WrittenPageView @JvmOverloads constructor(
         var low = 5f
         var high = cap
         var best = low
-        // Twelve steps halve the range to well under a point; the layout itself is the judge, so
-        // a page with long verses simply lands on a smaller size instead of losing a verse.
+        // SPEC: with no translation on the page, the sheet must break its lines exactly where the
+        // print does - not one line more. So the size is the largest that both fits and keeps the
+        // printed line count. With a translation under the verses, wrapping is allowed (a verse
+        // may need it), so there the only rule is that everything fits.
+        val translationRows = text.getSpans(0, text.length, TranslationMark::class.java).size
         repeat(12) {
             val mid = (low + high) / 2f
-            if (layoutAt(mid).height <= height * 0.995f) {
+            val probe = layoutAt(mid)
+            val fits = probe.height <= height * 0.995f &&
+                (translationRows > 0 || probe.lineCount <= lines.size)
+            if (fits) {
                 best = mid
                 low = mid
             } else {

@@ -36,27 +36,24 @@ class PageFitsTest {
 
     private var lastDecor: View? = null
 
+    /** The page on its own, laid out at the size the reader gives it. */
     private fun render(page: Int, translation: Boolean): WrittenPageView {
         val context = ApplicationProvider.getApplicationContext<android.content.Context>()
         Prefs.init(context)
         Prefs.translationOn = translation
-        Prefs.continuePage = page
-        val controller = Robolectric.buildActivity(QuranReaderActivity::class.java).setup()
-        shadowOf(Looper.getMainLooper()).idle()
-        val root: View = controller.get().window.decorView
-        root.measure(
+        val view = WrittenPageView(context)
+        view.setPage(context, page, com.gprayer.app.core.Palette.of(context))
+        view.measure(
             View.MeasureSpec.makeMeasureSpec(1080, View.MeasureSpec.EXACTLY),
             View.MeasureSpec.makeMeasureSpec(1900, View.MeasureSpec.EXACTLY)
         )
-        root.layout(0, 0, 1080, 1900)
+        view.layout(0, 0, 1080, 1900)
         shadowOf(Looper.getMainLooper()).idle()
-        lastDecor = root
-        return requireNotNull(pageView(root)) { "no page view for page $page" }
-    }
-
-    /** Letters only: vowels, marks and spaces differ between the print and the drawn page. */
-    private fun bare(text: String): String = text.filter {
-        it.code !in 0x064B..0x0652 && it.code != 0x0670 && !it.isWhitespace() && it.code != 0x06DD
+        // Drawing is what proves the page as it is seen; it also settles the text layout.
+        val probe = android.graphics.Bitmap.createBitmap(1080, 1900, android.graphics.Bitmap.Config.ARGB_8888)
+        view.draw(android.graphics.Canvas(probe))
+        lastDecor = view
+        return view
     }
 
     @Test
@@ -70,6 +67,18 @@ class PageFitsTest {
                     "page $page (translation=$translation): room $room, last line ends at $bottom",
                     room > 0 && bottom >= 1 && bottom <= room + 1
                 )
+                // SPEC: with no translation the drawn page breaks exactly where the print does.
+                if (!translation) {
+                    val printed = requireNotNull(MushafLines.of(view.context, page))
+                    // A printed line that carries no words draws no line, so the comparison is
+                    // against the lines the print actually fills.
+                    val filled = printed.count { it.kind == 'h' || it.kind == 'b' || it.segments.isNotEmpty() }
+                    val drawnLines = view.debugLineCount()
+                    assertTrue(
+                        "page $page: print fills $filled lines, drew $drawnLines",
+                        drawnLines == filled
+                    )
+                }
                 // A picture of every case, so the page can be looked at as it is drawn.
                 val bitmap = android.graphics.Bitmap.createBitmap(1080, 1900, android.graphics.Bitmap.Config.ARGB_8888)
                 (lastDecor ?: view).draw(android.graphics.Canvas(bitmap))

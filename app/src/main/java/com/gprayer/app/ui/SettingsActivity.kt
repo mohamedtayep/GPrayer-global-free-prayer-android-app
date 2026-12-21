@@ -755,8 +755,8 @@ class SettingsActivity : BaseActivity() {
         tv.setTextColor(palette.gold)
         Fonts.body(tv, this, isBold = true)
         val lp = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)
-        lp.topMargin = dp(20f)
-        lp.bottomMargin = dp(6f)
+        lp.topMargin = dp(13f)
+        lp.bottomMargin = dp(5f)
         lp.marginStart = dp(4f)
         container.addView(tv, lp)
     }
@@ -816,8 +816,14 @@ class SettingsActivity : BaseActivity() {
 
     private fun actionRow(titleRes: Int, onClick: () -> Unit) {
         val row = baseRow()
-        val tv = rowTitle(row, getString(titleRes))
-        tv.setTextColor(palette.gold)
+        rowTitle(row, getString(titleRes))
+        // SPEC: a row that does something is a row, not a heading - the same ink as every other
+        // row, with the small chevron that says it opens something.
+        row.addView(TextView(this).apply {
+            text = "\u2039"
+            textSize = 18f
+            setTextColor(palette.gold)
+        })
         row.setOnClickListener { onClick() }
     }
 
