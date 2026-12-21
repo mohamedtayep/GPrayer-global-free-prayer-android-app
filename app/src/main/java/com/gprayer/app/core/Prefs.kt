@@ -456,6 +456,14 @@ object Prefs {
 
     /** Show the printed page artwork instead of re-flowing the text. */
     /** SPEC: reader v19 — how the page is set: fill by default, or a size of the reader's own. */
+    /**
+     * SPEC: "large" is not a zoomed mushaf page - it is a reading mode of its own: the verses in
+     * order, big type, ordinary scrolling, and a tap on a verse opens its actions.
+     */
+    var quranLargeReading: Boolean
+        get() = p().getBoolean("quran_large_reading", false)
+        set(value) = p().edit().putBoolean("quran_large_reading", value).apply()
+
     var quranTextScale: Float
         get() = p().getFloat("quran_text_scale", 1f).coerceIn(0.8f, 1.3f)
         set(value) = p().edit().putFloat("quran_text_scale", value.coerceIn(0.8f, 1.3f)).apply()

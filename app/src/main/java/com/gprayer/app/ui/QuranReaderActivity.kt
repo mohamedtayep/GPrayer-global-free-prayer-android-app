@@ -1438,10 +1438,75 @@ class QuranReaderActivity : BaseActivity() {
 
     /** SPEC: reader v19 — continuous scroll or page turning, and the place survives the switch. */
     private fun applyReadingMode() {
+        val large = Prefs.quranLargeReading
+        if (large) {
+            val view = largeReadingView()
+            pageList.visibility = View.GONE
+            pager.visibility = View.GONE
+            view.visibility = View.VISIBLE
+            return
+        }
+        largeReading?.visibility = View.GONE
         val continuous = Prefs.quranContinuous
         pageList.visibility = if (continuous) View.VISIBLE else View.GONE
         pager.visibility = if (continuous) View.GONE else View.VISIBLE
         if (continuous) fillContinuous(currentPage)
+    }
+
+    private var largeReading: android.widget.ScrollView? = null
+    private var largeReadingSurah = 0
+
+    /**
+     * SPEC: the large reading mode. The verses of the surah the reader is in, one under the other,
+     * set large, in an ordinary scroll - no page edges, no zoom. A tap on a verse opens its
+     * actions, the same tap the page gives.
+     */
+    private fun largeReadingView(): android.widget.ScrollView {
+        val surahNumber = QuranPages.surahOfPage(this, currentPage)
+        val existing = largeReading
+        if (existing != null && largeReadingSurah == surahNumber) return existing
+
+        val scroll = existing ?: android.widget.ScrollView(this).apply {
+            layoutParams = android.widget.FrameLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT,
+                ViewGroup.LayoutParams.MATCH_PARENT
+            )
+            setPadding(0, dp(44f), 0, 0)
+            isFillViewport = true
+            findViewById<ViewGroup>(R.id.readerRoot).addView(this)
+            largeReading = this
+        }
+        scroll.removeAllViews()
+        largeReadingSurah = surahNumber
+        val column = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(dp(18f), dp(10f), dp(18f), dp(96f))
+        }
+        val verses = try {
+            QuranDisplay.surah(this, surahNumber)
+        } catch (e: Exception) {
+            emptyList()
+        }
+        verses.forEachIndexed { index, raw ->
+            val ayahNumber = index + 1
+            val text = QuranDisplay.stripBasmala(this, surahNumber, ayahNumber, raw)
+            column.addView(TextView(this).apply {
+                this.text = text
+                textSize = 26f
+                setTextColor(palette.text)
+                typeface = Fonts.mushaf(this@QuranReaderActivity)
+                setLineSpacing(dp(10f).toFloat(), 1.5f)
+                setPadding(0, dp(10f), 0, dp(10f))
+                textDirection = View.TEXT_DIRECTION_RTL
+                setOnClickListener { openVerse(surahNumber, ayahNumber) }
+            })
+        }
+        scroll.addView(column)
+        scroll.post {
+            val target = column.getChildAt((currentAyah - 1).coerceIn(0, (column.childCount - 1).coerceAtLeast(0)))
+            if (target != null) scroll.scrollTo(0, (target.top - dp(20f)).coerceAtLeast(0))
+        }
+        return scroll
     }
 
     /** The same written page, stacked down the screen instead of turned sideways. */

@@ -298,15 +298,22 @@ internal class ReaderSheet(
         val sizes = listOf(
             R.string.size_small to 0.85f,
             R.string.size_medium to 1f,
-            R.string.size_large to 1.18f
+            R.string.size_large to 0f
         )
         for ((label, scale) in sizes) {
             val chip = chip(activity.getString(label))
-            val current = kotlin.math.abs(Prefs.quranTextScale - scale) < 0.01f
+            // SPEC: large is the reading mode of its own; the two smaller sizes are the page.
+            val current = if (scale == 0f) Prefs.quranLargeReading
+            else !Prefs.quranLargeReading && kotlin.math.abs(Prefs.quranTextScale - scale) < 0.01f
             chip.setTextColor(if (current) palette.gold else palette.muted)
             chip.isClickable = true
             chip.setOnClickListener {
-                Prefs.quranTextScale = scale
+                if (scale == 0f) {
+                    Prefs.quranLargeReading = true
+                } else {
+                    Prefs.quranLargeReading = false
+                    Prefs.quranTextScale = scale
+                }
                 activity.reloadPage()
                 activity.rebuildSheet()
             }
