@@ -575,15 +575,33 @@ internal class ReaderSheet(
     // ---------------------------------------------------------------- hifz
 
     private fun hifzBody(): View {
+        // SPEC: the daily item comes first, then the numbers that explain it, then what to do.
+        // Five rows at most, each a name and a short value, so the sheet reads at a glance.
         val column = column()
         val items = HifzPrefs.items(activity)
         val due = HifzPrefs.dueToday(activity).size
-        column.addView(section(activity.getString(R.string.sheet_tab_hifz)))
-        column.addView(info(activity.getString(R.string.sheet_hifz_items, Digits.of(items.size))))
-        column.addView(info(activity.getString(R.string.sheet_hifz_due, Digits.of(due))))
-        column.addView(info(
-            activity.getString(R.string.sheet_hifz_solid, Digits.of(HifzPrefs.solidPercent(activity)) + "%")
-        ))
+        column.addView(section(activity.getString(R.string.sheet_hifz_plan)))
+        if (items.isEmpty()) {
+            // An empty plan says so once, instead of three rows of zeros that read as broken.
+            column.addView(note(activity.getString(R.string.sheet_hifz_empty)))
+            column.addView(row(activity.getString(R.string.sheet_hifz_open), "") {
+                activity.startActivity(Intent(activity, MemorizationActivity::class.java))
+            })
+            return column
+        }
+        column.addView(row(
+            activity.getString(R.string.sheet_hifz_due_label),
+            Digits.of(due)
+        ) {})
+        column.addView(row(
+            activity.getString(R.string.sheet_hifz_solid_label),
+            Digits.of(HifzPrefs.solidPercent(activity)) + "%"
+        ) {})
+        column.addView(row(
+            activity.getString(R.string.sheet_hifz_items_label),
+            Digits.of(items.size)
+        ) {})
+        column.addView(section(activity.getString(R.string.sheet_hifz_actions)))
         column.addView(row(activity.getString(R.string.sheet_hifz_open), "") {
             activity.startActivity(Intent(activity, MemorizationActivity::class.java))
         })
@@ -596,22 +614,29 @@ internal class ReaderSheet(
     // ---------------------------------------------------------------- khatma
 
     private fun khatmaBody(): View {
+        // SPEC: today's portion first, then progress, then what is left.
         val column = column()
         val plan = KhatmaScheduler.plan(activity)
-        column.addView(section(activity.getString(R.string.sheet_tab_khatma)))
-        column.addView(info(activity.getString(
-            R.string.sheet_khatma_progress,
-            Digits.of(plan.done),
-            Digits.of(KhatmaScheduler.TOTAL)
-        )))
-        column.addView(info(activity.getString(
-            R.string.sheet_khatma_today,
-            Digits.of(KhatmaScheduler.dailyAyahs(activity))
-        )))
-        column.addView(info(activity.getString(
-            R.string.sheet_khatma_left,
-            Digits.of(KhatmaScheduler.daysLeft(activity))
-        )))
+        // The sheet header already names the section, so the card starts with its first row.
+        column.addView(row(
+            activity.getString(R.string.sheet_khatma_today_label),
+            activity.getString(
+                R.string.sheet_khatma_daily_value,
+                Digits.of(KhatmaScheduler.dailyAyahs(activity))
+            )
+        ) {})
+        column.addView(row(
+            activity.getString(R.string.sheet_khatma_done_label),
+            activity.getString(
+                R.string.sheet_khatma_done_value,
+                Digits.of(plan.done),
+                Digits.of(KhatmaScheduler.TOTAL)
+            )
+        ) {})
+        column.addView(row(
+            activity.getString(R.string.sheet_khatma_left_label),
+            activity.getString(R.string.sheet_khatma_left_value, Digits.of(KhatmaScheduler.daysLeft(activity)))
+        ) {})
         column.addView(row(activity.getString(R.string.sheet_khatma_open), "") {
             activity.startActivity(Intent(activity, KhatmaActivity::class.java))
         })

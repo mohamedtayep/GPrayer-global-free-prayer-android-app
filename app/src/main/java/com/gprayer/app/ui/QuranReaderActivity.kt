@@ -946,6 +946,10 @@ class QuranReaderActivity : BaseActivity() {
 
     internal fun sheetTabForTest(): Int = sheetTab
 
+    internal fun isSheetOpenForTest(): Boolean = sheet.visibility == View.VISIBLE
+
+    internal fun sheetViewForTest(): View? = sheet
+
     internal fun panelCellsForTest(): List<android.view.View> =
         (0 until (panelView()?.let { (it as android.view.ViewGroup).childCount } ?: 0)).mapNotNull { i ->
             val row = (panelView() as? android.view.ViewGroup)?.getChildAt(i) as? android.view.ViewGroup
@@ -1301,21 +1305,9 @@ class QuranReaderActivity : BaseActivity() {
         if (sheet.visibility != View.VISIBLE) return
         sheetBody.removeAllViews()
         val sheet = readerSheet ?: return
-        val view = if (sheetTab == ReaderSheet.TAB_MARKS) sheet.build(ReaderSheet.TAB_MARKS)
-        else sheet.buildAll()
-        sheetBody.addView(view)
-        if (sheetTab != ReaderSheet.TAB_MARKS) {
-            // SPEC: the sheet is one list - a control that opens it lands on its own section.
-            sheetBody.post {
-                val index = sheet.sectionIndexFor(sheetTab)
-                val root = view as? android.view.ViewGroup
-                val inner = if (root != null && root.childCount > 0) root.getChildAt(0) as? android.view.ViewGroup else null
-                val heading = inner?.getChildAt(index.coerceAtLeast(0))
-                val scroller = (root as? android.widget.ScrollView)
-                    ?: inner?.parent as? android.widget.ScrollView
-                if (heading != null && scroller != null) scroller.smoothScrollTo(0, heading.top)
-            }
-        }
+        // SPEC: a cell opens its own section and nothing else - the sheet never shows a section
+        // the reader did not ask for, so the section builds alone instead of the whole list.
+        sheetBody.addView(sheet.build(sheetTab))
         paintTabs()
     }
 
