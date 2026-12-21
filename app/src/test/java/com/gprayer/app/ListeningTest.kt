@@ -219,30 +219,22 @@ class ListeningTest {
         assertTrue(view.holdsVerse(18, 1))
         assertFalse(view.holdsVerse(2, 255))
 
-        val tint = 0x33C9A227
+        // The page paints its own washes now, so the marks are counted on the page, not on the text.
+        val tint = (0xC9A227 and 0x00FFFFFF) or (0x33 shl 24)
         view.markListened(18, 1, tint)
-        val text = view.pageText() as android.text.Spannable
-        val marks = text.getSpans(0, text.length, android.text.style.BackgroundColorSpan::class.java)
-        assertEquals(1, marks.size)
+        assertEquals(1, view.debugWashes(tint).size)
 
         // Marking the same verse twice does not stack a second wash on it.
         view.markListened(18, 1, tint)
-        assertEquals(
-            1,
-            text.getSpans(0, text.length, android.text.style.BackgroundColorSpan::class.java).size
-        )
+        assertEquals(1, view.debugWashes(tint).size)
 
-        // The wash that follows the sound is a different span, and it lifts on its own.
-        view.highlightVerse(18, 1, tint)
-        assertEquals(
-            2,
-            text.getSpans(0, text.length, android.text.style.BackgroundColorSpan::class.java).size
-        )
+        // The wash that follows the sound is a different wash, and it lifts on its own.
+        val playing = (0xC9A227 and 0x00FFFFFF) or (0x4D shl 24)
+        view.highlightVerse(18, 1, playing)
+        assertEquals(1, view.debugWashes(playing).size)
         view.clearHighlight()
-        assertEquals(
-            1,
-            text.getSpans(0, text.length, android.text.style.BackgroundColorSpan::class.java).size
-        )
+        assertEquals(0, view.debugWashes(playing).size)
+        assertEquals("the heard mark stays after the playing wash lifts", 1, view.debugWashes(tint).size)
     }
 
     // ---- helpers ----------------------------------------------------------
@@ -277,6 +269,8 @@ class ListeningTest {
         override var state: RecitationState = RecitationState()
             private set
         private val listeners = ArrayList<RecitationController.Listener>()
+
+        override fun positionMs(): Long = 0L
 
         override fun play(surah: Int, fromAyah: Int, toAyah: Int) {
             calls.add("play:$surah:$fromAyah:$toAyah")

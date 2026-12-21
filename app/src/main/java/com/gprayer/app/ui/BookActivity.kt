@@ -126,7 +126,9 @@ class BookActivity : BaseActivity() {
         // A book whose text carries no chapter boundaries opens without an index button,
         // rather than with a button that opens an empty list.
         if (roots.isNotEmpty()) {
-            bar.addView(iconButton(R.drawable.ic_reader_listen, getString(R.string.book_index)) { showIndex() })
+            // SPEC: the bar says what its buttons do. A headphone drew the index, a star drew the
+            // type size - so the reader could not tell which button was which.
+            bar.addView(textButton("فهرس", getString(R.string.book_index)) { showIndex() })
         }
         title = TextView(this).apply {
             text = bookTitle
@@ -136,8 +138,8 @@ class BookActivity : BaseActivity() {
             Fonts.headline(this, this@BookActivity)
         }
         bar.addView(title, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
-        bar.addView(iconButton(R.drawable.ic_reader_marks, getString(R.string.book_smaller)) { stepSize(-1) })
-        bar.addView(iconButton(R.drawable.ic_reader_tajweed, getString(R.string.book_larger)) { stepSize(1) })
+        bar.addView(textButton("أ−", getString(R.string.book_smaller)) { stepSize(-1) })
+        bar.addView(textButton("أ+", getString(R.string.book_larger)) { stepSize(1) })
         root.addView(bar)
 
         scroller = ScrollView(this).apply {
@@ -164,6 +166,21 @@ class BookActivity : BaseActivity() {
         root.addView(footer)
         setContentView(root)
     }
+
+    /** A button that carries its own word, so nothing has to be guessed from a picture. */
+    private fun textButton(text: String, label: String, action: () -> Unit): View =
+        TextView(this).apply {
+            this.text = text
+            textSize = 17f
+            setTextColor(palette.gold)
+            gravity = Gravity.CENTER
+            contentDescription = label
+            val side = dp(48f)
+            layoutParams = LinearLayout.LayoutParams(side, side)
+            isClickable = true
+            Fonts.body(this, this@BookActivity, true)
+            setOnClickListener { action() }
+        }
 
     private fun iconButton(iconRes: Int, label: String, action: () -> Unit): View =
         android.widget.ImageButton(this).apply {
