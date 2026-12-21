@@ -602,11 +602,21 @@ class WrittenPageView @JvmOverloads constructor(
                 high = mid
             }
         }
-        body.setTextSize(TypedValue.COMPLEX_UNIT_SP, best)
+        // SPEC: the type's own size comes from the sheet's width, so a wide screen sets a bigger
+        // page and a narrow one a smaller page; the reader's own choice scales that, and the fit
+        // above is the ceiling - the page is never pushed out of the screen.
+        val density = resources.displayMetrics.density
+        val widthDp = width / density
+        val base = PageType.base(widthDp)
+        val chosen = PageType.target(base, best, Prefs.quranTextScale)
+        // the size the page is really drawn at is kept, so the next page and the next launch
+        // start from the same place instead of searching again from scratch
+        Prefs.quranFontSize = chosen
+        body.setTextSize(TypedValue.COMPLEX_UNIT_SP, chosen)
         // SPEC: the sheet is filled. The print fixes the line breaks, so whatever room is left
         // over after the last line is shared between the gaps - the page reaches the foot instead
         // of stopping half way down.
-        val drawn = layoutAt(best)
+        val drawn = layoutAt(chosen)
         val slack = (height - drawn.height).coerceAtLeast(0)
         val gaps = (drawn.lineCount - 1).coerceAtLeast(1)
         val extra = (slack / gaps).coerceIn(0, dp(60f))

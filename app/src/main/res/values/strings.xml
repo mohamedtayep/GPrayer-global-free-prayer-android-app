@@ -991,7 +991,7 @@
     <string name="reader_bar_index">فهرس</string>
     <string name="reader_bar_listen">صوت</string>
     <string name="reader_bar_share">مشاركة</string>
-    <string name="reader_title">%1$s · ج%2$s · ص%3$s</string>
+    <string name="reader_title">%1$s · الجزء %2$s · صفحة %3$s</string>
     <string name="nav_back">رجوع</string>
     <string name="quran_resume_go">كمّل</string>
     <string name="quran_start_fatiha">ابدأ من الفاتحة</string>
