@@ -88,16 +88,8 @@ internal class ReaderSheet(
             activity.rebuildSheet()
         })
 
-        column.addView(stepper(
-            activity.getString(R.string.sheet_setting_size),
-            Digits.of((Prefs.quranTextScale * 100).toInt()) + "%"
-        ) { delta ->
-            Prefs.quranTextScale = (Prefs.quranTextScale + delta * 0.05f)
-            activity.reloadPage()
-            // The page grows, but the number beside it is drawn by this sheet: without this the
-            // label sat at 100% while the text changed under it.
-            activity.rebuildSheet()
-        })
+        // SPEC: three sizes with their own names, so the choice is a size and not a percentage.
+        column.addView(sizeRow())
 
         // SPEC: continuous reading and the automatic scroll are one thing, so they are one row:
         // on or off, and how fast it moves (1-10). The page still turns by hand when it is off.
@@ -125,7 +117,7 @@ internal class ReaderSheet(
             activity.rebuildSheet()
         })
 
-        // SPEC: one switch quiets every animation in the reader.
+        // SPEC: one switch quiets every animation in the reader, and each motion keeps its own.
         column.addView(switchRow(
             activity.getString(R.string.sheet_setting_reduce_motion),
             Prefs.reduceMotion
@@ -133,6 +125,31 @@ internal class ReaderSheet(
             Prefs.reduceMotion = on
             activity.rebuildSheet()
         })
+        if (!Prefs.reduceMotion) {
+            column.addView(switchRow(
+                activity.getString(R.string.sheet_setting_highlight),
+                Prefs.motionHighlight
+            ) { on ->
+                Prefs.motionHighlight = on
+                activity.reloadPage()
+                activity.rebuildSheet()
+            })
+            column.addView(switchRow(
+                activity.getString(R.string.sheet_setting_pulse),
+                Prefs.motionPulse
+            ) { on ->
+                Prefs.motionPulse = on
+                activity.reloadPage()
+                activity.rebuildSheet()
+            })
+            column.addView(switchRow(
+                activity.getString(R.string.sheet_setting_sheet_rise),
+                Prefs.motionSheet
+            ) { on ->
+                Prefs.motionSheet = on
+                activity.rebuildSheet()
+            })
+        }
 
         // SPEC: the tajweed colouring is a reading setting, and it is the reader's to switch.
         column.addView(switchRow(
@@ -176,6 +193,45 @@ internal class ReaderSheet(
         })
 
         return column
+    }
+
+    /** SPEC: small, medium and large - three buttons, the current one in gold. */
+    private fun sizeRow(): View {
+        val wrap = LinearLayout(activity).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+            setPadding(dp(16), dp(6), dp(16), dp(6))
+            minimumHeight = dp(56)
+        }
+        wrap.addView(TextView(activity).apply {
+            text = activity.getString(R.string.sheet_setting_size)
+            textSize = 15f
+            setTextColor(palette.text)
+            Fonts.body(this, activity)
+        }, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
+        val sizes = listOf(
+            R.string.size_small to 0.85f,
+            R.string.size_medium to 1f,
+            R.string.size_large to 1.18f
+        )
+        for ((label, scale) in sizes) {
+            val chip = chip(activity.getString(label))
+            val current = kotlin.math.abs(Prefs.quranTextScale - scale) < 0.01f
+            chip.setTextColor(if (current) palette.gold else palette.muted)
+            chip.isClickable = true
+            chip.setOnClickListener {
+                Prefs.quranTextScale = scale
+                activity.reloadPage()
+                activity.rebuildSheet()
+            }
+            val params = LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.WRAP_CONTENT,
+                ViewGroup.LayoutParams.WRAP_CONTENT
+            )
+            params.marginStart = dp(6)
+            wrap.addView(chip, params)
+        }
+        return wrap
     }
 
     /**

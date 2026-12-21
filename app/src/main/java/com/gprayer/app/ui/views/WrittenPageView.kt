@@ -6,6 +6,7 @@ import android.graphics.Paint
 import android.graphics.RectF
 import android.text.Layout
 import android.text.SpannableStringBuilder
+import android.text.Spannable
 import android.text.Spanned
 import android.text.StaticLayout
 import android.text.TextPaint
@@ -50,6 +51,13 @@ class WrittenPageView @JvmOverloads constructor(
 ) : FrameLayout(context, attrs) {
 
     var onAyahClick: ((surah: Int, ayah: Int) -> Unit)? = null
+
+    /** SPEC: a long press on a verse selects it; the reader's small bar acts on the selection. */
+    var onAyahLongPress: ((surah: Int, ayah: Int) -> Unit)? = null
+
+    private var downX = 0f
+    private var downY = 0f
+    private var selectionSpan: android.text.style.BackgroundColorSpan? = null
     var onPageTap: (() -> Unit)? = null
     var onPageDoubleTap: (() -> Unit)? = null
 
@@ -162,9 +170,57 @@ class WrittenPageView @JvmOverloads constructor(
         // SPANNABLE keeps the builder live, so the verse tint can be added and lifted later
         // without rebuilding the page (setText alone hands the view a frozen SpannedString).
         body.setText(content, TextView.BufferType.SPANNABLE)
+        body.setOnTouchListener { _, event ->
+            if (event.actionMasked == android.view.MotionEvent.ACTION_DOWN) {
+                downX = event.x
+                downY = event.y
+            }
+            false
+        }
+        body.setOnLongClickListener {
+            val span = verseAt(body.getOffsetForPosition(downX, downY))
+            if (span != null) {
+                onAyahLongPress?.invoke(span.surah, span.ayah)
+                true
+            } else {
+                false
+            }
+        }
         lastFitWidth = 0
         lastFitHeight = 0
         fit()
+    }
+
+    /** The verse under a character offset, or null when the offset falls between verses. */
+    private fun verseAt(offset: Int): VerseSpan? {
+        val text = body.text as? Spanned ?: return null
+        val spans = text.getSpans(0, text.length, VerseSpan::class.java)
+        for (span in spans) {
+            val from = text.getSpanStart(span)
+            val to = text.getSpanEnd(span)
+            if (offset in from until to) return span
+        }
+        return null
+    }
+
+    /** SPEC: the selected verse carries a quiet tint that never hides its letters. */
+    fun selectVerse(surah: Int, ayah: Int) {
+        val text = body.text as? Spannable ?: return
+        selectionSpan?.let { runCatching { text.removeSpan(it) } }
+        selectionSpan = null
+        val spans = text.getSpans(0, text.length, VerseSpan::class.java)
+        val span = spans.firstOrNull { it.surah == surah && it.ayah == ayah } ?: return
+        val tint = android.text.style.BackgroundColorSpan(if (paletteNight) 0x33E0BC77 else 0x338A6321)
+        text.setSpan(tint, text.getSpanStart(span), text.getSpanEnd(span), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+        selectionSpan = tint
+        body.setText(body.text, TextView.BufferType.SPANNABLE)
+    }
+
+    fun clearSelection() {
+        val text = body.text as? Spannable ?: return
+        selectionSpan?.let { runCatching { text.removeSpan(it) } }
+        selectionSpan = null
+        body.setText(body.text, TextView.BufferType.SPANNABLE)
     }
 
     override fun onLayout(changed: Boolean, left: Int, top: Int, right: Int, bottom: Int) {

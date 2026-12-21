@@ -55,7 +55,7 @@ class QuranSearchActivity : BaseActivity() {
 
         hint = findViewById(R.id.searchHint)
         Fonts.body(hint, this)
-        hint.text = getString(R.string.index_hint)
+        hint.text = getString(R.string.quran_search_hint_long)
 
         list = findViewById(R.id.searchList)
         list.adapter = Adapter()
@@ -65,6 +65,10 @@ class QuranSearchActivity : BaseActivity() {
                 Intent(this, QuranReaderActivity::class.java)
                     .putExtra(QuranReaderActivity.EXTRA_SURAH, hit.surah)
                     .putExtra(QuranReaderActivity.EXTRA_AYAH, hit.ayah)
+                    .putExtra(
+                        QuranReaderActivity.EXTRA_PAGE,
+                        com.gprayer.app.core.QuranPages.pageOf(this, hit.surah, hit.ayah)
+                    )
             )
         }
 
@@ -80,7 +84,7 @@ class QuranSearchActivity : BaseActivity() {
                 val query = s?.toString().orEmpty()
                 if (query.trim().length < 2) {
                     hits = emptyList()
-                    hint.text = getString(R.string.index_hint)
+                    hint.text = getString(R.string.quran_search_hint_long)
                     (list.adapter as Adapter).notifyDataSetChanged()
                     return
                 }
@@ -106,7 +110,15 @@ class QuranSearchActivity : BaseActivity() {
             row.setPadding((20 * density).toInt(), (12 * density).toInt(), (20 * density).toInt(), (12 * density).toInt())
 
             val meta = TextView(this@QuranSearchActivity)
-            meta.text = getString(R.string.share_card_ayah, QuranMeta.name(hit.surah), hit.ayah)
+            // SPEC: a result says where it is - the surah, the verse and the page it opens on.
+            meta.text = getString(
+                R.string.search_hit_meta,
+                QuranMeta.name(hit.surah),
+                com.gprayer.app.core.Digits.of(hit.ayah),
+                com.gprayer.app.core.Digits.of(
+                    com.gprayer.app.core.QuranPages.pageOf(this@QuranSearchActivity, hit.surah, hit.ayah)
+                )
+            )
             meta.textSize = 11.5f
             meta.setTextColor(palette.gold)
             meta.typeface = Fonts.bold(this@QuranSearchActivity)

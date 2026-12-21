@@ -1011,4 +1011,19 @@
     <string name="sheet_rotation_auto">تلقائي</string>
     <string name="sheet_rotation_locked">مقفول</string>
     <string name="sheet_setting_reduce_motion">تقليل الحركة</string>
+    <string name="sel_copy">نسخ</string>
+    <string name="sel_share">مشاركة</string>
+    <string name="sel_mark">علامة</string>
+    <string name="sel_tafsir">تفسير</string>
+    <string name="sel_translate">ترجمة</string>
+    <string name="sel_hifz">تحفيظ</string>
+    <string name="sel_listen">استماع</string>
+    <string name="size_small">صغير</string>
+    <string name="size_medium">متوسط</string>
+    <string name="size_large">كبير</string>
+    <string name="sheet_setting_highlight">تظليل الآية أثناء التلاوة</string>
+    <string name="sheet_setting_pulse">نبض رقم الآية</string>
+    <string name="sheet_setting_sheet_rise">حركة طلوع الشيتات</string>
+    <string name="quran_search_hint_long">اكتب كلمتين أو أكتر للبحث في نص المصحف</string>
+    <string name="search_hit_meta">%1$s · آية %2$s · صفحة %3$s</string>
 </resources>

@@ -400,11 +400,14 @@ class QuranReaderActivity : BaseActivity() {
         )
         view.tag = "text_$page"
         view.setPage(this, page, palette)
-        view.onPageTap = { setChrome(!chromeVisible) }
+        view.onPageTap = {
+            if (selection != null) clearSelection() else setChrome(!chromeVisible)
+        }
         // SPEC: the handle is the second, explicit way back to the tools.
         findViewById<View>(R.id.chromeHandle)?.setOnClickListener { setChrome(true) }
         view.onPageDoubleTap = { markCurrentPage() }
         view.onPageLongPress = { sharePageAsImage(page) }
+        view.onAyahLongPress = { vs, va -> selectVerse(vs, va) }
         view.onAyahClick = { s, a ->
             val state = controller().state
             if (!state.idle) {
@@ -505,6 +508,79 @@ class QuranReaderActivity : BaseActivity() {
     override fun onPause() {
         autoMark()
         super.onPause()
+    }
+
+    // ------------------------------------------------------------------ selection
+
+    private var selection: Pair<Int, Int>? = null
+    private var selectionBar: View? = null
+
+    /** The verse the reader long-pressed, and the small bar that acts on it. */
+    private fun selectVerse(surahNumber: Int, ayahNumber: Int) {
+        selection = surahNumber to ayahNumber
+        for (page in pageViews()) page.selectVerse(surahNumber, ayahNumber)
+        showSelectionBar(surahNumber, ayahNumber)
+    }
+
+    private fun clearSelection() {
+        if (selection == null) return
+        selection = null
+        for (page in pageViews()) page.clearSelection()
+        (selectionBar?.parent as? android.view.ViewGroup)?.removeView(selectionBar)
+        selectionBar = null
+    }
+
+    /**
+     * SPEC: the bar is small and sits over the page - copy, share, mark, tafsir, translation,
+     * hifz and listening from here - and any tap on the page puts it away.
+     */
+    private fun showSelectionBar(surahNumber: Int, ayahNumber: Int) {
+        (selectionBar?.parent as? android.view.ViewGroup)?.removeView(selectionBar)
+        val root = findViewById<android.view.ViewGroup>(R.id.readerRoot)
+        val bar = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER
+            setBackgroundColor(palette.card)
+            setPadding(dp(4f), dp(2f), dp(4f), dp(2f))
+        }
+        val actions = listOf<Pair<Int, () -> Unit>>(
+            R.string.sel_copy to { copyVerse(surahNumber, ayahNumber); clearSelection() },
+            R.string.sel_share to { shareVerse(surahNumber, ayahNumber); clearSelection() },
+            R.string.sel_mark to { markSelectedVerse(surahNumber, ayahNumber); clearSelection() },
+            R.string.sel_tafsir to { showAyah(surahNumber, ayahNumber); clearSelection() },
+            R.string.sel_translate to { openSheet(ReaderSheet.TAB_SETTINGS); clearSelection() },
+            R.string.sel_hifz to { openSheet(ReaderSheet.TAB_HIFZ); clearSelection() },
+            R.string.sel_listen to {
+                controller().play(surahNumber, ayahNumber, ayahNumber)
+                openSheet(ReaderSheet.TAB_LISTEN)
+                clearSelection()
+            }
+        )
+        for ((label, action) in actions) {
+            bar.addView(TextView(this).apply {
+                text = getString(label)
+                textSize = 12f
+                setTextColor(palette.text)
+                setPadding(dp(10f), dp(10f), dp(10f), dp(10f))
+                Fonts.body(this, this@QuranReaderActivity, true)
+                setOnClickListener { action() }
+            })
+        }
+        val params = android.widget.FrameLayout.LayoutParams(
+            ViewGroup.LayoutParams.WRAP_CONTENT,
+            ViewGroup.LayoutParams.WRAP_CONTENT
+        ).apply {
+            gravity = Gravity.BOTTOM or Gravity.CENTER_HORIZONTAL
+            bottomMargin = dp(64f)
+        }
+        root.addView(bar, params)
+        selectionBar = bar
+    }
+
+    /** A mark on the verse that was selected, not on the page it happens to sit on. */
+    private fun markSelectedVerse(surahNumber: Int, ayahNumber: Int) {
+        ReadingHistory.addMark(this, surahNumber, ayahNumber)
+        Toast.makeText(this, R.string.bookmark_saved, Toast.LENGTH_SHORT).show()
     }
 
     /** Marks the page on screen, and says so. One button, one meaning. */
