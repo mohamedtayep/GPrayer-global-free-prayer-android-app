@@ -106,9 +106,6 @@ class WrittenPageView @JvmOverloads constructor(
     private var ink = 0
     private var gold = 0
     private var content: SpannableStringBuilder? = null
-    /** The row heights of the current fit, lifted before each new one. */
-    private val fitSpans = ArrayList<RowHeight>()
-
     private var lastFitWidth = 0
     private var lastFitHeight = 0
 
@@ -345,6 +342,13 @@ class WrittenPageView @JvmOverloads constructor(
         body.setText(body.text, TextView.BufferType.SPANNABLE)
     }
 
+    /** Test hook: the bottom of the last drawn line, the room the page has, and what it drew. */
+    fun debugLastLineBottom(): Int = body.layout?.let { it.getLineBottom(it.lineCount - 1) } ?: -1
+
+    fun debugRoom(): Int = body.height - body.paddingTop - body.paddingBottom
+
+    fun debugDrawnText(): String = body.text?.toString().orEmpty()
+
     override fun onLayout(changed: Boolean, left: Int, top: Int, right: Int, bottom: Int) {
         super.onLayout(changed, left, top, right, bottom)
         fit()
@@ -422,68 +426,50 @@ class WrittenPageView @JvmOverloads constructor(
      * the print's own line count; the face is the largest that keeps every printed line whole,
      * so a line is never wrapped and no space is left at the foot of the page.
      */
+    /**
+     * SPEC: the page always fits. One rule for the whole sheet: the print says how many lines the
+     * page carries, the translation adds a row under the verse it belongs to, and the type is set
+     * to the largest size at which the layout the view will really draw still fits the space it
+     * really has. Nothing is ever pushed out of the page - if the rows do not fit, the type is
+     * smaller, not the page.
+     */
     private fun fitPrinted(
         lines: List<com.gprayer.app.core.MushafLines.Line>,
         width: Int,
         height: Int
     ) {
+        val text = content ?: return
+        if (width <= 0 || height <= 0) return
         val scaled = resources.displayMetrics.scaledDensity
-        val text = content
-        // SPEC: with the translation on, the sheet carries an extra row under each verse it
-        // belongs to. The rows are counted from the layout the page will really draw - not from
-        // the printed grid, which always says fifteen - so the page reaches the bottom edge and
-        // a translation row never floats a whole line away from its own verse.
-        val marks = if (text == null) emptyArray<TranslationMark>()
-        else text.getSpans(0, text.length, TranslationMark::class.java)
-        var size = (height.toFloat() / (lines.size + marks.size * TRANSLATION_BAND)) /
-            (scaled * 1.35f) * Prefs.quranTextScale
-        var arabicRows = lines.size
-        var translationRows = marks.size
-        if (text != null) {
-            // SPEC: the size is proved by the layout itself - the page is measured as it will be
-            // drawn, and shrunk until the print's own line breaks are the only breaks there are.
-            val paint = TextPaint(body.paint)
-            var guard = 0
-            var probe: StaticLayout
-            while (true) {
-                paint.textSize = size * scaled
-                probe = StaticLayout.Builder.obtain(text, 0, text.length, paint, width)
-                    .setLineSpacing(0f, 1f)
-                    .setAlignment(Layout.Alignment.ALIGN_CENTER)
-                    .setBreakStrategy(Layout.BREAK_STRATEGY_SIMPLE)
-                    .setHyphenationFrequency(Layout.HYPHENATION_FREQUENCY_NONE)
-                    .build()
-                if (probe.lineCount <= lines.size + marks.size) break
-                if (guard++ > 20 || size <= 5f) break
-                size *= 0.96f
-            }
-            translationRows = 0
-            for (row in 0 until probe.lineCount) {
-                val from = probe.getLineStart(row)
-                val to = probe.getLineEnd(row)
-                if (marks.any { text.getSpanStart(it) < to && text.getSpanEnd(it) > from }) translationRows++
-            }
-            arabicRows = (probe.lineCount - translationRows).coerceAtLeast(1)
+        val paint = TextPaint(body.paint)
+        // The translation rows are marked and carry a smaller size; both travel with the text,
+        // so a measured layout is the layout that gets drawn.
+        fun layoutAt(size: Float): StaticLayout {
+            paint.textSize = size * scaled
+            return StaticLayout.Builder.obtain(text, 0, text.length, paint, width)
+                .setLineSpacing(0f, 1f)
+                .setAlignment(Layout.Alignment.ALIGN_CENTER)
+                .setBreakStrategy(Layout.BREAK_STRATEGY_SIMPLE)
+                .setHyphenationFrequency(Layout.HYPHENATION_FREQUENCY_NONE)
+                .build()
         }
-        val band = height.toFloat() / (arabicRows + translationRows * TRANSLATION_BAND)
-        body.setTextSize(TypedValue.COMPLEX_UNIT_SP, size)
-        // SPEC: an Arabic line takes a full band, so the printed page still reaches the bottom
-        // edge. A translation row is given a short height of its own ON TOP of the line spacing
-        // every line carries, which is what keeps it tight against the verse above it instead of
-        // floating a whole line away.
-        val fm = body.paint.fontMetrics
-        val extra = (band - (fm.descent - fm.ascent)).coerceAtLeast(0f)
-        body.setLineSpacing(extra, 1f)
-        if (text != null) {
-            for (span in fitSpans) text.removeSpan(span)
-            fitSpans.clear()
-            val rowPx = (band * TRANSLATION_BAND - extra).coerceAtLeast(0f)
-            for (mark in text.getSpans(0, text.length, TranslationMark::class.java)) {
-                val row = RowHeight(rowPx)
-                text.setSpan(row, text.getSpanStart(mark), text.getSpanEnd(mark), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
-                fitSpans.add(row)
+        val cap = 44f * Prefs.quranTextScale
+        var low = 5f
+        var high = cap
+        var best = low
+        // Twelve steps halve the range to well under a point; the layout itself is the judge, so
+        // a page with long verses simply lands on a smaller size instead of losing a verse.
+        repeat(12) {
+            val mid = (low + high) / 2f
+            if (layoutAt(mid).height <= height * 0.995f) {
+                best = mid
+                low = mid
+            } else {
+                high = mid
             }
         }
+        body.setTextSize(TypedValue.COMPLEX_UNIT_SP, best)
+        body.setLineSpacing(0f, 1f)
     }
 
     /** Puts a known size on the page: the same steps the search ends with, without the search. */
@@ -701,7 +687,7 @@ class WrittenPageView @JvmOverloads constructor(
             // SPEC: the page is a right-to-left paragraph; a Latin translation inside it gets
             // an LTR isolate, or its commas and brackets jump to the wrong end of the line.
             out.append("\u2066").append(words).append("\u2069")
-            out.setSpan(RelativeSizeSpan(0.5f), start, out.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+            out.setSpan(RelativeSizeSpan(0.45f), start, out.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
             out.setSpan(TranslationMark(), start, out.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
             out.setSpan(ForegroundColorSpan(muted), start, out.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
             out.setSpan(
@@ -852,28 +838,6 @@ class WrittenPageView @JvmOverloads constructor(
         override fun updateDrawState(tp: TextPaint) {}
     }
 
-    /**
-     * An exact height for one row. A translation row is half a page line, so it sits tight
-     * under the verse it belongs to instead of floating a full line below it.
-     */
-    private class RowHeight(private val heightPx: Float) : android.text.style.LineHeightSpan.WithDensity {
-        private fun apply(fm: Paint.FontMetricsInt, need: Int) {
-            if (need <= 0) return
-            fm.ascent = -(need * 3 / 4)
-            fm.descent = need - need * 3 / 4
-        }
-
-        override fun chooseHeight(
-            text: CharSequence, start: Int, end: Int, spanstartv: Int, v: Int,
-            fm: Paint.FontMetricsInt, paint: TextPaint
-        ) = apply(fm, (heightPx * paint.density).toInt())
-
-        override fun chooseHeight(
-            text: CharSequence, start: Int, end: Int, spanstartv: Int, v: Int,
-            fm: Paint.FontMetricsInt
-        ) = apply(fm, heightPx.toInt())
-    }
-
     private class VerseSpan(
         val surah: Int,
         val ayah: Int,
@@ -1011,8 +975,6 @@ class WrittenPageView @JvmOverloads constructor(
     private fun dp(value: Float): Int = (value * resources.displayMetrics.density).toInt()
 
     private companion object {
-        /** A translation row takes this share of a printed line. */
-        const val TRANSLATION_BAND = 0.3f
 
         const val BASMALA = "بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ"
         const val LINE_MULTIPLIER = 1.12f
