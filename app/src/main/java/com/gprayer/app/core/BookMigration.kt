@@ -25,15 +25,21 @@ object BookMigration {
         Prefs.markMigrationDone(DONE)
     }
 
-    private fun readMap(context: Context): List<Int>? = try {
-        val text = context.assets.open("content/riyad_page_map.json").use {
-            String(it.readBytes(), Charsets.UTF_8)
+    private fun readMap(context: Context): List<Int>? {
+        return try {
+            val text = context.assets.open("content/riyad_page_map.json").use {
+                String(it.readBytes(), Charsets.UTF_8)
+            }
+            val array = org.json.JSONObject(text).optJSONArray("map")
+            if (array == null) {
+                null
+            } else {
+                val out = ArrayList<Int>(array.length())
+                for (i in 0 until array.length()) out.add(array.optInt(i, 0))
+                out
+            }
+        } catch (e: Exception) {
+            null
         }
-        val array = org.json.JSONObject(text).optJSONArray("map") ?: return null
-        val out = ArrayList<Int>(array.length())
-        for (i in 0 until array.length()) out.add(array.optInt(i, 0))
-        out
-    } catch (e: Exception) {
-        null
     }
 }
