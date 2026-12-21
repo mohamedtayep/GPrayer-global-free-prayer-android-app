@@ -118,6 +118,9 @@ class RecitationFollowTest {
         // the next verse is on the next page: the page turns by itself
         controller.segmentClockFired()
         shadowOf(Looper.getMainLooper()).idle()
+        // the wash is painted once the turned page has been laid out: let that paint happen
+        org.robolectric.shadows.ShadowLooper.idleMainLooper(400, java.util.concurrent.TimeUnit.MILLISECONDS)
+        shadowOf(Looper.getMainLooper()).idle()
         println("after the page: verse ${controller.state.ayah} page ${activity.pageForTest()}")
         assertEquals("the recitation moved to verse 6", 6, controller.state.ayah)
         assertEquals("the page turned with the sound", 3, activity.pageForTest())
