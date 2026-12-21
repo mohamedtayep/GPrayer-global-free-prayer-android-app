@@ -739,7 +739,11 @@
     <string name="sheet_tab_hifz">حفظ</string>
     <string name="sheet_tab_khatma">ختمة</string>
     <string name="sheet_tab_marks">علامات</string>
-    <string name="sheet_settings_reading">القراءة</string>
+    <string name="sheet_settings_reading">العرض</string>
+    <string name="sheet_settings_motion">الحركة</string>
+    <string name="sheet_settings_aid">المساعدة</string>
+    <string name="sheet_tajweed_basic">الأحكام الأساسية</string>
+    <string name="sheet_tajweed_more">أحكام أخرى</string>
     <string name="sheet_settings_scroll">التمرير</string>
     <string name="sheet_setting_mode">الوضع</string>
     <string name="sheet_mode_night">ليلي</string>

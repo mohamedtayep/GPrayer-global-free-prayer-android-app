@@ -192,6 +192,7 @@ internal class ReaderSheet(
         })
 
         // SPEC: one switch quiets every animation in the reader, and each motion keeps its own.
+        column.addView(section(activity.getString(R.string.sheet_settings_motion)))
         column.addView(switchRow(
             activity.getString(R.string.sheet_setting_reduce_motion),
             Prefs.reduceMotion
@@ -225,17 +226,8 @@ internal class ReaderSheet(
             })
         }
 
-        // SPEC: the tajweed colouring is a reading setting, and it is the reader's to switch.
-        column.addView(switchRow(
-            activity.getString(R.string.sheet_tab_tajweed),
-            Prefs.tajweed
-        ) { on ->
-            Prefs.tajweed = on
-            activity.reloadPage()
-            activity.rebuildSheet()
-        })
-
         // SPEC: the loupe is a reading aid of its own, and the reader switches it on or off.
+        column.addView(section(activity.getString(R.string.sheet_settings_aid)))
         column.addView(switchRow(
             activity.getString(R.string.sheet_setting_loupe),
             Prefs.loupe
@@ -458,17 +450,22 @@ internal class ReaderSheet(
             activity.reloadPage()
             activity.rebuildSheet()
         })
-        column.addView(section(activity.getString(R.string.sheet_tajweed_rules)))
-        // tokens.json → reader.tajweed.rules; the six rules the pack carries.
-        val rules = listOf(
+        // tokens.json → reader.tajweed.rules; the six rules the pack carries. They sit in two
+        // cards of three so neither card grows past the five rows a card is allowed.
+        val basic = listOf(
             R.string.tajweed_madd to 0xFFE3A857.toInt(),
             R.string.tajweed_ghunna to 0xFF6FBF8B.toInt(),
-            R.string.tajweed_qalqala to 0xFF62A8DB.toInt(),
+            R.string.tajweed_qalqala to 0xFF62A8DB.toInt()
+        )
+        val more = listOf(
             R.string.tajweed_ikhfa to 0xFFB48BD6.toInt(),
             R.string.tajweed_idgham to 0xFFD98A6A.toInt(),
             R.string.tajweed_iqlab to 0xFFE2738C.toInt()
         )
-        for ((name, color) in rules) column.addView(legendRow(activity.getString(name), color))
+        column.addView(section(activity.getString(R.string.sheet_tajweed_basic)))
+        for ((name, color) in basic) column.addView(legendRow(activity.getString(name), color))
+        column.addView(section(activity.getString(R.string.sheet_tajweed_more)))
+        for ((name, color) in more) column.addView(legendRow(activity.getString(name), color))
         column.addView(note(activity.getString(R.string.sheet_tajweed_note)))
         return column
     }

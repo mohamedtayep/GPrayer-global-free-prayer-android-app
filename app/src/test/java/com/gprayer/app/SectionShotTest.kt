@@ -31,7 +31,10 @@ class SectionShotTest {
 
         for ((tab, name) in listOf(
             ReaderSheet.TAB_HIFZ to "hifz",
-            ReaderSheet.TAB_KHATMA to "khatma"
+            ReaderSheet.TAB_KHATMA to "khatma",
+            ReaderSheet.TAB_SETTINGS to "settings",
+            ReaderSheet.TAB_TAJWEED to "tajweed",
+            ReaderSheet.TAB_MARKS to "marks"
         )) {
             activity.openSheet(tab)
             activity.runOnUiThread {}
