@@ -833,6 +833,14 @@
     <string name="sheet_auto_scroll_start">ابدأ التمرير التلقائي</string>
     <string name="sheet_auto_scroll_stop">وقّف التمرير التلقائي</string>
     <string name="listen_reciter">القارئ</string>
+    <string name="listen_timing_row">التوقيت</string>
+    <string name="listen_file_row">الملف</string>
+    <string name="listen_pos_row">الموضع</string>
+    <string name="listen_timed">متوقّت · %1$s آية</string>
+    <string name="listen_untimed">غير متوقّت</string>
+    <string name="listen_file_value">%1$s · آخر توقيت %2$s</string>
+    <string name="listen_pos_value">%1$s · الآية %2$s</string>
+    <string name="listen_none">—</string>
     <string name="listen_surah">السورة: %1$s · الآية %2$s</string>
     <string name="listen_unavailable">التلاوة غير متاحة لهذه السورة</string>
     <string name="listen_downloaded">منزّلة · %1$s</string>

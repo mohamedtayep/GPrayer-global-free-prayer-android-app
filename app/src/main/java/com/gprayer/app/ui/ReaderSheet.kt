@@ -507,12 +507,14 @@ internal class ReaderSheet(
         val downloaded = QuranAudio.isDownloaded(activity, reciter.code, surah)
         val size = QuranAudio.sizeBytes(activity, reciter.code, surah)
 
+        // SPEC: three short rows answer "why is the wash not moving?" at a glance - the reader,
+        // the timing, the file, the position - instead of one long diagnostic sentence.
+        val cut = com.gprayer.app.core.AyahTimeline.of(activity, reciter.code, surah)
+        val lastMs = cut.lastOrNull()?.endMs ?: 0L
+        val (state, position) = activity.recitationSnapshot()
+
         val head = column()
-        head.addView(section(activity.getString(R.string.sheet_tab_listen)))
-        head.addView(row(
-            activity.getString(R.string.listen_reciter),
-            reciter.arabic
-        ) {
+        head.addView(row(activity.getString(R.string.listen_reciter), reciter.arabic) {
             val names = QuranAudio.reciters(activity).map { it.arabic }.toTypedArray()
             android.app.AlertDialog.Builder(activity)
                 .setTitle(R.string.listen_reciter)
@@ -525,18 +527,28 @@ internal class ReaderSheet(
                 }
                 .show()
         })
-        head.addView(info(activity.getString(R.string.listen_surah, QuranMeta.name(surah), Digits.of(ayah))))
-        head.addView(info(
-            when {
-                !available -> activity.getString(R.string.listen_unavailable)
-                downloaded -> activity.getString(R.string.listen_downloaded, formatSize(size))
-                else -> activity.getString(R.string.listen_not_downloaded)
-            }
-        ))
-        // SPEC: one line that answers "why is the wash not moving?" without a cable: the reader,
-        // whether this surah is timed at all, the file's own length against the last timing, and
-        // where the player is against the verse it says.
-        head.addView(info(diagnosticLine(reciter.code, surah, downloaded)))
+        head.addView(row(
+            activity.getString(R.string.listen_timing_row),
+            if (!available) activity.getString(R.string.listen_unavailable)
+            else if (cut.isEmpty()) activity.getString(R.string.listen_untimed)
+            else activity.getString(R.string.listen_timed, Digits.of(cut.size))
+        ) {})
+        head.addView(row(
+            activity.getString(R.string.listen_file_row),
+            if (downloaded) activity.getString(
+                R.string.listen_file_value,
+                formatSize(size),
+                if (lastMs > 0) Digits.of((lastMs / 1000).toInt()) + "ث" else activity.getString(R.string.listen_none)
+            ) else activity.getString(R.string.listen_not_downloaded)
+        ) {})
+        head.addView(row(
+            activity.getString(R.string.listen_pos_row),
+            activity.getString(
+                R.string.listen_pos_value,
+                Digits.of((position / 1000).toInt()) + "ث",
+                Digits.of(state.ayah.coerceAtLeast(1))
+            )
+        ) {})
         if (available) {
             head.addView(row(
                 activity.getString(if (downloaded) R.string.listen_delete else R.string.listen_download),
