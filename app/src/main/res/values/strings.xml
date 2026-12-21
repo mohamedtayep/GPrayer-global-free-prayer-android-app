@@ -1060,4 +1060,8 @@
     <string name="panel_marks_sub">علاماتك</string>
     <string name="panel_settings">إعدادات القراءة</string>
     <string name="panel_settings_sub">الخط والحجم</string>
+    <string name="panel_hifz">الحفظ</string>
+    <string name="panel_hifz_sub">خطتك واختبارك</string>
+    <string name="panel_khatma">الختمة</string>
+    <string name="panel_khatma_sub">وردك اليوم</string>
 </resources>

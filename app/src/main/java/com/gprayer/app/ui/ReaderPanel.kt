@@ -36,7 +36,9 @@ internal class ReaderPanel(
         const val CELL_LISTEN = 5
         const val CELL_MARKS = 6
         const val CELL_SETTINGS = 7
-        const val COUNT = 8
+        const val CELL_HIFZ = 8
+        const val CELL_KHATMA = 9
+        const val COUNT = 10
     }
 
     private fun dp(value: Float): Int =
@@ -98,26 +100,27 @@ internal class ReaderPanel(
     }
 
     private fun cells(half: Int): List<View> {
+        // Material Symbols codepoints: the approved icon set, drawn from the bundled face.
         val icons = intArrayOf(
-            R.drawable.ic_m_menu_book, R.drawable.ic_m_translate,
-            R.drawable.ic_m_g_translate, R.drawable.ic_m_info,
-            R.drawable.ic_m_palette, R.drawable.ic_m_record_voice_over,
-            R.drawable.ic_m_bookmark, R.drawable.ic_m_settings
+            0xEA19, 0xE8E2, 0xEB94, 0xE88E, 0xE40A,
+            0xF01F, 0xE8E7, 0xE8B8, 0xE80C, 0xEBCC
         )
         val titles = intArrayOf(
             R.string.panel_tafsir, R.string.panel_translation,
             R.string.panel_words, R.string.panel_asbab,
             R.string.panel_tajweed, R.string.panel_listen,
-            R.string.panel_marks, R.string.panel_settings
+            R.string.panel_marks, R.string.panel_settings,
+            R.string.panel_hifz, R.string.panel_khatma
         )
         val subs = intArrayOf(
             R.string.panel_tafsir_sub, R.string.panel_translation_sub,
             R.string.panel_words_sub, R.string.panel_asbab_sub,
             R.string.panel_tajweed_sub, R.string.panel_listen_sub,
-            R.string.panel_marks_sub, R.string.panel_settings_sub
+            R.string.panel_marks_sub, R.string.panel_settings_sub,
+            R.string.panel_hifz_sub, R.string.panel_khatma_sub
         )
-        return (0 until 4).map { i ->
-            val index = half * 4 + i
+        return (0 until 5).map { i ->
+            val index = half * 5 + i
             cell(icons[index], titles[index], subs[index]) { onCell(index) }
         }
     }
@@ -136,10 +139,13 @@ internal class ReaderPanel(
             isFocusable = true
             setOnClickListener { onClick() }
         }
-        cell.addView(ImageView(context).apply {
-            setImageResource(icon)
-            setColorFilter(palette.gold)
-        }, LinearLayout.LayoutParams(dp(22f), dp(22f)))
+        cell.addView(TextView(context).apply {
+            text = String(Character.toChars(icon))
+            typeface = Fonts.symbols(context)
+            textSize = 22f
+            setTextColor(palette.gold)
+            gravity = Gravity.CENTER
+        }, LinearLayout.LayoutParams(dp(24f), dp(24f)))
         cell.addView(TextView(context).apply {
             text = context.getString(title)
             textSize = 11.5f

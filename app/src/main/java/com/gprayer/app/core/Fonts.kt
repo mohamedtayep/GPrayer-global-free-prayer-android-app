@@ -71,6 +71,20 @@ object Fonts {
      */
     private var quranMark: Typeface? = null
 
+    /** The approved icon set: Material Symbols outlined, kept to the icons the app uses. */
+    private var symbolsFace: android.graphics.Typeface? = null
+
+    fun symbols(context: android.content.Context): android.graphics.Typeface {
+        symbolsFace?.let { return it }
+        val face = try {
+            android.graphics.Typeface.createFromAsset(context.assets, "fonts/MaterialSymbolsIcons.ttf")
+        } catch (e: Exception) {
+            android.graphics.Typeface.DEFAULT
+        }
+        symbolsFace = face
+        return face
+    }
+
     fun ayahMark(context: Context): Typeface {
         quranMark?.let { return it }
         val tf = try {

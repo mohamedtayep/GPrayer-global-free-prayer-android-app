@@ -944,6 +944,15 @@ class QuranReaderActivity : BaseActivity() {
 
     internal fun isPanelOpenForTest(): Boolean = panelOpen
 
+    internal fun sheetTabForTest(): Int = sheetTab
+
+    internal fun panelCellsForTest(): List<android.view.View> =
+        (0 until (panelView()?.let { (it as android.view.ViewGroup).childCount } ?: 0)).mapNotNull { i ->
+            val row = (panelView() as? android.view.ViewGroup)?.getChildAt(i) as? android.view.ViewGroup
+                ?: return@mapNotNull null
+            (0 until row.childCount).map { row.getChildAt(it) }
+        }.flatten()
+
     /** The recitation's state and the player's position, for the listen tab's diagnostic line. */
     internal fun recitationSnapshot(): Pair<com.gprayer.app.core.RecitationState, Long> =
         controller().state to controller().positionMs()
@@ -984,6 +993,8 @@ class QuranReaderActivity : BaseActivity() {
             ReaderPanel.CELL_LISTEN -> openSheet(ReaderSheet.TAB_LISTEN)
             ReaderPanel.CELL_MARKS -> openSheet(ReaderSheet.TAB_MARKS)
             ReaderPanel.CELL_SETTINGS -> openSheet(ReaderSheet.TAB_SETTINGS)
+            ReaderPanel.CELL_HIFZ -> openSheet(ReaderSheet.TAB_HIFZ)
+            ReaderPanel.CELL_KHATMA -> openSheet(ReaderSheet.TAB_KHATMA)
         }
     }
 
@@ -1313,7 +1324,7 @@ class QuranReaderActivity : BaseActivity() {
         rebuildSheet()
     }
 
-    private fun closeSheet() {
+    internal fun closeSheet() {
         sheet.visibility = View.GONE
         sheetScrim.visibility = View.GONE
         if (chromeVisible) handler.postDelayed(hideChrome, 4000L)
