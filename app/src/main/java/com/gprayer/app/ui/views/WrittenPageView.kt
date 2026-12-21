@@ -459,6 +459,9 @@ class WrittenPageView @JvmOverloads constructor(
 
     fun debugRoom(): Int = body.height - body.paddingTop - body.paddingBottom
 
+    /** The size the page is really drawn at, in sp: what the reader sees, not what was asked for. */
+    fun debugTextSizeSp(): Float = body.textSize / resources.displayMetrics.scaledDensity
+
     fun debugLoupeOn(): Boolean = loupeOn
 
     /** Test hook: run the hold now, as the timer would. */
