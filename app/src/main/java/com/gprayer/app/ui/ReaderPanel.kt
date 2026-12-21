@@ -167,9 +167,12 @@ internal class ReaderPanel(
     /** The whole panel as a child of the page, so the caller only has to add and animate it. */
     fun attach(parent: ViewGroup): View {
         val view = build()
-        parent.addView(view, ViewGroup.LayoutParams(
+        // the sheet sits at the foot of the page, over it, and rises from there
+        val lp = android.widget.FrameLayout.LayoutParams(
             ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT
-        ))
+        ).apply { gravity = Gravity.BOTTOM }
+        view.elevation = dp(12f).toFloat()
+        parent.addView(view, lp)
         return view
     }
 }
