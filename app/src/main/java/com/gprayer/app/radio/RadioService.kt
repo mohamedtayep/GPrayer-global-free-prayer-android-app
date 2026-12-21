@@ -51,6 +51,11 @@ class RadioService : Service() {
             else context.startService(intent)
         }
 
+        /** The tests mark a station as playing without opening a stream. */
+        internal fun setPlayingForTest(key: String?) {
+            playingKey = key
+        }
+
         fun stop(context: Context) {
             context.startService(Intent(context, RadioService::class.java).apply { action = ACTION_STOP })
         }
@@ -94,8 +99,7 @@ class RadioService : Service() {
         stopPlayback()
         currentKey = key
         lastError = null
-        val localized = LocaleHelper.localized(this)
-        val title = localized.getString(station.nameRes)
+        val title = station.name
         startForeground(NOTIFICATION_ID, buildNotification(title, false))
         try {
             val mp = MediaPlayer()

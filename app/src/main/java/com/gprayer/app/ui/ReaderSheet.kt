@@ -748,9 +748,8 @@ internal class ReaderSheet(
         }
         head.addView(labels)
 
-        head.addView(row(
-            activity.getString(if (existing == null) R.string.sheet_marks_save else R.string.sheet_marks_update),
-            ""
+        head.addView(primaryButton(
+            activity.getString(if (existing == null) R.string.sheet_marks_save else R.string.sheet_marks_update)
         ) {
             if (existing == null) {
                 ReadingHistory.addMark(activity, surah, ayah, color, label)
@@ -902,7 +901,9 @@ internal class ReaderSheet(
         wrap.addView(com.gprayer.app.ui.views.LampSwitchView(activity).apply {
             isChecked = checked
             onColor = palette.gold
-            offColor = palette.muted
+            // off is an empty dark track with the thumb at the near end; the old light fill read
+            // as a second "on" state next to the gold one
+            offColor = palette.bgDeep
             ringColor = palette.stroke
             onToggle = onChange
         })
@@ -939,6 +940,34 @@ internal class ReaderSheet(
         })
         wrap.addView(row)
         wrap.addView(divider())
+        return wrap
+    }
+
+    /** The one action in a section that commits something: a gold pill, full width. */
+    private fun primaryButton(text: String, onClick: () -> Unit): View {
+        val wrap = LinearLayout(activity).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(dp(16), dp(10), dp(16), dp(4))
+        }
+        wrap.addView(TextView(activity).apply {
+            this.text = text
+            textSize = 15f
+            gravity = Gravity.CENTER
+            setTextColor(palette.card)
+            typeface = Fonts.bold(activity)
+            minimumHeight = dp(48)
+            setPadding(dp(20), dp(14), dp(20), dp(14))
+            background = GradientDrawable().apply {
+                cornerRadius = dp(24).toFloat()
+                setColor(palette.gold)
+            }
+            isClickable = true
+            isFocusable = true
+            layoutParams = LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT
+            )
+            setOnClickListener { onClick() }
+        })
         return wrap
     }
 

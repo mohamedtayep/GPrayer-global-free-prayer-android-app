@@ -509,8 +509,12 @@
     <string name="radio_stop">إيقاف</string>
     <string name="radio_retry">إعادة المحاولة</string>
     <string name="radio_playing_now">شغال دلوقتي</string>
+    <string name="radio_state_on">شغالة</string>
+    <string name="radio_state_off">متوقفة</string>
+    <string name="radio_live">بث مباشر</string>
     <string name="radio_connecting">جاري الاتصال…</string>
     <string name="radio_failed">الراديو وقف</string>
+    <string name="radio_failed_short">تعذّر التشغيل</string>
     <string name="radio_failed_body">محتاج اتصال بالإنترنت، أو البث وقع. جرّب تاني.</string>
     <string name="radio_channel">تشغيل الراديو</string>
 

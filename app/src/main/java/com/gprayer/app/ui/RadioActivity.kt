@@ -1,12 +1,14 @@
 package com.gprayer.app.ui
 
+import android.graphics.drawable.GradientDrawable
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
+import android.text.TextUtils
 import android.view.Gravity
 import android.view.View
+import android.view.ViewGroup
 import android.widget.LinearLayout
-import android.widget.ScrollView
 import android.widget.TextView
 import com.gprayer.app.R
 import com.gprayer.app.core.Fonts
@@ -15,12 +17,22 @@ import com.gprayer.app.core.RadioStation
 import com.gprayer.app.core.RadioStations
 import com.gprayer.app.radio.RadioService
 
-/** Three live stations, one playing at a time, with a clear retry when the stream drops. */
+/**
+ * SPEC: the radio is one screen of cards - all ten stations at once, two to a row, no list, no
+ * sheet, no scrolling. Each card carries a lamp that lights only while that station plays; a tap
+ * starts it, a second tap on the same card stops it, and only one station plays at a time. A
+ * station that fails says so on its own card and leaves the others alone.
+ */
 class RadioActivity : BaseActivity() {
 
     private lateinit var palette: Palette
-    private lateinit var content: LinearLayout
+    private lateinit var grid: LinearLayout
+    private lateinit var bar: LinearLayout
     private val handler = Handler(Looper.getMainLooper())
+
+    /** The station last started, so a retry goes back to the same one. */
+    private var lastStarted: String? = null
+
     private val ticker = object : Runnable {
         override fun run() {
             render()
@@ -32,23 +44,48 @@ class RadioActivity : BaseActivity() {
         super.onCreate(savedInstanceState)
         palette = Palette.of(this)
         applyPaletteToStatusBar()
+
         val root = LinearLayout(this)
         root.orientation = LinearLayout.VERTICAL
-        val scroll = ScrollView(this)
-        scroll.setBackgroundColor(palette.bg)
-        content = LinearLayout(this)
-        content.orientation = LinearLayout.VERTICAL
-        content.setPadding(dp(18f), dp(14f), dp(18f), dp(28f))
-        scroll.addView(content)
+        root.setBackgroundColor(palette.bg)
+
+        val head = LinearLayout(this)
+        head.orientation = LinearLayout.VERTICAL
+        head.setPadding(dp(16f), dp(10f), dp(16f), dp(6f))
+        val title = TextView(this)
+        title.text = getString(R.string.radio_title)
+        title.textSize = 22f
+        title.setTextColor(palette.gold)
+        Fonts.headline(title, this)
+        head.addView(title)
+        val note = TextView(this)
+        note.text = getString(R.string.radio_note)
+        note.textSize = 11.5f
+        note.setTextColor(palette.muted)
+        note.setPadding(0, dp(2f), 0, 0)
+        Fonts.body(note, this)
+        head.addView(note)
         root.addView(
-            scroll,
+            head,
             LinearLayout.LayoutParams(
-                LinearLayout.LayoutParams.MATCH_PARENT, 0, 1f
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT
             )
         )
-        root.addView(
-            layoutInflater.inflate(R.layout.view_bottom_nav, root, false)
-        )
+
+        // The cards fill the screen: rows share the height, so ten stations never need a scroll.
+        grid = LinearLayout(this)
+        grid.orientation = LinearLayout.VERTICAL
+        grid.setPadding(dp(12f), dp(4f), dp(12f), dp(4f))
+        root.addView(grid, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f))
+
+        bar = LinearLayout(this)
+        bar.orientation = LinearLayout.HORIZONTAL
+        bar.gravity = Gravity.CENTER_VERTICAL
+        bar.setPadding(dp(16f), dp(8f), dp(16f), dp(8f))
+        bar.setBackgroundColor(palette.bgDeep)
+        root.addView(bar)
+
+        root.addView(layoutInflater.inflate(R.layout.view_bottom_nav, root, false))
         setContentView(root)
         BottomNav.attach(this, BottomNav.LIBRARY)
         render()
@@ -65,106 +102,156 @@ class RadioActivity : BaseActivity() {
     }
 
     private fun render() {
-        content.removeAllViews()
-        val title = TextView(this)
-        title.text = getString(R.string.radio_title)
-        title.textSize = 24f
-        title.setTextColor(palette.gold)
-        title.setPadding(0, dp(6f), 0, dp(4f))
-        Fonts.headline(title, this)
-        content.addView(title)
+        val stations = RadioStations.all
+        val playing = stations.firstOrNull { RadioService.playingKey == it.key }
 
-        val note = TextView(this)
-        note.text = getString(R.string.radio_note)
-        note.textSize = 12f
-        note.setTextColor(palette.muted)
-        note.setPadding(0, 0, 0, dp(14f))
-        Fonts.body(note, this)
-        content.addView(note)
+        grid.removeAllViews()
+        var index = 0
+        while (index < stations.size) {
+            val row = LinearLayout(this)
+            row.orientation = LinearLayout.HORIZONTAL
+            row.tag = "radio-row"
+            row.setPadding(0, dp(3f), 0, dp(3f))
+            for (column in 0 until 2) {
+                val station = stations.getOrNull(index + column)
+                val cell: View = if (station != null) {
+                    stationCard(station, station.key == playing?.key)
+                } else {
+                    View(this)
+                }
+                val lp = LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT, 1f)
+                lp.marginStart = if (column == 1) dp(4f) else 0
+                lp.marginEnd = if (column == 0) dp(4f) else 0
+                row.addView(cell, lp)
+            }
+            grid.addView(
+                row,
+                LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f)
+            )
+            index += 2
+        }
 
-        for (station in RadioStations.all) content.addView(stationCard(station))
+        renderBar(playing)
     }
 
-    private fun stationCard(station: RadioStation): View {
-        val playing = RadioService.playingKey == station.key
-        val failed = RadioService.lastError != null && !playing
-
-        val box = LinearLayout(this)
-        box.orientation = LinearLayout.VERTICAL
-        box.setBackgroundResource(R.drawable.card_bg)
-        box.setPadding(dp(16f), dp(14f), dp(16f), dp(14f))
-        val lp = LinearLayout.LayoutParams(
-            LinearLayout.LayoutParams.MATCH_PARENT,
-            LinearLayout.LayoutParams.WRAP_CONTENT
-        )
-        lp.bottomMargin = dp(12f)
-        box.layoutParams = lp
-
-        val name = TextView(this)
-        name.text = getString(station.nameRes)
-        name.textSize = 16f
-        name.setTextColor(palette.text)
-        Fonts.body(name, this, true)
-        box.addView(name)
-
-        val detail = TextView(this)
-        detail.text = getString(station.detailRes)
-        detail.textSize = 12f
-        detail.setTextColor(palette.muted)
-        detail.setPadding(0, dp(3f), 0, dp(10f))
-        Fonts.body(detail, this)
-        box.addView(detail)
-
-        val row = LinearLayout(this)
-        row.orientation = LinearLayout.HORIZONTAL
-        row.gravity = Gravity.CENTER_VERTICAL
-
-        val action = TextView(this)
-        action.text = getString(
-            when {
-                playing -> R.string.radio_stop
-                failed -> R.string.radio_retry
-                else -> R.string.radio_play
-            }
-        )
-        action.textSize = 13.5f
-        action.gravity = Gravity.CENTER
-        action.setTextColor(palette.gold)
-        action.setBackgroundResource(R.drawable.chip_bg)
-        action.setPadding(dp(16f), dp(9f), dp(16f), dp(9f))
-        Fonts.body(action, this, true)
-        action.setOnClickListener {
+    private fun stationCard(station: RadioStation, playing: Boolean): View {
+        val failed = !playing && RadioService.lastError != null && lastStarted == station.key
+        val card = LinearLayout(this)
+        card.orientation = LinearLayout.VERTICAL
+        card.gravity = Gravity.CENTER_VERTICAL
+        card.setPadding(dp(12f), dp(8f), dp(12f), dp(8f))
+        card.background = GradientDrawable().apply {
+            cornerRadius = dp(16f).toFloat()
+            setColor(palette.bgDeep)
+            setStroke(if (playing) dp(1.5f) else dp(1f), if (playing) palette.gold else palette.stroke)
+        }
+        card.isClickable = true
+        card.isFocusable = true
+        card.setOnClickListener {
             if (playing) {
                 RadioService.stop(this)
             } else {
                 RadioService.clearError()
+                lastStarted = station.key
                 RadioService.start(this, station.key)
             }
             handler.postDelayed({ render() }, 400)
         }
-        row.addView(action)
 
-        if (playing) {
-            val live = TextView(this)
-            live.text = "  ●  " + getString(R.string.radio_playing_now)
-            live.textSize = 12f
-            live.setTextColor(palette.gold)
-            Fonts.body(live, this)
-            row.addView(live)
-        }
-        box.addView(row)
+        val name = TextView(this)
+        name.text = station.name
+        name.textSize = 13f
+        name.setTextColor(if (playing) palette.gold else palette.text)
+        name.setPadding(0, dp(6f), 0, dp(2f))
+        name.maxLines = 2
+        name.ellipsize = TextUtils.TruncateAt.END
+        Fonts.body(name, this, true)
+        card.addView(name)
 
-        if (failed && RadioService.lastError != null) {
-            val error = TextView(this)
-            error.text = getString(R.string.radio_failed_body)
-            error.textSize = 12f
-            error.setTextColor(palette.muted)
-            error.setPadding(0, dp(8f), 0, 0)
-            Fonts.body(error, this)
-            box.addView(error)
-        }
-        return box
+        // The lamp sits beside the state it describes: green and lit only while this station plays.
+        val stateRow = LinearLayout(this)
+        stateRow.orientation = LinearLayout.HORIZONTAL
+        stateRow.gravity = Gravity.CENTER_VERTICAL
+        val lamp = View(this)
+        lamp.setBackgroundResource(if (playing) R.drawable.radio_lamp_on else R.drawable.radio_lamp_off)
+        stateRow.addView(lamp, LinearLayout.LayoutParams(dp(9f), dp(9f)))
+
+        val state = TextView(this)
+        state.text = getString(
+            when {
+                playing -> R.string.radio_state_on
+                failed -> R.string.radio_failed_short
+                else -> R.string.radio_state_off
+            }
+        )
+        state.textSize = 10.5f
+        state.setTextColor(if (playing) palette.gold else palette.muted)
+        state.setPadding(dp(6f), 0, 0, 0)
+        Fonts.body(state, this)
+        stateRow.addView(state)
+        card.addView(stateRow)
+        return card
     }
+
+    private fun renderBar(playing: RadioStation?) {
+        bar.removeAllViews()
+        val failed = RadioService.lastError != null && playing == null
+
+        val button = TextView(this)
+        button.text = getString(
+            when {
+                playing != null -> R.string.radio_stop
+                failed -> R.string.radio_retry
+                else -> R.string.radio_play
+            }
+        )
+        button.textSize = 13.5f
+        button.gravity = Gravity.CENTER
+        button.setTextColor(palette.card)
+        button.typeface = Fonts.bold(this)
+        button.setPadding(dp(20f), dp(10f), dp(20f), dp(10f))
+        button.background = GradientDrawable().apply {
+            cornerRadius = dp(21f).toFloat()
+            setColor(palette.gold)
+        }
+        button.setOnClickListener {
+            when {
+                playing != null -> RadioService.stop(this)
+                failed -> {
+                    RadioService.clearError()
+                    val target = RadioStations.byKey(lastStarted) ?: RadioStations.all.firstOrNull()
+                    target?.let {
+                        lastStarted = it.key
+                        RadioService.start(this, it.key)
+                    }
+                }
+                else -> RadioStations.all.firstOrNull()?.let {
+                    RadioService.clearError()
+                    lastStarted = it.key
+                    RadioService.start(this, it.key)
+                }
+            }
+            handler.postDelayed({ render() }, 400)
+        }
+        bar.addView(button)
+
+        val label = TextView(this)
+        label.text = when {
+            playing != null -> playing.name
+            failed -> getString(R.string.radio_failed_body)
+            else -> getString(R.string.radio_live)
+        }
+        label.textSize = 12.5f
+        label.setTextColor(if (playing != null) palette.gold else palette.muted)
+        label.setPadding(dp(12f), 0, 0, 0)
+        label.maxLines = 1
+        label.ellipsize = TextUtils.TruncateAt.END
+        Fonts.body(label, this)
+        bar.addView(label, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
+    }
+
+    /** Draws the screen again now; the tests use it instead of waiting for the ticker. */
+    internal fun refreshForTest() = render()
 
     private fun dp(value: Float): Int = (value * resources.displayMetrics.density).toInt()
 }

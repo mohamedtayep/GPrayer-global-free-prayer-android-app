@@ -1,57 +1,71 @@
 package com.gprayer.app.core
 
-import com.gprayer.app.R
-
 /**
- * The live stations the radio tab offers. Every URL was checked by hand: it answers
- * 200 with an audio stream, so nothing here is guessed.
+ * The live stations the radio screen offers - the whole list, in one place.
+ *
+ * Every URL is stored exactly as verified (HTTP 200, audio/mpeg, real bytes). radiojar and zeno
+ * answer CDN nodes with a temporary token and redirect there, so the player follows the redirect
+ * and never caches the redirected URL; only these strings are kept.
  */
 data class RadioStation(
     val key: String,
-    val nameRes: Int,
-    val detailRes: Int,
+    val name: String,
     val urls: List<String>
 )
 
 object RadioStations {
 
+    /** Ten stations: seven Qur'an streams, three of the sheikhs' tafsir. */
     val all: List<RadioStation> = listOf(
         RadioStation(
-            "cairo",
-            R.string.radio_cairo,
-            R.string.radio_cairo_detail,
-            listOf(
-                "https://stream.radiojar.com/8s5u5tpdtwzuv",
-                "https://n02.radiojar.com/8s5u5tpdtwzuv",
-                "https://qurango.net/radio/tarateel"
-            )
+            "quran_cairo",
+            "إذاعة القرآن الكريم من القاهرة",
+            listOf("https://stream.radiojar.com/8s5u5tpdtwzuv")
         ),
         RadioStation(
-            "makkah",
-            R.string.radio_makkah,
-            R.string.radio_makkah_detail,
-            listOf(
-                "https://stream.radiojar.com/0tpy1h0kxtzuv",
-                "https://n12.radiojar.com/0tpy1h0kxtzuv",
-                "https://qurango.net/radio/mix"
-            )
+            "quran_saudi",
+            "إذاعة القرآن الكريم – السعودية (مكة المكرمة)",
+            listOf("https://stream.radiojar.com/0tpy1h0kxtzuv")
         ),
         RadioStation(
-            "roqya",
-            R.string.radio_roqya,
-            R.string.radio_roqya_detail,
-            listOf(
-                "https://qurango.net/radio/roqiah",
-                "https://backup.qurango.net/radio/roqiah",
-            )
+            "quran_mix",
+            "الإذاعة العامة – متنوعة لمختلف القراء",
+            listOf("https://backup.qurango.net/radio/mix")
         ),
         RadioStation(
-            "sunnah",
-            R.string.radio_sunnah,
-            R.string.radio_sunnah_detail,
-            listOf(
-                "https://radiosunna.radioca.st/stream"
-            )
+            "quran_tarateel",
+            "تراتيل قصيرة متميزة",
+            listOf("https://backup.qurango.net/radio/tarateel")
+        ),
+        RadioStation(
+            "quran_sakeenah",
+            "إذاعة آيات السكينة",
+            listOf("https://backup.qurango.net/radio/sakeenah")
+        ),
+        RadioStation(
+            "quran_husary",
+            "المصحف المرتل – محمود خليل الحصري",
+            listOf("https://backup.qurango.net/radio/mahmoud_khalil_alhussary")
+        ),
+        RadioStation(
+            "quran_ajmy",
+            "أحمد العجمي",
+            listOf("https://backup.qurango.net/radio/ahmad_alajmy")
+        ),
+        RadioStation(
+            "sheikh_shaarawi",
+            "إذاعة تفسير الشيخ الشعراوي",
+            listOf("https://serverkw.quran-uni.com:8202/;*.mp3")
+        ),
+        RadioStation(
+            "sheikh_nabulsi",
+            "إذاعة تفسير القرآن – النابلسي والشعراوي",
+            listOf("https://radio.quranradiotafsir.com/9992/stream")
+        ),
+        RadioStation(
+            "sheikh_kishk",
+            "إذاعة الشيخ عبد الحميد كشك",
+            listOf("https://stream.zeno.fm/kenbwry5ttvtv")
         )
     )
 

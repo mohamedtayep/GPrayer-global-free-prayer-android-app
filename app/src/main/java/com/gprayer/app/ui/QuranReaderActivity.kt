@@ -214,8 +214,8 @@ class QuranReaderActivity : BaseActivity() {
                     view.animate().alpha(1f).translationY(0f).setDuration(200L).start()
                 }
             }
-            // the tail is the panel's door, so it stays: it is the only thing on the page
-            findViewById<View>(R.id.chromeHandle)?.visibility = View.VISIBLE
+            // the tail is the panel's door, so it stays - unless a sheet is already covering the page
+            tailVisibility()
             // SPEC: v20 — three seconds of stillness, then the page is alone again.
             handler.postDelayed(hideChrome, 3000L)
         } else {
@@ -227,8 +227,14 @@ class QuranReaderActivity : BaseActivity() {
                     view.visibility = View.GONE
                 }
             }
-            findViewById<View>(R.id.chromeHandle)?.visibility = View.VISIBLE
+            tailVisibility()
         }
+    }
+
+    /** The tail is the page's only door, so it shows whenever the page is alone. */
+    private fun tailVisibility() {
+        val show = !panelOpen && !(::sheet.isInitialized && sheet.visibility == View.VISIBLE)
+        findViewById<View>(R.id.chromeHandle)?.visibility = if (show) View.VISIBLE else View.GONE
     }
 
     /** "Carry on from page 123?" - asked once, and only when the reader opened on its own. */
@@ -935,6 +941,7 @@ class QuranReaderActivity : BaseActivity() {
         val view = panel ?: return
         if (panelOpen) return
         panelOpen = true
+        findViewById<View>(R.id.chromeHandle)?.visibility = View.GONE
         view.visibility = View.VISIBLE
         view.post {
             view.translationY = view.height.toFloat()
@@ -1276,6 +1283,8 @@ class QuranReaderActivity : BaseActivity() {
 
     internal fun openSheet(tab: Int) {
         stopAutoScroll()
+        // the tail would sit on top of the sheet's last row; the sheet is the door now
+        findViewById<View>(R.id.chromeHandle)?.visibility = View.GONE
         sheetTab = if (tab == ReaderSheet.TAB_MARKS) ReaderSheet.TAB_MARKS else tab.coerceIn(0, ReaderSheet.COUNT - 1)
 
         sheetScrim.setBackgroundColor(if (palette.night) 0x94000000.toInt() else 0x47000000)
@@ -1319,6 +1328,7 @@ class QuranReaderActivity : BaseActivity() {
     internal fun closeSheet() {
         sheet.visibility = View.GONE
         sheetScrim.visibility = View.GONE
+        if (!panelOpen) findViewById<View>(R.id.chromeHandle)?.visibility = View.VISIBLE
         if (chromeVisible) handler.postDelayed(hideChrome, 4000L)
     }
 
