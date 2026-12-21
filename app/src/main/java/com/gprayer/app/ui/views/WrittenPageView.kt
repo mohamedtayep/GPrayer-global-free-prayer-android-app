@@ -584,7 +584,9 @@ class WrittenPageView @JvmOverloads constructor(
                 .setHyphenationFrequency(Layout.HYPHENATION_FREQUENCY_NONE)
                 .build()
         }
-        val cap = 44f * Prefs.quranTextScale
+        // the search finds the true ceiling of the sheet; the reader's choice is applied after it,
+        // by PageType, so the ceiling does not move when the choice does
+        val cap = 96f
         var low = 5f
         var high = cap
         var best = low
@@ -645,6 +647,7 @@ class WrittenPageView @JvmOverloads constructor(
         // SPEC: the page fills the sheet - the leftover room is spread over every gap between the
         // lines, so a short page such as the Fatiha reaches the bottom the way the print does.
         val extra = dp(9f) + if (lines > 1) (slack / (lines - 1)).coerceIn(0, dp(34f)) else 0
+        Prefs.quranFontSize = best * scale
         body.setTextSize(TypedValue.COMPLEX_UNIT_SP, best * scale)
         body.setLineSpacing(extra.toFloat(), LINE_MULTIPLIER)
     }
