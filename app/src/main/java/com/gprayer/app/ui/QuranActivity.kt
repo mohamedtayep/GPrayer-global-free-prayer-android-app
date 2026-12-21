@@ -11,6 +11,8 @@ import android.widget.LinearLayout
 import android.widget.ListView
 import android.widget.TextView
 import com.gprayer.app.R
+import com.gprayer.app.core.Digits
+import com.gprayer.app.core.QuranPages
 import com.gprayer.app.core.Fonts
 import com.gprayer.app.core.Palette
 import com.gprayer.app.core.Prefs
@@ -24,7 +26,14 @@ class QuranActivity : BaseActivity() {
     private lateinit var list: ListView
     private lateinit var tabSurahs: TextView
     private lateinit var tabJuz: TextView
-    private var showingJuz = false
+    private lateinit var tabPages: TextView
+    private var mode = MODE_SURAHS
+
+    private companion object {
+        const val MODE_SURAHS = 0
+        const val MODE_JUZ = 1
+        const val MODE_PAGES = 2
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -37,64 +46,98 @@ class QuranActivity : BaseActivity() {
             setColorFilter(palette.text)
             setOnClickListener { finish() }
         }
-        // SPEC: the word goes, the mark stays - a mushaf mark says what the screen is in any
-        // language, and the header no longer carries a line of text above the list.
+        // SPEC: the header says what the tab is - one word - and carries one door: the log.
         val screenTitle = findViewById<TextView>(R.id.screenTitle)
         Fonts.headline(screenTitle, this)
-        screenTitle.text = ""
-        screenTitle.setCompoundDrawablesWithIntrinsicBounds(R.drawable.ic_nav_quran, 0, 0, 0)
-        screenTitle.compoundDrawablePadding = dp(8f).toInt()
-        screenTitle.compoundDrawables.getOrNull(0)?.setTint(palette.gold)
+        screenTitle.text = getString(R.string.quran_title)
         list = findViewById(R.id.quranList)
-        // SPEC: the mushaf index lives in the Quran tab, so this is where it is opened from.
-        findViewById<TextView>(R.id.btnIndex).setOnClickListener {
-            startActivity(Intent(this@QuranActivity, QuranIndexActivity::class.java))
-        }
-        findViewById<ImageButton>(R.id.btnSearch).apply {
-            setColorFilter(palette.text)
-            setOnClickListener { startActivity(Intent(this@QuranActivity, QuranSearchActivity::class.java)) }
+        // SPEC: one search box, and it says what it searches.
+        findViewById<TextView>(R.id.quranSearchBox).setOnClickListener {
+            startActivity(Intent(this@QuranActivity, QuranSearchActivity::class.java))
         }
         tabSurahs = findViewById(R.id.tabSurahs)
         tabJuz = findViewById(R.id.tabJuz)
-        Fonts.body(tabSurahs, this, true)
-        Fonts.body(tabJuz, this, true)
-        tabSurahs.setOnClickListener { showingJuz = false; updateTabs(); list.adapter = SurahAdapter() }
-        tabJuz.setOnClickListener { showingJuz = true; updateTabs(); list.adapter = JuzAdapter() }
-        updateTabs()
+        tabPages = findViewById(R.id.tabPages)
+        for (tab in arrayOf(tabSurahs, tabJuz, tabPages)) Fonts.body(tab, this, true)
+        tabSurahs.setOnClickListener { mode = MODE_SURAHS; showMode() }
+        tabJuz.setOnClickListener { mode = MODE_JUZ; showMode() }
+        tabPages.setOnClickListener { mode = MODE_PAGES; showMode() }
+        showMode()
 
-        list.adapter = SurahAdapter()
         list.setOnItemClickListener { _, _, position, _ ->
-            if (showingJuz) {
-                val (surah, ayah) = QuranRepository.juzStart(position + 1)
-                open(surah, ayah)
-            } else {
-                open(position + 1, 1)
+            when (mode) {
+                MODE_JUZ -> {
+                    val (surah, ayah) = QuranRepository.juzStart(position + 1)
+                    open(surah, ayah)
+                }
+                MODE_PAGES -> openPage(position + 1)
+                else -> open(position + 1, 1)
             }
         }
+        wireResume()
 
-        findViewById<View>(R.id.btnResume).setOnClickListener {
-            val surah = Prefs.quranBookmarkSurah
-            if (surah > 0) open(surah, Prefs.quranBookmarkAyah)
-        }
-        findViewById<View>(R.id.btnResume).visibility =
-            if (Prefs.quranBookmarkSurah > 0) View.VISIBLE else View.GONE
-        Fonts.body(findViewById(R.id.btnResume), this, true)
-        // SPEC: the log is gone; the marks button opens the stored marks with their kind.
-        // The marks button is an icon, not the old "سجل" chip: it opens the stored marks.
+        // SPEC: the header's one door is the reading log, and it opens the log itself.
         findViewById<View>(R.id.btnLog).apply {
             if (this is ImageButton) setColorFilter(palette.gold)
             setOnClickListener {
-                startActivity(
-                    Intent(this@QuranActivity, ReadingLogActivity::class.java)
-                        .putExtra(ReadingLogActivity.EXTRA_MARKS_ONLY, true)
-                )
+                startActivity(Intent(this@QuranActivity, ReadingLogActivity::class.java))
             }
         }
     }
 
-    private fun updateTabs() {
-        tabSurahs.setTextColor(if (showingJuz) palette.muted else palette.gold)
-        tabJuz.setTextColor(if (showingJuz) palette.gold else palette.muted)
+    /**
+     * SPEC: the block the tab opens on. With a reading behind him it carries the surah, the
+     * verse and the page, the share of the mushaf read so far, and one button that carries on;
+     * with no reading yet it offers the Fatiha and nothing else is invented.
+     */
+    private fun wireResume() {
+        val title = findViewById<TextView>(R.id.resumeTitle)
+        val meta = findViewById<TextView>(R.id.resumeMeta)
+        val progress = findViewById<android.widget.ProgressBar>(R.id.resumeProgress)
+        val go = findViewById<TextView>(R.id.resumeGo)
+        Fonts.body(title, this, true)
+        Fonts.body(go, this, true)
+        val page = Prefs.continuePage
+        if (page in 1..QuranPages.PAGE_COUNT) {
+            val surah = QuranPages.surahOfPage(this, page)
+            val ayah = QuranPages.rangeOf(this, page)?.first?.second ?: 1
+            title.text = getString(R.string.quran_resume)
+            meta.text = getString(
+                R.string.quran_resume_meta,
+                QuranMeta.name(surah),
+                Digits.of(ayah),
+                Digits.of(page)
+            )
+            progress.visibility = View.VISIBLE
+            progress.max = QuranPages.PAGE_COUNT
+            progress.progress = page
+            go.text = getString(R.string.quran_resume_go)
+            go.setOnClickListener { openPage(page) }
+        } else {
+            title.text = getString(R.string.quran_start_fatiha)
+            meta.text = ""
+            progress.visibility = View.GONE
+            go.text = getString(R.string.quran_resume_go)
+            go.setOnClickListener { openPage(1) }
+        }
+    }
+
+    private fun showMode() {
+        tabSurahs.setTextColor(if (mode == MODE_SURAHS) palette.gold else palette.muted)
+        tabJuz.setTextColor(if (mode == MODE_JUZ) palette.gold else palette.muted)
+        tabPages.setTextColor(if (mode == MODE_PAGES) palette.gold else palette.muted)
+        list.adapter = when (mode) {
+            MODE_JUZ -> JuzAdapter()
+            MODE_PAGES -> PageAdapter()
+            else -> SurahAdapter()
+        }
+    }
+
+    private fun openPage(page: Int) {
+        startActivity(
+            Intent(this, QuranReaderActivity::class.java)
+                .putExtra(QuranReaderActivity.EXTRA_PAGE, page)
+        )
     }
 
     private fun open(surah: Int, ayah: Int) {
@@ -139,6 +182,37 @@ class QuranActivity : BaseActivity() {
                 text = getString(if (QuranMeta.meccan[position]) R.string.meccan else R.string.medinan) + " · " +
                     getString(R.string.verses_count, QuranMeta.ayahCounts[position])
                 textSize = 11.5f
+                setTextColor(palette.muted)
+                Fonts.body(this, this@QuranActivity)
+            }
+            row.addView(meta)
+            return row
+        }
+    }
+
+    /** SPEC: the third way into the same list - the pages, each with the surah it opens on. */
+    private inner class PageAdapter : BaseAdapter() {
+        override fun getCount(): Int = QuranPages.PAGE_COUNT
+        override fun getItem(position: Int): Any = position
+        override fun getItemId(position: Int): Long = position.toLong()
+
+        override fun getView(position: Int, convertView: View?, parent: ViewGroup?): View {
+            val page = position + 1
+            val row = LinearLayout(this@QuranActivity).apply {
+                orientation = LinearLayout.HORIZONTAL
+                gravity = Gravity.CENTER_VERTICAL
+                setPadding(dp(18f), dp(14f), dp(18f), dp(14f))
+            }
+            val title = TextView(this@QuranActivity).apply {
+                text = getString(R.string.reader_page_word) + " " + Digits.of(page)
+                textSize = 17f
+                setTextColor(palette.text)
+                Fonts.body(this, this@QuranActivity, true)
+            }
+            row.addView(title, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
+            val meta = TextView(this@QuranActivity).apply {
+                text = QuranMeta.name(QuranPages.surahOfPage(this@QuranActivity, page))
+                textSize = 12f
                 setTextColor(palette.muted)
                 Fonts.body(this, this@QuranActivity)
             }

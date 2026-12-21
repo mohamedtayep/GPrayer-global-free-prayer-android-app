@@ -138,10 +138,10 @@
     <string-array name="weekdays_short">
         <item>أحد</item><item>إثنين</item><item>ثلاثاء</item><item>أربعاء</item><item>خميس</item><item>جمعة</item><item>سبت</item>
     </string-array>
-    <string name="quran_title">القرآن الكريم</string>
+    <string name="quran_title">القرآن</string>
     <string name="quran_tab_surahs">السور</string>
     <string name="quran_tab_juz">الأجزاء</string>
-    <string name="quran_resume">متابعة القراءة</string>
+    <string name="quran_resume">كمّل من حيث وقفت</string>
     <string name="quran_mode_toggle">تبديل بين صورة الصفحة والنص</string>
     <string name="quran_font_size">حجم خط المصحف</string>
     <string name="sunnah_title">السنن والصلوات</string>
@@ -357,7 +357,7 @@
     <string name="tafsir_not_bundled_toast">التفسير ده لسه مش محمّل في التطبيق</string>
     <string name="hadith_explain_online">شرح الحديث — يفتح الدرر السنية أونلاين (مش محمّل في التطبيق)</string>
     <string name="quran_search_title">بحث في القرآن</string>
-    <string name="quran_search_hint">ابحث في القرآن</string>
+    <string name="quran_search_hint">ابحث في المصحف</string>
     <string name="search_no_results">مفيش نتائج.</string>
     <string name="search_results">%1$s نتيجة</string>
     <string name="tasbih_title">المسبحة</string>
@@ -993,4 +993,8 @@
     <string name="reader_bar_share">مشاركة</string>
     <string name="reader_title">%1$s · ج%2$s · ص%3$s</string>
     <string name="nav_back">رجوع</string>
+    <string name="quran_resume_go">كمّل</string>
+    <string name="quran_start_fatiha">ابدأ من الفاتحة</string>
+    <string name="quran_resume_meta">%1$s · آية %2$s · صفحة %3$s</string>
+    <string name="quran_progress">%1$s٪ من المصحف</string>
 </resources>

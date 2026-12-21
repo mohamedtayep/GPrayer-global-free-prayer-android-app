@@ -5,13 +5,14 @@
     android:orientation="vertical"
     android:background="?attr/mwBg">
 
+    <!-- SPEC: the Quran tab's own header - the word, and one door to the reading log. -->
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="horizontal"
         android:gravity="center_vertical"
         android:paddingStart="8dp"
-        android:paddingEnd="16dp"
+        android:paddingEnd="12dp"
         android:paddingTop="14dp"
         android:paddingBottom="6dp">
 
@@ -36,85 +37,129 @@
             android:text="@string/quran_title" />
 
         <ImageButton
-            android:id="@+id/btnSearch"
-            android:layout_width="44dp"
-            android:layout_height="44dp"
-            android:padding="10dp"
-            android:src="@drawable/ic_nav_index"
-            android:background="?attr/selectableItemBackgroundBorderless"
-            android:contentDescription="@string/quran_search_title" />
-
-        <TextView
-            android:id="@+id/btnIndex"
-            android:layout_width="wrap_content"
-            android:layout_height="36dp"
-            android:layout_marginEnd="6dp"
-            android:gravity="center"
-            android:paddingStart="12dp"
-            android:paddingEnd="12dp"
-            android:background="@drawable/chip_bg"
-            style="@style/MwText.Value"
-            android:textSize="12.5sp"
-            android:textColor="?attr/mwText"
-            android:text="@string/quran_index_chip" />
-
-        <ImageButton
             android:id="@+id/btnLog"
             android:layout_width="40dp"
             android:layout_height="36dp"
-            android:layout_marginEnd="6dp"
             android:background="@drawable/chip_bg"
             android:padding="9dp"
             android:scaleType="fitCenter"
             android:src="@drawable/ic_reader_marks"
-            android:contentDescription="@string/marks_title" />
+            android:contentDescription="@string/log_title" />
+    </LinearLayout>
 
+    <!-- SPEC: the block the reader opens on - carry on from the page he stopped at. -->
+    <LinearLayout
+        android:id="@+id/resumeBlock"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="16dp"
+        android:layout_marginEnd="16dp"
+        android:layout_marginBottom="10dp"
+        android:orientation="vertical"
+        android:padding="12dp"
+        android:background="@drawable/chip_bg">
 
         <TextView
-            android:id="@+id/btnResume"
+            android:id="@+id/resumeTitle"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            style="@style/MwText.Value"
+            android:textSize="13sp"
+            android:textColor="?attr/mwGold"
+            android:text="@string/quran_resume" />
+
+        <TextView
+            android:id="@+id/resumeMeta"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="2dp"
+            android:textSize="12sp"
+            android:textColor="?attr/mwTextMuted" />
+
+        <ProgressBar
+            android:id="@+id/resumeProgress"
+            style="?android:attr/progressBarStyleHorizontal"
+            android:layout_width="match_parent"
+            android:layout_height="4dp"
+            android:layout_marginTop="8dp"
+            android:max="604" />
+
+        <TextView
+            android:id="@+id/resumeGo"
             android:layout_width="wrap_content"
-            android:layout_height="36dp"
+            android:layout_height="34dp"
+            android:layout_gravity="end"
+            android:layout_marginTop="8dp"
             android:gravity="center"
-            android:paddingStart="14dp"
-            android:paddingEnd="14dp"
-            android:background="@drawable/chip_bg"
+            android:paddingStart="16dp"
+            android:paddingEnd="16dp"
+            android:background="@drawable/btn_ghost_bg"
             style="@style/MwText.Value"
             android:textSize="12.5sp"
             android:textColor="?attr/mwGold"
-            android:text="@string/quran_resume" />
+            android:text="@string/quran_resume_go" />
     </LinearLayout>
 
+    <!-- SPEC: one search box, and it says what it searches. -->
+    <TextView
+        android:id="@+id/quranSearchBox"
+        android:layout_width="match_parent"
+        android:layout_height="42dp"
+        android:layout_marginStart="16dp"
+        android:layout_marginEnd="16dp"
+        android:layout_marginBottom="10dp"
+        android:gravity="center_vertical"
+        android:paddingStart="14dp"
+        android:paddingEnd="14dp"
+        android:background="@drawable/btn_ghost_bg"
+        android:textSize="13sp"
+        android:textColor="?attr/mwTextMuted"
+        android:drawablePadding="8dp"
+        android:text="@string/quran_search_hint" />
+
+    <!-- SPEC: three ways into the same list - the surahs, the juz, the pages. -->
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="horizontal"
-        android:paddingStart="20dp"
-        android:paddingEnd="20dp"
-        android:paddingTop="4dp"
+        android:paddingStart="16dp"
+        android:paddingEnd="16dp"
         android:paddingBottom="8dp">
 
         <TextView
             android:id="@+id/tabSurahs"
             android:layout_width="0dp"
-            android:layout_height="40dp"
+            android:layout_height="38dp"
             android:layout_weight="1"
             android:gravity="center"
             android:background="@drawable/btn_ghost_bg"
             style="@style/MwText.Value"
-            android:textSize="14sp"
+            android:textSize="13sp"
             android:text="@string/quran_tab_surahs" />
 
         <TextView
             android:id="@+id/tabJuz"
             android:layout_width="0dp"
-            android:layout_height="40dp"
+            android:layout_height="38dp"
             android:layout_weight="1"
-            android:layout_marginStart="10dp"
+            android:layout_marginStart="8dp"
             android:gravity="center"
             android:background="@drawable/btn_ghost_bg"
             style="@style/MwText.Value"
-            android:textSize="14sp"
+            android:textSize="13sp"
             android:text="@string/quran_tab_juz" />
+
+        <TextView
+            android:id="@+id/tabPages"
+            android:layout_width="0dp"
+            android:layout_height="38dp"
+            android:layout_weight="1"
+            android:layout_marginStart="8dp"
+            android:gravity="center"
+            android:background="@drawable/btn_ghost_bg"
+            style="@style/MwText.Value"
+            android:textSize="13sp"
+            android:text="@string/quran_tab_pages" />
     </LinearLayout>
 
     <ListView

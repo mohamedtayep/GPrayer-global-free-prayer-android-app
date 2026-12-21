@@ -52,12 +52,21 @@ class ScreenReachTest {
         shadowOf(activity).nextStartedActivity?.component?.className
 
     @Test
-    fun theIndexOpensFromTheQuranTab() {
+    fun theSearchOpensFromTheQuranTab() {
         val context = ApplicationProvider.getApplicationContext<Context>()
         Prefs.init(context)
         val activity = Robolectric.buildActivity(QuranActivity::class.java).setup().get()
-        activity.findViewById<View>(R.id.btnIndex).performClick()
-        assertEquals(QuranIndexActivity::class.java.name, started(activity))
+        activity.findViewById<View>(R.id.quranSearchBox).performClick()
+        assertEquals(com.gprayer.app.ui.QuranSearchActivity::class.java.name, started(activity))
+    }
+
+    @Test
+    fun theReadingLogOpensFromTheQuranTab() {
+        val context = ApplicationProvider.getApplicationContext<Context>()
+        Prefs.init(context)
+        val activity = Robolectric.buildActivity(QuranActivity::class.java).setup().get()
+        activity.findViewById<View>(R.id.btnLog).performClick()
+        assertEquals(com.gprayer.app.ui.ReadingLogActivity::class.java.name, started(activity))
     }
 
     @Test
