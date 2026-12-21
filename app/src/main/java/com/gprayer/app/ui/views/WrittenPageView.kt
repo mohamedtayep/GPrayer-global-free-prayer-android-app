@@ -71,6 +71,12 @@ class WrittenPageView @JvmOverloads constructor(
     private var loupeX = 0f
     private var loupeY = 0f
     private var loupeOn = false
+
+    /** The press that has to be held before it counts as a hold. */
+    private val hold = android.os.Handler(android.os.Looper.getMainLooper())
+    private var holdRun = Runnable { }
+    var debugPresses = 0
+    var debugHolds = 0
     private val loupePaint = android.graphics.Paint(android.graphics.Paint.FILTER_BITMAP_FLAG)
     var onPageTap: (() -> Unit)? = null
     var onPageDoubleTap: (() -> Unit)? = null
@@ -191,13 +197,51 @@ class WrittenPageView @JvmOverloads constructor(
         // SPANNABLE keeps the builder live, so the verse tint can be added and lifted later
         // without rebuilding the page (setText alone hands the view a frozen SpannedString).
         body.setText(content, TextView.BufferType.SPANNABLE)
-        body.setOnTouchListener { _, event ->
+        holdRun = Runnable {
+            debugHolds++
+            if (Prefs.loupe) {
+                startLoupe(downX, downY)
+                return@Runnable
+            }
+            val span = verseAt(body.getOffsetForPosition(downX, downY))
+            if (span != null) {
+                anchor = span.surah to span.ayah
+                onAyahLongPress?.invoke(span.surah, span.ayah)
+            }
+        }
+        lastFitWidth = 0
+        lastFitHeight = 0
+        fit()
+    }
+
+    /**
+     * SPEC: the page takes the press before anything inside it does, so a hold raises the loupe
+     * or selects a word no matter which part of the page the finger landed on.
+     */
+    override fun dispatchTouchEvent(event: android.view.MotionEvent): Boolean {
+        handlePress(event)
+        return super.dispatchTouchEvent(event)
+    }
+
+    private fun handlePress(event: android.view.MotionEvent) {
+        debugPresses++
+
             when (event.actionMasked) {
                 android.view.MotionEvent.ACTION_DOWN -> {
                     downX = event.x
                     downY = event.y
+                    // SPEC: the hold is timed here, not left to the text view's own long click:
+                    // the page reads the press itself, so the loupe and the word selection always
+                    // get it first, whatever else sits on the page.
+                    hold.removeCallbacks(holdRun)
+                    hold.postDelayed(holdRun, HOLD_MS)
                 }
                 android.view.MotionEvent.ACTION_MOVE -> {
+                    if (!loupeOn && anchor == null &&
+                        (kotlin.math.abs(event.x - downX) > dp(10f) || kotlin.math.abs(event.y - downY) > dp(10f))
+                    ) {
+                        hold.removeCallbacks(holdRun)
+                    }
                     if (loupeOn) {
                         loupeX = event.x
                         loupeY = event.y
@@ -218,29 +262,11 @@ class WrittenPageView @JvmOverloads constructor(
                 }
                 android.view.MotionEvent.ACTION_UP,
                 android.view.MotionEvent.ACTION_CANCEL -> {
+                    hold.removeCallbacks(holdRun)
                     anchor = null
                     stopLoupe()
                 }
             }
-            false
-        }
-        body.setOnLongClickListener {
-            val span = verseAt(body.getOffsetForPosition(downX, downY))
-            if (Prefs.loupe) {
-                startLoupe(downX, downY)
-                return@setOnLongClickListener true
-            }
-            if (span != null) {
-                anchor = span.surah to span.ayah
-                onAyahLongPress?.invoke(span.surah, span.ayah)
-                true
-            } else {
-                false
-            }
-        }
-        lastFitWidth = 0
-        lastFitHeight = 0
-        fit()
     }
 
     /** Takes a copy of the page once, so the loupe magnifies what is really drawn. */
@@ -346,6 +372,14 @@ class WrittenPageView @JvmOverloads constructor(
     fun debugLastLineBottom(): Int = body.layout?.let { it.getLineBottom(it.lineCount - 1) } ?: -1
 
     fun debugRoom(): Int = body.height - body.paddingTop - body.paddingBottom
+
+    fun debugLoupeOn(): Boolean = loupeOn
+
+    /** How many verses the page drew a rosette for. */
+    fun debugMarkCount(): Int {
+        val text = content ?: return 0
+        return text.getSpans(0, text.length, AyahMark::class.java).size
+    }
 
     fun debugLineCount(): Int = body.layout?.lineCount ?: -1
 
@@ -568,9 +602,13 @@ class WrittenPageView @JvmOverloads constructor(
                 out.append(text)
                 // The mark belongs to the verse's last word: the word joiner keeps a line
                 // from ever starting with it.
-                out.append("\u2060\u200F\u06DD")
-                val markStart = out.length - 3
+                out.append("\u2060")
+                val markStart = out.length
                 out.append(Digits.of(n))
+                out.setSpan(
+                    AyahMark(Digits.of(n), ink, gold),
+                    markStart, out.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE
+                )
                 out.setSpan(RelativeSizeSpan(0.88f), markStart, out.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
                 // SPEC: the ayah marker — a 6x6 diamond for the verses that have an occasion.
                 if (TafsirPack.hasAsbab(context, s, n)) {
@@ -638,10 +676,16 @@ class WrittenPageView @JvmOverloads constructor(
                         val verseStart = out.length
                         out.append(text)
                         if (endText.isNotEmpty()) {
-                            // SPEC: the verse number sits in the print's own end-of-ayah mark,
-                            // glued to the verse's last word so a line never starts with it.
-                            out.append("\u2060\u200F\u06DD")
+                            // SPEC: one rosette per verse, with the number inside it. The page no
+                            // longer relies on the font's own end-of-ayah glyph, which drew the
+                            // number beside the ornament instead of inside it.
+                            out.append("\u2060")
+                            val markStart = out.length
                             out.append(endText)
+                            out.setSpan(
+                                AyahMark(endText, ink, gold),
+                                markStart, out.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE
+                            )
                         }
                         if (noted.contains(s to n)) {
                             val markStart = out.length
@@ -841,6 +885,59 @@ class WrittenPageView @JvmOverloads constructor(
         }
     }
 
+    /**
+     * SPEC: the end-of-ayah rosette. Drawn by us - a ring in the page's gold with the verse
+     * number set inside it - so every verse on every page carries exactly one, and the number
+     * is never left outside the ornament.
+     */
+    private class AyahMark(
+        private val number: String,
+        private val ink: Int,
+        private val gold: Int
+    ) : android.text.style.ReplacementSpan() {
+        override fun getSize(
+            paint: Paint,
+            text: CharSequence,
+            start: Int,
+            end: Int,
+            fm: Paint.FontMetricsInt?
+        ): Int = (paint.textSize * 1.5f).toInt()
+
+        override fun draw(
+            canvas: Canvas,
+            text: CharSequence,
+            start: Int,
+            end: Int,
+            x: Float,
+            top: Int,
+            y: Int,
+            bottom: Int,
+            paint: Paint
+        ) {
+            val size = paint.textSize * 1.32f
+            val cx = x + size / 2f
+            val cy = (top + bottom) / 2f
+            val oldStyle = paint.style
+            val oldColor = paint.color
+            val oldStroke = paint.strokeWidth
+            val oldSize = paint.textSize
+            paint.style = Paint.Style.STROKE
+            paint.strokeWidth = (size * 0.055f).coerceAtLeast(1f)
+            paint.color = gold
+            canvas.drawCircle(cx, cy, size * 0.40f, paint)
+            paint.style = Paint.Style.FILL
+            paint.color = ink
+            paint.textSize = size * 0.50f
+            val width = paint.measureText(number)
+            val baseline = cy - (paint.descent() + paint.ascent()) / 2f
+            canvas.drawText(number, cx - width / 2f, baseline, paint)
+            paint.style = oldStyle
+            paint.color = oldColor
+            paint.strokeWidth = oldStroke
+            paint.textSize = oldSize
+        }
+    }
+
     /** Marks the row a translation occupies, so the fit can give that row its own height. */
     class TranslationMark : android.text.style.CharacterStyle() {
         override fun updateDrawState(tp: TextPaint) {}
@@ -984,6 +1081,8 @@ class WrittenPageView @JvmOverloads constructor(
 
     private companion object {
 
+        /** How long a press must last before it counts as a hold. */
+        const val HOLD_MS = 420L
         const val BASMALA = "بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ"
         const val LINE_MULTIPLIER = 1.12f
     }

@@ -173,13 +173,16 @@ internal class ReaderSheet(
         // SPEC: the translation is one switch and one language, side by side with the rest.
         column.addView(switchRow(
             activity.getString(R.string.sheet_setting_translation),
-            Prefs.translationPrimary
+            Prefs.translationOn
         ) { on ->
+            // SPEC: the switch the reader sees is the switch the page obeys. It used to set a
+            // different flag, so turning it off left the translation drawn on the page.
+            Prefs.translationOn = on
             Prefs.translationPrimary = on
             activity.reloadPage()
             activity.rebuildSheet()
         })
-        if (Prefs.translationPrimary) {
+        if (Prefs.translationOn) {
             column.addView(row(
                 activity.getString(R.string.sheet_setting_language),
                 com.gprayer.app.core.TranslationRepository.index(activity)
