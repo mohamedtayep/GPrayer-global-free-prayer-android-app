@@ -51,6 +51,8 @@ class BookActivity : BaseActivity() {
         palette = Palette.of(this)
         applyPaletteToStatusBar()
         bookKey = intent.getStringExtra(EXTRA_BOOK) ?: TIBB
+        // the corrected reading order moves the reader's own place with the text it belongs to
+        com.gprayer.app.core.BookMigration.apply(this)
         load(bookKey)
         collapsed = Prefs.bookCollapsed(bookKey).toMutableSet() as LinkedHashSet<String>
         buildUi()

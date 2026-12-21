@@ -256,6 +256,11 @@ object Prefs {
         get() = p().getFloat(K_QURAN_SIZE, 0f)
         set(value) = p().edit().putFloat(K_QURAN_SIZE, value).apply()
 
+    /** A one-time data fix that has already run on this install. */
+    fun isMigrationDone(key: String): Boolean = p().getBoolean("migration_$key", false)
+
+    fun markMigrationDone(key: String) = p().edit().putBoolean("migration_$key", true).apply()
+
     /** Where the reader left a book, and which of its index rows they had closed. */
     fun bookPage(key: String): Int = p().getInt("book_page_$key", 1)
 

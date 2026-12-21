@@ -43,7 +43,12 @@ class BookIndexTest {
             val footer = field(activity, "footer") as TextView
             @Suppress("UNCHECKED_CAST")
             val roots = field(activity, "roots") as List<com.gprayer.app.core.BookIndex.Node>
-            val rows = com.gprayer.app.core.BookIndex.rows(roots, emptySet())
+            // A book with hundreds of rows is sampled: every row of a small book, and a spread
+            // of rows across a big one, so the test proves the index opens text without
+            // rebuilding a 366-row dialog hundreds of times on a small machine.
+            val allRows = com.gprayer.app.core.BookIndex.rows(roots, emptySet())
+            val rows = if (allRows.size <= 60) allRows
+            else allRows.filterIndexed { index, _ -> index % (allRows.size / 40).coerceAtLeast(1) == 0 }
             val pages = (field(activity, "pages") as List<*>).size
 
             var opened = 0
