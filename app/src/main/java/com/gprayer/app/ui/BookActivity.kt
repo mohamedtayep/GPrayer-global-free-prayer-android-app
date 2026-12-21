@@ -243,7 +243,7 @@ class BookActivity : BaseActivity() {
                     text = row.node.title
                     textSize = if (row.depth == 0) 16f else 14.5f
                     setTextColor(if (here) palette.gold else palette.text)
-                    Fonts.body(this@BookActivity, this@BookActivity, row.depth == 0)
+                    Fonts.body(this, this@BookActivity, row.depth == 0)
                     setPadding(dp(4f), dp(10f), dp(6f), dp(10f))
                     setOnClickListener {
                         show(row.node.page)

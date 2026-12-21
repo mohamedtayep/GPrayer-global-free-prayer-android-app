@@ -42,7 +42,8 @@ class BookIndexTest {
             val body = field(activity, "body") as TextView
             val footer = field(activity, "footer") as TextView
             @Suppress("UNCHECKED_CAST")
-            val chapters = field(activity, "chapters") as List<Triple<String, Int, Int>>
+            val roots = field(activity, "roots") as List<com.gprayer.app.core.BookIndex.Node>
+            val rows = com.gprayer.app.core.BookIndex.rows(roots, emptySet())
             val pages = (field(activity, "pages") as List<*>).size
 
             var opened = 0
@@ -50,21 +51,27 @@ class BookIndexTest {
             val blankTitles = ArrayList<String>()
 
             val showIndex = BookActivity::class.java.getDeclaredMethod("showIndex").apply { isAccessible = true }
-            for (i in chapters.indices) {
+            for (row in rows) {
                 showIndex.invoke(activity)
                 val dialog = ShadowDialog.getLatestDialog() as AlertDialog
-                val list = dialog.listView
-                shadowOf(list).performItemClick(i)
+                val label = texts(dialog.window?.decorView ?: dialog.findViewById(android.R.id.content)!!)
+                    .firstOrNull { it.text?.toString() == row.node.title }
+                if (label == null) {
+                    failures.add("$book row ${row.node.title} is not on the index")
+                    dialog.dismiss()
+                    continue
+                }
+                label.performClick()
                 if (dialog.isShowing) dialog.dismiss()
                 val text = body.text?.toString().orEmpty()
                 opened++
                 if (text.isBlank()) {
                     blank++
-                    blankTitles.add(chapters[i].first)
+                    blankTitles.add(row.node.title)
                 }
-                if (!footer.text.contains("صفحة")) failures.add("$book chapter $i has no page footer")
+                if (!footer.text.contains("صفحة")) failures.add("$book row ${row.node.title} has no page footer")
             }
-            report.append(book).append('\t').append(chapters.size).append('\t').append(pages)
+            report.append(book).append('\t').append(rows.size).append('\t').append(pages)
                 .append('\t').append(opened).append('\t').append(blank).append('\t')
                 .append(blankTitles.take(3).joinToString(" | ")).append('\n')
             controller.pause().stop().destroy()
@@ -73,6 +80,13 @@ class BookIndexTest {
         File("/tmp/shots/books.tsv").writeText(report.toString())
         println(report)
         assertTrue("blank pages: " + failures.joinToString("; "), failures.isEmpty())
+    }
+
+    private fun texts(view: android.view.View): List<TextView> {
+        val out = ArrayList<TextView>()
+        if (view is TextView) out.add(view)
+        if (view is android.view.ViewGroup) for (i in 0 until view.childCount) out.addAll(texts(view.getChildAt(i)))
+        return out
     }
 
     private fun field(activity: BookActivity, name: String): Any? {

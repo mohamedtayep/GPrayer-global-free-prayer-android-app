@@ -54,5 +54,23 @@ class WashShotTest {
             bitmap.compress(android.graphics.Bitmap.CompressFormat.PNG, 100, it)
         }
         bitmap.recycle()
+
+        // the page the recitation turned to: verse 6 of al-baqarah, washed on the page it lives on
+        val turned = WrittenPageView(context)
+        turned.setPage(context, 3, Palette.of(context))
+        turned.measure(
+            View.MeasureSpec.makeMeasureSpec(1080, View.MeasureSpec.EXACTLY),
+            View.MeasureSpec.makeMeasureSpec(1900, View.MeasureSpec.EXACTLY)
+        )
+        turned.layout(0, 0, 1080, 1900)
+        turned.highlightVerse(2, 6, tint)
+        val shot2 = android.graphics.Bitmap.createBitmap(1080, 1900, android.graphics.Bitmap.Config.ARGB_8888)
+        val canvas2 = android.graphics.Canvas(shot2)
+        canvas2.drawColor(Palette.of(context).bg)
+        turned.draw(canvas2)
+        java.io.FileOutputStream("/tmp/turned-page3.png").use {
+            shot2.compress(android.graphics.Bitmap.CompressFormat.PNG, 100, it)
+        }
+        shot2.recycle()
     }
 }

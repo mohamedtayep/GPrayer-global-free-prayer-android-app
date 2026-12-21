@@ -5,11 +5,16 @@ import org.json.JSONObject
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
 
 /**
  * SPEC: the book's index is a tree with real positions. A closed row hides its chapters, an open
  * one shows them, the reader's own row is known, and an offset lands on the page that holds it.
  */
+@RunWith(RobolectricTestRunner::class)
+@Config(sdk = [33])
 class BookIndexTreeTest {
 
     private fun book(json: String) = JSONObject(json)
