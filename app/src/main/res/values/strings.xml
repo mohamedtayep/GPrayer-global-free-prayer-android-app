@@ -624,7 +624,7 @@
     <string name="pick_city_fallback">أقرب مكان لاختيارك الحالي</string>
     <string name="pick_city_open">اختار مدينة يدويًا</string>
     <string name="about_not_minified">نسخة تجريبية غير مُصغّرة (R8 متوقف مؤقتًا)</string>
-    <string name="about_build_fingerprint">بصمة البيلد: %1$s · فرع %2$s · %3$s</string>
+    <string name="about_build_fingerprint">بصمة البيلد: %1$s · الإصدار %2$s · %3$s</string>
     <string name="city_search_hint">ابحث عن مدينة</string>
     <string name="theme_white">أبيض</string>
     <string name="lib_section_adhkar">الأذكار</string>

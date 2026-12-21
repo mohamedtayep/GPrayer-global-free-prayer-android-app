@@ -343,7 +343,7 @@ class SettingsActivity : BaseActivity() {
             getString(
                 R.string.about_build_fingerprint,
                 com.gprayer.app.BuildConfig.GIT_COMMIT,
-                com.gprayer.app.BuildConfig.GIT_BRANCH,
+                versionName(),
                 com.gprayer.app.BuildConfig.BUILD_TIME
             )
         )
@@ -752,6 +752,9 @@ class SettingsActivity : BaseActivity() {
     /** The card the next rows belong to: one rounded group per section, separated by space. */
     private var card: LinearLayout? = null
 
+    /** The small mark each row of the current section carries. */
+    private var sectionIcon: Int = R.drawable.ic_nav_prayer
+
     private fun section(titleRes: Int) {
         val tv = TextView(this)
         tv.text = getString(titleRes)
@@ -775,8 +778,20 @@ class SettingsActivity : BaseActivity() {
         cardLp.bottomMargin = dp(12f)
         cardLp.marginStart = dp(2f)
         cardLp.marginEnd = dp(2f)
+        // SPEC: rows inside one card are separated by a hairline, not by a gap.
+        group.setShowDividers(LinearLayout.SHOW_DIVIDER_MIDDLE)
+        group.dividerDrawable = ContextCompat.getDrawable(this, R.drawable.card_divider)
+        group.dividerPadding = dp(14f)
         container.addView(group, cardLp)
         card = group
+        sectionIcon = when (titleRes) {
+            R.string.sec_place_times -> R.drawable.ic_nav_prayer
+            R.string.notif_section_title -> R.drawable.ic_notification
+            R.string.sec_quran -> R.drawable.ic_nav_quran
+            R.string.sec_theme -> R.drawable.ic_mode_toggle
+            R.string.sec_data -> R.drawable.ic_list
+            else -> R.drawable.ic_home
+        }
     }
 
     private fun baseRow(): LinearLayout {
@@ -785,7 +800,7 @@ class SettingsActivity : BaseActivity() {
         row.gravity = Gravity.CENTER_VERTICAL
         // SPEC: design v19 screen 06 — rows are flat lines with a 1dp rule, never cards.
         row.minimumHeight = dp(46f)
-        row.setPadding(dp(2f), dp(12f), dp(2f), dp(12f))
+        row.setPadding(dp(2f), dp(9f), dp(2f), dp(9f))
         row.isClickable = true
         // SPEC: no hairline between rows - the card is the separator.
         row.background = ContextCompat.getDrawable(this, R.drawable.row_card_item)
@@ -794,13 +809,36 @@ class SettingsActivity : BaseActivity() {
         return row
     }
 
-    private fun rowTitle(row: LinearLayout, text: String): TextView {
+    /**
+     * SPEC: every row reads the same way - a small mark, a title with its description under it in
+     * a smaller, quieter type, and the value, chevron or switch at the far end.
+     */
+    private fun rowTitle(row: LinearLayout, text: String, subtitle: String? = null): TextView {
+        val icon = android.widget.ImageView(this)
+        icon.setImageResource(sectionIcon)
+        icon.setColorFilter(palette.muted)
+        val iconLp = LinearLayout.LayoutParams(dp(20f), dp(20f))
+        iconLp.marginEnd = dp(12f)
+        row.addView(icon, iconLp)
+
+        val labels = LinearLayout(this)
+        labels.orientation = LinearLayout.VERTICAL
         val tv = TextView(this)
         tv.text = text
         tv.textSize = 15f
         tv.setTextColor(palette.text)
         Fonts.body(tv, this)
-        row.addView(tv, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
+        labels.addView(tv)
+        if (!subtitle.isNullOrBlank()) {
+            val sub = TextView(this)
+            sub.text = subtitle
+            sub.textSize = 11.5f
+            sub.setTextColor(palette.muted)
+            sub.setPadding(0, dp(2f), 0, 0)
+            Fonts.body(sub, this)
+            labels.addView(sub)
+        }
+        row.addView(labels, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
         return tv
     }
 
@@ -828,21 +866,29 @@ class SettingsActivity : BaseActivity() {
 
     private fun valueRow(titleRes: Int, value: String, onClick: () -> Unit) {
         val row = baseRow()
-        rowTitle(row, getString(titleRes))
-        rowValue(row, value)
+        // SPEC: a short value sits at the end of the row; a sentence is a description and belongs
+        // under the title, in the smaller type - never crammed onto the same line.
+        val long = value.length > 18
+        rowTitle(row, getString(titleRes), subtitle = if (long) value else null)
+        if (!long) rowValue(row, value)
+        addChevron(row)
         row.setOnClickListener { onClick() }
+    }
+
+    /** The small mark that says a row opens something. */
+    private fun addChevron(row: LinearLayout) {
+        val chevron = android.widget.ImageView(this)
+        chevron.setImageResource(R.drawable.ic_chevron_left)
+        chevron.setColorFilter(palette.gold)
+        val lp = LinearLayout.LayoutParams(dp(14f), dp(14f))
+        lp.marginStart = dp(6f)
+        row.addView(chevron, lp)
     }
 
     private fun actionRow(titleRes: Int, onClick: () -> Unit) {
         val row = baseRow()
         rowTitle(row, getString(titleRes))
-        // SPEC: a row that does something is a row, not a heading - the same ink as every other
-        // row, with the small chevron that says it opens something.
-        row.addView(TextView(this).apply {
-            text = "\u2039"
-            textSize = 18f
-            setTextColor(palette.gold)
-        })
+        addChevron(row)
         row.setOnClickListener { onClick() }
     }
 

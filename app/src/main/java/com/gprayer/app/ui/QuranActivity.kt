@@ -156,6 +156,13 @@ class QuranActivity : BaseActivity() {
         val card = FrameLayout(this)
         card.setPadding(dp(14f), dp(4f), dp(14f), dp(4f))
         row.background = androidx.core.content.ContextCompat.getDrawable(this, R.drawable.card_bg)
+        // SPEC: the row opens something, so it carries the small chevron at its end.
+        val chevron = android.widget.ImageView(this)
+        chevron.setImageResource(R.drawable.ic_chevron_left)
+        chevron.setColorFilter(palette.gold)
+        val chevronLp = LinearLayout.LayoutParams(dp(14f), dp(14f))
+        chevronLp.marginStart = dp(8f)
+        (row as? LinearLayout)?.addView(chevron, chevronLp)
         card.addView(
             row,
             FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)

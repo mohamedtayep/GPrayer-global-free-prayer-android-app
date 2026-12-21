@@ -65,6 +65,7 @@ internal class ReaderSheet(
         appendInto(column, listenBody())
         appendInto(column, hifzBody())
         appendInto(column, khatmaBody())
+        regroup(column)
         return scroll(column)
     }
 
@@ -75,6 +76,38 @@ internal class ReaderSheet(
         TAB_HIFZ -> 3
         TAB_KHATMA -> 4
         else -> 0
+    }
+
+    /**
+     * SPEC: each section is one rounded card of rows, with the heading above it and a hairline
+     * between the rows - the same shape as the settings screen.
+     */
+    private fun regroup(column: LinearLayout) {
+        val children = (0 until column.childCount).map { column.getChildAt(it) }
+        column.removeAllViews()
+        var card: LinearLayout? = null
+        for (child in children) {
+            if (child.tag == "section") {
+                column.addView(child)
+                val group = LinearLayout(activity).apply {
+                    orientation = LinearLayout.VERTICAL
+                    background = androidx.core.content.ContextCompat.getDrawable(activity, R.drawable.card_bg)
+                    setShowDividers(LinearLayout.SHOW_DIVIDER_MIDDLE)
+                    dividerDrawable = androidx.core.content.ContextCompat.getDrawable(activity, R.drawable.card_divider)
+                    dividerPadding = dp(14)
+                }
+                val lp = LinearLayout.LayoutParams(
+                    ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT
+                )
+                lp.bottomMargin = dp(10)
+                lp.marginStart = dp(2)
+                lp.marginEnd = dp(2)
+                column.addView(group, lp)
+                card = group
+            } else {
+                (card ?: column).addView(child)
+            }
+        }
     }
 
     /** Moves a section's rows from its own body into the one list. */
@@ -705,6 +738,7 @@ internal class ReaderSheet(
     }
 
     private fun section(title: String): TextView = TextView(activity).apply {
+        tag = "section"
         text = title
         textSize = 12f
         letterSpacing = 0.06f
