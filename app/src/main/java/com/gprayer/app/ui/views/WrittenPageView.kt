@@ -652,11 +652,13 @@ class WrittenPageView @JvmOverloads constructor(
             if (words.isBlank()) continue
             out.append("\n")
             val start = out.length
-            out.append(words)
+            // SPEC: the page is a right-to-left paragraph; a Latin translation inside it gets
+            // an LTR isolate, or its commas and brackets jump to the wrong end of the line.
+            out.append("\u2066").append(words).append("\u2069")
             out.setSpan(RelativeSizeSpan(0.5f), start, out.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
             out.setSpan(ForegroundColorSpan(muted), start, out.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
             out.setSpan(
-                AlignmentSpan.Standard(Layout.Alignment.ALIGN_NORMAL),
+                AlignmentSpan.Standard(Layout.Alignment.ALIGN_OPPOSITE),
                 start, out.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE
             )
         }
