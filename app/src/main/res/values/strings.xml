@@ -817,6 +817,7 @@
     <string name="tafsir_credit_source_ar">البيانات من الموسوعة القرآنية</string>
     <string name="tafsir_asbab_heading">سبب نزول الآية %1$s</string>
     <string name="sheet_setting_continuous">التمرير المستمر</string>
+    <string name="sheet_setting_autoscroll">التمرير التلقائي</string>
     <string name="sheet_auto_scroll_start">ابدأ التمرير التلقائي</string>
     <string name="sheet_auto_scroll_stop">وقّف التمرير التلقائي</string>
     <string name="listen_reciter">القارئ</string>

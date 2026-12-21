@@ -1397,6 +1397,14 @@ class QuranReaderActivity : BaseActivity() {
         if (autoScrollOn) handler.postDelayed(autoTick, intervalMs())
     }
 
+    /** Starts the reading that moves by itself, from the speed the reader chose. */
+    internal fun startAutoScroll() {
+        if (autoScrollOn) return
+        autoScrollOn = true
+        handler.removeCallbacks(autoTick)
+        handler.postDelayed(autoTick, intervalMs())
+    }
+
     /** A touch is the reader taking over: the automatic scroll stops at once. */
     /** Stops the sound where it is: used before the reader, or the surah, changes under it. */
     internal fun stopRecitation() {

@@ -164,6 +164,11 @@ internal class ReaderSheet(
         // on or off, and how fast it moves (1-10). The page still turns by hand when it is off.
         column.addView(scrollRow())
 
+        // SPEC: the reading that moves by itself has its own switch, and only exists in the
+        // continuous reading it moves through. Off by default: the page never drifts on its own
+        // unless the reader asked for it.
+        if (Prefs.quranContinuous) column.addView(autoScrollRow())
+
         // SPEC: the direction of reading is one switch with two named states, not a hidden mode.
         column.addView(row(
             activity.getString(R.string.sheet_setting_direction),
@@ -312,6 +317,58 @@ internal class ReaderSheet(
             params.marginStart = dp(6)
             wrap.addView(chip, params)
         }
+        return wrap
+    }
+
+    /** The automatic scroll itself: a switch, and the speed it moves at. */
+    private fun autoScrollRow(): View {
+        val wrap = LinearLayout(activity).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+            setPadding(dp(16), dp(6), dp(16), dp(6))
+            minimumHeight = dp(56)
+        }
+        wrap.addView(TextView(activity).apply {
+            text = activity.getString(R.string.sheet_setting_autoscroll)
+            textSize = 15f
+            setTextColor(palette.text)
+            Fonts.body(this, activity)
+        }, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
+        val toggle = com.gprayer.app.ui.views.LampSwitchView(activity).apply {
+            isChecked = activity.isAutoScrolling()
+            offColor = palette.muted
+            ringColor = palette.stroke
+            onToggle = { on ->
+                if (on) activity.startAutoScroll() else activity.stopAutoScroll()
+                activity.rebuildSheet()
+            }
+        }
+        wrap.addView(toggle)
+        val value = TextView(activity).apply {
+            text = Digits.of(Prefs.quranAutoScroll)
+            textSize = 14f
+            gravity = Gravity.CENTER
+            setTextColor(palette.gold)
+            Fonts.body(this, activity, isBold = true)
+        }
+        fun step(delta: Int) {
+            Prefs.quranAutoScroll = (Prefs.quranAutoScroll + delta).coerceIn(1, 10)
+            value.text = Digits.of(Prefs.quranAutoScroll)
+            activity.rebuildSheet()
+        }
+        fun addChip(label: String, delta: Int) {
+            val chip = chip(label)
+            chip.isClickable = true
+            chip.setOnClickListener { step(delta) }
+            wrap.addView(chip, LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT
+            ).apply { marginStart = dp(6) })
+        }
+        addChip("−", -1)
+        wrap.addView(value, LinearLayout.LayoutParams(
+            ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT
+        ).apply { marginStart = dp(6); marginEnd = dp(6) })
+        addChip("+", 1)
         return wrap
     }
 
