@@ -769,6 +769,10 @@ class WrittenPageView @JvmOverloads constructor(
                             // SPEC: one rosette per verse, with the number inside it. The page no
                             // longer relies on the font's own end-of-ayah glyph, which drew the
                             // number beside the ornament instead of inside it.
+                            // SPEC: the end-of-ayah mark is drawn here, not left to the font: the
+                            // bundled Hafs face carries U+06DD as a bare ornament and puts the
+                            // number outside it. The ring is the print's shape and the number sits
+                            // inside it, one mark per verse.
                             out.append("\u2060")
                             val markStart = out.length
                             out.append(endText)
@@ -1012,12 +1016,12 @@ class WrittenPageView @JvmOverloads constructor(
             val oldStroke = paint.strokeWidth
             val oldSize = paint.textSize
             paint.style = Paint.Style.STROKE
-            paint.strokeWidth = (size * 0.055f).coerceAtLeast(1f)
+            paint.strokeWidth = (size * 0.045f).coerceAtLeast(1f)
             paint.color = gold
             canvas.drawCircle(cx, cy, size * 0.40f, paint)
             paint.style = Paint.Style.FILL
             paint.color = ink
-            paint.textSize = size * 0.50f
+            paint.textSize = size * 0.62f
             val width = paint.measureText(number)
             val baseline = cy - (paint.descent() + paint.ascent()) / 2f
             canvas.drawText(number, cx - width / 2f, baseline, paint)

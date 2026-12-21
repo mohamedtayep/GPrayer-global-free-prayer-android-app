@@ -85,7 +85,9 @@ class DesignMockTest {
             setPadding(0, dp(3f), 0, 0)
             Fonts.body(this, context)
         })
-        row.addView(labels, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
+        row.addView(labels, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f).apply {
+            gravity = Gravity.CENTER_VERTICAL
+        })
         if (trailing != null) row.addView(TextView(context).apply {
             text = trailing
             textSize = 13f
@@ -133,6 +135,7 @@ class DesignMockTest {
     @Test
     fun readingScreen() {
         Prefs.init(context)
+        Prefs.quranTextScale = 1.35f
         val page = WrittenPageView(context)
         page.setPage(context, 2, com.gprayer.app.core.Palette.of(context, true))
         val frame = FrameLayout(context)
@@ -177,10 +180,10 @@ class DesignMockTest {
         })
         val grid = LinearLayout(context).apply { orientation = LinearLayout.HORIZONTAL }
         val items = listOf(
-            Triple(R.drawable.ic_nav_quran, "التفسير", "الميسّر"),
-            Triple(R.drawable.ic_list, "الترجمة", "الإنجليزية"),
-            Triple(R.drawable.ic_nav_library, "معاني الكلمات", "كلمة بكلمة"),
-            Triple(R.drawable.ic_home, "سبب النزول", "عند وجوده")
+            Triple(R.drawable.ic_m_menu_book, "التفسير", "الميسّر"),
+            Triple(R.drawable.ic_m_translate, "الترجمة", "الإنجليزية"),
+            Triple(R.drawable.ic_m_g_translate, "معاني الكلمات", "كلمة بكلمة"),
+            Triple(R.drawable.ic_m_info, "سبب النزول", "عند وجوده")
         )
         items.forEach { (icon, title, sub) ->
             val cell = LinearLayout(context).apply {
@@ -201,16 +204,16 @@ class DesignMockTest {
                 maxLines = 1
                 Fonts.body(this, context)
             })
-            grid.addView(cell, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f).apply {
+            grid.addView(cell, LinearLayout.LayoutParams(0, dp(104f), 1f).apply {
                 marginEnd = dp(8f)
             })
         }
         panel.addView(grid)
         val rest = listOf(
-            Triple(R.drawable.ic_notification, "التجويد", "قواعد ملوّنة"),
-            Triple(R.drawable.ic_nav_radio, "السماع", "قارئ وسرعة"),
-            Triple(R.drawable.ic_nav_index, "العلامات", "٤ علامات"),
-            Triple(R.drawable.ic_mode_toggle, "إعدادات القراءة", "الخط والحجم")
+            Triple(R.drawable.ic_m_palette, "التجويد", "قواعد ملوّنة"),
+            Triple(R.drawable.ic_m_record_voice_over, "السماع", "قارئ وسرعة"),
+            Triple(R.drawable.ic_m_bookmark, "العلامات", "٤ علامات"),
+            Triple(R.drawable.ic_m_settings, "إعدادات القراءة", "الخط والحجم")
         )
         val grid2 = LinearLayout(context).apply { orientation = LinearLayout.HORIZONTAL }
         rest.forEach { (icon, title, sub) ->
@@ -232,7 +235,7 @@ class DesignMockTest {
                 maxLines = 1
                 Fonts.body(this, context)
             })
-            grid2.addView(cell, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f).apply {
+            grid2.addView(cell, LinearLayout.LayoutParams(0, dp(104f), 1f).apply {
                 marginEnd = dp(8f)
             })
         }
@@ -259,15 +262,15 @@ class DesignMockTest {
         val col = column()
         col.addView(heading("القراءة"))
         col.addView(card(listOf(
-            row(R.drawable.ic_mode_toggle, "الوضع", null, "ليلي"),
-            row(R.drawable.ic_nav_quran, "الخط", null, "شهرزاد"),
-            row(R.drawable.ic_list, "حجم النص", "يُحفظ كما تختاره", "متوسط"),
-            row(R.drawable.ic_nav_index, "اتجاه القراءة", null, "أفقي")
+            row(R.drawable.ic_m_settings, "الوضع", null, "ليلي"),
+            row(R.drawable.ic_m_menu_book, "الخط", null, "شهرزاد"),
+            row(R.drawable.ic_m_translate, "حجم النص", "يُحفظ كما تختاره", "متوسط"),
+            row(R.drawable.ic_m_bookmark, "اتجاه القراءة", null, "أفقي")
         )))
         col.addView(heading("التمرير"))
         col.addView(card(listOf(
-            row(R.drawable.ic_nav_radio, "التمرير المستمر", "ينزل بالمصحف بدل تقليب الصفحات", "مفتوح"),
-            row(R.drawable.ic_notification, "التمرير التلقائي", "مع التلاوة، الآية تفضل في نص الشاشة", "مفتوح")
+            row(R.drawable.ic_m_record_voice_over, "التمرير المستمر", "ينزل بالمصحف بدل تقليب الصفحات", "مفتوح"),
+            row(R.drawable.ic_m_palette, "التمرير التلقائي", "مع التلاوة، الآية تفضل في نص الشاشة", "مفتوح")
         )))
         shoot(ScrollView(context).apply { addView(col) }, "3-settings")
     }
@@ -278,14 +281,14 @@ class DesignMockTest {
         val col = column()
         col.addView(heading("القارئ"))
         col.addView(card(listOf(
-            row(R.drawable.ic_nav_radio, "مشاري راشد العفاسي", "مرتل · ١١٤ سورة", "تغيير"),
-            row(R.drawable.ic_list, "السرعة", "١×", "١.٠×"),
-            row(R.drawable.ic_nav_index, "التكرار", "الآية الحالية", "٣ مرات")
+            row(R.drawable.ic_m_record_voice_over, "مشاري راشد العفاسي", "مرتل · ١١٤ سورة", "تغيير"),
+            row(R.drawable.ic_m_translate, "السرعة", "١×", "١.٠×"),
+            row(R.drawable.ic_m_bookmark, "التكرار", "الآية الحالية", "٣ مرات")
         )))
         col.addView(heading("التنزيل"))
         col.addView(card(listOf(
-            row(R.drawable.ic_nav_quran, "سورة البقرة", "٢٨٦ آية · ٣٤ ميجا", "منزّلة"),
-            row(R.drawable.ic_nav_quran, "سورة آل عمران", "٢٠٠ آية · ٢٦ ميجا", "تنزيل")
+            row(R.drawable.ic_m_menu_book, "سورة البقرة", "٢٨٦ آية · ٣٤ ميجا", "منزّلة"),
+            row(R.drawable.ic_m_menu_book, "سورة آل عمران", "٢٠٠ آية · ٢٦ ميجا", "تنزيل")
         )))
         shoot(ScrollView(context).apply { addView(col) }, "4-listening")
     }
@@ -296,8 +299,8 @@ class DesignMockTest {
         val col = column()
         col.addView(heading("التلوين"))
         col.addView(card(listOf(
-            row(R.drawable.ic_notification, "تلوين التجويد", "يُطبَّق على الصفحة فورًا", "مفتوح"),
-            row(R.drawable.ic_list, "شدة الألوان", "هادية", "متوسط")
+            row(R.drawable.ic_m_palette, "تلوين التجويد", "يُطبَّق على الصفحة فورًا", "مفتوح"),
+            row(R.drawable.ic_m_translate, "شدة الألوان", "هادية", "متوسط")
         )))
         col.addView(heading("القواعد"))
         val rules = listOf("مدّ لازم" to 0xFFD96A6A.toInt(), "غنة" to 0xFF6AC5D9.toInt(),
@@ -325,14 +328,14 @@ class DesignMockTest {
         val col = column()
         col.addView(heading("المحتوى"))
         col.addView(card(listOf(
-            row(R.drawable.ic_nav_quran, "التفسير", "الميسّر والسعدي وابن كثير", "الميسّر"),
-            row(R.drawable.ic_list, "الترجمة", "الإنجليزية والإندونيسية", "الإنجليزية"),
-            row(R.drawable.ic_home, "سبب النزول", "يظهر عند وجوده", null),
-            row(R.drawable.ic_nav_library, "معاني الكلمات", "كلمة بكلمة", null)
+            row(R.drawable.ic_m_menu_book, "التفسير", "الميسّر والسعدي وابن كثير", "الميسّر"),
+            row(R.drawable.ic_m_translate, "الترجمة", "الإنجليزية والإندونيسية", "الإنجليزية"),
+            row(R.drawable.ic_m_info, "سبب النزول", "يظهر عند وجوده", null),
+            row(R.drawable.ic_m_g_translate, "معاني الكلمات", "كلمة بكلمة", null)
         )))
         col.addView(heading("الحفظ والختمة"))
         col.addView(card(listOf(
-            row(R.drawable.ic_nav_index, "الحفظ", "المدى والتكرار والإخفاء", null),
+            row(R.drawable.ic_m_bookmark, "الحفظ", "المدى والتكرار والإخفاء", null),
             row(R.drawable.ic_nav_prayer, "الختمة", "الخطة والورد اليومي", null)
         )))
         shoot(ScrollView(context).apply { addView(col) }, "6-sections")
