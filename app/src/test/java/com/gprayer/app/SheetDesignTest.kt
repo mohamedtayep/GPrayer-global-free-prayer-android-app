@@ -37,50 +37,27 @@ class SheetDesignTest {
 
     private fun dp(v: Float): Int = (v * context.resources.displayMetrics.density + 0.5f).toInt()
 
-    /** The icon set: one weight, drawn the same way in every row. */
-    private enum class Glyph { BOOK, PERSON, SPEED, REPEAT, DOWNLOAD, COLOUR, MARK, FONT, SIZE, MODE, SCROLL, LISTEN, TAFSIR, TRANSLATE, WORD, REASON, PLAN, TARGET, DAYS, OPEN }
-
-    private inner class GlyphDrawable(private val glyph: Glyph, private val tint: Int) : android.graphics.drawable.Drawable() {
-        private val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-            color = tint
-            style = Paint.Style.STROKE
-            strokeWidth = dp(1.6f).toFloat()
-            strokeCap = Paint.Cap.ROUND
-        }
-        override fun draw(canvas: Canvas) {
-            val r = RectF(dp(3f).toFloat(), dp(3f).toFloat(), bounds.width() - dp(3f).toFloat(), bounds.height() - dp(3f).toFloat())
-            when (glyph) {
-                Glyph.PERSON -> {
-                    canvas.drawCircle(r.centerX(), r.top + r.height() * 0.3f, r.width() * 0.2f, paint)
-                    canvas.drawArc(RectF(r.left + r.width() * 0.15f, r.top + r.height() * 0.55f, r.right - r.width() * 0.15f, r.bottom + r.height() * 0.25f), 180f, 180f, false, paint)
-                }
-                Glyph.SPEED -> { canvas.drawLine(r.left, r.bottom, r.right, r.bottom, paint); canvas.drawLine(r.centerX(), r.bottom, r.right - r.width() * 0.2f, r.top + r.height() * 0.2f, paint) }
-                Glyph.REPEAT -> { canvas.drawArc(r, 40f, 280f, false, paint); canvas.drawCircle(r.right - r.width() * 0.1f, r.centerY(), dp(1.8f).toFloat(), Paint(paint).apply { style = Paint.Style.FILL }) }
-                Glyph.DOWNLOAD -> { canvas.drawLine(r.centerX(), r.top, r.centerX(), r.bottom - r.height() * 0.25f, paint); canvas.drawLine(r.centerX(), r.bottom - r.height() * 0.25f, r.centerX() - r.width() * 0.2f, r.bottom - r.height() * 0.45f, paint); canvas.drawLine(r.centerX(), r.bottom - r.height() * 0.25f, r.centerX() + r.width() * 0.2f, r.bottom - r.height() * 0.45f, paint); canvas.drawLine(r.left, r.bottom, r.right, r.bottom, paint) }
-                Glyph.COLOUR -> { canvas.drawCircle(r.centerX(), r.centerY(), r.width() * 0.32f, Paint(paint).apply { style = Paint.Style.FILL }) }
-                Glyph.MARK -> { canvas.drawLine(r.left + r.width() * 0.25f, r.top, r.left + r.width() * 0.25f, r.bottom, paint); canvas.drawLine(r.left + r.width() * 0.25f, r.top, r.right - r.width() * 0.2f, r.top, paint); canvas.drawLine(r.right - r.width() * 0.2f, r.top, r.right - r.width() * 0.2f, r.centerY(), paint); canvas.drawLine(r.left + r.width() * 0.25f, r.centerY(), r.right - r.width() * 0.2f, r.centerY(), paint) }
-                Glyph.FONT, Glyph.SIZE -> { canvas.drawLine(r.left, r.top, r.left, r.bottom, paint); canvas.drawLine(r.left, r.top, r.right - r.width() * 0.15f, r.top, paint); canvas.drawLine(r.left, r.centerY(), r.right - r.width() * 0.3f, r.centerY(), paint) }
-                Glyph.MODE -> { canvas.drawCircle(r.centerX(), r.centerY(), r.width() * 0.34f, paint); canvas.drawCircle(r.centerX() + r.width() * 0.12f, r.centerY() - r.height() * 0.12f, r.width() * 0.26f, Paint(paint).apply { style = Paint.Style.FILL; color = palette.card }) }
-                Glyph.SCROLL -> { canvas.drawLine(r.centerX(), r.top, r.centerX(), r.bottom, paint); canvas.drawLine(r.centerX(), r.bottom, r.centerX() - r.width() * 0.2f, r.bottom - r.height() * 0.2f, paint); canvas.drawLine(r.centerX(), r.bottom, r.centerX() + r.width() * 0.2f, r.bottom - r.height() * 0.2f, paint) }
-                Glyph.LISTEN -> { canvas.drawArc(RectF(r.left, r.top, r.left + r.width() * 0.6f, r.bottom), 90f, 180f, false, paint); canvas.drawArc(RectF(r.right - r.width() * 0.6f, r.top, r.right, r.bottom), 270f, 180f, false, paint) }
-                Glyph.TAFSIR, Glyph.BOOK -> { canvas.drawRect(RectF(r.left, r.top, r.centerX(), r.bottom), paint); canvas.drawRect(RectF(r.centerX(), r.top, r.right, r.bottom), paint); canvas.drawLine(r.centerX(), r.top, r.centerX(), r.bottom, paint) }
-                Glyph.TRANSLATE -> { canvas.drawCircle(r.centerX(), r.centerY(), r.width() * 0.34f, paint); canvas.drawLine(r.left + r.width() * 0.1f, r.centerY(), r.right - r.width() * 0.1f, r.centerY(), paint) }
-                Glyph.WORD -> { canvas.drawLine(r.left + r.width() * 0.1f, r.top + r.height() * 0.25f, r.right - r.width() * 0.1f, r.top + r.height() * 0.25f, paint); canvas.drawLine(r.left + r.width() * 0.25f, r.top + r.height() * 0.55f, r.right - r.width() * 0.25f, r.top + r.height() * 0.55f, paint); canvas.drawLine(r.left + r.width() * 0.35f, r.top + r.height() * 0.85f, r.right - r.width() * 0.35f, r.top + r.height() * 0.85f, paint) }
-                Glyph.REASON -> { canvas.drawCircle(r.centerX(), r.centerY(), r.width() * 0.34f, paint); canvas.drawLine(r.centerX(), r.top + r.height() * 0.35f, r.centerX(), r.centerY() + r.height() * 0.1f, paint) }
-                Glyph.PLAN -> { for (i in 0..2) { val y = r.top + r.height() * (0.2f + i * 0.3f); canvas.drawCircle(r.left + r.width() * 0.15f, y, dp(1.6f).toFloat(), Paint(paint).apply { style = Paint.Style.FILL }); canvas.drawLine(r.left + r.width() * 0.35f, y, r.right - r.width() * 0.1f, y, paint) } }
-                Glyph.TARGET -> { canvas.drawCircle(r.centerX(), r.centerY(), r.width() * 0.34f, paint); canvas.drawCircle(r.centerX(), r.centerY(), r.width() * 0.16f, paint) }
-                Glyph.DAYS -> { canvas.drawRect(RectF(r.left, r.top + r.height() * 0.2f, r.right, r.bottom), paint); canvas.drawLine(r.left, r.top + r.height() * 0.42f, r.right, r.top + r.height() * 0.42f, paint) }
-                Glyph.OPEN -> { canvas.drawLine(r.left + r.width() * 0.2f, r.centerY(), r.right - r.width() * 0.2f, r.centerY(), paint); canvas.drawLine(r.right - r.width() * 0.35f, r.centerY() - r.height() * 0.15f, r.right - r.width() * 0.2f, r.centerY(), paint); canvas.drawLine(r.right - r.width() * 0.35f, r.centerY() + r.height() * 0.15f, r.right - r.width() * 0.2f, r.centerY(), paint) }
-            }
-        }
-        override fun setAlpha(alpha: Int) {}
-        override fun setColorFilter(colorFilter: android.graphics.ColorFilter?) {}
-        override fun getOpacity(): Int = android.graphics.PixelFormat.TRANSLUCENT
+    /** One approved set: Material Symbols outlined, weight 400, 22dp. */
+    private val symbols: android.graphics.Typeface by lazy {
+        android.graphics.Typeface.createFromAsset(context.assets, "fonts/MaterialSymbolsIcons.ttf")
     }
 
-    private fun icon(glyph: Glyph, tint: Int = palette.gold): View = View(context).apply {
-        background = GlyphDrawable(glyph, tint)
-        layoutParams = LinearLayout.LayoutParams(dp(22f), dp(22f)).apply { marginEnd = dp(12f) }
+    private val codepoints = mapOf(
+        "headphones" to 0xF01F, "menu_book" to 0xEA19, "download" to 0xF090, "speed" to 0xE9E4,
+        "repeat" to 0xE040, "autorenew" to 0xE863, "tune" to 0xE429, "bookmark" to 0xE8E7,
+        "font_download" to 0xE167, "format_size" to 0xE245, "dark_mode" to 0xE51C,
+        "swap_vert" to 0xE8D5, "translate" to 0xE8E2, "abc" to 0xEB94, "info" to 0xE88E,
+        "school" to 0xE80C, "calendar_month" to 0xEBCC, "close" to 0xE5CD,
+        "check_circle" to 0xF0BE, "psychology" to 0xEA4A, "palette" to 0xE40A, "play_circle" to 0xE1C4
+    )
+
+    private fun icon(name: String, tint: Int = palette.gold): View = TextView(context).apply {
+        text = String(Character.toChars(codepoints[name] ?: 0xE88E))
+        typeface = symbols
+        textSize = 22f
+        setTextColor(tint)
+        gravity = Gravity.CENTER
+        layoutParams = LinearLayout.LayoutParams(dp(24f), dp(24f)).apply { marginEnd = dp(12f) }
     }
 
     private fun header(title: String, subtitle: String): View = LinearLayout(context).apply {
@@ -91,7 +68,8 @@ class SheetDesignTest {
             gravity = Gravity.CENTER_VERTICAL
         }
         top.addView(TextView(context).apply {
-            text = "×"
+            text = String(Character.toChars(0xE5CD))
+            typeface = symbols
             textSize = 22f
             setTextColor(palette.muted)
             gravity = Gravity.CENTER
@@ -142,13 +120,13 @@ class SheetDesignTest {
         }
     }
 
-    private fun row(glyph: Glyph, label: String, sub: String = "", trailing: View? = null): View {
+    private fun row(glyph: String, label: String, sub: String = "", trailing: View? = null): View {
         val line = LinearLayout(context).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
             minimumHeight = dp(60f)
         }
-        line.addView(icon(glyph))
+        line.addView(icon(glyph, if (glyph == "palette") tintFor(label) else palette.gold))
         val texts = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL }
         texts.addView(TextView(context).apply { text = label; textSize = 15f; setTextColor(palette.text) })
         if (sub.isNotEmpty()) texts.addView(TextView(context).apply {
@@ -157,6 +135,16 @@ class SheetDesignTest {
         line.addView(texts, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
         if (trailing != null) line.addView(trailing)
         return line
+    }
+
+    /** The tajweed rules keep their own colour on the icon as well as the switch. */
+    private fun tintFor(rule: String): Int = when (rule) {
+        "المد" -> 0xFFD94A4A.toInt()
+        "الغنة" -> 0xFF4CAF6E.toInt()
+        "القلقلة" -> 0xFF4A90D9.toInt()
+        "الإخفاء" -> 0xFF9B6BD6.toInt()
+        "الإدغام" -> 0xFFE08A3C.toInt()
+        else -> 0xFFE0609B.toInt()
     }
 
     private fun lamp(on: Boolean, tint: Int = palette.gold): View = LampSwitchView(context).apply {
@@ -228,111 +216,121 @@ class SheetDesignTest {
         screens.add(render(screen("الاستماع", "القارئ والسرعة والتكرار والتنزيل") { column ->
             column.addView(sectionTitle("التلاوة"))
             column.addView(card(listOf(
-                row(Glyph.PERSON, "القارئ", "مشاري العفاسي", pill("تغيير", true)),
-                row(Glyph.BOOK, "السورة", "الفاتحة · الآية ١"),
-                row(Glyph.DOWNLOAD, "التنزيل", "منزّلة · ٤٫٢ ميجابايت", pill("حذف", false))
+                row("headphones", "القارئ", "مشاري العفاسي", pill("تغيير", true)),
+                row("menu_book", "السورة", "الفاتحة · الآية ١"),
+                row("download", "التنزيل", "منزّلة · ٤٫٢ ميجابايت", pill("حذف", false))
             )))
             column.addView(sectionTitle("الصوت"))
             column.addView(card(listOf(
-                row(Glyph.SPEED, "السرعة", "", choices("١×", "١٫٢٥×", "١٫٥×", "١٫٧٥×")),
-                row(Glyph.REPEAT, "التكرار", "", choices("آية", "السورة", "مقطع")),
-                row(Glyph.SCROLL, "تشغيل متصل", "بدون توقف بين الآيات", lamp(true))
+                row("speed", "السرعة", "", choices("١×", "١٫٢٥×", "١٫٥×", "١٫٧٥×")),
+                row("repeat", "التكرار", "", choices("آية", "السورة", "مقطع")),
+                row("autorenew", "تشغيل متصل", "بدون توقف بين الآيات", lamp(true))
             )))
         }, 1080, 1900))
 
         screens.add(render(screen("التجويد", "كل قاعدة بلونها") { column ->
             column.addView(sectionTitle("القواعد"))
             column.addView(card(listOf(
-                row(Glyph.COLOUR, "المد", "أحمر", lamp(true, 0xFFD94A4A.toInt())),
-                row(Glyph.COLOUR, "الغنة", "أخضر", lamp(true, 0xFF4CAF6E.toInt())),
-                row(Glyph.COLOUR, "القلقلة", "أزرق", lamp(true, 0xFF4A90D9.toInt())),
-                row(Glyph.COLOUR, "الإخفاء", "بنفسجي", lamp(false, 0xFF9B6BD6.toInt())),
-                row(Glyph.COLOUR, "الإدغام", "برتقالي", lamp(true, 0xFFE08A3C.toInt())),
-                row(Glyph.COLOUR, "الإقلاب", "وردي", lamp(false, 0xFFE0609B.toInt()))
+                row("palette", "المد", "أحمر", lamp(true, 0xFFD94A4A.toInt())),
+                row("palette", "الغنة", "أخضر", lamp(true, 0xFF4CAF6E.toInt())),
+                row("palette", "القلقلة", "أزرق", lamp(true, 0xFF4A90D9.toInt())),
+                row("palette", "الإخفاء", "بنفسجي", lamp(false, 0xFF9B6BD6.toInt())),
+                row("palette", "الإدغام", "برتقالي", lamp(true, 0xFFE08A3C.toInt())),
+                row("palette", "الإقلاب", "وردي", lamp(false, 0xFFE0609B.toInt()))
             )))
         }, 1080, 1900))
 
         screens.add(render(screen("العلامات", "علاماتك أنت") { column ->
             column.addView(sectionTitle("محفوظة"))
             column.addView(card(listOf(
-                row(Glyph.MARK, "الفاتحة · ١", "آخر قراءة أمس"),
-                row(Glyph.MARK, "البقرة · ٢٥٥", "آية الكرسي"),
-                row(Glyph.MARK, "الكهف · ١٠", "ورد الجمعة")
+                row("bookmark", "الفاتحة · ١", "آخر قراءة أمس"),
+                row("bookmark", "البقرة · ٢٥٥", "آية الكرسي"),
+                row("bookmark", "الكهف · ١٠", "ورد الجمعة")
             )))
         }, 1080, 1900))
 
         screens.add(render(screen("إعدادات القراءة", "الخط والحجم والوضع") { column ->
             column.addView(sectionTitle("الصفحة"))
             column.addView(card(listOf(
-                row(Glyph.FONT, "الخط", "أميري قرآن", pill("تغيير", true)),
-                row(Glyph.SIZE, "الحجم", "", choices("صغير", "متوسط", "كبير", selected = 1)),
-                row(Glyph.MODE, "الوضع", "", choices("نهاري", "ليلي", selected = 1)),
-                row(Glyph.SCROLL, "التمرير التلقائي", "السرعة ٤ من ١٠", lamp(false))
+                row("font_download", "الخط", "أميري قرآن", pill("تغيير", true)),
+                row("format_size", "الحجم", "", choices("صغير", "متوسط", "كبير", selected = 1)),
+                row("dark_mode", "الوضع", "", choices("نهاري", "ليلي", selected = 1)),
+                row("swap_vert", "التمرير التلقائي", "السرعة ٤ من ١٠", lamp(false))
             )))
         }, 1080, 1900))
 
         screens.add(render(screen("التفسير والترجمة", "اختيار المصدر") { column ->
             column.addView(sectionTitle("المصادر"))
             column.addView(card(listOf(
-                row(Glyph.TAFSIR, "المصدر", "الميسّر", pill("تغيير", true)),
-                row(Glyph.TRANSLATE, "الترجمة", "الإنجليزية", pill("تغيير", true)),
-                row(Glyph.WORD, "معاني الكلمات", "تظهر عند الضغط على الكلمة", lamp(true)),
-                row(Glyph.REASON, "سبب النزول", "عند وجوده", lamp(true))
+                row("menu_book", "المصدر", "الميسّر", pill("تغيير", true)),
+                row("translate", "الترجمة", "الإنجليزية", pill("تغيير", true)),
+                row("abc", "معاني الكلمات", "تظهر عند الضغط على الكلمة", lamp(true)),
+                row("info", "سبب النزول", "عند وجوده", lamp(true))
             )))
         }, 1080, 1900))
 
         screens.add(render(screen("السماع", "التلاوة كما تُسمع") { column ->
             column.addView(sectionTitle("الآن"))
             column.addView(card(listOf(
-                row(Glyph.LISTEN, "السورة", "الفاتحة · الآية ٣"),
-                row(Glyph.SPEED, "الحالة", "تُتلى الآن · ١×", pill("إيقاف", true))
+                row("headphones", "السورة", "الفاتحة · الآية ٣"),
+                row("speed", "الحالة", "تُتلى الآن · ١×", pill("إيقاف", true))
             )))
             column.addView(sectionTitle("تشخيص"))
             column.addView(card(listOf(
-                row(Glyph.REASON, "الملف والتوقيت", "متوقّتة (٧) · الملف ٥٢ث · آخر توقيت ٥١ث"),
-                row(Glyph.TARGET, "الموضع", "١٨ث · الآية ٣")
+                row("info", "التوقيت", "متوقّت · ٧ آيات"),
+                row("download", "الملف", "٥٢ث · آخر توقيت ٥١ث"),
+                row("check_circle", "الموضع", "١٨ث · الآية ٣")
             )))
         }, 1080, 1900))
 
         screens.add(render(screen("الحفظ", "خطتك واختبارك") { column ->
             column.addView(sectionTitle("الخطة"))
             column.addView(card(listOf(
-                row(Glyph.PLAN, "آيات في الخطة", "٥ آيات"),
-                row(Glyph.TARGET, "مستحق اليوم", "٢ آية"),
-                row(Glyph.OPEN, "نسبة الإتقان", "٨٥٪")
+                row("check_circle", "مستحق اليوم", "٢ آية"),
+                row("psychology", "نسبة الإتقان", "٨٥٪"),
+                row("school", "آيات في الخطة", "٥ آيات")
             )))
             column.addView(sectionTitle("اختبار"))
             column.addView(card(listOf(
-                row(Glyph.BOOK, "افتح شاشة الحفظ", "", pill("افتح", true)),
-                row(Glyph.TARGET, "اختبار ذاتي", "من آخر ما حفظت", pill("ابدأ", true))
+                row("menu_book", "افتح شاشة الحفظ", "", pill("افتح", true)),
+                row("check_circle", "اختبار ذاتي", "من آخر ما حفظت", pill("ابدأ", true))
             )))
         }, 1080, 1900))
 
         screens.add(render(screen("الختمة", "وردك اليوم") { column ->
             column.addView(sectionTitle("التقدم"))
             column.addView(card(listOf(
-                row(Glyph.BOOK, "المنجز", "٢٠٨ آية من ٦٢٣٦"),
-                row(Glyph.TARGET, "وردك اليوم", "٨ آيات"),
-                row(Glyph.DAYS, "باقي الأيام", "٣٠ يومًا")
+                row("check_circle", "وردك اليوم", "٨ آيات"),
+                row("menu_book", "المنجز", "٢٠٨ من ٦٢٣٦"),
+                row("calendar_month", "باقي الأيام", "٣٠ يومًا")
             )))
             column.addView(sectionTitle("الورد"))
             column.addView(card(listOf(
-                row(Glyph.OPEN, "افتح الختمة", "", pill("افتح", true))
+                row("check_circle", "افتح الختمة", "", pill("افتح", true))
             )))
         }, 1080, 1900))
 
         // one frame, the same size for every screen, so the consistency is what the eye judges
-        val w = 300
+        val w = 460
         val h = (1900 * w) / 1080
-        val gap = dp(10f)
+        val gap = dp(12f)
+        val columns = 4
+        val rows = (screens.size + columns - 1) / columns
         val sheet = android.graphics.Bitmap.createBitmap(
-            screens.size * (w + gap) + gap, h + gap * 2, android.graphics.Bitmap.Config.ARGB_8888
+            columns * (w + gap) + gap, rows * (h + gap) + gap, android.graphics.Bitmap.Config.ARGB_8888
         )
         val canvas = Canvas(sheet)
         canvas.drawColor(0xFF101010.toInt())
         screens.forEachIndexed { index, bitmap ->
             val scaled = android.graphics.Bitmap.createScaledBitmap(bitmap, w, h, true)
-            canvas.drawBitmap(scaled, (gap + index * (w + gap)).toFloat(), gap.toFloat(), null)
+            val column = index % columns
+            val row = index / columns
+            canvas.drawBitmap(
+                scaled,
+                (gap + column * (w + gap)).toFloat(),
+                (gap + row * (h + gap)).toFloat(),
+                null
+            )
             scaled.recycle()
             bitmap.recycle()
         }
