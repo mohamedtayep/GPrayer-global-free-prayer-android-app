@@ -100,7 +100,7 @@ class RecitationFollowTest {
         assertTrue("a timed surah plays verse by verse", controller.state.perAyah)
         assertEquals("the sound starts at verse 1", 1, controller.state.ayah)
 
-        val playingTint = (Palette.of(context).gold and 0x00FFFFFF) or 0x33
+        val playingTint = (Palette.of(context).gold and 0x00FFFFFF) or (0x33 shl 24)
         assertEquals("one whole verse is washed, not a word", 1, washedVerses(view, playingTint))
 
         // the clock the controller really uses moves the wash on

@@ -30,8 +30,8 @@ class WashShotTest {
             View.MeasureSpec.makeMeasureSpec(1900, View.MeasureSpec.EXACTLY)
         )
         view.layout(0, 0, 1080, 1900)
-        val tint = (Palette.of(context).gold and 0x00FFFFFF) or 0x33
-        val heard = (Palette.of(context).gold and 0x00FFFFFF) or 0x14
+        val tint = (Palette.of(context).gold and 0x00FFFFFF) or (0x33 shl 24)
+        val heard = (Palette.of(context).gold and 0x00FFFFFF) or (0x14 shl 24)
         view.markListened(2, 1, heard)
         view.markListened(2, 2, heard)
         view.highlightVerse(2, 3, tint)
@@ -44,6 +44,7 @@ class WashShotTest {
         println("marks on the drawn text: " + (drawn as? android.text.Spanned)?.let {
             it.getSpans(0, it.length, android.text.style.BackgroundColorSpan::class.java).size
         })
+        println("washes: " + view.debugWashCount() + " layout: " + view.debugHasLayout() + " body: " + view.debugBodyRect())
         view.invalidate()
         val bitmap = android.graphics.Bitmap.createBitmap(1080, 1900, android.graphics.Bitmap.Config.ARGB_8888)
         val canvas = android.graphics.Canvas(bitmap)

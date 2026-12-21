@@ -58,7 +58,39 @@ class WrittenPageView @JvmOverloads constructor(
 
     private var downX = 0f
     private var downY = 0f
-    private var selectionSpan: android.text.style.BackgroundColorSpan? = null
+
+    /**
+     * SPEC: every tint on the page - the reader's selection, the word they picked, the verse being
+     * recited, the verses already heard - is painted by the page itself, behind the letters, in
+     * [draw]. A background span depends on the text view painting spans it may no longer hold a
+     * live copy of; a layer the page draws is on the screen whatever the text does.
+     */
+    private data class Wash(val start: Int, val end: Int, val color: Int, val key: String)
+    private val washes = ArrayList<Wash>()
+    private val washPaint = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG)
+
+    private fun setWash(key: String, start: Int, end: Int, color: Int) {
+        washes.removeAll { it.key == key }
+        if (end > start) washes.add(Wash(start, end, color, key))
+        invalidate()
+    }
+
+    private fun clearWash(key: String) {
+        if (washes.removeAll { it.key == key }) invalidate()
+    }
+
+    private fun clearWashes(prefix: String) {
+        if (washes.removeAll { it.key.startsWith(prefix) }) invalidate()
+    }
+
+    /** Where each wash of exactly this colour starts, for tests that follow it on the page. */
+    internal fun debugWashes(color: Int): List<Int> =
+        washes.filter { it.color == color }.map { it.start }.sorted()
+
+    /** Every wash the page holds, whatever its colour, for tests that check the layer. */
+    internal fun debugWashCount(): Int = washes.size
+    internal fun debugHasLayout(): Boolean = body.layout != null
+    internal fun debugBodyRect(): android.graphics.Rect = android.graphics.Rect(body.left, body.top, body.right, body.bottom)
 
     /** The verse the selection began on, while a drag is extending it. */
     private var anchor: Pair<Int, Int>? = null
@@ -68,7 +100,6 @@ class WrittenPageView @JvmOverloads constructor(
 
     private var wordStart = -1
     private var wordEnd = -1
-    private var wordSpan: android.text.style.BackgroundColorSpan? = null
     private var wordSurah = 0
     private var wordAyah = 0
 
@@ -80,9 +111,7 @@ class WrittenPageView @JvmOverloads constructor(
     }
 
     fun clearWordSelection() {
-        val text = content ?: return
-        wordSpan?.let { text.removeSpan(it) }
-        wordSpan = null
+        clearWash("word")
         wordStart = -1
         wordEnd = -1
     }
@@ -126,15 +155,9 @@ class WrittenPageView @JvmOverloads constructor(
         c.isWhitespace() || c == '\n' || c == '\u2060' || c == '\u06DD'
 
     private fun paintWord(start: Int, end: Int) {
-        val text = content ?: return
-        wordSpan?.let { text.removeSpan(it) }
         wordStart = start
         wordEnd = end
-        val span = android.text.style.BackgroundColorSpan(0x33E0BC77)
-        text.setSpan(span, start, end, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
-        wordSpan = span
-        body.setText(text, TextView.BufferType.SPANNABLE)
-        body.invalidate()
+        setWash("word", start, end, 0x33E0BC77)
     }
 
     /** Runs while the finger drags after a long press, with the range the finger now covers. */
@@ -271,8 +294,7 @@ class WrittenPageView @JvmOverloads constructor(
         number.visibility = View.GONE
         content = pageText(context, page)
         // The old page's marks die with the old text; the new page starts unmarked.
-        heardSpans.clear()
-        highlight = null
+        washes.clear()
         // SPANNABLE keeps the builder live, so the verse tint can be added and lifted later
         // without rebuilding the page (setText alone hands the view a frozen SpannedString).
         body.setText(content, TextView.BufferType.SPANNABLE)
@@ -384,8 +406,48 @@ class WrittenPageView @JvmOverloads constructor(
         invalidate()
     }
 
+    private fun paintWashes(canvas: Canvas) {
+        if (washes.isEmpty()) return
+        // The text view builds its layout lazily; a wash asked for before that first draw must
+        // still land on the right lines, so the page lays the same text out itself.
+        val layout = body.layout ?: lazyLayout() ?: return
+        val length = layout.text.length
+        if (length <= 0) return
+        val left = (body.left + body.compoundPaddingLeft + layout.getLineLeft(0).coerceAtMost(0f)).toFloat()
+        val right = left + layout.width
+        val top0 = (body.top + body.extendedPaddingTop).toFloat()
+        val radius = dp(5f).toFloat()
+        for (wash in washes) {
+            washPaint.color = wash.color
+            val first = layout.getLineForOffset(wash.start.coerceIn(0, length))
+            val last = layout.getLineForOffset((wash.end - 1).coerceIn(0, length - 1))
+            for (line in first..last) {
+                val top = top0 + layout.getLineTop(line)
+                val bottom = top0 + layout.getLineBottom(line)
+                canvas.drawRoundRect(left, top, right, bottom, radius, radius, washPaint)
+            }
+        }
+    }
+
+    /** The page's own layout of the text, built the way the view builds it, when it has none yet. */
+    private fun lazyLayout(): android.text.Layout? {
+        val text = body.text ?: return null
+        val width = (body.width - body.paddingLeft - body.paddingRight).coerceAtLeast(1)
+        if (width <= 1 || text.isEmpty()) return null
+        return android.text.StaticLayout.Builder.obtain(text, 0, text.length, body.paint, width)
+            .setLineSpacing(body.lineSpacingExtra, body.lineSpacingMultiplier)
+            .setAlignment(android.text.Layout.Alignment.ALIGN_CENTER)
+            .setIncludePad(true)
+            .setBreakStrategy(android.text.Layout.BREAK_STRATEGY_SIMPLE)
+            .setHyphenationFrequency(android.text.Layout.HYPHENATION_FREQUENCY_NONE)
+            .build()
+    }
+
     /** SPEC: 2x, a rounded window over the page, above the finger so the word stays readable. */
     override fun dispatchDraw(canvas: Canvas) {
+        // The washes go down under the letters but over the page's own background, which the
+        // view paints before its children: this is the one place both are true.
+        paintWashes(canvas)
         super.dispatchDraw(canvas)
         val bitmap = loupeBitmap ?: return
         if (!loupeOn) return
@@ -432,38 +494,26 @@ class WrittenPageView @JvmOverloads constructor(
     /** SPEC: a run of verses is tinted as one, from the first verse's first letter to the last. */
     fun selectRange(surah: Int, fromAyah: Int, toAyah: Int) {
         val text = body.text as? Spannable ?: return
-        selectionSpan?.let { runCatching { text.removeSpan(it) } }
-        selectionSpan = null
         val spans = text.getSpans(0, text.length, VerseSpan::class.java)
             .filter { it.surah == surah && it.ayah in fromAyah..toAyah }
         if (spans.isEmpty()) return
         val start = spans.minOf { text.getSpanStart(it) }
         val end = spans.maxOf { text.getSpanEnd(it) }
-        val tint = android.text.style.BackgroundColorSpan(if (paletteNight) 0x33E0BC77 else 0x338A6321)
-        text.setSpan(tint, start, end, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
-        selectionSpan = tint
-        body.setText(body.text, TextView.BufferType.SPANNABLE)
+        setWash("selection", start, end, if (paletteNight) 0x33E0BC77 else 0x338A6321)
     }
 
     /** SPEC: the selected verse carries a quiet tint that never hides its letters. */
     fun selectVerse(surah: Int, ayah: Int) {
         val text = body.text as? Spannable ?: return
-        selectionSpan?.let { runCatching { text.removeSpan(it) } }
-        selectionSpan = null
         val spans = text.getSpans(0, text.length, VerseSpan::class.java)
         val span = spans.firstOrNull { it.surah == surah && it.ayah == ayah } ?: return
-        val tint = android.text.style.BackgroundColorSpan(if (paletteNight) 0x33E0BC77 else 0x338A6321)
-        text.setSpan(tint, text.getSpanStart(span), text.getSpanEnd(span), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
-        selectionSpan = tint
-        body.setText(body.text, TextView.BufferType.SPANNABLE)
+        setWash(
+            "selection", text.getSpanStart(span), text.getSpanEnd(span),
+            if (paletteNight) 0x33E0BC77 else 0x338A6321
+        )
     }
 
-    fun clearSelection() {
-        val text = body.text as? Spannable ?: return
-        selectionSpan?.let { runCatching { text.removeSpan(it) } }
-        selectionSpan = null
-        body.setText(body.text, TextView.BufferType.SPANNABLE)
-    }
+    fun clearSelection() = clearWash("selection")
 
     /** Test hook: the bottom of the last drawn line, the room the page has, and what it drew. */
     fun debugLastLineBottom(): Int = body.layout?.let { it.getLineBottom(it.lineCount - 1) } ?: -1
@@ -1215,8 +1265,7 @@ class WrittenPageView @JvmOverloads constructor(
         return true
     }
 
-    private var highlight: android.text.style.BackgroundColorSpan? = null
-    private val heardSpans = ArrayList<android.text.style.BackgroundColorSpan>()
+
 
     /**
      * SPEC: a tap must feel like a tap. The verse under the finger is washed with a light tint
@@ -1231,18 +1280,10 @@ class WrittenPageView @JvmOverloads constructor(
         val start = text.getSpanStart(target)
         val end = text.getSpanEnd(target)
         if (start < 0 || end <= start) return
-        val span = android.text.style.BackgroundColorSpan(color)
-        text.setSpan(span, start, end, android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
-        highlight = span
-        body.invalidate()
+        setWash("playing", start, end, color)
     }
 
-    fun clearHighlight() {
-        val text = (content ?: body.text) as? android.text.Spannable ?: return
-        highlight?.let { text.removeSpan(it) }
-        highlight = null
-        body.invalidate()
-    }
+    fun clearHighlight() = clearWash("playing")
 
     /** The first verse actually set on this page, for tests that need a verse that exists here. */
     internal fun firstVerseOnPage(): Pair<Int, Int>? {
@@ -1268,22 +1309,11 @@ class WrittenPageView @JvmOverloads constructor(
         val start = text.getSpanStart(target)
         val end = text.getSpanEnd(target)
         if (start < 0 || end <= start) return
-        val already = text.getSpans(start, end, android.text.style.BackgroundColorSpan::class.java)
-            .firstOrNull { heardSpans.contains(it) }
-        if (already != null) return
-        val span = android.text.style.BackgroundColorSpan(color)
-        text.setSpan(span, start, end, android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
-        heardSpans.add(span)
-        body.invalidate()
+        setWash("heard_$surah-$ayah", start, end, color)
     }
 
     /** Lifts every heard mark from this page. */
-    fun clearListened() {
-        val text = (content ?: body.text) as? android.text.Spannable ?: return
-        for (span in heardSpans) text.removeSpan(span)
-        heardSpans.clear()
-        body.invalidate()
-    }
+    fun clearListened() = clearWashes("heard_")
 
     /** The page's own text, for tests that check what was painted on it. */
     internal fun pageText(): CharSequence? = content

@@ -39,10 +39,17 @@ class RecitationHighlight(
     private var playing: Pair<Int, Int>? = null
 
     /** The verse being played: a wash strong enough to follow with the eye. */
-    private val playingTint: Int get() = (palette.gold and 0x00FFFFFF) or 0x33
+    private val playingTint: Int get() = wash(palette.gold, 0x33)
 
     /** A verse already heard: the same wash, quiet enough to leave the letters alone. */
-    private val heardTint: Int get() = (palette.gold and 0x00FFFFFF) or 0x14
+    private val heardTint: Int get() = wash(palette.gold, 0x14)
+
+    /**
+     * SPEC: a wash is a colour with an alpha in its top byte. Written the other way round it is a
+     * transparent colour that paints nothing, which is how the verse never looked washed.
+     */
+    private fun wash(color: Int, alpha: Int): Int =
+        (color and 0x00FFFFFF) or ((alpha.coerceIn(0, 255)) shl 24)
 
     fun attach() {
         controller.addListener(this)

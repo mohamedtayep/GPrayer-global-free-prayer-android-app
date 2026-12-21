@@ -75,7 +75,7 @@ class RecitationTurnTest {
 
     private fun washed(view: WrittenPageView): Int {
         val text = view.pageText() as Spannable
-        val tint = (Palette.of(context).gold and 0x00FFFFFF) or 0x33
+        val tint = (Palette.of(context).gold and 0x00FFFFFF) or (0x33 shl 24)
         return text.getSpans(0, text.length, BackgroundColorSpan::class.java).count { it.backgroundColor == tint }
     }
 
