@@ -39,10 +39,11 @@ class RecitationHighlight(
     private var playing: Pair<Int, Int>? = null
 
     /** The verse being played: a wash strong enough to follow with the eye. */
-    private val playingTint: Int get() = wash(palette.gold, 0x33)
+    /** The verse being recited is washed hard enough to follow; a heard verse only whispers. */
+    private val playingTint: Int get() = wash(palette.gold, 0x4D)
 
     /** A verse already heard: the same wash, quiet enough to leave the letters alone. */
-    private val heardTint: Int get() = wash(palette.gold, 0x14)
+    private val heardTint: Int get() = wash(palette.gold, 0x0F)
 
     /**
      * SPEC: a wash is a colour with an alpha in its top byte. Written the other way round it is a
