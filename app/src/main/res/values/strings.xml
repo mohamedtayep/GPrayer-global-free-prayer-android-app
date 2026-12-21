@@ -1040,4 +1040,23 @@
     <string name="reminder_ward_body">صفحتك النهاردة مستنياك — افتح المصحف وكمّل من حيث وقفت.</string>
     <string name="settings_ward_reminder">تذكير الورد اليومي</string>
     <string name="settings_ward_time">وقت التذكير</string>
+    <!-- The one panel: the reading screen's only way to its tools. -->
+    <string name="panel_handle">مقبض اللوحة</string>
+    <string name="panel_title">المصحف</string>
+    <string name="panel_tafsir">التفسير</string>
+    <string name="panel_tafsir_sub">الميسّر</string>
+    <string name="panel_translation">الترجمة</string>
+    <string name="panel_translation_sub">الإنجليزية</string>
+    <string name="panel_words">معاني الكلمات</string>
+    <string name="panel_words_sub">كلمة بكلمة</string>
+    <string name="panel_asbab">سبب النزول</string>
+    <string name="panel_asbab_sub">عند وجوده</string>
+    <string name="panel_tajweed">التجويد</string>
+    <string name="panel_tajweed_sub">قواعد ملوّنة</string>
+    <string name="panel_listen">السماع</string>
+    <string name="panel_listen_sub">قارئ وسرعة</string>
+    <string name="panel_marks">العلامات</string>
+    <string name="panel_marks_sub">علاماتك</string>
+    <string name="panel_settings">إعدادات القراءة</string>
+    <string name="panel_settings_sub">الخط والحجم</string>
 </resources>
