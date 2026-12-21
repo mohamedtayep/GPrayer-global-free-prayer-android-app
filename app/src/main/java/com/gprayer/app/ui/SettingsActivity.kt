@@ -916,10 +916,12 @@ class SettingsActivity : BaseActivity() {
         tv.setLineSpacing(dp(3f).toFloat(), 1f)
         Fonts.body(tv, this)
         val lp = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)
-        lp.topMargin = dp(8f)
-        lp.marginStart = dp(10f)
-        lp.marginEnd = dp(10f)
-        container.addView(tv, lp)
+        lp.topMargin = dp(10f)
+        lp.bottomMargin = dp(10f)
+        lp.marginStart = dp(14f)
+        lp.marginEnd = dp(14f)
+        // SPEC: a plain line of text belongs to the card its section opened, not to the page.
+        (card ?: container).addView(tv, lp)
     }
 
     // ------------------------------------------------------------------ dialogs
