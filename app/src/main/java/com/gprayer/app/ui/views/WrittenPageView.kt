@@ -601,7 +601,14 @@ class WrittenPageView @JvmOverloads constructor(
             }
         }
         body.setTextSize(TypedValue.COMPLEX_UNIT_SP, best)
-        body.setLineSpacing(0f, 1f)
+        // SPEC: the sheet is filled. The print fixes the line breaks, so whatever room is left
+        // over after the last line is shared between the gaps - the page reaches the foot instead
+        // of stopping half way down.
+        val drawn = layoutAt(best)
+        val slack = (height - drawn.height).coerceAtLeast(0)
+        val gaps = (drawn.lineCount - 1).coerceAtLeast(1)
+        val extra = (slack / gaps).coerceIn(0, dp(60f))
+        body.setLineSpacing(extra.toFloat(), 1f)
     }
 
     /** Puts a known size on the page: the same steps the search ends with, without the search. */

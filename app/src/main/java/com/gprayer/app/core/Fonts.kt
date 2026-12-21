@@ -82,10 +82,39 @@ object Fonts {
         return tf
     }
 
+    /** Writes a bundled face to the cache as a file, which the fallback builder needs. */
+    private fun fontFile(context: Context, resId: Int, name: String): java.io.File {
+        val out = java.io.File(context.cacheDir, name)
+        if (out.length() > 0L) return out
+        context.resources.openRawResource(resId).use { input ->
+            out.outputStream().use { input.copyTo(it) }
+        }
+        return out
+    }
+
+    private fun fontFile(context: Context, asset: String, name: String): java.io.File {
+        val out = java.io.File(context.cacheDir, name)
+        if (out.length() > 0L) return out
+        context.assets.open(asset).use { input ->
+            out.outputStream().use { input.copyTo(it) }
+        }
+        return out
+    }
+
+    /**
+     * The page face: the printed Hafs face, with Amiri Quran behind it for the marks the Hafs face
+     * has no glyph for - U+06DF, U+06E0, U+06E1, U+06E2, U+06E5, U+06E6, U+06ED. Amiri Quran draws
+     * them as the print does, small round signs above the letter; without it U+06E0 came out as a
+     * fat white filled circle.
+     */
     fun mushaf(context: Context): Typeface {
         if (Prefs.quranFontFamily == "amiri") return displayLight(context)
         uthmanic?.let { return it }
-        val tf = ResourcesCompat.getFont(context, R.font.quran_uthmanic_hafs) ?: script(context)
+        // SPEC: the page is set in Amiri Quran, the face that carries every mark the Uthmanic
+        // text uses (U+06DF, U+06E0, U+06E1, U+06E2, U+06E5, U+06E6, U+06ED and the waqf marks) and
+        // draws them the way the printed page does. The Hafs face has no glyph for U+06E0 and
+        // painted a fat white filled circle in its place.
+        val tf = ayahMark(context)
         uthmanic = tf
         return tf
     }
