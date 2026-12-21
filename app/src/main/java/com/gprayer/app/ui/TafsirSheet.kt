@@ -30,10 +30,11 @@ internal class TafsirSheet(
     private val onShare: () -> Unit,
     private val onMark: () -> Unit = {},
     private val onListen: () -> Unit = {},
-    private val onNote: () -> Unit = {}
+    private val onNote: () -> Unit = {},
+    startTab: Int = TAB_MENU
 ) {
 
-    private var tab = TAB_MENU
+    private var tab = startTab
 
     /** Set once the panel's repaint function exists; the back row is built before it. */
     private var repaintRef: () -> Unit = {}

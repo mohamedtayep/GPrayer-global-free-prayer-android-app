@@ -23,7 +23,8 @@ import com.gprayer.app.core.Palette
 internal class ReaderPanel(
     private val context: Context,
     private val palette: Palette,
-    private val onCell: (Int) -> Unit
+    private val onCell: (Int) -> Unit,
+    private val onHandle: () -> Unit = {}
 ) {
 
     companion object {
@@ -76,7 +77,7 @@ internal class ReaderPanel(
             bottomMargin = dp(14f)
         }
         contentDescription = context.getString(R.string.panel_handle)
-        setOnClickListener { /* the sheet behaviour owns drag and tap */ }
+        setOnClickListener { onHandle() }
     }
 
     private fun title(): TextView = TextView(context).apply {

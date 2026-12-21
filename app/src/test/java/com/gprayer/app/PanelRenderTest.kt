@@ -34,7 +34,7 @@ class PanelRenderTest {
             val page = WrittenPageView(context)
             page.setPage(context, 2, palette)
             root.addView(page, FrameLayout.LayoutParams(1080, 1900))
-            val panel = ReaderPanel(context, palette) {}
+            val panel = ReaderPanel(context, palette, {}, {})
             root.addView(panel.build(), FrameLayout.LayoutParams(1080, FrameLayout.LayoutParams.WRAP_CONTENT, android.view.Gravity.BOTTOM))
             root.measure(
                 View.MeasureSpec.makeMeasureSpec(1080, View.MeasureSpec.EXACTLY),

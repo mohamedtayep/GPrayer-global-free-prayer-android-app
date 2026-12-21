@@ -191,7 +191,9 @@ class QuranReaderActivity : BaseActivity() {
     internal fun setChrome(show: Boolean) {
         val changed = chromeVisible != show
         chromeVisible = show
-        val strips = listOf(toolbar, recitationBar, topBar)
+        // SPEC: the strip of four doors is gone - the one panel replaced it, so the chrome is
+        // the recitation bar and the top bar only.
+        val strips = listOf(recitationBar, topBar)
         handler.removeCallbacks(hideChrome)
         if (show) {
             for (view in strips) {
@@ -207,7 +209,8 @@ class QuranReaderActivity : BaseActivity() {
                     view.animate().alpha(1f).translationY(0f).setDuration(200L).start()
                 }
             }
-            findViewById<View>(R.id.chromeHandle)?.visibility = View.GONE
+            // the tail is the panel's door, so it stays: it is the only thing on the page
+            findViewById<View>(R.id.chromeHandle)?.visibility = View.VISIBLE
             // SPEC: v20 — three seconds of stillness, then the page is alone again.
             handler.postDelayed(hideChrome, 3000L)
         } else {
@@ -399,7 +402,8 @@ class QuranReaderActivity : BaseActivity() {
             if (selection != null) clearSelection() else setChrome(!chromeVisible)
         }
         // SPEC: the handle is the second, explicit way back to the tools.
-        findViewById<View>(R.id.chromeHandle)?.setOnClickListener { setChrome(true) }
+        // SPEC: the tail is the one panel's door now, not the old chrome's
+        findViewById<View>(R.id.chromeHandle)?.setOnClickListener { openPanel() }
         view.onPageDoubleTap = { markCurrentPage() }
         view.onPageLongPress = { sharePageAsImage(page) }
         view.onAyahLongPress = { vs, va -> selectVerse(vs, va) }
@@ -758,7 +762,11 @@ class QuranReaderActivity : BaseActivity() {
     }
 
     /** SPEC: tapping a verse opens the tafsir sheet — commentary and occasion, one sheet. */
-    internal fun showAyah(surahNumber: Int, ayahNumber: Int) {
+    internal fun showAyah(
+        surahNumber: Int,
+        ayahNumber: Int,
+        tab: Int = TafsirSheet.TAB_MENU
+    ) {
         closeTafsir()
         val overlay = TafsirSheet(
             this,
@@ -773,7 +781,8 @@ class QuranReaderActivity : BaseActivity() {
                 closeTafsir()
                 controller().play(surahNumber, ayahNumber)
                 setChrome(true)
-            }
+            },
+            startTab = tab
         ).build()
         (findViewById<ViewGroup>(R.id.readerRoot)).addView(overlay)
         tafsirOverlay = overlay
@@ -867,6 +876,77 @@ class QuranReaderActivity : BaseActivity() {
 
         sheetScrim.setOnClickListener { closeSheet() }
         setChrome(false)
+        wirePanel()
+    }
+
+    // ---------------------------------------------------------------- the one panel
+
+    private var panel: View? = null
+    private var panelOpen = false
+
+    /**
+     * SPEC: the reading screen carries no buttons and no menus. The page is the screen; the one
+     * panel holds every tool, and the small translucent tail at the foot opens it.
+     */
+    private fun wirePanel() {
+        val root = findViewById<ViewGroup>(R.id.readerRoot)
+        val view = ReaderPanel(this, palette, { index -> onPanelCell(index) }, { closePanel() })
+            .attach(root)
+        view.visibility = View.GONE
+        panel = view
+        // the page keeps nothing above it: the strip of four doors and the gear are gone
+        findViewById<View>(R.id.readerToolbar)?.visibility = View.GONE
+        findViewById<View>(R.id.topDisplay)?.visibility = View.GONE
+        findViewById<View>(R.id.chromeHandle)?.apply {
+            visibility = View.VISIBLE
+            alpha = 0.55f
+            setOnClickListener { openPanel() }
+        }
+    }
+
+    /** Opens the panel from the foot of the page, over the page, without leaving it. */
+    internal fun openPanel() {
+        val view = panel ?: return
+        if (panelOpen) return
+        panelOpen = true
+        view.visibility = View.VISIBLE
+        view.post {
+            view.translationY = view.height.toFloat()
+            view.animate().translationY(0f).setDuration(220).start()
+        }
+    }
+
+    internal fun isPanelOpenForTest(): Boolean = panelOpen
+
+    /** The panel view, for tests that prove the screen opens and closes it. */
+    internal fun panelView(): View? = panel
+
+    internal fun closePanel() {
+        val view = panel ?: return
+        if (!panelOpen) return
+        panelOpen = false
+        view.animate().translationY(view.height.toFloat()).setDuration(180)
+            .withEndAction { view.visibility = View.GONE }
+            .start()
+    }
+
+    /** Every cell opens a real screen; the panel only chooses. */
+    private fun onPanelCell(index: Int) {
+        closePanel()
+        val page = currentPage
+        val first = com.gprayer.app.core.QuranPages.rangeOf(this, page)?.first
+        val surah = first?.first ?: 1
+        val ayah = first?.second ?: 1
+        when (index) {
+            ReaderPanel.CELL_TAFSIR -> showAyah(surah, ayah, TafsirSheet.TAB_TAFSIR)
+            ReaderPanel.CELL_TRANSLATION -> showAyah(surah, ayah, TafsirSheet.TAB_TRANSLATION)
+            ReaderPanel.CELL_WORDS -> showAyah(surah, ayah, TafsirSheet.TAB_MEANINGS)
+            ReaderPanel.CELL_ASBAB -> showAyah(surah, ayah, TafsirSheet.TAB_ASBAB)
+            ReaderPanel.CELL_TAJWEED -> openSheet(ReaderSheet.TAB_TAJWEED)
+            ReaderPanel.CELL_LISTEN -> openSheet(ReaderSheet.TAB_LISTEN)
+            ReaderPanel.CELL_MARKS -> openSheet(ReaderSheet.TAB_MARKS)
+            ReaderPanel.CELL_SETTINGS -> openSheet(ReaderSheet.TAB_SETTINGS)
+        }
     }
 
     /** The floating strip: a soft gradient over the page with a 1dp rule on top. */
@@ -902,7 +982,7 @@ class QuranReaderActivity : BaseActivity() {
         topBar.background = paper
         findViewById<ImageButton>(R.id.topBack).apply {
             setColorFilter(palette.text)
-            setOnClickListener { finish() }
+            setOnClickListener { if (panelOpen) closePanel() else finish() }
         }
         findViewById<ImageButton>(R.id.topDisplay).apply {
             setColorFilter(palette.text)
