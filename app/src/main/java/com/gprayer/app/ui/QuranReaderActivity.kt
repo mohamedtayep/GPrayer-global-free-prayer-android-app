@@ -944,6 +944,10 @@ class QuranReaderActivity : BaseActivity() {
 
     internal fun isPanelOpenForTest(): Boolean = panelOpen
 
+    /** The recitation's state and the player's position, for the listen tab's diagnostic line. */
+    internal fun recitationSnapshot(): Pair<com.gprayer.app.core.RecitationState, Long> =
+        controller().state to controller().positionMs()
+
     /** The recitation, for tests that prove the page follows the sound on the real screen. */
     internal fun recitationForTest(): com.gprayer.app.core.RecitationController = controller()
 
@@ -1092,6 +1096,21 @@ class QuranReaderActivity : BaseActivity() {
                     },
                     Toast.LENGTH_SHORT
                 ).show()
+                // SPEC: the reader asked to hear the surah, not to go hunting for a download
+                // button. A surah that is not on the device is fetched, then played.
+                if (error == com.gprayer.app.core.RecitationError.NOT_DOWNLOADED) {
+                    downloadSurah(Prefs.quranReciter, surah) { ok ->
+                        if (ok) {
+                            made.play(surah, ayah, ayah)
+                        } else {
+                            Toast.makeText(
+                                this@QuranReaderActivity,
+                                R.string.listen_download_failed,
+                                Toast.LENGTH_SHORT
+                            ).show()
+                        }
+                    }
+                }
                 paintBar()
             }
         })
@@ -1429,6 +1448,17 @@ class QuranReaderActivity : BaseActivity() {
     }
 
     private fun step() {
+        // SPEC: in the large reading mode the sheet the reader is looking at is the one that
+        // moves. Without this branch the automatic scroll turned pages nobody could see.
+        if (Prefs.quranLargeReading) {
+            val sheet = largeReading
+            if (sheet == null) {
+                stopAutoScroll()
+                return
+            }
+            sheet.scrollBy(0, (resources.displayMetrics.heightPixels * 0.04f).toInt())
+            return
+        }
         if (Prefs.quranContinuous) {
             pageList.scrollBy(0, (resources.displayMetrics.heightPixels * 0.04f).toInt())
         } else {
@@ -1644,7 +1674,7 @@ class QuranReaderActivity : BaseActivity() {
     }
 
     /** SPEC: a surah downloads in the background; the tab shows the state when it lands. */
-    internal fun downloadSurah(code: String, surah: Int) {
+    internal fun downloadSurah(code: String, surah: Int, onDone: (Boolean) -> Unit = {}) {
         Toast.makeText(this, R.string.listen_downloading, Toast.LENGTH_SHORT).show()
         Thread {
             val ok = com.gprayer.app.core.AudioLibrary.downloadSurah(this, code, surah)
@@ -1654,6 +1684,7 @@ class QuranReaderActivity : BaseActivity() {
                     if (ok) R.string.listen_download_done else R.string.listen_download_failed,
                     Toast.LENGTH_SHORT
                 ).show()
+                onDone(ok)
                 rebuildSheet()
             }
         }.start()

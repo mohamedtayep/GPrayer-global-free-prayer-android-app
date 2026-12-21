@@ -473,6 +473,23 @@ internal class ReaderSheet(
         return column
     }
 
+    /** The state of the recitation in one line, for a reader reporting "it does not follow". */
+    private fun diagnosticLine(code: String, surah: Int, downloaded: Boolean): String {
+        val cut = com.gprayer.app.core.AyahTimeline.of(activity, code, surah)
+        val timed = if (cut.isEmpty()) "غير متوقّتة" else "متوقّتة (${cut.size})"
+        val fileMs = if (downloaded) com.gprayer.app.core.AudioLibrary.durationMs(activity, code, surah) else 0
+        val lastMs = cut.lastOrNull()?.endMs ?: 0L
+        val (state, position) = activity.recitationSnapshot()
+        return buildString {
+            append("تشخيص: ").append(code)
+            append(" · ").append(timed)
+            append(" · مدة الملف ").append(if (fileMs > 0) "${fileMs / 1000}ث" else "—")
+            append(" · آخر توقيت ${lastMs / 1000}ث")
+            append(" · الموضع ${position / 1000}ث")
+            append(" · الآية ${Digits.of(state.ayah.coerceAtLeast(1))}")
+        }
+    }
+
     // ---------------------------------------------------------------- listen
 
     /** SPEC: the listen tab — reciter, the surah's download state, and the whole panel. */
@@ -516,6 +533,10 @@ internal class ReaderSheet(
                 else -> activity.getString(R.string.listen_not_downloaded)
             }
         ))
+        // SPEC: one line that answers "why is the wash not moving?" without a cable: the reader,
+        // whether this surah is timed at all, the file's own length against the last timing, and
+        // where the player is against the verse it says.
+        head.addView(info(diagnosticLine(reciter.code, surah, downloaded)))
         if (available) {
             head.addView(row(
                 activity.getString(if (downloaded) R.string.listen_delete else R.string.listen_download),

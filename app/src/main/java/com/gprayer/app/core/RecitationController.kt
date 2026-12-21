@@ -90,6 +90,9 @@ interface RecitationController {
     /** Steps the range selection while stopped, so the bar can be set up before playing. */
     fun select(surah: Int, fromAyah: Int, toAyah: Int)
 
+    /** Where the sound is in the surah file right now, for the reader's own diagnostic line. */
+    fun positionMs(): Long
+
     fun addListener(listener: Listener)
     fun removeListener(listener: Listener)
 
@@ -209,6 +212,12 @@ internal class MediaPlayerRecitationController(private val context: Context) : R
         sequence.start(from, to, repeatRange, repeatAyah)
         waitingForGap = false
         startCurrent()
+    }
+
+    override fun positionMs(): Long = try {
+        player?.currentPosition?.toLong() ?: 0L
+    } catch (e: IllegalStateException) {
+        0L
     }
 
     override fun jumpTo(ayah: Int) {

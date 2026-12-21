@@ -61,6 +61,24 @@ object AudioLibrary {
 
     fun file(context: Context, code: String, surah: Int): File = QuranAudio.surahFile(context, code, surah)
 
+    /** How long the file on the device really is, in milliseconds; 0 when it cannot be read. */
+    fun durationMs(context: Context, code: String, surah: Int): Long {
+        val f = file(context, code, surah)
+        if (!f.exists()) return 0L
+        return try {
+            val retriever = android.media.MediaMetadataRetriever()
+            try {
+                retriever.setDataSource(f.absolutePath)
+                retriever.extractMetadata(android.media.MediaMetadataRetriever.METADATA_KEY_DURATION)
+                    ?.toLongOrNull() ?: 0L
+            } finally {
+                retriever.release()
+            }
+        } catch (e: Exception) {
+            0L
+        }
+    }
+
     /** One surah through the same door as the rest: same checks, same failure reasons. */
     fun downloadSurah(context: Context, code: String, surah: Int): Boolean =
         QuranAudio.downloadResult(context, code, surah).ok
