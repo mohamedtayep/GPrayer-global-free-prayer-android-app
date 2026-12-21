@@ -38,7 +38,11 @@ class BookActivity : BaseActivity() {
     private lateinit var scroller: ScrollView
 
     private var pages: List<String> = emptyList()
-    private var chapters: List<Triple<String, Int, Int>> = emptyList()
+
+    /** The book's index as a tree: books, chapters and sections, each with where it starts. */
+    private var roots: List<com.gprayer.app.core.BookIndex.Node> = emptyList()
+    private var bookKey = TIBB
+    private var collapsed = LinkedHashSet<String>()
     private var page = 1
     private var bookTitle = ""
 
@@ -46,10 +50,12 @@ class BookActivity : BaseActivity() {
         super.onCreate(savedInstanceState)
         palette = Palette.of(this)
         applyPaletteToStatusBar()
-        val key = intent.getStringExtra(EXTRA_BOOK) ?: TIBB
-        load(key)
+        bookKey = intent.getStringExtra(EXTRA_BOOK) ?: TIBB
+        load(bookKey)
+        collapsed = Prefs.bookCollapsed(bookKey).toMutableSet() as LinkedHashSet<String>
         buildUi()
-        show(1)
+        // SPEC: a book opens where the reader left it, not at its first page every time.
+        show(Prefs.bookPage(bookKey))
     }
 
     private fun load(key: String) {
@@ -72,13 +78,15 @@ class BookActivity : BaseActivity() {
             val list = ArrayList<String>()
             if (pageArray != null) for (i in 0 until pageArray.length()) list.add(pageArray.optString(i))
             pages = list
-            val chapterArray = text.optJSONArray("chapters")
-            val chapterList = ArrayList<Triple<String, Int, Int>>()
-            if (chapterArray != null) for (i in 0 until chapterArray.length()) {
-                val c = chapterArray.optJSONObject(i) ?: continue
-                chapterList.add(Triple(c.optString("title"), c.optInt("level", 1), c.optInt("page", 1)))
+            // Where each page starts in the book's own text, so an index row's character offset
+            // lands on the page that really carries it.
+            val offsets = ArrayList<Int>(list.size)
+            var at = 0
+            for (pageText in list) {
+                offsets.add(at)
+                at += pageText.length
             }
-            chapters = chapterList
+            roots = com.gprayer.app.core.BookIndex.parse(text, offsets)
         } catch (e: Exception) {
             // A missing asset leaves an empty book rather than a crash.
         }
@@ -115,7 +123,7 @@ class BookActivity : BaseActivity() {
         }
         // A book whose text carries no chapter boundaries opens without an index button,
         // rather than with a button that opens an empty list.
-        if (chapters.isNotEmpty()) {
+        if (roots.isNotEmpty()) {
             bar.addView(iconButton(R.drawable.ic_reader_listen, getString(R.string.book_index)) { showIndex() })
         }
         title = TextView(this).apply {
@@ -178,6 +186,7 @@ class BookActivity : BaseActivity() {
             return
         }
         page = number.coerceIn(1, pages.size)
+        Prefs.setBookPage(bookKey, page)
         val text = pages[page - 1]
         // SPEC: a page with nothing on it says so - never a blank sheet the reader has to guess at.
         body.text = if (text.isBlank()) getString(R.string.book_page_empty) else text
@@ -192,15 +201,63 @@ class BookActivity : BaseActivity() {
         }
     }
 
+    /**
+     * SPEC: the index is a tree the reader opens and closes. A closed row shows nothing under it,
+     * an open one shows its chapters, the row the reader is standing in is marked, and a tap on a
+     * row takes them to the position it starts at.
+     */
     private fun showIndex() {
-        if (chapters.isEmpty()) return
-        val labels = chapters.map { (name, level, _) ->
-            (if (level > 1) "    " else "") + name
-        }.toTypedArray()
-        val dialog = android.app.AlertDialog.Builder(this)
-            .setTitle(R.string.book_index)
-            .setItems(labels) { _, which -> show(chapters[which].third) }
-            .create()
+        if (roots.isEmpty()) return
+        val dialog = android.app.AlertDialog.Builder(this).create()
+        val column = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
+        val scroll = ScrollView(this).apply { addView(column) }
+
+        fun rebuild() {
+            column.removeAllViews()
+            val current = com.gprayer.app.core.BookIndex.currentAt(roots, page)
+            for (row in com.gprayer.app.core.BookIndex.rows(roots, collapsed)) {
+                val here = current != null && current.id == row.node.id
+                val line = LinearLayout(this).apply {
+                    orientation = LinearLayout.HORIZONTAL
+                    gravity = Gravity.CENTER_VERTICAL
+                    setPadding(dp(6f) + dp(14f) * row.depth, dp(4f), dp(10f), dp(4f))
+                    setBackgroundColor(if (here) (palette.gold and 0x00FFFFFF) or (0x22 shl 24) else 0)
+                }
+                val marker = TextView(this).apply {
+                    text = when {
+                        row.hasChildren && row.open -> "▾"
+                        row.hasChildren -> "▸"
+                        else -> "•"
+                    }
+                    textSize = 15f
+                    setTextColor(palette.gold)
+                    setPadding(dp(6f), dp(10f), dp(8f), dp(10f))
+                    isClickable = row.hasChildren
+                    if (row.hasChildren) setOnClickListener {
+                        if (row.open) collapsed.add(row.node.id) else collapsed.remove(row.node.id)
+                        Prefs.setBookCollapsed(bookKey, collapsed)
+                        rebuild()
+                    }
+                }
+                val label = TextView(this).apply {
+                    text = row.node.title
+                    textSize = if (row.depth == 0) 16f else 14.5f
+                    setTextColor(if (here) palette.gold else palette.text)
+                    Fonts.body(this@BookActivity, this@BookActivity, row.depth == 0)
+                    setPadding(dp(4f), dp(10f), dp(6f), dp(10f))
+                    setOnClickListener {
+                        show(row.node.page)
+                        dialog.dismiss()
+                    }
+                }
+                line.addView(marker, LinearLayout.LayoutParams(dp(28f), ViewGroup.LayoutParams.WRAP_CONTENT))
+                line.addView(label, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
+                column.addView(line)
+            }
+        }
+        rebuild()
+        dialog.setTitle(R.string.book_index)
+        dialog.setView(scroll)
         dialog.show()
     }
 

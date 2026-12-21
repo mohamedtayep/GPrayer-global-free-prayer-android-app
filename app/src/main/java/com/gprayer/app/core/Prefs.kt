@@ -256,6 +256,17 @@ object Prefs {
         get() = p().getFloat(K_QURAN_SIZE, 0f)
         set(value) = p().edit().putFloat(K_QURAN_SIZE, value).apply()
 
+    /** Where the reader left a book, and which of its index rows they had closed. */
+    fun bookPage(key: String): Int = p().getInt("book_page_$key", 1)
+
+    fun setBookPage(key: String, page: Int) = p().edit().putInt("book_page_$key", page).apply()
+
+    fun bookCollapsed(key: String): Set<String> =
+        p().getStringSet("book_collapsed_$key", emptySet())?.toSet() ?: emptySet()
+
+    fun setBookCollapsed(key: String, ids: Set<String>) =
+        p().edit().putStringSet("book_collapsed_$key", ids).apply()
+
     var quranBookmarkSurah: Int
         get() = p().getInt(K_QURAN_SURAH, 0)
         set(value) = p().edit().putInt(K_QURAN_SURAH, value).apply()
