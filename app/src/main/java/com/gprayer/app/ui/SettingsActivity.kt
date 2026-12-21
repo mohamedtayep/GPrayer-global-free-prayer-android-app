@@ -138,80 +138,8 @@ class SettingsActivity : BaseActivity() {
 
         // ---- 3) الأذان ----
         section(R.string.sec_adhan)
-        switchRow(R.string.adhan_enabled, Prefs.adhanEnabled) {
-            Prefs.adhanEnabled = it
-        }
         valueRow(R.string.adhan_sound, soundLabel(Prefs.adhanSound)) { chooseSound() }
-        // The readiness check is a diagnostic, not a setting: محمد saw "٣ بنود ناقصة" on the
-        // screen and it read like a fault in his phone. The check itself still runs from the
-        // first-run tour (OnboardingActivity), which is where it belongs.
-        // SPEC: the iqama minutes live here, 10 to 25 in one-minute steps, fifteen by default.
-        valueRow(R.string.iqama_title, getString(R.string.iqama_minutes, Prefs.iqamaMinutes)) {
-            chooseCompact(
-                getString(R.string.iqama_title),
-                (10..25).map { it to getString(R.string.iqama_minutes, it) },
-                Prefs.iqamaMinutes
-            ) {
-                Prefs.iqamaMinutes = it
-                com.gprayer.app.notify.PrayerAlarmScheduler.reschedule(this)
-                build()
-            }
-        }
-        // SPEC: the iqama times live here, not on a library card.
-        // SPEC: the early reminder belongs to the adhan section, not to the general reminder
-        // list, and its chooser is a small column of values rather than a full-width list.
-        valueRow(R.string.pre_alert_row, preAlertLabel()) {
-            chooseCompact(
-                getString(R.string.pre_alert_row),
-                listOf(0, 5, 10, 15).map { it to preAlertLabelFor(it) },
-                Prefs.preAlertMinutes
-            ) {
-                Prefs.preAlertMinutes = it
-                PrayerAlarmScheduler.reschedule(this)
-                build()
-            }
-        }
-        // SPEC: the daily ward - the reminder that brings the reader back to his page each day.
-        switchRow(R.string.settings_ward_reminder, Prefs.wardReminderOn) {
-            Prefs.wardReminderOn = it
-            com.gprayer.app.notify.ReminderScheduler.reschedule(this)
-            build()
-        }
-        if (Prefs.wardReminderOn) {
-            valueRow(
-                R.string.settings_ward_time,
-                com.gprayer.app.core.Digits.of(
-                    String.format(java.util.Locale.US, "%02d:%02d", Prefs.wardReminderHour, Prefs.wardReminderMinute)
-                )
-            ) {
-                pickWardTime(Prefs.wardReminderHour, Prefs.wardReminderMinute) { hour, minute ->
-                    Prefs.wardReminderHour = hour
-                    Prefs.wardReminderMinute = minute
-                    com.gprayer.app.notify.ReminderScheduler.reschedule(this)
-                    build()
-                }
-            }
-        }
 
-        // SPEC: an adhkar reminder after each prayer, at the minute the user picks.
-        switchRow(R.string.settings_adhkar_after, Prefs.adhkarAfterPrayer) {
-            Prefs.adhkarAfterPrayer = it
-            com.gprayer.app.core.AdhkarReminder.schedule(this)
-            build()
-        }
-        valueRow(R.string.settings_adhkar_delay, adhkarDelayLabel()) {
-            chooseCompact(
-                getString(R.string.settings_adhkar_delay),
-                // SPEC: thirty minutes is the default the reader asked for, with a quarter of an
-                // hour either side of it and the longer waits a reader may want.
-                listOf(15, 20, 25, 30, 45, 60).map { it to adhkarDelayLabelFor(it) },
-                Prefs.adhkarAfterMinutes
-            ) {
-                Prefs.adhkarAfterMinutes = it
-                com.gprayer.app.core.AdhkarReminder.schedule(this)
-                build()
-            }
-        }
         // SPEC: adhan, vibrate or silent, prayer by prayer. The chooser existed but nothing
         // opened it, so vibrate could not be chosen at all.
         valueRow(R.string.prayer_mode_title, getString(R.string.prayer_mode_row_sub)) { editModes() }
@@ -238,11 +166,87 @@ class SettingsActivity : BaseActivity() {
         section(R.string.notif_section_title)
 
         groupLabel(R.string.notif_group_prayer)
+        // SPEC: every notification in the app lives here, under one switch. When the master is
+        // off its branches are not shown at all, so there is nothing to wonder about.
         switchRow(R.string.notifications_enabled, Prefs.notificationsEnabled) {
             Prefs.notificationsEnabled = it
             PrayerAlarmScheduler.reschedule(this)
+            com.gprayer.app.notify.ReminderScheduler.reschedule(this)
+            com.gprayer.app.core.AdhkarReminder.schedule(this)
+            build()
         }
-        // SPEC: each kind of reminder is switched on its own, so turning the adhkar off never
+        if (Prefs.notificationsEnabled) {
+            // SPEC: the adhan, the early reminder, the iqama, the adhkar after a prayer and the
+            // daily ward are all notifications, so they live here and nowhere else in the app.
+            switchRow(R.string.adhan_enabled, Prefs.adhanEnabled) {
+                Prefs.adhanEnabled = it
+                PrayerAlarmScheduler.reschedule(this)
+            }
+            valueRow(R.string.iqama_title, getString(R.string.iqama_minutes, Prefs.iqamaMinutes)) {
+                chooseCompact(
+                    getString(R.string.iqama_title),
+                    (10..25).map { it to getString(R.string.iqama_minutes, it) },
+                    Prefs.iqamaMinutes
+                ) {
+                    Prefs.iqamaMinutes = it
+                    com.gprayer.app.notify.PrayerAlarmScheduler.reschedule(this)
+                    build()
+                }
+            }
+            valueRow(R.string.pre_alert_row, preAlertLabel()) {
+                chooseCompact(
+                    getString(R.string.pre_alert_row),
+                    listOf(0, 5, 10, 15).map { it to preAlertLabelFor(it) },
+                    Prefs.preAlertMinutes
+                ) {
+                    Prefs.preAlertMinutes = it
+                    PrayerAlarmScheduler.reschedule(this)
+                    build()
+                }
+            }
+            switchRow(R.string.settings_adhkar_after, Prefs.adhkarAfterPrayer) {
+                Prefs.adhkarAfterPrayer = it
+                com.gprayer.app.core.AdhkarReminder.schedule(this)
+                build()
+            }
+            if (Prefs.adhkarAfterPrayer) {
+                valueRow(R.string.settings_adhkar_delay, adhkarDelayLabel()) {
+                    chooseCompact(
+                        getString(R.string.settings_adhkar_delay),
+                        listOf(15, 20, 25, 30, 45, 60).map { it to adhkarDelayLabelFor(it) },
+                        Prefs.adhkarAfterMinutes
+                    ) {
+                        Prefs.adhkarAfterMinutes = it
+                        com.gprayer.app.core.AdhkarReminder.schedule(this)
+                        build()
+                    }
+                }
+            }
+            // SPEC: one daily ward reminder - the duplicate "wird" switch is gone, and this one
+            // is the reminder both schedulers follow.
+            switchRow(R.string.settings_ward_reminder, Prefs.wardReminderOn) {
+                Prefs.wardReminderOn = it
+                Prefs.wirdReminderOn = it
+                com.gprayer.app.notify.ReminderScheduler.reschedule(this)
+                com.gprayer.app.notify.WirdScheduler.reschedule(this)
+                build()
+            }
+            if (Prefs.wardReminderOn) {
+                valueRow(
+                    R.string.settings_ward_time,
+                    com.gprayer.app.core.Digits.of(
+                        String.format(java.util.Locale.US, "%02d:%02d", Prefs.wardReminderHour, Prefs.wardReminderMinute)
+                    )
+                ) {
+                    pickWardTime(Prefs.wardReminderHour, Prefs.wardReminderMinute) { hour, minute ->
+                        Prefs.wardReminderHour = hour
+                        Prefs.wardReminderMinute = minute
+                        com.gprayer.app.notify.ReminderScheduler.reschedule(this)
+                        build()
+                    }
+                }
+            }
+            // SPEC: each kind of reminder is switched on its own, so turning the adhkar off never
         // silences the khatma, and the master switch still stops everything.
         switchRow(R.string.dnd_bypass, dndAllowed()) {
             // SPEC: the switch follows the system grant; refusing simply leaves it off.
@@ -266,10 +270,6 @@ class SettingsActivity : BaseActivity() {
             Prefs.khatmaReminderOn = it
             // The khatma reminder re-arms itself daily; the switch alone decides if it shows.
         }
-        switchRow(R.string.notif_wird_switch, Prefs.wirdReminderOn) {
-            Prefs.wirdReminderOn = it
-            com.gprayer.app.notify.WirdScheduler.reschedule(this)
-        }
         // SPEC: the occasions are worked out on the phone from the Hijri table, each with its
         // own switch, and the notification only lands on the day itself.
         groupLabel(R.string.notif_group_occasions)
@@ -283,6 +283,7 @@ class SettingsActivity : BaseActivity() {
             }
         }
 
+        }
         groupLabel(R.string.notif_group_general)
         switchRow(R.string.notif_general_download, Prefs.notifyDownload) { Prefs.notifyDownload = it }
         switchRow(R.string.notif_general_update, Prefs.notifyUpdate) { Prefs.notifyUpdate = it }
