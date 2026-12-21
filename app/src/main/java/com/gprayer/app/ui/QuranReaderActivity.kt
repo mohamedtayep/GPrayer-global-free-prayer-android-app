@@ -650,7 +650,8 @@ class QuranReaderActivity : BaseActivity() {
             controller(),
             pageOf = { s, a -> QuranPages.pageOf(this, s, a) },
             currentPage = { currentPage },
-            turnTo = { s, a -> goToVerseWithoutClosingTheSheet(s, a) }
+            turnTo = { s, a -> goToVerseWithoutClosingTheSheet(s, a) },
+            visiblePages = { shownPages() }
         ).also { it.attach() }
     }
 
@@ -805,6 +806,16 @@ class QuranReaderActivity : BaseActivity() {
 
     internal fun clearVerseHighlight() {
         for (view in pageViews()) view.clearHighlight()
+    }
+
+    /** The printed pages in front of the reader: one page, or the two of the spread. */
+    private fun shownPages(): List<Int> = if (twoPage) {
+        val first = com.gprayer.app.core.ReaderSpread.firstPage(
+            com.gprayer.app.core.ReaderSpread.positionOf(currentPage)
+        )
+        listOf(first, first + 1).filter { it in 1..QuranPages.PAGE_COUNT }
+    } else {
+        listOf(currentPage)
     }
 
     private fun pageViews(): List<com.gprayer.app.ui.views.WrittenPageView> {

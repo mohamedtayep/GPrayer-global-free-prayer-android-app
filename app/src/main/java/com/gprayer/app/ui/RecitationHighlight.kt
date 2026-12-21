@@ -29,7 +29,9 @@ class RecitationHighlight(
     private val controller: RecitationController,
     private val pageOf: (surah: Int, ayah: Int) -> Int,
     private val currentPage: () -> Int,
-    private val turnTo: (surah: Int, ayah: Int) -> Unit
+    private val turnTo: (surah: Int, ayah: Int) -> Unit,
+    /** The printed pages the reader is looking at right now: one, or two in the spread. */
+    private val visiblePages: () -> List<Int> = { listOf(currentPage()) }
 ) : RecitationController.Listener {
 
     private val palette = Palette.of(root.context)
@@ -77,9 +79,13 @@ class RecitationHighlight(
             return
         }
         val views = pages()
+        // A page the reader cannot see is not on screen, even when the pager has it laid out:
+        // counting it left the wash on a page behind the one in front of the reader and the
+        // recitation never turned the page.
+        val shown = visiblePages().toSet()
         var onScreen = false
         for (view in views) {
-            if (view.holdsVerse(surah, ayah)) {
+            if (view.pageNumber() in shown && view.holdsVerse(surah, ayah)) {
                 view.highlightVerse(surah, ayah, playingTint)
                 onScreen = true
             } else {

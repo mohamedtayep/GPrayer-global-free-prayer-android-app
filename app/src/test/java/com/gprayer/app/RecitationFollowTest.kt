@@ -93,9 +93,9 @@ class RecitationFollowTest {
         assertEquals("the reader opens on the first page of al-baqarah", 2, page)
         assertTrue("the page holds its first verse", view.holdsVerse(2, 1))
 
-        val controller = activity.recitationForTest()
+        val controller = activity.recitationForTest() as com.gprayer.app.core.MediaPlayerRecitationController
         controller.newPlayer = { FakePlayer() }
-        controller.play(2, 1, 5)
+        controller.play(2, 1, 6)
         shadowOf(Looper.getMainLooper()).idle()
         assertTrue("a timed surah plays verse by verse", controller.state.perAyah)
         assertEquals("the sound starts at verse 1", 1, controller.state.ayah)
