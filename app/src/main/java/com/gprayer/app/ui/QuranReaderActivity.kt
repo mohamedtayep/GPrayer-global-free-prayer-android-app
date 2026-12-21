@@ -172,6 +172,11 @@ class QuranReaderActivity : BaseActivity() {
     private fun wireBack() {
         onBackPressedDispatcher.addCallback(this, object : androidx.activity.OnBackPressedCallback(true) {
             override fun handleOnBackPressed() {
+                // the reader's back leaves the reading mode first, then the screen
+                if (Prefs.quranLargeReading) {
+                    leaveLargeReading()
+                    return
+                }
                 if (isTaskRoot) {
                     startActivity(Intent(this@QuranReaderActivity, QuranActivity::class.java))
                 }
@@ -1456,6 +1461,14 @@ class QuranReaderActivity : BaseActivity() {
     }
 
     private var largeReading: android.widget.ScrollView? = null
+
+    /** Leaves the large reading mode for the mushaf page, without leaving the reader. */
+    internal fun leaveLargeReading() {
+        Prefs.quranLargeReading = false
+        largeReading?.visibility = View.GONE
+        largeControls?.visibility = View.GONE
+        reloadPage()
+    }
     private var largeControls: View? = null
     private var largeReadingSurah = 0
 
@@ -1467,9 +1480,20 @@ class QuranReaderActivity : BaseActivity() {
     private fun largeReadingView(): android.widget.ScrollView {
         val surahNumber = QuranPages.surahOfPage(this, currentPage)
         val existing = largeReading
-        if (existing != null && largeReadingSurah == surahNumber) return existing
+        if (existing != null && largeReadingSurah == surahNumber &&
+            existing.getTag(R.id.readerRoot) == Prefs.quranLargeSize
+        ) {
+            return existing
+        }
 
         val readerRoot = findViewById<ViewGroup>(R.id.readerRoot)
+        // One sheet only: a second one left on the screen drew every verse twice.
+        for (index in readerRoot.childCount - 1 downTo 0) {
+            val child = readerRoot.getChildAt(index)
+            if (child is android.widget.ScrollView && child !== existing && child.getTag(R.id.readerRoot) != null) {
+                readerRoot.removeViewAt(index)
+            }
+        }
         val scroll = existing ?: android.widget.ScrollView(this).apply {
             layoutParams = android.widget.FrameLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT,
@@ -1480,6 +1504,7 @@ class QuranReaderActivity : BaseActivity() {
             readerRoot.addView(this)
             largeReading = this
         }
+        scroll.setTag(R.id.readerRoot, Prefs.quranLargeSize)
         scroll.removeAllViews()
         largeReadingSurah = surahNumber
         val column = LinearLayout(this).apply {
@@ -1495,7 +1520,18 @@ class QuranReaderActivity : BaseActivity() {
             val ayahNumber = index + 1
             val text = QuranDisplay.stripBasmala(this, surahNumber, ayahNumber, raw)
             column.addView(TextView(this).apply {
-                this.text = text
+                // SPEC: the verse says which verse it is - the number in gold at its end, the
+                // same number the page's rosette carries.
+                this.text = android.text.SpannableStringBuilder(text).apply {
+                    append(" ")
+                    val start = length
+                    append("\u06DD")
+                    append(Digits.of(ayahNumber))
+                    setSpan(
+                        android.text.style.ForegroundColorSpan(palette.gold),
+                        start, length, android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE
+                    )
+                }
                 // SPEC: the large mode is for a reader with weak eyesight. The size is the
                 // reader's to set, in sp, so the system's own font size scales it too, and the
                 // verses are spaced so the eye can find where one ends and the next begins.
@@ -1530,10 +1566,17 @@ class QuranReaderActivity : BaseActivity() {
             isClickable = true
             setOnClickListener {
                 Prefs.quranLargeSize = Prefs.quranLargeSize + delta
-                largeReading = null
                 applyReadingMode()
             }
         }
+        controls.addView(TextView(this).apply {
+            text = getString(R.string.close)
+            textSize = 15f
+            setTextColor(palette.text)
+            setPadding(dp(18f), dp(10f), dp(18f), dp(10f))
+            isClickable = true
+            setOnClickListener { leaveLargeReading() }
+        })
         controls.addView(sizeButton("أ−", -2))
         controls.addView(TextView(this).apply {
             text = getString(R.string.size_large)
