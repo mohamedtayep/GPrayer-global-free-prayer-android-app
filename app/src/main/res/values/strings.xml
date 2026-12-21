@@ -1012,6 +1012,7 @@
     <string name="sheet_rotation_locked">مقفول</string>
     <string name="sheet_setting_reduce_motion">تقليل الحركة</string>
     <string name="sel_copy">نسخ</string>
+    <string name="sel_copied">تم النسخ</string>
     <string name="sel_share">مشاركة</string>
     <string name="sel_mark">علامة</string>
     <string name="sel_tafsir">تفسير</string>

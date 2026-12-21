@@ -49,11 +49,14 @@ class QuranReaderActivity : BaseActivity() {
 
     private lateinit var palette: Palette
     private lateinit var pager: ViewPager2
-    private lateinit var pageList: RecyclerView
+    private lateinit var pageList: androidx.core.widget.NestedScrollView
     private lateinit var topBar: View
     private lateinit var topTitle: TextView
 
     private var pageMode = false
+
+    /** How many pages the continuous sheet keeps below the reader. */
+    private val CONTINUOUS_WINDOW = 24
     private var twoPage = false
     private var currentPage = 1
     private var surah = 1
@@ -110,18 +113,10 @@ class QuranReaderActivity : BaseActivity() {
 
         pager = findViewById(R.id.pagePager)
         pageList = findViewById(R.id.pageList)
-        pageList.layoutManager = androidx.recyclerview.widget.LinearLayoutManager(this)
-        pageList.adapter = ContinuousAdapter()
+        pageList.setOnScrollChangeListener { _, _, y, _, _ -> onContinuousScroll(y) }
         // SPEC: the place is the same in both modes — scrolling moves the page, turning keeps it.
         pageList.setOnTouchListener { _, _ -> stopAutoScroll(); false }
         pager.setOnTouchListener { _, _ -> stopAutoScroll(); false }
-        pageList.addOnScrollListener(object : RecyclerView.OnScrollListener() {
-            override fun onScrolled(list: RecyclerView, dx: Int, dy: Int) {
-                val manager = list.layoutManager as? androidx.recyclerview.widget.LinearLayoutManager ?: return
-                val first = manager.findFirstVisibleItemPosition()
-                if (first >= 0) currentPage = (first + 1).coerceIn(1, QuranPages.PAGE_COUNT)
-            }
-        })
         pager.offscreenPageLimit = 1
         // SPEC: the mushaf reads right to left, so the pager does too - otherwise the pages
         // turn the wrong way in Arabic, Persian and Urdu.
@@ -408,6 +403,7 @@ class QuranReaderActivity : BaseActivity() {
         view.onPageDoubleTap = { markCurrentPage() }
         view.onPageLongPress = { sharePageAsImage(page) }
         view.onAyahLongPress = { vs, va -> selectVerse(vs, va) }
+        view.onWordSelected = { _, _, _ -> }
         view.onAyahRangeChanged = { vs, from, to -> selectVerse(vs, from, to) }
         view.onAyahClick = { s, a ->
             val state = controller().state
@@ -526,10 +522,32 @@ class QuranReaderActivity : BaseActivity() {
         showSelectionBar(surahNumber, ayahNumber, toAyah)
     }
 
+    /** The words the reader picked on the page, if the hold landed on one. */
+    private fun pickedWords(): String =
+        pageViews().firstNotNullOfOrNull { view -> view.selectedWord().takeIf { it.isNotBlank() } }.orEmpty()
+
+    private fun copyPicked(words: String) {
+        val clipboard = getSystemService(android.content.Context.CLIPBOARD_SERVICE)
+            as android.content.ClipboardManager
+        clipboard.setPrimaryClip(android.content.ClipData.newPlainText("GPrayer", words))
+        Toast.makeText(this, R.string.sel_copied, Toast.LENGTH_SHORT).show()
+    }
+
+    private fun sharePicked(words: String) {
+        val send = android.content.Intent(android.content.Intent.ACTION_SEND).apply {
+            type = "text/plain"
+            putExtra(android.content.Intent.EXTRA_TEXT, words)
+        }
+        startActivity(android.content.Intent.createChooser(send, getString(R.string.sel_share)))
+    }
+
     private fun clearSelection() {
         if (selection == null) return
         selection = null
-        for (page in pageViews()) page.clearSelection()
+        for (page in pageViews()) {
+            page.clearSelection()
+            page.clearWordSelection()
+        }
         (selectionBar?.parent as? android.view.ViewGroup)?.removeView(selectionBar)
         selectionBar = null
     }
@@ -548,8 +566,16 @@ class QuranReaderActivity : BaseActivity() {
             setPadding(dp(4f), dp(2f), dp(4f), dp(2f))
         }
         val actions = listOf<Pair<Int, () -> Unit>>(
-            R.string.sel_copy to { copyVerse(surahNumber, ayahNumber, toAyah); clearSelection() },
-            R.string.sel_share to { shareVerse(surahNumber, ayahNumber, toAyah); clearSelection() },
+            R.string.sel_copy to {
+                val picked = pickedWords()
+                if (picked.isNotBlank()) copyPicked(picked) else copyVerse(surahNumber, ayahNumber, toAyah)
+                clearSelection()
+            },
+            R.string.sel_share to {
+                val picked = pickedWords()
+                if (picked.isNotBlank()) sharePicked(picked) else shareVerse(surahNumber, ayahNumber, toAyah)
+                clearSelection()
+            },
             R.string.sel_mark to { markSelectedVerse(surahNumber, ayahNumber); clearSelection() },
             R.string.sel_note to { editNote(surahNumber, ayahNumber); clearSelection() },
             R.string.sel_tafsir to { showAyah(surahNumber, ayahNumber); clearSelection() },
@@ -624,7 +650,7 @@ class QuranReaderActivity : BaseActivity() {
         // instead of turning a page the reader cannot see.
         if (Prefs.quranContinuous && ::pageList.isInitialized) {
             val index = (currentPage - 1).coerceIn(0, (QuranPages.PAGE_COUNT - 1).coerceAtLeast(0))
-            pageList.scrollToPosition(index)
+            fillContinuous(index + 1)
         }
         pager.setCurrentItem(positionOfPage(currentPage).coerceIn(0, pagerCount() - 1), true)
         updateStatus()
@@ -1281,30 +1307,51 @@ class QuranReaderActivity : BaseActivity() {
         val continuous = Prefs.quranContinuous
         pageList.visibility = if (continuous) View.VISIBLE else View.GONE
         pager.visibility = if (continuous) View.GONE else View.VISIBLE
-        if (continuous) {
-            (pageList.adapter as? ContinuousAdapter)?.notifyDataSetChanged()
-            pageList.scrollToPosition((currentPage - 1).coerceIn(0, QuranPages.PAGE_COUNT - 1))
-        }
+        if (continuous) fillContinuous(currentPage)
     }
 
     /** The same written page, stacked down the screen instead of turned sideways. */
-    private inner class ContinuousAdapter : RecyclerView.Adapter<PageHolder>() {
-        override fun getItemCount(): Int = QuranPages.PAGE_COUNT
+    /**
+     * SPEC: the continuous sheet is a plain vertical scroll of written pages. Pages are added in
+     * a window around where the reader is, so the whole mushaf scrolls without holding six
+     * hundred pages at once.
+     */
+    private fun fillContinuous(around: Int) {
+        val column = findViewById<LinearLayout>(R.id.pageColumn)
+        column.removeAllViews()
+        val from = (around - 1).coerceAtLeast(1)
+        val to = (from + CONTINUOUS_WINDOW).coerceAtMost(QuranPages.PAGE_COUNT)
+        addContinuousPages(column, from, to)
+        val h = continuousPageHeight()
+        pageList.scrollTo(0, (around - from) * h)
+    }
 
-        override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): PageHolder {
-            val frame = FrameLayout(this@QuranReaderActivity)
-            frame.layoutParams = RecyclerView.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT,
-                (resources.displayMetrics.heightPixels * 0.92f).toInt()
+    private fun continuousPageHeight(): Int = (resources.displayMetrics.heightPixels * 0.92f).toInt()
+
+    private fun addContinuousPages(column: LinearLayout, from: Int, to: Int) {
+        val h = continuousPageHeight()
+        for (page in from..to) {
+            val frame = FrameLayout(this)
+            frame.layoutParams = LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, h
             )
-            return PageHolder(frame)
+            frame.addView(writtenPage(page))
+            frame.tag = "cont_$page"
+            column.addView(frame)
         }
+    }
 
-        override fun onBindViewHolder(holder: PageHolder, position: Int) {
-            val frame = holder.frame
-            frame.removeAllViews()
-            frame.addView(writtenPage(position + 1))
-            frame.tag = "cont_${position + 1}"
+    /** Where the reader is in the continuous sheet, and more pages when the end is near. */
+    private fun onContinuousScroll(y: Int) {
+        val h = continuousPageHeight().coerceAtLeast(1)
+        val column = findViewById<LinearLayout>(R.id.pageColumn)
+        val first = (column.getChildAt(0)?.tag as? String)?.removePrefix("cont_")?.toIntOrNull() ?: return
+        currentPage = (first + y / h).coerceIn(1, QuranPages.PAGE_COUNT)
+        if (y > column.height - 3 * h) {
+            val last = (column.getChildAt(column.childCount - 1).tag as? String)
+                ?.removePrefix("cont_")?.toIntOrNull() ?: return
+            val to = (last + CONTINUOUS_WINDOW).coerceAtMost(QuranPages.PAGE_COUNT)
+            if (to > last) addContinuousPages(column, last + 1, to)
         }
     }
 

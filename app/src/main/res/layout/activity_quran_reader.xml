@@ -17,12 +17,22 @@
         android:layout_height="match_parent"
         android:visibility="gone" />
 
-    <!-- SPEC: reader v19 — continuous reading: the same written pages, scrolled, not turned. -->
-    <androidx.recyclerview.widget.RecyclerView
+    <!-- SPEC: reader v19 — continuous reading: the same written pages, scrolled, not turned.
+         A plain scroll view, because the page's own text view claims the gesture and a recycling
+         list never got the drag: a scroll container takes the gesture from its child. -->
+    <androidx.core.widget.NestedScrollView
         android:id="@+id/pageList"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
-        android:visibility="gone" />
+        android:fillViewport="true"
+        android:visibility="gone">
+
+        <LinearLayout
+            android:id="@+id/pageColumn"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical" />
+    </androidx.core.widget.NestedScrollView>
 
     <!-- SPEC: the reader's one top bar - back to the index, where you are, and the display sheet. -->
     <LinearLayout

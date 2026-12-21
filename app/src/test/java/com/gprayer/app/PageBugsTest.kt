@@ -43,6 +43,7 @@ class PageBugsTest {
         shadowOf(Looper.getMainLooper()).idle()
         val bitmap = android.graphics.Bitmap.createBitmap(1080, 1900, android.graphics.Bitmap.Config.ARGB_8888)
         view.draw(android.graphics.Canvas(bitmap))
+        bitmap.recycle()
         return view
     }
 
@@ -74,6 +75,25 @@ class PageBugsTest {
         assertTrue("the hold did not raise the loupe", view.debugLoupeOn())
         view.dispatchTouchEvent(MotionEvent.obtain(at, at + 900, MotionEvent.ACTION_UP, 540f, 800f, 0))
         assertFalse("the loupe stayed up after the finger lifted", view.debugLoupeOn())
+    }
+
+    @Test
+    fun aHoldPicksOneWordAndDraggingExtendsIt() {
+        val context = ApplicationProvider.getApplicationContext<android.content.Context>()
+        Prefs.init(context)
+        val view = page(1, false)
+        Prefs.loupe = false
+        val at = SystemClock.uptimeMillis()
+        view.dispatchTouchEvent(MotionEvent.obtain(at, at, MotionEvent.ACTION_DOWN, 540f, 420f, 0))
+        view.debugHoldNow()
+        val picked = view.selectedWord()
+        assertTrue("nothing was picked: '$picked'", picked.isNotBlank())
+        assertTrue("a hold picked more than one word: '$picked'", !picked.contains(" "))
+        // A drag to the right takes in the words it passes.
+        view.dispatchTouchEvent(MotionEvent.obtain(at, at + 40, MotionEvent.ACTION_MOVE, 760f, 420f, 0))
+        val wider = view.selectedWord()
+        assertTrue("the drag did not extend the pick", wider.length >= picked.length)
+        view.dispatchTouchEvent(MotionEvent.obtain(at, at + 60, MotionEvent.ACTION_UP, 760f, 420f, 0))
     }
 
     @Test

@@ -2,7 +2,7 @@ package com.gprayer.app
 
 import android.os.Looper
 import android.view.View
-import androidx.recyclerview.widget.RecyclerView
+import androidx.core.widget.NestedScrollView
 import androidx.test.core.app.ApplicationProvider
 import com.gprayer.app.core.Prefs
 import com.gprayer.app.ui.QuranReaderActivity
@@ -45,33 +45,42 @@ class ContinuousScrollTest {
     @Test
     fun continuousModeShowsTheListAndTheListScrolls() {
         val activity = reader(true)
-        val list = activity.findViewById<RecyclerView>(R.id.pageList)
+        val list = activity.findViewById<NestedScrollView>(R.id.pageList)
         val pager = activity.findViewById<View>(R.id.pagePager)
         assertEquals("the continuous list is not on screen", View.VISIBLE, list.visibility)
         assertEquals("the page turner is still on screen", View.GONE, pager.visibility)
-        val manager = list.layoutManager as androidx.recyclerview.widget.LinearLayoutManager
         assertTrue(
-            "the list holds only one screen: range ${list.computeVerticalScrollRange()} in ${list.height}",
-            list.computeVerticalScrollRange() > list.height
+            "the list holds only one screen: range ${list.getChildAt(0).height} in ${list.height}",
+            list.getChildAt(0).height > list.height
         )
-        val before = manager.findFirstVisibleItemPosition()
-        list.scrollBy(0, 1200)
+        val before = list.computeVerticalScrollOffset()
+        // The reader's own gesture: a finger down, a drag upwards, a lift.
+        val at = android.os.SystemClock.uptimeMillis()
+        val x = 540f
+        list.dispatchTouchEvent(android.view.MotionEvent.obtain(at, at, android.view.MotionEvent.ACTION_DOWN, x, 1500f, 0))
+        var y = 1500f
+        var time = at
+        repeat(8) {
+            time += 20
+            y -= 120f
+            list.dispatchTouchEvent(android.view.MotionEvent.obtain(at, time, android.view.MotionEvent.ACTION_MOVE, x, y, 0))
+        }
+        list.dispatchTouchEvent(android.view.MotionEvent.obtain(at, time + 20, android.view.MotionEvent.ACTION_UP, x, y, 0))
         shadowOf(Looper.getMainLooper()).idle()
-        // A scroll asks for a layout pass; give the list the one it asked for.
         list.measure(
             View.MeasureSpec.makeMeasureSpec(list.width, View.MeasureSpec.EXACTLY),
             View.MeasureSpec.makeMeasureSpec(list.height, View.MeasureSpec.EXACTLY)
         )
         list.layout(list.left, list.top, list.right, list.bottom)
         shadowOf(Looper.getMainLooper()).idle()
-        val after = manager.findFirstVisibleItemPosition()
-        assertTrue("the list did not move: first visible stayed at $before", after > before)
+        val after = list.computeVerticalScrollOffset()
+        assertTrue("the list did not move: offset stayed at $before", after > before)
     }
 
     @Test
     fun turningItOffPutsThePagerBack() {
         val activity = reader(false)
-        val list = activity.findViewById<RecyclerView>(R.id.pageList)
+        val list = activity.findViewById<NestedScrollView>(R.id.pageList)
         val pager = activity.findViewById<View>(R.id.pagePager)
         assertEquals("the list is still on screen", View.GONE, list.visibility)
         assertEquals("the page turner is not on screen", View.VISIBLE, pager.visibility)

@@ -63,6 +63,80 @@ class WrittenPageView @JvmOverloads constructor(
     /** The verse the selection began on, while a drag is extending it. */
     private var anchor: Pair<Int, Int>? = null
 
+    /** SPEC: a hold picks the word under the finger; the reader can copy or share just that. */
+    var onWordSelected: ((surah: Int, ayah: Int, text: String) -> Unit)? = null
+
+    private var wordStart = -1
+    private var wordEnd = -1
+    private var wordSpan: android.text.style.BackgroundColorSpan? = null
+    private var wordSurah = 0
+    private var wordAyah = 0
+
+    /** The words the reader has picked, exactly as they are on the page. */
+    fun selectedWord(): String {
+        val text = content ?: return ""
+        if (wordStart < 0 || wordEnd <= wordStart || wordEnd > text.length) return ""
+        return text.subSequence(wordStart, wordEnd).toString().trim()
+    }
+
+    fun clearWordSelection() {
+        val text = content ?: return
+        wordSpan?.let { text.removeSpan(it) }
+        wordSpan = null
+        wordStart = -1
+        wordEnd = -1
+    }
+
+    /** The word under a touch: from the space before it to the space after it. */
+    private fun selectWordAt(x: Float, y: Float): Boolean {
+        val text = content ?: return false
+        val offset = body.getOffsetForPosition(x, y).coerceIn(0, text.length)
+        val verse = verseAt(offset) ?: return false
+        var start = offset
+        while (start > 0 && !isWordBreak(text[start - 1])) start--
+        var end = offset
+        while (end < text.length && !isWordBreak(text[end])) end++
+        if (end <= start) return false
+        wordSurah = verse.surah
+        wordAyah = verse.ayah
+        paintWord(start, end)
+        onWordSelected?.invoke(verse.surah, verse.ayah, selectedWord())
+        return true
+    }
+
+    /** Dragging after a hold extends the pick word by word. */
+    private fun extendWordTo(x: Float, y: Float) {
+        val text = content ?: return
+        if (wordStart < 0) return
+        val offset = body.getOffsetForPosition(x, y).coerceIn(0, text.length)
+        val start = if (offset < wordStart) {
+            var s = offset
+            while (s > 0 && !isWordBreak(text[s - 1])) s--
+            s
+        } else wordStart
+        val end = if (offset > wordEnd) {
+            var e = offset
+            while (e < text.length && !isWordBreak(text[e])) e++
+            e
+        } else wordEnd
+        paintWord(start, end)
+    }
+
+    private fun isWordBreak(c: Char): Boolean =
+        c.isWhitespace() || c == '\n' || c == '\u2060' || c == '\u06DD'
+
+    private fun paintWord(start: Int, end: Int) {
+        val text = content ?: return
+        wordSpan?.let { text.removeSpan(it) }
+        wordStart = start
+        wordEnd = end
+        val span = android.text.style.BackgroundColorSpan(0x33E0BC77)
+        text.setSpan(span, start, end, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+        wordSpan = span
+        body.setText(text, TextView.BufferType.SPANNABLE)
+        body.invalidate()
+    }
+
     /** Runs while the finger drags after a long press, with the range the finger now covers. */
     var onAyahRangeChanged: ((surah: Int, fromAyah: Int, toAyah: Int) -> Unit)? = null
 
@@ -203,10 +277,12 @@ class WrittenPageView @JvmOverloads constructor(
                 startLoupe(downX, downY)
                 return@Runnable
             }
-            val span = verseAt(body.getOffsetForPosition(downX, downY))
-            if (span != null) {
-                anchor = span.surah to span.ayah
-                onAyahLongPress?.invoke(span.surah, span.ayah)
+            if (selectWordAt(downX, downY)) {
+                val verse = verseAt(body.getOffsetForPosition(downX, downY))
+                if (verse != null) {
+                    anchor = verse.surah to verse.ayah
+                    onAyahLongPress?.invoke(verse.surah, verse.ayah)
+                }
             }
         }
         lastFitWidth = 0
@@ -220,7 +296,14 @@ class WrittenPageView @JvmOverloads constructor(
      */
     override fun dispatchTouchEvent(event: android.view.MotionEvent): Boolean {
         handlePress(event)
-        return super.dispatchTouchEvent(event)
+        val handled = super.dispatchTouchEvent(event)
+        // SPEC: the text view claims the gesture as soon as it is pressed (it carries the verse
+        // spans), which left a scrolling reader unable to scroll. The page hands the gesture back
+        // to its parent, so a vertical drag scrolls the mushaf and a still finger still selects.
+        if (event.actionMasked == android.view.MotionEvent.ACTION_DOWN) {
+            parent?.requestDisallowInterceptTouchEvent(false)
+        }
+        return handled
     }
 
     private fun handlePress(event: android.view.MotionEvent) {
@@ -247,6 +330,7 @@ class WrittenPageView @JvmOverloads constructor(
                         loupeY = event.y
                         invalidate()
                     }
+                    if (wordStart >= 0) extendWordTo(event.x, event.y)
                     // SPEC: once a verse is held, dragging extends the selection over the verses
                     // the finger passes, and the bar acts on the whole range.
                     val start = anchor
