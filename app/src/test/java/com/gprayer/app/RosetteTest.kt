@@ -21,22 +21,31 @@ import java.io.FileOutputStream
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 class RosetteTest {
     @Test
-    fun pagesWithLongVerseNumbers() {
+    fun bothModes() {
         val context = ApplicationProvider.getApplicationContext<android.content.Context>()
         Prefs.init(context)
-        for (page in intArrayOf(2, 3, 49)) {
-            val view = WrittenPageView(context)
-            view.setPage(context, page, com.gprayer.app.core.Palette.of(context, true))
-            view.measure(
-                View.MeasureSpec.makeMeasureSpec(1080, View.MeasureSpec.EXACTLY),
-                View.MeasureSpec.makeMeasureSpec(1900, View.MeasureSpec.EXACTLY)
-            )
-            view.layout(0, 0, 1080, 1900)
-            shadowOf(Looper.getMainLooper()).idle()
-            val bitmap = Bitmap.createBitmap(1080, 1900, Bitmap.Config.ARGB_8888)
-            view.draw(Canvas(bitmap))
-            FileOutputStream("/tmp/rosette-$page.png").use { bitmap.compress(Bitmap.CompressFormat.PNG, 100, it) }
-            bitmap.recycle()
+        for (night in booleanArrayOf(false, true)) {
+            for (page in intArrayOf(2, 49)) {
+                val view = WrittenPageView(context)
+                view.setPage(context, page, com.gprayer.app.core.Palette.of(context, night))
+                view.measure(
+                    View.MeasureSpec.makeMeasureSpec(1080, View.MeasureSpec.EXACTLY),
+                    View.MeasureSpec.makeMeasureSpec(1900, View.MeasureSpec.EXACTLY)
+                )
+                view.layout(0, 0, 1080, 1900)
+                shadowOf(Looper.getMainLooper()).idle()
+                val bitmap = Bitmap.createBitmap(1080, 1900, Bitmap.Config.ARGB_8888)
+                val canvas = Canvas(bitmap)
+                canvas.drawColor(
+                    if (night) 0xFF0E1512.toInt() else 0xFFF6F1E7.toInt()
+                )
+                view.draw(canvas)
+                val name = "/tmp/mode-" + (if (night) "night" else "day") + "-" + page + ".png"
+                FileOutputStream(name).use {
+                    bitmap.compress(Bitmap.CompressFormat.PNG, 100, it)
+                }
+                bitmap.recycle()
+            }
         }
     }
 }

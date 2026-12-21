@@ -110,11 +110,11 @@ object Fonts {
     fun mushaf(context: Context): Typeface {
         if (Prefs.quranFontFamily == "amiri") return displayLight(context)
         uthmanic?.let { return it }
-        // SPEC: the page is set in Amiri Quran, the face that carries every mark the Uthmanic
-        // text uses (U+06DF, U+06E0, U+06E1, U+06E2, U+06E5, U+06E6, U+06ED and the waqf marks) and
-        // draws them the way the printed page does. The Hafs face has no glyph for U+06E0 and
-        // painted a fat white filled circle in its place.
-        val tf = ayahMark(context)
+        // SPEC: the page is set in KFGQPC Hafs V30, the Madinah print's own face. Unlike the
+        // older cut it carries U+06DF, U+06E0, U+06E1, U+06E2, U+06E5, U+06E6 and U+06ED, so the
+        // small round marks are drawn as the print draws them instead of a fat white filled
+        // circle. Amiri Quran stays the face of the ayah ornament alone.
+        val tf = ResourcesCompat.getFont(context, R.font.quran_uthmanic_hafs) ?: script(context)
         uthmanic = tf
         return tf
     }

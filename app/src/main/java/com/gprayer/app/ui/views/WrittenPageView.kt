@@ -249,7 +249,9 @@ class WrittenPageView @JvmOverloads constructor(
         Prefs.init(context)
         this.page = page
         paletteNight = palette.night
-        ink = if (palette.night) 0xFFF1E6CE.toInt() else 0xFF2B2118.toInt()
+        // SPEC: the page must be read, not admired. Day: near-black on paper white; night: a
+        // warm light ink on the dark page. Both clear WCAG AA (4.5:1) against the page colour.
+        ink = if (palette.night) 0xFFEDE6D6.toInt() else 0xFF1A1A1A.toInt()
         gold = if (palette.night) 0xFFE0BC77.toInt() else 0xFF8A6321.toInt()
         // SPEC: design v19 §3 — the page is the screen: no frame, no separate paper colour.
         setBackgroundColor(android.graphics.Color.TRANSPARENT)
@@ -704,7 +706,7 @@ class WrittenPageView @JvmOverloads constructor(
                 out.append("\u06DD")
                 out.append(Digits.of(n))
                 out.setSpan(
-                    PrintMark(Digits.of(n), Fonts.ayahMark(context), gold),
+                    PrintMark(Digits.of(n), Fonts.ayahMark(context), gold, ink),
                     markStart, out.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE
                 )
                 out.setSpan(RelativeSizeSpan(0.88f), markStart, out.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
@@ -785,7 +787,9 @@ class WrittenPageView @JvmOverloads constructor(
                             out.append("\u06DD")
                             out.append(endText)
                             out.setSpan(
-                                PrintMark(endText, Fonts.ayahMark(context), gold),
+                                // the number sits inside the gold ornament, so it is set in the
+                                // page ink: it contrasts with the ornament and with the page
+                                PrintMark(endText, Fonts.ayahMark(context), gold, ink),
                                 markStart, out.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE
                             )
                         }
@@ -1048,7 +1052,8 @@ class WrittenPageView @JvmOverloads constructor(
     private class PrintMark(
         private val number: String,
         private val face: android.graphics.Typeface,
-        private val color: Int
+        private val color: Int,
+        private val numberColor: Int
     ) : ReplacementSpan() {
         private val markPaint = TextPaint(Paint.ANTI_ALIAS_FLAG).apply {
             typeface = face
@@ -1057,7 +1062,7 @@ class WrittenPageView @JvmOverloads constructor(
         }
         private val numberPaint = TextPaint(Paint.ANTI_ALIAS_FLAG).apply {
             typeface = face
-            this.color = this@PrintMark.color
+            color = numberColor
             isSubpixelText = true
         }
 
