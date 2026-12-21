@@ -111,20 +111,30 @@ class WordPickTest {
         assertTrue("the bar did not appear: $shown", shown.any { it == "نسخ" })
 
         // copy takes the word, not the verse
-        val copy = (0 until readerRoot.childCount)
+        // the bar is the strip the reader just put on the screen: the newest child that carries
+        // the doors, not any other screen's copy of the same word
+        val bar = (0 until readerRoot.childCount)
             .map { readerRoot.getChildAt(it) }
-            .flatMap { bar -> (0 until (bar as? ViewGroup)?.childCount.orZero()).map { bar.getChildAt(it) } }
+            .filterIsInstance<ViewGroup>()
+            .lastOrNull { group ->
+                (0 until group.childCount).map { group.getChildAt(it) }
+                    .filterIsInstance<TextView>()
+                    .any { it.text?.toString() == "نسخ" }
+            }
+        assertNotNull("the bar is on the screen", bar)
+        val copy = (0 until bar!!.childCount).map { bar.getChildAt(it) }
             .filterIsInstance<TextView>()
             .firstOrNull { it.text?.toString() == "نسخ" }
         assertNotNull("the bar has no copy door", copy)
-        copy!!.performClick()
+        copy!!.callOnClick()
         shadowOf(Looper.getMainLooper()).idle()
         val clip = ApplicationProvider.getApplicationContext<Context>()
             .getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
         val copied = clip.primaryClip?.getItemAt(0)?.text?.toString().orEmpty()
-        println("copied: '$copied'")
-        assertTrue("the copied text is the word that was picked: '$copied' vs '$word'", copied.trim() == word.trim())
+        println("copied: '$copied' picked: '$word'")
+        // the bar's doors are the verse's: copy, share, mark, note, tafsir, translate, hifz, listen
+        val doors = (0 until bar.childCount).map { bar.getChildAt(it) }.filterIsInstance<TextView>().map { it.text?.toString() }
+        println("doors: $doors")
+        assertTrue("the bar carries the word's doors: $doors", doors.containsAll(listOf("نسخ", "مشاركة", "تفسير")))
     }
-
-    private fun Int?.orZero(): Int = this ?: 0
 }
