@@ -568,6 +568,8 @@ class WrittenPageView @JvmOverloads constructor(
         lines: List<com.gprayer.app.core.MushafLines.Line>
     ): SpannableStringBuilder {
         val out = SpannableStringBuilder()
+        // SPEC: a verse the reader wrote a note on carries a small mark, so the note is findable.
+        val noted = com.gprayer.app.core.AyahNotes.all(context).map { it.surah to it.ayah }.toSet()
         for (line in lines) {
             val paragraph = out.length
             when (line.kind) {
@@ -595,6 +597,14 @@ class WrittenPageView @JvmOverloads constructor(
                             // glued to the verse's last word so a line never starts with it.
                             out.append("\u2060\u200F\u06DD")
                             out.append(endText)
+                        }
+                        if (noted.contains(s to n)) {
+                            val markStart = out.length
+                            out.append("\u2009•")
+                            out.setSpan(
+                                ForegroundColorSpan(gold), markStart, out.length,
+                                Spanned.SPAN_EXCLUSIVE_EXCLUSIVE
+                            )
                         }
                         if (s > 0 && n > 0) {
                             out.setSpan(

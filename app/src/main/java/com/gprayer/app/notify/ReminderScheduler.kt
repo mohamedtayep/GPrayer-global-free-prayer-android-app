@@ -24,6 +24,9 @@ object ReminderScheduler {
     const val FAST_MONDAY = 4
     const val FAST_THURSDAY = 5
 
+    /** The daily ward: the reminder that brings the reader back to his page every day. */
+    const val WARD = 6
+
     private const val REQUEST_BASE = 8300
     private const val MORNING_HOUR = 6
     private const val EVENING_HOUR = 18
@@ -57,6 +60,12 @@ object ReminderScheduler {
             FRIDAY -> at(EVE_BEFORE_HOUR, DayOfWeek.THURSDAY)
             FAST_MONDAY -> at(EVE_BEFORE_HOUR, DayOfWeek.SUNDAY)
             FAST_THURSDAY -> at(EVE_BEFORE_HOUR, DayOfWeek.WEDNESDAY)
+            WARD -> {
+                var candidate = now.withHour(Prefs.wardReminderHour)
+                    .withMinute(Prefs.wardReminderMinute).withSecond(0).withNano(0)
+                if (!candidate.isAfter(now)) candidate = candidate.plusDays(1)
+                candidate
+            }
             else -> at(MORNING_HOUR)
         }
     }
@@ -65,7 +74,7 @@ object ReminderScheduler {
     fun upcoming(context: Context): List<Pair<Int, ZonedDateTime>> {
         Prefs.init(context)
         val now = ZonedDateTime.now(Prefs.zone())
-        return listOf(MORNING, EVENING, FRIDAY, FAST_MONDAY, FAST_THURSDAY)
+        return listOf(MORNING, EVENING, FRIDAY, FAST_MONDAY, FAST_THURSDAY, WARD)
             .map { it to nextRun(it, now) }
             .sortedBy { it.second }
     }
@@ -73,11 +82,13 @@ object ReminderScheduler {
     fun reschedule(context: Context) {
         Prefs.init(context)
         val manager = context.getSystemService(Context.ALARM_SERVICE) as? AlarmManager ?: return
-        val kinds = listOf(MORNING, EVENING, FRIDAY, FAST_MONDAY, FAST_THURSDAY)
+        val kinds = listOf(MORNING, EVENING, FRIDAY, FAST_MONDAY, FAST_THURSDAY, WARD)
         val now = ZonedDateTime.now(Prefs.zone())
         for (kind in kinds) {
             val pi = pendingIntent(context, kind)
-            if (!Prefs.notificationsEnabled || !Prefs.adhkarRemindersOn) {
+            // SPEC: the ward has its own switch; the other reminders follow the adhkar one.
+            val enabled = if (kind == WARD) Prefs.wardReminderOn else Prefs.adhkarRemindersOn
+            if (!Prefs.notificationsEnabled || !enabled) {
                 manager.cancel(pi)
                 continue
             }

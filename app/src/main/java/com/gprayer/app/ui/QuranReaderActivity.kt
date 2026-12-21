@@ -551,6 +551,7 @@ class QuranReaderActivity : BaseActivity() {
             R.string.sel_copy to { copyVerse(surahNumber, ayahNumber, toAyah); clearSelection() },
             R.string.sel_share to { shareVerse(surahNumber, ayahNumber, toAyah); clearSelection() },
             R.string.sel_mark to { markSelectedVerse(surahNumber, ayahNumber); clearSelection() },
+            R.string.sel_note to { editNote(surahNumber, ayahNumber); clearSelection() },
             R.string.sel_tafsir to { showAyah(surahNumber, ayahNumber); clearSelection() },
             R.string.sel_translate to { openSheet(ReaderSheet.TAB_SETTINGS); clearSelection() },
             R.string.sel_hifz to { openSheet(ReaderSheet.TAB_HIFZ); clearSelection() },

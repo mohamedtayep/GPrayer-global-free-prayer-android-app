@@ -1029,4 +1029,14 @@
     <string name="sheet_setting_loupe">العدسة</string>
     <string name="lib_hint_duas">أدعية مختارة من الكتاب والسنة</string>
     <string name="lib_hint_ruqya">الرقية الشرعية كاملة</string>
+    <string name="book_page_empty">الصفحة دي فاضية في نسخة الكتاب — جرّب باب تاني أو ارجع للفهرس.</string>
+    <string name="sel_note">ملاحظة</string>
+    <string name="note_title">ملاحظة على %1$s · آية %2$d</string>
+    <string name="note_hint">اكتب ملاحظتك على الآية…</string>
+    <string name="note_saved">تم حفظ الملاحظة</string>
+    <string name="delete">حذف</string>
+    <string name="reminder_ward_title">وردك اليومي من المصحف</string>
+    <string name="reminder_ward_body">صفحتك النهاردة مستنياك — افتح المصحف وكمّل من حيث وقفت.</string>
+    <string name="settings_ward_reminder">تذكير الورد اليومي</string>
+    <string name="settings_ward_time">وقت التذكير</string>
 </resources>

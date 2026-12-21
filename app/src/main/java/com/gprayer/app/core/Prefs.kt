@@ -388,6 +388,19 @@ object Prefs {
         get() = p().getInt("tasbih_total", 0)
         set(value) = p().edit().putInt("tasbih_total", value).apply()
 
+    /** The daily ward: one quiet reminder at the hour the reader picks, off until asked for. */
+    var wardReminderOn: Boolean
+        get() = p().getBoolean("ward_reminder_on", false)
+        set(value) = p().edit().putBoolean("ward_reminder_on", value).apply()
+
+    var wardReminderHour: Int
+        get() = p().getInt("ward_reminder_hour", 20)
+        set(value) = p().edit().putInt("ward_reminder_hour", value.coerceIn(0, 23)).apply()
+
+    var wardReminderMinute: Int
+        get() = p().getInt("ward_reminder_minute", 0)
+        set(value) = p().edit().putInt("ward_reminder_minute", value.coerceIn(0, 59)).apply()
+
     /** A reminder for the adhkar after each prayer, some minutes after the adhan. */
     var adhkarAfterPrayer: Boolean
         get() = p().getBoolean("adhkar_after_prayer", false)

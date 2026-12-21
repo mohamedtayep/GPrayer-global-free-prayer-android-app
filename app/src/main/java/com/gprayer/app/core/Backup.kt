@@ -18,6 +18,16 @@ object Backup {
             settings.put(key, value)
         }
         root.put("settings", settings)
+        // SPEC: the notes live in a file of their own, so they are carried by name, not by luck.
+        val notes = org.json.JSONArray()
+        for (entry in AyahNotes.all(context)) {
+            notes.put(JSONObject().apply {
+                put("surah", entry.surah)
+                put("ayah", entry.ayah)
+                put("text", entry.text)
+            })
+        }
+        root.put("notes", notes)
         return root.toString(2)
     }
 
@@ -30,6 +40,15 @@ object Backup {
             return -1
         }
         if (root.optString("app") != "gprayer") return -1
+        root.optJSONArray("notes")?.let { array ->
+            for (i in 0 until array.length()) {
+                val note = array.optJSONObject(i) ?: continue
+                val surah = note.optInt("surah")
+                val ayah = note.optInt("ayah")
+                val text = note.optString("text")
+                if (surah > 0 && ayah > 0 && text.isNotBlank()) AyahNotes.set(context, surah, ayah, text)
+            }
+        }
         val settings = root.optJSONObject("settings") ?: return -1
         val editor = Prefs.cache().edit()
         var applied = 0

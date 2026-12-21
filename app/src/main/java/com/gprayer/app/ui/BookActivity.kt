@@ -178,7 +178,9 @@ class BookActivity : BaseActivity() {
             return
         }
         page = number.coerceIn(1, pages.size)
-        body.text = pages[page - 1]
+        val text = pages[page - 1]
+        // SPEC: a page with nothing on it says so - never a blank sheet the reader has to guess at.
+        body.text = if (text.isBlank()) getString(R.string.book_page_empty) else text
         scroller.scrollTo(0, 0)
         footer.text = getString(
             R.string.book_page_of,

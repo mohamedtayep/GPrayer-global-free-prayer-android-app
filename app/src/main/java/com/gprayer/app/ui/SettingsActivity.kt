@@ -171,6 +171,28 @@ class SettingsActivity : BaseActivity() {
                 build()
             }
         }
+        // SPEC: the daily ward - the reminder that brings the reader back to his page each day.
+        switchRow(R.string.settings_ward_reminder, Prefs.wardReminderOn) {
+            Prefs.wardReminderOn = it
+            com.gprayer.app.notify.ReminderScheduler.reschedule(this)
+            build()
+        }
+        if (Prefs.wardReminderOn) {
+            valueRow(
+                R.string.settings_ward_time,
+                com.gprayer.app.core.Digits.of(
+                    String.format(java.util.Locale.US, "%02d:%02d", Prefs.wardReminderHour, Prefs.wardReminderMinute)
+                )
+            ) {
+                pickWardTime(Prefs.wardReminderHour, Prefs.wardReminderMinute) { hour, minute ->
+                    Prefs.wardReminderHour = hour
+                    Prefs.wardReminderMinute = minute
+                    com.gprayer.app.notify.ReminderScheduler.reschedule(this)
+                    build()
+                }
+            }
+        }
+
         // SPEC: an adhkar reminder after each prayer, at the minute the user picks.
         switchRow(R.string.settings_adhkar_after, Prefs.adhkarAfterPrayer) {
             Prefs.adhkarAfterPrayer = it
@@ -776,6 +798,11 @@ class SettingsActivity : BaseActivity() {
         lp.marginEnd = dp(6f)
         row.addView(tv, lp)
         return tv
+    }
+
+    /** The hour the ward reminder comes at: a plain clock. */
+    private fun pickWardTime(hour: Int, minute: Int, onPicked: (Int, Int) -> Unit) {
+        android.app.TimePickerDialog(this, { _, h, m -> onPicked(h, m) }, hour, minute, true).show()
     }
 
     private fun valueRow(titleRes: Int, valueRes: Int, onClick: () -> Unit) = valueRow(titleRes, getString(valueRes), onClick)

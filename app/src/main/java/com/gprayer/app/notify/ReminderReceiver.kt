@@ -27,6 +27,7 @@ class ReminderReceiver : BroadcastReceiver() {
                 ReminderScheduler.FRIDAY -> localized.getString(R.string.reminder_friday_title)
                 ReminderScheduler.FAST_MONDAY -> localized.getString(R.string.reminder_fast_monday_title)
                 ReminderScheduler.FAST_THURSDAY -> localized.getString(R.string.reminder_fast_thursday_title)
+                ReminderScheduler.WARD -> localized.getString(R.string.reminder_ward_title)
                 else -> return
             }
             val body = when (kind) {
@@ -35,6 +36,7 @@ class ReminderReceiver : BroadcastReceiver() {
                 ReminderScheduler.FRIDAY -> localized.getString(R.string.reminder_friday_body)
                 ReminderScheduler.FAST_MONDAY -> localized.getString(R.string.reminder_fast_body)
                 ReminderScheduler.FAST_THURSDAY -> localized.getString(R.string.reminder_fast_body)
+                ReminderScheduler.WARD -> localized.getString(R.string.reminder_ward_body)
                 else -> ""
             }
             val open = Intent(context, MainActivity::class.java).apply {
