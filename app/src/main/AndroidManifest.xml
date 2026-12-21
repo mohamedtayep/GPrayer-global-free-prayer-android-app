@@ -101,11 +101,6 @@
             android:foregroundServiceType="mediaPlayback" />
 
         <activity
-            android:name=".ui.QuranIndexActivity"
-            android:exported="false"
-            android:configChanges="orientation|screenSize|keyboardHidden" />
-
-        <activity
             android:name=".ui.ReadingLogActivity"
             android:exported="false"
             android:configChanges="orientation|screenSize|keyboardHidden" />

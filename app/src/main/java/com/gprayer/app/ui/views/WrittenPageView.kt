@@ -1,6 +1,7 @@
 package com.gprayer.app.ui.views
 
 import android.content.Context
+import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.Paint
 import android.graphics.RectF
@@ -58,6 +59,19 @@ class WrittenPageView @JvmOverloads constructor(
     private var downX = 0f
     private var downY = 0f
     private var selectionSpan: android.text.style.BackgroundColorSpan? = null
+
+    /** The verse the selection began on, while a drag is extending it. */
+    private var anchor: Pair<Int, Int>? = null
+
+    /** Runs while the finger drags after a long press, with the range the finger now covers. */
+    var onAyahRangeChanged: ((surah: Int, fromAyah: Int, toAyah: Int) -> Unit)? = null
+
+    /** The loupe: a magnified window on the page that follows the finger while it is held. */
+    private var loupeBitmap: Bitmap? = null
+    private var loupeX = 0f
+    private var loupeY = 0f
+    private var loupeOn = false
+    private val loupePaint = android.graphics.Paint(android.graphics.Paint.FILTER_BITMAP_FLAG)
     var onPageTap: (() -> Unit)? = null
     var onPageDoubleTap: (() -> Unit)? = null
 
@@ -171,15 +185,46 @@ class WrittenPageView @JvmOverloads constructor(
         // without rebuilding the page (setText alone hands the view a frozen SpannedString).
         body.setText(content, TextView.BufferType.SPANNABLE)
         body.setOnTouchListener { _, event ->
-            if (event.actionMasked == android.view.MotionEvent.ACTION_DOWN) {
-                downX = event.x
-                downY = event.y
+            when (event.actionMasked) {
+                android.view.MotionEvent.ACTION_DOWN -> {
+                    downX = event.x
+                    downY = event.y
+                }
+                android.view.MotionEvent.ACTION_MOVE -> {
+                    if (loupeOn) {
+                        loupeX = event.x
+                        loupeY = event.y
+                        invalidate()
+                    }
+                    // SPEC: once a verse is held, dragging extends the selection over the verses
+                    // the finger passes, and the bar acts on the whole range.
+                    val start = anchor
+                    if (start != null) {
+                        val span = verseAt(body.getOffsetForPosition(event.x, event.y))
+                        if (span != null && span.surah == start.first && span.ayah != start.second) {
+                            val from = minOf(start.second, span.ayah)
+                            val to = maxOf(start.second, span.ayah)
+                            selectRange(start.first, from, to)
+                            onAyahRangeChanged?.invoke(start.first, from, to)
+                        }
+                    }
+                }
+                android.view.MotionEvent.ACTION_UP,
+                android.view.MotionEvent.ACTION_CANCEL -> {
+                    anchor = null
+                    stopLoupe()
+                }
             }
             false
         }
         body.setOnLongClickListener {
             val span = verseAt(body.getOffsetForPosition(downX, downY))
+            if (Prefs.loupe) {
+                startLoupe(downX, downY)
+                return@setOnLongClickListener true
+            }
             if (span != null) {
+                anchor = span.surah to span.ayah
                 onAyahLongPress?.invoke(span.surah, span.ayah)
                 true
             } else {
@@ -189,6 +234,57 @@ class WrittenPageView @JvmOverloads constructor(
         lastFitWidth = 0
         lastFitHeight = 0
         fit()
+    }
+
+    /** Takes a copy of the page once, so the loupe magnifies what is really drawn. */
+    private fun startLoupe(x: Float, y: Float) {
+        val bitmap = Bitmap.createBitmap(width.coerceAtLeast(1), height.coerceAtLeast(1), Bitmap.Config.ARGB_8888)
+        draw(Canvas(bitmap))
+        loupeBitmap = bitmap
+        loupeX = x
+        loupeY = y
+        loupeOn = true
+        invalidate()
+    }
+
+    private fun stopLoupe() {
+        if (!loupeOn) return
+        loupeOn = false
+        loupeBitmap = null
+        invalidate()
+    }
+
+    /** SPEC: 2x, a rounded window over the page, above the finger so the word stays readable. */
+    override fun dispatchDraw(canvas: Canvas) {
+        super.dispatchDraw(canvas)
+        val bitmap = loupeBitmap ?: return
+        if (!loupeOn) return
+        val density = resources.displayMetrics.density
+        val radius = 62f * density
+        val zoom = 2f
+        val cx = loupeX.coerceIn(radius, width - radius)
+        val cy = (loupeY - radius * 1.35f).coerceIn(radius, height - radius)
+        val save = canvas.save()
+        val clip = android.graphics.Path().apply {
+            addCircle(cx, cy, radius, android.graphics.Path.Direction.CW)
+        }
+        canvas.clipPath(clip)
+        val srcHalf = radius / zoom
+        val src = android.graphics.Rect(
+            (loupeX - srcHalf).coerceIn(0f, bitmap.width.toFloat()).toInt(),
+            (loupeY - srcHalf).coerceIn(0f, bitmap.height.toFloat()).toInt(),
+            (loupeX + srcHalf).coerceIn(0f, bitmap.width.toFloat()).toInt(),
+            (loupeY + srcHalf).coerceIn(0f, bitmap.height.toFloat()).toInt()
+        )
+        val dst = android.graphics.RectF(cx - radius, cy - radius, cx + radius, cy + radius)
+        canvas.drawBitmap(bitmap, src, dst, loupePaint)
+        canvas.restoreToCount(save)
+        val ring = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG).apply {
+            style = android.graphics.Paint.Style.STROKE
+            strokeWidth = 2f * density
+            color = if (paletteNight) 0xFFE0BC77.toInt() else 0xFF8A6321.toInt()
+        }
+        canvas.drawCircle(cx, cy, radius, ring)
     }
 
     /** The verse under a character offset, or null when the offset falls between verses. */
@@ -201,6 +297,22 @@ class WrittenPageView @JvmOverloads constructor(
             if (offset in from until to) return span
         }
         return null
+    }
+
+    /** SPEC: a run of verses is tinted as one, from the first verse's first letter to the last. */
+    fun selectRange(surah: Int, fromAyah: Int, toAyah: Int) {
+        val text = body.text as? Spannable ?: return
+        selectionSpan?.let { runCatching { text.removeSpan(it) } }
+        selectionSpan = null
+        val spans = text.getSpans(0, text.length, VerseSpan::class.java)
+            .filter { it.surah == surah && it.ayah in fromAyah..toAyah }
+        if (spans.isEmpty()) return
+        val start = spans.minOf { text.getSpanStart(it) }
+        val end = spans.maxOf { text.getSpanEnd(it) }
+        val tint = android.text.style.BackgroundColorSpan(if (paletteNight) 0x33E0BC77 else 0x338A6321)
+        text.setSpan(tint, start, end, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+        selectionSpan = tint
+        body.setText(body.text, TextView.BufferType.SPANNABLE)
     }
 
     /** SPEC: the selected verse carries a quiet tint that never hides its letters. */

@@ -5,7 +5,6 @@ import androidx.test.core.app.ApplicationProvider
 import com.gprayer.app.core.Prefs
 import com.gprayer.app.core.QuranDisplay
 import com.gprayer.app.core.QuranMeta
-import com.gprayer.app.ui.QuranIndexActivity
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertTrue
@@ -46,7 +45,7 @@ class RiwayaTest {
     @Test
     fun theIndexOffersNoRiwayaItCannotShow() {
         Prefs.quranRiwaya = "hafs"
-        val activity = Robolectric.buildActivity(QuranIndexActivity::class.java).setup().get()
+        val activity = Robolectric.buildActivity(com.gprayer.app.ui.QuranActivity::class.java).setup().get()
         shadowOf(android.os.Looper.getMainLooper()).idle()
 
         val texts = ArrayList<String>()

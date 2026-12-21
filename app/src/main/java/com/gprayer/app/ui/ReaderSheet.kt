@@ -161,6 +161,15 @@ internal class ReaderSheet(
             activity.rebuildSheet()
         })
 
+        // SPEC: the loupe is a reading aid of its own, and the reader switches it on or off.
+        column.addView(switchRow(
+            activity.getString(R.string.sheet_setting_loupe),
+            Prefs.loupe
+        ) { on ->
+            Prefs.loupe = on
+            activity.rebuildSheet()
+        })
+
         // SPEC: the translation is one switch and one language, side by side with the rest.
         column.addView(switchRow(
             activity.getString(R.string.sheet_setting_translation),

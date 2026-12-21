@@ -408,6 +408,7 @@ class QuranReaderActivity : BaseActivity() {
         view.onPageDoubleTap = { markCurrentPage() }
         view.onPageLongPress = { sharePageAsImage(page) }
         view.onAyahLongPress = { vs, va -> selectVerse(vs, va) }
+        view.onAyahRangeChanged = { vs, from, to -> selectVerse(vs, from, to) }
         view.onAyahClick = { s, a ->
             val state = controller().state
             if (!state.idle) {
@@ -512,14 +513,17 @@ class QuranReaderActivity : BaseActivity() {
 
     // ------------------------------------------------------------------ selection
 
-    private var selection: Pair<Int, Int>? = null
+    private var selection: Triple<Int, Int, Int>? = null
     private var selectionBar: View? = null
 
     /** The verse the reader long-pressed, and the small bar that acts on it. */
-    private fun selectVerse(surahNumber: Int, ayahNumber: Int) {
-        selection = surahNumber to ayahNumber
-        for (page in pageViews()) page.selectVerse(surahNumber, ayahNumber)
-        showSelectionBar(surahNumber, ayahNumber)
+    private fun selectVerse(surahNumber: Int, ayahNumber: Int, toAyah: Int = ayahNumber) {
+        selection = Triple(surahNumber, ayahNumber, toAyah)
+        for (page in pageViews()) {
+            if (toAyah == ayahNumber) page.selectVerse(surahNumber, ayahNumber)
+            else page.selectRange(surahNumber, ayahNumber, toAyah)
+        }
+        showSelectionBar(surahNumber, ayahNumber, toAyah)
     }
 
     private fun clearSelection() {
@@ -534,7 +538,7 @@ class QuranReaderActivity : BaseActivity() {
      * SPEC: the bar is small and sits over the page - copy, share, mark, tafsir, translation,
      * hifz and listening from here - and any tap on the page puts it away.
      */
-    private fun showSelectionBar(surahNumber: Int, ayahNumber: Int) {
+    private fun showSelectionBar(surahNumber: Int, ayahNumber: Int, toAyah: Int = ayahNumber) {
         (selectionBar?.parent as? android.view.ViewGroup)?.removeView(selectionBar)
         val root = findViewById<android.view.ViewGroup>(R.id.readerRoot)
         val bar = LinearLayout(this).apply {
@@ -544,8 +548,8 @@ class QuranReaderActivity : BaseActivity() {
             setPadding(dp(4f), dp(2f), dp(4f), dp(2f))
         }
         val actions = listOf<Pair<Int, () -> Unit>>(
-            R.string.sel_copy to { copyVerse(surahNumber, ayahNumber); clearSelection() },
-            R.string.sel_share to { shareVerse(surahNumber, ayahNumber); clearSelection() },
+            R.string.sel_copy to { copyVerse(surahNumber, ayahNumber, toAyah); clearSelection() },
+            R.string.sel_share to { shareVerse(surahNumber, ayahNumber, toAyah); clearSelection() },
             R.string.sel_mark to { markSelectedVerse(surahNumber, ayahNumber); clearSelection() },
             R.string.sel_tafsir to { showAyah(surahNumber, ayahNumber); clearSelection() },
             R.string.sel_translate to { openSheet(ReaderSheet.TAB_SETTINGS); clearSelection() },

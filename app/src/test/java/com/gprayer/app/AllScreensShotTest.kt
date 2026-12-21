@@ -28,7 +28,6 @@ import com.gprayer.app.ui.MonthActivity
 import com.gprayer.app.ui.NamesActivity
 import com.gprayer.app.ui.QiblaActivity
 import com.gprayer.app.ui.QuranActivity
-import com.gprayer.app.ui.QuranIndexActivity
 import com.gprayer.app.ui.QuranReaderActivity
 import com.gprayer.app.ui.QuranSearchActivity
 import com.gprayer.app.ui.RadioActivity
@@ -174,7 +173,6 @@ class AllScreensShotTest {
         open("08-sunnah", SunnahActivity::class.java)
 
         open("09-quran-index-tab", QuranActivity::class.java)
-        open("09-index", QuranIndexActivity::class.java)
         open("09-search", QuranSearchActivity::class.java)
         open("09-page-1", QuranReaderActivity::class.java,
             Intent(context, QuranReaderActivity::class.java).putExtra(QuranReaderActivity.EXTRA_SURAH, 1).putExtra(QuranReaderActivity.EXTRA_AYAH, 1).putExtra(QuranReaderActivity.EXTRA_PAGE, 1))

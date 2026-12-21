@@ -7,7 +7,6 @@ import android.view.ViewGroup
 import androidx.test.core.app.ApplicationProvider
 import com.gprayer.app.core.Prefs
 import com.gprayer.app.ui.LibraryActivity
-import com.gprayer.app.ui.QuranIndexActivity
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -52,5 +51,4 @@ class NavigationAuditTest {
     fun theLibraryFrontPageIsWalkable() = sweep(LibraryActivity::class.java, "library")
 
     @Test
-    fun theIndexIsWalkable() = sweep(QuranIndexActivity::class.java, "index")
 }

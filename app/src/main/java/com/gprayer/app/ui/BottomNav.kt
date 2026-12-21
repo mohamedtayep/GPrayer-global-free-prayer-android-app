@@ -47,7 +47,7 @@ object BottomNav {
     /** Which of the four destinations a screen belongs to, or -1 for a screen that is none of them. */
     fun indexFor(activity: Activity): Int = when (activity) {
         is MainActivity -> PRAYER
-        is QuranActivity, is QuranReaderActivity, is QuranIndexActivity, is QuranSearchActivity -> QURAN
+        is QuranActivity, is QuranReaderActivity, is QuranSearchActivity -> QURAN
         is LibraryActivity, is HadithChapterActivity,
         is HadithSearchActivity, is AdhkarChapterActivity, is SunnahActivity,
         is NamesActivity, is DuasActivity, is TasbihActivity,

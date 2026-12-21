@@ -8,7 +8,6 @@ import android.widget.TextView
 import androidx.test.core.app.ApplicationProvider
 import com.gprayer.app.core.Prefs
 import com.gprayer.app.core.QuranPages
-import com.gprayer.app.ui.QuranIndexActivity
 import com.gprayer.app.ui.QuranReaderActivity
 import com.gprayer.app.ui.ReaderSheet
 import org.junit.Assert.assertFalse
@@ -75,18 +74,16 @@ class ReaderControlsClickTest {
     }
 
     @Test
-    fun everyIndexTabOpensAndSearches() {
+    fun everyQuranTabModeOpensAndKeepsTheScreen() {
         val context = ApplicationProvider.getApplicationContext<Context>()
         Prefs.init(context)
-        val activity = Robolectric.buildActivity(QuranIndexActivity::class.java).setup().get()
+        val activity = Robolectric.buildActivity(com.gprayer.app.ui.QuranActivity::class.java).setup().get()
         idle()
-        val root = activity.window.decorView
-        for (tab in listOf(R.id.tabSurahs, R.id.tabJuz, R.id.tabPages, R.id.tabMarks)) {
+        for (tab in listOf(R.id.tabSurahs, R.id.tabJuz, R.id.tabPages)) {
             activity.findViewById<View>(tab).performClick()
             idle()
-            assertFalse("index tab $tab closed the screen", activity.isFinishing)
+            assertFalse("tab $tab closed the screen", activity.isFinishing)
         }
-        assertTrue("the marks tab shows no section", texts(root).any { it == "العلامات" })
     }
 
     @Test

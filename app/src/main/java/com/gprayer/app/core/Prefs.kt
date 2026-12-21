@@ -463,6 +463,11 @@ object Prefs {
         get() = p().getBoolean("motion_sheet", true)
         set(value) = p().edit().putBoolean("motion_sheet", value).apply()
 
+    /** The loupe: a long press magnifies the page instead of selecting a verse. */
+    var loupe: Boolean
+        get() = p().getBoolean("reader_loupe", false)
+        set(value) = p().edit().putBoolean("reader_loupe", value).apply()
+
     /** One switch that quiets every animation in the reader. */
     var reduceMotion: Boolean
         get() = p().getBoolean("reduce_motion", false)
