@@ -310,7 +310,7 @@ class QuranReaderActivity : BaseActivity() {
         Prefs.quranPageMode = true
         applySpread()
         applyReadingMode()
-        pager.visibility = if (Prefs.quranContinuous) View.GONE else View.VISIBLE
+        pager.visibility = if (Prefs.quranContinuous || Prefs.quranLargeReading) View.GONE else View.VISIBLE
         zoomed = false
         pager.isUserInputEnabled = true
         pager.adapter = PagesAdapter()
@@ -1444,11 +1444,11 @@ class QuranReaderActivity : BaseActivity() {
             pageList.visibility = View.GONE
             pager.visibility = View.GONE
             view.visibility = View.VISIBLE
-            (findViewById<ViewGroup>(R.id.readerRoot)?.findViewWithTag<View>("large_controls"))?.visibility = View.VISIBLE
+            largeControls?.visibility = View.VISIBLE
             return
         }
         largeReading?.visibility = View.GONE
-        (findViewById<ViewGroup>(R.id.readerRoot)?.findViewWithTag<View>("large_controls"))?.visibility = View.GONE
+        largeControls?.visibility = View.GONE
         val continuous = Prefs.quranContinuous
         pageList.visibility = if (continuous) View.VISIBLE else View.GONE
         pager.visibility = if (continuous) View.GONE else View.VISIBLE
@@ -1456,6 +1456,7 @@ class QuranReaderActivity : BaseActivity() {
     }
 
     private var largeReading: android.widget.ScrollView? = null
+    private var largeControls: View? = null
     private var largeReadingSurah = 0
 
     /**
@@ -1468,6 +1469,7 @@ class QuranReaderActivity : BaseActivity() {
         val existing = largeReading
         if (existing != null && largeReadingSurah == surahNumber) return existing
 
+        val readerRoot = findViewById<ViewGroup>(R.id.readerRoot)
         val scroll = existing ?: android.widget.ScrollView(this).apply {
             layoutParams = android.widget.FrameLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT,
@@ -1475,7 +1477,7 @@ class QuranReaderActivity : BaseActivity() {
             )
             setPadding(0, dp(44f), 0, 0)
             isFillViewport = true
-            findViewById<ViewGroup>(R.id.readerRoot).addView(this)
+            readerRoot.addView(this)
             largeReading = this
         }
         scroll.removeAllViews()
@@ -1540,9 +1542,11 @@ class QuranReaderActivity : BaseActivity() {
             setPadding(dp(10f), 0, dp(10f), 0)
         })
         controls.addView(sizeButton("أ+", 2))
-        val root = findViewById<ViewGroup>(R.id.readerRoot)
-        root.addView(controls)
-        controls.tag = "large_controls"
+        if (largeControls == null) {
+            controls.tag = "large_controls"
+            readerRoot.addView(controls)
+            largeControls = controls
+        }
 
         scroll.post {
             val target = column.getChildAt((currentAyah - 1).coerceIn(0, (column.childCount - 1).coerceAtLeast(0)))
