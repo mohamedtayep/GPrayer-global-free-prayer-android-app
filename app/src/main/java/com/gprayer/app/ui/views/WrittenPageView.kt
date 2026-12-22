@@ -227,7 +227,9 @@ class WrittenPageView @JvmOverloads constructor(
         textDirection = View.TEXT_DIRECTION_RTL
         // SPEC: the printed sheet's own margins, and no room kept for a bar that is not there
         // SPEC: the words sit inside the printed frame: below its top band, above its foot band
-        setPadding(dp(30f), dp(30f), dp(30f), dp(26f))
+        // the start side carries a touch more room: the first glyph of an RTL line sits
+        // closer to its edge than the last one does, which read as an uneven margin
+        setPadding(dp(30f), dp(30f), dp(34f), dp(26f))
         breakStrategy = Layout.BREAK_STRATEGY_SIMPLE
         hyphenationFrequency = Layout.HYPHENATION_FREQUENCY_NONE
         letterSpacing = 0f
@@ -342,7 +344,8 @@ class WrittenPageView @JvmOverloads constructor(
         // The view keeps the text it will draw, and it is not always the object it was handed.
         // Every mark - the verse being recited, the verses already heard, the word the reader
         // picked - has to go on the copy the view draws, or it is set on a text nothing paints.
-        content = (body.text as? android.text.Spannable) ?: content
+        // a builder, so the kashida can be inserted into the very text the page draws
+        content = android.text.SpannableStringBuilder(body.text)
         holdRun = Runnable {
             debugHolds++
             // SPEC: two fingers on the page are never a hold: they are the pinch, and nothing else.
