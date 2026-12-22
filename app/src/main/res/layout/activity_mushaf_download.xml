@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:background="?attr/mwBg"
+    android:padding="20dp">
+
+    <TextView
+        android:id="@+id/packTitle"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:textSize="18sp"
+        android:textColor="?attr/mwText"
+        android:text="@string/mushaf_download_title" />
+
+    <TextView
+        android:id="@+id/packSize"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="6dp"
+        android:textSize="13.5sp"
+        android:textColor="?attr/mwTextMuted" />
+
+    <ProgressBar
+        android:id="@+id/packProgress"
+        style="?android:attr/progressBarStyleHorizontal"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="20dp"
+        android:max="100" />
+
+    <TextView
+        android:id="@+id/packPercent"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="8dp"
+        android:gravity="center"
+        android:textSize="22sp"
+        android:textColor="?attr/mwGold" />
+
+    <TextView
+        android:id="@+id/packState"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="6dp"
+        android:gravity="center"
+        android:textSize="13.5sp"
+        android:textColor="?attr/mwTextMuted" />
+
+    <TextView
+        android:id="@+id/packAction"
+        android:layout_width="match_parent"
+        android:layout_height="52dp"
+        android:layout_marginTop="24dp"
+        android:gravity="center"
+        android:background="@drawable/chip_bg"
+        android:textSize="15sp"
+        android:textColor="?attr/mwGold"
+        android:text="@string/mushaf_download_start" />
+</LinearLayout>

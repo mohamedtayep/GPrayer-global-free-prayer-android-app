@@ -137,6 +137,8 @@ class MushafReaderActivity : BaseActivity() {
         )
         Fonts.body(title, this)
         val dark = Prefs.theme != com.gprayer.app.core.AppTheme.WHITE
+        // the glass takes the theme: cream by day, near-black by night
+        topBar.setBackgroundColor(if (dark) 0xE61A1C20.toInt() else 0xE6FDF8EE.toInt())
         findViewById<android.widget.ImageButton>(R.id.btnTheme).apply {
             setImageResource(if (dark) R.drawable.ic_sun else R.drawable.ic_moon)
             setColorFilter(palette.muted)
@@ -245,8 +247,18 @@ class MushafReaderActivity : BaseActivity() {
 
         sections.add(
             R.string.mushaf_section_downloads to listOf(
-                drawerRow(getString(R.string.mushaf_pages), "", R.drawable.ic_m_page) {
-                    startActivity(Intent(this, DownloadsActivity::class.java))
+                drawerRow(
+                    getString(R.string.mushaf_pages),
+                    if (com.gprayer.app.core.MushafDownload.isReady(this)) "" else getString(R.string.mushaf_download_needed),
+                    R.drawable.ic_m_page
+                ) {
+                    startActivity(
+                        Intent(
+                            this,
+                            if (com.gprayer.app.core.MushafDownload.isReady(this)) DownloadsActivity::class.java
+                            else MushafDownloadActivity::class.java
+                        )
+                    )
                 },
                 drawerRow(getString(R.string.mushaf_recitations), "", R.drawable.ic_m_download),
                 drawerRow(getString(R.string.mushaf_tafsirs), "", R.drawable.ic_m_download)

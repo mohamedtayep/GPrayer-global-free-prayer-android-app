@@ -626,6 +626,7 @@
     <string name="reader_action_copy">نسخ</string>
     <string name="reader_action_share">مشاركة</string>
     <string name="reader_menu">الفهرس</string>
+    <string name="mushaf_download_needed">للتنزيل</string>
     <string name="mushaf_download_title">صفحات المصحف</string>
     <string name="mushaf_download_body">التطبيق بيحمّل صفحات مصحف المدينة (604 صفحة، ~129 ميجا) مرة واحدة بس. بعد كده القراءة كلها بدون إنترنت.</string>
     <string name="mushaf_download_start">ابدأ التنزيل</string>
