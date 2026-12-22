@@ -344,10 +344,12 @@ class SettingsActivity : BaseActivity() {
         valueRow(R.string.alarms_title, getString(R.string.alarms_row_sub)) {
             startActivity(Intent(this, AlarmsActivity::class.java))
         }
+        // SPEC: only switches that switch something. «نتيجة التنزيل» and «النسخة الاحتياطية»
+        // had no notification behind them at all - the download and the backup both finish on
+        // their own screen - so they are gone rather than left as decoration. The update switch
+        // stays: it is the one that drives the update notice.
         groupLabel(R.string.notif_group_general)
-        switchRow(R.string.notif_general_download, Prefs.notifyDownload) { Prefs.notifyDownload = it }
         switchRow(R.string.notif_general_update, Prefs.notifyUpdate) { Prefs.notifyUpdate = it }
-        switchRow(R.string.notif_general_backup, Prefs.notifyBackup) { Prefs.notifyBackup = it }
 
         }
         if (want(SECTION_MUSHAF)) run {
