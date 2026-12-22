@@ -27,8 +27,11 @@ import com.gprayer.app.ui.views.TasbihBeadsView
  */
 class TasbihActivity : BaseActivity() {
 
-    private companion object {
-        const val GROUP_RANDOM = 0
+    companion object {
+        /** The set the screen opens on, so a reminder can land on the right adhkar. */
+        const val EXTRA_GROUP = "tasbih_group"
+
+        private const val GROUP_RANDOM = 0
         const val GROUP_MORNING = 1
         const val GROUP_EVENING = 2
     }
@@ -84,7 +87,7 @@ class TasbihActivity : BaseActivity() {
         scroll.setOnTouchListener { _, event -> onSwipe(event) }
 
         buildGroups()
-        loadSet(Prefs.tasbihGroup)
+        loadSet(intent.getIntExtra(EXTRA_GROUP, Prefs.tasbihGroup))
     }
 
     // ------------------------------------------------------------------ sets

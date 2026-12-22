@@ -39,8 +39,20 @@ class ReminderReceiver : BroadcastReceiver() {
                 ReminderScheduler.WARD -> localized.getString(R.string.reminder_ward_body)
                 else -> ""
             }
-            val open = Intent(context, MainActivity::class.java).apply {
-                flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP
+            // SPEC: the morning and evening reminders open the tasbih on their own set, not the
+            // home screen - the reminder is about the adhkar, so it lands on the adhkar.
+            val open = if (kind == ReminderScheduler.MORNING || kind == ReminderScheduler.EVENING) {
+                Intent(context, com.gprayer.app.ui.TasbihActivity::class.java).apply {
+                    flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP
+                    putExtra(
+                        com.gprayer.app.ui.TasbihActivity.EXTRA_GROUP,
+                        if (kind == ReminderScheduler.MORNING) 1 else 2
+                    )
+                }
+            } else {
+                Intent(context, MainActivity::class.java).apply {
+                    flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP
+                }
             }
             var flags = PendingIntent.FLAG_UPDATE_CURRENT
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) flags = flags or PendingIntent.FLAG_IMMUTABLE

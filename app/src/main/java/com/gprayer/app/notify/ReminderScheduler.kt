@@ -5,7 +5,9 @@ import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
 import android.os.Build
+import com.gprayer.app.core.Prayer
 import com.gprayer.app.core.Prefs
+import com.gprayer.app.core.TimesRepository
 import java.time.DayOfWeek
 import java.time.ZonedDateTime
 
@@ -30,6 +32,9 @@ object ReminderScheduler {
     private const val REQUEST_BASE = 8300
     private const val MORNING_HOUR = 6
     private const val EVENING_HOUR = 18
+
+    /** How long after the prayer the adhkar reminder arrives: the prayer itself comes first. */
+    private const val AFTER_PRAYER_MINUTES = 20L
     private const val EVE_BEFORE_HOUR = 20
 
     private fun requestCode(kind: Int): Int = REQUEST_BASE + kind
@@ -39,6 +44,17 @@ object ReminderScheduler {
         var flags = PendingIntent.FLAG_UPDATE_CURRENT
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) flags = flags or PendingIntent.FLAG_IMMUTABLE
         return PendingIntent.getBroadcast(context, requestCode(kind), intent, flags)
+    }
+
+    /** The first time this prayer has passed (plus the gap) and is still ahead of now. */
+    private fun afterPrayer(prayer: Prayer, now: ZonedDateTime): ZonedDateTime {
+        var day = now.toLocalDate()
+        for (step in 0..1) {
+            val at = TimesRepository.day(day).at(prayer).plusMinutes(AFTER_PRAYER_MINUTES)
+            if (at.isAfter(now)) return at
+            day = day.plusDays(1)
+        }
+        return now.plusDays(1)
     }
 
     /** Next time this reminder should fire: today if it is still ahead, else its next slot. */
@@ -55,8 +71,10 @@ object ReminderScheduler {
             return candidate
         }
         return when (kind) {
-            MORNING -> at(MORNING_HOUR)
-            EVENING -> at(EVENING_HOUR)
+            // SPEC: the morning adhkar follow fajr and the evening adhkar follow asr - a fixed
+            // 6:00 and 18:00 told a reader in the north to remember in the dark.
+            MORNING -> afterPrayer(Prayer.FAJR, now)
+            EVENING -> afterPrayer(Prayer.ASR, now)
             FRIDAY -> at(EVE_BEFORE_HOUR, DayOfWeek.THURSDAY)
             FAST_MONDAY -> at(EVE_BEFORE_HOUR, DayOfWeek.SUNDAY)
             FAST_THURSDAY -> at(EVE_BEFORE_HOUR, DayOfWeek.WEDNESDAY)
