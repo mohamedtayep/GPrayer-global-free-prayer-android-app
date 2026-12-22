@@ -186,9 +186,12 @@ class BookActivity : BaseActivity() {
         nextButton = turnButton("\u2039", getString(R.string.book_next)) {
             if (page < pages.size) show(page + 1)
         }.apply { id = R.id.book_next_btn }
-        pager.addView(prevButton)
-        pager.addView(footer, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
+        // The row is pinned left-to-right so the arrows never depend on the interface language:
+        // «السابق» stands at the right and points right, «التالي» at the left and points left.
+        pager.layoutDirection = View.LAYOUT_DIRECTION_LTR
         pager.addView(nextButton)
+        pager.addView(footer, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
+        pager.addView(prevButton)
         root.addView(pager)
         setContentView(root)
     }
@@ -220,6 +223,7 @@ class BookActivity : BaseActivity() {
         TextView(this).apply {
             text = glyph
             textSize = 26f
+            textDirection = View.TEXT_DIRECTION_LTR
             setTextColor(palette.gold)
             gravity = Gravity.CENTER
             contentDescription = label
