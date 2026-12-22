@@ -60,10 +60,12 @@ class TasbihGroupsShotTest {
     }
 
     @Test
-    fun theTwoSetsHoldTheRightCounts() {
+    fun theSetsHoldTheRightCounts() {
         val context = prepare(AppTheme.WHITE)
         assertEquals(24, AdhkarSets.morning(context).size)
         assertEquals(18, AdhkarSets.evening(context).size)
+        assertEquals(13, AdhkarSets.sleep(context).size)
+        assertEquals(55, AdhkarSets.all(context).size)
     }
 
     @Test
@@ -73,8 +75,10 @@ class TasbihGroupsShotTest {
     }
 
     @Test
-    fun morningInTheDark() {
+    fun sleepInTheDark() {
         prepare(AppTheme.DARK)
-        shot(Robolectric.buildActivity(TasbihActivity::class.java).setup().get(), "tasbih-morning-dark")
+        Prefs.tasbihGroup = 2
+        Prefs.tasbihIndex = 0
+        shot(Robolectric.buildActivity(TasbihActivity::class.java).setup().get(), "tasbih-sleep-dark")
     }
 }

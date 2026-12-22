@@ -31,9 +31,10 @@ class TasbihActivity : BaseActivity() {
         /** The set the screen opens on, so a reminder can land on the right adhkar. */
         const val EXTRA_GROUP = "tasbih_group"
 
-        private const val GROUP_RANDOM = 0
-        const val GROUP_MORNING = 1
-        const val GROUP_EVENING = 2
+        const val GROUP_MORNING = 0
+        const val GROUP_EVENING = 1
+        const val GROUP_SLEEP = 2
+        private const val GROUP_RANDOM = 3
     }
 
     private lateinit var palette: Palette
@@ -95,23 +96,23 @@ class TasbihActivity : BaseActivity() {
     private fun buildGroups() {
         groupRow.removeAllViews()
         for ((group, label) in listOf(
-            GROUP_RANDOM to getString(R.string.tasbih_group_random),
             GROUP_MORNING to getString(R.string.tasbih_group_morning),
-            GROUP_EVENING to getString(R.string.tasbih_group_evening)
+            GROUP_EVENING to getString(R.string.tasbih_group_evening),
+            GROUP_SLEEP to getString(R.string.tasbih_group_sleep),
+            GROUP_RANDOM to getString(R.string.tasbih_group_random)
         )) {
             val chip = TextView(this)
             chip.text = label
-            chip.textSize = 13f
+            chip.textSize = 11.5f
             chip.gravity = Gravity.CENTER
-            chip.setPadding(dp(12f), dp(7f), dp(12f), dp(7f))
+            chip.setPadding(dp(6f), dp(7f), dp(6f), dp(7f))
             chip.maxLines = 1
+            chip.ellipsize = android.text.TextUtils.TruncateAt.END
             Fonts.body(chip, this, isBold = true)
-            val params = LinearLayout.LayoutParams(
-                LinearLayout.LayoutParams.WRAP_CONTENT,
-                LinearLayout.LayoutParams.WRAP_CONTENT
-            )
-            params.marginStart = dp(4f)
-            params.marginEnd = dp(4f)
+            // four sets share the row: equal widths, so none of them is cut off at the edge
+            val params = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
+            params.marginStart = dp(3f)
+            params.marginEnd = dp(3f)
             chip.layoutParams = params
             chip.setOnClickListener { loadSet(group) }
             groupRow.addView(chip)
@@ -138,7 +139,8 @@ class TasbihActivity : BaseActivity() {
         items = when (group) {
             GROUP_MORNING -> AdhkarSets.morning(this)
             GROUP_EVENING -> AdhkarSets.evening(this)
-            else -> AdhkarSets.morning(this) + AdhkarSets.evening(this)
+            GROUP_SLEEP -> AdhkarSets.sleep(this)
+            else -> AdhkarSets.all(this)
         }
         if (items.isEmpty()) return
         index = if (group == GROUP_RANDOM) pickRandom() else Prefs.tasbihIndex % items.size

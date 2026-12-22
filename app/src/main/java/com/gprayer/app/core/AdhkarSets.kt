@@ -15,22 +15,28 @@ data class TasbihDhikr(val text: String, val count: Int, val source: String)
  */
 object AdhkarSets {
 
-    private var cache: Pair<List<TasbihDhikr>, List<TasbihDhikr>>? = null
+    private var cache: List<List<TasbihDhikr>>? = null
 
-    fun morning(context: Context): List<TasbihDhikr> = load(context).first
+    fun morning(context: Context): List<TasbihDhikr> = load(context)[0]
 
-    fun evening(context: Context): List<TasbihDhikr> = load(context).second
+    fun evening(context: Context): List<TasbihDhikr> = load(context)[1]
 
-    private fun load(context: Context): Pair<List<TasbihDhikr>, List<TasbihDhikr>> {
+    /** The sleep remembrances: the same chapter the adhkar screen carries, word for word. */
+    fun sleep(context: Context): List<TasbihDhikr> = load(context)[2]
+
+    /** Everything, for the random set: morning, evening and sleep together. */
+    fun all(context: Context): List<TasbihDhikr> = load(context).flatten()
+
+    private fun load(context: Context): List<List<TasbihDhikr>> {
         cache?.let { return it }
-        val pair = try {
+        val sets = try {
             val root = JSONObject(Assets.text(context, "tasbih_adhkar.json") ?: "{}")
-            read(root, "morning") to read(root, "evening")
+            listOf(read(root, "morning"), read(root, "evening"), read(root, "sleep"))
         } catch (e: Exception) {
-            emptyList<TasbihDhikr>() to emptyList()
+            listOf(emptyList<TasbihDhikr>(), emptyList(), emptyList())
         }
-        cache = pair
-        return pair
+        cache = sets
+        return sets
     }
 
     private fun read(root: JSONObject, key: String): List<TasbihDhikr> {

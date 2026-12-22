@@ -1112,9 +1112,10 @@
     <string name="tasbih_reached">تم الهدف ✓</string>
     <string name="tasbih_free">حر</string>
     <string name="tasbih_hold_hint">اضغط مطوّل على الشرابة للتصفير · اسحب على الذكر لتغييره</string>
-    <string name="tasbih_group_random">عشوائي</string>
+    <string name="tasbih_group_random">ذكر عشوائي</string>
     <string name="tasbih_group_morning">أذكار الصباح</string>
     <string name="tasbih_group_evening">أذكار المساء</string>
+    <string name="tasbih_group_sleep">أذكار النوم</string>
     <string name="tasbih_source_line">%1$s · تُقال %2$s مرة</string>
     <string name="tasbih_of">من %1$s</string>
     <string name="tasbih_wird_done">خلصت ورد النهارده ✓</string>

@@ -46,7 +46,7 @@ class ReminderReceiver : BroadcastReceiver() {
                     flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP
                     putExtra(
                         com.gprayer.app.ui.TasbihActivity.EXTRA_GROUP,
-                        if (kind == ReminderScheduler.MORNING) 1 else 2
+                        if (kind == ReminderScheduler.MORNING) 0 else 1
                     )
                 }
             } else {
