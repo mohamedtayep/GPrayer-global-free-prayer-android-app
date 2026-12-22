@@ -369,7 +369,7 @@ class MainActivity : BaseActivity() {
             applyAutoCityInBackground(last.latitude, last.longitude)
             return
         }
-        LocationHelper.requestOnce(this, 12000) { location ->
+        LocationHelper.requestOnce(this, 12000) { location, _ ->
             if (location != null) applyAutoCityInBackground(location.latitude, location.longitude)
         }
     }
@@ -439,7 +439,22 @@ class MainActivity : BaseActivity() {
 
     private fun resolveLocation() {
         Toast.makeText(this, R.string.locating, Toast.LENGTH_SHORT).show()
-        LocationHelper.requestOnce(this) { location ->
+        LocationHelper.requestOnce(this) { location, state ->
+            when (state) {
+                LocationHelper.FixState.PERMISSION_DENIED -> {
+                    LocationPrompt.denied(this)
+                    return@requestOnce
+                }
+                LocationHelper.FixState.LOCATION_OFF -> {
+                    LocationPrompt.off(this) { resolveLocation() }
+                    return@requestOnce
+                }
+                LocationHelper.FixState.TIMEOUT -> {
+                    Toast.makeText(this, R.string.location_failed, Toast.LENGTH_LONG).show()
+                    return@requestOnce
+                }
+                LocationHelper.FixState.OK -> Unit
+            }
             if (location == null) {
                 Toast.makeText(this, R.string.location_failed, Toast.LENGTH_LONG).show()
                 return@requestOnce

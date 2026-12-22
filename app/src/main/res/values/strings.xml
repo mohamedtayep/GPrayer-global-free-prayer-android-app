@@ -512,6 +512,7 @@
     <string name="radio_state_on">شغالة</string>
     <string name="radio_state_off">متوقفة</string>
     <string name="radio_live">بث مباشر</string>
+    <string name="radio_pick">اختر قناة</string>
     <string name="radio_connecting">جاري الاتصال…</string>
     <string name="radio_failed">الراديو وقف</string>
     <string name="radio_failed_short">تعذّر التشغيل</string>
@@ -1092,4 +1093,14 @@
     <string name="panel_hifz_sub">خطتك واختبارك</string>
     <string name="panel_khatma">الختمة</string>
     <string name="panel_khatma_sub">وردك اليوم</string>
+    <string name="loc_off_title">الموقع مقفول</string>
+    <string name="loc_off_body">شغّل GPS لتحديد مدينتك. من غير ما تشغّله التطبيق مش هيعرف مكانك.</string>
+    <string name="loc_off_action">افتح إعدادات الموقع</string>
+    <string name="loc_denied_title">إذن الموقع مرفوض</string>
+    <string name="loc_denied_body">التطبيق محتاج إذن الموقع عشان يحدد مدينتك ومواقيت الصلاة. تقدر تمنحه من إعدادات التطبيق.</string>
+    <string name="loc_denied_action">افتح إذن التطبيق</string>
+    <string name="loc_unknown">المدينة مش متحددة — اختارها من القائمة</string>
+    <string name="loc_locating">بيحدد مكانك…</string>
+    <string name="loc_pick_city">اختار مدينتك</string>
+    <string name="loc_cancel">بعدين</string>
 </resources>

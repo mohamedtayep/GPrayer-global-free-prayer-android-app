@@ -233,18 +233,24 @@ class RadioActivity : BaseActivity() {
             }
             handler.postDelayed({ render() }, 400)
         }
-        bar.addView(button)
+        bar.addView(
+            button,
+            LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT
+            )
+        )
 
         val label = TextView(this)
         label.text = when {
             playing != null -> playing.name
-            failed -> getString(R.string.radio_failed_body)
-            else -> getString(R.string.radio_live)
+            failed -> getString(R.string.radio_failed_short)
+            else -> getString(R.string.radio_pick)
         }
         label.textSize = 12.5f
         label.setTextColor(if (playing != null) palette.gold else palette.muted)
-        label.setPadding(dp(12f), 0, 0, 0)
+        label.setPadding(dp(12f), 0, dp(6f), 0)
         label.maxLines = 1
+        label.gravity = Gravity.CENTER_VERTICAL or Gravity.START
         label.ellipsize = TextUtils.TruncateAt.END
         Fonts.body(label, this)
         bar.addView(label, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))

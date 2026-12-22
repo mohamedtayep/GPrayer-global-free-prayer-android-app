@@ -385,7 +385,7 @@ internal class ReaderSheet(
         val label = TextView(activity).apply {
             text = activity.getString(R.string.sheet_setting_continuous)
             textSize = 15f
-            setTextColor(if (Prefs.quranContinuous) palette.text else palette.muted)
+            setTextColor(palette.text)
             Fonts.body(this, activity)
         }
         wrap.addView(label, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
@@ -394,7 +394,7 @@ internal class ReaderSheet(
         // the accent for a value, not for a state.
         val toggle = com.gprayer.app.ui.views.LampSwitchView(activity).apply {
             isChecked = Prefs.quranContinuous
-            offColor = palette.muted
+            offColor = palette.bgDeep
             ringColor = palette.stroke
             onToggle = { on ->
                 Prefs.quranContinuous = on
@@ -895,7 +895,8 @@ internal class ReaderSheet(
         wrap.addView(TextView(activity).apply {
             text = title
             textSize = 15f
-            setTextColor(if (checked) palette.text else palette.muted)
+            // the switch says on or off; a grey label would read as a disabled row
+            setTextColor(palette.text)
             Fonts.body(this, activity)
         }, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
         wrap.addView(com.gprayer.app.ui.views.LampSwitchView(activity).apply {

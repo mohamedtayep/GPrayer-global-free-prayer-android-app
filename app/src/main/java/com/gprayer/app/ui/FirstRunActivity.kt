@@ -437,7 +437,28 @@ class FirstRunActivity : BaseActivity() {
             )
             return
         }
-        LocationHelper.requestOnce(this, 12000) { location ->
+        if (!LocationHelper.locationEnabled(this)) {
+            // turn the GPS on and the lookup runs again by itself
+            LocationPrompt.off(this) { askLocation() }
+            return
+        }
+        LocationHelper.requestOnce(this, 12000) { location, state ->
+            when (state) {
+                LocationHelper.FixState.PERMISSION_DENIED -> {
+                    LocationPrompt.denied(this)
+                    return@requestOnce
+                }
+                LocationHelper.FixState.LOCATION_OFF -> {
+                    LocationPrompt.off(this) { askLocation() }
+                    return@requestOnce
+                }
+                LocationHelper.FixState.TIMEOUT -> {
+                    // no fix: the step says the city is unknown and offers the list
+                    render()
+                    return@requestOnce
+                }
+                LocationHelper.FixState.OK -> Unit
+            }
             if (location == null) {
                 render()
                 return@requestOnce
