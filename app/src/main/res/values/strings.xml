@@ -1061,6 +1061,7 @@
     <string name="search_hit_meta">%1$s · آية %2$s · صفحة %3$s</string>
     <string name="sheet_setting_loupe">العدسة</string>
     <string name="sheet_setting_loupe_zoom">تكبير العدسة</string>
+    <string name="frame_surah_juz">%1$s · الجزء %2$s</string>
     <string name="lib_hint_duas">أدعية مختارة من الكتاب والسنة</string>
     <string name="lib_hint_ruqya">الرقية الشرعية كاملة</string>
     <string name="book_page_empty">الصفحة دي فاضية في نسخة الكتاب — جرّب باب تاني أو ارجع للفهرس.</string>
