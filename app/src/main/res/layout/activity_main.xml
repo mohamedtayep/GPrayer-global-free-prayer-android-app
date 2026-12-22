@@ -176,6 +176,75 @@
                 android:orientation="vertical"
                 android:layout_marginTop="2dp" />
 
+            <!-- SPEC: the user asked (19 Dec) for «آية اليوم» and «وردك النهاردة» under the
+                 times. Each card hides itself when it has nothing to say. -->
+            <LinearLayout
+                android:id="@+id/ayahCard"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:layout_marginTop="14dp"
+                android:padding="14dp"
+                android:background="@drawable/card_bg"
+                android:visibility="gone">
+
+                <TextView
+                    android:id="@+id/ayahCardTitle"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:textSize="13sp"
+                    android:textColor="?attr/mwGold"
+                    android:text="@string/daily_ayah_title" />
+
+                <TextView
+                    android:id="@+id/ayahCardText"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    android:gravity="center"
+                    android:lineSpacingMultiplier="1.5"
+                    android:textSize="18sp"
+                    android:textColor="?attr/mwText" />
+
+                <TextView
+                    android:id="@+id/ayahCardRef"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    android:gravity="center"
+                    android:textSize="12sp"
+                    android:textColor="?attr/mwTextMuted" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:id="@+id/wirdCard"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal"
+                android:gravity="center_vertical"
+                android:layout_marginTop="10dp"
+                android:padding="14dp"
+                android:background="@drawable/card_bg"
+                android:visibility="gone">
+
+                <TextView
+                    android:id="@+id/wirdCardTitle"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:textSize="13sp"
+                    android:textColor="?attr/mwGold"
+                    android:text="@string/wird_reminder_title" />
+
+                <TextView
+                    android:id="@+id/wirdCardPage"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:textSize="15sp"
+                    android:textColor="?attr/mwText" />
+            </LinearLayout>
+
+
         </LinearLayout>
     </ScrollView>
 

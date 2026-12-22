@@ -21,6 +21,8 @@ import com.gprayer.app.R
 import com.gprayer.app.core.DayTimes
 import com.gprayer.app.core.CityLookup
 import com.gprayer.app.core.Digits
+import com.gprayer.app.core.QuranMeta
+import com.gprayer.app.core.QuranPages
 import com.gprayer.app.core.Fonts
 import com.gprayer.app.core.Formats
 import com.gprayer.app.core.LocationHelper
@@ -84,6 +86,7 @@ class MainActivity : BaseActivity() {
 
         styleHeader()
         buildRows()
+        paintDailyCards()
         wireUpdateBar()
         wireActions()
         // SPEC: design v19 — the four-destination bar lives on this screen too.
@@ -178,6 +181,55 @@ class MainActivity : BaseActivity() {
         Fonts.headline(nextTime, this)
         Fonts.body(nextCountdown, this, isBold = true)
         nextCountdown.setTextColor(palette.text)
+    }
+
+    /**
+     * SPEC: the user's request (19 Dec) - «آية اليوم» and «وردك النهاردة» sit under the times.
+     * The card that opens the reader at the verse is the one that used to close the app: the
+     * reader is handed a surah and an ayah and checks them itself, so a bad verse can only
+     * land on the first page, never on a crash. Both cards hide themselves when empty.
+     */
+    private fun paintDailyCards() {
+        val ayahCard = findViewById<View?>(R.id.ayahCard) ?: return
+        val body = findViewById<TextView>(R.id.ayahCardText)
+        val ref = findViewById<TextView>(R.id.ayahCardRef)
+        findViewById<TextView?>(R.id.ayahCardTitle)?.let { Fonts.body(it, this, isBold = true) }
+        findViewById<TextView?>(R.id.wirdCardTitle)?.let { Fonts.body(it, this, isBold = true) }
+        Fonts.headline(findViewById(R.id.wirdCardPage), this)
+        Fonts.body(ref, this)
+        body.typeface = Fonts.script(this)
+
+        val verse = com.gprayer.app.core.DailyContent.ayahOfDay(this)
+        if (verse == null || verse.text.isBlank()) {
+            ayahCard.visibility = View.GONE
+        } else {
+            body.text = verse.text
+            ref.text = QuranMeta.name(verse.surah) + " · " + Digits.of(verse.number)
+            ayahCard.visibility = View.VISIBLE
+            ayahCard.setOnClickListener {
+                val intent = Intent(this, QuranReaderActivity::class.java)
+                intent.putExtra(QuranReaderActivity.EXTRA_SURAH, verse.surah)
+                intent.putExtra(QuranReaderActivity.EXTRA_AYAH, verse.number)
+                startActivity(intent)
+            }
+        }
+
+
+        // «وردك النهاردة»: where the reader stopped, and the way back there.
+        val wirdCard = findViewById<View?>(R.id.wirdCard) ?: return
+        val page = Prefs.continuePage
+        if (page in 1..QuranPages.PAGE_COUNT) {
+            findViewById<TextView>(R.id.wirdCardPage).text =
+                getString(R.string.reader_page_word) + " " + Digits.of(page)
+            wirdCard.visibility = View.VISIBLE
+            wirdCard.setOnClickListener {
+                val intent = Intent(this, QuranReaderActivity::class.java)
+                intent.putExtra(QuranReaderActivity.EXTRA_PAGE, page)
+                startActivity(intent)
+            }
+        } else {
+            wirdCard.visibility = View.GONE
+        }
     }
 
     private fun buildRows() {
