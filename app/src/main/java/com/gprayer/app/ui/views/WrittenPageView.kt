@@ -658,6 +658,16 @@ class WrittenPageView @JvmOverloads constructor(
     /** The word the hold picked, empty when nothing is picked. */
     internal fun selectedWordForTest(): String = selectedWord()
 
+    /** Sets the zoom and pan directly, for the test that draws the enlarged page. */
+    internal fun zoomForTest(zoom: Float, panLeft: Float, panTop: Float) {
+        pageZoom = zoom.coerceIn(ZOOM_MIN, ZOOM_MAX)
+        panX = panLeft
+        panY = panTop
+        showZoomChip(pageZoom > 1.01f)
+        clampPan()
+        invalidate()
+    }
+
     /** The page's zoom and the pan that follows it, for the tests that prove the gesture. */
     internal fun pageZoomForTest(): Float = pageZoom
     internal fun panForTest(): Pair<Float, Float> = panX to panY

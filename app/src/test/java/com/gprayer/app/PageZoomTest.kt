@@ -157,6 +157,8 @@ class PageZoomTest {
         twoFingers(page, MotionEvent.ACTION_POINTER_UP, page.width / 2f - 200f, page.height / 2f, page.width / 2f + 200f, page.height / 2f)
         twoFingers(page, MotionEvent.ACTION_UP, page.width / 2f - 200f, page.height / 2f, page.width / 2f + 200f, page.height / 2f)
         idle(120)
+        // the same page before the pinch, so the two shots can be compared
+        saveShot(activity, "page-normal")
         val metrics = activity.resources.displayMetrics
         val bitmap = android.graphics.Bitmap.createBitmap(metrics.widthPixels, metrics.heightPixels, android.graphics.Bitmap.Config.ARGB_8888)
         val canvas = android.graphics.Canvas(bitmap)
@@ -168,5 +170,18 @@ class PageZoomTest {
         }
         bitmap.recycle()
         assertTrue("the page is enlarged in the shot", page.pageZoomForTest() > 1f)
+    }
+
+    private fun saveShot(activity: QuranReaderActivity, name: String) {
+        val metrics = activity.resources.displayMetrics
+        val bitmap = android.graphics.Bitmap.createBitmap(metrics.widthPixels, metrics.heightPixels, android.graphics.Bitmap.Config.ARGB_8888)
+        val canvas = android.graphics.Canvas(bitmap)
+        canvas.drawColor(0xFFF6F1E7.toInt())
+        activity.window.decorView.draw(canvas)
+        java.io.File("/tmp/zoom").mkdirs()
+        java.io.FileOutputStream("/tmp/zoom/$name.png").use {
+            bitmap.compress(android.graphics.Bitmap.CompressFormat.PNG, 100, it)
+        }
+        bitmap.recycle()
     }
 }
