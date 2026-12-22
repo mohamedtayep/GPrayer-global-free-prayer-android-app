@@ -1052,7 +1052,6 @@
     <string name="size_small">صغير</string>
     <string name="size_medium">متوسط</string>
     <string name="size_large">كبير</string>
-    <string name="sheet_setting_highlight">تظليل الآية أثناء التلاوة</string>
     <string name="sheet_setting_pulse">نبض رقم الآية</string>
     <string name="sheet_setting_sheet_rise">حركة طلوع الشيتات</string>
     <string name="quran_search_hint_long">اكتب كلمتين أو أكتر للبحث في نص المصحف</string>
