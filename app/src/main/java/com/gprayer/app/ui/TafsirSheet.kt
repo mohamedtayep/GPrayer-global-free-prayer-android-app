@@ -66,11 +66,18 @@ internal class TafsirSheet(
             setOnClickListener { close() }
         }
         val maxHeight = (activity.resources.displayMetrics.heightPixels * 0.8f).toInt()
-        val panel = LinearLayout(activity).apply {
+        // SPEC: the sheet is as tall as what it holds, and only reaches its 80% ceiling when
+        // the commentary is long. A short menu no longer leaves a screen of empty card.
+        val panel = object : LinearLayout(activity) {
+            override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
+                val cap = MeasureSpec.makeMeasureSpec(maxHeight, MeasureSpec.AT_MOST)
+                super.onMeasure(widthMeasureSpec, cap)
+            }
+        }.apply {
             orientation = LinearLayout.VERTICAL
             layoutParams = FrameLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT,
-                maxHeight,
+                ViewGroup.LayoutParams.WRAP_CONTENT,
                 Gravity.BOTTOM
             )
             background = GradientDrawable().apply {
@@ -159,28 +166,35 @@ internal class TafsirSheet(
         }
         panel.addView(back)
 
-        val body = ScrollView(activity).apply {
+        val body = object : ScrollView(activity) {
+            override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
+                // the list takes the room it needs, and scrolls only when it passes the cap
+                val cap = MeasureSpec.makeMeasureSpec((maxHeight * 0.72f).toInt(), MeasureSpec.AT_MOST)
+                super.onMeasure(widthMeasureSpec, cap)
+            }
+        }.apply {
             layoutParams = LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT,
-                0,
-                1f
+                ViewGroup.LayoutParams.WRAP_CONTENT
             )
-            isFillViewport = true
+            isFillViewport = false
         }
         panel.addView(body)
 
         fun repaint() {
             repaintRef = { repaint() }
+            // the menu's first row already names the commentary and its source: no second copy
+            picker.visibility = if (tab == TAB_MENU) View.GONE else View.VISIBLE
             if (tab == TAB_MENU) {
                 val menu = LinearLayout(activity).apply {
                     orientation = LinearLayout.VERTICAL
-                    setPadding(dp(14), dp(6), dp(14), dp(14) + ACTION_ROW_HEIGHT)
+                    setPadding(dp(14), dp(2), dp(14), dp(8))
                 }
                 fun sectionRow(title: String, subtitle: String, open: () -> Unit) {
                     val rowView = LinearLayout(activity).apply {
                         orientation = LinearLayout.HORIZONTAL
                         gravity = android.view.Gravity.CENTER_VERTICAL
-                        setPadding(dp(12), dp(12), dp(12), dp(12))
+                        setPadding(dp(12), dp(9), dp(12), dp(9))
                         isClickable = true
                         setOnClickListener { open() }
                     }
@@ -245,7 +259,7 @@ internal class TafsirSheet(
             }
             val column = LinearLayout(activity).apply {
                 orientation = LinearLayout.VERTICAL
-                setPadding(dp(20), dp(10), dp(20), dp(14) + ACTION_ROW_HEIGHT)
+                setPadding(dp(20), dp(10), dp(20), dp(14))
             }
             if (tab == TAB_ASBAB) {
                 column.addView(TextView(activity).apply {
