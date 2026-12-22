@@ -122,14 +122,16 @@ class MushafPageImageView @JvmOverloads constructor(
 
     fun hasPage(): Boolean = bitmap != null
 
-    private fun frameMargin(): Float = if (framed) width * 0.028f else 0f
+    private fun frameMargin(): Float =
+        if (framed) maxOf(width * 0.035f, height * 0.028f) else 0f
 
     private fun layoutImage() {
         val b = bitmap ?: return
         val m = frameMargin()
         val availW = (width - 2 * m).coerceAtLeast(1f)
         val availH = (height - topInset - bottomInset - 2 * m).coerceAtLeast(1f)
-        val scale = minOf(availW / b.width, availH / b.height)
+        // fit the whole sheet inside the band: no line may be clipped at either end
+        val scale = minOf(availW / b.width, availH / b.height) * 0.995f
         val w = b.width * scale
         val h = b.height * scale
         val left = (width - w) / 2f

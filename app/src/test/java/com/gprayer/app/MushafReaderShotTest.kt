@@ -40,7 +40,7 @@ class MushafReaderShotTest {
         Prefs.theme = if (night) AppTheme.DARK else AppTheme.WHITE
         val intent = Intent(context, MushafReaderActivity::class.java)
             .putExtra(MushafReaderActivity.EXTRA_PAGE, page)
-            .putExtra(MushafReaderActivity.EXTRA_VARIANT, variant)
+
         val activity = Robolectric.buildActivity(MushafReaderActivity::class.java, intent).setup().get()
         if (openDrawer) activity.findViewById<View>(R.id.btnDrawer).performClick()
         shadowOf(Looper.getMainLooper()).idle()
@@ -62,9 +62,8 @@ class MushafReaderShotTest {
 
     @Test
     fun theReader() {
-        shot(58, "variant-a", night = false, variant = "A")
-        shot(58, "variant-b", night = false, variant = "B")
-        shot(58, "variant-c", night = true, variant = "C")
-        shot(2, "variant-a-drawer", night = false, openDrawer = true, variant = "A")
+        shot(58, "final-day", night = false)
+        shot(58, "final-night", night = true)
+        shot(2, "final-drawer", night = false, openDrawer = true)
     }
 }

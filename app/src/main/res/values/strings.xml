@@ -393,6 +393,8 @@
     <string name="mushaf_mode_on">بلغة القارئ</string>
     <string name="mushaf_mode_off">المصحف العربي</string>
     <string name="mushaf_pages">الصفحات</string>
+    <string name="mushaf_recitations">التلاوات</string>
+    <string name="mushaf_tafsirs">التفاسير</string>
     <string name="tasbih_title">المسبحة</string>
     <string name="tasbih_hint">اضغط للعد</string>
     <string name="tasbih_total">الإجمالي: %1$s</string>

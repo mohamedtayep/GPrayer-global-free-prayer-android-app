@@ -33,11 +33,7 @@ class MushafReaderActivity : BaseActivity() {
 
     companion object {
         const val EXTRA_PAGE = "page"
-        /** A design direction for the reader: A paper, B glass, C deep night. */
-        const val EXTRA_VARIANT = "variant"
     }
-
-    private var variant = "A"
 
     private lateinit var palette: Palette
     private lateinit var image: MushafPageImageView
@@ -46,7 +42,13 @@ class MushafReaderActivity : BaseActivity() {
     private var page = 1
     private var surah = 1
     private var ayah = 1
+    private lateinit var topBar: View
+    private lateinit var title: TextView
+    private val hideBar = Runnable { topBar.animate().alpha(0f).setDuration(180).start() }
+
     private var mineLanguage = false
+    /** The one open drawer section; -1 means all closed. The first opens by itself. */
+    private var openSection = 0
 
     /** The reader is the page and nothing else: no app bar and no bottom bar. */
     override val showsBottomNav: Boolean get() = false
@@ -58,25 +60,32 @@ class MushafReaderActivity : BaseActivity() {
         applyPaletteToStatusBar()
         setContentView(R.layout.activity_mushaf_reader)
 
-        variant = intent.getStringExtra(EXTRA_VARIANT) ?: "A"
-        if (variant == "C") Prefs.theme = com.gprayer.app.core.AppTheme.DARK
-
         image = findViewById(R.id.pageImage)
         drawer = findViewById(R.id.drawer)
         image.palette = palette
         image.night = Prefs.theme != com.gprayer.app.core.AppTheme.WHITE
 
         findViewById<View>(R.id.btnDrawer).setOnClickListener { openDrawer() }
+        (findViewById<android.widget.ImageButton>(R.id.btnDrawer)).setColorFilter(palette.text)
+
+        // the thin bar over the page: it comes with a tap and leaves on its own, and the band
+        // it sits in stays reserved, so the page never slides under it
+        topBar = findViewById(R.id.topBar)
+        title = findViewById(R.id.topTitle)
+        findViewById<View>(R.id.btnTheme).setOnClickListener { toggleTheme() }
         image.onPageTapped = {
-            // a tap on the sheet brings the drawer in and out
-            if (drawer.visibility == View.VISIBLE) closeDrawer() else openDrawer()
+            if (drawer.visibility == View.VISIBLE) {
+                closeDrawer()
+            } else {
+                showBar()
+            }
             true
         }
 
         mineLanguage = Prefs.mushafMineLanguage && foreignReader()
         val start = intent.getIntExtra(EXTRA_PAGE, Prefs.continuePage.takeIf { it > 0 } ?: 1)
         show(start)
-        dressVariant()
+        showBar()
         buildDrawer()
     }
 
@@ -87,6 +96,7 @@ class MushafReaderActivity : BaseActivity() {
         surah = runCatching { QuranPages.surahOfPage(this, page) }.getOrDefault(1)
         ayah = 1
         Prefs.continuePage = page
+        if (::title.isInitialized) paintBar()
     }
 
     /** A page that is not on the device yet: shown from the copy that ships with the app. */
@@ -103,71 +113,33 @@ class MushafReaderActivity : BaseActivity() {
         if (b != null) image.setBitmap(b)
     }
 
-    /**
-     * Three directions, same page and same functions:
-     * A - paper: cream ground, framed page, a small drawer button at the foot.
-     * B - glass: a thin translucent bar that comes and goes, a round floating drawer button.
-     * C - deep night: black ground, a thin gold frame, a soft edge gradient, the button at the foot.
-     */
-    private fun dressVariant() {
-        val root = findViewById<android.widget.FrameLayout>(R.id.mushafRoot)
-        val button = findViewById<View>(R.id.btnDrawer)
-        val lp = (button.layoutParams as android.widget.FrameLayout.LayoutParams)
-        lp.gravity = if (variant == "B") {
-            Gravity.BOTTOM or Gravity.CENTER_HORIZONTAL
+    private fun showBar() {
+        topBar.animate().cancel()
+        topBar.animate().alpha(1f).setDuration(140).start()
+        topBar.removeCallbacks(hideBar)
+        topBar.postDelayed(hideBar, 4000)
+    }
+
+    private fun toggleTheme() {
+        Prefs.theme = if (Prefs.theme == com.gprayer.app.core.AppTheme.WHITE) {
+            com.gprayer.app.core.AppTheme.DARK
         } else {
-            Gravity.BOTTOM or Gravity.END
+            com.gprayer.app.core.AppTheme.WHITE
         }
-        lp.bottomMargin = dp(18f)
-        button.layoutParams = lp
+        recreate()
+    }
 
-        (button as android.widget.ImageButton).setColorFilter(
-            if (variant == "B") 0xFF202020.toInt() else palette.text
+    private fun paintBar() {
+        title.text = getString(
+            R.string.mushaf_surah_ayah,
+            QuranMeta.name(surah),
+            Digits.of(ayah)
         )
-
-        if (variant == "B") {
-            button.background = android.graphics.drawable.GradientDrawable().apply {
-                shape = android.graphics.drawable.GradientDrawable.OVAL
-                setColor(0xF2FFFFFF.toInt())
-                setStroke(dp(1f), 0x33000000)
-            }
-            val bar = LinearLayout(this).apply {
-                orientation = LinearLayout.HORIZONTAL
-                gravity = Gravity.CENTER_VERTICAL
-                setBackgroundColor(0xCCFFFFFF.toInt())
-                setPadding(dp(14f), 0, dp(6f), 0)
-            }
-            val title = TextView(this).apply {
-                text = getString(R.string.mushaf_surah_ayah, QuranMeta.name(surah), Digits.of(ayah))
-                textSize = 13.5f
-                setTextColor(palette.text)
-                gravity = Gravity.CENTER
-                Fonts.body(this, this@MushafReaderActivity)
-            }
-            bar.addView(title, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
-            val moon = android.widget.ImageView(this).apply {
-                setImageResource(R.drawable.ic_moon)
-                setColorFilter(palette.muted)
-            }
-            val mlp = LinearLayout.LayoutParams(dp(20f), dp(20f))
-            mlp.marginEnd = dp(12f)
-            bar.addView(moon, mlp)
-            root.addView(bar, android.widget.FrameLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, dp(48f), Gravity.TOP
-            ))
-        }
-
-        if (variant == "C") {
-            image.night = true
-            val veil = View(this).apply {
-                background = android.graphics.drawable.GradientDrawable(
-                    android.graphics.drawable.GradientDrawable.Orientation.TOP_BOTTOM,
-                    intArrayOf(0x66000000, 0x00000000, 0x00000000, 0x88000000.toInt())
-                )
-            }
-            root.addView(veil, 0, android.widget.FrameLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT
-            ))
+        Fonts.body(title, this)
+        val dark = Prefs.theme != com.gprayer.app.core.AppTheme.WHITE
+        findViewById<android.widget.ImageButton>(R.id.btnTheme).apply {
+            setImageResource(if (dark) R.drawable.ic_sun else R.drawable.ic_moon)
+            setColorFilter(palette.muted)
         }
     }
 
@@ -190,77 +162,134 @@ class MushafReaderActivity : BaseActivity() {
         val column = findViewById<LinearLayout>(R.id.drawerColumn)
         column.removeAllViews()
 
+        // where the reader is, always on top
         val where = getString(
             R.string.mushaf_surah_ayah,
             QuranMeta.name(surah),
             Digits.of(ayah)
         )
-        column.addView(drawerRow(where, Digits.of(page.toString()), R.drawable.ic_m_menu_book))
+        column.addView(drawerRow(where, Digits.of(page.toString()), R.drawable.ic_m_page))
 
-        // للأجانب فقط: التبديل بين المصحف وبين النص بلغتهم، في الاتجاهين
+        // كل قسم يتقفل ويتفتح بضغطة، وقسم واحد مفتوح في المرة - زي آيات
+        val sections = ArrayList<Pair<Int, List<View>>>()
+
         if (foreignReader()) {
-            column.addView(drawerSection(R.string.mushaf_section_mode))
-            column.addView(
-                drawerRow(
-                    getString(if (mineLanguage) R.string.mushaf_mode_mine else R.string.mushaf_mode_mushaf),
-                    getString(if (mineLanguage) R.string.mushaf_mode_on else R.string.mushaf_mode_off),
-                    R.drawable.ic_m_menu_book
-                ) {
-                    mineLanguage = !mineLanguage
-                    Prefs.mushafMineLanguage = mineLanguage
-                    buildDrawer()
-                }
+            sections.add(
+                R.string.mushaf_section_mode to listOf(
+                    drawerRow(
+                        getString(if (mineLanguage) R.string.mushaf_mode_mine else R.string.mushaf_mode_mushaf),
+                        getString(if (mineLanguage) R.string.mushaf_mode_on else R.string.mushaf_mode_off),
+                        R.drawable.ic_m_menu_book
+                    ) {
+                        mineLanguage = !mineLanguage
+                        Prefs.mushafMineLanguage = mineLanguage
+                        buildDrawer()
+                    }
+                )
             )
         }
 
-        column.addView(drawerSection(R.string.mushaf_section_browse))
-        column.addView(drawerRow(getString(R.string.mushaf_surah), QuranMeta.name(surah), R.drawable.ic_list) {
-            startActivity(Intent(this, QuranActivity::class.java))
-        })
-        column.addView(drawerRow(getString(R.string.mushaf_juz), Digits.of(QuranPages.juzOfPage(this, page).toString()), R.drawable.ic_list) {
-            startActivity(Intent(this, QuranActivity::class.java))
-        })
-        column.addView(drawerRow(getString(R.string.mushaf_search), "", R.drawable.ic_list) {
-            startActivity(Intent(this, QuranSearchActivity::class.java))
-        })
-        column.addView(drawerRow(getString(R.string.mushaf_marks), "", R.drawable.ic_m_bookmark) {
-            startActivity(Intent(this, QuranActivity::class.java))
-        })
-
-        column.addView(drawerSection(R.string.mushaf_section_tafsir))
-        column.addView(drawerRow(getString(R.string.mushaf_tafsir), "", R.drawable.ic_m_menu_book) { openTafsir() })
-        column.addView(drawerRow(getString(R.string.mushaf_translations), "", R.drawable.ic_m_copy))
-
-        column.addView(drawerSection(R.string.mushaf_section_recite))
-        column.addView(drawerRow(getString(R.string.listen_reciter), reciterName(), R.drawable.ic_reader_listen))
-        column.addView(drawerRow(getString(R.string.mushaf_repeat), "", R.drawable.ic_reader_listen))
-        column.addView(drawerRow(getString(R.string.mushaf_khatma), "", R.drawable.ic_m_bookmark) {
-            startActivity(Intent(this, KhatmaActivity::class.java))
-        })
-        column.addView(drawerRow(getString(R.string.mushaf_hifz), "", R.drawable.ic_m_menu_book) {
-            startActivity(Intent(this, HifzTestActivity::class.java))
-        })
-
-        column.addView(drawerSection(R.string.mushaf_section_options))
-        val dark = Prefs.theme != com.gprayer.app.core.AppTheme.WHITE
-        column.addView(
-            drawerRow(
-                getString(R.string.mushaf_section_options_night),
-                getString(if (dark) R.string.mushaf_state_on else R.string.mushaf_state_off),
-                if (dark) R.drawable.ic_moon else R.drawable.ic_sun
-            ) {
-                Prefs.theme = if (dark) com.gprayer.app.core.AppTheme.WHITE else com.gprayer.app.core.AppTheme.DARK
-                recreate()
-            }
+        sections.add(
+            R.string.mushaf_section_browse to listOf(
+                drawerRow(getString(R.string.mushaf_surah), QuranMeta.name(surah), R.drawable.ic_m_menu_book) {
+                    startActivity(Intent(this, QuranActivity::class.java))
+                },
+                drawerRow(getString(R.string.mushaf_juz), Digits.of(QuranPages.juzOfPage(this, page).toString()), R.drawable.ic_m_layers) {
+                    startActivity(Intent(this, QuranActivity::class.java))
+                },
+                drawerRow(getString(R.string.mushaf_search), "", R.drawable.ic_m_search) {
+                    startActivity(Intent(this, QuranSearchActivity::class.java))
+                },
+                drawerRow(getString(R.string.mushaf_marks), "", R.drawable.ic_m_bookmark) {
+                    startActivity(Intent(this, QuranActivity::class.java))
+                }
+            )
         )
-        column.addView(drawerRow(getString(R.string.mushaf_settings), "", R.drawable.ic_list) {
-            startActivity(Intent(this, SettingsActivity::class.java))
-        })
 
-        column.addView(drawerSection(R.string.mushaf_section_downloads))
-        column.addView(drawerRow(getString(R.string.mushaf_pages), "", R.drawable.ic_list) {
-            startActivity(Intent(this, DownloadsActivity::class.java))
-        })
+        sections.add(
+            R.string.mushaf_section_tafsir to listOf(
+                drawerRow(getString(R.string.mushaf_tafsir), "", R.drawable.ic_tool_book_leaf) { openTafsir() },
+                drawerRow(getString(R.string.mushaf_translations), "", R.drawable.ic_reader_globe)
+            )
+        )
+
+        sections.add(
+            R.string.mushaf_section_recite to listOf(
+                drawerRow(getString(R.string.listen_reciter), reciterName(), R.drawable.ic_reader_listen),
+                drawerRow(getString(R.string.mushaf_repeat), "", R.drawable.ic_m_repeat),
+                drawerRow(getString(R.string.mushaf_khatma), "", R.drawable.ic_tool_calendar) {
+                    startActivity(Intent(this, KhatmaActivity::class.java))
+                },
+                drawerRow(getString(R.string.mushaf_hifz), "", R.drawable.ic_m_hifz) {
+                    startActivity(Intent(this, HifzTestActivity::class.java))
+                }
+            )
+        )
+
+        val dark = Prefs.theme != com.gprayer.app.core.AppTheme.WHITE
+        sections.add(
+            R.string.mushaf_section_options to listOf(
+                drawerRow(
+                    getString(R.string.mushaf_section_options_night),
+                    getString(if (dark) R.string.mushaf_state_on else R.string.mushaf_state_off),
+                    if (dark) R.drawable.ic_moon else R.drawable.ic_sun
+                ) {
+                    Prefs.theme = if (dark) com.gprayer.app.core.AppTheme.WHITE else com.gprayer.app.core.AppTheme.DARK
+                    recreate()
+                },
+                drawerRow(getString(R.string.mushaf_settings), "", R.drawable.ic_m_settings) {
+                    startActivity(Intent(this, SettingsActivity::class.java))
+                }
+            )
+        )
+
+        sections.add(
+            R.string.mushaf_section_downloads to listOf(
+                drawerRow(getString(R.string.mushaf_pages), "", R.drawable.ic_m_page) {
+                    startActivity(Intent(this, DownloadsActivity::class.java))
+                },
+                drawerRow(getString(R.string.mushaf_recitations), "", R.drawable.ic_m_download),
+                drawerRow(getString(R.string.mushaf_tafsirs), "", R.drawable.ic_m_download)
+            )
+        )
+
+        if (openSection !in sections.indices) openSection = 0
+        sections.forEachIndexed { index, (titleRes, rows) ->
+            val open = index == openSection
+            column.addView(drawerHeader(titleRes, open) {
+                openSection = if (open) -1 else index
+                buildDrawer()
+            })
+            if (open) rows.forEach { column.addView(it) }
+        }
+    }
+
+    private fun drawerHeader(titleRes: Int, open: Boolean, onClick: () -> Unit): View {
+        val row = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+            setPadding(dp(14f), 0, dp(14f), 0)
+            isClickable = true
+            setOnClickListener { onClick() }
+        }
+        val title = TextView(this).apply {
+            text = getString(titleRes)
+            textSize = 13f
+            setTextColor(palette.gold)
+            Fonts.body(this, this@MushafReaderActivity, isBold = true)
+        }
+        row.addView(title, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
+        val chevron = TextView(this).apply {
+            text = if (open) "\u25B4" else "\u25BE"
+            textSize = 13f
+            setTextColor(palette.gold)
+        }
+        row.addView(chevron)
+        val wrap = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
+        wrap.addView(row, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(48f)))
+        wrap.addView(View(this).apply { setBackgroundColor(palette.divider) },
+            LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 1))
+        return wrap
     }
 
     private fun reciterName(): String =
