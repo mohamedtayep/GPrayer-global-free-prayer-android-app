@@ -171,8 +171,10 @@ class TasbihActivity : BaseActivity() {
 
     private fun paintCount() {
         val item = items.getOrNull(index) ?: return
-        beads.dhikrText = Digits.of(Prefs.tasbihBead)
-        beads.subText = getString(R.string.tasbih_of, Digits.of(item.count))
+        // SPEC: the middle of the chain says "0/3", not a bare zero - a lone zero in Arabic
+        // script is a dot, and a dot does not tell the reader where they stand.
+        beads.dhikrText = Digits.of(Prefs.tasbihBead) + "/" + Digits.of(item.count)
+        beads.subText = ""
     }
 
     private fun doneToday(): Boolean = Prefs.tasbihDoneDate == today()
