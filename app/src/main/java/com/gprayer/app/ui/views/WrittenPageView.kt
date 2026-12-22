@@ -1122,6 +1122,10 @@ class WrittenPageView @JvmOverloads constructor(
             if (index == lines.lastIndex) continue // the page's own last line stays as printed
             var lineEnd = lines[index][1]
             val lineFrom = lines[index][0]
+            // SPEC: the surah's name and the basmala are not stretched at all. They are the two
+            // lines the print centres as they are, so a stretch there is a defect, not a fit.
+            val lineText = text.subSequence(lineFrom, lineEnd).toString()
+            if (lineText.contains("سُورَةُ") || lineText.trimStart().startsWith("بِسْمِ")) continue
             var guard = 0
             while (guard++ < 10) {
                 val natural = paint.measureText(text, lineFrom, lineEnd)

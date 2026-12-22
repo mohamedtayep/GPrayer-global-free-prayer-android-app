@@ -61,6 +61,21 @@ class KashidaRuleTest {
     }
 
     @Test
+    fun theSurahBandAndTheBasmalaCarryNoStretchAtAll() {
+        for (page in listOf(1, 50, 100)) {
+            val text = pageText(page)
+            for (line in text.split("\n")) {
+                val trimmed = line.trim()
+                if (!trimmed.contains("سُورَةُ") && !trimmed.startsWith("بِسْمِ")) continue
+                assertTrue(
+                    "page $page: the centred line carries a stretch: " + trimmed.take(40),
+                    !line.contains(kashida)
+                )
+            }
+        }
+    }
+
+    @Test
     fun noStretchInsideADoubledLetter() {
         for (page in listOf(1, 50, 100, 114)) {
             val text = pageText(page)
