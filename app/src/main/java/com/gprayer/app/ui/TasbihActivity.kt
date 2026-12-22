@@ -106,8 +106,9 @@ class TasbihActivity : BaseActivity() {
             chip.textSize = 11.5f
             chip.gravity = Gravity.CENTER
             chip.setPadding(dp(6f), dp(7f), dp(6f), dp(7f))
-            chip.maxLines = 1
-            chip.ellipsize = android.text.TextUtils.TruncateAt.END
+            // a long label wraps to a second line instead of being cut off
+            chip.maxLines = 2
+            chip.includeFontPadding = false
             Fonts.body(chip, this, isBold = true)
             // four sets share the row: equal widths, so none of them is cut off at the edge
             val params = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
@@ -118,6 +119,33 @@ class TasbihActivity : BaseActivity() {
             groupRow.addView(chip)
         }
         paintGroups()
+        // once the row knows its width, shrink the labels if the system font is large
+        groupRow.addOnLayoutChangeListener { _, _, _, _, _, _, _, _, _ -> fitChips() }
+    }
+
+    /**
+     * Four labels share one row. With a large system font a word can grow wider than
+     * its share of the row, so the size comes down until the widest word fits: no
+     * label is ever cut off at the edge, whatever the phone width or font scale.
+     */
+    internal fun fitChips() {
+        val count = groupRow.childCount
+        if (count == 0) return
+        val rowWidth = groupRow.width - groupRow.paddingStart - groupRow.paddingEnd
+        if (rowWidth <= 0) return
+        val inner = rowWidth / count - dp(6f) - dp(12f)
+        if (inner <= 0) return
+        for (i in 0 until count) {
+            val chip = groupRow.getChildAt(i) as TextView
+            val before = chip.textSize
+            var guard = 0
+            while (guard++ < 60) {
+                val widest = chip.text.split(' ').maxOfOrNull { chip.paint.measureText(it) } ?: 0f
+                if (widest <= inner) break
+                chip.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, chip.textSize * 0.94f)
+            }
+            if (chip.textSize != before) chip.requestLayout()
+        }
     }
 
     private fun paintGroups() {

@@ -41,6 +41,8 @@
         android:layout_height="wrap_content"
         android:orientation="horizontal"
         android:gravity="center"
+        android:paddingStart="14dp"
+        android:paddingEnd="14dp"
         android:paddingTop="6dp"
         android:paddingBottom="6dp" />
 
