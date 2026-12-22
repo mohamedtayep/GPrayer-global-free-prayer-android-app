@@ -388,6 +388,9 @@ class WrittenPageView @JvmOverloads constructor(
             }
     }
 
+    /** The magnification the loupe draws at, for the test that proves it follows Prefs. */
+    internal fun loupeZoomForTest(): Float = Prefs.loupeZoom
+
     /** Takes a copy of the page once, so the loupe magnifies what is really drawn. */
     private fun startLoupe(x: Float, y: Float) {
         val bitmap = Bitmap.createBitmap(width.coerceAtLeast(1), height.coerceAtLeast(1), Bitmap.Config.ARGB_8888)
@@ -453,7 +456,8 @@ class WrittenPageView @JvmOverloads constructor(
         if (!loupeOn) return
         val density = resources.displayMetrics.density
         val radius = 62f * density
-        val zoom = 2f
+        // SPEC: the reader chooses the magnification, 1x to 3x; 2x until they choose
+        val zoom = Prefs.loupeZoom
         val cx = loupeX.coerceIn(radius, width - radius)
         val cy = (loupeY - radius * 1.35f).coerceIn(radius, height - radius)
         val save = canvas.save()

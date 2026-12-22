@@ -227,6 +227,8 @@ internal class ReaderSheet(
             Prefs.loupe = on
             activity.rebuildSheet()
         })
+        // and when it is on, its magnification sits right under it: five steps, 1x to 3x
+        if (Prefs.loupe) column.addView(loupeZoomRow())
 
         // SPEC: the translation is one switch and one language, side by side with the rest.
         column.addView(switchRow(
@@ -310,6 +312,43 @@ internal class ReaderSheet(
         }
         return wrap
     }
+
+    /** The loupe's magnification: five steps from 1x to 3x, the current one in gold. */
+    private fun loupeZoomRow(): View {
+        val wrap = LinearLayout(activity).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+            setPadding(dp(16), dp(6), dp(16), dp(6))
+            minimumHeight = dp(56)
+        }
+        wrap.addView(TextView(activity).apply {
+            text = activity.getString(R.string.sheet_setting_loupe_zoom)
+            textSize = 15f
+            setTextColor(palette.text)
+            Fonts.body(this, activity)
+        }, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
+        for (zoom in Prefs.LOUPE_ZOOMS) {
+            val chip = chip(Digits.of(zoomLabel(zoom)) + "\u00D7")
+            val current = kotlin.math.abs(Prefs.loupeZoom - zoom) < 0.01f
+            chip.setTextColor(if (current) palette.gold else palette.muted)
+            chip.isClickable = true
+            chip.setOnClickListener {
+                Prefs.loupeZoom = zoom
+                activity.rebuildSheet()
+            }
+            val params = LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.WRAP_CONTENT,
+                ViewGroup.LayoutParams.WRAP_CONTENT
+            )
+            params.marginStart = dp(5)
+            wrap.addView(chip, params)
+        }
+        return wrap
+    }
+
+    /** 1 / 1.5 / 2 / 2.5 / 3, without a trailing .0 */
+    private fun zoomLabel(zoom: Float): String =
+        if (kotlin.math.abs(zoom - zoom.toInt()) < 0.01f) zoom.toInt().toString() else zoom.toString()
 
     /** The automatic scroll itself: a switch, and the speed it moves at. */
     private fun autoScrollRow(): View {

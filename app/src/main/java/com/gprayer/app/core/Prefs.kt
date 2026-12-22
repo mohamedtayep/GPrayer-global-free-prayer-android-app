@@ -537,6 +537,17 @@ object Prefs {
         get() = p().getBoolean("reader_loupe", false)
         set(value) = p().edit().putBoolean("reader_loupe", value).apply()
 
+    /** The five magnification steps the reader can choose between. */
+    val LOUPE_ZOOMS = floatArrayOf(1f, 1.5f, 2f, 2.5f, 3f)
+
+    /**
+     * SPEC: the loupe's magnification, one of the five steps, remembered between readings.
+     * 2x is the default the reader already knew.
+     */
+    var loupeZoom: Float
+        get() = p().getFloat("reader_loupe_zoom", 2f).coerceIn(LOUPE_ZOOMS.first(), LOUPE_ZOOMS.last())
+        set(value) = p().edit().putFloat("reader_loupe_zoom", value).apply()
+
     /** One switch that quiets every animation in the reader. */
     var reduceMotion: Boolean
         get() = p().getBoolean("reduce_motion", false)
