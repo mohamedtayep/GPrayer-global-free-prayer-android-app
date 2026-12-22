@@ -162,6 +162,8 @@ class StoreSixShotsBTest {
             reader.openSheet(ReaderSheet.TAB_SETTINGS)
             shadowOf(Looper.getMainLooper()).idle()
             reader.sheetViewForTest()?.translationY = 0f
+            // the store shot shows the sheet itself, not a page dimmed behind it
+            activity.findViewById<View?>(R.id.sheetScrim)?.visibility = View.GONE
         }
     }
 
