@@ -65,6 +65,7 @@ internal class ReaderPanel(
         panel.addView(row(cells(1)).apply {
             (layoutParams as? LinearLayout.LayoutParams)?.topMargin = dp(8f)
         })
+        panel.addOnLayoutChangeListener { _, _, _, _, _, _, _, _, _ -> fitNames(panel) }
         return panel
     }
 
@@ -168,10 +169,38 @@ internal class ReaderPanel(
             maxLines = 2
             setPadding(0, dp(8f), 0, 0)
             Fonts.body(this, context)
-            // no subtitle: the name gets the room, and shrinks only as far as it must to fit
-            setAutoSizeTextTypeUniformWithConfiguration(9, 13, 1, android.util.TypedValue.COMPLEX_UNIT_SP)
+            // SPEC: a name never breaks inside a word. Lines break between words only, and the
+            // size comes down until the widest word fits its cell (see fitNames).
+            breakStrategy = android.text.Layout.BREAK_STRATEGY_SIMPLE
+            hyphenationFrequency = android.text.Layout.HYPHENATION_FREQUENCY_NONE
         })
         return cell
+    }
+
+    /**
+     * Narrow phones and large system fonts squeeze a name below the width of its longest word,
+     * and Android then breaks the word itself ("التفسي / ر"). This brings the size down until
+     * the longest word fits, so the line can only break where a space is.
+     */
+    internal fun fitNames(panel: View) {
+        val rows = (panel as? ViewGroup)?.let { root ->
+            (0 until root.childCount).mapNotNull { root.getChildAt(it) as? ViewGroup }
+                .filter { it.tag == "cells" }
+        } ?: return
+        for (row in rows) {
+            for (i in 0 until row.childCount) {
+                val cell = row.getChildAt(i) as? ViewGroup ?: continue
+                val name = cell.getChildAt(1) as? TextView ?: continue
+                val inner = cell.width - cell.paddingStart - cell.paddingEnd
+                if (inner <= 0) continue
+                var guard = 0
+                while (guard++ < 40) {
+                    val widest = name.text.split(' ').maxOfOrNull { name.paint.measureText(it) } ?: 0f
+                    if (widest <= inner) break
+                    name.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, name.textSize * 0.94f)
+                }
+            }
+        }
     }
 
     /** The whole panel as a child of the page, so the caller only has to add and animate it. */
