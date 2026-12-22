@@ -201,8 +201,15 @@ class BookActivity : BaseActivity() {
             setTextColor(palette.gold)
             gravity = Gravity.CENTER
             contentDescription = label
+            // a word, not a glyph: the box has to fit «فهرس» on one line at any font scale
             val side = dp(48f)
-            layoutParams = LinearLayout.LayoutParams(side, side)
+            layoutParams = LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.WRAP_CONTENT,
+                side
+            )
+            minWidth = side
+            setPadding(dp(8f), 0, dp(8f), 0)
+            maxLines = 1
             isClickable = true
             Fonts.body(this, this@BookActivity, true)
             setOnClickListener { action() }
