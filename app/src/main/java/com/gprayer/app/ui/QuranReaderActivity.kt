@@ -984,6 +984,9 @@ class QuranReaderActivity : BaseActivity() {
 
     /** The page in front of the reader, and the view that draws it. */
     internal fun pageForTest(): Int = currentPage
+
+    /** Whether the verse sheet is on the screen, for the gesture tests. */
+    internal fun isVerseSheetOpenForTest(): Boolean = tafsirOverlay != null
     internal fun pageViewForTest(): com.gprayer.app.ui.views.WrittenPageView? =
         pageViews().firstOrNull { it.tag == "text_$currentPage" } ?: pageViews().firstOrNull()
 

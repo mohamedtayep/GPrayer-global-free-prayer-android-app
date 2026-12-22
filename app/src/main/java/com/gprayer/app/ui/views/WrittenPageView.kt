@@ -3,6 +3,7 @@ package com.gprayer.app.ui.views
 import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.Canvas
+import android.graphics.drawable.GradientDrawable
 import android.graphics.Paint
 import android.graphics.RectF
 import android.text.Layout
@@ -116,10 +117,14 @@ class WrittenPageView @JvmOverloads constructor(
         wordEnd = -1
     }
 
+    /** A finger point, turned into the page's own point once the zoom and the pan are off it. */
+    private fun pageX(x: Float): Float = (x - panX) / pageZoom
+    private fun pageY(y: Float): Float = (y - panY) / pageZoom
+
     /** The word under a touch: from the space before it to the space after it. */
     private fun selectWordAt(x: Float, y: Float): Boolean {
         val text = content ?: return false
-        val offset = body.getOffsetForPosition(x, y).coerceIn(0, text.length)
+        val offset = body.getOffsetForPosition(pageX(x), pageY(y)).coerceIn(0, text.length)
         val verse = verseAt(offset) ?: return false
         var start = offset
         while (start > 0 && !isWordBreak(text[start - 1])) start--
@@ -137,7 +142,7 @@ class WrittenPageView @JvmOverloads constructor(
     private fun extendWordTo(x: Float, y: Float) {
         val text = content ?: return
         if (wordStart < 0) return
-        val offset = body.getOffsetForPosition(x, y).coerceIn(0, text.length)
+        val offset = body.getOffsetForPosition(pageX(x), pageY(y)).coerceIn(0, text.length)
         val start = if (offset < wordStart) {
             var s = offset
             while (s > 0 && !isWordBreak(text[s - 1])) s--
@@ -162,6 +167,37 @@ class WrittenPageView @JvmOverloads constructor(
 
     /** Runs while the finger drags after a long press, with the range the finger now covers. */
     var onAyahRangeChanged: ((surah: Int, fromAyah: Int, toAyah: Int) -> Unit)? = null
+
+    // ------------------------------------------------------------------ the four gestures
+    // SPEC: one page, four gestures, no overlap. A tap opens the verse, a hold selects a word,
+    // two taps mark the verse, and two fingers pinch the page. Each one cancels the others.
+    private val tapHandler = android.os.Handler(android.os.Looper.getMainLooper())
+    private var tapX = 0f
+    private var tapY = 0f
+    private var lastTapUp = 0L
+    private var holdFired = false
+    private var twoFingers = false
+    private var movedFar = false
+
+    // ------------------------------------------------------------------ the page's own zoom
+    // SPEC: the page behaves like a printed sheet: two fingers pinch it between 1x and 4x, one
+    // finger pans it while it is enlarged, and it comes back to 1x with the small chip.
+    private var pageZoom = 1f
+    private var panX = 0f
+    private var panY = 0f
+    private var pinchStartDistance = 0f
+    private var pinchStartZoom = 1f
+    private var pinchFocusX = 0f
+    private var pinchFocusY = 0f
+    private var panStartX = 0f
+    private var panStartY = 0f
+    private var zoomChip: android.widget.TextView? = null
+
+    /** Fires a single tap once the window for a second tap has closed. */
+    private val tapRun = Runnable {
+        val span = verseAt(tapX, tapY)
+        if (span != null) onAyahClick?.invoke(span.surah, span.ayah) else onPageTap?.invoke()
+    }
 
     /** The loupe: a magnified window on the page that follows the finger while it is held. */
     private var loupeBitmap: Bitmap? = null
@@ -304,18 +340,24 @@ class WrittenPageView @JvmOverloads constructor(
         content = (body.text as? android.text.Spannable) ?: content
         holdRun = Runnable {
             debugHolds++
-            if (Prefs.loupe) {
-                startLoupe(downX, downY)
-                return@Runnable
-            }
+            // SPEC: two fingers on the page are never a hold: they are the pinch, and nothing else.
+            if (twoFingers) return@Runnable
+            holdFired = true
+            // the hold answers the tap: a tap that follows it must not open the verse as well
+            tapHandler.removeCallbacks(tapRun)
+            lastTapUp = 0L
             // SPEC: a hold on a word picks that word and nothing more - the verse is not taken
             // over it, so the reader can pick any word on the page and drag to extend the pick.
             // A hold that lands where there is no word still selects the verse under it.
+            if (Prefs.loupe) startLoupe(downX, downY)
             if (!selectWordAt(downX, downY)) {
-                val verse = verseAt(body.getOffsetForPosition(downX, downY))
+                val verse = verseAt(body.getOffsetForPosition(pageX(downX), pageY(downY)))
                 if (verse != null) {
                     anchor = verse.surah to verse.ayah
                     onAyahLongPress?.invoke(verse.surah, verse.ayah)
+                } else {
+                    // empty paper: the hold keeps its old meaning there, sharing the page itself
+                    onPageLongPress?.invoke()
                 }
             }
         }
@@ -329,6 +371,25 @@ class WrittenPageView @JvmOverloads constructor(
      * or selects a word no matter which part of the page the finger landed on.
      */
     override fun dispatchTouchEvent(event: android.view.MotionEvent): Boolean {
+        if (event.pointerCount >= 2) {
+            when (event.actionMasked) {
+                android.view.MotionEvent.ACTION_POINTER_DOWN -> startPinch(event)
+                android.view.MotionEvent.ACTION_MOVE -> updatePinch(event)
+                android.view.MotionEvent.ACTION_POINTER_UP,
+                android.view.MotionEvent.ACTION_UP,
+                android.view.MotionEvent.ACTION_CANCEL -> {
+                    if (event.pointerCount <= 2) endPinch()
+                }
+            }
+            // while the page is enlarged the pager must not steal the gesture for a page turn
+            parent?.requestDisallowInterceptTouchEvent(true)
+        }
+        if (pageZoom > 1.01f && !holdFired && event.actionMasked == android.view.MotionEvent.ACTION_MOVE) {
+            // one finger on an enlarged page moves the page, it does not turn it
+            panBy(event.x - downX, event.y - downY)
+            downX = event.x
+            downY = event.y
+        }
         handlePress(event)
         val handled = super.dispatchTouchEvent(event)
         // SPEC: the text view claims the gesture as soon as it is pressed (it carries the verse
@@ -348,16 +409,33 @@ class WrittenPageView @JvmOverloads constructor(
                     onPageTouchDown?.invoke()
                     downX = event.x
                     downY = event.y
-                    // SPEC: the hold is timed here, not left to the text view's own long click:
-                    // the page reads the press itself, so the loupe and the word selection always
-                    // get it first, whatever else sits on the page.
+                    holdFired = false
+                    movedFar = false
+                    twoFingers = event.pointerCount > 1
+                    // a new press decides for itself: the tap waiting on the last one is dropped
+                    tapHandler.removeCallbacks(tapRun)
                     hold.removeCallbacks(holdRun)
-                    hold.postDelayed(holdRun, HOLD_MS)
+                    // SPEC: the hold is timed here, not left to the text view's own long click:
+                    // the page reads the press itself, so word selection always gets it first.
+                    if (!twoFingers) hold.postDelayed(holdRun, HOLD_MS)
+                }
+                android.view.MotionEvent.ACTION_POINTER_DOWN -> {
+                    // the second finger turns the gesture into a pinch: no tap, no hold, no pick
+                    twoFingers = true
+                    hold.removeCallbacks(holdRun)
+                    tapHandler.removeCallbacks(tapRun)
+                    lastTapUp = 0L
+                    anchor = null
+                    clearWordSelection()
+                    stopLoupe()
                 }
                 android.view.MotionEvent.ACTION_MOVE -> {
+                    // a pinch in progress reads no words and starts no hold
+                    if (twoFingers) return
                     if (!loupeOn && anchor == null &&
                         (kotlin.math.abs(event.x - downX) > dp(10f) || kotlin.math.abs(event.y - downY) > dp(10f))
                     ) {
+                        movedFar = true
                         hold.removeCallbacks(holdRun)
                     }
                     if (loupeOn) {
@@ -370,7 +448,7 @@ class WrittenPageView @JvmOverloads constructor(
                     // the finger passes, and the bar acts on the whole range.
                     val start = anchor
                     if (start != null) {
-                        val span = verseAt(body.getOffsetForPosition(event.x, event.y))
+                        val span = verseAt(body.getOffsetForPosition(pageX(event.x), pageY(event.y)))
                         if (span != null && span.surah == start.first && span.ayah != start.second) {
                             val from = minOf(start.second, span.ayah)
                             val to = maxOf(start.second, span.ayah)
@@ -379,13 +457,44 @@ class WrittenPageView @JvmOverloads constructor(
                         }
                     }
                 }
-                android.view.MotionEvent.ACTION_UP,
-                android.view.MotionEvent.ACTION_CANCEL -> {
+                android.view.MotionEvent.ACTION_UP -> {
                     hold.removeCallbacks(holdRun)
                     anchor = null
                     stopLoupe()
+                    val wasTwoFingers = twoFingers
+                    if (event.pointerCount <= 1) twoFingers = false
+                    // a pinch, a hold and a drag are not taps
+                    if (wasTwoFingers || holdFired || movedFar) return
+                    decideTap()
+                }
+                android.view.MotionEvent.ACTION_CANCEL -> {
+                    hold.removeCallbacks(holdRun)
+                    tapHandler.removeCallbacks(tapRun)
+                    anchor = null
+                    twoFingers = false
+                    stopLoupe()
                 }
             }
+    }
+
+    /**
+     * SPEC: a tap is decided only after the window for a second tap has closed, so a double tap
+     * is never read as two taps - and the wait is the shortest one that still tells them apart.
+     */
+    private fun decideTap() {
+        val now = android.os.SystemClock.uptimeMillis()
+        if (lastTapUp != 0L && now - lastTapUp <= DOUBLE_TAP_MS) {
+            // the second tap of a double tap: the first one never becomes a tap of its own
+            lastTapUp = 0L
+            tapHandler.removeCallbacks(tapRun)
+            onPageDoubleTap?.invoke()
+            return
+        }
+        lastTapUp = now
+        tapX = downX
+        tapY = downY
+        tapHandler.removeCallbacks(tapRun)
+        tapHandler.postDelayed(tapRun, DOUBLE_TAP_MS)
     }
 
     /** The magnification the loupe draws at, for the test that proves it follows Prefs. */
@@ -446,12 +555,136 @@ class WrittenPageView @JvmOverloads constructor(
             .build()
     }
 
+    // ------------------------------------------------------------------ pinch, pan, reset
+
+    private fun startPinch(event: android.view.MotionEvent) {
+        pinchStartDistance = distanceBetween(event).coerceAtLeast(1f)
+        pinchStartZoom = pageZoom
+        val mid = midpoint(event)
+        pinchFocusX = mid.first
+        pinchFocusY = mid.second
+    }
+
+    private fun updatePinch(event: android.view.MotionEvent) {
+        if (pinchStartDistance <= 0f) return
+        val factor = distanceBetween(event) / pinchStartDistance
+        val next = (pinchStartZoom * factor).coerceIn(ZOOM_MIN, ZOOM_MAX)
+        // the paper under the two fingers stays under them while they open and close
+        val pageX = (pinchFocusX - panX) / pageZoom
+        val pageY = (pinchFocusY - panY) / pageZoom
+        pageZoom = next
+        panX = pinchFocusX - pageX * pageZoom
+        panY = pinchFocusY - pageY * pageZoom
+        clampPan()
+        if (pageZoom <= 1.01f) {
+            pageZoom = 1f
+            panX = 0f
+            panY = 0f
+        }
+        showZoomChip(pageZoom > 1.01f)
+        invalidate()
+    }
+
+    private fun endPinch() {
+        pinchStartDistance = 0f
+        // the page came back to its own size: the pager takes the finger again
+        if (pageZoom <= 1.01f) parent?.requestDisallowInterceptTouchEvent(false)
+    }
+
+    private fun panBy(dx: Float, dy: Float) {
+        panX += dx
+        panY += dy
+        clampPan()
+        invalidate()
+    }
+
+    private fun clampPan() {
+        val maxX = (width * (pageZoom - 1f)).coerceAtLeast(0f)
+        val maxY = (height * (pageZoom - 1f)).coerceAtLeast(0f)
+        panX = panX.coerceIn(-maxX, 0f)
+        panY = panY.coerceIn(-maxY, 0f)
+    }
+
+    /** Back to the page's own size, from the chip or from anywhere else. */
+    fun resetZoom() {
+        pageZoom = 1f
+        panX = 0f
+        panY = 0f
+        showZoomChip(false)
+        parent?.requestDisallowInterceptTouchEvent(false)
+        invalidate()
+    }
+
+    private fun distanceBetween(event: android.view.MotionEvent): Float {
+        if (event.pointerCount < 2) return 0f
+        val dx = event.getX(1) - event.getX(0)
+        val dy = event.getY(1) - event.getY(0)
+        return kotlin.math.hypot(dx, dy)
+    }
+
+    private fun midpoint(event: android.view.MotionEvent): Pair<Float, Float> =
+        if (event.pointerCount < 2) event.x to event.y
+        else ((event.getX(0) + event.getX(1)) / 2f) to ((event.getY(0) + event.getY(1)) / 2f)
+
+    /** The small gold chip that says the page is enlarged and puts it back. */
+    private fun showZoomChip(visible: Boolean) {
+        val chip = zoomChip ?: android.widget.TextView(context).apply {
+            text = "\u0661\u00D7"
+            textSize = 13f
+            setTextColor(0xFFE0BC77.toInt())
+            gravity = Gravity.CENTER
+            setPadding(dp(10f), dp(6f), dp(10f), dp(6f))
+            background = GradientDrawable().apply {
+                cornerRadius = dp(16f).toFloat()
+                setColor(0xCC0C242C.toInt())
+                setStroke(dp(1f), 0x66E0BC77)
+            }
+            setOnClickListener { resetZoom() }
+            contentDescription = "إرجاع التكبير"
+        }.also {
+            zoomChip = it
+            addView(it, LayoutParams(dp(52f), dp(32f), Gravity.TOP or Gravity.END).apply {
+                topMargin = dp(10f)
+                marginEnd = dp(12f)
+            })
+        }
+        chip.visibility = if (visible) View.VISIBLE else View.GONE
+    }
+
+    /** The verse under a page point, for the tests that aim a finger at a verse. */
+    internal fun verseAtForTest(x: Float, y: Float): Pair<Int, Int>? =
+        verseAt(x, y)?.let { it.surah to it.ayah }
+
+    /** The word the hold picked, empty when nothing is picked. */
+    internal fun selectedWordForTest(): String = selectedWord()
+
+    /** The page's zoom and the pan that follows it, for the tests that prove the gesture. */
+    internal fun pageZoomForTest(): Float = pageZoom
+    internal fun panForTest(): Pair<Float, Float> = panX to panY
+
+    /**
+     * SPEC: the zoom is the page's own, so it wraps everything the page draws - the printed
+     * sheet and its text - and the loupe is drawn after it, at the screen's own scale.
+     */
+    override fun draw(canvas: Canvas) {
+        val zoomSave = canvas.save()
+        canvas.translate(panX, panY)
+        canvas.scale(pageZoom, pageZoom)
+        super.draw(canvas)
+        canvas.restoreToCount(zoomSave)
+        paintLoupe(canvas)
+    }
+
     /** SPEC: 2x, a rounded window over the page, above the finger so the word stays readable. */
     override fun dispatchDraw(canvas: Canvas) {
         // The washes go down under the letters but over the page's own background, which the
         // view paints before its children: this is the one place both are true.
         paintWashes(canvas)
         super.dispatchDraw(canvas)
+    }
+
+    /** The magnified window itself, at the screen's scale, after the page has been drawn. */
+    private fun paintLoupe(canvas: Canvas) {
         val bitmap = loupeBitmap ?: return
         if (!loupeOn) return
         val density = resources.displayMetrics.density
@@ -1228,31 +1461,14 @@ class WrittenPageView @JvmOverloads constructor(
         }
     }
 
-    private val gestures = GestureDetector(context, object : GestureDetector.SimpleOnGestureListener() {
-        override fun onSingleTapConfirmed(e: MotionEvent): Boolean {
-            val span = verseAt(e.x, e.y)
-            if (span != null) onAyahClick?.invoke(span.surah, span.ayah) else onPageTap?.invoke()
-            return true
-        }
-
-        override fun onDoubleTap(e: MotionEvent): Boolean {
-            onPageDoubleTap?.invoke()
-            return true
-        }
-
-        override fun onLongPress(e: MotionEvent) {
-            onPageLongPress?.invoke()
-        }
-    })
-
     /** The verse under a point, from the page's own layout line and offset. */
     private fun verseAt(x: Float, y: Float): VerseSpan? {
         val layout = body.layout ?: return null
         if (layout.lineCount == 0) return null
         // The layout is drawn inside the body's padding, so a finger position only maps to a
         // line after the compound padding is taken off - otherwise the page reads one line low.
-        val localX = x - body.left - body.compoundPaddingLeft
-        val localY = y - body.top - body.extendedPaddingTop
+        val localX = pageX(x) - body.left - body.compoundPaddingLeft
+        val localY = pageY(y) - body.top - body.extendedPaddingTop
         if (localY < 0f || localY > layout.height) return null
         val text = body.text as? Spanned ?: return null
         val line = layout.getLineForVertical(localY.toInt())
@@ -1262,10 +1478,9 @@ class WrittenPageView @JvmOverloads constructor(
     }
 
     override fun onTouchEvent(event: MotionEvent): Boolean {
-        gestures.onTouchEvent(event)
-        // A view that answers false on DOWN never sees the UP: the detector then never fires
-        // and the page reads as dead to the finger. Consume the stream here; a real drag still
-        // reaches the pager or the list, because they intercept on MOVE and send us a CANCEL.
+        // The page reads the whole stream itself: the four gestures are decided in handlePress.
+        // A real drag still reaches the pager or the list, because they intercept on MOVE and
+        // send this view a CANCEL.
         return true
     }
 
@@ -1335,6 +1550,16 @@ class WrittenPageView @JvmOverloads constructor(
 
         /** How long a press must last before it counts as a hold. */
         const val HOLD_MS = 420L
+
+        /**
+         * How long the page waits before it calls a press a tap: long enough to tell a double
+         * tap from two taps, short enough that a tap still feels immediate.
+         */
+        const val DOUBLE_TAP_MS = 220L
+
+        /** The page's own pinch range: its printed size up to four times that. */
+        const val ZOOM_MIN = 1f
+        const val ZOOM_MAX = 4f
         const val BASMALA = "بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ"
         const val LINE_MULTIPLIER = 1.12f
     }
