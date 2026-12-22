@@ -386,7 +386,10 @@
     <string name="update_checking">بيتحقق…</string>
     <string name="update_download">تحميل</string>
     <string name="update_current">التطبيق محدّث</string>
-    <string name="update_bar">إصدار %1$s متاح — اضغط للتحميل</string>
+    <string name="update_available_title">فيه إصدار جديد متاح</string>
+    <string name="update_available_body">الإصدار %1$s جاهز للتحميل. هيفتح صفحة الإصدار في المتصفح، وتنزّله وتثبّته بنفسك — التطبيق مش بينزّل ولا بيثبّت حاجة لوحده.</string>
+    <string name="update_open_page">افتح صفحة الإصدار</string>
+    <string name="update_bar">إصدار %1$s متاح — اضغط للفتح في المتصفح</string>
     <string name="update_close">إخفاء</string>
     <string name="about_privacy_net">المواقيت والمصحف والتفسير والأذكار كلهم محسوبين ومخزّنين على الجهاز — مفيش نت مطلوب ليهم. النت بيتطلب في تلات حالات بس: أول تنزيل لصوت سورة، والإذاعة المباشرة، ولما تدوس «تحقق من التحديث» بنفسك. مفيش أي بيانات بتتبعت، ومفيش تحليلات، ومفيش معرّفات.</string>
     <string name="names_title">أسماء الله الحسنى</string>

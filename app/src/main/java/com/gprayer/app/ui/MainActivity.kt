@@ -343,7 +343,8 @@ class MainActivity : BaseActivity() {
 
 
     private fun openUpdatePage() {
-        val url = com.gprayer.app.core.UpdateChecker.pending(this)?.downloadUrl.orEmpty()
+        // SPEC: the release page in the browser - the app never downloads or installs an APK
+        val url = com.gprayer.app.core.UpdateLinks.target()
         if (url.isNotBlank()) {
             try {
                 startActivity(Intent(Intent.ACTION_VIEW, android.net.Uri.parse(url)))

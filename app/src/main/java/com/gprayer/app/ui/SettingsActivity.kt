@@ -555,68 +555,20 @@ class SettingsActivity : BaseActivity() {
         }
     }
 
-    /** Downloads the new APK in-app and installs it over this one, keeping user data. */
+    /**
+     * SPEC: the app checks for a newer version and stops there. It never downloads or installs
+     * anything itself - no REQUEST_INSTALL_PACKAGES, no installer session - it opens the release
+     * page in the browser and the reader installs it.
+     */
     private fun startUpdate(remote: UpdateChecker.Remote) {
-        if (!com.gprayer.app.core.UpdateInstaller.canInstall(this)) {
-            val dialog = AlertDialog.Builder(this)
-                .setTitle(R.string.update_install_title)
-                .setMessage(R.string.update_install_body)
-                .setNegativeButton(R.string.close, null)
-                .setPositiveButton(R.string.update_install_open) { _, _ ->
-                    try {
-                        startActivity(
-                            Intent(
-                                android.provider.Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES,
-                                Uri.parse("package:$packageName")
-                            )
-                        )
-                    } catch (e: Exception) {
-                        openUpdatePage()
-                    }
-                }
-                .create()
-            tintDialog(dialog)
-            dialog.show()
-            return
-        }
-        if (remote.downloadUrl.isBlank()) {
-            openUpdatePage()
-            return
-        }
-        val progress = android.app.ProgressDialog(this)
-        progress.setMessage(getString(R.string.update_downloading))
-        progress.setProgressStyle(android.app.ProgressDialog.STYLE_HORIZONTAL)
-        progress.max = 100
-        progress.setCancelable(false)
-        progress.setButton(android.content.DialogInterface.BUTTON_NEGATIVE, getString(R.string.cancel)) { d, _ ->
-            com.gprayer.app.core.UpdateInstaller.cancel()
-            d.dismiss()
-        }
-        progress.show()
-        com.gprayer.app.core.UpdateInstaller.download(
-            this,
-            remote.downloadUrl,
-            remote.sha256,
-            { percent -> runOnUiThread { progress.progress = percent } },
-            { file ->
-                runOnUiThread {
-                    progress.dismiss()
-                    if (!com.gprayer.app.core.UpdateInstaller.install(this, file)) {
-                        Toast.makeText(this, R.string.update_failed, Toast.LENGTH_SHORT).show()
-                        openUpdatePage()
-                    }
-                }
-            },
-            { reason ->
-                runOnUiThread {
-                    progress.dismiss()
-                    if (reason != "cancelled") {
-                        Toast.makeText(this, R.string.update_failed, Toast.LENGTH_SHORT).show()
-                        openUpdatePage()
-                    }
-                }
-            }
-        )
+        val dialog = AlertDialog.Builder(this)
+            .setTitle(R.string.update_available_title)
+            .setMessage(getString(R.string.update_available_body, remote.versionName))
+            .setNegativeButton(R.string.close, null)
+            .setPositiveButton(R.string.update_open_page) { _, _ -> openUpdatePage() }
+            .create()
+        tintDialog(dialog)
+        dialog.show()
     }
 
     private fun tintDialog(dialog: AlertDialog) {
