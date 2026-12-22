@@ -50,6 +50,10 @@ class AdhkarChapterActivity : BaseActivity() {
         Fonts.headline(header, this)
         val sub = findViewById<TextView>(R.id.screenSub)
         Fonts.body(sub, this)
+        // SPEC: the source is one line, always - a long attribution is cut with an ellipsis
+        // instead of wrapping into a second line that leaves a stray word behind.
+        sub.maxLines = 1
+        sub.ellipsize = android.text.TextUtils.TruncateAt.END
         sub.text = getString(R.string.adhkar_source)
 
         chapterId = id

@@ -110,10 +110,10 @@ class TasbihBeadsView @JvmOverloads constructor(
     }
 
     private val cx: Float get() = width / 2f
-    private val cy: Float get() = height * 0.455f
-    private val radius: Float get() = min(width * 0.395f, height * 0.315f)
+    private val cy: Float get() = height * 0.50f
+    private val radius: Float get() = min(width * 0.425f, height * 0.335f)
     private val beadRadius: Float get() = radius * 0.072f
-    private val tasselY: Float get() = cy + radius + dp(6f)
+    private val tasselY: Float get() = cy + radius + dp(20f)
 
     // ------------------------------------------------------------------ drawing
 
@@ -145,31 +145,20 @@ class TasbihBeadsView @JvmOverloads constructor(
     }
 
     private fun drawBeads(canvas: Canvas) {
-        val shown = visual.roundToInt()
+        // The imam bead stands still at six o'clock against the tassel: it is the gate every
+        // bead is counted through. The other 32 beads turn past it.
+        val shown = visual.roundToInt().coerceIn(0, BEADS - 1)
         val r = beadRadius
-        for (i in 0 until BEADS) {
-            val angle = Math.toRadians((90f + (i - visual) * STEP).toDouble())
+        for (i in 0 until BEADS - 1) {
+            val angle = Math.toRadians((90f + (i + 1 - visual) * STEP).toDouble())
             val bx = cx + (radius * cos(angle)).toFloat()
             val by = cy + (radius * sin(angle)).toFloat()
-            val current = i == shown
-            val passed = i < shown
+            val passed = i < shown - 1
             val size = when {
-                i == BEADS - 1 -> r * 1.45f
                 i == 10 || i == 21 -> r * 1.24f
-                current -> r * 1.16f
                 else -> r
             }
-            if (current) {
-                glowPaint.shader = RadialGradient(
-                    bx, by, size * 2.3f,
-                    intArrayOf(alpha(palette.gold, 0.40f), alpha(palette.gold, 0f)),
-                    floatArrayOf(0f, 1f),
-                    Shader.TileMode.CLAMP
-                )
-                canvas.drawCircle(bx, by, size * 2.3f, glowPaint)
-                glowPaint.shader = null
-            }
-            val tones = beadTones(if (current) 2 else if (passed) 1 else 0)
+            val tones = beadTones(if (passed) 1 else 0)
             beadPaint.shader = RadialGradient(
                 bx - size * 0.34f, by - size * 0.38f, size * 1.75f,
                 intArrayOf(tones[0], tones[1], tones[2]),
@@ -178,12 +167,46 @@ class TasbihBeadsView @JvmOverloads constructor(
             )
             canvas.drawCircle(bx, by, size, beadPaint)
             beadPaint.shader = null
-            if (i == 10 || i == 21 || i == BEADS - 1) {
+            if (i == 10 || i == 21) {
                 ringPaint.strokeWidth = dp(1.4f)
-                ringPaint.color = alpha(palette.gold, if (night()) 0.85f else 0.95f)
+                ringPaint.color = alpha(palette.gold, if (palette.night) 0.85f else 0.95f)
                 canvas.drawCircle(bx, by, size * 0.74f, ringPaint)
             }
         }
+        drawImamBead(canvas, cx, cy + radius, r)
+    }
+
+    /**
+     * The imam bead: a golden drop, round at the top and gently pointed at the tassel, standing
+     * still at six o'clock. It is the bead being counted, so it carries the halo.
+     */
+    private fun drawImamBead(canvas: Canvas, bx: Float, by: Float, r: Float) {
+        val w = r * 1.34f
+        val h = r * 1.45f
+        glowPaint.shader = RadialGradient(
+            bx, by, w * 2.6f,
+            intArrayOf(alpha(palette.gold, 0.42f), alpha(palette.gold, 0f)),
+            floatArrayOf(0f, 1f),
+            Shader.TileMode.CLAMP
+        )
+        canvas.drawCircle(bx, by, w * 2.6f, glowPaint)
+        glowPaint.shader = null
+        beadPaint.shader = RadialGradient(
+            bx - w * 0.26f, by - h * 0.30f, w * 1.7f,
+            intArrayOf(0xFFFFF6DC.toInt(), palette.gold, 0xFF7E5F26.toInt()),
+            floatArrayOf(0f, 0.55f, 1f),
+            Shader.TileMode.CLAMP
+        )
+        tasselPath.reset()
+        tasselPath.moveTo(bx, by - h * 0.66f)
+        tasselPath.cubicTo(bx + w * 0.62f, by - h * 0.52f, bx + w * 0.56f, by + h * 0.20f, bx, by + h * 0.70f)
+        tasselPath.cubicTo(bx - w * 0.56f, by + h * 0.20f, bx - w * 0.62f, by - h * 0.52f, bx, by - h * 0.66f)
+        tasselPath.close()
+        canvas.drawPath(tasselPath, beadPaint)
+        beadPaint.shader = null
+        ringPaint.strokeWidth = dp(1.2f)
+        ringPaint.color = alpha(palette.gold, 0.9f)
+        canvas.drawCircle(bx, by - h * 0.88f, r * 0.26f, ringPaint)
     }
 
     private fun night(): Boolean = palette.night
@@ -191,11 +214,11 @@ class TasbihBeadsView @JvmOverloads constructor(
     /** Radial gradient stops for a bead: highlight, body, shadow. */
     private fun beadTones(state: Int): IntArray = when (state) {
         1 -> intArrayOf(0xFFFFF2D2.toInt(), palette.gold, 0xFF7E5F26.toInt())
-        2 -> intArrayOf(0xFFFFFDF4.toInt(), 0xFFF1D9A6.toInt(), 0xFF9C7530.toInt())
+        2 -> intArrayOf(0xFFFFE7B4.toInt(), 0xFFE2BC72.toInt(), 0xFF8A6526.toInt())
         else -> if (palette.night) {
-            intArrayOf(0xFF4C8B6D.toInt(), 0xFF1E4C3A.toInt(), 0xFF08221A.toInt())
+            intArrayOf(0xFF74BE97.toInt(), 0xFF2F7053.toInt(), 0xFF10382A.toInt())
         } else {
-            intArrayOf(0xFF4F8A6C.toInt(), 0xFF235440.toInt(), 0xFF0C2A20.toInt())
+            intArrayOf(0xFF5C9B79.toInt(), 0xFF2A6149.toInt(), 0xFF0E3025.toInt())
         }
     }
 
@@ -218,39 +241,32 @@ class TasbihBeadsView @JvmOverloads constructor(
     }
 
     private fun drawTassel(canvas: Canvas) {
-        val y = tasselY
-        val grow = 1f + holdProgress * 0.18f
-        // The knot the beads gather at.
-        beadPaint.shader = RadialGradient(
-            cx - dp(3f), y - dp(3f), dp(14f),
-            intArrayOf(0xFFFFF0C8.toInt(), palette.gold, 0xFF8A6A2E.toInt()),
-            floatArrayOf(0f, 0.6f, 1f),
-            Shader.TileMode.CLAMP
-        )
-        canvas.drawCircle(cx, y, dp(6.5f) * grow, beadPaint)
+        val y = tasselY - dp(4f)
+        val grow = 1f + holdProgress * 0.16f
         beadPaint.shader = null
-        // The cone the strands hang from.
-        tasselPath.reset()
-        tasselPath.moveTo(cx - dp(7f) * grow, y + dp(5f))
-        tasselPath.lineTo(cx + dp(7f) * grow, y + dp(5f))
-        tasselPath.lineTo(cx, y + dp(24f) * grow)
-        tasselPath.close()
         beadPaint.color = palette.gold
-        canvas.drawPath(tasselPath, beadPaint)
-        // The strands.
-        threadPaint.strokeWidth = dp(1.6f)
-        threadPaint.color = alpha(palette.gold, 0.85f)
-        for (k in -1..1) {
-            canvas.drawLine(
-                cx + k * dp(3f), y + dp(20f) * grow,
-                cx + k * dp(6f), y + dp(34f) * grow,
-                threadPaint
+        // Six strands, each curving out of the knot and falling, so it reads as thread.
+        val strand = Path()
+        for (k in 0..5) {
+            val spread = (k - 2.5f) / 2.5f
+            strand.reset()
+            strand.moveTo(cx + spread * dp(2.2f), y)
+            strand.cubicTo(
+                cx + spread * dp(7f), y + dp(9f) * grow,
+                cx + spread * dp(12f), y + dp(17f) * grow,
+                cx + spread * dp(14f), y + dp(27f) * grow
             )
+            threadPaint.strokeWidth = dp(1.5f)
+            threadPaint.color = alpha(palette.gold, 0.92f)
+            threadPaint.style = Paint.Style.STROKE
+            canvas.drawPath(strand, threadPaint)
         }
+        // The knot the strands come out of.
+        canvas.drawCircle(cx, y, dp(4.2f) * grow, beadPaint)
         if (holdProgress > 0f) {
-            ringPaint.strokeWidth = dp(2.6f)
+            ringPaint.strokeWidth = dp(2.4f)
             ringPaint.color = alpha(palette.gold, 0.9f)
-            arc.set(cx - dp(30f), y + dp(10f) - dp(30f), cx + dp(30f), y + dp(10f) + dp(30f))
+            arc.set(cx - dp(26f), y + dp(10f) - dp(26f), cx + dp(26f), y + dp(10f) + dp(26f))
             canvas.drawArc(arc, -90f, 360f * holdProgress, false, ringPaint)
         }
     }

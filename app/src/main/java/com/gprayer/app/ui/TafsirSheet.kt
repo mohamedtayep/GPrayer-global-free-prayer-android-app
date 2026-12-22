@@ -468,11 +468,17 @@ internal class TafsirSheet(
         gravity = Gravity.CENTER
         setTextColor(palette.gold)
         typeface = Fonts.bold(activity)
-        setPadding(dp(12), dp(8), dp(12), dp(8))
+        setPadding(dp(10), dp(8), dp(10), dp(8))
+        // SPEC: an action label is one line, always - "مشاركة" broke into "مشا / ركة" on a
+        // narrow row, which reads as a broken button.
+        isSingleLine = true
+        maxLines = 1
+        ellipsize = android.text.TextUtils.TruncateAt.END
         layoutParams = LinearLayout.LayoutParams(
+            0,
             ViewGroup.LayoutParams.WRAP_CONTENT,
-            ViewGroup.LayoutParams.WRAP_CONTENT
-        ).apply { marginEnd = dp(8) }
+            1f
+        )
         setOnClickListener { onClick() }
     }
 

@@ -68,11 +68,11 @@ class TasbihShotTest {
 
     @Test
     fun drawsTheChainInBothThemes() {
-        prepare(AppTheme.DARK, 7, 1, 0, 99)
+        prepare(AppTheme.DARK, 7, 1, 0, 33)
         val night = Robolectric.buildActivity(TasbihActivity::class.java).setup().get()
         shot(night, "tasbih-night.png")
 
-        prepare(AppTheme.WHITE, 7, 1, 0, 99)
+        prepare(AppTheme.WHITE, 7, 1, 0, 33)
         val day = Robolectric.buildActivity(TasbihActivity::class.java).setup().get()
         shot(day, "tasbih-light.png")
         assertTrue(File(out, "tasbih-night.png").length() > 0)
