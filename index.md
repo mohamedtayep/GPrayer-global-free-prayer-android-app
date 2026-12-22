@@ -1,5 +1,5 @@
 ---
-title: "العائد | GPrayer"
+title: "GPrayer :global free prayer android app"
 ---
 
 <style>
@@ -21,7 +21,7 @@ a.hero:hover { background: #095a31; }
 }
 </style>
 
-# العائد | GPrayer
+# GPrayer :global free prayer android app
 
 <p dir="rtl">مواقيت الصلاة والقرآن والأذكار، تعمل أوفلاين على أندرويد ٨ وأحدث.</p>
 
@@ -39,14 +39,16 @@ a.hero:hover { background: #095a31; }
 ## صور من التطبيق · Screenshots
 
 <div class="gallery">
-  <img src="screenshots/01-home.png" alt="المواقيت">
-  <img src="screenshots/02-reader.png" alt="صفحة المصحف">
-  <img src="screenshots/03-library.png" alt="المكتبة">
-  <img src="screenshots/04-settings.png" alt="الإعدادات">
-  <img src="screenshots/05-tasbih.png" alt="المسبحة">
-  <img src="screenshots/06-qibla.png" alt="اتجاه القبلة">
-  <img src="screenshots/07-khatma.png" alt="خطة الختمة">
-  <img src="screenshots/08-hifz.png" alt="الحفظ">
+  <img src="screenshots/01_prayer.png" alt="مواقيت الصلاة">
+  <img src="screenshots/02_prayer_dark.png" alt="المواقيت في الثيم الغامق">
+  <img src="screenshots/03_mushaf.png" alt="صفحة المصحف">
+  <img src="screenshots/04_mushaf_dark.png" alt="المصحف في الثيم الغامق">
+  <img src="screenshots/05_adhkar.png" alt="أذكار الصباح والمساء">
+  <img src="screenshots/06_reader_panel.png" alt="لوحة المصحف">
+  <img src="screenshots/07_qibla.png" alt="اتجاه القبلة">
+  <img src="screenshots/08_radio.png" alt="الإذاعة">
+  <img src="screenshots/09_settings.png" alt="الضبط">
+  <img src="screenshots/10_reading_sheet.png" alt="إعدادات القراءة">
 </div>
 
 ## التحميل · Download
