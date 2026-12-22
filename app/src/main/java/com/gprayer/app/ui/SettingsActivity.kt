@@ -117,17 +117,17 @@ class SettingsActivity : BaseActivity() {
 
     /** The six doors, each one a short name and a line saying what is behind it. */
     private fun buildHub() {
-        hubRow(getString(R.string.hub_prayer), getString(R.string.hub_prayer_sub), SECTION_PRAYER)
-        hubRow(getString(R.string.hub_notif), getString(R.string.hub_notif_sub), SECTION_NOTIF)
-        hubRow(getString(R.string.hub_look), getString(R.string.hub_look_sub), SECTION_LOOK)
-        hubRow(getString(R.string.hub_mushaf), getString(R.string.hub_mushaf_sub), SECTION_MUSHAF)
-        hubRow(getString(R.string.hub_data), getString(R.string.hub_data_sub), SECTION_DATA)
-        hubRow(getString(R.string.hub_about), getString(R.string.hub_about_sub), SECTION_ABOUT)
+        hubRow(getString(R.string.hub_prayer), getString(R.string.hub_prayer_sub), SECTION_PRAYER, R.drawable.ic_nav_prayer)
+        hubRow(getString(R.string.hub_notif), getString(R.string.hub_notif_sub), SECTION_NOTIF, R.drawable.ic_notification)
+        hubRow(getString(R.string.hub_look), getString(R.string.hub_look_sub), SECTION_LOOK, R.drawable.ic_mode_toggle)
+        hubRow(getString(R.string.hub_mushaf), getString(R.string.hub_mushaf_sub), SECTION_MUSHAF, R.drawable.ic_nav_quran)
+        hubRow(getString(R.string.hub_data), getString(R.string.hub_data_sub), SECTION_DATA, R.drawable.ic_list)
+        hubRow(getString(R.string.hub_about), getString(R.string.hub_about_sub), SECTION_ABOUT, R.drawable.ic_home)
     }
 
-    private fun hubRow(title: String, subtitle: String, part: Int) {
+    private fun hubRow(title: String, subtitle: String, part: Int, mark: Int) {
         val row = baseRow()
-        rowTitle(row, title, subtitle = subtitle)
+        rowTitle(row, title, subtitle = subtitle, mark = mark)
         row.setOnClickListener {
             startActivity(Intent(this, SettingsActivity::class.java).putExtra(EXTRA_SECTION, part))
         }
@@ -818,16 +818,20 @@ class SettingsActivity : BaseActivity() {
     private var sectionIcon: Int = R.drawable.ic_nav_prayer
 
     private fun section(titleRes: Int) {
-        val tv = TextView(this)
-        tv.text = getString(titleRes)
-        tv.textSize = 12.5f
-        tv.setTextColor(palette.gold)
-        Fonts.body(tv, this, isBold = true)
-        val lp = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)
-        lp.topMargin = dp(13f)
-        lp.bottomMargin = dp(5f)
-        lp.marginStart = dp(4f)
-        container.addView(tv, lp)
+        // SPEC: inside a part the screen title already says the section's name, so the heading is
+        // printed once, not twice.
+        if (section == 0) {
+            val tv = TextView(this)
+            tv.text = getString(titleRes)
+            tv.textSize = 12.5f
+            tv.setTextColor(palette.gold)
+            Fonts.body(tv, this, isBold = true)
+            val lp = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)
+            lp.topMargin = dp(13f)
+            lp.bottomMargin = dp(5f)
+            lp.marginStart = dp(4f)
+            container.addView(tv, lp)
+        }
         // SPEC: rows are grouped in rounded cards, not separated by hairlines - the section
         // heading opens the card that holds its rows.
         val group = LinearLayout(this)
@@ -848,6 +852,8 @@ class SettingsActivity : BaseActivity() {
         card = group
         sectionIcon = when (titleRes) {
             R.string.sec_place_times -> R.drawable.ic_nav_prayer
+            R.string.sec_adhan -> R.drawable.ic_nav_prayer
+            R.string.sec_about -> R.drawable.ic_home
             R.string.notif_section_title -> R.drawable.ic_notification
             R.string.sec_quran -> R.drawable.ic_nav_quran
             R.string.sec_theme -> R.drawable.ic_mode_toggle
@@ -875,9 +881,9 @@ class SettingsActivity : BaseActivity() {
      * SPEC: every row reads the same way - a small mark, a title with its description under it in
      * a smaller, quieter type, and the value, chevron or switch at the far end.
      */
-    private fun rowTitle(row: LinearLayout, text: String, subtitle: String? = null): TextView {
+    private fun rowTitle(row: LinearLayout, text: String, subtitle: String? = null, mark: Int? = null): TextView {
         val icon = android.widget.ImageView(this)
-        icon.setImageResource(sectionIcon)
+        icon.setImageResource(mark ?: sectionIcon)
         icon.setColorFilter(palette.muted)
         val iconLp = LinearLayout.LayoutParams(dp(20f), dp(20f))
         iconLp.marginEnd = dp(12f)

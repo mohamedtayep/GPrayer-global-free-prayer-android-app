@@ -39,6 +39,13 @@ class LampSwitchView @JvmOverloads constructor(
     var onToggle: ((Boolean) -> Unit)? = null
 
     init {
+        // SPEC: off looks the same on every screen - a warm mid grey track with a ring, never a
+        // near-black pill that reads as switched on in the dark.
+        val theme = com.gprayer.app.core.Palette.of(context)
+        onColor = theme.gold
+        offColor = theme.stroke
+        ringColor = theme.muted
+        thumbColor = if (theme.night) theme.text else theme.card
         isClickable = true
         isFocusable = true
         contentDescription = "off"
