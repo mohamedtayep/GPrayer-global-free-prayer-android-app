@@ -1119,4 +1119,16 @@
     <string name="tasbih_source_line">%1$s · تُقال %2$s مرة</string>
     <string name="tasbih_of">من %1$s</string>
     <string name="tasbih_wird_done">خلصت ورد النهارده ✓</string>
+    <string name="hub_prayer">الصلاة والأذان</string>
+    <string name="hub_prayer_sub">المواقيت · طريقة الحساب · الأذان · الإقامة</string>
+    <string name="hub_notif">الإشعارات</string>
+    <string name="hub_notif_sub">الصلاة · التذكيرات اليومية · المناسبات · التنبيهات</string>
+    <string name="hub_look">المظهر والقراءة</string>
+    <string name="hub_look_sub">الثيم · نظام الوقت · اللغة</string>
+    <string name="hub_mushaf">المصحف</string>
+    <string name="hub_mushaf_sub">أكمل القراءة من</string>
+    <string name="hub_data">البيانات والنسخ الاحتياطي</string>
+    <string name="hub_data_sub">تصدير · استيراد · المساحة والتنزيلات</string>
+    <string name="hub_about">عن التطبيق</string>
+    <string name="hub_about_sub">التحديث · التقييم · التراخيص · الخصوصية</string>
 </resources>

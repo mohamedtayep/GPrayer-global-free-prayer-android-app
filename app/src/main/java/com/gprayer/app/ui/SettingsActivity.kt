@@ -53,6 +53,15 @@ import java.util.Locale
 class SettingsActivity : BaseActivity() {
 
     private companion object {
+        /** Which part of the settings to open: 0 is the list of six, 1..6 are the parts. */
+        const val EXTRA_SECTION = "settings_section"
+        const val SECTION_PRAYER = 1
+        const val SECTION_NOTIF = 2
+        const val SECTION_LOOK = 3
+        const val SECTION_MUSHAF = 4
+        const val SECTION_DATA = 5
+        const val SECTION_ABOUT = 6
+
         /** How many sources the licences screen lists; the settings row shows this number. */
         const val REQ_LOCATION = 21
         const val REQ_PICK_AUDIO = 22
@@ -63,15 +72,27 @@ class SettingsActivity : BaseActivity() {
     private lateinit var palette: Palette
     private lateinit var container: LinearLayout
 
+    /** 0 is the list of six parts; anything else is one part on its own screen. */
+    private var section = 0
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_settings)
         palette = Palette.of(this)
         applyPaletteToStatusBar()
+        section = intent.getIntExtra(EXTRA_SECTION, 0)
         container = findViewById(R.id.settingsContainer)
 
         // SPEC: design v19 screen 06 — this is a tab destination, so it carries no back arrow.
         Fonts.headline(findViewById(R.id.screenTitle), this)
+        if (section != 0) {
+            findViewById<TextView>(R.id.screenTitle).text = partTitle(section)
+            findViewById<ImageButton?>(R.id.btnBack)?.apply {
+                visibility = View.VISIBLE
+                setColorFilter(palette.text)
+                setOnClickListener { finish() }
+            }
+        }
         findViewById<com.gprayer.app.ui.views.BottomTabsView>(R.id.bottomTabs)?.show(BottomNav.SETTINGS)
         build()
     }
@@ -83,9 +104,43 @@ class SettingsActivity : BaseActivity() {
     private var advancedOpen = false
     private var checkingUpdate = false
 
+    private fun want(part: Int): Boolean = section == part
+
+    private fun partTitle(part: Int): String = when (part) {
+        SECTION_PRAYER -> getString(R.string.sec_place_times)
+        SECTION_NOTIF -> getString(R.string.notif_section_title)
+        SECTION_LOOK -> getString(R.string.sec_theme)
+        SECTION_MUSHAF -> getString(R.string.sec_quran)
+        SECTION_DATA -> getString(R.string.sec_data)
+        else -> getString(R.string.sec_about)
+    }
+
+    /** The six doors, each one a short name and a line saying what is behind it. */
+    private fun buildHub() {
+        hubRow(getString(R.string.hub_prayer), getString(R.string.hub_prayer_sub), SECTION_PRAYER)
+        hubRow(getString(R.string.hub_notif), getString(R.string.hub_notif_sub), SECTION_NOTIF)
+        hubRow(getString(R.string.hub_look), getString(R.string.hub_look_sub), SECTION_LOOK)
+        hubRow(getString(R.string.hub_mushaf), getString(R.string.hub_mushaf_sub), SECTION_MUSHAF)
+        hubRow(getString(R.string.hub_data), getString(R.string.hub_data_sub), SECTION_DATA)
+        hubRow(getString(R.string.hub_about), getString(R.string.hub_about_sub), SECTION_ABOUT)
+    }
+
+    private fun hubRow(title: String, subtitle: String, part: Int) {
+        val row = baseRow()
+        rowTitle(row, title, subtitle = subtitle)
+        row.setOnClickListener {
+            startActivity(Intent(this, SettingsActivity::class.java).putExtra(EXTRA_SECTION, part))
+        }
+    }
+
     private fun build() {
         container.removeAllViews()
+        if (section == 0) {
+            buildHub()
+            return
+        }
 
+        if (want(SECTION_PRAYER)) run {
         // ---- 1) الموقع والمواقيت ----
         section(R.string.sec_place_times)
         valueRow(R.string.city_label, Prefs.city.ifBlank { getString(R.string.city_unknown) }) {
@@ -160,6 +215,8 @@ class SettingsActivity : BaseActivity() {
             row.addView(toggle)
             row.setOnClickListener { toggle.performClick() }
         }
+        }
+        if (want(SECTION_NOTIF)) run {
         // ---- 4) الإشعارات والمناسبات ----
         // SPEC: one section for everything that can speak to the reader, with four group
         // headings inside it - prayer, daily reminders, occasions, general.
@@ -284,24 +341,27 @@ class SettingsActivity : BaseActivity() {
         }
 
         }
+        valueRow(R.string.alarms_title, getString(R.string.alarms_row_sub)) {
+            startActivity(Intent(this, AlarmsActivity::class.java))
+        }
         groupLabel(R.string.notif_group_general)
         switchRow(R.string.notif_general_download, Prefs.notifyDownload) { Prefs.notifyDownload = it }
         switchRow(R.string.notif_general_update, Prefs.notifyUpdate) { Prefs.notifyUpdate = it }
         switchRow(R.string.notif_general_backup, Prefs.notifyBackup) { Prefs.notifyBackup = it }
 
+        }
+        if (want(SECTION_MUSHAF)) run {
         // ---- 5) القرآن والقراءة ----
         section(R.string.sec_quran)
         // SPEC: tajweed colouring is a reading setting, so it also lives here and not only in
         // the reader's own sheet — that is where people look for it.
-        switchRow(R.string.sheet_tajweed_switch, Prefs.tajweed) {
-            Prefs.tajweed = it
-            build()
-        }
         valueRow(R.string.continue_reading_title, continueLabel()) {
             Prefs.continuePage = 0
             build()
         }
 
+        }
+        if (want(SECTION_LOOK)) run {
         // ---- 4) المظهر واللغة ----
         section(R.string.sec_theme)
         valueRow(R.string.theme_title, themeLabel()) { chooseTheme() }
@@ -326,6 +386,8 @@ class SettingsActivity : BaseActivity() {
             }
         }
 
+        }
+        if (want(SECTION_DATA)) run {
         // ---- 5) البيانات والمساحة ----
         section(R.string.sec_data)
         actionRow(R.string.backup_export) { createBackup() }
@@ -334,6 +396,8 @@ class SettingsActivity : BaseActivity() {
         actionRow(R.string.space_title) { startActivity(Intent(this, SpaceActivity::class.java)) }
         actionRow(R.string.downloads_title) { startActivity(Intent(this, DownloadsActivity::class.java)) }
 
+        }
+        if (want(SECTION_ABOUT)) run {
         // ---- 6) عن التطبيق ----
         section(R.string.sec_about)
         infoRow(getString(R.string.about_app_name) + " · " + getString(R.string.about_version, versionName()))
@@ -352,11 +416,9 @@ class SettingsActivity : BaseActivity() {
             // SPEC: no in-app rating form — the button opens the store page.
             startActivity(Intent(Intent.ACTION_VIEW, android.net.Uri.parse(com.gprayer.app.core.UpdateLinks.ratingTarget())))
         }
-        valueRow(R.string.alarms_title, getString(R.string.alarms_row_sub)) {
-            startActivity(Intent(this, AlarmsActivity::class.java))
-        }
         valueRow(R.string.about_licenses, getString(R.string.licences_count, licenseCount())) { showLicenses() }
         infoRow(getString(R.string.about_privacy_net))
+        }
     }
 
     /** Manual city search over the bundled GeoNames list - Arabic or English, offline. */
