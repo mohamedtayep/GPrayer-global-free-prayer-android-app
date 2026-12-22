@@ -3,48 +3,55 @@ package com.gprayer.app.ui
 import android.graphics.drawable.GradientDrawable
 import android.os.Bundle
 import android.view.Gravity
+import android.view.MotionEvent
+import android.view.View
 import android.view.WindowManager
 import android.widget.ImageButton
 import android.widget.LinearLayout
+import android.widget.ScrollView
 import android.widget.TextView
 import com.gprayer.app.R
+import com.gprayer.app.core.AdhkarSets
 import com.gprayer.app.core.Digits
 import com.gprayer.app.core.Fonts
 import com.gprayer.app.core.Palette
 import com.gprayer.app.core.Prefs
+import com.gprayer.app.core.TasbihDhikr
 import com.gprayer.app.ui.views.TasbihBeadsView
 
 /**
- * The tasbih: a chain of 33 beads drawn in code, turning under a tassel that stays put.
+ * The tasbih: the remembrance written in full, the counter under it, and three sets to walk.
  *
- * The screen is the tasbih and nothing else - the dhikr and the round inside the circle, the
- * target under it, and the tassel, which is held for a second to clear the count. Everything
- * the reader set last time (bead, round, dhikr, target) comes back as it was.
+ * The screen counts, not the bead: the whole page is the target. Swiping sideways moves to the
+ * next remembrance, and the set itself is chosen on the line above the words.
  */
 class TasbihActivity : BaseActivity() {
 
     private companion object {
-        val DHIKR = intArrayOf(
-            R.string.tasbih_dhikr_1,
-            R.string.tasbih_dhikr_2,
-            R.string.tasbih_dhikr_3,
-            R.string.tasbih_dhikr_4,
-            R.string.tasbih_dhikr_5
-        )
-
-        /** The targets offered under the circle; 0 is the free count, which never ends. */
-        val TARGETS = intArrayOf(33, 99, 100, 0)
+        const val GROUP_RANDOM = 0
+        const val GROUP_MORNING = 1
+        const val GROUP_EVENING = 2
     }
 
     private lateinit var palette: Palette
     private lateinit var beads: TasbihBeadsView
-    private lateinit var targetRow: LinearLayout
-    private lateinit var hint: TextView
+    private lateinit var groupRow: LinearLayout
+    private lateinit var dhikrText: TextView
+    private lateinit var dhikrSource: TextView
+    private lateinit var doneMark: TextView
+    private lateinit var scroll: ScrollView
+    private lateinit var root: View
+
+    private var items: List<TasbihDhikr> = emptyList()
+    private var index = 0
+
+    private var downX = 0f
+    private var downY = 0f
+    private var swiped = false
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_tasbih)
-        // SPEC: the tasbih is used with the hand busy, so the screen stays awake while it is open.
         window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
         palette = Palette.of(this)
         applyPaletteToStatusBar()
@@ -55,132 +62,176 @@ class TasbihActivity : BaseActivity() {
         }
         Fonts.headline(findViewById(R.id.screenTitle), this)
 
+        root = findViewById(R.id.tasbihRoot)
+        groupRow = findViewById(R.id.groupRow)
+        dhikrText = findViewById(R.id.dhikrText)
+        dhikrSource = findViewById(R.id.dhikrSource)
+        doneMark = findViewById(R.id.doneMark)
+        scroll = findViewById(R.id.dhikrScroll)
         beads = findViewById(R.id.beads)
-        targetRow = findViewById(R.id.targetRow)
-        hint = findViewById(R.id.hintText)
-        Fonts.body(hint, this)
-        hint.setTextColor(palette.muted)
 
+        Fonts.body(dhikrText, this)
+        Fonts.body(dhikrSource, this)
+        Fonts.body(doneMark, this)
+        dhikrText.setTextColor(palette.text)
+        dhikrSource.setTextColor(palette.muted)
+        doneMark.setTextColor(palette.accent)
         beads.palette = palette
-        beads.count = Prefs.tasbihBead
-        beads.locked = reachedTarget(Prefs.tasbihBead)
-        beads.onBead = { counted -> onCounted(counted) }
-        beads.onRoundComplete = { completeRound() }
-        beads.onReset = { clearAll() }
-        beads.onSwipe = { step -> moveDhikr(step) }
+        beads.interactive = false
+        beads.centreScale = 1.9f
 
-        buildTargets()
-        render()
+        root.setOnClickListener { count() }
+        scroll.setOnTouchListener { _, event -> onSwipe(event) }
+
+        buildGroups()
+        loadSet(Prefs.tasbihGroup)
     }
 
-    // ------------------------------------------------------------------ state
+    // ------------------------------------------------------------------ sets
 
-    private fun totalAt(count: Int): Int = (Prefs.tasbihRound - 1) * TasbihBeadsView.BEADS + count
-
-    private fun reachedTarget(count: Int): Boolean {
-        val target = Prefs.tasbihTarget
-        return target > 0 && totalAt(count) >= target
-    }
-
-    private fun onCounted(count: Int) {
-        Prefs.tasbihBead = count
-        if (reachedTarget(count)) beads.locked = true
-        render()
-    }
-
-    private fun completeRound() {
-        val round = Prefs.tasbihRound
-        val target = Prefs.tasbihTarget
-        if (target > 0 && round * TasbihBeadsView.BEADS >= target) {
-            // The target ends here: the chain stays full and stops counting until it is cleared.
-            beads.locked = true
-            Prefs.tasbihBead = TasbihBeadsView.BEADS
-            render()
-            return
-        }
-        Prefs.tasbihRound = round + 1
-        Prefs.tasbihBead = 0
-        render()
-        // The gold pulse runs around the thread first, then the chain comes back to its start.
-        beads.postDelayed({
-            beads.count = 0
-            beads.locked = false
-        }, 640L)
-    }
-
-    private fun clearAll() {
-        Prefs.tasbihRound = 1
-        Prefs.tasbihBead = 0
-        beads.locked = false
-        beads.count = 0
-        render()
-    }
-
-    private fun moveDhikr(step: Int) {
-        val next = (Prefs.tasbihDhikr + step).mod(DHIKR.size)
-        Prefs.tasbihDhikr = next
-        render()
-    }
-
-    // ------------------------------------------------------------------ view
-
-    private fun render() {
-        val count = Prefs.tasbihBead
-        val round = Prefs.tasbihRound
-        val target = Prefs.tasbihTarget
-        beads.dhikrText = getString(DHIKR[Prefs.tasbihDhikr.mod(DHIKR.size)])
-        beads.subText = when {
-            target > 0 && totalAt(count) >= target -> getString(R.string.tasbih_reached)
-            target > 0 -> getString(
-                R.string.tasbih_round_of,
-                Digits.of(round),
-                Digits.of(count),
-                Digits.of(target)
-            )
-            else -> getString(R.string.tasbih_round_free, Digits.of(round), Digits.of(count))
-        }
-        for (i in 0 until targetRow.childCount) {
-            val chip = targetRow.getChildAt(i) as TextView
-            paintChip(chip, TARGETS[i] == target)
-        }
-    }
-
-    private fun buildTargets() {
-        targetRow.removeAllViews()
-        for (target in TARGETS) {
+    private fun buildGroups() {
+        groupRow.removeAllViews()
+        for ((group, label) in listOf(
+            GROUP_RANDOM to getString(R.string.tasbih_group_random),
+            GROUP_MORNING to getString(R.string.tasbih_group_morning),
+            GROUP_EVENING to getString(R.string.tasbih_group_evening)
+        )) {
             val chip = TextView(this)
-            chip.text = if (target == 0) getString(R.string.tasbih_free) else Digits.of(target)
+            chip.text = label
+            chip.textSize = 13f
             chip.gravity = Gravity.CENTER
-            chip.setTextSize(android.util.TypedValue.COMPLEX_UNIT_SP, 15f)
-            chip.setPadding(dp(16f), dp(7f), dp(16f), dp(7f))
+            chip.setPadding(dp(12f), dp(7f), dp(12f), dp(7f))
             chip.maxLines = 1
             Fonts.body(chip, this, isBold = true)
             val params = LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.WRAP_CONTENT,
                 LinearLayout.LayoutParams.WRAP_CONTENT
             )
-            params.marginStart = dp(5f)
-            params.marginEnd = dp(5f)
+            params.marginStart = dp(4f)
+            params.marginEnd = dp(4f)
             chip.layoutParams = params
-            chip.setOnClickListener {
-                Prefs.tasbihTarget = target
-                Prefs.tasbihRound = 1
-                Prefs.tasbihBead = 0
-                beads.locked = false
-                beads.count = 0
-                render()
+            chip.setOnClickListener { loadSet(group) }
+            groupRow.addView(chip)
+        }
+        paintGroups()
+    }
+
+    private fun paintGroups() {
+        val current = Prefs.tasbihGroup
+        for (i in 0 until groupRow.childCount) {
+            val chip = groupRow.getChildAt(i) as TextView
+            val selected = i == current
+            chip.setTextColor(if (selected) palette.gold else palette.muted)
+            chip.background = GradientDrawable().apply {
+                cornerRadius = dp(14f).toFloat()
+                setColor(if (selected) (palette.gold and 0x00FFFFFF) or (0x1F shl 24) else 0x00000000)
+                setStroke(dp(1f), if (selected) palette.gold else palette.stroke)
             }
-            targetRow.addView(chip)
         }
     }
 
-    private fun paintChip(chip: TextView, selected: Boolean) {
-        chip.setTextColor(if (selected) palette.gold else palette.muted)
-        chip.background = GradientDrawable().apply {
-            cornerRadius = dp(16f).toFloat()
-            setColor(if (selected) (palette.gold and 0x00FFFFFF) or (0x22 shl 24) else 0x00000000)
-            setStroke(dp(1f), if (selected) palette.gold else palette.stroke)
+    private fun loadSet(group: Int) {
+        Prefs.tasbihGroup = group
+        items = when (group) {
+            GROUP_MORNING -> AdhkarSets.morning(this)
+            GROUP_EVENING -> AdhkarSets.evening(this)
+            else -> AdhkarSets.morning(this) + AdhkarSets.evening(this)
         }
+        if (items.isEmpty()) return
+        index = if (group == GROUP_RANDOM) pickRandom() else Prefs.tasbihIndex % items.size
+        paintGroups()
+        show()
+    }
+
+    /** A random remembrance that is never the one already on screen. */
+    private fun pickRandom(): Int {
+        if (items.size <= 1) return 0
+        var next = index
+        var guard = 0
+        while (next == index && guard < 24) {
+            next = (Math.random() * items.size).toInt().coerceIn(0, items.size - 1)
+            guard++
+        }
+        Prefs.tasbihRandomIndex = next
+        return next
+    }
+
+    // ------------------------------------------------------------------ screen
+
+    private fun show() {
+        val item = items.getOrNull(index) ?: return
+        dhikrText.text = item.text
+        dhikrSource.text = getString(R.string.tasbih_source_line, item.source, Digits.of(item.count))
+        beads.count = 0
+        beads.locked = false
+        doneMark.visibility = if (doneToday()) View.VISIBLE else View.GONE
+        scroll.post { scroll.scrollTo(0, 0) }
+        paintCount()
+    }
+
+    private fun paintCount() {
+        val item = items.getOrNull(index) ?: return
+        beads.dhikrText = Digits.of(Prefs.tasbihBead)
+        beads.subText = getString(R.string.tasbih_of, Digits.of(item.count))
+    }
+
+    private fun doneToday(): Boolean = Prefs.tasbihDoneDate == today()
+
+    private fun today(): String {
+        val c = java.util.Calendar.getInstance()
+        return "${c.get(java.util.Calendar.YEAR)}-${c.get(java.util.Calendar.MONTH) + 1}-${c.get(java.util.Calendar.DAY_OF_MONTH)}"
+    }
+
+    // ------------------------------------------------------------------ counting
+
+    private fun count() {
+        val item = items.getOrNull(index) ?: return
+        if (Prefs.tasbihBead >= item.count) return
+        Prefs.tasbihBead = Prefs.tasbihBead + 1
+        beads.count = Prefs.tasbihBead
+        root.performHapticFeedback(android.view.HapticFeedbackConstants.VIRTUAL_KEY)
+        paintCount()
+        if (Prefs.tasbihBead >= item.count) finished()
+    }
+
+    private fun finished() {
+        Prefs.tasbihDoneDate = today()
+        doneMark.visibility = View.VISIBLE
+        root.performHapticFeedback(android.view.HapticFeedbackConstants.LONG_PRESS)
+        if (Prefs.tasbihGroup == GROUP_RANDOM) {
+            root.postDelayed({
+                index = pickRandom()
+                Prefs.tasbihBead = 0
+                show()
+            }, 900L)
+        }
+    }
+
+    private fun next(step: Int) {
+        if (items.isEmpty()) return
+        index = ((index + step) % items.size + items.size) % items.size
+        if (Prefs.tasbihGroup == GROUP_RANDOM) Prefs.tasbihRandomIndex = index else Prefs.tasbihIndex = index
+        Prefs.tasbihBead = 0
+        show()
+    }
+
+    private fun onSwipe(event: MotionEvent): Boolean {
+        when (event.actionMasked) {
+            MotionEvent.ACTION_DOWN -> {
+                downX = event.x
+                downY = event.y
+                swiped = false
+            }
+            MotionEvent.ACTION_UP -> {
+                val dx = event.x - downX
+                val dy = event.y - downY
+                if (!swiped && kotlin.math.abs(dx) > dp(46f) && kotlin.math.abs(dx) > kotlin.math.abs(dy)) {
+                    swiped = true
+                    next(if (dx < 0f) 1 else -1)
+                }
+            }
+        }
+        return false
     }
 
     private fun dp(value: Float): Int = (value * resources.displayMetrics.density).toInt()

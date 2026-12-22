@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/tasbihRoot"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:orientation="vertical"
@@ -34,29 +35,65 @@
             android:text="@string/tasbih_title" />
     </LinearLayout>
 
-    <com.gprayer.app.ui.views.TasbihBeadsView
-        android:id="@+id/beads"
-        android:layout_width="match_parent"
-        android:layout_height="0dp"
-        android:layout_weight="1" />
-
     <LinearLayout
-        android:id="@+id/targetRow"
+        android:id="@+id/groupRow"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="horizontal"
         android:gravity="center"
-        android:paddingTop="4dp"
-        android:paddingBottom="4dp" />
+        android:paddingTop="6dp"
+        android:paddingBottom="6dp" />
 
-    <TextView
-        android:id="@+id/hintText"
+    <ScrollView
+        android:id="@+id/dhikrScroll"
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:gravity="center"
-        android:paddingStart="24dp"
-        android:paddingEnd="24dp"
-        android:paddingBottom="18dp"
-        android:textSize="12sp"
-        android:text="@string/tasbih_hold_hint" />
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:fillViewport="true">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:gravity="center_horizontal"
+            android:paddingStart="22dp"
+            android:paddingEnd="22dp"
+            android:paddingTop="10dp"
+            android:paddingBottom="10dp">
+
+            <TextView
+                android:id="@+id/dhikrText"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center"
+                android:lineSpacingMultiplier="1.6"
+                android:textSize="19sp"
+                android:textColor="?attr/mwText" />
+
+            <TextView
+                android:id="@+id/dhikrSource"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="10dp"
+                android:gravity="center"
+                android:textSize="12sp"
+                android:textColor="?attr/mwTextMuted" />
+
+            <TextView
+                android:id="@+id/doneMark"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:textSize="13sp"
+                android:visibility="gone"
+                android:text="@string/tasbih_wird_done" />
+        </LinearLayout>
+    </ScrollView>
+
+    <com.gprayer.app.ui.views.TasbihBeadsView
+        android:id="@+id/beads"
+        android:layout_width="170dp"
+        android:layout_height="170dp"
+        android:layout_gravity="center_horizontal"
+        android:layout_marginBottom="10dp" />
 </LinearLayout>

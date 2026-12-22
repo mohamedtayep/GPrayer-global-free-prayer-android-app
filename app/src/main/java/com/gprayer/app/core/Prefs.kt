@@ -448,6 +448,21 @@ object Prefs {
         set(value) = p().edit().putInt("tasbih_round", value).apply()
 
     /** Which dhikr is written inside the circle, an index into the five. */
+    /** Which set the tasbih is walking: 0 random, 1 morning, 2 evening. */
+    var tasbihGroup: Int
+        get() = p().getInt("tasbih_group", 0)
+        set(value) = p().edit().putInt("tasbih_group", value).apply()
+
+    /** Where in the random set the reader stands, so the same one does not come back first. */
+    var tasbihRandomIndex: Int
+        get() = p().getInt("tasbih_random_index", 0)
+        set(value) = p().edit().putInt("tasbih_random_index", value).apply()
+
+    /** The day the set was finished, so «خلصت ورد النهارده» comes back tomorrow, not today. */
+    var tasbihDoneDate: String
+        get() = p().getString("tasbih_done_date", "").orEmpty()
+        set(value) = p().edit().putString("tasbih_done_date", value).apply()
+
     var tasbihDhikr: Int
         get() = p().getInt("tasbih_dhikr", 0)
         set(value) = p().edit().putInt("tasbih_dhikr", value).apply()

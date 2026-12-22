@@ -77,6 +77,16 @@ class TasbihBeadsView @JvmOverloads constructor(
     /** Set when the target is reached: taps stop counting until the tassel is held. */
     var locked: Boolean = false
 
+    /** False when the screen itself takes the taps (the long-text layout counts anywhere). */
+    var interactive: Boolean = true
+
+    /** How large the middle line is drawn: the small counter shows a number, not a sentence. */
+    var centreScale: Float = 1f
+        set(value) {
+            field = value
+            invalidate()
+        }
+
     var onBead: ((Int) -> Unit)? = null
     var onRoundComplete: (() -> Unit)? = null
     var onReset: (() -> Unit)? = null
@@ -272,7 +282,7 @@ class TasbihBeadsView @JvmOverloads constructor(
     }
 
     private fun drawText(canvas: Canvas) {
-        val base = radius * 0.30f
+        val base = radius * 0.30f * centreScale
         textPaint.textSize = base
         val maxWidth = radius * 1.34f
         var size = base
@@ -326,6 +336,7 @@ class TasbihBeadsView @JvmOverloads constructor(
     // ------------------------------------------------------------------ touch
 
     override fun onTouchEvent(event: MotionEvent): Boolean {
+        if (!interactive) return false
         when (event.actionMasked) {
             MotionEvent.ACTION_DOWN -> {
                 downX = event.x
