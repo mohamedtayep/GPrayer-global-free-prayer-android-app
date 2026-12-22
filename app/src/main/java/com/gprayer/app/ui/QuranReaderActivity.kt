@@ -1564,10 +1564,15 @@ class QuranReaderActivity : BaseActivity() {
         scroll.setTag(R.id.readerRoot, Prefs.quranLargeSize)
         scroll.removeAllViews()
         largeReadingSurah = surahNumber
+        // SPEC: the text fills the sheet - a small calculated margin, not a block in the middle
         val column = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
-            setPadding(dp(18f), dp(10f), dp(18f), dp(96f))
+            setPadding(dp(14f), dp(6f), dp(14f), dp(88f))
         }
+        // SPEC: the type size comes from the screen's own width until the reader chooses one
+        val widthDp = resources.displayMetrics.widthPixels / resources.displayMetrics.density
+        val autoSize = (widthDp * 0.062f).coerceIn(20f, 34f).toInt()
+        val typeSize = if (Prefs.quranLargeSizeSet) Prefs.quranLargeSize else autoSize
         val verses = try {
             QuranDisplay.surah(this, surahNumber)
         } catch (e: Exception) {
@@ -1592,12 +1597,21 @@ class QuranReaderActivity : BaseActivity() {
                 // SPEC: the large mode is for a reader with weak eyesight. The size is the
                 // reader's to set, in sp, so the system's own font size scales it too, and the
                 // verses are spaced so the eye can find where one ends and the next begins.
-                setTextSize(android.util.TypedValue.COMPLEX_UNIT_SP, Prefs.quranLargeSize.toFloat())
+                setTextSize(android.util.TypedValue.COMPLEX_UNIT_SP, typeSize.toFloat())
                 setTextColor(palette.text)
                 typeface = Fonts.mushaf(this@QuranReaderActivity)
-                setLineSpacing(dp(12f).toFloat(), 1.6f)
-                setPadding(0, dp(16f), 0, dp(16f))
+                setLineSpacing(dp(6f).toFloat(), 1.45f)
+                setPadding(0, dp(20f), 0, dp(20f))
                 textDirection = View.TEXT_DIRECTION_RTL
+                // SPEC: the lines are justified to both edges, the way the printed page sets them
+                if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.O) {
+                    justificationMode = android.text.Layout.JUSTIFICATION_MODE_INTER_WORD
+                }
+                gravity = android.view.Gravity.START or android.view.Gravity.CENTER_VERTICAL
+                layoutParams = LinearLayout.LayoutParams(
+                    ViewGroup.LayoutParams.MATCH_PARENT,
+                    ViewGroup.LayoutParams.WRAP_CONTENT
+                )
                 setOnClickListener { openVerse(surahNumber, ayahNumber) }
             })
         }
@@ -1622,7 +1636,8 @@ class QuranReaderActivity : BaseActivity() {
             setPadding(dp(24f), dp(10f), dp(24f), dp(10f))
             isClickable = true
             setOnClickListener {
-                Prefs.quranLargeSize = Prefs.quranLargeSize + delta
+                Prefs.quranLargeSize = typeSize + delta
+                Prefs.quranLargeSizeSet = true
                 applyReadingMode()
             }
         }

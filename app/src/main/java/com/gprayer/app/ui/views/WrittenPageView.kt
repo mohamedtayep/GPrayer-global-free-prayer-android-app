@@ -227,7 +227,7 @@ class WrittenPageView @JvmOverloads constructor(
         textDirection = View.TEXT_DIRECTION_RTL
         // SPEC: the printed sheet's own margins, and no room kept for a bar that is not there
         // SPEC: the words sit inside the printed frame: below its top band, above its foot band
-        setPadding(dp(22f), dp(30f), dp(22f), dp(26f))
+        setPadding(dp(30f), dp(30f), dp(30f), dp(26f))
         breakStrategy = Layout.BREAK_STRATEGY_SIMPLE
         hyphenationFrequency = Layout.HYPHENATION_FREQUENCY_NONE
         letterSpacing = 0f
@@ -1080,39 +1080,95 @@ class WrittenPageView @JvmOverloads constructor(
         body.setLineSpacing(extra.toFloat(), 1f)
         // SPEC: the print's lines are all one width. Each printed line is stretched to the sheet's
         // own width, so no line is shorter than its neighbour - the last line of the page aside.
-        stretchLinesToWidth(chosen, width)
+        justifyWithKashida(chosen, width)
     }
 
     /**
-     * SPEC (محمد): every line of the printed page is the same length. Each hard-broken line is
-     * measured on its own and stretched horizontally to fill the sheet, so no line is shorter
-     * than its neighbour. The page's own last line keeps the print's natural width.
+     * SPEC (محمد): the printed page is justified with kashida - the letters themselves are
+     * stretched, not the spaces between the words. Each printed line is filled to the sheet's
+     * own width by inserting the kashida character at the places Arabic allows it: between two
+     * letters that join, never after a letter that does not join forward (ا د ذ ر ز و ء ة ى),
+     * never before a letter carrying a shadda, and never inside a mark.
      */
-    private fun stretchLinesToWidth(size: Float, width: Int) {
-        val text = content ?: return
+    private fun justifyWithKashida(size: Float, width: Int) {
+        val text = content as? android.text.SpannableStringBuilder ?: return
         val paint = TextPaint(body.paint)
         paint.textSize = size * resources.displayMetrics.scaledDensity
-        for (span in text.getSpans(0, text.length, ScaleXSpan::class.java)) text.removeSpan(span)
-        val room = width.toFloat()
+        val kashida = "\u0640"
+        val kashidaWidth = paint.measureText(kashida)
+        if (kashidaWidth <= 0f) return
+        val target = (width - dp(2f)).toFloat()
         // the line ranges, split on the print's own hard breaks
-        val ranges = ArrayList<IntArray>()
+        val lines = ArrayList<IntArray>()
         var lineStart = 0
         for (i in 0 until text.length) {
             if (text[i] == '\n') {
-                if (i > lineStart) ranges.add(intArrayOf(lineStart, i))
+                if (i > lineStart) lines.add(intArrayOf(lineStart, i))
                 lineStart = i + 1
             }
         }
-        if (lineStart < text.length) ranges.add(intArrayOf(lineStart, text.length))
-        for ((position, range) in ranges.withIndex()) {
-            if (position == ranges.lastIndex) continue // the page's last line stays as printed
-            val natural = paint.measureText(text, range[0], range[1])
-            if (natural <= 0f || natural >= room) continue
-            val scale = (room / natural).coerceIn(1f, 1.6f)
-            text.setSpan(ScaleXSpan(scale), range[0], range[1], Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+        if (lineStart < text.length) lines.add(intArrayOf(lineStart, text.length))
+        // from the last line backwards, so an insertion never moves a line still to be measured
+        for (index in lines.indices.reversed()) {
+            if (index == lines.lastIndex) continue // the page's own last line stays as printed
+            var lineEnd = lines[index][1]
+            val lineFrom = lines[index][0]
+            var guard = 0
+            while (guard++ < 10) {
+                val natural = paint.measureText(text, lineFrom, lineEnd)
+                if (natural >= target - kashidaWidth * 0.5f) break
+                val spots = kashidaSpots(text, lineFrom, lineEnd)
+                if (spots.isEmpty()) break
+                val needed = (((target - natural) / kashidaWidth).toInt()).coerceAtLeast(1)
+                if (needed > spots.size) {
+                    for (position in spots.sortedDescending()) {
+                        text.insert(position, kashida)
+                        lineEnd++
+                    }
+                    continue
+                }
+                // spread the needed kashidas evenly along the line
+                val step = spots.size.toFloat() / needed
+                val chosen = ArrayList<Int>()
+                var walk = 0f
+                while (walk < spots.size && chosen.size < needed) {
+                    chosen.add(spots[walk.toInt()])
+                    walk += step
+                }
+                for (position in chosen.sortedDescending()) {
+                    text.insert(position, kashida)
+                    lineEnd++
+                }
+            }
         }
         body.setText(text, TextView.BufferType.SPANNABLE)
     }
+
+    /** The positions inside one line where Arabic allows a kashida. */
+    private fun kashidaSpots(text: CharSequence, from: Int, to: Int): List<Int> {
+        val spots = ArrayList<Int>()
+        for (i in (from + 1) until to) {
+            val next = text[i]
+            if (!isArabicLetter(next) || next == '\u0621') continue // ء joins nothing
+            // the letter before, looking back over any marks
+            var back = i - 1
+            while (back >= from && !isArabicLetter(text[back])) back--
+            if (back < from) continue
+            val prev = text[back]
+            if (!joinsForward(prev)) continue
+            // never before a letter carrying a shadda, and never right at a word's edge
+            if (i + 1 < to && text[i + 1] == '\u0651') continue
+            if (i - 1 >= from && text[i - 1] == ' ') continue
+            spots.add(i)
+        }
+        return spots
+    }
+
+    private fun isArabicLetter(c: Char): Boolean =
+        (c in '\u0621'..'\u064A') || c == '\u0671' || (c in '\u06A0'..'\u06FF')
+
+    /** The letters that never join the letter after them, so no kashida may follow them. */
+    private fun joinsForward(c: Char): Boolean = c !in "\u0627\u0623\u0625\u0622\u062F\u0630\u0631\u0632\u0648\u0624\u0621\u0629\u0649"
 
     /** Puts a known size on the page: the same steps the search ends with, without the search. */
     private fun applyFit(best: Float) {

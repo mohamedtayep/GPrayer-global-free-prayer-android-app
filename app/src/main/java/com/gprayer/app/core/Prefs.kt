@@ -504,6 +504,11 @@ object Prefs {
         get() = p().getInt("quran_large_size", 26).coerceIn(20, 44)
         set(value) = p().edit().putInt("quran_large_size", value.coerceIn(20, 44)).apply()
 
+    /** Whether the reader chose the large mode's size, or the screen still sets it. */
+    var quranLargeSizeSet: Boolean
+        get() = p().getBoolean("quran_large_size_set", false)
+        set(value) = p().edit().putBoolean("quran_large_size_set", value).apply()
+
     var quranTextScale: Float
         get() = p().getFloat("quran_text_scale", 1f).coerceIn(0.8f, 1.3f)
         set(value) = p().edit().putFloat("quran_text_scale", value.coerceIn(0.8f, 1.3f)).apply()
