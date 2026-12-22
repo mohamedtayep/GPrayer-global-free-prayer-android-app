@@ -60,7 +60,7 @@ internal class ReaderPanel(
             setPadding(dp(18f), dp(14f), dp(18f), dp(20f))
         }
         panel.addView(handle())
-        panel.addView(title())
+        panel.addView(header())
         panel.addView(row(cells(0)))
         panel.addView(row(cells(1)).apply {
             (layoutParams as? LinearLayout.LayoutParams)?.topMargin = dp(8f)
@@ -83,15 +83,34 @@ internal class ReaderPanel(
         setOnClickListener { onHandle() }
     }
 
-    private fun title(): TextView = TextView(context).apply {
-        text = context.getString(R.string.panel_title)
-        textSize = 18f
-        setTextColor(palette.text)
-        typeface = Fonts.bold(context)
-        setPadding(0, 0, 0, dp(10f))
+    /** The panel's name at the start of the row and the X that closes it at the end. */
+    private fun header(): View = LinearLayout(context).apply {
+        orientation = LinearLayout.HORIZONTAL
+        gravity = Gravity.CENTER_VERTICAL
+        setPadding(0, 0, 0, dp(12f))
+        addView(TextView(context).apply {
+            text = context.getString(R.string.panel_title)
+            textSize = 18f
+            setTextColor(palette.text)
+            typeface = Fonts.bold(context)
+        }, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
+        addView(close())
+    }
+
+    private fun close(): View = TextView(context).apply {
+        text = "\u2715"
+        textSize = 17f
+        setTextColor(palette.muted)
+        gravity = Gravity.CENTER
+        isClickable = true
+        isFocusable = true
+        contentDescription = context.getString(R.string.close)
+        setOnClickListener { onHandle() }
+        layoutParams = LinearLayout.LayoutParams(dp(40f), dp(40f))
     }
 
     private fun row(cells: List<View>): LinearLayout = LinearLayout(context).apply {
+        tag = "cells"
         orientation = LinearLayout.HORIZONTAL
         cells.forEachIndexed { index, cell ->
             addView(cell, LinearLayout.LayoutParams(0, dp(104f), 1f).apply {
@@ -114,20 +133,13 @@ internal class ReaderPanel(
             R.string.panel_marks, R.string.panel_settings,
             R.string.panel_hifz, R.string.panel_khatma
         )
-        val subs = intArrayOf(
-            R.string.panel_tafsir_sub, R.string.panel_translation_sub,
-            R.string.panel_words_sub, R.string.panel_asbab_sub,
-            R.string.panel_tajweed_sub, R.string.panel_listen_sub,
-            R.string.panel_marks_sub, R.string.panel_settings_sub,
-            R.string.panel_hifz_sub, R.string.panel_khatma_sub
-        )
         return (0 until 5).map { i ->
             val index = half * 5 + i
-            cell(icons[index], titles[index], subs[index]) { onCell(index) }
+            cell(icons[index], titles[index]) { onCell(index) }
         }
     }
 
-    private fun cell(icon: Int, title: Int, sub: Int, onClick: () -> Unit): View {
+    private fun cell(icon: Int, title: Int, onClick: () -> Unit): View {
         val cell = LinearLayout(context).apply {
             orientation = LinearLayout.VERTICAL
             gravity = Gravity.CENTER
@@ -144,30 +156,20 @@ internal class ReaderPanel(
         cell.addView(TextView(context).apply {
             text = String(Character.toChars(icon))
             typeface = Fonts.symbols(context)
-            textSize = 22f
+            textSize = 24f
             setTextColor(palette.gold)
             gravity = Gravity.CENTER
-        }, LinearLayout.LayoutParams(dp(24f), dp(24f)))
+        }, LinearLayout.LayoutParams(dp(28f), dp(28f)))
         cell.addView(TextView(context).apply {
             text = context.getString(title)
             textSize = 11.5f
             setTextColor(palette.text)
             gravity = Gravity.CENTER
-            maxLines = 1
-            setPadding(0, dp(6f), 0, 0)
+            maxLines = 2
+            setPadding(0, dp(8f), 0, 0)
             Fonts.body(this, context)
-            // the cell never grows a second line: the title shrinks to stay on one, as the
-            // approved design draws it
-            setAutoSizeTextTypeUniformWithConfiguration(8, 12, 1, android.util.TypedValue.COMPLEX_UNIT_SP)
-        })
-        cell.addView(TextView(context).apply {
-            text = context.getString(sub)
-            textSize = 9.5f
-            setTextColor(palette.muted)
-            gravity = Gravity.CENTER
-            maxLines = 1
-            Fonts.body(this, context)
-            setAutoSizeTextTypeUniformWithConfiguration(7, 10, 1, android.util.TypedValue.COMPLEX_UNIT_SP)
+            // no subtitle: the name gets the room, and shrinks only as far as it must to fit
+            setAutoSizeTextTypeUniformWithConfiguration(9, 13, 1, android.util.TypedValue.COMPLEX_UNIT_SP)
         })
         return cell
     }

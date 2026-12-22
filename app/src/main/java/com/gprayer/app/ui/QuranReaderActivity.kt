@@ -957,12 +957,23 @@ class QuranReaderActivity : BaseActivity() {
 
     internal fun sheetViewForTest(): View? = sheet
 
-    internal fun panelCellsForTest(): List<android.view.View> =
-        (0 until (panelView()?.let { (it as android.view.ViewGroup).childCount } ?: 0)).mapNotNull { i ->
-            val row = (panelView() as? android.view.ViewGroup)?.getChildAt(i) as? android.view.ViewGroup
-                ?: return@mapNotNull null
+    internal fun panelCellsForTest(): List<android.view.View> {
+        val root = panelView() as? android.view.ViewGroup ?: return emptyList()
+        // only the two rows of doors: the panel's header and handle are not cells
+        return (0 until root.childCount).mapNotNull { i ->
+            val row = root.getChildAt(i) as? android.view.ViewGroup ?: return@mapNotNull null
+            if (row.tag != "cells") return@mapNotNull null
             (0 until row.childCount).map { row.getChildAt(it) }
         }.flatten()
+    }
+
+    /** The X in the panel's header, for the test that closes the panel with it. */
+    internal fun panelCloseForTest(): android.view.View? {
+        val root = panelView() as? android.view.ViewGroup ?: return null
+        val header = (0 until root.childCount).mapNotNull { root.getChildAt(it) as? android.view.ViewGroup }
+            .firstOrNull { it.tag != "cells" && it.childCount == 2 }
+        return header?.getChildAt(1)
+    }
 
     /** The recitation's state and the player's position, for the listen tab's diagnostic line. */
     internal fun recitationSnapshot(): Pair<com.gprayer.app.core.RecitationState, Long> =
