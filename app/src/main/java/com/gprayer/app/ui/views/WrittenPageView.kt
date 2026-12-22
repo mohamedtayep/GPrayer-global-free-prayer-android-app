@@ -1164,6 +1164,8 @@ class WrittenPageView @JvmOverloads constructor(
             if (ahead >= to) continue
             val next = text[ahead]
             if (next == '\u0621') continue // ء joins nothing
+            // never up against the end-of-ayah rosette or its digits
+            if (next == '\u06DD' || next in '\u0660'..'\u0669') continue
             // no stretch inside a doubled letter: a shadda anywhere between the spot and the
             // letter it carries belongs to that letter
             var doubled = false
@@ -1360,7 +1362,10 @@ class WrittenPageView @JvmOverloads constructor(
                             // SPEC: the printed end-of-ayah ornament, drawn by Amiri Quran from
                             // U+06DD and the Arabic-Indic number after it - nothing is drawn by
                             // hand, so the page matches the printed mushaf.
-                            out.append("\u2060")
+                            // SPEC: a fixed gap on both sides of the rosette. The number used
+                            // to sit on the last letter of the word before it; the gap is a
+                            // non-breaking space, so the rosette stays with its word.
+                            out.append("\u00A0\u2060")
                             val markStart = out.length
                             out.append("\u06DD")
                             out.append(endText)
@@ -1370,6 +1375,7 @@ class WrittenPageView @JvmOverloads constructor(
                                 PrintMark(endText, Fonts.ayahMark(context), gold, ink),
                                 markStart, out.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE
                             )
+                            out.append("\u00A0")
                         }
                         if (noted.contains(s to n)) {
                             val markStart = out.length
