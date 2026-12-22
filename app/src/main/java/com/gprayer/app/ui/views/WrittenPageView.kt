@@ -1101,6 +1101,7 @@ class WrittenPageView @JvmOverloads constructor(
      */
     private fun justifyWithKashida(size: Float, width: Int) {
         val text = content as? android.text.SpannableStringBuilder ?: return
+        injected.clear()
         val paint = TextPaint(body.paint)
         paint.textSize = size * resources.displayMetrics.scaledDensity
         val kashida = "\u0640"
@@ -1136,6 +1137,7 @@ class WrittenPageView @JvmOverloads constructor(
                 if (needed > spots.size) {
                     for (position in spots.sortedDescending()) {
                         text.insert(position, kashida)
+                        injected.add(position)
                         lineEnd++
                     }
                     continue
@@ -1150,6 +1152,7 @@ class WrittenPageView @JvmOverloads constructor(
                 }
                 for (position in chosen.sortedDescending()) {
                     text.insert(position, kashida)
+                    injected.add(position)
                     lineEnd++
                 }
             }
@@ -1229,6 +1232,11 @@ class WrittenPageView @JvmOverloads constructor(
             .setJustificationMode(Layout.JUSTIFICATION_MODE_NONE)
             .setIncludePad(true)
             .build()
+
+    /** Where a stretch was put in by the fit, so a test can tell it from the text's own tatweel. */
+    private val injected = ArrayList<Int>()
+
+    internal fun injectedStretchIndices(): List<Int> = injected.toList()
 
     /** The page as text: bands, basmalas and verses, exactly the verses the page holds. */
     private fun build(context: Context, page: Int): SpannableStringBuilder {

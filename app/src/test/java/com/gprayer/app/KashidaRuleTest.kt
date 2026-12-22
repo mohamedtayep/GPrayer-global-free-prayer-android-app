@@ -27,7 +27,7 @@ class KashidaRuleTest {
     private val kashida = '\u0640'
     private val noJoin = "ادذرزوؤءةىٱأإآ"
 
-    private fun pageText(page: Int): String {
+    private fun pageView(page: Int): WrittenPageView {
         val context = ApplicationProvider.getApplicationContext<Context>()
         Prefs.init(context)
         Prefs.language = "ar"
@@ -38,7 +38,14 @@ class KashidaRuleTest {
             android.view.View.MeasureSpec.makeMeasureSpec(1700, android.view.View.MeasureSpec.EXACTLY)
         )
         view.layout(0, 0, 1080, 1700)
-        return view.pageText()?.toString().orEmpty()
+        return view
+    }
+
+    private fun pageText(page: Int): String {
+        val context = ApplicationProvider.getApplicationContext<Context>()
+        Prefs.init(context)
+        Prefs.language = "ar"
+        return pageView(page).pageText()?.toString().orEmpty()
     }
 
     @Test
@@ -62,14 +69,24 @@ class KashidaRuleTest {
 
     @Test
     fun theSurahBandAndTheBasmalaCarryNoStretchAtAll() {
+        // the basmala's own text carries a tatweel (in «الرحمن»), so the test looks at the
+        // stretches the fit put in, never at the letters the print itself carries
         for (page in listOf(1, 50, 100)) {
-            val text = pageText(page)
-            for (line in text.split("\n")) {
-                val trimmed = line.trim()
-                if (!trimmed.contains("سُورَةُ") && !trimmed.startsWith("بِسْمِ")) continue
+            val view = pageView(page)
+            val text = view.pageText()?.toString().orEmpty()
+            val lines = text.split("\n")
+            val starts = ArrayList<Int>()
+            var at = 0
+            for (line in lines) {
+                starts.add(at)
+                at += line.length + 1
+            }
+            for (index in view.injectedStretchIndices()) {
+                val lineNo = starts.indexOfLast { it <= index }.coerceAtLeast(0)
+                val line = lines.getOrNull(lineNo).orEmpty().trim()
                 assertTrue(
-                    "page $page: the centred line carries a stretch: " + trimmed.take(40),
-                    !line.contains(kashida)
+                    "page $page: a stretch was put into the centred line «" + line.take(30) + "»",
+                    !line.contains("سُورَةُ") && !line.startsWith("بِسْمِ")
                 )
             }
         }
