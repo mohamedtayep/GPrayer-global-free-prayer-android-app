@@ -1089,7 +1089,7 @@ class WrittenPageView @JvmOverloads constructor(
         body.setLineSpacing(extra.toFloat(), 1f)
         // SPEC: the print's lines are all one width. Each printed line is stretched to the sheet's
         // own width, so no line is shorter than its neighbour - the last line of the page aside.
-        justifyWithKashida(chosen, width)
+        justifyWithScale(chosen, width)
     }
 
     /**
@@ -1099,6 +1099,83 @@ class WrittenPageView @JvmOverloads constructor(
      * letters that join, never after a letter that does not join forward (ا د ذ ر ز و ء ة ى),
      * never before a letter carrying a shadda, and never inside a mark.
      */
+    /**
+     * SPEC (محمد): every printed line runs from one margin to the other, and nothing is inserted
+     * into the words. The line is stretched as a whole: a horizontal scale of exactly
+     * target ÷ natural. When a line would need more than 6% (which distorts the letterforms),
+     * the room is made with letter spacing first and only the remainder is scaled.
+     *
+     * The surah band and the basmala are left exactly as the print sets them.
+     */
+    private fun justifyWithScale(size: Float, width: Int) {
+        val text = content as? android.text.SpannableStringBuilder ?: return
+        injected.clear()
+        // a second fit must not stack on the first one's spans
+        for (span in text.getSpans(0, text.length, ScaleXSpan::class.java)) text.removeSpan(span)
+        for (span in text.getSpans(0, text.length, LetterSpacingSpan::class.java)) text.removeSpan(span)
+        val paint = TextPaint(body.paint)
+        paint.textSize = size * resources.displayMetrics.scaledDensity
+        val target = (width - dp(2f)).toFloat()
+        if (target <= 0f) return
+
+        val ranges = ArrayList<IntArray>()
+        var start = 0
+        for (i in 0 until text.length) {
+            if (text[i] == '\n') {
+                if (i > start) ranges.add(intArrayOf(start, i))
+                start = i + 1
+            }
+        }
+        if (start < text.length) ranges.add(intArrayOf(start, text.length))
+
+        // A page the print itself centres (the Fatiha) has lines that are short on purpose:
+        // stretching them would change the page, so such a page is set centred and left alone.
+        val measured = ArrayList<Float>()
+        for (range in ranges) {
+            val line = text.subSequence(range[0], range[1]).toString()
+            if (line.contains("سُورَةُ") || line.trimStart().startsWith("بِسْمِ")) continue
+            val natural = paint.measureText(text, range[0], range[1])
+            if (natural > 0f) measured.add(target / natural)
+        }
+        val stretchable = measured.count { it in 1.001f..1.25f }
+        val centredPage = measured.isNotEmpty() && stretchable * 2 < measured.size
+        body.textAlignment = if (centredPage) View.TEXT_ALIGNMENT_CENTER else View.TEXT_ALIGNMENT_VIEW_START
+        if (centredPage) return
+
+        for (range in ranges) {
+            val from = range[0]
+            val to = range[1]
+            val line = text.subSequence(from, to).toString()
+            // the two centred lines keep their own shape
+            if (line.contains("سُورَةُ") || line.trimStart().startsWith("بِسْمِ")) continue
+            val natural = paint.measureText(text, from, to)
+            if (natural <= 0f) continue
+            val ratio = target / natural
+            if (ratio <= 1.001f || ratio > 1.25f) continue
+            if (ratio <= 1.06f) {
+                text.setSpan(ScaleXSpan(ratio), from, to, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+                injected.add(from)
+            } else {
+                // make most of the room with air between the letters, then scale the rest
+                val chars = (to - from).coerceAtLeast(1)
+                val extraPx = (target - natural) / chars
+                text.setSpan(LetterSpacingSpan(extraPx), from, to, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+                injected.add(from)
+            }
+        }
+    }
+
+    /** Letter spacing for one line, so a line that needs a lot of room keeps its letterforms. */
+    private class LetterSpacingSpan(private val px: Float) : android.text.style.MetricAffectingSpan() {
+        override fun updateDrawState(tp: TextPaint) {
+            tp.letterSpacing = if (tp.textSize > 0f) px / tp.textSize else 0f
+        }
+
+        override fun updateMeasureState(tp: TextPaint) {
+            tp.letterSpacing = if (tp.textSize > 0f) px / tp.textSize else 0f
+        }
+    }
+
     private fun justifyWithKashida(size: Float, width: Int) {
         val text = content as? android.text.SpannableStringBuilder ?: return
         injected.clear()

@@ -385,9 +385,19 @@ class SettingsActivity : BaseActivity() {
                 build()
             }
         }
+        // SPEC: the row opens the page the reader stopped on. It used to WIPE the mark on a
+        // single tap, which read as «the setting deleted my bookmark» - the mark is the
+        // reader's, and only the reader's own answer clears it.
         valueRow(R.string.continue_reading_title, continueLabel()) {
-            Prefs.continuePage = 0
-            build()
+            val page = Prefs.continuePage
+            if (page <= 0) {
+                Toast.makeText(this, R.string.continue_none, Toast.LENGTH_SHORT).show()
+            } else {
+                startActivity(
+                    Intent(this, QuranReaderActivity::class.java)
+                        .putExtra(QuranReaderActivity.EXTRA_PAGE, page)
+                )
+            }
         }
 
         }
