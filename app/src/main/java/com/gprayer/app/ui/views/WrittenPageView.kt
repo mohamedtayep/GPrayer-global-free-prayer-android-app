@@ -782,15 +782,19 @@ class WrittenPageView @JvmOverloads constructor(
         frameText.textAlign = android.graphics.Paint.Align.CENTER
         val label = if (juz.isEmpty()) name else context.getString(R.string.frame_surah_juz, name, juz)
         val baseline = top + dp(16f)
+        // SPEC: the surah's name is one unbroken word across the band. The rule that runs under
+        // it is measured from the text's own width, so it never crosses a letter - it used to
+        // cut «عِمْرَان» in half.
+        val labelWidth = frameText.measureText(label)
         canvas.drawText(label, (left + right) / 2f, baseline, frameText)
-        // a hairline under the band, broken in the middle by a small diamond
-        val y = baseline + dp(5f)
+        val y = baseline + dp(6f)
         val mid = (left + right) / 2f
         framePaint.style = android.graphics.Paint.Style.STROKE
         framePaint.strokeWidth = dp(0.7f).toFloat()
         framePaint.alpha = 110
-        canvas.drawLine(left + dp(14f), y, mid - dp(9f), y, framePaint)
-        canvas.drawLine(mid + dp(9f), y, right - dp(14f), y, framePaint)
+        val gap = labelWidth / 2f + dp(8f)
+        canvas.drawLine(left + dp(14f), y, mid - gap, y, framePaint)
+        canvas.drawLine(mid + gap, y, right - dp(14f), y, framePaint)
         framePaint.style = android.graphics.Paint.Style.FILL
         framePaint.alpha = 200
         val d = dp(3f).toFloat()
@@ -806,8 +810,10 @@ class WrittenPageView @JvmOverloads constructor(
 
     /** The page's number in a gold medallion, in the frame's foot band. */
     private fun drawPageMedallion(canvas: Canvas, cx: Float, bottom: Float) {
-        val r = dp(11f).toFloat()
-        val cy = bottom - dp(6f)
+        val r = dp(10f).toFloat()
+        // SPEC: the medallion sits inside the frame's foot band, clear of its rule - it used to
+        // hang over the bottom line and the recitation bar's edge crossed it.
+        val cy = bottom - r - dp(5f)
         framePaint.style = android.graphics.Paint.Style.STROKE
         framePaint.strokeWidth = dp(1.1f).toFloat()
         framePaint.alpha = 210
@@ -1151,16 +1157,27 @@ class WrittenPageView @JvmOverloads constructor(
     private fun kashidaSpots(text: CharSequence, from: Int, to: Int): List<Int> {
         val spots = ArrayList<Int>()
         for (i in (from + 1) until to) {
-            val next = text[i]
-            if (!isArabicLetter(next) || next == '\u0621') continue // ء joins nothing
+            // The letter the stretch would run into: its BASE letter, looking forward over the
+            // marks that belong to it, never the mark itself.
+            var ahead = i
+            while (ahead < to && !isArabicLetter(text[ahead])) ahead++
+            if (ahead >= to) continue
+            val next = text[ahead]
+            if (next == '\u0621') continue // ء joins nothing
+            // no stretch inside a doubled letter: a shadda anywhere between the spot and the
+            // letter it carries belongs to that letter
+            var doubled = false
+            for (k in i until ahead) if (text[k] == '\u0651') doubled = true
+            if (doubled) continue
             // the letter before, looking back over any marks
             var back = i - 1
             while (back >= from && !isArabicLetter(text[back])) back--
             if (back < from) continue
             val prev = text[back]
+            // the base letter decides: alef, dal, thal, ra, zay, waw, hamza, ta marbuta, alef
+            // maqsura and alef wasla (the one «الله» and «الرحمن» are written with) never join
+            // what comes after them, so a stretch there tears the word apart.
             if (!joinsForward(prev)) continue
-            // never before a letter carrying a shadda, and never right at a word's edge
-            if (i + 1 < to && text[i + 1] == '\u0651') continue
             if (i - 1 >= from && text[i - 1] == ' ') continue
             spots.add(i)
         }
@@ -1171,7 +1188,7 @@ class WrittenPageView @JvmOverloads constructor(
         (c in '\u0621'..'\u064A') || c == '\u0671' || (c in '\u06A0'..'\u06FF')
 
     /** The letters that never join the letter after them, so no kashida may follow them. */
-    private fun joinsForward(c: Char): Boolean = c !in "\u0627\u0623\u0625\u0622\u062F\u0630\u0631\u0632\u0648\u0624\u0621\u0629\u0649"
+    private fun joinsForward(c: Char): Boolean = c !in "\u0627\u0623\u0625\u0622\u062F\u0630\u0631\u0632\u0648\u0624\u0621\u0629\u0649\u0671"
 
     /** Puts a known size on the page: the same steps the search ends with, without the search. */
     private fun applyFit(best: Float) {

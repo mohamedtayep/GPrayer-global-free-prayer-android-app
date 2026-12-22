@@ -122,7 +122,7 @@ class SettingsActivity : BaseActivity() {
         hubRow(getString(R.string.hub_look), getString(R.string.hub_look_sub), SECTION_LOOK, R.drawable.ic_mode_toggle)
         hubRow(getString(R.string.hub_mushaf), getString(R.string.hub_mushaf_sub), SECTION_MUSHAF, R.drawable.ic_nav_quran)
         hubRow(getString(R.string.hub_data), getString(R.string.hub_data_sub), SECTION_DATA, R.drawable.ic_list)
-        hubRow(getString(R.string.hub_about), getString(R.string.hub_about_sub), SECTION_ABOUT, R.drawable.ic_home)
+        hubRow(getString(R.string.hub_about), getString(R.string.hub_about_sub), SECTION_ABOUT, R.drawable.ic_m_info)
     }
 
     private fun hubRow(title: String, subtitle: String, part: Int, mark: Int) {
@@ -355,8 +355,36 @@ class SettingsActivity : BaseActivity() {
         if (want(SECTION_MUSHAF)) run {
         // ---- 5) القرآن والقراءة ----
         section(R.string.sec_quran)
-        // SPEC: tajweed colouring is a reading setting, so it also lives here and not only in
-        // the reader's own sheet — that is where people look for it.
+        // SPEC: the reader's own settings live here too, not only inside the reader sheet -
+        // this is where people look for them.
+        valueRow(R.string.quran_text_size, quranSizeLabel()) {
+            choose(
+                getString(R.string.quran_text_size),
+                listOf(0.85f to getString(R.string.size_small), 1f to getString(R.string.size_medium)),
+                if (Prefs.quranLargeReading) -1f else Prefs.quranTextScale
+            ) { picked ->
+                if (picked > 0f) {
+                    Prefs.quranLargeReading = false
+                    Prefs.quranTextScale = picked
+                }
+                build()
+            }
+        }
+        switchRow(R.string.tajweed_title, Prefs.tajweed) {
+            Prefs.tajweed = it
+            build()
+        }
+        valueRow(R.string.listen_reciter, reciterLabel()) {
+            val readers = com.gprayer.app.core.QuranAudio.reciters(this)
+            choose(
+                getString(R.string.listen_reciter),
+                readers.map { it.code to it.arabic },
+                Prefs.quranReciter
+            ) { code ->
+                Prefs.quranReciter = code
+                build()
+            }
+        }
         valueRow(R.string.continue_reading_title, continueLabel()) {
             Prefs.continuePage = 0
             build()
@@ -413,11 +441,12 @@ class SettingsActivity : BaseActivity() {
                 com.gprayer.app.BuildConfig.BUILD_TIME
             )
         )
-        actionRow(R.string.update_check) { runUpdateCheck() }
+        actionRow(R.string.update_search) { runUpdateCheck() }
         actionRow(R.string.rate_title) {
             // SPEC: no in-app rating form — the button opens the store page.
             startActivity(Intent(Intent.ACTION_VIEW, android.net.Uri.parse(com.gprayer.app.core.UpdateLinks.ratingTarget())))
         }
+        actionRow(R.string.about_sources) { showLicenses() }
         valueRow(R.string.about_licenses, getString(R.string.licences_count, licenseCount())) { showLicenses() }
         infoRow(getString(R.string.about_privacy_net))
         }
@@ -551,6 +580,10 @@ class SettingsActivity : BaseActivity() {
     private fun showUpdateResult(remote: UpdateChecker.Remote) {
         val current = UpdateChecker.currentVersionCode(this)
         if (remote.versionCode > current) {
+            // SPEC: the switch «تحديث التطبيق متاح» now has a notice behind it - a local notice
+            // that says a newer build exists and opens the release page. The app still downloads
+            // and installs nothing by itself.
+            if (Prefs.notifyUpdate) com.gprayer.app.notify.UpdateNotice.post(this, remote.versionName)
             startUpdate(remote)
         } else {
             Toast.makeText(this, R.string.update_current, Toast.LENGTH_SHORT).show()
@@ -807,7 +840,7 @@ class SettingsActivity : BaseActivity() {
         sectionIcon = when (titleRes) {
             R.string.sec_place_times -> R.drawable.ic_nav_prayer
             R.string.sec_adhan -> R.drawable.ic_nav_prayer
-            R.string.sec_about -> R.drawable.ic_home
+            R.string.sec_about -> R.drawable.ic_m_info
             R.string.notif_section_title -> R.drawable.ic_notification
             R.string.sec_quran -> R.drawable.ic_nav_quran
             R.string.sec_theme -> R.drawable.ic_mode_toggle
@@ -820,9 +853,10 @@ class SettingsActivity : BaseActivity() {
         val row = LinearLayout(this)
         row.orientation = LinearLayout.HORIZONTAL
         row.gravity = Gravity.CENTER_VERTICAL
-        // SPEC: design v19 screen 06 — rows are flat lines with a 1dp rule, never cards.
-        row.minimumHeight = dp(46f)
-        row.setPadding(dp(2f), dp(9f), dp(2f), dp(9f))
+        // SPEC: one height for every row, one rhythm for every row: a 56dp line with even air,
+        // so the page reads as a list of the same thing and not as a pile of boxes.
+        row.minimumHeight = dp(56f)
+        row.setPadding(dp(2f), dp(12f), dp(2f), dp(12f))
         row.isClickable = true
         // SPEC: no hairline between rows - the card is the separator.
         row.background = ContextCompat.getDrawable(this, R.drawable.row_card_item)
@@ -1115,6 +1149,15 @@ class SettingsActivity : BaseActivity() {
         days > 0 -> "+" + getString(R.string.hijri_offset_value, days)
         else -> getString(R.string.hijri_offset_value, days)
     }
+
+    private fun quranSizeLabel(): String =
+        if (Prefs.quranLargeReading) getString(R.string.size_large)
+        else if (Prefs.quranTextScale < 0.95f) getString(R.string.size_small)
+        else getString(R.string.size_medium)
+
+    private fun reciterLabel(): String =
+        com.gprayer.app.core.QuranAudio.reciter(this, Prefs.quranReciter)?.arabic
+            ?: com.gprayer.app.core.QuranAudio.DEFAULT
 
     private fun soundLabel(sound: AdhanSound): String = when (sound) {
         AdhanSound.None -> getString(R.string.adhan_sound_none)

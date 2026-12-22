@@ -99,6 +99,9 @@
     <string name="about_font">الخطوط: Tajawal و Amiri — رخصة SIL Open Font License 1.1.</string>
     <string name="about_audio">صوت الأذان: تسجيل CC0 من Wikimedia Commons.</string>
     <string name="about_licenses">التراخيص الكاملة</string>
+    <string name="quran_text_size">مقاس خط المصحف</string>
+    <string name="tajweed_title">التلوين التجويدي</string>
+    <string name="about_sources">المصادر والتراخيص</string>
 
     <!-- Month -->
     <string name="month_title">التقويم الشهري</string>
@@ -383,6 +386,7 @@
     <string name="khatma_behind">متأخر %1$d صفحة — كمّل النهاردة</string>
     <string name="khatma_complete">خلصت الختمة، تقبل الله.</string>
     <string name="update_check">تحقق من التحديث</string>
+    <string name="update_search">بحث عن تحديثات</string>
     <string name="update_checking">بيتحقق…</string>
     <string name="update_download">تحميل</string>
     <string name="update_current">التطبيق محدّث</string>
