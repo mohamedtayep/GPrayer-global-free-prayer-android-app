@@ -464,11 +464,11 @@ internal class TafsirSheet(
 
     private fun action(title: String, onClick: () -> Unit): TextView = TextView(activity).apply {
         text = title
-        textSize = 13f
+        textSize = 12f
         gravity = Gravity.CENTER
         setTextColor(palette.gold)
         typeface = Fonts.bold(activity)
-        setPadding(dp(10), dp(8), dp(10), dp(8))
+        setPadding(dp(3), dp(8), dp(3), dp(8))
         // SPEC: an action label is one line, always - "مشاركة" broke into "مشا / ركة" on a
         // narrow row, which reads as a broken button.
         isSingleLine = true
