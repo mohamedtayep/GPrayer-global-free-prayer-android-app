@@ -14,6 +14,7 @@ import com.gprayer.app.core.Fonts
 import com.gprayer.app.core.Palette
 import com.gprayer.app.core.Prefs
 import com.gprayer.app.core.QuranMeta
+import com.gprayer.app.core.Symbols
 import com.gprayer.app.core.TafsirPack
 
 /**
@@ -367,18 +368,40 @@ internal class TafsirSheet(
         asbabTab?.setOnClickListener { this.tab = TAB_ASBAB; repaint() }
         translationTab.setOnClickListener { this.tab = TAB_TRANSLATION; repaint() }
 
+        // SPEC: the six actions of the verse sit in one row at the foot of the sheet, an icon
+        // over its name, the same shape as the reading panel's doors. All six stay: listening,
+        // a note, a mark, copying, sharing, and closing.
         val actions = LinearLayout(activity).apply {
             orientation = LinearLayout.HORIZONTAL
-            setPadding(dp(12), dp(4), dp(12), dp(10))
+            gravity = Gravity.CENTER_VERTICAL
+            setPadding(dp(8), dp(8), dp(8), dp(10))
+            background = GradientDrawable().apply {
+                setColor(palette.card)
+            }
         }
-        // SPEC: one panel per verse — commentary, occasion, mark and listening all act on the
-        // same surah and ayah, so the reader never has to leave the verse to use them.
-        actions.addView(action(activity.getString(R.string.reader_action_listen)) { onListen() })
-        actions.addView(action(activity.getString(R.string.reader_action_note)) { onNote() })
-        actions.addView(action(activity.getString(R.string.reader_action_mark)) { onMark() })
-        actions.addView(action(activity.getString(R.string.reader_action_copy)) { onCopy() })
-        actions.addView(action(activity.getString(R.string.reader_action_share)) { onShare() })
-        actions.addView(action(activity.getString(R.string.close)) { close() })
+        actions.addView(
+            action(Symbols.HEADPHONES, activity.getString(R.string.reader_action_listen)) { onListen() }
+        )
+        actions.addView(
+            action(Symbols.EDIT_NOTE, activity.getString(R.string.reader_action_note)) { onNote() }
+        )
+        actions.addView(
+            action(Symbols.BOOKMARK, activity.getString(R.string.reader_action_mark)) { onMark() }
+        )
+        actions.addView(
+            action(Symbols.CONTENT_COPY, activity.getString(R.string.reader_action_copy)) { onCopy() }
+        )
+        actions.addView(
+            action(Symbols.SHARE, activity.getString(R.string.reader_action_share)) { onShare() }
+        )
+        actions.addView(
+            action(Symbols.CLOSE, activity.getString(R.string.close)) { close() }
+        )
+        // the hairline that separates the verse's text from its six actions
+        panel.addView(View(activity).apply {
+            layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(1))
+            setBackgroundColor(palette.stroke)
+        })
         panel.addView(actions)
 
         repaint()
@@ -462,24 +485,52 @@ internal class TafsirSheet(
         }
     }
 
-    private fun action(title: String, onClick: () -> Unit): TextView = TextView(activity).apply {
-        text = title
-        textSize = 12f
-        gravity = Gravity.CENTER
-        setTextColor(palette.gold)
-        typeface = Fonts.bold(activity)
-        setPadding(dp(3), dp(8), dp(3), dp(8))
-        // SPEC: an action label is one line, always - "مشاركة" broke into "مشا / ركة" on a
-        // narrow row, which reads as a broken button.
-        isSingleLine = true
-        maxLines = 1
-        ellipsize = android.text.TextUtils.TruncateAt.END
-        layoutParams = LinearLayout.LayoutParams(
-            0,
-            ViewGroup.LayoutParams.WRAP_CONTENT,
-            1f
-        )
-        setOnClickListener { onClick() }
+    /**
+     * SPEC: one action is an icon over its name. The name never breaks inside a word and never
+     * carries an ellipsis: it comes down in size until the widest word fits its share.
+     */
+    private fun action(icon: Int, title: String, onClick: () -> Unit): View {
+        val cell = LinearLayout(activity).apply {
+            orientation = LinearLayout.VERTICAL
+            gravity = Gravity.CENTER
+            setPadding(dp(2), dp(4), dp(2), dp(2))
+            isClickable = true
+            isFocusable = true
+            contentDescription = title
+            setOnClickListener { onClick() }
+            layoutParams = LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f)
+        }
+        cell.addView(TextView(activity).apply {
+            text = String(Character.toChars(icon))
+            typeface = Fonts.symbols(activity)
+            textSize = 22f
+            setTextColor(palette.gold)
+            gravity = Gravity.CENTER
+        }, LinearLayout.LayoutParams(dp(26), dp(26)))
+        val name = TextView(activity).apply {
+            text = title
+            textSize = 11.5f
+            gravity = Gravity.CENTER
+            setTextColor(palette.gold)
+            maxLines = 1
+            setPadding(0, dp(4), 0, 0)
+            Fonts.body(this, activity)
+            breakStrategy = android.text.Layout.BREAK_STRATEGY_SIMPLE
+            hyphenationFrequency = android.text.Layout.HYPHENATION_FREQUENCY_NONE
+        }
+        cell.addView(name)
+        // once the row knows its width, bring the name down until its widest word fits
+        cell.addOnLayoutChangeListener { _, _, _, _, _, _, _, _, _ ->
+            val inner = cell.width - cell.paddingStart - cell.paddingEnd
+            if (inner <= 0) return@addOnLayoutChangeListener
+            var guard = 0
+            while (guard++ < 40) {
+                val widest = name.text.split(' ').maxOfOrNull { name.paint.measureText(it) } ?: 0f
+                if (widest <= inner) break
+                name.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, name.textSize * 0.94f)
+            }
+        }
+        return cell
     }
 
     private fun close() {

@@ -17,9 +17,16 @@ object Symbols {
     const val SCHOOL = 0xE80C
     const val CALENDAR_MONTH = 0xEBCC
 
+    // added in 1.0.49 for the verse sheet's six actions
+    const val CLOSE = 0xE5CD
+    const val EDIT_NOTE = 0xE745
+    const val CONTENT_COPY = 0xE14D
+    const val SHARE = 0xE80D
+
     /** Every code the app draws, so a test can check them against the face in one pass. */
     val ALL = intArrayOf(
         MENU_BOOK, TRANSLATE, ABC, INFO, PALETTE,
-        HEADPHONES, BOOKMARK, TUNE, SCHOOL, CALENDAR_MONTH
+        HEADPHONES, BOOKMARK, TUNE, SCHOOL, CALENDAR_MONTH,
+        CLOSE, EDIT_NOTE, CONTENT_COPY, SHARE
     )
 }
