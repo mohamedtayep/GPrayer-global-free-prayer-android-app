@@ -370,10 +370,6 @@ class SettingsActivity : BaseActivity() {
                 build()
             }
         }
-        switchRow(R.string.tajweed_title, Prefs.tajweed) {
-            Prefs.tajweed = it
-            build()
-        }
         valueRow(R.string.listen_reciter, reciterLabel()) {
             val readers = com.gprayer.app.core.QuranAudio.reciters(this)
             choose(

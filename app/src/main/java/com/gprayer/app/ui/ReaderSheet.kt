@@ -473,14 +473,8 @@ internal class ReaderSheet(
 
     private fun tajweedBody(): View {
         val column = column()
-        column.addView(switchRow(
-            activity.getString(R.string.sheet_tajweed_switch),
-            Prefs.tajweed
-        ) { on ->
-            Prefs.tajweed = on
-            activity.reloadPage()
-            activity.rebuildSheet()
-        })
+        // SPEC (محمد): «هنلغي كود التجويد لأنه مطبوع أصلاً» - the colours live in the page
+        // image itself, so the reader no longer paints them over the text.
         // tokens.json → reader.tajweed.rules; the six rules the pack carries. They sit in two
         // cards of three so neither card grows past the five rows a card is allowed.
         val basic = listOf(

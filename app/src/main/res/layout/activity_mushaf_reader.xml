@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/mushafRoot"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="?attr/mwBg">
+
+    <com.gprayer.app.ui.views.MushafPageImageView
+        android:id="@+id/pageImage"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent" />
+
+    <!-- nothing on the page but the way into the drawer -->
+    <ImageButton
+        android:id="@+id/btnDrawer"
+        android:layout_width="44dp"
+        android:layout_height="44dp"
+        android:layout_gravity="top|end"
+        android:layout_margin="10dp"
+        android:padding="10dp"
+        android:background="@drawable/chip_bg"
+        android:src="@drawable/ic_list"
+        android:contentDescription="@string/mushaf_browse" />
+
+    <LinearLayout
+        android:id="@+id/drawer"
+        android:layout_width="290dp"
+        android:layout_height="match_parent"
+        android:layout_gravity="end"
+        android:orientation="vertical"
+        android:visibility="gone"
+        android:background="?attr/mwCard">
+
+        <TextView
+            android:id="@+id/drawerTitle"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:paddingStart="14dp"
+            android:paddingEnd="14dp"
+            android:paddingTop="16dp"
+            android:paddingBottom="10dp"
+            android:textSize="17sp"
+            android:textColor="?attr/mwText"
+            android:text="@string/mushaf_browse_search" />
+
+        <ScrollView
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="1">
+
+            <LinearLayout
+                android:id="@+id/drawerColumn"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:paddingBottom="16dp" />
+        </ScrollView>
+    </LinearLayout>
+</FrameLayout>

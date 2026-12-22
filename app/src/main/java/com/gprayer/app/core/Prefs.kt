@@ -601,6 +601,11 @@ object Prefs {
         get() = p().getInt("continue_page", 0)
         set(value) = p().edit().putInt("continue_page", value).apply()
 
+    /** القارئ: false = المصحف المصوّر، true = النص بالترجمة بلغة المستخدم. */
+    var mushafMineLanguage: Boolean
+        get() = p().getBoolean("mushaf_mine_language", false)
+        set(value) = p().edit().putBoolean("mushaf_mine_language", value).apply()
+
     var continueSurah: Int
         get() = p().getInt("continue_surah", 1)
         set(value) = p().edit().putInt("continue_surah", value).apply()

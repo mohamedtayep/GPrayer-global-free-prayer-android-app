@@ -238,14 +238,6 @@ internal class TafsirSheet(
                         activity.getString(R.string.word_meanings_sub)
                     ) { tab = TAB_MEANINGS; repaint() }
                 }
-                sectionRow(
-                    activity.getString(R.string.sheet_tajweed_switch),
-                    activity.getString(if (Prefs.tajweed) R.string.on else R.string.off)
-                ) {
-                    Prefs.tajweed = !Prefs.tajweed
-                    activity.reloadPage()
-                    repaint()
-                }
                 body.removeAllViews()
                 body.addView(menu)
                 return

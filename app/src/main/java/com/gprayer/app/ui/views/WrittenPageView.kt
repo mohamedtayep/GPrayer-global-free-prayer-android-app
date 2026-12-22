@@ -277,7 +277,7 @@ class WrittenPageView @JvmOverloads constructor(
         fun key(context: Context, page: Int, night: Boolean): String = listOf(
             page,
             night,
-            Prefs.tajweed,
+            false,
             Prefs.quranFontFamily,
             Prefs.quranTextScale,
             Prefs.quranRiwaya,
@@ -1390,7 +1390,6 @@ class WrittenPageView @JvmOverloads constructor(
                 // verse's own text. It is added after the verse span because that span paints
                 // the verse in the page's ink and would otherwise cover the rule colour.
                 // The rules are colours on Arabic letters; a translation has none to colour.
-                if (Prefs.tajweed) colorTajweed(context, out, s, n, text, verseStart)
                 out.append(" ")
             }
             out.setSpan(
@@ -1479,7 +1478,6 @@ class WrittenPageView @JvmOverloads constructor(
                                 VerseSpan(s, n, ink) { vs, va -> onAyahClick?.invoke(vs, va) },
                                 verseStart, out.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE
                             )
-                            if (Prefs.tajweed) colorTajweed(context, out, s, n, text, verseStart)
                         }
                         if (s > 0 && n > 0 && endText.isNotEmpty()) endedHere.add(s to n)
                         out.append(" ")
