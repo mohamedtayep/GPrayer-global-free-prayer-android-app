@@ -202,14 +202,6 @@ internal class ReaderSheet(
         })
         if (!Prefs.reduceMotion) {
             column.addView(switchRow(
-                activity.getString(R.string.sheet_setting_highlight),
-                Prefs.motionHighlight
-            ) { on ->
-                Prefs.motionHighlight = on
-                activity.reloadPage()
-                activity.rebuildSheet()
-            })
-            column.addView(switchRow(
                 activity.getString(R.string.sheet_setting_pulse),
                 Prefs.motionPulse
             ) { on ->

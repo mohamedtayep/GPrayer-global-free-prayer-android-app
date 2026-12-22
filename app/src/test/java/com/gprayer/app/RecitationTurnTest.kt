@@ -106,13 +106,14 @@ class RecitationTurnTest {
 
         controller.play(2, 1, 6)
         assertEquals(1, controller.state.ayah)
-        assertEquals("the verse being recited is washed on the page in front", 1, washed(second))
-        assertEquals("the page behind the reader is not washed", 0, washed(third))
+        // SPEC: the page is never painted over any more - the turn itself is the reader's cue.
+        assertEquals("nothing is washed on the page in front", 0, washed(second))
+        assertEquals("nothing is washed on the page behind", 0, washed(third))
 
         repeat(4) { controller.segmentClockFired() }
         assertEquals(5, controller.state.ayah)
-        assertEquals("still on the page in front", 1, washed(second))
-        assertEquals("the page behind stays clean", 0, washed(third))
+        assertEquals("still nothing washed", 0, washed(second))
+        assertEquals("still nothing washed behind", 0, washed(third))
 
         // the next verse lives on page 3: the page must be turned, not washed out of sight
         controller.segmentClockFired()

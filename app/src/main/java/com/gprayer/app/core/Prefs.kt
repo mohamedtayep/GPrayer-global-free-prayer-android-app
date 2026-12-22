@@ -523,11 +523,7 @@ object Prefs {
         get() = p().getBoolean("quran_rotation_locked", false)
         set(value) = p().edit().putBoolean("quran_rotation_locked", value).apply()
 
-    /** The three motions the reader can quiet one by one. */
-    var motionHighlight: Boolean
-        get() = p().getBoolean("motion_highlight", true)
-        set(value) = p().edit().putBoolean("motion_highlight", value).apply()
-
+    /** The motions the reader can quiet one by one. */
     var motionPulse: Boolean
         get() = p().getBoolean("motion_pulse", true)
         set(value) = p().edit().putBoolean("motion_pulse", value).apply()
