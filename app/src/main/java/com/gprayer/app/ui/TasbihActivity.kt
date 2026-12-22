@@ -52,6 +52,7 @@ class TasbihActivity : BaseActivity() {
     private var downX = 0f
     private var downY = 0f
     private var swiped = false
+    private var onControls = false
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -84,8 +85,11 @@ class TasbihActivity : BaseActivity() {
         beads.interactive = false
         beads.centreScale = 1.9f
 
-        root.setOnClickListener { count() }
-        scroll.setOnTouchListener { _, event -> onSwipe(event) }
+        findViewById<TextView>(R.id.btnReset).apply {
+            setTextColor(palette.muted)
+            Fonts.body(this, this@TasbihActivity, isBold = true)
+            setOnClickListener { reset() }
+        }
 
         buildGroups()
         loadSet(intent.getIntExtra(EXTRA_GROUP, Prefs.tasbihGroup))
@@ -195,7 +199,9 @@ class TasbihActivity : BaseActivity() {
         val item = items.getOrNull(index) ?: return
         dhikrText.text = item.text
         dhikrSource.text = getString(R.string.tasbih_source_line, item.source, Digits.of(item.count))
-        beads.count = 0
+        // the drawn beads follow the saved count: leaving the screen and coming back
+        // must not paint a fresh chain while the middle still says "1/3"
+        beads.count = Prefs.tasbihBead
         beads.locked = false
         doneMark.visibility = if (doneToday()) View.VISIBLE else View.GONE
         scroll.post { scroll.scrollTo(0, 0) }
@@ -221,7 +227,11 @@ class TasbihActivity : BaseActivity() {
 
     private fun count() {
         val item = items.getOrNull(index) ?: return
-        if (Prefs.tasbihBead >= item.count) return
+        if (Prefs.tasbihBead >= item.count) {
+            // the remembrance is finished: the next tap carries on to the next one
+            advance()
+            return
+        }
         Prefs.tasbihBead = Prefs.tasbihBead + 1
         beads.count = Prefs.tasbihBead
         root.performHapticFeedback(android.view.HapticFeedbackConstants.VIRTUAL_KEY)
@@ -229,17 +239,31 @@ class TasbihActivity : BaseActivity() {
         if (Prefs.tasbihBead >= item.count) finished()
     }
 
+    private fun advance() {
+        if (items.isEmpty()) return
+        root.removeCallbacks(autoAdvance)
+        index = if (Prefs.tasbihGroup == GROUP_RANDOM) pickRandom() else (index + 1) % items.size
+        if (Prefs.tasbihGroup == GROUP_RANDOM) Prefs.tasbihRandomIndex = index else Prefs.tasbihIndex = index
+        Prefs.tasbihBead = 0
+        show()
+    }
+
+    private fun reset() {
+        Prefs.tasbihBead = 0
+        beads.count = 0
+        paintCount()
+        root.performHapticFeedback(android.view.HapticFeedbackConstants.LONG_PRESS)
+    }
+
+    private val autoAdvance = Runnable {
+        if (Prefs.tasbihGroup == GROUP_RANDOM) advance()
+    }
+
     private fun finished() {
         Prefs.tasbihDoneDate = today()
         doneMark.visibility = View.VISIBLE
         root.performHapticFeedback(android.view.HapticFeedbackConstants.LONG_PRESS)
-        if (Prefs.tasbihGroup == GROUP_RANDOM) {
-            root.postDelayed({
-                index = pickRandom()
-                Prefs.tasbihBead = 0
-                show()
-            }, 900L)
-        }
+        if (Prefs.tasbihGroup == GROUP_RANDOM) root.postDelayed(autoAdvance, 900L)
     }
 
     private fun next(step: Int) {
@@ -250,21 +274,46 @@ class TasbihActivity : BaseActivity() {
         show()
     }
 
-    private fun onSwipe(event: MotionEvent): Boolean {
+    /**
+     * Every touch on the page is counted here, before any child sees it.
+     *
+     * The scroll view fills the screen, so an OnClickListener on the root never fired: the
+     * scroll view took the tap and the counter stood still. Listening at the window level
+     * means the page counts wherever the finger lands, the chips and the back button still
+     * work, and a sideways drag changes the remembrance.
+     */
+    override fun dispatchTouchEvent(event: MotionEvent): Boolean {
         when (event.actionMasked) {
             MotionEvent.ACTION_DOWN -> {
                 downX = event.x
                 downY = event.y
                 swiped = false
+                onControls = inControls(event.rawX, event.rawY)
             }
             MotionEvent.ACTION_UP -> {
                 val dx = event.x - downX
                 val dy = event.y - downY
-                if (!swiped && kotlin.math.abs(dx) > dp(46f) && kotlin.math.abs(dx) > kotlin.math.abs(dy)) {
-                    swiped = true
-                    next(if (dx < 0f) 1 else -1)
+                val sideways = kotlin.math.abs(dx) > dp(46f) && kotlin.math.abs(dx) > kotlin.math.abs(dy)
+                if (sideways) {
+                    if (!swiped) {
+                        swiped = true
+                        next(if (dx < 0f) 1 else -1)
+                    }
+                } else if (!onControls && kotlin.math.abs(dx) < dp(20f) && kotlin.math.abs(dy) < dp(20f)) {
+                    count()
                 }
             }
+        }
+        return super.dispatchTouchEvent(event)
+    }
+
+    /** The chips, the back button and the reset chip answer for themselves. */
+    private fun inControls(rawX: Float, rawY: Float): Boolean {
+        val views = listOfNotNull(groupRow, findViewById<View?>(R.id.btnBack), findViewById<View?>(R.id.btnReset))
+        for (v in views) {
+            val loc = IntArray(2)
+            v.getLocationOnScreen(loc)
+            if (rawX >= loc[0] && rawX <= loc[0] + v.width && rawY >= loc[1] && rawY <= loc[1] + v.height) return true
         }
         return false
     }
