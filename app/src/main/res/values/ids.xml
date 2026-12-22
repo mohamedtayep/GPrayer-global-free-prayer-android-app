@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <item name="book_prev_btn" type="id" />
+    <item name="book_next_btn" type="id" />
+    <item name="book_body" type="id" />
+    <item name="book_footer" type="id" />
+</resources>

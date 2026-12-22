@@ -977,6 +977,8 @@
     <string name="lib_group_downloads">تنزيلات وأدوات</string>
     <string name="book_index">الفهرس</string>
     <string name="book_page_of">صفحة %1$s من %2$s</string>
+    <string name="book_prev">الصفحة السابقة</string>
+    <string name="book_next">الصفحة التالية</string>
     <string name="book_smaller">تصغير النص</string>
     <string name="book_larger">تكبير النص</string>
     <string name="book_missing">الكتاب غير متاح</string>

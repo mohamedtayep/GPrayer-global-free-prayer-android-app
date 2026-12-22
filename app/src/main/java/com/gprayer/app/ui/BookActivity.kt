@@ -5,6 +5,11 @@ import android.os.Bundle
 import android.view.Gravity
 import android.view.View
 import android.view.ViewGroup
+import android.text.SpannableStringBuilder
+import android.text.Spanned
+import android.text.style.ForegroundColorSpan
+import android.text.style.RelativeSizeSpan
+import android.text.style.StyleSpan
 import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.TextView
@@ -36,6 +41,8 @@ class BookActivity : BaseActivity() {
     private lateinit var body: TextView
     private lateinit var footer: TextView
     private lateinit var scroller: ScrollView
+    private lateinit var prevButton: TextView
+    private lateinit var nextButton: TextView
 
     private var pages: List<String> = emptyList()
 
@@ -146,24 +153,43 @@ class BookActivity : BaseActivity() {
             layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f)
         }
         body = TextView(this).apply {
+            id = R.id.book_body
             textSize = Prefs.bookTextScale
             setTextColor(palette.text)
             typeface = Fonts.script(this@BookActivity)
-            setLineSpacing(dp(6f).toFloat(), 1.35f)
-            setPadding(dp(20f), dp(8f), dp(20f), dp(24f))
+            // SPEC: the printed page is justified; a book that ragged-rights every line reads
+            // like a web page, not like a book.
+            justificationMode = android.text.Layout.JUSTIFICATION_MODE_INTER_WORD
+            setLineSpacing(dp(8f).toFloat(), 1.5f)
+            setPadding(dp(22f), dp(10f), dp(22f), dp(28f))
         }
         scroller.addView(body)
         root.addView(scroller)
 
+        // SPEC: the user asked for two page-turn buttons, one on each side. In an RTL page the
+        // right one goes back and the left one goes on, which is the way the book is read.
+        val pager = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+            setPadding(dp(10f), dp(6f), dp(10f), dp(10f))
+        }
+        prevButton = turnButton("\u203A", getString(R.string.book_prev)) {
+            if (page > 1) show(page - 1)
+        }.apply { id = R.id.book_prev_btn }
         footer = TextView(this).apply {
             textSize = 13f
             gravity = Gravity.CENTER
             setTextColor(palette.muted)
-            setPadding(dp(8f), dp(8f), dp(8f), dp(12f))
             Fonts.body(this, this@BookActivity)
             isClickable = true
-        }
-        root.addView(footer)
+        }.apply { id = R.id.book_footer }
+        nextButton = turnButton("\u2039", getString(R.string.book_next)) {
+            if (page < pages.size) show(page + 1)
+        }.apply { id = R.id.book_next_btn }
+        pager.addView(prevButton)
+        pager.addView(footer, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
+        pager.addView(nextButton)
+        root.addView(pager)
         setContentView(root)
     }
 
@@ -179,6 +205,24 @@ class BookActivity : BaseActivity() {
             layoutParams = LinearLayout.LayoutParams(side, side)
             isClickable = true
             Fonts.body(this, this@BookActivity, true)
+            setOnClickListener { action() }
+        }
+
+    /** A page-turn button: round, gold on the card, big enough for a thumb. */
+    private fun turnButton(glyph: String, label: String, action: () -> Unit): TextView =
+        TextView(this).apply {
+            text = glyph
+            textSize = 26f
+            setTextColor(palette.gold)
+            gravity = Gravity.CENTER
+            contentDescription = label
+            background = androidx.core.content.ContextCompat.getDrawable(this@BookActivity, R.drawable.chip_bg)
+            val side = dp(52f)
+            layoutParams = LinearLayout.LayoutParams(side, side).apply {
+                marginStart = dp(4f)
+                marginEnd = dp(4f)
+            }
+            isClickable = true
             setOnClickListener { action() }
         }
 
@@ -208,8 +252,13 @@ class BookActivity : BaseActivity() {
         Prefs.setBookPage(bookKey, page)
         val text = pages[page - 1]
         // SPEC: a page with nothing on it says so - never a blank sheet the reader has to guess at.
-        body.text = if (text.isBlank()) getString(R.string.book_page_empty) else text
+        body.text = if (text.isBlank()) getString(R.string.book_page_empty) else formatted(text)
         scroller.scrollTo(0, 0)
+        // the two buttons show where the book ends instead of doing nothing when pressed
+        prevButton.isEnabled = page > 1
+        prevButton.alpha = if (page > 1) 1f else 0.35f
+        nextButton.isEnabled = page < pages.size
+        nextButton.alpha = if (page < pages.size) 1f else 0.35f
         footer.text = getString(
             R.string.book_page_of,
             Digits.of(page),
@@ -218,6 +267,49 @@ class BookActivity : BaseActivity() {
         footer.setOnClickListener {
             if (page < pages.size) show(page + 1) else show(1)
         }
+    }
+
+
+    /**
+     * SPEC: the user asked for the page itself to look typeset, not like raw text poured in.
+     *
+     * The book's own marks carry the shape: a bracketed title or a «فصل» / «باب» line is a
+     * heading in gold, the hadith's takhrij «((رواه البخاري))» steps back in a smaller muted
+     * size, every paragraph gets a gap, and the page is set justified with a comfortable
+     * leading. Nothing is added to the book's words - only their weight and their air.
+     */
+    private fun formatted(raw: String): CharSequence {
+        val lines = raw.replace("\r", "").split("\n").map { it.trim() }.filter { it.isNotEmpty() }
+        val sb = SpannableStringBuilder()
+        if (lines.size <= 1) {
+            sb.append(raw.trim())
+        } else {
+            lines.forEachIndexed { i, line ->
+                if (i > 0) sb.append("\n\n")
+                sb.append(line)
+            }
+        }
+        val plain = sb.toString()
+
+        fun mark(regex: Regex, colour: Int, size: Float, bold: Boolean) {
+            for (m in regex.findAll(plain)) {
+                val a = m.range.first
+                val b = m.range.last + 1
+                sb.setSpan(ForegroundColorSpan(colour), a, b, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+                sb.setSpan(RelativeSizeSpan(size), a, b, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+                if (bold) sb.setSpan(StyleSpan(android.graphics.Typeface.BOLD), a, b, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+            }
+        }
+
+        // the hadith's attribution steps back
+        mark(Regex("""\(\(.{0,300}?\)\)"""), palette.muted, 0.86f, false)
+        // bracketed titles: [مقدمة المحقق], [كتاب الإيمان]
+        mark(Regex("""\[[^\]]{2,80}\]"""), palette.gold, 1.12f, true)
+        // a chapter line standing on its own
+        mark(Regex("""(?m)^\s*(فَصْلٌ|فصل|بَابٌ|باب|الباب|كتاب|الكتاب|تنبيه|فائدة)[^\n]{0,70}$"""), palette.gold, 1.16f, true)
+        // a verse or a hadith quoted between quotes
+        mark(Regex(""""[^"]{2,400}"|«[^»]{2,400}»"""), palette.text, 1.0f, true)
+        return sb
     }
 
     /**
