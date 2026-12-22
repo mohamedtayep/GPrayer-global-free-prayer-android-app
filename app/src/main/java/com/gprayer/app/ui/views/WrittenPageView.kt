@@ -8,6 +8,7 @@ import android.graphics.Paint
 import android.graphics.RectF
 import android.text.Layout
 import android.text.SpannableStringBuilder
+import android.text.style.ScaleXSpan
 import android.text.Spannable
 import android.text.Spanned
 import android.text.StaticLayout
@@ -224,12 +225,15 @@ class WrittenPageView @JvmOverloads constructor(
         layoutParams = LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT)
         gravity = Gravity.CENTER_HORIZONTAL
         textDirection = View.TEXT_DIRECTION_RTL
-        setPadding(dp(18f), dp(44f), dp(18f), dp(96f))
+        // SPEC: the printed sheet's own margins, and no room kept for a bar that is not there
+        setPadding(dp(26f), dp(16f), dp(26f), dp(16f))
         breakStrategy = Layout.BREAK_STRATEGY_SIMPLE
         hyphenationFrequency = Layout.HYPHENATION_FREQUENCY_NONE
         letterSpacing = 0f
+        // SPEC: the print justifies its lines: every line reaches both edges and the words
+        // share the room between them, which is what makes the page read as a printed page.
         if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.O) {
-            justificationMode = Layout.JUSTIFICATION_MODE_NONE
+            justificationMode = Layout.JUSTIFICATION_MODE_INTER_WORD
         }
     }
 
@@ -651,6 +655,9 @@ class WrittenPageView @JvmOverloads constructor(
         chip.visibility = if (visible) View.VISIBLE else View.GONE
     }
 
+    /** How many lines the page actually drew, for the test that compares it with the print. */
+    internal fun drawnLineCountForTest(): Int = body.layout?.lineCount ?: -1
+
     /** The verse under a page point, for the tests that aim a finger at a verse. */
     internal fun verseAtForTest(x: Float, y: Float): Pair<Int, Int>? =
         verseAt(x, y)?.let { it.surah to it.ayah }
@@ -888,12 +895,15 @@ class WrittenPageView @JvmOverloads constructor(
         // so a measured layout is the layout that gets drawn.
         fun layoutAt(size: Float): StaticLayout {
             paint.textSize = size * scaled
-            return StaticLayout.Builder.obtain(text, 0, text.length, paint, width)
+            val builder = StaticLayout.Builder.obtain(text, 0, text.length, paint, width)
                 .setLineSpacing(0f, 1f)
-                .setAlignment(Layout.Alignment.ALIGN_CENTER)
+                .setAlignment(Layout.Alignment.ALIGN_NORMAL)
                 .setBreakStrategy(Layout.BREAK_STRATEGY_SIMPLE)
                 .setHyphenationFrequency(Layout.HYPHENATION_FREQUENCY_NONE)
-                .build()
+            if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.O) {
+                builder.setJustificationMode(Layout.JUSTIFICATION_MODE_INTER_WORD)
+            }
+            return builder.build()
         }
         // the search finds the true ceiling of the sheet; the reader's choice is applied after it,
         // by PageType, so the ceiling does not move when the choice does
@@ -937,6 +947,40 @@ class WrittenPageView @JvmOverloads constructor(
         val gaps = (drawn.lineCount - 1).coerceAtLeast(1)
         val extra = (slack / gaps).coerceIn(0, dp(60f))
         body.setLineSpacing(extra.toFloat(), 1f)
+        // SPEC: the print's lines are all one width. Each printed line is stretched to the sheet's
+        // own width, so no line is shorter than its neighbour - the last line of the page aside.
+        stretchLinesToWidth(chosen, width)
+    }
+
+    /**
+     * SPEC (محمد): every line of the printed page is the same length. Each hard-broken line is
+     * measured on its own and stretched horizontally to fill the sheet, so no line is shorter
+     * than its neighbour. The page's own last line keeps the print's natural width.
+     */
+    private fun stretchLinesToWidth(size: Float, width: Int) {
+        val text = content ?: return
+        val paint = TextPaint(body.paint)
+        paint.textSize = size * resources.displayMetrics.scaledDensity
+        for (span in text.getSpans(0, text.length, ScaleXSpan::class.java)) text.removeSpan(span)
+        val room = width.toFloat()
+        // the line ranges, split on the print's own hard breaks
+        val ranges = ArrayList<IntArray>()
+        var lineStart = 0
+        for (i in 0 until text.length) {
+            if (text[i] == '\n') {
+                if (i > lineStart) ranges.add(intArrayOf(lineStart, i))
+                lineStart = i + 1
+            }
+        }
+        if (lineStart < text.length) ranges.add(intArrayOf(lineStart, text.length))
+        for ((position, range) in ranges.withIndex()) {
+            if (position == ranges.lastIndex) continue // the page's last line stays as printed
+            val natural = paint.measureText(text, range[0], range[1])
+            if (natural <= 0f || natural >= room) continue
+            val scale = (room / natural).coerceIn(1f, 1.6f)
+            text.setSpan(ScaleXSpan(scale), range[0], range[1], Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+        }
+        body.setText(text, TextView.BufferType.SPANNABLE)
     }
 
     /** Puts a known size on the page: the same steps the search ends with, without the search. */
