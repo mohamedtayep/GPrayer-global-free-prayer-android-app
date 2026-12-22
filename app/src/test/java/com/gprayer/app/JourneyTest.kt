@@ -186,24 +186,17 @@ class JourneyTest {
             "marks screen texts=${shown.take(60)}"
         }
 
-        // 4 — the tasbih: pick a dhikr, count five, reset.
-        step("tasbih:pick-and-count") {
+        // 4 - the tasbih: the chain turns one bead per tap and the bead is remembered.
+        step("tasbih:count") {
+            com.gprayer.app.core.Prefs.tasbihBead = 0
             val tasbih = Robolectric.buildActivity(com.gprayer.app.ui.TasbihActivity::class.java).setup()
             shadowOf(Looper.getMainLooper()).idle()
             val activity = tasbih.get()
-            val pick = clickableWithText(activity.window.decorView, activity.getString(R.string.tasbih_pick))
-                ?: throw AssertionError("no picker")
-            pick.performClick()
+            val beads = activity.findViewById<com.gprayer.app.ui.views.TasbihBeadsView>(R.id.beads)
+                ?: throw AssertionError("no chain")
+            repeat(5) { beads.countOnce() }
             shadowOf(Looper.getMainLooper()).idle()
-            val dialog = ShadowDialog.getLatestDialog()
-            val items = dialog?.window?.decorView
-            val first = items?.let { clickableWithText(it, "") }
-            first?.performClick()
-            shadowOf(Looper.getMainLooper()).idle()
-            val counter = activity.findViewById<View>(R.id.tapArea) ?: throw AssertionError("no counter")
-            repeat(5) { counter.performClick() }
-            shadowOf(Looper.getMainLooper()).idle()
-            val total = Prefs.tasbihCount
+            val total = com.gprayer.app.core.Prefs.tasbihBead
             activity.finish()
             "count after five taps=$total"
         }

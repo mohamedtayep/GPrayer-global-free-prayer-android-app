@@ -437,6 +437,21 @@ object Prefs {
         get() = p().getInt("tasbih_index", 0)
         set(value) = p().edit().putInt("tasbih_index", value).apply()
 
+    /** The bead the chain stands on, 0..33: what the reader sees when they come back. */
+    var tasbihBead: Int
+        get() = p().getInt("tasbih_bead", 0)
+        set(value) = p().edit().putInt("tasbih_bead", value).apply()
+
+    /** The round being counted, from 1. */
+    var tasbihRound: Int
+        get() = p().getInt("tasbih_round", 1)
+        set(value) = p().edit().putInt("tasbih_round", value).apply()
+
+    /** Which dhikr is written inside the circle, an index into the five. */
+    var tasbihDhikr: Int
+        get() = p().getInt("tasbih_dhikr", 0)
+        set(value) = p().edit().putInt("tasbih_dhikr", value).apply()
+
     /** Khatma plan: start day (epoch), length in days, pages finished. */
     var khatmaStart: Long
         get() = p().getLong("khatma_start", 0L)

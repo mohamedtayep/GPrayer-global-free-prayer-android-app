@@ -1103,4 +1103,14 @@
     <string name="loc_locating">بيحدد مكانك…</string>
     <string name="loc_pick_city">اختار مدينتك</string>
     <string name="loc_cancel">بعدين</string>
+    <string name="tasbih_dhikr_1">سبحان الله</string>
+    <string name="tasbih_dhikr_2">الحمد لله</string>
+    <string name="tasbih_dhikr_3">الله أكبر</string>
+    <string name="tasbih_dhikr_4">لا إله إلا الله</string>
+    <string name="tasbih_dhikr_5">أستغفر الله</string>
+    <string name="tasbih_round_of">الدورة %1$s · %2$s من %3$s</string>
+    <string name="tasbih_round_free">الدورة %1$s · %2$s</string>
+    <string name="tasbih_reached">تم الهدف ✓</string>
+    <string name="tasbih_free">حر</string>
+    <string name="tasbih_hold_hint">اضغط مطوّل على الشرابة للتصفير · اسحب على الذكر لتغييره</string>
 </resources>

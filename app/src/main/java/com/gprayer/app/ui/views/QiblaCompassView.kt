@@ -68,7 +68,14 @@ class QiblaCompassView @JvmOverloads constructor(
 
     var onAccuracy: ((Int) -> Unit)? = null
 
-    val sensorAvailable: Boolean get() = rotationSensor != null || (accelerometer != null && magnetometer != null)
+    /**
+     * SPEC: a renderer has no sensors. This seam lets a test say "this device has a compass" so the
+     * screen can be photographed as it looks on a phone that has one; nothing in the app sets it.
+     */
+    internal var assumeSensorForTest = false
+
+    val sensorAvailable: Boolean
+        get() = assumeSensorForTest || rotationSensor != null || (accelerometer != null && magnetometer != null)
     val aligned: Boolean get() = hasReading && abs(normalize(qiblaBearing - azimuth)) < 5f
 
     override fun onAttachedToWindow() {

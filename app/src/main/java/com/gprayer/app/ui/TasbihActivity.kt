@@ -1,35 +1,51 @@
 package com.gprayer.app.ui
 
-import android.os.Build
+import android.graphics.drawable.GradientDrawable
 import android.os.Bundle
-import android.os.VibrationEffect
-import android.os.Vibrator
 import android.view.Gravity
+import android.view.WindowManager
 import android.widget.ImageButton
-import android.view.ViewGroup
 import android.widget.LinearLayout
 import android.widget.TextView
 import com.gprayer.app.R
-import com.gprayer.app.core.AdhkarRepository
+import com.gprayer.app.core.Digits
 import com.gprayer.app.core.Fonts
 import com.gprayer.app.core.Palette
 import com.gprayer.app.core.Prefs
+import com.gprayer.app.ui.views.TasbihBeadsView
 
-/** A counter that keeps the running total and buzzes on every tap. */
+/**
+ * The tasbih: a chain of 33 beads drawn in code, turning under a tassel that stays put.
+ *
+ * The screen is the tasbih and nothing else - the dhikr and the round inside the circle, the
+ * target under it, and the tassel, which is held for a second to clear the count. Everything
+ * the reader set last time (bead, round, dhikr, target) comes back as it was.
+ */
 class TasbihActivity : BaseActivity() {
 
-    private lateinit var dhikrText: TextView
-    private var positionText: TextView? = null
+    private companion object {
+        val DHIKR = intArrayOf(
+            R.string.tasbih_dhikr_1,
+            R.string.tasbih_dhikr_2,
+            R.string.tasbih_dhikr_3,
+            R.string.tasbih_dhikr_4,
+            R.string.tasbih_dhikr_5
+        )
+
+        /** The targets offered under the circle; 0 is the free count, which never ends. */
+        val TARGETS = intArrayOf(33, 99, 100, 0)
+    }
 
     private lateinit var palette: Palette
-    private lateinit var countText: TextView
-    private lateinit var totalText: TextView
-    private lateinit var hint: TextView
+    private lateinit var beads: TasbihBeadsView
     private lateinit var targetRow: LinearLayout
+    private lateinit var hint: TextView
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_tasbih)
+        // SPEC: the tasbih is used with the hand busy, so the screen stays awake while it is open.
+        window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
         palette = Palette.of(this)
         applyPaletteToStatusBar()
 
@@ -39,190 +55,133 @@ class TasbihActivity : BaseActivity() {
         }
         Fonts.headline(findViewById(R.id.screenTitle), this)
 
-        countText = findViewById(R.id.countText)
-        totalText = findViewById(R.id.totalText)
-        hint = findViewById(R.id.hintText)
+        beads = findViewById(R.id.beads)
         targetRow = findViewById(R.id.targetRow)
-        Fonts.headline(countText, this)
-        Fonts.body(totalText, this)
+        hint = findViewById(R.id.hintText)
         Fonts.body(hint, this)
+        hint.setTextColor(palette.muted)
 
-        findViewById<android.view.View>(R.id.tapArea).setOnClickListener { addOne() }
-        findViewById<TextView>(R.id.resetButton).apply {
-            Fonts.body(this, this@TasbihActivity, isBold = true)
-            setOnClickListener {
-                Prefs.tasbihCount = 0
-                render()
-            }
-        }
-        buildDhikrRow()
+        beads.palette = palette
+        beads.count = Prefs.tasbihBead
+        beads.locked = reachedTarget(Prefs.tasbihBead)
+        beads.onBead = { counted -> onCounted(counted) }
+        beads.onRoundComplete = { completeRound() }
+        beads.onReset = { clearAll() }
+        beads.onSwipe = { step -> moveDhikr(step) }
+
         buildTargets()
         render()
     }
 
-    /** SPEC: the tasbih is not a bare counter - the adhkar are chosen from inside it. */
-    private fun buildDhikrRow() {
-        val density = resources.displayMetrics.density
-        val row = LinearLayout(this)
-        row.orientation = LinearLayout.HORIZONTAL
-        row.gravity = Gravity.CENTER_VERTICAL
-        row.setPadding((18 * density).toInt(), (4 * density).toInt(), (18 * density).toInt(), (8 * density).toInt())
+    // ------------------------------------------------------------------ state
 
-        val pick = TextView(this)
-        pick.text = getString(R.string.tasbih_pick)
-        pick.textSize = 15f
-        pick.gravity = Gravity.CENTER
-        pick.typeface = Fonts.bold(this)
-        pick.setTextColor(palette.gold)
-        pick.setBackgroundResource(R.drawable.chip_bg)
-        pick.setPadding((20 * density).toInt(), 0, (20 * density).toInt(), 0)
-        pick.setOnClickListener { showDhikrPicker() }
-        row.addView(pick, LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, (46 * density).toInt()))
+    private fun totalAt(count: Int): Int = (Prefs.tasbihRound - 1) * TasbihBeadsView.BEADS + count
 
-        // SPEC: the dhikr being counted is the subject of the screen, so it sits in a card of
-        // its own in a readable size, not as a grey caption beside the button.
-        dhikrText = TextView(this)
-        dhikrText.textSize = 18f
-        dhikrText.gravity = Gravity.CENTER
-        dhikrText.setTextColor(palette.text)
-        dhikrText.setPadding((16 * density).toInt(), (14 * density).toInt(), (16 * density).toInt(), (14 * density).toInt())
-        dhikrText.setBackgroundResource(R.drawable.chip_bg)
-        dhikrText.maxLines = 4
-        Fonts.headline(dhikrText, this)
-
-        val position = TextView(this)
-        position.textSize = 13f
-        position.gravity = Gravity.CENTER
-        position.setTextColor(palette.muted)
-        position.setPadding(0, (6 * density).toInt(), 0, 0)
-        Fonts.body(position, this)
-        positionText = position
-        val root = findViewById<ViewGroup>(android.R.id.content).getChildAt(0) as? ViewGroup ?: return
-        root.addView(row, minOf(1, root.childCount))
-        val cardLp = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)
-        cardLp.marginStart = (18 * density).toInt()
-        cardLp.marginEnd = (18 * density).toInt()
-        cardLp.topMargin = (6 * density).toInt()
-        root.addView(dhikrText, minOf(2, root.childCount), cardLp)
-        val posLp = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)
-        posLp.topMargin = (2 * density).toInt()
-        root.addView(position, minOf(3, root.childCount), posLp)
-        showDhikr()
+    private fun reachedTarget(count: Int): Boolean {
+        val target = Prefs.tasbihTarget
+        return target > 0 && totalAt(count) >= target
     }
 
-    /** The dhikr of the moment: a chapter's items are counted one after another. */
-    private fun currentItem(): com.gprayer.app.core.DhikrItem? {
-        val chapter = AdhkarRepository.chapter(this, Prefs.tasbihChapter) ?: return null
-        return chapter.items.getOrNull(Prefs.tasbihIndex)
+    private fun onCounted(count: Int) {
+        Prefs.tasbihBead = count
+        if (reachedTarget(count)) beads.locked = true
+        render()
     }
 
-    private fun showDhikr() {
-        val chapter = AdhkarRepository.chapter(this, Prefs.tasbihChapter)
-        val item = currentItem()
-        dhikrText.text = when {
-            item != null -> item.text
-            chapter != null -> getString(R.string.tasbih_chapter_done)
-            else -> getString(R.string.tasbih_hint)
+    private fun completeRound() {
+        val round = Prefs.tasbihRound
+        val target = Prefs.tasbihTarget
+        if (target > 0 && round * TasbihBeadsView.BEADS >= target) {
+            // The target ends here: the chain stays full and stops counting until it is cleared.
+            beads.locked = true
+            Prefs.tasbihBead = TasbihBeadsView.BEADS
+            render()
+            return
         }
-        // The line under the card says where in the chapter the reader stands and the repeats.
-        val text = if (chapter != null && item != null) {
-            getString(
-                R.string.tasbih_position,
-                com.gprayer.app.core.Digits.of(Prefs.tasbihIndex + 1),
-                com.gprayer.app.core.Digits.of(chapter.items.size),
-                com.gprayer.app.core.Digits.of(item.repeat.coerceAtLeast(1))
+        Prefs.tasbihRound = round + 1
+        Prefs.tasbihBead = 0
+        render()
+        // The gold pulse runs around the thread first, then the chain comes back to its start.
+        beads.postDelayed({
+            beads.count = 0
+            beads.locked = false
+        }, 640L)
+    }
+
+    private fun clearAll() {
+        Prefs.tasbihRound = 1
+        Prefs.tasbihBead = 0
+        beads.locked = false
+        beads.count = 0
+        render()
+    }
+
+    private fun moveDhikr(step: Int) {
+        val next = (Prefs.tasbihDhikr + step).mod(DHIKR.size)
+        Prefs.tasbihDhikr = next
+        render()
+    }
+
+    // ------------------------------------------------------------------ view
+
+    private fun render() {
+        val count = Prefs.tasbihBead
+        val round = Prefs.tasbihRound
+        val target = Prefs.tasbihTarget
+        beads.dhikrText = getString(DHIKR[Prefs.tasbihDhikr.mod(DHIKR.size)])
+        beads.subText = when {
+            target > 0 && totalAt(count) >= target -> getString(R.string.tasbih_reached)
+            target > 0 -> getString(
+                R.string.tasbih_round_of,
+                Digits.of(round),
+                Digits.of(count),
+                Digits.of(target)
             )
-        } else {
-            ""
+            else -> getString(R.string.tasbih_round_free, Digits.of(round), Digits.of(count))
         }
-        positionText?.text = text
-    }
-
-    private fun showDhikrPicker() {
-        val chapters = AdhkarRepository.chapters(this)
-        if (chapters.isEmpty()) return
-        val titles = chapters.map { it.title }.toTypedArray()
-        androidx.appcompat.app.AlertDialog.Builder(this)
-            .setTitle(R.string.tasbih_pick)
-            .setItems(titles) { _, which ->
-                Prefs.tasbihChapter = chapters[which].id
-                Prefs.tasbihCount = 0
-                showDhikr()
-                render()
-            }
-            .show()
+        for (i in 0 until targetRow.childCount) {
+            val chip = targetRow.getChildAt(i) as TextView
+            paintChip(chip, TARGETS[i] == target)
+        }
     }
 
     private fun buildTargets() {
         targetRow.removeAllViews()
-        val density = resources.displayMetrics.density
-        for (target in intArrayOf(33, 99, 100)) {
+        for (target in TARGETS) {
             val chip = TextView(this)
-            chip.text = com.gprayer.app.core.Digits.of(target)
-            chip.textSize = 14f
+            chip.text = if (target == 0) getString(R.string.tasbih_free) else Digits.of(target)
             chip.gravity = Gravity.CENTER
-            chip.typeface = Fonts.bold(this)
-            chip.setTextColor(if (Prefs.tasbihTarget == target) palette.gold else palette.muted)
-            chip.setBackgroundResource(R.drawable.chip_bg)
-            val lp = LinearLayout.LayoutParams(0, (40 * density).toInt(), 1f)
-            lp.marginEnd = (8 * density).toInt()
-            chip.layoutParams = lp
+            chip.setTextSize(android.util.TypedValue.COMPLEX_UNIT_SP, 15f)
+            chip.setPadding(dp(16f), dp(7f), dp(16f), dp(7f))
+            chip.maxLines = 1
+            Fonts.body(chip, this, isBold = true)
+            val params = LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.WRAP_CONTENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT
+            )
+            params.marginStart = dp(5f)
+            params.marginEnd = dp(5f)
+            chip.layoutParams = params
             chip.setOnClickListener {
                 Prefs.tasbihTarget = target
-                buildTargets()
+                Prefs.tasbihRound = 1
+                Prefs.tasbihBead = 0
+                beads.locked = false
+                beads.count = 0
                 render()
             }
             targetRow.addView(chip)
         }
     }
 
-    /**
-     * SPEC: a chapter is counted dhikr by dhikr. Reaching a dhikr's own repeat count moves the
-     * tasbih to the next one by itself, so a whole set of adhkar is walked with the counter only.
-     */
-    private fun advanceChapterIfDone() {
-        val item = currentItem() ?: return
-        val target = item.repeat.coerceAtLeast(1)
-        if (Prefs.tasbihCount >= target) {
-            Prefs.tasbihIndex = Prefs.tasbihIndex + 1
-            Prefs.tasbihCount = 0
-            showDhikr()
+    private fun paintChip(chip: TextView, selected: Boolean) {
+        chip.setTextColor(if (selected) palette.gold else palette.muted)
+        chip.background = GradientDrawable().apply {
+            cornerRadius = dp(16f).toFloat()
+            setColor(if (selected) (palette.gold and 0x00FFFFFF) or (0x22 shl 24) else 0x00000000)
+            setStroke(dp(1f), if (selected) palette.gold else palette.stroke)
         }
     }
 
-    private fun addOne() {
-        Prefs.tasbihCount = Prefs.tasbihCount + 1
-        Prefs.tasbihTotal = Prefs.tasbihTotal + 1
-        buzz()
-        // A chapter counts itself on: each dhikr hands over to the next at its own repeat count.
-        advanceChapterIfDone()
-        render()
-    }
-
-    private fun buzz() {
-        val vibrator = getSystemService(Vibrator::class.java) ?: return
-        if (!vibrator.hasVibrator()) return
-        try {
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-                vibrator.vibrate(VibrationEffect.createOneShot(18, VibrationEffect.DEFAULT_AMPLITUDE))
-            } else {
-                @Suppress("DEPRECATION")
-                vibrator.vibrate(18)
-            }
-        } catch (e: Exception) {
-            // No vibration motor.
-        }
-    }
-
-    private fun render() {
-        val count = Prefs.tasbihCount
-        val target = Prefs.tasbihTarget
-        countText.text = com.gprayer.app.core.Digits.of(count)
-        totalText.text = getString(R.string.tasbih_total, com.gprayer.app.core.Digits.of(Prefs.tasbihTotal))
-        hint.text = when {
-            target in 1..count && count % target == 0 -> getString(R.string.tasbih_done)
-            else -> getString(R.string.tasbih_hint)
-        }
-        hint.setTextColor(if (target in 1..count && count % target == 0) palette.gold else palette.muted)
-    }
+    private fun dp(value: Float): Int = (value * resources.displayMetrics.density).toInt()
 }

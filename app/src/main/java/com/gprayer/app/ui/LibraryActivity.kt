@@ -255,6 +255,11 @@ class LibraryActivity : BaseActivity() {
                     Triple(R.drawable.ic_tool_khatma, R.string.khatma_title) {
                         startActivity(Intent(this, KhatmaActivity::class.java))
                     },
+                    // SPEC: the tasbih is a tool of its own, back on the library page where it
+                    // belongs; its own screen is the chain, not a bare counter.
+                    Triple(R.drawable.ic_tool_adhkar, R.string.tools_tasbih) {
+                        startActivity(Intent(this, TasbihActivity::class.java))
+                    },
                     Triple(R.drawable.ic_tool_log, R.string.log_title) {
                         startActivity(Intent(this, ReadingLogActivity::class.java))
                     },

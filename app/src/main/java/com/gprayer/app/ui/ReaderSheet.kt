@@ -394,8 +394,8 @@ internal class ReaderSheet(
         // the accent for a value, not for a state.
         val toggle = com.gprayer.app.ui.views.LampSwitchView(activity).apply {
             isChecked = Prefs.quranContinuous
-            offColor = palette.bgDeep
-            ringColor = palette.stroke
+            offColor = if (palette.night) palette.bgDeep else palette.stroke
+            ringColor = if (palette.night) palette.stroke else palette.muted
             onToggle = { on ->
                 Prefs.quranContinuous = on
                 if (!on) activity.stopAutoScroll()
@@ -902,10 +902,10 @@ internal class ReaderSheet(
         wrap.addView(com.gprayer.app.ui.views.LampSwitchView(activity).apply {
             isChecked = checked
             onColor = palette.gold
-            // off is an empty dark track with the thumb at the near end; the old light fill read
-            // as a second "on" state next to the gold one
-            offColor = palette.bgDeep
-            ringColor = palette.stroke
+            // off is an empty track with the thumb at the near end: dark in the night look, a
+            // visible warm grey on the light card - a cream track on white read as disabled
+            offColor = if (palette.night) palette.bgDeep else palette.stroke
+            ringColor = if (palette.night) palette.stroke else palette.muted
             onToggle = onChange
         })
         return wrap

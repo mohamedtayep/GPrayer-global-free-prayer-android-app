@@ -34,60 +34,29 @@
             android:text="@string/tasbih_title" />
     </LinearLayout>
 
-    <LinearLayout
-        android:id="@+id/tapArea"
+    <com.gprayer.app.ui.views.TasbihBeadsView
+        android:id="@+id/beads"
         android:layout_width="match_parent"
         android:layout_height="0dp"
-        android:layout_weight="1"
-        android:orientation="vertical"
-        android:gravity="center">
-
-        <TextView
-            android:id="@+id/countText"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            style="@style/MwText.Display"
-            android:textSize="96sp"
-            android:textColor="?attr/mwGold" />
-
-        <TextView
-            android:id="@+id/hintText"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            style="@style/MwText.Body"
-            android:textSize="14sp"
-            android:textColor="?attr/mwTextMuted"
-            android:text="@string/tasbih_hint" />
-
-        <TextView
-            android:id="@+id/totalText"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="18dp"
-            style="@style/MwText.Body"
-            android:textSize="13sp"
-            android:textColor="?attr/mwTextMuted" />
-    </LinearLayout>
+        android:layout_weight="1" />
 
     <LinearLayout
         android:id="@+id/targetRow"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="horizontal"
-        android:paddingStart="20dp"
-        android:paddingEnd="20dp"
-        android:paddingBottom="12dp" />
+        android:gravity="center"
+        android:paddingTop="4dp"
+        android:paddingBottom="4dp" />
 
     <TextView
-        android:id="@+id/resetButton"
+        android:id="@+id/hintText"
         android:layout_width="match_parent"
-        android:layout_height="46dp"
-        android:layout_marginStart="20dp"
-        android:layout_marginEnd="20dp"
-        android:layout_marginBottom="20dp"
+        android:layout_height="wrap_content"
         android:gravity="center"
-        android:background="@drawable/btn_ghost_bg"
-        style="@style/MwText.Value"
-        android:textColor="?attr/mwText"
-        android:text="@string/tasbih_reset" />
+        android:paddingStart="24dp"
+        android:paddingEnd="24dp"
+        android:paddingBottom="18dp"
+        android:textSize="12sp"
+        android:text="@string/tasbih_hold_hint" />
 </LinearLayout>
