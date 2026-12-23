@@ -1,8 +1,8 @@
 {
-  "versionCode": 68,
-  "versionName": "1.0.63",
-  "downloadUrl": "https://github.com/mohamedtayep/GPrayer-global-free-prayer-android-app/releases/download/v1.0.63/GPrayer-1.0.63.apk",
-  "notes": "١.٠.٦٣: ضغطتين على صفحة المصحف بتحط علامة على الآية اللي تحت الإصبع (أو أول آية في الصفحة)، وضغطتين تانيين بيشيلوها. العلامة بتظهر في «العلامات» والضغط عليها بيفتح نفس الصفحة.",
-  "sha256": "dd6c7306f48790804ca07a31dacb6f245b64d5a0c0b69c65d857914ed0627241",
-  "size": 25838502
+  "versionCode": 69,
+  "versionName": "1.0.64",
+  "downloadUrl": "https://github.com/mohamedtayep/GPrayer-global-free-prayer-android-app/releases/download/v1.0.64/GPrayer-1.0.64.apk",
+  "notes": "١.٠.٦٤: رجوع شيت الآية والتظليل زي ١.٠.٦٢ بالظبط، والضغطتين للعلامة شغالة معاهم. والتلاوة مبتقفش لوحدها: آخر آية في السورة بتكمّل على اللي بعدها، والتظليل والصفحة بيتابعوا، وآخر المصحف بيرجع للفاتحة.",
+  "sha256": "ac8a21eb833cb4f455f7e1c23de677b885939384b020a38942de867019d8dc97",
+  "size": 25838614
 }
