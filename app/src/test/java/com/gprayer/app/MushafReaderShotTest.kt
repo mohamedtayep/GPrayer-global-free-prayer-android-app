@@ -33,7 +33,8 @@ class MushafReaderShotTest {
         night: Boolean,
         openDrawer: Boolean = false,
         paper: Int = 0,
-        landscape: Boolean = false
+        landscape: Boolean = false,
+        openSheet: Boolean = false
     ) {
         val context = ApplicationProvider.getApplicationContext<Context>()
         Prefs.init(context)
@@ -46,6 +47,14 @@ class MushafReaderShotTest {
 
         val activity = Robolectric.buildActivity(MushafReaderActivity::class.java, intent).setup().get()
         if (openDrawer) activity.findViewById<View>(R.id.btnDrawer).performClick()
+        if (openSheet) {
+            com.gprayer.app.ui.AyahSheet(
+                activity,
+                com.gprayer.app.core.Palette.of(activity),
+                3,
+                7
+            ).show()
+        }
         shadowOf(Looper.getMainLooper()).idle()
         val root: View = activity.window.decorView
         val w = if (landscape) 1560 else 720
@@ -65,7 +74,8 @@ class MushafReaderShotTest {
 
     @Test
     fun theReader() {
-        shot(604, "final-604-day", night = false)
-        shot(604, "final-604-night", night = true)
+        shot(58, "drawer-day", night = false, openDrawer = true)
+        shot(58, "drawer-night", night = true, openDrawer = true)
+        shot(58, "sheet-day", night = false, openSheet = true)
     }
 }

@@ -1187,4 +1187,9 @@
     <string name="mushaf_auto_medium">متوسط</string>
     <string name="mushaf_auto_fast">سريع</string>
     <string name="mushaf_bar_place">%1$s · الجزء %2$s</string>
+    <string name="sheet_tab_translation">ترجمة</string>
+    <string name="sheet_tab_tafsir">تفسير</string>
+    <string name="sheet_tab_words">معاني الكلمات</string>
+    <string name="sheet_tab_asbab">سبب النزول</string>
+    <string name="sheet_empty">غير متوفر لهذه الآية</string>
 </resources>

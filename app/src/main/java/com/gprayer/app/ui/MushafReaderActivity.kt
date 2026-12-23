@@ -79,7 +79,8 @@ class MushafReaderActivity : BaseActivity() {
             if (drawer.visibility == View.VISIBLE) {
                 closeDrawer()
             } else {
-                showBar()
+                // a tap on the sheet opens the verse sheet for the first verse of the page
+                AyahSheet(this, palette, surah, ayah.coerceAtLeast(1)).show()
             }
             true
         }

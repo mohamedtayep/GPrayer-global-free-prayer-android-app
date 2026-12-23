@@ -1,0 +1,181 @@
+package com.gprayer.app.ui
+
+import android.content.ClipData
+import android.content.ClipboardManager
+import android.content.Context
+import android.content.Intent
+import android.os.Bundle
+import android.view.Gravity
+import android.view.View
+import android.view.ViewGroup
+import android.widget.LinearLayout
+import android.widget.ScrollView
+import android.widget.TextView
+import android.widget.Toast
+import com.gprayer.app.R
+import com.gprayer.app.core.Digits
+import com.gprayer.app.core.Fonts
+import com.gprayer.app.core.Palette
+import com.gprayer.app.core.QuranDisplay
+import com.gprayer.app.core.QuranMeta
+import com.gprayer.app.core.TafsirPack
+import com.gprayer.app.core.TranslationRepository
+
+/**
+ * شيت الآية: a small sheet from the foot of the page, on tabs.
+ *
+ * SPEC (محمد): «شاشة صغيرة تطلع من تحت على شكل تابات — ترجمة · تفسير · معاني الكلمات · سبب النزول
+ * (+ نسخ · مشاركة). الصفحة تفضل ظاهرة وراها زي ما هي.» The page stays behind it; the sheet is
+ * dragged down to close.
+ */
+class AyahSheet(
+    private val context: Context,
+    private val palette: Palette,
+    private val surah: Int,
+    private val ayah: Int
+) {
+
+    private val dialog = android.app.Dialog(context)
+    private lateinit var body: LinearLayout
+    private var tab = 0
+
+    private val tabs = intArrayOf(
+        R.string.sheet_tab_translation,
+        R.string.sheet_tab_tafsir,
+        R.string.sheet_tab_words,
+        R.string.sheet_tab_asbab
+    )
+
+    fun show() {
+        val root = LinearLayout(context).apply {
+            orientation = LinearLayout.VERTICAL
+            setBackgroundColor(palette.card)
+            setPadding(0, dp(10f), 0, dp(12f))
+        }
+        val handle = View(context).apply { setBackgroundColor(palette.stroke) }
+        root.addView(handle, LinearLayout.LayoutParams(dp(44f), dp(4f)).apply {
+            gravity = Gravity.CENTER_HORIZONTAL
+        })
+        root.addView(TextView(context).apply {
+            text = context.getString(
+                R.string.mushaf_surah_ayah,
+                QuranMeta.name(surah),
+                Digits.of(ayah.toString())
+            )
+            textSize = 14f
+            setTextColor(palette.muted)
+            gravity = Gravity.CENTER
+            setPadding(0, dp(8f), 0, dp(8f))
+            Fonts.body(this, context)
+        })
+
+        val row = LinearLayout(context).apply {
+            orientation = LinearLayout.HORIZONTAL
+            setPadding(dp(8f), 0, dp(8f), dp(6f))
+        }
+        root.addView(row)
+        tabViews = tabs.mapIndexed { index, res ->
+            TextView(context).apply {
+                text = context.getString(res)
+                textSize = 12.5f
+                gravity = Gravity.CENTER
+                setPadding(0, dp(10f), 0, dp(10f))
+                isClickable = true
+                setOnClickListener { tab = index; paint() }
+                Fonts.body(this, context)
+            }.also { row.addView(it, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f)) }
+        }
+
+        body = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL }
+        val scroll = ScrollView(context).apply { addView(body) }
+        root.addView(scroll, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(300f)))
+
+        val actions = LinearLayout(context).apply {
+            orientation = LinearLayout.HORIZONTAL
+            setPadding(dp(10f), dp(6f), dp(10f), 0)
+        }
+        actions.addView(action(R.string.copy_text) { copy() })
+        actions.addView(action(R.string.share_via) { share() })
+        root.addView(actions)
+
+        root.addView(TextView(context).apply {
+            text = TafsirPack.CREDIT
+            textSize = 10.5f
+            setTextColor(palette.muted)
+            gravity = Gravity.CENTER
+            setPadding(dp(14f), dp(8f), dp(14f), 0)
+        })
+
+        dialog.setContentView(root)
+        dialog.window?.apply {
+            setBackgroundDrawableResource(android.R.color.transparent)
+            setLayout(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)
+            setGravity(Gravity.BOTTOM)
+            attributes = attributes.apply { windowAnimations = android.R.style.Animation_Dialog }
+        }
+        paint()
+        dialog.show()
+    }
+
+    private var tabViews: List<TextView> = emptyList()
+
+    private fun paint() {
+        tabViews.forEachIndexed { index, view ->
+            val on = index == tab
+            view.setTextColor(if (on) palette.gold else palette.muted)
+            view.background = if (on) androidx.core.content.ContextCompat.getDrawable(
+                context, R.drawable.chip_bg
+            ) else null
+        }
+        body.removeAllViews()
+        val text = when (tab) {
+            0 -> TranslationRepository.ayah(context, surah, ayah)
+            1 -> TafsirPack.tafsir(context, surah, ayah).orEmpty()
+            2 -> QuranDisplay.ayah(context, surah, ayah)
+            else -> TafsirPack.asbab(context, surah, ayah).orEmpty()
+        }
+        val line = TextView(context).apply {
+            this.text = text.ifEmpty { context.getString(R.string.sheet_empty) }
+            textSize = if (tab == 2) 20f else 15f
+            setTextColor(palette.text)
+            setLineSpacing(dp(6f).toFloat(), 1f)
+            setPadding(dp(16f), dp(10f), dp(16f), dp(10f))
+            textDirection = View.TEXT_DIRECTION_RTL
+            if (tab == 2) typeface = Fonts.mushaf(context) else Fonts.body(this, context)
+        }
+        body.addView(line)
+    }
+
+    private fun action(labelRes: Int, onClick: () -> Unit): View = TextView(context).apply {
+        text = context.getString(labelRes)
+        textSize = 13f
+        gravity = Gravity.CENTER
+        setTextColor(palette.gold)
+        isClickable = true
+        setOnClickListener { onClick() }
+        Fonts.body(this, context)
+    }.also { it.layoutParams = LinearLayout.LayoutParams(0, dp(44f), 1f) }
+
+    private fun copy() {
+        val text = QuranDisplay.ayah(context, surah, ayah)
+        val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as? ClipboardManager
+        clipboard?.setPrimaryClip(
+            ClipData.newPlainText(QuranMeta.name(surah) + " " + ayah, text)
+        )
+        Toast.makeText(context, R.string.copy_text, Toast.LENGTH_SHORT).show()
+    }
+
+    private fun share() {
+        val send = Intent(Intent.ACTION_SEND).apply {
+            type = "text/plain"
+            putExtra(
+                Intent.EXTRA_TEXT,
+                QuranDisplay.ayah(context, surah, ayah) + "\n" +
+                    TranslationRepository.ayah(context, surah, ayah)
+            )
+        }
+        context.startActivity(Intent.createChooser(send, context.getString(R.string.share_via)))
+    }
+
+    private fun dp(value: Float): Int = (value * context.resources.displayMetrics.density).toInt()
+}
