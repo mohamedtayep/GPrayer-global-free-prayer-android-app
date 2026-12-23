@@ -70,11 +70,15 @@ class MushafPageImageView @JvmOverloads constructor(
         return verseAt(screenX - loc[0], screenY - loc[1])
     }
 
-    private val gestures = GestureDetector(context, object : GestureDetector.SimpleOnGestureListener() {
+    /**
+     * نفس المستمع هو اللي بيستقبل اللمسة المفردة والضغطتين — من غير مستمع تاني،
+     * عشان اللمسة المفردة متتبلعش (ده اللي كسر شيت الآية والتظليل في 1.0.63).
+     */
+    private val gestureListener = object : GestureDetector.SimpleOnGestureListener() {
         override fun onSingleTapConfirmed(e: MotionEvent): Boolean {
             val verse = verseAt(e.x, e.y)
             onVerseTapped?.invoke(verse)
-            return verse != null
+            return true
         }
 
         // «ضغطتين على الصفحة تضيف علامة زي وضع النصي»
@@ -82,18 +86,13 @@ class MushafPageImageView @JvmOverloads constructor(
             onDoubleTapped?.invoke(verseAt(e.x, e.y))
             return true
         }
-    })
+    }
+
+    private val gestures = GestureDetector(context, gestureListener)
 
     init {
-        // بدون السطر ده الضغطتين مش هتوصل للـonDoubleTap
-        gestures.setOnDoubleTapListener(object : GestureDetector.OnDoubleTapListener {
-            override fun onSingleTapConfirmed(e: MotionEvent) = false
-            override fun onDoubleTap(e: MotionEvent): Boolean {
-                onDoubleTapped?.invoke(verseAt(e.x, e.y))
-                return true
-            }
-            override fun onDoubleTapEvent(e: MotionEvent) = false
-        })
+        // الضغطتين محتاجة المستمع ده يتسجل، وهو نفسه اللي بياخد اللمسة المفردة
+        gestures.setOnDoubleTapListener(gestureListener)
     }
 
     private fun load() {

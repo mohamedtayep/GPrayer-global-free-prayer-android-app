@@ -366,20 +366,22 @@ class MushafReaderActivity : BaseActivity() {
                 tick()
             }
             setOnCompletionListener {
-                // «التلاوة المتصلة»: the surah ends, the next one starts on its own page
-                val next = surah + 1
-                if (next <= QuranMeta.SURAH_COUNT && Prefs.mushafContinuous) {
-                    surah = next
-                    ayah = 1
-                    runCatching { show(QuranPages.pageOf(this@MushafReaderActivity, surah, 1)) }
-                    startRecitation()
-                } else {
-                    stopRecitation()
-                }
+                // «التلاوة ما تقفش غير باختيار المستخدم»: آخر آية في السورة → اللي بعدها،
+                // وآخر المصحف → الفاتحة، والتظليل والصفحة يتابعوا
+                surah = nextSurahAfter(surah)
+                ayah = 1
+                repeatsDone = 0
+                runCatching { show(QuranPages.pageOf(this@MushafReaderActivity, surah, 1)) }
+                image.highlight = "$surah:1"
+                startRecitation()
             }
             prepareAsync()
         }
     }
+
+    /** بعد آخر آية في السورة: اللي بعدها، وبعد الناس الفاتحة — التلاوة مبتقفش لوحدها. */
+    internal fun nextSurahAfter(current: Int): Int =
+        if (current >= QuranMeta.SURAH_COUNT) 1 else current + 1
 
     private fun tick() {
         val mp = player ?: return
