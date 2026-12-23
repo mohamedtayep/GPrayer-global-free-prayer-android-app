@@ -9,6 +9,9 @@ import androidx.test.core.app.ApplicationProvider
 import com.gprayer.app.core.AppTheme
 import com.gprayer.app.core.Prefs
 import com.gprayer.app.ui.DownloadsActivity
+import android.widget.TextView
+import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.Robolectric
@@ -58,5 +61,54 @@ class DownloadsHubTest {
         val dialog = org.robolectric.shadows.ShadowDialog.getLatestDialog()
         if (dialog != null && dialog.isShowing) shoot(dialog.window!!.decorView, "hub-confirm")
 
+    }
+
+    @Test
+    fun everyAudioDownloadAsksWithTheExplicitLine() {
+        val context = ApplicationProvider.getApplicationContext<Context>()
+        Prefs.init(context)
+        Prefs.language = "ar"
+        Prefs.theme = AppTheme.WHITE
+        val activity = Robolectric.buildActivity(DownloadsActivity::class.java).setup().get()
+        shadowOf(Looper.getMainLooper()).idle()
+
+        // ١) زرار «ابدأ التنزيل» فوق: بيسأل بنفس السطر الصريح، مش برسالة عامة
+        val start = TextView(activity).apply { text = activity.getString(R.string.downloads_start) }
+        fun clickStart() {
+            val root = activity.window.decorView.findViewById<android.view.ViewGroup>(android.R.id.content)
+            val target = findText(root, activity.getString(R.string.downloads_start))
+            assertNotNull("the start button is on the screen", target)
+            target!!.performClick()
+            shadowOf(Looper.getMainLooper()).idle()
+        }
+        clickStart()
+        val fromButton = (org.robolectric.shadows.ShadowAlertDialog.getLatestAlertDialog())!!
+        assertTrue(
+            "the start button asks with the explicit line: " + fromButton.javaClass,
+            messageOf(fromButton).contains("هتنزّل: تلاوة")
+        )
+        shoot(fromButton.window!!.decorView, "audio-confirm-start")
+        fromButton.dismiss()
+
+        // ٢) اختيار جزء من القائمة: نفس السطر، بالنطاق الصحيح
+        val method = activity.javaClass.getDeclaredMethod("confirmAudio", Int::class.java)
+        method.isAccessible = true
+        method.invoke(activity, 3)
+        shadowOf(Looper.getMainLooper()).idle()
+        val juz = org.robolectric.shadows.ShadowAlertDialog.getLatestAlertDialog()!!
+        val juzText = messageOf(juz)
+        assertTrue("the juz line names the juz: " + juzText, juzText.contains("الجزء") && juzText.contains("هتنزّل"))
+        shoot(juz.window!!.decorView, "audio-confirm-juz")
+    }
+
+    private fun messageOf(dialog: android.app.AlertDialog): String =
+        (dialog.findViewById<android.widget.TextView>(android.R.id.message)?.text ?: "").toString()
+
+    private fun findText(v: View, text: String): View? {
+        if (v is android.widget.TextView && v.text.toString() == text) return v
+        if (v is android.view.ViewGroup) {
+            for (i in 0 until v.childCount) findText(v.getChildAt(i), text)?.let { return it }
+        }
+        return null
     }
 }

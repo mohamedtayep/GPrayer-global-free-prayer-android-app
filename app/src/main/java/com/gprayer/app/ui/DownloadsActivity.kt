@@ -97,7 +97,7 @@ class DownloadsActivity : BaseActivity() {
             max = 114
             visibility = View.GONE
         }
-        startButton = button(getString(R.string.downloads_start)) { startDownload() }
+        startButton = button(getString(R.string.downloads_start)) { confirmAudio(0) }
         stopButton = button(getString(R.string.downloads_stop)) { stopDownload() }.apply { visibility = View.GONE }
         column.addView(row(getString(R.string.downloads_reader), currentReaderName()) { pickReader() })
         column.addView(status)
@@ -205,8 +205,8 @@ class DownloadsActivity : BaseActivity() {
         }
         box.addView(size)
         val pick = android.widget.RadioGroup(this).apply { orientation = LinearLayout.HORIZONTAL }
-        val day = android.widget.RadioButton(this).apply { text = getString(R.string.mushaf_paper_day); id = 1 }
-        val nightButton = android.widget.RadioButton(this).apply { text = getString(R.string.mushaf_paper_night); id = 2 }
+        val day = android.widget.RadioButton(this).apply { text = getString(R.string.mushaf_parts_day); id = 1 }
+        val nightButton = android.widget.RadioButton(this).apply { text = getString(R.string.mushaf_parts_night); id = 2 }
         pick.addView(day)
         pick.addView(nightButton)
         pick.check(if (state[0]) 2 else 1)
@@ -420,29 +420,13 @@ class DownloadsActivity : BaseActivity() {
         val labels = (1..30).map { Digits.of(it) }.toTypedArray()
         android.app.AlertDialog.Builder(this)
             .setTitle(R.string.downloads_juz_pick)
-            .setItems(labels) { _, which -> startDownload(juz = which + 1) }
+            .setItems(labels) { _, which -> confirmAudio(which + 1) }
             .show()
     }
 
+    /** كل تنزيل بيتبنى بس بعد سطر صريح (confirmAudio) — هنا بننفّذ بس. */
     private fun startDownload(juz: Int = 0) {
         if (running) return
-        val state = AudioLibrary.state(this, Prefs.quranReciter)
-        val missing = (state.total - state.downloaded).coerceAtLeast(0)
-        if (missing > 0) {
-            val estimate = AudioLibrary.estimatedMissingBytes(this, Prefs.quranReciter)
-            val free = AudioLibrary.freeBytes(this)
-            val message = if (free in 1 until estimate) {
-                getString(R.string.downloads_space_warning, AudioLibrary.sizeLabel(estimate), AudioLibrary.sizeLabel(free))
-            } else {
-                getString(R.string.downloads_size_confirm, AudioLibrary.sizeLabel(estimate))
-            }
-            android.app.AlertDialog.Builder(this)
-                .setMessage(message)
-                .setPositiveButton(R.string.downloads_start) { _, _ -> runDownload(juz) }
-                .setNegativeButton(R.string.close, null)
-                .show()
-            return
-        }
         runDownload(juz)
     }
 
