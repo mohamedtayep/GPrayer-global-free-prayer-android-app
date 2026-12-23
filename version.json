@@ -1,8 +1,8 @@
 {
-  "versionCode": 64,
-  "versionName": "1.0.59",
-  "downloadUrl": "https://github.com/mohamedtayep/GPrayer-global-free-prayer-android-app/releases/download/v1.0.59/GPrayer-1.0.59.apk",
-  "notes": "١.٠.٥٩: التمرير التلقائي في وضع الصور بقى حركة مستمرة باينة — الصفحة بتطلع لفوق خطوة صغيرة كل لحظة بسرعة ٣٥/٦٠/٩٠ ثانية للصفحة، وتقلّب لما تخلص، وتتوقف بلمسة وتكمّل من نفس المكان. صياغة نسخة النهاري زي ما هي، والحجم بقى بوحدة واحدة.",
-  "sha256": "1898e72b3c44a4ccbecf8e89910afb8f48f2d95505132a98064647fb6f8cc17a",
-  "size": 25836046
+  "versionCode": 65,
+  "versionName": "1.0.60",
+  "downloadUrl": "https://github.com/mohamedtayep/GPrayer-global-free-prayer-android-app/releases/download/v1.0.60/GPrayer-1.0.60.apk",
+  "notes": "١.٠.٦٠: الصفحات بقت تحت بعض بتمرير رأسي متصل زي الكتاب — الصفحة بحجمها الكامل (عرض الشاشة وطولها، مفيش قص ولا تصغير)، والتمرير التلقائي بيمشي في السلسلة دي بحركة مستمرة بثلاث سرعات، ويتوقف بلمسة، والتقليب بالسحب الأفقي زي الأول.",
+  "sha256": "82be2de4999e17761b3166cd679b858a4702735f94ecada1607925c96bf50431",
+  "size": 25836726
 }
