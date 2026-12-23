@@ -63,6 +63,7 @@ class MushafReaderActivity : BaseActivity() {
         image = findViewById(R.id.pageImage)
         drawer = findViewById(R.id.drawer)
         image.palette = palette
+        image.framed = false
         image.night = Prefs.theme != com.gprayer.app.core.AppTheme.WHITE
         dressPaper()
 
@@ -81,6 +82,19 @@ class MushafReaderActivity : BaseActivity() {
                 showBar()
             }
             true
+        }
+
+        // landscape: the sheet fills the height, so the reserved bands shrink to nothing
+        val root = findViewById<View>(R.id.mushafRoot)
+        root.addOnLayoutChangeListener { _, l, t, r, b, _, _, _, _ ->
+            val wide = (r - l) > (b - t)
+            val page = findViewById<View>(R.id.pageImage)
+            val lp = page.layoutParams as LinearLayout.LayoutParams
+            lp.bottomMargin = if (wide) 0 else dp(58f)
+            page.layoutParams = lp
+            findViewById<View>(R.id.topBarHost).layoutParams =
+                (findViewById<View>(R.id.topBarHost).layoutParams as LinearLayout.LayoutParams)
+                    .apply { height = if (wide) 0 else dp(48f) }
         }
 
         mineLanguage = Prefs.mushafMineLanguage && foreignReader()

@@ -32,7 +32,8 @@ class MushafReaderShotTest {
         name: String,
         night: Boolean,
         openDrawer: Boolean = false,
-        paper: Int = 0
+        paper: Int = 0,
+        landscape: Boolean = false
     ) {
         val context = ApplicationProvider.getApplicationContext<Context>()
         Prefs.init(context)
@@ -47,8 +48,8 @@ class MushafReaderShotTest {
         if (openDrawer) activity.findViewById<View>(R.id.btnDrawer).performClick()
         shadowOf(Looper.getMainLooper()).idle()
         val root: View = activity.window.decorView
-        val w = 720
-        val h = 1560
+        val w = if (landscape) 1560 else 720
+        val h = if (landscape) 720 else 1560
         root.measure(
             View.MeasureSpec.makeMeasureSpec(w, View.MeasureSpec.EXACTLY),
             View.MeasureSpec.makeMeasureSpec(h, View.MeasureSpec.EXACTLY)
@@ -75,5 +76,7 @@ class MushafReaderShotTest {
         shot(58, "night-1", night = true, paper = 1)
         shot(58, "night-2", night = true, paper = 2)
         shot(2, "drawer-final", night = false, openDrawer = true)
+        shot(58, "land-day", night = false, landscape = true)
+        shot(58, "land-night", night = true, landscape = true)
     }
 }

@@ -6,6 +6,7 @@ import android.graphics.BitmapFactory
 import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.Paint
+import android.graphics.Rect
 import android.graphics.RectF
 import android.view.GestureDetector
 import android.view.MotionEvent
@@ -78,12 +79,11 @@ class MushafPageImageView @JvmOverloads constructor(
     var onVerseTapped: ((surah: Int, ayah: Int) -> Unit)? = null
 
     private var bitmap: Bitmap? = null
-    private var nightSheet: Bitmap? = null
-    private var daySheet: Bitmap? = null
     private val paint = Paint(Paint.FILTER_BITMAP_FLAG or Paint.ANTI_ALIAS_FLAG)
     private val rule = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE }
     private val fill = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.FILL }
     private val pageRect = RectF()
+    private val src = Rect()
     private val dim = Paint(Paint.ANTI_ALIAS_FLAG)
     private val dest = RectF()
     private var offsetY = 0f
@@ -116,8 +116,6 @@ class MushafPageImageView @JvmOverloads constructor(
     private fun load() {
         val f: File? = MushafImages.file(context, page)
         bitmap = if (f != null) BitmapFactory.decodeFile(f.absolutePath) else null
-        nightSheet = null
-        daySheet = null
         offsetY = 0f
         zoom = 1f
         invalidate()
@@ -126,9 +124,6 @@ class MushafPageImageView @JvmOverloads constructor(
     /** A test or a freshly downloaded page can hand the bitmap in directly. */
     fun setBitmap(b: Bitmap?) {
         bitmap = b
-        nightSheet = null
-        daySheet = null
-        daySheet = null
         offsetY = 0f
         zoom = 1f
         invalidate()
@@ -146,12 +141,17 @@ class MushafPageImageView @JvmOverloads constructor(
         val availW = (width - 2 * m).coerceAtLeast(1f)
         val availH = (height - topInset - bottomInset - 2 * m).coerceAtLeast(1f)
         // fit the whole sheet inside the band: no line may be clipped at either end
-        val scale = minOf(availW / b.width, availH / b.height) * 0.995f
-        val w = b.width * scale
-        val h = b.height * scale
+        val sx = b.width * 0.030f
+        val sy = b.height * 0.007f
+        val contentW = b.width - 2 * sx
+        val contentH = b.height - 2 * sy
+        val scale = minOf(availW / contentW, availH / contentH) * 0.995f
+        val w = contentW * scale
+        val h = contentH * scale
         val left = (width - w) / 2f
         val top = topInset + m + (availH - h) / 2f + offsetY
         dest.set(left, top, left + w, top + h)
+        src.set(sx.toInt(), sy.toInt(), (b.width - sx).toInt(), (b.height - sy).toInt())
     }
 
     private fun minOffset(): Float {
@@ -171,7 +171,7 @@ class MushafPageImageView @JvmOverloads constructor(
 
     override fun onDraw(canvas: Canvas) {
         val source = bitmap ?: return
-        val b = if (night) nightSheetOf(source) else daySheetOf(source)
+        val b = source
         layoutImage()
         val m = frameMargin()
         pageRect.set(dest)
@@ -182,92 +182,16 @@ class MushafPageImageView @JvmOverloads constructor(
             canvas.clipRect(dest)
             val cx = width / 2f
             canvas.scale(zoom, zoom, cx, height / 2f)
-            canvas.drawBitmap(b, null, dest, paint)
+            canvas.drawBitmap(b, src, dest, paint)
             canvas.restore()
         } else {
-            canvas.drawBitmap(b, null, dest, paint)
+            canvas.drawBitmap(b, src, dest, paint)
         }
-    }
-
-    /**
-     * The day sheet: every grey is pulled to one ink weight.
-     *
-     * The printed source carries some light-grey glyphs; a gamma on the neutral pixels deepens
-     * them to the same ink as the rest, while the paper stays cream and the tajweed pixels are
-     * left exactly as they came.
-     */
-    private fun daySheetOf(source: Bitmap): Bitmap {
-        daySheet?.let { return it }
-        val w = source.width
-        val h = source.height
-        val pixels = IntArray(w * h)
-        source.getPixels(pixels, 0, w, 0, 0, w, h)
-        for (i in pixels.indices) {
-            val c = pixels[i]
-            val r = (c shr 16) and 0xFF
-            val g = (c shr 8) and 0xFF
-            val b = c and 0xFF
-            val max = maxOf(r, g, b)
-            val min = minOf(r, g, b)
-            if (max - min >= 34) continue
-            val v = (r * 299 + g * 587 + b * 114) / 1000
-            if (v > 236) continue
-            val t = v / 255f
-            val out = (255f * Math.pow(t.toDouble(), 1.75)).toInt().coerceIn(0, 255)
-            val k = if (v == 0) 1f else out.toFloat() / v
-            pixels[i] = Color.rgb(
-                (r * k).toInt().coerceIn(0, 255),
-                (g * k).toInt().coerceIn(0, 255),
-                (b * k).toInt().coerceIn(0, 255)
-            )
+        if (night) {
+            // no colour work at all: the printed sheet itself, with the light turned down
+            dim.color = Color.argb(56, 0, 0, 0)
+            canvas.drawRect(dest, dim)
         }
-        val outBmp = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888)
-        outBmp.setPixels(pixels, 0, w, 0, 0, w, h)
-        daySheet = outBmp
-        return outBmp
-    }
-
-    /**
-     * The night sheet, made once per page.
-     *
-     * Ink and paper are near-neutral, so they are mapped by lightness: dark ink comes out cream,
-     * the light paper comes out near-black. The tajweed pixels are saturated, so they keep their
-     * hue and only have their lightness lifted until they read on the dark sheet. A colour matrix
-     * cannot tell those two apart; this can.
-     */
-    private fun nightSheetOf(source: Bitmap): Bitmap {
-        nightSheet?.let { return it }
-        val w = source.width
-        val h = source.height
-        val pixels = IntArray(w * h)
-        source.getPixels(pixels, 0, w, 0, 0, w, h)
-        val hsv = FloatArray(3)
-        for (i in pixels.indices) {
-            val c = pixels[i]
-            val r = (c shr 16) and 0xFF
-            val g = (c shr 8) and 0xFF
-            val b = c and 0xFF
-            val max = maxOf(r, g, b)
-            val min = minOf(r, g, b)
-            if (max - min < 34) {
-                val v = (r * 299 + g * 587 + b * 114) / 1000
-                val t = v / 255f
-                pixels[i] = Color.rgb(
-                    (247 + (24 - 247) * t).toInt().coerceIn(0, 255),
-                    (241 + (26 - 241) * t).toInt().coerceIn(0, 255),
-                    (226 + (29 - 226) * t).toInt().coerceIn(0, 255)
-                )
-            } else {
-                Color.colorToHSV(c, hsv)
-                hsv[1] = hsv[1].coerceAtLeast(0.62f)
-                hsv[2] = hsv[2].coerceAtLeast(0.84f)
-                pixels[i] = Color.HSVToColor(hsv)
-            }
-        }
-        val out = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888)
-        out.setPixels(pixels, 0, w, 0, 0, w, h)
-        nightSheet = out
-        return out
     }
 
     /**
