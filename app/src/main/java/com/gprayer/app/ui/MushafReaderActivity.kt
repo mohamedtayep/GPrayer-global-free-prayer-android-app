@@ -70,6 +70,10 @@ class MushafReaderActivity : BaseActivity() {
         nextImage.palette = palette
         nextImage.night = image.night
         nextImage.isClickable = false
+        // السلسلة: أول ما الشاشة تعدّي آخر الصفحة، اللي بعدها بتبقى هي الصفحة، من غير قفزة
+        findViewById<android.widget.ScrollView>(R.id.pageScroll).setOnScrollChangeListener { _, _, y, _, _ ->
+            if (!shifting && y >= image.height && image.height > 0) advanceForward(y)
+        }
         dressPaper()
 
         // the bar is measured in the page's own pixels: 104 px tall on a 1080 px wide screen
@@ -156,6 +160,37 @@ class MushafReaderActivity : BaseActivity() {
         if (!autoScrolling) scheduleAutoTurn()
     }
 
+    /**
+     * «تمرير واحد متواصل من أول صفحة لآخر اللي بعدها»: الصفحة اللي كانت تحت بتبقى هي الصفحة،
+     * والمحتوى بيتزحزح بمقدار صفحة واحدة، فالعين مش شايفة أي قفزة.
+     */
+    private fun advanceForward(fromScroll: Int) {
+        if (page >= MushafImages.PAGE_COUNT) { stopAutoScroll(); return }
+        val height = image.height
+        shifting = true
+        page += 1
+        image.page = page
+        if (!image.hasPage()) {
+            loadFromBundle()
+            if (!image.hasPage()) fetchThisPage(page)
+        }
+        if (page < MushafImages.PAGE_COUNT) {
+            nextImage.page = page + 1
+            if (!nextImage.hasPage()) nextImage.setBitmap(null)
+            nextImage.visibility = if (nextImage.hasPage()) View.VISIBLE else View.GONE
+        } else {
+            nextImage.visibility = View.GONE
+        }
+        surah = runCatching { QuranPages.surahOfPage(this, page) }.getOrDefault(1)
+        ayah = 1
+        Prefs.continuePage = page
+        image.highlight = null
+        paintBar()
+        findViewById<android.widget.ScrollView>(R.id.pageScroll)
+            .scrollTo(0, (fromScroll - height).coerceAtLeast(0))
+        shifting = false
+    }
+
     /** A page that is not on the device yet: shown from the copy that ships with the app. */
     private fun loadFromBundle() {
         image.bundlePage()?.let { image.setBitmap(it) }
@@ -177,7 +212,13 @@ class MushafReaderActivity : BaseActivity() {
                 if (ok && page == target) {
                     image.page = target
                     if (!image.hasPage()) loadFromBundle()
-                } else if (!ok) {
+                }
+                // اللي بعدها لو كانت لسه بتتنزّل: أول ما توصل تتحط تحت الصفحة والسلسلة تكمّل
+                if (ok && nextImage.page == target && !nextImage.hasPage()) {
+                    nextImage.page = target
+                    if (nextImage.hasPage()) nextImage.visibility = View.VISIBLE
+                }
+                if (!ok) {
                     Toast.makeText(this, R.string.mushaf_download_failed, Toast.LENGTH_SHORT).show()
                 }
             }
@@ -243,9 +284,8 @@ class MushafReaderActivity : BaseActivity() {
             // حركة مستمرة: خطوة صغيرة كل نبضة، ومجموعها الصفحة كلها في المدة المختارة
             val px = nextStepPx(pageHeight, seconds)
             if (px > 0) scroll.scrollBy(0, px)
-            if (scroll.scrollY >= pageHeight) {
-                // الصفحة اللي كانت تحت بقت هي اللي على الشاشة، فمفيش أي قفزة
-                if (page < MushafImages.PAGE_COUNT) show(page + 1) else stopAutoScroll()
+            if (scroll.scrollY >= pageHeight && !shifting) {
+                advanceForward(scroll.scrollY)
             }
             turnHandler.postDelayed(turnTask, STEP_MS)
         }
@@ -253,6 +293,7 @@ class MushafReaderActivity : BaseActivity() {
 
     /** كسر البكسل بيتجمّع، فالحركة ناعمة والصفحة تاخد مدتها بالظبط. */
     private var stepCarry = 0f
+    private var shifting = false
 
     private fun nextStepPx(pageHeight: Int, seconds: Long): Int {
         val ticks = (seconds * 1000L / STEP_MS).coerceAtLeast(1L)
