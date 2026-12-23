@@ -115,6 +115,17 @@
         android:layoutDirection="ltr"
         android:background="?attr/mwBg">
 
+        <!-- زرار التمرير التلقائي: ظاهر على طول في الشريط، بيبدأ ويوقف -->
+        <TextView
+            android:id="@+id/btnAutoScroll"
+            android:layout_width="56dp"
+            android:layout_height="56dp"
+            android:gravity="center"
+            android:text="\u25B6"
+            android:textSize="20sp"
+            android:textColor="?attr/mwText"
+            android:contentDescription="@string/mushaf_auto_turn" />
+
         <FrameLayout
             android:id="@+id/btnDrawer"
             android:layout_width="88dp"

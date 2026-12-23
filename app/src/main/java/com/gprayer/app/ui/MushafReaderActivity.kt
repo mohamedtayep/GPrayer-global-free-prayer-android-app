@@ -94,6 +94,7 @@ class MushafReaderActivity : BaseActivity() {
             android.widget.LinearLayout.LayoutParams((88 * k).toInt(), (56 * k).toInt())
                 .apply { gravity = android.view.Gravity.CENTER_VERTICAL }
 
+        findViewById<View>(R.id.btnAutoScroll).setOnClickListener { toggleAutoScroll() }
         findViewById<View>(R.id.btnDrawer).setOnClickListener { openDrawer() }
         findViewById<View>(R.id.btnCloseDrawer).setOnClickListener { closeDrawer() }
         findViewById<View>(R.id.playerPlay).setOnClickListener { startRecitation() }
@@ -158,6 +159,7 @@ class MushafReaderActivity : BaseActivity() {
         findViewById<android.widget.ScrollView>(R.id.pageScroll).scrollTo(0, 0)
         pageStartedAt = android.os.SystemClock.elapsedRealtime()
         if (!autoScrolling) scheduleAutoTurn()
+        paintAutoButton()
     }
 
     /**
@@ -246,6 +248,7 @@ class MushafReaderActivity : BaseActivity() {
     private fun scheduleAutoTurn() {
         turnHandler.removeCallbacks(turnTask)
         autoScrolling = Prefs.mushafAutoTurn != 0
+        paintAutoButton()
         pageStartedAt = android.os.SystemClock.elapsedRealtime()
         if (autoScrolling) turnHandler.postDelayed(turnTask, 400)
     }
@@ -257,9 +260,29 @@ class MushafReaderActivity : BaseActivity() {
         else -> 0L
     }
 
+    /** «زرار واحد ظاهر يبدأ ويوقف التمرير»: من الشريط اللي تحت الصفحة، وحالته بتتفضل محفوظة. */
+    private fun toggleAutoScroll() {
+        if (autoScrolling) {
+            Prefs.mushafAutoTurn = 0
+            stopAutoScroll()
+        } else {
+            if (Prefs.mushafAutoTurn == 0) Prefs.mushafAutoTurn = 3
+            scheduleAutoTurn()
+        }
+        paintAutoButton()
+    }
+
+    /** الشكل بيفضل مطابق للحالة: ▶ واقف، ⏸ شغال. */
+    private fun paintAutoButton() {
+        val button = findViewById<TextView>(R.id.btnAutoScroll)
+        button.text = if (autoScrolling) "\u23F8" else "\u25B6"
+        button.alpha = if (Prefs.mushafAutoTurn == 0 && !autoScrolling) 0.55f else 1f
+    }
+
     private fun stopAutoScroll() {
         autoScrolling = false
         turnHandler.removeCallbacks(turnTask)
+        paintAutoButton()
     }
 
     private val turnHandler = android.os.Handler(android.os.Looper.getMainLooper())
@@ -410,13 +433,25 @@ class MushafReaderActivity : BaseActivity() {
         Fonts.body(pageView, this)
     }
 
+    /** فتح الدرج بيوقف الحركة مؤقتاً، وقفله بيرجّعها من نفس المكان. */
+    private var resumeAfterDrawer = false
+
     private fun openDrawer() {
+        resumeAfterDrawer = autoScrolling
+        if (autoScrolling) stopAutoScroll()
         drawer.visibility = View.VISIBLE
         buildDrawer()
     }
 
     private fun closeDrawer() {
         drawer.visibility = View.GONE
+        // «لما بشغلو واقفل الدرج بيوقف التمرير»: القفل مبقاش يوقف التمرير
+        if (resumeAfterDrawer && Prefs.mushafAutoTurn != 0 && !autoScrolling) {
+            autoScrolling = true
+            paintAutoButton()
+            turnHandler.postDelayed(turnTask, STEP_MS)
+        }
+        resumeAfterDrawer = false
     }
 
     /** Arabic reads the printed page; any other language gets the switch to its own translation. */
@@ -710,6 +745,15 @@ class MushafReaderActivity : BaseActivity() {
     private var downY = 0f
     private var downAt = 0L
 
+    /** هل اللمسة دي على الصفحة نفسها، ولا على شريط أو زرار؟ */
+    private fun onThePage(rawX: Float, rawY: Float): Boolean {
+        val scroll = findViewById<android.widget.ScrollView>(R.id.pageScroll) ?: return false
+        val loc = IntArray(2)
+        scroll.getLocationOnScreen(loc)
+        return rawX >= loc[0] && rawX <= loc[0] + scroll.width &&
+            rawY >= loc[1] && rawY <= loc[1] + scroll.height
+    }
+
     /** A swipe across the page turns it, the way the printed book turns. */
     override fun dispatchTouchEvent(ev: android.view.MotionEvent): Boolean {
         when (ev.actionMasked) {
@@ -720,8 +764,10 @@ class MushafReaderActivity : BaseActivity() {
                 val dx = ev.x - downX
                 val dy = ev.y - downY
                 val quick = System.currentTimeMillis() - downAt < 700
-                if (Math.abs(dx) < dp(12f) && Math.abs(dy) < dp(12f) && autoScrolling) {
-                    // «ويتوقف بلمسة واحدة على الشاشة»
+                if (Math.abs(dx) < dp(12f) && Math.abs(dy) < dp(12f) && autoScrolling &&
+                    drawer.visibility != View.VISIBLE && onThePage(ev.rawX, ev.rawY)
+                ) {
+                    // «ويتوقف بلمسة واحدة على الشاشة» — لمسة على الصفحة نفسها، مش على الدرج
                     stopAutoScroll()
                     return super.dispatchTouchEvent(ev)
                 }
