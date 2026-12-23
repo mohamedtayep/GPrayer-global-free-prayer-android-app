@@ -1,8 +1,8 @@
 {
-  "versionCode": 69,
-  "versionName": "1.0.64",
-  "downloadUrl": "https://github.com/mohamedtayep/GPrayer-global-free-prayer-android-app/releases/download/v1.0.64/GPrayer-1.0.64.apk",
-  "notes": "١.٠.٦٤: رجوع شيت الآية والتظليل زي ١.٠.٦٢ بالظبط، والضغطتين للعلامة شغالة معاهم. والتلاوة مبتقفش لوحدها: آخر آية في السورة بتكمّل على اللي بعدها، والتظليل والصفحة بيتابعوا، وآخر المصحف بيرجع للفاتحة.",
-  "sha256": "ac8a21eb833cb4f455f7e1c23de677b885939384b020a38942de867019d8dc97",
-  "size": 25838614
+  "versionCode": 70,
+  "versionName": "1.0.65",
+  "downloadUrl": "https://github.com/mohamedtayep/GPrayer-global-free-prayer-android-app/releases/download/v1.0.65/GPrayer-1.0.65.apk",
+  "notes": "١.٠.٦٥: التلاوة بتكمّل على السورة اللي بعدها من غير ما تقف — إعادة التشغيل مؤجّلة (عشان release من جوه onCompletion)، والسورة الجاية بتتحمّل قبل ما الحالية تخلص، والتظليل والصفحة يتابعوا. وبتقف عند آخر المصحف بس.",
+  "sha256": "f38b17ee80e7f08eb84554881715fc2c60da20d999ca2bd5d817c390dfce117d",
+  "size": 25839682
 }
