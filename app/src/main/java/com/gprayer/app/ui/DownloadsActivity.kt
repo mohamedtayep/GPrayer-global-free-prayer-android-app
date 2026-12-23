@@ -205,8 +205,8 @@ class DownloadsActivity : BaseActivity() {
         }
         box.addView(size)
         val pick = android.widget.RadioGroup(this).apply { orientation = LinearLayout.HORIZONTAL }
-        val day = android.widget.RadioButton(this).apply { text = getString(R.string.mushaf_parts_day); id = 1 }
-        val nightButton = android.widget.RadioButton(this).apply { text = getString(R.string.mushaf_parts_night); id = 2 }
+        val day = android.widget.RadioButton(this).apply { text = getString(R.string.mushaf_paper_day); id = 1 }
+        val nightButton = android.widget.RadioButton(this).apply { text = getString(R.string.mushaf_paper_night); id = 2 }
         pick.addView(day)
         pick.addView(nightButton)
         pick.check(if (state[0]) 2 else 1)

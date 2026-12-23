@@ -92,4 +92,36 @@ class AutoScrollTest {
         assertEquals("in Arabic a left-to-right swipe goes forward", 3, image.page)
         shot(a.window.decorView, "swipe-rtl-forward")
     }
+
+    @Test
+    fun onePageEverySixtySeconds() {
+        Prefs.init(ApplicationProvider.getApplicationContext())
+        Prefs.mushafAutoTurn = 2 // 60 seconds a page
+        val a = reader(2)
+        val image = a.findViewById<MushafPageImageView>(R.id.pageImage)
+        assertEquals(2, image.page)
+        shot(a.window.decorView, "auto60-0s")
+        shadowOf(Looper.getMainLooper()).idleFor(Duration.ofSeconds(56))
+        assertEquals("still on the same page after 56 seconds", 2, image.page)
+        shot(a.window.decorView, "auto60-56s")
+        shadowOf(Looper.getMainLooper()).idleFor(Duration.ofSeconds(6))
+        assertEquals("the page turns after 60 seconds", 3, image.page)
+        shot(a.window.decorView, "auto60-62s")
+    }
+
+    @Test
+    fun onePageEveryNinetySeconds() {
+        Prefs.init(ApplicationProvider.getApplicationContext())
+        Prefs.mushafAutoTurn = 1 // 90 seconds a page
+        val a = reader(2)
+        val image = a.findViewById<MushafPageImageView>(R.id.pageImage)
+        assertEquals(2, image.page)
+        shot(a.window.decorView, "auto90-0s")
+        shadowOf(Looper.getMainLooper()).idleFor(Duration.ofSeconds(86))
+        assertEquals("still on the same page after 86 seconds", 2, image.page)
+        shot(a.window.decorView, "auto90-86s")
+        shadowOf(Looper.getMainLooper()).idleFor(Duration.ofSeconds(6))
+        assertEquals("the page turns after 90 seconds", 3, image.page)
+        shot(a.window.decorView, "auto90-92s")
+    }
 }

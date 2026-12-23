@@ -414,8 +414,10 @@
     <string name="cancel">إلغاء</string>
     <string name="mushaf_mode_pages">صور</string>
     <string name="mushaf_mode_text">مكتوب</string>
-    <string name="mushaf_parts_day">النهاري</string>
-    <string name="mushaf_parts_night">الليلي</string>
+    <string name="mushaf_parts_day">نهارية</string>
+    <string name="mushaf_paper_day">نهاري</string>
+    <string name="mushaf_paper_night">ليلي</string>
+    <string name="mushaf_parts_night">ليلية</string>
     <string name="mushaf_parts_size">نسخة %1$s · %2$s ميجا · %3$s جزء</string>
     <string name="mushaf_parts_ready">%1$s من %2$s جزء محمّل</string>
     <string name="mushaf_parts_working">بننزّل الجزء %1$s…</string>
