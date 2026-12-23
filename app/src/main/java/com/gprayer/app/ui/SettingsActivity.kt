@@ -455,6 +455,8 @@ class SettingsActivity : BaseActivity() {
         actionRow(R.string.about_sources) { showLicenses() }
         valueRow(R.string.about_licenses, getString(R.string.licences_count, licenseCount())) { showLicenses() }
         infoRow(getString(R.string.about_privacy_net))
+        // SPEC (محمد): سطر المصدر واضح في «عن التطبيق» — شرط استخدام صفحات المصحف.
+        infoRow(getString(R.string.about_mushaf_pages))
         }
     }
 

@@ -30,3 +30,5 @@ Tools
 • Recitation downloads manager.
 
 Arabic and English interface, light on storage, and it never asks for an account or sign-in.
+
+Mushaf pages: King Fahd Glorious Qur'an Printing Complex, Madinah.

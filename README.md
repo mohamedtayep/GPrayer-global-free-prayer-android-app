@@ -120,6 +120,7 @@ The app is fully offline. It makes a single network request: a `GET` for our own
 
 ## المصادر والتراخيص
 
+- **صفحات المصحف**: مجمع الملك فهد لطباعة المصحف الشريف بالمدينة المنورة — الصور من نسخة `SakinaDevGroup/mushaf-tajweed-cdn` كما هي بدون تعديل.
 - **نص القرآن**: مشروع تزيل — [tanzil.net](https://tanzil.net) — مستخدم وفق شروط ترخيص تزيل. سطر الحقوق مش بيتعرض في شاشة القراءة؛ الترخيص مذكور في «عن التطبيق ← التراخيص الكاملة» وهنا.
 - **أيقونة التطبيق**: خاتم النبي ﷺ — ويكيميديا كومنز، `File:Muhammad Seal.svg` — ملكية عامة (Public domain).
 - **Adhan** — MIT. **خطوط** Tajawal / Amiri / Scheherazade — SIL OFL 1.1. **تسجيلات الأذان** — CC0 / ملك عام / CC BY 3.0.

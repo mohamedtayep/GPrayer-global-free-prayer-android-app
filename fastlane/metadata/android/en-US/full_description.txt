@@ -18,6 +18,7 @@ Your companion for prayer, fully offline, no account needed.
 
 **Mushaf**
 - The complete 604-page Mushaf in Madinah Mushaf script, exactly like the printed page.
+- Mushaf pages: King Fahd Glorious Qur'an Printing Complex, Madinah.
 - Tajweed and ayah highlighting, with one-tap zoom.
 - Thematic index with 64 topics.
 - Bookmarks and quick jump to any surah, page or ayah.

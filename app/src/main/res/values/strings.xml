@@ -102,6 +102,8 @@
     <string name="quran_text_size">مقاس خط المصحف</string>
     <string name="tajweed_title">التلوين التجويدي</string>
     <string name="about_sources">المصادر والتراخيص</string>
+    <string name="about_mushaf_pages">صفحات المصحف: مجمع الملك فهد لطباعة المصحف الشريف بالمدينة المنورة</string>
+    <string name="about_mushaf_pages_latin">Mushaf pages: King Fahd Glorious Qur\'an Printing Complex, Madinah</string>
 
     <!-- Month -->
     <string name="month_title">التقويم الشهري</string>
