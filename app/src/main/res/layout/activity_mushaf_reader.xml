@@ -6,10 +6,13 @@
     android:background="?attr/mwBg">
 
     <!-- the page edge to edge at the screen's width, taller than the screen: the finger scrolls it -->
+    <!-- الشريط اللي فوق واللي تحت بياخدوا مساحتهم، فالصفحة تبقى أطول من النافذة فعلاً
+         ويبقى فيها مسافة تتحرك فيها (التمرير التلقائي واليدوي) -->
     <ScrollView
         android:id="@+id/pageScroll"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
+        android:layout_marginTop="56dp"
         android:scrollbars="none"
         android:fillViewport="false">
 

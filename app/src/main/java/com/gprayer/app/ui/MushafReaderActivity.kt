@@ -109,6 +109,12 @@ class MushafReaderActivity : BaseActivity() {
             }
         }
 
+        // نافذة القراءة أقصر من الصفحة، فالصفحة تبقى أطول منها فعلاً ويبقى فيها مسافة تتحرك فيها
+        findViewById<android.widget.ScrollView>(R.id.pageScroll).let { scroll ->
+            val lp = scroll.layoutParams as android.widget.FrameLayout.LayoutParams
+            lp.height = (resources.displayMetrics.heightPixels * 0.70f).toInt()
+            scroll.layoutParams = lp
+        }
         if (!::turnTask.isInitialized) turnTask = buildTurnTask()
         mineLanguage = Prefs.mushafMineLanguage && foreignReader()
         // a verse names its page; a bare open comes back to where the reading stopped
@@ -140,6 +146,7 @@ class MushafReaderActivity : BaseActivity() {
         image.highlight = null
         paintBar()
         findViewById<android.widget.ScrollView>(R.id.pageScroll).scrollTo(0, 0)
+        stepCarry = 0f
         pageStartedAt = android.os.SystemClock.elapsedRealtime()
         if (!autoScrolling) scheduleAutoTurn()
     }
@@ -193,8 +200,15 @@ class MushafReaderActivity : BaseActivity() {
     private fun scheduleAutoTurn() {
         turnHandler.removeCallbacks(turnTask)
         autoScrolling = Prefs.mushafAutoTurn != 0
+        // «الرجوع يكمّل من نفس المكان»: الساعة بتبدأ من الجزء اللي اتقرا، مش من أول الصفحة
         pageStartedAt = android.os.SystemClock.elapsedRealtime()
-        if (autoScrolling) turnHandler.postDelayed(turnTask, 400)
+        if (autoScrolling) turnHandler.postDelayed(turnTask, STEP_MS)
+    }
+
+    /** كم بكسل في الصفحة الواقفة دي ينفع تتحرك فيه فعلاً. */
+    private fun scrollReach(scroll: android.widget.ScrollView): Int {
+        val content = scroll.getChildAt(0)?.height ?: 0
+        return (content - scroll.height).coerceAtLeast(0)
     }
 
     private fun autoSeconds(): Long = when (Prefs.mushafAutoTurn) {
@@ -222,21 +236,34 @@ class MushafReaderActivity : BaseActivity() {
             if (!autoScrolling) return
             val seconds = autoSeconds()
             if (seconds == 0L) { autoScrolling = false; return }
-            val span = seconds * 1000L
-            val elapsed = android.os.SystemClock.elapsedRealtime() - pageStartedAt
             val scroll = findViewById<android.widget.ScrollView>(R.id.pageScroll)
-            val reach = (scroll.getChildAt(0)?.height ?: 0) - scroll.height
-            if (reach > 0) {
-                // the pace is time: the page is at its foot exactly when the interval is up
-                val fraction = (elapsed.toFloat() / span).coerceIn(0f, 1f)
-                scroll.scrollTo(0, (reach * fraction).toInt())
-            }
-            if (elapsed >= span) {
-                if (page < MushafImages.PAGE_COUNT) show(page + 1)
+            val reach = scrollReach(scroll)
+            // «حركة مستمرة خطوة صغيرة ثابتة»: نفس إحساس القارئ النصي، مش قفزات ولا تقليب بوقت
+            if (reach > 0 && scroll.scrollY < reach) {
+                val px = nextStepPx(reach, seconds)
+                if (px > 0) scroll.scrollBy(0, px)
+                turnHandler.postDelayed(turnTask, STEP_MS)
                 return
             }
-            turnHandler.postDelayed(turnTask, STEP_MS)
+            // آخر الصفحة: تقلّب وتكمل بنفس الحركة من أول اللي بعدها
+            if (page < MushafImages.PAGE_COUNT) {
+                show(page + 1)
+                turnHandler.postDelayed(turnTask, STEP_MS)
+            } else {
+                stopAutoScroll()
+            }
         }
+    }
+
+    /** كسر البكسل بيتجمّع، فالحركة صغيرة وسلسة والصفحة تاخد مدتها بالظبط. */
+    private var stepCarry = 0f
+
+    private fun nextStepPx(reach: Int, seconds: Long): Int {
+        val ticks = (seconds * 1000L / STEP_MS).coerceAtLeast(1L)
+        stepCarry += reach.toFloat() / ticks
+        val px = stepCarry.toInt()
+        stepCarry -= px
+        return px
     }
 
     private var repeatsDone = 0
