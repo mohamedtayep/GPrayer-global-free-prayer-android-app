@@ -1,8 +1,8 @@
 {
-  "versionCode": 63,
-  "versionName": "1.0.58",
-  "downloadUrl": "https://github.com/mohamedtayep/GPrayer-global-free-prayer-android-app/releases/download/v1.0.58/GPrayer-1.0.58.apk",
-  "notes": "١.٠.٥٨: التمرير التلقائي بقى محسوب بالوقت — صفحة واحدة كل المدة المختارة (٩٠/٦٠/٣٥ ثانية) ويتوقف بلمسة. التقليب بالسحب يتبع لغة الواجهة. سطر صريح قبل كل تنزيل، وزرار التنزيل الكامل فوق القائمة.",
-  "sha256": "c4492a51cb41833fad961a8fa3e9c31dace24dc8188c1f7a3f5904e8eebe5c24",
-  "size": 25836254
+  "versionCode": 64,
+  "versionName": "1.0.59",
+  "downloadUrl": "https://github.com/mohamedtayep/GPrayer-global-free-prayer-android-app/releases/download/v1.0.59/GPrayer-1.0.59.apk",
+  "notes": "١.٠.٥٩: سطر التنزيل بقى «نسخة نهارية» / «نسخة ليلية»، وأزرار الثيم في نافذة التأكيد «نهاري» / «ليلي» — صياغة أوضح على شاشة التنزيلات.",
+  "sha256": "dec5a37a129f979421100094abe3304fcc90e3f629c11178a54d1efc1cf90c98",
+  "size": 25836670
 }
