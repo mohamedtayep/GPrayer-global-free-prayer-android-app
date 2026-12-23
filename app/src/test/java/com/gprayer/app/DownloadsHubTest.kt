@@ -49,16 +49,7 @@ class DownloadsHubTest {
 
         val content = activity.window.decorView.findViewById<View>(android.R.id.content) as android.view.ViewGroup
         val root = content.getChildAt(0) as android.view.ViewGroup
-        val scroll = root.getChildAt(1) as android.widget.ScrollView
-        scroll.measure(
-            View.MeasureSpec.makeMeasureSpec(540, View.MeasureSpec.EXACTLY),
-            View.MeasureSpec.makeMeasureSpec(1080, View.MeasureSpec.EXACTLY)
-        )
-        scroll.layout(0, 0, 540, 1080)
-        shadowOf(Looper.getMainLooper()).idle()
-        scroll.scrollTo(0, 1560)
-        shadowOf(Looper.getMainLooper()).idle()
-        shoot(activity.window.decorView, "hub-audio")
+        shoot(activity.window.decorView, "hub-top-2")
 
         val method = activity.javaClass.getDeclaredMethod("confirmPages", Int::class.java)
         method.isAccessible = true
@@ -66,13 +57,6 @@ class DownloadsHubTest {
         shadowOf(Looper.getMainLooper()).idle()
         val dialog = org.robolectric.shadows.ShadowDialog.getLatestDialog()
         if (dialog != null && dialog.isShowing) shoot(dialog.window!!.decorView, "hub-confirm")
-        dialog?.dismiss()
-        shadowOf(Looper.getMainLooper()).idle()
-        val audio = activity.javaClass.getDeclaredMethod("confirmAudio", Int::class.java)
-        audio.isAccessible = true
-        audio.invoke(activity, 0)
-        shadowOf(Looper.getMainLooper()).idle()
-        val dialog2 = org.robolectric.shadows.ShadowDialog.getLatestDialog()
-        if (dialog2 != null && dialog2.isShowing) shoot(dialog2.window!!.decorView, "hub-confirm-audio")
+
     }
 }

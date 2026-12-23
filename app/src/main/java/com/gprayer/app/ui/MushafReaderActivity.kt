@@ -140,7 +140,7 @@ class MushafReaderActivity : BaseActivity() {
         image.highlight = null
         paintBar()
         findViewById<android.widget.ScrollView>(R.id.pageScroll).scrollTo(0, 0)
-        autoPrimed = false
+        pageStartedAt = android.os.SystemClock.elapsedRealtime()
         if (!autoScrolling) scheduleAutoTurn()
     }
 
@@ -193,7 +193,7 @@ class MushafReaderActivity : BaseActivity() {
     private fun scheduleAutoTurn() {
         turnHandler.removeCallbacks(turnTask)
         autoScrolling = Prefs.mushafAutoTurn != 0
-        autoPrimed = false
+        pageStartedAt = android.os.SystemClock.elapsedRealtime()
         if (autoScrolling) turnHandler.postDelayed(turnTask, 400)
     }
 
@@ -222,32 +222,27 @@ class MushafReaderActivity : BaseActivity() {
             if (!autoScrolling) return
             val seconds = autoSeconds()
             if (seconds == 0L) { autoScrolling = false; return }
+            val span = seconds * 1000L
+            val elapsed = android.os.SystemClock.elapsedRealtime() - pageStartedAt
             val scroll = findViewById<android.widget.ScrollView>(R.id.pageScroll)
             val reach = (scroll.getChildAt(0)?.height ?: 0) - scroll.height
             if (reach > 0) {
-                // a page taller than the screen drifts down at the chosen pace
-                val step = (reach.toFloat() / (seconds * 1000f / STEP_MS.toFloat())).toInt().coerceAtLeast(1)
-                scroll.scrollBy(0, step)
-                if (scroll.scrollY < reach - step) {
-                    turnHandler.postDelayed(turnTask, STEP_MS)
-                    return
-                }
+                // the pace is time: the page is at its foot exactly when the interval is up
+                val fraction = (elapsed.toFloat() / span).coerceIn(0f, 1f)
+                scroll.scrollTo(0, (reach * fraction).toInt())
             }
-            // a page that fits the screen waits one whole interval before it turns
-            if (reach <= 0 && !autoPrimed) {
-                autoPrimed = true
-                turnHandler.postDelayed(turnTask, seconds * 1000)
+            if (elapsed >= span) {
+                if (page < MushafImages.PAGE_COUNT) show(page + 1)
                 return
             }
-            if (page < MushafImages.PAGE_COUNT) show(page + 1)
-            turnHandler.postDelayed(turnTask, if (reach > 0) STEP_MS else seconds * 1000)
+            turnHandler.postDelayed(turnTask, STEP_MS)
         }
     }
 
     private var repeatsDone = 0
     private var autoScrolling = false
-    /** False until the first whole interval has passed on a page that fits the screen. */
-    private var autoPrimed = false
+    /** When the page on screen started, so the pace is time, not pixels. */
+    private var pageStartedAt = 0L
 
     override fun onDestroy() {
         player?.release()

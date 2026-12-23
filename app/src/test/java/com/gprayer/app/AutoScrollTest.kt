@@ -13,7 +13,6 @@ import com.gprayer.app.core.Prefs
 import com.gprayer.app.ui.MushafReaderActivity
 import com.gprayer.app.ui.views.MushafPageImageView
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.Robolectric
@@ -24,7 +23,7 @@ import org.robolectric.annotation.GraphicsMode
 import java.io.FileOutputStream
 import java.time.Duration
 
-/** The scrolling runs on its own (no recitation), and the swipe follows the interface language. */
+/** The scrolling runs on its own, at the chosen pace, and a tap stops it. */
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [33], qualifiers = "ar-rEG-w360dp-h720dp-hdpi")
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
@@ -57,27 +56,27 @@ class AutoScrollTest {
     }
 
     @Test
-    fun thePagesTurnOnTheirOwnWithoutAnyAudio() {
+    fun onePageEveryThirtyFiveSeconds() {
         Prefs.init(ApplicationProvider.getApplicationContext())
         Prefs.mushafAutoTurn = 3 // 35 seconds a page
         val a = reader(2)
         val image = a.findViewById<MushafPageImageView>(R.id.pageImage)
         assertEquals(2, image.page)
-        shot(a.window.decorView, "auto-0")
-        // no recitation is running: only the clock moves
-        shadowOf(Looper.getMainLooper()).idleFor(Duration.ofSeconds(12))
-        shot(a.window.decorView, "auto-12s")
-        shadowOf(Looper.getMainLooper()).idleFor(Duration.ofSeconds(12))
-        shot(a.window.decorView, "auto-24s")
-        shadowOf(Looper.getMainLooper()).idleFor(Duration.ofSeconds(14))
-        assertEquals("after 35 seconds the page has turned", 3, image.page)
-        shot(a.window.decorView, "auto-38s")
+        shot(a.window.decorView, "auto-0s")
+        shadowOf(Looper.getMainLooper()).idleFor(Duration.ofSeconds(20))
+        assertEquals("still on the same page after 20 seconds", 2, image.page)
+        shot(a.window.decorView, "auto-20s")
+        shadowOf(Looper.getMainLooper()).idleFor(Duration.ofSeconds(13))
+        assertEquals("still on the same page after 33 seconds", 2, image.page)
+        shadowOf(Looper.getMainLooper()).idleFor(Duration.ofSeconds(4))
+        assertEquals("the page turns after 35 seconds", 3, image.page)
+        shot(a.window.decorView, "auto-37s")
         // one tap stops it
         val down = MotionEvent.obtain(0, 0, MotionEvent.ACTION_DOWN, 270f, 500f, 0)
         val up = MotionEvent.obtain(0, 60, MotionEvent.ACTION_UP, 272f, 502f, 0)
         a.dispatchTouchEvent(down)
         a.dispatchTouchEvent(up)
-        shadowOf(Looper.getMainLooper()).idleFor(Duration.ofSeconds(80))
+        shadowOf(Looper.getMainLooper()).idleFor(Duration.ofSeconds(120))
         assertEquals("a tap stops the scrolling", 3, image.page)
     }
 
@@ -85,13 +84,12 @@ class AutoScrollTest {
     fun theSwipeFollowsTheLanguage() {
         val a = reader(2)
         val image = a.findViewById<MushafPageImageView>(R.id.pageImage)
-        // Arabic: a swipe from left to right goes forward
         val down = MotionEvent.obtain(0, 0, MotionEvent.ACTION_DOWN, 100f, 500f, 0)
         val up = MotionEvent.obtain(0, 100, MotionEvent.ACTION_UP, 460f, 505f, 0)
         a.dispatchTouchEvent(down)
         a.dispatchTouchEvent(up)
         shadowOf(Looper.getMainLooper()).idle()
-        assertEquals(3, image.page)
-        assertTrue(Prefs.mushafAutoTurn == 3)
+        assertEquals("in Arabic a left-to-right swipe goes forward", 3, image.page)
+        shot(a.window.decorView, "swipe-rtl-forward")
     }
 }
