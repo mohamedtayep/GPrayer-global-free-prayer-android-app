@@ -92,6 +92,11 @@
             android:configChanges="orientation|screenSize|keyboardHidden" />
 
         <activity
+            android:name=".ui.MushafTextActivity"
+            android:exported="false"
+            android:configChanges="orientation|screenSize|keyboardHidden" />
+
+        <activity
             android:name=".ui.MushafDownloadActivity"
             android:exported="false"
             android:configChanges="orientation|screenSize|keyboardHidden" />
