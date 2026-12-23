@@ -41,8 +41,10 @@ class MushafPageImageView @JvmOverloads constructor(
     /** Night reading: the paper is dimmed, the ink stays legible. */
     var night: Boolean = false
         set(value) {
-            field = value
-            invalidate()
+            if (field != value) {
+                field = value
+                load()
+            }
         }
 
     var zoom: Float = 1f
@@ -116,6 +118,7 @@ class MushafPageImageView @JvmOverloads constructor(
     private fun load() {
         val f: File? = MushafImages.file(context, page)
         bitmap = if (f != null) BitmapFactory.decodeFile(f.absolutePath) else null
+        if (bitmap == null) bitmap = bundlePage()
         offsetY = 0f
         zoom = 1f
         invalidate()
@@ -127,6 +130,21 @@ class MushafPageImageView @JvmOverloads constructor(
         offsetY = 0f
         zoom = 1f
         invalidate()
+    }
+
+    /** The copy that ships with the app: the dark sheet when the night reading is on. */
+    fun bundlePage(): Bitmap? {
+        val names = if (night) listOf("mushaf/p" + page + "dark.webp", "mushaf/p" + page + ".webp")
+        else listOf("mushaf/p" + page + ".webp", "mushaf/p" + page + "dark.webp")
+        for (name in names) {
+            try {
+                val b = context.assets.open(name).use { BitmapFactory.decodeStream(it) }
+                if (b != null) return b
+            } catch (e: Exception) {
+                // try the next name
+            }
+        }
+        return null
     }
 
     fun hasPage(): Boolean = bitmap != null
@@ -145,7 +163,9 @@ class MushafPageImageView @JvmOverloads constructor(
         val sy = b.height * 0.007f
         val contentW = b.width - 2 * sx
         val contentH = b.height - 2 * sy
-        val scale = minOf(availW / contentW, availH / contentH) * 0.995f
+        val byWidth = availW / contentW
+        val byHeight = availH / contentH
+        val scale = minOf(byWidth, byHeight) * 0.995f
         val w = contentW * scale
         val h = contentH * scale
         val left = (width - w) / 2f

@@ -117,16 +117,7 @@ class MushafReaderActivity : BaseActivity() {
 
     /** A page that is not on the device yet: shown from the copy that ships with the app. */
     private fun loadFromBundle() {
-        var b: Bitmap? = null
-        for (ext in listOf("webp", "png")) {
-            b = try {
-                assets.open("mushaf/p" + page + "." + ext).use { BitmapFactory.decodeStream(it) }
-            } catch (e: Exception) {
-                null
-            }
-            if (b != null) break
-        }
-        if (b != null) image.setBitmap(b)
+        image.bundlePage()?.let { image.setBitmap(it) }
     }
 
     /** Three day papers: warm cream, clean white, and a deeper cream with a quieter frame. */
@@ -215,9 +206,9 @@ class MushafReaderActivity : BaseActivity() {
 
     private fun paintBar() {
         title.text = getString(
-            R.string.mushaf_surah_ayah,
+            R.string.mushaf_bar_place,
             QuranMeta.name(surah),
-            Digits.of(ayah)
+            Digits.of(QuranPages.juzOfPage(this, page).toString())
         )
         Fonts.body(title, this)
         val dark = Prefs.theme != com.gprayer.app.core.AppTheme.WHITE

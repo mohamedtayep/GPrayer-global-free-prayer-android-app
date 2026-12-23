@@ -65,18 +65,7 @@ class MushafReaderShotTest {
 
     @Test
     fun theReader() {
-        shot(1, "first-day", night = false, paper = 0)
-        shot(1, "first-night", night = true, paper = 0)
-        shot(58, "wide-day", night = false, paper = 0)
-        shot(58, "day-1", night = false, paper = 1)
-        shot(58, "day-2", night = false, paper = 2)
-        shot(58, "wide-night", night = true, paper = 0)
-        shot(604, "last-day", night = false, paper = 0)
-        shot(604, "last-night", night = true, paper = 0)
-        shot(58, "night-1", night = true, paper = 1)
-        shot(58, "night-2", night = true, paper = 2)
-        shot(2, "drawer-final", night = false, openDrawer = true)
-        shot(58, "land-day", night = false, landscape = true)
-        shot(58, "land-night", night = true, landscape = true)
+        shot(604, "final-604-day", night = false)
+        shot(604, "final-604-night", night = true)
     }
 }

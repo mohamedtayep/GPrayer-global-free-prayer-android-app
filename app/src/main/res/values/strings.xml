@@ -1186,4 +1186,5 @@
     <string name="mushaf_auto_slow">بطيء</string>
     <string name="mushaf_auto_medium">متوسط</string>
     <string name="mushaf_auto_fast">سريع</string>
+    <string name="mushaf_bar_place">%1$s · الجزء %2$s</string>
 </resources>
