@@ -1,8 +1,8 @@
 {
-  "versionCode": 61,
-  "versionName": "1.0.56",
-  "downloadUrl": "https://github.com/mohamedtayep/GPrayer-global-free-prayer-android-app/releases/download/v1.0.56/GPrayer-1.0.56.apk",
-  "notes": "١.٠.٥٦: عنوان شاشة التنزيلات اتصلح، وقسم التلاوات بيوضّح القارئ والحالة والمستويات الثلاثة (المصحف كامل / جزء / سورة) بأحجامها.",
-  "sha256": "894b684aa1170a64da5ed7a4fbf6c12a1abd6d659acd2b3a2935e4f7c04ef27e",
-  "size": 25834486
+  "versionCode": 63,
+  "versionName": "1.0.58",
+  "downloadUrl": "https://github.com/mohamedtayep/GPrayer-global-free-prayer-android-app/releases/download/v1.0.58/GPrayer-1.0.58.apk",
+  "notes": "١.٠.٥٨: التمرير التلقائي بقى محسوب بالوقت — صفحة واحدة كل المدة المختارة (٩٠/٦٠/٣٥ ثانية) ويتوقف بلمسة. التقليب بالسحب يتبع لغة الواجهة. سطر صريح قبل كل تنزيل، وزرار التنزيل الكامل فوق القائمة.",
+  "sha256": "c4492a51cb41833fad961a8fa3e9c31dace24dc8188c1f7a3f5904e8eebe5c24",
+  "size": 25836254
 }
