@@ -1,49 +1,90 @@
 package com.gprayer.app.core
 
 import android.content.Context
+import org.json.JSONObject
 import java.io.File
+import java.security.MessageDigest
 
 /**
- * The printed page, as the King Fahd Complex prints it.
+ * The printed page, as it ships from SakinaDevGroup.
  *
- * SPEC (محمد): «بما إننا هناخد آيات كمرجع — خد تصميمه بالكامل». The reader now shows the
- * printed page itself, so there is nothing to justify: the page is the print. The images are
- * the Madani pages of the King Fahd Glorious Qur'an Printing Complex, published at
- * SakinaDevGroup/mushaf-madani-cdn (`light/p<n>.png`, 1080x2160) - the same source this app
- * used before 1.0.43, recorded in ATTRIBUTION.md - and they are downloaded once, page by page,
- * so the APK stays small.
+ * SPEC (محمد): «القرار: (أ) — نكمّل على صور Sakina زي ما هي» و«الصفحة النهارية = الملف الأصلي من
+ * المصدر كما هو… والصفحة الليلية = نفس ملف المصدر، والحبر الغامق فقط يتحول أبيض». So there is one
+ * source and two of its own files per page: `light/p<n>.png` and `dark/p<n>.png`, 1080x2160,
+ * used untouched. Each page is checked against its own SHA-256 before it is kept, and the CDN
+ * mirror is only tried when the first host fails.
  */
 object MushafImages {
 
     const val PAGE_COUNT = 604
 
-    private const val BASE = "https://raw.githubusercontent.com/SakinaDevGroup/mushaf-madani-cdn/main/light/p"
+    private const val LIGHT = "https://raw.githubusercontent.com/SakinaDevGroup/mushaf-tajweed-cdn/main/light/p"
+    private const val DARK = "https://raw.githubusercontent.com/SakinaDevGroup/mushaf-tajweed-cdn/main/dark/p"
+    private const val LIGHT_MIRROR = "https://cdn.jsdelivr.net/gh/SakinaDevGroup/mushaf-tajweed-cdn@main/light/p"
+    private const val DARK_MIRROR = "https://cdn.jsdelivr.net/gh/SakinaDevGroup/mushaf-tajweed-cdn@main/dark/p"
 
-    /** A page is stored under its number, and the extension is whatever the download was. */
     fun dir(context: Context): File =
         File(context.filesDir, "mushaf-pages").apply { mkdirs() }
 
-    fun file(context: Context, page: Int): File? {
+    /** The page on disk: the night reading keeps its own file, because the ink is its own. */
+    fun file(context: Context, page: Int, night: Boolean = false): File? {
         if (page !in 1..PAGE_COUNT) return null
         val dir = dir(context)
-        for (ext in listOf("webp", "png", "jpg")) {
-            val f = File(dir, "p$page.$ext")
+        val names = if (night) listOf("p${page}dark.png", "p$page.png") else listOf("p$page.png")
+        for (name in names) {
+            val f = File(dir, name)
             if (f.exists() && f.length() > 4096) return f
         }
         return null
     }
 
-    fun isDownloaded(context: Context, page: Int): Boolean = file(context, page) != null
+    fun isDownloaded(context: Context, page: Int, night: Boolean = false): Boolean =
+        file(context, page, night) != null
 
     fun downloadedCount(context: Context): Int =
         (1..PAGE_COUNT).count { isDownloaded(context, it) }
 
-    fun url(page: Int): String = BASE + page + ".png"
+    /** The hosts to try, in order. */
+    fun urls(page: Int, night: Boolean): List<String> =
+        if (night) listOf(DARK + page + ".png", DARK_MIRROR + page + ".png")
+        else listOf(LIGHT + page + ".png", LIGHT_MIRROR + page + ".png")
 
-    /** Saves the page's bytes. Returns the file, or null when the download failed. */
-    fun save(context: Context, page: Int, bytes: ByteArray): File? {
+    fun url(page: Int, night: Boolean = false): String = urls(page, night).first()
+
+    private var manifest: Map<String, String>? = null
+
+    /** The published SHA-256 of every page, as the source serves it. */
+    private fun manifest(context: Context): Map<String, String> {
+        manifest?.let { return it }
+        val out = HashMap<String, String>()
+        runCatching {
+            val text = context.assets.open("mushaf/pages.sha256.json").bufferedReader().use { it.readText() }
+            val root = JSONObject(text)
+            for (theme in listOf("light", "dark")) {
+                val t = root.optJSONObject(theme) ?: continue
+                for (p in t.keys()) out["$theme/$p"] = t.getString(p)
+            }
+        }
+        manifest = out
+        return out
+    }
+
+    fun expectedSha(context: Context, page: Int, night: Boolean): String? =
+        manifest(context)[(if (night) "dark" else "light") + "/" + page]
+
+    fun sha256(bytes: ByteArray): String {
+        val d = MessageDigest.getInstance("SHA-256").digest(bytes)
+        val sb = StringBuilder(d.size * 2)
+        for (b in d) sb.append(String.format("%02x", b))
+        return sb.toString()
+    }
+
+    /** Saves the page's bytes once they match the published digest. Null when they do not. */
+    fun save(context: Context, page: Int, bytes: ByteArray, night: Boolean = false): File? {
         if (page !in 1..PAGE_COUNT || bytes.size < 4096) return null
-        val target = File(dir(context), "p$page.png")
+        val want = expectedSha(context, page, night)
+        if (want != null && sha256(bytes) != want) return null
+        val target = File(dir(context), if (night) "p${page}dark.png" else "p$page.png")
         return try {
             target.writeBytes(bytes)
             target
@@ -53,7 +94,8 @@ object MushafImages {
     }
 
     fun delete(context: Context, page: Int) {
-        file(context, page)?.delete()
+        file(context, page, false)?.delete()
+        file(context, page, true)?.delete()
     }
 
     fun totalBytes(context: Context): Long =

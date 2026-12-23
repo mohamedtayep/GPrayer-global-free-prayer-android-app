@@ -42,7 +42,8 @@ class MushafDownloadActivity : BaseActivity() {
     }
 
     private fun paint() {
-        val mb = MushafDownload.BYTES / 1_048_576.0
+        // the source serves about 190 KB a page, light and dark
+        val mb = MushafDownload.PAGE_COUNT * 0.39
         findViewById<TextView>(R.id.packTitle).text = getString(R.string.mushaf_download_title)
         Fonts.body(findViewById(R.id.packTitle), this)
         val size = String.format(Locale.US, "%.1f", mb)

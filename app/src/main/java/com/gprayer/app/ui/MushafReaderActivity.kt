@@ -42,9 +42,7 @@ class MushafReaderActivity : BaseActivity() {
     private var page = 1
     private var surah = 1
     private var ayah = 1
-    private lateinit var topBar: View
     private lateinit var title: TextView
-    private val hideBar = Runnable { topBar.animate().alpha(0f).setDuration(180).start() }
 
     private var mineLanguage = false
     /** The one open drawer section; -1 means all closed. The first opens by itself. */
@@ -64,48 +62,48 @@ class MushafReaderActivity : BaseActivity() {
         image = findViewById(R.id.pageImage)
         drawer = findViewById(R.id.drawer)
         image.palette = palette
-        image.framed = false
         image.night = Prefs.theme != com.gprayer.app.core.AppTheme.WHITE
         dressPaper()
+
+        // the bar is measured in the page's own pixels: 104 px tall on a 1080 px wide screen
+        val k = resources.displayMetrics.widthPixels / 1080f
+        findViewById<View>(R.id.pageBar).layoutParams =
+            (findViewById<View>(R.id.pageBar).layoutParams as android.widget.FrameLayout.LayoutParams)
+                .apply { height = (104 * k).toInt() }
+        // the page scrolls in the band above the bar, so the bar never covers a line
+        findViewById<View>(R.id.pageScroll).layoutParams =
+            (findViewById<View>(R.id.pageScroll).layoutParams as android.widget.FrameLayout.LayoutParams)
+                .apply { bottomMargin = (104 * k).toInt() }
+        findViewById<View>(R.id.btnDrawer).layoutParams =
+            android.widget.LinearLayout.LayoutParams((88 * k).toInt(), (56 * k).toInt())
+                .apply { gravity = android.view.Gravity.CENTER_VERTICAL }
 
         findViewById<View>(R.id.btnDrawer).setOnClickListener { openDrawer() }
         findViewById<View>(R.id.btnCloseDrawer).setOnClickListener { closeDrawer() }
         findViewById<View>(R.id.playerPlay).setOnClickListener { startRecitation() }
         findViewById<View>(R.id.playerStop).setOnClickListener { stopRecitation() }
-        (findViewById<android.widget.ImageButton>(R.id.btnDrawer)).setColorFilter(palette.text)
 
         // the thin bar over the page: it comes with a tap and leaves on its own, and the band
         // it sits in stays reserved, so the page never slides under it
-        topBar = findViewById(R.id.topBar)
-        title = findViewById(R.id.topTitle)
-        findViewById<View>(R.id.btnTheme).setOnClickListener { toggleTheme() }
-        image.onPageTapped = {
+
+        // a tap on a verse opens its sheet; the sheet leaves the page behind it
+        image.onVerseTapped = { verse ->
             if (drawer.visibility == View.VISIBLE) {
                 closeDrawer()
-            } else {
-                // a tap on the sheet opens the verse sheet for the first verse of the page
-                AyahSheet(this, palette, surah, ayah.coerceAtLeast(1)).show()
+            } else if (verse != null) {
+                val parts = verse.split(":")
+                val s = parts.getOrNull(0)?.toIntOrNull() ?: surah
+                val a = parts.getOrNull(1)?.toIntOrNull() ?: ayah
+                surah = s
+                ayah = a
+                image.highlight = verse
+                AyahSheet(this, palette, s, a).show()
             }
-            true
-        }
-
-        // landscape: the sheet fills the height, so the reserved bands shrink to nothing
-        val root = findViewById<View>(R.id.mushafRoot)
-        root.addOnLayoutChangeListener { _, l, t, r, b, _, _, _, _ ->
-            val wide = (r - l) > (b - t)
-            val page = findViewById<View>(R.id.pageImage)
-            val lp = page.layoutParams as LinearLayout.LayoutParams
-            lp.bottomMargin = if (wide) 0 else dp(58f)
-            page.layoutParams = lp
-            findViewById<View>(R.id.topBarHost).layoutParams =
-                (findViewById<View>(R.id.topBarHost).layoutParams as LinearLayout.LayoutParams)
-                    .apply { height = if (wide) 0 else dp(48f) }
         }
 
         mineLanguage = Prefs.mushafMineLanguage && foreignReader()
         val start = intent.getIntExtra(EXTRA_PAGE, Prefs.continuePage.takeIf { it > 0 } ?: 1)
         show(start)
-        showBar()
         scheduleAutoTurn()
         buildDrawer()
     }
@@ -117,7 +115,8 @@ class MushafReaderActivity : BaseActivity() {
         surah = runCatching { QuranPages.surahOfPage(this, page) }.getOrDefault(1)
         ayah = 1
         Prefs.continuePage = page
-        if (::title.isInitialized) paintBar()
+        image.highlight = null
+        paintBar()
     }
 
     /** A page that is not on the device yet: shown from the copy that ships with the app. */
@@ -127,39 +126,11 @@ class MushafReaderActivity : BaseActivity() {
 
     /** Three day papers: warm cream, clean white, and a deeper cream with a quieter frame. */
     private fun dressPaper() {
+        // «بنفس لون خلفية الثيم»: pure white by day, the source's own near-black by night
         val night = Prefs.theme != com.gprayer.app.core.AppTheme.WHITE
-        val root = findViewById<View>(R.id.mushafRoot)
-        if (night) {
-            when (Prefs.mushafNightPaper) {
-                1 -> {
-                    root.setBackgroundColor(0xFF0B1220.toInt())
-                    image.frameColor = 0xFF8FA6C8.toInt()
-                }
-                2 -> {
-                    root.setBackgroundColor(0xFF2A211B.toInt())
-                    image.frameColor = 0xFFC9A227.toInt()
-                }
-                else -> {
-                    root.setBackgroundColor(0xFF2A2C2E.toInt())
-                    image.frameColor = 0xFFD8B04A.toInt()
-                }
-            }
-            return
-        }
-        when (Prefs.mushafPaper) {
-            1 -> {
-                root.setBackgroundColor(0xFFFBFBF9.toInt())
-                image.frameColor = 0xFFC9B18A.toInt()
-            }
-            2 -> {
-                root.setBackgroundColor(0xFFEADFC4.toInt())
-                image.frameColor = 0xFFA98B5B.toInt()
-            }
-            else -> {
-                root.setBackgroundColor(0xFFF4E8CF.toInt())
-                image.frameColor = 0xFFB08D57.toInt()
-            }
-        }
+        val bg = if (night) 0xFF0D0F12.toInt() else 0xFFFFFFFF.toInt()
+        findViewById<View>(R.id.mushafRoot).setBackgroundColor(bg)
+        findViewById<View>(R.id.pageBar).setBackgroundColor(bg)
     }
 
     /** التمرير التلقائي: a page turns on its own at the speed the reader picked. */
@@ -187,7 +158,6 @@ class MushafReaderActivity : BaseActivity() {
             if (Prefs.mushafAutoTurn == 0) return
             if (page < MushafImages.PAGE_COUNT) {
                 show(page + 1)
-                showBar()
             }
             scheduleAutoTurn()
         }
@@ -199,13 +169,6 @@ class MushafReaderActivity : BaseActivity() {
         super.onDestroy()
     }
 
-    private fun showBar() {
-        topBar.animate().cancel()
-        topBar.animate().alpha(1f).setDuration(140).start()
-        topBar.removeCallbacks(hideBar)
-        topBar.postDelayed(hideBar, 4000)
-    }
-
     private fun toggleTheme() {
         Prefs.theme = if (Prefs.theme == com.gprayer.app.core.AppTheme.WHITE) {
             com.gprayer.app.core.AppTheme.DARK
@@ -213,22 +176,6 @@ class MushafReaderActivity : BaseActivity() {
             com.gprayer.app.core.AppTheme.WHITE
         }
         recreate()
-    }
-
-    private fun paintBar() {
-        title.text = getString(
-            R.string.mushaf_bar_place,
-            QuranMeta.name(surah),
-            Digits.of(QuranPages.juzOfPage(this, page).toString())
-        )
-        Fonts.body(title, this)
-        val dark = Prefs.theme != com.gprayer.app.core.AppTheme.WHITE
-        // the glass takes the theme: cream by day, near-black by night
-        topBar.setBackgroundColor(if (dark) 0xE61A1C20.toInt() else 0xE6FDF8EE.toInt())
-        findViewById<android.widget.ImageButton>(R.id.btnTheme).apply {
-            setImageResource(if (dark) R.drawable.ic_sun else R.drawable.ic_moon)
-            setColorFilter(palette.muted)
-        }
     }
 
     /** A compact player above the drawer band: it appears while the recitation runs. */
@@ -268,6 +215,19 @@ class MushafReaderActivity : BaseActivity() {
         player?.release()
         player = null
         findViewById<View>(R.id.playerBar).visibility = View.GONE
+    }
+
+    /** The bar under the page: the juz, the page number, and the surah's name. */
+    private fun paintBar() {
+        val surahView = findViewById<TextView>(R.id.barSurah)
+        val juzView = findViewById<TextView>(R.id.barJuz)
+        val pageView = findViewById<TextView>(R.id.barPage)
+        surahView.text = QuranMeta.name(surah)
+        juzView.text = getString(R.string.mushaf_juz_value, Digits.of(QuranPages.juzOfPage(this, page).toString()))
+        pageView.text = Digits.of(page.toString())
+        Fonts.body(surahView, this)
+        Fonts.body(juzView, this)
+        Fonts.body(pageView, this)
     }
 
     private fun openDrawer() {

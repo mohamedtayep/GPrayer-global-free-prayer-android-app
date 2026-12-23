@@ -4,25 +4,23 @@ import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.graphics.Canvas
-import android.graphics.Color
 import android.graphics.Paint
-import android.graphics.Rect
 import android.graphics.RectF
 import android.view.GestureDetector
 import android.view.MotionEvent
-import android.view.ScaleGestureDetector
 import android.view.View
 import com.gprayer.app.core.MushafImages
+import com.gprayer.app.core.MushafRects
 import com.gprayer.app.core.Palette
 import java.io.File
 
 /**
  * The printed page, drawn from its image.
  *
- * SPEC (محمد): «عرض صور صفحات المصحف المطبوعة … والتكبير، واللمس على الآية». The view fills the
- * screen with the page's own aspect, darkens it for the night reading, answers a pinch with a
- * zoom between 1x and 4x, and reports the verse under a tap through [onVerseTapped] once the
- * page's line boxes are known.
+ * SPEC (محمد): «الصورة الأصلية تتحط بعرض الشاشة الكامل من غير أي تصغير ومن غير أي هامش جانبي…
+ * طول الصفحة أطول من الشاشة، فالقارئ يعرضها كاملة مع تحريك رأسي بسيط» و«تعبئة شفافة من غير أي
+ * حدود أو إطار». So the page is drawn edge to edge at the screen's width, its own 2:1 height is
+ * kept, and the highlight is a translucent fill laid over the verse's own rectangles.
  */
 class MushafPageImageView @JvmOverloads constructor(
     context: Context,
@@ -38,7 +36,7 @@ class MushafPageImageView @JvmOverloads constructor(
             load()
         }
 
-    /** Night reading: the paper is dimmed, the ink stays legible. */
+    /** Night reading: the source's own dark file, never a filter over the light one. */
     var night: Boolean = false
         set(value) {
             if (field != value) {
@@ -47,95 +45,48 @@ class MushafPageImageView @JvmOverloads constructor(
             }
         }
 
-    var zoom: Float = 1f
-        private set
-
-    /** Space kept clear at the top for the bars that slide in, so they never cover line one. */
-    var topInset: Int = 0
+    /** The verse to light up, as "surah:ayah"; null lights nothing. */
+    var highlight: String? = null
         set(value) {
             field = value
             invalidate()
         }
 
-    var bottomInset: Int = 0
-        set(value) {
-            field = value
-            invalidate()
-        }
-
-    /** The printed page wears the Madinah frame: two rules, rosettes at the corners, motifs on the sides. */
-    /** The frame's gold; null keeps the theme's own. */
-    var frameColor: Int? = null
-        set(value) {
-            field = value
-            invalidate()
-        }
-
-    var framed: Boolean = true
-        set(value) {
-            field = value
-            invalidate()
-        }
-
-    /** Called with the verse at a tap, or 0 when the tap is not on a verse. */
-    var onVerseTapped: ((surah: Int, ayah: Int) -> Unit)? = null
+    /** Called with the verse at a tap, or null when the tap is not on a verse. */
+    var onVerseTapped: ((String?) -> Unit)? = null
 
     private var bitmap: Bitmap? = null
     private val paint = Paint(Paint.FILTER_BITMAP_FLAG or Paint.ANTI_ALIAS_FLAG)
-    private val rule = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE }
-    private val fill = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.FILL }
-    private val pageRect = RectF()
-    private val src = Rect()
-    private val dim = Paint(Paint.ANTI_ALIAS_FLAG)
+    private val hl = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.FILL }
     private val dest = RectF()
-    private var offsetY = 0f
-
-    private val scaleDetector = ScaleGestureDetector(context, object : ScaleGestureDetector.SimpleOnScaleGestureListener() {
-        override fun onScale(detector: ScaleGestureDetector): Boolean {
-            zoom = (zoom * detector.scaleFactor).coerceIn(1f, 4f)
-            invalidate()
-            return true
-        }
-    })
 
     private val gestures = GestureDetector(context, object : GestureDetector.SimpleOnGestureListener() {
         override fun onSingleTapConfirmed(e: MotionEvent): Boolean {
-            val p = pointAt(e.x, e.y) ?: return false
-            return onPageTapped?.invoke(p) ?: false
-        }
-
-        override fun onScroll(e1: MotionEvent?, e2: MotionEvent, dx: Float, dy: Float): Boolean {
-            if (zoom <= 1.02f) return false
-            offsetY = (offsetY - dy).coerceIn(minOffset(), 0f)
-            invalidate()
-            return true
+            val verse = verseAt(e.x, e.y)
+            onVerseTapped?.invoke(verse)
+            return verse != null
         }
     })
 
-    /** A tap that is not a verse tap: the screen uses it to show or hide its bars. */
-    var onPageTapped: ((Float) -> Boolean)? = null
-
     private fun load() {
-        val f: File? = MushafImages.file(context, page)
+        val f: File? = MushafImages.file(context, page, night)
         bitmap = if (f != null) BitmapFactory.decodeFile(f.absolutePath) else null
         if (bitmap == null) bitmap = bundlePage()
-        offsetY = 0f
-        zoom = 1f
+        requestLayout()
         invalidate()
     }
 
     /** A test or a freshly downloaded page can hand the bitmap in directly. */
     fun setBitmap(b: Bitmap?) {
         bitmap = b
-        offsetY = 0f
-        zoom = 1f
+        requestLayout()
         invalidate()
     }
 
-    /** The copy that ships with the app: the dark sheet when the night reading is on. */
+    /** The copy that ships with the app: its own dark file when the night reading is on. */
     fun bundlePage(): Bitmap? {
-        val names = if (night) listOf("mushaf/p" + page + "dark.webp", "mushaf/p" + page + ".webp")
-        else listOf("mushaf/p" + page + ".webp", "mushaf/p" + page + "dark.webp")
+        val names = if (night) listOf("mushaf/p${page}dark.png", "mushaf/p$page.png")
+        else listOf("mushaf/p$page.png", "mushaf/p${page}dark.png")
         for (name in names) {
             try {
                 val b = context.assets.open(name).use { BitmapFactory.decodeStream(it) }
@@ -149,137 +100,54 @@ class MushafPageImageView @JvmOverloads constructor(
 
     fun hasPage(): Boolean = bitmap != null
 
-    /** A printed mushaf runs close to the paper's edge: a thin band on the sides. */
-    private fun frameMargin(): Float =
-        if (framed) maxOf(width * 0.013f, height * 0.016f) else 0f
+    /** The page's height at this width: the source's own 1080x2160. */
+    override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
+        val w = MeasureSpec.getSize(widthMeasureSpec)
+        val b = bitmap
+        val h = if (w > 0) {
+            if (b != null && b.width > 0) (w.toFloat() * b.height / b.width).toInt()
+            else (w * 2f).toInt()
+        } else 0
+        setMeasuredDimension(w, h)
+    }
 
     private fun layoutImage() {
         val b = bitmap ?: return
-        val m = frameMargin()
-        val availW = (width - 2 * m).coerceAtLeast(1f)
-        val availH = (height - topInset - bottomInset - 2 * m).coerceAtLeast(1f)
-        // fit the whole sheet inside the band: no line may be clipped at either end
-        val sx = b.width * 0.030f
-        val sy = b.height * 0.007f
-        val contentW = b.width - 2 * sx
-        val contentH = b.height - 2 * sy
-        val byWidth = availW / contentW
-        val byHeight = availH / contentH
-        val scale = minOf(byWidth, byHeight) * 0.995f
-        val w = contentW * scale
-        val h = contentH * scale
-        val left = (width - w) / 2f
-        val top = topInset + m + (availH - h) / 2f + offsetY
-        dest.set(left, top, left + w, top + h)
-        src.set(sx.toInt(), sy.toInt(), (b.width - sx).toInt(), (b.height - sy).toInt())
+        dest.set(0f, 0f, width.toFloat(), height.toFloat())
+        if (b.width <= 0) return
     }
 
-    private fun minOffset(): Float {
-        if (bitmap == null) return 0f
-        layoutImage()
-        val overflow = dest.bottom - (height - bottomInset)
-        return (-overflow).coerceAtMost(0f)
+    /** A point of the screen, in the page image's own pixels. */
+    private fun imagePoint(x: Float, y: Float): Pair<Float, Float>? {
+        if (bitmap == null || width == 0) return null
+        return Pair(x * MushafRects.W / width, y * MushafRects.H / height)
     }
 
-    /** Where the finger is, as a fraction 0..1 down the page, or null when it is off the sheet. */
-    private fun pointAt(x: Float, y: Float): Float? {
-        if (bitmap == null) return null
-        layoutImage()
-        if (!dest.contains(x, y)) return null
-        return ((y - dest.top) / dest.height()).coerceIn(0f, 1f)
+    private fun verseAt(x: Float, y: Float): String? {
+        val (ix, iy) = imagePoint(x, y) ?: return null
+        return MushafRects.at(context, page, ix, iy)
     }
 
     override fun onDraw(canvas: Canvas) {
-        val source = bitmap ?: return
-        val b = source
+        val b = bitmap ?: return
         layoutImage()
-        val m = frameMargin()
-        pageRect.set(dest)
-        pageRect.inset(-m * 0.55f, -m * 0.55f)
-        if (framed) drawFrame(canvas, pageRect)
-        if (zoom > 1.02f) {
-            canvas.save()
-            canvas.clipRect(dest)
-            val cx = width / 2f
-            canvas.scale(zoom, zoom, cx, height / 2f)
-            canvas.drawBitmap(b, src, dest, paint)
-            canvas.restore()
-        } else {
-            canvas.drawBitmap(b, src, dest, paint)
+        canvas.drawBitmap(b, null, dest, paint)
+        val verse = highlight ?: return
+        val rects = MushafRects.of(context, page, verse)
+        if (rects.isEmpty()) return
+        val sx = width / MushafRects.W
+        val sy = height / MushafRects.H
+        // «تعبئة شفافة من غير أي حدود أو إطار»: day #E8B44A at 22%, night #3E7B8C at 32%
+        hl.color = if (night) 0x523E7B8C else 0x38E8B44A
+        for (r in rects) {
+            canvas.drawRect(r.left * sx, r.top * sy, r.right * sx, r.bottom * sy, hl)
         }
-        if (night) {
-            // no colour work at all: the printed sheet itself, with the light turned down
-            dim.color = Color.argb(56, 0, 0, 0)
-            canvas.drawRect(dest, dim)
-        }
-    }
-
-    /**
-     * The Madinah frame: an outer rule, an inner rule, a rosette at each corner and a diamond on
-     * each side. Drawn, not baked into the page, so it takes the theme's gold in day and night.
-     */
-    private fun drawFrame(canvas: Canvas, r: RectF) {
-        val gold = frameColor ?: palette?.gold ?: 0xFFB08D57.toInt()
-        val unit = r.width() * 0.016f
-
-        fill.color = gold
-        fill.alpha = 26
-        canvas.drawRect(r, fill)
-        fill.alpha = 255
-
-        rule.color = gold
-        rule.strokeWidth = unit * 0.30f
-        canvas.drawRect(r, rule)
-
-        val inner = RectF(r)
-        inner.inset(unit * 0.9f, unit * 0.9f)
-        rule.strokeWidth = unit * 0.16f
-        rule.alpha = 210
-        canvas.drawRect(inner, rule)
-        rule.alpha = 255
-
-        val petal = unit * 0.62f
-        for (cx in floatArrayOf(inner.left + petal, inner.right - petal)) {
-            for (cy in floatArrayOf(inner.top + petal, inner.bottom - petal)) {
-                drawRosette(canvas, cx, cy, petal, gold)
-            }
-        }
-
-        drawDiamond(canvas, r.centerX(), r.top, unit * 0.5f, gold)
-        drawDiamond(canvas, r.centerX(), r.bottom, unit * 0.5f, gold)
-        drawDiamond(canvas, r.left, r.centerY(), unit * 0.5f, gold)
-        drawDiamond(canvas, r.right, r.centerY(), unit * 0.5f, gold)
-    }
-
-    private fun drawRosette(canvas: Canvas, cx: Float, cy: Float, radius: Float, gold: Int) {
-        fill.color = gold
-        canvas.drawCircle(cx, cy, radius * 0.34f, fill)
-        rule.color = gold
-        rule.strokeWidth = radius * 0.20f
-        for (i in 0 until 8) {
-            val a = Math.toRadians(i * 45.0)
-            val px = cx + (Math.cos(a) * radius * 0.62f).toFloat()
-            val py = cy + (Math.sin(a) * radius * 0.62f).toFloat()
-            canvas.drawCircle(px, py, radius * 0.30f, rule)
-        }
-    }
-
-    private fun drawDiamond(canvas: Canvas, cx: Float, cy: Float, half: Float, gold: Int) {
-        val path = android.graphics.Path()
-        path.moveTo(cx, cy - half)
-        path.lineTo(cx + half, cy)
-        path.lineTo(cx, cy + half)
-        path.lineTo(cx - half, cy)
-        path.close()
-        fill.color = gold
-        canvas.drawPath(path, fill)
     }
 
     override fun onTouchEvent(event: MotionEvent): Boolean {
-        scaleDetector.onTouchEvent(event)
         gestures.onTouchEvent(event)
         if (event.actionMasked == MotionEvent.ACTION_DOWN) {
-            parent?.requestDisallowInterceptTouchEvent(zoom > 1.02f)
+            parent?.requestDisallowInterceptTouchEvent(false)
         }
         return true
     }

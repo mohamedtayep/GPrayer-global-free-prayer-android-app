@@ -5,64 +5,27 @@
     android:layout_height="match_parent"
     android:background="?attr/mwBg">
 
-    <LinearLayout
+    <!-- the page edge to edge at the screen's width, taller than the screen: the finger scrolls it -->
+    <ScrollView
+        android:id="@+id/pageScroll"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
-        android:orientation="vertical">
+        android:scrollbars="none"
+        android:fillViewport="false">
 
-        <!-- the band the bar lives in: it stays reserved, so the page never moves under it -->
-        <FrameLayout
-            android:id="@+id/topBarHost"
-            android:layout_width="match_parent"
-            android:layout_height="48dp">
-
-            <LinearLayout
-                android:id="@+id/topBar"
-                android:layout_width="match_parent"
-                android:layout_height="match_parent"
-                android:orientation="horizontal"
-                android:gravity="center_vertical"
-                android:background="@drawable/reader_glass_bar"
-                android:paddingStart="16dp"
-                android:paddingEnd="8dp">
-
-                <TextView
-                    android:id="@+id/topTitle"
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_weight="1"
-                    android:gravity="center"
-                    android:maxLines="1"
-                    android:textSize="13.5sp"
-                    android:textColor="?attr/mwText" />
-
-                <ImageButton
-                    android:id="@+id/btnTheme"
-                    android:layout_width="40dp"
-                    android:layout_height="40dp"
-                    android:padding="9dp"
-                    android:background="?attr/selectableItemBackgroundBorderless"
-                    android:src="@drawable/ic_moon"
-                    android:contentDescription="@string/mushaf_section_options_night" />
-            </LinearLayout>
-        </FrameLayout>
-
-        <!-- the band the drawer button stands in: the sheet ends above it, so no line is hidden -->
         <com.gprayer.app.ui.views.MushafPageImageView
             android:id="@+id/pageImage"
             android:layout_width="match_parent"
-            android:layout_height="0dp"
-            android:layout_weight="1"
-            android:layout_marginBottom="58dp" />
-    </LinearLayout>
+            android:layout_height="wrap_content" />
+    </ScrollView>
 
-    <!-- the compact player: only while the recitation runs, above the drawer band -->
+    <!-- the compact player: only while the recitation runs, just above the bar -->
     <LinearLayout
         android:id="@+id/playerBar"
         android:layout_width="match_parent"
         android:layout_height="64dp"
         android:layout_gravity="bottom"
-        android:layout_marginBottom="72dp"
+        android:layout_marginBottom="104dp"
         android:orientation="vertical"
         android:visibility="gone"
         android:background="?attr/mwCard">
@@ -111,16 +74,75 @@
             android:max="1000" />
     </LinearLayout>
 
-    <ImageButton
-        android:id="@+id/btnDrawer"
-        android:layout_width="44dp"
-        android:layout_height="44dp"
-        android:layout_gravity="bottom|end"
-        android:layout_margin="16dp"
-        android:padding="10dp"
-        android:background="@drawable/chip_bg"
-        android:src="@drawable/ic_list"
-        android:contentDescription="@string/mushaf_browse" />
+    <!-- the bar under the page: the drawer handle, the juz, the page, the surah -->
+    <LinearLayout
+        android:id="@+id/pageBar"
+        android:layout_width="match_parent"
+        android:layout_height="104dp"
+        android:layout_gravity="bottom"
+        android:orientation="horizontal"
+        android:gravity="center_vertical"
+        android:paddingStart="12dp"
+        android:paddingEnd="16dp"
+        android:layoutDirection="ltr"
+        android:background="?attr/mwBg">
+
+        <FrameLayout
+            android:id="@+id/btnDrawer"
+            android:layout_width="88dp"
+            android:layout_height="56dp"
+            android:background="@drawable/bg_drawer_button"
+            android:contentDescription="@string/mushaf_browse">
+
+            <LinearLayout
+                android:layout_width="40dp"
+                android:layout_height="wrap_content"
+                android:layout_gravity="center"
+                android:orientation="vertical">
+
+                <View
+                    android:layout_width="match_parent"
+                    android:layout_height="4dp"
+                    android:background="?attr/mwText" />
+
+                <View
+                    android:layout_width="match_parent"
+                    android:layout_height="4dp"
+                    android:layout_marginTop="6dp"
+                    android:background="?attr/mwText" />
+
+                <View
+                    android:layout_width="match_parent"
+                    android:layout_height="4dp"
+                    android:layout_marginTop="6dp"
+                    android:background="?attr/mwText" />
+            </LinearLayout>
+        </FrameLayout>
+
+        <TextView
+            android:id="@+id/barJuz"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="12dp"
+            android:textSize="15sp"
+            android:textColor="?attr/mwTextMuted" />
+
+        <TextView
+            android:id="@+id/barPage"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:gravity="center"
+            android:textSize="17sp"
+            android:textColor="?attr/mwText" />
+
+        <TextView
+            android:id="@+id/barSurah"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:textSize="15sp"
+            android:textColor="?attr/mwText" />
+    </LinearLayout>
 
     <LinearLayout
         android:id="@+id/drawer"
@@ -130,8 +152,6 @@
         android:orientation="vertical"
         android:visibility="gone"
         android:background="?attr/mwCard">
-
-
 
         <ImageButton
             android:id="@+id/btnCloseDrawer"
