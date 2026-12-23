@@ -1,8 +1,8 @@
 {
-  "versionCode": 65,
-  "versionName": "1.0.60",
-  "downloadUrl": "https://github.com/mohamedtayep/GPrayer-global-free-prayer-android-app/releases/download/v1.0.60/GPrayer-1.0.60.apk",
-  "notes": "١.٠.٦٠: الصفحات بقت تحت بعض بتمرير رأسي متصل زي الكتاب — الصفحة بحجمها الكامل (عرض الشاشة وطولها، مفيش قص ولا تصغير)، والتمرير التلقائي بيمشي في السلسلة دي بحركة مستمرة بثلاث سرعات، ويتوقف بلمسة، والتقليب بالسحب الأفقي زي الأول.",
-  "sha256": "82be2de4999e17761b3166cd679b858a4702735f94ecada1607925c96bf50431",
-  "size": 25836726
+  "versionCode": 66,
+  "versionName": "1.0.61",
+  "downloadUrl": "https://github.com/mohamedtayep/GPrayer-global-free-prayer-android-app/releases/download/v1.0.61/GPrayer-1.0.61.apk",
+  "notes": "١.٠.٦١: التمرير بيكمّل من آخر صفحة لأول اللي بعدها في سلسلة واحدة من غير توقف ولا قفزة، ورقم الصفحة في الشريط بيتحدّث وهو بيعبر. الصفحة بحجمها الكامل زي ما هي.",
+  "sha256": "3cbac689176c990ea7f2420d6e310026831695acf66833891d409f7601ebf620",
+  "size": 25837266
 }
