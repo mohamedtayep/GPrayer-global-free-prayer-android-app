@@ -61,11 +61,13 @@ class DownloadsActivity : BaseActivity() {
             setTextColor(palette.text)
             Fonts.headline(this, this@DownloadsActivity)
         }, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
+        header.setBackgroundColor(palette.bg)
         root.addView(header)
 
         column = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
-            setPadding(dp(16f), 0, dp(16f), dp(24f))
+            // air under the title, so the first row never sits flush against the header
+            setPadding(dp(16f), dp(10f), dp(16f), dp(24f))
         }
         val scroll = ScrollView(this).apply { addView(column) }
         root.addView(scroll, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f))
