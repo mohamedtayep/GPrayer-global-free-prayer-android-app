@@ -35,7 +35,7 @@ object QuranAudio {
     private var missing: Map<String, List<Int>>? = null
 
     /** The default reciter, kept when the reader has not picked one. */
-    const val DEFAULT = "mishary-alafasy"
+    const val DEFAULT = "ahmad-ajmi"
 
     /** Test seam: where a download reads from, so the whole path can run against a local server. */
     internal var addressOverride: ((code: String, surah: Int) -> String)? = null

@@ -56,7 +56,7 @@ class ButtonSweepTest {
         Screen("ruqya", com.gprayer.app.ui.RuqyaActivity::class.java),
         Screen("hadith-search", com.gprayer.app.ui.HadithSearchActivity::class.java),
         Screen("downloads", com.gprayer.app.ui.DownloadsActivity::class.java),
-        Screen("space", com.gprayer.app.ui.SpaceActivity::class.java),
+        Screen("downloads", com.gprayer.app.ui.DownloadsActivity::class.java),
         Screen("citypicker", com.gprayer.app.ui.CityPickerActivity::class.java),
         Screen("qibla", com.gprayer.app.ui.QiblaActivity::class.java),
         Screen("readinglog", com.gprayer.app.ui.ReadingLogActivity::class.java),

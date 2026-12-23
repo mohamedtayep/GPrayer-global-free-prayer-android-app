@@ -100,6 +100,72 @@
             android:text="@string/quran_resume_go" />
     </LinearLayout>
 
+    <!-- SPEC (محمد): صفحة القرآن فيها كارتين — المصحف المكتوب والمصحف المصوّر. -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="16dp"
+        android:layout_marginEnd="16dp"
+        android:layout_marginBottom="10dp"
+        android:orientation="horizontal">
+
+        <LinearLayout
+            android:id="@+id/cardText"
+            android:layout_width="0dp"
+            android:layout_height="72dp"
+            android:layout_weight="1"
+            android:layout_marginEnd="6dp"
+            android:orientation="vertical"
+            android:gravity="center_vertical"
+            android:paddingStart="14dp"
+            android:paddingEnd="14dp"
+            android:background="@drawable/chip_bg">
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/quran_card_text"
+                android:textSize="15sp"
+                android:textColor="?attr/mwText"
+                style="@style/MwText.Value" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/quran_card_text_sub"
+                android:textSize="11.5sp"
+                android:textColor="?attr/mwTextMuted" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:id="@+id/cardPages"
+            android:layout_width="0dp"
+            android:layout_height="72dp"
+            android:layout_weight="1"
+            android:layout_marginStart="6dp"
+            android:orientation="vertical"
+            android:gravity="center_vertical"
+            android:paddingStart="14dp"
+            android:paddingEnd="14dp"
+            android:background="@drawable/chip_bg">
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/quran_card_pages"
+                android:textSize="15sp"
+                android:textColor="?attr/mwText"
+                style="@style/MwText.Value" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/quran_card_pages_sub"
+                android:textSize="11.5sp"
+                android:textColor="?attr/mwTextMuted" />
+        </LinearLayout>
+    </LinearLayout>
+
     <!-- SPEC: one search box, and it says what it searches. -->
     <TextView
         android:id="@+id/quranSearchBox"

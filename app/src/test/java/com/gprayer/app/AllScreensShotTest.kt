@@ -34,7 +34,6 @@ import com.gprayer.app.ui.RadioActivity
 import com.gprayer.app.ui.ReadingLogActivity
 import com.gprayer.app.ui.RuqyaActivity
 import com.gprayer.app.ui.SettingsActivity
-import com.gprayer.app.ui.SpaceActivity
 import com.gprayer.app.ui.SunnahActivity
 import com.gprayer.app.ui.TasbihActivity
 import com.gprayer.app.ui.ZakatActivity
@@ -188,7 +187,7 @@ class AllScreensShotTest {
         open("11-settings-middle", SettingsActivity::class.java, null, 0.45f)
         open("11-settings-bottom", SettingsActivity::class.java, null, 1f)
 
-        open("12-space", SpaceActivity::class.java)
+        open("12-space", com.gprayer.app.ui.DownloadsActivity::class.java)
         open("12-downloads", DownloadsActivity::class.java)
 
         open("14-names", NamesActivity::class.java)

@@ -35,10 +35,6 @@
             android:exported="false"
             android:configChanges="orientation|screenSize|keyboardHidden" />
 
-        <activity
-            android:name=".ui.SpaceActivity"
-            android:exported="false"
-            android:configChanges="orientation|screenSize|keyboardHidden" />
 
         <activity
             android:name=".ui.ZakatActivity"

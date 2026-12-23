@@ -388,10 +388,10 @@ class MushafReaderActivity : BaseActivity() {
             )
         )
 
-        // ٢) العلامات
+        // ٢) العلامات وسجل القراءة — صف واحد لنفس الشاشة
         sections.add(
             R.string.mushaf_marks to listOf(
-                drawerRow(getString(R.string.mushaf_marks), "", R.drawable.ic_m_bookmark) {
+                drawerRow(getString(R.string.mushaf_marks), getString(R.string.mushaf_marks_and_log), R.drawable.ic_m_bookmark) {
                     startActivity(Intent(this, ReadingLogActivity::class.java))
                 }
             )
@@ -436,27 +436,25 @@ class MushafReaderActivity : BaseActivity() {
             )
         )
 
-        // ٥) ختمة
+        // ٥) ختمة — سطر حالة، والشاشة في المكتبة
         sections.add(
             R.string.mushaf_section_khatma to listOf(
-                drawerRow(getString(R.string.mushaf_khatma), "", R.drawable.ic_tool_calendar) {
-                    startActivity(Intent(this, KhatmaActivity::class.java))
-                },
-                drawerRow(getString(R.string.mushaf_marks_log), "", R.drawable.ic_m_bookmark) {
-                    startActivity(Intent(this, ReadingLogActivity::class.java))
-                }
+                statusRow(
+                    getString(R.string.mushaf_khatma),
+                    getString(R.string.mushaf_in_library),
+                    R.drawable.ic_tool_calendar
+                )
             )
         )
 
-        // ٦) حفظ
+        // ٦) حفظ — سطر حالة، والشاشة في المكتبة
         sections.add(
             R.string.mushaf_section_hifz to listOf(
-                drawerRow(getString(R.string.mushaf_hifz), "", R.drawable.ic_m_hifz) {
-                    startActivity(Intent(this, HifzTestActivity::class.java))
-                },
-                drawerRow(getString(R.string.mushaf_hifz_plan), "", R.drawable.ic_m_hifz) {
-                    startActivity(Intent(this, MemorizationActivity::class.java))
-                }
+                statusRow(
+                    getString(R.string.mushaf_hifz),
+                    getString(R.string.mushaf_in_library),
+                    R.drawable.ic_m_hifz
+                )
             )
         )
 
@@ -495,11 +493,8 @@ class MushafReaderActivity : BaseActivity() {
         // ٨) تنزيل الملحقات
         sections.add(
             R.string.mushaf_section_downloads to listOf(
-                drawerRow(getString(R.string.mushaf_pages), "", R.drawable.ic_m_page) {
-                    // the parts screen stays one tap away, whether or not a part is already here
-                    startActivity(Intent(this, MushafDownloadActivity::class.java))
-                },
-                drawerRow(getString(R.string.mushaf_recitations), "", R.drawable.ic_m_download) {
+                drawerRow(getString(R.string.downloads_title), "", R.drawable.ic_m_download) {
+                    // one screen for every download in the app
                     startActivity(Intent(this, DownloadsActivity::class.java))
                 }
             )
@@ -565,6 +560,10 @@ class MushafReaderActivity : BaseActivity() {
 
     private fun reciterName(): String =
         QuranAudio.reciter(this, Prefs.quranReciter)?.arabic ?: QuranAudio.DEFAULT
+
+    /** A line that only says where the thing lives now; it opens nothing. */
+    private fun statusRow(label: String, value: String, iconRes: Int = 0): View =
+        drawerRow(label, value, iconRes, null)
 
     private fun drawerRow(
         label: String,

@@ -52,6 +52,15 @@ class QuranActivity : BaseActivity() {
         Fonts.headline(screenTitle, this)
         screenTitle.text = getString(R.string.quran_title)
         list = findViewById(R.id.quranList)
+        // الكارتان: المكتوب والمصوّر — كل واحدة بتفتح القارئ بتاعها من آخر موضع
+        findViewById<View>(R.id.cardText).setOnClickListener {
+            Prefs.mushafTextMode = true
+            openPage(Prefs.continuePage.takeIf { it > 0 } ?: 1)
+        }
+        findViewById<View>(R.id.cardPages).setOnClickListener {
+            Prefs.mushafTextMode = false
+            openPage(Prefs.continuePage.takeIf { it > 0 } ?: 1)
+        }
         // SPEC: one search box, and it says what it searches.
         findViewById<TextView>(R.id.quranSearchBox).setOnClickListener {
             startActivity(Intent(this@QuranActivity, QuranSearchActivity::class.java))

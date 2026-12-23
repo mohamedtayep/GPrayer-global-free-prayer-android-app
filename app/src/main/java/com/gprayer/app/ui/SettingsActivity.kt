@@ -429,7 +429,6 @@ class SettingsActivity : BaseActivity() {
         actionRow(R.string.backup_export) { createBackup() }
         actionRow(R.string.backup_import) { restoreBackup() }
         // SPEC: settings → space and downloads — one screen for every downloaded pack.
-        actionRow(R.string.space_title) { startActivity(Intent(this, SpaceActivity::class.java)) }
         actionRow(R.string.downloads_title) { startActivity(Intent(this, DownloadsActivity::class.java)) }
 
         }
@@ -448,8 +447,8 @@ class SettingsActivity : BaseActivity() {
             )
         )
         actionRow(R.string.update_search) { runUpdateCheck() }
+        // SPEC (محمد): التقييم على صفحة تقييمات التطبيق نفسها — مفيش تقييم محلي ولا واتساب
         actionRow(R.string.rate_title) {
-            // SPEC: no in-app rating form — the button opens the store page.
             startActivity(Intent(Intent.ACTION_VIEW, android.net.Uri.parse(com.gprayer.app.core.UpdateLinks.ratingTarget())))
         }
         actionRow(R.string.about_sources) { showLicenses() }

@@ -589,7 +589,8 @@ object Prefs {
 
     /** Which reciter the reader plays; the audio source lives in QuranAudio. */
     var quranReciter: String
-        get() = p().getString("quran_reciter", "mishary-alafasy") ?: "mishary-alafasy"
+        // SPEC (محمد): «لا العجمي مش العفاسي» — the reader opens on al-Ajmi
+        get() = p().getString("quran_reciter", "ahmad-ajmi") ?: "ahmad-ajmi"
         set(value) = p().edit().putString("quran_reciter", value).apply()
 
     var mushafDarkPage: Boolean
@@ -605,6 +606,11 @@ object Prefs {
     var mushafAutoTurn: Int
         get() = p().getInt("mushaf_auto_turn", 0)
         set(value) = p().edit().putInt("mushaf_auto_turn", value).apply()
+
+    /** الثيم اللي المستخدم اختاره آخر مرة ينزّل بيه صفحات المصحف. */
+    var mushafDownloadNight: Boolean
+        get() = p().getBoolean("mushaf_download_night", false)
+        set(value) = p().edit().putBoolean("mushaf_download_night", value).apply()
 
     /** وضع القراءة: false = صفحات المصحف المصورة، true = المصحف المكتوب. */
     var mushafTextMode: Boolean
