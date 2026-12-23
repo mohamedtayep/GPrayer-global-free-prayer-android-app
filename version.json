@@ -1,8 +1,8 @@
 {
-  "versionCode": 67,
-  "versionName": "1.0.62",
-  "downloadUrl": "https://github.com/mohamedtayep/GPrayer-global-free-prayer-android-app/releases/download/v1.0.62/GPrayer-1.0.62.apk",
-  "notes": "١.٠.٦٢: زرار تشغيل/إيقاف ظاهر في شريط الصفحة بيبدأ ويوقف التمرير التلقائي، وقفل الدرج مبقاش يوقف التمرير — بيكمل من نفس المكان. الصفحة بحجمها الكامل والصفحات تحت بعض.",
-  "sha256": "5b88be092f95af193b5f428c3473c630dddb18e7ad2c0b7e5401b2b56358baea",
-  "size": 25837990
+  "versionCode": 68,
+  "versionName": "1.0.63",
+  "downloadUrl": "https://github.com/mohamedtayep/GPrayer-global-free-prayer-android-app/releases/download/v1.0.63/GPrayer-1.0.63.apk",
+  "notes": "١.٠.٦٣: ضغطتين على صفحة المصحف بتحط علامة على الآية اللي تحت الإصبع (أو أول آية في الصفحة)، وضغطتين تانيين بيشيلوها. العلامة بتظهر في «العلامات» والضغط عليها بيفتح نفس الصفحة.",
+  "sha256": "dd6c7306f48790804ca07a31dacb6f245b64d5a0c0b69c65d857914ed0627241",
+  "size": 25838502
 }
