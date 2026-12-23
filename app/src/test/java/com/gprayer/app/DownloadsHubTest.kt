@@ -47,9 +47,16 @@ class DownloadsHubTest {
         shadowOf(Looper.getMainLooper()).idle()
         shoot(activity.window.decorView, "hub-top")
 
-        val scroll = (activity.window.decorView.findViewById<View>(android.R.id.content) as android.view.ViewGroup)
-            .getChildAt(0) as android.view.ViewGroup
-        scroll.getChildAt(1).let { if (it is android.widget.ScrollView) it.scrollTo(0, 1400) }
+        val content = activity.window.decorView.findViewById<View>(android.R.id.content) as android.view.ViewGroup
+        val root = content.getChildAt(0) as android.view.ViewGroup
+        val scroll = root.getChildAt(1) as android.widget.ScrollView
+        scroll.measure(
+            View.MeasureSpec.makeMeasureSpec(540, View.MeasureSpec.EXACTLY),
+            View.MeasureSpec.makeMeasureSpec(1080, View.MeasureSpec.EXACTLY)
+        )
+        scroll.layout(0, 0, 540, 1080)
+        shadowOf(Looper.getMainLooper()).idle()
+        scroll.scrollTo(0, 1560)
         shadowOf(Looper.getMainLooper()).idle()
         shoot(activity.window.decorView, "hub-audio")
 
