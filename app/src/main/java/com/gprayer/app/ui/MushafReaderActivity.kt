@@ -33,6 +33,8 @@ class MushafReaderActivity : BaseActivity() {
 
     companion object {
         const val EXTRA_PAGE = "page"
+        const val EXTRA_SURAH = "surah"
+        const val EXTRA_AYAH = "ayah"
     }
 
     private lateinit var palette: Palette
@@ -70,6 +72,11 @@ class MushafReaderActivity : BaseActivity() {
         findViewById<View>(R.id.pageBar).layoutParams =
             (findViewById<View>(R.id.pageBar).layoutParams as android.widget.FrameLayout.LayoutParams)
                 .apply { height = (104 * k).toInt() }
+        // the drawer takes four fifths of the width, so it fits any screen
+        findViewById<View>(R.id.drawer).layoutParams =
+            (findViewById<View>(R.id.drawer).layoutParams as android.widget.FrameLayout.LayoutParams)
+                .apply { width = (resources.displayMetrics.widthPixels * 0.80f).toInt() }
+
         // the page scrolls in the band above the bar, so the bar never covers a line
         findViewById<View>(R.id.pageScroll).layoutParams =
             (findViewById<View>(R.id.pageScroll).layoutParams as android.widget.FrameLayout.LayoutParams)
@@ -102,8 +109,18 @@ class MushafReaderActivity : BaseActivity() {
         }
 
         mineLanguage = Prefs.mushafMineLanguage && foreignReader()
-        val start = intent.getIntExtra(EXTRA_PAGE, Prefs.continuePage.takeIf { it > 0 } ?: 1)
+        // a verse names its page; a bare open comes back to where the reading stopped
+        val surahExtra = intent.getIntExtra(EXTRA_SURAH, 0)
+        val ayahExtra = intent.getIntExtra(EXTRA_AYAH, 0)
+        val start = when {
+            surahExtra in 1..QuranMeta.SURAH_COUNT && ayahExtra > 0 ->
+                runCatching { QuranPages.pageOf(this, surahExtra, ayahExtra) }.getOrDefault(1)
+            else -> intent.getIntExtra(EXTRA_PAGE, Prefs.continuePage.takeIf { it > 0 } ?: 1)
+        }
         show(start)
+        if (surahExtra in 1..QuranMeta.SURAH_COUNT && ayahExtra > 0) {
+            image.highlight = "$surahExtra:$ayahExtra"
+        }
         scheduleAutoTurn()
         buildDrawer()
     }

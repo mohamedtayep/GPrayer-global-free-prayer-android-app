@@ -207,9 +207,9 @@ class MainActivity : BaseActivity() {
             ref.text = QuranMeta.name(verse.surah) + " · " + Digits.of(verse.number)
             ayahCard.visibility = View.VISIBLE
             ayahCard.setOnClickListener {
-                val intent = Intent(this, QuranReaderActivity::class.java)
-                intent.putExtra(QuranReaderActivity.EXTRA_SURAH, verse.surah)
-                intent.putExtra(QuranReaderActivity.EXTRA_AYAH, verse.number)
+                val intent = Intent(this, MushafReaderActivity::class.java)
+                intent.putExtra(MushafReaderActivity.EXTRA_SURAH, verse.surah)
+                intent.putExtra(MushafReaderActivity.EXTRA_AYAH, verse.number)
                 startActivity(intent)
             }
         }
@@ -223,8 +223,8 @@ class MainActivity : BaseActivity() {
                 getString(R.string.reader_page_word) + " " + Digits.of(page)
             wirdCard.visibility = View.VISIBLE
             wirdCard.setOnClickListener {
-                val intent = Intent(this, QuranReaderActivity::class.java)
-                intent.putExtra(QuranReaderActivity.EXTRA_PAGE, page)
+                val intent = Intent(this, MushafReaderActivity::class.java)
+                intent.putExtra(MushafReaderActivity.EXTRA_PAGE, page)
                 startActivity(intent)
             }
         } else {
@@ -568,9 +568,9 @@ class MainActivity : BaseActivity() {
     /** Straight into the reader at the saved page: one bookmark, no list. */
     private fun openMark() {
         val page = com.gprayer.app.core.Prefs.continuePage
-        val intent = Intent(this, QuranReaderActivity::class.java)
+        val intent = Intent(this, MushafReaderActivity::class.java)
         if (page in 1..com.gprayer.app.core.QuranPages.PAGE_COUNT) {
-            intent.putExtra(QuranReaderActivity.EXTRA_PAGE, page)
+            intent.putExtra(MushafReaderActivity.EXTRA_PAGE, page)
         } else {
             Toast.makeText(this, R.string.no_mark_yet, Toast.LENGTH_SHORT).show()
         }

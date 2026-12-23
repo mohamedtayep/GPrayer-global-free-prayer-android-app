@@ -390,8 +390,8 @@ class SettingsActivity : BaseActivity() {
                 Toast.makeText(this, R.string.continue_none, Toast.LENGTH_SHORT).show()
             } else {
                 startActivity(
-                    Intent(this, QuranReaderActivity::class.java)
-                        .putExtra(QuranReaderActivity.EXTRA_PAGE, page)
+                    Intent(this, MushafReaderActivity::class.java)
+                        .putExtra(MushafReaderActivity.EXTRA_PAGE, page)
                 )
             }
         }

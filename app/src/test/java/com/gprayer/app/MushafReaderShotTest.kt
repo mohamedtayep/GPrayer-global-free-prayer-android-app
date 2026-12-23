@@ -26,7 +26,7 @@ import java.io.FileOutputStream
  * the drawer handle, the juz, the page and the surah, and the verse fill on the page itself.
  */
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [33], qualifiers = "ar-rEG-w411dp-h891dp-xxhdpi")
+@Config(sdk = [33], qualifiers = "ar-rEG-w360dp-h720dp-hdpi")
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 class MushafReaderShotTest {
 

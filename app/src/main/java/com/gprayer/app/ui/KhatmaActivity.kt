@@ -150,9 +150,9 @@ class KhatmaActivity : BaseActivity() {
                 name + " · " + HifzDigits.of(spot.ayah)
             )) {
                 startActivity(
-                    Intent(this, QuranReaderActivity::class.java)
-                        .putExtra(QuranReaderActivity.EXTRA_SURAH, spot.surah)
-                        .putExtra(QuranReaderActivity.EXTRA_AYAH, spot.ayah)
+                    Intent(this, MushafReaderActivity::class.java)
+                        .putExtra(MushafReaderActivity.EXTRA_SURAH, spot.surah)
+                        .putExtra(MushafReaderActivity.EXTRA_AYAH, spot.ayah)
                 )
             })
         } else {

@@ -86,11 +86,11 @@ class ReadingLogActivity : BaseActivity() {
             if (section == SECTION_KHATMA) return@setOnItemClickListener
             val mark = items.getOrNull(position) ?: return@setOnItemClickListener
             startActivity(
-                Intent(this, QuranReaderActivity::class.java)
-                    .putExtra(QuranReaderActivity.EXTRA_SURAH, mark.surah)
-                    .putExtra(QuranReaderActivity.EXTRA_AYAH, mark.ayah)
+                Intent(this, MushafReaderActivity::class.java)
+                    .putExtra(MushafReaderActivity.EXTRA_SURAH, mark.surah)
+                    .putExtra(MushafReaderActivity.EXTRA_AYAH, mark.ayah)
                     .putExtra(
-                        QuranReaderActivity.EXTRA_PAGE,
+                        MushafReaderActivity.EXTRA_PAGE,
                         if (mark.page > 0) mark.page else com.gprayer.app.core.QuranPages.pageOf(this, mark.surah, mark.ayah)
                     )
             )

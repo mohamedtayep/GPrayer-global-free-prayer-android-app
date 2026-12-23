@@ -248,9 +248,9 @@ class MemorizationActivity : BaseActivity() {
         container.addView(row(getString(R.string.hifz_open_reader), "") {
             ReadingPosition.set(this, item.surah, item.ayah)
             startActivity(
-                Intent(this, QuranReaderActivity::class.java)
-                    .putExtra(QuranReaderActivity.EXTRA_SURAH, item.surah)
-                    .putExtra(QuranReaderActivity.EXTRA_AYAH, item.ayah)
+                Intent(this, MushafReaderActivity::class.java)
+                    .putExtra(MushafReaderActivity.EXTRA_SURAH, item.surah)
+                    .putExtra(MushafReaderActivity.EXTRA_AYAH, item.ayah)
             )
         })
     }

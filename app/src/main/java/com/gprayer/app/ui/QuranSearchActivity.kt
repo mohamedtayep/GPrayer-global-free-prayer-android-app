@@ -62,11 +62,11 @@ class QuranSearchActivity : BaseActivity() {
         list.setOnItemClickListener { _, _, position, _ ->
             val hit = hits[position]
             startActivity(
-                Intent(this, QuranReaderActivity::class.java)
-                    .putExtra(QuranReaderActivity.EXTRA_SURAH, hit.surah)
-                    .putExtra(QuranReaderActivity.EXTRA_AYAH, hit.ayah)
+                Intent(this, MushafReaderActivity::class.java)
+                    .putExtra(MushafReaderActivity.EXTRA_SURAH, hit.surah)
+                    .putExtra(MushafReaderActivity.EXTRA_AYAH, hit.ayah)
                     .putExtra(
-                        QuranReaderActivity.EXTRA_PAGE,
+                        MushafReaderActivity.EXTRA_PAGE,
                         com.gprayer.app.core.QuranPages.pageOf(this, hit.surah, hit.ayah)
                     )
             )
