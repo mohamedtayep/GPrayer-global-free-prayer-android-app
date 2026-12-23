@@ -54,6 +54,32 @@ object Sources {
                 row(context.getString(R.string.lic_hadith), "Unlicense / public domain", "https://github.com/fawazahmed0/hadith-api"),
                 row(context.getString(R.string.lic_adhkar), "Hisn al-Muslim — hisnmuslim.com", "https://hisnmuslim.com"),
                 row(context.getString(R.string.lic_cities), "GeoNames — CC BY 4.0", "https://www.geonames.org"),
+                // الكتب الخمسة: نصوص كاملة مش PDF، والحواشي والتحقيقات مش مضمّنة
+                row(
+                    "السيرة النبوية لابن هشام — ملك عام (تحقيق: مصطفى السقا، إبراهيم الأبياري، عبد الحفيظ الشلبي)",
+                    context.getString(R.string.lic_public_domain),
+                    "https://turath.io/book/23833"
+                ),
+                row(
+                    "قصص الأنبياء لابن كثير — ويكي مصدر، CC BY-SA 4.0",
+                    "CC BY-SA 4.0",
+                    "https://ar.wikisource.org/wiki/قصص_الأنبياء_لابن_كثير"
+                ),
+                row(
+                    "سير الصحابة من الاستيعاب لابن عبد البر — ملك عام (تحقيق: علي محمد البجاوي)",
+                    context.getString(R.string.lic_public_domain),
+                    "https://turath.io/book/1499"
+                ),
+                row(
+                    "أمهات المؤمنين من الطبقات لابن سعد — ملك عام (تحقيق: د. محمد عبد القادر عطا)",
+                    context.getString(R.string.lic_public_domain),
+                    "https://turath.io/book/146"
+                ),
+                row(
+                    context.getString(R.string.lic_books_note),
+                    context.getString(R.string.lic_public_domain),
+                    ""
+                ),
                 row(
                     context.getString(R.string.lic_names),
                     context.getString(R.string.lic_public_domain),

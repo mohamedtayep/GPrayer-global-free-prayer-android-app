@@ -248,6 +248,10 @@
     <!-- widgets -->
     <string name="widget_name_geometric">العائد — عريض هندسي</string>
     <string name="widget_name_minimal">العائد — صغير مختصر</string>
+    <string name="widget_name_prayer">العائد — الصلاة القادمة</string>
+    <string name="widget_name_bar">العائد — شريط</string>
+    <string name="widget_name_tall">العائد — طويل</string>
+    <string name="widget_name_wide">العائد — عريض</string>
     <string name="widget_desc_ornament">مواقيت اليوم مع الصلاة الجاية داخل إطار مزخرف.</string>
     <string name="widget_desc_geometric">تصميم هندسي بسيط، مناسب للعرض العريض.</string>
     <string name="widget_desc_minimal">الصلاة الجاية والوقت والعداد بس، بحجم صغير.</string>
@@ -326,6 +330,16 @@
     <string name="downloads_space_warning">المساحة الحرة (%2$s) أقل من الحجم المطلوب (~%1$s). امسح حاجة الأول أو نزّل جزء محدد.</string>
     <string name="notif_adhkar_switch">تذكير الأذكار (صباح/مساء)</string>
     <string name="notif_khatma_switch">تذكير الختمة</string>
+    <string name="reminder_prayed_title">صليت %1$s؟</string>
+    <string name="reminder_prayed_body">لو لسه مصليتهاش، قوم صلّي — وافتح التطبيق تسجّل صلاتك.</string>
+    <string name="reminder_white_eve_title">غدًا يوم أبيض</string>
+    <string name="reminder_white_eve_body">غدًا ١٣/١٤/١٥ من الشهر الهجري — النية للصيام من الليل.</string>
+    <string name="reminder_white_day_title">اليوم يوم أبيض</string>
+    <string name="reminder_white_day_body">اليوم من الأيام البيض — لا تنسَ الصيام.</string>
+    <string name="notif_prayed_switch">تذكير «صليت؟» بعد كل فريضة</string>
+    <string name="notif_prayed_after">بعد الصلاة بـ%1$d دقيقة</string>
+    <string name="notif_white_days_switch">تذكير الأيام البيض (١٣/١٤/١٥)</string>
+    <string name="notif_white_days_sub">تذكير ليلتها وصباحها</string>
     <string name="notif_wird_switch">تذكير الورد اليومي</string>
     <string name="wird_reminder_title">وردك النهاردة</string>
     <string name="wird_reminder_body">افتح وردك وكمّل من حيث وقفت.</string>
@@ -572,7 +586,7 @@
     <string name="reminder_evening_title">أذكار المساء</string>
     <string name="reminder_evening_body">وقت أذكار المساء.</string>
     <string name="reminder_friday_title">الجمعة غدًا</string>
-    <string name="reminder_friday_body">أكتر من الصلاة على النبي ﷺ وقراءة سورة الكهف.</string>
+    <string name="reminder_friday_body">اغتسل وتطيّب، وأكتر من الصلاة على النبي ﷺ واقرأ سورة الكهف.</string>
     <string name="reminder_fast_monday_title">صيام الاثنين غدًا</string>
     <string name="reminder_fast_thursday_title">صيام الخميس غدًا</string>
     <string name="reminder_fast_body">من صام يومًا في سبيل الله بعّد الله وجهه عن النار سبعين خريفًا.</string>
@@ -1090,6 +1104,13 @@
     <string name="lib_group_tools">الأدوات</string>
     <string name="lib_book_riyad">رياض الصالحين</string>
     <string name="lib_book_nawawi">الأربعين النووية</string>
+    <string name="lib_book_seerah">السيرة النبوية</string>
+    <string name="lib_book_qisas">قصص الأنبياء</string>
+    <string name="lib_book_sahaba">سير الصحابة</string>
+    <string name="lib_book_ummahat">أمهات المؤمنين</string>
+    <string name="lib_book_kids">حكايات للصغار</string>
+    <string name="lib_group_seerah">السيرة والصحابة</string>
+    <string name="lic_books_note">كتب المكتبة نصوص كاملة مش PDF ولا صور، والحواشي والتحقيقات مش مضمّنة. «حكايات للصغار» عمل أصلي للتطبيق.</string>
     <string name="iqama_tone">نغمة الإقامة</string>
     <string name="iqama_tone_call">نغمة الإقامة المصحوبة</string>
     <string name="iqama_tone_full">الأذان الكامل</string>

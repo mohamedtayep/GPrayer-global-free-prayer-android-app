@@ -323,6 +323,34 @@ class SettingsActivity : BaseActivity() {
             Prefs.adhkarRemindersOn = it
             com.gprayer.app.notify.ReminderScheduler.reschedule(this)
         }
+        switchRow(R.string.notif_prayed_switch, Prefs.prayedReminderOn) {
+            Prefs.prayedReminderOn = it
+            com.gprayer.app.notify.ReminderScheduler.reschedule(this)
+            build()
+        }
+        if (Prefs.prayedReminderOn) {
+            valueRow(
+                R.string.notif_prayed_switch,
+                getString(R.string.notif_prayed_after, Prefs.prayedMinutes)
+            ) {
+                chooseCompact(
+                    getString(R.string.notif_prayed_switch),
+                    listOf(10, 15, 20, 30, 45, 60).map { m ->
+                        m to getString(R.string.notif_prayed_after, m)
+                    },
+                    Prefs.prayedMinutes
+                ) {
+                    Prefs.prayedMinutes = it
+                    com.gprayer.app.notify.ReminderScheduler.reschedule(this)
+                    build()
+                }
+            }
+        }
+        switchRow(R.string.notif_white_days_switch, Prefs.whiteDaysReminderOn) {
+            Prefs.whiteDaysReminderOn = it
+            com.gprayer.app.notify.ReminderScheduler.reschedule(this)
+            build()
+        }
         switchRow(R.string.notif_khatma_switch, Prefs.khatmaReminderOn) {
             Prefs.khatmaReminderOn = it
             // The khatma reminder re-arms itself daily; the switch alone decides if it shows.

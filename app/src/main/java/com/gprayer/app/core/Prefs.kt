@@ -405,6 +405,20 @@ object Prefs {
         set(value) = p().edit().putInt("tasbih_total", value).apply()
 
     /** The daily ward: one quiet reminder at the hour the reader picks, off until asked for. */
+    /** «صليت؟» بعد كل فريضة، وبعد كام دقيقة. */
+    var prayedReminderOn: Boolean
+        get() = p().getBoolean("prayed_reminder_on", false)
+        set(value) = p().edit().putBoolean("prayed_reminder_on", value).apply()
+
+    var prayedMinutes: Int
+        get() = p().getInt("prayed_minutes", 30)
+        set(value) = p().edit().putInt("prayed_minutes", value.coerceIn(5, 180)).apply()
+
+    /** تذكير الأيام البيض ١٣/١٤/١٥: ليلة اليوم وصباحه. */
+    var whiteDaysReminderOn: Boolean
+        get() = p().getBoolean("white_days_reminder_on", false)
+        set(value) = p().edit().putBoolean("white_days_reminder_on", value).apply()
+
     var wardReminderOn: Boolean
         get() = p().getBoolean("ward_reminder_on", false)
         set(value) = p().edit().putBoolean("ward_reminder_on", value).apply()

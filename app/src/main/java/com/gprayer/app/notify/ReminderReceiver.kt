@@ -28,6 +28,15 @@ class ReminderReceiver : BroadcastReceiver() {
                 ReminderScheduler.FAST_MONDAY -> localized.getString(R.string.reminder_fast_monday_title)
                 ReminderScheduler.FAST_THURSDAY -> localized.getString(R.string.reminder_fast_thursday_title)
                 ReminderScheduler.WARD -> localized.getString(R.string.reminder_ward_title)
+                ReminderScheduler.WHITE_EVE -> localized.getString(R.string.reminder_white_eve_title)
+                ReminderScheduler.WHITE_DAY -> localized.getString(R.string.reminder_white_day_title)
+                in ReminderScheduler.PRAYED_BASE until ReminderScheduler.PRAYED_BASE + 5 ->
+                    localized.getString(
+                        R.string.reminder_prayed_title,
+                        localized.getString(
+                            com.gprayer.app.core.Prayer.five[kind - ReminderScheduler.PRAYED_BASE].labelRes
+                        )
+                    )
                 else -> return
             }
             val body = when (kind) {
@@ -37,6 +46,10 @@ class ReminderReceiver : BroadcastReceiver() {
                 ReminderScheduler.FAST_MONDAY -> localized.getString(R.string.reminder_fast_body)
                 ReminderScheduler.FAST_THURSDAY -> localized.getString(R.string.reminder_fast_body)
                 ReminderScheduler.WARD -> localized.getString(R.string.reminder_ward_body)
+                ReminderScheduler.WHITE_EVE -> localized.getString(R.string.reminder_white_eve_body)
+                ReminderScheduler.WHITE_DAY -> localized.getString(R.string.reminder_white_day_body)
+                in ReminderScheduler.PRAYED_BASE until ReminderScheduler.PRAYED_BASE + 5 ->
+                    localized.getString(R.string.reminder_prayed_body)
                 else -> ""
             }
             // SPEC: the morning and evening reminders open the tasbih on their own set, not the

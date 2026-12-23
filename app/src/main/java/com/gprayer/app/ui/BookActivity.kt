@@ -34,6 +34,11 @@ class BookActivity : BaseActivity() {
         const val TIBB = "tibb"
         const val RIYAD = "riyad"
         const val NAWAWI = "nawawi"
+        const val SEERAH = "seerah"
+        const val QISAS = "qisas_anbiya"
+        const val SAHABA = "sahaba"
+        const val UMMAHAT = "ummahat"
+        const val KIDS = "kids"
     }
 
     private lateinit var palette: Palette
@@ -71,6 +76,11 @@ class BookActivity : BaseActivity() {
         val asset = when (key) {
             RIYAD -> "content/book_riyad_salihin"
             NAWAWI -> "content/book_nawawi40"
+            SEERAH -> "content/book_seerah"
+            QISAS -> "content/book_qisas_anbiya"
+            SAHABA -> "content/book_sahaba"
+            UMMAHAT -> "content/book_ummahat"
+            KIDS -> "content/book_kids"
             else -> "content/book_tibb_nabawi"
         }
         try {
