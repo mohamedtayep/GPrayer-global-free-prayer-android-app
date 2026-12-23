@@ -387,6 +387,11 @@
     <string name="mushaf_in_library">في المكتبة</string>
     <string name="mushaf_marks_and_log">وسجل القراءة</string>
     <string name="mushaf_part_download">تنزيل الجزء %1$s</string>
+    <string name="dl_line_pages">هتنزّل: صفحات المصحف — نسخة %1$s — الجزء %2$s (%3$s ميجا)</string>
+    <string name="dl_line_pages_all">هتنزّل: صفحات المصحف — نسخة %1$s — كل الأجزاء (%2$s ميجا)</string>
+    <string name="dl_line_audio_all">هتنزّل: تلاوة %1$s — المصحف كامل (%2$s ميجا)</string>
+    <string name="dl_line_audio_juz">هتنزّل: تلاوة %1$s — الجزء %2$s (%3$s ميجا)</string>
+    <string name="dl_line_audio_surah">هتنزّل: تلاوة %1$s — سورة %2$s (%3$s ميجا)</string>
     <string name="mushaf_confirm_title">تنزيل صفحات المصحف</string>
     <string name="mushaf_confirm_size">%1$s · الحجم %2$s ميجا</string>
     <string name="downloads_level_all">المصحف كامل (٦٠٤ صفحة صوت)</string>

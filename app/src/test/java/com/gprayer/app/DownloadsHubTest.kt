@@ -66,5 +66,13 @@ class DownloadsHubTest {
         shadowOf(Looper.getMainLooper()).idle()
         val dialog = org.robolectric.shadows.ShadowDialog.getLatestDialog()
         if (dialog != null && dialog.isShowing) shoot(dialog.window!!.decorView, "hub-confirm")
+        dialog?.dismiss()
+        shadowOf(Looper.getMainLooper()).idle()
+        val audio = activity.javaClass.getDeclaredMethod("confirmAudio", Int::class.java)
+        audio.isAccessible = true
+        audio.invoke(activity, 0)
+        shadowOf(Looper.getMainLooper()).idle()
+        val dialog2 = org.robolectric.shadows.ShadowDialog.getLatestDialog()
+        if (dialog2 != null && dialog2.isShowing) shoot(dialog2.window!!.decorView, "hub-confirm-audio")
     }
 }

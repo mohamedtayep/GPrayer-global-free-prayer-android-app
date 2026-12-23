@@ -1,15 +1,17 @@
 package com.gprayer.app
 
 import android.content.Context
+import android.content.Intent
+import android.graphics.Bitmap
+import android.graphics.Canvas
 import android.os.Looper
+import android.view.MotionEvent
 import android.view.View
-import android.view.ViewGroup
-import android.widget.TextView
 import androidx.test.core.app.ApplicationProvider
+import com.gprayer.app.core.AppTheme
 import com.gprayer.app.core.Prefs
-import com.gprayer.app.ui.QuranReaderActivity
-import com.gprayer.app.ui.ReaderSheet
-import com.gprayer.app.ui.views.LampSwitchView
+import com.gprayer.app.ui.MushafReaderActivity
+import com.gprayer.app.ui.views.MushafPageImageView
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -18,127 +20,78 @@ import org.robolectric.Robolectric
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
-import org.robolectric.shadows.ShadowLooper
-import java.util.concurrent.TimeUnit
+import org.robolectric.annotation.GraphicsMode
+import java.io.FileOutputStream
+import java.time.Duration
 
-/**
- * SPEC: in the continuous reading the page moves by itself when the reader asks it to, at the
- * speed they chose, and a touch is the reader taking over - the movement stops at once.
- */
+/** The scrolling runs on its own (no recitation), and the swipe follows the interface language. */
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [33], qualifiers = "ar-rEG-w411dp-h891dp-xxhdpi")
+@Config(sdk = [33], qualifiers = "ar-rEG-w360dp-h720dp-hdpi")
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
 class AutoScrollTest {
 
-    private fun reader(continuous: Boolean): QuranReaderActivity {
+    private fun shot(view: View, name: String) {
+        val bitmap = Bitmap.createBitmap(540, 1080, Bitmap.Config.ARGB_8888)
+        view.draw(Canvas(bitmap))
+        FileOutputStream("/downloads/$name.png").use { bitmap.compress(Bitmap.CompressFormat.PNG, 100, it) }
+        bitmap.recycle()
+    }
+
+    private fun reader(page: Int): MushafReaderActivity {
         val context = ApplicationProvider.getApplicationContext<Context>()
         Prefs.init(context)
-        Prefs.quranContinuous = continuous
-        Prefs.quranAutoScroll = 10
-        val intent = android.content.Intent(context, QuranReaderActivity::class.java)
-            .putExtra(QuranReaderActivity.EXTRA_SURAH, 2)
-            .putExtra(QuranReaderActivity.EXTRA_AYAH, 1)
-            .putExtra(QuranReaderActivity.EXTRA_PAGE, 2)
-        val activity = Robolectric.buildActivity(QuranReaderActivity::class.java, intent).setup().get()
+        Prefs.language = "ar"
+        Prefs.theme = AppTheme.WHITE
+        val intent = Intent(context, MushafReaderActivity::class.java)
+            .putExtra(MushafReaderActivity.EXTRA_PAGE, page)
+        val a = Robolectric.buildActivity(MushafReaderActivity::class.java, intent).setup().get()
         shadowOf(Looper.getMainLooper()).idle()
-        val root = activity.window.decorView
+        val root = a.window.decorView
         root.measure(
-            View.MeasureSpec.makeMeasureSpec(1080, View.MeasureSpec.EXACTLY),
-            View.MeasureSpec.makeMeasureSpec(1900, View.MeasureSpec.EXACTLY)
+            View.MeasureSpec.makeMeasureSpec(540, View.MeasureSpec.EXACTLY),
+            View.MeasureSpec.makeMeasureSpec(1080, View.MeasureSpec.EXACTLY)
         )
-        root.layout(0, 0, 1080, 1900)
+        root.layout(0, 0, 540, 1080)
         shadowOf(Looper.getMainLooper()).idle()
-        return activity
-    }
-
-    private fun texts(view: View): List<String> {
-        val out = ArrayList<String>()
-        if (view is TextView) out.add(view.text?.toString().orEmpty())
-        if (view is ViewGroup) for (i in 0 until view.childCount) out.addAll(texts(view.getChildAt(i)))
-        return out
-    }
-
-    private fun findText(view: View, text: String): TextView? {
-        if (view is TextView && view.text?.toString() == text) return view
-        if (view is ViewGroup) for (i in 0 until view.childCount) findText(view.getChildAt(i), text)?.let { return it }
-        return null
-    }
-
-    private fun lamps(view: View): List<LampSwitchView> {
-        val out = ArrayList<LampSwitchView>()
-        if (view is LampSwitchView) out.add(view)
-        if (view is ViewGroup) for (i in 0 until view.childCount) out.addAll(lamps(view.getChildAt(i)))
-        return out
+        return a
     }
 
     @Test
-    fun theReaderAsksForTheMovementAndThePageFollows() {
-        val activity = reader(continuous = true)
-        val root = activity.window.decorView
-        val list = activity.findViewById<androidx.core.widget.NestedScrollView>(R.id.pageList)
-        assertTrue("the continuous sheet is the one on screen", list.visibility == View.VISIBLE)
-        assertEquals("it starts still", 0, list.scrollY)
-        assertTrue("nothing moves on its own before the reader asks", !activity.isAutoScrolling())
-
-        // the switch is in the reading settings, next to the speed
-        activity.openSheet(ReaderSheet.TAB_SETTINGS)
-        shadowOf(Looper.getMainLooper()).idle()
-        assertTrue("the auto-scroll row is in the settings", texts(root).contains("التمرير التلقائي"))
-        // the switch that belongs to the auto-scroll row, not the one that switches the mode
-        val label = findText(root, "التمرير التلقائي") ?: throw AssertionError("no auto-scroll label")
-        val row = label.parent as? ViewGroup ?: throw AssertionError("the label has no row")
-        val lamp = lamps(row).firstOrNull() ?: throw AssertionError("the auto-scroll row has no switch")
-        lamp.isChecked = true
-        lamp.onToggle?.invoke(true)
-        shadowOf(Looper.getMainLooper()).idle()
-        assertTrue("the movement is on", activity.isAutoScrolling())
-
-        // one interval at speed 10 is 700ms: the sheet moves down
-        ShadowLooper.idleMainLooper(750, TimeUnit.MILLISECONDS)
-        shadowOf(Looper.getMainLooper()).idle()
-        val afterOne = list.scrollY
-        println("after one step: $afterOne")
-        assertTrue("the page moved by itself", afterOne > 0)
-
-        ShadowLooper.idleMainLooper(1_500, TimeUnit.MILLISECONDS)
-        shadowOf(Looper.getMainLooper()).idle()
-        val afterThree = list.scrollY
-        println("after three steps: $afterThree")
-        assertTrue("it keeps moving", afterThree > afterOne)
-
-        // a touch is the reader taking over
-        val down = android.os.SystemClock.uptimeMillis()
-        val touch = android.view.MotionEvent.obtain(down, down, android.view.MotionEvent.ACTION_DOWN, 10f, 10f, 0)
-        list.dispatchTouchEvent(touch)
-        touch.recycle()
-        shadowOf(Looper.getMainLooper()).idle()
-        assertTrue("the touch stopped it", !activity.isAutoScrolling())
-        val stopped = list.scrollY
-        ShadowLooper.idleMainLooper(1_500, TimeUnit.MILLISECONDS)
-        shadowOf(Looper.getMainLooper()).idle()
-        assertEquals("nothing moves after the touch", stopped, list.scrollY)
+    fun thePagesTurnOnTheirOwnWithoutAnyAudio() {
+        Prefs.init(ApplicationProvider.getApplicationContext())
+        Prefs.mushafAutoTurn = 3 // 35 seconds a page
+        val a = reader(2)
+        val image = a.findViewById<MushafPageImageView>(R.id.pageImage)
+        assertEquals(2, image.page)
+        shot(a.window.decorView, "auto-0")
+        // no recitation is running: only the clock moves
+        shadowOf(Looper.getMainLooper()).idleFor(Duration.ofSeconds(12))
+        shot(a.window.decorView, "auto-12s")
+        shadowOf(Looper.getMainLooper()).idleFor(Duration.ofSeconds(12))
+        shot(a.window.decorView, "auto-24s")
+        shadowOf(Looper.getMainLooper()).idleFor(Duration.ofSeconds(14))
+        assertEquals("after 35 seconds the page has turned", 3, image.page)
+        shot(a.window.decorView, "auto-38s")
+        // one tap stops it
+        val down = MotionEvent.obtain(0, 0, MotionEvent.ACTION_DOWN, 270f, 500f, 0)
+        val up = MotionEvent.obtain(0, 60, MotionEvent.ACTION_UP, 272f, 502f, 0)
+        a.dispatchTouchEvent(down)
+        a.dispatchTouchEvent(up)
+        shadowOf(Looper.getMainLooper()).idleFor(Duration.ofSeconds(80))
+        assertEquals("a tap stops the scrolling", 3, image.page)
     }
 
     @Test
-    fun theFasterSpeedMovesFurther() {
-        val slow = reader(continuous = true).let { activity ->
-            Prefs.quranAutoScroll = 1
-            activity.startAutoScroll()
-            val list = activity.findViewById<androidx.core.widget.NestedScrollView>(R.id.pageList)
-            ShadowLooper.idleMainLooper(2_000, TimeUnit.MILLISECONDS)
-            shadowOf(Looper.getMainLooper()).idle()
-            activity.stopAutoScroll()
-            list.scrollY
-        }
-        val fast = reader(continuous = true).let { activity ->
-            Prefs.quranAutoScroll = 10
-            activity.startAutoScroll()
-            val list = activity.findViewById<androidx.core.widget.NestedScrollView>(R.id.pageList)
-            ShadowLooper.idleMainLooper(2_000, TimeUnit.MILLISECONDS)
-            shadowOf(Looper.getMainLooper()).idle()
-            activity.stopAutoScroll()
-            list.scrollY
-        }
-        println("slow $slow fast $fast")
-        assertTrue("the faster level moves further in the same time: $slow < $fast", fast > slow)
+    fun theSwipeFollowsTheLanguage() {
+        val a = reader(2)
+        val image = a.findViewById<MushafPageImageView>(R.id.pageImage)
+        // Arabic: a swipe from left to right goes forward
+        val down = MotionEvent.obtain(0, 0, MotionEvent.ACTION_DOWN, 100f, 500f, 0)
+        val up = MotionEvent.obtain(0, 100, MotionEvent.ACTION_UP, 460f, 505f, 0)
+        a.dispatchTouchEvent(down)
+        a.dispatchTouchEvent(up)
+        shadowOf(Looper.getMainLooper()).idle()
+        assertEquals(3, image.page)
+        assertTrue(Prefs.mushafAutoTurn == 3)
     }
 }

@@ -140,7 +140,8 @@ class MushafReaderActivity : BaseActivity() {
         image.highlight = null
         paintBar()
         findViewById<android.widget.ScrollView>(R.id.pageScroll).scrollTo(0, 0)
-        scheduleAutoTurn()
+        autoPrimed = false
+        if (!autoScrolling) scheduleAutoTurn()
     }
 
     /** A page that is not on the device yet: shown from the copy that ships with the app. */
@@ -188,15 +189,24 @@ class MushafReaderActivity : BaseActivity() {
         else -> getString(R.string.mushaf_state_off)
     }
 
+    /** «التمرير التلقائي مستقل تمامًا عن الصوت»: it starts the moment a speed is chosen. */
     private fun scheduleAutoTurn() {
         turnHandler.removeCallbacks(turnTask)
-        val seconds = when (Prefs.mushafAutoTurn) {
-            1 -> 90L
-            2 -> 60L
-            3 -> 35L
-            else -> 0L
-        }
-        if (seconds > 0) turnHandler.postDelayed(turnTask, seconds * 1000)
+        autoScrolling = Prefs.mushafAutoTurn != 0
+        autoPrimed = false
+        if (autoScrolling) turnHandler.postDelayed(turnTask, 400)
+    }
+
+    private fun autoSeconds(): Long = when (Prefs.mushafAutoTurn) {
+        1 -> 90L
+        2 -> 60L
+        3 -> 35L
+        else -> 0L
+    }
+
+    private fun stopAutoScroll() {
+        autoScrolling = false
+        turnHandler.removeCallbacks(turnTask)
     }
 
     private val turnHandler = android.os.Handler(android.os.Looper.getMainLooper())
@@ -209,29 +219,35 @@ class MushafReaderActivity : BaseActivity() {
 
     private fun buildTurnTask() = object : Runnable {
         override fun run() {
-            val seconds = when (Prefs.mushafAutoTurn) {
-                1 -> 90L
-                2 -> 60L
-                3 -> 35L
-                else -> 0L
-            }
-            if (seconds == 0L) return
+            if (!autoScrolling) return
+            val seconds = autoSeconds()
+            if (seconds == 0L) { autoScrolling = false; return }
             val scroll = findViewById<android.widget.ScrollView>(R.id.pageScroll)
             val reach = (scroll.getChildAt(0)?.height ?: 0) - scroll.height
-            if (reach <= 0) {
-                if (page < MushafImages.PAGE_COUNT) show(page + 1)
-            } else {
+            if (reach > 0) {
+                // a page taller than the screen drifts down at the chosen pace
                 val step = (reach.toFloat() / (seconds * 1000f / STEP_MS.toFloat())).toInt().coerceAtLeast(1)
                 scroll.scrollBy(0, step)
-                if (scroll.scrollY >= reach - step) {
-                    if (page < MushafImages.PAGE_COUNT) show(page + 1)
+                if (scroll.scrollY < reach - step) {
+                    turnHandler.postDelayed(turnTask, STEP_MS)
+                    return
                 }
             }
-            turnHandler.postDelayed(turnTask, STEP_MS)
+            // a page that fits the screen waits one whole interval before it turns
+            if (reach <= 0 && !autoPrimed) {
+                autoPrimed = true
+                turnHandler.postDelayed(turnTask, seconds * 1000)
+                return
+            }
+            if (page < MushafImages.PAGE_COUNT) show(page + 1)
+            turnHandler.postDelayed(turnTask, if (reach > 0) STEP_MS else seconds * 1000)
         }
     }
 
     private var repeatsDone = 0
+    private var autoScrolling = false
+    /** False until the first whole interval has passed on a page that fits the screen. */
+    private var autoPrimed = false
 
     override fun onDestroy() {
         player?.release()
@@ -436,25 +452,24 @@ class MushafReaderActivity : BaseActivity() {
             )
         )
 
-        // ٥) ختمة — سطر حالة، والشاشة في المكتبة
+        // ٥) ختمة — بيفتح شاشتها على طول
         sections.add(
             R.string.mushaf_section_khatma to listOf(
-                statusRow(
-                    getString(R.string.mushaf_khatma),
-                    getString(R.string.mushaf_in_library),
-                    R.drawable.ic_tool_calendar
-                )
+                drawerRow(getString(R.string.mushaf_khatma), "", R.drawable.ic_tool_calendar) {
+                    startActivity(Intent(this, KhatmaActivity::class.java))
+                }
             )
         )
 
-        // ٦) حفظ — سطر حالة، والشاشة في المكتبة
+        // ٦) حفظ — بيفتح شاشته على طول
         sections.add(
             R.string.mushaf_section_hifz to listOf(
-                statusRow(
-                    getString(R.string.mushaf_hifz),
-                    getString(R.string.mushaf_in_library),
-                    R.drawable.ic_m_hifz
-                )
+                drawerRow(getString(R.string.mushaf_hifz), "", R.drawable.ic_m_hifz) {
+                    startActivity(Intent(this, HifzTestActivity::class.java))
+                },
+                drawerRow(getString(R.string.mushaf_hifz_plan), "", R.drawable.ic_m_hifz) {
+                    startActivity(Intent(this, MemorizationActivity::class.java))
+                }
             )
         )
 
@@ -646,9 +661,17 @@ class MushafReaderActivity : BaseActivity() {
                 val dx = ev.x - downX
                 val dy = ev.y - downY
                 val quick = System.currentTimeMillis() - downAt < 700
+                if (Math.abs(dx) < dp(12f) && Math.abs(dy) < dp(12f) && autoScrolling) {
+                    // «ويتوقف بلمسة واحدة على الشاشة»
+                    stopAutoScroll()
+                    return super.dispatchTouchEvent(ev)
+                }
                 if (quick && Math.abs(dx) > dp(60f) && Math.abs(dx) > Math.abs(dy) * 1.4f) {
-                    // to the left for the next page, to the right for the one before it
-                    if (dx < 0) { if (page < MushafImages.PAGE_COUNT) show(page + 1) }
+                    // «اتجاه السحب يتبع لغة الواجهة»: in Arabic the page turns from left to
+                    // right, in a left-to-right language the other way round
+                    val rtl = resources.configuration.layoutDirection == View.LAYOUT_DIRECTION_RTL
+                    val forward = if (rtl) dx > 0 else dx < 0
+                    if (forward) { if (page < MushafImages.PAGE_COUNT) show(page + 1) }
                     else { if (page > 1) show(page - 1) }
                 }
             }

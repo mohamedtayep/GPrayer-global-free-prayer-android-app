@@ -153,6 +153,7 @@ class DownloadsActivity : BaseActivity() {
     private fun paintPages() {
         pagesBlock.removeAllViews()
         val ready = MushafParts.readyCount(this, night)
+        pagesBlock.addView(button(getString(R.string.mushaf_parts_all)) { confirmPages(0) })
         pagesBlock.addView(TextView(this).apply {
             text = getString(
                 R.string.mushaf_parts_ready,
@@ -179,7 +180,6 @@ class DownloadsActivity : BaseActivity() {
                 ) { confirmPages(part) }
             )
         }
-        pagesBlock.addView(button(getString(R.string.mushaf_parts_all)) { confirmPages(0) })
     }
 
     /**
@@ -228,11 +228,20 @@ class DownloadsActivity : BaseActivity() {
                     .filterNot { MushafParts.isReady(this, it, dark) }
                     .sumOf { MushafParts.sizeBytes(this, it, dark) }
             } else MushafParts.sizeBytes(this, part, dark)
-            size.text = getString(
-                R.string.mushaf_confirm_size,
-                getString(if (dark) R.string.mushaf_parts_night else R.string.mushaf_parts_day),
-                MushafParts.sizeLabel(bytes)
-            )
+            size.text = if (part == 0) {
+                getString(
+                    R.string.dl_line_pages_all,
+                    getString(if (dark) R.string.mushaf_parts_night else R.string.mushaf_parts_day),
+                    MushafParts.sizeLabel(bytes)
+                )
+            } else {
+                getString(
+                    R.string.dl_line_pages,
+                    getString(if (dark) R.string.mushaf_parts_night else R.string.mushaf_parts_day),
+                    Digits.of(part.toString()),
+                    MushafParts.sizeLabel(bytes)
+                )
+            }
         }
         pick.setOnCheckedChangeListener { _, checked ->
             state[0] = checked == 2
@@ -356,12 +365,18 @@ class DownloadsActivity : BaseActivity() {
     }.getOrDefault("")
 
     private fun confirmAudio(juz: Int) {
-        val estimate = AudioLibrary.estimatedMissingBytes(this, Prefs.quranReciter)
+        val estimate = if (juz == 0) AudioLibrary.estimatedMissingBytes(this, Prefs.quranReciter)
+        else AudioLibrary.estimatedMissingBytes(this, Prefs.quranReciter) / 30
         val free = AudioLibrary.freeBytes(this)
-        val message = if (free in 1 until estimate) {
-            getString(R.string.downloads_space_warning, AudioLibrary.sizeLabel(estimate), AudioLibrary.sizeLabel(free))
+        val what = if (juz == 0) {
+            getString(R.string.dl_line_audio_all, currentReaderName(), AudioLibrary.sizeLabel(estimate))
         } else {
-            getString(R.string.downloads_size_confirm, AudioLibrary.sizeLabel(estimate))
+            getString(R.string.dl_line_audio_juz, currentReaderName(), Digits.of(juz.toString()), AudioLibrary.sizeLabel(estimate))
+        }
+        val message = if (free in 1 until estimate) {
+            what + "\n" + getString(R.string.downloads_space_warning, AudioLibrary.sizeLabel(estimate), AudioLibrary.sizeLabel(free))
+        } else {
+            what
         }
         android.app.AlertDialog.Builder(this)
             .setMessage(message)
@@ -380,8 +395,16 @@ class DownloadsActivity : BaseActivity() {
 
     private fun confirmSurah(surah: Int) {
         val code = Prefs.quranReciter
+        val perSurah = (AudioLibrary.estimatedMissingBytes(this, code) / 114).coerceAtLeast(1)
         android.app.AlertDialog.Builder(this)
-            .setMessage(getString(R.string.downloads_surah_confirm, com.gprayer.app.core.QuranMeta.name(surah)))
+            .setMessage(
+                getString(
+                    R.string.dl_line_audio_surah,
+                    currentReaderName(),
+                    com.gprayer.app.core.QuranMeta.name(surah),
+                    AudioLibrary.sizeLabel(perSurah)
+                )
+            )
             .setPositiveButton(R.string.downloads_start) { _, _ ->
                 running = true
                 Thread {
