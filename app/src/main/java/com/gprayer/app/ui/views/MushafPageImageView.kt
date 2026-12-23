@@ -60,13 +60,41 @@ class MushafPageImageView @JvmOverloads constructor(
     private val hl = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.FILL }
     private val dest = RectF()
 
+    /** Called with the verse under a double tap — the bookmark gesture of the text reader. */
+    var onDoubleTapped: ((String?) -> Unit)? = null
+
+    /** الآية اللي تحت نقطة على الشاشة (بإحداثيات الشاشة نفسها). */
+    fun verseAtScreenPoint(screenX: Float, screenY: Float): String? {
+        val loc = IntArray(2)
+        getLocationOnScreen(loc)
+        return verseAt(screenX - loc[0], screenY - loc[1])
+    }
+
     private val gestures = GestureDetector(context, object : GestureDetector.SimpleOnGestureListener() {
         override fun onSingleTapConfirmed(e: MotionEvent): Boolean {
             val verse = verseAt(e.x, e.y)
             onVerseTapped?.invoke(verse)
             return verse != null
         }
+
+        // «ضغطتين على الصفحة تضيف علامة زي وضع النصي»
+        override fun onDoubleTap(e: MotionEvent): Boolean {
+            onDoubleTapped?.invoke(verseAt(e.x, e.y))
+            return true
+        }
     })
+
+    init {
+        // بدون السطر ده الضغطتين مش هتوصل للـonDoubleTap
+        gestures.setOnDoubleTapListener(object : GestureDetector.OnDoubleTapListener {
+            override fun onSingleTapConfirmed(e: MotionEvent) = false
+            override fun onDoubleTap(e: MotionEvent): Boolean {
+                onDoubleTapped?.invoke(verseAt(e.x, e.y))
+                return true
+            }
+            override fun onDoubleTapEvent(e: MotionEvent) = false
+        })
+    }
 
     private fun load() {
         val f: File? = MushafImages.file(context, page, night)

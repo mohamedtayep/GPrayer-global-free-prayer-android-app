@@ -172,6 +172,7 @@
     <string name="bookmark_add">حط علامة</string>
     <string name="bookmark_added">تم حفظ العلامة</string>
     <string name="bookmark_exists">العلامة موجودة بالفعل</string>
+    <string name="mushaf_mark_removed">اتشالت العلامة</string>
     <string name="bookmark_remove">مسح</string>
     <string name="bookmark_remove_confirm">تريد مسح هذه العلامة؟</string>
 

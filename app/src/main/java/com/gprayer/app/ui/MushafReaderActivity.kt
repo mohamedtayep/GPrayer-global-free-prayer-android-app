@@ -104,6 +104,8 @@ class MushafReaderActivity : BaseActivity() {
         // it sits in stays reserved, so the page never slides under it
 
         // a tap on a verse opens its sheet; the sheet leaves the page behind it
+        // «ضغطتين على الصفحة تضيف علامة زي وضع النصي» — وضغطة تانية على نفس الموضع تشيلها
+        image.onDoubleTapped = { verse -> toggleMark(verse) }
         image.onVerseTapped = { verse ->
             if (drawer.visibility == View.VISIBLE) {
                 closeDrawer()
@@ -435,6 +437,25 @@ class MushafReaderActivity : BaseActivity() {
 
     /** فتح الدرج بيوقف الحركة مؤقتاً، وقفله بيرجّعها من نفس المكان. */
     private var resumeAfterDrawer = false
+
+    /** ضغطة مزدوجة: تحط علامة على الآية اللي تحت الإصبع (أو أول آية في الصفحة)، وتشيلها لو موجودة. */
+    private fun toggleMark(verse: String?) {
+        val parts = verse?.split(":")
+        val s = parts?.getOrNull(0)?.toIntOrNull()
+        val a = parts?.getOrNull(1)?.toIntOrNull()
+        // زي وضع النصي بالظبط: لو الإصبع مش على آية، العلامة على أول آية في الصفحة
+        val first = runCatching { com.gprayer.app.core.QuranPages.rangeOf(this, page)?.first }.getOrNull()
+        val markSurah = s ?: first?.first ?: surah
+        val markAyah = a ?: first?.second ?: 1
+        if (com.gprayer.app.core.ReadingHistory.hasMark(this, markSurah, markAyah)) {
+            com.gprayer.app.core.ReadingHistory.removeMark(this, markSurah, markAyah)
+            android.widget.Toast.makeText(this, R.string.mushaf_mark_removed, android.widget.Toast.LENGTH_SHORT).show()
+        } else {
+            com.gprayer.app.core.ReadingHistory.addMark(this, markSurah, markAyah)
+            android.widget.Toast.makeText(this, R.string.bookmark_added, android.widget.Toast.LENGTH_SHORT).show()
+        }
+        image.invalidate()
+    }
 
     private fun openDrawer() {
         resumeAfterDrawer = autoScrolling
