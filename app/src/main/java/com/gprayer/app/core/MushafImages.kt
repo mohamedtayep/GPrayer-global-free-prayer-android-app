@@ -51,26 +51,34 @@ object MushafImages {
 
     fun url(page: Int, night: Boolean = false): String = urls(page, night).first()
 
-    private var manifest: Map<String, String>? = null
+    private var manifest: Map<String, PageFact>? = null
 
-    /** The published SHA-256 of every page, as the source serves it. */
-    private fun manifest(context: Context): Map<String, String> {
+    /** What the source publishes for one page: its SHA-256 and its size in bytes. */
+    data class PageFact(val sha: String, val size: Long)
+
+    private fun manifest(context: Context): Map<String, PageFact> {
         manifest?.let { return it }
-        val out = HashMap<String, String>()
+        val out = HashMap<String, PageFact>()
         runCatching {
-            val text = context.assets.open("mushaf/pages.sha256.json").bufferedReader().use { it.readText() }
+            val text = context.assets.open("mushaf/pages.json").bufferedReader().use { it.readText() }
             val root = JSONObject(text)
             for (theme in listOf("light", "dark")) {
                 val t = root.optJSONObject(theme) ?: continue
-                for (p in t.keys()) out["$theme/$p"] = t.getString(p)
+                for (p in t.keys()) {
+                    val row = t.getJSONObject(p)
+                    out["$theme/$p"] = PageFact(row.getString("sha"), row.getLong("size"))
+                }
             }
         }
         manifest = out
         return out
     }
 
-    fun expectedSha(context: Context, page: Int, night: Boolean): String? =
+    fun fact(context: Context, page: Int, night: Boolean): PageFact? =
         manifest(context)[(if (night) "dark" else "light") + "/" + page]
+
+    fun expectedSha(context: Context, page: Int, night: Boolean): String? =
+        fact(context, page, night)?.sha
 
     fun sha256(bytes: ByteArray): String {
         val d = MessageDigest.getInstance("SHA-256").digest(bytes)

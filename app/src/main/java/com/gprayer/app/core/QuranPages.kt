@@ -87,15 +87,23 @@ object QuranPages {
     /** Surah that a page belongs to, for the page header. */
     fun surahOfPage(context: Context, page: Int): Int = rangeOf(context, page)?.first?.first ?: 1
 
+    /**
+     * The juz a page belongs to: the last juz whose own first verse is on or before the page's
+     * first verse. Comparing surahs alone put every page of al-Baqarah in the second juz.
+     */
     fun juzOfPage(context: Context, page: Int): Int {
-        val surah = surahOfPage(context, page)
-        for (j in 0 until QuranMeta.JUZ_COUNT) {
-            if (QuranMeta.juzSurah[j] == surah) return j + 1
-        }
+        val first = rangeOf(context, page)?.first ?: return 1
+        val key = first.first * 1000 + first.second
         var juz = 1
         for (j in 0 until QuranMeta.JUZ_COUNT) {
-            if (QuranMeta.juzSurah[j] <= surah) juz = j + 1
+            if (QuranMeta.juzSurah[j] * 1000 + QuranMeta.juzAyah[j] <= key) juz = j + 1
         }
         return juz
+    }
+
+    /** The page each juz starts on, for the shelf and for the test that guards the table. */
+    fun juzStartPage(context: Context, juz: Int): Int {
+        if (juz !in 1..QuranMeta.JUZ_COUNT) return 1
+        return pageOf(context, QuranMeta.juzSurah[juz - 1], QuranMeta.juzAyah[juz - 1])
     }
 }

@@ -1,30 +1,40 @@
 package com.gprayer.app.ui
 
 import android.os.Bundle
+import android.view.Gravity
 import android.view.View
+import android.view.ViewGroup
+import android.widget.BaseAdapter
+import android.widget.LinearLayout
+import android.widget.ListView
 import android.widget.TextView
-import android.widget.Toast
 import com.gprayer.app.R
+import com.gprayer.app.core.AppTheme
 import com.gprayer.app.core.Digits
 import com.gprayer.app.core.Fonts
-import com.gprayer.app.core.MushafDownload
+import com.gprayer.app.core.MushafImages
+import com.gprayer.app.core.MushafParts
 import com.gprayer.app.core.Palette
-import java.util.Locale
+import com.gprayer.app.core.Prefs
 import kotlin.concurrent.thread
 
 /**
- * The one download: 604 printed pages in a single archive, with its size, its progress, a
- * resume when the line drops, and a check of every page before any of them is kept.
+ * The pages as parts of twenty, for the reading that is on now.
+ *
+ * SPEC (محمد): «مجموعتين منفصلتين (نهاري وليلي)… كل ثيم يتقسم أجزاء (~٢٠ صفحة/جزء، ~٣.٥ ميجا)
+ * تنزيل تدريجي عند الحاجة… اعرض للمستخدم حجم كل جزء قبل ما ينزّل». So the list is the parts of
+ * the active reading only, each with its own size, and nothing is fetched until it is asked for.
  */
 class MushafDownloadActivity : BaseActivity() {
 
     private lateinit var palette: Palette
     private lateinit var progress: android.widget.ProgressBar
-    private lateinit var percent: TextView
     private lateinit var state: TextView
     private lateinit var action: TextView
-
+    private lateinit var list: ListView
     private var busy = false
+
+    private val night: Boolean get() = Prefs.theme != AppTheme.WHITE
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -33,67 +43,113 @@ class MushafDownloadActivity : BaseActivity() {
         setContentView(R.layout.activity_mushaf_download)
 
         progress = findViewById(R.id.packProgress)
-        percent = findViewById(R.id.packPercent)
         state = findViewById(R.id.packState)
         action = findViewById(R.id.packAction)
+        list = findViewById(R.id.partList)
         progress.max = 100
+        list.adapter = Adapter()
+        list.setOnItemClickListener { _, _, position, _ -> download(position + 1) }
+        action.setOnClickListener { downloadAll() }
         paint()
-        action.setOnClickListener { start() }
     }
 
     private fun paint() {
-        // the source serves about 190 KB a page, light and dark
-        val mb = MushafDownload.PAGE_COUNT * 0.39
+        val total = (1..MushafParts.PART_COUNT).sumOf { MushafParts.sizeBytes(this, it, night) }
+        val ready = MushafParts.readyCount(this, night)
         findViewById<TextView>(R.id.packTitle).text = getString(R.string.mushaf_download_title)
         Fonts.body(findViewById(R.id.packTitle), this)
-        val size = String.format(Locale.US, "%.1f", mb)
-        findViewById<TextView>(R.id.packSize).text = getString(R.string.mushaf_download_size, size)
+        findViewById<TextView>(R.id.packSize).text = getString(
+            R.string.mushaf_parts_size,
+            getString(if (night) R.string.mushaf_parts_night else R.string.mushaf_parts_day),
+            MushafParts.sizeLabel(total),
+            Digits.of(MushafParts.PART_COUNT.toString())
+        )
         Fonts.body(findViewById(R.id.packSize), this)
-        Fonts.body(percent, this)
         Fonts.body(state, this)
         Fonts.body(action, this)
-
-        val ready = MushafDownload.isReady(this)
-        val pct = if (ready) 100 else MushafDownload.progress(this)
-        progress.progress = pct
-        percent.text = getString(R.string.mushaf_download_percent, Digits.of(pct.toString()))
-        state.setText(
-            when {
-                ready -> R.string.mushaf_download_ready
-                pct in 1..99 -> R.string.mushaf_download_resume
-                else -> R.string.mushaf_download_idle
-            }
+        state.text = getString(
+            R.string.mushaf_parts_ready,
+            Digits.of(ready.toString()),
+            Digits.of(MushafParts.PART_COUNT.toString())
         )
-        action.setText(if (ready) R.string.mushaf_download_open else R.string.mushaf_download_start)
-        action.isEnabled = !busy
+        progress.progress = ready * 100 / MushafParts.PART_COUNT
+        action.text = getString(if (ready == MushafParts.PART_COUNT) R.string.mushaf_parts_done else R.string.mushaf_parts_all)
+        (list.adapter as BaseAdapter).notifyDataSetChanged()
     }
 
-    private fun start() {
-        if (MushafDownload.isReady(this)) {
-            finish()
-            return
-        }
+    private fun download(part: Int) {
         if (busy) return
+        if (MushafParts.isReady(this, part, night)) return
         busy = true
-        action.isEnabled = false
-        state.setText(R.string.mushaf_download_running)
+        val dark = night
         thread {
-            val ok = MushafDownload.fetch(this) { pct, phase ->
-                runOnUiThread {
-                    progress.progress = pct
-                    percent.text = getString(R.string.mushaf_download_percent, Digits.of(pct.toString()))
-                    if (phase == "check") state.setText(R.string.mushaf_download_checking)
-                }
+            val ok = MushafParts.fetchPart(this, part, dark) { pct ->
+                runOnUiThread { progress.progress = pct; state.text = getString(R.string.mushaf_parts_working, Digits.of(part.toString())) }
             }
             runOnUiThread {
                 busy = false
-                if (ok) {
-                    Toast.makeText(this, R.string.mushaf_download_done, Toast.LENGTH_SHORT).show()
-                } else {
-                    Toast.makeText(this, R.string.mushaf_download_failed, Toast.LENGTH_LONG).show()
-                }
                 paint()
+                if (!ok) state.text = getString(R.string.mushaf_download_failed)
             }
         }
     }
+
+    private fun downloadAll() {
+        if (busy) return
+        busy = true
+        val dark = night
+        thread {
+            for (part in 1..MushafParts.PART_COUNT) {
+                if (MushafParts.isReady(this, part, dark)) continue
+                val ok = MushafParts.fetchPart(this, part, dark) { pct ->
+                    runOnUiThread {
+                        progress.progress = ((part - 1) * 100 + pct) / MushafParts.PART_COUNT
+                        state.text = getString(R.string.mushaf_parts_working, Digits.of(part.toString()))
+                    }
+                }
+                if (!ok) break
+            }
+            runOnUiThread { busy = false; paint() }
+        }
+    }
+
+    private inner class Adapter : BaseAdapter() {
+        override fun getCount(): Int = MushafParts.PART_COUNT
+        override fun getItem(position: Int): Any = position + 1
+        override fun getItemId(position: Int): Long = position.toLong()
+
+        override fun getView(position: Int, convertView: View?, parent: ViewGroup?): View {
+            val part = position + 1
+            val row = LinearLayout(this@MushafDownloadActivity).apply {
+                orientation = LinearLayout.HORIZONTAL
+                gravity = Gravity.CENTER_VERTICAL
+                setPadding(dp(4f), dp(12f), dp(4f), dp(12f))
+            }
+            val name = TextView(this@MushafDownloadActivity).apply {
+                text = getString(
+                    R.string.mushaf_part_row,
+                    Digits.of(part.toString()),
+                    Digits.of(MushafParts.firstPage(part).toString()),
+                    Digits.of(MushafParts.lastPage(part).toString())
+                )
+                textSize = 14.5f
+                setTextColor(palette.text)
+                layoutParams = LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f)
+                Fonts.body(this, this@MushafDownloadActivity)
+            }
+            val size = TextView(this@MushafDownloadActivity).apply {
+                text = if (MushafParts.isReady(this@MushafDownloadActivity, part, night)) getString(R.string.mushaf_part_ready)
+                else getString(R.string.mushaf_part_size, MushafParts.sizeLabel(MushafParts.sizeBytes(this@MushafDownloadActivity, part, night)))
+                textSize = 12.5f
+                setTextColor(palette.muted)
+                gravity = Gravity.END
+                Fonts.body(this, this@MushafDownloadActivity)
+            }
+            row.addView(name)
+            row.addView(size)
+            return row
+        }
+    }
+
+    private fun dp(value: Float): Int = (value * resources.displayMetrics.density).toInt()
 }

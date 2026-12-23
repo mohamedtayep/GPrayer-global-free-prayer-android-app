@@ -606,6 +606,11 @@ object Prefs {
         get() = p().getInt("mushaf_auto_turn", 0)
         set(value) = p().edit().putInt("mushaf_auto_turn", value).apply()
 
+    /** كم مرة تتكرر الآية في التلاوة: 0 بدون، 1 مرتين، 2 ثلاث، 3 خمس، 4 السورة كلها. */
+    var mushafRepeat: Int
+        get() = p().getInt("mushaf_repeat", 0)
+        set(value) = p().edit().putInt("mushaf_repeat", value).apply()
+
     /** ورقة القارئ ليلًا: 0 فحمي، 1 أسود مزرق، 2 بني غامق. */
     var mushafNightPaper: Int
         get() = p().getInt("mushaf_night_paper", 0)

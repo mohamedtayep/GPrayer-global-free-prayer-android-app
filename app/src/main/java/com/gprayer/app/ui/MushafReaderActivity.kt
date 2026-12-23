@@ -128,7 +128,10 @@ class MushafReaderActivity : BaseActivity() {
     private fun show(number: Int) {
         page = number.coerceIn(1, MushafImages.PAGE_COUNT)
         image.page = page
-        if (!image.hasPage()) loadFromBundle()
+        if (!image.hasPage()) {
+            loadFromBundle()
+            if (!image.hasPage()) fetchThisPage(page)
+        }
         surah = runCatching { QuranPages.surahOfPage(this, page) }.getOrDefault(1)
         ayah = 1
         Prefs.continuePage = page
@@ -139,6 +142,29 @@ class MushafReaderActivity : BaseActivity() {
     /** A page that is not on the device yet: shown from the copy that ships with the app. */
     private fun loadFromBundle() {
         image.bundlePage()?.let { image.setBitmap(it) }
+    }
+
+    /**
+     * A page the device does not hold yet: the part it belongs to is fetched in the background
+     * and the page appears as soon as its own bytes match the published digest.
+     */
+    private fun fetchThisPage(target: Int) {
+        val night = Prefs.theme != com.gprayer.app.core.AppTheme.WHITE
+        val banner = findViewById<TextView>(R.id.packStateBanner)
+        banner.visibility = View.VISIBLE
+        banner.text = getString(R.string.mushaf_page_fetching, Digits.of(target.toString()))
+        kotlin.concurrent.thread {
+            val ok = com.gprayer.app.core.MushafParts.fetchPage(this, target, night)
+            runOnUiThread {
+                banner.visibility = View.GONE
+                if (ok && page == target) {
+                    image.page = target
+                    if (!image.hasPage()) loadFromBundle()
+                } else if (!ok) {
+                    Toast.makeText(this, R.string.mushaf_download_failed, Toast.LENGTH_SHORT).show()
+                }
+            }
+        }
     }
 
     /** Three day papers: warm cream, clean white, and a deeper cream with a quieter frame. */
@@ -302,17 +328,16 @@ class MushafReaderActivity : BaseActivity() {
         sections.add(
             R.string.mushaf_marks to listOf(
                 drawerRow(getString(R.string.mushaf_marks), "", R.drawable.ic_m_bookmark) {
-                    startActivity(Intent(this, QuranActivity::class.java))
+                    startActivity(Intent(this, ReadingLogActivity::class.java))
                 }
             )
         )
 
         sections.add(
             R.string.mushaf_section_tafsir to listOf(
-                drawerRow(getString(R.string.mushaf_tafsir), "", R.drawable.ic_tool_book_leaf) { openTafsir() },
-                drawerRow(getString(R.string.mushaf_translations), "", R.drawable.ic_reader_globe),
-                drawerRow(getString(R.string.panel_words), "", R.drawable.ic_m_copy) { openTafsir() },
-                drawerRow(getString(R.string.panel_asbab), "", R.drawable.ic_tool_book) { openTafsir() }
+                drawerRow(getString(R.string.mushaf_tafsir), "", R.drawable.ic_tool_book_leaf) { openSheet(1) },
+                drawerRow(getString(R.string.panel_words), "", R.drawable.ic_m_copy) { openSheet(2) },
+                drawerRow(getString(R.string.panel_asbab), "", R.drawable.ic_tool_book) { openSheet(3) }
             )
         )
 
@@ -322,7 +347,10 @@ class MushafReaderActivity : BaseActivity() {
                     startRecitation()
                     closeDrawer()
                 },
-                drawerRow(getString(R.string.mushaf_repeat), "", R.drawable.ic_m_repeat),
+                drawerRow(getString(R.string.mushaf_repeat), repeatName(), R.drawable.ic_m_repeat) {
+                    Prefs.mushafRepeat = (Prefs.mushafRepeat + 1) % 5
+                    buildDrawer()
+                },
                 drawerRow(getString(R.string.mushaf_auto_turn), autoTurnName(), R.drawable.ic_m_repeat) {
                     Prefs.mushafAutoTurn = (Prefs.mushafAutoTurn + 1) % 4
                     scheduleAutoTurn()
@@ -358,13 +386,13 @@ class MushafReaderActivity : BaseActivity() {
             R.string.mushaf_section_downloads to listOf(
                 drawerRow(
                     getString(R.string.mushaf_pages),
-                    if (com.gprayer.app.core.MushafDownload.isReady(this)) "" else getString(R.string.mushaf_download_needed),
+                    if (com.gprayer.app.core.MushafParts.readyCount(this, Prefs.theme != com.gprayer.app.core.AppTheme.WHITE) > 0) "" else getString(R.string.mushaf_download_needed),
                     R.drawable.ic_m_page
                 ) {
                     startActivity(
                         Intent(
                             this,
-                            if (com.gprayer.app.core.MushafDownload.isReady(this)) DownloadsActivity::class.java
+                            if (com.gprayer.app.core.MushafParts.readyCount(this, Prefs.theme != com.gprayer.app.core.AppTheme.WHITE) > 0) DownloadsActivity::class.java
                             else MushafDownloadActivity::class.java
                         )
                     )
@@ -469,11 +497,18 @@ class MushafReaderActivity : BaseActivity() {
         Fonts.body(this, this@MushafReaderActivity, isBold = true)
     }
 
-    private fun openTafsir() {
-        startActivity(
-            Intent(this, QuranReaderActivity::class.java)
-                .putExtra(QuranReaderActivity.EXTRA_PAGE, page)
-        )
+    /** The verse sheet on one of its tabs: 1 tafsir, 2 the words, 3 why it came down. */
+    private fun openSheet(tab: Int) {
+        closeDrawer()
+        AyahSheet(this, palette, surah, ayah.coerceAtLeast(1), tab).show()
+    }
+
+    private fun repeatName(): String = when (Prefs.mushafRepeat) {
+        1 -> getString(R.string.mushaf_repeat_2)
+        2 -> getString(R.string.mushaf_repeat_3)
+        3 -> getString(R.string.mushaf_repeat_5)
+        4 -> getString(R.string.mushaf_repeat_surah)
+        else -> getString(R.string.mushaf_state_off)
     }
 
     private fun dp(value: Float): Int = (value * resources.displayMetrics.density).toInt()

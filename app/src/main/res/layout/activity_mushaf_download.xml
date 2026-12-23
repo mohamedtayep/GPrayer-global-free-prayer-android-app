@@ -4,58 +4,57 @@
     android:layout_height="match_parent"
     android:orientation="vertical"
     android:background="?attr/mwBg"
-    android:padding="20dp">
+    android:paddingStart="16dp"
+    android:paddingEnd="16dp"
+    android:paddingTop="18dp">
 
     <TextView
         android:id="@+id/packTitle"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:textSize="18sp"
-        android:textColor="?attr/mwText"
-        android:text="@string/mushaf_download_title" />
+        android:textSize="19sp"
+        android:textColor="?attr/mwText" />
 
     <TextView
         android:id="@+id/packSize"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="6dp"
-        android:textSize="13.5sp"
+        android:layout_marginTop="4dp"
+        android:textSize="13sp"
         android:textColor="?attr/mwTextMuted" />
 
     <ProgressBar
         android:id="@+id/packProgress"
         style="?android:attr/progressBarStyleHorizontal"
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="20dp"
+        android:layout_height="4dp"
+        android:layout_marginTop="12dp"
         android:max="100" />
-
-    <TextView
-        android:id="@+id/packPercent"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="8dp"
-        android:gravity="center"
-        android:textSize="22sp"
-        android:textColor="?attr/mwGold" />
 
     <TextView
         android:id="@+id/packState"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="6dp"
-        android:gravity="center"
-        android:textSize="13.5sp"
+        android:layout_marginTop="8dp"
+        android:textSize="12.5sp"
         android:textColor="?attr/mwTextMuted" />
+
+    <ListView
+        android:id="@+id/partList"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:layout_marginTop="8dp"
+        android:divider="?attr/mwDivider"
+        android:dividerHeight="1dp"
+        android:scrollbars="none" />
 
     <TextView
         android:id="@+id/packAction"
         android:layout_width="match_parent"
         android:layout_height="52dp"
-        android:layout_marginTop="24dp"
+        android:layout_marginBottom="14dp"
         android:gravity="center"
-        android:background="@drawable/chip_bg"
         android:textSize="15sp"
-        android:textColor="?attr/mwGold"
-        android:text="@string/mushaf_download_start" />
+        android:textColor="?attr/mwGold" />
 </LinearLayout>

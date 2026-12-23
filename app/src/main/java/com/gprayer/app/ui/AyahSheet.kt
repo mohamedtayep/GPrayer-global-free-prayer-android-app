@@ -20,6 +20,7 @@ import com.gprayer.app.core.QuranDisplay
 import com.gprayer.app.core.QuranMeta
 import com.gprayer.app.core.TafsirPack
 import com.gprayer.app.core.TranslationRepository
+import com.gprayer.app.core.WordMeanings
 
 /**
  * شيت الآية: a small sheet from the foot of the page, on tabs.
@@ -32,12 +33,13 @@ class AyahSheet(
     private val context: Context,
     private val palette: Palette,
     private val surah: Int,
-    private val ayah: Int
+    private val ayah: Int,
+    startTab: Int = 0
 ) {
 
     private val dialog = android.app.Dialog(context)
     private lateinit var body: LinearLayout
-    private var tab = 0
+    private var tab = startTab.coerceIn(0, 3)
 
     private val tabs = intArrayOf(
         R.string.sheet_tab_translation,
@@ -139,10 +141,13 @@ class AyahSheet(
             ) else null
         }
         body.removeAllViews()
+        if (tab == 2) {
+            paintWords()
+            return
+        }
         val text = when (tab) {
             0 -> TranslationRepository.ayah(context, surah, ayah)
             1 -> TafsirPack.tafsir(context, surah, ayah).orEmpty()
-            2 -> QuranDisplay.ayah(context, surah, ayah)
             else -> TafsirPack.asbab(context, surah, ayah).orEmpty()
         }
         val line = TextView(context).apply {
@@ -155,6 +160,64 @@ class AyahSheet(
             if (tab == 2) typeface = Fonts.mushaf(context) else Fonts.body(this, context)
         }
         body.addView(line)
+    }
+
+    /**
+     * معاني الكلمات من الكتب: كل كتاب بعنوانه ومؤلفه، ثم النص، ثم تنبيه الملف نفسه.
+     * SPEC (محمد): «معاني الكلمات مش مربوطة بالمصدر ومش ظاهرة — اربطها بمصدر فعلي».
+     */
+    private fun paintWords() {
+        val entries = WordMeanings.forAyah(context, surah, ayah)
+        if (entries.isEmpty()) {
+            body.addView(TextView(context).apply {
+                text = context.getString(R.string.sheet_empty)
+                textSize = 15f
+                setTextColor(palette.muted)
+                setPadding(dp(16f), dp(14f), dp(16f), dp(10f))
+                Fonts.body(this, context)
+            })
+            return
+        }
+        entries.forEach { entry ->
+            val head = TextView(context).apply {
+                text = entry.bookTitle + if (entry.author.isNotBlank()) " · " + entry.author else ""
+                textSize = 13.5f
+                setTextColor(palette.gold)
+                setPadding(dp(16f), dp(12f), dp(16f), dp(4f))
+                Fonts.body(this, context, true)
+            }
+            val text = TextView(context).apply {
+                this.text = entry.text
+                textSize = 15f
+                setTextColor(palette.text)
+                setLineSpacing(dp(6f).toFloat(), 1f)
+                setPadding(dp(16f), dp(2f), dp(16f), dp(6f))
+                textDirection = View.TEXT_DIRECTION_RTL
+                Fonts.body(this, context)
+            }
+            body.addView(head)
+            body.addView(text)
+        }
+        val notice = WordMeanings.notice(context)
+        if (notice.isNotBlank()) {
+            body.addView(TextView(context).apply {
+                text = notice
+                textSize = 11.5f
+                setTextColor(palette.muted)
+                setPadding(dp(16f), dp(8f), dp(16f), dp(6f))
+                Fonts.body(this, context)
+            })
+        }
+        val credit = WordMeanings.credit(context)
+        if (credit.isNotBlank()) {
+            body.addView(TextView(context).apply {
+                text = credit
+                textSize = 10.5f
+                setTextColor(palette.muted)
+                setPadding(dp(16f), dp(2f), dp(16f), dp(6f))
+                Fonts.body(this, context)
+            })
+        }
     }
 
     private fun action(labelRes: Int, onClick: () -> Unit): View = TextView(context).apply {
