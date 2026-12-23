@@ -606,6 +606,21 @@ object Prefs {
         get() = p().getInt("mushaf_auto_turn", 0)
         set(value) = p().edit().putInt("mushaf_auto_turn", value).apply()
 
+    /** وضع القراءة: false = صفحات المصحف المصورة، true = المصحف المكتوب. */
+    var mushafTextMode: Boolean
+        get() = p().getBoolean("mushaf_text_mode", false)
+        set(value) = p().edit().putBoolean("mushaf_text_mode", value).apply()
+
+    /** التلاوة تكمل للسورة اللي بعدها لما السورة تخلص. */
+    var mushafContinuous: Boolean
+        get() = p().getBoolean("mushaf_continuous", true)
+        set(value) = p().edit().putBoolean("mushaf_continuous", value).apply()
+
+    /** الوقوف عند نهاية الآية اللي بتتقرأ بدل ما التلاوة تكمل. */
+    var mushafStopAtAyah: Boolean
+        get() = p().getBoolean("mushaf_stop_at_ayah", false)
+        set(value) = p().edit().putBoolean("mushaf_stop_at_ayah", value).apply()
+
     /** كم مرة تتكرر الآية في التلاوة: 0 بدون، 1 مرتين، 2 ثلاث، 3 خمس، 4 السورة كلها. */
     var mushafRepeat: Int
         get() = p().getInt("mushaf_repeat", 0)

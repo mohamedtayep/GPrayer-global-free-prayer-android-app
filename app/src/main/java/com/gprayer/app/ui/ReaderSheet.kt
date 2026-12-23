@@ -139,6 +139,18 @@ internal class ReaderSheet(
         column.addView(section(activity.getString(R.string.sheet_settings_reading)))
 
         column.addView(row(
+            activity.getString(R.string.mushaf_reading_mode),
+            activity.getString(R.string.mushaf_mode_text)
+        ) {
+            Prefs.mushafTextMode = false
+            activity.startActivity(
+                android.content.Intent(activity, MushafReaderActivity::class.java)
+                    .putExtra(MushafReaderActivity.EXTRA_PAGE, Prefs.continuePage.takeIf { it > 0 } ?: 1)
+            )
+            activity.finish()
+        })
+
+        column.addView(row(
             activity.getString(R.string.sheet_setting_mode),
             activity.getString(if (palette.night) R.string.sheet_mode_night else R.string.sheet_mode_day)
         ) {

@@ -894,6 +894,8 @@ class QuranReaderActivity : BaseActivity() {
     // ------------------------------------------------------------------ reader v19
 
     private fun wireReaderV19() {
+        // the mode is remembered: opening the text reader is choosing it
+        Prefs.mushafTextMode = true
         toolbar = findViewById(R.id.readerToolbar)
         recitationBar = findViewById(R.id.recitationBar)
         sheet = findViewById(R.id.toolsSheet)

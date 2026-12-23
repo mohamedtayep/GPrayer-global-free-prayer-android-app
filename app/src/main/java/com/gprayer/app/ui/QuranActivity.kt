@@ -136,16 +136,16 @@ class QuranActivity : BaseActivity() {
 
     private fun openPage(page: Int) {
         startActivity(
-            Intent(this, MushafReaderActivity::class.java)
-                .putExtra(MushafReaderActivity.EXTRA_PAGE, page)
+            Intent(this, if (Prefs.mushafTextMode) QuranReaderActivity::class.java else MushafReaderActivity::class.java)
+                .putExtra(if (Prefs.mushafTextMode) QuranReaderActivity.EXTRA_PAGE else MushafReaderActivity.EXTRA_PAGE, page)
         )
     }
 
     private fun open(surah: Int, ayah: Int) {
         startActivity(
-            Intent(this, MushafReaderActivity::class.java)
-                .putExtra(MushafReaderActivity.EXTRA_SURAH, surah)
-                .putExtra(MushafReaderActivity.EXTRA_AYAH, ayah)
+            Intent(this, if (Prefs.mushafTextMode) QuranReaderActivity::class.java else MushafReaderActivity::class.java)
+                .putExtra(if (Prefs.mushafTextMode) QuranReaderActivity.EXTRA_SURAH else MushafReaderActivity.EXTRA_SURAH, surah)
+                .putExtra(if (Prefs.mushafTextMode) QuranReaderActivity.EXTRA_AYAH else MushafReaderActivity.EXTRA_AYAH, ayah)
         )
     }
 

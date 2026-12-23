@@ -377,6 +377,15 @@
     <string name="mushaf_translations">التراجم والمعاني</string>
     <string name="mushaf_section_recite">التلاوة والتحفيظ</string>
     <string name="mushaf_repeat">تكرار الآية</string>
+    <string name="mushaf_choose_reciter">اختيار القارئ</string>
+    <string name="mushaf_stop_at_ayah">الوقوف على الآية</string>
+    <string name="mushaf_section_khatma">ختمة</string>
+    <string name="mushaf_section_hifz">حفظ</string>
+    <string name="mushaf_marks_log">سجل القراءة</string>
+    <string name="mushaf_hifz_plan">خطة الحفظ</string>
+    <string name="mushaf_reading_mode">وضع القراءة</string>
+    <string name="mushaf_mode_pages">صور</string>
+    <string name="mushaf_mode_text">مكتوب</string>
     <string name="mushaf_parts_day">النهاري</string>
     <string name="mushaf_parts_night">الليلي</string>
     <string name="mushaf_parts_size">نسخة %1$s · %2$s ميجا · %3$s جزء</string>

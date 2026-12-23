@@ -35,6 +35,7 @@ class MushafReaderActivity : BaseActivity() {
         const val EXTRA_PAGE = "page"
         const val EXTRA_SURAH = "surah"
         const val EXTRA_AYAH = "ayah"
+        private const val STEP_MS = 120L
     }
 
     private lateinit var palette: Palette
@@ -108,6 +109,7 @@ class MushafReaderActivity : BaseActivity() {
             }
         }
 
+        if (!::turnTask.isInitialized) turnTask = buildTurnTask()
         mineLanguage = Prefs.mushafMineLanguage && foreignReader()
         // a verse names its page; a bare open comes back to where the reading stopped
         val surahExtra = intent.getIntExtra(EXTRA_SURAH, 0)
@@ -137,6 +139,8 @@ class MushafReaderActivity : BaseActivity() {
         Prefs.continuePage = page
         image.highlight = null
         paintBar()
+        findViewById<android.widget.ScrollView>(R.id.pageScroll).scrollTo(0, 0)
+        scheduleAutoTurn()
     }
 
     /** A page that is not on the device yet: shown from the copy that ships with the app. */
@@ -196,15 +200,38 @@ class MushafReaderActivity : BaseActivity() {
     }
 
     private val turnHandler = android.os.Handler(android.os.Looper.getMainLooper())
-    private val turnTask = object : Runnable {
+
+    /**
+     * «التمرير الرأسي التلقائي بالسرعات»: the page drifts down at the chosen pace and turns
+     * itself when the foot is reached. 90/60/35 seconds is the time a page takes.
+     */
+    private lateinit var turnTask: Runnable
+
+    private fun buildTurnTask() = object : Runnable {
         override fun run() {
-            if (Prefs.mushafAutoTurn == 0) return
-            if (page < MushafImages.PAGE_COUNT) {
-                show(page + 1)
+            val seconds = when (Prefs.mushafAutoTurn) {
+                1 -> 90L
+                2 -> 60L
+                3 -> 35L
+                else -> 0L
             }
-            scheduleAutoTurn()
+            if (seconds == 0L) return
+            val scroll = findViewById<android.widget.ScrollView>(R.id.pageScroll)
+            val reach = (scroll.getChildAt(0)?.height ?: 0) - scroll.height
+            if (reach <= 0) {
+                if (page < MushafImages.PAGE_COUNT) show(page + 1)
+            } else {
+                val step = (reach.toFloat() / (seconds * 1000f / STEP_MS.toFloat())).toInt().coerceAtLeast(1)
+                scroll.scrollBy(0, step)
+                if (scroll.scrollY >= reach - step) {
+                    if (page < MushafImages.PAGE_COUNT) show(page + 1)
+                }
+            }
+            turnHandler.postDelayed(turnTask, STEP_MS)
         }
     }
+
+    private var repeatsDone = 0
 
     override fun onDestroy() {
         player?.release()
@@ -238,7 +265,18 @@ class MushafReaderActivity : BaseActivity() {
                 )
                 tick()
             }
-            setOnCompletionListener { stopRecitation() }
+            setOnCompletionListener {
+                // «التلاوة المتصلة»: the surah ends, the next one starts on its own page
+                val next = surah + 1
+                if (next <= QuranMeta.SURAH_COUNT && Prefs.mushafContinuous) {
+                    surah = next
+                    ayah = 1
+                    runCatching { show(QuranPages.pageOf(this@MushafReaderActivity, surah, 1)) }
+                    startRecitation()
+                } else {
+                    stopRecitation()
+                }
+            }
             prepareAsync()
         }
     }
@@ -249,6 +287,30 @@ class MushafReaderActivity : BaseActivity() {
             if (mp.isPlaying && mp.duration > 0) {
                 findViewById<android.widget.ProgressBar>(R.id.playerProgress).progress =
                     (mp.currentPosition * 1000 / mp.duration)
+                // «الآية اللي بتتقرأ تتظلل وتتنقل لوحدها مع الصوت»: the timing file says which
+                val playing = com.gprayer.app.core.AyahTimings.at(this, Prefs.quranReciter, surah, mp.currentPosition.toLong())
+                // تكرار الآية والوقوف عليها: the player obeys what the drawer says
+                if (playing != null && playing.endMs > playing.startMs) {
+                    val past = mp.currentPosition >= playing.endMs - 150
+                    if (past) {
+                        val rounds = when (Prefs.mushafRepeat) { 1 -> 2; 2 -> 3; 3 -> 5; 4 -> 3; else -> 1 }
+                        if (Prefs.mushafRepeat > 0 && repeatsDone + 1 < rounds) {
+                            repeatsDone++
+                            mp.seekTo(playing.startMs.toInt())
+                        } else if (Prefs.mushafStopAtAyah) {
+                            repeatsDone = 0
+                            mp.pause()
+                        } else {
+                            repeatsDone = 0
+                        }
+                    }
+                }
+                if (playing != null && playing.ayah != ayah) {
+                    ayah = playing.ayah
+                    val targetPage = runCatching { QuranPages.pageOf(this, surah, ayah) }.getOrDefault(page)
+                    if (targetPage != page) show(targetPage)
+                    image.highlight = "$surah:$ayah"
+                }
             }
         }
         findViewById<View>(R.id.playerBar).postDelayed({ if (player != null) tick() }, 500)
@@ -292,7 +354,7 @@ class MushafReaderActivity : BaseActivity() {
         val column = findViewById<LinearLayout>(R.id.drawerColumn)
         column.removeAllViews()
 
-        // كل قسم يتقفل ويتفتح بضغطة، وقسم واحد مفتوح في المرة - زي آيات
+        // ثماني مجموعات بأسماء مباشرة، كل واحدة تتقفل وتتفتح، ومجموعة واحدة مفتوحة في المرة
         val sections = ArrayList<Pair<Int, List<View>>>()
 
         if (foreignReader()) {
@@ -311,6 +373,7 @@ class MushafReaderActivity : BaseActivity() {
             )
         }
 
+        // ١) الفهرس
         sections.add(
             R.string.mushaf_section_browse to listOf(
                 drawerRow(getString(R.string.mushaf_surah), QuranMeta.name(surah), R.drawable.ic_m_menu_book) {
@@ -325,6 +388,7 @@ class MushafReaderActivity : BaseActivity() {
             )
         )
 
+        // ٢) العلامات
         sections.add(
             R.string.mushaf_marks to listOf(
                 drawerRow(getString(R.string.mushaf_marks), "", R.drawable.ic_m_bookmark) {
@@ -333,6 +397,7 @@ class MushafReaderActivity : BaseActivity() {
             )
         )
 
+        // ٣) تفسير وترجمة
         sections.add(
             R.string.mushaf_section_tafsir to listOf(
                 drawerRow(getString(R.string.mushaf_tafsir), "", R.drawable.ic_tool_book_leaf) { openSheet(1) },
@@ -341,33 +406,78 @@ class MushafReaderActivity : BaseActivity() {
             )
         )
 
+        // ٤) تلاوة وتحفيظ
         sections.add(
             R.string.mushaf_section_recite to listOf(
                 drawerRow(getString(R.string.panel_listen), reciterName(), R.drawable.ic_reader_listen) {
                     startRecitation()
                     closeDrawer()
                 },
+                drawerRow(getString(R.string.mushaf_choose_reciter), reciterName(), R.drawable.ic_m_menu_book) {
+                    showReciters()
+                },
                 drawerRow(getString(R.string.mushaf_repeat), repeatName(), R.drawable.ic_m_repeat) {
                     Prefs.mushafRepeat = (Prefs.mushafRepeat + 1) % 5
+                    buildDrawer()
+                },
+                drawerRow(
+                    getString(R.string.mushaf_stop_at_ayah),
+                    getString(if (Prefs.mushafStopAtAyah) R.string.mushaf_state_on else R.string.mushaf_state_off),
+                    R.drawable.ic_m_repeat
+                ) {
+                    Prefs.mushafStopAtAyah = !Prefs.mushafStopAtAyah
                     buildDrawer()
                 },
                 drawerRow(getString(R.string.mushaf_auto_turn), autoTurnName(), R.drawable.ic_m_repeat) {
                     Prefs.mushafAutoTurn = (Prefs.mushafAutoTurn + 1) % 4
                     scheduleAutoTurn()
                     buildDrawer()
-                },
+                }
+            )
+        )
+
+        // ٥) ختمة
+        sections.add(
+            R.string.mushaf_section_khatma to listOf(
                 drawerRow(getString(R.string.mushaf_khatma), "", R.drawable.ic_tool_calendar) {
                     startActivity(Intent(this, KhatmaActivity::class.java))
                 },
+                drawerRow(getString(R.string.mushaf_marks_log), "", R.drawable.ic_m_bookmark) {
+                    startActivity(Intent(this, ReadingLogActivity::class.java))
+                }
+            )
+        )
+
+        // ٦) حفظ
+        sections.add(
+            R.string.mushaf_section_hifz to listOf(
                 drawerRow(getString(R.string.mushaf_hifz), "", R.drawable.ic_m_hifz) {
                     startActivity(Intent(this, HifzTestActivity::class.java))
+                },
+                drawerRow(getString(R.string.mushaf_hifz_plan), "", R.drawable.ic_m_hifz) {
+                    startActivity(Intent(this, MemorizationActivity::class.java))
                 }
             )
         )
 
         val dark = Prefs.theme != com.gprayer.app.core.AppTheme.WHITE
+
+        // ٧) خيارات
         sections.add(
             R.string.mushaf_section_options to listOf(
+                drawerRow(
+                    getString(R.string.mushaf_reading_mode),
+                    getString(if (Prefs.mushafTextMode) R.string.mushaf_mode_text else R.string.mushaf_mode_pages),
+                    R.drawable.ic_m_menu_book
+                ) {
+                    // «وضع القراءة: صور / مكتوب» — the choice is kept and opens where the reader is
+                    Prefs.mushafTextMode = true
+                    startActivity(
+                        Intent(this, QuranReaderActivity::class.java)
+                            .putExtra(QuranReaderActivity.EXTRA_PAGE, page)
+                    )
+                    finish()
+                },
                 drawerRow(
                     getString(R.string.mushaf_section_options_night),
                     getString(if (dark) R.string.mushaf_state_on else R.string.mushaf_state_off),
@@ -382,23 +492,16 @@ class MushafReaderActivity : BaseActivity() {
             )
         )
 
+        // ٨) تنزيل الملحقات
         sections.add(
             R.string.mushaf_section_downloads to listOf(
-                drawerRow(
-                    getString(R.string.mushaf_pages),
-                    if (com.gprayer.app.core.MushafParts.readyCount(this, Prefs.theme != com.gprayer.app.core.AppTheme.WHITE) > 0) "" else getString(R.string.mushaf_download_needed),
-                    R.drawable.ic_m_page
-                ) {
-                    startActivity(
-                        Intent(
-                            this,
-                            if (com.gprayer.app.core.MushafParts.readyCount(this, Prefs.theme != com.gprayer.app.core.AppTheme.WHITE) > 0) DownloadsActivity::class.java
-                            else MushafDownloadActivity::class.java
-                        )
-                    )
+                drawerRow(getString(R.string.mushaf_pages), "", R.drawable.ic_m_page) {
+                    // the parts screen stays one tap away, whether or not a part is already here
+                    startActivity(Intent(this, MushafDownloadActivity::class.java))
                 },
-                drawerRow(getString(R.string.mushaf_recitations), "", R.drawable.ic_m_download),
-                drawerRow(getString(R.string.mushaf_tafsirs), "", R.drawable.ic_m_download)
+                drawerRow(getString(R.string.mushaf_recitations), "", R.drawable.ic_m_download) {
+                    startActivity(Intent(this, DownloadsActivity::class.java))
+                }
             )
         )
 
@@ -439,6 +542,25 @@ class MushafReaderActivity : BaseActivity() {
         wrap.addView(View(this).apply { setBackgroundColor(palette.divider) },
             LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 1))
         return wrap
+    }
+
+    /** The readers, right here: the recitation starts with the one that is picked. */
+    private fun showReciters() {
+        val reciters = QuranAudio.reciters(this).filter { it.complete }
+        val names = reciters.map { it.arabic + if (it.riwayah.isNotBlank()) " · " + it.riwayah else "" }.toTypedArray()
+        val current = reciters.indexOfFirst { it.code == Prefs.quranReciter }
+        android.app.AlertDialog.Builder(this)
+            .setTitle(R.string.mushaf_choose_reciter)
+            .setSingleChoiceItems(names, current) { dialog, which ->
+                Prefs.quranReciter = reciters[which].code
+                dialog.dismiss()
+                buildDrawer()
+                if (player != null) startRecitation()
+                if (player == null) {
+                    startRecitation()
+                }
+            }
+            .show()
     }
 
     private fun reciterName(): String =
@@ -509,6 +631,30 @@ class MushafReaderActivity : BaseActivity() {
         3 -> getString(R.string.mushaf_repeat_5)
         4 -> getString(R.string.mushaf_repeat_surah)
         else -> getString(R.string.mushaf_state_off)
+    }
+
+    private var downX = 0f
+    private var downY = 0f
+    private var downAt = 0L
+
+    /** A swipe across the page turns it, the way the printed book turns. */
+    override fun dispatchTouchEvent(ev: android.view.MotionEvent): Boolean {
+        when (ev.actionMasked) {
+            android.view.MotionEvent.ACTION_DOWN -> {
+                downX = ev.x; downY = ev.y; downAt = System.currentTimeMillis()
+            }
+            android.view.MotionEvent.ACTION_UP -> {
+                val dx = ev.x - downX
+                val dy = ev.y - downY
+                val quick = System.currentTimeMillis() - downAt < 700
+                if (quick && Math.abs(dx) > dp(60f) && Math.abs(dx) > Math.abs(dy) * 1.4f) {
+                    // to the left for the next page, to the right for the one before it
+                    if (dx < 0) { if (page < MushafImages.PAGE_COUNT) show(page + 1) }
+                    else { if (page > 1) show(page - 1) }
+                }
+            }
+        }
+        return super.dispatchTouchEvent(ev)
     }
 
     private fun dp(value: Float): Int = (value * resources.displayMetrics.density).toInt()
