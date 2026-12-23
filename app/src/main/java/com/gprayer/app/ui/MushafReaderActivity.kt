@@ -56,10 +56,6 @@ class MushafReaderActivity : BaseActivity() {
     /** المستخدم طالب تشغيل؟ (التوقف بس بأمره) */
     private var recitationWanted = false
 
-    /** السورة الجاية بتتحضّر قبل ما الحالية تخلص، فمفيش فجوة ولا وقفة. */
-    private var prefetched: android.media.MediaPlayer? = null
-    private var prefetchedSurah = 0
-    private var prefetchedReady = false
 
     /** The reader is the page and nothing else: no app bar and no bottom bar. */
     override val showsBottomNav: Boolean get() = false
@@ -400,32 +396,6 @@ class MushafReaderActivity : BaseActivity() {
         }
     }
 
-    /** تحضير صوت السورة اللي بعدها بدري: التحميل يبدأ قبل ما الحالية تخلص. */
-    private fun prefetchNext() {
-        if (prefetched != null) return
-        val next = nextSurahAfter(surah)
-        if (next == 0) return
-        val url = QuranAudio.url(this, Prefs.quranReciter, next) ?: return
-        runCatching {
-            val mp = android.media.MediaPlayer()
-            mp.setDataSource(url)
-            mp.setOnPreparedListener {
-                prefetchedReady = true
-                android.util.Log.i(AUDIO_TAG, "prefetched surah " + next + " ready")
-            }
-            mp.setOnErrorListener { _, _, _ ->
-                android.util.Log.w(AUDIO_TAG, "prefetch failed for surah " + next)
-                prefetchedReady = false
-                prefetched = null
-                true
-            }
-            mp.prepareAsync()
-            prefetched = mp
-            prefetchedSurah = next
-            android.util.Log.i(AUDIO_TAG, "prefetching surah " + next)
-        }.onFailure { android.util.Log.w(AUDIO_TAG, "prefetch could not start: " + it.message) }
-    }
-
     /** آخر آية في السورة: الصفحة والتظليل على السورة اللي بعدها، والصوت يكمّل. */
     internal fun onSurahFinished() {
         if (player == null && !recitationWanted) {
@@ -439,31 +409,16 @@ class MushafReaderActivity : BaseActivity() {
             stopRecitation()
             return
         }
+        android.util.Log.i(AUDIO_TAG, "advancing " + surah + " -> " + next)
+        repeatsDone = 0
+        // الترتيب مهم: show() بتحسب السورة من الصفحة، فبنكتب السورة بعدها عشان
+        // حدود الصفحات مترجّعنا لسورة قديمة (ده اللي كان بيعيد نفس السورة)
+        runCatching { show(QuranPages.pageOf(this, next, 1)) }
         surah = next
         ayah = 1
-        repeatsDone = 0
-        runCatching { show(QuranPages.pageOf(this, surah, 1)) }
         image.highlight = "$surah:1"
         android.util.Log.i(AUDIO_TAG, "starting surah " + surah + " from ayah 1")
-        val ready = prefetched
-        if (ready != null && prefetchedSurah == surah && prefetchedReady) {
-            prefetched = null
-            prefetchedReady = false
-            player?.release()
-            player = ready
-            wirePlayer(ready, Prefs.quranReciter)
-            ready.start()
-            findViewById<View>(R.id.playerBar).visibility = View.VISIBLE
-            findViewById<TextView>(R.id.playerLabel).text = getString(
-                R.string.mushaf_player_label,
-                QuranAudio.reciter(this, Prefs.quranReciter)?.arabic ?: QuranAudio.DEFAULT,
-                QuranMeta.name(surah)
-            )
-            tick()
-            android.util.Log.i(AUDIO_TAG, "the prefetched surah " + surah + " is playing")
-        } else {
-            startRecitation()
-        }
+        startRecitation()
     }
 
     /** بعد آخر آية في السورة: اللي بعدها، وبعد الناس الفاتحة — التلاوة مبتقفش لوحدها. */
@@ -473,7 +428,6 @@ class MushafReaderActivity : BaseActivity() {
     private fun tick() {
         val mp = player ?: return
         runCatching {
-            if (mp.duration > 0 && mp.duration - mp.currentPosition < 15_000) prefetchNext()
             if (mp.isPlaying && mp.duration > 0) {
                 findViewById<android.widget.ProgressBar>(R.id.playerProgress).progress =
                     (mp.currentPosition * 1000 / mp.duration)

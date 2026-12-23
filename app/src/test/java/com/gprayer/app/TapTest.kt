@@ -145,4 +145,21 @@ class TapTest {
         org.junit.Assert.assertEquals("the page moved to the next surah", expected, image.page)
         org.junit.Assert.assertEquals("the highlight follows the new surah", "3:1", image.highlight)
     }
+
+    @Test
+    fun itWalksForwardOneSurahAtATime() {
+        val a = reader()
+        val f = a.javaClass.getDeclaredField("recitationWanted")
+        f.isAccessible = true
+        f.setBoolean(a, true)
+        val image = a.findViewById<MushafPageImageView>(R.id.pageImage)
+        val seen = mutableListOf<String>()
+        repeat(3) {
+            runCatching { a.onSurahFinished() }
+            shadowOf(Looper.getMainLooper()).idle()
+            seen.add(image.highlight ?: "none")
+        }
+        println("PROBE walk: " + seen)
+        org.junit.Assert.assertEquals("it walks forward, never back to the same surah", listOf("3:1", "4:1", "5:1"), seen)
+    }
 }
