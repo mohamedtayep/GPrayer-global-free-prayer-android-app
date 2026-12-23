@@ -120,9 +120,29 @@ class TapTest {
     @Test
     fun theRecitationNeverStopsOnItsOwn() {
         val a = reader()
-        println("PROBE next surahs 1->" + a.nextSurahAfter(1) + " 2->" + a.nextSurahAfter(2) + " 114->" + a.nextSurahAfter(114))
+        println("PROBE next surahs 1->" + a.nextSurahAfter(1) + " 2->" + a.nextSurahAfter(2) + " 113->" + a.nextSurahAfter(113) + " 114->" + a.nextSurahAfter(114))
         org.junit.Assert.assertEquals(2, a.nextSurahAfter(1))
         org.junit.Assert.assertEquals(3, a.nextSurahAfter(2))
-        org.junit.Assert.assertEquals("the end of the mushaf goes back to the Fatiha", 1, a.nextSurahAfter(114))
+        org.junit.Assert.assertEquals(114, a.nextSurahAfter(113))
+        org.junit.Assert.assertEquals("the end of the mushaf stops: no wrap to the Fatiha", 0, a.nextSurahAfter(114))
+    }
+
+    @Test
+    fun theNextSurahStartsOnItsOwn() {
+        val a = reader()
+        // الحالة اللي على الجهاز: المستخدم طالب تشغيل والسورة خلصت
+        val f = a.javaClass.getDeclaredField("recitationWanted")
+        f.isAccessible = true
+        f.setBoolean(a, true)
+        val image = a.findViewById<MushafPageImageView>(R.id.pageImage)
+        val before = image.page
+        runCatching { a.onSurahFinished() } // الصوت نفسه مش متاح في الاختبار
+        shadowOf(Looper.getMainLooper()).idle()
+        val expected = com.gprayer.app.core.QuranPages.pageOf(
+            ApplicationProvider.getApplicationContext(), 3, 1
+        )
+        println("PROBE after finishing surah: page " + before + " -> " + image.page + " expected " + expected + " highlight=" + image.highlight)
+        org.junit.Assert.assertEquals("the page moved to the next surah", expected, image.page)
+        org.junit.Assert.assertEquals("the highlight follows the new surah", "3:1", image.highlight)
     }
 }

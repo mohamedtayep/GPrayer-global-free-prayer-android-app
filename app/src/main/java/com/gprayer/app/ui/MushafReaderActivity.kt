@@ -36,6 +36,7 @@ class MushafReaderActivity : BaseActivity() {
         const val EXTRA_SURAH = "surah"
         const val EXTRA_AYAH = "ayah"
         private const val STEP_MS = 120L
+        const val AUDIO_TAG = "GPrayerAudio"
     }
 
     private lateinit var palette: Palette
@@ -51,6 +52,14 @@ class MushafReaderActivity : BaseActivity() {
     /** The one open drawer section; -1 means all closed. The first opens by itself. */
     private var openSection = 0
     private var player: android.media.MediaPlayer? = null
+
+    /** المستخدم طالب تشغيل؟ (التوقف بس بأمره) */
+    private var recitationWanted = false
+
+    /** السورة الجاية بتتحضّر قبل ما الحالية تخلص، فمفيش فجوة ولا وقفة. */
+    private var prefetched: android.media.MediaPlayer? = null
+    private var prefetchedSurah = 0
+    private var prefetchedReady = false
 
     /** The reader is the page and nothing else: no app bar and no bottom bar. */
     override val showsBottomNav: Boolean get() = false
@@ -351,41 +360,120 @@ class MushafReaderActivity : BaseActivity() {
     /** A compact player above the drawer band: it appears while the recitation runs. */
     private fun startRecitation() {
         val code = Prefs.quranReciter
-        val url = QuranAudio.url(this, code, surah) ?: return
+        val url = QuranAudio.url(this, code, surah)
+        if (url == null) {
+            android.util.Log.w(AUDIO_TAG, "no audio url for surah " + surah + " reciter " + code)
+            return
+        }
+        android.util.Log.i(AUDIO_TAG, "play surah " + surah + " url=" + url)
+        recitationWanted = true
         player?.release()
-        player = android.media.MediaPlayer().apply {
-            setDataSource(url)
-            setOnPreparedListener { mp ->
-                mp.start()
-                findViewById<View>(R.id.playerBar).visibility = View.VISIBLE
-                findViewById<TextView>(R.id.playerLabel).text = getString(
-                    R.string.mushaf_player_label,
-                    QuranAudio.reciter(this@MushafReaderActivity, code)?.arabic ?: QuranAudio.DEFAULT,
-                    QuranMeta.name(surah)
-                )
-                tick()
+        val mp = android.media.MediaPlayer()
+        mp.setDataSource(url)
+        wirePlayer(mp, code)
+        player = mp
+        mp.prepareAsync()
+    }
+
+    /** المستمعين على أي مشغّل: الاستعداد، والنهاية اللي بتكمّل على السورة الجاية، والخطأ. */
+    private fun wirePlayer(mp: android.media.MediaPlayer, code: String) {
+        mp.setOnPreparedListener {
+            android.util.Log.i(AUDIO_TAG, "prepared surah " + surah + ", playing")
+            it.start()
+            findViewById<View>(R.id.playerBar).visibility = View.VISIBLE
+            findViewById<TextView>(R.id.playerLabel).text = getString(
+                R.string.mushaf_player_label,
+                QuranAudio.reciter(this, code)?.arabic ?: QuranAudio.DEFAULT,
+                QuranMeta.name(surah)
+            )
+            tick()
+        }
+        mp.setOnCompletionListener {
+            // «التلاوة ما تقفش غير باختيار المستخدم»: آخر آية في السورة → اللي بعدها.
+            // الريستارت مؤجّل خطوة: release() من جوه onCompletion بتقفل الصوت على أجهزة كتير.
+            android.util.Log.i(AUDIO_TAG, "onCompletion surah=" + surah + " -> next=" + nextSurahAfter(surah))
+            turnHandler.postDelayed({ onSurahFinished() }, 80)
+        }
+        mp.setOnErrorListener { _, what, extra ->
+            android.util.Log.w(AUDIO_TAG, "player error what=" + what + " extra=" + extra + " surah=" + surah)
+            true
+        }
+    }
+
+    /** تحضير صوت السورة اللي بعدها بدري: التحميل يبدأ قبل ما الحالية تخلص. */
+    private fun prefetchNext() {
+        if (prefetched != null) return
+        val next = nextSurahAfter(surah)
+        if (next == 0) return
+        val url = QuranAudio.url(this, Prefs.quranReciter, next) ?: return
+        runCatching {
+            val mp = android.media.MediaPlayer()
+            mp.setDataSource(url)
+            mp.setOnPreparedListener {
+                prefetchedReady = true
+                android.util.Log.i(AUDIO_TAG, "prefetched surah " + next + " ready")
             }
-            setOnCompletionListener {
-                // «التلاوة ما تقفش غير باختيار المستخدم»: آخر آية في السورة → اللي بعدها،
-                // وآخر المصحف → الفاتحة، والتظليل والصفحة يتابعوا
-                surah = nextSurahAfter(surah)
-                ayah = 1
-                repeatsDone = 0
-                runCatching { show(QuranPages.pageOf(this@MushafReaderActivity, surah, 1)) }
-                image.highlight = "$surah:1"
-                startRecitation()
+            mp.setOnErrorListener { _, _, _ ->
+                android.util.Log.w(AUDIO_TAG, "prefetch failed for surah " + next)
+                prefetchedReady = false
+                prefetched = null
+                true
             }
-            prepareAsync()
+            mp.prepareAsync()
+            prefetched = mp
+            prefetchedSurah = next
+            android.util.Log.i(AUDIO_TAG, "prefetching surah " + next)
+        }.onFailure { android.util.Log.w(AUDIO_TAG, "prefetch could not start: " + it.message) }
+    }
+
+    /** آخر آية في السورة: الصفحة والتظليل على السورة اللي بعدها، والصوت يكمّل. */
+    internal fun onSurahFinished() {
+        if (player == null && !recitationWanted) {
+            android.util.Log.i(AUDIO_TAG, "surah finished but the reader stopped it")
+            return
+        }
+        // «لحد آخر المصحف وبعدها تقف»: آخر الناس مفيش بعدها حاجة
+        val next = nextSurahAfter(surah)
+        if (next == 0) {
+            android.util.Log.i(AUDIO_TAG, "the mushaf ended at surah " + surah + " — stopping")
+            stopRecitation()
+            return
+        }
+        surah = next
+        ayah = 1
+        repeatsDone = 0
+        runCatching { show(QuranPages.pageOf(this, surah, 1)) }
+        image.highlight = "$surah:1"
+        android.util.Log.i(AUDIO_TAG, "starting surah " + surah + " from ayah 1")
+        val ready = prefetched
+        if (ready != null && prefetchedSurah == surah && prefetchedReady) {
+            prefetched = null
+            prefetchedReady = false
+            player?.release()
+            player = ready
+            wirePlayer(ready, Prefs.quranReciter)
+            ready.start()
+            findViewById<View>(R.id.playerBar).visibility = View.VISIBLE
+            findViewById<TextView>(R.id.playerLabel).text = getString(
+                R.string.mushaf_player_label,
+                QuranAudio.reciter(this, Prefs.quranReciter)?.arabic ?: QuranAudio.DEFAULT,
+                QuranMeta.name(surah)
+            )
+            tick()
+            android.util.Log.i(AUDIO_TAG, "the prefetched surah " + surah + " is playing")
+        } else {
+            startRecitation()
         }
     }
 
     /** بعد آخر آية في السورة: اللي بعدها، وبعد الناس الفاتحة — التلاوة مبتقفش لوحدها. */
     internal fun nextSurahAfter(current: Int): Int =
-        if (current >= QuranMeta.SURAH_COUNT) 1 else current + 1
+        if (current >= QuranMeta.SURAH_COUNT) 0 else current + 1
 
     private fun tick() {
         val mp = player ?: return
         runCatching {
+            if (mp.duration > 0 && mp.duration - mp.currentPosition < 15_000) prefetchNext()
             if (mp.isPlaying && mp.duration > 0) {
                 findViewById<android.widget.ProgressBar>(R.id.playerProgress).progress =
                     (mp.currentPosition * 1000 / mp.duration)
@@ -419,6 +507,8 @@ class MushafReaderActivity : BaseActivity() {
     }
 
     private fun stopRecitation() {
+        recitationWanted = false
+        android.util.Log.i(AUDIO_TAG, "recitation stopped by the reader")
         player?.release()
         player = null
         findViewById<View>(R.id.playerBar).visibility = View.GONE
