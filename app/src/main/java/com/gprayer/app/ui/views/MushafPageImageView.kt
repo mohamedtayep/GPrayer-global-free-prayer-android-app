@@ -61,6 +61,13 @@ class MushafPageImageView @JvmOverloads constructor(
         }
 
     /** The printed page wears the Madinah frame: two rules, rosettes at the corners, motifs on the sides. */
+    /** The frame's gold; null keeps the theme's own. */
+    var frameColor: Int? = null
+        set(value) {
+            field = value
+            invalidate()
+        }
+
     var framed: Boolean = true
         set(value) {
             field = value
@@ -71,6 +78,8 @@ class MushafPageImageView @JvmOverloads constructor(
     var onVerseTapped: ((surah: Int, ayah: Int) -> Unit)? = null
 
     private var bitmap: Bitmap? = null
+    private var nightSheet: Bitmap? = null
+    private var daySheet: Bitmap? = null
     private val paint = Paint(Paint.FILTER_BITMAP_FLAG or Paint.ANTI_ALIAS_FLAG)
     private val rule = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE }
     private val fill = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.FILL }
@@ -107,6 +116,8 @@ class MushafPageImageView @JvmOverloads constructor(
     private fun load() {
         val f: File? = MushafImages.file(context, page)
         bitmap = if (f != null) BitmapFactory.decodeFile(f.absolutePath) else null
+        nightSheet = null
+        daySheet = null
         offsetY = 0f
         zoom = 1f
         invalidate()
@@ -115,6 +126,9 @@ class MushafPageImageView @JvmOverloads constructor(
     /** A test or a freshly downloaded page can hand the bitmap in directly. */
     fun setBitmap(b: Bitmap?) {
         bitmap = b
+        nightSheet = null
+        daySheet = null
+        daySheet = null
         offsetY = 0f
         zoom = 1f
         invalidate()
@@ -122,8 +136,9 @@ class MushafPageImageView @JvmOverloads constructor(
 
     fun hasPage(): Boolean = bitmap != null
 
+    /** A printed mushaf runs close to the paper's edge: a thin band on the sides. */
     private fun frameMargin(): Float =
-        if (framed) maxOf(width * 0.035f, height * 0.028f) else 0f
+        if (framed) maxOf(width * 0.013f, height * 0.016f) else 0f
 
     private fun layoutImage() {
         val b = bitmap ?: return
@@ -155,7 +170,8 @@ class MushafPageImageView @JvmOverloads constructor(
     }
 
     override fun onDraw(canvas: Canvas) {
-        val b = bitmap ?: return
+        val source = bitmap ?: return
+        val b = if (night) nightSheetOf(source) else daySheetOf(source)
         layoutImage()
         val m = frameMargin()
         pageRect.set(dest)
@@ -171,11 +187,87 @@ class MushafPageImageView @JvmOverloads constructor(
         } else {
             canvas.drawBitmap(b, null, dest, paint)
         }
-        if (night) {
-            // the paper goes dark, the ink stays: a wash over the page only
-            dim.color = Color.argb(190, 12, 14, 18)
-            canvas.drawRect(dest, dim)
+    }
+
+    /**
+     * The day sheet: every grey is pulled to one ink weight.
+     *
+     * The printed source carries some light-grey glyphs; a gamma on the neutral pixels deepens
+     * them to the same ink as the rest, while the paper stays cream and the tajweed pixels are
+     * left exactly as they came.
+     */
+    private fun daySheetOf(source: Bitmap): Bitmap {
+        daySheet?.let { return it }
+        val w = source.width
+        val h = source.height
+        val pixels = IntArray(w * h)
+        source.getPixels(pixels, 0, w, 0, 0, w, h)
+        for (i in pixels.indices) {
+            val c = pixels[i]
+            val r = (c shr 16) and 0xFF
+            val g = (c shr 8) and 0xFF
+            val b = c and 0xFF
+            val max = maxOf(r, g, b)
+            val min = minOf(r, g, b)
+            if (max - min >= 34) continue
+            val v = (r * 299 + g * 587 + b * 114) / 1000
+            if (v > 236) continue
+            val t = v / 255f
+            val out = (255f * Math.pow(t.toDouble(), 1.75)).toInt().coerceIn(0, 255)
+            val k = if (v == 0) 1f else out.toFloat() / v
+            pixels[i] = Color.rgb(
+                (r * k).toInt().coerceIn(0, 255),
+                (g * k).toInt().coerceIn(0, 255),
+                (b * k).toInt().coerceIn(0, 255)
+            )
         }
+        val outBmp = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888)
+        outBmp.setPixels(pixels, 0, w, 0, 0, w, h)
+        daySheet = outBmp
+        return outBmp
+    }
+
+    /**
+     * The night sheet, made once per page.
+     *
+     * Ink and paper are near-neutral, so they are mapped by lightness: dark ink comes out cream,
+     * the light paper comes out near-black. The tajweed pixels are saturated, so they keep their
+     * hue and only have their lightness lifted until they read on the dark sheet. A colour matrix
+     * cannot tell those two apart; this can.
+     */
+    private fun nightSheetOf(source: Bitmap): Bitmap {
+        nightSheet?.let { return it }
+        val w = source.width
+        val h = source.height
+        val pixels = IntArray(w * h)
+        source.getPixels(pixels, 0, w, 0, 0, w, h)
+        val hsv = FloatArray(3)
+        for (i in pixels.indices) {
+            val c = pixels[i]
+            val r = (c shr 16) and 0xFF
+            val g = (c shr 8) and 0xFF
+            val b = c and 0xFF
+            val max = maxOf(r, g, b)
+            val min = minOf(r, g, b)
+            if (max - min < 34) {
+                val v = (r * 299 + g * 587 + b * 114) / 1000
+                val t = v / 255f
+                pixels[i] = Color.rgb(
+                    (247 + (24 - 247) * t).toInt().coerceIn(0, 255),
+                    (241 + (26 - 241) * t).toInt().coerceIn(0, 255),
+                    (226 + (29 - 226) * t).toInt().coerceIn(0, 255)
+                )
+            } else {
+                Color.colorToHSV(c, hsv)
+                hsv[1] = hsv[1].coerceAtLeast(0.62f)
+                hsv[2] = hsv[2].coerceAtLeast(0.84f)
+                pixels[i] = Color.HSVToColor(hsv)
+            }
+        }
+        val out = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888)
+        out.setPixels(pixels, 0, w, 0, 0, w, h)
+        nightSheet = out
+        return out
     }
 
     /**
@@ -183,7 +275,7 @@ class MushafPageImageView @JvmOverloads constructor(
      * each side. Drawn, not baked into the page, so it takes the theme's gold in day and night.
      */
     private fun drawFrame(canvas: Canvas, r: RectF) {
-        val gold = palette?.gold ?: 0xFFB08D57.toInt()
+        val gold = frameColor ?: palette?.gold ?: 0xFFB08D57.toInt()
         val unit = r.width() * 0.016f
 
         fill.color = gold

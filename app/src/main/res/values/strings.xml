@@ -386,7 +386,7 @@
     <string name="mushaf_hifz">الحفظ</string>
     <string name="mushaf_tafsir">التفسير</string>
     <string name="mushaf_section_mode">وضع القراءة</string>
-    <string name="mushaf_section_browse">التنقل والبحث</string>
+    <string name="mushaf_section_browse">الفهرس</string>
     <string name="mushaf_section_options_night">الوضع الليلي</string>
     <string name="mushaf_state_on">مفعّل</string>
     <string name="mushaf_state_off">مقفول</string>
@@ -1175,4 +1175,15 @@
     <string name="hub_data_sub">تصدير · استيراد · المساحة والتنزيلات</string>
     <string name="hub_about">عن التطبيق</string>
     <string name="hub_about_sub">التحديث · التقييم · التراخيص · الخصوصية</string>
+    <string name="mushaf_download_size">%1$s ميجابايت — تنزيل واحد، وبيستكمل لو انقطع</string>
+    <string name="mushaf_download_percent">%1$s%%</string>
+    <string name="mushaf_download_idle">جاهز للتنزيل</string>
+    <string name="mushaf_download_running">بيتنزّل…</string>
+    <string name="mushaf_download_checking">بنتأكد من كل صفحة…</string>
+    <string name="mushaf_download_ready">الصفحات كاملة ومتحقّق منها</string>
+    <string name="mushaf_download_open">الصفحات جاهزة — ارجع للقارئ</string>
+    <string name="mushaf_auto_turn">التمرير التلقائي</string>
+    <string name="mushaf_auto_slow">بطيء</string>
+    <string name="mushaf_auto_medium">متوسط</string>
+    <string name="mushaf_auto_fast">سريع</string>
 </resources>

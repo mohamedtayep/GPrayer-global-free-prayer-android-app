@@ -64,6 +64,7 @@ class MushafReaderActivity : BaseActivity() {
         drawer = findViewById(R.id.drawer)
         image.palette = palette
         image.night = Prefs.theme != com.gprayer.app.core.AppTheme.WHITE
+        dressPaper()
 
         findViewById<View>(R.id.btnDrawer).setOnClickListener { openDrawer() }
         (findViewById<android.widget.ImageButton>(R.id.btnDrawer)).setColorFilter(palette.text)
@@ -86,6 +87,7 @@ class MushafReaderActivity : BaseActivity() {
         val start = intent.getIntExtra(EXTRA_PAGE, Prefs.continuePage.takeIf { it > 0 } ?: 1)
         show(start)
         showBar()
+        scheduleAutoTurn()
         buildDrawer()
     }
 
@@ -111,6 +113,74 @@ class MushafReaderActivity : BaseActivity() {
             if (b != null) break
         }
         if (b != null) image.setBitmap(b)
+    }
+
+    /** Three day papers: warm cream, clean white, and a deeper cream with a quieter frame. */
+    private fun dressPaper() {
+        val night = Prefs.theme != com.gprayer.app.core.AppTheme.WHITE
+        val root = findViewById<View>(R.id.mushafRoot)
+        if (night) {
+            when (Prefs.mushafNightPaper) {
+                1 -> {
+                    root.setBackgroundColor(0xFF0B1220.toInt())
+                    image.frameColor = 0xFF8FA6C8.toInt()
+                }
+                2 -> {
+                    root.setBackgroundColor(0xFF2A211B.toInt())
+                    image.frameColor = 0xFFC9A227.toInt()
+                }
+                else -> {
+                    root.setBackgroundColor(0xFF2A2C2E.toInt())
+                    image.frameColor = 0xFFD8B04A.toInt()
+                }
+            }
+            return
+        }
+        when (Prefs.mushafPaper) {
+            1 -> {
+                root.setBackgroundColor(0xFFFBFBF9.toInt())
+                image.frameColor = 0xFFC9B18A.toInt()
+            }
+            2 -> {
+                root.setBackgroundColor(0xFFEADFC4.toInt())
+                image.frameColor = 0xFFA98B5B.toInt()
+            }
+            else -> {
+                root.setBackgroundColor(0xFFF4E8CF.toInt())
+                image.frameColor = 0xFFB08D57.toInt()
+            }
+        }
+    }
+
+    /** التمرير التلقائي: a page turns on its own at the speed the reader picked. */
+    private fun autoTurnName(): String = when (Prefs.mushafAutoTurn) {
+        1 -> getString(R.string.mushaf_auto_slow)
+        2 -> getString(R.string.mushaf_auto_medium)
+        3 -> getString(R.string.mushaf_auto_fast)
+        else -> getString(R.string.mushaf_state_off)
+    }
+
+    private fun scheduleAutoTurn() {
+        turnHandler.removeCallbacks(turnTask)
+        val seconds = when (Prefs.mushafAutoTurn) {
+            1 -> 90L
+            2 -> 60L
+            3 -> 35L
+            else -> 0L
+        }
+        if (seconds > 0) turnHandler.postDelayed(turnTask, seconds * 1000)
+    }
+
+    private val turnHandler = android.os.Handler(android.os.Looper.getMainLooper())
+    private val turnTask = object : Runnable {
+        override fun run() {
+            if (Prefs.mushafAutoTurn == 0) return
+            if (page < MushafImages.PAGE_COUNT) {
+                show(page + 1)
+                showBar()
+            }
+            scheduleAutoTurn()
+        }
     }
 
     private fun showBar() {
@@ -164,14 +234,6 @@ class MushafReaderActivity : BaseActivity() {
         val column = findViewById<LinearLayout>(R.id.drawerColumn)
         column.removeAllViews()
 
-        // where the reader is, always on top
-        val where = getString(
-            R.string.mushaf_surah_ayah,
-            QuranMeta.name(surah),
-            Digits.of(ayah)
-        )
-        column.addView(drawerRow(where, Digits.of(page.toString()), R.drawable.ic_m_page))
-
         // كل قسم يتقفل ويتفتح بضغطة، وقسم واحد مفتوح في المرة - زي آيات
         val sections = ArrayList<Pair<Int, List<View>>>()
 
@@ -201,7 +263,12 @@ class MushafReaderActivity : BaseActivity() {
                 },
                 drawerRow(getString(R.string.mushaf_search), "", R.drawable.ic_m_search) {
                     startActivity(Intent(this, QuranSearchActivity::class.java))
-                },
+                }
+            )
+        )
+
+        sections.add(
+            R.string.mushaf_marks to listOf(
                 drawerRow(getString(R.string.mushaf_marks), "", R.drawable.ic_m_bookmark) {
                     startActivity(Intent(this, QuranActivity::class.java))
                 }
@@ -211,14 +278,21 @@ class MushafReaderActivity : BaseActivity() {
         sections.add(
             R.string.mushaf_section_tafsir to listOf(
                 drawerRow(getString(R.string.mushaf_tafsir), "", R.drawable.ic_tool_book_leaf) { openTafsir() },
-                drawerRow(getString(R.string.mushaf_translations), "", R.drawable.ic_reader_globe)
+                drawerRow(getString(R.string.mushaf_translations), "", R.drawable.ic_reader_globe),
+                drawerRow(getString(R.string.panel_words), "", R.drawable.ic_m_copy) { openTafsir() },
+                drawerRow(getString(R.string.panel_asbab), "", R.drawable.ic_tool_book) { openTafsir() }
             )
         )
 
         sections.add(
             R.string.mushaf_section_recite to listOf(
-                drawerRow(getString(R.string.listen_reciter), reciterName(), R.drawable.ic_reader_listen),
+                drawerRow(getString(R.string.panel_listen), reciterName(), R.drawable.ic_reader_listen),
                 drawerRow(getString(R.string.mushaf_repeat), "", R.drawable.ic_m_repeat),
+                drawerRow(getString(R.string.mushaf_auto_turn), autoTurnName(), R.drawable.ic_m_repeat) {
+                    Prefs.mushafAutoTurn = (Prefs.mushafAutoTurn + 1) % 4
+                    scheduleAutoTurn()
+                    buildDrawer()
+                },
                 drawerRow(getString(R.string.mushaf_khatma), "", R.drawable.ic_tool_calendar) {
                     startActivity(Intent(this, KhatmaActivity::class.java))
                 },

@@ -601,6 +601,21 @@ object Prefs {
         get() = p().getInt("continue_page", 0)
         set(value) = p().edit().putInt("continue_page", value).apply()
 
+    /** التمرير التلقائي: 0 مقفول، 1 بطيء، 2 متوسط، 3 سريع. */
+    var mushafAutoTurn: Int
+        get() = p().getInt("mushaf_auto_turn", 0)
+        set(value) = p().edit().putInt("mushaf_auto_turn", value).apply()
+
+    /** ورقة القارئ ليلًا: 0 فحمي، 1 أسود مزرق، 2 بني غامق. */
+    var mushafNightPaper: Int
+        get() = p().getInt("mushaf_night_paper", 0)
+        set(value) = p().edit().putInt("mushaf_night_paper", value).apply()
+
+    /** ورقة القارئ نهارًا: 0 كريمي دافئ، 1 أبيض نضيف، 2 كريمي أغمق. */
+    var mushafPaper: Int
+        get() = p().getInt("mushaf_paper", 0)
+        set(value) = p().edit().putInt("mushaf_paper", value).apply()
+
     /** القارئ: false = المصحف المصوّر، true = النص بالترجمة بلغة المستخدم. */
     var mushafMineLanguage: Boolean
         get() = p().getBoolean("mushaf_mine_language", false)

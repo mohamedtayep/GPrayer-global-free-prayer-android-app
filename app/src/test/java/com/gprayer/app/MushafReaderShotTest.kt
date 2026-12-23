@@ -32,12 +32,14 @@ class MushafReaderShotTest {
         name: String,
         night: Boolean,
         openDrawer: Boolean = false,
-        variant: String = "A"
+        paper: Int = 0
     ) {
         val context = ApplicationProvider.getApplicationContext<Context>()
         Prefs.init(context)
         Prefs.language = "ar"
         Prefs.theme = if (night) AppTheme.DARK else AppTheme.WHITE
+        Prefs.mushafPaper = paper
+        Prefs.mushafNightPaper = paper
         val intent = Intent(context, MushafReaderActivity::class.java)
             .putExtra(MushafReaderActivity.EXTRA_PAGE, page)
 
@@ -45,8 +47,8 @@ class MushafReaderShotTest {
         if (openDrawer) activity.findViewById<View>(R.id.btnDrawer).performClick()
         shadowOf(Looper.getMainLooper()).idle()
         val root: View = activity.window.decorView
-        val w = 1080
-        val h = 2340
+        val w = 720
+        val h = 1560
         root.measure(
             View.MeasureSpec.makeMeasureSpec(w, View.MeasureSpec.EXACTLY),
             View.MeasureSpec.makeMeasureSpec(h, View.MeasureSpec.EXACTLY)
@@ -62,8 +64,16 @@ class MushafReaderShotTest {
 
     @Test
     fun theReader() {
-        shot(58, "final-day", night = false)
-        shot(58, "final-night", night = true)
-        shot(2, "final-drawer", night = false, openDrawer = true)
+        shot(1, "first-day", night = false, paper = 0)
+        shot(1, "first-night", night = true, paper = 0)
+        shot(58, "wide-day", night = false, paper = 0)
+        shot(58, "day-1", night = false, paper = 1)
+        shot(58, "day-2", night = false, paper = 2)
+        shot(58, "wide-night", night = true, paper = 0)
+        shot(604, "last-day", night = false, paper = 0)
+        shot(604, "last-night", night = true, paper = 0)
+        shot(58, "night-1", night = true, paper = 1)
+        shot(58, "night-2", night = true, paper = 2)
+        shot(2, "drawer-final", night = false, openDrawer = true)
     }
 }
