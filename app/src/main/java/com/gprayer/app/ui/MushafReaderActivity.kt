@@ -49,6 +49,7 @@ class MushafReaderActivity : BaseActivity() {
     private var mineLanguage = false
     /** The one open drawer section; -1 means all closed. The first opens by itself. */
     private var openSection = 0
+    private var player: android.media.MediaPlayer? = null
 
     /** The reader is the page and nothing else: no app bar and no bottom bar. */
     override val showsBottomNav: Boolean get() = false
@@ -68,6 +69,9 @@ class MushafReaderActivity : BaseActivity() {
         dressPaper()
 
         findViewById<View>(R.id.btnDrawer).setOnClickListener { openDrawer() }
+        findViewById<View>(R.id.btnCloseDrawer).setOnClickListener { closeDrawer() }
+        findViewById<View>(R.id.playerPlay).setOnClickListener { startRecitation() }
+        findViewById<View>(R.id.playerStop).setOnClickListener { stopRecitation() }
         (findViewById<android.widget.ImageButton>(R.id.btnDrawer)).setColorFilter(palette.text)
 
         // the thin bar over the page: it comes with a tap and leaves on its own, and the band
@@ -189,6 +193,12 @@ class MushafReaderActivity : BaseActivity() {
         }
     }
 
+    override fun onDestroy() {
+        player?.release()
+        player = null
+        super.onDestroy()
+    }
+
     private fun showBar() {
         topBar.animate().cancel()
         topBar.animate().alpha(1f).setDuration(140).start()
@@ -219,6 +229,45 @@ class MushafReaderActivity : BaseActivity() {
             setImageResource(if (dark) R.drawable.ic_sun else R.drawable.ic_moon)
             setColorFilter(palette.muted)
         }
+    }
+
+    /** A compact player above the drawer band: it appears while the recitation runs. */
+    private fun startRecitation() {
+        val code = Prefs.quranReciter
+        val url = QuranAudio.url(this, code, surah) ?: return
+        player?.release()
+        player = android.media.MediaPlayer().apply {
+            setDataSource(url)
+            setOnPreparedListener { mp ->
+                mp.start()
+                findViewById<View>(R.id.playerBar).visibility = View.VISIBLE
+                findViewById<TextView>(R.id.playerLabel).text = getString(
+                    R.string.mushaf_player_label,
+                    QuranAudio.reciter(this@MushafReaderActivity, code)?.arabic ?: QuranAudio.DEFAULT,
+                    QuranMeta.name(surah)
+                )
+                tick()
+            }
+            setOnCompletionListener { stopRecitation() }
+            prepareAsync()
+        }
+    }
+
+    private fun tick() {
+        val mp = player ?: return
+        runCatching {
+            if (mp.isPlaying && mp.duration > 0) {
+                findViewById<android.widget.ProgressBar>(R.id.playerProgress).progress =
+                    (mp.currentPosition * 1000 / mp.duration)
+            }
+        }
+        findViewById<View>(R.id.playerBar).postDelayed({ if (player != null) tick() }, 500)
+    }
+
+    private fun stopRecitation() {
+        player?.release()
+        player = null
+        findViewById<View>(R.id.playerBar).visibility = View.GONE
     }
 
     private fun openDrawer() {
@@ -292,7 +341,10 @@ class MushafReaderActivity : BaseActivity() {
 
         sections.add(
             R.string.mushaf_section_recite to listOf(
-                drawerRow(getString(R.string.panel_listen), reciterName(), R.drawable.ic_reader_listen),
+                drawerRow(getString(R.string.panel_listen), reciterName(), R.drawable.ic_reader_listen) {
+                    startRecitation()
+                    closeDrawer()
+                },
                 drawerRow(getString(R.string.mushaf_repeat), "", R.drawable.ic_m_repeat),
                 drawerRow(getString(R.string.mushaf_auto_turn), autoTurnName(), R.drawable.ic_m_repeat) {
                     Prefs.mushafAutoTurn = (Prefs.mushafAutoTurn + 1) % 4

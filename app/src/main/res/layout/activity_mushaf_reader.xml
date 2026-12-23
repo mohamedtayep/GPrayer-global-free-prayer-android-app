@@ -56,6 +56,61 @@
             android:layout_marginBottom="58dp" />
     </LinearLayout>
 
+    <!-- the compact player: only while the recitation runs, above the drawer band -->
+    <LinearLayout
+        android:id="@+id/playerBar"
+        android:layout_width="match_parent"
+        android:layout_height="64dp"
+        android:layout_gravity="bottom"
+        android:layout_marginBottom="72dp"
+        android:orientation="vertical"
+        android:visibility="gone"
+        android:background="?attr/mwCard">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:gravity="center_vertical"
+            android:paddingStart="10dp"
+            android:paddingEnd="10dp">
+
+            <TextView
+                android:id="@+id/playerPlay"
+                android:layout_width="40dp"
+                android:layout_height="40dp"
+                android:gravity="center"
+                android:text="\u25B6"
+                android:textSize="15sp"
+                android:textColor="?attr/mwGold" />
+
+            <TextView
+                android:id="@+id/playerLabel"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:gravity="center"
+                android:textSize="12.5sp"
+                android:textColor="?attr/mwText" />
+
+            <TextView
+                android:id="@+id/playerStop"
+                android:layout_width="40dp"
+                android:layout_height="40dp"
+                android:gravity="center"
+                android:text="\u25A0"
+                android:textSize="13sp"
+                android:textColor="?attr/mwTextMuted" />
+        </LinearLayout>
+
+        <ProgressBar
+            android:id="@+id/playerProgress"
+            style="?android:attr/progressBarStyleHorizontal"
+            android:layout_width="match_parent"
+            android:layout_height="3dp"
+            android:max="1000" />
+    </LinearLayout>
+
     <ImageButton
         android:id="@+id/btnDrawer"
         android:layout_width="44dp"
@@ -77,6 +132,16 @@
         android:background="?attr/mwCard">
 
 
+
+        <ImageButton
+            android:id="@+id/btnCloseDrawer"
+            android:layout_width="40dp"
+            android:layout_height="40dp"
+            android:layout_gravity="start"
+            android:padding="10dp"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:src="@drawable/ic_close"
+            android:contentDescription="@string/close" />
 
         <ScrollView
             android:layout_width="match_parent"

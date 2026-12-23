@@ -56,6 +56,17 @@ class AyahSheet(
         root.addView(handle, LinearLayout.LayoutParams(dp(44f), dp(4f)).apply {
             gravity = Gravity.CENTER_HORIZONTAL
         })
+        val head = LinearLayout(context).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+        }
+        head.addView(android.widget.ImageButton(context).apply {
+            setImageResource(R.drawable.ic_close)
+            setColorFilter(palette.muted)
+            background = null
+            setOnClickListener { dialog.dismiss() }
+        }, LinearLayout.LayoutParams(dp(40f), dp(40f)))
+        root.addView(head)
         root.addView(TextView(context).apply {
             text = context.getString(
                 R.string.mushaf_surah_ayah,
