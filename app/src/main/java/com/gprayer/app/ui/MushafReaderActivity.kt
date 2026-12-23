@@ -63,9 +63,13 @@ class MushafReaderActivity : BaseActivity() {
         setContentView(R.layout.activity_mushaf_reader)
 
         image = findViewById(R.id.pageImage)
+        nextImage = findViewById(R.id.pageNext)
         drawer = findViewById(R.id.drawer)
         image.palette = palette
         image.night = Prefs.theme != com.gprayer.app.core.AppTheme.WHITE
+        nextImage.palette = palette
+        nextImage.night = image.night
+        nextImage.isClickable = false
         dressPaper()
 
         // the bar is measured in the page's own pixels: 104 px tall on a 1080 px wide screen
@@ -139,6 +143,14 @@ class MushafReaderActivity : BaseActivity() {
         Prefs.continuePage = page
         image.highlight = null
         paintBar()
+        // اللي بعدها تحت اللي على الشاشة: الحركة تفضل مستمرة والصفحة بنفس حجمها
+        if (page < MushafImages.PAGE_COUNT) {
+            nextImage.page = page + 1
+            if (!nextImage.hasPage()) nextImage.setBitmap(null)
+            nextImage.visibility = if (nextImage.hasPage()) View.VISIBLE else View.GONE
+        } else {
+            nextImage.visibility = View.GONE
+        }
         findViewById<android.widget.ScrollView>(R.id.pageScroll).scrollTo(0, 0)
         pageStartedAt = android.os.SystemClock.elapsedRealtime()
         if (!autoScrolling) scheduleAutoTurn()
@@ -217,26 +229,37 @@ class MushafReaderActivity : BaseActivity() {
      */
     private lateinit var turnTask: Runnable
 
+    /** اللي بعدها: تحت اللي على الشاشة عشان الحركة تبقى مستمرة من غير ما الصفحة تصغر */
+    private lateinit var nextImage: com.gprayer.app.ui.views.MushafPageImageView
+
     private fun buildTurnTask() = object : Runnable {
         override fun run() {
             if (!autoScrolling) return
             val seconds = autoSeconds()
             if (seconds == 0L) { autoScrolling = false; return }
-            val span = seconds * 1000L
-            val elapsed = android.os.SystemClock.elapsedRealtime() - pageStartedAt
             val scroll = findViewById<android.widget.ScrollView>(R.id.pageScroll)
-            val reach = (scroll.getChildAt(0)?.height ?: 0) - scroll.height
-            if (reach > 0) {
-                // the pace is time: the page is at its foot exactly when the interval is up
-                val fraction = (elapsed.toFloat() / span).coerceIn(0f, 1f)
-                scroll.scrollTo(0, (reach * fraction).toInt())
-            }
-            if (elapsed >= span) {
-                if (page < MushafImages.PAGE_COUNT) show(page + 1)
-                return
+            val pageHeight = image.height
+            if (pageHeight <= 0) { turnHandler.postDelayed(turnTask, STEP_MS); return }
+            // حركة مستمرة: خطوة صغيرة كل نبضة، ومجموعها الصفحة كلها في المدة المختارة
+            val px = nextStepPx(pageHeight, seconds)
+            if (px > 0) scroll.scrollBy(0, px)
+            if (scroll.scrollY >= pageHeight) {
+                // الصفحة اللي كانت تحت بقت هي اللي على الشاشة، فمفيش أي قفزة
+                if (page < MushafImages.PAGE_COUNT) show(page + 1) else stopAutoScroll()
             }
             turnHandler.postDelayed(turnTask, STEP_MS)
         }
+    }
+
+    /** كسر البكسل بيتجمّع، فالحركة ناعمة والصفحة تاخد مدتها بالظبط. */
+    private var stepCarry = 0f
+
+    private fun nextStepPx(pageHeight: Int, seconds: Long): Int {
+        val ticks = (seconds * 1000L / STEP_MS).coerceAtLeast(1L)
+        stepCarry += pageHeight.toFloat() / ticks
+        val px = stepCarry.toInt()
+        stepCarry -= px
+        return px
     }
 
     private var repeatsDone = 0

@@ -13,10 +13,24 @@
         android:scrollbars="none"
         android:fillViewport="false">
 
-        <com.gprayer.app.ui.views.MushafPageImageView
-            android:id="@+id/pageImage"
+        <!-- الصفحة اللي بعدها تحت اللي على الشاشة، فالصفحة تتحرك لفوق حركة مستمرة
+             بنفس حجمها المعتمد من غير تصغير ولا قص، ولما تخلص اللي بعدها بقت مكانها -->
+        <LinearLayout
+            android:id="@+id/pageStrip"
             android:layout_width="match_parent"
-            android:layout_height="wrap_content" />
+            android:layout_height="wrap_content"
+            android:orientation="vertical">
+
+            <com.gprayer.app.ui.views.MushafPageImageView
+                android:id="@+id/pageImage"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content" />
+
+            <com.gprayer.app.ui.views.MushafPageImageView
+                android:id="@+id/pageNext"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content" />
+        </LinearLayout>
     </ScrollView>
 
     <TextView
