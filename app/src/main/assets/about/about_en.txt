@@ -34,3 +34,5 @@ Arabic and English interface, light on storage, and it never asks for an account
 Mushaf pages: King Fahd Glorious Qur'an Printing Complex, Madinah.
 
 App icon: Dome of the Rock photo by Badareen, Wikimedia Commons, CC BY-SA 4.0.
+
+Qur'an i'rab: al-Da'as. Rhetoric: Abu al-Su'ud, Irshad al-'Aql al-Salim. Data from quranpedia.net (dump 2026-08-10); free for use inside apps.
