@@ -87,6 +87,9 @@ object Prefs {
         get() = p().getBoolean("city_manual", false)
         set(value) = p().edit().putBoolean("city_manual", value).apply()
 
+    /** المكان اتظبط فعلًا (اختيار يدوي أو GPS)؟ الودجت مايعرضش أرقام قبل كده. */
+    fun isPlaceConfigured(): Boolean = cityManual || hasLocation
+
     var city: String
         get() = p().getString(K_CITY, DEFAULT_CITY) ?: DEFAULT_CITY
         set(value) = p().edit().putString(K_CITY, value).apply()
@@ -317,6 +320,15 @@ object Prefs {
         val code = storedCountry()
         if (code.isNotBlank()) {
             runCatching { return TimeZones.zone(code, lon) }
+        }
+        // لسه مفيش بلد محفوظ (ودجت قبل أول فتح): الساعة تتبع إحداثيات المكان المحفوظة،
+        // مش توقيت الجهاز — وإلا مواقيت القاهرة تتعرض بساعة كاليفورنيا (٧:٠١ ص بدل ٥:٠١ م)
+        val app = spOwner
+        if (app != null) {
+            val found = runCatching { CityLookup.countryAt(app, lat, lon) }.getOrNull()
+            if (!found.isNullOrBlank()) {
+                runCatching { return TimeZones.zone(found, lon) }
+            }
         }
         return java.time.ZoneId.systemDefault()
     }

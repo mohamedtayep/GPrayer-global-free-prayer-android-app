@@ -28,27 +28,60 @@ object Widgets {
     /** Two designs only: the geometric one and the small one. */
     val providers: List<Class<out BaseWidget>> = listOf(
         GeometricWidgetProvider::class.java,
-        MinimalWidgetProvider::class.java
+        MinimalWidgetProvider::class.java,
+        PrayerWidgetProvider::class.java,
+        BarWidgetProvider::class.java,
+        TallWidgetProvider::class.java,
+        WideWidgetProvider::class.java
     )
 
     fun render(context: Context, manager: AppWidgetManager, widgetId: Int, style: String) {
         val options: Bundle = manager.getAppWidgetOptions(widgetId)
-        val widthDp = options.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH, 110)
-        val heightDp = options.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT, 110)
-        val rendered = WidgetRenderer.renderWithAnchor(
-            context,
-            widthDp.coerceIn(60, 420),
-            heightDp.coerceIn(40, 420),
-            forceStyle = style
-        )
-        val views = RemoteViews(context.packageName, R.layout.widget_prayer)
-        views.setImageViewBitmap(R.id.widget_image, rendered.bitmap)
-        placeCountdown(context, views, rendered.countdown, widthDp, heightDp)
-        views.setOnClickPendingIntent(R.id.widget_image, openApp(context))
+        var widthDp = options.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH, 110)
+        var heightDp = options.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT, 110)
+        // «Tap to open this app so your widget can refresh» = رسالة المشغّل نفسه، ومعناها إن
+        // مفيش RemoteViews اتسلّمت أبدًا: أي استثناء في الرسم كان بيمنع الويدجت من الظهور.
+        // دلوقتي كل محاولة محاطة، وفيه بديل مضمون لو الرسم فشل، فالمشغّل مايشوفش فراغ.
+        // مكانش اتظبط بعد: مفيش أرقام. القيم الافتراضية كانت بتعرض القاهرة بساعة الجهاز
+        if (!Prefs.isPlaceConfigured()) {
+            pushFallback(context, manager, widgetId)
+            return
+        }
+        var attempt = 0
+        while (attempt < 2) {
+            try {
+                val rendered = WidgetRenderer.renderWithAnchor(
+                    context,
+                    widthDp.coerceIn(60, 420),
+                    heightDp.coerceIn(40, 420),
+                    forceStyle = style
+                )
+                val views = RemoteViews(context.packageName, R.layout.widget_prayer)
+                views.setImageViewBitmap(R.id.widget_image, rendered.bitmap)
+                placeCountdown(context, views, rendered.countdown, widthDp, heightDp)
+                views.setOnClickPendingIntent(R.id.widget_image, openApp(context))
+                manager.updateAppWidget(widgetId, views)
+                return
+            } catch (t: Throwable) {
+                // صورة كبيرة اترفضت من المشغّل: نجرب أصغر مرة واحدة قبل البديل النصي.
+                attempt++
+                widthDp = (widthDp * 2 / 3).coerceAtLeast(60)
+                heightDp = (heightDp * 2 / 3).coerceAtLeast(40)
+            }
+        }
+        pushFallback(context, manager, widgetId)
+    }
+
+    /** بديل بسيط ونص بلغة التطبيق: الويدجت يفضل موجود بدل رسالة المشغّل الإنجليزية. */
+    private fun pushFallback(context: Context, manager: AppWidgetManager, widgetId: Int) {
         try {
+            val localized = com.gprayer.app.core.LocaleHelper.localized(context)
+            val views = RemoteViews(context.packageName, R.layout.widget_fallback)
+            views.setTextViewText(R.id.widget_fallback_text, localized.getString(R.string.widget_need_open))
+            views.setOnClickPendingIntent(R.id.widget_fallback_root, openApp(context))
             manager.updateAppWidget(widgetId, views)
-        } catch (e: Exception) {
-            // Bitmap rejected by the launcher (too large): redraw smaller next tick.
+        } catch (t: Throwable) {
+            // لا شيء آخر ممكن نعمله؛ المحاولة القادمة (كل صلاة) هتعيد الرسم.
         }
     }
 
@@ -109,7 +142,9 @@ object Widgets {
 
     fun styleOf(provider: Class<*>): String = when (provider) {
         GeometricWidgetProvider::class.java -> "geometric"
+        WideWidgetProvider::class.java -> "geometric"
         MinimalWidgetProvider::class.java -> "minimal"
+        TallWidgetProvider::class.java -> "minimal"
         BarWidgetProvider::class.java -> "bar"
         else -> "ornament"
     }

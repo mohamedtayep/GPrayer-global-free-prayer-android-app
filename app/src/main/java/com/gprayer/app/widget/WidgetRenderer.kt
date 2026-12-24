@@ -216,9 +216,12 @@ object WidgetRenderer {
     ) {
         val pad = art.dp(13f)
         art.textFit(city, art.startX(pad, w), pad + art.dp(9f), w - pad * 2, 9f, 6.5f, art.palette.muted, art.regular, art.alignStart)
-        art.textFit(art.string(next.prayer.labelRes), w / 2f, h * 0.44f, w - pad * 2, 16f, 10f, art.palette.gold, art.bold, Paint.Align.CENTER)
-        art.timeCentered(next.at, w / 2f, h * 0.44f + art.dp(24f), 22f, art.palette.text, 9f)
-        art.countdownAnchor( w / 2f, h - pad - art.dp(9f), 10f, art.palette.muted, art.regular, Paint.Align.CENTER)
+        // «اسم الصلاة سطر، الوقت سطر، العدّاد سطر تحته»: العدّاد كان بيتكتب فوق الوقت
+        // في الـ٢×٢، فالساعة تبان مرسومة فوق اسم الصلاة
+        val nameBaseline = h * 0.34f
+        art.textFit(art.string(next.prayer.labelRes), w / 2f, nameBaseline, w - pad * 2, 15f, 9f, art.palette.gold, art.bold, Paint.Align.CENTER)
+        art.timeCentered(next.at, w / 2f, nameBaseline + art.dp(26f), 21f, art.palette.text, 9f)
+        art.countdownAnchor(w / 2f, h - pad - art.dp(4f), 9.5f, art.palette.muted, art.regular, Paint.Align.CENTER)
         art.progressBar(pad, h - art.dp(7f), w - pad, art.dp(2f), progress)
     }
 

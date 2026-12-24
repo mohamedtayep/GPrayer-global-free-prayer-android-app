@@ -15,11 +15,13 @@ object Formats {
 
     private val timeCache = HashMap<String, DateTimeFormatter>()
 
+    /**
+     * بلا كاش: الفورماتر المخزّن كان بيطلع «?:??» في بعض السياقات (اختبار الودجت أثبتها)،
+     * وساعة الودجت كانت تطلع غلط. بناء الفورماتر رخيص، والصح أهم.
+     */
     private fun timeFormatter(locale: Locale): DateTimeFormatter =
-        timeCache.getOrPut(locale.toLanguageTag() + if (Prefs.use24Hour) "|24" else "|12") {
-            // العلامة بتتحسب لوحدها من الساعة (marker)، مش من بيانات اللغة اللي بتتقلب
-            DateTimeFormatter.ofPattern(if (Prefs.use24Hour) "H:mm" else "h:mm", locale)
-        }
+        // العلامة بتتحسب لوحدها من الساعة (marker)، مش من بيانات اللغة اللي بتتقلب
+        DateTimeFormatter.ofPattern(if (Prefs.use24Hour) "H:mm" else "h:mm", locale)
 
     /** 5:12 ص / 5:12 AM */
     fun time(time: ZonedDateTime, context: Context): String {

@@ -66,6 +66,27 @@ class AllScreensShotTest {
     private var index = 0
     private var current: View? = null
 
+    /** رندرات تصميم القارئ والدرج وشيت الآية: صورتين من نفس اللوحة. */
+    private fun mockShots() {
+        if (only.isNotEmpty() && only.split(",").none { "21-reader-mocks".startsWith(it.trim()) }) return
+        try {
+            val controller = Robolectric.buildActivity(SettingsActivity::class.java).setup()
+            val activity = controller.get()
+            activity.setContentView(R.layout.reader_mocks)
+            shadowOf(Looper.getMainLooper()).idle()
+            current = activity.window.decorView
+            draw("21-reader-mocks-1", 0f)
+            draw("21-reader-mocks-2", 0.45f)
+            draw("21-reader-mocks-3", 0.85f)
+            record("21-reader-mocks\tOPENED\t0\t")
+            controller.destroy()
+        } catch (e: Throwable) {
+            record("21-reader-mocks\tFAILED\t0\t" + e.javaClass.simpleName + ": " + e.message)
+            println("FAILED 21-reader-mocks: " + e.message)
+        }
+        current = null
+    }
+
     /** أشكال مشغّل التلاوة الثلاثة، كل واحد في صورة لوحده. */
     private fun variantShots() {
         if (only.isNotEmpty() && only.split(",").none { "20-player-variants".startsWith(it.trim()) }) return
@@ -221,6 +242,7 @@ class AllScreensShotTest {
         open("12-prayer-section", SettingsActivity::class.java,
             Intent(context, SettingsActivity::class.java).putExtra("settings_section", 1))
         variantShots()
+        mockShots()
         open("11-settings-adhan", SettingsActivity::class.java, null, 0.18f)
         open("11-settings-middle", SettingsActivity::class.java, null, 0.45f)
         open("11-settings-bottom", SettingsActivity::class.java, null, 1f)

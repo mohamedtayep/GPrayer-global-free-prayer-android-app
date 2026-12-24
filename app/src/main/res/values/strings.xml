@@ -119,7 +119,7 @@
 
     <!-- Widget -->
     <string name="widget_description">مواقيت الصلاة، الصلاة القادمة، وعداد تنازلي — بدون إنترنت.</string>
-    <string name="widget_name">العائد</string>
+    <string name="widget_name">مواقيت الصلاة</string>
 
     <string name="error_generic">حدث خطأ غير متوقع</string>
 
@@ -248,8 +248,8 @@
     <string name="adhan_listen">اسمع</string>
 
     <!-- widgets -->
-    <string name="widget_name_geometric">العائد — عريض هندسي</string>
-    <string name="widget_name_minimal">العائد — صغير مختصر</string>
+    <string name="widget_name_geometric">مواقيت الصلاة — عريض هندسي</string>
+    <string name="widget_name_minimal">مواقيت الصلاة — صغير مختصر</string>
     <string name="widget_name_prayer">العائد — الصلاة القادمة</string>
     <string name="widget_name_bar">العائد — شريط</string>
     <string name="widget_name_tall">العائد — طويل</string>
@@ -685,6 +685,7 @@
     <string name="tools_zakat">الزكاة</string>
     <string name="tools_hijri">التقويم</string>
     <string name="lib_group_seasons">المواسم</string>
+    <string name="widget_need_open">افتح التطبيق مرة واحدة لتظهر المواقيت</string>
     <string name="group_place">المكان</string>
     <string name="group_calc">حساب المواقيت</string>
     <string name="group_adhan">الأذان</string>
