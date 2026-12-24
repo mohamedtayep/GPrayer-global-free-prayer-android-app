@@ -34,7 +34,7 @@ class KhatmaActivity : BaseActivity() {
         super.onCreate(savedInstanceState)
         palette = Palette.of(this)
         applyPaletteToStatusBar()
-        val scroll = ScrollView(this)
+        val scroll = ScrollView(this).apply { isVerticalScrollBarEnabled = false }
         container = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             setPadding(dp(20f), dp(8f), dp(20f), dp(28f))

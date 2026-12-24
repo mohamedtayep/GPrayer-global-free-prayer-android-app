@@ -37,7 +37,7 @@ class AlarmsActivity : BaseActivity() {
         super.onCreate(savedInstanceState)
         palette = Palette.of(this)
         applyPaletteToStatusBar()
-        val scroll = ScrollView(this)
+        val scroll = ScrollView(this).apply { isVerticalScrollBarEnabled = false }
         scroll.setBackgroundColor(palette.bg)
         content = LinearLayout(this)
         content.orientation = LinearLayout.VERTICAL

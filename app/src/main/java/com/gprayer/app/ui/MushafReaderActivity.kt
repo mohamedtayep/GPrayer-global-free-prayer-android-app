@@ -56,6 +56,9 @@ class MushafReaderActivity : BaseActivity() {
     /** المستخدم طالب تشغيل؟ (التوقف بس بأمره) */
     private var recitationWanted = false
 
+    /** منع تكرار الانتقال لو الـonCompletion والـwatchdog اشتغلوا مع بعض. */
+    private var advancing = false
+
 
     /** The reader is the page and nothing else: no app bar and no bottom bar. */
     override val showsBottomNav: Boolean get() = false
@@ -388,10 +391,18 @@ class MushafReaderActivity : BaseActivity() {
             // «التلاوة ما تقفش غير باختيار المستخدم»: آخر آية في السورة → اللي بعدها.
             // الريستارت مؤجّل خطوة: release() من جوه onCompletion بتقفل الصوت على أجهزة كتير.
             android.util.Log.i(AUDIO_TAG, "onCompletion surah=" + surah + " -> next=" + nextSurahAfter(surah))
-            turnHandler.postDelayed({ onSurahFinished() }, 80)
+            if (!advancing) {
+                advancing = true
+                turnHandler.postDelayed({ advancing = false; onSurahFinished() }, 80)
+            }
         }
         mp.setOnErrorListener { _, what, extra ->
             android.util.Log.w(AUDIO_TAG, "player error what=" + what + " extra=" + extra + " surah=" + surah)
+            // خطأ في آخر السورة = نهايتها: نكمّل بدل ما نقف
+            if (recitationWanted && !advancing) {
+                advancing = true
+                turnHandler.postDelayed({ advancing = false; onSurahFinished() }, 200)
+            }
             true
         }
     }
@@ -428,6 +439,16 @@ class MushafReaderActivity : BaseActivity() {
     private fun tick() {
         val mp = player ?: return
         runCatching {
+            // «التلاوة ما تقفش»: نهاية السورة بتتعرف من الساعة كمان، مش من onCompletion بس —
+            // بعض الأجهزة/ملفات الستريمنج مبتبعتش onCompletion خالص.
+            if (mp.duration > 0) {
+                val atEnd = mp.currentPosition >= mp.duration - 700
+                if (atEnd && recitationWanted && !advancing) {
+                    advancing = true
+                    android.util.Log.i(AUDIO_TAG, "watchdog: surah " + surah + " reached its end")
+                    turnHandler.postDelayed({ advancing = false; onSurahFinished() }, 120)
+                }
+            }
             if (mp.isPlaying && mp.duration > 0) {
                 findViewById<android.widget.ProgressBar>(R.id.playerProgress).progress =
                     (mp.currentPosition * 1000 / mp.duration)
@@ -448,6 +469,10 @@ class MushafReaderActivity : BaseActivity() {
                             repeatsDone = 0
                         }
                     }
+                }
+                // التظليل يفضل على الآية الحالية حتى لو ملف التوقيتات مفيهوش السورة
+                if (playing == null && recitationWanted && image.highlight == null) {
+                    image.highlight = "$surah:$ayah"
                 }
                 if (playing != null && playing.ayah != ayah) {
                     ayah = playing.ayah
