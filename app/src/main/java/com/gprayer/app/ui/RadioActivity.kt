@@ -72,11 +72,21 @@ class RadioActivity : BaseActivity() {
             )
         )
 
-        // The cards fill the screen: rows share the height, so ten stations never need a scroll.
+        // الكارت بياخد ارتفاعه الطبيعي: اسم المحطة ما يتقصّش عشان الكروت تتقسم على الشاشة.
+        // لو المحطات أكتر من الشاشة، الشاشة بتتمرّر بدل ما النص يتقص.
         grid = LinearLayout(this)
         grid.orientation = LinearLayout.VERTICAL
         grid.setPadding(dp(12f), dp(4f), dp(12f), dp(4f))
-        root.addView(grid, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f))
+        val scroll = android.widget.ScrollView(this)
+        scroll.isFillViewport = true
+        scroll.isVerticalScrollBarEnabled = false
+        scroll.addView(
+            grid,
+            android.widget.FrameLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT
+            )
+        )
+        root.addView(scroll, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f))
 
         bar = LinearLayout(this)
         bar.orientation = LinearLayout.HORIZONTAL
@@ -119,14 +129,14 @@ class RadioActivity : BaseActivity() {
                 } else {
                     View(this)
                 }
-                val lp = LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT, 1f)
+                val lp = LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f)
                 lp.marginStart = if (column == 1) dp(4f) else 0
                 lp.marginEnd = if (column == 0) dp(4f) else 0
                 row.addView(cell, lp)
             }
             grid.addView(
                 row,
-                LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f)
+                LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)
             )
             index += 2
         }
@@ -139,7 +149,8 @@ class RadioActivity : BaseActivity() {
         val card = LinearLayout(this)
         card.orientation = LinearLayout.VERTICAL
         card.gravity = Gravity.CENTER_VERTICAL
-        card.setPadding(dp(12f), dp(8f), dp(12f), dp(8f))
+        card.setPadding(dp(12f), dp(10f), dp(12f), dp(10f))
+        card.minimumHeight = dp(76f)
         card.background = GradientDrawable().apply {
             cornerRadius = dp(16f).toFloat()
             setColor(palette.bgDeep)
@@ -163,8 +174,9 @@ class RadioActivity : BaseActivity() {
         name.textSize = 13f
         name.setTextColor(if (playing) palette.gold else palette.text)
         name.setPadding(0, dp(6f), 0, dp(2f))
-        name.maxLines = 2
-        name.ellipsize = TextUtils.TruncateAt.END
+        name.maxLines = 3
+        name.ellipsize = null
+        name.setLineSpacing(dp(2f).toFloat(), 1f)
         Fonts.body(name, this, true)
         card.addView(name)
 

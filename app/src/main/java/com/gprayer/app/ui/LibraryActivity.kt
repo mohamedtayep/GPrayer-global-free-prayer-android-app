@@ -196,24 +196,16 @@ class LibraryActivity : BaseActivity() {
                 header(getString(R.string.library_title), getString(R.string.lib_sub_offline))
                 // SPEC: the library is a grid of small square cards, grouped under clear
                 // headings, so a whole section is seen at once instead of scrolled through.
+                // صف واحد بتلات كروت متساوية بدل تلات صفوف كل واحد فيه كارت وفراغين:
+                // الراديو، الحديث (ببحثه)، والأذكار (بأدعيتها ورقيتها).
                 sectionTitle(R.string.lib_group_quran)
                 cardRow(
-                    // SPEC: the mushaf index lives in the reader only - the library card for it
-                    // was removed on the user's instruction, so the reader is the one way in.
                     Triple(R.drawable.ic_tool_radio, R.string.tools_radio) {
                         startActivity(Intent(this, RadioActivity::class.java))
-                    }
-                )
-                // SPEC: three cards on the front page and no more - the radio, the hadith (which
-                // carries its own search) and the adhkar (which carry the duas and the ruqya).
-                sectionTitle(R.string.lib_group_hadith)
-                cardRow(
+                    },
                     Triple(R.drawable.ic_nav_library, R.string.lib_row_hadith) {
                         mode = Mode.BOOKS; build()
-                    }
-                )
-                sectionTitle(R.string.lib_group_adhkar)
-                cardRow(
+                    },
                     Triple(R.drawable.ic_tool_adhkar, R.string.lib_row_adhkar) {
                         mode = Mode.ADHKAR; build()
                     }
