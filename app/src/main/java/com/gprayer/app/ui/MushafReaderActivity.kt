@@ -10,6 +10,7 @@ import android.view.ViewGroup
 import android.widget.LinearLayout
 import android.widget.TextView
 import android.widget.Toast
+import androidx.core.view.doOnLayout
 import com.gprayer.app.R
 import com.gprayer.app.core.Digits
 import com.gprayer.app.core.Fonts
@@ -42,6 +43,8 @@ class MushafReaderActivity : BaseActivity() {
     private lateinit var palette: Palette
     private lateinit var image: MushafPageImageView
     private lateinit var drawer: View
+    /** بالونة الآية (ب): الكارت تحت إطار الصفحة، والصفحة بتتزحلق فالآية تفضل ظاهرة */
+    private var balloon: AyahBalloon? = null
 
     private var page = 1
     private var surah = 1
@@ -84,6 +87,31 @@ class MushafReaderActivity : BaseActivity() {
         }
         dressPaper()
 
+        // بالونة الآية (ب): كارت تحت إطار الصفحة، مش أوفرلاي فوق النص
+        balloon = AyahBalloon(
+            this,
+            palette,
+            onMark = { s, a -> toggleMark("$s:$a") },
+            onListen = { s, a ->
+                surah = s
+                ayah = a
+                if (player == null) startRecitation() else toggleRecitation()
+            }
+        ).also { b ->
+            (findViewById<android.view.View>(R.id.mushafRoot) as android.widget.FrameLayout).addView(
+                b.container,
+                android.widget.FrameLayout.LayoutParams(
+                    android.view.ViewGroup.LayoutParams.MATCH_PARENT,
+                    android.view.ViewGroup.LayoutParams.WRAP_CONTENT
+                ).apply {
+                    gravity = android.view.Gravity.BOTTOM
+                    bottomMargin = dp(104f)
+                    marginStart = dp(16f)
+                    marginEnd = dp(16f)
+                }
+            )
+        }
+
         // the bar is measured in the page's own pixels: 104 px tall on a 1080 px wide screen
         val k = resources.displayMetrics.widthPixels / 1080f
         findViewById<View>(R.id.pageBar).layoutParams =
@@ -118,6 +146,8 @@ class MushafReaderActivity : BaseActivity() {
         image.onVerseTapped = { verse ->
             if (drawer.visibility == View.VISIBLE) {
                 closeDrawer()
+            } else if (verse != null && balloon?.isShowing() == true && balloon?.verse() == verse) {
+                closeBalloon()
             } else if (verse != null) {
                 val parts = verse.split(":")
                 val s = parts.getOrNull(0)?.toIntOrNull() ?: surah
@@ -126,7 +156,7 @@ class MushafReaderActivity : BaseActivity() {
                 ayah = a
                 image.highlight = verse
                 android.util.Log.i("GPrayerReader", "highlight set to " + verse + " on page " + page)
-                AyahSheet(this, palette, s, a).show()
+                balloon?.show(s, a) { revealAboveCard(verse) }
             }
         }
 
@@ -155,7 +185,56 @@ class MushafReaderActivity : BaseActivity() {
         buildDrawer()
     }
 
+    /**
+     * (ب): الصفحة تتزحلق لحد ما الآية المختارة تبان فوق البالونة والكارت — مفيش حرف مغطّى.
+     * البالونة كمان بتتوسّط على الآية أفقيًا.
+     */
+    /** يقفل البالونة ويرجّع مساحة الصفحة زي ما كانت */
+    private fun closeBalloon() {
+        balloon?.dismiss()
+        findViewById<android.widget.ScrollView>(R.id.pageScroll)?.setPadding(0, 0, 0, 0)
+    }
+
+    private fun revealAboveCard(verse: String) {
+        val b = balloon ?: return
+        // بعد ما البالونة والكارت يتقاسوا ويتحطوا، بنحسب مكانهم الحقيقي على الشاشة
+        b.container.doOnLayout { placeAyahAboveCard(verse) }
+    }
+
+    /** (ب): آخر الآية ينتهي فوق أول البالونة على الشاشة — مفيش حرف من المصحف مغطّى. */
+    private fun placeAyahAboveCard(verse: String) {
+        val b = balloon ?: return
+        val scroll = findViewById<android.widget.ScrollView>(R.id.pageScroll)
+        val rect = image.verseBounds(verse) ?: return
+        val cardTop = b.container.top
+        if (cardTop <= 0) return
+        // الكارت واخد الجزء السفلي، فالصفحة محتاجة مساحة تزحلق فيها قد الكارت —
+        // من غيرها الصفحة بتقف مكانها والكارت يغطي آخر الآيات
+        val rootHeight = findViewById<android.view.View>(R.id.mushafRoot).height
+        val extra = (rootHeight - cardTop).coerceAtLeast(0)
+        scroll.clipToPadding = false
+        scroll.setPadding(0, 0, 0, extra)
+        val desired = cardTop - dp(12f)
+        val target = (image.top + rect.bottom - desired).toInt().coerceAtLeast(0)
+        // قفزة فورية مش انيميشن: القاعدة إن الآية تبان فوق الكارت
+        scroll.post { scroll.scrollTo(0, target) }
+        android.util.Log.i(
+            "GPrayerReader",
+            "balloon: ayahBottom=" + (image.top + rect.bottom) + " cardTop=" + cardTop + " target=" + target
+        )
+
+        val width = b.container.width
+        if (width > 0) {
+            val center = image.left + rect.centerX()
+            val half = (b.container.getChildAt(0)?.width ?: 0) / 2f
+            val max = (width / 2f - half - dp(4f)).coerceAtLeast(0f)
+            b.container.getChildAt(0)?.translationX =
+                (center - width / 2f).coerceIn(-max, max)
+        }
+    }
+
     private fun show(number: Int) {
+        closeBalloon()
         val previous = page
         page = number.coerceIn(1, MushafImages.PAGE_COUNT)
         image.page = page
@@ -704,6 +783,7 @@ class MushafReaderActivity : BaseActivity() {
     }
 
     private fun openDrawer() {
+        closeBalloon()
         resumeAfterDrawer = autoScrolling
         if (autoScrolling) stopAutoScroll()
         drawer.visibility = View.VISIBLE

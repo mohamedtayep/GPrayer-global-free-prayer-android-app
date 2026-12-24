@@ -221,7 +221,9 @@ object WidgetRenderer {
         val nameBaseline = h * 0.34f
         art.textFit(art.string(next.prayer.labelRes), w / 2f, nameBaseline, w - pad * 2, 15f, 9f, art.palette.gold, art.bold, Paint.Align.CENTER)
         art.timeCentered(next.at, w / 2f, nameBaseline + art.dp(26f), 21f, art.palette.text, 9f)
-        art.countdownAnchor(w / 2f, h - pad - art.dp(4f), 9.5f, art.palette.muted, art.regular, Paint.Align.CENTER)
+        // «٢×٢: العدّاد بيتراكب فوق الوقت — لو المساحة مش كفاية العدّاد يختفي ويسيب الوقت»
+        // (بلاغ محمد ٢٤ ديسمبر ٢٠٢٦، صورة من الجهاز): في ٢×٢ مفيش عدّاد خالص،
+        // والاسم والوقت كل واحد في سطر لوحده. العدّاد لسه في المقاسات الكبيرة.
         art.progressBar(pad, h - art.dp(7f), w - pad, art.dp(2f), progress)
     }
 
@@ -257,7 +259,7 @@ object WidgetRenderer {
         art.rule(pad, pad + art.dp(18f), w - pad, art.dp(1f))
         art.textFit(art.string(next.prayer.labelRes), art.startX(pad, w), h * 0.46f, w - pad * 2, 17f, 11f, art.palette.text, art.bold, art.alignStart)
         art.timeAtStart(next.at, art.startX(pad, w), h * 0.46f + art.dp(26f), 22f, art.palette.gold, 9f)
-        art.countdownAnchor( art.startX(pad, w), h - pad - art.dp(14f), 10.5f, art.palette.muted, art.regular, art.alignStart)
+        // ٢×٢ (الهندسي كمان): مفيش عدّاد — المساحة مش كفاية والعدّاد كان بيتراكب فوق الوقت
         art.progressBar(pad, h - pad - art.dp(4f), w - pad, art.dp(2f), progress)
     }
 

@@ -1311,4 +1311,8 @@
     <string name="mushaf_player_label_time">التلاوة: %1$s · %2$s · %3$s / %4$s</string>
     <string name="mushaf_player_no_timings">التلاوة: %1$s · %2$s · %3$s / %4$s · التظليل غير متاح للقارئ ده</string>
     <string name="mushaf_juz_value">الجزء %1$s</string>
+    <string name="balloon_title_tafsir">التفسير · الآية %s</string>
+    <string name="balloon_title_translation">الترجمة · الآية %s</string>
+    <string name="balloon_title_words">معاني الكلمات · الآية %s</string>
+    <string name="balloon_hint">اسحب جوه الكارت لبقية التفسير</string>
 </resources>

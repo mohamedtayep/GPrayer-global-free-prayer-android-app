@@ -128,6 +128,30 @@ class MushafPageImageView @JvmOverloads constructor(
 
     fun hasPage(): Boolean = bitmap != null
 
+    /**
+     * Where a verse sits inside this view, in view pixels — the balloon and the scroll need it
+     * to put the verse above the card instead of under it.
+     */
+    fun verseBounds(verse: String?): android.graphics.RectF? {
+        val v = verse ?: return null
+        if (width == 0 || height == 0) return null
+        val rects = MushafRects.of(context, page, v)
+        if (rects.isEmpty()) return null
+        val sx = width / MushafRects.W
+        val sy = height / MushafRects.H
+        var left = Float.MAX_VALUE
+        var top = Float.MAX_VALUE
+        var right = -Float.MAX_VALUE
+        var bottom = -Float.MAX_VALUE
+        for (r in rects) {
+            left = minOf(left, r.left * sx)
+            top = minOf(top, r.top * sy)
+            right = maxOf(right, r.right * sx)
+            bottom = maxOf(bottom, r.bottom * sy)
+        }
+        return android.graphics.RectF(left, top, right, bottom)
+    }
+
     /** The page's height at this width: the source's own 1080x2160. */
     override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
         val w = MeasureSpec.getSize(widthMeasureSpec)
