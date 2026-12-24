@@ -70,7 +70,7 @@ class PrayerTrackView @JvmOverloads constructor(
         val prayers = Prayer.all
         if (prayers.isEmpty()) return
         // inset متساوي على الجهتين: «العشاء» كانت لازقة في الحرف الشمال
-        val padH = 16f * density
+        val padH = 26f * density
         val left = padH
         val right = width - padH
         val usable = right - left

@@ -1140,6 +1140,12 @@ class QuranReaderActivity : BaseActivity(), BottomNav.Tabbed {
                 surah: Int,
                 ayah: Int
             ) {
+                // الفشل لازم يقفل الحالة فورًا: الخط الزمني والتظليل مايفضلوش شغالين
+                // والتوست بيقول فشل — كانت الحالة بتدّعي إنها شغالة وهي مش شغالة
+                runCatching { made.stop() }
+                barTicker?.let { handler.removeCallbacks(it) }
+                barTicker = null
+                clearVerseHighlight()
                 Toast.makeText(
                     this@QuranReaderActivity,
                     if (error == com.gprayer.app.core.RecitationError.NOT_DOWNLOADED) {
@@ -1246,6 +1252,10 @@ class QuranReaderActivity : BaseActivity(), BottomNav.Tabbed {
             (state.surah.takeIf { it > 0 } ?: currentVerse().first) to state.ayah
         } else {
             currentVerse()
+        }
+        // مصدر واحد للرقم والتظليل: البار والتظليل مايختلفوش أبدًا
+        if (state != null && !state.idle && state.ayah > 0) {
+            paintVerseHighlight(surahNumber.coerceAtLeast(1), ayahNumber)
         }
         val surahName = QuranMeta.name(surahNumber)
         findViewById<TextView>(R.id.barText).text = getString(

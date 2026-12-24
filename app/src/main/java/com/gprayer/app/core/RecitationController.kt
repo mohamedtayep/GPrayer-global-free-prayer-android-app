@@ -353,7 +353,8 @@ internal class MediaPlayerRecitationController(private val context: Context) : R
         // «المستخدم مش لازم ينزّل الأول»: السورة اللي مش على الجهاز بتشتغل من الشبكة على طول،
         // زي وضع صفحات المصحف. الضغطة عمرها ما تتبلع في صمت.
         val onDevice = AudioLibrary.isReady(context, code, surah)
-        val remote = if (onDevice) null else com.gprayer.app.core.QuranAudio.url(context, code, surah)
+        // الرابط بعد التحويل: بعض ملفات mp3quran بترد 302 والـMediaPlayer مابيتبعهاش
+        val remote = if (onDevice) null else com.gprayer.app.core.QuranAudio.playableUrl(context, code, surah)
         if (!onDevice && remote == null) {
             playing = false
             perAyah = false

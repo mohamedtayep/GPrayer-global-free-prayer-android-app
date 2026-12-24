@@ -113,6 +113,30 @@ object QuranAudio {
         return reciter.base + name
     }
 
+    /**
+     * الرابط النهائي بعد أي تحويل: بعض ملفات mp3quran بترد 302 على CDN تاني،
+     * والـMediaPlayer مابيتبعش التحويل فالتشغيل بيفشل («مش قادر أشغّل التلاوة»).
+     * بيتحسب مرة واحدة لكل رابط وبيتخزن.
+     */
+    private val resolvedUrls = HashMap<String, String>()
+
+    fun playableUrl(context: Context, code: String, surah: Int): String? {
+        val url = url(context, code, surah) ?: return null
+        synchronized(resolvedUrls) { resolvedUrls[url]?.let { return it } }
+        val finalUrl = runCatching {
+            val connection = java.net.URL(url).openConnection() as java.net.HttpURLConnection
+            connection.instanceFollowRedirects = true
+            connection.requestMethod = "HEAD"
+            connection.connectTimeout = 8000
+            connection.readTimeout = 8000
+            val target = connection.url.toString()
+            connection.disconnect()
+            target
+        }.getOrDefault(url)
+        synchronized(resolvedUrls) { resolvedUrls[url] = finalUrl }
+        return finalUrl
+    }
+
     fun dir(context: Context, code: String): File =
         File(context.filesDir, "quran/$code").apply { mkdirs() }
 
