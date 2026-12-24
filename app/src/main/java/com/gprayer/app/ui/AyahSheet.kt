@@ -107,8 +107,14 @@ class AyahSheet(
             orientation = LinearLayout.HORIZONTAL
             setPadding(dp(10f), dp(6f), dp(10f), 0)
         }
-        actions.addView(action(R.string.copy_text) { copy() })
-        actions.addView(action(R.string.share_via) { share() })
+        actions.addView(action(R.string.copy_text) {
+            android.util.Log.d("GpShare", "AyahSheet: copy tapped")
+            copy()
+        })
+        actions.addView(action(R.string.share_via) {
+            android.util.Log.d("GpShare", "AyahSheet: share tapped")
+            share()
+        })
         root.addView(actions)
 
         root.addView(TextView(context).apply {
