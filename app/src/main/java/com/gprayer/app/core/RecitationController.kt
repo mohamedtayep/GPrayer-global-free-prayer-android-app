@@ -364,9 +364,16 @@ internal class MediaPlayerRecitationController(private val context: Context) : R
         }
         // في الستريم مفيش قطع لكل آية: لاعب واحد للسورة كلها، والآية بتتغيّر من تايم لاين
         // السورة. لاعب جديد لكل آية على الشبكة = وقفة وقطع بعد ثواني.
-        val cut = if (onDevice) AyahTimeline.segment(context, code, surah, ayah) else null
-        segment = cut
-        perAyah = cut != null
+        // القطع بيتحسب في الحالتين: على الشبكة محتاجينه عشان نبدأ من الآية المختارة
+        // (كارت «كمّل» بيدخل على نص السورة)، مش عشان نقطع لكل آية.
+        val cut = AyahTimeline.segment(context, code, surah, ayah)
+        segment = if (onDevice) cut else null
+        perAyah = onDevice && cut != null
+        // من غير تايم لاين على الشبكة الصوت هيبدأ من أول السورة فعلًا، فالنطاق لازم يبدأ من ١
+        // عشان الرقم والتظليل يتبعوا اللي بيتسمع مش الآية اللي اتطلبَت
+        if (!onDevice && cut == null && sequence.fromAyah > 1) {
+            sequence.start(1, to, repeatRange, repeatAyah)
+        }
         try {
             val mp = newPlayer()
             mp.setOnCompletionListener { onAyahComplete() }
@@ -380,17 +387,18 @@ internal class MediaPlayerRecitationController(private val context: Context) : R
             if (cut != null) {
                 // The verse starts where its slice starts, and the end of the slice is the
                 // end of the verse: the clock is set once the seek has landed.
-                mp.setOnSeekCompleteListener { scheduleSegmentEnd() }
+                mp.setOnSeekCompleteListener { if (onDevice) scheduleSegmentEnd() }
             }
             val beginPlayback = {
                 runCatching { applySpeed(mp) }
+                // البدء من نص السورة: بننقل للآية المختارة على الجهاز وعلى الشبكة
                 if (cut != null) runCatching { mp.seekTo(cut.startMs.toInt()) }
                 mp.start()
                 playing = true
                 startTicker()
                 // Armed twice on purpose: once from the slice itself, so the clock runs even on a
                 // device that never reports the seek back, and once from the seek callback.
-                if (cut != null) scheduleSegmentEnd(cut.startMs) else stopSegmentClock()
+                if (onDevice && cut != null) scheduleSegmentEnd(cut.startMs) else stopSegmentClock()
                 publish()
             }
             if (onDevice) {
@@ -448,7 +456,19 @@ internal class MediaPlayerRecitationController(private val context: Context) : R
         }
         val cut = AyahTimeline.of(context, Prefs.quranReciter, surah)
         if (cut.isEmpty()) {
-            // مفيش تايم لاين: لسه لازم ننشر الموضع كل نبضة عشان «٠ث» تتحرك والعدّاد يبان
+            // مفيش تايم لاين: بنقدّر الآية من نسبة الموضع للمدة عشان الرقم والتظليل
+            // ما يتجمّدوش على آية البداية، وبننشر الموضع كل نبضة عشان العدّاد يتحرك
+            val duration = try {
+                p.duration
+            } catch (e: IllegalStateException) {
+                0
+            }
+            if (duration > 0 && position > 0) {
+                val total = QuranMeta.ayahCounts[surah.coerceIn(1, QuranMeta.SURAH_COUNT) - 1]
+                val guess = (1 + position.toDouble() / duration * (total - 1))
+                    .toInt().coerceIn(1, total)
+                if (guess != sequence.ayah) sequence.seek(guess)
+            }
             publish()
             return
         }

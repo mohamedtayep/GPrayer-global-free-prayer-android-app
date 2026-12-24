@@ -1157,7 +1157,7 @@ class QuranReaderActivity : BaseActivity(), BottomNav.Tabbed {
                 surah: Int,
                 ayah: Int
             ) {
-                // محاولة صامتة واحدة: لو نجحت مفيش توست، ولو فشلت برضه بنقول للمستخدم
+                // محاولة صامتة واحدة: لو نجحت مفيش توست
                 if (error != com.gprayer.app.core.RecitationError.NOT_DOWNLOADED) {
                     val key = "$surah:$ayah:${Prefs.quranReciter}"
                     if (silentRetryKey != key) {
@@ -1167,14 +1167,26 @@ class QuranReaderActivity : BaseActivity(), BottomNav.Tabbed {
                         paintBar()
                         return
                     }
+                    // مفيش رسالة غير لو الحالة النهائية فشل فعلًا: الأجهزة بتبعت onError
+                    // وبعدها التشغيل بيكمل، والمستخدم مايصحّش يشوف «فشل» وهو بيسمع
+                    handler.postDelayed({
+                        val st = recitation?.state
+                        val alive = st != null && !st.idle &&
+                            (st.playing || (recitation?.positionMs() ?: 0L) > 0L)
+                        if (!alive) {
+                            Toast.makeText(
+                                this@QuranReaderActivity,
+                                R.string.rec_playback_failed,
+                                Toast.LENGTH_SHORT
+                            ).show()
+                        }
+                    }, 2500L)
+                    paintBar()
+                    return
                 }
                 Toast.makeText(
                     this@QuranReaderActivity,
-                    if (error == com.gprayer.app.core.RecitationError.NOT_DOWNLOADED) {
-                        R.string.rec_not_downloaded
-                    } else {
-                        R.string.rec_playback_failed
-                    },
+                    R.string.rec_not_downloaded,
                     Toast.LENGTH_SHORT
                 ).show()
                 // SPEC: the reader asked to hear the surah, not to go hunting for a download
