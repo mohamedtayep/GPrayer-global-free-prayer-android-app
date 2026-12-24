@@ -15,6 +15,8 @@ import com.gprayer.app.core.Digits
 import com.gprayer.app.core.Fonts
 import com.gprayer.app.core.Palette
 import com.gprayer.app.core.Prefs
+import com.gprayer.app.core.RecitationController
+import com.gprayer.app.core.RecitationState
 import com.gprayer.app.core.QuranDisplay
 import com.gprayer.app.core.QuranMeta
 import com.gprayer.app.core.TranslationRepository
@@ -36,6 +38,9 @@ class MushafTextActivity : BaseActivity() {
     private lateinit var list: ListView
     private lateinit var title: TextView
     private var surah = 1
+    private var recitation: RecitationController? = null
+    private var playingAyah = 0
+    private var verses: List<String> = emptyList()
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -58,7 +63,10 @@ class MushafTextActivity : BaseActivity() {
         findViewById<View>(R.id.btnNextSurah).setOnClickListener { go(surah + 1) }
 
         TranslationRepository.followLanguage(this)
+        wirePlayerBar()
         show()
+        // الشريط بيتفلّى من أول ما الشاشة تفتح، مش بعد أول ضغطة
+        paintPlayer()
     }
 
     private fun go(number: Int) {
@@ -71,8 +79,101 @@ class MushafTextActivity : BaseActivity() {
     private fun show() {
         title.text = QuranMeta.name(surah)
         Fonts.body(title, this)
-        list.adapter = VerseAdapter(QuranDisplay.surah(this, surah))
+        verses = QuranDisplay.surah(this, surah)
+        list.adapter = VerseAdapter(verses)
         list.setSelection(0)
+    }
+
+    // ------------------------------------------------------------------ player
+
+    /**
+     * مشغّل الوضع المكتوب: نفس `RecitationController` اللي بيشغّل شاشة القرآن،
+     * فالصوت والتوقيتات والتظليل من مصدر واحد. الزر بيشتغل، والسطر بيتحدّث من حالة المشغّل.
+     */
+    private fun wirePlayerBar() {
+        findViewById<View>(R.id.textPlay).setOnClickListener {
+            val state = recitation?.state
+            when {
+                state == null || state.idle -> {
+                    val from = if (playingAyah > 0) playingAyah else 1
+                    controller().play(surah, from, QuranMeta.ayahCounts[surah - 1])
+                }
+                state.playing -> recitation?.pause()
+                else -> recitation?.resume()
+            }
+            paintPlayer()
+        }
+    }
+
+    private fun controller(): RecitationController {
+        recitation?.let { return it }
+        val made = RecitationController.create(this)
+        made.addListener(object : RecitationController.Listener {
+            override fun onState(state: RecitationState) {
+                if (state.ayah > 0 && state.surah == surah) {
+                    playingAyah = state.ayah
+                    list.smoothScrollToPosition(state.ayah - 1)
+                }
+                paintPlayer()
+            }
+
+            override fun onError(
+                error: com.gprayer.app.core.RecitationError,
+                surahNumber: Int,
+                ayahNumber: Int
+            ) {
+                android.widget.Toast.makeText(
+                    this@MushafTextActivity, R.string.mushaf_audio_failed, android.widget.Toast.LENGTH_SHORT
+                ).show()
+                paintPlayer()
+            }
+        })
+        recitation = made
+        return made
+    }
+
+    /** الزر والسطر والزمن والتقدّم — كلهم من المشغّل، مفيش عدّاد منفصل. */
+    private fun paintPlayer() {
+        val state = recitation?.state
+        val playing = state?.playing == true
+        findViewById<android.widget.ImageButton>(R.id.textPlay).apply {
+            setImageResource(if (playing) R.drawable.ic_reader_pause else R.drawable.ic_reader_listen)
+            // الأيقونة كانت بتطلع باهتة/مش باينة على الكارت الفاتح
+            setColorFilter(palette.accent)
+        }
+        val ayahNow = when {
+            state != null && !state.idle && state.ayah > 0 -> state.ayah
+            playingAyah > 0 -> playingAyah
+            else -> 1
+        }
+        findViewById<TextView>(R.id.textBarAyah).text = getString(
+            R.string.reader_bar_verse, QuranMeta.name(surah), com.gprayer.app.core.Digits.of(ayahNow)
+        )
+        val position = recitation?.positionMs() ?: 0L
+        findViewById<TextView>(R.id.textBarTime).text = getString(
+            R.string.text_player_time,
+            com.gprayer.app.core.Digits.of(clock(position)),
+            com.gprayer.app.core.QuranAudio.current(this).arabic
+        )
+        val timed = com.gprayer.app.core.AyahTimeline.isTimed(this, Prefs.quranReciter, surah)
+        findViewById<android.widget.ProgressBar>(R.id.textBarProgress).progress =
+            if (timed && playingAyah > 0) (ayahNow * 1000 / QuranMeta.ayahCounts[surah - 1]) else 0
+        if (!timed) {
+            findViewById<TextView>(R.id.textBarTime).text = getString(
+                R.string.text_player_no_timings, com.gprayer.app.core.QuranAudio.current(this).arabic
+            )
+        }
+    }
+
+    private fun clock(ms: Long): String {
+        val total = (ms / 1000).coerceAtLeast(0)
+        return String.format(java.util.Locale.US, "%d:%02d", total / 60, total % 60)
+    }
+
+    override fun onDestroy() {
+        runCatching { recitation?.stop() }
+        recitation = null
+        super.onDestroy()
     }
 
     /** One verse: its number, the Uthmani line, and the translation under it. */
@@ -85,6 +186,10 @@ class MushafTextActivity : BaseActivity() {
             val row = LinearLayout(this@MushafTextActivity).apply {
                 orientation = LinearLayout.VERTICAL
                 setPadding(dp(16f), dp(12f), dp(16f), dp(14f))
+                // الآية اللي بتتقرأ بتتظلل زي وضع الصفحات
+                if (position + 1 == playingAyah) {
+                    setBackgroundColor(palette.highlight)
+                }
             }
             val number = TextView(this@MushafTextActivity).apply {
                 text = Digits.of((position + 1).toString())

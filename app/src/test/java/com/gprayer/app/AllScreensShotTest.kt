@@ -187,6 +187,8 @@ class AllScreensShotTest {
 
         open("09-quran-index-tab", QuranActivity::class.java)
         open("09-search", QuranSearchActivity::class.java)
+        // الوضع المكتوب: لازم يبان فيه شريط المشغّل
+        open("09-text-surah", com.gprayer.app.ui.MushafTextActivity::class.java)
         open("09-page-1", QuranReaderActivity::class.java,
             Intent(context, QuranReaderActivity::class.java).putExtra(QuranReaderActivity.EXTRA_SURAH, 1).putExtra(QuranReaderActivity.EXTRA_AYAH, 1).putExtra(QuranReaderActivity.EXTRA_PAGE, 1))
         open("09-page-3", QuranReaderActivity::class.java,

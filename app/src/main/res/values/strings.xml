@@ -915,6 +915,8 @@
     <string name="mark_tadabbur">تدبر</string>
     <string name="mark_wird">ورد</string>
     <string name="mark_murajaa">مراجعة</string>
+    <string name="text_player_time">%1$s · %2$s</string>
+    <string name="text_player_no_timings">%1$s · التظليل غير متاح للقارئ ده</string>
     <string name="reader_bar_verse">%1$s · الآية %2$s</string>
     <string name="reader_bar_reciter">القارئ: %1$s</string>
     <string name="reader_bar_speed">السرعة %1$s٪</string>
