@@ -225,7 +225,6 @@ class TasbihActivity : BaseActivity(), BottomNav.Tabbed {
             dhikrText.maxLines = Int.MAX_VALUE
             dhikrText.ellipsize = null
             dhikrTruncated = false
-            findViewById<View?>(R.id.dhikrFade)?.visibility = View.GONE
             return
         }
         val lineHeight = dhikrText.lineHeight.coerceAtLeast(1)
@@ -236,9 +235,6 @@ class TasbihActivity : BaseActivity(), BottomNav.Tabbed {
             val l = dhikrText.layout
             val last = if (l == null || l.lineCount == 0) -1 else minOf(lines, l.lineCount) - 1
             dhikrTruncated = last >= 0 && l.getEllipsisCount(last) > 0
-            // التلاشي بيظهر مع القص، فالمستخدم بيعرف إن فيه باقي حتى لو «…» مش باينة
-            findViewById<View?>(R.id.dhikrFade)?.visibility =
-                if (dhikrTruncated) View.VISIBLE else View.GONE
         }
     }
 
@@ -253,7 +249,8 @@ class TasbihActivity : BaseActivity(), BottomNav.Tabbed {
         val item = items.getOrNull(index) ?: return
         dhikrExpanded = false
         dhikrText.text = item.text
-        dhikrSource.text = getString(R.string.tasbih_source_line, item.source, timesText(item.count))
+        // أرقام السطر (اسم الكتاب + رقم الذكر) بالعربي-الهندي زي باقي الواجهة
+        dhikrSource.text = getString(R.string.tasbih_source_line, Digits.of(item.source), timesText(item.count))
         // the drawn beads follow the saved count: leaving the screen and coming back
         // must not paint a fresh chain while the middle still says "1/3"
         beads.count = Prefs.tasbihBead

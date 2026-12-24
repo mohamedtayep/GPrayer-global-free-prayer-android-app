@@ -134,7 +134,14 @@ class TasbihBeadsView @JvmOverloads constructor(
     override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
         val w = MeasureSpec.getSize(widthMeasureSpec)
         val h = MeasureSpec.getSize(heightMeasureSpec)
-        val side = if (w > 0 && h > 0) min(w, h) else maxOf(w, h)
+        // لو بُعد لسه مش مقيس (٠) ناخد المتاح التاني، وممنوع ناخد الأكبر:
+        // خد الأكبر مرة كان بيمدّ الأب لعرض الشاشة كلها ويزحلق الصفحة
+        val side = when {
+            w > 0 && h > 0 -> min(w, h)
+            w > 0 -> w
+            h > 0 -> h
+            else -> 0
+        }
         setMeasuredDimension(side, side)
     }
 

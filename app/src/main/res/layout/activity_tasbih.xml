@@ -61,15 +61,13 @@
 
     <!-- مساحة النص محدودة (٤ من ١٠ من ارتفاع الشاشة) وتتمرّر جوهريًا لو الذكر طويل،
          فالحلقة والعدّاد تحتها ثابتين في مكانهم مهما كان طول الذكر. -->
-    <FrameLayout
-        android:layout_width="match_parent"
-        android:layout_height="0dp"
-        android:layout_weight="4">
-
     <ScrollView
         android:id="@+id/dhikrScroll"
         android:layout_width="match_parent"
-        android:layout_height="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="4"
+        android:requiresFadingEdge="vertical"
+        android:fadingEdgeLength="32dp"
         android:fillViewport="false"
         android:clipToPadding="false"
         android:paddingBottom="10dp"
@@ -113,16 +111,6 @@
                 android:text="@string/tasbih_wird_done" />
         </LinearLayout>
     </ScrollView>
-
-    <!-- تلاشي آخر منطقة النص: بيظهر بس لما النص مقطوع -->
-    <View
-        android:id="@+id/dhikrFade"
-        android:layout_width="match_parent"
-        android:layout_height="40dp"
-        android:layout_gravity="bottom"
-        android:background="@drawable/fade_bottom"
-        android:visibility="gone" />
-    </FrameLayout>
 
     <!-- العدّاد ثابت تحت النص: الحلقة في النص، وأزرار النقص والزيادة في متناول الإبهام. -->
     <LinearLayout

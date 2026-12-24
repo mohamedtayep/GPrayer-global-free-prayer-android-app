@@ -305,6 +305,7 @@
     <string name="first_run_place_sub">المواقيت بتتحسب على مكانك. تحب نجيبه تلقائي؟</string>
     <string name="first_run_place_current">المدينة الحالية: %1$s</string>
     <string name="first_run_place_gps">حدّد مكاني تلقائيًا</string>
+    <string name="first_run_place_saved">تم تحديد المدينة: %1$s</string>
     <string name="first_run_place_keep">أكمل بالمدينة الحالية</string>
     <string name="first_run_method_title">طريقة الحساب</string>
     <string name="first_run_method_sub">اختار الطريقة اللي بلدك بتعتمدها.</string>

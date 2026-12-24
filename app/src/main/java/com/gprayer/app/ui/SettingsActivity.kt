@@ -200,14 +200,15 @@ class SettingsActivity : BaseActivity(), BottomNav.Tabbed {
         }
         // «اتبع طريقة المدينة»: بيرجّع السلوك التلقائي اللي بيتغيّر مع المدينة.
         // بيظهر بس لما يكون فيه اختيار يدوي محفوظ، عشان ميبقاش سطر ميت.
-        if (Prefs.methodPickedByHand) {
-            valueRow(R.string.method_follow_city, getString(R.string.method_follow_city_sub)) {
-                Prefs.methodPickedByHand = false
+        // سويتش ظاهر بحالته: مفعّل = الطريقة تتبع المدينة (مفيش اختيار يدوي محفوظ)
+        switchRow(R.string.method_follow_city, !Prefs.methodPickedByHand) { on ->
+            Prefs.methodPickedByHand = !on
+            if (on) {
                 com.gprayer.app.core.CalcMethod.applyForPlace(this, Prefs.lat, Prefs.lon)
-                com.gprayer.app.core.TimesRepository.resetCache()
-                refreshEverything()
-                build()
             }
+            com.gprayer.app.core.TimesRepository.resetCache()
+            refreshEverything()
+            build()
         }
         valueRow(R.string.offsets_title, offsetsLabel()) { editOffsets() }
         valueRow(R.string.highlat_title, getString(Prefs.highLat.labelRes)) {

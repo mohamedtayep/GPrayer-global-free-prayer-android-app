@@ -236,6 +236,12 @@ class FirstRunActivity : BaseActivity() {
         })
         // الزرار الأساسي في الخطوة دي: خلفية خمرية كاملة، مش نص شكله اختيار
         body.addView(choice(getString(R.string.first_run_place_keep), false, primary = true) {
+            // المستخدم لازم يشوف إن حاجة حصلت: توست باسم المدينة المختارة
+            android.widget.Toast.makeText(
+                this,
+                getString(R.string.first_run_place_saved, Prefs.city.ifBlank { getString(R.string.city_unknown) }),
+                android.widget.Toast.LENGTH_SHORT
+            ).show()
             step = STEP_METHOD
             saveStep()
         })
@@ -560,8 +566,12 @@ class FirstRunActivity : BaseActivity() {
             setTextColor(if (selected || primary) palette.card else palette.text)
             background = android.graphics.drawable.GradientDrawable().apply {
                 cornerRadius = dp(14f).toFloat()
-                setColor(when { primary -> palette.accent; selected -> palette.gold; else -> palette.card })
-                setStroke(dp(1f), if (primary) palette.accent else palette.stroke)
+                // الخمري الأساسي للزرار الأساسي (mwAccent بيرجع الوردي الفاتح في بعض الثيمات)
+                val primaryColor = androidx.core.content.ContextCompat.getColor(
+                    this@FirstRunActivity, R.color.teal_500
+                )
+                setColor(when { primary -> primaryColor; selected -> palette.gold; else -> palette.card })
+                setStroke(dp(1f), if (primary) primaryColor else palette.stroke)
                 // SPEC: the gap between two cards lives on the card itself, so its caller adds
                 // it once. The card must never add itself as well - a view cannot have two
                 // parents, and that is what closed the app on a fresh install.

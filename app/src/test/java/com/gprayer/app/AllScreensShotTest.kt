@@ -121,7 +121,8 @@ class AllScreensShotTest {
     private val only = System.getenv("SHOTS_ONLY").orEmpty()
 
     private fun open(name: String, activity: Class<out Activity>, intent: Intent? = null, scroll: Float = 0f) {
-        if (only.isNotEmpty() && !name.startsWith(only)) return
+        // SHOTS_ONLY بياخد أكتر من اسم مفصولين بفاصلة، فدفعة واحدة ترسم الشاشات المطلوبة بس
+        if (only.isNotEmpty() && only.split(",").none { name.startsWith(it.trim()) }) return
         val position = index++
         if (chunk >= 0 && position % 3 != chunk) return
         try {
