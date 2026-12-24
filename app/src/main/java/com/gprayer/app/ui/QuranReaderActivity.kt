@@ -168,6 +168,7 @@ class QuranReaderActivity : BaseActivity(), BottomNav.Tabbed {
         // page tap and after a few seconds, exactly as before.
         setChrome(true)
         attachListening()
+        paintBar()
         paintReadingProgress()
         offerContinue(intent.hasExtra(EXTRA_PAGE) || intent.hasExtra(EXTRA_AYAH))
         recordReading()
@@ -1125,6 +1126,12 @@ class QuranReaderActivity : BaseActivity(), BottomNav.Tabbed {
             override fun onState(state: com.gprayer.app.core.RecitationState) {
                 paintBar()
                 if (!state.idle) startBarTicker()
+                // الآية اللي بتتقرأ بتتظلل على الصفحة، وبتنطفى لما الصوت يقف
+                if (state.ayah > 0 && !state.idle) {
+                    paintVerseHighlight(state.surah.coerceAtLeast(1), state.ayah)
+                } else {
+                    clearVerseHighlight()
+                }
                 listenPanel?.let { it.setVerse(state.surah.coerceAtLeast(1), state.ayah.coerceAtLeast(1)) }
             }
 

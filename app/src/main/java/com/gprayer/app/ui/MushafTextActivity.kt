@@ -81,6 +81,13 @@ class MushafTextActivity : BaseActivity() {
         Fonts.body(title, this)
         verses = QuranDisplay.surah(this, surah)
         list.adapter = VerseAdapter(verses)
+        // «كمّل» في شاشة القرآن بتقرا continuePage: الوضع المكتوب لازم يحفظه كمان،
+        // وإلا الكارت بيفضل يقول «ابدأ من الفاتحة» بعد ما المستخدم قرأ البقرة
+        Prefs.continuePage = runCatching {
+            com.gprayer.app.core.QuranPages.pageOf(this, surah, 1)
+        }.getOrDefault(Prefs.continuePage)
+        Prefs.continueSurah = surah
+        Prefs.continueTime = System.currentTimeMillis()
         list.setSelection(0)
     }
 
