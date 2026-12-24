@@ -101,8 +101,8 @@
         <!-- شريط واحد للقارئين: تشغيل التلاوة والاستماع بنفس ids وضع النص -->
         <TextView
             android:id="@+id/barPlay"
-            android:layout_width="44dp"
-            android:layout_height="44dp"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
             android:gravity="center"
             android:text="\u25B6"
             android:textSize="16sp"
@@ -113,9 +113,9 @@
 
         <TextView
             android:id="@+id/barListen"
-            android:layout_width="44dp"
-            android:layout_height="44dp"
-            android:layout_marginEnd="6dp"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
+            android:layout_marginEnd="16dp"
             android:gravity="center"
             android:textSize="15sp"
             android:textColor="?attr/mwText"
@@ -129,6 +129,7 @@
             android:id="@+id/btnAutoScroll"
             android:layout_width="56dp"
             android:layout_height="56dp"
+            android:layout_marginEnd="12dp"
             android:gravity="center"
             android:text="\u25B6"
             android:textSize="20sp"
@@ -139,6 +140,7 @@
             android:id="@+id/btnDrawer"
             android:layout_width="88dp"
             android:layout_height="56dp"
+            android:layout_marginEnd="8dp"
             android:background="@drawable/bg_drawer_button"
             android:contentDescription="@string/mushaf_browse">
 

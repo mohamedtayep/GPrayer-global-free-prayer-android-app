@@ -1085,7 +1085,10 @@ class WrittenPageView @JvmOverloads constructor(
         val drawn = layoutAt(chosen)
         val slack = (height - drawn.height).coerceAtLeast(0)
         val gaps = (drawn.lineCount - 1).coerceAtLeast(1)
-        val extra = (slack / gaps).coerceIn(0, dp(60f))
+        // «التباعد بعدد الأسطر مش بارتفاع الصفحة»: السقف مرتبط بحجم الخط (٣٥٪ منه) مش رقم
+        // كبير مطلق، فصفحة فيها ٣ سور ما تطلعش بفراغات ١٥٠px فوق لافتة السورة.
+        val ceiling = chosen * 0.35f * resources.displayMetrics.scaledDensity
+        val extra: Int = (slack / gaps).coerceIn(0, ceiling.toInt())
         body.setLineSpacing(extra.toFloat(), 1f)
         // SPEC: the print's lines are all one width. Each printed line is stretched to the sheet's
         // own width, so no line is shorter than its neighbour - the last line of the page aside.
@@ -1291,10 +1294,10 @@ class WrittenPageView @JvmOverloads constructor(
         // Whatever room is left over is shared between the lines, so the page's own verses
         // fill the sheet the way the printed page does instead of stopping half way down.
         val lines = probe.lineCount.coerceAtLeast(1)
-        val slack = (height - probe.height).coerceAtLeast(0)
-        // SPEC: the page fills the sheet - the leftover room is spread over every gap between the
-        // lines, so a short page such as the Fatiha reaches the bottom the way the print does.
-        val extra = dp(9f) + if (lines > 1) (slack / (lines - 1)).coerceIn(0, dp(34f)) else 0
+        // «التباعد بين الآيات بعدد الأسطر مش بارتفاع الصفحة»: الفراغ المتبقي ما بيتوزّعش على
+        // المسافات بين السطور. كان بيتوزّع لحد ٣٤dp لكل سطر، فصفحة قصيرة زي الفاتحة تطلع
+        // بسطور متباعدة بشكل غريب. المسافة بقت قيمة طباعية ثابتة، والصفحة القصيرة بتتوسّط.
+        val extra = dp(9f) + if (lines > 1) dp(1.5f) else 0
         Prefs.quranFontSize = best * scale
         body.setTextSize(TypedValue.COMPLEX_UNIT_SP, best * scale)
         body.setLineSpacing(extra.toFloat(), LINE_MULTIPLIER)

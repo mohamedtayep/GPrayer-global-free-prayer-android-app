@@ -478,6 +478,11 @@ class MushafReaderActivity : BaseActivity() {
                 android.widget.Toast.makeText(this, R.string.mushaf_audio_failed, android.widget.Toast.LENGTH_SHORT).show()
             }
             findViewById<View>(R.id.playerBar).visibility = View.VISIBLE
+            // الصفحة تنتهي فوق شريط المشغّل، مش تحته: آخر آية كانت بتتقص
+            findViewById<android.widget.ScrollView>(R.id.pageScroll).apply {
+                clipToPadding = false
+                setPadding(paddingLeft, paddingTop, paddingRight, dp(72f))
+            }
             paintPlayButton()
             findViewById<TextView>(R.id.playerLabel).text = getString(
                 R.string.mushaf_player_label,
@@ -580,6 +585,10 @@ class MushafReaderActivity : BaseActivity() {
         player?.release()
         player = null
         findViewById<View>(R.id.playerBar).visibility = View.GONE
+        findViewById<android.widget.ScrollView>(R.id.pageScroll).apply {
+            clipToPadding = false
+            setPadding(paddingLeft, paddingTop, paddingRight, 0)
+        }
         paintPlayButton()
     }
 

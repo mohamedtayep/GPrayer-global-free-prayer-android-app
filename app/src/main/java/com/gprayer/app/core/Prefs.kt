@@ -613,8 +613,20 @@ object Prefs {
 
     /** The page the reader chose to carry on from, and the surah it belongs to. */
     var continuePage: Int
-        get() = p().getInt("continue_page", 0)
-        set(value) = p().edit().putInt("continue_page", value).apply()
+        get() {
+            // هجرة مرة واحدة: باج التمرير التلقائي في 1.1.3 كتب ٦٠٤ في الموضع المحفوظ،
+            // والقارئ بقى يفتح على الإخلاص كل مرة. المفتاح الجديد بيبدأ نضيف.
+            if (!p().getBoolean("reading_pos_v2", false)) {
+                p().edit()
+                    .putInt("continue_page", 0)
+                    .putBoolean("reading_pos_v2", true)
+                    .apply()
+                return 0
+            }
+            val saved = p().getInt("continue_page", 0)
+            return if (saved in 1..604) saved else 0
+        }
+        set(value) = p().edit().putInt("continue_page", value.coerceIn(0, 604)).apply()
 
     /** التمرير التلقائي: 0 مقفول، 1 بطيء، 2 متوسط، 3 سريع. */
     var mushafAutoTurn: Int

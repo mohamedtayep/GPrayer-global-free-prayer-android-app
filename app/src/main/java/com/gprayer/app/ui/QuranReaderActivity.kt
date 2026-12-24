@@ -198,15 +198,13 @@ class QuranReaderActivity : BaseActivity() {
         chromeVisible = show
         // SPEC: the strip of four doors is gone - the one panel replaced it, so the chrome is
         // the recitation bar and the top bar only.
-        val strips = listOf(recitationBar, topBar)
+        // شريط التلاوة ظاهر دايماً في وضع النص: «واجهة واحدة للقارئين» — مش بيختفي مع السكرول.
+        val strips = listOf(topBar)
         handler.removeCallbacks(hideChrome)
+        recitationBar.visibility = View.VISIBLE
         if (show) {
             for (view in strips) {
-                view.visibility = if (view === recitationBar && !Prefs.quranShowRecitationBar) {
-                    View.GONE
-                } else {
-                    View.VISIBLE
-                }
+                view.visibility = View.VISIBLE
                 if (changed) {
                     // SPEC: v20 — fade with an 8dp rise, 200ms ease-out, never a snap.
                     view.alpha = 0f
