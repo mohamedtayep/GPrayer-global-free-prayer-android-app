@@ -332,6 +332,8 @@ class FirstRunActivity : BaseActivity() {
                 setOnCompletionListener { it.release(); sample = null }
                 start()
             }
+            // SPEC (121): «استمع للعينة» كان بيشتغل من غير أي رد فعل ظاهر
+            android.widget.Toast.makeText(this, R.string.adhan_preview_playing, android.widget.Toast.LENGTH_SHORT).show()
         } catch (e: Exception) {
             android.util.Log.w("GPrayerAudio", "adhan sample failed: " + e.message)
             android.widget.Toast.makeText(this, R.string.adhan_sample_missing, android.widget.Toast.LENGTH_SHORT).show()

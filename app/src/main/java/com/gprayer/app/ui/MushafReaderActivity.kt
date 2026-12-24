@@ -98,6 +98,17 @@ class MushafReaderActivity : BaseActivity() {
                 if (player == null) startRecitation() else toggleRecitation()
             }
         ).also { b ->
+            // SPEC (121): أيقونة «تجويد» في البالونة كانت مالهاش مستمع (no-op). دلوقتي بتقلب
+            // تلوين الأحكام وتعيد رسم الصفحة برسالة تقول الحالة.
+            b.onTajweed = {
+                com.gprayer.app.core.Prefs.tajweed = !com.gprayer.app.core.Prefs.tajweed
+                android.widget.Toast.makeText(
+                    this,
+                    if (com.gprayer.app.core.Prefs.tajweed) R.string.tajweed_on_toast else R.string.tajweed_off_toast,
+                    android.widget.Toast.LENGTH_SHORT
+                ).show()
+                show(page)
+            }
             (findViewById<android.view.View>(R.id.mushafRoot) as android.widget.FrameLayout).addView(
                 b.container,
                 android.widget.FrameLayout.LayoutParams(
@@ -830,7 +841,14 @@ class MushafReaderActivity : BaseActivity() {
         drawer.visibility = View.VISIBLE
         // تعتيم خلف الدرج: من غيره صفوف الدرج بتختلط بنص المصحف
         findViewById<View>(R.id.drawerScrim)?.visibility = View.VISIBLE
-        buildDrawer()
+        // SPEC (121): الدرج مايسقطش التطبيق. أي استثناء في بناء صفوفه كان بيقفل الشاشة
+        // ويرجّع المستخدم للهوم، فيبان كإن زر ☰ مش شغال.
+        try {
+            buildDrawer()
+        } catch (t: Throwable) {
+            android.util.Log.e("GpDrawer", "buildDrawer failed", t)
+            android.widget.Toast.makeText(this, R.string.mushaf_browse, android.widget.Toast.LENGTH_SHORT).show()
+        }
     }
 
     private fun closeDrawer() {
