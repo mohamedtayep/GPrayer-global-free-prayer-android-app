@@ -93,6 +93,11 @@ class QuranReaderActivity : BaseActivity(), BottomNav.Tabbed {
     private val autoTick = object : Runnable {
         override fun run() {
             if (!autoScrollOn) return
+            // التلاوة شغالة: مفيش مؤقت بيحرك حاجة — الموضع بيتحرك من الصوت بس
+            if (recitation?.state?.playing == true) {
+                stopAutoScroll()
+                return
+            }
             step()
             handler.postDelayed(this, intervalMs())
         }
@@ -809,6 +814,7 @@ class QuranReaderActivity : BaseActivity(), BottomNav.Tabbed {
                 finishedVerse = null
                 silentRetryKey = null
                 lastTo = ayahNumber
+                stopAutoScroll()
                 controller().play(surahNumber, ayahNumber)
                 setChrome(true)
             },
@@ -1243,6 +1249,7 @@ class QuranReaderActivity : BaseActivity(), BottomNav.Tabbed {
                     currentVerse()
                 }
                 recitation?.stop()
+                stopAutoScroll()
                 finishedVerse = null
                 silentRetryKey = null
                 val total = com.gprayer.app.core.QuranMeta.ayahCounts[s - 1]
@@ -1280,6 +1287,7 @@ class QuranReaderActivity : BaseActivity(), BottomNav.Tabbed {
             val (s, a) = currentVerse()
             finishedVerse = null
             silentRetryKey = null
+            stopAutoScroll()
             lastTo = com.gprayer.app.core.QuranMeta.ayahCounts[s - 1]
             controller().play(s, a, lastTo)
         }
@@ -1621,6 +1629,8 @@ class QuranReaderActivity : BaseActivity(), BottomNav.Tabbed {
 
     /** Starts the reading that moves by itself, from the speed the reader chose. */
     internal fun startAutoScroll() {
+        // ممنوع التمرير التلقائي والتلاوة شغالة: مصدر واحد للموضع وهو الصوت
+        if (recitation?.state?.playing == true) return
         if (autoScrollOn) return
         autoScrollOn = true
         handler.removeCallbacks(autoTick)

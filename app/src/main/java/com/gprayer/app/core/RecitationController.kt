@@ -399,6 +399,14 @@ internal class MediaPlayerRecitationController(private val context: Context) : R
                 // Armed twice on purpose: once from the slice itself, so the clock runs even on a
                 // device that never reports the seek back, and once from the seek callback.
                 if (onDevice && cut != null) scheduleSegmentEnd(cut.startMs) else stopSegmentClock()
+                // على الشبكة النقل ممكن يتوه قبل ما البافر يتملى: محاولة تانية بعد ثانية
+                if (!onDevice && cut != null) {
+                    handler.postDelayed({
+                        runCatching {
+                            if (mp.currentPosition < cut.startMs - 2000L) mp.seekTo(cut.startMs.toInt())
+                        }
+                    }, 1200L)
+                }
                 publish()
             }
             if (onDevice) {
