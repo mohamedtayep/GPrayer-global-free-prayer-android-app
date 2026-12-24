@@ -392,7 +392,8 @@ class MushafReaderActivity : BaseActivity() {
 
     /** الشكل بيفضل مطابق للحالة: ▶ واقف، ⏸ شغال. */
     private fun paintAutoButton() {
-        val button = findViewById<TextView>(R.id.btnAutoScroll)
+        val button = findViewById<TextView>(R.id.btnAutoScroll) ?: return
+        if (button.visibility != android.view.View.VISIBLE) return
         val idleColor = if (button.tag is Int) button.tag as Int else button.currentTextColor
         if (button.tag !is Int) button.tag = idleColor
         button.text = if (autoScrolling) "\u23F8" else "\u25B6"

@@ -86,6 +86,8 @@
     </LinearLayout>
 
     <!-- the bar under the page: the drawer handle, the juz, the page, the surah -->
+    <!-- الشريط السفلي: زر تشغيل واحد ٤٨dp، والجزء والصفحة والسورة ١٤sp على خط واحد،
+         ومقبض الدرج في الطرف. مفيش أيقونات زيادة (ملاحظة محمد على رندر البالونة). -->
     <LinearLayout
         android:id="@+id/pageBar"
         android:layout_width="match_parent"
@@ -93,88 +95,42 @@
         android:layout_gravity="bottom"
         android:orientation="horizontal"
         android:gravity="center_vertical"
-        android:paddingStart="12dp"
-        android:paddingEnd="16dp"
+        android:paddingStart="16dp"
+        android:paddingEnd="12dp"
         android:layoutDirection="ltr"
         android:background="?attr/mwBg">
 
-        <!-- شريط واحد للقارئين: تشغيل التلاوة والاستماع بنفس ids وضع النص -->
         <TextView
             android:id="@+id/barPlay"
             android:layout_width="48dp"
             android:layout_height="48dp"
             android:gravity="center"
             android:text="\u25B6"
-            android:textSize="16sp"
+            android:textSize="18sp"
             android:textColor="?attr/mwGold"
             android:focusable="true"
             android:importantForAccessibility="yes"
             android:contentDescription="@string/rec_play_desc" />
 
+        <!-- مخفي: الاستماع واختيار القارئ بقوا في الدرج، والمشغّل واحد بس -->
         <TextView
             android:id="@+id/barListen"
-            android:layout_width="48dp"
-            android:layout_height="48dp"
-            android:layout_marginEnd="16dp"
-            android:gravity="center"
-            android:textSize="15sp"
-            android:textColor="?attr/mwText"
-            android:focusable="true"
-            android:importantForAccessibility="yes"
-            android:contentDescription="@string/mushaf_reciters"
-            android:text="\uD83C\uDFA7" />
+            android:layout_width="0dp"
+            android:layout_height="0dp"
+            android:visibility="gone" />
 
-        <!-- زرار التمرير التلقائي: ظاهر على طول في الشريط، بيبدأ ويوقف -->
         <TextView
             android:id="@+id/btnAutoScroll"
-            android:layout_width="56dp"
-            android:layout_height="56dp"
-            android:layout_marginEnd="12dp"
-            android:gravity="center"
-            android:text="\u25B6"
-            android:textSize="20sp"
-            android:textColor="?attr/mwText"
-            android:contentDescription="@string/mushaf_auto_turn" />
-
-        <FrameLayout
-            android:id="@+id/btnDrawer"
-            android:layout_width="88dp"
-            android:layout_height="56dp"
-            android:layout_marginEnd="8dp"
-            android:background="@drawable/bg_drawer_button"
-            android:contentDescription="@string/mushaf_browse">
-
-            <LinearLayout
-                android:layout_width="40dp"
-                android:layout_height="wrap_content"
-                android:layout_gravity="center"
-                android:orientation="vertical">
-
-                <View
-                    android:layout_width="match_parent"
-                    android:layout_height="4dp"
-                    android:background="?attr/mwText" />
-
-                <View
-                    android:layout_width="match_parent"
-                    android:layout_height="4dp"
-                    android:layout_marginTop="6dp"
-                    android:background="?attr/mwText" />
-
-                <View
-                    android:layout_width="match_parent"
-                    android:layout_height="4dp"
-                    android:layout_marginTop="6dp"
-                    android:background="?attr/mwText" />
-            </LinearLayout>
-        </FrameLayout>
+            android:layout_width="0dp"
+            android:layout_height="0dp"
+            android:visibility="gone" />
 
         <TextView
             android:id="@+id/barJuz"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginStart="12dp"
-            android:textSize="15sp"
+            android:textSize="14sp"
             android:textColor="?attr/mwTextMuted" />
 
         <TextView
@@ -183,15 +139,48 @@
             android:layout_height="wrap_content"
             android:layout_weight="1"
             android:gravity="center"
-            android:textSize="17sp"
+            android:textSize="14sp"
             android:textColor="?attr/mwText" />
 
         <TextView
             android:id="@+id/barSurah"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:textSize="15sp"
+            android:layout_marginEnd="12dp"
+            android:textSize="14sp"
             android:textColor="?attr/mwText" />
+
+        <FrameLayout
+            android:id="@+id/btnDrawer"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
+            android:background="@drawable/bg_drawer_button"
+            android:contentDescription="@string/mushaf_browse">
+
+            <LinearLayout
+                android:layout_width="24dp"
+                android:layout_height="wrap_content"
+                android:layout_gravity="center"
+                android:orientation="vertical">
+
+                <View
+                    android:layout_width="match_parent"
+                    android:layout_height="2.5dp"
+                    android:background="?attr/mwText" />
+
+                <View
+                    android:layout_width="match_parent"
+                    android:layout_height="2.5dp"
+                    android:layout_marginTop="4dp"
+                    android:background="?attr/mwText" />
+
+                <View
+                    android:layout_width="match_parent"
+                    android:layout_height="2.5dp"
+                    android:layout_marginTop="4dp"
+                    android:background="?attr/mwText" />
+            </LinearLayout>
+        </FrameLayout>
     </LinearLayout>
 
     <LinearLayout
