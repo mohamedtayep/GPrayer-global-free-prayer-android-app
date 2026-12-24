@@ -224,10 +224,18 @@ internal class MediaPlayerRecitationController(private val context: Context) : R
     }
 
     /** طول الملف اللي شغال دلوقتي — بيتعرض جنب الموضع في شريط المشغّل. */
-    override fun durationMs(): Long = try {
-        player?.duration?.toLong() ?: 0L
-    } catch (e: IllegalStateException) {
-        0L
+    // مدة الستريم بتتقدّر أول ما يبدأ البافر ويعدّلها اللاعب بعدها؛ بنمسك أكبر مدة شفناها
+    // عشان العدّاد الكلي ماينقصش في نص التشغيل (٣٦:٣٧ ← ١١:٥٠)
+    private var knownDurationMs = 0L
+
+    override fun durationMs(): Long {
+        val now = try {
+            player?.duration?.toLong() ?: 0L
+        } catch (e: IllegalStateException) {
+            0L
+        }
+        if (now > knownDurationMs) knownDurationMs = now
+        return knownDurationMs
     }
 
     override fun jumpTo(ayah: Int) {
@@ -348,6 +356,7 @@ internal class MediaPlayerRecitationController(private val context: Context) : R
 
     private fun startCurrent() {
         release()
+        knownDurationMs = 0L
         val ayah = sequence.ayah
         val code = Prefs.quranReciter
         // «المستخدم مش لازم ينزّل الأول»: السورة اللي مش على الجهاز بتشتغل من الشبكة على طول،
