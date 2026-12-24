@@ -313,6 +313,9 @@ class MainActivity : BaseActivity(), BottomNav.Tabbed {
         maybeAutoCity()
         refreshCountryInBackground()
         refresh()
+        // الودجت بيتعاد رسمه مع كل فتح للتطبيق: صورة قديمة محفوظة في المشغّل كانت بتفضل
+        // تعرض أرقام قبل آخر تغيير في الطريقة أو التوقيت، فتختلف دقيقة عن الشاشة.
+        runCatching { com.gprayer.app.widget.PrayerWidgetProvider.refreshAll(this) }
         handler.removeCallbacks(refresher)
         handler.postDelayed(refresher, 30_000L)
     }
@@ -464,6 +467,10 @@ class MainActivity : BaseActivity(), BottomNav.Tabbed {
 
     private fun maybeAutoCity() {
         if (autoCityTried) return
+        // SPEC: مكان تلقائي بس لما المستخدم يشغّل وضع «تلقائي (GPS)» بنفسه. قبل كده التطبيق
+        // كان بياخد أقرب مدينة من آخر إشارة GPS (مكان مشغّل المحاكي مثلًا) ويكتبها باسم
+        // المستخدم، والودجت يعرضها قبل ما حد يختار حاجة.
+        if (!Prefs.hasLocation) return
         if (!LocationHelper.hasPermission(this)) return
         autoCityTried = true
         val last = try {

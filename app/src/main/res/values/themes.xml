@@ -29,6 +29,9 @@
         <item name="android:windowBackground">@color/paper_100</item>
         <item name="android:statusBarColor">@color/paper_100</item>
         <item name="android:navigationBarColor">@color/paper_100</item>
+        <!-- SPEC: على الخلفية الفاتحة أيقونات شريط الحالة لازم تبقى غامقة، وإلا بتبقى بيضا
+             على أبيض ومش مقروءة. -->
+        <item name="android:windowLightStatusBar">true</item>
         <item name="android:textColorPrimary">@color/ink_900</item>
         <item name="android:textColorSecondary">@color/muted_day</item>
         <item name="colorPrimary">@color/teal_500</item>

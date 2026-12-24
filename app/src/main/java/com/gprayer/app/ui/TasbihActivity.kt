@@ -221,21 +221,12 @@ class TasbihActivity : BaseActivity(), BottomNav.Tabbed {
         if (available <= 0) return
         if (!dhikrExpanded && available == lastFitHeight) return
         lastFitHeight = available
-        if (dhikrExpanded) {
-            dhikrText.maxLines = Int.MAX_VALUE
-            dhikrText.ellipsize = null
-            dhikrTruncated = false
-            return
-        }
-        val lineHeight = dhikrText.lineHeight.coerceAtLeast(1)
-        val lines = maxOf(1, available / lineHeight)
-        dhikrText.ellipsize = TextUtils.TruncateAt.END
-        dhikrText.maxLines = lines
-        dhikrText.post {
-            val l = dhikrText.layout
-            val last = if (l == null || l.lineCount == 0) -1 else minOf(lines, l.lineCount) - 1
-            dhikrTruncated = last >= 0 && l.getEllipsisCount(last) > 0
-        }
+        // SPEC (121): نص الذكر كامل دائمًا. القصّ بـ«…» على عدد السطور كان بيخلّي الذكر
+        // مايتقرأش كامل حتى بعد السحب، والضغط على النص ماكانش واضح للمستخدم.
+        dhikrText.maxLines = Int.MAX_VALUE
+        dhikrText.ellipsize = null
+        dhikrTruncated = false
+        dhikrExpanded = true
     }
 
     private fun inDhikrText(rawX: Float, rawY: Float): Boolean {

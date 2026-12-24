@@ -440,6 +440,7 @@ class FirstRunActivity : BaseActivity() {
     }
 
     private fun askLocation() {
+        android.util.Log.d("GpLocation", "firstRun askLocation: permission=${LocationHelper.hasPermission(this)} enabled=${LocationHelper.locationEnabled(this)}")
         if (!LocationHelper.hasPermission(this)) {
             ActivityCompat.requestPermissions(
                 this,
@@ -549,6 +550,17 @@ class FirstRunActivity : BaseActivity() {
 
     override fun onRequestPermissionsResult(requestCode: Int, permissions: Array<out String>, grantResults: IntArray) {
         super.onRequestPermissionsResult(requestCode, permissions, grantResults)
+        if (requestCode == REQ_LOCATION) {
+            // SPEC: the answer to the permission dialog is the lookup's real start. The step used
+            // to re-render and stop there, so a granted permission still found no city - the button
+            // looked dead. Granted -> look the place up now; refused -> the prompt that opens the
+            // app's own page, never a silent nothing.
+            val granted = grantResults.isNotEmpty() &&
+                grantResults[0] == android.content.pm.PackageManager.PERMISSION_GRANTED
+            android.util.Log.d("GpLocation", "firstRun permission granted=$granted")
+            if (granted) askLocation() else LocationPrompt.denied(this)
+            return
+        }
         render()
     }
 

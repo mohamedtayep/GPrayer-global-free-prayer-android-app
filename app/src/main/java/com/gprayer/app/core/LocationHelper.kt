@@ -22,6 +22,8 @@ import androidx.core.location.LocationManagerCompat
  */
 object LocationHelper {
 
+    private const val TAG = "GpLocation"
+
     enum class FixState { OK, PERMISSION_DENIED, LOCATION_OFF, TIMEOUT }
 
     fun hasPermission(context: Context): Boolean {
@@ -82,11 +84,14 @@ object LocationHelper {
         }
         val handler = Handler(Looper.getMainLooper())
         var finished = false
+        var registered: LocationListener? = null
 
         fun finish(location: Location?) {
             if (finished) return
             finished = true
             handler.removeCallbacksAndMessages(null)
+            registered?.let { runCatching { manager.removeUpdates(it) } }
+            android.util.Log.d(TAG, "requestOnce: finished location=${location != null}")
             callback(location, if (location != null) FixState.OK else FixState.TIMEOUT)
         }
 
@@ -97,19 +102,26 @@ object LocationHelper {
             override fun onProviderDisabled(provider: String) {}
         }
 
+        registered = listener
         handler.postDelayed({ finish(null) }, timeoutMs)
         try {
-            val provider = when {
-                manager.isProviderEnabled(LocationManager.GPS_PROVIDER) -> LocationManager.GPS_PROVIDER
-                manager.isProviderEnabled(LocationManager.NETWORK_PROVIDER) -> LocationManager.NETWORK_PROVIDER
-                else -> null
-            }
-            if (provider == null) {
+            // SPEC: the two providers answer in different places - GPS outdoors, the network
+            // provider indoors. Asking only one of them left the button dead on a phone whose
+            // GPS switch is on but which never gets a fix inside a building. Both are asked at
+            // once and the first fix wins.
+            val providers = ArrayList<String>(2)
+            if (manager.isProviderEnabled(LocationManager.GPS_PROVIDER)) providers.add(LocationManager.GPS_PROVIDER)
+            if (manager.isProviderEnabled(LocationManager.NETWORK_PROVIDER)) providers.add(LocationManager.NETWORK_PROVIDER)
+            android.util.Log.d(TAG, "requestOnce: providers=$providers")
+            if (providers.isEmpty()) {
                 finish(null)
                 return
             }
-            manager.requestSingleUpdate(provider, listener, Looper.getMainLooper())
+            for (provider in providers) {
+                manager.requestSingleUpdate(provider, listener, Looper.getMainLooper())
+            }
         } catch (e: Exception) {
+            android.util.Log.w(TAG, "requestOnce failed: $e")
             finish(null)
         }
     }

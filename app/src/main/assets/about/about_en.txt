@@ -32,3 +32,5 @@ Tools
 Arabic and English interface, light on storage, and it never asks for an account or sign-in.
 
 Mushaf pages: King Fahd Glorious Qur'an Printing Complex, Madinah.
+
+App icon: Dome of the Rock photo by Badareen, Wikimedia Commons, CC BY-SA 4.0.

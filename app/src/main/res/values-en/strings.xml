@@ -83,7 +83,7 @@
     <string name="theme_dark">Night</string>
 
     <string name="about_version">Version %1$s</string>
-    <string name="about_app_name">GPrayer — Globe Prayer | Al-A'id</string>
+    <string name="about_app_name">GPrayer — Globe Prayer | Al-A\'id</string>
     <string name="about_body">Your companion for prayer, fully offline, with no account.</string>
     <string name="about_calc">Prayer time calculation: the open source Adhan library (MIT).</string>
     <string name="about_font">Fonts: Tajawal and Amiri — SIL Open Font License 1.1.</string>

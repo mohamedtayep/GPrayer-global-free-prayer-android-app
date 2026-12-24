@@ -131,11 +131,25 @@ open class BaseActivity : AppCompatActivity() {
         }
     }
 
+    private fun dp(value: Int): Int = (value * resources.displayMetrics.density).toInt()
+
     private fun applyInsets(content: android.view.ViewGroup) {
+        val pad = { v: android.view.View, bottom: Int ->
+            // مساحة أمان صغيرة فوق شريط النظام: آخر سطر في أي قائمة مايلزقش في الحرف
+            v.setPadding(v.paddingLeft, v.paddingTop, v.paddingRight, bottom + dp(8))
+        }
         androidx.core.view.ViewCompat.setOnApplyWindowInsetsListener(content) { v, insets ->
             val bars = insets.getInsets(androidx.core.view.WindowInsetsCompat.Type.systemBars())
-            v.setPadding(v.paddingLeft, v.paddingTop, v.paddingRight, bars.bottom)
+            pad(v, bars.bottom)
             insets
+        }
+        // SPEC (121): المستمع اللي بيتسجّل بعد أول توزيع للـinsets مابيتنادىش تاني، وكان
+        // المحتوى بيفضل من غير مساحة تحت فيتقص آخر سطر ورا شريط التنقل. هنا بنقرا الـinsets
+        // الحالية مرة كمان بعد التخطيط.
+        content.post {
+            val root = androidx.core.view.ViewCompat.getRootWindowInsets(content)
+            val bars = root?.getInsets(androidx.core.view.WindowInsetsCompat.Type.systemBars())
+            pad(content, bars?.bottom ?: 0)
         }
         androidx.core.view.ViewCompat.requestApplyInsets(content)
     }
@@ -169,5 +183,15 @@ open class BaseActivity : AppCompatActivity() {
         val palette = com.gprayer.app.core.Palette.of(this)
         window.statusBarColor = palette.bg
         window.navigationBarColor = palette.bg
+        // SPEC: لون الشريط لوحده مش كفاية — أيقوناته بتفضل بيضا على خلفية فاتحة في الوضع
+        // النهاري. الوضع بيتحدد مع كل تبديل ثيم، مش مرة واحدة في الـXML.
+        try {
+            androidx.core.view.WindowCompat.getInsetsController(window, window.decorView)
+                .isAppearanceLightStatusBars = !palette.night
+            androidx.core.view.WindowCompat.getInsetsController(window, window.decorView)
+                .isAppearanceLightNavigationBars = !palette.night
+        } catch (e: Exception) {
+            // جهاز قديم من غير دعم: اللون الغامق نفسه بيحل معظم الحالة.
+        }
     }
 }

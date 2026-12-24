@@ -264,12 +264,17 @@ class LibraryActivity : BaseActivity(), BottomNav.Tabbed {
                         startActivity(Intent(this, ImsakiyyaActivity::class.java))
                     }
                 )
-                // «الذكر والحديث»: الراديو والحديث والأذكار — الاسم بقى بيوصف اللي جواه
-                sectionTitle(R.string.lib_group_dhikr)
+                // SPEC (121): الإذاعة قسم لوحده في المكتبة. كانت كارت جوّه «الذكر والحديث»
+                // باسم «الإذاعة»، والمستخدم اللي بيدوّر على «راديو» ماكانش بيلاقيها خالص.
+                sectionTitle(R.string.lib_group_radio)
                 cardRow(
                     Triple(R.drawable.ds_radio, R.string.tools_radio) {
                         startActivity(Intent(this, RadioActivity::class.java))
-                    },
+                    }
+                )
+                // «الذكر والحديث»: الحديث والأذكار
+                sectionTitle(R.string.lib_group_dhikr)
+                cardRow(
                     Triple(R.drawable.ds_hadith, R.string.lib_row_hadith) {
                         mode = Mode.BOOKS; build()
                     },

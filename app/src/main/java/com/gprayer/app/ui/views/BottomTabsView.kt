@@ -82,6 +82,12 @@ class BottomTabsView @JvmOverloads constructor(
                     topMargin = (3 * density).toInt()
                 }
             }
+            // SPEC: اللمس على السطر كله، مش على الأيقونة بس. الأيقونة والنص مالهمش مستمع
+            // خاص، فأي ضغطة عليهم بتتنقل للخلية نفسها.
+            icon.isClickable = false
+            label.isClickable = false
+            icon.setOnClickListener { item.performClick() }
+            label.setOnClickListener { item.performClick() }
             item.addView(icon)
             item.addView(label)
             addView(item)

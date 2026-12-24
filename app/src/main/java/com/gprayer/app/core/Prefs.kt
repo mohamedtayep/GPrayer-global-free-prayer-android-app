@@ -102,13 +102,27 @@ object Prefs {
     fun rememberPlaceZone() {
         val id = runCatching { zone().id }.getOrNull()
         if (!id.isNullOrBlank()) placeZone = id
+        // SPEC: مكان اتحدد بفعل المستخدم في النسخة دي. الإعدادات المستعادة من نسخة أقدم
+        // ممكن يكون فيها مدينة محفوظة من غير ما حد يختارها، والودجت مايعرضش رقم عليها.
+        placeChosen = true
     }
+
+    /**
+     * هل المستخدم اختار مدينته فعلًا في النسخة دي؟
+     * بيتفعّل مع أول اختيار مدينة أو أول تحديد GPS، ومش بيتبعت من نسخة قديمة.
+     */
+    var placeChosen: Boolean
+        get() = p().getBoolean("place_chosen", false)
+        set(value) = p().edit().putBoolean("place_chosen", value).apply()
 
     /**
      * الودجت مايعرضش وقت صلاة إلا لما المكان والمنطقة يبقوا متحفظين ومتطابقين.
      * إعدادات مستعادة من نسخة قديمة بيكون فيها مكان من غير منطقة — دي بتتحسب غير جاهزة.
      */
     fun widgetPlaceReady(): Boolean {
+        // ولا رقم قبل ما المستخدم يختار مدينته بنفسه: «افتح التطبيق مرة واحدة» أصدق من
+        // وقت محسوب على مدينة مستعادة أو على منطقة الجهاز.
+        if (!placeChosen) return false
         if (!isPlaceConfigured()) return false
         val stored = placeZone
         if (stored.isEmpty()) return false
