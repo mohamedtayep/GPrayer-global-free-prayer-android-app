@@ -51,7 +51,7 @@
     <LinearLayout
         android:id="@+id/playerBar"
         android:layout_width="match_parent"
-        android:layout_height="64dp"
+        android:layout_height="56dp"
         android:layout_gravity="bottom"
         android:layout_marginBottom="104dp"
         android:orientation="vertical"
@@ -103,14 +103,14 @@
         android:layoutDirection="ltr"
         android:background="?attr/mwBg">
 
-        <TextView
+        <!-- نفس الوزن البصري لمقبض الدرج: ٢٤dp جوه مربع ٤٨dp، وقلم رفيع مش مملوء -->
+        <ImageView
             android:id="@+id/barPlay"
             android:layout_width="48dp"
             android:layout_height="48dp"
-            android:gravity="center"
-            android:text="\u25B6"
-            android:textSize="18sp"
-            android:textColor="?attr/mwGold"
+            android:padding="12dp"
+            android:src="@drawable/ds_play"
+            android:tint="?attr/mwGold"
             android:focusable="true"
             android:importantForAccessibility="yes"
             android:contentDescription="@string/rec_play_desc" />

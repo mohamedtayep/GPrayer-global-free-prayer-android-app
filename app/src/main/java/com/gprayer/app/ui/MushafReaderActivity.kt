@@ -190,6 +190,23 @@ class MushafReaderActivity : BaseActivity() {
      * (ب): الصفحة تتزحلق لحد ما الآية المختارة تبان فوق البالونة والكارت — مفيش حرف مغطّى.
      * البالونة كمان بتتوسّط على الآية أفقيًا.
      */
+    /**
+     * «المشغّل ميغطيش ولا سطر من المصحف» (قرار محمد): أي حاجة واقفة فوق الشريط
+     * (المشغّل أو كارت البالونة) بتتاخد من مساحة زحلقة الصفحة، مش من نصها.
+     */
+    private fun pageBottomSpace() {
+        val scroll = findViewById<android.widget.ScrollView>(R.id.pageScroll) ?: return
+        val player = findViewById<View>(R.id.playerBar)
+        val playerSpace = if (player != null && player.visibility == View.VISIBLE) player.height else 0
+        val current = scroll.paddingBottom
+        // البالونة بتحسب مساحتها بنفسها؛ هنا بنضيف مساحة المشغّل فوقها
+        scroll.clipToPadding = false
+        if (playerSpace > 0) {
+            scroll.setPadding(scroll.paddingLeft, scroll.paddingTop, scroll.paddingRight,
+                current.coerceAtLeast(playerSpace))
+        }
+    }
+
     /** يقفل البالونة ويرجّع مساحة الصفحة زي ما كانت */
     private fun closeBalloon() {
         balloon?.dismiss()
@@ -533,9 +550,9 @@ class MushafReaderActivity : BaseActivity() {
     }
 
     private fun paintPlayButton() {
-        val button = findViewById<TextView>(R.id.barPlay) ?: return
+        val button = findViewById<android.widget.ImageView>(R.id.barPlay) ?: return
         val running = player != null && recitationWanted
-        button.text = if (running) "\u23F8" else "\u25B6"
+        button.setImageResource(if (running) R.drawable.ds_pause else R.drawable.ds_play)
         button.contentDescription = getString(if (running) R.string.rec_pause_desc else R.string.rec_play_desc)
     }
 
@@ -615,6 +632,8 @@ class MushafReaderActivity : BaseActivity() {
                 android.widget.Toast.makeText(this, R.string.mushaf_audio_failed, android.widget.Toast.LENGTH_SHORT).show()
             }
             findViewById<View>(R.id.playerBar).visibility = View.VISIBLE
+            // «المشغّل ميغطيش ولا سطر»: لما يبان، الصفحة بتاخد مساحته كزحلقة مش كتغطية
+            pageBottomSpace()
             // الصفحة تنتهي فوق شريط المشغّل، مش تحته: آخر آية كانت بتتقص
             findViewById<android.widget.ScrollView>(R.id.pageScroll).apply {
                 clipToPadding = false
@@ -755,6 +774,7 @@ class MushafReaderActivity : BaseActivity() {
         player?.release()
         player = null
         findViewById<View>(R.id.playerBar).visibility = View.GONE
+        pageBottomSpace()
         findViewById<android.widget.ScrollView>(R.id.pageScroll).apply {
             clipToPadding = false
             setPadding(paddingLeft, paddingTop, paddingRight, 0)
