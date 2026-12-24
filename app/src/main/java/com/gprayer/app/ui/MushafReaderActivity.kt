@@ -951,7 +951,8 @@ class MushafReaderActivity : BaseActivity() {
             android.view.MotionEvent.ACTION_DOWN -> {
                 downX = ev.x; downY = ev.y; downAt = System.currentTimeMillis()
             }
-            android.view.MotionEvent.ACTION_UP -> {
+            // CANCEL بييجي لما الـScrollView ياخد الإيماءة لنفسه: من غيره سحب كتير كان بيضيع
+            android.view.MotionEvent.ACTION_UP, android.view.MotionEvent.ACTION_CANCEL -> {
                 val dx = ev.x - downX
                 val dy = ev.y - downY
                 val quick = System.currentTimeMillis() - downAt < 700
@@ -962,7 +963,7 @@ class MushafReaderActivity : BaseActivity() {
                     stopAutoScroll()
                     return super.dispatchTouchEvent(ev)
                 }
-                if (quick && Math.abs(dx) > dp(60f) && Math.abs(dx) > Math.abs(dy) * 1.4f) {
+                if (quick && Math.abs(dx) > dp(48f) && Math.abs(dx) > Math.abs(dy) * 1.2f) {
                     // «اتجاه السحب يتبع لغة الواجهة»: in Arabic the page turns from left to
                     // right, in a left-to-right language the other way round
                     val rtl = resources.configuration.layoutDirection == View.LAYOUT_DIRECTION_RTL

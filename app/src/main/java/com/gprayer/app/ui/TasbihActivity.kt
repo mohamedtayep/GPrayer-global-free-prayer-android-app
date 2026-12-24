@@ -220,7 +220,10 @@ class TasbihActivity : BaseActivity() {
         val item = items.getOrNull(index) ?: return
         // SPEC: the middle of the chain says "0/3", not a bare zero - a lone zero in Arabic
         // script is a dot, and a dot does not tell the reader where they stand.
-        beads.dhikrText = Digits.of(Prefs.tasbihBead) + "/" + Digits.of(item.count)
+        // «١ من ٣» بدل «١/٣»: الشرطة المائلة مش بتقول إن ١ عدّ و٣ هو الهدف
+        beads.dhikrText = getString(
+            R.string.tasbih_count_of, Digits.of(Prefs.tasbihBead), Digits.of(item.count)
+        )
         beads.subText = ""
     }
 

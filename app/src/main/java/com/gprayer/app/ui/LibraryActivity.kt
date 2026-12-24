@@ -239,13 +239,13 @@ class LibraryActivity : BaseActivity() {
                 // «السيرة والصحابة»: خمسة كتب نصوص كاملة، كل واحد في شاشته
                 sectionTitle(R.string.lib_group_seerah)
                 cardRow(
-                    Triple(R.drawable.ds_quran, R.string.lib_book_seerah) { openBook(BookActivity.SEERAH) },
-                    Triple(R.drawable.ds_sira, R.string.lib_book_qisas) { openBook(BookActivity.QISAS) },
-                    Triple(R.drawable.ds_hadith, R.string.lib_book_sahaba) { openBook(BookActivity.SAHABA) }
+                    Triple(R.drawable.ds_sira, R.string.lib_book_seerah) { openBook(BookActivity.SEERAH) },
+                    Triple(R.drawable.ds_prophets, R.string.lib_book_qisas) { openBook(BookActivity.QISAS) },
+                    Triple(R.drawable.ds_star, R.string.lib_book_sahaba) { openBook(BookActivity.SAHABA) }
                 )
                 cardRow(
-                    Triple(R.drawable.ds_quran, R.string.lib_book_ummahat) { openBook(BookActivity.UMMAHAT) },
-                    Triple(R.drawable.ds_sira, R.string.lib_book_kids) { openBook(BookActivity.KIDS) }
+                    Triple(R.drawable.ds_mosque, R.string.lib_book_ummahat) { openBook(BookActivity.UMMAHAT) },
+                    Triple(R.drawable.ds_bookmark, R.string.lib_book_kids) { openBook(BookActivity.KIDS) }
                 )
                 sectionTitle(R.string.lib_group_books)
                 cardRow(

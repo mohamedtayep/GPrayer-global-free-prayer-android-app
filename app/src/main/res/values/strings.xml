@@ -924,6 +924,7 @@
     <string name="mushaf_reciters">اختيار القارئ</string>
     <string name="radio_pick_hint">اختر محطة من فوق للاستماع</string>
     <string name="tasbih_reset_done">اتصفّر العدّاد</string>
+    <string name="tasbih_count_of">%1$s من %2$s</string>
     <string name="auto_on_desc">التمرير التلقائي: تشغيل</string>
     <string name="auto_off_desc">التمرير التلقائي: إيقاف</string>
     <string name="sheet_mark_item">%1$s · الآية %2$s</string>
