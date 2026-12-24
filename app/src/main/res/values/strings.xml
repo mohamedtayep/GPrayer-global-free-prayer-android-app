@@ -479,6 +479,10 @@
     <string name="mark_add">حفظ علامة</string>
     <string name="mark_remove">مسح العلامة</string>
     <string name="marks_title">العلامات</string>
+    <string name="drawer_mushaf">المصحف</string>
+    <string name="mushaf_printed">مطبوع</string>
+    <string name="drawer_marks_log">سجل القراءة والعلامات</string>
+    <string name="drawer_tajweed">التجويد</string>
     <string name="balloon_irab">إعراب</string>
     <string name="balloon_balagha">بلاغة</string>
     <string name="source_missing">مفيش نص لهذه الآية في المصدر.</string>
