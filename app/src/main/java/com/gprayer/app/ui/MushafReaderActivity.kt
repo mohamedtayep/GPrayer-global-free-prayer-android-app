@@ -143,6 +143,9 @@ class MushafReaderActivity : BaseActivity() {
         show(start)
         if (surahExtra in 1..QuranMeta.SURAH_COUNT && ayahExtra > 0) {
             image.highlight = "$surahExtra:$ayahExtra"
+            // «بحثت عن آية ٨٤» = الموضع اللي هيكمّل منه التشغيل
+            Prefs.continueSurah = surahExtra
+            Prefs.continueAyah = ayahExtra
         }
         scheduleAutoTurn()
         buildDrawer()
@@ -158,7 +161,10 @@ class MushafReaderActivity : BaseActivity() {
         }
         surah = runCatching { QuranPages.surahOfPage(this, page) }.getOrDefault(1)
         ayah = 1
+        // الموضع محفوظ كـ(سورة + آية) مع بعض: آية من سورة تانية ما تتقراش هنا
         Prefs.continuePage = page
+        if (Prefs.continueSurah != surah) Prefs.continueAyah = 1
+        Prefs.continueSurah = surah
         image.highlight = null
         paintBar()
         // اللي بعدها تحت اللي على الشاشة: الحركة تفضل مستمرة والصفحة بنفس حجمها
@@ -208,7 +214,10 @@ class MushafReaderActivity : BaseActivity() {
         }
         surah = runCatching { QuranPages.surahOfPage(this, page) }.getOrDefault(1)
         ayah = 1
+        // الموضع محفوظ كـ(سورة + آية) مع بعض: آية من سورة تانية ما تتقراش هنا
         Prefs.continuePage = page
+        if (Prefs.continueSurah != surah) Prefs.continueAyah = 1
+        Prefs.continueSurah = surah
         image.highlight = null
         paintBar()
         findViewById<android.widget.ScrollView>(R.id.pageScroll)
@@ -585,7 +594,8 @@ class MushafReaderActivity : BaseActivity() {
                 }
                 if (playing != null && playing.ayah != ayah) {
                     ayah = playing.ayah
-                    if (Prefs.continueSurah == surah) Prefs.continueAyah = ayah
+                    Prefs.continueSurah = surah
+                    Prefs.continueAyah = ayah
                     val targetPage = runCatching { QuranPages.pageOf(this, surah, ayah) }.getOrDefault(page)
                     if (targetPage != page) show(targetPage)
                     image.highlight = "$surah:$ayah"

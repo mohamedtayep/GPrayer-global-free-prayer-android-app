@@ -1134,6 +1134,9 @@ class QuranReaderActivity : BaseActivity(), BottomNav.Tabbed {
     private var lastTo = 0
     // آخر آية وصلها التشغيل: الشريط مايرجعش لأول آية في الصفحة بعد ما السورة تخلص
     private var finishedVerse: Pair<Int, Int>? = null
+    // آخر سورة/آية اتعرضوا في الشريط: التشغيل بياخد منهم بالظبط، مش من مصدر تاني
+    private var barSurah = 0
+    private var barAyah = 0
 
     private fun controller(): com.gprayer.app.core.RecitationController {
         recitation?.let { return it }
@@ -1285,7 +1288,12 @@ class QuranReaderActivity : BaseActivity(), BottomNav.Tabbed {
         } else {
             // من الآية اللي واقف عليها لآخر السورة: play(s, a, a) كان بيشغّل آية واحدة بس
             // فالسطر والتظليل كانوا بيقفوا على نفس الآية للأبد
-            val (s, a) = currentVerse()
+            // اللي في الشريط هو اللي بيتشغّل — مفيش مصدر تاني للموضع
+            val (s, a) = if (barSurah in 1..QuranMeta.SURAH_COUNT && barAyah > 0) {
+                barSurah to barAyah
+            } else {
+                currentVerse()
+            }
             finishedVerse = null
             silentRetryKey = null
             stopAutoScroll()
@@ -1327,6 +1335,8 @@ class QuranReaderActivity : BaseActivity(), BottomNav.Tabbed {
             finished != null -> finished
             else -> currentVerse()
         }
+        barSurah = surahNumber
+        barAyah = ayahNumber
         val surahName = QuranMeta.name(surahNumber)
         findViewById<TextView>(R.id.barText).text = getString(
             R.string.reader_bar_verse,
