@@ -4,10 +4,12 @@ import android.app.Activity
 import android.content.Context
 import android.content.Intent
 import android.graphics.Bitmap
+import android.graphics.BitmapFactory
 import android.graphics.Canvas
 import android.os.Looper
 import android.view.View
 import android.view.ViewGroup
+import android.widget.ImageView
 import android.widget.ScrollView
 import android.widget.TextView
 import androidx.test.core.app.ApplicationProvider
@@ -108,6 +110,46 @@ class AllScreensShotTest {
             println("FAILED 20-player-variants: " + e.message)
         }
         current = null
+    }
+
+    /** لقطة القارئ الجديدة بمقاس شاشة حقيقي (٤١١×٨٩١dp) نهاري وليلي. */
+    private fun readerV2Shots() {
+        if (only.isNotEmpty() && only.split(",").none { "22-reader-v2".startsWith(it.trim()) }) return
+        try {
+            val controller = Robolectric.buildActivity(SettingsActivity::class.java).setup()
+            val activity = controller.get()
+            for ((name, layout, page) in listOf(
+                Triple("22-reader-v2-day", R.layout.mocks_reader_v2_day, "page_light.png"),
+                Triple("22-reader-v2-night", R.layout.mocks_reader_v2_night, "page_dark.png")
+            )) {
+                activity.setContentView(layout)
+                shadowOf(Looper.getMainLooper()).idle()
+                val img = activity.findViewById<ImageView>(R.id.mock_page)
+                val f = java.io.File("/workspace/render-assets/" + page)
+                if (img != null && f.exists()) img.setImageBitmap(BitmapFactory.decodeFile(f.path))
+                current = activity.window.decorView
+                drawSized(name, 1233, 2673)
+            }
+            record("22-reader-v2\tOPENED\t0\t")
+            controller.destroy()
+        } catch (e: Throwable) {
+            record("22-reader-v2\tFAILED\t0\t" + e.javaClass.simpleName + ": " + e.message)
+            println("FAILED 22-reader-v2: " + e.message)
+        }
+        current = null
+    }
+
+    private fun drawSized(name: String, w: Int, h: Int) {
+        val root = current ?: return
+        root.measure(
+            View.MeasureSpec.makeMeasureSpec(w, View.MeasureSpec.EXACTLY),
+            View.MeasureSpec.makeMeasureSpec(h, View.MeasureSpec.EXACTLY)
+        )
+        root.layout(0, 0, w, h)
+        shadowOf(Looper.getMainLooper()).idle()
+        val bitmap = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888)
+        root.draw(Canvas(bitmap))
+        FileOutputStream(File(out, "$name.png")).use { bitmap.compress(Bitmap.CompressFormat.PNG, 100, it) }
     }
 
     private fun draw(name: String, scrollTo: Float = 0f) {
@@ -247,6 +289,7 @@ class AllScreensShotTest {
             Intent(context, SettingsActivity::class.java).putExtra("settings_section", 1))
         variantShots()
         mockShots()
+        readerV2Shots()
         open("11-settings-adhan", SettingsActivity::class.java, null, 0.18f)
         open("11-settings-middle", SettingsActivity::class.java, null, 0.45f)
         open("11-settings-bottom", SettingsActivity::class.java, null, 1f)
