@@ -78,6 +78,14 @@ class AyahBalloonShotTest {
         assertTrue("البالونة ظهرت", balloonTop != null && bounds != null)
         if (balloonTop != null && bounds != null) {
             val ayahBottomOnScreen = image.top + bounds.bottom - scroll.scrollY
+            // أول سطر ظاهر لازم يكون سطر كامل: الفرق بين الزحلقة وأول سطر يقبل القسمة على ارتفاع السطر
+            image.lineMetrics()?.let { (firstTop, pitch) ->
+                val off = scroll.scrollY - firstTop
+                val steps = off / pitch
+                val err = Math.abs(off - steps * pitch)
+                println("LINE firstTop=" + firstTop + " pitch=" + pitch + " off=" + off + " err=" + err)
+                assertTrue("الزحلقة لازم تكون على حد سطر كامل (err=" + err + ")", err < 2f)
+            }
             println("BALLOON ayahBottomOnScreen=" + ayahBottomOnScreen + " balloonTop=" + balloonTop.top +
                 " scrollY=" + scroll.scrollY + " imageH=" + image.height + " cardH=" + balloonTop.height)
             assertTrue(

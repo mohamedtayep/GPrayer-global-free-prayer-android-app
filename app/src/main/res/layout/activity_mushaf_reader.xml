@@ -91,12 +91,15 @@
     <LinearLayout
         android:id="@+id/pageBar"
         android:layout_width="match_parent"
-        android:layout_height="104dp"
+        android:layout_height="wrap_content"
+        android:minHeight="48dp"
         android:layout_gravity="bottom"
         android:orientation="horizontal"
         android:gravity="center_vertical"
-        android:paddingStart="16dp"
-        android:paddingEnd="12dp"
+        android:paddingStart="24dp"
+        android:paddingEnd="24dp"
+        android:paddingTop="0dp"
+        android:paddingBottom="0dp"
         android:layoutDirection="ltr"
         android:background="?attr/mwBg">
 

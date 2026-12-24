@@ -129,6 +129,24 @@ class MushafPageImageView @JvmOverloads constructor(
     fun hasPage(): Boolean = bitmap != null
 
     /**
+     * أول سطر كامل في الصفحة وارتفاع السطر، بالبكسل داخل الصورة —
+     * الزحلقة بتتقرّب بيهم لأقرب حد سطر عشان النص ما يتقصّش من فوق.
+     */
+    fun lineMetrics(): Pair<Float, Float>? {
+        if (height == 0) return null
+        val verses = MushafRects.verses(context, page)
+        if (verses.size < 4) return null
+        val sy = height / MushafRects.H
+        val tops = verses.mapNotNull { v -> MushafRects.of(context, page, v).minOfOrNull { it.top } }
+            .map { it * sy }.distinct().sorted()
+        if (tops.size < 4) return null
+        val diffs = tops.zipWithNext { a, b -> b - a }.filter { it > 0f }.sorted()
+        val pitch = diffs[diffs.size / 2]
+        if (pitch <= 0f) return null
+        return tops.first() to pitch
+    }
+
+    /**
      * Where a verse sits inside this view, in view pixels — the balloon and the scroll need it
      * to put the verse above the card instead of under it.
      */

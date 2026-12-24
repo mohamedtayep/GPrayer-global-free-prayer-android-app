@@ -105,18 +105,19 @@ class MushafReaderActivity : BaseActivity() {
                     android.view.ViewGroup.LayoutParams.WRAP_CONTENT
                 ).apply {
                     gravity = android.view.Gravity.BOTTOM
-                    bottomMargin = dp(104f)
+                    bottomMargin = dp(56f)
                     marginStart = dp(16f)
                     marginEnd = dp(16f)
                 }
             )
         }
 
-        // the bar is measured in the page's own pixels: 104 px tall on a 1080 px wide screen
+        // «مسافة مفرغة فوق الشريط» (ملاحظة محمد): الشريط بقى بارتفاع محتواه + حد أدنى للمس ٤٨dp،
+        // والفرق اتوزّع على الهوامش الأفقية بدل ما يبقى فراغ رأسي ميت.
         val k = resources.displayMetrics.widthPixels / 1080f
         findViewById<View>(R.id.pageBar).layoutParams =
             (findViewById<View>(R.id.pageBar).layoutParams as android.widget.FrameLayout.LayoutParams)
-                .apply { height = (104 * k).toInt() }
+                .apply { height = android.view.ViewGroup.LayoutParams.WRAP_CONTENT }
         // the drawer takes four fifths of the width, so it fits any screen
         findViewById<View>(R.id.drawer).layoutParams =
             (findViewById<View>(R.id.drawer).layoutParams as android.widget.FrameLayout.LayoutParams)
@@ -125,7 +126,7 @@ class MushafReaderActivity : BaseActivity() {
         // the page scrolls in the band above the bar, so the bar never covers a line
         findViewById<View>(R.id.pageScroll).layoutParams =
             (findViewById<View>(R.id.pageScroll).layoutParams as android.widget.FrameLayout.LayoutParams)
-                .apply { bottomMargin = (104 * k).toInt() }
+                .apply { bottomMargin = dp(56f) }
         findViewById<View>(R.id.btnDrawer).layoutParams =
             android.widget.LinearLayout.LayoutParams((88 * k).toInt(), (56 * k).toInt())
                 .apply { gravity = android.view.Gravity.CENTER_VERTICAL }
@@ -215,7 +216,20 @@ class MushafReaderActivity : BaseActivity() {
         scroll.clipToPadding = false
         scroll.setPadding(0, 0, 0, extra)
         val desired = cardTop - dp(12f)
-        val target = (image.top + rect.bottom - desired).toInt().coerceAtLeast(0)
+        var target = (image.top + rect.bottom - desired).toInt().coerceAtLeast(0)
+        // «النص مقصوص فوق»: بنقرّب الزحلقة لأقرب حد سطر كامل، والأولوية للآية —
+        // لو التقريب نزّل الآية تحت البالونة بنسحب سطر زيادة
+        val metrics = image.lineMetrics()
+        if (metrics != null) {
+            val firstTop = metrics.first
+            val pitch = metrics.second
+            val steps = Math.round((target - firstTop) / pitch)
+            target = (firstTop + steps * pitch).toInt().coerceAtLeast(0)
+            while (image.top + rect.bottom - target > cardTop - dp(4f)) {
+                target += pitch.toInt()
+            }
+            target = target.coerceAtLeast(0)
+        }
         // قفزة فورية مش انيميشن: القاعدة إن الآية تبان فوق الكارت
         scroll.post { scroll.scrollTo(0, target) }
         android.util.Log.i(
