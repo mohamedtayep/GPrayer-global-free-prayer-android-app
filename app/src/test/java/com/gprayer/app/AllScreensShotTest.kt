@@ -114,14 +114,16 @@ class AllScreensShotTest {
 
     /** لقطة القارئ الجديدة بمقاس شاشة حقيقي (٤١١×٨٩١dp) نهاري وليلي. */
     private fun readerV2Shots() {
-        if (only.isNotEmpty() && only.split(",").none { "22-reader-v2".startsWith(it.trim()) }) return
+        if (only.isNotEmpty() && only.split(",").none { "22-reader-v2".startsWith(it.trim()) || "23-balloon".startsWith(it.trim()) }) return
         try {
             val controller = Robolectric.buildActivity(SettingsActivity::class.java).setup()
             val activity = controller.get()
             for ((name, layout, page) in listOf(
                 Triple("22-reader-v2-day", R.layout.mocks_reader_v2_day, "page_light.png"),
                 Triple("22-reader-v2-night", R.layout.mocks_reader_v2_night, "page_dark.png"),
-                Triple("22-reader-v2-expanded", R.layout.mocks_reader_v3_expanded, "page_light.png")
+                Triple("22-reader-v2-expanded", R.layout.mocks_reader_v3_expanded, "page_light.png"),
+                Triple("23-balloon-overlay", R.layout.mocks_reader_v4_overlay, "page_light.png"),
+                Triple("23-balloon-pushed", R.layout.mocks_reader_v4_pushed, "page_light.png")
             )) {
                 activity.setContentView(layout)
                 shadowOf(Looper.getMainLooper()).idle()
