@@ -86,6 +86,17 @@ class CityZoneTest {
     }
 
     @Test
+    fun theZoneFollowsDaylightSaving() {
+        // لو فيه offset ثابت في أي مسار، الاختبار ده بيفشل: القاهرة +2 شتاءً و+3 صيفًا
+        place(30.0444, 31.2357, "EG")
+        val zone = Prefs.zone()
+        val winter = java.time.ZonedDateTime.of(2026, 1, 15, 12, 0, 0, 0, zone).offset.totalSeconds / 3600
+        val summer = java.time.ZonedDateTime.of(2026, 7, 15, 12, 0, 0, 0, zone).offset.totalSeconds / 3600
+        assertEquals(2, winter)
+        assertEquals(3, summer)
+    }
+
+    @Test
     fun countryMapCoversTheGulfAndEgypt() {
         assertEquals("Africa/Cairo", TimeZones.forCountry("EG", 31.2))
         assertEquals("Asia/Riyadh", TimeZones.forCountry("SA", 46.6))
