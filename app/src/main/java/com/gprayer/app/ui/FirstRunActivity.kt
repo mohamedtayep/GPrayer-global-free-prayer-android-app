@@ -234,7 +234,8 @@ class FirstRunActivity : BaseActivity() {
         body.addView(choice(getString(R.string.first_run_place_search), false) {
             startActivity(android.content.Intent(this, com.gprayer.app.ui.CityPickerActivity::class.java))
         })
-        body.addView(choice(getString(R.string.first_run_place_keep), false) {
+        // الزرار الأساسي في الخطوة دي: خلفية خمرية كاملة، مش نص شكله اختيار
+        body.addView(choice(getString(R.string.first_run_place_keep), false, primary = true) {
             step = STEP_METHOD
             saveStep()
         })
@@ -546,16 +547,21 @@ class FirstRunActivity : BaseActivity() {
 
     // ---------------------------------------------------------------- pieces
 
-    private fun choice(label: String, selected: Boolean, onTap: () -> Unit): View {
+    private fun choice(
+        label: String,
+        selected: Boolean,
+        primary: Boolean = false,
+        onTap: () -> Unit
+    ): View {
         val view = TextView(this).apply {
             text = label
             textSize = 15.5f
             setPadding(dp(16f), dp(14f), dp(16f), dp(14f))
-            setTextColor(if (selected) palette.card else palette.text)
+            setTextColor(if (selected || primary) palette.card else palette.text)
             background = android.graphics.drawable.GradientDrawable().apply {
                 cornerRadius = dp(14f).toFloat()
-                setColor(if (selected) palette.gold else palette.card)
-                setStroke(dp(1f), palette.stroke)
+                setColor(when { primary -> palette.accent; selected -> palette.gold; else -> palette.card })
+                setStroke(dp(1f), if (primary) palette.accent else palette.stroke)
                 // SPEC: the gap between two cards lives on the card itself, so its caller adds
                 // it once. The card must never add itself as well - a view cannot have two
                 // parents, and that is what closed the app on a fresh install.
@@ -565,7 +571,7 @@ class FirstRunActivity : BaseActivity() {
                 ViewGroup.LayoutParams.MATCH_PARENT,
                 ViewGroup.LayoutParams.WRAP_CONTENT
             ).apply { bottomMargin = dp(8f) }
-            Fonts.body(this, this@FirstRunActivity, isBold = selected)
+            Fonts.body(this, this@FirstRunActivity, isBold = selected || primary)
             // أي ضغطة على اختيار لازم ترد: لو الاختيار نفسه اتعطل، التوست يبان والاختيار يفضل
             setOnClickListener {
                 android.widget.Toast.makeText(
