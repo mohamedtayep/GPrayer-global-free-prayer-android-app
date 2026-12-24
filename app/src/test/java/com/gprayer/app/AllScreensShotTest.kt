@@ -68,16 +68,20 @@ class AllScreensShotTest {
 
     /** رندرات تصميم القارئ والدرج وشيت الآية: صورتين من نفس اللوحة. */
     private fun mockShots() {
-        if (only.isNotEmpty() && only.split(",").none { "21-reader-mocks".startsWith(it.trim()) }) return
+        if (only.isNotEmpty() && only.split(",").none { "21-mocks".startsWith(it.trim()) }) return
         try {
             val controller = Robolectric.buildActivity(SettingsActivity::class.java).setup()
             val activity = controller.get()
-            activity.setContentView(R.layout.reader_mocks)
-            shadowOf(Looper.getMainLooper()).idle()
-            current = activity.window.decorView
-            draw("21-reader-mocks-1", 0f)
-            draw("21-reader-mocks-2", 0.45f)
-            draw("21-reader-mocks-3", 0.85f)
+            for ((name, layout) in listOf(
+                "21-mocks-reader" to R.layout.mocks_reader,
+                "21-mocks-drawer" to R.layout.mocks_drawer,
+                "21-mocks-sheet" to R.layout.mocks_sheet
+            )) {
+                activity.setContentView(layout)
+                shadowOf(Looper.getMainLooper()).idle()
+                current = activity.window.decorView
+                draw(name, 0f)
+            }
             record("21-reader-mocks\tOPENED\t0\t")
             controller.destroy()
         } catch (e: Throwable) {
