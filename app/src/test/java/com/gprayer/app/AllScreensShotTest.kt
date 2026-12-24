@@ -123,7 +123,7 @@ class AllScreensShotTest {
                 Triple("22-reader-v2-night", R.layout.mocks_reader_v2_night, "page_dark.png"),
                 Triple("22-reader-v2-expanded", R.layout.mocks_reader_v3_expanded, "page_light.png"),
                 Triple("23-balloon-overlay", R.layout.mocks_reader_v4_overlay, "page_light.png"),
-                Triple("23-balloon-pushed", R.layout.mocks_reader_v4_pushed, "page_light.png")
+                Triple("23-balloon-pushed", R.layout.mocks_reader_v5_pushed, "page_light.png")
             )) {
                 activity.setContentView(layout)
                 shadowOf(Looper.getMainLooper()).idle()
