@@ -207,7 +207,7 @@ object NotificationHelper {
     ): Notification {
         val localized = LocaleHelper.localized(context)
         // SPEC: atMillis here is the adhan's own time, never the moment the reminder fires.
-        val time = Instant.ofEpochMilli(atMillis).atZone(ZoneId.systemDefault())
+        val time = Instant.ofEpochMilli(atMillis).atZone(com.gprayer.app.core.Prefs.zone())
         val title = localized.getString(R.string.notify_prayer_title, localized.getString(prayer.labelRes))
         val text = localized.getString(
             R.string.notify_prayer_text,
@@ -245,7 +245,7 @@ object NotificationHelper {
         if (!canNotify(context)) return
         val localized = LocaleHelper.localized(context)
         // SPEC: atMillis here is the adhan's own time, never the moment the reminder fires.
-        val time = Instant.ofEpochMilli(atMillis).atZone(ZoneId.systemDefault())
+        val time = Instant.ofEpochMilli(atMillis).atZone(com.gprayer.app.core.Prefs.zone())
         // SPEC: the alert names the coming prayer itself - "the Fajr prayer is near" - and the
         // body carries the minutes and the clock time.
         // SPEC: the prayer's own name sits in the title, and the body is the adhan time alone.
@@ -307,7 +307,7 @@ object NotificationHelper {
     fun buildPlayback(context: Context, prayer: Prayer, atMillis: Long): Notification {
         val localized = LocaleHelper.localized(context)
         // SPEC: atMillis here is the adhan's own time, never the moment the reminder fires.
-        val time = Instant.ofEpochMilli(atMillis).atZone(ZoneId.systemDefault())
+        val time = Instant.ofEpochMilli(atMillis).atZone(com.gprayer.app.core.Prefs.zone())
         val title = localized.getString(R.string.notify_prayer_title, localized.getString(prayer.labelRes))
         val text = localized.getString(
             R.string.notify_prayer_text,
