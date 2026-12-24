@@ -41,6 +41,7 @@ class MushafTextActivity : BaseActivity() {
     private var recitation: RecitationController? = null
     private var playingAyah = 0
     private var verses: List<String> = emptyList()
+    private var balloon: AyahBalloon? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -64,9 +65,63 @@ class MushafTextActivity : BaseActivity() {
 
         TranslationRepository.followLanguage(this)
         wirePlayerBar()
+        wireBalloon()
         show()
         // الشريط بيتفلّى من أول ما الشاشة تفتح، مش بعد أول ضغطة
         paintPlayer()
+    }
+
+    /**
+     * SPEC (131): نفس بالونة القارئ (تفسير · ترجمة · معاني · سبب النزول · نسخ · مشاركة ·
+     * سماع · علامة) لكن على الآية نفسها بدل صورة الصفحة. الضغط على آية يفتحها.
+     */
+    private fun wireBalloon() {
+        val root = findViewById<android.view.ViewGroup>(android.R.id.content) as? android.widget.FrameLayout
+        val b = AyahBalloon(
+            this,
+            palette,
+            onMark = { s, a ->
+                val verse = "$s:$a"
+                val on = runCatching { com.gprayer.app.core.ReadingHistory.hasMark(this, s, a) }.getOrDefault(false)
+                if (on) {
+                    com.gprayer.app.core.ReadingHistory.removeMark(this, s, a)
+                    android.widget.Toast.makeText(this, R.string.mushaf_mark_removed, android.widget.Toast.LENGTH_SHORT).show()
+                } else {
+                    com.gprayer.app.core.ReadingHistory.addMark(this, s, a)
+                    android.widget.Toast.makeText(this, R.string.bookmark_added, android.widget.Toast.LENGTH_SHORT).show()
+                }
+                balloon?.setMarkActive(!on)
+            },
+            onListen = { s, a ->
+                playingAyah = a
+                controller().play(s, a, QuranMeta.ayahCounts[s - 1])
+            }
+        )
+        balloon = b
+        root?.addView(
+            b.container,
+            android.widget.FrameLayout.LayoutParams(
+                android.view.ViewGroup.LayoutParams.MATCH_PARENT,
+                android.view.ViewGroup.LayoutParams.WRAP_CONTENT
+            ).apply {
+                gravity = android.view.Gravity.BOTTOM
+                bottomMargin = (64 * resources.displayMetrics.density).toInt()
+                marginStart = (12 * resources.displayMetrics.density).toInt()
+                marginEnd = (12 * resources.displayMetrics.density).toInt()
+            }
+        )
+        list.setOnItemClickListener { _, _, position, _ ->
+            val a = position + 1
+            val on = runCatching { com.gprayer.app.core.ReadingHistory.hasMark(this, surah, a) }.getOrDefault(false)
+            b.setMarkActive(on)
+            b.show(surah, a)
+        }
+        list.setOnScrollListener(object : android.widget.AbsListView.OnScrollListener {
+            override fun onScrollStateChanged(view: android.widget.AbsListView?, state: Int) {
+                if (state == android.widget.AbsListView.OnScrollListener.SCROLL_STATE_TOUCH_SCROLL) b.dismiss()
+            }
+            override fun onScroll(view: android.widget.AbsListView?, first: Int, visible: Int, total: Int) {}
+        })
     }
 
     private fun go(number: Int) {
