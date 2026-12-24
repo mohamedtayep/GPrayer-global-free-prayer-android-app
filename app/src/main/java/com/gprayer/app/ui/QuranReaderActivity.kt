@@ -1895,17 +1895,65 @@ class QuranReaderActivity : BaseActivity(), BottomNav.Tabbed {
         }
     }
 
-    /** SPEC: a surah downloads in the background; the tab shows the state when it lands. */
+    /**
+     * SPEC: a surah downloads in the background, with a bar the user can see.
+     * «ضغطة بتتبلع في صمت» كانت أسوأ من الفشل: دلوقتي فيه نسبة ظاهرة، ورسالة فشل
+     * بالسبب، والصف بيتحول لـ«منزّلة» لما يخلص.
+     */
+    private val downloadsInFlight = java.util.Collections.synchronizedSet(HashSet<String>())
+
     internal fun downloadSurah(code: String, surah: Int, onDone: (Boolean) -> Unit = {}) {
-        Toast.makeText(this, R.string.listen_downloading, Toast.LENGTH_SHORT).show()
+        val key = code + "/" + surah
+        if (!downloadsInFlight.add(key)) {
+            Toast.makeText(this, R.string.listen_downloading, Toast.LENGTH_SHORT).show()
+            return
+        }
+        val bar = android.widget.ProgressBar(this, null, android.R.attr.progressBarStyleHorizontal).apply {
+            max = 100
+            progress = 0
+        }
+        val label = android.widget.TextView(this).apply {
+            text = getString(R.string.listen_downloading)
+            setPadding(dp(16f), dp(8f), dp(16f), dp(4f))
+        }
+        val box = android.widget.LinearLayout(this).apply {
+            orientation = android.widget.LinearLayout.VERTICAL
+            addView(label)
+            addView(bar, android.widget.LinearLayout.LayoutParams(
+                android.view.ViewGroup.LayoutParams.MATCH_PARENT, dp(8f)
+            ).apply { setMargins(dp(16f), 0, dp(16f), dp(8f)) })
+        }
+        val dialog = androidx.appcompat.app.AlertDialog.Builder(this)
+            .setTitle(R.string.listen_download)
+            .setView(box)
+            .setCancelable(false)
+            .create()
+        runCatching { dialog.show() }
         Thread {
-            val ok = com.gprayer.app.core.AudioLibrary.downloadSurah(this, code, surah)
+            val result = com.gprayer.app.core.QuranAudio.downloadResult(this, code, surah) { written, total ->
+                if (total > 0) {
+                    val percent = (written * 100 / total).toInt().coerceIn(0, 100)
+                    runOnUiThread {
+                        bar.progress = percent
+                        label.text = getString(R.string.listen_downloading) + " " +
+                            com.gprayer.app.core.Digits.of(percent) + "٪"
+                    }
+                }
+            }
             runOnUiThread {
-                Toast.makeText(
-                    this,
-                    if (ok) R.string.listen_download_done else R.string.listen_download_failed,
-                    Toast.LENGTH_SHORT
-                ).show()
+                downloadsInFlight.remove(key)
+                runCatching { dialog.dismiss() }
+                val ok = result.ok
+                if (ok) {
+                    Toast.makeText(this, R.string.listen_download_done, Toast.LENGTH_SHORT).show()
+                } else {
+                    val why = (result.failure?.name?.lowercase().orEmpty() + " " + result.detail).trim()
+                    Toast.makeText(
+                        this,
+                        getString(R.string.listen_download_failed) + (if (why.isNotEmpty()) " (" + why + ")" else ""),
+                        Toast.LENGTH_LONG
+                    ).show()
+                }
                 onDone(ok)
                 rebuildSheet()
             }
