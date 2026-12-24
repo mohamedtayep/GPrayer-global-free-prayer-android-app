@@ -1325,4 +1325,6 @@
     <string name="balloon_listen">سماع</string>
     <string name="balloon_mark">علامة</string>
     <string name="balloon_title_asbab">سبب النزول · الآية %s</string>
+    <string name="mushaf_section_tools">الأدوات</string>
+    <string name="mushaf_section_reading">القراءة</string>
 </resources>

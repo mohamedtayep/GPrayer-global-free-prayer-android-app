@@ -210,6 +210,9 @@ class MushafReaderActivity : BaseActivity() {
     /** للاختبارات: حاوية البالونة والكارت */
     internal fun balloonView(): View? = balloon?.container
 
+    /** للاختبارات: فتح الدرج زي ما المستخدم بيفتحه */
+    internal fun openDrawerForTest() = openDrawer()
+
     /** يقفل البالونة ويرجّع مساحة الصفحة زي ما كانت */
     private fun closeBalloon() {
         balloon?.dismiss()
@@ -871,10 +874,10 @@ class MushafReaderActivity : BaseActivity() {
             )
         }
 
-        // ١) الفهرس
+        // قسم «الأدوات» (قرار محمد): الفهرس · اختيار القارئ · الختمة · التحفيظ · العلامات
         sections.add(
-            R.string.mushaf_section_browse to listOf(
-                drawerRow(getString(R.string.mushaf_surah), QuranMeta.name(surah), R.drawable.ic_m_menu_book) {
+            R.string.mushaf_section_tools to listOf(
+                drawerRow(getString(R.string.mushaf_surah), QuranMeta.name(surah), R.drawable.ic_b_tafsir) {
                     startActivity(Intent(this, QuranActivity::class.java))
                 },
                 drawerRow(getString(R.string.mushaf_juz), Digits.of(QuranPages.juzOfPage(this, page).toString()), R.drawable.ic_m_layers) {
@@ -882,14 +885,17 @@ class MushafReaderActivity : BaseActivity() {
                 },
                 drawerRow(getString(R.string.mushaf_search), "", R.drawable.ic_m_search) {
                     startActivity(Intent(this, QuranSearchActivity::class.java))
-                }
-            )
-        )
-
-        // ٢) العلامات وسجل القراءة — صف واحد لنفس الشاشة
-        sections.add(
-            R.string.mushaf_marks to listOf(
-                drawerRow(getString(R.string.mushaf_marks), getString(R.string.mushaf_marks_and_log), R.drawable.ic_m_bookmark) {
+                },
+                drawerRow(getString(R.string.mushaf_choose_reciter), reciterName(), R.drawable.ic_b_tajweed) {
+                    showReciters()
+                },
+                drawerRow(getString(R.string.mushaf_khatma), "", R.drawable.ic_tool_calendar) {
+                    startActivity(Intent(this, KhatmaActivity::class.java))
+                },
+                drawerRow(getString(R.string.mushaf_hifz), "", R.drawable.ic_m_hifz) {
+                    startActivity(Intent(this, HifzTestActivity::class.java))
+                },
+                drawerRow(getString(R.string.mushaf_marks), getString(R.string.mushaf_marks_and_log), R.drawable.ds_bookmark) {
                     startActivity(Intent(this, ReadingLogActivity::class.java))
                 }
             )
@@ -934,32 +940,16 @@ class MushafReaderActivity : BaseActivity() {
             )
         )
 
-        // ٥) ختمة — بيفتح شاشتها على طول
-        sections.add(
-            R.string.mushaf_section_khatma to listOf(
-                drawerRow(getString(R.string.mushaf_khatma), "", R.drawable.ic_tool_calendar) {
-                    startActivity(Intent(this, KhatmaActivity::class.java))
-                }
-            )
-        )
-
-        // ٦) حفظ — بيفتح شاشته على طول
-        sections.add(
-            R.string.mushaf_section_hifz to listOf(
-                drawerRow(getString(R.string.mushaf_hifz), "", R.drawable.ic_m_hifz) {
-                    startActivity(Intent(this, HifzTestActivity::class.java))
-                },
-                drawerRow(getString(R.string.mushaf_hifz_plan), "", R.drawable.ic_m_hifz) {
-                    startActivity(Intent(this, MemorizationActivity::class.java))
-                }
-            )
-        )
-
         val dark = Prefs.theme != com.gprayer.app.core.AppTheme.WHITE
 
         // ٧) خيارات
         sections.add(
-            R.string.mushaf_section_options to listOf(
+            R.string.mushaf_section_reading to listOf(
+                drawerRow(getString(R.string.mushaf_auto_turn), autoTurnName(), R.drawable.ic_m_repeat) {
+                    Prefs.mushafAutoTurn = (Prefs.mushafAutoTurn + 1) % 4
+                    scheduleAutoTurn()
+                    buildDrawer()
+                },
                 drawerRow(
                     getString(R.string.mushaf_reading_mode),
                     getString(if (Prefs.mushafTextMode) R.string.mushaf_mode_text else R.string.mushaf_mode_pages),
