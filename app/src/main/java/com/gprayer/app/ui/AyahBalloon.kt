@@ -211,6 +211,11 @@ class AyahBalloon(
         ayah = a
         showing = true
         container.visibility = View.VISIBLE
+        // SPEC (132): في وضع النص الكارت كان بيتقاس ويفضل مستخبي ورا القائمة.
+        container.bringToFront()
+        container.alpha = 1f
+        container.translationY = 0f
+        container.translationX = 0f
         openTab(tab)
         // بعد ما يتقاس، القارئ بيزحلق الصفحة لحد ما الآية تبان فوق الكارت
         container.post { onPlaced?.invoke() }

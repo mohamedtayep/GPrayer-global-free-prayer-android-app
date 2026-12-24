@@ -98,6 +98,7 @@ class MushafTextActivity : BaseActivity() {
             }
         )
         balloon = b
+        b.container.elevation = 16f * resources.displayMetrics.density
         root?.addView(
             b.container,
             android.widget.FrameLayout.LayoutParams(
