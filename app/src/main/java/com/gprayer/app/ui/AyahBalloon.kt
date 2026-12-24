@@ -92,6 +92,7 @@ class AyahBalloon(
     // ---------------------------------------------------------------- build
 
     private fun buildBalloon() {
+        balloonRow.isClickable = true
         balloonRow.orientation = LinearLayout.VERTICAL
         balloonRow.background = goldEdge(inner = palette.card)
         balloonRow.setPadding(dp(10f), dp(8f), dp(10f), dp(6f))
@@ -108,7 +109,14 @@ class AyahBalloon(
                 orientation = LinearLayout.VERTICAL
                 gravity = Gravity.CENTER_HORIZONTAL
                 setPadding(dp(2f), dp(2f), dp(2f), dp(2f))
-                setOnClickListener { onItem(index) }
+                isClickable = true
+                isFocusable = true
+                setOnClickListener {
+                    // SPEC (125): لمسة الأيقونة لازم توصل للخلية نفسها، مايتفسّرش إنها
+                    // لمسة برّه الكارت (اللي بتقفل البالونة). اللوج بيقول أي أيقونة اشتغلت.
+                    android.util.Log.d("GpBalloon", "tap item $index")
+                    onItem(index)
+                }
             }
             val icon = ImageView(activity).apply {
                 setImageResource(item.icon)
