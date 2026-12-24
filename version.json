@@ -1,8 +1,1 @@
-{
-  "versionCode": 73,
-  "versionName": "1.0.68",
-  "downloadUrl": "https://github.com/mohamedtayep/GPrayer-global-free-prayer-android-app/releases/download/v1.0.68/GPrayer-1.0.68.apk",
-  "notes": "١.٠.٦٨: نهاية السورة بتتعرف من الساعة ومن خطأ المشغّل كمان مش من onCompletion بس، والتظليل بيفضل على الآية حتى لو ملف التوقيتات ناقص — عشان التلاوة ما تقفش على أجهزة مش بتبلّغ بالنهاية.",
-  "sha256": "5afa4675bf3769ae12ea35b9b13421e8ddb9e589b742ff9a71652cbe8c739f89",
-  "size": 27370352
-}
+{"versionCode":74,"versionName":"1.0.69","url":"https://github.com/mohamedtayep/GPrayer-global-free-prayer-android-app/releases/download/v1.0.69/gprayer-1.0.69.apk","sha256":"78e39c86b3a1b7a710b4fcf18a57fbaae1b4ca367e9a57c4f52cf3db3fb65bf3","size":27376860}
