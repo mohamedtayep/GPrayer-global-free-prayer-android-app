@@ -547,6 +547,14 @@ class MushafReaderActivity : BaseActivity() {
             if (mp.isPlaying && mp.duration > 0) {
                 findViewById<android.widget.ProgressBar>(R.id.playerProgress).progress =
                     (mp.currentPosition * 1000 / mp.duration)
+                // الشريط بيتكلم من المشغّل نفسه: الموضع اللي بيتقرأ دلوقتي، مش عدّاد جانبها
+                findViewById<TextView>(R.id.playerLabel).text = getString(
+                    R.string.mushaf_player_label_time,
+                    QuranAudio.reciter(this, Prefs.quranReciter)?.arabic ?: QuranAudio.DEFAULT,
+                    QuranMeta.name(surah),
+                    clock(mp.currentPosition),
+                    clock(mp.duration)
+                )
                 // «الآية اللي بتتقرأ تتظلل وتتنقل لوحدها مع الصوت»: the timing file says which
                 val playing = com.gprayer.app.core.AyahTimings.at(this, Prefs.quranReciter, surah, mp.currentPosition.toLong())
                 // تكرار الآية والوقوف عليها: the player obeys what the drawer says
@@ -578,6 +586,14 @@ class MushafReaderActivity : BaseActivity() {
             }
         }
         findViewById<View>(R.id.playerBar).postDelayed({ if (player != null) tick() }, 500)
+    }
+
+    /** ٣:٠٧ — زمن المشغّل نفسه، بيتحدّث مع كل نبضة من onPrepared/tick */
+    private fun clock(ms: Int): String {
+        val total = (ms / 1000).coerceAtLeast(0)
+        return com.gprayer.app.core.Digits.of(
+            String.format(java.util.Locale.US, "%d:%02d", total / 60, total % 60)
+        )
     }
 
     private fun stopRecitation() {

@@ -1291,5 +1291,6 @@
     <string name="mushaf_audio_failed">مش قادر أشغّل التلاوة — جرّب تنزيل السورة الأول من التنزيلات.</string>
     <string name="mushaf_player_label">%1$s · %2$s</string>
     <string name="mushaf_player_label_running">التلاوة: %1$s · %2$s</string>
+    <string name="mushaf_player_label_time">التلاوة: %1$s · %2$s · %3$s / %4$s</string>
     <string name="mushaf_juz_value">الجزء %1$s</string>
 </resources>

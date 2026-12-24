@@ -257,8 +257,9 @@ class MainActivity : BaseActivity(), BottomNav.Tabbed {
 
         // «وردك النهاردة»: where the reader stopped, and the way back there.
         val wirdCard = findViewById<View?>(R.id.wirdCard) ?: return
-        val page = Prefs.continuePage
-        if (page in 1..QuranPages.PAGE_COUNT) {
+        // كارت بيختفي من غير سبب بيبان كأنه باج: يظهر دايمًا، وصفحة ١ لو مفيش موضع محفوظ
+        val page = Prefs.continuePage.takeIf { it in 1..QuranPages.PAGE_COUNT } ?: 1
+        if (true) {
             findViewById<TextView>(R.id.wirdCardPage).text =
                 getString(R.string.reader_page_word) + " " + Digits.of(page)
             wirdCard.visibility = View.VISIBLE

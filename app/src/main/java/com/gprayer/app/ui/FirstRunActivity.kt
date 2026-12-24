@@ -151,13 +151,9 @@ class FirstRunActivity : BaseActivity() {
         // SPEC: a step confirms with a tick, never with a word - the reader has just chosen a
         // language and must not meet a button in a language they may not read. The very last
         // step says "تم" and opens the app.
-        if (step == STEP_COUNT - 1) {
-            next.text = getString(R.string.first_run_done)
-            next.textSize = 16f
-        } else {
-            next.text = "\u2713"
-            next.textSize = 22f
-        }
+        // خطوة واحدة الشكل في كل الخطوات: ✓ مش كلمة — والقارئ لسه بيختار لغته
+        next.text = "\u2713"
+        next.textSize = 22f
         next.contentDescription = if (step == STEP_COUNT - 1) {
             getString(R.string.first_run_done)
         } else {
