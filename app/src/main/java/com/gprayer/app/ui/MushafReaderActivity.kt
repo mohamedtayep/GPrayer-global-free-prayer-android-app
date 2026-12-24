@@ -152,6 +152,7 @@ class MushafReaderActivity : BaseActivity() {
                 .apply { gravity = android.view.Gravity.CENTER_VERTICAL }
 
         findViewById<View>(R.id.btnAutoScroll).setOnClickListener { toggleAutoScroll() }
+        logFajrSeconds()
         findViewById<View>(R.id.btnDrawer).setOnClickListener {
             android.util.Log.d("GpDrawer", "btnDrawer tapped")
             openDrawer()
@@ -846,6 +847,16 @@ class MushafReaderActivity : BaseActivity() {
         image.invalidate()
     }
 
+    private fun logFajrSeconds() {
+        // SPEC (128): تشخيص فرق الدقيقة في طريقة الهيئة المصرية — نفس الرقم اللي الشاشة
+        // بترسمه، بالثواني، عشان يتقارن مع اللي الودجت بيرسمه.
+        runCatching {
+            val t = com.gprayer.app.core.TimesRepository.day(java.time.LocalDate.now(com.gprayer.app.core.Prefs.zone()))
+                .atOrNull(com.gprayer.app.core.Prayer.FAJR)
+            android.util.Log.d("GpTimes", "fajr app=" + t + " epoch=" + (t?.toInstant()?.toEpochMilli() ?: -1))
+        }
+    }
+
     private fun openDrawer() {
         android.util.Log.d("GpDrawer", "openDrawer called")
         closeBalloon()
@@ -927,7 +938,12 @@ class MushafReaderActivity : BaseActivity() {
                     startActivity(Intent(this, HifzTestActivity::class.java))
                 },
                 drawerRow(getString(R.string.mushaf_marks), getString(R.string.mushaf_marks_and_log), R.drawable.ds_bookmark) {
-                    startActivity(Intent(this, ReadingLogActivity::class.java))
+                    // SPEC (128): شاشة العلامات كانت مبنية بس محدش بيفتحها في وضع «العلامات بس» —
+                    // الـextra كان معرّف ومش مستخدم في أي مكان.
+                    startActivity(
+                        Intent(this, ReadingLogActivity::class.java)
+                            .putExtra(ReadingLogActivity.EXTRA_MARKS_ONLY, true)
+                    )
                 }
             )
         )

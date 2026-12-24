@@ -234,6 +234,13 @@ class LibraryActivity : BaseActivity(), BottomNav.Tabbed {
                     },
                     Triple(R.drawable.ic_tool_log, R.string.log_title) {
                         startActivity(Intent(this, ReadingLogActivity::class.java))
+                    },
+                    // SPEC (128): العلامات شاشة مستقلة قابلة للوصول من المكتبة
+                    Triple(R.drawable.ds_bookmark, R.string.marks_title) {
+                        startActivity(
+                            Intent(this, ReadingLogActivity::class.java)
+                                .putExtra(ReadingLogActivity.EXTRA_MARKS_ONLY, true)
+                        )
                     }
                 )
 
