@@ -61,6 +61,8 @@
         android:layout_weight="1"
         android:divider="?attr/mwDivider"
         android:dividerHeight="1px"
+        android:clipToPadding="false"
+        android:paddingBottom="96dp"
         android:fastScrollEnabled="true" />
 
     <!-- شريط المشغّل في الوضع المكتوب: زر تشغيل/إيقاف، الآية اللي بتتقرأ، والزمن من المشغّل نفسه -->
@@ -76,9 +78,9 @@
 
         <ImageButton
             android:id="@+id/textPlay"
-            android:layout_width="40dp"
-            android:layout_height="40dp"
-            android:padding="8dp"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
+            android:padding="10dp"
             android:src="@drawable/ic_reader_listen"
             android:background="@drawable/chip_bg"
             android:contentDescription="@string/reader_action_play" />

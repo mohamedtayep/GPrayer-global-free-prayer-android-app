@@ -1094,6 +1094,9 @@
     <string name="lib_group_quran">القرآن</string>
     <string name="lib_group_hadith">الحديث</string>
     <string name="lib_group_adhkar">الأذكار والأدعية</string>
+    <string name="lib_group_dhikr">الذكر والحديث</string>
+    <string name="mushaf_title">المصحف</string>
+    <string name="quran_index_title">فهرس القرآن</string>
     <string name="lib_group_names">الأسماء والسنن</string>
     <string name="lib_group_downloads">تنزيلات وأدوات</string>
     <string name="book_index">الفهرس</string>

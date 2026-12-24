@@ -101,10 +101,15 @@ class PrayerTrackView @JvmOverloads constructor(
             // SPEC: six names on one line ran into each other ("الفجرالشروق"). They sit on two
             // staggered rows instead, each still over its own dot.
             labelPaint.textSize = 9f * resources.displayMetrics.scaledDensity
+            val label = context.getString(prayer.labelRes)
+            // النص بيتوسّط على نقطته: drawText بيرسم من x لليمين، فكانت الأسماء بتزحلق
+            // على بعضها («المغرب» فوق «العشاء»)
+            val labelWidth = labelPaint.measureText(label)
+            val centerX = cx.coerceIn(left + labelWidth / 2f, right - labelWidth / 2f)
             canvas.drawText(
-                context.getString(prayer.labelRes),
-                cx.coerceIn(left + step * 0.42f, right - step * 0.42f),
-                if (index % 2 == 0) height * 0.78f else height * 0.96f,
+                label,
+                centerX - labelWidth / 2f,
+                if (index % 2 == 0) height * 0.74f else height * 0.93f,
                 labelPaint
             )
         }

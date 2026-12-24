@@ -211,11 +211,50 @@ class LibraryActivity : BaseActivity(), BottomNav.Tabbed {
         when (mode) {
             Mode.HOME -> {
                 header(getString(R.string.library_title), getString(R.string.lib_sub_offline))
+                // الأدوات أول حاجة تحت الهيدر: القبلة والهجري والزكاة والختمة والمسبحة والسجل
+                // كانت آخر الصفحة ومستخبية ورا سكرولين
+                sectionTitle(R.string.lib_group_tools)
+                cardRow(
+                    Triple(R.drawable.ic_tool_qibla, R.string.tools_qibla) {
+                        startActivity(Intent(this, QiblaActivity::class.java))
+                    },
+                    Triple(R.drawable.ic_tool_calendar, R.string.tools_hijri) {
+                        startActivity(Intent(this, HijriActivity::class.java))
+                    },
+                    Triple(R.drawable.ic_tool_zakat, R.string.tools_zakat) {
+                        startActivity(Intent(this, ZakatActivity::class.java))
+                    }
+                )
+                cardRow(
+                    Triple(R.drawable.ic_tool_khatma, R.string.khatma_title) {
+                        startActivity(Intent(this, KhatmaActivity::class.java))
+                    },
+                    Triple(R.drawable.ds_adhkar, R.string.tools_tasbih) {
+                        startActivity(Intent(this, TasbihActivity::class.java))
+                    },
+                    Triple(R.drawable.ic_tool_log, R.string.log_title) {
+                        startActivity(Intent(this, ReadingLogActivity::class.java))
+                    }
+                )
                 // SPEC: the library is a grid of small square cards, grouped under clear
                 // headings, so a whole section is seen at once instead of scrolled through.
                 // صف واحد بتلات كروت متساوية بدل تلات صفوف كل واحد فيه كارت وفراغين:
                 // الراديو، الحديث (ببحثه)، والأذكار (بأدعيتها ورقيتها).
+                // «القرآن» جواه القرآن فعلًا: المصحف والفهرس والتلاوات
                 sectionTitle(R.string.lib_group_quran)
+                cardRow(
+                    Triple(R.drawable.ds_quran, R.string.mushaf_title) {
+                        startActivity(Intent(this, MushafReaderActivity::class.java))
+                    },
+                    Triple(R.drawable.ds_bookmark, R.string.quran_index_title) {
+                        startActivity(Intent(this, QuranActivity::class.java))
+                    },
+                    Triple(R.drawable.ds_download, R.string.downloads_title) {
+                        startActivity(Intent(this, DownloadsActivity::class.java))
+                    }
+                )
+                // «الذكر والحديث»: الراديو والحديث والأذكار — الاسم بقى بيوصف اللي جواه
+                sectionTitle(R.string.lib_group_dhikr)
                 cardRow(
                     Triple(R.drawable.ds_radio, R.string.tools_radio) {
                         startActivity(Intent(this, RadioActivity::class.java))
@@ -256,36 +295,6 @@ class LibraryActivity : BaseActivity(), BottomNav.Tabbed {
                     Triple(R.drawable.ds_quran, R.string.lib_book_tibb) { openBook(BookActivity.TIBB) },
                     Triple(R.drawable.ds_hadith, R.string.lib_book_riyad) { openBook(BookActivity.RIYAD) },
                     Triple(R.drawable.ds_sira, R.string.lib_book_nawawi) { openBook(BookActivity.NAWAWI) }
-                )
-                // SPEC: the tools have a section of their own on this page. They used to sit
-                // behind Mode.TOOLS, which nothing ever opened, so the qibla had no way in.
-                sectionTitle(R.string.lib_group_tools)
-                cardRow(
-                    Triple(R.drawable.ic_tool_qibla, R.string.tools_qibla) {
-                        startActivity(Intent(this, QiblaActivity::class.java))
-                    },
-                    Triple(R.drawable.ic_tool_calendar, R.string.tools_hijri) {
-                        startActivity(Intent(this, HijriActivity::class.java))
-                    },
-                    Triple(R.drawable.ic_tool_zakat, R.string.tools_zakat) {
-                        startActivity(Intent(this, ZakatActivity::class.java))
-                    }
-                )
-                cardRow(
-                    Triple(R.drawable.ic_tool_khatma, R.string.khatma_title) {
-                        startActivity(Intent(this, KhatmaActivity::class.java))
-                    },
-                    // SPEC: the tasbih is a tool of its own, back on the library page where it
-                    // belongs; its own screen is the chain, not a bare counter.
-                    Triple(R.drawable.ds_adhkar, R.string.tools_tasbih) {
-                        startActivity(Intent(this, TasbihActivity::class.java))
-                    },
-                    Triple(R.drawable.ic_tool_log, R.string.log_title) {
-                        startActivity(Intent(this, ReadingLogActivity::class.java))
-                    },
-                    Triple(R.drawable.ds_radio, R.string.tools_radio) {
-                        startActivity(Intent(this, RadioActivity::class.java))
-                    }
                 )
                 sectionTitle(R.string.lib_group_downloads)
                 cardRow(
