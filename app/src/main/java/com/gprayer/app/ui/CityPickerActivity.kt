@@ -214,10 +214,14 @@ class CityPickerActivity : BaseActivity() {
         Prefs.lat = lat
         Prefs.lon = lon
         Prefs.city = name
-        // المدينة بتجيب بلدها وتوقيتها معاها: من غير كده المواقيت بتفضل بتوقيت الجهاز
-        if (country.isNotBlank()) {
-            Prefs.country = country
-            Prefs.storeCountry(country)
+        // المدينة بتجيب بلدها معاها: من غير كده الطريقة والتوقيت بيفضلوا بتوع الجهاز.
+        // لو الصف مش حامل بلد، بيتحدد من الإحداثيات نفسها بدل ما نسيبها فاضية.
+        val resolved = country.ifBlank {
+            com.gprayer.app.core.CityLookup.countryAt(this, lat, lon).orEmpty()
+        }
+        if (resolved.isNotBlank()) {
+            Prefs.country = resolved
+            Prefs.storeCountry(resolved)
             // المنطقة بتتحسب من البلد + خط الطول عند القراءة (Prefs.zone)، مش بتتخزن
         }
         // SPEC: a hand-picked city wins and is never overwritten by a later fix.

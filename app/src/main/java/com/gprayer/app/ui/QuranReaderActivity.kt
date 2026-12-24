@@ -1174,7 +1174,13 @@ class QuranReaderActivity : BaseActivity(), BottomNav.Tabbed {
     private fun paintBar() {
         if (!::recitationBar.isInitialized) return
         val state = recitation?.state
-        val (surahNumber, ayahNumber) = currentVerse()
+        // «الآية اللي بتتقرأ دلوقتي» مش أول آية في الصفحة: السطر يتبع المشغّل وهو شغال،
+        // وأول ما يقف يرجع لآية المكان اللي المستخدم واقف عليه
+        val (surahNumber, ayahNumber) = if (state != null && !state.idle && state.ayah > 0) {
+            (state.surah.takeIf { it > 0 } ?: currentVerse().first) to state.ayah
+        } else {
+            currentVerse()
+        }
         val surahName = QuranMeta.name(surahNumber)
         findViewById<TextView>(R.id.barText).text = getString(
             R.string.reader_bar_verse,

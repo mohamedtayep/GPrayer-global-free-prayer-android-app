@@ -756,7 +756,7 @@
     <string name="lic_icons">الأيقونات</string>
     <string name="lic_quran">نص القرآن (6,236 آية)</string>
     <string name="lic_pages">صور صفحات المصحف (604 صفحات)</string>
-    <string name="lic_translation">الترجمة الإنجليزية — M. Pickthall 1930</string>
+    <string name="lic_translations">ترجمات معاني القرآن</string>
     <string name="lic_hadith">الحديث — ستة كتب، 34,153 حديثًا</string>
     <string name="lic_adhkar">الأذكار — 132 بابًا</string>
     <string name="lic_cities">أسماء المدن للأوفلاين (6,463)</string>
@@ -929,6 +929,8 @@
     <string name="auto_off_desc">التمرير التلقائي: إيقاف</string>
     <string name="sheet_mark_item">%1$s · الآية %2$s</string>
     <!-- SPEC: settings v19 -->
+    <string name="method_follow_city">اتبع طريقة المدينة</string>
+    <string name="method_follow_city_sub">تختار الطريقة من بلد المدينة تلقائيًا</string>
     <string name="offsets_title">تعديل الدقايق</string>
     <string name="offsets_none">مفيش تعديل</string>
     <string name="offsets_changed">%1$s صلوات معدّلة</string>

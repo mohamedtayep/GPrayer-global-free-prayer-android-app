@@ -25,6 +25,7 @@ class CityZoneTest {
     @Before
     fun setUp() {
         Prefs.init(RuntimeEnvironment.getApplication())
+        com.gprayer.app.core.TimesRepository.attach(RuntimeEnvironment.getApplication())
         Prefs.timeZoneOverride = ""
         TimeZone.setDefault(TimeZone.getTimeZone("America/New_York"))
     }
@@ -94,6 +95,25 @@ class CityZoneTest {
         val summer = java.time.ZonedDateTime.of(2026, 7, 15, 12, 0, 0, 0, zone).offset.totalSeconds / 3600
         assertEquals(2, winter)
         assertEquals(3, summer)
+    }
+
+    @Test
+    fun cairoOnANewYorkDeviceUsesTheEgyptianMethod() {
+        // الطريقة الافتراضية من بلد المدينة، مش من بلد الجهاز
+        place(30.0444, 31.2357, "EG")
+        Prefs.methodPickedByHand = false
+        val params = com.gprayer.app.core.TimesRepository.params()
+        // زاوية الفجر هي اللي بتفرّق الطرق: المصرية ١٩٫٥ وISNA ١٥
+        assertEquals(19.5, params.fajrAngle, 0.01)
+    }
+
+    @Test
+    fun aMethodPickedByHandStands() {
+        place(30.0444, 31.2357, "EG")
+        Prefs.methodPickedByHand = true
+        Prefs.method = com.gprayer.app.core.CalcMethod.ISNA
+        assertEquals(15.0, com.gprayer.app.core.TimesRepository.params().fajrAngle, 0.01)
+        Prefs.methodPickedByHand = false
     }
 
     @Test

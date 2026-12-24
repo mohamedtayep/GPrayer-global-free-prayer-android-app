@@ -311,6 +311,7 @@ class MainActivity : BaseActivity(), BottomNav.Tabbed {
         }
         appliedTheme = Prefs.theme
         maybeAutoCity()
+        refreshCountryInBackground()
         refresh()
         handler.removeCallbacks(refresher)
         handler.postDelayed(refresher, 30_000L)
@@ -485,6 +486,21 @@ class MainActivity : BaseActivity(), BottomNav.Tabbed {
      * of finding the city, so they run off the main thread. The screen has already drawn with
      * the saved city by then; it is repainted only if the fix actually moved the place.
      */
+    /** بلد الإحداثيات الحالية بيتظبط لو مش مطابق، فالطريقة الافتراضية تتبع المدينة. */
+    private fun refreshCountryInBackground() {
+        if (Prefs.methodPickedByHand) return
+        val lat = Prefs.lat
+        val lon = Prefs.lon
+        Thread {
+            val code = com.gprayer.app.core.CityLookup.countryAt(this, lat, lon) ?: return@Thread
+            if (code == Prefs.storedCountry()) return@Thread
+            Prefs.country = code
+            Prefs.storeCountry(code)
+            com.gprayer.app.core.TimesRepository.resetCache()
+            runOnUiThread { if (!isFinishing) refresh() }
+        }.apply { isDaemon = true }.start()
+    }
+
     private fun applyAutoCityInBackground(lat: Double, lon: Double) {
         if (Prefs.cityManual) return
         Thread {

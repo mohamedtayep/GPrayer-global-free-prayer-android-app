@@ -490,6 +490,7 @@ class MushafReaderActivity : BaseActivity() {
                 QuranAudio.reciter(this, code)?.arabic ?: QuranAudio.DEFAULT,
                 QuranMeta.name(surah)
             )
+            paintPlayerLabel(it)
             tick()
         }
         mp.setOnCompletionListener {
@@ -543,20 +544,11 @@ class MushafReaderActivity : BaseActivity() {
 
     private fun tick() {
         val mp = player ?: return
+        paintPlayerLabel(mp)
         runCatching {
             if (mp.isPlaying && mp.duration > 0) {
                 findViewById<android.widget.ProgressBar>(R.id.playerProgress).progress =
                     (mp.currentPosition * 1000 / mp.duration)
-                // الشريط بيتكلم من المشغّل نفسه: الموضع اللي بيتقرأ دلوقتي، مش عدّاد جانبها.
-                // ولو القارئ مالوش ملف توقيتات، الواجهة تقول كده صراحةً بدل انتظار صامت للتظليل.
-                val hasTimings = com.gprayer.app.core.AyahTimeline.isTimed(this, Prefs.quranReciter, surah)
-                findViewById<TextView>(R.id.playerLabel).text = getString(
-                    if (hasTimings) R.string.mushaf_player_label_time else R.string.mushaf_player_no_timings,
-                    QuranAudio.reciter(this, Prefs.quranReciter)?.arabic ?: QuranAudio.DEFAULT,
-                    QuranMeta.name(surah),
-                    clock(mp.currentPosition),
-                    clock(mp.duration)
-                )
                 // «الآية اللي بتتقرأ تتظلل وتتنقل لوحدها مع الصوت»: the timing file says which
                 val playing = com.gprayer.app.core.AyahTimings.at(this, Prefs.quranReciter, surah, mp.currentPosition.toLong())
                 // تكرار الآية والوقوف عليها: the player obeys what the drawer says
@@ -588,6 +580,24 @@ class MushafReaderActivity : BaseActivity() {
             }
         }
         findViewById<View>(R.id.playerBar).postDelayed({ if (player != null) tick() }, 500)
+    }
+
+    /**
+     * السطر بيتكلم من المشغّل نفسه: الموضع اللي هو فيه دلوقتي، وبيتحدّث حتى وهو متوقف
+     * (المستخدم لازم يشوف فين وقف). ولو القارئ مالوش ملف توقيتات، بيقول كده صراحةً.
+     */
+    private fun paintPlayerLabel(mp: android.media.MediaPlayer) {
+        val duration = runCatching { mp.duration }.getOrDefault(0)
+        if (duration <= 0) return
+        val position = runCatching { mp.currentPosition }.getOrDefault(0)
+        val hasTimings = com.gprayer.app.core.AyahTimeline.isTimed(this, Prefs.quranReciter, surah)
+        findViewById<TextView>(R.id.playerLabel).text = getString(
+            if (hasTimings) R.string.mushaf_player_label_time else R.string.mushaf_player_no_timings,
+            QuranAudio.reciter(this, Prefs.quranReciter)?.arabic ?: QuranAudio.DEFAULT,
+            QuranMeta.name(surah),
+            clock(position),
+            clock(duration)
+        )
     }
 
     /** ٣:٠٧ — زمن المشغّل نفسه، بيتحدّث مع كل نبضة من onPrepared/tick */

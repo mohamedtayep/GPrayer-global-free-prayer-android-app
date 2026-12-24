@@ -17,6 +17,35 @@ object Sources {
 
     private fun row(name: String, licence: String, url: String) = SourceRow(name, licence, url)
 
+    /**
+     * ترجمات معاني القرآن: الإسناد بيتقرأ من `translations_licences.json` نفسه، مش مكتوب بالإيد،
+     * فأي ترجمة تتضاف تظهر بترخيصها لوحدها (شرط QuranEnc وTanzil: ذكر المترجم والمصدر).
+     */
+    private fun translationRows(context: Context): List<SourceRow> {
+        val out = ArrayList<SourceRow>()
+        val text = runCatching { Assets.text(context, "translations_licences.json") }.getOrNull() ?: return out
+        val root = runCatching { org.json.JSONObject(text) }.getOrNull() ?: return out
+        root.optJSONArray("licences")?.let { terms ->
+            for (i in 0 until terms.length()) {
+                val t = terms.optJSONObject(i) ?: continue
+                out.add(row(t.optString("name"), t.optString("terms_ar").take(90).ifBlank { t.optString("terms_en").take(90) }, t.optString("url")))
+            }
+        }
+        val items = root.optJSONArray("translations") ?: return out
+        for (i in 0 until items.length()) {
+            val t = items.optJSONObject(i) ?: continue
+            val language = t.optString("language_ar").ifBlank { t.optString("language_en") }
+            val translator = t.optString("translator")
+            val publisher = t.optString("publisher").take(70)
+            val source = t.optString("source_name")
+            val licence = t.optString("licence_name")
+            val url = t.optString("licence_url").ifBlank { t.optString("source_url") }
+            val licenceText = listOf(licence, source, publisher).filter { it.isNotBlank() }.joinToString(" · ")
+            out.add(row("$language — $translator", licenceText, url))
+        }
+        return out
+    }
+
     fun groups(context: Context): List<Group> = listOf(
         Group(
             context.getString(R.string.lic_code),
@@ -54,7 +83,7 @@ object Sources {
                     "KFGQPC Madani mushaf — مجمع الملك فهد لطباعة المصحف الشريف",
                     "https://qurancomplex.gov.sa"
                 ),
-                row(context.getString(R.string.lic_translation), "Public domain", "https://quran.com"),
+
                 row(context.getString(R.string.lic_hadith), "Unlicense / public domain", "https://github.com/fawazahmed0/hadith-api"),
                 row(context.getString(R.string.lic_adhkar), "Hisn al-Muslim — hisnmuslim.com", "https://hisnmuslim.com"),
                 row(context.getString(R.string.lic_cities), "GeoNames — CC BY 4.0", "https://www.geonames.org"),
@@ -91,6 +120,8 @@ object Sources {
                 )
             )
         ),
+        // شرط ترخيص مش اختياري: كل ترجمة باسم مترجمها ومصدرها ورابط ترخيصها
+        Group(context.getString(R.string.lic_translations), translationRows(context)),
         Group(
             context.getString(R.string.lic_audio),
             listOf(

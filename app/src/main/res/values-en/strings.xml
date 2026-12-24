@@ -484,7 +484,7 @@
     <string name="lic_icons">Icons</string>
     <string name="lic_quran">Quran text (6,236 ayat)</string>
     <string name="lic_pages">Mushaf page images (604 pages)</string>
-    <string name="lic_translation">English translation — M. Pickthall 1930</string>
+    <string name="lic_translations">Quran translation licences</string>
     <string name="lic_hadith">Hadith — six collections, 34,153 hadith</string>
     <string name="lic_adhkar">Remembrances — 132 chapters</string>
     <string name="lic_cities">Offline city names (6,463)</string>
@@ -620,6 +620,8 @@
     <string name="rec_playback_failed">Playback failed.</string>
     <string name="sheet_mark_item">%1$s · verse %2$s</string>
     <!-- SPEC: settings v19 -->
+    <string name="method_follow_city">Follow the city method</string>
+    <string name="method_follow_city_sub">Pick the method from the city country automatically</string>
     <string name="offsets_title">Minute offsets</string>
     <string name="offsets_none">No offsets</string>
     <string name="offsets_changed">%1$s prayers adjusted</string>
