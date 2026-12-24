@@ -68,16 +68,23 @@ class AllScreensShotTest {
 
     private fun draw(name: String, scrollTo: Float = 0f) {
         val root = current ?: return
-        if (scrollTo > 0f) {
-            val scroll = findScroll(root) ?: return
-            scroll.scrollTo(0, ((scroll.getChildAt(0)?.height ?: 0) - scroll.height).coerceAtLeast(0) * scrollTo.toInt())
-        }
-        shadowOf(Looper.getMainLooper()).idle()
+        // القياس والترتيب الأول قبل التمرير: من غيرهم child.height = 0 فالتمرير مابيحصلش
         root.measure(
             View.MeasureSpec.makeMeasureSpec(810, View.MeasureSpec.EXACTLY),
             View.MeasureSpec.makeMeasureSpec(1650, View.MeasureSpec.EXACTLY)
         )
         root.layout(0, 0, 810, 1650)
+        shadowOf(Looper.getMainLooper()).idle()
+        if (scrollTo > 0f) {
+            val scroll = findScroll(root) ?: return
+            val max = ((scroll.getChildAt(0)?.height ?: 0) - scroll.height).coerceAtLeast(0)
+            scroll.scrollTo(0, (max * scrollTo).toInt())
+            root.measure(
+                View.MeasureSpec.makeMeasureSpec(810, View.MeasureSpec.EXACTLY),
+                View.MeasureSpec.makeMeasureSpec(1650, View.MeasureSpec.EXACTLY)
+            )
+            root.layout(0, 0, 810, 1650)
+        }
         val bitmap = Bitmap.createBitmap(810, 1650, Bitmap.Config.ARGB_8888)
         root.draw(Canvas(bitmap))
         FileOutputStream(File(out, "$name.png")).use { bitmap.compress(Bitmap.CompressFormat.PNG, 100, it) }
@@ -110,7 +117,11 @@ class AllScreensShotTest {
         file.appendText(line + "\n")
     }
 
+    // SHOTS_ONLY=02-times-cards يخلي السويت يرسم اللقطة المطلوبة بس (الرندر الكامل تقيل)
+    private val only = System.getenv("SHOTS_ONLY").orEmpty()
+
     private fun open(name: String, activity: Class<out Activity>, intent: Intent? = null, scroll: Float = 0f) {
+        if (only.isNotEmpty() && !name.startsWith(only)) return
         val position = index++
         if (chunk >= 0 && position % 3 != chunk) return
         try {
@@ -147,6 +158,8 @@ class AllScreensShotTest {
         open("02-times-night", MainActivity::class.java)
         Prefs.nightTheme = false
         open("02-times-day", MainActivity::class.java)
+        // كروت آية اليوم ووردك تحت الطيّة: لقطة بالتمرير لآخر الشاشة
+        open("02-times-cards", MainActivity::class.java, scroll = 1f)
 
         open("03-qibla", QiblaActivity::class.java)
 
