@@ -105,8 +105,9 @@ class MushafReaderActivity : BaseActivity() {
         findViewById<View>(R.id.btnAutoScroll).setOnClickListener { toggleAutoScroll() }
         findViewById<View>(R.id.btnDrawer).setOnClickListener { openDrawer() }
         findViewById<View>(R.id.btnCloseDrawer).setOnClickListener { closeDrawer() }
-        findViewById<View>(R.id.playerPlay).setOnClickListener { startRecitation() }
-        findViewById<View>(R.id.playerStop).setOnClickListener { stopRecitation() }
+        // شريط واحد للقارئين: نفس الأزرار ونفس الأسماء في وضع النص ووضع الصفحات
+        findViewById<View>(R.id.barPlay).setOnClickListener { toggleRecitation() }
+        findViewById<View>(R.id.barListen).setOnClickListener { showReciters() }
 
         // the thin bar over the page: it comes with a tap and leaves on its own, and the band
         // it sits in stays reserved, so the page never slides under it
@@ -187,9 +188,11 @@ class MushafReaderActivity : BaseActivity() {
      * والمحتوى بيتزحزح بمقدار صفحة واحدة، فالعين مش شايفة أي قفزة.
      */
     private fun advanceForward(fromScroll: Int) {
-        if (page >= MushafImages.PAGE_COUNT) { stopAutoScroll(); return }
+        if (page >= MushafImages.PAGE_COUNT || page < 1) { stopAutoScroll(); return }
         val height = image.height
         shifting = true
+        lastTurnFrom = page
+        lastTurnAt = System.currentTimeMillis()
         page += 1
         image.page = page
         if (!image.hasPage()) {
@@ -211,6 +214,9 @@ class MushafReaderActivity : BaseActivity() {
         findViewById<android.widget.ScrollView>(R.id.pageScroll)
             .scrollTo(0, (fromScroll - height).coerceAtLeast(0))
         shifting = false
+        // العدّاد بيبدأ من جديد بعد كل تقليب: من غير السطر ده، الوقت يفضل «خلص» فكل نبضة
+        // تقلّب صفحة، والصفحة تجري لآخر المصحف في ثواني (اللي حصل فعلاً: ٣ → ٦٠٤).
+        pageStartedAt = android.os.SystemClock.elapsedRealtime()
     }
 
     /** A page that is not on the device yet: shown from the copy that ships with the app. */
@@ -353,7 +359,15 @@ class MushafReaderActivity : BaseActivity() {
             // عدّاد ظاهر على الزر: بيورّي إن المؤقت شغال وباقي كام ثانية للتقليب —
             // دليل مرئي للجهاز من غير logcat.
             val left = ((seconds * 1000 - elapsed) / 1000).coerceAtLeast(0)
-            findViewById<TextView>(R.id.btnAutoScroll)?.text = "\u23F8 " + com.gprayer.app.core.Digits.of(left.toInt())
+            val digits = com.gprayer.app.core.Digits
+            // آخر انتقال بيتعرض على الزر ٥ ثواني: «٣→٤» — دليل من غير logcat
+            val lastTurn = System.currentTimeMillis() - lastTurnAt < 5000
+            findViewById<TextView>(R.id.btnAutoScroll)?.text =
+                if (lastTurn) {
+                    digits.of(lastTurnFrom) + "\u2192" + digits.of(page)
+                } else {
+                    "\u23F8 " + digits.of(left.toInt())
+                }
             // التقليب بيتحكم فيه الوقت في الحالتين: التمرير كان بيفشل لما المسافة القابلة
             // للتمرير أصغر من ارتفاع الصفحة (contentHeight أكبر من الشاشة بشوية بس)،
             // فـ scrollY عمره ما يوصل pageHeight والصفحة تفضل واقفة للأبد.
@@ -367,6 +381,8 @@ class MushafReaderActivity : BaseActivity() {
     /** كسر البكسل بيتجمّع، فالحركة ناعمة والصفحة تاخد مدتها بالظبط. */
     private var stepCarry = 0f
     private var shifting = false
+    private var lastTurnFrom = 0
+    private var lastTurnAt = 0L
 
     private fun nextStepPx(pageHeight: Int, seconds: Long): Int {
         val ticks = (seconds * 1000L / STEP_MS).coerceAtLeast(1L)
@@ -397,6 +413,23 @@ class MushafReaderActivity : BaseActivity() {
     }
 
     /** A compact player above the drawer band: it appears while the recitation runs. */
+    /** ▶ / ⏸ بنفس سلوك وضع النص: ضغطة تبدّل الحالة، والوصف بيتغيّر معاها. */
+    private fun toggleRecitation() {
+        if (player != null && recitationWanted) {
+            stopRecitation()
+        } else {
+            startRecitation()
+        }
+        paintPlayButton()
+    }
+
+    private fun paintPlayButton() {
+        val button = findViewById<TextView>(R.id.barPlay) ?: return
+        val running = player != null && recitationWanted
+        button.text = if (running) "\u23F8" else "\u25B6"
+        button.contentDescription = getString(if (running) R.string.rec_pause_desc else R.string.rec_play_desc)
+    }
+
     private fun startRecitation() {
         val code = Prefs.quranReciter
         // «بيقرأ من الملف المنزّل الأول»: السورة اللي على الجهاز بتتشغّل من ملفها
@@ -445,6 +478,7 @@ class MushafReaderActivity : BaseActivity() {
                 android.widget.Toast.makeText(this, R.string.mushaf_audio_failed, android.widget.Toast.LENGTH_SHORT).show()
             }
             findViewById<View>(R.id.playerBar).visibility = View.VISIBLE
+            paintPlayButton()
             findViewById<TextView>(R.id.playerLabel).text = getString(
                 R.string.mushaf_player_label,
                 QuranAudio.reciter(this, code)?.arabic ?: QuranAudio.DEFAULT,
@@ -546,6 +580,7 @@ class MushafReaderActivity : BaseActivity() {
         player?.release()
         player = null
         findViewById<View>(R.id.playerBar).visibility = View.GONE
+        paintPlayButton()
     }
 
     /** The bar under the page: the juz, the page number, and the surah's name. */
