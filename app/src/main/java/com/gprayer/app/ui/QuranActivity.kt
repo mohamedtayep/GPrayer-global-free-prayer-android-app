@@ -192,6 +192,7 @@ class QuranActivity : BaseActivity() {
             }
             val number = TextView(this@QuranActivity).apply {
                 // «أرقام عربية زي باقي الشاشة»: كل الأرقام في التطبيق عربية-هندية
+                // «أرقام عربية زي باقي الشاشة»: كل الأرقام في التطبيق عربية-هندية
                 text = com.gprayer.app.core.Digits.of((position + 1).toString())
                 textSize = 12f
                 gravity = Gravity.CENTER

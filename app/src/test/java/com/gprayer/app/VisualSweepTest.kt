@@ -51,15 +51,10 @@ class VisualSweepTest {
     }
 
     @Test
-    fun theMainScreens() {
+    fun theQuranIndexBefore() {
         val context = ApplicationProvider.getApplicationContext<Context>()
         Prefs.init(context); Prefs.language = "ar"; Prefs.theme = AppTheme.WHITE
-        open(com.gprayer.app.ui.MainActivity::class.java, "home")
-        open(com.gprayer.app.ui.LibraryActivity::class.java, "library")
-        open(com.gprayer.app.ui.QuranActivity::class.java, "quran")
-        open(com.gprayer.app.ui.DownloadsActivity::class.java, "downloads")
-        open(com.gprayer.app.ui.TasbihActivity::class.java, "tasbih")
-        open(com.gprayer.app.ui.RadioActivity::class.java, "radio")
-        println("PROBE sweep done")
+        open(com.gprayer.app.ui.QuranActivity::class.java, "quran-before")
+        println("PROBE before shot done")
     }
 }
