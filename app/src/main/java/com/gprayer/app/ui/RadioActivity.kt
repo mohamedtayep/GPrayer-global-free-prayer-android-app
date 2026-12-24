@@ -216,14 +216,19 @@ class RadioActivity : BaseActivity() {
         bar.removeAllViews()
         val failed = RadioService.lastError != null && playing == null
 
+        // الزر بيظهر بس لما يكون ليه معنى: «إيقاف» وهو شغال، أو «إعادة المحاولة» بعد فشل.
+        // وهو واقف، الشريط بيقول للمستخدم يختار محطة — زر «تشغيل» فاضي كان بيلبّس.
+        if (playing == null && !failed) {
+            val hint = TextView(this)
+            hint.text = getString(R.string.radio_pick_hint)
+            hint.textSize = 13f
+            hint.setTextColor(palette.muted)
+            Fonts.body(hint, this)
+            bar.addView(hint)
+            return
+        }
         val button = TextView(this)
-        button.text = getString(
-            when {
-                playing != null -> R.string.radio_stop
-                failed -> R.string.radio_retry
-                else -> R.string.radio_play
-            }
-        )
+        button.text = getString(if (playing != null) R.string.radio_stop else R.string.radio_retry)
         button.textSize = 13.5f
         button.gravity = Gravity.CENTER
         button.setTextColor(palette.card)

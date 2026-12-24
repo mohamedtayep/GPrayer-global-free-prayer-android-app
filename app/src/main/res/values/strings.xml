@@ -74,6 +74,8 @@
     <string name="notify_prayer_title">حان وقت %1$s</string>
     <string name="notify_prayer_text">%1$s — %2$s</string>
     <string name="notify_channel_name">الأذان والإشعارات</string>
+    <string name="notify_silent_channel_name">الصلاة في صمت</string>
+    <string name="notify_silent_channel_desc">إشعار صامت وقت الصلاة، بدون صوت</string>
     <string name="notify_pre_alert_channel_name">تنبيه قبل الأذان</string>
     <string name="notify_pre_alert_channel_desc">بانر قبل الأذان بعدد الدقايق اللي اخترتها، من غير صوت.</string>
     <string name="notify_reminder_channel_name">تذكيرات</string>
@@ -920,6 +922,7 @@
     <string name="rec_play_desc">تشغيل التلاوة</string>
     <string name="rec_pause_desc">إيقاف التلاوة</string>
     <string name="mushaf_reciters">اختيار القارئ</string>
+    <string name="radio_pick_hint">اختر محطة من فوق للاستماع</string>
     <string name="auto_on_desc">التمرير التلقائي: تشغيل</string>
     <string name="auto_off_desc">التمرير التلقائي: إيقاف</string>
     <string name="sheet_mark_item">%1$s · الآية %2$s</string>

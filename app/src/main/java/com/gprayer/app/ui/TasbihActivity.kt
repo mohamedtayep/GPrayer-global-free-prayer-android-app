@@ -74,7 +74,6 @@ class TasbihActivity : BaseActivity() {
         doneMark = findViewById(R.id.doneMark)
         scroll = findViewById(R.id.dhikrScroll)
         beads = findViewById(R.id.beads)
-        wireCountButtons()
 
         Fonts.body(dhikrText, this)
         Fonts.body(dhikrSource, this)
@@ -195,11 +194,6 @@ class TasbihActivity : BaseActivity() {
     }
 
     // ------------------------------------------------------------------ screen
-
-    private fun wireCountButtons() {
-        root.findViewById<View>(R.id.btnPlus)?.setOnClickListener { count() }
-        root.findViewById<View>(R.id.btnMinus)?.setOnClickListener { decrement() }
-    }
 
     private fun show() {
         val item = items.getOrNull(index) ?: return

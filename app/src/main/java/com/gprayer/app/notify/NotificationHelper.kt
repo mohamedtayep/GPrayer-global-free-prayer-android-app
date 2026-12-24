@@ -111,12 +111,13 @@ object NotificationHelper {
         val localized = LocaleHelper.localized(context)
         val manager = context.getSystemService(NotificationManager::class.java) ?: return
 
+        // اسم مختلف عن قناة الأذان: كان في قناتين اسمهم «الأذان والإشعارات» على الجهاز
         val silent = NotificationChannel(
             CHANNEL_SILENT,
-            localized.getString(R.string.notify_channel_name),
+            localized.getString(R.string.notify_silent_channel_name),
             NotificationManager.IMPORTANCE_LOW
         )
-        silent.description = localized.getString(R.string.notify_channel_desc)
+        silent.description = localized.getString(R.string.notify_silent_channel_desc)
         silent.setShowBadge(false)
         silent.enableVibration(false)
         silent.setSound(null, null)

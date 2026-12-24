@@ -285,6 +285,12 @@ class MainActivity : BaseActivity() {
 
     override fun onResume() {
         super.onResume()
+        // الثيم اتغيّر من الإعدادات والشاشة دي كانت مفتوحة؟ نعيد بناءها بالثيم الجديد،
+        // وإلا شاشة المواقيت تفضل بشكلها القديم وباقي التطبيق بقى فاتح.
+        if (this::palette.isInitialized && palette !== Palette.of(this)) {
+            recreate()
+            return
+        }
         maybeAutoCity()
         refresh()
         handler.removeCallbacks(refresher)

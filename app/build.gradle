@@ -26,10 +26,10 @@ android {
         targetSdk 35
         // SPEC: one higher than the build already on the phone (42), so the update installs over
         // it without an uninstall and keeps the reader's data.
-        versionCode 83
+        versionCode 85
         // SPEC: the build stamp is visible in the phone's app info, so the version on a device
         // can always be told apart from an older one with the same number.
-        versionName "1.2.2"
+        versionName "1.2.4"
         // SPEC: every build carries its own fingerprint, so anyone holding an APK can say
         // exactly which commit it came from.
         def gitCommit = 'git rev-parse --short HEAD'.execute([], rootProject.projectDir).text.trim()

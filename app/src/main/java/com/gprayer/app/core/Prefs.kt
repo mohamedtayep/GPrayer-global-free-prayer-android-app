@@ -206,7 +206,8 @@ object Prefs {
         set(value) = p().edit().putBoolean("notify_backup", value).apply()
 
     var preAlertMinutes: Int
-        get() = p().getInt("pre_alert_minutes", 0)
+        // التنبيه قبل الأذان بيشتغل من الأول على ١٠ دقايق: مفتاح موجود ومقفول أسوأ من مفيش
+        get() = p().getInt("pre_alert_minutes", 10)
         set(value) = p().edit().putInt("pre_alert_minutes", value.coerceIn(0, 30)).apply()
 
     /** Silence the phone for a while when a prayer time arrives (needs Do Not Disturb access). */

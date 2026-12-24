@@ -97,7 +97,8 @@ class LibraryActivity : BaseActivity() {
                 background = android.graphics.drawable.GradientDrawable().apply {
                     cornerRadius = dp(14f).toFloat()
                     setColor(palette.card)
-                    setStroke(dp(1f), palette.stroke)
+                    // حدود أوضح: الحد الرقيق كان بيدوب في الأرضية الكريمي في الثيم الفاتح
+                    setStroke(dp(1.2f).toInt().coerceAtLeast(1), palette.muted)
                 }
                 setOnClickListener { card.third() }
             }
