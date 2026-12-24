@@ -65,7 +65,7 @@
         android:id="@+id/dhikrScroll"
         android:layout_width="match_parent"
         android:layout_height="0dp"
-        android:layout_weight="5"
+        android:layout_weight="4"
         android:fillViewport="false"
         android:clipToPadding="false"
         android:paddingBottom="10dp"
@@ -117,14 +117,14 @@
         android:layout_weight="5"
         android:orientation="vertical"
         android:gravity="center"
-        android:paddingBottom="60dp">
+        android:paddingTop="4dp"
+        android:paddingBottom="8dp">
 
+        <!-- الحلقة مربّع = أصغر بُعد متاح (onMeasure في الـView)، مفيش مقاس ثابت ولا padding كبير -->
         <com.gprayer.app.ui.views.TasbihBeadsView
             android:id="@+id/beads"
-            android:layout_width="232dp"
-            android:layout_height="232dp"
-            android:layout_marginTop="0dp"
-            android:layout_marginBottom="4dp" />
+            android:layout_width="match_parent"
+            android:layout_height="match_parent" />
 
         <!-- محمد: شيل + و −. الخرزة نفسها هي اللي بتعدّ، و«تصفير» فوق. -->
     </LinearLayout>

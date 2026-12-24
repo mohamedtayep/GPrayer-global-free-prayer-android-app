@@ -127,6 +127,17 @@ class TasbihBeadsView @JvmOverloads constructor(
 
     // ------------------------------------------------------------------ drawing
 
+    /**
+     * الحلقة دايمًا مربّع بحجم أصغر بُعد متاح: لو المساحة عريضة أو قصيرة،
+     * الخرز ما بيتقصّش ولا بيتزنق في نص الشاشة.
+     */
+    override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
+        val w = MeasureSpec.getSize(widthMeasureSpec)
+        val h = MeasureSpec.getSize(heightMeasureSpec)
+        val side = if (w > 0 && h > 0) min(w, h) else maxOf(w, h)
+        setMeasuredDimension(side, side)
+    }
+
     override fun onDraw(canvas: Canvas) {
         super.onDraw(canvas)
         if (radius <= 0f) return

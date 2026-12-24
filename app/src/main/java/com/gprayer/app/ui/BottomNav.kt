@@ -49,12 +49,15 @@ object BottomNav {
     fun indexFor(activity: Activity): Int = when (activity) {
         is MainActivity -> PRAYER
         is QuranActivity, is QuranReaderActivity, is QuranSearchActivity -> QURAN
-        is LibraryActivity, is HadithChapterActivity,
+        is LibraryActivity -> LIBRARY
+        // شاشات جوّه المكتبة (الراديو، المسبحة، القبلة…) مش هي المكتبة نفسها،
+        // فمفيش تاب بيتلوّن عليها — بدل ما المكتبة تطلع نشطة وهي مش الشاشة
+        is HadithChapterActivity,
         is HadithSearchActivity, is AdhkarChapterActivity, is SunnahActivity,
         is NamesActivity, is DuasActivity, is TasbihActivity,
         is RadioActivity, is QiblaActivity, is MonthActivity,
         is HijriActivity, is ZakatActivity, is KhatmaActivity, is ReadingLogActivity,
-        is AlarmsActivity -> LIBRARY
+        is AlarmsActivity -> -1
         is SettingsActivity -> SETTINGS
         else -> -1
     }
