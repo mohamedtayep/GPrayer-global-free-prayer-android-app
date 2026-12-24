@@ -206,6 +206,11 @@ class MainActivity : BaseActivity() {
         Fonts.body(metaText, this)
         Fonts.body(findViewById(R.id.nextLabel), this)
         Fonts.body(nextName, this)
+        // البطاقة الخمرية: كل نص جواها أبيض، عشان التباين يفضل ١٠:١
+        for (id in intArrayOf(R.id.nextLabel, R.id.nextName, R.id.nextTime, R.id.nextCountdown)) {
+            findViewById<TextView>(id)?.setTextColor(android.graphics.Color.WHITE)
+        }
+        findViewById<TextView>(R.id.nextLabel)?.alpha = 0.85f
         Fonts.headline(nextTime, this)
         Fonts.body(nextCountdown, this, isBold = true)
         nextCountdown.setTextColor(palette.text)
@@ -335,6 +340,8 @@ class MainActivity : BaseActivity() {
         nextName.text = getString(next.prayer.labelRes)
         val remaining = next.remainingAt(now)
         nextCountdown.text = getString(R.string.next_countdown, shortCountdown(remaining))
+        // العدّاد جوه البطاقة الخمرية: أبيض، وإلا يبان غامق على غامق
+        nextCountdown.setTextColor(android.graphics.Color.WHITE)
         // v20: the period bar shows how much of the wait between the two prayers has passed.
         val total = Duration.between(next.previousAt, next.at).seconds.coerceAtLeast(1)
         val done = total - remaining.seconds

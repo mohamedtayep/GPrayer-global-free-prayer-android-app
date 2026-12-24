@@ -78,6 +78,13 @@ class LibraryActivity : BaseActivity() {
 
     /** Square cards, three to a row: the icon above, the name under it. */
     private fun cardRow(vararg cards: Triple<Int, Int, () -> Unit>) {
+        // أكتر من ٣ كروت في الصف بتتقسم: صف ٤ كروت كان بيعمل كروت أضيق من الباقي
+        if (cards.size > 3) {
+            for (chunk in cards.toList().chunked(3)) {
+                cardRow(*chunk.toTypedArray())
+            }
+            return
+        }
         val row = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
             setPadding(dp(12f), 0, dp(12f), dp(16f))
@@ -109,11 +116,13 @@ class LibraryActivity : BaseActivity() {
             view.addView(icon, LinearLayout.LayoutParams(dp(22f).toInt(), dp(22f).toInt()))
             val label = TextView(this).apply {
                 text = getString(card.second)
-                textSize = 11.5f
                 gravity = Gravity.CENTER
                 setTextColor(palette.text)
-                // A long name wraps to two lines inside the card instead of being cut at its edge.
-                maxLines = 2
+                // اسم طويل بيصغر تلقائيًا لحد ٣ سطور بدل ما يتقطع: «صلوات المناسبات» و«الأسماء الحسنى»
+                androidx.core.widget.TextViewCompat.setAutoSizeTextTypeUniformWithConfiguration(
+                    this, 9, 11, 1, android.util.TypedValue.COMPLEX_UNIT_SP
+                )
+                maxLines = 3
                 ellipsize = android.text.TextUtils.TruncateAt.END
                 includeFontPadding = false
                 setPadding(dp(6f).toInt(), dp(6f).toInt(), dp(6f).toInt(), dp(6f).toInt())
@@ -204,45 +213,45 @@ class LibraryActivity : BaseActivity() {
                 // الراديو، الحديث (ببحثه)، والأذكار (بأدعيتها ورقيتها).
                 sectionTitle(R.string.lib_group_quran)
                 cardRow(
-                    Triple(R.drawable.ic_tool_radio, R.string.tools_radio) {
+                    Triple(R.drawable.ds_radio, R.string.tools_radio) {
                         startActivity(Intent(this, RadioActivity::class.java))
                     },
-                    Triple(R.drawable.ic_nav_library, R.string.lib_row_hadith) {
+                    Triple(R.drawable.ds_hadith, R.string.lib_row_hadith) {
                         mode = Mode.BOOKS; build()
                     },
-                    Triple(R.drawable.ic_tool_adhkar, R.string.lib_row_adhkar) {
+                    Triple(R.drawable.ds_adhkar, R.string.lib_row_adhkar) {
                         mode = Mode.ADHKAR; build()
                     }
                 )
                 sectionTitle(R.string.lib_group_names)
                 cardRow(
-                    Triple(R.drawable.ic_tool_names, R.string.lib_row_names) {
+                    Triple(R.drawable.ds_asma, R.string.lib_row_names) {
                         startActivity(Intent(this, NamesActivity::class.java))
                     },
-                    Triple(R.drawable.ic_tool_sunnah, R.string.lib_row_sunnah_books) {
+                    Triple(R.drawable.ds_sunnah, R.string.lib_row_sunnah_books) {
                         startActivity(Intent(this, SunnahActivity::class.java))
                     },
                     // SPEC: the occasions are their own card, not a tail inside "السنن والنوافل".
-                    Triple(R.drawable.ic_reader_khatma, R.string.sunnah_occasions) {
+                    Triple(R.drawable.ds_occasions, R.string.sunnah_occasions) {
                         mode = Mode.OCCASIONS; build()
                     }
                 )
                 // «السيرة والصحابة»: خمسة كتب نصوص كاملة، كل واحد في شاشته
                 sectionTitle(R.string.lib_group_seerah)
                 cardRow(
-                    Triple(R.drawable.ic_tool_book_leaf, R.string.lib_book_seerah) { openBook(BookActivity.SEERAH) },
-                    Triple(R.drawable.ic_tool_book_scroll, R.string.lib_book_qisas) { openBook(BookActivity.QISAS) },
-                    Triple(R.drawable.ic_tool_book_riyad, R.string.lib_book_sahaba) { openBook(BookActivity.SAHABA) }
+                    Triple(R.drawable.ds_quran, R.string.lib_book_seerah) { openBook(BookActivity.SEERAH) },
+                    Triple(R.drawable.ds_sira, R.string.lib_book_qisas) { openBook(BookActivity.QISAS) },
+                    Triple(R.drawable.ds_hadith, R.string.lib_book_sahaba) { openBook(BookActivity.SAHABA) }
                 )
                 cardRow(
-                    Triple(R.drawable.ic_tool_book_leaf, R.string.lib_book_ummahat) { openBook(BookActivity.UMMAHAT) },
-                    Triple(R.drawable.ic_tool_book_scroll, R.string.lib_book_kids) { openBook(BookActivity.KIDS) }
+                    Triple(R.drawable.ds_quran, R.string.lib_book_ummahat) { openBook(BookActivity.UMMAHAT) },
+                    Triple(R.drawable.ds_sira, R.string.lib_book_kids) { openBook(BookActivity.KIDS) }
                 )
                 sectionTitle(R.string.lib_group_books)
                 cardRow(
-                    Triple(R.drawable.ic_tool_book_leaf, R.string.lib_book_tibb) { openBook(BookActivity.TIBB) },
-                    Triple(R.drawable.ic_tool_book_riyad, R.string.lib_book_riyad) { openBook(BookActivity.RIYAD) },
-                    Triple(R.drawable.ic_tool_book_scroll, R.string.lib_book_nawawi) { openBook(BookActivity.NAWAWI) }
+                    Triple(R.drawable.ds_quran, R.string.lib_book_tibb) { openBook(BookActivity.TIBB) },
+                    Triple(R.drawable.ds_hadith, R.string.lib_book_riyad) { openBook(BookActivity.RIYAD) },
+                    Triple(R.drawable.ds_sira, R.string.lib_book_nawawi) { openBook(BookActivity.NAWAWI) }
                 )
                 // SPEC: the tools have a section of their own on this page. They used to sit
                 // behind Mode.TOOLS, which nothing ever opened, so the qibla had no way in.
@@ -264,13 +273,13 @@ class LibraryActivity : BaseActivity() {
                     },
                     // SPEC: the tasbih is a tool of its own, back on the library page where it
                     // belongs; its own screen is the chain, not a bare counter.
-                    Triple(R.drawable.ic_tool_adhkar, R.string.tools_tasbih) {
+                    Triple(R.drawable.ds_adhkar, R.string.tools_tasbih) {
                         startActivity(Intent(this, TasbihActivity::class.java))
                     },
                     Triple(R.drawable.ic_tool_log, R.string.log_title) {
                         startActivity(Intent(this, ReadingLogActivity::class.java))
                     },
-                    Triple(R.drawable.ic_tool_radio, R.string.tools_radio) {
+                    Triple(R.drawable.ds_radio, R.string.tools_radio) {
                         startActivity(Intent(this, RadioActivity::class.java))
                     }
                 )

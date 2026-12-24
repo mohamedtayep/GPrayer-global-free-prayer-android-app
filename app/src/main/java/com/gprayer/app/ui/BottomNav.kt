@@ -23,11 +23,12 @@ object BottomNav {
     const val LIBRARY = 2
     const val SETTINGS = 3
 
+    // طقم الأيقونات الموحّد: ٢٤dp · سماكة ٢ · نفس الشبكة في كل التطبيق
     private val icons = intArrayOf(
-        R.drawable.ic_nav_prayer,
-        R.drawable.ic_nav_quran,
-        R.drawable.ic_nav_library,
-        R.drawable.ic_settings
+        R.drawable.ds_prayer_times,
+        R.drawable.ds_quran,
+        R.drawable.ds_library,
+        R.drawable.ds_settings
     )
 
     private val labels = intArrayOf(

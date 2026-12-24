@@ -268,7 +268,10 @@ class TasbihActivity : BaseActivity() {
     private fun reset() {
         Prefs.tasbihBead = 0
         beads.count = 0
+        beads.invalidate()
         paintCount()
+        // تأكيد مرئي: الضغطة لازم ترد بحاجة، حتى لو الشاشة زي ما هي
+        android.widget.Toast.makeText(this, R.string.tasbih_reset_done, android.widget.Toast.LENGTH_SHORT).show()
         root.performHapticFeedback(android.view.HapticFeedbackConstants.LONG_PRESS)
     }
 
