@@ -21,7 +21,11 @@ import java.util.Locale
  * compared with the nisab (85 grams of gold) and 2.5% is due above it. The gold price is
  * typed by the user, so nothing here depends on a rate we would have to keep current.
  */
-class ZakatActivity : BaseActivity() {
+class ZakatActivity : BaseActivity(), BottomNav.Tabbed {
+
+    /** الشاشة بتعلن تابها بنفسها؛ البار بيقرأ منها مش بيحسبه */
+    override val tab = BottomNav.LIBRARY
+
 
     /** This screen draws its own arrow in the header. */
     override val showsBackArrow: Boolean = false

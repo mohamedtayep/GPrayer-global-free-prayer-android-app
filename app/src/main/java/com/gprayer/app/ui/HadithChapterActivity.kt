@@ -19,7 +19,11 @@ import com.gprayer.app.core.HadithRepository
 import com.gprayer.app.core.Palette
 
 /** The hadith of one chapter, read straight from the bundled table. */
-class HadithChapterActivity : BaseActivity() {
+class HadithChapterActivity : BaseActivity(), BottomNav.Tabbed {
+
+    /** الشاشة بتعلن تابها بنفسها؛ البار بيقرأ منها مش بيحسبه */
+    override val tab = BottomNav.LIBRARY
+
 
     companion object {
         const val EXTRA_KEY = "collection"

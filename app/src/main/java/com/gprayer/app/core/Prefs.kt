@@ -291,14 +291,32 @@ object Prefs {
         get() = p().getString(K_TZ_OVERRIDE, "") ?: ""
         set(value) = p().edit().putString(K_TZ_OVERRIDE, value).apply()
 
+    /**
+     * توقيت **المدينة**، مش توقيت الجهاز:
+     * ١) التوقيت اللي اتحدد للمدينة نفسها (وقت اختيارها أو تحديد الموقع).
+     * ٢) لو مش موجود، بيتحسب من بلد المدينة وإحداثياتها.
+     * ٣) توقيت الجهاز آخر حل فقط — ومفيش أي قيمة ثابتة في المسار.
+     */
+    /**
+     * النسخ القديمة كانت بتخزّن منطقة البلد أوتوماتيك (أمريكا → نيويورك) وبتفضل مخزّنة للأبد،
+     * فمدينة أمريكية على جهاز -8:00 كانت بتعرض -5:00. القيمة دي بتتشال مرة واحدة، وبعد كده
+     * المنطقة بتتحسب من (البلد + خط الطول) كل مرة — فمفيش قيمة بتقدم بعد تغيير المدينة.
+     */
+    private fun clearLegacyZoneOnce() {
+        val p = p()
+        if (p.getBoolean("tz_v2_migrated", false)) return
+        p.edit().putString(K_TZ_OVERRIDE, "").putBoolean("tz_v2_migrated", true).apply()
+    }
+
     fun zone(): java.time.ZoneId {
+        clearLegacyZoneOnce()
         val id = timeZoneOverride
         if (id.isNotEmpty()) {
-            return try {
-                java.time.ZoneId.of(id)
-            } catch (e: Exception) {
-                java.time.ZoneId.systemDefault()
-            }
+            runCatching { return java.time.ZoneId.of(id) }
+        }
+        val code = storedCountry()
+        if (code.isNotBlank()) {
+            runCatching { return TimeZones.zone(code, lon) }
         }
         return java.time.ZoneId.systemDefault()
     }
@@ -388,7 +406,7 @@ object Prefs {
         set(value) = p().edit().putString("theme_mode", value).apply()
 
     fun calculationSignature(): String {
-        val tz = TimeZone.getDefault().id
+        val tz = zone().id
         val offsets = Prayer.all.joinToString(",") { "${it.key}=${minuteOffset(it)}" }
         return "$lat|$lon|${method.key}|${madhab.key}|${highLat.key}|$tz|$timeZoneOverride|$offsets|${storedCountry()}"
     }

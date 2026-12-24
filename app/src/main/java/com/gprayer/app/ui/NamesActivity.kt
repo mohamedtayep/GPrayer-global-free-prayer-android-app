@@ -16,7 +16,11 @@ import com.gprayer.app.core.NamesRepository
 import com.gprayer.app.core.Palette
 
 /** The names of Allah as narrated in Jami' at-Tirmidhi 3507, bundled offline. */
-class NamesActivity : BaseActivity() {
+class NamesActivity : BaseActivity(), BottomNav.Tabbed {
+
+    /** الشاشة بتعلن تابها بنفسها؛ البار بيقرأ منها مش بيحسبه */
+    override val tab = BottomNav.LIBRARY
+
 
     /** This screen draws its own arrow in the header. */
     override val showsBackArrow: Boolean = false

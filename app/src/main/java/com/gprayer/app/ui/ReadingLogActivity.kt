@@ -24,7 +24,11 @@ import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 
 /** Every place the reader stopped, and the bookmarks the reader set. */
-class ReadingLogActivity : BaseActivity() {
+class ReadingLogActivity : BaseActivity(), BottomNav.Tabbed {
+
+    /** الشاشة بتعلن تابها بنفسها؛ البار بيقرأ منها مش بيحسبه */
+    override val tab = BottomNav.LIBRARY
+
 
     companion object {
         /** Opened from the reader's marks button: the marks alone, with no log tab beside them. */

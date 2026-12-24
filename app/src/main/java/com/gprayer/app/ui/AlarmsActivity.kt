@@ -27,7 +27,11 @@ import java.time.ZonedDateTime
  * Everything that keeps the adhan and the reminders firing: the three permissions
  * each phone needs, a test button, and the list of alarms actually scheduled.
  */
-class AlarmsActivity : BaseActivity() {
+class AlarmsActivity : BaseActivity(), BottomNav.Tabbed {
+
+    /** الشاشة بتعلن تابها بنفسها؛ البار بيقرأ منها مش بيحسبه */
+    override val tab = BottomNav.SETTINGS
+
 
     private lateinit var palette: Palette
     private lateinit var content: LinearLayout

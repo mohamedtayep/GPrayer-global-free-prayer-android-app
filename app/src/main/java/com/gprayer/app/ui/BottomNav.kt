@@ -38,28 +38,16 @@ object BottomNav {
         R.string.nav_settings
     )
 
+    /** كل شاشة تعلن تابها بنفسها؛ مفيش حساب index من الـback stack ولا خريطة أنواع. */
+    interface Tabbed {
+        val tab: Int
+    }
+
     fun target(index: Int): Class<*> = when (index) {
         QURAN -> QuranActivity::class.java
         LIBRARY -> LibraryActivity::class.java
         SETTINGS -> SettingsActivity::class.java
         else -> MainActivity::class.java
-    }
-
-    /** Which of the four destinations a screen belongs to, or -1 for a screen that is none of them. */
-    fun indexFor(activity: Activity): Int = when (activity) {
-        is MainActivity -> PRAYER
-        is QuranActivity, is QuranReaderActivity, is QuranSearchActivity -> QURAN
-        is LibraryActivity -> LIBRARY
-        // شاشات جوّه المكتبة (المسبحة، الراديو، الأذكار…) بتتقفل من «المواقيت»،
-        // فالمواقيت هي النشطة عليها. بار كله رمادي بيبقى للحالات المودالية بس.
-        is HadithChapterActivity,
-        is HadithSearchActivity, is AdhkarChapterActivity, is SunnahActivity,
-        is NamesActivity, is DuasActivity, is TasbihActivity,
-        is RadioActivity, is QiblaActivity, is MonthActivity,
-        is HijriActivity, is ZakatActivity, is KhatmaActivity, is ReadingLogActivity,
-        is AlarmsActivity -> PRAYER
-        is SettingsActivity -> SETTINGS
-        else -> -1
     }
 
     fun attach(activity: Activity, current: Int) {

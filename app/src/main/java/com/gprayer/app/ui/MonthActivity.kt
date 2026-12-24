@@ -18,7 +18,11 @@ import java.time.LocalDate
 import java.time.YearMonth
 
 /** The whole stored year is browsable: every day of the month with its five times. */
-class MonthActivity : BaseActivity() {
+class MonthActivity : BaseActivity(), BottomNav.Tabbed {
+
+    /** الشاشة بتعلن تابها بنفسها؛ البار بيقرأ منها مش بيحسبه */
+    override val tab = BottomNav.LIBRARY
+
 
     private lateinit var palette: Palette
     private lateinit var container: LinearLayout

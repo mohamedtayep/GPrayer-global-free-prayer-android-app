@@ -32,7 +32,11 @@ import com.gprayer.app.core.ReadingHistory
  * The mushaf: printed pages turned by a horizontal drag, with a thin top strip and a
  * bottom action bar that stay out of the way until they are asked for.
  */
-class QuranReaderActivity : BaseActivity() {
+class QuranReaderActivity : BaseActivity(), BottomNav.Tabbed {
+
+    /** الشاشة بتعلن تابها بنفسها؛ البار بيقرأ منها مش بيحسبه */
+    override val tab = BottomNav.QURAN
+
 
     /** The page carries the home button instead of an arrow. */
     override val showsBackArrow: Boolean = false

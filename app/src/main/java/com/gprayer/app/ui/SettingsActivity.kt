@@ -50,7 +50,11 @@ import com.gprayer.app.notify.PrayerAlarmScheduler
 import com.gprayer.app.widget.PrayerWidgetProvider
 import java.util.Locale
 
-class SettingsActivity : BaseActivity() {
+class SettingsActivity : BaseActivity(), BottomNav.Tabbed {
+
+    /** الشاشة بتعلن تابها بنفسها؛ البار بيقرأ منها مش بيحسبه */
+    override val tab = BottomNav.SETTINGS
+
 
     private companion object {
         /** Which part of the settings to open: 0 is the list of six, 1..6 are the parts. */

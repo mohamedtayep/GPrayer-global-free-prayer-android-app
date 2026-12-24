@@ -1,0 +1,110 @@
+package com.gprayer.app
+
+import com.gprayer.app.core.Prefs
+import com.gprayer.app.core.TimeZones
+import org.junit.After
+import org.junit.Assert.assertEquals
+import org.junit.Before
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.RuntimeEnvironment
+import org.robolectric.annotation.Config
+import java.util.TimeZone
+
+/**
+ * المواقيت لازم تكون بتوقيت المدينة، مش بتوقيت الجهاز:
+ * الجهاز هنا متظبّط على نيويورك، والقاهرة لازم تفضل Africa/Cairo.
+ */
+@RunWith(RobolectricTestRunner::class)
+@Config(sdk = [33], qualifiers = "ar-rEG-w411dp-h891dp-xxhdpi")
+class CityZoneTest {
+
+    private val device = TimeZone.getDefault()
+
+    @Before
+    fun setUp() {
+        Prefs.init(RuntimeEnvironment.getApplication())
+        Prefs.timeZoneOverride = ""
+        TimeZone.setDefault(TimeZone.getTimeZone("America/New_York"))
+    }
+
+    @After
+    fun tearDown() {
+        TimeZone.setDefault(device)
+        Prefs.timeZoneOverride = ""
+    }
+
+    private fun place(lat: Double, lon: Double, country: String) {
+        Prefs.lat = lat
+        Prefs.lon = lon
+        Prefs.country = country
+        Prefs.storeCountry(country)
+    }
+
+    @Test
+    fun cairoUsesCairoNotTheDevice() {
+        place(30.0444, 31.2357, "EG")
+        assertEquals("Africa/Cairo", Prefs.zone().id)
+    }
+
+    @Test
+    fun riyadhUsesRiyadh() {
+        place(24.7136, 46.6753, "SA")
+        assertEquals("Asia/Riyadh", Prefs.zone().id)
+    }
+
+    @Test
+    fun aZoneTheUserSetsAfterUpgradeWins() {
+        place(30.0444, 31.2357, "EG")
+        Prefs.zone() // أول قراءة بتشيل القيمة القديمة اللي كانت بتتكتب أوتوماتيك
+        Prefs.timeZoneOverride = "Europe/Istanbul"
+        assertEquals("Europe/Istanbul", Prefs.zone().id)
+    }
+
+    @Test
+    fun mountainViewIsPacificNotNewYork() {
+        // نفس حالة الجهاز: مدينة أمريكية على جهاز -8:00 لازم تفضل -8:00
+        place(37.3861, -122.0839, "US")
+        assertEquals("America/Los_Angeles", Prefs.zone().id)
+    }
+
+    @Test
+    fun aNewCityOnTheSameInstallChangesTheZone() {
+        place(37.3861, -122.0839, "US")
+        assertEquals("America/Los_Angeles", Prefs.zone().id)
+        // المستخدم غيّر المدينة للقاهرة
+        place(30.0444, 31.2357, "EG")
+        assertEquals("Africa/Cairo", Prefs.zone().id)
+    }
+
+    @Test
+    fun theDeviceZoneChangingDoesNotTouchTheCityZone() {
+        place(30.0444, 31.2357, "EG")
+        TimeZone.setDefault(TimeZone.getTimeZone("America/Los_Angeles"))
+        assertEquals("Africa/Cairo", Prefs.zone().id)
+    }
+
+    @Test
+    fun countryMapCoversTheGulfAndEgypt() {
+        assertEquals("Africa/Cairo", TimeZones.forCountry("EG", 31.2))
+        assertEquals("Asia/Riyadh", TimeZones.forCountry("SA", 46.6))
+        assertEquals("Asia/Dubai", TimeZones.forCountry("AE", 55.2))
+        assertEquals("America/New_York", TimeZones.forCountry("US", -74.0))
+        assertEquals("America/Chicago", TimeZones.forCountry("US", -87.6))
+    }
+
+    @Test
+    fun anUnknownCountryFallsBackToItsLongitude() {
+        assertEquals("Etc/GMT-3", TimeZones.forCountry("ZZ", 45.0))
+        assertEquals("Etc/GMT+5", TimeZones.forCountry("ZZ", -75.0))
+    }
+
+    @Test
+    fun withNothingKnownTheDeviceZoneIsTheLastResort() {
+        Prefs.country = ""
+        Prefs.lat = 0.0
+        Prefs.lon = 0.0
+        assertEquals("America/New_York", Prefs.zone().id)
+    }
+}

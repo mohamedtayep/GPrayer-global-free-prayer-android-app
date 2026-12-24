@@ -25,7 +25,11 @@ import java.time.LocalDate
  *
  * SPEC: day 3 - khatma as a system, automatic redistribution, last position.
  */
-class KhatmaActivity : BaseActivity() {
+class KhatmaActivity : BaseActivity(), BottomNav.Tabbed {
+
+    /** الشاشة بتعلن تابها بنفسها؛ البار بيقرأ منها مش بيحسبه */
+    override val tab = BottomNav.LIBRARY
+
 
     private lateinit var palette: Palette
     private lateinit var container: LinearLayout

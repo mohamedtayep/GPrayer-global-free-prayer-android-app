@@ -21,7 +21,11 @@ import com.gprayer.app.core.QuranMeta
 import com.gprayer.app.core.QuranRepository
 
 /** Surah and juz index for the reader. */
-class QuranActivity : BaseActivity() {
+class QuranActivity : BaseActivity(), BottomNav.Tabbed {
+
+    /** الشاشة بتعلن تابها بنفسها؛ البار بيقرأ منها مش بيحسبه */
+    override val tab = BottomNav.QURAN
+
 
     private lateinit var palette: Palette
     private lateinit var list: ListView

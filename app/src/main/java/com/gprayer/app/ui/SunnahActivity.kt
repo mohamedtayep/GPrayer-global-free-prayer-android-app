@@ -11,7 +11,11 @@ import com.gprayer.app.core.SunnahContent
 import com.gprayer.app.core.SunnahItem
 
 /** Nawafil and occasion prayers, each with its narration cited underneath. */
-class SunnahActivity : BaseActivity() {
+class SunnahActivity : BaseActivity(), BottomNav.Tabbed {
+
+    /** الشاشة بتعلن تابها بنفسها؛ البار بيقرأ منها مش بيحسبه */
+    override val tab = BottomNav.LIBRARY
+
 
     private lateinit var palette: Palette
     private lateinit var container: LinearLayout

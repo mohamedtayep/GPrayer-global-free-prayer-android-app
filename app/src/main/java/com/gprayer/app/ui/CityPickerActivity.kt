@@ -214,6 +214,12 @@ class CityPickerActivity : BaseActivity() {
         Prefs.lat = lat
         Prefs.lon = lon
         Prefs.city = name
+        // المدينة بتجيب بلدها وتوقيتها معاها: من غير كده المواقيت بتفضل بتوقيت الجهاز
+        if (country.isNotBlank()) {
+            Prefs.country = country
+            Prefs.storeCountry(country)
+            // المنطقة بتتحسب من البلد + خط الطول عند القراءة (Prefs.zone)، مش بتتخزن
+        }
         // SPEC: a hand-picked city wins and is never overwritten by a later fix.
         Prefs.cityManual = true
         Prefs.hasLocation = false

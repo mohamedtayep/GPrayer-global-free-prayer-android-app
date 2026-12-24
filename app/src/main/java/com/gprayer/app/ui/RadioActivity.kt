@@ -23,7 +23,11 @@ import com.gprayer.app.radio.RadioService
  * starts it, a second tap on the same card stops it, and only one station plays at a time. A
  * station that fails says so on its own card and leaves the others alone.
  */
-class RadioActivity : BaseActivity() {
+class RadioActivity : BaseActivity(), BottomNav.Tabbed {
+
+    /** الشاشة بتعلن تابها بنفسها؛ البار بيقرأ منها مش بيحسبه */
+    override val tab = BottomNav.LIBRARY
+
 
     private lateinit var palette: Palette
     private lateinit var grid: LinearLayout
@@ -97,7 +101,6 @@ class RadioActivity : BaseActivity() {
 
         root.addView(layoutInflater.inflate(R.layout.view_bottom_nav, root, false))
         setContentView(root)
-        BottomNav.attach(this, BottomNav.LIBRARY)
         render()
     }
 

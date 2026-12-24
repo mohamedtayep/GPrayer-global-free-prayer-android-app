@@ -12,7 +12,11 @@ import com.gprayer.app.core.Prefs
 import com.gprayer.app.ui.views.QiblaCompassView
 import kotlin.math.roundToInt
 
-class QiblaActivity : BaseActivity() {
+class QiblaActivity : BaseActivity(), BottomNav.Tabbed {
+
+    /** الشاشة بتعلن تابها بنفسها؛ البار بيقرأ منها مش بيحسبه */
+    override val tab = BottomNav.LIBRARY
+
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)

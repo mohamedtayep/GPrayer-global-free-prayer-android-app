@@ -40,7 +40,11 @@ import java.time.Duration
 import java.time.ZonedDateTime
 import java.util.Locale
 
-class MainActivity : BaseActivity() {
+class MainActivity : BaseActivity(), BottomNav.Tabbed {
+
+    /** الشاشة بتعلن تابها بنفسها؛ البار بيقرأ منها مش بيحسبه */
+    override val tab = BottomNav.PRAYER
+
 
     companion object {
         const val REQ_LOCATION = 11
@@ -492,8 +496,8 @@ class MainActivity : BaseActivity() {
                     CityLookup.nearestHit(this, lat, lon)?.let {
                         Prefs.country = it.country
                         Prefs.storeCountry(it.country)
-                        // «بتوقيت المدينة مش توقيت الجهاز»
-                        Prefs.timeZoneOverride = com.gprayer.app.core.TimeZones.forCountry(it.country, lon)
+                        // «بتوقيت المدينة مش توقيت الجهاز»: المنطقة بتتحسب من البلد + خط الطول
+                        // وقت القراءة، فمفيش قيمة مخزّنة تقدر تقدم بعد تغيير المدينة
                     }
                     Prefs.lat = lat
                     Prefs.lon = lon
@@ -571,7 +575,7 @@ class MainActivity : BaseActivity() {
             CityLookup.nearestHit(this, location.latitude, location.longitude)?.let {
                 Prefs.city = it.name
                 Prefs.country = it.country
-                Prefs.timeZoneOverride = com.gprayer.app.core.TimeZones.forCountry(it.country, location.longitude)
+                Prefs.storeCountry(it.country)
             }
             TimesRepository.resetCache()
             PrayerAlarmScheduler.reschedule(this)

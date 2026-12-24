@@ -23,7 +23,11 @@ import com.gprayer.app.core.SunnahContent
  * hadith collections, the remembrances, the names and the on-device times. No cards,
  * no grids; every line is a 56dp row with a 1dp rule under it, exactly as the design.
  */
-class LibraryActivity : BaseActivity() {
+class LibraryActivity : BaseActivity(), BottomNav.Tabbed {
+
+    /** الشاشة بتعلن تابها بنفسها؛ البار بيقرأ منها مش بيحسبه */
+    override val tab = BottomNav.LIBRARY
+
 
     private enum class Mode { HOME, BOOKS, CHAPTERS, ADHKAR, SUNNAH, OCCASIONS, TOOLS }
 

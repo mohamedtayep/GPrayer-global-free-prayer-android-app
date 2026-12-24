@@ -20,7 +20,11 @@ import com.gprayer.app.core.Fonts
 import com.gprayer.app.core.Palette
 
 /** One chapter of Hisn al-Muslim: the words, how many times, and the source. */
-class AdhkarChapterActivity : BaseActivity() {
+class AdhkarChapterActivity : BaseActivity(), BottomNav.Tabbed {
+
+    /** الشاشة بتعلن تابها بنفسها؛ البار بيقرأ منها مش بيحسبه */
+    override val tab = BottomNav.LIBRARY
+
 
     companion object {
         const val EXTRA_ID = "id"

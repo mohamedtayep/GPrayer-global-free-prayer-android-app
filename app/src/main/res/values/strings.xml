@@ -1257,7 +1257,7 @@
     <string name="home_zone_line">توقيت المدينة: %1$s · %2$s</string>
     <string name="home_zone_warning">توقيت المدينة: %1$s · %2$s (توقيت جهازك %3$s — المواقيت بتوقيت المدينة)</string>
     <string name="tasbih_of">من %1$s</string>
-    <string name="tasbih_wird_done">خلصت ورد النهارده ✓</string>
+    <string name="tasbih_wird_done">خلصت الذكر ده ✓</string>
     <string name="hub_prayer">الصلاة والأذان</string>
     <string name="hub_prayer_sub">المواقيت · طريقة الحساب · الأذان · الإقامة</string>
     <string name="hub_notif">الإشعارات</string>

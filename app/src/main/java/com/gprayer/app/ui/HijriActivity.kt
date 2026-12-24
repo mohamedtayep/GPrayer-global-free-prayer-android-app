@@ -18,7 +18,11 @@ import com.gprayer.app.core.Palette
 import java.time.LocalDate
 
 /** Converts both ways between the Umm al-Qura Hijri date and the Gregorian one. */
-class HijriActivity : BaseActivity() {
+class HijriActivity : BaseActivity(), BottomNav.Tabbed {
+
+    /** الشاشة بتعلن تابها بنفسها؛ البار بيقرأ منها مش بيحسبه */
+    override val tab = BottomNav.LIBRARY
+
 
     /** This screen draws its own arrow in the header. */
     override val showsBackArrow: Boolean = false

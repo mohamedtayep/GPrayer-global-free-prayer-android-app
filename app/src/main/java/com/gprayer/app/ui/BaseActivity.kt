@@ -23,6 +23,9 @@ open class BaseActivity : AppCompatActivity() {
         super.attachBaseContext(base)
     }
 
+    /** التاب اللي الشاشة بتعلنه بنفسها، أو -1 لو الشاشة مش من الأربعة. */
+    private fun declaredTab(): Int = (this as? BottomNav.Tabbed)?.tab ?: -1
+
     /** The theme in force: the user's pick, or day/night following the system. */
     protected open val activeTheme: com.gprayer.app.core.AppTheme
         get() {
@@ -68,7 +71,7 @@ open class BaseActivity : AppCompatActivity() {
                 (ownBack as? android.widget.ImageButton)?.contentDescription = getString(R.string.back)
             }
             if ((!showsBackArrow || ownBack != null) && (hasNav || !showsBottomNav)) {
-                if (hasNav) BottomNav.attach(this, BottomNav.indexFor(this))
+                if (hasNav) BottomNav.attach(this, declaredTab())
                 return@post
             }
             content.removeView(root)
@@ -91,7 +94,7 @@ open class BaseActivity : AppCompatActivity() {
                     android.view.ViewGroup.LayoutParams.MATCH_PARENT
                 )
             )
-            if (hasNav || showsBottomNav) BottomNav.attach(this, BottomNav.indexFor(this))
+            if (hasNav || showsBottomNav) BottomNav.attach(this, declaredTab())
         }
     }
 

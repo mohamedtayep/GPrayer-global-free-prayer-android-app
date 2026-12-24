@@ -59,13 +59,59 @@ object TimeZones {
         "AU" to "Australia/Sydney", "NZ" to "Pacific/Auckland", "FJ" to "Pacific/Fiji"
     )
 
+    /**
+     * البلدان اللي فيها أكتر من منطقة زمنية: أقرب منطقة **بخط الطول**، مش أول واحدة في القايمة.
+     * (أمريكا كلها كانت بتاخد نيويورك، فماونتن فيو كانت بتطلع -5:00 بدل -8:00.)
+     * كل مدخل: (أقصى خط طول شرقًا للمنطقة، معرف المنطقة) من الغرب للشرق.
+     */
+    private val MULTI_ZONE: Map<String, List<Pair<Double, String>>> = mapOf(
+        "US" to listOf(
+            -155.0 to "Pacific/Honolulu", -115.0 to "America/Los_Angeles",
+            -100.0 to "America/Denver", -87.0 to "America/Chicago",
+            -65.0 to "America/New_York", 999.0 to "America/Halifax"
+        ),
+        "CA" to listOf(
+            -120.0 to "America/Vancouver", -95.0 to "America/Edmonton",
+            -70.0 to "America/Toronto", 999.0 to "America/Halifax"
+        ),
+        "MX" to listOf(
+            -110.0 to "America/Tijuana", -102.0 to "America/Chihuahua",
+            -95.0 to "America/Mexico_City", 999.0 to "America/Cancun"
+        ),
+        "BR" to listOf(
+            -60.0 to "America/Manaus", -45.0 to "America/Sao_Paulo", 999.0 to "America/Bahia"
+        ),
+        "AU" to listOf(
+            129.0 to "Australia/Perth", 138.0 to "Australia/Adelaide",
+            142.0 to "Australia/Darwin", 146.0 to "Australia/Brisbane",
+            999.0 to "Australia/Sydney"
+        ),
+        "RU" to listOf(
+            40.0 to "Europe/Moscow", 60.0 to "Asia/Yekaterinburg",
+            90.0 to "Asia/Krasnoyarsk", 120.0 to "Asia/Irkutsk", 999.0 to "Asia/Vladivostok"
+        ),
+        "ID" to listOf(
+            115.0 to "Asia/Jakarta", 125.0 to "Asia/Makassar", 999.0 to "Asia/Jayapura"
+        )
+    )
+
     /** The zone of a country code, or the zone the longitude sits in when the country is unknown. */
     fun forCountry(code: String, lon: Double = 0.0): String {
         val key = code.trim().uppercase()
+        MULTI_ZONE[key]?.let { bands ->
+            // أول منطقة خط طولها الغربي أكبر من خط طول المكان
+            for ((east, zone) in bands) if (lon <= east) return zone
+            return bands.last().second
+        }
         BY_COUNTRY[key]?.let { return it }
-        // Fifteen degrees of longitude to the hour; the sign is inverted in the Etc/GMT names.
+        // Fifteen degrees of longitude to the hour. The sign is inverted in the Etc/GMT names:
+        // خط طول شرقي (+45) = Etc/GMT-3، وغربي (-75) = Etc/GMT+5. العلامة كانت مقلوبة.
         val hours = Math.round(lon / 15.0).toInt().coerceIn(-12, 14)
-        return if (hours == 0) "Etc/GMT" else "Etc/GMT" + (if (hours > 0) "+" else "-") + Math.abs(hours)
+        return when {
+            hours == 0 -> "Etc/GMT"
+            hours > 0 -> "Etc/GMT-" + hours
+            else -> "Etc/GMT+" + Math.abs(hours)
+        }
     }
 
     fun zone(code: String, lon: Double = 0.0): java.time.ZoneId =

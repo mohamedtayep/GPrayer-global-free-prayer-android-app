@@ -15,7 +15,7 @@ import org.robolectric.annotation.Config
 @Config(sdk = [33], qualifiers = "ar-rEG-w411dp-h891dp-xxhdpi")
 class AllScreensBootTest {
 
-    private val screens = listOf(
+    private val screens: List<Class<out android.app.Activity>> = listOf(
         com.gprayer.app.ui.MainActivity::class.java,
         com.gprayer.app.ui.QuranActivity::class.java,
         com.gprayer.app.ui.QuranSearchActivity::class.java,

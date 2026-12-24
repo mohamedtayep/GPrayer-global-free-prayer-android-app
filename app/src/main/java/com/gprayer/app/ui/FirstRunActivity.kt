@@ -478,6 +478,12 @@ class FirstRunActivity : BaseActivity() {
                     Prefs.lat = location.latitude
                     Prefs.lon = location.longitude
                     Prefs.hasLocation = true
+                    // توقيت المدينة من بلد الإحداثيات، مش توقيت الجهاز
+                    com.gprayer.app.core.CityLookup.nearestHit(this, location.latitude, location.longitude)?.let {
+                        Prefs.country = it.country
+                        Prefs.storeCountry(it.country)
+                        // المنطقة بتتحسب من البلد + خط الطول عند القراءة
+                    }
                     com.gprayer.app.core.CalcMethod.applyForPlace(this, location.latitude, location.longitude)
                     com.gprayer.app.core.TimesRepository.resetCache()
                 }

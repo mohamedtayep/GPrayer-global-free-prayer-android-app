@@ -20,7 +20,11 @@ import com.gprayer.app.core.QuranMeta
 import com.gprayer.app.core.QuranRepository
 
 /** Full-text search over the 6,236 ayat, ignoring diacritics. */
-class QuranSearchActivity : BaseActivity() {
+class QuranSearchActivity : BaseActivity(), BottomNav.Tabbed {
+
+    /** الشاشة بتعلن تابها بنفسها؛ البار بيقرأ منها مش بيحسبه */
+    override val tab = BottomNav.QURAN
+
 
     companion object {
         const val EXTRA_QUERY = "query"

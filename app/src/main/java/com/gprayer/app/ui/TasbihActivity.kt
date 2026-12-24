@@ -26,7 +26,11 @@ import com.gprayer.app.ui.views.TasbihBeadsView
  * The screen counts, not the bead: the whole page is the target. Swiping sideways moves to the
  * next remembrance, and the set itself is chosen on the line above the words.
  */
-class TasbihActivity : BaseActivity() {
+class TasbihActivity : BaseActivity(), BottomNav.Tabbed {
+
+    /** الشاشة بتعلن تابها بنفسها؛ البار بيقرأ منها مش بيحسبه */
+    override val tab = BottomNav.LIBRARY
+
 
     companion object {
         /** The set the screen opens on, so a reminder can land on the right adhkar. */
@@ -86,7 +90,8 @@ class TasbihActivity : BaseActivity() {
         Fonts.body(dhikrSource, this)
         Fonts.body(doneMark, this)
         dhikrText.setTextColor(palette.text)
-        dhikrSource.setTextColor(palette.muted)
+        // سطر «حصن المسلم — الذكر ١» كان باهت لدرجة إنه بيتقري غلط، فبقى لون النص نفسه
+        dhikrSource.setTextColor(palette.text)
         doneMark.setTextColor(palette.accent)
         beads.palette = palette
         beads.interactive = false
