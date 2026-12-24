@@ -549,7 +549,7 @@ class MushafReaderActivity : BaseActivity() {
                     (mp.currentPosition * 1000 / mp.duration)
                 // الشريط بيتكلم من المشغّل نفسه: الموضع اللي بيتقرأ دلوقتي، مش عدّاد جانبها.
                 // ولو القارئ مالوش ملف توقيتات، الواجهة تقول كده صراحةً بدل انتظار صامت للتظليل.
-                val hasTimings = com.gprayer.app.core.AyahTimings.hasTimings(this, Prefs.quranReciter)
+                val hasTimings = com.gprayer.app.core.AyahTimeline.isTimed(this, Prefs.quranReciter, surah)
                 findViewById<TextView>(R.id.playerLabel).text = getString(
                     if (hasTimings) R.string.mushaf_player_label_time else R.string.mushaf_player_no_timings,
                     QuranAudio.reciter(this, Prefs.quranReciter)?.arabic ?: QuranAudio.DEFAULT,
