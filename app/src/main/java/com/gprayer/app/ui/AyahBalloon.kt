@@ -51,7 +51,9 @@ class AyahBalloon(
     fun setMarkActive(active: Boolean) {
         if (iconViews.size > 7) iconViews[7].setColorFilter(if (active) palette.gold else palette.text)
     }
-    var onShareImage: () -> Unit = {}
+    // SPEC (127): كان {} — أيقونة المشاركة كانت بتدوّر ومفيش أي شوزر بيطلع لأن المستمع
+    // الافتراضي فاضي. الافتراضي بقى المشاركة النصية الحقيقية.
+    var onShareImage: () -> Unit = { shareAyah() }
     private var showing = false
 
     /** عنصر واحد في البالونة: أيقونة ٢٤dp واسم ٩sp تحتها */
@@ -311,14 +313,22 @@ class AyahBalloon(
     }
 
     fun shareAyah() {
-        val send = Intent(Intent.ACTION_SEND).apply {
-            type = "text/plain"
-            putExtra(
-                Intent.EXTRA_TEXT,
-                QuranDisplay.ayah(activity, surah, ayah) + "\n" + TranslationRepository.ayah(activity, surah, ayah)
-            )
+        try {
+            val text = QuranDisplay.ayah(activity, surah, ayah) + "\n" +
+                TranslationRepository.ayah(activity, surah, ayah)
+            val send = Intent(Intent.ACTION_SEND).apply {
+                type = "text/plain"
+                putExtra(Intent.EXTRA_TEXT, text)
+            }
+            android.util.Log.d("GpShare", "shareAyah: launching chooser for $surah:$ayah")
+            val chooser = Intent.createChooser(send, activity.getString(R.string.share_via))
+            chooser.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+            activity.startActivity(chooser)
+            android.util.Log.d("GpShare", "shareAyah: chooser started")
+        } catch (t: Throwable) {
+            android.util.Log.e("GpShare", "shareAyah failed", t)
+            toast(R.string.share_failed)
         }
-        activity.startActivity(Intent.createChooser(send, activity.getString(R.string.share_via)))
     }
 
     private fun dp(value: Float): Int =
