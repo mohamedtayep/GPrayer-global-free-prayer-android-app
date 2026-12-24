@@ -124,6 +124,7 @@ class MushafReaderActivity : BaseActivity() {
                 surah = s
                 ayah = a
                 image.highlight = verse
+                android.util.Log.i("GPrayerReader", "highlight set to " + verse + " on page " + page)
                 AyahSheet(this, palette, s, a).show()
             }
         }
@@ -147,6 +148,7 @@ class MushafReaderActivity : BaseActivity() {
     }
 
     private fun show(number: Int) {
+        val previous = page
         page = number.coerceIn(1, MushafImages.PAGE_COUNT)
         image.page = page
         if (!image.hasPage()) {
@@ -166,7 +168,15 @@ class MushafReaderActivity : BaseActivity() {
         } else {
             nextImage.visibility = View.GONE
         }
-        findViewById<android.widget.ScrollView>(R.id.pageScroll).scrollTo(0, 0)
+        val scroller = findViewById<android.widget.ScrollView>(R.id.pageScroll)
+        scroller.scrollTo(0, 0)
+        // قلب الصفحة لازم يبان: الصفحة الجديدة بتيجي من ناحية اتجاهها وتستقر
+        if (previous != page && previous != 0) {
+            val dir = if (page > previous) 1f else -1f
+            scroller.translationX = dir * dp(28f)
+            scroller.alpha = 0.35f
+            scroller.animate().translationX(0f).alpha(1f).setDuration(180).start()
+        }
         pageStartedAt = android.os.SystemClock.elapsedRealtime()
         if (!autoScrolling) scheduleAutoTurn()
         paintAutoButton()
@@ -285,8 +295,24 @@ class MushafReaderActivity : BaseActivity() {
     /** الشكل بيفضل مطابق للحالة: ▶ واقف، ⏸ شغال. */
     private fun paintAutoButton() {
         val button = findViewById<TextView>(R.id.btnAutoScroll)
+        val idleColor = if (button.tag is Int) button.tag as Int else button.currentTextColor
+        if (button.tag !is Int) button.tag = idleColor
         button.text = if (autoScrolling) "\u23F8" else "\u25B6"
-        button.alpha = if (Prefs.mushafAutoTurn == 0 && !autoScrolling) 0.55f else 1f
+        button.alpha = 1f
+        // الحالة لازم تبان من غير ما تقرا حاجة: دايرة مليانة = شغال، إطار فاضي = واقف
+        val accent = resolveThemeColor(R.attr.mwAccent, idleColor)
+        val bg = android.graphics.drawable.GradientDrawable()
+        bg.shape = android.graphics.drawable.GradientDrawable.OVAL
+        val edge: Int = Math.max(1, dp(1.5f))
+        if (autoScrolling) {
+            bg.setColor(accent)
+            bg.setStroke(edge, accent)
+        } else {
+            bg.setColor(android.graphics.Color.TRANSPARENT)
+            bg.setStroke(edge, (idleColor and 0x00FFFFFF) or 0x66000000)
+        }
+        button.background = bg
+        button.setTextColor(if (autoScrolling) android.graphics.Color.WHITE else idleColor)
     }
 
     private fun stopAutoScroll() {
@@ -359,26 +385,51 @@ class MushafReaderActivity : BaseActivity() {
     /** A compact player above the drawer band: it appears while the recitation runs. */
     private fun startRecitation() {
         val code = Prefs.quranReciter
-        val url = QuranAudio.url(this, code, surah)
-        if (url == null) {
-            android.util.Log.w(AUDIO_TAG, "no audio url for surah " + surah + " reciter " + code)
+        // «بيقرأ من الملف المنزّل الأول»: السورة اللي على الجهاز بتتشغّل من ملفها
+        val local = QuranAudio.surahFile(this, code, surah)
+        val fileSource = if (local.exists() && local.length() > 0) local.absolutePath else null
+        val source = fileSource ?: QuranAudio.url(this, code, surah)
+        if (source == null) {
+            android.util.Log.w(AUDIO_TAG, "no audio source for surah " + surah + " reciter " + code)
+            android.widget.Toast.makeText(this, R.string.mushaf_audio_failed, android.widget.Toast.LENGTH_SHORT).show()
             return
         }
-        android.util.Log.i(AUDIO_TAG, "play surah " + surah + " url=" + url)
+        android.util.Log.i(
+            AUDIO_TAG,
+            "play surah " + surah + " from " + (if (fileSource != null) "file " else "stream ") + source
+        )
         recitationWanted = true
         player?.release()
         val mp = android.media.MediaPlayer()
-        mp.setDataSource(url)
+        try {
+            mp.setDataSource(source)
+        } catch (e: Exception) {
+            android.util.Log.e(AUDIO_TAG, "setDataSource failed for surah " + surah + ": " + e.message)
+            runCatching { mp.release() }
+            android.widget.Toast.makeText(this, R.string.mushaf_audio_failed, android.widget.Toast.LENGTH_SHORT).show()
+            return
+        }
         wirePlayer(mp, code)
         player = mp
-        mp.prepareAsync()
+        try {
+            mp.prepareAsync()
+            android.util.Log.i(AUDIO_TAG, "prepareAsync called for surah " + surah)
+        } catch (e: Exception) {
+            android.util.Log.e(AUDIO_TAG, "prepareAsync failed for surah " + surah + ": " + e.message)
+            runCatching { mp.release() }
+            player = null
+            android.widget.Toast.makeText(this, R.string.mushaf_audio_failed, android.widget.Toast.LENGTH_SHORT).show()
+        }
     }
 
     /** المستمعين على أي مشغّل: الاستعداد، والنهاية اللي بتكمّل على السورة الجاية، والخطأ. */
     private fun wirePlayer(mp: android.media.MediaPlayer, code: String) {
         mp.setOnPreparedListener {
-            android.util.Log.i(AUDIO_TAG, "prepared surah " + surah + ", playing")
-            it.start()
+            android.util.Log.i(AUDIO_TAG, "prepared surah " + surah + " duration=" + it.duration + "ms, playing")
+            runCatching { it.start() }.onFailure { e ->
+                android.util.Log.e(AUDIO_TAG, "start failed for surah " + surah + ": " + e.message)
+                android.widget.Toast.makeText(this, R.string.mushaf_audio_failed, android.widget.Toast.LENGTH_SHORT).show()
+            }
             findViewById<View>(R.id.playerBar).visibility = View.VISIBLE
             findViewById<TextView>(R.id.playerLabel).text = getString(
                 R.string.mushaf_player_label,
@@ -874,6 +925,13 @@ class MushafReaderActivity : BaseActivity() {
             }
         }
         return super.dispatchTouchEvent(ev)
+    }
+
+    private fun resolveThemeColor(attr: Int, fallback: Int): Int {
+        val tv = android.util.TypedValue()
+        return if (theme.resolveAttribute(attr, tv, true)) {
+            if (tv.resourceId != 0) androidx.core.content.ContextCompat.getColor(this, tv.resourceId) else tv.data
+        } else fallback
     }
 
     private fun dp(value: Float): Int = (value * resources.displayMetrics.density).toInt()

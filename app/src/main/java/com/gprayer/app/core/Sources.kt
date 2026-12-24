@@ -49,7 +49,11 @@ object Sources {
                 row(context.getString(R.string.lic_quran_mushaf), "KFGQPC Uthmanic Hafs", "https://qurancomplex.gov.sa"),
                 row(context.getString(R.string.lic_quran_search), "Tanzil simple — CC BY 3.0", "https://tanzil.net"),
                 row(context.getString(R.string.lic_surah_names), "Tanzil quran-data — CC BY 3.0", "https://tanzil.net/download/"),
-                row(context.getString(R.string.lic_pages), "KFGQPC Madani mushaf", "https://github.com/SakinaDevGroup/mushaf-madani-cdn"),
+                row(
+                    context.getString(R.string.lic_pages),
+                    "KFGQPC Madani mushaf — مجمع الملك فهد لطباعة المصحف الشريف",
+                    "https://qurancomplex.gov.sa"
+                ),
                 row(context.getString(R.string.lic_translation), "Public domain", "https://quran.com"),
                 row(context.getString(R.string.lic_hadith), "Unlicense / public domain", "https://github.com/fawazahmed0/hadith-api"),
                 row(context.getString(R.string.lic_adhkar), "Hisn al-Muslim — hisnmuslim.com", "https://hisnmuslim.com"),

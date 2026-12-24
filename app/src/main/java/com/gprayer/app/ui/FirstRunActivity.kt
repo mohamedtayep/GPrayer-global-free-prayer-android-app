@@ -318,12 +318,20 @@ class FirstRunActivity : BaseActivity() {
         }
         try {
             sample?.release()
-            sample = android.media.MediaPlayer.create(this, resId)?.apply {
+            val created = android.media.MediaPlayer.create(this, resId)
+            if (created == null) {
+                // «مفيش صوت ولا رسالة» — دلوقتي فيه رسالة
+                android.util.Log.w("GPrayerAudio", "adhan sample resource is missing: " + resId)
+                android.widget.Toast.makeText(this, R.string.adhan_sample_missing, android.widget.Toast.LENGTH_SHORT).show()
+                return
+            }
+            sample = created.apply {
                 setOnCompletionListener { it.release(); sample = null }
                 start()
             }
         } catch (e: Exception) {
-            // A missing sample never blocks the first run.
+            android.util.Log.w("GPrayerAudio", "adhan sample failed: " + e.message)
+            android.widget.Toast.makeText(this, R.string.adhan_sample_missing, android.widget.Toast.LENGTH_SHORT).show()
         }
     }
 

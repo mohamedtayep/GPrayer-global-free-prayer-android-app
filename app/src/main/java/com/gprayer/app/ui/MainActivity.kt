@@ -444,6 +444,8 @@ class MainActivity : BaseActivity() {
                     CityLookup.nearestHit(this, lat, lon)?.let {
                         Prefs.country = it.country
                         Prefs.storeCountry(it.country)
+                        // «بتوقيت المدينة مش توقيت الجهاز»
+                        Prefs.timeZoneOverride = com.gprayer.app.core.TimeZones.forCountry(it.country, lon)
                     }
                     Prefs.lat = lat
                     Prefs.lon = lon
@@ -521,6 +523,7 @@ class MainActivity : BaseActivity() {
             CityLookup.nearestHit(this, location.latitude, location.longitude)?.let {
                 Prefs.city = it.name
                 Prefs.country = it.country
+                Prefs.timeZoneOverride = com.gprayer.app.core.TimeZones.forCountry(it.country, location.longitude)
             }
             TimesRepository.resetCache()
             PrayerAlarmScheduler.reschedule(this)

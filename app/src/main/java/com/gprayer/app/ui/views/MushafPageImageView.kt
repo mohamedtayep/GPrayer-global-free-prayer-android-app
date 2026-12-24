@@ -77,6 +77,7 @@ class MushafPageImageView @JvmOverloads constructor(
     private val gestureListener = object : GestureDetector.SimpleOnGestureListener() {
         override fun onSingleTapConfirmed(e: MotionEvent): Boolean {
             val verse = verseAt(e.x, e.y)
+            android.util.Log.i("GPrayerReader", "tap at " + e.x + "," + e.y + " page=" + page + " verse=" + verse)
             onVerseTapped?.invoke(verse)
             return true
         }
@@ -161,7 +162,10 @@ class MushafPageImageView @JvmOverloads constructor(
         canvas.drawBitmap(b, null, dest, paint)
         val verse = highlight ?: return
         val rects = MushafRects.of(context, page, verse)
-        if (rects.isEmpty()) return
+        if (rects.isEmpty()) {
+            android.util.Log.w("GPrayerReader", "no rects for page=" + page + " verse=" + verse)
+            return
+        }
         val sx = width / MushafRects.W
         val sy = height / MushafRects.H
         // «تعبئة شفافة من غير أي حدود أو إطار»: day #E8B44A at 22%, night #3E7B8C at 32%

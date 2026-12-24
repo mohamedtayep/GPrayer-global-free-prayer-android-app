@@ -30,8 +30,19 @@ object Formats {
         val pattern = if (Prefs.use24Hour) "H:mm" else "h:mm"
         val digits = Digits.of(DateTimeFormatter.ofPattern(pattern, locale).format(time))
         // SPEC: 24-hour clocks carry no ص/م - the marker belongs to the 12-hour clock only.
-        val suffix = if (Prefs.use24Hour) "" else DateTimeFormatter.ofPattern("a", locale).format(time)
+        // The marker comes from the hour itself: some devices' locale data flips ص and م.
+        val suffix = if (Prefs.use24Hour) "" else marker(time.hour, locale)
         return digits to suffix
+    }
+
+    /** ص for the morning half, م for the evening half — or the locale's own words. */
+    private fun marker(hour: Int, locale: Locale): String {
+        val arabic = locale.language == "ar"
+        return if (arabic) {
+            if (hour < 12) "ص" else "م"
+        } else {
+            if (hour < 12) "AM" else "PM"
+        }
     }
 
     /** A clock hour in the app's own style: 9:00 م / 9:00 PM. */
