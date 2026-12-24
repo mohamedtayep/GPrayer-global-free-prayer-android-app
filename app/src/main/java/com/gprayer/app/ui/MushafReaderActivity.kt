@@ -547,9 +547,11 @@ class MushafReaderActivity : BaseActivity() {
             if (mp.isPlaying && mp.duration > 0) {
                 findViewById<android.widget.ProgressBar>(R.id.playerProgress).progress =
                     (mp.currentPosition * 1000 / mp.duration)
-                // الشريط بيتكلم من المشغّل نفسه: الموضع اللي بيتقرأ دلوقتي، مش عدّاد جانبها
+                // الشريط بيتكلم من المشغّل نفسه: الموضع اللي بيتقرأ دلوقتي، مش عدّاد جانبها.
+                // ولو القارئ مالوش ملف توقيتات، الواجهة تقول كده صراحةً بدل انتظار صامت للتظليل.
+                val hasTimings = com.gprayer.app.core.AyahTimings.hasTimings(this, Prefs.quranReciter)
                 findViewById<TextView>(R.id.playerLabel).text = getString(
-                    R.string.mushaf_player_label_time,
+                    if (hasTimings) R.string.mushaf_player_label_time else R.string.mushaf_player_no_timings,
                     QuranAudio.reciter(this, Prefs.quranReciter)?.arabic ?: QuranAudio.DEFAULT,
                     QuranMeta.name(surah),
                     clock(mp.currentPosition),
