@@ -93,6 +93,9 @@ interface RecitationController {
     /** Where the sound is in the surah file right now, for the reader's own diagnostic line. */
     fun positionMs(): Long
 
+    /** طول التسجيل الحالي بالمللي ثانية، أو ٠ لو لسه مش معروف. */
+    fun durationMs(): Long
+
     fun addListener(listener: Listener)
     fun removeListener(listener: Listener)
 
@@ -216,6 +219,13 @@ internal class MediaPlayerRecitationController(private val context: Context) : R
 
     override fun positionMs(): Long = try {
         player?.currentPosition?.toLong() ?: 0L
+    } catch (e: IllegalStateException) {
+        0L
+    }
+
+    /** طول الملف اللي شغال دلوقتي — بيتعرض جنب الموضع في شريط المشغّل. */
+    override fun durationMs(): Long = try {
+        player?.duration?.toLong() ?: 0L
     } catch (e: IllegalStateException) {
         0L
     }

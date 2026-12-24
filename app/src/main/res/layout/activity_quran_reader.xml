@@ -117,6 +117,14 @@
                 android:maxLines="1"
                 android:textSize="11sp"
                 android:textColor="?attr/mwTextMuted" />
+
+            <ProgressBar
+                android:id="@+id/barProgress"
+                style="?android:attr/progressBarStyleHorizontal"
+                android:layout_width="match_parent"
+                android:layout_height="3dp"
+                android:layout_marginTop="3dp"
+                android:max="1000" />
         </LinearLayout>
 
         <TextView

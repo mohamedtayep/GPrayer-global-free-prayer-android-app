@@ -72,6 +72,7 @@ class QuranReaderActivity : BaseActivity(), BottomNav.Tabbed {
     private var chromeVisible = false
     private var zoomed = false
     private val handler = Handler(Looper.getMainLooper())
+    private var barTicker: Runnable? = null
     private val hideChrome = Runnable { setChrome(false) }
 
     // SPEC: reader v19 — the floating toolbar, the recitation bar and the one tools sheet.
@@ -142,6 +143,7 @@ class QuranReaderActivity : BaseActivity(), BottomNav.Tabbed {
                     currentAyah = first.second
                 }
                 updateStatus()
+                paintBar()
                 recordReading()
                 autoMark()
             }
@@ -1102,6 +1104,9 @@ class QuranReaderActivity : BaseActivity(), BottomNav.Tabbed {
         }
         findViewById<TextView>(R.id.barText).apply {
             setTextColor(palette.text)
+            // اختيار القارئ من نفس الشريط: المستخدم كان مقفول على قارئ واحد
+            isClickable = true
+            setOnClickListener { chooseReciter() }
         }
         findViewById<TextView>(R.id.barTime).apply {
             setTextColor(palette.muted)
@@ -1119,6 +1124,7 @@ class QuranReaderActivity : BaseActivity(), BottomNav.Tabbed {
         made.addListener(object : com.gprayer.app.core.RecitationController.Listener {
             override fun onState(state: com.gprayer.app.core.RecitationState) {
                 paintBar()
+                if (!state.idle) startBarTicker()
                 listenPanel?.let { it.setVerse(state.surah.coerceAtLeast(1), state.ayah.coerceAtLeast(1)) }
             }
 
@@ -1158,6 +1164,34 @@ class QuranReaderActivity : BaseActivity(), BottomNav.Tabbed {
         return made
     }
 
+    /** قايمة القراء من الشريط نفسه، والاختيار بيكمل من نفس الآية. */
+    private fun chooseReciter() {
+        val reciters = com.gprayer.app.core.QuranAudio.reciters(this)
+        if (reciters.isEmpty()) return
+        val names = reciters.map { it.arabic }.toTypedArray()
+        val current = reciters.indexOfFirst { it.code == Prefs.quranReciter }.coerceAtLeast(0)
+        androidx.appcompat.app.AlertDialog.Builder(this)
+            .setTitle(R.string.reader_choose_reciter)
+            .setSingleChoiceItems(names, current) { dialog, which ->
+                dialog.dismiss()
+                val picked = reciters[which]
+                if (picked.code == Prefs.quranReciter) return@setSingleChoiceItems
+                Prefs.quranReciter = picked.code
+                com.gprayer.app.core.AyahTimeline.forget()
+                val state = recitation?.state
+                val (s, a) = if (state != null && state.surah > 0 && state.ayah > 0) {
+                    state.surah to state.ayah
+                } else {
+                    currentVerse()
+                }
+                recitation?.stop()
+                recitation?.play(s, a, com.gprayer.app.core.QuranMeta.ayahCounts[s - 1])
+                paintBar()
+            }
+            .setNegativeButton(R.string.close, null)
+            .show()
+    }
+
     private fun toggleRecitation() {
         val state = controller().state
         if (state.playing) {
@@ -1165,10 +1199,35 @@ class QuranReaderActivity : BaseActivity(), BottomNav.Tabbed {
         } else if (!state.idle) {
             controller().resume()
         } else {
+            // من الآية اللي واقف عليها لآخر السورة: play(s, a, a) كان بيشغّل آية واحدة بس
+            // فالسطر والتظليل كانوا بيقفوا على نفس الآية للأبد
             val (s, a) = currentVerse()
-            controller().play(s, a, a)
+            controller().play(s, a, com.gprayer.app.core.QuranMeta.ayahCounts[s - 1])
         }
         paintBar()
+    }
+
+    /** نبضة قصيرة: السطر والتقدّم بيتحدّثوا من المشغّل كل نص ثانية وهو شغال. */
+    private fun startBarTicker() {
+        if (barTicker != null) return
+        barTicker = object : Runnable {
+            override fun run() {
+                val state = recitation?.state
+                if (state != null && !state.idle) {
+                    paintBar()
+                    handler.postDelayed(this, 500L)
+                } else {
+                    barTicker = null
+                    paintBar()
+                }
+            }
+        }
+        handler.postDelayed(barTicker!!, 500L)
+    }
+
+    private fun clockOf(ms: Long): String {
+        val total = (ms / 1000).coerceAtLeast(0)
+        return String.format(java.util.Locale.US, "%d:%02d", total / 60, total % 60)
     }
 
     private fun paintBar() {
@@ -1187,10 +1246,25 @@ class QuranReaderActivity : BaseActivity(), BottomNav.Tabbed {
             surahName,
             Digits.of(ayahNumber)
         )
-        findViewById<TextView>(R.id.barTime).text = getString(
-            R.string.reader_bar_reciter,
-            com.gprayer.app.core.QuranAudio.current(this).arabic
-        )
+        // «٠:٢٣ / ٤:١٠» من المشغّل نفسه — الوقت هو اللي يثبت إن الـlistener بيتنادى
+        val position = recitation?.positionMs() ?: 0L
+        val duration = recitation?.durationMs() ?: 0L
+        // شريط تقدّم نسبة للآية من السورة (أو الزمن لو المدة معروفة)
+        findViewById<android.widget.ProgressBar>(R.id.barProgress)?.progress = if (duration > 0) {
+            ((recitation?.positionMs() ?: 0L) * 1000 / duration).toInt().coerceIn(0, 1000)
+        } else {
+            (ayahNumber * 1000 / com.gprayer.app.core.QuranMeta.ayahCounts[surahNumber.coerceIn(1, 114) - 1])
+                .coerceIn(0, 1000)
+        }
+        findViewById<TextView>(R.id.barTime).text = if (duration > 0) {
+            getString(
+                R.string.reader_bar_time,
+                com.gprayer.app.core.Digits.of(clockOf(position)),
+                com.gprayer.app.core.Digits.of(clockOf(duration))
+            )
+        } else {
+            getString(R.string.reader_bar_reciter, com.gprayer.app.core.QuranAudio.current(this).arabic)
+        }
         val speed = state?.speed ?: 1f
         // SPEC: design v19 — the badge reads «١×» or «١٫٢٥×», never a percentage.
         findViewById<TextView>(R.id.barSpeed).text = speedLabel(speed)

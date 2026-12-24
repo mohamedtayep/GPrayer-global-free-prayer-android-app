@@ -272,6 +272,8 @@ class ListeningTest {
 
         override fun positionMs(): Long = 0L
 
+        override fun durationMs(): Long = 0L
+
         override fun play(surah: Int, fromAyah: Int, toAyah: Int) {
             calls.add("play:$surah:$fromAyah:$toAyah")
             state = RecitationState(surah = surah, fromAyah = fromAyah, toAyah = toAyah, ayah = fromAyah, playing = true)
