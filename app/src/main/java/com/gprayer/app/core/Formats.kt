@@ -72,6 +72,15 @@ object Formats {
         return Digits.of(text)
     }
 
+    /**
+     * A playback clock such as 6:59 or 136:56. Seconds are computed once from the whole
+     * duration, so a rounded second can never read ":60".
+     */
+    fun clock(ms: Long): String {
+        val total = (ms.coerceAtLeast(0L)) / 1000L
+        return String.format(Locale.US, "%d:%02d", total / 60L, total % 60L)
+    }
+
     fun hijri(context: Context, date: LocalDate, offsetDays: Int): String {
         val shifted = date.plusDays(offsetDays.toLong())
         val (year, month, day) = HijriTable.toHijri(shifted)

@@ -172,10 +172,7 @@ class MushafTextActivity : BaseActivity() {
         }
     }
 
-    private fun clock(ms: Long): String {
-        val total = (ms / 1000).coerceAtLeast(0)
-        return String.format(java.util.Locale.US, "%d:%02d", total / 60, total % 60)
-    }
+    private fun clock(ms: Long): String = com.gprayer.app.core.Formats.clock(ms)
 
     override fun onDestroy() {
         runCatching { recitation?.stop() }

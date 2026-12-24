@@ -601,12 +601,8 @@ class MushafReaderActivity : BaseActivity() {
     }
 
     /** ٣:٠٧ — زمن المشغّل نفسه، بيتحدّث مع كل نبضة من onPrepared/tick */
-    private fun clock(ms: Int): String {
-        val total = (ms / 1000).coerceAtLeast(0)
-        return com.gprayer.app.core.Digits.of(
-            String.format(java.util.Locale.US, "%d:%02d", total / 60, total % 60)
-        )
-    }
+    private fun clock(ms: Int): String =
+        com.gprayer.app.core.Digits.of(com.gprayer.app.core.Formats.clock(ms.toLong()))
 
     private fun stopRecitation() {
         recitationWanted = false

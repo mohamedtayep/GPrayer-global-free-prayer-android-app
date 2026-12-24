@@ -806,6 +806,9 @@ class QuranReaderActivity : BaseActivity(), BottomNav.Tabbed {
             onNote = { editNote(surahNumber, ayahNumber) },
             onListen = {
                 closeTafsir()
+                finishedVerse = null
+                silentRetryKey = null
+                lastTo = ayahNumber
                 controller().play(surahNumber, ayahNumber)
                 setChrome(true)
             },
@@ -1119,6 +1122,13 @@ class QuranReaderActivity : BaseActivity(), BottomNav.Tabbed {
         paintBar()
     }
 
+    // محاولة صامتة واحدة قبل ما نقول للمستخدم إن فيه فشل: قارئ غير العجمي كان بيطلع توست
+    // فشل في أول ضغطة وبعدها بيشتغل، والمستخدم يشوف رسالة فشل وهو في الآخر هيسمع.
+    private var silentRetryKey: String? = null
+    private var lastTo = 0
+    // آخر آية وصلها التشغيل: الشريط مايرجعش لأول آية في الصفحة بعد ما السورة تخلص
+    private var finishedVerse: Pair<Int, Int>? = null
+
     private fun controller(): com.gprayer.app.core.RecitationController {
         recitation?.let { return it }
         val made = com.gprayer.app.core.RecitationController.create(this)
@@ -1135,11 +1145,29 @@ class QuranReaderActivity : BaseActivity(), BottomNav.Tabbed {
                 listenPanel?.let { it.setVerse(state.surah.coerceAtLeast(1), state.ayah.coerceAtLeast(1)) }
             }
 
+            override fun onRangeFinished() {
+                // السورة خلصت: الرقم يفضل على آخر آية والشريط يبقى كامل
+                val s = recitation?.state
+                if (s != null && s.surah > 0 && s.ayah > 0) finishedVerse = s.surah to s.ayah
+                paintBar()
+            }
+
             override fun onError(
                 error: com.gprayer.app.core.RecitationError,
                 surah: Int,
                 ayah: Int
             ) {
+                // محاولة صامتة واحدة: لو نجحت مفيش توست، ولو فشلت برضه بنقول للمستخدم
+                if (error != com.gprayer.app.core.RecitationError.NOT_DOWNLOADED) {
+                    val key = "$surah:$ayah:${Prefs.quranReciter}"
+                    if (silentRetryKey != key) {
+                        silentRetryKey = key
+                        val to = if (lastTo >= ayah) lastTo else ayah
+                        handler.postDelayed({ made.play(surah, ayah, to) }, 400L)
+                        paintBar()
+                        return
+                    }
+                }
                 Toast.makeText(
                     this@QuranReaderActivity,
                     if (error == com.gprayer.app.core.RecitationError.NOT_DOWNLOADED) {
@@ -1192,7 +1220,10 @@ class QuranReaderActivity : BaseActivity(), BottomNav.Tabbed {
                     currentVerse()
                 }
                 recitation?.stop()
-                recitation?.play(s, a, com.gprayer.app.core.QuranMeta.ayahCounts[s - 1])
+                finishedVerse = null
+                silentRetryKey = null
+                lastTo = com.gprayer.app.core.QuranMeta.ayahCounts[s - 1]
+                recitation?.play(s, a, lastTo)
                 paintBar()
             }
             .setNegativeButton(R.string.close, null)
@@ -1209,7 +1240,10 @@ class QuranReaderActivity : BaseActivity(), BottomNav.Tabbed {
             // من الآية اللي واقف عليها لآخر السورة: play(s, a, a) كان بيشغّل آية واحدة بس
             // فالسطر والتظليل كانوا بيقفوا على نفس الآية للأبد
             val (s, a) = currentVerse()
-            controller().play(s, a, com.gprayer.app.core.QuranMeta.ayahCounts[s - 1])
+            finishedVerse = null
+            silentRetryKey = null
+            lastTo = com.gprayer.app.core.QuranMeta.ayahCounts[s - 1]
+            controller().play(s, a, lastTo)
         }
         paintBar()
     }
@@ -1232,20 +1266,19 @@ class QuranReaderActivity : BaseActivity(), BottomNav.Tabbed {
         handler.postDelayed(barTicker!!, 500L)
     }
 
-    private fun clockOf(ms: Long): String {
-        val total = (ms / 1000).coerceAtLeast(0)
-        return String.format(java.util.Locale.US, "%d:%02d", total / 60, total % 60)
-    }
+    private fun clockOf(ms: Long): String = com.gprayer.app.core.Formats.clock(ms)
 
     private fun paintBar() {
         if (!::recitationBar.isInitialized) return
         val state = recitation?.state
         // «الآية اللي بتتقرأ دلوقتي» مش أول آية في الصفحة: السطر يتبع المشغّل وهو شغال،
         // وأول ما يقف يرجع لآية المكان اللي المستخدم واقف عليه
-        val (surahNumber, ayahNumber) = if (state != null && !state.idle && state.ayah > 0) {
-            (state.surah.takeIf { it > 0 } ?: currentVerse().first) to state.ayah
-        } else {
-            currentVerse()
+        val finished = if (state == null || state.idle) finishedVerse else null
+        val (surahNumber, ayahNumber) = when {
+            state != null && !state.idle && state.ayah > 0 ->
+                (state.surah.takeIf { it > 0 } ?: currentVerse().first) to state.ayah
+            finished != null -> finished
+            else -> currentVerse()
         }
         val surahName = QuranMeta.name(surahNumber)
         findViewById<TextView>(R.id.barText).text = getString(
@@ -1257,7 +1290,9 @@ class QuranReaderActivity : BaseActivity(), BottomNav.Tabbed {
         val position = recitation?.positionMs() ?: 0L
         val duration = recitation?.durationMs() ?: 0L
         // شريط تقدّم نسبة للآية من السورة (أو الزمن لو المدة معروفة)
-        findViewById<android.widget.ProgressBar>(R.id.barProgress)?.progress = if (duration > 0) {
+        findViewById<android.widget.ProgressBar>(R.id.barProgress)?.progress = if (finished != null) {
+            1000
+        } else if (duration > 0) {
             ((recitation?.positionMs() ?: 0L) * 1000 / duration).toInt().coerceIn(0, 1000)
         } else {
             (ayahNumber * 1000 / com.gprayer.app.core.QuranMeta.ayahCounts[surahNumber.coerceIn(1, 114) - 1])
@@ -1275,9 +1310,15 @@ class QuranReaderActivity : BaseActivity(), BottomNav.Tabbed {
         val speed = state?.speed ?: 1f
         // SPEC: design v19 — the badge reads «١×» or «١٫٢٥×», never a percentage.
         findViewById<TextView>(R.id.barSpeed).text = speedLabel(speed)
-        findViewById<ImageButton>(R.id.barPlay).setImageResource(
-            if (state?.playing == true) R.drawable.ic_reader_pause else R.drawable.ic_reader_listen
-        )
+        findViewById<ImageButton>(R.id.barPlay).apply {
+            setImageResource(
+                if (state?.playing == true) R.drawable.ic_reader_pause else R.drawable.ic_reader_listen
+            )
+            // TalkBack: الزر وهو شغال لازم يقول «إيقاف مؤقت»، مش «تشغيل»
+            contentDescription = getString(
+                if (state?.playing == true) R.string.rec_pause else R.string.rec_play
+            )
+        }
     }
 
     /**
