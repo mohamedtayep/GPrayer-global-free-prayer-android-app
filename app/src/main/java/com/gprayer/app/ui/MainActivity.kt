@@ -519,6 +519,7 @@ class MainActivity : BaseActivity(), BottomNav.Tabbed {
                     Prefs.lat = lat
                     Prefs.lon = lon
                     Prefs.hasLocation = true
+                    com.gprayer.app.widget.Widgets.placeChanged(this)
                     CalcMethod.applyForPlace(this, lat, lon)
                     TimesRepository.resetCache()
                     PrayerAlarmScheduler.reschedule(this)
@@ -586,6 +587,7 @@ class MainActivity : BaseActivity(), BottomNav.Tabbed {
             Prefs.lat = location.latitude
             Prefs.lon = location.longitude
             Prefs.hasLocation = true
+            com.gprayer.app.widget.Widgets.placeChanged(this)
             CalcMethod.applyForPlace(this, location.latitude, location.longitude)
             // SPEC: the display name and the country come from the bundled place table — the
             // calculation itself already uses the fix's own coordinates.

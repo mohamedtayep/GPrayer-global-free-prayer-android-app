@@ -569,6 +569,7 @@ class SettingsActivity : BaseActivity(), BottomNav.Tabbed {
                         Prefs.lon = hit.lon
                         Prefs.city = hit.name
                         Prefs.cityManual = true
+                        com.gprayer.app.widget.Widgets.placeChanged(this@SettingsActivity)
                         Prefs.hasLocation = false
                         CalcMethod.applyForPlace(this@SettingsActivity, hit.lat, hit.lon)
                         com.gprayer.app.core.TimesRepository.resetCache()
@@ -1766,6 +1767,7 @@ class SettingsActivity : BaseActivity(), BottomNav.Tabbed {
             Prefs.lat = location.latitude
             Prefs.lon = location.longitude
             Prefs.hasLocation = true
+            com.gprayer.app.widget.Widgets.placeChanged(this)
             TimesRepository.resetCache()
             refreshEverything()
             Toast.makeText(this, R.string.location_saved, Toast.LENGTH_SHORT).show()

@@ -207,6 +207,9 @@ class MushafReaderActivity : BaseActivity() {
         }
     }
 
+    /** للاختبارات: حاوية البالونة والكارت */
+    internal fun balloonView(): View? = balloon?.container
+
     /** يقفل البالونة ويرجّع مساحة الصفحة زي ما كانت */
     private fun closeBalloon() {
         balloon?.dismiss()

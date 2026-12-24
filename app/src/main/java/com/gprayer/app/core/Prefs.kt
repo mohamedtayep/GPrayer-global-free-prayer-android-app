@@ -90,6 +90,32 @@ object Prefs {
     /** المكان اتظبط فعلًا (اختيار يدوي أو GPS)؟ الودجت مايعرضش أرقام قبل كده. */
     fun isPlaceConfigured(): Boolean = cityManual || hasLocation
 
+    /**
+     * المنطقة الزمنية اللي اتحفظت مع المكان وقت ما المكان اتحدد.
+     * فاضية = المكان مش متحقق، والودجت مايحسبش وقت.
+     */
+    var placeZone: String
+        get() = p().getString("place_zone", "").orEmpty()
+        set(value) = p().edit().putString("place_zone", value).apply()
+
+    /** يثبّت المنطقة الحالية مع الإحداثيات الحالية — بيتنادى مع كل تغيير مكان. */
+    fun rememberPlaceZone() {
+        val id = runCatching { zone().id }.getOrNull()
+        if (!id.isNullOrBlank()) placeZone = id
+    }
+
+    /**
+     * الودجت مايعرضش وقت صلاة إلا لما المكان والمنطقة يبقوا متحفظين ومتطابقين.
+     * إعدادات مستعادة من نسخة قديمة بيكون فيها مكان من غير منطقة — دي بتتحسب غير جاهزة.
+     */
+    fun widgetPlaceReady(): Boolean {
+        if (!isPlaceConfigured()) return false
+        val stored = placeZone
+        if (stored.isEmpty()) return false
+        val now = runCatching { zone().id }.getOrNull().orEmpty()
+        return stored == now
+    }
+
     var city: String
         get() = p().getString(K_CITY, DEFAULT_CITY) ?: DEFAULT_CITY
         set(value) = p().edit().putString(K_CITY, value).apply()
@@ -380,6 +406,7 @@ object Prefs {
 
     fun storeCountry(code: String) {
         countryCode = code
+        runCatching { placeZone = TimeZones.zone(code, lon).id }
         countryAtLat = Prefs.lat.toFloat()
         countryAtLon = Prefs.lon.toFloat()
     }

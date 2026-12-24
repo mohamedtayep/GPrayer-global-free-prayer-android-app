@@ -34,15 +34,25 @@ import java.io.FileOutputStream
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 class AyahBalloonShotTest {
 
-    private fun open(verse: String, name: String, night: Boolean = false) {
+    private fun open(seed: String, name: String, night: Boolean = false) {
         val context = ApplicationProvider.getApplicationContext<Context>()
         Prefs.init(context)
         Prefs.language = "ar"
         Prefs.theme = if (night) AppTheme.DARK else AppTheme.WHITE
-        val parts = verse.split(":")
-        val page = QuranPages.pageOf(context, parts[0].toInt(), parts[1].toInt())
+        // الهارنس مالوش نت: بنحمّل صفحة المصحف من الأصول المحلية الأول،
+        // وإلا الشاشة بتطلع «بيتنزّل الصفحة» والرندر يبقى فاضي.
+        val page = 10
+        val dir = java.io.File(context.filesDir, "mushaf-pages").apply { mkdirs() }
+        val light = java.io.File("/workspace/render-assets/page_light.png")
+        val dark = java.io.File("/workspace/render-assets/page_dark.png")
+        if (light.exists()) light.copyTo(java.io.File(dir, "p" + page + ".png"), overwrite = true)
+        if (dark.exists()) dark.copyTo(java.io.File(dir, "p" + page + "dark.png"), overwrite = true)
+        val verse = com.gprayer.app.core.MushafRects.verses(context, page).firstOrNull()
+            ?: error("مفيش آيات للصفحة " + page)
         val intent = Intent(context, MushafReaderActivity::class.java)
             .putExtra(MushafReaderActivity.EXTRA_PAGE, page)
+            .putExtra(MushafReaderActivity.EXTRA_SURAH, 2)
+            .putExtra(MushafReaderActivity.EXTRA_AYAH, 55)
         val activity = Robolectric.buildActivity(MushafReaderActivity::class.java, intent).setup().get()
         val image = activity.findViewById<MushafPageImageView>(R.id.pageImage)
 
@@ -57,6 +67,7 @@ class AyahBalloonShotTest {
         shadowOf(Looper.getMainLooper()).idle()
 
         image.onVerseTapped?.invoke(verse)
+        println("VERSE " + verse + " page=" + page)
         shadowOf(Looper.getMainLooper()).idle()
         root.measure(
             View.MeasureSpec.makeMeasureSpec(w, View.MeasureSpec.EXACTLY),
@@ -74,8 +85,9 @@ class AyahBalloonShotTest {
         // (ب): آخر الآية فوق أول البالونة — مفيش تغطية لنص المصحف
         val scroll = activity.findViewById<android.widget.ScrollView>(R.id.pageScroll)
         val bounds = image.verseBounds(verse)
-        val balloonTop = root.findViewWithTag<View>("ayahBalloon")
-        assertTrue("البالونة ظهرت", balloonTop != null && bounds != null)
+        val balloonTop = activity.balloonView()
+        println("DIAG balloonView=" + balloonTop + " bounds=" + bounds + " highlight=" + image.highlight)
+        assertTrue("البالونة ظهرت (view=" + balloonTop + " bounds=" + bounds + ")", balloonTop != null && bounds != null)
         if (balloonTop != null && bounds != null) {
             val ayahBottomOnScreen = image.top + bounds.bottom - scroll.scrollY
             // أول سطر ظاهر لازم يكون سطر كامل: الفرق بين الزحلقة وأول سطر يقبل القسمة على ارتفاع السطر

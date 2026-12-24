@@ -226,6 +226,7 @@ class CityPickerActivity : BaseActivity() {
         }
         // SPEC: a hand-picked city wins and is never overwritten by a later fix.
         Prefs.cityManual = true
+        com.gprayer.app.widget.Widgets.placeChanged(this)
         Prefs.hasLocation = false
         CalcMethod.applyForPlace(this, lat, lon)
         TimesRepository.resetCache()

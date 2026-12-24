@@ -43,7 +43,9 @@ object Widgets {
         // مفيش RemoteViews اتسلّمت أبدًا: أي استثناء في الرسم كان بيمنع الويدجت من الظهور.
         // دلوقتي كل محاولة محاطة، وفيه بديل مضمون لو الرسم فشل، فالمشغّل مايشوفش فراغ.
         // مكانش اتظبط بعد: مفيش أرقام. القيم الافتراضية كانت بتعرض القاهرة بساعة الجهاز
-        if (!Prefs.isPlaceConfigured()) {
+        // «وقت صلاة غلط قبل أول فتح أسوأ من إنه يبان فاضي»: مفيش رسم غير لما المكان
+        // والمنطقة يبقوا محفوظين ومتطابقين، والوقت الجاي يبقى معقول
+        if (!canRenderTimes(context)) {
             pushFallback(context, manager, widgetId)
             return
         }
@@ -70,6 +72,27 @@ object Widgets {
             }
         }
         pushFallback(context, manager, widgetId)
+    }
+
+    /**
+     * بوابة الودجت: مكان متحدد + منطقة محفوظة مطابقة + وقت جاي معقول.
+     * أي شرط يسقط → البديل «افتح التطبيق»، مش رقم محسوب بمنطقة غلط.
+     */
+    /** المكان اتغير: نثبّت المنطقة ونبعت تحديث فوري لكل نسخ الودجت. */
+    fun placeChanged(context: Context) {
+        Prefs.init(context)
+        Prefs.rememberPlaceZone()
+        refreshAll(context)
+    }
+
+    internal fun canRenderTimes(context: Context): Boolean {
+        Prefs.init(context)
+        if (!Prefs.widgetPlaceReady()) return false
+        val zone = runCatching { Prefs.zone() }.getOrNull() ?: return false
+        val next = runCatching { TimesRepository.next(ZonedDateTime.now(zone)) }.getOrNull() ?: return false
+        val now = ZonedDateTime.now(zone)
+        // وقت فات أكتر من ساعتين = حساب بمنطقة غلط
+        return next.at.plusHours(2).isAfter(now)
     }
 
     /** بديل بسيط ونص بلغة التطبيق: الويدجت يفضل موجود بدل رسالة المشغّل الإنجليزية. */

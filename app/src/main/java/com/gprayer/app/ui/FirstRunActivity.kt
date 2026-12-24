@@ -481,6 +481,7 @@ class FirstRunActivity : BaseActivity() {
                     Prefs.lat = location.latitude
                     Prefs.lon = location.longitude
                     Prefs.hasLocation = true
+                    com.gprayer.app.widget.Widgets.placeChanged(this)
                     // توقيت المدينة من بلد الإحداثيات، مش توقيت الجهاز
                     com.gprayer.app.core.CityLookup.nearestHit(this, location.latitude, location.longitude)?.let {
                         Prefs.country = it.country
