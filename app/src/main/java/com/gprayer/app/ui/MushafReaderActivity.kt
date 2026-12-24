@@ -349,16 +349,15 @@ class MushafReaderActivity : BaseActivity() {
             if (px > 0) scroll.scrollBy(0, px)
             // الصفحة بقت على ارتفاع الشاشة، فمفيش مسافة تتمرّر: التقليب بييجي من الوقت،
             // مش من scrollY — وإلا الزر يغيّر شكله بس والصفحة تفضل واقفة.
-            val contentHeight = scroll.getChildAt(0)?.height ?: 0
-            val scrollable = contentHeight > scroll.height + 4
             val elapsed = android.os.SystemClock.elapsedRealtime() - pageStartedAt
             // عدّاد ظاهر على الزر: بيورّي إن المؤقت شغال وباقي كام ثانية للتقليب —
             // دليل مرئي للجهاز من غير logcat.
             val left = ((seconds * 1000 - elapsed) / 1000).coerceAtLeast(0)
             findViewById<TextView>(R.id.btnAutoScroll)?.text = "\u23F8 " + com.gprayer.app.core.Digits.of(left.toInt())
-            if (!scrollable) {
-                if (elapsed >= seconds * 1000 && !shifting) advanceForward(0)
-            } else if (scroll.scrollY >= pageHeight && !shifting) {
+            // التقليب بيتحكم فيه الوقت في الحالتين: التمرير كان بيفشل لما المسافة القابلة
+            // للتمرير أصغر من ارتفاع الصفحة (contentHeight أكبر من الشاشة بشوية بس)،
+            // فـ scrollY عمره ما يوصل pageHeight والصفحة تفضل واقفة للأبد.
+            if (elapsed >= seconds * 1000 && !shifting) {
                 advanceForward(scroll.scrollY)
             }
             turnHandler.postDelayed(turnTask, STEP_MS)

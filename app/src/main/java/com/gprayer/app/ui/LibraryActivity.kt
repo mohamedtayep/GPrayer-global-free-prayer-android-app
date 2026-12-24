@@ -69,7 +69,8 @@ class LibraryActivity : BaseActivity() {
             text = getString(titleRes)
             textSize = 12.5f
             setTextColor(palette.gold)
-            setPadding(dp(18f), dp(14f), dp(18f), dp(6f))
+            // إيقاع رأسي واحد: ١٦ فوق العنوان و٨ تحته، فالمسافات بين الصفوف والأقسام متساوية
+            setPadding(dp(18f), dp(16f), dp(18f), dp(8f))
             Fonts.body(this, this@LibraryActivity, isBold = true)
         }
         container.addView(title)
@@ -79,7 +80,7 @@ class LibraryActivity : BaseActivity() {
     private fun cardRow(vararg cards: Triple<Int, Int, () -> Unit>) {
         val row = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
-            setPadding(dp(12f), 0, dp(12f), dp(8f))
+            setPadding(dp(12f), 0, dp(12f), dp(16f))
         }
         val gap = dp(8f).toInt()
         // Three equal columns, laid out by weight instead of a measured side: a side computed
