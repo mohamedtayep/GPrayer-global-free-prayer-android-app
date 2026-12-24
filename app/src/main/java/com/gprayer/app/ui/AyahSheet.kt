@@ -240,15 +240,25 @@ class AyahSheet(
     }
 
     private fun share() {
-        val send = Intent(Intent.ACTION_SEND).apply {
-            type = "text/plain"
-            putExtra(
-                Intent.EXTRA_TEXT,
-                QuranDisplay.ayah(context, surah, ayah) + "\n" +
-                    TranslationRepository.ayah(context, surah, ayah)
-            )
+        try {
+            val send = Intent(Intent.ACTION_SEND).apply {
+                type = "text/plain"
+                putExtra(
+                    Intent.EXTRA_TEXT,
+                    QuranDisplay.ayah(context, surah, ayah) + "\n" +
+                        TranslationRepository.ayah(context, surah, ayah)
+                )
+            }
+            android.util.Log.d("GpShare", "AyahSheet.share: launching chooser")
+            val chooser = Intent.createChooser(send, context.getString(R.string.share_via))
+            // الشيت ممكن يتعرض من سياق مش Activity — من غير العلامة دي startActivity بيفشل بصمت
+            if (context !is android.app.Activity) chooser.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+            context.startActivity(chooser)
+            android.util.Log.d("GpShare", "AyahSheet.share: chooser started")
+        } catch (t: Throwable) {
+            android.util.Log.e("GpShare", "AyahSheet.share failed", t)
+            Toast.makeText(context, R.string.share_failed, Toast.LENGTH_SHORT).show()
         }
-        context.startActivity(Intent.createChooser(send, context.getString(R.string.share_via)))
     }
 
     private fun dp(value: Float): Int = (value * context.resources.displayMetrics.density).toInt()
