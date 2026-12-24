@@ -66,6 +66,25 @@ class AllScreensShotTest {
     private var index = 0
     private var current: View? = null
 
+    /** أشكال مشغّل التلاوة الثلاثة، كل واحد في صورة لوحده. */
+    private fun variantShots() {
+        if (only.isNotEmpty() && only.split(",").none { "20-player-variants".startsWith(it.trim()) }) return
+        try {
+            val controller = Robolectric.buildActivity(SettingsActivity::class.java).setup()
+            val activity = controller.get()
+            activity.setContentView(R.layout.player_variants)
+            shadowOf(Looper.getMainLooper()).idle()
+            current = activity.window.decorView
+            draw("20-player-variants", 0f)
+            record("20-player-variants\tOPENED\t0\t")
+            controller.destroy()
+        } catch (e: Throwable) {
+            record("20-player-variants\tFAILED\t0\t" + e.javaClass.simpleName + ": " + e.message)
+            println("FAILED 20-player-variants: " + e.message)
+        }
+        current = null
+    }
+
     private fun draw(name: String, scrollTo: Float = 0f) {
         val root = current ?: return
         // القياس والترتيب الأول قبل التمرير: من غيرهم child.height = 0 فالتمرير مابيحصلش
@@ -201,6 +220,7 @@ class AllScreensShotTest {
         open("11-settings-top", SettingsActivity::class.java)
         open("12-prayer-section", SettingsActivity::class.java,
             Intent(context, SettingsActivity::class.java).putExtra("settings_section", 1))
+        variantShots()
         open("11-settings-adhan", SettingsActivity::class.java, null, 0.18f)
         open("11-settings-middle", SettingsActivity::class.java, null, 0.45f)
         open("11-settings-bottom", SettingsActivity::class.java, null, 1f)

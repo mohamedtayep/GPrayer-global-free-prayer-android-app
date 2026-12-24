@@ -146,6 +146,10 @@ class MushafReaderActivity : BaseActivity() {
             // «بحثت عن آية ٨٤» = الموضع اللي هيكمّل منه التشغيل
             Prefs.continueSurah = surahExtra
             Prefs.continueAyah = ayahExtra
+            // السورة المطلوبة هي اللي تتكتب في الشريط، مش أول سورة في الصفحة
+            surah = surahExtra
+            ayah = ayahExtra
+            paintBar()
         }
         scheduleAutoTurn()
         buildDrawer()
@@ -402,6 +406,8 @@ class MushafReaderActivity : BaseActivity() {
     }
 
     private var repeatsDone = 0
+    // آخر سورة جرّبناها مرة تانية بعد خطأ، عشان ما نفضلش نعيد للأبد
+    private var retriedSurah = 0
     private var autoScrolling = false
     /** When the page on screen started, so the pace is time, not pixels. */
     private var pageStartedAt = 0L
@@ -439,8 +445,24 @@ class MushafReaderActivity : BaseActivity() {
         button.contentDescription = getString(if (running) R.string.rec_pause_desc else R.string.rec_play_desc)
     }
 
+    /**
+     * السورة اللي المستخدم واقف عليها فعلًا: آخر سورة محفوظة لنفس الصفحة، أو السورة
+     * اللي عليها التظليل (بحث/تشغيل)، مش أول سورة في الصفحة — صفحة فيها قريش والماعون
+     * والكوثر كانت بتبدأ من قريش مهما كان الواقف على الماعون.
+     */
+    private fun resumeSurah(): Int {
+        val highlighted = image.highlight?.substringBefore(':')?.toIntOrNull()
+        if (highlighted != null && highlighted in 1..QuranMeta.SURAH_COUNT) return highlighted
+        val saved = Prefs.continueSurah
+        if (saved in 1..QuranMeta.SURAH_COUNT && (Prefs.continuePage == page || Prefs.continuePage == 0)) {
+            return saved
+        }
+        return surah
+    }
+
     private fun startRecitation() {
         val code = Prefs.quranReciter
+        surah = resumeSurah()
         // «بيقرأ من الملف المنزّل الأول»: السورة اللي على الجهاز بتتشغّل من ملفها
         val local = QuranAudio.surahFile(this, code, surah)
         val fileSource = if (local.exists() && local.length() > 0) local.absolutePath else null
@@ -525,10 +547,16 @@ class MushafReaderActivity : BaseActivity() {
         }
         mp.setOnErrorListener { _, what, extra ->
             android.util.Log.w(AUDIO_TAG, "player error what=" + what + " extra=" + extra + " surah=" + surah)
-            // خطأ في آخر السورة = نهايتها: نكمّل بدل ما نقف
             if (recitationWanted && !advancing) {
-                advancing = true
-                turnHandler.postDelayed({ advancing = false; onSurahFinished() }, 200)
+                // محاولة تانية لنفس السورة قبل ما نتخطاها: السورة كانت بتتخطى في صمت
+                if (retriedSurah != surah) {
+                    retriedSurah = surah
+                    advancing = true
+                    turnHandler.postDelayed({ advancing = false; startRecitation() }, 300)
+                } else {
+                    advancing = true
+                    turnHandler.postDelayed({ advancing = false; onSurahFinished() }, 200)
+                }
             }
             true
         }

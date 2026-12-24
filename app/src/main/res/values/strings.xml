@@ -684,6 +684,7 @@
     <string name="tools_qibla">القبلة</string>
     <string name="tools_zakat">الزكاة</string>
     <string name="tools_hijri">التقويم</string>
+    <string name="lib_group_seasons">المواسم</string>
     <string name="group_place">المكان</string>
     <string name="group_calc">حساب المواقيت</string>
     <string name="group_adhan">الأذان</string>

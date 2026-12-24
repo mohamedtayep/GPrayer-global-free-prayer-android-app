@@ -236,6 +236,7 @@ class LibraryActivity : BaseActivity(), BottomNav.Tabbed {
                         startActivity(Intent(this, ReadingLogActivity::class.java))
                     }
                 )
+
                 // SPEC: the library is a grid of small square cards, grouped under clear
                 // headings, so a whole section is seen at once instead of scrolled through.
                 // صف واحد بتلات كروت متساوية بدل تلات صفوف كل واحد فيه كارت وفراغين:
@@ -251,6 +252,16 @@ class LibraryActivity : BaseActivity(), BottomNav.Tabbed {
                     },
                     Triple(R.drawable.ds_download, R.string.downloads_title) {
                         startActivity(Intent(this, DownloadsActivity::class.java))
+                    }
+                )
+                // «المواسم»: الشهر والإمساكية — مش أدوات عامة ولا تنزيلات
+                sectionTitle(R.string.lib_group_seasons)
+                cardRow(
+                    Triple(R.drawable.ic_tool_calendar, R.string.tools_month) {
+                        startActivity(Intent(this, MonthActivity::class.java))
+                    },
+                    Triple(R.drawable.ds_moon, R.string.lib_row_imsakiyya) {
+                        startActivity(Intent(this, ImsakiyyaActivity::class.java))
                     }
                 )
                 // «الذكر والحديث»: الراديو والحديث والأذكار — الاسم بقى بيوصف اللي جواه
@@ -295,18 +306,6 @@ class LibraryActivity : BaseActivity(), BottomNav.Tabbed {
                     Triple(R.drawable.ds_quran, R.string.lib_book_tibb) { openBook(BookActivity.TIBB) },
                     Triple(R.drawable.ds_hadith, R.string.lib_book_riyad) { openBook(BookActivity.RIYAD) },
                     Triple(R.drawable.ds_sira, R.string.lib_book_nawawi) { openBook(BookActivity.NAWAWI) }
-                )
-                sectionTitle(R.string.lib_group_downloads)
-                cardRow(
-                    Triple(R.drawable.ic_reader_listen, R.string.downloads_title) {
-                        startActivity(Intent(this, DownloadsActivity::class.java))
-                    },
-                    Triple(R.drawable.ic_tool_calendar, R.string.tools_month) {
-                        startActivity(Intent(this, MonthActivity::class.java))
-                    },
-                    Triple(R.drawable.ic_tool_calendar, R.string.lib_row_imsakiyya) {
-                        startActivity(Intent(this, ImsakiyyaActivity::class.java))
-                    }
                 )
             }
 
