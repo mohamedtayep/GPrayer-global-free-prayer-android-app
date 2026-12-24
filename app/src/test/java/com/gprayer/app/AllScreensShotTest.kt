@@ -120,7 +120,8 @@ class AllScreensShotTest {
             val activity = controller.get()
             for ((name, layout, page) in listOf(
                 Triple("22-reader-v2-day", R.layout.mocks_reader_v2_day, "page_light.png"),
-                Triple("22-reader-v2-night", R.layout.mocks_reader_v2_night, "page_dark.png")
+                Triple("22-reader-v2-night", R.layout.mocks_reader_v2_night, "page_dark.png"),
+                Triple("22-reader-v2-expanded", R.layout.mocks_reader_v3_expanded, "page_light.png")
             )) {
                 activity.setContentView(layout)
                 shadowOf(Looper.getMainLooper()).idle()
