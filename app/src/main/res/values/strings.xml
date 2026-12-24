@@ -924,6 +924,7 @@
     <string name="reader_bar_speed">السرعة %1$s٪</string>
     <string name="reader_action_play">تشغيل</string>
     <string name="rec_playback_failed">مش قادر أشغّل التلاوة.</string>
+    <string name="rec_switch_no_timings">القارئ ده مالوش توقيتات — التشغيل هيبدأ من أول السورة</string>
     <string name="rec_play_desc">تشغيل التلاوة</string>
     <string name="rec_pause_desc">إيقاف التلاوة</string>
     <string name="mushaf_reciters">اختيار القارئ</string>

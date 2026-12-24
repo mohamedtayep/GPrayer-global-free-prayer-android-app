@@ -456,19 +456,8 @@ internal class MediaPlayerRecitationController(private val context: Context) : R
         }
         val cut = AyahTimeline.of(context, Prefs.quranReciter, surah)
         if (cut.isEmpty()) {
-            // مفيش تايم لاين: بنقدّر الآية من نسبة الموضع للمدة عشان الرقم والتظليل
-            // ما يتجمّدوش على آية البداية، وبننشر الموضع كل نبضة عشان العدّاد يتحرك
-            val duration = try {
-                p.duration
-            } catch (e: IllegalStateException) {
-                0
-            }
-            if (duration > 0 && position > 0) {
-                val total = QuranMeta.ayahCounts[surah.coerceIn(1, QuranMeta.SURAH_COUNT) - 1]
-                val guess = (1 + position.toDouble() / duration * (total - 1))
-                    .toInt().coerceIn(1, total)
-                if (guess != sequence.ayah) sequence.seek(guess)
-            }
+            // مفيش تايم لاين: مفيش تقدير. التظليل والرقم مايتحركوش غير من موضع حقيقي
+            // في التوقيتات؛ التقدير من نسبة المدة كان بيجري أسرع من الصوت ويلخبط العرض.
             publish()
             return
         }

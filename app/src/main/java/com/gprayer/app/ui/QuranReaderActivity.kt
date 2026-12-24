@@ -1134,6 +1134,17 @@ class QuranReaderActivity : BaseActivity(), BottomNav.Tabbed {
         val made = com.gprayer.app.core.RecitationController.create(this)
         made.addListener(object : com.gprayer.app.core.RecitationController.Listener {
             override fun onState(state: com.gprayer.app.core.RecitationState) {
+                // «كمّل من حيث وقفت» يتبع التلاوة نفسها وهي شغالة، مش موضع الصفحة بس
+                if (!state.idle && state.surah > 0 && state.ayah > 0) {
+                    runCatching {
+                        val playingPage = QuranPages.pageOf(this@QuranReaderActivity, state.surah, state.ayah)
+                        if (playingPage in 1..QuranPages.PAGE_COUNT) {
+                            Prefs.continuePage = playingPage
+                            Prefs.continueSurah = state.surah
+                            Prefs.continueTime = System.currentTimeMillis()
+                        }
+                    }
+                }
                 paintBar()
                 if (!state.idle) startBarTicker()
                 // الآية اللي بتتقرأ بتتظلل على الصفحة، وبتنطفى لما الصوت يقف
@@ -1234,8 +1245,23 @@ class QuranReaderActivity : BaseActivity(), BottomNav.Tabbed {
                 recitation?.stop()
                 finishedVerse = null
                 silentRetryKey = null
-                lastTo = com.gprayer.app.core.QuranMeta.ayahCounts[s - 1]
-                recitation?.play(s, a, lastTo)
+                val total = com.gprayer.app.core.QuranMeta.ayahCounts[s - 1]
+                val timed = com.gprayer.app.core.AyahTimeline.isTimed(this, picked.code, s)
+                val downloaded = com.gprayer.app.core.AudioLibrary.isReady(this, picked.code, s)
+                // قارئ مالوش توقيتات وسورته على الشبكة: الصوت مش ممكن يبدأ غير من أول السورة،
+                // فنقولها للمستخدم بدل ما يبدأ من الأول والتظليل يقول آية تانية
+                if (!timed && !downloaded && a > 1) {
+                    Toast.makeText(
+                        this@QuranReaderActivity,
+                        R.string.rec_switch_no_timings,
+                        Toast.LENGTH_LONG
+                    ).show()
+                    lastTo = total
+                    recitation?.play(s, 1, total)
+                } else {
+                    lastTo = total
+                    recitation?.play(s, a, lastTo)
+                }
                 paintBar()
             }
             .setNegativeButton(R.string.close, null)
