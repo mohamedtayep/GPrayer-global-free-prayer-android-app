@@ -91,7 +91,16 @@ class MushafReaderActivity : BaseActivity() {
         balloon = AyahBalloon(
             this,
             palette,
-            onMark = { s, a -> toggleMark("$s:$a") },
+            onMark = { s, a ->
+                toggleMark("$s:$a")
+                // الأيقونة بقت تعكس الحالة: ممتلئة = الآية محفوظة
+                val parts = "$s:$a".split(":")
+                val ms = parts.getOrNull(0)?.toIntOrNull() ?: surah
+                val ma = parts.getOrNull(1)?.toIntOrNull() ?: ayah
+                balloon?.setMarkActive(
+                    runCatching { com.gprayer.app.core.ReadingHistory.hasMark(this, ms, ma) }.getOrDefault(false)
+                )
+            },
             onListen = { s, a ->
                 surah = s
                 ayah = a
@@ -143,7 +152,10 @@ class MushafReaderActivity : BaseActivity() {
                 .apply { gravity = android.view.Gravity.CENTER_VERTICAL }
 
         findViewById<View>(R.id.btnAutoScroll).setOnClickListener { toggleAutoScroll() }
-        findViewById<View>(R.id.btnDrawer).setOnClickListener { openDrawer() }
+        findViewById<View>(R.id.btnDrawer).setOnClickListener {
+            android.util.Log.d("GpDrawer", "btnDrawer tapped")
+            openDrawer()
+        }
         findViewById<View>(R.id.btnCloseDrawer).setOnClickListener { closeDrawer() }
         // شريط واحد للقارئين: نفس الأزرار ونفس الأسماء في وضع النص ووضع الصفحات
         findViewById<View>(R.id.barPlay).setOnClickListener { toggleRecitation() }
@@ -835,6 +847,7 @@ class MushafReaderActivity : BaseActivity() {
     }
 
     private fun openDrawer() {
+        android.util.Log.d("GpDrawer", "openDrawer called")
         closeBalloon()
         resumeAfterDrawer = autoScrolling
         if (autoScrolling) stopAutoScroll()

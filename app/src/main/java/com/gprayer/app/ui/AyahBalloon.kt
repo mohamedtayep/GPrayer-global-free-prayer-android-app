@@ -46,6 +46,11 @@ class AyahBalloon(
     private var ayah = 1
     private var tab = 0
     var onTajweed: () -> Unit = {}
+
+    /** علامة الآية: الأيقونة بتمتلي لما تكون محفوظة، مش ساكتة زي الأول. */
+    fun setMarkActive(active: Boolean) {
+        if (iconViews.size > 7) iconViews[7].setColorFilter(if (active) palette.gold else palette.text)
+    }
     var onShareImage: () -> Unit = {}
     private var showing = false
 
@@ -57,7 +62,6 @@ class AyahBalloon(
         Item(R.drawable.ic_b_tafsir, R.string.balloon_tafsir),
         Item(R.drawable.ic_b_translate, R.string.balloon_translation),
         Item(R.drawable.ic_b_words, R.string.balloon_words),
-        Item(R.drawable.ic_b_tajweed, R.string.balloon_tajweed),
         Item(R.drawable.ic_b_asbab, R.string.balloon_asbab),
         Item(R.drawable.ic_b_copy, R.string.balloon_copy),
         Item(R.drawable.ds_share, R.string.balloon_share_image),
@@ -216,27 +220,17 @@ class AyahBalloon(
     }
 
     private fun onItem(index: Int) {
+        // SPEC (126): صف من ٨ أيقونات — التجويد اتشال لحد ما مجموعة صور التلوين تتنزّل.
+        // 0 تفسير · 1 ترجمة · 2 معاني · 3 سبب النزول · 4 نسخ · 5 مشاركة · 6 سماع · 7 علامة
         when (index) {
             0 -> openTab(0)
             1 -> openTab(1)
             2 -> openTab(2)
-            3 -> onTajweed()
-            4 -> openTab(3)
-            // SPEC (122): نسخ · مشاركة · علامة كانوا بيفشلوا بلا أي أثر. كل واحد بقى
-            // معزول بـrunCatching وبردّ فعل ظاهر مهما حصل، فمفيش أيقونة بتدوّر وتفضل ساكتة.
-            5 -> {
-                val ok = runCatching { copyAyah() }.isSuccess
-                if (!ok) toast(R.string.copy_failed)
-            }
-            6 -> {
-                val ok = runCatching { onShareImage() }.isSuccess
-                if (!ok) toast(R.string.share_failed)
-            }
-            7 -> onListen(surah, ayah)
-            else -> {
-                val ok = runCatching { onMark(surah, ayah) }.isSuccess
-                if (!ok) toast(R.string.mark_failed)
-            }
+            3 -> openTab(3)
+            4 -> if (!runCatching { copyAyah() }.isSuccess) toast(R.string.copy_failed)
+            5 -> if (!runCatching { onShareImage() }.isSuccess) toast(R.string.share_failed)
+            6 -> onListen(surah, ayah)
+            else -> if (!runCatching { onMark(surah, ayah) }.isSuccess) toast(R.string.mark_failed)
         }
     }
 
