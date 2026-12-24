@@ -113,42 +113,6 @@ object QuranAudio {
         return reciter.base + name
     }
 
-    /**
-     * الرابط اللي المشغّل بيستخدمه: الأصلي دايمًا، إلا لو التحويل اتحل قبل كده في الخلفية.
-     * ممنوع أي شبكة على الـmain thread هنا — 1.5.4 عملت كده فمنعت التشغيل خالص.
-     * بعض ملفات mp3quran بترد 302 (خالد الشريمي) والـMediaPlayer مابيتبعهاش، فبنحل
-     * الرابط مرة واحدة في الخلفية وبنخزنه؛ أول تشغيل بيمشي بالأصلي زي 1.5.3 بالظبط.
-     */
-    private val resolvedUrls = HashMap<String, String>()
-    private val resolving = HashSet<String>()
-
-    fun playableUrl(context: Context, code: String, surah: Int): String {
-        val url = url(context, code, surah) ?: return ""
-        synchronized(resolvedUrls) {
-            resolvedUrls[url]?.let { return it }
-            if (url in resolving) return url
-            resolving.add(url)
-        }
-        Thread {
-            val finalUrl = runCatching {
-                val connection = java.net.URL(url).openConnection() as java.net.HttpURLConnection
-                connection.instanceFollowRedirects = true
-                connection.requestMethod = "GET"
-                connection.setRequestProperty("Range", "bytes=0-0")
-                connection.connectTimeout = 3000
-                connection.readTimeout = 3000
-                val target = connection.url.toString()
-                connection.disconnect()
-                target
-            }.getOrDefault(url)
-            synchronized(resolvedUrls) {
-                resolvedUrls[url] = finalUrl
-                resolving.remove(url)
-            }
-        }.apply { isDaemon = true }.start()
-        return url
-    }
-
     fun dir(context: Context, code: String): File =
         File(context.filesDir, "quran/$code").apply { mkdirs() }
 
