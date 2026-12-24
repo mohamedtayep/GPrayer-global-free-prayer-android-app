@@ -647,6 +647,11 @@ object Prefs {
         }
         set(value) = p().edit().putInt("continue_page", value.coerceIn(0, 604)).apply()
 
+    /** الآية اللي وقف عندها المستخدم جوه [continueSurah] — عشان التشغيل يكمّل من مكانه. */
+    var continueAyah: Int
+        get() = p().getInt("continue_ayah", 0)
+        set(value) = p().edit().putInt("continue_ayah", value.coerceIn(0, 286)).apply()
+
     /** التمرير التلقائي: 0 مقفول، 1 بطيء، 2 متوسط، 3 سريع. */
     var mushafAutoTurn: Int
         get() = p().getInt("mushaf_auto_turn", 0)

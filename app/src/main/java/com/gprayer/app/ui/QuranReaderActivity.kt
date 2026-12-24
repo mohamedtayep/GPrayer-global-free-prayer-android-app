@@ -1147,6 +1147,7 @@ class QuranReaderActivity : BaseActivity(), BottomNav.Tabbed {
                         if (playingPage in 1..QuranPages.PAGE_COUNT) {
                             Prefs.continuePage = playingPage
                             Prefs.continueSurah = state.surah
+                            Prefs.continueAyah = state.ayah
                             Prefs.continueTime = System.currentTimeMillis()
                         }
                     }

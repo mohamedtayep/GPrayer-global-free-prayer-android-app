@@ -446,6 +446,8 @@ class MushafReaderActivity : BaseActivity() {
             "play surah " + surah + " from " + (if (fileSource != null) "file " else "stream ") + source
         )
         recitationWanted = true
+        // نكمّل من آخر موضع: نفس السورة المحفوظة؟ نبدأ من آيتها مش من ٠:٠٠
+        val resumeAyah = if (Prefs.continueSurah == surah) Prefs.continueAyah else 0
         player?.release()
         val mp = android.media.MediaPlayer()
         try {
@@ -473,6 +475,16 @@ class MushafReaderActivity : BaseActivity() {
     private fun wirePlayer(mp: android.media.MediaPlayer, code: String) {
         mp.setOnPreparedListener {
             android.util.Log.i(AUDIO_TAG, "prepared surah " + surah + " duration=" + it.duration + "ms, playing")
+            val resume = if (Prefs.continueSurah == surah) Prefs.continueAyah else 0
+            if (resume > 1) {
+                val seg = com.gprayer.app.core.AyahTimings.segment(this, code, surah, resume)
+                if (seg != null) {
+                    runCatching { it.seekTo(seg.startMs.toInt()) }
+                    ayah = resume
+                    image.highlight = "$surah:$resume"
+                    android.util.Log.i(AUDIO_TAG, "resume at ayah " + resume + " @" + seg.startMs + "ms")
+                }
+            }
             runCatching { it.start() }.onFailure { e ->
                 android.util.Log.e(AUDIO_TAG, "start failed for surah " + surah + ": " + e.message)
                 android.widget.Toast.makeText(this, R.string.mushaf_audio_failed, android.widget.Toast.LENGTH_SHORT).show()
@@ -573,6 +585,7 @@ class MushafReaderActivity : BaseActivity() {
                 }
                 if (playing != null && playing.ayah != ayah) {
                     ayah = playing.ayah
+                    if (Prefs.continueSurah == surah) Prefs.continueAyah = ayah
                     val targetPage = runCatching { QuranPages.pageOf(this, surah, ayah) }.getOrDefault(page)
                     if (targetPage != page) show(targetPage)
                     image.highlight = "$surah:$ayah"
