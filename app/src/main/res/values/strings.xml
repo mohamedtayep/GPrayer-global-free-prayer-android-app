@@ -683,7 +683,11 @@
     <string name="tools_month">جدول الشهر</string>
     <string name="tools_qibla">القبلة</string>
     <string name="tools_zakat">الزكاة</string>
-    <string name="tools_hijri">هجري/ميلادي</string>
+    <string name="tools_hijri">التقويم</string>
+    <string name="group_place">المكان</string>
+    <string name="group_calc">حساب المواقيت</string>
+    <string name="group_adhan">الأذان</string>
+    <string name="group_adhan_prayers">الأذان لكل صلاة</string>
     <string name="tools_rate">قيّم التطبيق</string>
     <string name="after_prayer_title">أذكار بعد صلاة %1$s</string>
     <string name="after_prayer_text">اضغط لقراءة الأذكار بعد السلام من الصلاة.</string>

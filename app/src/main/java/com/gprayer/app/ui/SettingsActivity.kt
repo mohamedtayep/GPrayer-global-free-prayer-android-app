@@ -170,6 +170,7 @@ class SettingsActivity : BaseActivity(), BottomNav.Tabbed {
         if (want(SECTION_PRAYER)) run {
         // ---- 1) الموقع والمواقيت ----
         section(R.string.sec_place_times)
+        groupLabel(R.string.group_place)
         valueRow(R.string.city_label, Prefs.city.ifBlank { getString(R.string.city_unknown) }) {
             searchCity()
         }
@@ -189,6 +190,7 @@ class SettingsActivity : BaseActivity(), BottomNav.Tabbed {
             }
         }
 
+        groupLabel(R.string.group_calc)
         valueRow(R.string.method_title, getString(Prefs.method.labelRes)) {
             choose(getString(R.string.method_title), CalcMethod.values().map { it to getString(it.labelRes) }, Prefs.method) {
                 Prefs.method = it
@@ -232,10 +234,12 @@ class SettingsActivity : BaseActivity(), BottomNav.Tabbed {
 
         // ---- 3) الأذان ----
         section(R.string.sec_adhan)
+        groupLabel(R.string.group_adhan)
         valueRow(R.string.adhan_sound, soundLabel(Prefs.adhanSound)) { chooseSound() }
 
         // SPEC: adhan, vibrate or silent, prayer by prayer. The chooser existed but nothing
         // opened it, so vibrate could not be chosen at all.
+        groupLabel(R.string.group_adhan_prayers)
         valueRow(R.string.prayer_mode_title, getString(R.string.prayer_mode_row_sub)) { editModes() }
         // Sunrise is a time, not a prayer: it has no adhan and no sound switch.
         // Each prayer says its own state in words, so a row of identical green circles never
@@ -869,7 +873,9 @@ class SettingsActivity : BaseActivity(), BottomNav.Tabbed {
             setPadding(dp(20f), dp(14f), dp(20f), dp(4f))
             Fonts.body(this, this@SettingsActivity, isBold = true)
         }
-        container.addView(caption)
+        // الكارت بيتعمل في section() قبل أي صف، فالعنوان لازم يدخل جوه الكارت فوق صفوفه
+        // (كان بيتضاف للـcontainer بعد الكارت فيطلع تحت المجموعة بدل ما يبقى عنوانها)
+        (card ?: hubCard ?: container).addView(caption)
     }
 
     /** The card the next rows belong to: one rounded group per section, separated by space. */

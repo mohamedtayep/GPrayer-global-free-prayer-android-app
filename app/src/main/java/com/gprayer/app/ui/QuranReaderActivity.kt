@@ -110,7 +110,15 @@ class QuranReaderActivity : BaseActivity(), BottomNav.Tabbed {
         applyPaletteToStatusBar()
 
         surah = intent.getIntExtra(EXTRA_SURAH, 1).coerceIn(1, QuranMeta.SURAH_COUNT)
-        val startAyah = intent.getIntExtra(EXTRA_AYAH, 1).coerceIn(1, QuranMeta.ayahCounts[surah - 1])
+        // مفيش آية محددة؟ نكمّل من آخر آية محفوظة لنفس السورة — نفس الآية اللي
+        // صفحات المصحف وقفت عليها، مش أول آية في أقرب صفحة
+        val savedAyah = if (!intent.hasExtra(EXTRA_AYAH) && Prefs.continueSurah == surah) {
+            Prefs.continueAyah
+        } else {
+            0
+        }
+        val startAyah = (intent.getIntExtra(EXTRA_AYAH, savedAyah.takeIf { it > 0 } ?: 1))
+            .coerceIn(1, QuranMeta.ayahCounts[surah - 1])
         val startPage = intent.getIntExtra(EXTRA_PAGE, 0)
 
         verseSurah = surah

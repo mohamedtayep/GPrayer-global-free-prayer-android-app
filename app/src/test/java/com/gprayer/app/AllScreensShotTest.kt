@@ -199,6 +199,8 @@ class AllScreensShotTest {
         Prefs.nightTheme = false
 
         open("11-settings-top", SettingsActivity::class.java)
+        open("12-prayer-section", SettingsActivity::class.java,
+            Intent(context, SettingsActivity::class.java).putExtra("settings_section", 1))
         open("11-settings-adhan", SettingsActivity::class.java, null, 0.18f)
         open("11-settings-middle", SettingsActivity::class.java, null, 0.45f)
         open("11-settings-bottom", SettingsActivity::class.java, null, 1f)
