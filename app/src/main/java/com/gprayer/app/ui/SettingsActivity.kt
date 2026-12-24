@@ -117,17 +117,40 @@ class SettingsActivity : BaseActivity() {
 
     /** The six doors, each one a short name and a line saying what is behind it. */
     private fun buildHub() {
-        hubRow(getString(R.string.hub_prayer), getString(R.string.hub_prayer_sub), SECTION_PRAYER, R.drawable.ic_nav_prayer)
-        hubRow(getString(R.string.hub_notif), getString(R.string.hub_notif_sub), SECTION_NOTIF, R.drawable.ic_notification)
-        hubRow(getString(R.string.hub_look), getString(R.string.hub_look_sub), SECTION_LOOK, R.drawable.ic_mode_toggle)
-        hubRow(getString(R.string.hub_mushaf), getString(R.string.hub_mushaf_sub), SECTION_MUSHAF, R.drawable.ic_nav_quran)
-        hubRow(getString(R.string.hub_data), getString(R.string.hub_data_sub), SECTION_DATA, R.drawable.ic_list)
-        hubRow(getString(R.string.hub_about), getString(R.string.hub_about_sub), SECTION_ABOUT, R.drawable.ic_m_info)
+        hubRow(getString(R.string.hub_prayer), getString(R.string.hub_prayer_sub), SECTION_PRAYER, R.drawable.ds_prayer_times)
+        hubRow(getString(R.string.hub_notif), getString(R.string.hub_notif_sub), SECTION_NOTIF, R.drawable.ds_bell)
+        hubRow(getString(R.string.hub_look), getString(R.string.hub_look_sub), SECTION_LOOK, R.drawable.ds_moon)
+        hubRow(getString(R.string.hub_mushaf), getString(R.string.hub_mushaf_sub), SECTION_MUSHAF, R.drawable.ds_quran)
+        hubRow(getString(R.string.hub_data), getString(R.string.hub_data_sub), SECTION_DATA, R.drawable.ds_download)
+        hubRow(getString(R.string.hub_about), getString(R.string.hub_about_sub), SECTION_ABOUT, R.drawable.ds_asma)
     }
 
+    /** أقسام الضبط في كارت واحد مجمّع: عنوان + وصف صغير + أيقونة + سهم */
     private fun hubRow(title: String, subtitle: String, part: Int, mark: Int) {
+        if (hubCard == null) {
+            val card = LinearLayout(this)
+            card.orientation = LinearLayout.VERTICAL
+            card.background = ContextCompat.getDrawable(this, R.drawable.card_bg)
+            card.clipToOutline = true
+            card.setShowDividers(LinearLayout.SHOW_DIVIDER_MIDDLE)
+            card.dividerDrawable = ContextCompat.getDrawable(this, R.drawable.card_divider)
+            card.dividerPadding = dp(14f)
+            val lp = LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT
+            )
+            lp.bottomMargin = dp(12f)
+            container.addView(card, lp)
+            hubCard = card
+        }
         val row = baseRow()
+        // الصف جوه كارت الأقسام مالوش خلفية ولا زاوية: الكارت هو اللي بيرسم الشكل
+        row.background = null
         rowTitle(row, title, subtitle = subtitle, mark = mark)
+        // سهم في آخر الصف: يقول إنه بيفتح شاشة
+        val chevron = android.widget.ImageView(this)
+        chevron.setImageResource(R.drawable.ic_chevron_left)
+        chevron.setColorFilter(palette.muted)
+        row.addView(chevron, LinearLayout.LayoutParams(dp(16f), dp(16f)))
         row.setOnClickListener {
             startActivity(Intent(this, SettingsActivity::class.java).putExtra(EXTRA_SECTION, part))
         }
@@ -837,7 +860,9 @@ class SettingsActivity : BaseActivity() {
     private var card: LinearLayout? = null
 
     /** The small mark each row of the current section carries. */
-    private var sectionIcon: Int = R.drawable.ic_nav_prayer
+    private var sectionIcon: Int = R.drawable.ds_prayer_times
+    /** كارت أقسام الضبط، بيتفتح مرة واحدة ويستقبل صفوفه */
+    private var hubCard: LinearLayout? = null
 
     private fun section(titleRes: Int) {
         // SPEC: inside a part the screen title already says the section's name, so the heading is
@@ -873,14 +898,15 @@ class SettingsActivity : BaseActivity() {
         container.addView(group, cardLp)
         card = group
         sectionIcon = when (titleRes) {
-            R.string.sec_place_times -> R.drawable.ic_nav_prayer
-            R.string.sec_adhan -> R.drawable.ic_nav_prayer
-            R.string.sec_about -> R.drawable.ic_m_info
-            R.string.notif_section_title -> R.drawable.ic_notification
-            R.string.sec_quran -> R.drawable.ic_nav_quran
-            R.string.sec_theme -> R.drawable.ic_mode_toggle
-            R.string.sec_data -> R.drawable.ic_list
-            else -> R.drawable.ic_home
+            // طقم الأيقونات الموحّد (٢٤dp) بدل أيقونات الشاشة القديمة
+            R.string.sec_place_times -> R.drawable.ds_prayer_times
+            R.string.sec_adhan -> R.drawable.ds_bell
+            R.string.sec_about -> R.drawable.ds_asma
+            R.string.notif_section_title -> R.drawable.ds_bell
+            R.string.sec_quran -> R.drawable.ds_quran
+            R.string.sec_theme -> R.drawable.ds_moon
+            R.string.sec_data -> R.drawable.ds_download
+            else -> R.drawable.ds_settings
         }
     }
 
@@ -896,7 +922,7 @@ class SettingsActivity : BaseActivity() {
         // SPEC: no hairline between rows - the card is the separator.
         row.background = ContextCompat.getDrawable(this, R.drawable.row_card_item)
         val lp = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)
-        (card ?: container).addView(row, lp)
+        (card ?: hubCard ?: container).addView(row, lp)
         return row
     }
 
@@ -907,8 +933,9 @@ class SettingsActivity : BaseActivity() {
     private fun rowTitle(row: LinearLayout, text: String, subtitle: String? = null, mark: Int? = null): TextView {
         val icon = android.widget.ImageView(this)
         icon.setImageResource(mark ?: sectionIcon)
-        icon.setColorFilter(palette.muted)
-        val iconLp = LinearLayout.LayoutParams(dp(20f), dp(20f))
+        // أيقونة أكبر وبلون النص الأساسي: الرمادي الباهت كان بيخليها تبان معطّلة
+        icon.setColorFilter(palette.text)
+        val iconLp = LinearLayout.LayoutParams(dp(24f), dp(24f))
         iconLp.marginEnd = dp(12f)
         row.addView(icon, iconLp)
 

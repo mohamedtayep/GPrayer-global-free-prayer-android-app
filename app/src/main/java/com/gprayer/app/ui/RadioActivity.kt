@@ -182,18 +182,20 @@ class RadioActivity : BaseActivity() {
         Fonts.body(name, this, true)
         card.addView(name)
 
-        // The lamp sits beside the state it describes: green and lit only while this station plays.
-        val stateRow = LinearLayout(this)
-        stateRow.orientation = LinearLayout.HORIZONTAL
-        stateRow.gravity = Gravity.CENTER_VERTICAL
-        // الحالة في سطرها لوحدها تحت الاسم، مش ملزوقة في آخر سطر منه
-        stateRow.setPadding(0, dp(6f), 0, 0)
-        card.addView(stateRow, LinearLayout.LayoutParams(
-            ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT
-        ).apply { topMargin = dp(6f) })
-        val lamp = View(this)
-        lamp.setBackgroundResource(if (playing) R.drawable.radio_lamp_on else R.drawable.radio_lamp_off)
-        stateRow.addView(lamp, LinearLayout.LayoutParams(dp(9f), dp(9f)))
+        // شيب الحالة: النقطة والنص جوه شيب واحد — النقطة قبل النص، مش بره
+        val chip = LinearLayout(this)
+        chip.orientation = LinearLayout.HORIZONTAL
+        chip.gravity = Gravity.CENTER_VERTICAL
+        val chipColor = if (playing) palette.accent else palette.muted
+        chip.setPadding(dp(8f), dp(3f), dp(8f), dp(3f))
+        chip.background = android.graphics.drawable.GradientDrawable().apply {
+            cornerRadius = dp(9f).toFloat()
+            setColor((chipColor and 0x00FFFFFF) or 0x24000000)
+            setStroke(Math.max(1, dp(1f)), chipColor)
+        }
+        val dot = View(this)
+        dot.setBackgroundResource(if (playing) R.drawable.radio_lamp_on else R.drawable.radio_lamp_off)
+        chip.addView(dot, LinearLayout.LayoutParams(dp(7f), dp(7f)).apply { marginEnd = dp(5f) })
 
         val state = TextView(this)
         state.text = getString(
@@ -204,10 +206,12 @@ class RadioActivity : BaseActivity() {
             }
         )
         state.textSize = 10.5f
-        state.setTextColor(if (playing) palette.gold else palette.muted)
-        state.setPadding(dp(6f), 0, 0, 0)
+        state.setTextColor(chipColor)
         Fonts.body(state, this)
-        stateRow.addView(state)
+        chip.addView(state)
+        card.addView(chip, LinearLayout.LayoutParams(
+            ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT
+        ).apply { topMargin = dp(8f) })
 
         return card
     }

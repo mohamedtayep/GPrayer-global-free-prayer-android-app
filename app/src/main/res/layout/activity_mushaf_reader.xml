@@ -195,6 +195,15 @@
     </LinearLayout>
 
     <LinearLayout
+        android:id="@+id/drawerScrim"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:background="#99000000"
+        android:visibility="gone"
+        android:clickable="true"
+        android:focusable="false" />
+
+    <LinearLayout
         android:id="@+id/drawer"
         android:layout_width="290dp"
         android:layout_height="match_parent"

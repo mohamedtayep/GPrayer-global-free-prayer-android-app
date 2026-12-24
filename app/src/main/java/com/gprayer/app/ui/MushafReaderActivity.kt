@@ -484,8 +484,9 @@ class MushafReaderActivity : BaseActivity() {
                 setPadding(paddingLeft, paddingTop, paddingRight, dp(72f))
             }
             paintPlayButton()
+            // «التلاوة: القارئ · السورة» — الشريط بيتكلم عن الصوت، مش عن الصفحة اللي على الشاشة
             findViewById<TextView>(R.id.playerLabel).text = getString(
-                R.string.mushaf_player_label,
+                R.string.mushaf_player_label_running,
                 QuranAudio.reciter(this, code)?.arabic ?: QuranAudio.DEFAULT,
                 QuranMeta.name(surah)
             )
@@ -631,11 +632,14 @@ class MushafReaderActivity : BaseActivity() {
         resumeAfterDrawer = autoScrolling
         if (autoScrolling) stopAutoScroll()
         drawer.visibility = View.VISIBLE
+        // تعتيم خلف الدرج: من غيره صفوف الدرج بتختلط بنص المصحف
+        findViewById<View>(R.id.drawerScrim)?.visibility = View.VISIBLE
         buildDrawer()
     }
 
     private fun closeDrawer() {
         drawer.visibility = View.GONE
+        findViewById<View>(R.id.drawerScrim)?.visibility = View.GONE
         // «لما بشغلو واقفل الدرج بيوقف التمرير»: القفل مبقاش يوقف التمرير
         if (resumeAfterDrawer && Prefs.mushafAutoTurn != 0 && !autoScrolling) {
             autoScrolling = true

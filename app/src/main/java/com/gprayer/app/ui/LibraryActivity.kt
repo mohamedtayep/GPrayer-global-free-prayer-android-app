@@ -104,8 +104,8 @@ class LibraryActivity : BaseActivity() {
                 background = android.graphics.drawable.GradientDrawable().apply {
                     cornerRadius = dp(14f).toFloat()
                     setColor(palette.card)
-                    // حدود أوضح: الحد الرقيق كان بيدوب في الأرضية الكريمي في الثيم الفاتح
-                    setStroke(dp(1.2f).toInt().coerceAtLeast(1), palette.muted)
+                    // حدود الهوية: ١dp بلون الحدود الرسمي، مش رمادي تقيل
+                    setStroke(Math.max(1, dp(1f)), palette.stroke)
                 }
                 setOnClickListener { card.third() }
             }

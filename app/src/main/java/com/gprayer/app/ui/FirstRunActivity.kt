@@ -564,7 +564,13 @@ class FirstRunActivity : BaseActivity() {
                 ViewGroup.LayoutParams.WRAP_CONTENT
             ).apply { bottomMargin = dp(8f) }
             Fonts.body(this, this@FirstRunActivity, isBold = selected)
-            setOnClickListener { onTap() }
+            // أي ضغطة على اختيار لازم ترد: لو الاختيار نفسه اتعطل، التوست يبان والاختيار يفضل
+            setOnClickListener {
+                android.widget.Toast.makeText(
+                    this@FirstRunActivity, text, android.widget.Toast.LENGTH_SHORT
+                ).show()
+                onTap()
+            }
         }
         return view
     }

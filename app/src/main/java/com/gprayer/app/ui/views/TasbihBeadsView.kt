@@ -221,14 +221,28 @@ class TasbihBeadsView @JvmOverloads constructor(
 
     private fun night(): Boolean = palette.night
 
+    private fun lighten(color: Int, amount: Float): Int {
+        val r = ((color shr 16 and 0xFF) + (255 - (color shr 16 and 0xFF)) * amount).toInt()
+        val g = ((color shr 8 and 0xFF) + (255 - (color shr 8 and 0xFF)) * amount).toInt()
+        val b = ((color and 0xFF) + (255 - (color and 0xFF)) * amount).toInt()
+        return (0xFF shl 24) or (r shl 16) or (g shl 8) or b
+    }
+
+    private fun darken(color: Int, amount: Float): Int {
+        val r = ((color shr 16 and 0xFF) * (1f - amount)).toInt()
+        val g = ((color shr 8 and 0xFF) * (1f - amount)).toInt()
+        val b = ((color and 0xFF) * (1f - amount)).toInt()
+        return (0xFF shl 24) or (r shl 16) or (g shl 8) or b
+    }
+
     /** Radial gradient stops for a bead: highlight, body, shadow. */
     private fun beadTones(state: Int): IntArray = when (state) {
         1 -> intArrayOf(0xFFFFF2D2.toInt(), palette.gold, 0xFF7E5F26.toInt())
         2 -> intArrayOf(0xFFFFE7B4.toInt(), 0xFFE2BC72.toInt(), 0xFF8A6526.toInt())
-        else -> if (palette.night) {
-            intArrayOf(0xFF74BE97.toInt(), 0xFF2F7053.toInt(), 0xFF10382A.toInt())
-        } else {
-            intArrayOf(0xFF5C9B79.toInt(), 0xFF2A6149.toInt(), 0xFF0E3025.toInt())
+        // الخرزات بلون الهوية (خمري)، مش أخضر: الأخضر كان من الهوية القديمة
+        else -> {
+            val body = palette.accent
+            intArrayOf(lighten(body, 0.35f), body, darken(body, 0.35f))
         }
     }
 

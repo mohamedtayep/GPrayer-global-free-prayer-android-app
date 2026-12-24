@@ -86,7 +86,12 @@ class TasbihActivity : BaseActivity() {
         beads.centreScale = 1.9f
 
         findViewById<TextView>(R.id.btnReset).apply {
-            setTextColor(palette.muted)
+            setTextColor(palette.accent)
+            background = android.graphics.drawable.GradientDrawable().apply {
+                cornerRadius = dp(12f).toFloat()
+                setColor(0x00000000)
+                setStroke(Math.max(1, dp(1f)), palette.accent)
+            }
             Fonts.body(this, this@TasbihActivity, isBold = true)
             setOnClickListener { reset() }
         }

@@ -62,49 +62,19 @@ object BottomNav {
     fun attach(activity: Activity, current: Int) {
         val host = activity.findViewById<LinearLayout>(R.id.bottomNavHost) ?: return
         host.removeAllViews()
-        val palette = Palette.of(activity)
-        val density = activity.resources.displayMetrics.density
-        // On the main screen itself there is nowhere to go back to.
-        if (activity is MainActivity) {
-            host.visibility = View.GONE
-            return
-        }
-        host.visibility = View.VISIBLE
-        host.gravity = Gravity.CENTER
-        val button = LinearLayout(activity).apply {
-            orientation = LinearLayout.HORIZONTAL
-            gravity = Gravity.CENTER
-            layoutParams = LinearLayout.LayoutParams(
-                LinearLayout.LayoutParams.WRAP_CONTENT,
-                LinearLayout.LayoutParams.MATCH_PARENT
-            )
-            setPadding((14 * density).toInt(), 0, (14 * density).toInt(), 0)
-            isClickable = true
-            setOnClickListener {
-                activity.startActivity(
-                    Intent(activity, MainActivity::class.java)
-                        .addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP)
-                )
-            }
-        }
-        val icon = ImageView(activity)
-        val size = (18 * density).toInt()
-        icon.layoutParams = LinearLayout.LayoutParams(size, size)
-        icon.setImageResource(R.drawable.ic_home)
-        icon.setColorFilter(palette.gold)
-        button.addView(icon)
-        val label = TextView(activity)
-        label.text = activity.getString(R.string.nav_home)
-        label.textSize = 11f
-        label.setTextColor(palette.gold)
-        label.typeface = Fonts.bold(activity)
-        label.layoutParams = LinearLayout.LayoutParams(
-            LinearLayout.LayoutParams.WRAP_CONTENT,
-            LinearLayout.LayoutParams.WRAP_CONTENT
-        ).apply { marginStart = (5 * density).toInt() }
-        button.addView(label)
-        host.addView(button)
+        // شريط واحد في كل الشاشات: نفس الـ٤ تابات ونفس الترتيب ونفس اللون (النشط خمري).
+        // الشاشة اللي مش من الأربعة بتظهر والمواقيت هي النشطة، زي ما الشريط في الرئيسية.
+        // الشاشات اللي مش من الأربعة الأساسية مالهاش تاب ملوّن: تلوين تاب مش بتاعها
+        // (زي ما كان الراديو بيلوّن «المكتبة») بيلخبط المستخدم
+        val index = current
+        val tabs = com.gprayer.app.ui.views.BottomTabsView(activity)
+        tabs.layoutParams = LinearLayout.LayoutParams(
+            LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.MATCH_PARENT
+        )
+        host.addView(tabs)
+        tabs.show(index)
     }
+
     /** Small helper so list rows can tint themselves the same way. */
     fun typeface(activity: Activity, bold: Boolean): Typeface =
         if (bold) Fonts.bold(activity) else Fonts.regular(activity)

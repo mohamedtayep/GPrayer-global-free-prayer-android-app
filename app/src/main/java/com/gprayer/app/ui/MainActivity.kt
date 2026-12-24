@@ -206,6 +206,9 @@ class MainActivity : BaseActivity() {
         Fonts.body(metaText, this)
         Fonts.body(findViewById(R.id.nextLabel), this)
         Fonts.body(nextName, this)
+        // كل نص جوه البطاقة الخمرية أبيض — بما فيهم العدّاد اللي كان بيرجع للون النص العام
+        nextCountdown.setTextColor(android.graphics.Color.WHITE)
+        findViewById<TextView>(R.id.nextTime)?.setTextColor(android.graphics.Color.WHITE)
         // البطاقة الخمرية: كل نص جواها أبيض، عشان التباين يفضل ١٠:١
         for (id in intArrayOf(R.id.nextLabel, R.id.nextName, R.id.nextTime, R.id.nextCountdown)) {
             findViewById<TextView>(id)?.setTextColor(android.graphics.Color.WHITE)

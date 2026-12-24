@@ -71,12 +71,12 @@ class BottomTabsView @JvmOverloads constructor(
             val icon = ImageView(context).apply {
                 layoutParams = LayoutParams((24 * density).toInt(), (24 * density).toInt())
                 setImageResource(icons[i])
-                setColorFilter(if (active) palette.gold else palette.muted)
+                setColorFilter(if (active) palette.accent else palette.muted)
             }
             val label = TextView(context).apply {
                 text = context.getString(labels[i])
                 textSize = 11f
-                setTextColor(if (active) palette.gold else palette.muted)
+                setTextColor(if (active) palette.accent else palette.muted)
                 typeface = ResourcesCompat.getFont(context, R.font.tajawal_regular) ?: Typeface.DEFAULT
                 layoutParams = LayoutParams(LayoutParams.WRAP_CONTENT, LayoutParams.WRAP_CONTENT).apply {
                     topMargin = (3 * density).toInt()
