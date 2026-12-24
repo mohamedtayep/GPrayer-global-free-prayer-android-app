@@ -1,8 +1,8 @@
 {
-  "versionCode": 72,
-  "versionName": "1.0.67",
-  "downloadUrl": "https://github.com/mohamedtayep/GPrayer-global-free-prayer-android-app/releases/download/v1.0.67/GPrayer-1.0.67.apk",
-  "notes": "١.٠.٦٧: خمسة كتب في المكتبة — السيرة النبوية (٣٥٨٠ صفحة)، قصص الأنبياء، سير الصحابة، أمهات المؤمنين، حكايات للصغار. إشعار «صليت؟» بعد كل فريضة بمدة تختارها، تذكير الأيام البيض ١٣/١٤/١٥، الغُسل في تذكير الجمعة، وأرقام عربية في فهرس السور.",
-  "sha256": "9bbd00dbdc1e308776c833a0e9e2bbe349d5ace6a496aa02dc410c58297e206e",
-  "size": 27369996
+  "versionCode": 73,
+  "versionName": "1.0.68",
+  "downloadUrl": "https://github.com/mohamedtayep/GPrayer-global-free-prayer-android-app/releases/download/v1.0.68/GPrayer-1.0.68.apk",
+  "notes": "١.٠.٦٨: نهاية السورة بتتعرف من الساعة ومن خطأ المشغّل كمان مش من onCompletion بس، والتظليل بيفضل على الآية حتى لو ملف التوقيتات ناقص — عشان التلاوة ما تقفش على أجهزة مش بتبلّغ بالنهاية.",
+  "sha256": "5afa4675bf3769ae12ea35b9b13421e8ddb9e589b742ff9a71652cbe8c739f89",
+  "size": 27370352
 }
