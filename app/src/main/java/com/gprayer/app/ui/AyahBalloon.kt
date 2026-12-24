@@ -54,10 +54,12 @@ class AyahBalloon(
 
     /** التقسيم النهائي (محمد): ٧ أيقونات صف واحد */
     private val items = listOf(
-        Item(R.drawable.ic_m_menu_book, R.string.balloon_tafsir),
-        Item(R.drawable.ic_m_format_size, R.string.balloon_words),
-        Item(R.drawable.ic_tool_book, R.string.balloon_asbab),
-        Item(R.drawable.ic_m_copy, R.string.balloon_copy),
+        Item(R.drawable.ic_b_tafsir, R.string.balloon_tafsir),
+        Item(R.drawable.ic_b_translate, R.string.balloon_translation),
+        Item(R.drawable.ic_b_words, R.string.balloon_words),
+        Item(R.drawable.ic_b_tajweed, R.string.balloon_tajweed),
+        Item(R.drawable.ic_b_asbab, R.string.balloon_asbab),
+        Item(R.drawable.ic_b_copy, R.string.balloon_copy),
         Item(R.drawable.ds_share, R.string.balloon_share_image),
         Item(R.drawable.ds_play, R.string.balloon_listen),
         Item(R.drawable.ds_bookmark, R.string.balloon_mark)
@@ -114,7 +116,7 @@ class AyahBalloon(
                 contentDescription = activity.getString(item.label)
                 setPadding(dp(1f), dp(1f), dp(1f), dp(1f))
             }
-            if (index <= 2) iconViews.add(icon)
+            iconViews.add(icon)
             cell.addView(icon, LinearLayout.LayoutParams(dp(24f), dp(24f)).apply { gravity = Gravity.CENTER_HORIZONTAL })
             val label = TextView(activity).apply {
                 text = activity.getString(item.label)
@@ -208,17 +210,20 @@ class AyahBalloon(
     private fun onItem(index: Int) {
         when (index) {
             0 -> openTab(0)
-            1 -> openTab(2)
-            2 -> openTab(3)
-            3 -> copyAyah()
-            4 -> onShareImage()
-            5 -> onListen(surah, ayah)
+            1 -> openTab(1)
+            2 -> openTab(2)
+            3 -> onTajweed()
+            4 -> openTab(3)
+            5 -> copyAyah()
+            6 -> onShareImage()
+            7 -> onListen(surah, ayah)
             else -> onMark(surah, ayah)
         }
     }
 
     private fun openTab(index: Int) {
         tab = index.coerceIn(0, 3)
+        // المختار بس بيتلوّن ذهبي — الشكل ما بيتغيّرش
         iconViews.forEachIndexed { i, view ->
             view.setColorFilter(if (i == tab) palette.gold else palette.text)
         }
