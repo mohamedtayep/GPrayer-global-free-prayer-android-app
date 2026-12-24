@@ -1,8 +1,8 @@
 {
-  "versionCode": 71,
-  "versionName": "1.0.66",
-  "downloadUrl": "https://github.com/mohamedtayep/GPrayer-global-free-prayer-android-app/releases/download/v1.0.66/GPrayer-1.0.66.apk",
-  "notes": "١.٠.٦٦: التلاوة بتمشي سورة سورة لحد آخر المصحف. سبب إعادة نفس السورة: show() كانت بتحسب السورة من الصفحة بعد ما السورة الجديدة اتكتبت، فحدود الصفحات كانت بترجّع للسورة القديمة. اتصلح الترتيب، والاختبار بقى ٣←٤←٥.",
-  "sha256": "2930c0e13074fa48fb4cdb18c2329940fa59bd24fcd356ac709829b9a146b909",
-  "size": 25838954
+  "versionCode": 72,
+  "versionName": "1.0.67",
+  "downloadUrl": "https://github.com/mohamedtayep/GPrayer-global-free-prayer-android-app/releases/download/v1.0.67/GPrayer-1.0.67.apk",
+  "notes": "١.٠.٦٧: خمسة كتب في المكتبة — السيرة النبوية (٣٥٨٠ صفحة)، قصص الأنبياء، سير الصحابة، أمهات المؤمنين، حكايات للصغار. إشعار «صليت؟» بعد كل فريضة بمدة تختارها، تذكير الأيام البيض ١٣/١٤/١٥، الغُسل في تذكير الجمعة، وأرقام عربية في فهرس السور.",
+  "sha256": "9bbd00dbdc1e308776c833a0e9e2bbe349d5ace6a496aa02dc410c58297e206e",
+  "size": 27369996
 }
