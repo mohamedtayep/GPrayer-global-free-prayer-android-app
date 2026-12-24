@@ -50,14 +50,14 @@ object BottomNav {
         is MainActivity -> PRAYER
         is QuranActivity, is QuranReaderActivity, is QuranSearchActivity -> QURAN
         is LibraryActivity -> LIBRARY
-        // شاشات جوّه المكتبة (الراديو، المسبحة، القبلة…) مش هي المكتبة نفسها،
-        // فمفيش تاب بيتلوّن عليها — بدل ما المكتبة تطلع نشطة وهي مش الشاشة
+        // شاشات جوّه المكتبة (المسبحة، الراديو، الأذكار…) بتتقفل من «المواقيت»،
+        // فالمواقيت هي النشطة عليها. بار كله رمادي بيبقى للحالات المودالية بس.
         is HadithChapterActivity,
         is HadithSearchActivity, is AdhkarChapterActivity, is SunnahActivity,
         is NamesActivity, is DuasActivity, is TasbihActivity,
         is RadioActivity, is QiblaActivity, is MonthActivity,
         is HijriActivity, is ZakatActivity, is KhatmaActivity, is ReadingLogActivity,
-        is AlarmsActivity -> -1
+        is AlarmsActivity -> PRAYER
         is SettingsActivity -> SETTINGS
         else -> -1
     }

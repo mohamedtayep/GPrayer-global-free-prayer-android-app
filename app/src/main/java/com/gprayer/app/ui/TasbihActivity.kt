@@ -1,6 +1,7 @@
 package com.gprayer.app.ui
 
 import android.graphics.drawable.GradientDrawable
+import android.text.TextUtils
 import android.os.Bundle
 import android.view.Gravity
 import android.view.MotionEvent
@@ -44,6 +45,11 @@ class TasbihActivity : BaseActivity() {
     private lateinit var dhikrSource: TextView
     private lateinit var doneMark: TextView
     private lateinit var scroll: ScrollView
+
+    // نص الذكر بيتقص عند حد سطور كاملة وبعدها «…»؛ الضغط عليه يفتحه كامل
+    private var dhikrExpanded = false
+    private var dhikrTruncated = false
+    private var lastFitHeight = -1
     private lateinit var root: View
 
     private var items: List<TasbihDhikr> = emptyList()
@@ -73,6 +79,7 @@ class TasbihActivity : BaseActivity() {
         dhikrSource = findViewById(R.id.dhikrSource)
         doneMark = findViewById(R.id.doneMark)
         scroll = findViewById(R.id.dhikrScroll)
+        scroll.addOnLayoutChangeListener { _, _, _, _, _, _, _, _, _ -> fitDhikrText() }
         beads = findViewById(R.id.beads)
 
         Fonts.body(dhikrText, this)
@@ -200,8 +207,42 @@ class TasbihActivity : BaseActivity() {
 
     // ------------------------------------------------------------------ screen
 
+    /**
+     * نص الذكر: عدد سطور كاملة بالظبط اللي بيسع المساحة، وآخر سطر بينتهي بـ«…».
+     * مفيش سطر بيتقطع نصّه، والضغط على النص يفتحه كامل ويرجّعه تاني.
+     */
+    private fun fitDhikrText() {
+        val available = scroll.height - scroll.paddingTop - scroll.paddingBottom
+        if (available <= 0) return
+        if (!dhikrExpanded && available == lastFitHeight) return
+        lastFitHeight = available
+        if (dhikrExpanded) {
+            dhikrText.maxLines = Int.MAX_VALUE
+            dhikrText.ellipsize = null
+            dhikrTruncated = false
+            return
+        }
+        val lineHeight = dhikrText.lineHeight.coerceAtLeast(1)
+        val lines = maxOf(1, available / lineHeight)
+        dhikrText.ellipsize = TextUtils.TruncateAt.END
+        dhikrText.maxLines = lines
+        dhikrText.post {
+            val l = dhikrText.layout
+            val last = if (l == null || l.lineCount == 0) -1 else minOf(lines, l.lineCount) - 1
+            dhikrTruncated = last >= 0 && l.getEllipsisCount(last) > 0
+        }
+    }
+
+    private fun inDhikrText(rawX: Float, rawY: Float): Boolean {
+        val loc = IntArray(2)
+        dhikrText.getLocationOnScreen(loc)
+        return rawX >= loc[0] && rawX <= loc[0] + dhikrText.width &&
+            rawY >= loc[1] && rawY <= loc[1] + dhikrText.height
+    }
+
     private fun show() {
         val item = items.getOrNull(index) ?: return
+        dhikrExpanded = false
         dhikrText.text = item.text
         dhikrSource.text = getString(R.string.tasbih_source_line, item.source, timesText(item.count))
         // the drawn beads follow the saved count: leaving the screen and coming back
@@ -209,7 +250,11 @@ class TasbihActivity : BaseActivity() {
         beads.count = Prefs.tasbihBead
         beads.locked = false
         doneMark.visibility = if (doneToday()) View.VISIBLE else View.GONE
-        scroll.post { scroll.scrollTo(0, 0) }
+        scroll.post {
+            scroll.scrollTo(0, 0)
+            lastFitHeight = -1
+            fitDhikrText()
+        }
         paintCount()
     }
 
@@ -328,7 +373,15 @@ class TasbihActivity : BaseActivity() {
                         next(if (dx < 0f) 1 else -1)
                     }
                 } else if (!onControls && kotlin.math.abs(dx) < dp(20f) && kotlin.math.abs(dy) < dp(20f)) {
-                    count()
+                    // النص المقطوع: الضغطة بتفتحه كامل بدل ما تعدّ
+                    if (inDhikrText(event.rawX, event.rawY) && (dhikrTruncated || dhikrExpanded)) {
+                        dhikrExpanded = !dhikrExpanded
+                        lastFitHeight = -1
+                        fitDhikrText()
+                        scroll.scrollTo(0, 0)
+                    } else {
+                        count()
+                    }
                 }
             }
         }
