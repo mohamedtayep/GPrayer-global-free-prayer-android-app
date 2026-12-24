@@ -970,7 +970,9 @@ class MushafReaderActivity : BaseActivity() {
                 if (quick && Math.abs(dx) > dp(48f) && Math.abs(dx) > Math.abs(dy) * 1.2f) {
                     // «اتجاه السحب يتبع لغة الواجهة»: in Arabic the page turns from left to
                     // right, in a left-to-right language the other way round
-                    val rtl = resources.configuration.layoutDirection == View.LAYOUT_DIRECTION_RTL
+                    // اتجاه السحب من لغة التطبيق نفسها (LocaleHelper) مش من layoutDirection،
+                    // لأن layoutDirection بيرجع LTR لو التطبيق مش متظبّط للـRTL فيتقلب الاتجاه
+                    val rtl = com.gprayer.app.core.LocaleHelper.isRtl(this)
                     val forward = if (rtl) dx > 0 else dx < 0
                     if (forward) { if (page < MushafImages.PAGE_COUNT) show(page + 1) }
                     else { if (page > 1) show(page - 1) }

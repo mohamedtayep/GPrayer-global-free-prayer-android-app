@@ -220,6 +220,7 @@ class TasbihActivity : BaseActivity() {
             dhikrText.maxLines = Int.MAX_VALUE
             dhikrText.ellipsize = null
             dhikrTruncated = false
+            findViewById<View?>(R.id.dhikrFade)?.visibility = View.GONE
             return
         }
         val lineHeight = dhikrText.lineHeight.coerceAtLeast(1)
@@ -230,6 +231,9 @@ class TasbihActivity : BaseActivity() {
             val l = dhikrText.layout
             val last = if (l == null || l.lineCount == 0) -1 else minOf(lines, l.lineCount) - 1
             dhikrTruncated = last >= 0 && l.getEllipsisCount(last) > 0
+            // التلاشي بيظهر مع القص، فالمستخدم بيعرف إن فيه باقي حتى لو «…» مش باينة
+            findViewById<View?>(R.id.dhikrFade)?.visibility =
+                if (dhikrTruncated) View.VISIBLE else View.GONE
         }
     }
 
