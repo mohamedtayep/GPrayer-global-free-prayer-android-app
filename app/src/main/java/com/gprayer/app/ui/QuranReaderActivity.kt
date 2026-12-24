@@ -1377,7 +1377,7 @@ class QuranReaderActivity : BaseActivity(), BottomNav.Tabbed {
         findViewById<TextView>(R.id.barSpeed).text = speedLabel(speed)
         findViewById<ImageButton>(R.id.barPlay).apply {
             setImageResource(
-                if (state?.playing == true) R.drawable.ic_reader_pause else R.drawable.ic_reader_listen
+                if (state?.playing == true) R.drawable.ds_pause else R.drawable.ds_play
             )
             // TalkBack: الزر وهو شغال لازم يقول «إيقاف مؤقت»، مش «تشغيل»
             contentDescription = getString(

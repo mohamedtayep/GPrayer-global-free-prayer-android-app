@@ -45,12 +45,22 @@ class AyahBalloon(
     private var surah = 1
     private var ayah = 1
     private var tab = 0
+    var onTajweed: () -> Unit = {}
+    var onShareImage: () -> Unit = {}
     private var showing = false
 
-    private val icons = intArrayOf(
-        R.drawable.ic_m_menu_book,
-        R.drawable.ic_m_translate,
-        R.drawable.ic_m_format_size
+    /** عنصر واحد في البالونة: أيقونة ٢٤dp واسم ٩sp تحتها */
+    class Item(val icon: Int, val label: Int)
+
+    /** التقسيم النهائي (محمد): ٧ أيقونات صف واحد */
+    private val items = listOf(
+        Item(R.drawable.ic_m_menu_book, R.string.balloon_tafsir),
+        Item(R.drawable.ic_m_format_size, R.string.balloon_words),
+        Item(R.drawable.ic_tool_book, R.string.balloon_asbab),
+        Item(R.drawable.ic_m_copy, R.string.balloon_copy),
+        Item(R.drawable.ds_share, R.string.balloon_share_image),
+        Item(R.drawable.ds_play, R.string.balloon_listen),
+        Item(R.drawable.ds_bookmark, R.string.balloon_mark)
     )
     private val iconViews = ArrayList<ImageView>()
 
@@ -80,48 +90,47 @@ class AyahBalloon(
     // ---------------------------------------------------------------- build
 
     private fun buildBalloon() {
-        balloonRow.orientation = LinearLayout.HORIZONTAL
-        balloonRow.gravity = Gravity.CENTER_VERTICAL
+        balloonRow.orientation = LinearLayout.VERTICAL
         balloonRow.background = goldEdge(inner = palette.card)
-        balloonRow.setPadding(dp(12f), dp(9f), dp(12f), dp(9f))
-        icons.forEachIndexed { index, res ->
-            val icon = ImageView(activity).apply {
-                setImageResource(res)
-                setColorFilter(if (index == 0) palette.gold else palette.text)
-                contentDescription = activity.getString(
-                    when (index) {
-                        0 -> R.string.sheet_tab_tafsir
-                        1 -> R.string.sheet_tab_translation
-                        else -> R.string.panel_words
-                    }
-                )
-                setPadding(dp(2f), dp(2f), dp(2f), dp(2f))
-                setOnClickListener { openTab(index) }
-            }
-            iconViews.add(icon)
-            balloonRow.addView(icon, LinearLayout.LayoutParams(dp(20f), dp(20f)).apply {
-                if (index > 0) marginStart = dp(16f)
-            })
+        balloonRow.setPadding(dp(10f), dp(8f), dp(10f), dp(6f))
+
+        val flow = com.gprayer.app.ui.views.IconFlowLayout(activity).apply {
+            gapX = dp(10f)
+            gapY = dp(6f)
         }
-        // العلامة والاستماع: أفعال مش تابات، فمش بيتلوّنوا
-        listOf<Pair<Int, () -> Unit>>(
-            R.drawable.ds_bookmark to { onMark(surah, ayah) },
-            R.drawable.ds_play to { onListen(surah, ayah) }
-        )
-            .forEach { (res, action) ->
-                val icon = ImageView(activity).apply {
-                    setImageResource(res)
-                    setColorFilter(palette.text)
-                    contentDescription = activity.getString(
-                        if (res == R.drawable.ds_bookmark) R.string.mushaf_marks else R.string.panel_listen
-                    )
-                    setPadding(dp(2f), dp(2f), dp(2f), dp(2f))
-                    setOnClickListener { action() }
-                }
-                balloonRow.addView(icon, LinearLayout.LayoutParams(dp(20f), dp(20f)).apply {
-                    marginStart = dp(16f)
-                })
+        balloonRow.addView(flow, LinearLayout.LayoutParams(
+            ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT
+        ))
+        items.forEachIndexed { index, item ->
+            val cell = LinearLayout(activity).apply {
+                orientation = LinearLayout.VERTICAL
+                gravity = Gravity.CENTER_HORIZONTAL
+                setPadding(dp(2f), dp(2f), dp(2f), dp(2f))
+                setOnClickListener { onItem(index) }
             }
+            val icon = ImageView(activity).apply {
+                setImageResource(item.icon)
+                setColorFilter(if (index == 0) palette.gold else palette.text)
+                contentDescription = activity.getString(item.label)
+                setPadding(dp(1f), dp(1f), dp(1f), dp(1f))
+            }
+            if (index <= 2) iconViews.add(icon)
+            cell.addView(icon, LinearLayout.LayoutParams(dp(24f), dp(24f)).apply { gravity = Gravity.CENTER_HORIZONTAL })
+            val label = TextView(activity).apply {
+                text = activity.getString(item.label)
+                textSize = 9f
+                setTextColor(palette.muted)
+                gravity = Gravity.CENTER
+                maxLines = 1
+                Fonts.body(this, activity)
+            }
+            cell.addView(label, LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT
+            ).apply { topMargin = dp(3f); gravity = Gravity.CENTER_HORIZONTAL })
+            flow.addView(cell, ViewGroup.LayoutParams(
+                ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT
+            ))
+        }
     }
 
     private fun buildCard() {
@@ -196,8 +205,20 @@ class AyahBalloon(
         container.visibility = View.GONE
     }
 
+    private fun onItem(index: Int) {
+        when (index) {
+            0 -> openTab(0)
+            1 -> openTab(2)
+            2 -> openTab(3)
+            3 -> copyAyah()
+            4 -> onShareImage()
+            5 -> onListen(surah, ayah)
+            else -> onMark(surah, ayah)
+        }
+    }
+
     private fun openTab(index: Int) {
-        tab = index.coerceIn(0, 2)
+        tab = index.coerceIn(0, 3)
         iconViews.forEachIndexed { i, view ->
             view.setColorFilter(if (i == tab) palette.gold else palette.text)
         }
@@ -205,13 +226,15 @@ class AyahBalloon(
             when (tab) {
                 0 -> R.string.balloon_title_tafsir
                 1 -> R.string.balloon_title_translation
-                else -> R.string.balloon_title_words
+                2 -> R.string.balloon_title_words
+                else -> R.string.balloon_title_asbab
             },
             Digits.of(ayah.toString())
         )
         body.removeAllViews()
         when (tab) {
             2 -> paintWords()
+            3 -> paintText(TafsirPack.asbab(activity, surah, ayah).orEmpty())
             else -> paintText(
                 if (tab == 0) TafsirPack.tafsir(activity, surah, ayah).orEmpty()
                 else TranslationRepository.ayah(activity, surah, ayah)

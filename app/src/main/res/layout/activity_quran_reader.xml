@@ -79,7 +79,7 @@
     <LinearLayout
         android:id="@+id/recitationBar"
         android:layout_width="match_parent"
-        android:layout_height="60dp"
+        android:layout_height="56dp"
         android:layout_gravity="bottom"
         android:layout_marginBottom="56dp"
         android:background="@drawable/reader_bar_bg"
@@ -89,13 +89,15 @@
         android:paddingEnd="12dp"
         android:visibility="gone">
 
+        <!-- نفس وزن قارئ الصفحة: زر واحد ٤٨dp بقلم رفيع -->
         <ImageButton
             android:id="@+id/barPlay"
-            android:layout_width="38dp"
-            android:layout_height="38dp"
-            android:padding="8dp"
-            android:src="@drawable/ic_reader_listen"
-            android:background="@drawable/chip_bg"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
+            android:padding="12dp"
+            android:src="@drawable/ds_play"
+            android:tint="?attr/mwGold"
+            android:background="@null"
             android:contentDescription="@string/reader_action_play" />
 
         <LinearLayout

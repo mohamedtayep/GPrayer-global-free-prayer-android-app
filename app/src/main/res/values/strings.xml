@@ -1315,4 +1315,14 @@
     <string name="balloon_title_translation">الترجمة · الآية %s</string>
     <string name="balloon_title_words">معاني الكلمات · الآية %s</string>
     <string name="balloon_hint">اسحب جوه الكارت لبقية التفسير</string>
+    <string name="balloon_tafsir">تفسير</string>
+    <string name="balloon_translation">ترجمة</string>
+    <string name="balloon_words">معاني</string>
+    <string name="balloon_tajweed">تجويد</string>
+    <string name="balloon_asbab">سبب النزول</string>
+    <string name="balloon_copy">نسخ</string>
+    <string name="balloon_share_image">مشاركة</string>
+    <string name="balloon_listen">سماع</string>
+    <string name="balloon_mark">علامة</string>
+    <string name="balloon_title_asbab">سبب النزول · الآية %s</string>
 </resources>

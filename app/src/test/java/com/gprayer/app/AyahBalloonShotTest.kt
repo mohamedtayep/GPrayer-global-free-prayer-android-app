@@ -47,8 +47,10 @@ class AyahBalloonShotTest {
         val dark = java.io.File("/workspace/render-assets/page_dark.png")
         if (light.exists()) light.copyTo(java.io.File(dir, "p" + page + ".png"), overwrite = true)
         if (dark.exists()) dark.copyTo(java.io.File(dir, "p" + page + "dark.png"), overwrite = true)
-        val verse = com.gprayer.app.core.MushafRects.verses(context, page).firstOrNull()
-            ?: error("مفيش آيات للصفحة " + page)
+        // آية ليها مستطيلات فعلية — بعض الآيات في الملف من غير إحداثيات
+        val verse = com.gprayer.app.core.MushafRects.verses(context, page)
+            .firstOrNull { com.gprayer.app.core.MushafRects.of(context, page, it).isNotEmpty() }
+            ?: error("مفيش آيات بإحداثيات للصفحة " + page)
         val intent = Intent(context, MushafReaderActivity::class.java)
             .putExtra(MushafReaderActivity.EXTRA_PAGE, page)
             .putExtra(MushafReaderActivity.EXTRA_SURAH, 2)
