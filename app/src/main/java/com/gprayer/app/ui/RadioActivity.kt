@@ -129,7 +129,8 @@ class RadioActivity : BaseActivity() {
                 } else {
                     View(this)
                 }
-                val lp = LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f)
+                // كل كروت الصف بنفس الارتفاع: أطول عنوان هو اللي بيحدد ارتفاع الصف
+                val lp = LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT, 1f)
                 lp.marginStart = if (column == 1) dp(4f) else 0
                 lp.marginEnd = if (column == 0) dp(4f) else 0
                 row.addView(cell, lp)
@@ -138,6 +139,7 @@ class RadioActivity : BaseActivity() {
                 row,
                 LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)
             )
+            row.isBaselineAligned = false
             index += 2
         }
 
@@ -184,6 +186,11 @@ class RadioActivity : BaseActivity() {
         val stateRow = LinearLayout(this)
         stateRow.orientation = LinearLayout.HORIZONTAL
         stateRow.gravity = Gravity.CENTER_VERTICAL
+        // الحالة في سطرها لوحدها تحت الاسم، مش ملزوقة في آخر سطر منه
+        stateRow.setPadding(0, dp(6f), 0, 0)
+        card.addView(stateRow, LinearLayout.LayoutParams(
+            ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT
+        ).apply { topMargin = dp(6f) })
         val lamp = View(this)
         lamp.setBackgroundResource(if (playing) R.drawable.radio_lamp_on else R.drawable.radio_lamp_off)
         stateRow.addView(lamp, LinearLayout.LayoutParams(dp(9f), dp(9f)))
@@ -201,7 +208,7 @@ class RadioActivity : BaseActivity() {
         state.setPadding(dp(6f), 0, 0, 0)
         Fonts.body(state, this)
         stateRow.addView(state)
-        card.addView(stateRow)
+
         return card
     }
 

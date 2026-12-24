@@ -917,6 +917,10 @@
     <string name="reader_bar_speed">السرعة %1$s٪</string>
     <string name="reader_action_play">تشغيل</string>
     <string name="rec_playback_failed">مش قادر أشغّل التلاوة.</string>
+    <string name="rec_play_desc">تشغيل التلاوة</string>
+    <string name="rec_pause_desc">إيقاف التلاوة</string>
+    <string name="auto_on_desc">التمرير التلقائي: تشغيل</string>
+    <string name="auto_off_desc">التمرير التلقائي: إيقاف</string>
     <string name="sheet_mark_item">%1$s · الآية %2$s</string>
     <!-- SPEC: settings v19 -->
     <string name="offsets_title">تعديل الدقايق</string>
@@ -1242,6 +1246,8 @@
     <string name="tasbih_times_few">%1$s مرات</string>
     <string name="tasbih_times_many">%1$s مرة</string>
     <string name="rec_press_seen">ضغطة وصلت</string>
+    <string name="tasbih_minus">إنقاص العدّاد</string>
+    <string name="tasbih_plus">زيادة العدّاد</string>
     <string name="home_zone_line">توقيت المدينة: %1$s · %2$s</string>
     <string name="home_zone_warning">توقيت المدينة: %1$s · %2$s (توقيت جهازك %3$s — المواقيت بتوقيت المدينة)</string>
     <string name="tasbih_of">من %1$s</string>

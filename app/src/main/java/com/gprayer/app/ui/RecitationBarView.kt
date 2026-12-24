@@ -153,6 +153,11 @@ class RecitationBarView @JvmOverloads constructor(
             gravity = Gravity.CENTER_VERTICAL
         }
         playButton.layoutParams = LayoutParams(dp(44f), dp(44f)).apply { marginEnd = dp(12f) }
+        playButton.contentDescription = context.getString(
+            if (controller?.state?.playing == true) R.string.rec_pause_desc else R.string.rec_play_desc
+        )
+        playButton.isFocusable = true
+        playButton.importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_YES
         playButton.setOnClickListener { togglePlay() }
         row1.addView(playButton)
         row1.addView(nowLabel)

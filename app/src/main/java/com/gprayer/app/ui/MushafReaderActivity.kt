@@ -313,6 +313,10 @@ class MushafReaderActivity : BaseActivity() {
         }
         button.background = bg
         button.setTextColor(if (autoScrolling) android.graphics.Color.WHITE else idleColor)
+        // الحالة تتقرا من غير لقطة: الوصف نفسه بيتغيّر مع الحالة
+        button.contentDescription = getString(if (autoScrolling) R.string.auto_off_desc else R.string.auto_on_desc)
+        button.isFocusable = true
+        button.importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_YES
     }
 
     private fun stopAutoScroll() {
@@ -347,9 +351,13 @@ class MushafReaderActivity : BaseActivity() {
             // مش من scrollY — وإلا الزر يغيّر شكله بس والصفحة تفضل واقفة.
             val contentHeight = scroll.getChildAt(0)?.height ?: 0
             val scrollable = contentHeight > scroll.height + 4
+            val elapsed = android.os.SystemClock.elapsedRealtime() - pageStartedAt
+            // عدّاد ظاهر على الزر: بيورّي إن المؤقت شغال وباقي كام ثانية للتقليب —
+            // دليل مرئي للجهاز من غير logcat.
+            val left = ((seconds * 1000 - elapsed) / 1000).coerceAtLeast(0)
+            findViewById<TextView>(R.id.btnAutoScroll)?.text = "\u23F8 " + com.gprayer.app.core.Digits.of(left.toInt())
             if (!scrollable) {
-                val due = android.os.SystemClock.elapsedRealtime() - pageStartedAt >= seconds * 1000
-                if (due && !shifting) advanceForward(0)
+                if (elapsed >= seconds * 1000 && !shifting) advanceForward(0)
             } else if (scroll.scrollY >= pageHeight && !shifting) {
                 advanceForward(scroll.scrollY)
             }

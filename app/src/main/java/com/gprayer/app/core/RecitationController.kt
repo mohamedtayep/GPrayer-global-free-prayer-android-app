@@ -352,7 +352,9 @@ internal class MediaPlayerRecitationController(private val context: Context) : R
             notify { it.onError(RecitationError.NOT_DOWNLOADED, surah, ayah) }
             return
         }
-        val cut = AyahTimeline.segment(context, code, surah, ayah)
+        // في الستريم مفيش قطع لكل آية: لاعب واحد للسورة كلها، والآية بتتغيّر من تايم لاين
+        // السورة. لاعب جديد لكل آية على الشبكة = وقفة وقطع بعد ثواني.
+        val cut = if (onDevice) AyahTimeline.segment(context, code, surah, ayah) else null
         segment = cut
         perAyah = cut != null
         try {
@@ -435,7 +437,11 @@ internal class MediaPlayerRecitationController(private val context: Context) : R
             return
         }
         val cut = AyahTimeline.of(context, Prefs.quranReciter, surah)
-        if (cut.isEmpty()) return
+        if (cut.isEmpty()) {
+            // مفيش تايم لاين: لسه لازم ننشر الموضع كل نبضة عشان «٠ث» تتحرك والعدّاد يبان
+            publish()
+            return
+        }
         val playingNow = cut.firstOrNull { position >= it.startMs && position < it.endMs } ?: return
         if (playingNow.ayah == sequence.ayah) return
         sequence.seek(playingNow.ayah)

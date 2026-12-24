@@ -59,11 +59,13 @@
         android:paddingTop="6dp"
         android:paddingBottom="6dp" />
 
+    <!-- مساحة النص محدودة (٤ من ١٠ من ارتفاع الشاشة) وتتمرّر جوهريًا لو الذكر طويل،
+         فالحلقة والعدّاد تحتها ثابتين في مكانهم مهما كان طول الذكر. -->
     <ScrollView
         android:id="@+id/dhikrScroll"
         android:layout_width="match_parent"
         android:layout_height="0dp"
-        android:layout_weight="1"
+        android:layout_weight="4"
         android:fillViewport="true"
         android:scrollbars="none">
 
@@ -74,16 +76,16 @@
             android:gravity="center"
             android:paddingStart="22dp"
             android:paddingEnd="22dp"
-            android:paddingTop="10dp"
-            android:paddingBottom="10dp">
+            android:paddingTop="8dp"
+            android:paddingBottom="8dp">
 
             <TextView
                 android:id="@+id/dhikrText"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:gravity="center"
-                android:lineSpacingMultiplier="1.6"
-                android:textSize="19sp"
+                android:lineSpacingMultiplier="1.5"
+                android:textSize="22sp"
                 android:textColor="?attr/mwText" />
 
             <TextView
@@ -103,14 +105,54 @@
                 android:textSize="13sp"
                 android:visibility="gone"
                 android:text="@string/tasbih_wird_done" />
-
-            <com.gprayer.app.ui.views.TasbihBeadsView
-                android:id="@+id/beads"
-                android:layout_width="232dp"
-                android:layout_height="232dp"
-                android:layout_marginTop="34dp"
-                android:layout_marginBottom="22dp" />
         </LinearLayout>
     </ScrollView>
+
+    <!-- العدّاد ثابت تحت النص: الحلقة في النص، وأزرار النقص والزيادة في متناول الإبهام. -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="6"
+        android:orientation="vertical"
+        android:gravity="center"
+        android:paddingBottom="8dp">
+
+        <com.gprayer.app.ui.views.TasbihBeadsView
+            android:id="@+id/beads"
+            android:layout_width="232dp"
+            android:layout_height="232dp"
+            android:layout_marginTop="6dp"
+            android:layout_marginBottom="12dp" />
+
+        <LinearLayout
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:gravity="center_vertical">
+
+            <TextView
+                android:id="@+id/btnMinus"
+                android:layout_width="64dp"
+                android:layout_height="48dp"
+                android:gravity="center"
+                android:background="@drawable/chip_bg"
+                android:textSize="22sp"
+                android:textColor="?attr/mwText"
+                android:text="&#8722;"
+                android:contentDescription="@string/tasbih_minus" />
+
+            <TextView
+                android:id="@+id/btnPlus"
+                android:layout_width="64dp"
+                android:layout_height="48dp"
+                android:layout_marginStart="16dp"
+                android:gravity="center"
+                android:background="@drawable/chip_bg"
+                android:textSize="22sp"
+                android:textColor="?attr/mwText"
+                android:text="+"
+                android:contentDescription="@string/tasbih_plus" />
+        </LinearLayout>
+    </LinearLayout>
 
 </LinearLayout>

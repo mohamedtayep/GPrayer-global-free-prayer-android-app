@@ -118,12 +118,14 @@ class LibraryActivity : BaseActivity() {
                 Fonts.body(this, this@LibraryActivity, isBold = true)
             }
             view.addView(label)
-            val cell = com.gprayer.app.ui.views.SquareLayout(this).apply {
+            // كارت بارتفاع ثابت: المربّع كان بيكبر مع طول الاسم، فكروت الصف الواحد
+            // كانت بتطلع ٢٥٠px في صف و١٨٧px في صف تاني. الارتفاع الثابت بيوحّدهم.
+            val cell = android.widget.FrameLayout(this).apply {
                 addView(view, LinearLayout.LayoutParams(
                     ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT
                 ))
             }
-            row.addView(cell, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT).apply {
+            row.addView(cell, LinearLayout.LayoutParams(0, dp(96f).toInt()).apply {
                 weight = 1f
                 // SPEC: every column is the same width in every row - the empty slot of a
                 // two-card row keeps its gap, so no card is ever a different size.
