@@ -1,0 +1,81 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  GPrayer — Dimensions v1.0 · انسخه إلى res/values/dimens.xml
+  مقياس المسافات 4/8/12/16/24/32 — ممنوع أرقام خارج المقياس في التخطيط.
+-->
+<resources>
+
+    <!-- ===== 1. Spacing ===== -->
+    <dimen name="space_1">4dp</dimen>
+    <dimen name="space_2">8dp</dimen>
+    <dimen name="space_3">12dp</dimen>
+    <dimen name="space_4">16dp</dimen>
+    <dimen name="space_5">24dp</dimen>
+    <dimen name="space_6">32dp</dimen>
+    <dimen name="screen_padding_h">16dp</dimen>
+    <dimen name="screen_padding_top">8dp</dimen>
+    <dimen name="section_gap">12dp</dimen>
+
+    <!-- ===== 2. Radii ===== -->
+    <dimen name="radius_card">20dp</dimen>
+    <dimen name="radius_tile">16dp</dimen>
+    <dimen name="radius_chip">14dp</dimen>
+    <dimen name="radius_button">14dp</dimen>
+    <dimen name="radius_sheet">28dp</dimen>
+    <dimen name="radius_pill">999dp</dimen>
+    <dimen name="radius_mushaf_frame">10dp</dimen>
+
+    <!-- ===== 3. Cards ===== -->
+    <dimen name="card_padding">16dp</dimen>
+    <dimen name="card_padding_compact">12dp</dimen>
+    <dimen name="card_min_height">72dp</dimen>
+    <dimen name="card_gap">12dp</dimen>
+    <dimen name="card_stroke_width">1dp</dimen>
+    <dimen name="card_elevation">0dp</dimen>
+    <dimen name="tile_min_height">50dp</dimen>
+    <dimen name="tile_gap">8dp</dimen>
+
+    <!-- ===== 4. Hero (بطاقة الصلاة القادمة / زر الفعل) ===== -->
+    <dimen name="hero_radius">18dp</dimen>
+    <dimen name="hero_padding">16dp</dimen>
+    <dimen name="hero_min_height">132dp</dimen>
+    <dimen name="button_height">52dp</dimen>
+    <dimen name="button_height_compact">36dp</dimen>
+
+    <!-- ===== 5. Icons ===== -->
+    <dimen name="icon_sm">18dp</dimen>
+    <dimen name="icon_md">24dp</dimen>
+    <dimen name="icon_lg">32dp</dimen>
+    <dimen name="icon_stroke">1.7dp</dimen>
+    <dimen name="touch_target">48dp</dimen>
+    <dimen name="icon_tile">22dp</dimen>
+
+    <!-- ===== 6. Bottom navigation ===== -->
+    <dimen name="nav_height">64dp</dimen>
+    <dimen name="nav_icon">24dp</dimen>
+    <dimen name="nav_label_size">10sp</dimen>
+    <dimen name="nav_pill_height">32dp</dimen>
+    <dimen name="nav_pill_padding_h">12dp</dimen>
+    <dimen name="nav_divider_width">1dp</dimen>
+
+    <!-- ===== 7. Reader / Mushaf ===== -->
+    <dimen name="mushaf_frame_stroke">2dp</dimen>
+    <dimen name="mushaf_frame_inner_stroke">1dp</dimen>
+    <dimen name="mushaf_frame_padding">8dp</dimen>
+    <dimen name="mushaf_page_medal">22dp</dimen>
+    <dimen name="reader_top_bar_height">48dp</dimen>
+    <dimen name="player_bar_height">56dp</dimen>
+    <dimen name="player_button">32dp</dimen>
+
+    <!-- ===== 8. Misc ===== -->
+    <dimen name="list_row_height">48dp</dimen>
+    <dimen name="search_field_height">40dp</dimen>
+    <dimen name="toggle_width">34dp</dimen>
+    <dimen name="toggle_height">19dp</dimen>
+    <dimen name="toggle_thumb">15dp</dimen>
+    <dimen name="divider_width">1dp</dimen>
+    <dimen name="motion_duration_enter">220</dimen>
+    <dimen name="motion_duration_exit">150</dimen>
+    <dimen name="motion_duration_page">300</dimen>
+
+</resources>

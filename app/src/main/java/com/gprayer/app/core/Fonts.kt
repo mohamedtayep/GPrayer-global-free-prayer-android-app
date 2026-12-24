@@ -22,7 +22,7 @@ object Fonts {
     fun regular(context: Context): Typeface {
         if (Prefs.theme.amiriBody) return displayLight(context)
         regular?.let { return it }
-        val tf = ResourcesCompat.getFont(context, R.font.tajawal_regular) ?: Typeface.DEFAULT
+        val tf = ResourcesCompat.getFont(context, R.font.cairo_regular) ?: Typeface.DEFAULT
         regular = tf
         return tf
     }
@@ -30,7 +30,7 @@ object Fonts {
     fun bold(context: Context): Typeface {
         if (Prefs.theme.amiriBody) return display(context)
         bold?.let { return it }
-        val tf = ResourcesCompat.getFont(context, R.font.tajawal_bold) ?: Typeface.DEFAULT_BOLD
+        val tf = ResourcesCompat.getFont(context, R.font.cairo_bold) ?: Typeface.DEFAULT_BOLD
         bold = tf
         return tf
     }

@@ -51,6 +51,8 @@ class MainActivity : BaseActivity() {
     }
 
     private lateinit var palette: Palette
+    /** الثيم اللي الشاشة دي اتعرضت بيه — يتغيّر بس لما المستخدم يغيّره فعلًا. */
+    private var appliedTheme: com.gprayer.app.core.AppTheme? = null
     private lateinit var nextTime: TextView
     private lateinit var nextName: TextView
     private lateinit var nextCountdown: TextView
@@ -73,6 +75,7 @@ class MainActivity : BaseActivity() {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_main)
         palette = Palette.of(this)
+        appliedTheme = Prefs.theme
         applyPaletteToStatusBar()
         com.gprayer.app.core.Storage.purgeLegacy(this)
 
@@ -285,12 +288,15 @@ class MainActivity : BaseActivity() {
 
     override fun onResume() {
         super.onResume()
-        // الثيم اتغيّر من الإعدادات والشاشة دي كانت مفتوحة؟ نعيد بناءها بالثيم الجديد،
-        // وإلا شاشة المواقيت تفضل بشكلها القديم وباقي التطبيق بقى فاتح.
-        if (this::palette.isInitialized && palette !== Palette.of(this)) {
+        // الثيم اتغيّر من الإعدادات والشاشة دي كانت مفتوحة؟ نعيد بناءها مرة واحدة بالثيم الجديد.
+        // المقارنة بالقيمة المخزّنة، مش بكائن جديد: Palette.of() بترجّع كائن جديد كل مرة،
+        // والمقارنة بالهوية كانت بتعمل recreate في كل onResume = شاشة سودا.
+        if (appliedTheme != null && appliedTheme != Prefs.theme) {
+            appliedTheme = Prefs.theme
             recreate()
             return
         }
+        appliedTheme = Prefs.theme
         maybeAutoCity()
         refresh()
         handler.removeCallbacks(refresher)

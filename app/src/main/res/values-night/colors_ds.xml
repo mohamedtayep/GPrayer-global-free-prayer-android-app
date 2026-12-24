@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  GPrayer — Dark palette · انسخه إلى res/values-night/colors.xml
+  نفس أسماء colors.xml بالحرف، عشان ?attr/colorPrimary و@color/primary يتبدلوا تلقائيًا بالليل.
+  البطاقة الخمرية (hero_*) تفضل غامقة في الثيمين، والـprimary الليلي بقى وردي خمري فاتح لللمسات والأيقونات.
+  تباين #E5808A على #0B1412 = 6.93:1
+-->
+<resources>
+
+    <!-- Brand -->
+    <color name="primary">#E5808A</color>
+    <color name="primary_gradient_end">#CE6E79</color>
+    <color name="on_primary">#2B0A0F</color>
+    <color name="primary_container">#3B1419</color>
+    <color name="on_primary_container">#F3C6CA</color>
+
+    <color name="hero_gradient_start">#7B1E28</color>
+    <color name="hero_gradient_end">#A62D3C</color>
+    <color name="on_hero">#FFFFFF</color>
+    <color name="hero_overlay">#1AFFFFFF</color>
+
+    <!-- Gold / Mushaf -->
+    <color name="gold">#E2BE7C</color>
+    <color name="gold_container">#3A2F1C</color>
+    <color name="paper">#16211D</color>
+    <color name="mushaf_text">#E8E2D2</color>
+    <color name="ayah_highlight">#33E2BE7C</color>
+    <color name="mushaf_frame">#E2BE7C</color>
+
+    <!-- Surfaces -->
+    <color name="background">#0B1412</color>
+    <color name="surface">#14201D</color>
+    <color name="surface_variant">#1B2925</color>
+    <color name="on_surface">#E9F1ED</color>
+    <color name="on_surface_variant">#9BADA6</color>
+    <color name="outline">#26342F</color>
+
+    <!-- Semantic -->
+    <color name="error">#ED9A5A</color>
+    <color name="on_error">#2B1503</color>
+
+    <!-- Overlays -->
+    <color name="ripple_primary">#33E5808A</color>
+    <color name="ripple_neutral">#1FE9F1ED</color>
+    <color name="switch_off">#3A3A3A</color>
+
+</resources>
