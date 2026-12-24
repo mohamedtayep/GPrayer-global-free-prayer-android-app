@@ -479,6 +479,8 @@
     <string name="mark_add">حفظ علامة</string>
     <string name="mark_remove">مسح العلامة</string>
     <string name="marks_title">العلامات</string>
+    <string name="mushaf_text_mode">وضع النص</string>
+    <string name="mushaf_text_mode_sub">الآية بترجمتها، بتمرير</string>
     <string name="khatma_title">خطة الختمة</string>
     <string name="khatma_days">%1$d يوم</string>
     <string name="khatma_daily">وردك اليومي: %1$d آية</string>

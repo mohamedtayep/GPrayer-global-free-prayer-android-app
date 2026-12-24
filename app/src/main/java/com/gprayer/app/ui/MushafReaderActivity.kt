@@ -937,6 +937,13 @@ class MushafReaderActivity : BaseActivity() {
                 drawerRow(getString(R.string.mushaf_hifz), "", R.drawable.ic_m_hifz) {
                     startActivity(Intent(this, HifzTestActivity::class.java))
                 },
+                // SPEC (130): وضع النص كان شاشة يتيمة مفيش أي حاجة بتحوّل عليها.
+                drawerRow(getString(R.string.mushaf_text_mode), getString(R.string.mushaf_text_mode_sub), R.drawable.ic_m_menu_book) {
+                    startActivity(
+                        Intent(this, MushafTextActivity::class.java)
+                            .putExtra(MushafTextActivity.EXTRA_SURAH, surah)
+                    )
+                },
                 drawerRow(getString(R.string.mushaf_marks), getString(R.string.mushaf_marks_and_log), R.drawable.ds_bookmark) {
                     // SPEC (128): شاشة العلامات كانت مبنية بس محدش بيفتحها في وضع «العلامات بس» —
                     // الـextra كان معرّف ومش مستخدم في أي مكان.
