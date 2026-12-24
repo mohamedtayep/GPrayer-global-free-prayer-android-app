@@ -15,7 +15,7 @@ data class RadioStation(
 
 object RadioStations {
 
-    /** Ten stations: seven Qur'an streams, three of the sheikhs' tafsir. */
+    /** Eleven stations: eight Qur'an/ruqya streams, three of the sheikhs' tafsir. */
     val all: List<RadioStation> = listOf(
         RadioStation(
             "quran_cairo",
@@ -61,6 +61,11 @@ object RadioStations {
             "sheikh_nabulsi",
             "إذاعة تفسير القرآن – النابلسي والشعراوي",
             listOf("https://radio.quranradiotafsir.com/9992/stream")
+        ),
+        RadioStation(
+            "quran_ruqya",
+            "إذاعة الرقية الشرعية",
+            listOf("https://backup.qurango.net/radio/roqiah")
         ),
         RadioStation(
             "sheikh_kishk",

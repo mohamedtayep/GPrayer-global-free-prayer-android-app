@@ -36,6 +36,18 @@
             android:textColor="?attr/mwTextMuted"
             android:maxLines="2"
             android:ellipsize="end" />
+
+        <!-- توقيت المدينة اللي المواقيت بتحسب بيه — وتحذير لو توقيت الجهاز مختلف -->
+        <TextView
+            android:id="@+id/zoneText"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            style="@style/MwText.Body"
+            android:layout_marginTop="1dp"
+            android:textSize="11sp"
+            android:textColor="?attr/mwTextMuted"
+            android:maxLines="2"
+            android:ellipsize="end" />
     </LinearLayout>
 
     <LinearLayout

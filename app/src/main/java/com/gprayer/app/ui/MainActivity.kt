@@ -164,6 +164,25 @@ class MainActivity : BaseActivity() {
     /** The small chip opens the radio tab; the tab itself owns playing and stopping. */
 
     /** «جرجا · سوهاج» — but never «القاهرة · القاهرة»: the governorate is only shown when it adds. */
+    /**
+     * «توقيت المدينة»: المواقيت بتتحسب بتوقيت المدينة المختارة، مش بتوقيت الجهاز. السطر ده
+     * بيقول التوقيت اللي الحساب ماشي بيه، ولو تليفون المسافر على توقيت تاني بيحذّره.
+     */
+    private fun paintZoneLine(zone: java.time.ZoneId, now: java.time.ZonedDateTime) {
+        val view = findViewById<TextView>(R.id.zoneText) ?: return
+        val offset = now.offset.id.replace(":", "").replace("+0", "+").replace("-0", "-")
+        val city = cityLabel(Prefs.city)
+        val device = java.time.ZoneId.systemDefault()
+        view.text = if (device.rules.getOffset(java.time.Instant.now()) == now.offset) {
+            getString(R.string.home_zone_line, city, offset)
+        } else {
+            val devOffset = device.rules.getOffset(java.time.Instant.now()).id
+                .replace(":", "").replace("+0", "+").replace("-0", "-")
+            getString(R.string.home_zone_warning, city, offset, devOffset)
+        }
+        view.visibility = View.VISIBLE
+    }
+
     private fun cityLabel(name: String): String {
         if (name.isBlank()) return getString(R.string.city_unknown)
         // SPEC: the launch is instant — the governorate was resolved once and stored beside the
@@ -287,6 +306,7 @@ class MainActivity : BaseActivity() {
             Formats.hijri(this, now.toLocalDate(), Prefs.hijriOffset),
             getString(Prefs.method.labelRes)
         )
+        paintZoneLine(zone, now)
         val nextAt = today.atOrNull(next.prayer)
         // SPEC: design v19 prints the clock time alone — no ص/م suffix on this screen.
         // SPEC: the clock carries its own ص/م beside it, so 5:13 is never read as a 24-hour time.

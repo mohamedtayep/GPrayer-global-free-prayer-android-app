@@ -340,9 +340,11 @@ internal class MediaPlayerRecitationController(private val context: Context) : R
         release()
         val ayah = sequence.ayah
         val code = Prefs.quranReciter
-        // SPEC: nothing is streamed. A surah that is not on the device is an error the bar
-        // explains, never a silent fall back to the network.
-        if (!AudioLibrary.isReady(context, code, surah)) {
+        // «المستخدم مش لازم ينزّل الأول»: السورة اللي مش على الجهاز بتشتغل من الشبكة على طول،
+        // زي وضع صفحات المصحف. الضغطة عمرها ما تتبلع في صمت.
+        val onDevice = AudioLibrary.isReady(context, code, surah)
+        val remote = if (onDevice) null else com.gprayer.app.core.QuranAudio.url(context, code, surah)
+        if (!onDevice && remote == null) {
             playing = false
             perAyah = false
             segment = null
@@ -350,15 +352,11 @@ internal class MediaPlayerRecitationController(private val context: Context) : R
             notify { it.onError(RecitationError.NOT_DOWNLOADED, surah, ayah) }
             return
         }
-        val file = AudioLibrary.file(context, code, surah)
         val cut = AyahTimeline.segment(context, code, surah, ayah)
         segment = cut
         perAyah = cut != null
         try {
             val mp = newPlayer()
-            mp.setDataSource(file.absolutePath)
-            mp.prepare()
-            applySpeed(mp)
             mp.setOnCompletionListener { onAyahComplete() }
             mp.setOnErrorListener { _, _, _ ->
                 playing = false
@@ -371,16 +369,30 @@ internal class MediaPlayerRecitationController(private val context: Context) : R
                 // The verse starts where its slice starts, and the end of the slice is the
                 // end of the verse: the clock is set once the seek has landed.
                 mp.setOnSeekCompleteListener { scheduleSegmentEnd() }
-                mp.seekTo(cut.startMs.toInt())
             }
-            mp.start()
-            playing = true
-            startTicker()
-            // Armed twice on purpose: once from the slice itself, so the clock runs even on a
-            // device that never reports the seek back, and once from the seek callback, which
-            // is the precise one when it does arrive.
-            if (cut != null) scheduleSegmentEnd(cut.startMs) else stopSegmentClock()
-            publish()
+            val beginPlayback = {
+                runCatching { applySpeed(mp) }
+                if (cut != null) runCatching { mp.seekTo(cut.startMs.toInt()) }
+                mp.start()
+                playing = true
+                startTicker()
+                // Armed twice on purpose: once from the slice itself, so the clock runs even on a
+                // device that never reports the seek back, and once from the seek callback.
+                if (cut != null) scheduleSegmentEnd(cut.startMs) else stopSegmentClock()
+                publish()
+            }
+            if (onDevice) {
+                mp.setDataSource(AudioLibrary.file(context, code, surah).absolutePath)
+                mp.prepare()
+                beginPlayback()
+            } else {
+                // من الشبكة: بنستنى الـprepare، وبعدها بنشغّل. الزر بيتغيّر من publish.
+                mp.setDataSource(remote)
+                mp.setOnPreparedListener { beginPlayback() }
+                mp.prepareAsync()
+                playing = true
+                publish()
+            }
         } catch (e: Exception) {
             player = null
             playing = false

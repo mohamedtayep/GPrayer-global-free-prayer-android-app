@@ -198,7 +198,7 @@ class TasbihActivity : BaseActivity() {
     private fun show() {
         val item = items.getOrNull(index) ?: return
         dhikrText.text = item.text
-        dhikrSource.text = getString(R.string.tasbih_source_line, item.source, Digits.of(item.count))
+        dhikrSource.text = getString(R.string.tasbih_source_line, item.source, timesText(item.count))
         // the drawn beads follow the saved count: leaving the screen and coming back
         // must not paint a fresh chain while the middle still says "1/3"
         beads.count = Prefs.tasbihBead
@@ -206,6 +206,14 @@ class TasbihActivity : BaseActivity() {
         doneMark.visibility = if (doneToday()) View.VISIBLE else View.GONE
         scroll.post { scroll.scrollTo(0, 0) }
         paintCount()
+    }
+
+    /** «تُقال ٣ مرات» / «تُقال ٣٣ مرة» — العدد اللي العدّاد فعلاً بيقف عنده، بصيغة عربية سليمة. */
+    private fun timesText(count: Int): String = when {
+        count == 1 -> getString(R.string.tasbih_times_once)
+        count == 2 -> getString(R.string.tasbih_times_twice)
+        count in 3..10 -> getString(R.string.tasbih_times_few, Digits.of(count))
+        else -> getString(R.string.tasbih_times_many, Digits.of(count))
     }
 
     private fun paintCount() {

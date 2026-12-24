@@ -17,12 +17,17 @@ object Formats {
 
     private fun timeFormatter(locale: Locale): DateTimeFormatter =
         timeCache.getOrPut(locale.toLanguageTag() + if (Prefs.use24Hour) "|24" else "|12") {
-            DateTimeFormatter.ofPattern(if (Prefs.use24Hour) "H:mm" else "h:mm a", locale)
+            // العلامة بتتحسب لوحدها من الساعة (marker)، مش من بيانات اللغة اللي بتتقلب
+            DateTimeFormatter.ofPattern(if (Prefs.use24Hour) "H:mm" else "h:mm", locale)
         }
 
     /** 5:12 ص / 5:12 AM */
-    fun time(time: ZonedDateTime, context: Context): String =
-        Digits.of(timeFormatter(LocaleHelper.numberLocale(context)).format(time))
+    fun time(time: ZonedDateTime, context: Context): String {
+        val locale = LocaleHelper.numberLocale(context)
+        val digits = Digits.of(timeFormatter(locale).format(time))
+        // SPEC: 24-hour clocks carry no ص/م - the marker belongs to the 12-hour clock only.
+        return if (Prefs.use24Hour) digits else "$digits ${marker(time.hour, locale)}"
+    }
 
     /** Clock digits and the AM/PM marker, kept apart so the marker can be set smaller. */
     fun timeParts(context: Context, time: ZonedDateTime): Pair<String, String> {
@@ -49,7 +54,8 @@ object Formats {
     fun clockHour(context: Context, hour: Int): String {
         val locale = LocaleHelper.numberLocale(context)
         val time = java.time.LocalTime.of(hour.coerceIn(0, 23), 0)
-        return DateTimeFormatter.ofPattern(if (Prefs.use24Hour) "H:mm" else "h:mm a", locale).format(time)
+        val digits = DateTimeFormatter.ofPattern(if (Prefs.use24Hour) "H:mm" else "h:mm", locale).format(time)
+        return if (Prefs.use24Hour) digits else "$digits ${marker(hour, locale)}"
     }
 
     /** A short countdown such as 2:14:05 or 9:30. */

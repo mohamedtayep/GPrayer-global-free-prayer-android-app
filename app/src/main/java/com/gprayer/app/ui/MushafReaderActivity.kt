@@ -490,16 +490,6 @@ class MushafReaderActivity : BaseActivity() {
     private fun tick() {
         val mp = player ?: return
         runCatching {
-            // «التلاوة ما تقفش»: نهاية السورة بتتعرف من الساعة كمان، مش من onCompletion بس —
-            // بعض الأجهزة/ملفات الستريمنج مبتبعتش onCompletion خالص.
-            if (mp.duration > 0) {
-                val atEnd = mp.currentPosition >= mp.duration - 700
-                if (atEnd && recitationWanted && !advancing) {
-                    advancing = true
-                    android.util.Log.i(AUDIO_TAG, "watchdog: surah " + surah + " reached its end")
-                    turnHandler.postDelayed({ advancing = false; onSurahFinished() }, 120)
-                }
-            }
             if (mp.isPlaying && mp.duration > 0) {
                 findViewById<android.widget.ProgressBar>(R.id.playerProgress).progress =
                     (mp.currentPosition * 1000 / mp.duration)
