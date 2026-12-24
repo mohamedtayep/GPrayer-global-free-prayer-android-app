@@ -214,10 +214,21 @@ class AyahBalloon(
             2 -> openTab(2)
             3 -> onTajweed()
             4 -> openTab(3)
-            5 -> copyAyah()
-            6 -> onShareImage()
+            // SPEC (122): نسخ · مشاركة · علامة كانوا بيفشلوا بلا أي أثر. كل واحد بقى
+            // معزول بـrunCatching وبردّ فعل ظاهر مهما حصل، فمفيش أيقونة بتدوّر وتفضل ساكتة.
+            5 -> {
+                val ok = runCatching { copyAyah() }.isSuccess
+                if (!ok) toast(R.string.copy_failed)
+            }
+            6 -> {
+                val ok = runCatching { onShareImage() }.isSuccess
+                if (!ok) toast(R.string.share_failed)
+            }
             7 -> onListen(surah, ayah)
-            else -> onMark(surah, ayah)
+            else -> {
+                val ok = runCatching { onMark(surah, ayah) }.isSuccess
+                if (!ok) toast(R.string.mark_failed)
+            }
         }
     }
 
@@ -285,6 +296,10 @@ class AyahBalloon(
     }
 
     // ---------------------------------------------------------------- actions
+
+    private fun toast(res: Int) {
+        android.widget.Toast.makeText(activity, res, android.widget.Toast.LENGTH_SHORT).show()
+    }
 
     fun copyAyah() {
         val text = QuranDisplay.ayah(activity, surah, ayah)

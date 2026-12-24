@@ -1081,6 +1081,9 @@
     <string name="adhan_preview_playing">بيشغّل عينة الأذان…</string>
     <string name="tajweed_on_toast">تلوين التجويد اتفتح</string>
     <string name="tajweed_off_toast">تلوين التجويد اتقفل</string>
+    <string name="copy_failed">تعذّر النسخ — جرّب تاني</string>
+    <string name="share_failed">تعذّر فتح المشاركة</string>
+    <string name="mark_failed">تعذّر إضافة العلامة</string>
     <string name="first_run_welcome_title">السلام عليكم ورحمة الله وبركاته</string>
     <string name="first_run_welcome_sub">أهلاً وسهلاً</string>
     <string name="first_run_language_current">اللغة: %1$s</string>
