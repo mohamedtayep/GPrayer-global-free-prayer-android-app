@@ -343,7 +343,14 @@ class MushafReaderActivity : BaseActivity() {
             // حركة مستمرة: خطوة صغيرة كل نبضة، ومجموعها الصفحة كلها في المدة المختارة
             val px = nextStepPx(pageHeight, seconds)
             if (px > 0) scroll.scrollBy(0, px)
-            if (scroll.scrollY >= pageHeight && !shifting) {
+            // الصفحة بقت على ارتفاع الشاشة، فمفيش مسافة تتمرّر: التقليب بييجي من الوقت،
+            // مش من scrollY — وإلا الزر يغيّر شكله بس والصفحة تفضل واقفة.
+            val contentHeight = scroll.getChildAt(0)?.height ?: 0
+            val scrollable = contentHeight > scroll.height + 4
+            if (!scrollable) {
+                val due = android.os.SystemClock.elapsedRealtime() - pageStartedAt >= seconds * 1000
+                if (due && !shifting) advanceForward(0)
+            } else if (scroll.scrollY >= pageHeight && !shifting) {
                 advanceForward(scroll.scrollY)
             }
             turnHandler.postDelayed(turnTask, STEP_MS)

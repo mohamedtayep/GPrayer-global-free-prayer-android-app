@@ -170,17 +170,23 @@ class MainActivity : BaseActivity() {
      */
     private fun paintZoneLine(zone: java.time.ZoneId, now: java.time.ZonedDateTime) {
         val view = findViewById<TextView>(R.id.zoneText) ?: return
-        val offset = now.offset.id.replace(":", "").replace("+0", "+").replace("-0", "-")
-        val city = cityLabel(Prefs.city)
-        val device = java.time.ZoneId.systemDefault()
-        view.text = if (device.rules.getOffset(java.time.Instant.now()) == now.offset) {
-            getString(R.string.home_zone_line, city, offset)
+        val citySeconds = now.offset.totalSeconds
+        val deviceSeconds = java.time.ZoneId.systemDefault().rules
+            .getOffset(java.time.Instant.now()).totalSeconds
+        val city = Prefs.city.ifBlank { getString(R.string.city_unknown) }
+        view.text = if (citySeconds == deviceSeconds) {
+            getString(R.string.home_zone_line, city, offsetText(citySeconds))
         } else {
-            val devOffset = device.rules.getOffset(java.time.Instant.now()).id
-                .replace(":", "").replace("+0", "+").replace("-0", "-")
-            getString(R.string.home_zone_warning, city, offset, devOffset)
+            getString(R.string.home_zone_warning, city, offsetText(citySeconds), offsetText(deviceSeconds))
         }
         view.visibility = View.VISIBLE
+    }
+
+    /** +2:00 / -08:00 — الساعات والدقايق، مش رقم دقايق مطبوع. */
+    private fun offsetText(totalSeconds: Int): String {
+        val sign = if (totalSeconds < 0) "-" else "+"
+        val abs = kotlin.math.abs(totalSeconds)
+        return String.format(java.util.Locale.US, "%s%d:%02d", sign, abs / 3600, (abs % 3600) / 60)
     }
 
     private fun cityLabel(name: String): String {

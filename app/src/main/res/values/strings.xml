@@ -1241,6 +1241,7 @@
     <string name="tasbih_times_twice">مرتين</string>
     <string name="tasbih_times_few">%1$s مرات</string>
     <string name="tasbih_times_many">%1$s مرة</string>
+    <string name="rec_press_seen">ضغطة وصلت</string>
     <string name="home_zone_line">توقيت المدينة: %1$s · %2$s</string>
     <string name="home_zone_warning">توقيت المدينة: %1$s · %2$s (توقيت جهازك %3$s — المواقيت بتوقيت المدينة)</string>
     <string name="tasbih_of">من %1$s</string>

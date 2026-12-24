@@ -329,7 +329,18 @@ class RecitationBarView @JvmOverloads constructor(
     // ---- actions ----------------------------------------------------------
 
     private fun togglePlay() {
+        // تشخيص مقصود: لو الضغطة واصلة، الرسالة دي لازم تظهر. لو مش ظهرت، اللمسة بتتسرق
+        // قبل الزر (scrim/overlay)، والمشكلة مش في الصوت.
+        android.widget.Toast.makeText(context, R.string.rec_press_seen, android.widget.Toast.LENGTH_SHORT).show()
         val c = controller ?: return
+        // السورة مش على الجهاز؟ نشغّل من الشبكة وننزّلها في الخلفية للمرة الجاية.
+        if (!com.gprayer.app.core.AudioLibrary.isReady(context, com.gprayer.app.core.Prefs.quranReciter, surah)) {
+            val code = com.gprayer.app.core.Prefs.quranReciter
+            val number = surah
+            Thread {
+                runCatching { com.gprayer.app.core.AudioLibrary.downloadSurah(context, code, number) }
+            }.start()
+        }
         val state = c.state
         when {
             state.playing -> c.pause()
