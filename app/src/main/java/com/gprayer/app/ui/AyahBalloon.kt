@@ -68,7 +68,9 @@ class AyahBalloon(
         Item(R.drawable.ic_b_copy, R.string.balloon_copy),
         Item(R.drawable.ds_share, R.string.balloon_share_image),
         Item(R.drawable.ds_play, R.string.balloon_listen),
-        Item(R.drawable.ds_bookmark, R.string.balloon_mark)
+        Item(R.drawable.ds_bookmark, R.string.balloon_mark),
+        Item(R.drawable.ic_b_tafsir, R.string.balloon_irab),
+        Item(R.drawable.ic_b_asbab, R.string.balloon_balagha)
     )
     private val iconViews = ArrayList<ImageView>()
 
@@ -237,8 +239,42 @@ class AyahBalloon(
             4 -> if (!runCatching { copyAyah() }.isSuccess) toast(R.string.copy_failed)
             5 -> if (!runCatching { onShareImage() }.isSuccess) toast(R.string.share_failed)
             6 -> onListen(surah, ayah)
-            else -> if (!runCatching { onMark(surah, ayah) }.isSuccess) toast(R.string.mark_failed)
+            7 -> if (!runCatching { onMark(surah, ayah) }.isSuccess) toast(R.string.mark_failed)
+            8 -> showSource(com.gprayer.app.core.QuranSources.IRAB, R.string.balloon_irab)
+            else -> showSource(com.gprayer.app.core.QuranSources.BALAGHA, R.string.balloon_balagha)
         }
+    }
+
+    /** SPEC (134): الإعراب والبلاغة من quranpedia — نص الآية كما هو، في نافذة بتمرير. */
+    private fun showSource(kind: String, titleRes: Int) {
+        val text = com.gprayer.app.core.QuranSources.text(activity, kind, surah, ayah)
+        val body = TextView(activity).apply {
+            this.text = if (text.isNullOrBlank()) activity.getString(R.string.source_missing) else text
+            textSize = 14f
+            setTextColor(palette.text)
+            setPadding(dp(18f), dp(10f), dp(18f), dp(6f))
+            setLineSpacing(dp(3f).toFloat(), 1.2f)
+            textDirection = View.TEXT_DIRECTION_RTL
+        }
+        Fonts.body(body, activity)
+        val scroll = android.widget.ScrollView(activity).apply { addView(body) }
+        val credit = TextView(activity).apply {
+            this.text = com.gprayer.app.core.QuranSources.CREDIT
+            textSize = 10.5f
+            setTextColor(palette.muted)
+            setPadding(dp(18f), dp(4f), dp(18f), dp(10f))
+            gravity = Gravity.CENTER
+        }
+        val box = LinearLayout(activity).apply {
+            orientation = LinearLayout.VERTICAL
+            addView(scroll)
+            addView(credit)
+        }
+        androidx.appcompat.app.AlertDialog.Builder(activity)
+            .setTitle(activity.getString(titleRes) + " · " + surah + ":" + ayah)
+            .setView(box)
+            .setPositiveButton(R.string.close, null)
+            .show()
     }
 
     private fun openTab(index: Int) {

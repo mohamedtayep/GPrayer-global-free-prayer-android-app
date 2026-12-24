@@ -479,6 +479,9 @@
     <string name="mark_add">حفظ علامة</string>
     <string name="mark_remove">مسح العلامة</string>
     <string name="marks_title">العلامات</string>
+    <string name="balloon_irab">إعراب</string>
+    <string name="balloon_balagha">بلاغة</string>
+    <string name="source_missing">مفيش نص لهذه الآية في المصدر.</string>
     <string name="mushaf_text_mode">وضع النص</string>
     <string name="mushaf_text_mode_sub">الآية بترجمتها، بتمرير</string>
     <string name="khatma_title">خطة الختمة</string>
