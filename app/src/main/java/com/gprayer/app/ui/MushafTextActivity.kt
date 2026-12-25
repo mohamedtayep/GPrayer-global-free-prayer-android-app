@@ -93,6 +93,7 @@ class MushafTextActivity : BaseActivity() {
             // الحالة تبان من غير ما تفتح حاجة: ذهبي لما شغال، باهت لما مقفول
             paintTajweedButton()
         }
+        wireDrawer()
         findViewById<View>(R.id.btnPrevSurah).setOnClickListener { go(surah - 1) }
         findViewById<View>(R.id.btnNextSurah).setOnClickListener { go(surah + 1) }
 
@@ -424,6 +425,230 @@ class MushafTextActivity : BaseActivity() {
 
             return row
         }
+    }
+
+    // ---------------------------------------------------------------- الدرج
+    // نفس تصميم درج المصحف المصوّر بالحرف: نفس العرض والعناوين والأيقونات والمقاسات
+    // والترتيب والفاصل. البنود اللي مالهاش مقابل في الشاشة النصية مش موجودة خالص.
+
+    private class Tile(val label: String, val icon: Int, val onClick: () -> Unit)
+
+    private fun wireDrawer() {
+        findViewById<View>(R.id.btnDrawer).setOnClickListener { openDrawer() }
+        findViewById<View>(R.id.btnCloseDrawer).setOnClickListener { closeDrawer() }
+        findViewById<View>(R.id.drawerScrim).setOnClickListener { closeDrawer() }
+    }
+
+    private fun openDrawer() {
+        balloon?.dismiss()
+        findViewById<View>(R.id.drawer).visibility = View.VISIBLE
+        findViewById<View>(R.id.drawerScrim).visibility = View.VISIBLE
+        runCatching { buildDrawer() }
+    }
+
+    private fun closeDrawer() {
+        findViewById<View>(R.id.drawer).visibility = View.GONE
+        findViewById<View>(R.id.drawerScrim).visibility = View.GONE
+    }
+
+    /** البنود اللي ليها مقابل هنا، بنفس ترتيب المصوّر: مصحف · فهرس · ختمة · حفظ · علامات */
+    private fun tiles(): List<Tile> = listOf(
+        Tile(getString(R.string.drawer_mushaf), R.drawable.ic_m_menu_book) {
+            Prefs.continueSurah = surah
+            Prefs.continueAyah = currentAyah()
+            Prefs.mushafTextMode = false
+            startActivity(
+                Intent(this, MushafReaderActivity::class.java)
+                    .putExtra(MushafReaderActivity.EXTRA_PAGE, Prefs.continuePage.takeIf { it > 0 } ?: 1)
+            )
+            closeDrawer()
+        },
+        Tile(getString(R.string.mushaf_section_browse), R.drawable.ic_nav_index) {
+            startActivity(Intent(this, QuranActivity::class.java))
+        },
+        Tile(getString(R.string.mushaf_khatma), R.drawable.ic_tool_khatma) {
+            startActivity(Intent(this, KhatmaActivity::class.java))
+        },
+        Tile(getString(R.string.mushaf_hifz), R.drawable.ic_m_hifz) {
+            startActivity(Intent(this, HifzTestActivity::class.java))
+        },
+        Tile(getString(R.string.drawer_marks), R.drawable.ds_bookmark) {
+            startActivity(
+                Intent(this, ReadingLogActivity::class.java)
+                    .putExtra(ReadingLogActivity.EXTRA_MARKS_ONLY, true)
+            )
+        }
+    )
+
+    private fun currentAyah(): Int = playingAyah.takeIf { it > 0 } ?: Prefs.continueAyah.coerceAtLeast(1)
+
+    private fun buildDrawer() {
+        val column = findViewById<LinearLayout>(R.id.drawerColumn)
+        column.removeAllViews()
+        column.addView(drawerGroup(R.string.drawer_group_reading))
+        column.addView(tileGrid())
+        column.addView(drawerDivider())
+        column.addView(drawerGroup(R.string.drawer_group_more))
+        moreSections(column)
+        val scroll = findViewById<android.widget.ScrollView>(R.id.sheetScroll)
+        val lp = scroll.layoutParams
+        lp.height = (resources.displayMetrics.heightPixels * 0.42f).toInt()
+        scroll.layoutParams = lp
+    }
+
+    private fun tileGrid(): View {
+        val grid = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
+        val gap = resources.getDimensionPixelSize(R.dimen.sheet_gap)
+        val tileH = resources.getDimensionPixelSize(R.dimen.sheet_tile_height)
+        tiles().chunked(4).forEach { row ->
+            val line = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
+            row.forEach { tile ->
+                val lp = LinearLayout.LayoutParams(0, tileH, 1f)
+                lp.marginStart = gap / 2
+                lp.marginEnd = gap / 2
+                lp.topMargin = gap / 2
+                lp.bottomMargin = gap / 2
+                line.addView(tileView(tile), lp)
+            }
+            grid.addView(line)
+        }
+        return grid
+    }
+
+    private fun tileView(tile: Tile): View {
+        val cell = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            gravity = Gravity.CENTER
+            background = roundedCard()
+            isClickable = true
+            isFocusable = true
+            setOnClickListener { tile.onClick() }
+        }
+        cell.addView(android.widget.ImageView(this).apply {
+            setImageResource(tile.icon)
+            setColorFilter(palette.gold)
+            contentDescription = tile.label
+        }, LinearLayout.LayoutParams(
+            resources.getDimensionPixelSize(R.dimen.sheet_tile_icon),
+            resources.getDimensionPixelSize(R.dimen.sheet_tile_icon)
+        ))
+        cell.addView(TextView(this).apply {
+            text = tile.label
+            textSize = resources.getDimension(R.dimen.sheet_tile_label) / resources.displayMetrics.scaledDensity
+            setTextColor(palette.text)
+            gravity = Gravity.CENTER
+            maxLines = 1
+            Fonts.body(this, this@MushafTextActivity)
+        }, LinearLayout.LayoutParams(
+            ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT
+        ).apply { topMargin = dp(6f) })
+        return cell
+    }
+
+    private fun roundedCard(): android.graphics.drawable.GradientDrawable =
+        android.graphics.drawable.GradientDrawable().apply {
+            shape = android.graphics.drawable.GradientDrawable.RECTANGLE
+            cornerRadius = dp(14f).toFloat()
+            setColor(palette.card)
+        }
+
+    private fun drawerGroup(label: Int): View = TextView(this).apply {
+        text = getString(label)
+        textSize = 12.5f
+        setTextColor(palette.gold)
+        setPadding(dp(4f), dp(10f), dp(4f), dp(4f))
+        Fonts.body(this, this@MushafTextActivity, true)
+    }
+
+    private fun drawerDivider(): View = View(this).apply {
+        setBackgroundColor(palette.stroke)
+        layoutParams = LinearLayout.LayoutParams(
+            ViewGroup.LayoutParams.MATCH_PARENT, Math.max(1, dp(1f))
+        ).apply { topMargin = dp(8f); bottomMargin = dp(2f) }
+    }
+
+    private fun drawerSection(titleRes: Int): View = TextView(this).apply {
+        text = getString(titleRes)
+        textSize = 12.5f
+        setTextColor(palette.gold)
+        setPadding(dp(14f), dp(14f), dp(14f), dp(6f))
+        Fonts.body(this, this@MushafTextActivity, isBold = true)
+    }
+
+    private fun drawerRow(label: String, value: String, iconRes: Int = 0, onClick: (() -> Unit)? = null): View {
+        val wrap = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
+        val row = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+            setPadding(dp(18f), 0, dp(18f), 0)
+            isClickable = true
+            onClick?.let { action -> setOnClickListener { action() } }
+        }
+        if (iconRes != 0) {
+            val icon = android.widget.ImageView(this).apply {
+                setImageResource(iconRes)
+                setColorFilter(if (onClick == null) palette.muted else palette.gold)
+            }
+            val lp = LinearLayout.LayoutParams(dp(20f), dp(20f))
+            lp.marginEnd = dp(14f)
+            row.addView(icon, lp)
+        }
+        row.addView(TextView(this).apply {
+            text = label
+            textSize = 15f
+            setTextColor(palette.text)
+            Fonts.body(this, this@MushafTextActivity)
+        }, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
+        if (value.isNotEmpty()) {
+            row.addView(TextView(this).apply {
+                text = value
+                textSize = 12.5f
+                setTextColor(palette.muted)
+                Fonts.body(this, this@MushafTextActivity)
+            })
+        }
+        wrap.addView(row, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(52f)))
+        return wrap
+    }
+
+    /** الأقسام الثانوية — نفس ترتيب المصوّر، والبنود اللي مالهاش مقابل اتشالت */
+    private fun moreSections(column: LinearLayout) {
+        column.addView(drawerSection(R.string.mushaf_section_tafsir))
+        column.addView(drawerRow(getString(R.string.mushaf_search), "", R.drawable.ic_m_search) {
+            startActivity(Intent(this, QuranSearchActivity::class.java))
+        })
+        column.addView(drawerRow(getString(R.string.mushaf_tafsir), "", R.drawable.ic_tool_book_leaf) {
+            openSection(0)
+        })
+        column.addView(drawerRow(getString(R.string.panel_words), "", R.drawable.ic_b_words) {
+            openSection(2)
+        })
+        column.addView(drawerRow(getString(R.string.panel_asbab), "", R.drawable.ic_tool_book) {
+            openSection(3)
+        })
+        column.addView(drawerSection(R.string.mushaf_section_reading))
+        column.addView(
+            drawerRow(
+                getString(R.string.mushaf_reading_mode),
+                getString(if (Prefs.mushafTextMode) R.string.mushaf_mode_text else R.string.mushaf_mode_pages),
+                R.drawable.ic_m_menu_book
+            ) {
+                Prefs.mushafTextMode = false
+                startActivity(
+                    Intent(this, MushafReaderActivity::class.java)
+                        .putExtra(MushafReaderActivity.EXTRA_PAGE, Prefs.continuePage.takeIf { it > 0 } ?: 1)
+                )
+                closeDrawer()
+            }
+        )
+    }
+
+    /** يفتح البالونة على قسم معيّن في الآية اللي القارئ واقف عليها. */
+    private fun openSection(section: Int) {
+        val ayah = currentAyah()
+        closeDrawer()
+        list.setSelection(ayah - 1)
+        balloon?.show(surah, ayah, section)
     }
 
     private fun dp(value: Float): Int = (value * resources.displayMetrics.density).toInt()
