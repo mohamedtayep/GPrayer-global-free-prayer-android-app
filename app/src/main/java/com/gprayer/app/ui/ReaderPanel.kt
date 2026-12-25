@@ -39,7 +39,9 @@ internal class ReaderPanel(
         const val CELL_SETTINGS = 7
         const val CELL_HIFZ = 8
         const val CELL_KHATMA = 9
-        const val COUNT = 10
+        const val CELL_IRAB = 10
+        const val CELL_BALAGHA = 11
+        const val COUNT = 12
     }
 
     private fun dp(value: Float): Int =
@@ -134,26 +136,38 @@ internal class ReaderPanel(
             R.string.panel_marks, R.string.panel_settings,
             R.string.panel_hifz, R.string.panel_khatma
         )
-        return (0 until 5).map { i ->
-            val index = half * 5 + i
-            cell(icons[index], titles[index]) { onCell(index) }
+        // الإعراب والبلاغة: أيقوناتهما من رسم التطبيق نفسه (الخط المحزوم فيه ١٤ رمز بس،
+        // فرسم جديد كان هيطلع مربع فاضي). باقي الخلايا زي ما هي.
+        val drawables = intArrayOf(
+            0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+            R.drawable.ic_tool_book, R.drawable.ic_tool_book_leaf
+        )
+        val extraTitles = intArrayOf(R.string.balloon_irab, R.string.balloon_balagha)
+        return (0 until 6).map { i ->
+            val index = half * 6 + i
+            val title = if (index < titles.size) titles[index] else extraTitles[index - titles.size]
+            if (drawables[index] != 0) {
+                cellDrawable(drawables[index], title) { onCell(index) }
+            } else {
+                cell(icons[index], title) { onCell(index) }
+            }
         }
     }
 
+    /** خلية بأيقونة رسم عادية (مش رمز من خط الأيقونات) — نفس مقاس وشكل باقي الخلايا. */
+    private fun cellDrawable(res: Int, title: Int, onClick: () -> Unit): View {
+        val cell = cellShell(onClick)
+        cell.addView(android.widget.ImageView(context).apply {
+            setImageResource(res)
+            setColorFilter(palette.gold)
+            contentDescription = context.getString(title)
+        }, LinearLayout.LayoutParams(dp(24f), dp(24f)))
+        cell.addView(nameView(title))
+        return cell
+    }
+
     private fun cell(icon: Int, title: Int, onClick: () -> Unit): View {
-        val cell = LinearLayout(context).apply {
-            orientation = LinearLayout.VERTICAL
-            gravity = Gravity.CENTER
-            setPadding(dp(8f), dp(12f), dp(8f), dp(12f))
-            background = GradientDrawable().apply {
-                cornerRadius = dp(18f).toFloat()
-                setColor(palette.bgDeep)
-                setStroke(dp(1f), palette.stroke)
-            }
-            isClickable = true
-            isFocusable = true
-            setOnClickListener { onClick() }
-        }
+        val cell = cellShell(onClick)
         cell.addView(TextView(context).apply {
             text = String(Character.toChars(icon))
             typeface = Fonts.symbols(context)
@@ -161,7 +175,27 @@ internal class ReaderPanel(
             setTextColor(palette.gold)
             gravity = Gravity.CENTER
         }, LinearLayout.LayoutParams(dp(28f), dp(28f)))
-        cell.addView(TextView(context).apply {
+        cell.addView(nameView(title))
+        return cell
+    }
+
+    /** الهيكل المشترك للخلية: خلفية، إطار، ولمسة. */
+    private fun cellShell(onClick: () -> Unit): LinearLayout = LinearLayout(context).apply {
+        orientation = LinearLayout.VERTICAL
+        gravity = Gravity.CENTER
+        setPadding(dp(8f), dp(12f), dp(8f), dp(12f))
+        background = GradientDrawable().apply {
+            cornerRadius = dp(18f).toFloat()
+            setColor(palette.bgDeep)
+            setStroke(dp(1f), palette.stroke)
+        }
+        isClickable = true
+        isFocusable = true
+        setOnClickListener { onClick() }
+    }
+
+    /** اسم الخلية تحت أيقونتها. */
+    private fun nameView(title: Int): TextView = TextView(context).apply {
             text = context.getString(title)
             textSize = 11.5f
             setTextColor(palette.text)
@@ -173,9 +207,7 @@ internal class ReaderPanel(
             // size comes down until the widest word fits its cell (see fitNames).
             breakStrategy = android.text.Layout.BREAK_STRATEGY_SIMPLE
             hyphenationFrequency = android.text.Layout.HYPHENATION_FREQUENCY_NONE
-        })
-        return cell
-    }
+        }
 
     /**
      * Narrow phones and large system fonts squeeze a name below the width of its longest word,

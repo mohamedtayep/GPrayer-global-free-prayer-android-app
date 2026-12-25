@@ -120,10 +120,14 @@ class RecitationBarView @JvmOverloads constructor(
         val total = QuranMeta.ayahCounts[safeSurah - 1]
         val safeAyah = ayah.coerceIn(1, total)
         val playing = controller?.state?.let { !it.idle } == true
+        // «الوقوف المؤقت مش اختيار جديد»: المشغّل لما يكون واقف على آية (paused) لسه شايل
+        // المقطع الصح، فإعادة ضبطه على أول آية في الصفحة كانت بترجّع العنوان لآية تانية.
+        // إعادة الضبط بتحصل بس لما المشغّل فاضي (idle) — يعني مفيش حاجة متحمّلة أصلاً.
+        val idle = controller?.state?.idle ?: true
         if (safeSurah != this.surah) {
             this.surah = safeSurah
             applyMode(safeAyah)
-        } else if (!playing) {
+        } else if (idle) {
             when (mode) {
                 ListeningProgress.Mode.SINGLE -> if (safeAyah != from) applyMode(safeAyah)
                 ListeningProgress.Mode.TO_END -> if (safeAyah != from) applyMode(safeAyah)

@@ -252,16 +252,29 @@ class MushafReaderActivity : BaseActivity() {
      * «المشغّل ميغطيش ولا سطر من المصحف» (قرار محمد): أي حاجة واقفة فوق الشريط
      * (المشغّل أو كارت البالونة) بتتاخد من مساحة زحلقة الصفحة، مش من نصها.
      */
+    /**
+     * مساحة المشغّل تحت الصفحة. القيمة مش ارتفاع المشغّل لوحده: المشغّل عايم فوق الشريط
+     * السفلي بهامش ١٠٤dp، فالمساحة اللي بيغطيها بتبدأ من **أعلى** المشغّل لآخر الشاشة
+     * (الهامش + الارتفاع). الأول كنت باخد `player.height` قبل الـlayout فيطلع صفر، وبعدين
+     * ٧٢dp ثابتة — و٧٢ أقل من ١٦٠، فآخر سطر كان بيتغطي. دلوقتي بتتحسب من الشاشة نفسها
+     * بعد الـlayout، وبتتقاس مش بتفترض.
+     */
     private fun pageBottomSpace() {
         val scroll = findViewById<android.widget.ScrollView>(R.id.pageScroll) ?: return
         val player = findViewById<View>(R.id.playerBar)
-        val playerSpace = if (player != null && player.visibility == View.VISIBLE) player.height else 0
-        val current = scroll.paddingBottom
-        // البالونة بتحسب مساحتها بنفسها؛ هنا بنضيف مساحة المشغّل فوقها
+        val root = findViewById<View>(R.id.mushafRoot)
+        val space = if (player != null && player.visibility == View.VISIBLE) {
+            if (player.height > 0 && root.height > 0) {
+                (root.height - player.top).coerceAtLeast(0)
+            } else {
+                // لسه ما اترسمش: الهامش المعروف + الارتفاع المعروف من الـlayout
+                dp(104f) + dp(56f)
+            }
+        } else 0
         scroll.clipToPadding = false
-        if (playerSpace > 0) {
-            scroll.setPadding(scroll.paddingLeft, scroll.paddingTop, scroll.paddingRight,
-                current.coerceAtLeast(playerSpace))
+        if (scroll.paddingBottom != space) {
+            scroll.setPadding(scroll.paddingLeft, scroll.paddingTop, scroll.paddingRight, space)
+            scroll.requestLayout()
         }
     }
 
@@ -379,6 +392,14 @@ class MushafReaderActivity : BaseActivity() {
         val b = balloon ?: return
         val scroll = findViewById<android.widget.ScrollView>(R.id.pageScroll)
         val rect = image.verseBounds(verse) ?: return
+        // قبل ما نقيس مكان الكارت: سقفه لازم يسيب مساحة صفوف الأيقونات كاملة،
+        // وإلا الحاوية بتمتد لفوق والشاشة تقص الصف الأول (الإعراب والبلاغة).
+        val rootH = findViewById<View>(R.id.mushafRoot).height
+        val rowsH = b.balloonRowsHeight()
+        if (rootH > 0 && rowsH > 0) {
+            val maxCard = (rootH - dp(56f) - rowsH - dp(24f)).coerceAtLeast(dp(140f))
+            b.clampCard(maxCard)
+        }
         val cardTop = b.container.top
         if (cardTop <= 0) return
         // الكارت واخد الجزء السفلي، فالصفحة محتاجة مساحة تزحلق فيها قد الكارت —
@@ -828,11 +849,12 @@ class MushafReaderActivity : BaseActivity() {
             }
             findViewById<View>(R.id.playerBar).visibility = View.VISIBLE
             // «المشغّل ميغطيش ولا سطر»: لما يبان، الصفحة بتاخد مساحته كزحلقة مش كتغطية
+            // الصفحة تنتهي فوق شريط المشغّل، مش تحته. الحساب بعد ما المشغّل ياخد مقاسه،
+            // وبعدين تاني عند أي تغيير في الـlayout (دوران الشاشة، شريط النظام).
             pageBottomSpace()
-            // الصفحة تنتهي فوق شريط المشغّل، مش تحته: آخر آية كانت بتتقص
-            findViewById<android.widget.ScrollView>(R.id.pageScroll).apply {
-                clipToPadding = false
-                setPadding(paddingLeft, paddingTop, paddingRight, dp(72f))
+            findViewById<View>(R.id.playerBar).post { pageBottomSpace() }
+            findViewById<View>(R.id.mushafRoot).addOnLayoutChangeListener { _, _, _, _, _, _, _, _, _ ->
+                pageBottomSpace()
             }
             paintPlayButton()
             // «التلاوة: القارئ · السورة» — الشريط بيتكلم عن الصوت، مش عن الصفحة اللي على الشاشة

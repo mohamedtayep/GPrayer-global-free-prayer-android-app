@@ -622,6 +622,14 @@ class QuranReaderActivity : BaseActivity(), BottomNav.Tabbed {
             R.string.sel_mark to { markSelectedVerse(surahNumber, ayahNumber); clearSelection() },
             R.string.sel_note to { editNote(surahNumber, ayahNumber); clearSelection() },
             R.string.sel_tafsir to { showAyah(surahNumber, ayahNumber); clearSelection() },
+            R.string.balloon_irab to {
+                AyahSourceDialog.show(this, palette, com.gprayer.app.core.QuranSources.IRAB, surahNumber, ayahNumber)
+                clearSelection()
+            },
+            R.string.balloon_balagha to {
+                AyahSourceDialog.show(this, palette, com.gprayer.app.core.QuranSources.BALAGHA, surahNumber, ayahNumber)
+                clearSelection()
+            },
             R.string.sel_translate to { openSheet(ReaderSheet.TAB_SETTINGS); clearSelection() },
             R.string.sel_hifz to { openSheet(ReaderSheet.TAB_HIFZ); clearSelection() },
             R.string.sel_listen to {
@@ -640,15 +648,23 @@ class QuranReaderActivity : BaseActivity(), BottomNav.Tabbed {
                 setOnClickListener { action() }
             })
         }
+        // عشرة أزرار مش بتدخل في سطر واحد على أي شاشة: الشريط بيتسحب أفقيًا بدل ما
+        // الأزرار الأخيرة تتقص بره الشاشة (كانت الإعراب والبلاغة والسماع بيختفوا كده).
+        val scroller = android.widget.HorizontalScrollView(this).apply {
+            isHorizontalScrollBarEnabled = false
+            addView(bar, android.widget.FrameLayout.LayoutParams(
+                ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT
+            ))
+        }
         val params = android.widget.FrameLayout.LayoutParams(
-            ViewGroup.LayoutParams.WRAP_CONTENT,
+            ViewGroup.LayoutParams.MATCH_PARENT,
             ViewGroup.LayoutParams.WRAP_CONTENT
         ).apply {
             gravity = Gravity.BOTTOM or Gravity.CENTER_HORIZONTAL
             bottomMargin = dp(64f)
         }
-        root.addView(bar, params)
-        selectionBar = bar
+        root.addView(scroller, params)
+        selectionBar = scroller
     }
 
     /** A mark on the verse that was selected, not on the page it happens to sit on. */
@@ -1044,6 +1060,12 @@ class QuranReaderActivity : BaseActivity(), BottomNav.Tabbed {
             ReaderPanel.CELL_SETTINGS -> openSheet(ReaderSheet.TAB_SETTINGS)
             ReaderPanel.CELL_HIFZ -> openSheet(ReaderSheet.TAB_HIFZ)
             ReaderPanel.CELL_KHATMA -> openSheet(ReaderSheet.TAB_KHATMA)
+            ReaderPanel.CELL_IRAB -> AyahSourceDialog.show(
+                this, palette, com.gprayer.app.core.QuranSources.IRAB, surah, ayah
+            )
+            ReaderPanel.CELL_BALAGHA -> AyahSourceDialog.show(
+                this, palette, com.gprayer.app.core.QuranSources.BALAGHA, surah, ayah
+            )
         }
     }
 

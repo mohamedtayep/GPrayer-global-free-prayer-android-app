@@ -84,6 +84,28 @@ class AyahBalloon(
     private val body = LinearLayout(activity)
     private val hint = TextView(activity)
     private val balloonRow = LinearLayout(activity)
+    private var cardScroll: ScrollView? = null
+
+    /** ارتفاع صفوف البالونة نفسها — الأيقونات لازم تفضل كلها ظاهرة. */
+    fun balloonRowsHeight(): Int = if (balloonRow.height > 0) balloonRow.height else 0
+
+    /**
+     * سقف لارتفاع كارت الشرح. البالونة مثبّتة بـgravity BOTTOM، فالكارت الطويل بيمدّ
+     * الحاوية لفوق لحد ما **الصف الأول من الأيقونات** يطلع بره الشاشة — وده اللي كان
+     * بيخلي الإعراب والبلاغة (أول صف) يختفوا. السقف ده بيسيب مساحة الصفوف دائمًا،
+     * والكارت نفسه بيتسحب جوّاه.
+     */
+    fun clampCard(maxHeight: Int) {
+        val scroll = cardScroll ?: return
+        if (maxHeight <= 0) return
+        val measured = if (scroll.height > 0) scroll.height else scroll.measuredHeight
+        if (measured <= 0) return
+        if (measured <= maxHeight) return
+        val lp = scroll.layoutParams
+        lp.height = maxHeight
+        scroll.layoutParams = lp
+        scroll.requestLayout()
+    }
     private val card = LinearLayout(activity)
 
     val container = LinearLayout(activity).apply {
@@ -203,6 +225,7 @@ class AyahBalloon(
             addView(body)
             isFillViewport = false
         }
+        cardScroll = scroll
         card.addView(scroll, LinearLayout.LayoutParams(
             ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT
         ).apply { topMargin = dp(8f) })
