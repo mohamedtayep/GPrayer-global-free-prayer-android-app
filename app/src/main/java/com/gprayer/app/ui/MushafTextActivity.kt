@@ -34,6 +34,8 @@ class MushafTextActivity : BaseActivity() {
         const val EXTRA_SURAH = "surah"
         /** الآية اللي القارئ واقف عليها في الوضع المصور — بنفتح عليها هنا. */
         const val EXTRA_AYAH = "ayah"
+        /** الشاشة دي اتفتحت من المصور (زرار «النص» جوه المصور) — يبقى «المصحف» رجوع له. */
+        const val EXTRA_FROM_PAGE = "from_page"
 
         /** نفس تاج وضع الصفحات، عشان اللوج يوضّح أي قارئ اشتغل. */
         const val AUDIO_TAG = "GPrayerAudio"
@@ -61,7 +63,7 @@ class MushafTextActivity : BaseActivity() {
         // التبديل من المصور بيوصل الآية كمان، فالنص المكتوب يفتح على نفس المكان
         val wantedAyah = intent.getIntExtra(EXTRA_AYAH, 0)
         // جاي من المصور؟ يبقى «المصحف» رجوع له، مش فتح شاشة تانية فوقه
-        val cameFromPage = wantedAyah > 0
+        val cameFromPage = intent.getBooleanExtra(EXTRA_FROM_PAGE, false)
 
         findViewById<View>(R.id.btnMushaf).setOnClickListener {
             // «المصحف» هنا تبديل مش شاشة زيادة: لو جينا من المصور نرجع له (هو تحتي)،
@@ -420,26 +422,6 @@ class MushafTextActivity : BaseActivity() {
             alp.topMargin = dp(6f)
             row.addView(arabic, alp)
 
-            val translated = TranslationRepository.ayah(this@MushafTextActivity, surah, position + 1)
-            if (translated.isNotEmpty()) {
-                val info = TranslationRepository.current(this@MushafTextActivity)
-                val rtl = info?.isRtl ?: false
-                val line = TextView(this@MushafTextActivity).apply {
-                    text = translated
-                    textSize = 15f
-                    setTextColor(palette.muted)
-                    gravity = if (rtl) Gravity.END else Gravity.START
-                    textDirection = if (rtl) View.TEXT_DIRECTION_RTL else View.TEXT_DIRECTION_LTR
-                    setLineSpacing(dp(4f).toFloat(), 1f)
-                    Fonts.body(this, this@MushafTextActivity)
-                }
-                val lp = LinearLayout.LayoutParams(
-                    ViewGroup.LayoutParams.MATCH_PARENT,
-                    ViewGroup.LayoutParams.WRAP_CONTENT
-                )
-                lp.topMargin = dp(8f)
-                row.addView(line, lp)
-            }
             return row
         }
     }

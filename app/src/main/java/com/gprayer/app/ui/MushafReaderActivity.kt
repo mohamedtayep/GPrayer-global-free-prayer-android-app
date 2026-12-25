@@ -1299,6 +1299,7 @@ class MushafReaderActivity : BaseActivity() {
                 Intent(this, MushafTextActivity::class.java)
                     .putExtra(MushafTextActivity.EXTRA_SURAH, surah)
                     .putExtra(MushafTextActivity.EXTRA_AYAH, ayah)
+                    .putExtra(MushafTextActivity.EXTRA_FROM_PAGE, true)
             )
         },
         Tile(getString(R.string.mushaf_section_browse), R.drawable.ic_nav_index) {
@@ -1448,8 +1449,10 @@ class MushafReaderActivity : BaseActivity() {
                 ) {
                     Prefs.mushafTextMode = true
                     startActivity(
-                        Intent(this, QuranReaderActivity::class.java)
-                            .putExtra(QuranReaderActivity.EXTRA_PAGE, page)
+                        Intent(this, MushafTextActivity::class.java)
+                            .putExtra(MushafTextActivity.EXTRA_SURAH, surah)
+                            .putExtra(MushafTextActivity.EXTRA_AYAH, ayah)
+                            .putExtra(MushafTextActivity.EXTRA_FROM_PAGE, true)
                     )
                     finish()
                 },

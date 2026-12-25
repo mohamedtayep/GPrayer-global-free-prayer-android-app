@@ -147,18 +147,35 @@ class QuranActivity : BaseActivity(), BottomNav.Tabbed {
         }
     }
 
+    // شاشتين بس: المصحف المصوّر والنصي. مفيش قارئ تالت.
     private fun openPage(page: Int) {
+        if (Prefs.mushafTextMode) {
+            val start = runCatching { QuranPages.surahOfPage(this, page) }.getOrDefault(1)
+            startActivity(
+                Intent(this, MushafTextActivity::class.java)
+                    .putExtra(MushafTextActivity.EXTRA_SURAH, start)
+            )
+            return
+        }
         startActivity(
-            Intent(this, if (Prefs.mushafTextMode) QuranReaderActivity::class.java else MushafReaderActivity::class.java)
-                .putExtra(if (Prefs.mushafTextMode) QuranReaderActivity.EXTRA_PAGE else MushafReaderActivity.EXTRA_PAGE, page)
+            Intent(this, MushafReaderActivity::class.java)
+                .putExtra(MushafReaderActivity.EXTRA_PAGE, page)
         )
     }
 
     private fun open(surah: Int, ayah: Int) {
+        if (Prefs.mushafTextMode) {
+            startActivity(
+                Intent(this, MushafTextActivity::class.java)
+                    .putExtra(MushafTextActivity.EXTRA_SURAH, surah)
+                    .putExtra(MushafTextActivity.EXTRA_AYAH, ayah)
+            )
+            return
+        }
         startActivity(
-            Intent(this, if (Prefs.mushafTextMode) QuranReaderActivity::class.java else MushafReaderActivity::class.java)
-                .putExtra(if (Prefs.mushafTextMode) QuranReaderActivity.EXTRA_SURAH else MushafReaderActivity.EXTRA_SURAH, surah)
-                .putExtra(if (Prefs.mushafTextMode) QuranReaderActivity.EXTRA_AYAH else MushafReaderActivity.EXTRA_AYAH, ayah)
+            Intent(this, MushafReaderActivity::class.java)
+                .putExtra(MushafReaderActivity.EXTRA_SURAH, surah)
+                .putExtra(MushafReaderActivity.EXTRA_AYAH, ayah)
         )
     }
 
