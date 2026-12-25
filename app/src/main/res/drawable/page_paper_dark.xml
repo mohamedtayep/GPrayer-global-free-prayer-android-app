@@ -1,10 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- نسخة الليل من صفحة المصحف: ورق دافي غامق (مش أسود) بإطار ذهبي مزدوج باين. -->
 <layer-list xmlns:android="http://schemas.android.com/apk/res/android">
     <item>
         <shape android:shape="rectangle">
-            <solid android:color="#FF15130F" />
+            <solid android:color="#FF1E1A14" />
             <corners android:radius="6dp" />
-            <stroke android:width="1.5dp" android:color="#5C4A28" />
+            <stroke android:width="2dp" android:color="#FF8A6E3A" />
         </shape>
     </item>
     <item
@@ -15,7 +16,7 @@
         <shape android:shape="rectangle">
             <solid android:color="#00000000" />
             <corners android:radius="4dp" />
-            <stroke android:width="0.75dp" android:color="#3A2F1C" />
+            <stroke android:width="0.75dp" android:color="#FF5C4A28" />
         </shape>
     </item>
 </layer-list>
