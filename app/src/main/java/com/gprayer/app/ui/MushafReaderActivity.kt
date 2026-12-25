@@ -727,6 +727,11 @@ class MushafReaderActivity : BaseActivity() {
     private var prepared = false
     /** أخطاء متتالية من غير تشغيل ناجح واحد — بعد ٣ بنقف بدل ما نلف على ١١٤ سورة. */
     private var consecutiveFailures = 0
+    /** إعادة المحاولة بتتحسب لكل سورة لوحدها، والخطأ عمره ما بيقدّم سورة. */
+    private var errorRetries = 0
+    private var errorRetriesForSurah = 0
+    /** التلاوة بقت بتكمّل لوحدها على السورة اللي بعدها (مش المستخدم هو اللي طلب). */
+    private var autoAdvancing = false
     private var bottomSpaceListenerAdded = false
     // آخر سورة جرّبناها مرة تانية بعد خطأ، عشان ما نفضلش نعيد للأبد
     private var retriedSurah = 0
@@ -752,6 +757,7 @@ class MushafReaderActivity : BaseActivity() {
     /** A compact player above the drawer band: it appears while the recitation runs. */
     /** ▶ / ⏸ بنفس سلوك وضع النص: ضغطة تبدّل الحالة، والوصف بيتغيّر معاها. */
     private fun toggleRecitation() {
+        autoAdvancing = false
         // سطر تشخيصي مقصود: لو الضغطة وصلت، السطر ده لازم يظهر في اللوج. لو مش ظهر،
         // اللمسة مش واصلة للزر أصلاً — والمشكلة ساعتها مش في المشغّل.
         android.util.Log.i(AUDIO_TAG, "play tapped: player=" + (player != null) + " wanted=" + recitationWanted)
@@ -780,6 +786,9 @@ class MushafReaderActivity : BaseActivity() {
      * لنفس السورة، وإلا من أول السورة.
      */
     private fun targetAyah(): Int = when {
+        // التقدّم التلقائي بيبدأ من أول السورة: الموضع المحفوظ بتاع السورة اللي فاتت
+        // مش مكانه في السورة الجديدة (كان بيرجع لآية ٧ في كل سورة).
+        autoAdvancing -> 0
         listenAyah > 0 && listenSurah == surah -> listenAyah
         Prefs.continueSurah == surah -> Prefs.continueAyah
         else -> 0
@@ -820,7 +829,17 @@ class MushafReaderActivity : BaseActivity() {
         prepared = false
         // نكمّل من آخر موضع: نفس السورة المحفوظة؟ نبدأ من آيتها مش من ٠:٠٠
         val resumeAyah = targetAyah()
-        player?.release()
+        // العلم بيخص النداء ده بس: أي تشغيل جاي (زرار سماع على آية) بيرجع للهدف الحقيقي
+        autoAdvancing = false
+        // المشغّل القديم بيتفكّ من مستمعيه قبل release: من غير كده مستمع الخطأ بتاعه
+        // بيفضل شغال ويبلّغ عن -38 وهو ميت، والخطأ ده كان بيكمّل السورة اللي بعدها.
+        player?.let { old ->
+            runCatching { old.setOnErrorListener(null) }
+            runCatching { old.setOnCompletionListener(null) }
+            runCatching { old.setOnPreparedListener(null) }
+            runCatching { old.reset() }
+            runCatching { old.release() }
+        }
         val mp = android.media.MediaPlayer()
         try {
             mp.setDataSource(source)
@@ -848,6 +867,8 @@ class MushafReaderActivity : BaseActivity() {
         mp.setOnPreparedListener {
             prepared = true
             consecutiveFailures = 0
+            errorRetries = 0
+            errorRetriesForSurah = 0
             android.util.Log.i(AUDIO_TAG, "prepared surah " + surah + " duration=" + it.duration + "ms, playing")
             val resume = targetAyah()
             if (resume >= 1) {
@@ -892,7 +913,10 @@ class MushafReaderActivity : BaseActivity() {
         mp.setOnCompletionListener {
             // «التلاوة ما تقفش غير باختيار المستخدم»: آخر آية في السورة → اللي بعدها.
             // الريستارت مؤجّل خطوة: release() من جوه onCompletion بتقفل الصوت على أجهزة كتير.
+            // شرط prepared: مشغّل ما اشتغلش ولا مرة مش بيكمّل سورة — ده كان بيحرّك
+            // التلاوة على سور مش مسموعة.
             android.util.Log.i(AUDIO_TAG, "onCompletion surah=" + surah + " -> next=" + nextSurahAfter(surah))
+            if (!prepared || !recitationWanted) return@setOnCompletionListener
             if (!advancing) {
                 advancing = true
                 turnHandler.postDelayed({ advancing = false; onSurahFinished() }, 80)
@@ -910,15 +934,23 @@ class MushafReaderActivity : BaseActivity() {
                 android.widget.Toast.makeText(this, R.string.mushaf_audio_failed, android.widget.Toast.LENGTH_LONG).show()
                 return@setOnErrorListener true
             }
-            if (recitationWanted && !advancing) {
-                // محاولة تانية لنفس السورة قبل ما نتخطاها: السورة كانت بتتخطى في صمت
-                if (retriedSurah != surah) {
-                    retriedSurah = surah
-                    advancing = true
-                    turnHandler.postDelayed({ advancing = false; startRecitation() }, 300)
+            // «الخطأ ما يقدّمش سورة»: كان الخطأ بينادي onSurahFinished فالتلاوة بتلف على
+            // كل المصحف في ثواني (١ → ٢٧ في ٢٧ ثانية، وكل سورة ستريم جديد). دلوقتي:
+            // إعادة محاولة لنفس السورة مرتين، وبعدها وقوف — التقدّم من onCompletion بس.
+            if (recitationWanted) {
+                if (errorRetriesForSurah != surah) {
+                    errorRetriesForSurah = surah
+                    errorRetries = 0
+                }
+                errorRetries++
+                if (errorRetries <= 2) {
+                    android.util.Log.i(AUDIO_TAG, "retry " + errorRetries + " for surah " + surah)
+                    turnHandler.postDelayed({ if (recitationWanted) startRecitation() }, 600L * errorRetries)
                 } else {
-                    advancing = true
-                    turnHandler.postDelayed({ advancing = false; onSurahFinished() }, 200)
+                    android.util.Log.e(AUDIO_TAG, "giving up on surah " + surah + " after " + errorRetries + " errors")
+                    errorRetries = 0
+                    stopRecitation()
+                    android.widget.Toast.makeText(this, R.string.mushaf_audio_failed, android.widget.Toast.LENGTH_LONG).show()
                 }
             }
             true
@@ -927,6 +959,10 @@ class MushafReaderActivity : BaseActivity() {
 
     /** آخر آية في السورة: الصفحة والتظليل على السورة اللي بعدها، والصوت يكمّل. */
     internal fun onSurahFinished() {
+        if (!recitationWanted) {
+            android.util.Log.i(AUDIO_TAG, "advance ignored: recitation is off")
+            return
+        }
         if (player == null && !recitationWanted) {
             android.util.Log.i(AUDIO_TAG, "surah finished but the reader stopped it")
             return
@@ -940,6 +976,7 @@ class MushafReaderActivity : BaseActivity() {
         }
         android.util.Log.i(AUDIO_TAG, "advancing " + surah + " -> " + next)
         repeatsDone = 0
+        autoAdvancing = true
         // الترتيب مهم: show() بتحسب السورة من الصفحة، فبنكتب السورة بعدها عشان
         // حدود الصفحات مترجّعنا لسورة قديمة (ده اللي كان بيعيد نفس السورة)
         runCatching { show(QuranPages.pageOf(this, next, 1)) }
