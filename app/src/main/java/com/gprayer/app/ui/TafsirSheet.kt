@@ -89,7 +89,17 @@ internal class TafsirSheet(
                 // (من غير ده كان «معاني الكلمات» الطويل بيمدّ الشيت ويقصّ الإجراءات من تحت.)
                 if (!clampingBody && measuredHeight >= maxHeight) {
                     val bodyView = bodyRef ?: return
-                    val others = measuredHeight - bodyView.measuredHeight
+                    // مجموع ارتفاع كل حاجة **مش** الجسم (العنوان + الرجوع + الشيبس + الفاصل
+                    // + الإجراءات). الطرح من measuredHeight كان غلط لأن measuredHeight
+                    // مسقوفة أصلاً، فالمجموع بيطلع صغير والقص بيوقع على الإجراءات من تحت.
+                    var others = 0
+                    for (i in 0 until childCount) {
+                        val child = getChildAt(i)
+                        if (child === bodyView || child.visibility == View.GONE) continue
+                        others += child.measuredHeight
+                        val lp = child.layoutParams as? ViewGroup.MarginLayoutParams
+                        if (lp != null) others += lp.topMargin + lp.bottomMargin
+                    }
                     val room = (maxHeight - others).coerceAtLeast(dp(120))
                     if (bodyView.measuredHeight > room) {
                         clampingBody = true

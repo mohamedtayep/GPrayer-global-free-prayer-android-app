@@ -647,6 +647,7 @@
     <string name="radio_playing_now">شغال دلوقتي</string>
     <string name="radio_state_on">شغالة</string>
     <string name="radio_state_off">متوقفة</string>
+    <string name="radio_state_loading">بيحمّل…</string>
     <string name="radio_live">بث مباشر</string>
     <string name="radio_pick">اختر قناة</string>
     <string name="radio_connecting">جاري الاتصال…</string>

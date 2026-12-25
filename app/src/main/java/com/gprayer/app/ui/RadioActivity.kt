@@ -114,7 +114,17 @@ class RadioActivity : BaseActivity(), BottomNav.Tabbed {
         handler.removeCallbacks(ticker)
     }
 
+    /** آخر خطأ اتقال للمستخدم، عشان الرسالة ما تتكررش مع كل نبضة. */
+    private var announcedError: String? = null
+
     private fun render() {
+        // الستريم فشل؟ رسالة مفهومة مرة واحدة، بدل «متوقفة» الصامتة
+        val errorNow = RadioService.lastError
+        if (errorNow != null && announcedError != errorNow) {
+            announcedError = errorNow
+            android.widget.Toast.makeText(this, R.string.radio_failed_body, android.widget.Toast.LENGTH_LONG).show()
+        }
+        if (errorNow == null) announcedError = null
         val stations = RadioStations.all
         val playing = stations.firstOrNull { RadioService.playingKey == it.key }
 
@@ -150,7 +160,8 @@ class RadioActivity : BaseActivity(), BottomNav.Tabbed {
     }
 
     private fun stationCard(station: RadioStation, playing: Boolean): View {
-        val failed = !playing && RadioService.lastError != null && lastStarted == station.key
+        val loading = !playing && RadioService.startingKey == station.key
+        val failed = !playing && !loading && RadioService.lastError != null && lastStarted == station.key
         val card = LinearLayout(this)
         card.orientation = LinearLayout.VERTICAL
         card.gravity = Gravity.CENTER_VERTICAL
@@ -204,6 +215,7 @@ class RadioActivity : BaseActivity(), BottomNav.Tabbed {
         state.text = getString(
             when {
                 playing -> R.string.radio_state_on
+                loading -> R.string.radio_state_loading
                 failed -> R.string.radio_failed_short
                 else -> R.string.radio_state_off
             }
