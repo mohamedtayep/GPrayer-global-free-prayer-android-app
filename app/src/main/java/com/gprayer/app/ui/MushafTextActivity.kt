@@ -60,12 +60,21 @@ class MushafTextActivity : BaseActivity() {
         surah = intent.getIntExtra(EXTRA_SURAH, Prefs.continueSurah).coerceIn(1, QuranMeta.SURAH_COUNT)
         // التبديل من المصور بيوصل الآية كمان، فالنص المكتوب يفتح على نفس المكان
         val wantedAyah = intent.getIntExtra(EXTRA_AYAH, 0)
+        // جاي من المصور؟ يبقى «المصحف» رجوع له، مش فتح شاشة تانية فوقه
+        val cameFromPage = wantedAyah > 0
 
         findViewById<View>(R.id.btnMushaf).setOnClickListener {
-            startActivity(
-                Intent(this, MushafReaderActivity::class.java)
-                    .putExtra(MushafReaderActivity.EXTRA_PAGE, Prefs.continuePage.takeIf { it > 0 } ?: 1)
-            )
+            // «المصحف» هنا تبديل مش شاشة زيادة: لو جينا من المصور نرجع له (هو تحتي)،
+            // ولو جينا من الفهرس نفتح المصور ونقفل النصي — الاتنين ما يتراكموش.
+            Prefs.continuePage = runCatching {
+                com.gprayer.app.core.QuranPages.pageOf(this, surah, (playingAyah.takeIf { it > 0 } ?: 1))
+            }.getOrDefault(Prefs.continuePage)
+            if (!cameFromPage) {
+                startActivity(
+                    Intent(this, MushafReaderActivity::class.java)
+                        .putExtra(MushafReaderActivity.EXTRA_PAGE, Prefs.continuePage.takeIf { it > 0 } ?: 1)
+                )
+            }
             finish()
         }
         // زرار التجويد: بيقلب تلوين الأحكام في النص المكتوب، وحالته محفوظة في Prefs.tajweed
@@ -214,8 +223,12 @@ class MushafTextActivity : BaseActivity() {
                     val moved = playingAyah != state.ayah
                     playingAyah = state.ayah
                     // الصفوف كانت مش بتترسم تاني، فالتظليل ما كانش بيظهر ولا بيتحرك
-                    if (moved) (list.adapter as? BaseAdapter)?.notifyDataSetChanged()
-                    list.smoothScrollToPosition(state.ayah - 1)
+                    if (moved) {
+                        (list.adapter as? BaseAdapter)?.notifyDataSetChanged()
+                        // بنتبع الآية اللي بتتقال بس لما تتغير، مش مع كل تحديث تقدم،
+                        // وإلا القائمة بتخطف من إيد اللي بيقرا وبيقلب بنفسه
+                        list.smoothScrollToPosition((state.ayah - 1).coerceAtLeast(0))
+                    }
                 }
                 paintPlayer()
             }
