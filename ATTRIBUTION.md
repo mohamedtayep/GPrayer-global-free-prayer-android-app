@@ -1,4 +1,4 @@
-# Attribution — العائد | Globe Prayer
+# Attribution — العائد | GPrayer :global free prayer android app
 
 Every library and asset in this app is free and openly licensed. Nothing here is
 paid, unlicensed, or of unknown origin.

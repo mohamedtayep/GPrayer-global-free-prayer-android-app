@@ -987,27 +987,43 @@ class SettingsActivity : BaseActivity(), BottomNav.Tabbed {
     /**
      * SPEC (2.0.0): كل إعداد له أيقونته المعبّرة عنه — مش أيقونة القسم لكل الصفوف.
      */
+    /**
+     * أيقونة كل صف من عنوانه. المطابقة على جذر الكلمة من غير «ال» التعريف، لأن العناوين
+     * في التطبيق مكتوبة بالعامية وبال الفصحى مع بعض («تعديل الدقايق» · «طريقة الحساب»).
+     * الترتيب مهم: الأخص قبل الأعم.
+     */
     private fun rowIconFor(title: String): Int {
         val t = title.trim()
         fun has(vararg words: String) = words.any { t.contains(it) }
         return when {
             has("مدينة", "البلد") -> R.drawable.ic_onb_city
-            has("الموقع") -> R.drawable.ic_place_pin
-            has("القبلة") -> R.drawable.ds_qibla
-            has("الحساب") -> R.drawable.ic_m_layers
-            has("المذهب") -> R.drawable.ic_tool_book
-            has("الدقائق", "التعديل", "الاهتزاز") -> R.drawable.ic_m_settings
-            has("الأذان", "الإقامة", "الصوت", "التنبيهات", "الإشعارات", "المناسبات") -> R.drawable.ds_bell
-            has("القارئ", "التلاوة") -> R.drawable.ic_reader_listen
-            has("اللغة") -> R.drawable.ic_m_translate
-            has("القرآن", "المصحف", "حجم") -> R.drawable.ds_quran
-            has("الختمة", "الورد") -> R.drawable.ic_tool_calendar
+            has("الموقع", "موقع") -> R.drawable.ic_place_pin
+            has("القبلة", "قبلة") -> R.drawable.ds_qibla
+            has("خطوط العرض", "العرض العالية") -> R.drawable.ic_m_layers
+            has("طريقة الحساب", "الحساب") -> R.drawable.ic_onb_method
+            has("مذهب") -> R.drawable.ic_tool_book
+            has("دقايق", "دقائق", "تعديل") -> R.drawable.ic_m_settings
+            has("أذكار", "ذكر") -> R.drawable.ds_adhkar
+            has("الإقامة", "إقامة") -> R.drawable.ic_tab_clock
+            has("الأذان", "أذان") -> R.drawable.ds_bell
+            has("إشعارات", "إشعار", "تنبيهات", "تنبيه") -> R.drawable.ds_bell
+            has("ازعاج", "إزعاج") -> R.drawable.ds_moon
+            has("صليت", "فريضة") -> R.drawable.ds_prayer_times
+            has("البيض", "بيض") -> R.drawable.ds_calendar
+            has("الختمة", "ختمة") -> R.drawable.ic_tool_khatma
+            has("الورد", "ورد") -> R.drawable.ic_tool_calendar
+            has("تنازلي", "الجاية") -> R.drawable.ic_tab_clock
+            has("القارئ", "التلاوة", "قارئ") -> R.drawable.ic_reader_listen
+            has("اللغة", "لغة") -> R.drawable.ic_m_translate
+            has("المصحف", "القرآن", "حجم", "مقاس") -> R.drawable.ds_quran
+            has("القراءة", "قراءة", "أكمل") -> R.drawable.ds_bookmark
             has("المظهر", "الليلي", "الثيم") -> R.drawable.ds_moon
-            has("الوقت") -> R.drawable.ic_tab_clock
-            has("النسخ", "استيراد", "تصدير", "تنزيل", "المساحة") -> R.drawable.ds_download
-            has("التقييم", "شارك") -> R.drawable.ds_share
-            has("التحديث", "الإصدار") -> R.drawable.ic_m_info
-            has("المصادر", "التراخيص") -> R.drawable.ic_tool_book
+            has("الوقت", "وقت") -> R.drawable.ic_tab_clock
+            has("تصدير", "استيراد", "تنزيل") -> R.drawable.ds_download
+            has("تحديث", "تحديثات") -> R.drawable.ic_m_info
+            has("قيّم", "تقييم") -> R.drawable.ds_star
+            has("شارك", "مشاركة") -> R.drawable.ds_share
+            has("المصادر", "مصادر", "التراخيص", "تراخيص") -> R.drawable.ic_tool_book
             else -> sectionIcon
         }
     }
