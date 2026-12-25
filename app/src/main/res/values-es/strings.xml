@@ -212,7 +212,7 @@
     <string name="qibla_calibrate">Mueva el teléfono en forma de 8 varias veces para calibrar la brújula.</string>
     <string name="pre_alert_row">Recordatorio antes del adhan</string>
     <string name="pre_alert_off">Desactivado</string>
-    <string name="pre_alert_minutes">%1$d minutos</string>
+    <string name="pre_alert_minutes">%1$s minutos</string>
     <string name="places_title">Lugares guardados</string>
     <string name="place_add">Guardar esta ubicación</string>
     <string name="place_name_hint">Nombre del lugar (casa, trabajo…)</string>

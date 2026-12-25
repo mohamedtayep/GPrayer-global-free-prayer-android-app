@@ -240,7 +240,7 @@
     <string name="qibla_calibrate">나침반을 보정하려면 휴대전화를 숫자 8 모양으로 몇 번 움직여보세요.</string>
     <string name="pre_alert_row">아단 전 알림</string>
     <string name="pre_alert_off">끄기</string>
-    <string name="pre_alert_minutes">%1$d분</string>
+    <string name="pre_alert_minutes">%1$s분</string>
     <string name="places_title">저장된 장소</string>
     <string name="place_add">이 위치를 저장하세요</string>
     <string name="place_name_hint">지명(집, 직장…)</string>

@@ -212,7 +212,7 @@
     <string name="qibla_calibrate">Pusulayı kalibre etmek için telefonu birkaç kez 8 çizerek hareket ettirin.</string>
     <string name="pre_alert_row">Ezandan önce hatırlatma</string>
     <string name="pre_alert_off">Kapalı</string>
-    <string name="pre_alert_minutes">%1$d dakika</string>
+    <string name="pre_alert_minutes">%1$s dakika</string>
     <string name="places_title">Kayıtlı yerler</string>
     <string name="place_add">Bu konumu kaydet</string>
     <string name="place_name_hint">Yer adı (ev, iş…)</string>

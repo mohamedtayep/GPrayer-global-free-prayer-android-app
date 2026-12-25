@@ -240,7 +240,7 @@
     <string name="qibla_calibrate">কম্পাস ক্যালিব্রেট করতে ফোনটিকে কয়েকবার আট চিত্রে সরান।</string>
     <string name="pre_alert_row">আযানের আগে স্মরণ করা</string>
     <string name="pre_alert_off">বন্ধ</string>
-    <string name="pre_alert_minutes">%1$d মিনিট</string>
+    <string name="pre_alert_minutes">%1$s মিনিট</string>
     <string name="places_title">সংরক্ষিত স্থান</string>
     <string name="place_add">এই অবস্থান সংরক্ষণ করুন</string>
     <string name="place_name_hint">জায়গার নাম (বাড়ি, কাজ…)</string>

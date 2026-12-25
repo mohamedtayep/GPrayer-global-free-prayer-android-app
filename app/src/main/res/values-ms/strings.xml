@@ -240,7 +240,7 @@
     <string name="qibla_calibrate">Gerakkan telefon dalam angka lapan beberapa kali untuk menentukur kompas.</string>
     <string name="pre_alert_row">Peringatan sebelum azan</string>
     <string name="pre_alert_off">Mati</string>
-    <string name="pre_alert_minutes">%1$d minit</string>
+    <string name="pre_alert_minutes">%1$s minit</string>
     <string name="places_title">Tempat yang disimpan</string>
     <string name="place_add">Simpan lokasi ini</string>
     <string name="place_name_hint">Nama tempat (rumah, kerja…)</string>

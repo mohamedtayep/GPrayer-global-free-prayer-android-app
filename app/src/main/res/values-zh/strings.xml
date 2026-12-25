@@ -240,7 +240,7 @@
     <string name="qibla_calibrate">以 8 字形移动手机几次以校准指南针。</string>
     <string name="pre_alert_row">宣礼前的提醒</string>
     <string name="pre_alert_off">关闭</string>
-    <string name="pre_alert_minutes">%1$d 分钟</string>
+    <string name="pre_alert_minutes">%1$s 分钟</string>
     <string name="places_title">保存的地点</string>
     <string name="place_add">保存此位置</string>
     <string name="place_name_hint">地名（家、工作地点……）</string>

@@ -283,7 +283,7 @@
     <string name="qibla_calibrate">حرّك الجهاز على شكل ٨ كام مرة لمعايرة البوصلة.</string>
     <string name="pre_alert_row">تنبيه قبل الأذان</string>
     <string name="pre_alert_off">مقفول</string>
-    <string name="pre_alert_minutes">%1$d دقايق</string>
+    <string name="pre_alert_minutes">%1$s دقايق</string>
     <string name="places_title">الأماكن المحفوظة</string>
     <string name="place_add">حفظ الموقع الحالي</string>
     <string name="place_name_hint">اسم المكان (بيت، شغل…)</string>
@@ -371,7 +371,7 @@
     <string name="tafsir_pick">التفسير: %1$s</string>
     <string name="translation_download_needed">%1$s — تحميل (%2$d ك.ب)</string>
     <string name="word_meaning_book">%1$s — %2$s</string>
-    <string name="tafsir_back_to_sections">‹ الأقسام</string>
+    <string name="tafsir_back_to_sections">الأقسام ‹</string>
     <string name="word_meanings_sub">شرح كلمات الآية من كتب الغريب</string>
     <string name="translation_not_bundled">%1$s مش محمّلة على الجهاز — هتتنزّل في تحديث قادم</string>
     <string name="tajweed_pack_note_title">التجويد</string>

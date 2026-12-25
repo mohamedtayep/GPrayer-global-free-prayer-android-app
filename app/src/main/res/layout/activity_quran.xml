@@ -13,8 +13,8 @@
         android:gravity="center_vertical"
         android:paddingStart="8dp"
         android:paddingEnd="12dp"
-        android:paddingTop="14dp"
-        android:paddingBottom="6dp">
+        android:paddingTop="4dp"
+        android:paddingBottom="2dp">
 
         <ImageButton
             android:id="@+id/btnBack"
@@ -236,7 +236,7 @@
         android:divider="@null"
         android:dividerHeight="0dp"
         android:clipToPadding="false"
-        android:paddingBottom="20dp" />
+        android:paddingBottom="32dp" />
 
     <View
         android:layout_width="match_parent"

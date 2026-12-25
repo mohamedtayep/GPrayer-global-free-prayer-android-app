@@ -212,7 +212,7 @@
     <string name="qibla_calibrate">Несколько раз проведите телефоном по восьмёрке, чтобы откалибровать компас.</string>
     <string name="pre_alert_row">Напоминание перед азаном</string>
     <string name="pre_alert_off">Выключено</string>
-    <string name="pre_alert_minutes">%1$d минут</string>
+    <string name="pre_alert_minutes">%1$s минут</string>
     <string name="places_title">Сохранённые места</string>
     <string name="place_add">Сохранить это место</string>
     <string name="place_name_hint">Название места (дом, работа…)</string>

@@ -240,7 +240,7 @@
     <string name="qibla_calibrate">Muovi il telefono formando un otto alcune volte per calibrare la bussola.</string>
     <string name="pre_alert_row">Promemoria prima dell\'adhan</string>
     <string name="pre_alert_off">Spento</string>
-    <string name="pre_alert_minutes">%1$d minuti</string>
+    <string name="pre_alert_minutes">%1$s minuti</string>
     <string name="places_title">Luoghi salvati</string>
     <string name="place_add">Salva questa posizione</string>
     <string name="place_name_hint">Nome del luogo (casa, lavoro…)</string>

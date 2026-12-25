@@ -212,7 +212,7 @@
     <string name="qibla_calibrate">Faites plusieurs fois un mouvement en 8 avec le téléphone pour calibrer la boussole.</string>
     <string name="pre_alert_row">Rappel avant l’adhan</string>
     <string name="pre_alert_off">Désactivé</string>
-    <string name="pre_alert_minutes">%1$d minutes</string>
+    <string name="pre_alert_minutes">%1$s minutes</string>
     <string name="places_title">Lieux enregistrés</string>
     <string name="place_add">Enregistrer cette position</string>
     <string name="place_name_hint">Nom du lieu (maison, travail…)</string>

@@ -240,7 +240,7 @@
     <string name="qibla_calibrate">Beweeg de telefoon een paar keer in een cijfer acht om het kompas te kalibreren.</string>
     <string name="pre_alert_row">Herinnering vóór de adhan</string>
     <string name="pre_alert_off">Uit</string>
-    <string name="pre_alert_minutes">%1$d minuten</string>
+    <string name="pre_alert_minutes">%1$s minuten</string>
     <string name="places_title">Opgeslagen plaatsen</string>
     <string name="place_add">Bewaar deze locatie</string>
     <string name="place_name_hint">Plaatsnaam (thuis, werk…)</string>

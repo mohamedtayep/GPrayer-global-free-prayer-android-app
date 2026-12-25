@@ -240,7 +240,7 @@
     <string name="qibla_calibrate">Bewegen Sie das Telefon einige Male in einer Acht, um den Kompass zu kalibrieren.</string>
     <string name="pre_alert_row">Erinnerung vor dem Adhan</string>
     <string name="pre_alert_off">Aus</string>
-    <string name="pre_alert_minutes">%1$d Minuten</string>
+    <string name="pre_alert_minutes">%1$s Minuten</string>
     <string name="places_title">Gespeicherte Orte</string>
     <string name="place_add">Speichern Sie diesen Ort</string>
     <string name="place_name_hint">Ortsname (Zuhause, Arbeit…)</string>

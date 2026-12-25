@@ -264,7 +264,11 @@ class MushafReaderActivity : BaseActivity() {
         val scroll = findViewById<android.widget.ScrollView>(R.id.pageScroll) ?: return
         val player = findViewById<View>(R.id.playerBar)
         val root = findViewById<View>(R.id.mushafRoot)
-        val space = if (player != null && player.visibility == View.VISIBLE) {
+        // الشريط السفلي (الجزء/الصفحة/السورة + زرار التشغيل) عايم فوق الصفحة، فلازم
+        // مساحة تحته دايمًا — وإلا آخر سطر في الصفحة بيتقص وراه.
+        val bottomBar = findViewById<View>(R.id.pageBar)
+        val barSpace = if (bottomBar != null && bottomBar.height > 0) bottomBar.height else dp(56f)
+        val playerSpace = if (player != null && player.visibility == View.VISIBLE) {
             if (player.height > 0 && root.height > 0) {
                 (root.height - player.top).coerceAtLeast(0)
             } else {
@@ -272,6 +276,7 @@ class MushafReaderActivity : BaseActivity() {
                 dp(104f) + dp(56f)
             }
         } else 0
+        val space = maxOf(barSpace, playerSpace)
         // البالونة بتحسب مساحتها بنفسها (placeAyahAboveCard)، فممنوع نصفرها هنا
         val space2 = maxOf(space, balloonSpace)
         scroll.clipToPadding = false

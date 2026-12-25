@@ -240,7 +240,7 @@
     <string name="qibla_calibrate">कंपास को कैलिब्रेट करने के लिए फ़ोन को अंक आठ में कुछ बार घुमाएँ।</string>
     <string name="pre_alert_row">अज़ान से पहले अनुस्मारक</string>
     <string name="pre_alert_off">बंद</string>
-    <string name="pre_alert_minutes">%1$d मिनट</string>
+    <string name="pre_alert_minutes">%1$s मिनट</string>
     <string name="places_title">सहेजे गए स्थान</string>
     <string name="place_add">इस स्थान को सहेजें</string>
     <string name="place_name_hint">स्थान का नाम (घर, कार्यस्थल...)</string>

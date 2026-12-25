@@ -240,7 +240,7 @@
     <string name="qibla_calibrate">Przesuń telefon kilka razy w ósemkę, aby skalibrować kompas.</string>
     <string name="pre_alert_row">Przypomnienie przed adhanem</string>
     <string name="pre_alert_off">Wyłączone</string>
-    <string name="pre_alert_minutes">%1$d minut</string>
+    <string name="pre_alert_minutes">%1$s minut</string>
     <string name="places_title">Zapisane miejsca</string>
     <string name="place_add">Zapisz tę lokalizację</string>
     <string name="place_name_hint">Nazwa miejsca (dom, praca…)</string>

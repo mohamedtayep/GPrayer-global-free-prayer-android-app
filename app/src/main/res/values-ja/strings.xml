@@ -240,7 +240,7 @@
     <string name="qibla_calibrate">携帯電話を 8 の字に数回動かし、コンパスを調整します。</string>
     <string name="pre_alert_row">アザーン前のリマインダー</string>
     <string name="pre_alert_off">オフ</string>
-    <string name="pre_alert_minutes">%1$d 分</string>
+    <string name="pre_alert_minutes">%1$s 分</string>
     <string name="places_title">保存された場所</string>
     <string name="place_add">この場所を保存します</string>
     <string name="place_name_hint">地名（自宅、職場など）</string>

@@ -240,7 +240,7 @@
     <string name="qibla_calibrate">Matsar da wayar a cikin adadi takwas sau ƴan kaɗan don daidaita kamfas.</string>
     <string name="pre_alert_row">Tunatarwa kafin Addan</string>
     <string name="pre_alert_off">Kashe</string>
-    <string name="pre_alert_minutes">%1$d mintuna</string>
+    <string name="pre_alert_minutes">%1$s mintuna</string>
     <string name="places_title">Wuraren da aka ajiye</string>
     <string name="place_add">Ajiye wannan wurin</string>
     <string name="place_name_hint">Sunan wuri (gida, aiki…)</string>

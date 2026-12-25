@@ -240,7 +240,7 @@
     <string name="qibla_calibrate">Sogeza simu katika kielelezo nane mara chache ili kurekebisha dira.</string>
     <string name="pre_alert_row">Mawaidha kabla ya adhana</string>
     <string name="pre_alert_off">Imezimwa</string>
-    <string name="pre_alert_minutes">Dakika %1$d</string>
+    <string name="pre_alert_minutes">Dakika %1$s</string>
     <string name="places_title">Maeneo yaliyohifadhiwa</string>
     <string name="place_add">Hifadhi eneo hili</string>
     <string name="place_name_hint">Jina la mahali (nyumbani, kazini…)</string>

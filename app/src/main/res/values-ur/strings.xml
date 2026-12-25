@@ -212,7 +212,7 @@
     <string name="qibla_calibrate">قطب نما کیلیبریٹ کرنے کے لیے فون کو کئی بار آٹھ کی شکل میں گھمائیں۔</string>
     <string name="pre_alert_row">اذان سے پہلے یاد دہانی</string>
     <string name="pre_alert_off">بند</string>
-    <string name="pre_alert_minutes">%1$d منٹ</string>
+    <string name="pre_alert_minutes">%1$s منٹ</string>
     <string name="places_title">محفوظ مقامات</string>
     <string name="place_add">یہ مقام محفوظ کریں</string>
     <string name="place_name_hint">جگہ کا نام (گھر، دفتر…)</string>

@@ -212,7 +212,7 @@
     <string name="qibla_calibrate">Gerakkan ponsel membentuk angka 8 beberapa kali untuk mengalibrasi kompas.</string>
     <string name="pre_alert_row">Pengingat sebelum azan</string>
     <string name="pre_alert_off">Nonaktif</string>
-    <string name="pre_alert_minutes">%1$d menit</string>
+    <string name="pre_alert_minutes">%1$s menit</string>
     <string name="places_title">Lokasi tersimpan</string>
     <string name="place_add">Simpan lokasi ini</string>
     <string name="place_name_hint">Nama tempat (rumah, kantor…)</string>

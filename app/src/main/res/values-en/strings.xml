@@ -213,7 +213,7 @@
     <string name="qibla_calibrate">Move the phone in a figure eight a few times to calibrate the compass.</string>
     <string name="pre_alert_row">Reminder before the adhan</string>
     <string name="pre_alert_off">Off</string>
-    <string name="pre_alert_minutes">%1$d minutes</string>
+    <string name="pre_alert_minutes">%1$s minutes</string>
     <string name="places_title">Saved places</string>
     <string name="place_add">Save this location</string>
     <string name="place_name_hint">Place name (home, work…)</string>
@@ -760,7 +760,7 @@
     <string name="tafsir_pick">Tafsir: %1$s</string>
     <string name="translation_download_needed">%1$s — download (%2$d KB)</string>
     <string name="word_meaning_book">%1$s — %2$s</string>
-    <string name="tafsir_back_to_sections">‹ Sections</string>
+    <string name="tafsir_back_to_sections">Sections ‹</string>
     <string name="word_meanings_sub">Explains the verse\'s words from the classical lexicons</string>
     <string name="translation_not_bundled">%1$s is not on the phone — it will come in a future update</string>
     <string name="tajweed_pack_note_title">Tajweed</string>

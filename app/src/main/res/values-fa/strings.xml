@@ -240,7 +240,7 @@
     <string name="qibla_calibrate">چند بار گوشی را به شکل هشت حرکت دهید تا قطب نما را کالیبره کنید.</string>
     <string name="pre_alert_row">تذکر قبل از اذان</string>
     <string name="pre_alert_off">خاموش</string>
-    <string name="pre_alert_minutes">%1$d دقیقه</string>
+    <string name="pre_alert_minutes">%1$s دقیقه</string>
     <string name="places_title">مکان های ذخیره شده</string>
     <string name="place_add">این مکان را ذخیره کنید</string>
     <string name="place_name_hint">نام مکان (خانه، محل کار…)</string>
