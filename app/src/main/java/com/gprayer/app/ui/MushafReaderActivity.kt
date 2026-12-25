@@ -1089,11 +1089,11 @@ class MushafReaderActivity : BaseActivity() {
                     .putExtra(MushafTextActivity.EXTRA_SURAH, surah)
             )
         },
-        Tile(getString(R.string.mushaf_section_browse), R.drawable.ic_m_layers) {
+        Tile(getString(R.string.mushaf_section_browse), R.drawable.ic_nav_index) {
             startActivity(Intent(this, QuranActivity::class.java))
         },
-        Tile(getString(R.string.drawer_reciter), R.drawable.ic_b_tajweed) { showReciters() },
-        Tile(getString(R.string.mushaf_khatma), R.drawable.ic_tool_calendar) {
+        Tile(getString(R.string.drawer_reciter), R.drawable.ic_reader_listen) { showReciters() },
+        Tile(getString(R.string.mushaf_khatma), R.drawable.ic_tool_khatma) {
             startActivity(Intent(this, KhatmaActivity::class.java))
         },
         Tile(getString(R.string.mushaf_hifz), R.drawable.ic_m_hifz) {
@@ -1199,7 +1199,7 @@ class MushafReaderActivity : BaseActivity() {
                     startActivity(Intent(this, QuranSearchActivity::class.java))
                 },
                 drawerRow(getString(R.string.mushaf_tafsir), "", R.drawable.ic_tool_book_leaf) { openSheet(1) },
-                drawerRow(getString(R.string.panel_words), "", R.drawable.ic_m_copy) { openSheet(2) },
+                drawerRow(getString(R.string.panel_words), "", R.drawable.ic_b_words) { openSheet(2) },
                 drawerRow(getString(R.string.panel_asbab), "", R.drawable.ic_tool_book) { openSheet(3) }
             )
         )
@@ -1221,7 +1221,7 @@ class MushafReaderActivity : BaseActivity() {
                     Prefs.mushafStopAtAyah = !Prefs.mushafStopAtAyah
                     buildDrawer()
                 },
-                drawerRow(getString(R.string.mushaf_auto_turn), autoTurnName(), R.drawable.ic_m_repeat) {
+                drawerRow(getString(R.string.mushaf_auto_turn), autoTurnName(), R.drawable.ic_m_speed) {
                     showScrollOptions()
                 }
             )
