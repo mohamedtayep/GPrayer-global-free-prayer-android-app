@@ -656,6 +656,7 @@
 
     <string name="rate_title">قيّم التطبيق على Uptodown</string>
     <string name="share_app_title">شارك التطبيق</string>
+    <string name="share_footer">GPrayer :global free prayer android app</string>
     <string name="share_app_body">GPrayer :global free prayer android app — تطبيق مواقيت الصلاة والقرآن، مجاني بدون إعلانات ويعمل أوفلاين. حمّله من: https://github.com/mohamedtayep/GPrayer-global-free-prayer-android-app/releases/download/latest/GPrayer-latest.apk</string>
     <string name="rate_note">التقييم على صفحة التطبيق في Uptodown — مفيش متجر تاني.</string>
     <string name="index_screen_rate_sub">التقييم على صفحة Uptodown</string>

@@ -47,6 +47,10 @@ class MushafReaderActivity : BaseActivity() {
     private var balloon: AyahBalloon? = null
 
     private var page = 1
+
+    // SPEC (136): الآية اللي المستخدم طلب سماعها بالظبط — بتتغلب على «آخر موضع محفوظ»
+    private var listenSurah = 0
+    private var listenAyah = 0
     private var surah = 1
     private var ayah = 1
     private lateinit var title: TextView
@@ -104,9 +108,18 @@ class MushafReaderActivity : BaseActivity() {
                 )
             },
             onListen = { s, a ->
+                // «سماع» على آية معيّنة: نبدأ من أول كلمة فيها، مش من آخر موضع محفوظ
                 surah = s
                 ayah = a
-                if (player == null) startRecitation() else toggleRecitation()
+                listenSurah = s
+                listenAyah = a
+                Prefs.continueSurah = s
+                Prefs.continueAyah = a
+                if (player == null) startRecitation() else {
+                    player?.release()
+                    player = null
+                    startRecitation()
+                }
             }
         ).also { b ->
             // SPEC (121): أيقونة «تجويد» في البالونة كانت مالهاش مستمع (no-op). دلوقتي بتقلب
@@ -265,42 +278,70 @@ class MushafReaderActivity : BaseActivity() {
         if (view.width <= 0 || view.height <= 0) return null
         val density = resources.displayMetrics.density
         val scale = 2.5f
-        val w = (view.width * scale).toInt()
-        val h = (view.height * scale).toInt()
-        val footer = (44 * density).toInt()
-        val bmp = android.graphics.Bitmap.createBitmap(w, h + footer, android.graphics.Bitmap.Config.ARGB_8888)
-        val canvas = android.graphics.Canvas(bmp)
-        canvas.drawColor(android.graphics.Color.WHITE)
-
+        val rawW = (view.width * scale).toInt()
+        val rawH = (view.height * scale).toInt()
+        val raw = android.graphics.Bitmap.createBitmap(rawW, rawH, android.graphics.Bitmap.Config.ARGB_8888)
+        val rawCanvas = android.graphics.Canvas(raw)
+        rawCanvas.drawColor(android.graphics.Color.WHITE)
         val oldBackground = view.background
         view.background = android.graphics.drawable.ColorDrawable(android.graphics.Color.WHITE)
-        canvas.save()
-        canvas.scale(scale, scale)
-        view.draw(canvas)
-        canvas.restore()
+        rawCanvas.save()
+        rawCanvas.scale(scale, scale)
+        view.draw(rawCanvas)
+        rawCanvas.restore()
         view.background = oldBackground
 
-        // شريط التطبيق تحت الصورة
-        val paint = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG)
-        val icon = try { packageManager.getApplicationIcon(packageName) } catch (t: Throwable) { null }
+        // الهامش الأبيض اللي فوق وتحت بيتقص: الصورة تبدأ من إطار الصفحة نفسه
+        val pixels = IntArray(rawW * rawH)
+        raw.getPixels(pixels, 0, rawW, 0, 0, rawW, rawH)
+        fun rowHasInk(y: Int): Boolean {
+            val base = y * rawW
+            for (x in 0 until rawW step 3) {
+                val c = pixels[base + x]
+                val r = (c shr 16) and 0xFF
+                val g = (c shr 8) and 0xFF
+                val b = c and 0xFF
+                if (r < 245 || g < 245 || b < 245) return true
+            }
+            return false
+        }
+        var top = 0
+        while (top < rawH && !rowHasInk(top)) top++
+        var bottom = rawH - 1
+        while (bottom > top && !rowHasInk(bottom)) bottom--
+        if (top >= bottom) { top = 0; bottom = rawH - 1 }
+        val page = android.graphics.Bitmap.createBitmap(raw, 0, top, rawW, bottom - top + 1)
+        raw.recycle()
+
+        val footer = (44 * density).toInt()
+        val bmp = android.graphics.Bitmap.createBitmap(
+            page.width, page.height + footer, android.graphics.Bitmap.Config.ARGB_8888
+        )
+        val canvas = android.graphics.Canvas(bmp)
+        canvas.drawColor(android.graphics.Color.WHITE)
+        canvas.drawBitmap(page, 0f, 0f, null)
+
+        // شريط التطبيق تحت: أيقونة بألوانها + الاسم المعتمد
+        val icon = androidx.core.content.ContextCompat.getDrawable(this, R.mipmap.ic_launcher)
         val iconSize = (18 * density).toInt()
-        val text = getString(R.string.about_app_name)
         val textPaint = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG).apply {
             color = 0xFF8A8A8A.toInt()
             textSize = 12f * resources.displayMetrics.scaledDensity
             typeface = com.gprayer.app.core.Fonts.regular(this@MushafReaderActivity)
-            textAlign = android.graphics.Paint.Align.CENTER
+            textAlign = android.graphics.Paint.Align.LEFT
         }
+        val text = getString(R.string.share_footer)
         val textWidth = textPaint.measureText(text).toInt()
-        val total = iconSize + (6 * density).toInt() + textWidth
-        var x = (w - total) / 2f
-        val cy = h + footer / 2f
+        val gap = (8 * density).toInt()
+        val total = iconSize + gap + textWidth
+        var x = (bmp.width - total) / 2f
+        val cy = page.height + footer / 2f
         if (icon != null) {
             icon.setBounds(x.toInt(), (cy - iconSize / 2f).toInt(), (x + iconSize).toInt(), (cy + iconSize / 2f).toInt())
             icon.draw(canvas)
-            x += iconSize + (6 * density).toInt()
+            x += iconSize + gap
         }
-        canvas.drawText(text, x + textWidth / 2f, cy + textPaint.textSize / 3f, textPaint)
+        canvas.drawText(text, x, cy + textPaint.textSize / 3f, textPaint)
         return bmp
     }
 
@@ -675,6 +716,19 @@ class MushafReaderActivity : BaseActivity() {
      * اللي عليها التظليل (بحث/تشغيل)، مش أول سورة في الصفحة — صفحة فيها قريش والماعون
      * والكوثر كانت بتبدأ من قريش مهما كان الواقف على الماعون.
      */
+    /**
+     * الآية اللي التشغيل يبدأ منها: الهدف الصريح (زرار سماع) الأول، وبعده الموضع المحفوظ
+     * لنفس السورة، وإلا من أول السورة.
+     */
+    private fun targetAyah(): Int = when {
+        listenAyah > 0 && listenSurah == surah -> listenAyah
+        Prefs.continueSurah == surah -> Prefs.continueAyah
+        else -> 0
+    }
+
+    /** للاختبارات: (السورة اللي المشغّل هيشغّلها، الآية اللي هيبدأ منها) */
+    internal fun playerTargetForTest(): Pair<Int, Int> = Pair(surah, targetAyah())
+
     private fun resumeSurah(): Int {
         val highlighted = image.highlight?.substringBefore(':')?.toIntOrNull()
         if (highlighted != null && highlighted in 1..QuranMeta.SURAH_COUNT) return highlighted
@@ -687,7 +741,8 @@ class MushafReaderActivity : BaseActivity() {
 
     private fun startRecitation() {
         val code = Prefs.quranReciter
-        surah = resumeSurah()
+        // الهدف الصريح (زرار سماع على آية) بيغلب الموضع المحفوظ
+        surah = if (listenSurah in 1..QuranMeta.SURAH_COUNT) listenSurah else resumeSurah()
         // «بيقرأ من الملف المنزّل الأول»: السورة اللي على الجهاز بتتشغّل من ملفها
         val local = QuranAudio.surahFile(this, code, surah)
         val fileSource = if (local.exists() && local.length() > 0) local.absolutePath else null
@@ -703,7 +758,7 @@ class MushafReaderActivity : BaseActivity() {
         )
         recitationWanted = true
         // نكمّل من آخر موضع: نفس السورة المحفوظة؟ نبدأ من آيتها مش من ٠:٠٠
-        val resumeAyah = if (Prefs.continueSurah == surah) Prefs.continueAyah else 0
+        val resumeAyah = targetAyah()
         player?.release()
         val mp = android.media.MediaPlayer()
         try {
@@ -731,14 +786,17 @@ class MushafReaderActivity : BaseActivity() {
     private fun wirePlayer(mp: android.media.MediaPlayer, code: String) {
         mp.setOnPreparedListener {
             android.util.Log.i(AUDIO_TAG, "prepared surah " + surah + " duration=" + it.duration + "ms, playing")
-            val resume = if (Prefs.continueSurah == surah) Prefs.continueAyah else 0
-            if (resume > 1) {
+            val resume = targetAyah()
+            if (resume >= 1) {
                 val seg = com.gprayer.app.core.AyahTimings.segment(this, code, surah, resume)
                 if (seg != null) {
                     runCatching { it.seekTo(seg.startMs.toInt()) }
                     ayah = resume
                     image.highlight = "$surah:$resume"
                     android.util.Log.i(AUDIO_TAG, "resume at ayah " + resume + " @" + seg.startMs + "ms")
+                    // الهدف اتستهلك: التشغيل التالي (لو المستخدم وقف وشغّل) يكمّل عادي
+                    listenSurah = 0
+                    listenAyah = 0
                 }
             }
             runCatching { it.start() }.onFailure { e ->
