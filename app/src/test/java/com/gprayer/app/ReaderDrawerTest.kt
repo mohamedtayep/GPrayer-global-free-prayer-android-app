@@ -70,7 +70,8 @@ class ReaderDrawerTest {
         println("ACTIVITY(text) = " + activity.javaClass.name)
         println("TEXT tiles = " + labels.size + " -> " + labels.joinToString(" · "))
         println("TEXT drawer texts = " + drawerTexts(activity).joinToString(" | "))
-        assertEquals("عدد كروت درج القارئ النصي", 5, labels.size)
+        // 2.0.7: النصي بقى عنده نفس السبعة (القارئ والتمرير اتضافوا)
+        assertEquals("عدد كروت درج القارئ النصي", 7, labels.size)
     }
 
     @Test
@@ -90,5 +91,27 @@ class ReaderDrawerTest {
         println("IMAGE tiles = " + labels.size + " -> " + labels.joinToString(" · "))
         println("IMAGE drawer texts = " + drawerTexts(activity).joinToString(" | "))
         assertEquals("عدد كروت درج المصحف المصوّر", 7, labels.size)
+    }
+
+    /** الاختبار اللي يهم محمد: نفس الكروت بنفس الترتيب في المصحفين. */
+    @Test
+    fun bothDrawersCarryTheSameTilesInTheSameOrder() {
+        val text = Robolectric.buildActivity(com.gprayer.app.ui.MushafTextActivity::class.java).setup()
+        idle()
+        val textLabels = tileLabels(text.get())
+
+        val intent = android.content.Intent(
+            ApplicationProvider.getApplicationContext(),
+            com.gprayer.app.ui.MushafReaderActivity::class.java
+        ).putExtra(com.gprayer.app.ui.MushafReaderActivity.EXTRA_PAGE, 1)
+        val image = Robolectric.buildActivity(
+            com.gprayer.app.ui.MushafReaderActivity::class.java, intent
+        ).setup()
+        idle()
+        val imageLabels = tileLabels(image.get())
+
+        println("TEXT  = " + textLabels.joinToString(" · "))
+        println("IMAGE = " + imageLabels.joinToString(" · "))
+        assertEquals("نفس الكروت بنفس الترتيب", imageLabels, textLabels)
     }
 }

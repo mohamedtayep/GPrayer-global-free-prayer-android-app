@@ -32,7 +32,8 @@ class BottomNavInsetsTest {
         val failures = ArrayList<String>()
         for (screen in screens) {
             try {
-                val controller = Robolectric.buildActivity(screen).setup()
+                @Suppress("UNCHECKED_CAST")
+                val controller = Robolectric.buildActivity(screen as Class<android.app.Activity>).setup()
                 shadowOf(Looper.getMainLooper()).idle()
                 val activity = controller.get()
                 val content = activity.findViewById<ViewGroup>(android.R.id.content)
