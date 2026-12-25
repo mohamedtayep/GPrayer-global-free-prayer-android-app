@@ -108,7 +108,8 @@ class SettingsActivity : BaseActivity(), BottomNav.Tabbed {
     private var advancedOpen = false
     private var checkingUpdate = false
 
-    private fun want(part: Int): Boolean = section == part
+    // SPEC (2.0.0): الضبط صفحة واحدة بالسكرول — كل الأقسام ظاهرة، مفيش شاشة لكل قسم.
+    private fun want(part: Int): Boolean = true
 
     private fun partTitle(part: Int): String = when (part) {
         SECTION_PRAYER -> getString(R.string.sec_place_times)
@@ -162,10 +163,6 @@ class SettingsActivity : BaseActivity(), BottomNav.Tabbed {
 
     private fun build() {
         container.removeAllViews()
-        if (section == 0) {
-            buildHub()
-            return
-        }
 
         if (want(SECTION_PRAYER)) run {
         // ---- 1) الموقع والمواقيت ----
@@ -245,10 +242,40 @@ class SettingsActivity : BaseActivity(), BottomNav.Tabbed {
         // Sunrise is a time, not a prayer: it has no adhan and no sound switch.
         // Each prayer says its own state in words, so a row of identical green circles never
         // leaves you guessing which prayer is on adhan and which is silent.
+        // SPEC (2.0.0): الصلوات الخمس في كارت واحد لوحدهم — اسم + الحالة + اللمبة
+        newTileLine()
+        val prayersCard = LinearLayout(this)
+        prayersCard.orientation = LinearLayout.VERTICAL
+        prayersCard.background = ContextCompat.getDrawable(this, R.drawable.card_bg)
+        prayersCard.clipToOutline = true
+        prayersCard.setShowDividers(LinearLayout.SHOW_DIVIDER_MIDDLE)
+        prayersCard.dividerDrawable = ContextCompat.getDrawable(this, R.drawable.card_divider)
+        prayersCard.dividerPadding = dp(14f)
+        container.addView(prayersCard, LinearLayout.LayoutParams(
+            ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT
+        ).apply { topMargin = dp(4f); bottomMargin = dp(10f) })
         for (prayer in Prayer.five) {
-            val row = baseRow()
-            rowTitle(row, getString(prayer.labelRes))
-            rowValue(row, modeLabel(Prefs.prayerMode(prayer)))
+            val row = LinearLayout(this)
+            row.orientation = LinearLayout.HORIZONTAL
+            row.gravity = Gravity.CENTER_VERTICAL
+            row.minimumHeight = dp(56f)
+            row.setPadding(dp(14f), dp(8f), dp(14f), dp(8f))
+            row.isClickable = true
+            val names = LinearLayout(this)
+            names.orientation = LinearLayout.VERTICAL
+            val name = TextView(this)
+            name.text = getString(prayer.labelRes)
+            name.textSize = 15f
+            name.setTextColor(palette.text)
+            Fonts.body(name, this)
+            names.addView(name)
+            val sub = TextView(this)
+            sub.text = modeLabel(Prefs.prayerMode(prayer))
+            sub.textSize = 11.5f
+            sub.setTextColor(palette.muted)
+            Fonts.body(sub, this)
+            names.addView(sub)
+            row.addView(names, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
             val toggle = com.gprayer.app.ui.views.LampSwitchView(this)
             toggle.isChecked = Prefs.prayerMode(prayer) == PrayerMode.ADHAN
             toggle.onToggle = { on ->
@@ -258,7 +285,9 @@ class SettingsActivity : BaseActivity(), BottomNav.Tabbed {
             }
             row.addView(toggle)
             row.setOnClickListener { editModes() }
+            prayersCard.addView(row)
         }
+        newTileLine()
         }
         if (want(SECTION_NOTIF)) run {
         // ---- 4) الإشعارات والمناسبات ----
@@ -893,18 +922,33 @@ class SettingsActivity : BaseActivity(), BottomNav.Tabbed {
     private fun section(titleRes: Int) {
         // SPEC: inside a part the screen title already says the section's name, so the heading is
         // printed once, not twice.
-        if (section == 0) {
-            val tv = TextView(this)
-            tv.text = getString(titleRes)
-            tv.textSize = 12.5f
-            tv.setTextColor(palette.gold)
-            Fonts.body(tv, this, isBold = true)
-            val lp = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)
-            lp.topMargin = dp(13f)
-            lp.bottomMargin = dp(5f)
-            lp.marginStart = dp(4f)
-            container.addView(tv, lp)
-        }
+        // SPEC (2.0.0): عنوان القسم سطر ذهبي صغير + أيقونته على اليمين، وفوقه خط رفيع —
+        // زي الموك المعتمد، وبعدهم كارت الصفوف.
+        val head = LinearLayout(this)
+        head.orientation = LinearLayout.HORIZONTAL
+        head.gravity = Gravity.CENTER_VERTICAL
+        head.setPadding(dp(6f), dp(14f), dp(6f), dp(6f))
+        val mark = android.widget.ImageView(this)
+        mark.setImageResource(sectionIconFor(titleRes))
+        mark.setColorFilter(palette.gold)
+        head.addView(mark, LinearLayout.LayoutParams(dp(16f), dp(16f)).apply { marginStart = dp(6f) })
+        val label = TextView(this)
+        label.text = getString(titleRes)
+        label.textSize = 12.5f
+        label.setTextColor(palette.gold)
+        Fonts.body(label, this, isBold = true)
+        head.addView(label, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f).apply {
+            marginEnd = dp(6f)
+        })
+        container.addView(head, LinearLayout.LayoutParams(
+            ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT
+        ))
+        val hair = View(this)
+        hair.setBackgroundColor(palette.divider)
+        container.addView(hair, LinearLayout.LayoutParams(
+            ViewGroup.LayoutParams.MATCH_PARENT, Math.max(1, dp(0.6f))
+        ).apply { marginStart = dp(8f); marginEnd = dp(8f) })
+
         // SPEC: rows are grouped in rounded cards, not separated by hairlines - the section
         // heading opens the card that holds its rows.
         val group = LinearLayout(this)
@@ -923,7 +967,8 @@ class SettingsActivity : BaseActivity(), BottomNav.Tabbed {
         group.dividerPadding = dp(14f)
         container.addView(group, cardLp)
         card = group
-        sectionIcon = when (titleRes) {
+        sectionIcon = sectionIconFor(titleRes)
+        when (titleRes) {
             // طقم الأيقونات الموحّد (٢٤dp) بدل أيقونات الشاشة القديمة
             R.string.sec_place_times -> R.drawable.ds_prayer_times
             R.string.sec_adhan -> R.drawable.ds_bell
@@ -936,20 +981,55 @@ class SettingsActivity : BaseActivity(), BottomNav.Tabbed {
         }
     }
 
+    /** أيقونة القسم — واحدة للعنوان ولأيقونة الصفوف */
+    private fun sectionIconFor(titleRes: Int): Int = when (titleRes) {
+        R.string.sec_place_times -> R.drawable.ds_prayer_times
+        R.string.sec_adhan -> R.drawable.ds_bell
+        R.string.sec_about -> R.drawable.ic_m_info
+        R.string.notif_section_title -> R.drawable.ds_bell
+        R.string.sec_quran -> R.drawable.ds_quran
+        R.string.sec_theme -> R.drawable.ds_moon
+        R.string.sec_data -> R.drawable.ds_download
+        else -> R.drawable.ds_settings
+    }
+
+    /** آخر سطر بلاطات: البلاطات بتتراص اتنين في السطر */
+    private var tileLine: LinearLayout? = null
+    private var tileCount = 0
+
     private fun baseRow(): LinearLayout {
+        val parent = card ?: hubCard ?: container
+        if (tileLine == null || tileCount >= 2 || tileLine?.parent !== parent) {
+            val line = LinearLayout(this)
+            line.orientation = LinearLayout.HORIZONTAL
+            parent.addView(line, LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT
+            ))
+            tileLine = line
+            tileCount = 0
+        }
+        // SPEC (2.0.0): كل إعداد بلاطة — أيقونة فوق، الاسم، والقيمة الحالية تحته
         val row = LinearLayout(this)
-        row.orientation = LinearLayout.HORIZONTAL
-        row.gravity = Gravity.CENTER_VERTICAL
-        // SPEC: one height for every row, one rhythm for every row: a 56dp line with even air,
-        // so the page reads as a list of the same thing and not as a pile of boxes.
-        row.minimumHeight = dp(56f)
-        row.setPadding(dp(2f), dp(12f), dp(2f), dp(12f))
+        row.orientation = LinearLayout.VERTICAL
+        row.gravity = Gravity.START
+        row.minimumHeight = dp(104f)
+        row.setPadding(dp(12f), dp(12f), dp(12f), dp(12f))
         row.isClickable = true
-        // SPEC: no hairline between rows - the card is the separator.
-        row.background = ContextCompat.getDrawable(this, R.drawable.row_card_item)
-        val lp = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)
-        (card ?: hubCard ?: container).addView(row, lp)
+        row.background = ContextCompat.getDrawable(this, R.drawable.card_bg)
+        val lp = LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f)
+        lp.marginStart = dp(4f)
+        lp.marginEnd = dp(4f)
+        lp.topMargin = dp(4f)
+        lp.bottomMargin = dp(4f)
+        tileLine?.addView(row, lp)
+        tileCount++
         return row
+    }
+
+    /** بداية سطر بلاطات جديد (بعد كارت الصلوات أو أي عنصر مش بلاطة) */
+    private fun newTileLine() {
+        tileLine = null
+        tileCount = 0
     }
 
     /**
@@ -957,19 +1037,24 @@ class SettingsActivity : BaseActivity(), BottomNav.Tabbed {
      * a smaller, quieter type, and the value, chevron or switch at the far end.
      */
     private fun rowTitle(row: LinearLayout, text: String, subtitle: String? = null, mark: Int? = null): TextView {
+        // مربع أيقونة فاتح ٣٤dp بزاوية ١١، والأيقونة جواه ١٨dp ذهبية — فوق الاسم
+        val iconBox = android.widget.FrameLayout(this)
+        iconBox.background = android.graphics.drawable.GradientDrawable().apply {
+            shape = android.graphics.drawable.GradientDrawable.RECTANGLE
+            cornerRadius = dp(11f).toFloat()
+            setColor((palette.gold and 0x00FFFFFF) or (0x14 shl 24))
+        }
         val icon = android.widget.ImageView(this)
         icon.setImageResource(mark ?: sectionIcon)
-        // أيقونة أكبر وبلون النص الأساسي: الرمادي الباهت كان بيخليها تبان معطّلة
-        icon.setColorFilter(palette.text)
-        val iconLp = LinearLayout.LayoutParams(dp(24f), dp(24f))
-        iconLp.marginEnd = dp(12f)
-        row.addView(icon, iconLp)
+        icon.setColorFilter(palette.gold)
+        iconBox.addView(icon, android.widget.FrameLayout.LayoutParams(dp(18f), dp(18f), Gravity.CENTER))
+        row.addView(iconBox, LinearLayout.LayoutParams(dp(34f), dp(34f)))
 
         val labels = LinearLayout(this)
         labels.orientation = LinearLayout.VERTICAL
         val tv = TextView(this)
         tv.text = text
-        tv.textSize = 15f
+        tv.textSize = 14.5f
         tv.setTextColor(palette.text)
         Fonts.body(tv, this)
         labels.addView(tv)
@@ -982,7 +1067,9 @@ class SettingsActivity : BaseActivity(), BottomNav.Tabbed {
             Fonts.body(sub, this)
             labels.addView(sub)
         }
-        row.addView(labels, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
+        row.addView(labels, LinearLayout.LayoutParams(
+            ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT
+        ).apply { topMargin = dp(8f) })
         return tv
     }
 
@@ -991,12 +1078,12 @@ class SettingsActivity : BaseActivity(), BottomNav.Tabbed {
         tv.text = text
         // Phone numbers and addresses must keep their own direction inside an RTL row.
         if (ltr) tv.textDirection = View.TEXT_DIRECTION_LTR
-        tv.textSize = 13.5f
-        tv.gravity = Gravity.END
+        tv.textSize = 11.5f
+        tv.gravity = Gravity.START
         tv.setTextColor(palette.muted)
         Fonts.body(tv, this)
-        val lp = LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT)
-        lp.marginEnd = dp(6f)
+        val lp = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)
+        lp.topMargin = dp(2f)
         row.addView(tv, lp)
         return tv
     }

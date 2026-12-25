@@ -29,7 +29,7 @@ class BottomTabsView @JvmOverloads constructor(
         R.drawable.ic_tab_clock,
         R.drawable.ic_nav_quran,
         R.drawable.ic_nav_library,
-        R.drawable.ic_settings
+        R.drawable.ic_settings_line
     )
     private val labels = intArrayOf(
         R.string.home_title,
