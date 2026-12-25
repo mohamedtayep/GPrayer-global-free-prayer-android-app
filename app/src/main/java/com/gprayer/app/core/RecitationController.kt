@@ -32,7 +32,13 @@ data class RecitationState(
      */
     val perAyah: Boolean = true,
     /** التوقيتات متاحة للسورة دي مع القارئ ده — يعني التشغيل يبدأ من الآية المختارة. */
-    val timed: Boolean = false
+    val timed: Boolean = false,
+    /**
+     * فيه ملف متحمّل فعلاً (واقف أو شغال). `idle` القديمة كانت `!playing && !waitingForGap`،
+     * يعني المشغّل **الواقف** كان بيتعامل كأنه فاضي، فأي تحريك للصفحة كان بيرجّع المقطع
+     * لأول آية في الصفحة — وده كان عيب «العنوان بيرجع لأول آية».
+     */
+    val loaded: Boolean = false
 ) {
     val idle: Boolean get() = !playing && !waitingForGap
 }
@@ -610,7 +616,8 @@ internal class MediaPlayerRecitationController(private val context: Context) : R
             ayahPlays = sequence.ayahPlays,
             speed = speed,
             perAyah = perAyah,
-            timed = segment != null
+            timed = segment != null,
+            loaded = player != null
         )
         state = next
         // SPEC: "carry on from here" is the verse that was actually being played, so it is

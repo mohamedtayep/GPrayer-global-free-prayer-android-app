@@ -100,8 +100,17 @@ class AyahBalloon(
         if (maxHeight <= 0) return
         val measured = if (scroll.height > 0) scroll.height else scroll.measuredHeight
         if (measured <= 0) return
-        if (measured <= maxHeight) return
         val lp = scroll.layoutParams
+        if (measured <= maxHeight) {
+            // المحتوى قصير تاني: نرجّع الكارت لارتفاعه الطبيعي بدل ما يفضل طويل بسقف قديم
+            if (lp.height != ViewGroup.LayoutParams.WRAP_CONTENT) {
+                lp.height = ViewGroup.LayoutParams.WRAP_CONTENT
+                scroll.layoutParams = lp
+                scroll.requestLayout()
+            }
+            return
+        }
+        if (lp.height == maxHeight) return
         lp.height = maxHeight
         scroll.layoutParams = lp
         scroll.requestLayout()

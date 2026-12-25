@@ -242,7 +242,9 @@ class MushafTextActivity : BaseActivity() {
     /** الآية المقابلة لنسبة على الشريط. */
     private fun ayahAt(progress: Int): Int {
         val total = QuranMeta.ayahCounts[surah.coerceIn(1, QuranMeta.SURAH_COUNT) - 1]
-        return ((progress / 1000f) * total).toInt().coerceIn(1, total)
+        // تقريب لفوق بعملية صحيحة: (progress/1000f)*total كان بيقصّ لتحت، فالسحب
+        // لآخر الشريط كان بيرجّع آية قبل الأخيرة.
+        return (((progress.toLong() * total + 999L) / 1000L).toInt()).coerceIn(1, total)
     }
 
     /** الزر والسطر والزمن والتقدّم — كلهم من المشغّل، مفيش عدّاد منفصل. */

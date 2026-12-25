@@ -272,9 +272,11 @@ class MushafReaderActivity : BaseActivity() {
                 dp(104f) + dp(56f)
             }
         } else 0
+        // البالونة بتحسب مساحتها بنفسها (placeAyahAboveCard)، فممنوع نصفرها هنا
+        val space2 = maxOf(space, balloonSpace)
         scroll.clipToPadding = false
-        if (scroll.paddingBottom != space) {
-            scroll.setPadding(scroll.paddingLeft, scroll.paddingTop, scroll.paddingRight, space)
+        if (scroll.paddingBottom != space2) {
+            scroll.setPadding(scroll.paddingLeft, scroll.paddingTop, scroll.paddingRight, space2)
             scroll.requestLayout()
         }
     }
@@ -407,8 +409,9 @@ class MushafReaderActivity : BaseActivity() {
         // من غيرها الصفحة بتقف مكانها والكارت يغطي آخر الآيات
         val rootHeight = findViewById<android.view.View>(R.id.mushafRoot).height
         val extra = (rootHeight - cardTop).coerceAtLeast(0)
+        balloonSpace = extra
         scroll.clipToPadding = false
-        scroll.setPadding(0, 0, 0, extra)
+        scroll.setPadding(0, 0, 0, maxOf(extra, scroll.paddingBottom))
         val desired = cardTop - dp(12f)
         var target = (image.top + rect.bottom - desired).toInt().coerceAtLeast(0)
         // «النص مقصوص فوق»: بنقرّب الزحلقة لأقرب حد سطر كامل، والأولوية للآية —
@@ -719,6 +722,10 @@ class MushafReaderActivity : BaseActivity() {
     private var repeatsDone = 0
     /** المستخدم ماسك شريط التقدم: التحديث التلقائي بيقف لحد ما يسيب. */
     private var seeking = false
+    /** نبضة واحدة مجدولة بس: قبل كده كل سورة كانت تضيف سلسلة نبضات جديدة. */
+    private var tickScheduled = false
+    /** المساحة اللي البالونة حجزتها تحت الصفحة — بتتحفظ عشان pageBottomSpace مايمسحهاش. */
+    private var balloonSpace = 0
     /**
      * المشغّل جاهز فعلاً (onPrepared وصل). أي قراءة لـduration/currentPosition قبل كده
      * بترمي INVALID_OPERATION (-38) وبتطبع «getDuration in wrong state» — وده اللي كان
@@ -878,11 +885,13 @@ class MushafReaderActivity : BaseActivity() {
                     ayah = resume
                     image.highlight = "$surah:$resume"
                     android.util.Log.i(AUDIO_TAG, "resume at ayah " + resume + " @" + seg.startMs + "ms")
-                    // الهدف اتستهلك: التشغيل التالي (لو المستخدم وقف وشغّل) يكمّل عادي
-                    listenSurah = 0
-                    listenAyah = 0
                 }
             }
+            // الهدف بيتستهلك دايمًا — كمان لما مفيش توقيتات. قبل كده كان بيتصفّر جوه
+            // `if (seg != null)`، فالقارئ اللي مالوش توقيتات كان يفضل «لابس» السورة
+            // المدوس عليها ويعيدها في كل تشغيل بعد كده.
+            listenSurah = 0
+            listenAyah = 0
             runCatching { it.start() }.onFailure { e ->
                 android.util.Log.e(AUDIO_TAG, "start failed for surah " + surah + ": " + e.message)
                 android.widget.Toast.makeText(this, R.string.mushaf_audio_failed, android.widget.Toast.LENGTH_SHORT).show()
@@ -977,6 +986,11 @@ class MushafReaderActivity : BaseActivity() {
         android.util.Log.i(AUDIO_TAG, "advancing " + surah + " -> " + next)
         repeatsDone = 0
         autoAdvancing = true
+        // السورة الجديدة بتبدأ من أولها: continueAyah بتاع السورة اللي فاتت مش مكانه هنا،
+        // وonPrepared بيقرا targetAyah() بعد ما autoAdvancing اتصفّر، فكان بيرجع لرقم
+        // آية السورة القديمة في السورة الجديدة.
+        Prefs.continueSurah = next
+        Prefs.continueAyah = 0
         // الترتيب مهم: show() بتحسب السورة من الصفحة، فبنكتب السورة بعدها عشان
         // حدود الصفحات مترجّعنا لسورة قديمة (ده اللي كان بيعيد نفس السورة)
         runCatching { show(QuranPages.pageOf(this, next, 1)) }
@@ -995,14 +1009,14 @@ class MushafReaderActivity : BaseActivity() {
         val mp = player ?: return
         // مش متجهز = مفيش قراءة للزمن خالص، بس نعيد الجدولة ونستنى onPrepared
         if (!prepared) {
-            findViewById<View>(R.id.playerBar).postDelayed({ if (player != null) tick() }, 500)
+            scheduleTick()
             return
         }
         paintPlayerLabel(mp)
         runCatching {
             if (mp.isPlaying && mp.duration > 0 && !seeking) {
                 findViewById<android.widget.SeekBar>(R.id.playerProgress).progress =
-                    (mp.currentPosition * 1000 / mp.duration)
+                    (mp.currentPosition * 1000L / mp.duration).toInt()
                 // «الآية اللي بتتقرأ تتظلل وتتنقل لوحدها مع الصوت»: the timing file says which
                 val playing = com.gprayer.app.core.AyahTimings.at(this, Prefs.quranReciter, surah, mp.currentPosition.toLong())
                 // تكرار الآية والوقوف عليها: the player obeys what the drawer says
@@ -1035,7 +1049,17 @@ class MushafReaderActivity : BaseActivity() {
                 }
             }
         }
-        findViewById<View>(R.id.playerBar).postDelayed({ if (player != null) tick() }, 500)
+        scheduleTick()
+    }
+
+    /** نبضة واحدة كل نص ثانية، ومهما اتنادى الـtick تاني مفيش سلسلة تانية. */
+    private fun scheduleTick() {
+        if (tickScheduled) return
+        tickScheduled = true
+        findViewById<View>(R.id.playerBar).postDelayed({
+            tickScheduled = false
+            if (player != null) tick()
+        }, 500)
     }
 
     /**
@@ -1579,9 +1603,11 @@ class MushafReaderActivity : BaseActivity() {
             labels.add(getString(R.string.scroll_flip_short) + " — " + seconds.toString() + "s")
         }
         // الاختيار الحالي: 0 إيقاف، 1..5 سرعات، 6..9 مدد
+        // الفهرس 0 = إيقاف، 1..5 = السرعات، 6..9 = المدد. السرعة ١ كانت بتظهر «إيقاف»
+        // لأن الفهرس كان speed−1.
         val current = when (Prefs.mushafScrollMode) {
-            1 -> Prefs.mushafScrollSpeed - 1
-            2 -> 5 + when (Prefs.mushafFlipSeconds) { 5 -> 0; 10 -> 1; 20 -> 2; else -> 3 }
+            1 -> Prefs.mushafScrollSpeed.coerceIn(1, 5)
+            2 -> 6 + when (Prefs.mushafFlipSeconds) { 5 -> 0; 10 -> 1; 20 -> 2; else -> 3 }
             else -> 0
         }
         android.app.AlertDialog.Builder(this)

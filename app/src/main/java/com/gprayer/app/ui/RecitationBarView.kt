@@ -128,7 +128,7 @@ class RecitationBarView @JvmOverloads constructor(
         // «الوقوف المؤقت مش اختيار جديد»: المشغّل لما يكون واقف على آية (paused) لسه شايل
         // المقطع الصح، فإعادة ضبطه على أول آية في الصفحة كانت بترجّع العنوان لآية تانية.
         // إعادة الضبط بتحصل بس لما المشغّل فاضي (idle) — يعني مفيش حاجة متحمّلة أصلاً.
-        val idle = controller?.state?.idle ?: true
+        val idle = controller?.state?.loaded != true
         if (safeSurah != this.surah) {
             this.surah = safeSurah
             applyMode(safeAyah)
@@ -195,7 +195,9 @@ class RecitationBarView @JvmOverloads constructor(
 
             override fun onStopTrackingTouch(sb: android.widget.SeekBar) {
                 val c = controller
-                val target = ayahAt(sb.progress).coerceIn(from.coerceAtLeast(1), to.coerceAtLeast(from))
+                val first = from.coerceAtLeast(1)
+                val last = to.coerceAtLeast(first)
+                val target = ayahAt(sb.progress).coerceIn(first, last)
                 dragAyah = target
                 if (c != null) {
                     val wasPlaying = c.state.playing
@@ -367,17 +369,21 @@ class RecitationBarView @JvmOverloads constructor(
         return (first + Math.round(span * (progress / 1000f))).coerceIn(first, last)
     }
 
-    /** الشريط بيمشي مع المشغّل، وبيقف وهو ماسك تحت الصبع. */
+    /**
+     * الشريط بيمشي بنفس اللي السحب بيقراه: رقم الآية جوه المقطع، مش زمن الملف.
+     * (كان بيرسم بالزمن ويـseek بالفهرس، فالشريط يتحرك لآخر السورة والسحب يروح لآية تانية.)
+     */
     private fun paintSeek() {
         if (seeking) return
-        val c = controller ?: return
-        val duration = runCatching { c.durationMs() }.getOrDefault(0L)
-        val position = runCatching { c.positionMs() }.getOrDefault(0L)
-        if (duration <= 0L) {
+        val state = controller?.state ?: return
+        val first = from.coerceAtLeast(1)
+        val last = to.coerceAtLeast(first)
+        if (last == first || state.ayah <= 0) {
             seekBar.progress = 0
             return
         }
-        seekBar.progress = ((position * 1000L) / duration).toInt().coerceIn(0, 1000)
+        val done = (state.ayah - first).coerceIn(0, last - first)
+        seekBar.progress = (done * 1000 / (last - first)).coerceIn(0, 1000)
     }
 
     private fun render(state: RecitationState) {

@@ -716,9 +716,12 @@ object Prefs {
                 // هجرة مرة واحدة من المفتاح القديم (0..3) لو كان محفوظ
                 val old = prefs.getInt("mushaf_auto_turn", 0)
                 if (old in 1..5) {
+                    // المستويات القديمة كانت ١=بطيء ٢=متوسط ٣=سريع، والجديدة خمس سرعات
+                    // (١ أبطأ … ٥ أسرع)، فنفس الإحساس بيبقى في ٣/٤/٥ مش ١/٢/٣.
+                    val mapped = when (old) { 1 -> 3; 2 -> 4; 3 -> 5; else -> old }
                     prefs.edit()
                         .putInt("mushaf_scroll_mode", 1)
-                        .putInt("mushaf_scroll_speed", old)
+                        .putInt("mushaf_scroll_speed", mapped)
                         .apply()
                     return 1
                 }
