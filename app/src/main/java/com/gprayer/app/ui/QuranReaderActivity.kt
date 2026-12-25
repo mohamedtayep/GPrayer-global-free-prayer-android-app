@@ -640,27 +640,33 @@ class QuranReaderActivity : BaseActivity(), BottomNav.Tabbed {
                 clearSelection()
             }
         )
-        for ((label, action) in actions) {
-            bar.addView(TextView(this).apply {
+        // صفين مش صف: عشرة أزرار في سطر واحد على ٣٦٠dp كان آخرها بيتقص، والمستخدم مش
+        // مطلوب منه يخمّن إن فيه سحب. ٥ فوق و٥ تحت = كلهم ظاهرين، وكل صف بيسحب لوحده
+        // كاحتياطي على شاشة أضيق.
+        bar.orientation = LinearLayout.VERTICAL
+        val labels = actions.map { (label, action) ->
+            TextView(this).apply {
                 text = getString(label)
                 textSize = 12f
                 setTextColor(palette.text)
-                // سطر واحد دايمًا: «استماع» كانت بتتكسر ٣ سطور وتتقص لما الأزرار تزحم
                 maxLines = 1
                 isSingleLine = true
                 setPadding(dp(10f), dp(10f), dp(10f), dp(10f))
                 Fonts.body(this, this@QuranReaderActivity, true)
                 setOnClickListener { action() }
-            })
+            }
         }
-        // عشرة أزرار مش بتدخل في سطر واحد على أي شاشة: الشريط بيتسحب أفقيًا بدل ما
-        // الأزرار الأخيرة تتقص بره الشاشة (كانت الإعراب والبلاغة والسماع بيختفوا كده).
-        val scroller = android.widget.HorizontalScrollView(this).apply {
-            isHorizontalScrollBarEnabled = false
-            addView(bar, android.widget.FrameLayout.LayoutParams(
-                ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT
+        labels.chunked(5).forEach { chunk ->
+            val line = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
+            chunk.forEach { line.addView(it) }
+            bar.addView(android.widget.HorizontalScrollView(this).apply {
+                isHorizontalScrollBarEnabled = false
+                addView(line)
+            }, LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT
             ))
         }
+        val scroller = bar
         val params = android.widget.FrameLayout.LayoutParams(
             ViewGroup.LayoutParams.MATCH_PARENT,
             ViewGroup.LayoutParams.WRAP_CONTENT

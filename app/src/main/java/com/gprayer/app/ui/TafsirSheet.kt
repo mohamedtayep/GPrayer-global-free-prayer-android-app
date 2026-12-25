@@ -169,7 +169,10 @@ internal class TafsirSheet(
         val body = object : ScrollView(activity) {
             override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
                 // the list takes the room it needs, and scrolls only when it passes the cap
-                val cap = MeasureSpec.makeMeasureSpec((maxHeight * 0.72f).toInt(), MeasureSpec.AT_MOST)
+                // الصفوف بقت اتنين، فالارتفاع اللي الكروت بتاخده بينقص بمقدار صف زيادة
+                // عشان الشيت كله يفضل جوه الشاشة والكروت تتمرّر عادي.
+                val room = maxHeight * 0.72f - dp(ACTION_ROW_HEIGHT)
+                val cap = MeasureSpec.makeMeasureSpec(room.toInt().coerceAtLeast(dp(120)), MeasureSpec.AT_MOST)
                 super.onMeasure(widthMeasureSpec, cap)
             }
         }.apply {
@@ -374,67 +377,81 @@ internal class TafsirSheet(
         asbabTab?.setOnClickListener { this.tab = TAB_ASBAB; repaint() }
         translationTab.setOnClickListener { this.tab = TAB_TRANSLATION; repaint() }
 
-        // SPEC: the six actions of the verse sit in one row at the foot of the sheet, an icon
-        // over its name, the same shape as the reading panel's doors. All six stay: listening,
-        // a note, a mark, copying, sharing, and closing.
+        // إجراءات الآية: صفين مش صف واحد. الصف الواحد كان بيسيب «بلاغة» و«التجويد» بره
+        // الشاشة، والمستخدم مش مطلوب منه يخمّن إن فيه سحب. ٥ فوق و٤ تحت = الكل ظاهر
+        // كامل على ٣٦٠dp، وكل صف ملفوف في سكرول كاحتياطي لو الشاشة أضيق من كده.
+        val actionCells = ArrayList<View>(9)
         val actions = LinearLayout(activity).apply {
-            orientation = LinearLayout.HORIZONTAL
-            gravity = Gravity.CENTER_VERTICAL
+            orientation = LinearLayout.VERTICAL
             setPadding(dp(8), dp(8), dp(8), dp(10))
             background = GradientDrawable().apply {
                 setColor(palette.card)
             }
         }
-        actions.addView(
+        fun add(cell: View) {
+            actionCells.add(cell)
+        }
+        add(
             action(Symbols.HEADPHONES, activity.getString(R.string.reader_action_listen)) { onListen() }
         )
-        actions.addView(
+        add(
             action(Symbols.EDIT_NOTE, activity.getString(R.string.reader_action_note)) { onNote() }
         )
-        actions.addView(
+        add(
             action(Symbols.BOOKMARK, activity.getString(R.string.reader_action_mark)) { onMark() }
         )
-        actions.addView(
+        add(
             action(Symbols.CONTENT_COPY, activity.getString(R.string.reader_action_copy)) { onCopy() }
         )
-        actions.addView(
+        add(
             action(Symbols.SHARE, activity.getString(R.string.reader_action_share)) { onShare() }
         )
         // الإعراب والبلاغة وسبب النزول والتجويد: كل سطح فيه إجراءات آية لازم يكون فيه
         // نفس الإجراءات — الشيت ده كان ناقصهم فبقوا ستة أزرار بس.
-        actions.addView(
+        add(
             action(Symbols.INFO, activity.getString(R.string.balloon_asbab)) {
                 this.tab = TAB_ASBAB
                 repaint()
             }
         )
-        actions.addView(
+        add(
             action(Symbols.MENU_BOOK, activity.getString(R.string.balloon_irab)) {
                 AyahSourceDialog.show(activity, palette, com.gprayer.app.core.QuranSources.IRAB, surah, ayah)
             }
         )
-        actions.addView(
+        add(
             action(Symbols.ABC, activity.getString(R.string.balloon_balagha)) {
                 AyahSourceDialog.show(activity, palette, com.gprayer.app.core.QuranSources.BALAGHA, surah, ayah)
             }
         )
-        actions.addView(
+        add(
             action(Symbols.PALETTE, activity.getString(R.string.drawer_tajweed)) {
                 activity.openSheet(ReaderSheet.TAB_TAJWEED)
             }
         )
-        actions.addView(
+        add(
             action(Symbols.CLOSE, activity.getString(R.string.close)) { close() }
         )
-        // the hairline that separates the verse's text from its six actions
+        // الصفوف: ٥ فوق و٤ تحت، وكل صف في سكرول أفقي كاحتياطي على الشاشات الأضيق من ٣٦٠dp
+        actionCells.chunked(5).forEach { chunk ->
+            val row = LinearLayout(activity).apply {
+                orientation = LinearLayout.HORIZONTAL
+                gravity = Gravity.CENTER_VERTICAL
+            }
+            chunk.forEach { row.addView(it) }
+            actions.addView(android.widget.HorizontalScrollView(activity).apply {
+                isHorizontalScrollBarEnabled = false
+                addView(row)
+            }, LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT
+            ))
+        }
+        // the hairline that separates the verse's text from its actions
         panel.addView(View(activity).apply {
             layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(1))
             setBackgroundColor(palette.stroke)
         })
-        panel.addView(android.widget.HorizontalScrollView(activity).apply {
-            isHorizontalScrollBarEnabled = false
-            addView(actions)
-        })
+        panel.addView(actions)
 
         repaint()
 
