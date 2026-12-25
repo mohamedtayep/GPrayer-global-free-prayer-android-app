@@ -42,6 +42,8 @@ class QiblaCompassView @JvmOverloads constructor(
 
     private var azimuth = 0f
     private var hasReading = false
+    /** الزاوية بعد التنعيم؛ NaN معناها «لسه مفيش قراءة»، وأول قراءة بتتاخد كما هي. */
+    private var smoothed = Float.NaN
 
     private val gravity = FloatArray(3)
     private val geomagnetic = FloatArray(3)
@@ -123,11 +125,31 @@ class QiblaCompassView @JvmOverloads constructor(
         }
     }
 
+    /**
+     * الإبرة مش بتاخد قراءة الحساس زي ما هي: كل قراءة بتزوّدها خطوة صغيرة ناحية الهدف
+     * على **أقصر مسار**، فالقراءات اللي بتترعش بتتهدّى، والإبرة ما تلفّش لفة كاملة
+     * لما تعدّي من ٣٥٩ لـ٠. ولما تكون قريبة (أقل من درجتين) بتثبت مكانها.
+     */
     private fun updateAzimuth(value: Float) {
-        azimuth = normalize(value + magneticDeclination)
+        val target = normalize(value + magneticDeclination)
+        smoothed = if (smoothed.isNaN()) {
+            target
+        } else {
+            val delta = shortestDelta(smoothed, target)
+            if (abs(delta) < DEAD_ZONE) smoothed else normalize(smoothed + SMOOTHING * delta)
+        }
+        azimuth = smoothed
         hasReading = true
         onAligned?.invoke(aligned)
         invalidate()
+    }
+
+    /** أقصر فرق بين زاويتين: ٣٥٩ ← ٠ فرقها درجة واحدة، مش ٣٥٩. */
+    private fun shortestDelta(from: Float, to: Float): Float {
+        var d = (to - from) % 360f
+        if (d > 180f) d -= 360f
+        if (d < -180f) d += 360f
+        return d
     }
 
     override fun onAccuracyChanged(sensor: Sensor?, accuracy: Int) {
@@ -140,6 +162,13 @@ class QiblaCompassView @JvmOverloads constructor(
         var d = degrees % 360f
         if (d < 0) d += 360f
         return d
+    }
+
+    private companion object {
+        /** معامل التنعيم: ٠٫١٥ = هدوء واضح من غير تأخير محسوس في اللف. */
+        const val SMOOTHING = 0.15f
+        /** منطقة ثبات: فرق أقل من درجتين ما يحرّكش الإبرة. */
+        const val DEAD_ZONE = 2f
     }
 
     private fun dp(value: Float): Float = value * resources.displayMetrics.density
