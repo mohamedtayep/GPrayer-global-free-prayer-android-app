@@ -95,7 +95,7 @@
     <string name="theme_dark">ليلي</string>
 
     <string name="about_version">الإصدار %1$s</string>
-    <string name="about_app_name">GPrayer :global free prayer android app | العائد</string>
+    <string name="about_app_name">GPrayer: global free prayer android app | العائد</string>
     <string name="about_body">رفيقك في الصلاة، بدون إنترنت وبدون حساب.</string>
     <string name="about_calc">حساب المواقيت: مكتبة Adhan مفتوحة المصدر (رخصة MIT).</string>
     <string name="about_font">الخطوط: Tajawal و Amiri — رخصة SIL Open Font License 1.1.</string>
@@ -664,8 +664,8 @@
 
     <string name="rate_title">قيّم التطبيق على Uptodown</string>
     <string name="share_app_title">شارك التطبيق</string>
-    <string name="share_footer">GPrayer :global free prayer android app</string>
-    <string name="share_app_body">GPrayer :global free prayer android app — تطبيق مواقيت الصلاة والقرآن، مجاني بدون إعلانات ويعمل أوفلاين. حمّله من: https://github.com/mohamedtayep/GPrayer-global-free-prayer-android-app/releases/download/latest/GPrayer-latest.apk</string>
+    <string name="share_footer">GPrayer: global free prayer android app</string>
+    <string name="share_app_body">GPrayer: global free prayer android app\nمواقيت الصلاة والمصحف كامل، بدون إعلانات وبدون حساب، ويعمل أوفلاين.\nhttps://github.com/mohamedtayep/GPrayer-global-free-prayer-android-app/releases/download/latest/GPrayer-latest.apk</string>
     <string name="rate_note">التقييم على صفحة التطبيق في Uptodown — مفيش متجر تاني.</string>
     <string name="index_screen_rate_sub">التقييم على صفحة Uptodown</string>
     <string name="zakat_title">حاسبة الزكاة</string>
