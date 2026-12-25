@@ -374,6 +374,10 @@ class RecitationBarView @JvmOverloads constructor(
      * (كان بيرسم بالزمن ويـseek بالفهرس، فالشريط يتحرك لآخر السورة والسحب يروح لآية تانية.)
      */
     private fun paintSeek() {
+        val c0 = controller
+        // في وضع الملف الكامل الشريط بيعرض التقدم بس ومش بيتسحب: السحب بيروح لآية
+        // بالمؤشر والرسم بالوقت، فالاتنين مايتطابقوش — والشريط مايصحش يكدب.
+        seekBar.isEnabled = c0?.state?.perAyah ?: false
         if (seeking) return
         val c = controller ?: return
         val state = c.state
