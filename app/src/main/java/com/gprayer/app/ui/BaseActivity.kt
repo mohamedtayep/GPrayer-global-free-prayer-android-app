@@ -139,6 +139,10 @@ open class BaseActivity : AppCompatActivity() {
         // دلوقتي: المحتوى من غير padding سفلي، والشريط نفسه بياخد ارتفاع + padding
         // بمقدار شريط النظام، فأيقوناته تفضل فوق الأزرار وخلفيته توصل لآخر الشاشة.
         val navHost = content.findViewById<android.view.View>(R.id.bottomNavHost)
+        // الشاشات الأربعة بتحمل شريطها بنفسها (BottomTabsView، ٦٤dp) — من غير bottomNavHost.
+        // قبل كده المساحة كانت بتتحط على المحتوى، فالشريط كان بيقعد فوق فراغ ميت بمقدار
+        // شريط النظام. دلوقتي المساحة بتروح على الشريط نفسه زي مسار bottomNavHost بالظبط.
+        val tabs = content.findViewById<android.view.View>(R.id.bottomTabs)
         val pad = { v: android.view.View, bottom: Int ->
             if (navHost != null) {
                 v.setPadding(v.paddingLeft, v.paddingTop, v.paddingRight, 0)
@@ -146,6 +150,12 @@ open class BaseActivity : AppCompatActivity() {
                 lp.height = dp(46) + bottom
                 navHost.layoutParams = lp
                 navHost.setPadding(navHost.paddingLeft, navHost.paddingTop, navHost.paddingRight, bottom)
+            } else if (tabs != null) {
+                v.setPadding(v.paddingLeft, v.paddingTop, v.paddingRight, 0)
+                val lp = tabs.layoutParams
+                lp.height = dp(64) + bottom
+                tabs.layoutParams = lp
+                tabs.setPadding(tabs.paddingLeft, tabs.paddingTop, tabs.paddingRight, bottom)
             } else {
                 // مساحة أمان صغيرة فوق شريط النظام: آخر سطر في أي قائمة مايلزقش في الحرف
                 v.setPadding(v.paddingLeft, v.paddingTop, v.paddingRight, bottom + dp(8))

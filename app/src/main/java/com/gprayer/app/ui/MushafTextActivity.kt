@@ -43,6 +43,8 @@ class MushafTextActivity : BaseActivity() {
 
     private lateinit var palette: Palette
     private lateinit var list: ListView
+    /** لون الحبر على ورق الصفحة (داكن على الورق الفاتح، ولون النص في الوضع الليلي). */
+    private var inkColor: Int = 0xFF2A2118.toInt()
     private lateinit var title: TextView
     private var surah = 1
     private var recitation: RecitationController? = null
@@ -58,6 +60,17 @@ class MushafTextActivity : BaseActivity() {
         wireSeekBar()
 
         list = findViewById(R.id.verseList)
+        // SPEC (محمد): القارئ النصي بيرجّع إحساس الصفحة المطبوعة — ورق دافي وإطار ذهبي.
+        list.setBackgroundResource(
+            if (Prefs.theme == com.gprayer.app.core.AppTheme.WHITE) R.drawable.page_paper
+            else R.drawable.page_paper_dark
+        )
+        inkColor = if (Prefs.theme == com.gprayer.app.core.AppTheme.WHITE) 0xFF2A2118.toInt() else palette.text
+        // لمس القارئ بيوقف التمرير التلقائي فورًا — زي المصوّر
+        list.setOnTouchListener { _, event ->
+            if (event.actionMasked == android.view.MotionEvent.ACTION_DOWN) stopAutoScroll()
+            false
+        }
         title = findViewById(R.id.textTitle)
         surah = intent.getIntExtra(EXTRA_SURAH, Prefs.continueSurah).coerceIn(1, QuranMeta.SURAH_COUNT)
         // التبديل من المصور بيوصل الآية كمان، فالنص المكتوب يفتح على نفس المكان
@@ -376,6 +389,7 @@ class MushafTextActivity : BaseActivity() {
     private fun clock(ms: Long): String = com.gprayer.app.core.Formats.clock(ms)
 
     override fun onDestroy() {
+        stopAutoScroll()
         runCatching { recitation?.stop() }
         recitation = null
         super.onDestroy()
@@ -410,7 +424,8 @@ class MushafTextActivity : BaseActivity() {
             val arabic = TextView(this@MushafTextActivity).apply {
                 text = verseText(surah, position + 1, verses[position])
                 textSize = 21f
-                setTextColor(palette.text)
+                // الحبر على ورق الصفحة: داكن على الورق الفاتح، ولون النص في الليلي
+                setTextColor(inkColor)
                 gravity = Gravity.END or Gravity.CENTER_VERTICAL
                 textDirection = View.TEXT_DIRECTION_RTL
                 setLineSpacing(dp(8f).toFloat(), 1f)
@@ -466,6 +481,7 @@ class MushafTextActivity : BaseActivity() {
         Tile(getString(R.string.mushaf_section_browse), R.drawable.ic_nav_index) {
             startActivity(Intent(this, QuranActivity::class.java))
         },
+        Tile(getString(R.string.drawer_reciter), R.drawable.ic_reader_listen) { showReciters() },
         Tile(getString(R.string.mushaf_khatma), R.drawable.ic_tool_khatma) {
             startActivity(Intent(this, KhatmaActivity::class.java))
         },
@@ -477,7 +493,8 @@ class MushafTextActivity : BaseActivity() {
                 Intent(this, ReadingLogActivity::class.java)
                     .putExtra(ReadingLogActivity.EXTRA_MARKS_ONLY, true)
             )
-        }
+        },
+        Tile(getString(R.string.drawer_scroll), R.drawable.ic_m_speed) { showScrollOptions() }
     )
 
     private fun currentAyah(): Int = playingAyah.takeIf { it > 0 } ?: Prefs.continueAyah.coerceAtLeast(1)
@@ -650,6 +667,131 @@ class MushafTextActivity : BaseActivity() {
         list.setSelection(ayah - 1)
         balloon?.show(surah, ayah, section)
     }
+
+    // ------------------------------------------------- قرّاء وتلاوة
+
+    /** نفس منتقي المصوّر بالحرف: القرّاء المنزّلين، والاختيار يكتب المفضّل ويعيد التلاوة. */
+    private fun showReciters() {
+        val reciters = com.gprayer.app.core.QuranAudio.reciters(this).filter { it.complete }
+        if (reciters.isEmpty()) {
+            android.widget.Toast.makeText(this, R.string.mushaf_no_reciter, android.widget.Toast.LENGTH_SHORT).show()
+            return
+        }
+        val names = reciters.map {
+            it.arabic + if (it.riwayah.isNotBlank()) " · " + it.riwayah else ""
+        }.toTypedArray()
+        val current = reciters.indexOfFirst { it.code == Prefs.quranReciter }
+        android.app.AlertDialog.Builder(this)
+            .setTitle(R.string.mushaf_choose_reciter)
+            .setSingleChoiceItems(names, current) { dialog, which ->
+                Prefs.quranReciter = reciters[which].code
+                dialog.dismiss()
+                buildDrawer()
+                // التلاوة الشغالة تتجدّد بالصوت الجديد من نفس الآية
+                val at = playingAyah.takeIf { it > 0 }
+                if (at != null) {
+                    runCatching { recitation?.stop() }
+                    recitation = null
+                    controller().play(surah, at, QuranMeta.ayahCounts[surah - 1])
+                }
+            }
+            .setNegativeButton(R.string.close, null)
+            .show()
+    }
+
+    // ------------------------------------------------- تمرير تلقائي
+
+    private val scrollHandler = android.os.Handler(android.os.Looper.getMainLooper())
+    private var autoScrolling = false
+    private var scrollRow = 0
+    private val scrollStep = object : Runnable {
+        override fun run() {
+            if (!autoScrolling) return
+            val count = list.adapter?.count ?: 0
+            if (count <= 0) { stopAutoScroll(); return }
+            scrollRow = (scrollRow + 1).coerceAtMost(count - 1)
+            list.smoothScrollToPosition(scrollRow)
+            scrollHandler.postDelayed(this, stepMillis())
+        }
+    }
+
+    /** وتيرة التمرير: السرعة ١..٥ بتترجم لثواني بين كل آية والتالية. */
+    private fun stepMillis(): Long = when (Prefs.mushafScrollSpeed.coerceIn(1, 5)) {
+        1 -> 9000L
+        2 -> 7000L
+        3 -> 5000L
+        4 -> 3500L
+        else -> 2500L
+    }
+
+    private fun startAutoScroll() {
+        if (autoScrolling) return
+        autoScrolling = true
+        scrollRow = list.firstVisiblePosition.coerceAtLeast(0)
+        scrollHandler.postDelayed(scrollStep, stepMillis())
+    }
+
+    private fun stopAutoScroll() {
+        autoScrolling = false
+        scrollHandler.removeCallbacks(scrollStep)
+    }
+
+    /** نفس إعدادات المصوّر: إيقاف · ٥ سرعات رأسية · ٤ مدد تقليب. */
+    private fun showScrollOptions() {
+        closeDrawer()
+        val labels = ArrayList<String>(10)
+        labels.add(getString(R.string.scroll_off))
+        for (level in 1..5) {
+            labels.add(getString(R.string.scroll_vertical_short) + " — " + verticalSpeedName(level))
+        }
+        for (seconds in intArrayOf(5, 10, 20, 30)) {
+            labels.add(getString(R.string.scroll_flip_short) + " — " + seconds.toString() + "s")
+        }
+        val current = when (Prefs.mushafScrollMode) {
+            1 -> Prefs.mushafScrollSpeed.coerceIn(1, 5)
+            2 -> 6 + when (Prefs.mushafFlipSeconds) { 5 -> 0; 10 -> 1; 20 -> 2; else -> 3 }
+            else -> 0
+        }
+        android.app.AlertDialog.Builder(this)
+            .setTitle(R.string.drawer_scroll)
+            .setSingleChoiceItems(labels.toTypedArray(), current) { dialog, which ->
+                when {
+                    which == 0 -> {
+                        Prefs.mushafScrollMode = 0
+                        stopAutoScroll()
+                    }
+                    which <= 5 -> {
+                        // الوضع الرأسي فقط هو اللي ليه معنى في قايمة: تمرير سطر بسطر.
+                        Prefs.mushafScrollMode = 1
+                        Prefs.mushafScrollSpeed = which
+                        stopAutoScroll()
+                        startAutoScroll()
+                    }
+                    else -> {
+                        // التقليب بالمدد مالهوش مقابل في القايمة — بنسجّله ونقول للمستخدم.
+                        Prefs.mushafScrollMode = 2
+                        Prefs.mushafFlipSeconds = when (which) { 6 -> 5; 7 -> 10; 8 -> 20; else -> 30 }
+                        stopAutoScroll()
+                        android.widget.Toast.makeText(
+                            this, R.string.scroll_flip_text_only, android.widget.Toast.LENGTH_LONG
+                        ).show()
+                    }
+                }
+                dialog.dismiss()
+            }
+            .setNegativeButton(R.string.close, null)
+            .show()
+    }
+
+    private fun verticalSpeedName(level: Int): String = getString(
+        when (level) {
+            1 -> R.string.scroll_speed_1
+            2 -> R.string.scroll_speed_2
+            3 -> R.string.scroll_speed_3
+            4 -> R.string.scroll_speed_4
+            else -> R.string.scroll_speed_5
+        }
+    )
 
     private fun dp(value: Float): Int = (value * resources.displayMetrics.density).toInt()
 }
