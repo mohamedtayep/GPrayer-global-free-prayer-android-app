@@ -34,7 +34,7 @@ class MushafTextActivity : BaseActivity() {
         const val EXTRA_SURAH = "surah"
 
         /** نفس تاج وضع الصفحات، عشان اللوج يوضّح أي قارئ اشتغل. */
-        private const val AUDIO_TAG = "GPrayerAudio"
+        const val AUDIO_TAG = "GPrayerAudio"
     }
 
     private lateinit var palette: Palette
