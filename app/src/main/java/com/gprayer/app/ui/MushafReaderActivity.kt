@@ -186,6 +186,7 @@ class MushafReaderActivity : BaseActivity() {
                 .apply { gravity = android.view.Gravity.CENTER_VERTICAL }
 
         findViewById<View>(R.id.btnAutoScroll).setOnClickListener { toggleAutoScroll() }
+        wireSeekBar()
         logFajrSeconds()
         findViewById<View>(R.id.btnDrawer).setOnClickListener {
             android.util.Log.d("GpDrawer", "btnDrawer tapped")
@@ -716,6 +717,8 @@ class MushafReaderActivity : BaseActivity() {
     }
 
     private var repeatsDone = 0
+    /** المستخدم ماسك شريط التقدم: التحديث التلقائي بيقف لحد ما يسيب. */
+    private var seeking = false
     // آخر سورة جرّبناها مرة تانية بعد خطأ، عشان ما نفضلش نعيد للأبد
     private var retriedSurah = 0
     private var autoScrolling = false
@@ -925,8 +928,8 @@ class MushafReaderActivity : BaseActivity() {
         val mp = player ?: return
         paintPlayerLabel(mp)
         runCatching {
-            if (mp.isPlaying && mp.duration > 0) {
-                findViewById<android.widget.ProgressBar>(R.id.playerProgress).progress =
+            if (mp.isPlaying && mp.duration > 0 && !seeking) {
+                findViewById<android.widget.SeekBar>(R.id.playerProgress).progress =
                     (mp.currentPosition * 1000 / mp.duration)
                 // «الآية اللي بتتقرأ تتظلل وتتنقل لوحدها مع الصوت»: the timing file says which
                 val playing = com.gprayer.app.core.AyahTimings.at(this, Prefs.quranReciter, surah, mp.currentPosition.toLong())
@@ -967,6 +970,65 @@ class MushafReaderActivity : BaseActivity() {
      * السطر بيتكلم من المشغّل نفسه: الموضع اللي هو فيه دلوقتي، وبيتحدّث حتى وهو متوقف
      * (المستخدم لازم يشوف فين وقف). ولو القارئ مالوش ملف توقيتات، بيقول كده صراحةً.
      */
+    /**
+     * شريط التقدم بيتسحب فعلاً: وهو ماسك التحديث التلقائي بيقف، والوقت المعروض بيتحدّث
+     * مع صبعه، وأول ما يسيب بيتنقل (seekTo) والتشغيل يكمّل — والآية اللي وقف عليها
+     * بتبقى هي الحالية، فالعنوان والظل والتكرار يتبعوها.
+     */
+    private fun wireSeekBar() {
+        val bar = findViewById<android.widget.SeekBar>(R.id.playerProgress) ?: return
+        bar.setOnSeekBarChangeListener(object : android.widget.SeekBar.OnSeekBarChangeListener {
+            override fun onStartTrackingTouch(sb: android.widget.SeekBar) {
+                seeking = true
+            }
+
+            override fun onProgressChanged(sb: android.widget.SeekBar, progress: Int, fromUser: Boolean) {
+                if (!fromUser) return
+                val mp = player ?: return
+                val duration = runCatching { mp.duration }.getOrDefault(0)
+                if (duration <= 0) return
+                paintPlayerLabelAt(mp, (duration.toLong() * progress / 1000L).toInt())
+            }
+
+            override fun onStopTrackingTouch(sb: android.widget.SeekBar) {
+                val mp = player
+                val duration = runCatching { mp?.duration ?: 0 }.getOrDefault(0)
+                if (mp != null && duration > 0) {
+                    val ms = (duration.toLong() * sb.progress / 1000L).toInt()
+                    runCatching { mp.seekTo(ms) }
+                    // الآية اللي اتنقل عليها بقت الحالية — العنوان بيتحدّث لها مش يفضل على القديمة
+                    val segment = com.gprayer.app.core.AyahTimings.at(
+                        this@MushafReaderActivity, Prefs.quranReciter, surah, ms.toLong()
+                    )
+                    if (segment != null) {
+                        ayah = segment.ayah
+                        Prefs.continueAyah = segment.ayah
+                        repeatsDone = 0
+                        image.highlight = null
+                        paintBar()
+                    }
+                    if (recitationWanted && !mp.isPlaying) runCatching { mp.start() }
+                    paintPlayerLabelAt(mp, ms)
+                }
+                seeking = false
+            }
+        })
+    }
+
+    /** نفس سطر المشغّل، بس على زمن معيّن — عشان السحب يبان فورًا. */
+    private fun paintPlayerLabelAt(mp: android.media.MediaPlayer, position: Int) {
+        val duration = runCatching { mp.duration }.getOrDefault(0)
+        if (duration <= 0) return
+        val hasTimings = com.gprayer.app.core.AyahTimeline.isTimed(this, Prefs.quranReciter, surah)
+        findViewById<TextView>(R.id.playerLabel).text = getString(
+            if (hasTimings) R.string.mushaf_player_label_time else R.string.mushaf_player_no_timings,
+            QuranAudio.reciter(this, Prefs.quranReciter)?.arabic ?: QuranAudio.DEFAULT,
+            QuranMeta.name(surah),
+            clock(position),
+            clock(duration)
+        )
+    }
+
     private fun paintPlayerLabel(mp: android.media.MediaPlayer) {
         val duration = runCatching { mp.duration }.getOrDefault(0)
         if (duration <= 0) return

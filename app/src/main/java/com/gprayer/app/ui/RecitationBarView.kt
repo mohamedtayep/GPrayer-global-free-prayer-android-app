@@ -72,6 +72,11 @@ class RecitationBarView @JvmOverloads constructor(
     private val resumeChip = chip(13f)
     private val progressLabel = label("", 12.5f, palette.muted)
 
+    /** شريط التقدم: بيتسحب بالآية — المشغّل هنا آية بآية، فالسحب بيختار آية مش ميلي ثانية. */
+    private val seekBar = android.widget.SeekBar(context)
+    private var seeking = false
+    private var dragAyah = 0
+
     private val listener = object : RecitationController.Listener {
         override fun onState(state: RecitationState) = render(state)
 
@@ -170,6 +175,40 @@ class RecitationBarView @JvmOverloads constructor(
         }
         row1.addView(speedPill)
         addView(row1)
+
+        seekBar.max = 1000
+        seekBar.progress = 0
+        seekBar.layoutParams = LayoutParams(LayoutParams.MATCH_PARENT, dp(24f)).apply {
+            topMargin = dp(8f)
+        }
+        seekBar.setOnSeekBarChangeListener(object : android.widget.SeekBar.OnSeekBarChangeListener {
+            override fun onStartTrackingTouch(sb: android.widget.SeekBar) {
+                seeking = true
+            }
+
+            override fun onProgressChanged(sb: android.widget.SeekBar, progress: Int, fromUser: Boolean) {
+                if (!fromUser) return
+                dragAyah = ayahAt(progress)
+                // الاسم بيتغيّر مع الصبع: المستخدم شايف الآية اللي هيروح لها قبل ما يسيب
+                nowLabel.text = context.getString(R.string.rec_now, HifzDigits.of(dragAyah))
+            }
+
+            override fun onStopTrackingTouch(sb: android.widget.SeekBar) {
+                val c = controller
+                val target = ayahAt(sb.progress).coerceIn(from.coerceAtLeast(1), to.coerceAtLeast(from))
+                dragAyah = target
+                if (c != null) {
+                    val wasPlaying = c.state.playing
+                    // آية تانية = مقطع جديد من نفس السورة، والعنوان يتبعها
+                    c.jumpTo(target)
+                    if (wasPlaying) c.resume()
+                    render(c.state)
+                }
+                nowLabel.text = context.getString(R.string.rec_now, HifzDigits.of(target))
+                seeking = false
+            }
+        })
+        addView(seekBar)
 
         speedsRow.orientation = HORIZONTAL
         speedsRow.layoutParams = LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT).apply {
@@ -307,6 +346,7 @@ class RecitationBarView @JvmOverloads constructor(
     }
 
     private fun paintProgress() {
+        paintSeek()
         val total = QuranMeta.ayahCounts[surah.coerceIn(1, QuranMeta.SURAH_COUNT) - 1]
         val heard = ListeningProgress.count(context, Prefs.quranReciter, surah)
         progressLabel.text = if (perAyah) {
@@ -314,6 +354,28 @@ class RecitationBarView @JvmOverloads constructor(
         } else {
             context.getString(R.string.listen_no_timings)
         }
+    }
+
+    /** الآية المقابلة لنسبة على الشريط، بين from وto. */
+    private fun ayahAt(progress: Int): Int {
+        val first = from.coerceAtLeast(1)
+        val last = to.coerceAtLeast(first)
+        if (last == first) return first
+        val span = last - first
+        return (first + Math.round(span * (progress / 1000f))).coerceIn(first, last)
+    }
+
+    /** الشريط بيمشي مع المشغّل، وبيقف وهو ماسك تحت الصبع. */
+    private fun paintSeek() {
+        if (seeking) return
+        val c = controller ?: return
+        val duration = runCatching { c.durationMs() }.getOrDefault(0L)
+        val position = runCatching { c.positionMs() }.getOrDefault(0L)
+        if (duration <= 0L) {
+            seekBar.progress = 0
+            return
+        }
+        seekBar.progress = ((position * 1000L) / duration).toInt().coerceIn(0, 1000)
     }
 
     private fun render(state: RecitationState) {
@@ -327,6 +389,7 @@ class RecitationBarView @JvmOverloads constructor(
         }
         perAyah = state.perAyah
         playButton.playing = state.playing
+        paintSeek()
         nowLabel.text = when {
             state.waitingForGap -> context.getString(R.string.rec_waiting)
             state.ayah > 0 -> context.getString(R.string.rec_now, HifzDigits.of(state.ayah))

@@ -77,12 +77,15 @@
 
         </LinearLayout>
 
-        <ProgressBar
+        <!-- شريط التقدم بيتسحب: المستخدم بيحاول يسحبه، فشريط ميت أسوأ من مفيش شريط -->
+        <SeekBar
             android:id="@+id/playerProgress"
-            style="?android:attr/progressBarStyleHorizontal"
             android:layout_width="match_parent"
-            android:layout_height="3dp"
-            android:max="1000" />
+            android:layout_height="24dp"
+            android:max="1000"
+            android:paddingStart="12dp"
+            android:paddingEnd="12dp"
+            android:splitTrack="false" />
     </LinearLayout>
 
     <!-- the bar under the page: the drawer handle, the juz, the page, the surah -->
