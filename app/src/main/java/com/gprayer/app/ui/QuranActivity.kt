@@ -65,6 +65,18 @@ class QuranActivity : BaseActivity(), BottomNav.Tabbed {
             Prefs.mushafTextMode = false
             openPage(Prefs.continuePage.takeIf { it > 0 } ?: 1)
         }
+        // SPEC 2.0.5: زرار واحد في الهيدر بيقلب بين المكتوب والمصور، بدل كارتين كبار.
+        findViewById<ImageButton>(R.id.btnReaderMode).apply {
+            setColorFilter(palette.gold)
+            setOnClickListener {
+                Prefs.mushafTextMode = !Prefs.mushafTextMode
+                paintModeToggle()
+                // القلب فورًا: القارئ اللي المستخدم مستنيه يفتح على طول
+                openPage(Prefs.continuePage.takeIf { it > 0 } ?: 1)
+            }
+        }
+        paintModeToggle()
+
         // SPEC: one search box, and it says what it searches.
         findViewById<TextView>(R.id.quranSearchBox).setOnClickListener {
             startActivity(Intent(this@QuranActivity, QuranSearchActivity::class.java))
@@ -128,12 +140,24 @@ class QuranActivity : BaseActivity(), BottomNav.Tabbed {
             go.text = getString(R.string.quran_resume_go)
             go.setOnClickListener { openPage(page) }
         } else {
+            // SPEC 2.0.5: مفيش قراءة سابقة؟ الكارت يختفي خالص — قايمة السور تبقى أول حاجة
+            // على الشاشة بدل بلوك فاضي بياخد نص الشاشة.
+            findViewById<View>(R.id.resumeBlock).visibility = View.GONE
             title.text = getString(R.string.quran_start_fatiha)
             meta.text = ""
             progress.visibility = View.GONE
             go.text = getString(R.string.quran_resume_go)
             go.setOnClickListener { openPage(1) }
         }
+    }
+
+    /** أيقونة الهيدر بتقول الوضع الحالي: مصحف مصوّر ولا نصي. */
+    private fun paintModeToggle() {
+        findViewById<ImageButton>(R.id.btnReaderMode).setContentDescription(
+            getString(
+                if (Prefs.mushafTextMode) R.string.quran_mode_text_on else R.string.quran_mode_pages_on
+            )
+        )
     }
 
     private fun showMode() {

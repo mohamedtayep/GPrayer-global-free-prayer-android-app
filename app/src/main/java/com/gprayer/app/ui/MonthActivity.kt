@@ -142,7 +142,7 @@ class MonthActivity : BaseActivity(), BottomNav.Tabbed {
 
         for (prayer in Prayer.five) {
             val tv = TextView(this)
-            tv.text = Formats.time(times.at(prayer), this)
+            tv.text = Formats.timeCompact(times.at(prayer), this)
             tv.textSize = 12f
             tv.gravity = Gravity.CENTER
             tv.setTextColor(if (isToday) palette.text else palette.muted)

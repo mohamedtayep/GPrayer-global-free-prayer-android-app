@@ -49,7 +49,8 @@ class AyahBalloon(
 
     /** علامة الآية: الأيقونة بتمتلي لما تكون محفوظة، مش ساكتة زي الأول. */
     fun setMarkActive(active: Boolean) {
-        if (iconViews.size > 10) iconViews[10].setColorFilter(if (active) palette.gold else palette.text)
+        markActive = active
+        iconByIndex[10]?.setColorFilter(if (active) palette.gold else palette.text)
     }
     // SPEC (127): كان {} — أيقونة المشاركة كانت بتدوّر ومفيش أي شوزر بيطلع لأن المستمع
     // الافتراضي فاضي. الافتراضي بقى المشاركة النصية الحقيقية.
@@ -78,7 +79,16 @@ class AyahBalloon(
         Item(R.drawable.ds_bookmark, R.string.balloon_mark)
     )
 
-    private val iconViews = ArrayList<ImageView>()
+    /** كل أيقونة بمفتاح فهرسها في [items] — البالونة بتبني أربعة بس، والباقي في «المزيد». */
+    private val iconByIndex = HashMap<Int, ImageView>()
+    private var markActive = false
+
+    /**
+     * الظاهر في البالونة: تجويد · تفسير · سماع · نسخ — بنفس ترتيب الدرج بالظبط (SPEC 2.0.5).
+     * الباقي (ترجمة · معاني · سبب النزول · إعراب · بلاغة · مشاركة · علامة) تحت «المزيد».
+     */
+    private val primary = listOf(6, 0, 9, 7)
+    private val secondary = listOf(1, 2, 3, 4, 5, 8, 10)
 
     private val title = TextView(activity)
     private val body = LinearLayout(activity)
@@ -134,30 +144,86 @@ class AyahBalloon(
 
     private fun buildBalloon() {
         balloonRow.isClickable = true
-        balloonRow.orientation = LinearLayout.VERTICAL
+        balloonRow.orientation = LinearLayout.HORIZONTAL
         balloonRow.background = goldEdge(inner = palette.card)
-        balloonRow.setPadding(dp(8f), dp(8f), dp(8f), dp(6f))
+        balloonRow.setPadding(dp(8f), dp(6f), dp(8f), dp(6f))
 
-        // صفان متساويان: ٦ أعمدة ثابتة، والأيقونات موزّعة بالتساوي مش مضغوطة
-        val columns = 6
-        items.chunked(columns).forEach { chunk ->
-            val line = LinearLayout(activity).apply { orientation = LinearLayout.HORIZONTAL }
-            chunk.forEachIndexed { indexInRow, item ->
-                val index = iconViews.size
-                line.addView(cell(index, item), LinearLayout.LayoutParams(
-                    0, activity.resources.getDimensionPixelSize(R.dimen.balloon_cell_height), 1f
-                ))
-            }
-            // خلايا فاضية في الصف الأخير عشان الأعمدة تفضل على نفس المحاذاة
-            repeat(columns - chunk.size) {
-                line.addView(View(activity), LinearLayout.LayoutParams(
-                    0, activity.resources.getDimensionPixelSize(R.dimen.balloon_cell_height), 1f
-                ))
-            }
-            balloonRow.addView(line, LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT
-            ))
+        // صف واحد بأربع أدوات أساسية + «المزيد» — بدل ١١ أيقونة على صفين
+        val h = activity.resources.getDimensionPixelSize(R.dimen.balloon_cell_height)
+        primary.forEach { index ->
+            balloonRow.addView(cell(index, items[index]), LinearLayout.LayoutParams(0, h, 1f))
         }
+        balloonRow.addView(moreCell(), LinearLayout.LayoutParams(0, h, 1f))
+    }
+
+    /** «المزيد»: نفس الشكل، وبتفتح الباقي في قايمة بعناوين وأيقونات. */
+    private fun moreCell(): View {
+        val box = LinearLayout(activity).apply {
+            orientation = LinearLayout.VERTICAL
+            gravity = Gravity.CENTER_HORIZONTAL
+            setPadding(dp(1f), dp(2f), dp(1f), dp(2f))
+            isClickable = true
+            isFocusable = true
+            setOnClickListener { showMore() }
+        }
+        val icon = ImageView(activity).apply {
+            setImageResource(R.drawable.ic_b_more)
+            setColorFilter(palette.text)
+            contentDescription = activity.getString(R.string.balloon_more)
+        }
+        val iconSize = activity.resources.getDimensionPixelSize(R.dimen.balloon_icon)
+        box.addView(icon, LinearLayout.LayoutParams(iconSize, iconSize).apply {
+            gravity = Gravity.CENTER_HORIZONTAL
+        })
+        val label = TextView(activity).apply {
+            text = activity.getString(R.string.balloon_more)
+            textSize = activity.resources.getDimension(R.dimen.balloon_label) /
+                activity.resources.displayMetrics.scaledDensity
+            setTextColor(palette.muted)
+            gravity = Gravity.CENTER
+            maxLines = 2
+            Fonts.body(this, activity)
+        }
+        box.addView(label, LinearLayout.LayoutParams(
+            ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT
+        ).apply { topMargin = dp(3f) })
+        return box
+    }
+
+    /** قايمة «المزيد»: نفس بنود الدرج الثانوية، بنفس الترتيب. */
+    private fun showMore() {
+        val column = LinearLayout(activity).apply { orientation = LinearLayout.VERTICAL }
+        val dialog = android.app.AlertDialog.Builder(activity)
+            .setTitle(activity.getString(R.string.balloon_more))
+            .setView(column)
+            .create()
+        for (index in secondary) {
+            val item = items[index]
+            val line = LinearLayout(activity).apply {
+                orientation = LinearLayout.HORIZONTAL
+                gravity = Gravity.CENTER_VERTICAL
+                setPadding(dp(16f), dp(12f), dp(16f), dp(12f))
+                isClickable = true
+                setOnClickListener {
+                    dialog.dismiss()
+                    onItem(index)
+                }
+            }
+            line.addView(ImageView(activity).apply {
+                setImageResource(item.icon)
+                setColorFilter(palette.gold)
+                contentDescription = activity.getString(item.label)
+            }, LinearLayout.LayoutParams(dp(22f), dp(22f)))
+            line.addView(TextView(activity).apply {
+                text = activity.getString(item.label)
+                textSize = 15f
+                setTextColor(palette.text)
+                setPadding(dp(12f), 0, 0, 0)
+                Fonts.body(this, activity)
+            }, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
+            column.addView(line)
+        }
+        dialog.show()
     }
 
     /** خلية واحدة: أيقونة ٢٤dp واسم ١١sp تحتها — من غير قطع */
@@ -179,7 +245,7 @@ class AyahBalloon(
             contentDescription = activity.getString(item.label)
             setPadding(dp(1f), dp(1f), dp(1f), dp(1f))
         }
-        iconViews.add(icon)
+        iconByIndex[index] = icon
         val iconSize = activity.resources.getDimensionPixelSize(R.dimen.balloon_icon)
         box.addView(icon, LinearLayout.LayoutParams(iconSize, iconSize).apply {
             gravity = Gravity.CENTER_HORIZONTAL
@@ -294,64 +360,143 @@ class AyahBalloon(
         }
     }
 
+    /**
+     * الهيدر ثابت: «آية ٢٥٥ · البقرة». المحتوى أقسام مطوية — تفسير ومعاني ظاهرين،
+     * والباقي (ترجمة · سبب النزول) بيتفتح بالدوس على «المزيد من الأقسام».
+     */
     private fun openTab(index: Int) {
         tab = index.coerceIn(0, 3)
-        // المختار بس بيتلوّن ذهبي — الشكل ما بيتغيّرش
-        iconViews.forEachIndexed { i, view ->
-            view.setColorFilter(if (i == tab) palette.gold else palette.text)
-        }
         title.text = activity.getString(
-            when (tab) {
-                0 -> R.string.balloon_title_tafsir
-                1 -> R.string.balloon_title_translation
-                2 -> R.string.balloon_title_words
-                else -> R.string.balloon_title_asbab
-            },
-            Digits.of(ayah.toString())
+            R.string.balloon_header,
+            Digits.of(ayah.toString()),
+            QuranMeta.name(surah)
         )
-        body.removeAllViews()
-        when (tab) {
-            2 -> paintWords()
-            3 -> paintText(TafsirPack.asbab(activity, surah, ayah).orEmpty())
-            else -> paintText(
-                if (tab == 0) TafsirPack.tafsir(activity, surah, ayah).orEmpty()
-                else TranslationRepository.ayah(activity, surah, ayah)
-            )
-        }
-        hint.text = if (tab == 2) "" else activity.getString(R.string.balloon_hint)
+        buildSections()
+        expand(tab)
+        hint.text = activity.getString(R.string.balloon_hint)
     }
 
-    private fun paintText(text: String) {
-        body.addView(TextView(activity).apply {
+    private val sectionBody = HashMap<Int, LinearLayout>()
+    private val sectionChevron = HashMap<Int, ImageView>()
+
+    private fun buildSections() {
+        body.removeAllViews()
+        sectionBody.clear()
+        sectionChevron.clear()
+        addSection(0)
+        addSection(2)
+        val more = TextView(activity).apply {
+            text = activity.getString(R.string.balloon_more_sections)
+            textSize = 12.5f
+            setTextColor(palette.gold)
+            setPadding(0, dp(8f), 0, dp(2f))
+            isClickable = true
+            Fonts.body(this, activity, true)
+            setOnClickListener {
+                visibility = View.GONE
+                addSection(1)
+                addSection(3)
+            }
+        }
+        body.addView(more)
+    }
+
+    private fun labelFor(index: Int): Int = when (index) {
+        0 -> R.string.balloon_tafsir
+        1 -> R.string.balloon_translation
+        2 -> R.string.balloon_words
+        else -> R.string.balloon_asbab
+    }
+
+    private fun addSection(index: Int) {
+        val head = LinearLayout(activity).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+            setPadding(0, dp(7f), 0, dp(5f))
+            isClickable = true
+        }
+        val chevron = ImageView(activity).apply {
+            setImageResource(R.drawable.ic_chevron_left)
+            setColorFilter(palette.gold)
+        }
+        head.addView(chevron, LinearLayout.LayoutParams(dp(14f), dp(14f)))
+        head.addView(TextView(activity).apply {
+            text = activity.getString(labelFor(index))
+            textSize = 12.5f
+            setTextColor(palette.gold)
+            setPadding(dp(6f), 0, 0, 0)
+            Fonts.body(this, activity, true)
+        }, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
+
+        val content = LinearLayout(activity).apply {
+            orientation = LinearLayout.VERTICAL
+            visibility = View.GONE
+        }
+        head.setOnClickListener { toggleSection(index) }
+        body.addView(head, LinearLayout.LayoutParams(
+            ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT
+        ))
+        body.addView(content, LinearLayout.LayoutParams(
+            ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT
+        ))
+        sectionBody[index] = content
+        sectionChevron[index] = chevron
+        fill(index, content)
+    }
+
+    private fun toggleSection(index: Int) {
+        val content = sectionBody[index] ?: return
+        val open = content.visibility == View.VISIBLE
+        content.visibility = if (open) View.GONE else View.VISIBLE
+        sectionChevron[index]?.setImageResource(
+            if (open) R.drawable.ic_chevron_left else R.drawable.ic_chevron_up
+        )
+    }
+
+    private fun expand(index: Int) {
+        val content = sectionBody[index] ?: return
+        content.visibility = View.VISIBLE
+        sectionChevron[index]?.setImageResource(R.drawable.ic_chevron_up)
+    }
+
+    private fun fill(index: Int, host: LinearLayout) {
+        when (index) {
+            2 -> paintWords(host)
+            1 -> paintText(host, TranslationRepository.ayah(activity, surah, ayah))
+            3 -> paintText(host, TafsirPack.asbab(activity, surah, ayah).orEmpty())
+            else -> paintText(host, TafsirPack.tafsir(activity, surah, ayah).orEmpty())
+        }
+    }
+
+    private fun paintText(host: LinearLayout, text: String) {
+        host.addView(TextView(activity).apply {
             this.text = text.ifEmpty { activity.getString(R.string.sheet_empty) }
             textSize = 13f
             setTextColor(palette.text)
             setLineSpacing(dp(5f).toFloat(), 1f)
             textDirection = View.TEXT_DIRECTION_RTL
-            maxLines = 5
             Fonts.body(this, activity)
         })
     }
 
-    private fun paintWords() {
+    private fun paintWords(host: LinearLayout) {
         val entries = WordMeanings.forAyah(activity, surah, ayah)
         if (entries.isEmpty()) {
-            paintText("")
+            paintText(host, "")
             return
         }
         entries.take(3).forEach { entry ->
-            body.addView(TextView(activity).apply {
+            host.addView(TextView(activity).apply {
                 text = entry.bookTitle + if (entry.author.isNotBlank()) " · " + entry.author else ""
                 textSize = 11.5f
                 setTextColor(palette.gold)
                 Fonts.body(this, activity, true)
             })
-            body.addView(TextView(activity).apply {
+            host.addView(TextView(activity).apply {
                 this.text = entry.text
                 textSize = 13f
                 setTextColor(palette.text)
                 textDirection = View.TEXT_DIRECTION_RTL
-                maxLines = 3
                 Fonts.body(this, activity)
             })
         }

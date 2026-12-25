@@ -31,6 +31,16 @@ object Formats {
         return if (Prefs.use24Hour) digits else "$digits ${marker(time.hour, locale)}"
     }
 
+    /**
+     * الجدول الشهري: الساعة بلا علامة ص/م. الخانة ضيقة والعلامة بتتكرر ٣٠ مرة في العمود،
+     * فبتزحم الأرقام من غير ما تضيف معنى — والعمود كله نفس النصفي من اليوم.
+     */
+    fun timeCompact(time: ZonedDateTime, context: Context): String {
+        val locale = LocaleHelper.numberLocale(context)
+        val pattern = if (Prefs.use24Hour) "H:mm" else "h:mm"
+        return Digits.of(DateTimeFormatter.ofPattern(pattern, locale).format(time))
+    }
+
     /** Clock digits and the AM/PM marker, kept apart so the marker can be set smaller. */
     fun timeParts(context: Context, time: ZonedDateTime): Pair<String, String> {
         val locale = LocaleHelper.numberLocale(context)

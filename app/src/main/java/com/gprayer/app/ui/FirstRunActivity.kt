@@ -513,7 +513,7 @@ class FirstRunActivity : BaseActivity() {
     }
 
     private fun pickPreAlert() {
-        val values = intArrayOf(0, 5, 10, 15, 20, 30)
+        val values = com.gprayer.app.core.Prefs.PRE_ALERT_OPTIONS
         // SPEC: a compact list that is only as wide as it needs to be, one row per value, each
         // row a comfortable touch target. The title is a plain label - the chosen minutes are
         // shown on the row, never inside a format string that was never formatted.

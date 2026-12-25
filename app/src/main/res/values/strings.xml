@@ -145,6 +145,8 @@
     <string-array name="weekdays_short">
         <item>أحد</item><item>إثنين</item><item>ثلاثاء</item><item>أربعاء</item><item>خميس</item><item>جمعة</item><item>سبت</item>
     </string-array>
+    <string name="quran_mode_text_on">المكتوب</string>
+    <string name="quran_mode_pages_on">المصور</string>
     <string name="quran_title">القرآن</string>
     <string name="quran_tab_surahs">السور</string>
     <string name="quran_tab_juz">الأجزاء</string>
@@ -311,12 +313,12 @@
     <string name="first_run_place_keep">أكمل بالمدينة الحالية</string>
     <string name="first_run_method_title">طريقة الحساب</string>
     <string name="first_run_method_sub">اختار الطريقة اللي بلدك بتعتمدها.</string>
-    <string name="first_run_method_note">تقدر تعدّل الدقايق لكل صلاة بعدين من الضبط.</string>
+    <string name="first_run_method_note">تقدر تعدّل الدقايق لكل صلاة بعدين من الإعدادات.</string>
     <string name="first_run_permissions_title">الأذونات</string>
     <string name="first_run_permissions_sub">دي الحاجات اللي التطبيق محتاجها علشان يشتغل صح.</string>
     <string name="first_run_perm_location">الموقع — للمواقيت والقبلة</string>
     <string name="first_run_perm_notifications">الإشعارات — للأذان والتذكير</string>
-    <string name="first_run_perm_note">تقدر ترفض دلوقتي وتفعّلهم بعدين من الضبط.</string>
+    <string name="first_run_perm_note">تقدر ترفض دلوقتي وتفعّلهم بعدين من الإعدادات.</string>
     <string name="first_run_adhan_title">الأذان</string>
     <string name="first_run_adhan_sub">تشغيل الأذان عند دخول الوقت، وتنبيه قبله لو حبيت.</string>
     <string name="first_run_adhan_on">الأذان شغال</string>
@@ -756,7 +758,7 @@
     <string name="page_download_failed">مفيش نت — الصفحة مش متخزنة. جرّب تاني.</string>
     <string name="mushaf_pages_progress">%1$s من %2$s صفحة</string>
     <string name="mushaf_pages_progress_detail">%1$s من %2$s صفحة · %3$s صفحة/ث · فاضل ~%4$s</string>
-    <string name="nav_settings">الضبط</string>
+    <string name="nav_settings">الإعدادات</string>
     <string name="lib_section_tools">الأدوات</string>
     <string name="lib_section_books">الكتب</string>
     <string name="home_title">المواقيت</string>
@@ -1349,6 +1351,11 @@
     <string name="mushaf_player_label_time">التلاوة: %1$s · %2$s · %3$s / %4$s</string>
     <string name="mushaf_player_no_timings">التلاوة: %1$s · %2$s · %3$s / %4$s · التظليل غير متاح للقارئ ده</string>
     <string name="mushaf_juz_value">الجزء %1$s</string>
+    <string name="drawer_group_reading">القراءة</string>
+    <string name="drawer_group_more">المزيد</string>
+    <string name="balloon_header">آية %1$s · %2$s</string>
+    <string name="balloon_more">المزيد</string>
+    <string name="balloon_more_sections">المزيد من الأقسام</string>
     <string name="balloon_title_tafsir">التفسير · الآية %s</string>
     <string name="balloon_title_translation">الترجمة · الآية %s</string>
     <string name="balloon_title_words">معاني الكلمات · الآية %s</string>

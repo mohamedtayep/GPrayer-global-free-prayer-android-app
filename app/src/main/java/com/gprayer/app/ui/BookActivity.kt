@@ -403,10 +403,11 @@ class BookActivity : BaseActivity() {
         }
         list.adapter = adapter
         val here = visible.indexOfFirst { current != null && it.node.id == current.id }
-        if (here > 0) list.setSelection(here)
         dialog.setTitle(R.string.book_index)
         dialog.setView(list)
         dialog.show()
+        // بعد ما الـListView يبقى متعمّل: setSelection قبله كان بيسيب الفهرس على الأول
+        if (here > 0) list.setSelection(here)
     }
 
     private fun dp(value: Float): Int = (value * resources.displayMetrics.density).toInt()

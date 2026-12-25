@@ -409,7 +409,9 @@ class MushafReaderActivity : BaseActivity() {
         val rootH = findViewById<View>(R.id.mushafRoot).height
         val rowsH = b.balloonRowsHeight()
         if (rootH > 0 && rowsH > 0) {
-            val maxCard = (rootH - dp(56f) - rowsH - dp(24f)).coerceAtLeast(dp(140f))
+            // سقف الكارت: نص الشاشة كحد أقصى (SPEC 2.0.5)، مع سيبان صف الأيقونات كامل
+            val half = rootH / 2
+            val maxCard = minOf(rootH - dp(56f) - rowsH - dp(24f), half).coerceAtLeast(dp(140f))
             b.clampCard(maxCard)
         }
         val cardTop = b.container.top
@@ -1277,14 +1279,34 @@ class MushafReaderActivity : BaseActivity() {
     private fun buildDrawer() {
         val column = findViewById<LinearLayout>(R.id.drawerColumn)
         column.removeAllViews()
+        // SPEC 2.0.5: مجموعات بعناوين — الأساسي فوق، فاصل، والثانوي تحت
+        column.addView(drawerGroup(R.string.drawer_group_reading))
         column.addView(tileGrid())
-        // قرار محمد: الشبكة فوق، وبعدها الأقسام الأربعة المطوية زي ١٣٥ — من غير أي عنصر جديد
+        column.addView(drawerDivider())
+        column.addView(drawerGroup(R.string.drawer_group_more))
         moreSections(column)
         // الدرج بياخد حوالي تلت الشاشة وبيتمرّر جواه
         val scroll = findViewById<android.widget.ScrollView>(R.id.sheetScroll)
         val lp = scroll.layoutParams
         lp.height = (resources.displayMetrics.heightPixels * 0.42f).toInt()
         scroll.layoutParams = lp
+    }
+
+    /** عنوان مجموعة جوه الدرج — بيقول للمستخدم هو فين، بدل قايمة طويلة بلا تقسيم. */
+    private fun drawerGroup(label: Int): View = TextView(this).apply {
+        text = getString(label)
+        textSize = 12.5f
+        setTextColor(palette.gold)
+        setPadding(dp(4f), dp(10f), dp(4f), dp(4f))
+        Fonts.body(this, this@MushafReaderActivity, true)
+    }
+
+    /** فاصل رفيع بين الأساسي والثانوي. */
+    private fun drawerDivider(): View = View(this).apply {
+        setBackgroundColor(palette.stroke)
+        layoutParams = LinearLayout.LayoutParams(
+            ViewGroup.LayoutParams.MATCH_PARENT, Math.max(1, dp(1f))
+        ).apply { topMargin = dp(8f); bottomMargin = dp(2f) }
     }
 
     /** بند واحد في الشبكة: اسم + أيقونة + (اختياري) نقطة حالة */

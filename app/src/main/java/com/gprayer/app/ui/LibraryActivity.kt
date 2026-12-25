@@ -211,37 +211,22 @@ class LibraryActivity : BaseActivity(), BottomNav.Tabbed {
         when (mode) {
             Mode.HOME -> {
                 header(getString(R.string.library_title), getString(R.string.lib_sub_offline))
-                // الأدوات أول حاجة تحت الهيدر: القبلة والهجري والزكاة والختمة والمسبحة والسجل
-                // كانت آخر الصفحة ومستخبية ورا سكرولين
-                sectionTitle(R.string.lib_group_tools)
+                sectionTitle(R.string.lib_group_books)
                 cardRow(
-                    Triple(R.drawable.ic_tool_qibla, R.string.tools_qibla) {
-                        startActivity(Intent(this, QiblaActivity::class.java))
-                    },
-                    Triple(R.drawable.ic_tool_calendar, R.string.tools_hijri) {
-                        startActivity(Intent(this, HijriActivity::class.java))
-                    },
-                    Triple(R.drawable.ic_tool_zakat, R.string.tools_zakat) {
-                        startActivity(Intent(this, ZakatActivity::class.java))
-                    }
+                    Triple(R.drawable.ds_quran, R.string.lib_book_tibb) { openBook(BookActivity.TIBB) },
+                    Triple(R.drawable.ds_hadith, R.string.lib_book_riyad) { openBook(BookActivity.RIYAD) },
+                    Triple(R.drawable.ds_sira, R.string.lib_book_nawawi) { openBook(BookActivity.NAWAWI) }
+                )
+                // «السيرة والصحابة»: خمسة كتب نصوص كاملة، كل واحد في شاشته
+                sectionTitle(R.string.lib_group_seerah)
+                cardRow(
+                    Triple(R.drawable.ds_sira, R.string.lib_book_seerah) { openBook(BookActivity.SEERAH) },
+                    Triple(R.drawable.ds_prophets, R.string.lib_book_qisas) { openBook(BookActivity.QISAS) },
+                    Triple(R.drawable.ds_prophets, R.string.lib_book_sahaba) { openBook(BookActivity.SAHABA) }
                 )
                 cardRow(
-                    Triple(R.drawable.ic_tool_khatma, R.string.khatma_title) {
-                        startActivity(Intent(this, KhatmaActivity::class.java))
-                    },
-                    Triple(R.drawable.ds_adhkar, R.string.tools_tasbih) {
-                        startActivity(Intent(this, TasbihActivity::class.java))
-                    },
-                    Triple(R.drawable.ic_tool_log, R.string.log_title) {
-                        startActivity(Intent(this, ReadingLogActivity::class.java))
-                    },
-                    // SPEC (128): العلامات شاشة مستقلة قابلة للوصول من المكتبة
-                    Triple(R.drawable.ds_bookmark, R.string.marks_title) {
-                        startActivity(
-                            Intent(this, ReadingLogActivity::class.java)
-                                .putExtra(ReadingLogActivity.EXTRA_MARKS_ONLY, true)
-                        )
-                    }
+                    Triple(R.drawable.ds_mosque, R.string.lib_book_ummahat) { openBook(BookActivity.UMMAHAT) },
+                    Triple(R.drawable.ds_bookmark, R.string.lib_book_kids) { openBook(BookActivity.KIDS) }
                 )
 
                 // SPEC: the library is a grid of small square cards, grouped under clear
@@ -302,22 +287,37 @@ class LibraryActivity : BaseActivity(), BottomNav.Tabbed {
                         mode = Mode.OCCASIONS; build()
                     }
                 )
-                // «السيرة والصحابة»: خمسة كتب نصوص كاملة، كل واحد في شاشته
-                sectionTitle(R.string.lib_group_seerah)
+                // الأدوات آخر المكتبة: الكتب والقرآن أول حاجة، والقبلة والهجري والزكاة
+                // والختمة والمسبحة والسجل تحتها في قسم واضح
+                sectionTitle(R.string.lib_group_tools)
                 cardRow(
-                    Triple(R.drawable.ds_sira, R.string.lib_book_seerah) { openBook(BookActivity.SEERAH) },
-                    Triple(R.drawable.ds_prophets, R.string.lib_book_qisas) { openBook(BookActivity.QISAS) },
-                    Triple(R.drawable.ds_prophets, R.string.lib_book_sahaba) { openBook(BookActivity.SAHABA) }
+                    Triple(R.drawable.ic_tool_qibla, R.string.tools_qibla) {
+                        startActivity(Intent(this, QiblaActivity::class.java))
+                    },
+                    Triple(R.drawable.ic_tool_calendar, R.string.tools_hijri) {
+                        startActivity(Intent(this, HijriActivity::class.java))
+                    },
+                    Triple(R.drawable.ic_tool_zakat, R.string.tools_zakat) {
+                        startActivity(Intent(this, ZakatActivity::class.java))
+                    }
                 )
                 cardRow(
-                    Triple(R.drawable.ds_mosque, R.string.lib_book_ummahat) { openBook(BookActivity.UMMAHAT) },
-                    Triple(R.drawable.ds_bookmark, R.string.lib_book_kids) { openBook(BookActivity.KIDS) }
-                )
-                sectionTitle(R.string.lib_group_books)
-                cardRow(
-                    Triple(R.drawable.ds_quran, R.string.lib_book_tibb) { openBook(BookActivity.TIBB) },
-                    Triple(R.drawable.ds_hadith, R.string.lib_book_riyad) { openBook(BookActivity.RIYAD) },
-                    Triple(R.drawable.ds_sira, R.string.lib_book_nawawi) { openBook(BookActivity.NAWAWI) }
+                    Triple(R.drawable.ic_tool_khatma, R.string.khatma_title) {
+                        startActivity(Intent(this, KhatmaActivity::class.java))
+                    },
+                    Triple(R.drawable.ds_adhkar, R.string.tools_tasbih) {
+                        startActivity(Intent(this, TasbihActivity::class.java))
+                    },
+                    Triple(R.drawable.ic_tool_log, R.string.log_title) {
+                        startActivity(Intent(this, ReadingLogActivity::class.java))
+                    },
+                    // SPEC (128): العلامات شاشة مستقلة قابلة للوصول من المكتبة
+                    Triple(R.drawable.ds_bookmark, R.string.marks_title) {
+                        startActivity(
+                            Intent(this, ReadingLogActivity::class.java)
+                                .putExtra(ReadingLogActivity.EXTRA_MARKS_ONLY, true)
+                        )
+                    }
                 )
             }
 

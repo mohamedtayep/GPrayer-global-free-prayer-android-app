@@ -8,6 +8,9 @@ import java.util.TimeZone
  * All app state lives in one SharedPreferences file. Nothing leaves the device.
  */
 object Prefs {
+
+    /** الاختيارات المسموحة للتنبيه قبل الأذان: مقفول · ٥ · ١٠ دقايق. */
+    val PRE_ALERT_OPTIONS = intArrayOf(0, 5, 10)
     private const val FILE = "mawaqiti_prefs"
 
     private const val K_LAT = "lat"
@@ -249,9 +252,15 @@ object Prefs {
         set(value) = p().edit().putBoolean("notify_backup", value).apply()
 
     var preAlertMinutes: Int
-        // التنبيه قبل الأذان بيشتغل من الأول على ١٠ دقايق: مفتاح موجود ومقفول أسوأ من مفيش
-        get() = p().getInt("pre_alert_minutes", 10)
-        set(value) = p().edit().putInt("pre_alert_minutes", value.coerceIn(0, 30)).apply()
+        // التنبيه قبل الأذان بيشتغل من الأول على ١٠ دقايق: مفتاح موجود ومقفول أسوأ من مفيش.
+        // الاختيارات تلاتة بس (مقفول · ٥ · ١٠)؛ أي قيمة قديمة (١٥/٢٠/٣٠) بترجع لأقرب مسموح.
+        get() {
+            val raw = p().getInt("pre_alert_minutes", 10)
+            return if (PRE_ALERT_OPTIONS.contains(raw)) raw else 10
+        }
+        set(value) = p().edit()
+            .putInt("pre_alert_minutes", if (PRE_ALERT_OPTIONS.contains(value)) value else 10)
+            .apply()
 
     /** Silence the phone for a while when a prayer time arrives (needs Do Not Disturb access). */
     var autoSilent: Boolean
@@ -712,19 +721,18 @@ object Prefs {
     var mushafScrollMode: Int
         get() {
             val prefs = p()
-            if (!prefs.contains("mushaf_scroll_mode")) {
-                // هجرة مرة واحدة من المفتاح القديم (0..3) لو كان محفوظ
-                val old = prefs.getInt("mushaf_auto_turn", 0)
-                if (old in 1..5) {
-                    // المستويات القديمة كانت ١=بطيء ٢=متوسط ٣=سريع، والجديدة خمس سرعات
-                    // (١ أبطأ … ٥ أسرع)، فنفس الإحساس بيبقى في ٣/٤/٥ مش ١/٢/٣.
-                    val mapped = when (old) { 1 -> 3; 2 -> 4; 3 -> 5; else -> old }
-                    prefs.edit()
-                        .putInt("mushaf_scroll_mode", 1)
-                        .putInt("mushaf_scroll_speed", mapped)
-                        .apply()
-                    return 1
-                }
+            // المستويات القديمة كانت ١=بطيء ٢=متوسط ٣=سريع، والجديدة خمس سرعات
+            // (١ أبطأ … ٥ أسرع)، فنفس الإحساس بيبقى في ٣/٤/٥ مش ١/٢/٣.
+            val old = prefs.getInt("mushaf_auto_turn", 0)
+            // هجرة السرعة مستقلة عن هجرة الوضع: مستخدم عنده mushaf_scroll_mode محفوظ من
+            // نسخة أقدم (أو غيّر الوضع بنفسه) لسه محتاج سرعته القديمة تتحوّل — كانت بتتفوّت.
+            if (!prefs.contains("mushaf_scroll_speed") && old in 1..5) {
+                val mapped = when (old) { 1 -> 3; 2 -> 4; 3 -> 5; else -> old }
+                prefs.edit().putInt("mushaf_scroll_speed", mapped).apply()
+            }
+            if (!prefs.contains("mushaf_scroll_mode") && old in 1..5) {
+                prefs.edit().putInt("mushaf_scroll_mode", 1).apply()
+                return 1
             }
             return prefs.getInt("mushaf_scroll_mode", 0).coerceIn(0, 2)
         }

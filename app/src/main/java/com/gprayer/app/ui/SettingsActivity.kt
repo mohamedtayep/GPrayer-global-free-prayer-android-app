@@ -326,7 +326,7 @@ class SettingsActivity : BaseActivity(), BottomNav.Tabbed {
             valueRow(R.string.pre_alert_row, preAlertLabel()) {
                 chooseCompact(
                     getString(R.string.pre_alert_row),
-                    listOf(0, 5, 10, 15).map { it to preAlertLabelFor(it) },
+                    com.gprayer.app.core.Prefs.PRE_ALERT_OPTIONS.map { it to preAlertLabelFor(it) },
                     Prefs.preAlertMinutes
                 ) {
                     Prefs.preAlertMinutes = it

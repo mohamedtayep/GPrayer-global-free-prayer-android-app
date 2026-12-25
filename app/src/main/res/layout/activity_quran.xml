@@ -36,6 +36,18 @@
             android:textColor="?attr/mwText"
             android:text="@string/quran_title" />
 
+        <!-- SPEC 2.0.5: المكتوب/المصور زرار أيقونة صغير في الهيدر بدل كارتين كبار -->
+        <ImageButton
+            android:id="@+id/btnReaderMode"
+            android:layout_width="40dp"
+            android:layout_height="36dp"
+            android:layout_marginEnd="6dp"
+            android:background="@drawable/chip_bg"
+            android:padding="9dp"
+            android:scaleType="fitCenter"
+            android:src="@drawable/ic_m_menu_book"
+            android:contentDescription="@string/quran_mode_toggle" />
+
         <ImageButton
             android:id="@+id/btnLog"
             android:layout_width="40dp"
@@ -110,6 +122,7 @@
 
         <LinearLayout
             android:id="@+id/cardText"
+            android:visibility="gone"
             android:layout_width="0dp"
             android:layout_height="72dp"
             android:layout_weight="1"
@@ -138,6 +151,7 @@
 
         <LinearLayout
             android:id="@+id/cardPages"
+            android:visibility="gone"
             android:layout_width="0dp"
             android:layout_height="72dp"
             android:layout_weight="1"
