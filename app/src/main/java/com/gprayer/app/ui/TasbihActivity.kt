@@ -149,6 +149,9 @@ class TasbihActivity : BaseActivity(), BottomNav.Tabbed {
      * its share of the row, so the size comes down until the widest word fits: no
      * label is ever cut off at the edge, whatever the phone width or font scale.
      */
+    /** للاختبارات: يشغّل ملاءمة النص على اللي معروض دلوقتي */
+    internal fun fitTextForTest() = fitDhikrText()
+
     internal fun fitChips() {
         val count = groupRow.childCount
         if (count == 0) return
@@ -216,17 +219,60 @@ class TasbihActivity : BaseActivity(), BottomNav.Tabbed {
      * نص الذكر: عدد سطور كاملة بالظبط اللي بيسع المساحة، وآخر سطر بينتهي بـ«…».
      * مفيش سطر بيتقطع نصّه، والضغط على النص يفتحه كامل ويرجّعه تاني.
      */
+    private var textWeight = 4f
+
+    /**
+     * SPEC (136): الذكر يظهر كامل من غير سكرول.
+     * بنقيس النص عند أحجام مختلفة من ٢٢sp لـ١٦sp ونختار أكبر حجم يدخل في المساحة.
+     * لو لسه مش داخل عند ١٦sp، بناخد مساحة من السبحة (وزن النص ٥ ثم ٦ من ٩) بدل السكرول.
+     */
     private fun fitDhikrText() {
+        val width = scroll.width - scroll.paddingLeft - scroll.paddingRight -
+            dhikrText.paddingLeft - dhikrText.paddingRight
         val available = scroll.height - scroll.paddingTop - scroll.paddingBottom
-        if (available <= 0) return
-        if (!dhikrExpanded && available == lastFitHeight) return
-        lastFitHeight = available
-        // SPEC (121): نص الذكر كامل دائمًا. القصّ بـ«…» على عدد السطور كان بيخلّي الذكر
-        // مايتقرأش كامل حتى بعد السحب، والضغط على النص ماكانش واضح للمستخدم.
+        if (width <= 0 || available <= 0) return
         dhikrText.maxLines = Int.MAX_VALUE
         dhikrText.ellipsize = null
         dhikrTruncated = false
         dhikrExpanded = true
+
+        val sourceH = if (dhikrSource.visibility == View.VISIBLE) dhikrSource.height else 0
+        var size = 22f
+        var fits = false
+        while (size >= 16f) {
+            dhikrText.setTextSize(android.util.TypedValue.COMPLEX_UNIT_SP, size)
+            dhikrText.measure(
+                View.MeasureSpec.makeMeasureSpec(width, View.MeasureSpec.EXACTLY),
+                View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED)
+            )
+            if (dhikrText.measuredHeight + sourceH <= available) { fits = true; break }
+            size -= 1f
+        }
+        if (!fits && textWeight < 6f) {
+            // السبحة بتصغر شوية والذكر بياخد الباقي
+            textWeight += 1f
+            applyWeights()
+            scroll.post { fitDhikrText() }
+        }
+    }
+
+    /** أوزان المساحة: النص والسبحة بيتقاسموا الشاشة ٩ أجزاء */
+    private fun applyWeights() {
+        val parent = scroll.parent as? android.widget.LinearLayout ?: return
+        (scroll.layoutParams as? android.widget.LinearLayout.LayoutParams)?.let {
+            it.weight = textWeight
+            scroll.layoutParams = it
+        }
+        val beadsParent = (findViewById<View>(R.id.beads)?.parent as? View)?.parent as? View
+        val beadsBox = findViewById<View>(R.id.beads)
+        if (beadsBox != null) {
+            var v: View? = beadsBox
+            while (v != null && v.parent !== parent) v = v.parent as? View
+            (v?.layoutParams as? android.widget.LinearLayout.LayoutParams)?.let {
+                it.weight = 9f - textWeight
+                v.layoutParams = it
+            }
+        }
     }
 
     private fun inDhikrText(rawX: Float, rawY: Float): Boolean {

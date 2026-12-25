@@ -53,7 +53,9 @@ class MushafReaderActivity : BaseActivity() {
 
     private var mineLanguage = false
     /** The one open drawer section; -1 means all closed. The first opens by itself. */
-    private var openSection = 0
+    // SPEC (136): الأقسام كلها مفتوحة على طول، فالمحتوى بيملأ الدرج ومفيش فراغ ميت في الآخر.
+    private val collapsedSections = HashSet<Int>()
+
     private var player: android.media.MediaPlayer? = null
 
     /** المستخدم طالب تشغيل؟ (التوقف بس بأمره) */
@@ -109,6 +111,8 @@ class MushafReaderActivity : BaseActivity() {
         ).also { b ->
             // SPEC (121): أيقونة «تجويد» في البالونة كانت مالهاش مستمع (no-op). دلوقتي بتقلب
             // تلوين الأحكام وتعيد رسم الصفحة برسالة تقول الحالة.
+            // SPEC (136): المشاركة بقت صورة الصفحة كاملة، مش نص الآية (النص ليه زرار النسخ).
+            b.onShareImage = { sharePageImage() }
             b.onTajweed = {
                 com.gprayer.app.core.Prefs.tajweed = !com.gprayer.app.core.Prefs.tajweed
                 android.widget.Toast.makeText(
@@ -138,10 +142,27 @@ class MushafReaderActivity : BaseActivity() {
         findViewById<View>(R.id.pageBar).layoutParams =
             (findViewById<View>(R.id.pageBar).layoutParams as android.widget.FrameLayout.LayoutParams)
                 .apply { height = android.view.ViewGroup.LayoutParams.WRAP_CONTENT }
-        // the drawer takes four fifths of the width, so it fits any screen
+        // SPEC (136): الدرج بقى BottomSheet بيطلع من تحت — الزوايا العلوية مدوّرة،
+        // وخلفية بلون التطبيق، وزرار الإغلاق بلون النص (كان أبيض على أبيض في النهاري).
+        findViewById<View>(R.id.drawer).background = android.graphics.drawable.GradientDrawable().apply {
+            shape = android.graphics.drawable.GradientDrawable.RECTANGLE
+            cornerRadii = floatArrayOf(
+                dp(20f).toFloat(), dp(20f).toFloat(),
+                dp(20f).toFloat(), dp(20f).toFloat(),
+                0f, 0f, 0f, 0f
+            )
+            setColor(palette.bg)
+        }
+        (findViewById<View>(R.id.btnCloseDrawer) as? android.widget.ImageView)
+            ?.setColorFilter(palette.text)
         findViewById<View>(R.id.drawer).layoutParams =
             (findViewById<View>(R.id.drawer).layoutParams as android.widget.FrameLayout.LayoutParams)
-                .apply { width = (resources.displayMetrics.widthPixels * 0.80f).toInt() }
+                .apply {
+                    // عرض الشاشة بالبكسل: يضمن إن الدرج ما يبقاش أعرض من الشاشة حتى لو
+                    // حاوية القارئ اتوسّعت بصورة الصفحة
+                    width = resources.displayMetrics.widthPixels
+                    height = android.view.ViewGroup.LayoutParams.WRAP_CONTENT
+                }
 
         // the page scrolls in the band above the bar, so the bar never covers a line
         findViewById<View>(R.id.pageScroll).layoutParams =
@@ -233,6 +254,69 @@ class MushafReaderActivity : BaseActivity() {
 
     /** للاختبارات: حاوية البالونة والكارت */
     internal fun balloonView(): View? = balloon?.container
+
+    /**
+     * SPEC (136): صورة الصفحة كاملة — الإطار واسم السورة ورقم الصفحة زي ما هما على الشاشة،
+     * من غير أزرار ولا كروت ولا شريط سفلي، وتحتهم شريط صغير بأيقونة التطبيق واسمه.
+     * بتترسم بدقة ٢٫٥× مش سكرين شوت، والخلفية ورق أبيض حتى في الوضع الليلي.
+     */
+    internal fun renderPageImage(): android.graphics.Bitmap? {
+        val view = findViewById<View>(R.id.pageImage) ?: return null
+        if (view.width <= 0 || view.height <= 0) return null
+        val density = resources.displayMetrics.density
+        val scale = 2.5f
+        val w = (view.width * scale).toInt()
+        val h = (view.height * scale).toInt()
+        val footer = (44 * density).toInt()
+        val bmp = android.graphics.Bitmap.createBitmap(w, h + footer, android.graphics.Bitmap.Config.ARGB_8888)
+        val canvas = android.graphics.Canvas(bmp)
+        canvas.drawColor(android.graphics.Color.WHITE)
+
+        val oldBackground = view.background
+        view.background = android.graphics.drawable.ColorDrawable(android.graphics.Color.WHITE)
+        canvas.save()
+        canvas.scale(scale, scale)
+        view.draw(canvas)
+        canvas.restore()
+        view.background = oldBackground
+
+        // شريط التطبيق تحت الصورة
+        val paint = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG)
+        val icon = try { packageManager.getApplicationIcon(packageName) } catch (t: Throwable) { null }
+        val iconSize = (18 * density).toInt()
+        val text = getString(R.string.about_app_name)
+        val textPaint = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG).apply {
+            color = 0xFF8A8A8A.toInt()
+            textSize = 12f * resources.displayMetrics.scaledDensity
+            typeface = com.gprayer.app.core.Fonts.regular(this@MushafReaderActivity)
+            textAlign = android.graphics.Paint.Align.CENTER
+        }
+        val textWidth = textPaint.measureText(text).toInt()
+        val total = iconSize + (6 * density).toInt() + textWidth
+        var x = (w - total) / 2f
+        val cy = h + footer / 2f
+        if (icon != null) {
+            icon.setBounds(x.toInt(), (cy - iconSize / 2f).toInt(), (x + iconSize).toInt(), (cy + iconSize / 2f).toInt())
+            icon.draw(canvas)
+            x += iconSize + (6 * density).toInt()
+        }
+        canvas.drawText(text, x + textWidth / 2f, cy + textPaint.textSize / 3f, textPaint)
+        return bmp
+    }
+
+    private fun sharePageImage() {
+        val bmp = renderPageImage()
+        if (bmp == null) {
+            android.widget.Toast.makeText(this, R.string.share_failed, android.widget.Toast.LENGTH_SHORT).show()
+            return
+        }
+        try {
+            ShareCard.shareBitmap(this, bmp, "page-" + page)
+        } catch (t: Throwable) {
+            android.util.Log.e("GpShare", "sharePageImage failed", t)
+            android.widget.Toast.makeText(this, R.string.share_failed, android.widget.Toast.LENGTH_SHORT).show()
+        }
+    }
 
     /** للاختبارات: فتح الدرج زي ما المستخدم بيفتحه */
     internal fun openDrawerForTest() = openDrawer()
@@ -893,13 +977,126 @@ class MushafReaderActivity : BaseActivity() {
         return tag.isNotEmpty() && tag != "ar"
     }
 
+    /**
+     * SPEC (136): الشكل المعتمد من محمد — درج سفلي، ٣ أعمدة × ٣ صفوف، كل بند كارت أبيض
+     * بأيقونة ذهبية والاسم تحته بس، ومن غير أي سطر وصف. باقي الأدوات القديمة تحت زر «المزيد»
+     * عشان مفيش وظيفة تتوه (بحث · تفاسير · تلاوة · قراءة · تنزيل الملاحق).
+     */
     private fun buildDrawer() {
         val column = findViewById<LinearLayout>(R.id.drawerColumn)
         column.removeAllViews()
+        column.addView(tileGrid())
+        // قرار محمد: الشبكة فوق، وبعدها الأقسام الأربعة المطوية زي ١٣٥ — من غير أي عنصر جديد
+        moreSections(column)
+        // الدرج بياخد حوالي تلت الشاشة وبيتمرّر جواه
+        val scroll = findViewById<android.widget.ScrollView>(R.id.sheetScroll)
+        val lp = scroll.layoutParams
+        lp.height = (resources.displayMetrics.heightPixels * 0.42f).toInt()
+        scroll.layoutParams = lp
+    }
 
-        // ثماني مجموعات بأسماء مباشرة، كل واحدة تتقفل وتتفتح، ومجموعة واحدة مفتوحة في المرة
+    /** بند واحد في الشبكة: اسم + أيقونة + (اختياري) نقطة حالة */
+    private class Tile(val label: String, val icon: Int, val dot: Boolean = false, val onClick: () -> Unit)
+
+    private fun tiles(): List<Tile> = listOf(
+        Tile(getString(R.string.drawer_mushaf), R.drawable.ic_m_menu_book) {
+            // «المصحف» بيفتح الوضع النصي على نفس الموضع اللي القارئ واقف عليه
+            Prefs.continueSurah = surah
+            Prefs.continueAyah = ayah
+            startActivity(
+                Intent(this, MushafTextActivity::class.java)
+                    .putExtra(MushafTextActivity.EXTRA_SURAH, surah)
+            )
+        },
+        Tile(getString(R.string.mushaf_section_browse), R.drawable.ic_m_layers) {
+            startActivity(Intent(this, QuranActivity::class.java))
+        },
+        Tile(getString(R.string.drawer_reciter), R.drawable.ic_b_tajweed) { showReciters() },
+        Tile(getString(R.string.mushaf_khatma), R.drawable.ic_tool_calendar) {
+            startActivity(Intent(this, KhatmaActivity::class.java))
+        },
+        Tile(getString(R.string.mushaf_hifz), R.drawable.ic_m_hifz) {
+            startActivity(Intent(this, HifzTestActivity::class.java))
+        },
+        Tile(getString(R.string.drawer_marks), R.drawable.ds_bookmark) {
+            startActivity(
+                Intent(this, ReadingLogActivity::class.java)
+                    .putExtra(ReadingLogActivity.EXTRA_MARKS_ONLY, true)
+            )
+        },
+        // الصف التاني: الحفظ · العلامات · التمرير
+        Tile(getString(R.string.drawer_scroll), R.drawable.ic_m_speed) { showScrollOptions() }
+    )
+
+    private fun tileGrid(): View {
+        val grid = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
+        val gap = resources.getDimensionPixelSize(R.dimen.sheet_gap)
+        val tileH = resources.getDimensionPixelSize(R.dimen.sheet_tile_height)
+        // التخطيط المعتمد: ٤ فوق و٣ تحت، والصف التاني بيتوزّع على نفس عرض الأول
+        val rows = listOf(tiles().take(4), tiles().drop(4))
+        rows.forEach { row ->
+            val line = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
+            row.forEach { tile ->
+                val lp = LinearLayout.LayoutParams(0, tileH, 1f)
+                lp.marginStart = gap / 2
+                lp.marginEnd = gap / 2
+                lp.topMargin = gap / 2
+                lp.bottomMargin = gap / 2
+                line.addView(tileView(tile), lp)
+            }
+            grid.addView(line)
+        }
+        return grid
+    }
+
+    private fun tileView(tile: Tile): View {
+        val box = android.widget.FrameLayout(this)
+        val cell = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            gravity = Gravity.CENTER
+            background = roundedCard()
+            isClickable = true
+            isFocusable = true
+            setOnClickListener { tile.onClick() }
+        }
+        cell.addView(android.widget.ImageView(this).apply {
+            setImageResource(tile.icon)
+            setColorFilter(palette.gold)
+            contentDescription = tile.label
+        }, LinearLayout.LayoutParams(
+            resources.getDimensionPixelSize(R.dimen.sheet_tile_icon),
+            resources.getDimensionPixelSize(R.dimen.sheet_tile_icon)
+        ))
+        val name = TextView(this).apply {
+            text = tile.label
+            textSize = resources.getDimension(R.dimen.sheet_tile_label) / resources.displayMetrics.scaledDensity
+            setTextColor(palette.text)
+            gravity = Gravity.CENTER
+            maxLines = 1
+            Fonts.body(this, this@MushafReaderActivity)
+        }
+        cell.addView(name, LinearLayout.LayoutParams(
+            ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT
+        ).apply { topMargin = dp(6f) })
+        box.addView(cell, android.widget.FrameLayout.LayoutParams(
+            ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT
+        ))
+        if (tile.dot) {
+            // نقطة خضرا صغيرة في الركن لما التجويد مفعّل
+            val dot = View(this).apply {
+                background = android.graphics.drawable.GradientDrawable().apply {
+                    shape = android.graphics.drawable.GradientDrawable.OVAL
+                    setColor(0xFF34C759.toInt())
+                }
+            }
+            box.addView(dot, android.widget.FrameLayout.LayoutParams(dp(7f), dp(7f),
+                Gravity.TOP or Gravity.END).apply { topMargin = dp(8f); marginEnd = dp(8f) })
+        }
+        return box
+    }
+
+    private fun moreSections(column: LinearLayout) {
         val sections = ArrayList<Pair<Int, List<View>>>()
-
         if (foreignReader()) {
             sections.add(
                 R.string.mushaf_section_mode to listOf(
@@ -915,62 +1112,6 @@ class MushafReaderActivity : BaseActivity() {
                 )
             )
         }
-
-        // SPEC (135): ترتيب محمد النهائي — تسعة بنود بالأسماء اللي طلبها، وباقي الأدوات
-        // في مجموعات تحتها. الترتيب مش تفصيلة: هو اللي بيخلي الدرج يتقرأ في نظرة.
-        sections.add(
-            R.string.mushaf_section_tools to listOf(
-                // ١ المصحف: مطبوع · نص — السويتش بين المصحف المطبوع والوضع النصي
-                drawerRow(getString(R.string.drawer_mushaf), getString(R.string.mushaf_printed), R.drawable.ic_m_menu_book) {
-                    startActivity(
-                        Intent(this, MushafTextActivity::class.java)
-                            .putExtra(MushafTextActivity.EXTRA_SURAH, surah)
-                    )
-                },
-                // ٢ الفهرس
-                drawerRow(getString(R.string.mushaf_section_browse), QuranMeta.name(surah), R.drawable.ic_m_layers) {
-                    startActivity(Intent(this, QuranActivity::class.java))
-                },
-                // ٣ اختيار القارئ
-                drawerRow(getString(R.string.mushaf_choose_reciter), reciterName(), R.drawable.ic_b_tajweed) {
-                    showReciters()
-                },
-                // ٤ الختمة
-                drawerRow(getString(R.string.mushaf_khatma), "", R.drawable.ic_tool_calendar) {
-                    startActivity(Intent(this, KhatmaActivity::class.java))
-                },
-                // ٥ الحفظ
-                drawerRow(getString(R.string.mushaf_hifz), "", R.drawable.ic_m_hifz) {
-                    startActivity(Intent(this, HifzTestActivity::class.java))
-                },
-                // ٦ سجل القراءة والعلامات
-                drawerRow(getString(R.string.drawer_marks_log), "", R.drawable.ds_bookmark) {
-                    startActivity(
-                        Intent(this, ReadingLogActivity::class.java)
-                            .putExtra(ReadingLogActivity.EXTRA_MARKS_ONLY, true)
-                    )
-                },
-                // ٧ الإعراب — على الآية اللي القارئ واقف عليها
-                drawerRow(getString(R.string.balloon_irab), "", R.drawable.ic_tool_book) {
-                    openSource(com.gprayer.app.core.QuranSources.IRAB)
-                },
-                // ٨ البلاغة
-                drawerRow(getString(R.string.balloon_balagha), "", R.drawable.ic_tool_book_leaf) {
-                    openSource(com.gprayer.app.core.QuranSources.BALAGHA)
-                },
-                // ٩ التجويد — يلوّن الوضع النصي
-                drawerRow(
-                    getString(R.string.drawer_tajweed),
-                    getString(if (com.gprayer.app.core.Prefs.tajweed) R.string.mushaf_state_on else R.string.mushaf_state_off),
-                    R.drawable.ic_b_tajweed
-                ) {
-                    com.gprayer.app.core.Prefs.tajweed = !com.gprayer.app.core.Prefs.tajweed
-                    buildDrawer()
-                }
-            )
-        )
-
-        // ٣) المحتوى: البحث والتفسير والمعاني
         sections.add(
             R.string.mushaf_section_tafsir to listOf(
                 drawerRow(getString(R.string.mushaf_search), "", R.drawable.ic_m_search) {
@@ -981,16 +1122,11 @@ class MushafReaderActivity : BaseActivity() {
                 drawerRow(getString(R.string.panel_asbab), "", R.drawable.ic_tool_book) { openSheet(3) }
             )
         )
-
-        // ٤) تلاوة وتحفيظ
         sections.add(
             R.string.mushaf_section_recite to listOf(
                 drawerRow(getString(R.string.panel_listen), reciterName(), R.drawable.ic_reader_listen) {
                     startRecitation()
                     closeDrawer()
-                },
-                drawerRow(getString(R.string.mushaf_choose_reciter), reciterName(), R.drawable.ic_m_menu_book) {
-                    showReciters()
                 },
                 drawerRow(getString(R.string.mushaf_repeat), repeatName(), R.drawable.ic_m_repeat) {
                     Prefs.mushafRepeat = (Prefs.mushafRepeat + 1) % 5
@@ -1011,23 +1147,14 @@ class MushafReaderActivity : BaseActivity() {
                 }
             )
         )
-
         val dark = Prefs.theme != com.gprayer.app.core.AppTheme.WHITE
-
-        // ٧) خيارات
         sections.add(
             R.string.mushaf_section_reading to listOf(
-                drawerRow(getString(R.string.mushaf_auto_turn), autoTurnName(), R.drawable.ic_m_repeat) {
-                    Prefs.mushafAutoTurn = (Prefs.mushafAutoTurn + 1) % 4
-                    scheduleAutoTurn()
-                    buildDrawer()
-                },
                 drawerRow(
                     getString(R.string.mushaf_reading_mode),
                     getString(if (Prefs.mushafTextMode) R.string.mushaf_mode_text else R.string.mushaf_mode_pages),
                     R.drawable.ic_m_menu_book
                 ) {
-                    // «وضع القراءة: صور / مكتوب» — the choice is kept and opens where the reader is
                     Prefs.mushafTextMode = true
                     startActivity(
                         Intent(this, QuranReaderActivity::class.java)
@@ -1048,25 +1175,35 @@ class MushafReaderActivity : BaseActivity() {
                 }
             )
         )
-
-        // ٨) تنزيل الملحقات
         sections.add(
             R.string.mushaf_section_downloads to listOf(
                 drawerRow(getString(R.string.downloads_title), "", R.drawable.ic_m_download) {
-                    // one screen for every download in the app
                     startActivity(Intent(this, DownloadsActivity::class.java))
                 }
             )
         )
 
-        if (openSection !in sections.indices) openSection = 0
         sections.forEachIndexed { index, (titleRes, rows) ->
-            val open = index == openSection
+            val open = index !in collapsedSections
             column.addView(drawerHeader(titleRes, open) {
-                openSection = if (open) -1 else index
+                if (open) collapsedSections.add(index) else collapsedSections.remove(index)
                 buildDrawer()
             })
-            if (open) rows.forEach { column.addView(it) }
+            if (open) {
+                val card = LinearLayout(this).apply {
+                    orientation = LinearLayout.VERTICAL
+                    background = roundedCard()
+                    setPadding(0, dp(6f), 0, dp(6f))
+                }
+                rows.forEach { card.addView(it) }
+                column.addView(card, LinearLayout.LayoutParams(
+                    ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT
+                ).apply {
+                    marginStart = dp(6f)
+                    marginEnd = dp(6f)
+                    bottomMargin = dp(10f)
+                })
+            }
         }
     }
 
@@ -1092,10 +1229,7 @@ class MushafReaderActivity : BaseActivity() {
         }
         row.addView(chevron)
         val wrap = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
-        // خط واحد رفيع قبل كل مجموعة — ده كل الفصل اللي محتاجه الدرج
-        wrap.addView(View(this).apply { setBackgroundColor(palette.divider) },
-            LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 1).apply { topMargin = dp(10f) })
-        wrap.addView(row, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(40f)))
+        wrap.addView(row, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(36f)))
         return wrap
     }
 
@@ -1170,6 +1304,14 @@ class MushafReaderActivity : BaseActivity() {
         return wrap
     }
 
+    /** كارت بحواف مدوّرة — وحدة الشكل في الدرج كله */
+    private fun roundedCard(): android.graphics.drawable.GradientDrawable =
+        android.graphics.drawable.GradientDrawable().apply {
+            shape = android.graphics.drawable.GradientDrawable.RECTANGLE
+            cornerRadius = dp(14f).toFloat()
+            setColor(palette.card)
+        }
+
     private fun drawerSection(titleRes: Int): View = TextView(this).apply {
         text = getString(titleRes)
         textSize = 12.5f
@@ -1182,6 +1324,35 @@ class MushafReaderActivity : BaseActivity() {
     private fun openSheet(tab: Int) {
         closeDrawer()
         AyahSheet(this, palette, surah, ayah.coerceAtLeast(1), tab).show()
+    }
+
+    /**
+     * SPEC (136): كارت «التمرير» — تمرير رأسي مستمر وتقليب صفحات بمدة.
+     * النسخة الحالية بتستخدم محرك التمرير الموجود (مش مستويات سرعة جديدة) — المستويات
+     * الخمسة للسرعة وتوقيتات ٥/١٠/٢٠/٣٠ محتاجة دورة لوحدها.
+     */
+    private fun showScrollOptions() {
+        closeDrawer()
+        val items = arrayOf(
+            getString(R.string.scroll_off),
+            getString(R.string.scroll_vertical_on),
+            getString(R.string.mushaf_auto_slow),
+            getString(R.string.mushaf_auto_medium),
+            getString(R.string.mushaf_auto_fast)
+        )
+        val current = if (Prefs.mushafAutoTurn == 0) 0 else Prefs.mushafAutoTurn + 1
+        android.app.AlertDialog.Builder(this)
+            .setTitle(R.string.drawer_scroll)
+            .setSingleChoiceItems(items, current.coerceIn(0, items.size - 1)) { dialog, which ->
+                when (which) {
+                    0 -> { Prefs.mushafAutoTurn = 0; stopAutoScroll() }
+                    1 -> { if (Prefs.mushafAutoTurn == 0) Prefs.mushafAutoTurn = 3; scheduleAutoTurn() }
+                    else -> { Prefs.mushafAutoTurn = which - 1; scheduleAutoTurn() }
+                }
+                dialog.dismiss()
+            }
+            .setNegativeButton(R.string.close, null)
+            .show()
     }
 
     /** SPEC (135): الإعراب والبلاغة من الدرج — نفس نافذة البالونة على نفس الآية. */

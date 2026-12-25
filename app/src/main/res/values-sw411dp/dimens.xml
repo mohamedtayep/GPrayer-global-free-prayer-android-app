@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <dimen name="sheet_gap">8dp</dimen>
+    <dimen name="sheet_tile_height">82dp</dimen>
+    <dimen name="sheet_tile_icon">26dp</dimen>
+    <dimen name="sheet_tile_label">13.5sp</dimen>
+    <dimen name="balloon_cell_height">56dp</dimen>
+    <dimen name="balloon_icon">24dp</dimen>
+    <dimen name="balloon_label">11sp</dimen>
+</resources>

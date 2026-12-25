@@ -134,9 +134,22 @@ open class BaseActivity : AppCompatActivity() {
     private fun dp(value: Int): Int = (value * resources.displayMetrics.density).toInt()
 
     private fun applyInsets(content: android.view.ViewGroup) {
+        // SPEC (136): الشريط السفلي بيلزق في آخر الشاشة. قبل كده كنا بنحط مساحة شريط
+        // النظام على المحتوى كله، فالشريط كان بيطلع فوق ويسيب فراغ كبير تحته.
+        // دلوقتي: المحتوى من غير padding سفلي، والشريط نفسه بياخد ارتفاع + padding
+        // بمقدار شريط النظام، فأيقوناته تفضل فوق الأزرار وخلفيته توصل لآخر الشاشة.
+        val navHost = content.findViewById<android.view.View>(R.id.bottomNavHost)
         val pad = { v: android.view.View, bottom: Int ->
-            // مساحة أمان صغيرة فوق شريط النظام: آخر سطر في أي قائمة مايلزقش في الحرف
-            v.setPadding(v.paddingLeft, v.paddingTop, v.paddingRight, bottom + dp(8))
+            if (navHost != null) {
+                v.setPadding(v.paddingLeft, v.paddingTop, v.paddingRight, 0)
+                val lp = navHost.layoutParams
+                lp.height = dp(46) + bottom
+                navHost.layoutParams = lp
+                navHost.setPadding(navHost.paddingLeft, navHost.paddingTop, navHost.paddingRight, bottom)
+            } else {
+                // مساحة أمان صغيرة فوق شريط النظام: آخر سطر في أي قائمة مايلزقش في الحرف
+                v.setPadding(v.paddingLeft, v.paddingTop, v.paddingRight, bottom + dp(8))
+            }
         }
         androidx.core.view.ViewCompat.setOnApplyWindowInsetsListener(content) { v, insets ->
             val bars = insets.getInsets(androidx.core.view.WindowInsetsCompat.Type.systemBars())

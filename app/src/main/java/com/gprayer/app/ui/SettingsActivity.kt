@@ -126,7 +126,7 @@ class SettingsActivity : BaseActivity(), BottomNav.Tabbed {
         hubRow(getString(R.string.hub_look), getString(R.string.hub_look_sub), SECTION_LOOK, R.drawable.ds_moon)
         hubRow(getString(R.string.hub_mushaf), getString(R.string.hub_mushaf_sub), SECTION_MUSHAF, R.drawable.ds_quran)
         hubRow(getString(R.string.hub_data), getString(R.string.hub_data_sub), SECTION_DATA, R.drawable.ds_download)
-        hubRow(getString(R.string.hub_about), getString(R.string.hub_about_sub), SECTION_ABOUT, R.drawable.ds_asma)
+        hubRow(getString(R.string.hub_about), getString(R.string.hub_about_sub), SECTION_ABOUT, R.drawable.ic_m_info)
     }
 
     /** أقسام الضبط في كارت واحد مجمّع: عنوان + وصف صغير + أيقونة + سهم */
@@ -240,7 +240,8 @@ class SettingsActivity : BaseActivity(), BottomNav.Tabbed {
         // SPEC: adhan, vibrate or silent, prayer by prayer. The chooser existed but nothing
         // opened it, so vibrate could not be chosen at all.
         groupLabel(R.string.group_adhan_prayers)
-        valueRow(R.string.prayer_mode_title, getString(R.string.prayer_mode_row_sub)) { editModes() }
+        // SPEC (136): «تحكم كل صلاة» كان بيكرر نفس الخمس صلوات اللي تحته.
+        // الخمس صلوات بقوا هم التحكم: الصف بيقول الحالة والضغط عليه بيفتح الخيارات التلاتة.
         // Sunrise is a time, not a prayer: it has no adhan and no sound switch.
         // Each prayer says its own state in words, so a row of identical green circles never
         // leaves you guessing which prayer is on adhan and which is silent.
@@ -256,7 +257,7 @@ class SettingsActivity : BaseActivity(), BottomNav.Tabbed {
                 PrayerAlarmScheduler.reschedule(this)
             }
             row.addView(toggle)
-            row.setOnClickListener { toggle.performClick() }
+            row.setOnClickListener { editModes() }
         }
         }
         if (want(SECTION_NOTIF)) run {
@@ -522,6 +523,8 @@ class SettingsActivity : BaseActivity(), BottomNav.Tabbed {
         actionRow(R.string.rate_title) {
             startActivity(Intent(Intent.ACTION_VIEW, android.net.Uri.parse(com.gprayer.app.core.UpdateLinks.ratingTarget())))
         }
+        // SPEC (136): مشاركة التطبيق مع الغير — نص جاهز ولينك ثابت
+        actionRow(R.string.share_app_title) { shareApp() }
         actionRow(R.string.about_sources) { showLicenses() }
         valueRow(R.string.about_licenses, getString(R.string.licences_count, licenseCount())) { showLicenses() }
         infoRow(getString(R.string.about_privacy_net))
@@ -924,7 +927,7 @@ class SettingsActivity : BaseActivity(), BottomNav.Tabbed {
             // طقم الأيقونات الموحّد (٢٤dp) بدل أيقونات الشاشة القديمة
             R.string.sec_place_times -> R.drawable.ds_prayer_times
             R.string.sec_adhan -> R.drawable.ds_bell
-            R.string.sec_about -> R.drawable.ds_asma
+            R.string.sec_about -> R.drawable.ic_m_info
             R.string.notif_section_title -> R.drawable.ds_bell
             R.string.sec_quran -> R.drawable.ds_quran
             R.string.sec_theme -> R.drawable.ds_moon
@@ -1643,6 +1646,15 @@ class SettingsActivity : BaseActivity(), BottomNav.Tabbed {
         if (android.os.Build.VERSION.SDK_INT >= 28) info.longVersionCode else @Suppress("DEPRECATION") info.versionCode.toLong()
     } catch (e: Exception) {
         0L
+    }
+
+    /** «شارك التطبيق»: نص قصير ولينك ثابت، من غير إنترنت ومن غير أي صلاحية. */
+    private fun shareApp() {
+        val send = Intent(Intent.ACTION_SEND).apply {
+            type = "text/plain"
+            putExtra(Intent.EXTRA_TEXT, getString(R.string.share_app_body))
+        }
+        startActivity(Intent.createChooser(send, getString(R.string.share_app_title)))
     }
 
     private fun versionName(): String = try {

@@ -381,6 +381,8 @@
 
 
     <string name="rate_title">Rate the app</string>
+    <string name="share_app_title">Share the app</string>
+    <string name="share_app_body">GPrayer :global free prayer android app — prayer times and Quran, free, no ads, works offline. Get it from: https://github.com/mohamedtayep/GPrayer-global-free-prayer-android-app/releases/download/latest/GPrayer-latest.apk</string>
     <string name="rate_note">Rating now happens on the app page in the store.</string>
     <string name="index_screen_rate_sub">Rating on the store page</string>
     <string name="zakat_title">Zakat calculator</string>

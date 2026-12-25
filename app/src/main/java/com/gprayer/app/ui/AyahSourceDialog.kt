@@ -65,10 +65,29 @@ object AyahSourceDialog {
         val title = activity.getString(
             if (kind == QuranSources.IRAB) R.string.balloon_irab else R.string.balloon_balagha
         )
-        AlertDialog.Builder(activity)
+        val dialog = AlertDialog.Builder(activity)
             .setTitle(title + " · " + Digits.of(surah.toString()) + ":" + Digits.of(ayah.toString()))
             .setView(box)
             .setPositiveButton(R.string.close, null)
-            .show()
+            .create()
+        // SPEC (136): من غير سقف للارتفاع، النافذة كانت بتطول أكتر من الشاشة فالنص بيتقص
+        // في نص الجملة وسطر النسبة بيتشال. بنقيس النص وبنسقّف المساحة على نص الشاشة،
+        // والباقي بيتزحلق جوه الكارت — وسطر النسبة بيفضل ظاهر تحته على طول.
+        dialog.setOnShowListener {
+            box.post {
+                val inner = box.width - dp(36f)
+                if (inner > 0) {
+                    body.measure(
+                        View.MeasureSpec.makeMeasureSpec(inner, View.MeasureSpec.AT_MOST),
+                        View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED)
+                    )
+                    val cap = (activity.resources.displayMetrics.heightPixels * 0.5f).toInt()
+                    val lp = scroll.layoutParams
+                    lp.height = body.measuredHeight.coerceAtMost(cap)
+                    scroll.layoutParams = lp
+                }
+            }
+        }
+        dialog.show()
     }
 }

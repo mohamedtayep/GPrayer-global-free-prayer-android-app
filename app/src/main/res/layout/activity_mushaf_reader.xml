@@ -197,34 +197,68 @@
 
     <LinearLayout
         android:id="@+id/drawer"
-        android:layout_width="290dp"
-        android:layout_height="match_parent"
-        android:layout_gravity="end"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_gravity="bottom"
         android:orientation="vertical"
         android:visibility="gone"
-        android:background="?attr/mwCard">
+        android:background="?attr/mwBg"
+        android:paddingBottom="10dp">
 
-        <ImageButton
-            android:id="@+id/btnCloseDrawer"
+        <!-- مقبض السحب: الشكل المعتمد في الموك -->
+        <View
+            android:id="@+id/sheetHandle"
             android:layout_width="40dp"
-            android:layout_height="40dp"
-            android:layout_gravity="start"
-            android:padding="10dp"
-            android:background="?attr/selectableItemBackgroundBorderless"
-            android:src="@drawable/ic_close"
-            android:contentDescription="@string/close" />
+            android:layout_height="4dp"
+            android:layout_gravity="center_horizontal"
+            android:layout_marginTop="8dp"
+            android:layout_marginBottom="4dp"
+            android:background="?attr/mwDivider" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:gravity="center_vertical"
+            android:paddingStart="12dp"
+            android:paddingEnd="16dp">
+
+            <ImageButton
+                android:id="@+id/btnCloseDrawer"
+                android:layout_width="34dp"
+                android:layout_height="34dp"
+                android:padding="8dp"
+                android:background="?attr/selectableItemBackgroundBorderless"
+                android:src="@drawable/ic_close"
+                android:contentDescription="@string/close" />
+
+            <TextView
+                android:id="@+id/sheetTitle"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:gravity="end"
+                android:text="@string/mushaf_section_tools"
+                android:textSize="17sp"
+                android:textStyle="bold"
+                android:textColor="?attr/mwText" />
+        </LinearLayout>
 
         <ScrollView
+            android:id="@+id/sheetScroll"
             android:layout_width="match_parent"
-            android:layout_height="0dp"
-            android:layout_weight="1">
+            android:layout_height="wrap_content"
+            android:overScrollMode="never">
 
             <LinearLayout
                 android:id="@+id/drawerColumn"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:orientation="vertical"
-                android:paddingBottom="16dp" />
+                android:paddingStart="8dp"
+                android:paddingEnd="8dp"
+                android:paddingBottom="6dp" />
         </ScrollView>
     </LinearLayout>
-</FrameLayout>
+
+    </FrameLayout>

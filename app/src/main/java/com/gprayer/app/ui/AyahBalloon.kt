@@ -49,7 +49,7 @@ class AyahBalloon(
 
     /** علامة الآية: الأيقونة بتمتلي لما تكون محفوظة، مش ساكتة زي الأول. */
     fun setMarkActive(active: Boolean) {
-        if (iconViews.size > 7) iconViews[7].setColorFilter(if (active) palette.gold else palette.text)
+        if (iconViews.size > 10) iconViews[10].setColorFilter(if (active) palette.gold else palette.text)
     }
     // SPEC (127): كان {} — أيقونة المشاركة كانت بتدوّر ومفيش أي شوزر بيطلع لأن المستمع
     // الافتراضي فاضي. الافتراضي بقى المشاركة النصية الحقيقية.
@@ -60,19 +60,24 @@ class AyahBalloon(
     class Item(val icon: Int, val label: Int)
 
     /**
-     * التقسيم النهائي (قرار محمد، ٢٥ ديسمبر): ٨ أيقونات زي ١٣٣ — صف واحد مريح.
-     * الإعراب والبلاغة اتنقلوا لدرج القارئ، فمفيش تكرار ومفيش أيقونة بتنزل لوحدها.
+     * SPEC (136) — قرار محمد النهائي: ١١ أيقونة على صفين.
+     * تفسير · ترجمة · معاني · سبب النزول · إعراب · بلاغة / تجويد · نسخ · مشاركة · سماع · علامة
+     * الإعراب والبلاغة والتجويد من هنا بس (اتشالوا من الدرج).
      */
     private val items = listOf(
         Item(R.drawable.ic_b_tafsir, R.string.balloon_tafsir),
         Item(R.drawable.ic_b_translate, R.string.balloon_translation),
         Item(R.drawable.ic_b_words, R.string.balloon_words),
         Item(R.drawable.ic_b_asbab, R.string.balloon_asbab),
+        Item(R.drawable.ic_tool_book, R.string.balloon_irab),
+        Item(R.drawable.ic_tool_book_leaf, R.string.balloon_balagha),
+        Item(R.drawable.ic_m_palette, R.string.drawer_tajweed),
         Item(R.drawable.ic_b_copy, R.string.balloon_copy),
         Item(R.drawable.ds_share, R.string.balloon_share_image),
         Item(R.drawable.ds_play, R.string.balloon_listen),
         Item(R.drawable.ds_bookmark, R.string.balloon_mark)
     )
+
     private val iconViews = ArrayList<ImageView>()
 
     private val title = TextView(activity)
@@ -91,7 +96,7 @@ class AyahBalloon(
         buildBalloon()
         buildCard()
         container.addView(balloonRow, LinearLayout.LayoutParams(
-            ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT
+            ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT
         ).apply { gravity = Gravity.CENTER_HORIZONTAL })
         container.addView(card, LinearLayout.LayoutParams(
             ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT
@@ -104,52 +109,68 @@ class AyahBalloon(
         balloonRow.isClickable = true
         balloonRow.orientation = LinearLayout.VERTICAL
         balloonRow.background = goldEdge(inner = palette.card)
-        balloonRow.setPadding(dp(10f), dp(8f), dp(10f), dp(6f))
+        balloonRow.setPadding(dp(8f), dp(8f), dp(8f), dp(6f))
 
-        val flow = com.gprayer.app.ui.views.IconFlowLayout(activity).apply {
-            gapX = dp(10f)
-            gapY = dp(6f)
-        }
-        balloonRow.addView(flow, LinearLayout.LayoutParams(
-            ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT
-        ))
-        items.forEachIndexed { index, item ->
-            val cell = LinearLayout(activity).apply {
-                orientation = LinearLayout.VERTICAL
-                gravity = Gravity.CENTER_HORIZONTAL
-                setPadding(dp(2f), dp(2f), dp(2f), dp(2f))
-                isClickable = true
-                isFocusable = true
-                setOnClickListener {
-                    // SPEC (125): لمسة الأيقونة لازم توصل للخلية نفسها، مايتفسّرش إنها
-                    // لمسة برّه الكارت (اللي بتقفل البالونة). اللوج بيقول أي أيقونة اشتغلت.
-                    android.util.Log.d("GpBalloon", "tap item $index")
-                    onItem(index)
-                }
+        // صفان متساويان: ٦ أعمدة ثابتة، والأيقونات موزّعة بالتساوي مش مضغوطة
+        val columns = 6
+        items.chunked(columns).forEach { chunk ->
+            val line = LinearLayout(activity).apply { orientation = LinearLayout.HORIZONTAL }
+            chunk.forEachIndexed { indexInRow, item ->
+                val index = iconViews.size
+                line.addView(cell(index, item), LinearLayout.LayoutParams(
+                    0, activity.resources.getDimensionPixelSize(R.dimen.balloon_cell_height), 1f
+                ))
             }
-            val icon = ImageView(activity).apply {
-                setImageResource(item.icon)
-                setColorFilter(if (index == 0) palette.gold else palette.text)
-                contentDescription = activity.getString(item.label)
-                setPadding(dp(1f), dp(1f), dp(1f), dp(1f))
+            // خلايا فاضية في الصف الأخير عشان الأعمدة تفضل على نفس المحاذاة
+            repeat(columns - chunk.size) {
+                line.addView(View(activity), LinearLayout.LayoutParams(
+                    0, activity.resources.getDimensionPixelSize(R.dimen.balloon_cell_height), 1f
+                ))
             }
-            iconViews.add(icon)
-            cell.addView(icon, LinearLayout.LayoutParams(dp(24f), dp(24f)).apply { gravity = Gravity.CENTER_HORIZONTAL })
-            val label = TextView(activity).apply {
-                text = activity.getString(item.label)
-                textSize = 9f
-                setTextColor(palette.muted)
-                gravity = Gravity.CENTER
-                maxLines = 1
-                Fonts.body(this, activity)
-            }
-            cell.addView(label, LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT
-            ).apply { topMargin = dp(3f); gravity = Gravity.CENTER_HORIZONTAL })
-            flow.addView(cell, ViewGroup.LayoutParams(
-                ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT
+            balloonRow.addView(line, LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT
             ))
         }
+    }
+
+    /** خلية واحدة: أيقونة ٢٤dp واسم ١١sp تحتها — من غير قطع */
+    private fun cell(index: Int, item: Item): View {
+        val box = LinearLayout(activity).apply {
+            orientation = LinearLayout.VERTICAL
+            gravity = Gravity.CENTER_HORIZONTAL
+            setPadding(dp(1f), dp(2f), dp(1f), dp(2f))
+            isClickable = true
+            isFocusable = true
+            setOnClickListener {
+                android.util.Log.d("GpBalloon", "tap item " + index)
+                onItem(index)
+            }
+        }
+        val icon = ImageView(activity).apply {
+            setImageResource(item.icon)
+            setColorFilter(palette.text)
+            contentDescription = activity.getString(item.label)
+            setPadding(dp(1f), dp(1f), dp(1f), dp(1f))
+        }
+        iconViews.add(icon)
+        val iconSize = activity.resources.getDimensionPixelSize(R.dimen.balloon_icon)
+        box.addView(icon, LinearLayout.LayoutParams(iconSize, iconSize).apply {
+            gravity = Gravity.CENTER_HORIZONTAL
+        })
+        val label = TextView(activity).apply {
+            text = activity.getString(item.label)
+            textSize = activity.resources.getDimension(R.dimen.balloon_label) /
+                activity.resources.displayMetrics.scaledDensity
+            setTextColor(palette.muted)
+            gravity = Gravity.CENTER
+            maxLines = 2
+            setLineSpacing(0f, 0.9f)
+            Fonts.body(this, activity)
+        }
+        box.addView(label, LinearLayout.LayoutParams(
+            ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT
+        ).apply { topMargin = dp(3f) })
+        return box
     }
 
     private fun buildCard() {
@@ -230,17 +251,18 @@ class AyahBalloon(
     }
 
     private fun onItem(index: Int) {
-        // SPEC (126): صف من ٨ أيقونات — التجويد اتشال لحد ما مجموعة صور التلوين تتنزّل.
-        // 0 تفسير · 1 ترجمة · 2 معاني · 3 سبب النزول · 4 نسخ · 5 مشاركة · 6 سماع · 7 علامة
         when (index) {
             0 -> openTab(0)
             1 -> openTab(1)
             2 -> openTab(2)
             3 -> openTab(3)
-            4 -> if (!runCatching { copyAyah() }.isSuccess) toast(R.string.copy_failed)
-            5 -> if (!runCatching { onShareImage() }.isSuccess) toast(R.string.share_failed)
-            6 -> onListen(surah, ayah)
-            7 -> if (!runCatching { onMark(surah, ayah) }.isSuccess) toast(R.string.mark_failed)
+            4 -> AyahSourceDialog.show(activity, palette, com.gprayer.app.core.QuranSources.IRAB, surah, ayah)
+            5 -> AyahSourceDialog.show(activity, palette, com.gprayer.app.core.QuranSources.BALAGHA, surah, ayah)
+            6 -> runCatching { onTajweed() }.onFailure { toast(R.string.tajweed_off_toast) }
+            7 -> if (!runCatching { copyAyah() }.isSuccess) toast(R.string.copy_failed)
+            8 -> if (!runCatching { onShareImage() }.isSuccess) toast(R.string.share_failed)
+            9 -> onListen(surah, ayah)
+            10 -> if (!runCatching { onMark(surah, ayah) }.isSuccess) toast(R.string.mark_failed)
         }
     }
 

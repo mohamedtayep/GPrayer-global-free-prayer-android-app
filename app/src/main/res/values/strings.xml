@@ -483,6 +483,14 @@
     <string name="mushaf_printed">مطبوع</string>
     <string name="drawer_marks_log">سجل القراءة والعلامات</string>
     <string name="drawer_tajweed">التجويد</string>
+    <string name="drawer_reciter">القارئ</string>
+    <string name="drawer_marks">العلامات</string>
+    <string name="drawer_scroll">التمرير</string>
+    <string name="scroll_off">إيقاف</string>
+    <string name="scroll_vertical_on">تمرير رأسي مستمر</string>
+    <string name="drawer_less">أقل</string>
+    <string name="drawer_switch_on">مفعّل</string>
+    <string name="drawer_switch_off">متوقف</string>
     <string name="balloon_irab">إعراب</string>
     <string name="balloon_balagha">بلاغة</string>
     <string name="source_missing">مفيش نص لهذه الآية في المصدر.</string>
@@ -647,6 +655,8 @@
 
 
     <string name="rate_title">قيّم التطبيق على Uptodown</string>
+    <string name="share_app_title">شارك التطبيق</string>
+    <string name="share_app_body">GPrayer :global free prayer android app — تطبيق مواقيت الصلاة والقرآن، مجاني بدون إعلانات ويعمل أوفلاين. حمّله من: https://github.com/mohamedtayep/GPrayer-global-free-prayer-android-app/releases/download/latest/GPrayer-latest.apk</string>
     <string name="rate_note">التقييم على صفحة التطبيق في Uptodown — مفيش متجر تاني.</string>
     <string name="index_screen_rate_sub">التقييم على صفحة Uptodown</string>
     <string name="zakat_title">حاسبة الزكاة</string>
