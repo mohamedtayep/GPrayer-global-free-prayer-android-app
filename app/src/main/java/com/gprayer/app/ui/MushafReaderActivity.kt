@@ -715,8 +715,16 @@ class MushafReaderActivity : BaseActivity() {
             // التقليب بيتحكم فيه الوقت في الحالتين: التمرير كان بيفشل لما المسافة القابلة
             // للتمرير أصغر من ارتفاع الصفحة (contentHeight أكبر من الشاشة بشوية بس)،
             // فـ scrollY عمره ما يوصل pageHeight والصفحة تفضل واقفة للأبد.
-            if (elapsed >= seconds * 1000 && !shifting) {
-                advanceForward(scroll.scrollY)
+            if (!shifting) {
+                // الرأسي مستمر: التقليب بيحصل لما القراءة توصل **آخر الصفحة** على الشاشة،
+                // مش بالساعة. الوقت بقى سرعة بس (بكسل/ثانية)، فالصفحة تتحرك مع القارئ
+                // وتكمّل على اللي بعدها من غير ما يقلب بنفسه.
+                val atPageEnd = scroll.scrollY + scroll.height >= image.height - dp(2f)
+                if (Prefs.mushafScrollMode == 1) {
+                    if (atPageEnd) advanceForward(scroll.scrollY)
+                } else if (elapsed >= seconds * 1000) {
+                    advanceForward(scroll.scrollY)
+                }
             }
             turnHandler.postDelayed(turnTask, STEP_MS)
         }
@@ -1285,6 +1293,7 @@ class MushafReaderActivity : BaseActivity() {
             startActivity(
                 Intent(this, MushafTextActivity::class.java)
                     .putExtra(MushafTextActivity.EXTRA_SURAH, surah)
+                    .putExtra(MushafTextActivity.EXTRA_AYAH, ayah)
             )
         },
         Tile(getString(R.string.mushaf_section_browse), R.drawable.ic_nav_index) {

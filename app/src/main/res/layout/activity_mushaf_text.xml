@@ -32,6 +32,15 @@
             android:textSize="15sp"
             android:textColor="?attr/mwText" />
 
+        <ImageButton
+            android:id="@+id/btnTajweed"
+            android:layout_width="40dp"
+            android:layout_height="40dp"
+            android:padding="9dp"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:src="@drawable/ic_m_palette"
+            android:contentDescription="@string/drawer_tajweed" />
+
         <TextView
             android:id="@+id/btnMushaf"
             android:layout_width="wrap_content"

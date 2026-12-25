@@ -32,6 +32,8 @@ class MushafTextActivity : BaseActivity() {
 
     companion object {
         const val EXTRA_SURAH = "surah"
+        /** الآية اللي القارئ واقف عليها في الوضع المصور — بنفتح عليها هنا. */
+        const val EXTRA_AYAH = "ayah"
 
         /** نفس تاج وضع الصفحات، عشان اللوج يوضّح أي قارئ اشتغل. */
         const val AUDIO_TAG = "GPrayerAudio"
@@ -56,6 +58,8 @@ class MushafTextActivity : BaseActivity() {
         list = findViewById(R.id.verseList)
         title = findViewById(R.id.textTitle)
         surah = intent.getIntExtra(EXTRA_SURAH, Prefs.continueSurah).coerceIn(1, QuranMeta.SURAH_COUNT)
+        // التبديل من المصور بيوصل الآية كمان، فالنص المكتوب يفتح على نفس المكان
+        val wantedAyah = intent.getIntExtra(EXTRA_AYAH, 0)
 
         findViewById<View>(R.id.btnMushaf).setOnClickListener {
             startActivity(
@@ -64,6 +68,23 @@ class MushafTextActivity : BaseActivity() {
             )
             finish()
         }
+        // زرار التجويد: بيقلب تلوين الأحكام في النص المكتوب، وحالته محفوظة في Prefs.tajweed
+        findViewById<View>(R.id.btnTajweed).apply {
+            setOnClickListener {
+                Prefs.tajweed = !Prefs.tajweed
+                android.widget.Toast.makeText(
+                    this@MushafTextActivity,
+                    if (Prefs.tajweed) R.string.tajweed_on_toast else R.string.tajweed_off_toast,
+                    android.widget.Toast.LENGTH_SHORT
+                ).show()
+                show()
+            }
+            setBackgroundColor(android.graphics.Color.TRANSPARENT)
+            // الحالة تبان من غير ما تفتح حاجة: ذهبي لما شغال، باهت لما مقفول
+            (this as? android.widget.ImageButton)?.setColorFilter(
+                if (Prefs.tajweed) palette.gold else palette.muted
+            )
+        }
         findViewById<View>(R.id.btnPrevSurah).setOnClickListener { go(surah - 1) }
         findViewById<View>(R.id.btnNextSurah).setOnClickListener { go(surah + 1) }
 
@@ -71,6 +92,10 @@ class MushafTextActivity : BaseActivity() {
         wirePlayerBar()
         wireBalloon()
         show()
+        if (wantedAyah > 0) {
+            playingAyah = wantedAyah
+            list.post { list.setSelection((wantedAyah - 1).coerceAtLeast(0)) }
+        }
         // الشريط بيتفلّى من أول ما الشاشة تفتح، مش بعد أول ضغطة
         paintPlayer()
     }
@@ -180,7 +205,10 @@ class MushafTextActivity : BaseActivity() {
         made.addListener(object : RecitationController.Listener {
             override fun onState(state: RecitationState) {
                 if (state.ayah > 0 && state.surah == surah) {
+                    val moved = playingAyah != state.ayah
                     playingAyah = state.ayah
+                    // الصفوف كانت مش بتترسم تاني، فالتظليل ما كانش بيظهر ولا بيتحرك
+                    if (moved) (list.adapter as? BaseAdapter)?.notifyDataSetChanged()
                     list.smoothScrollToPosition(state.ayah - 1)
                 }
                 paintPlayer()
@@ -283,6 +311,46 @@ class MushafTextActivity : BaseActivity() {
         }
     }
 
+    /**
+     * نص الآية للعرض: عادي، أو ملوّن بأحكام التجويد لما [Prefs.tajweed] مفعّل.
+     * التلوين بيستخدم نفس مصدر الأحكام اللي صفحة المصحف المصورة بتستخدمه
+     * (`TajweedPack.spans(surah, ayah)`)، فالنص والمصور بيتفقوا في نفس الألوان.
+     */
+    private fun verseText(surah: Int, ayah: Int, raw: String): CharSequence {
+        val plain = QuranDisplay.stripBasmala(this, surah, ayah, raw)
+        if (!Prefs.tajweed) return plain
+        val pack = runCatching { com.gprayer.app.core.TajweedPack.forContext(this) }.getOrNull() ?: return plain
+        val spans = runCatching { pack.spans(surah, ayah) }.getOrNull() ?: return plain
+        if (spans.isEmpty()) return plain
+        val out = android.text.SpannableStringBuilder(plain)
+        // فهرس نقاط الكود → فهرس الحروف في النص ده بالذات
+        val points = plain.codePointCount(0, plain.length)
+        val charOf = IntArray(points + 1)
+        var cp = 0
+        var ch = 0
+        while (ch < plain.length) {
+            charOf[cp++] = ch
+            ch += Character.charCount(plain.codePointAt(ch))
+        }
+        charOf[points] = plain.length
+        val night = Prefs.theme != com.gprayer.app.core.AppTheme.WHITE
+        for (span in spans) {
+            val category = com.gprayer.app.core.TajweedColors.categoryOf(this, span.ruleId)
+            if (category == com.gprayer.app.core.TajweedColors.NONE) continue
+            val color = com.gprayer.app.core.TajweedColors.colorFor(category, night) ?: continue
+            val from = if (span.focusEnd > span.focusStart) span.focusStart else span.start
+            val to = if (span.focusEnd > span.focusStart) span.focusEnd else span.end
+            if (from < 0 || to > points || to <= from) continue
+            out.setSpan(
+                android.text.style.ForegroundColorSpan(color),
+                charOf[from],
+                charOf[to],
+                android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE
+            )
+        }
+        return out
+    }
+
     private fun clock(ms: Long): String = com.gprayer.app.core.Formats.clock(ms)
 
     override fun onDestroy() {
@@ -318,7 +386,7 @@ class MushafTextActivity : BaseActivity() {
             row.addView(number, LinearLayout.LayoutParams(dp(34f), dp(24f)))
 
             val arabic = TextView(this@MushafTextActivity).apply {
-                text = QuranDisplay.stripBasmala(this@MushafTextActivity, surah, position + 1, verses[position])
+                text = verseText(surah, position + 1, verses[position])
                 textSize = 21f
                 setTextColor(palette.text)
                 gravity = Gravity.END or Gravity.CENTER_VERTICAL
