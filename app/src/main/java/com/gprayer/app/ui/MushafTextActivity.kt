@@ -79,11 +79,8 @@ class MushafTextActivity : BaseActivity() {
                 ).show()
                 show()
             }
-            setBackgroundColor(android.graphics.Color.TRANSPARENT)
             // الحالة تبان من غير ما تفتح حاجة: ذهبي لما شغال، باهت لما مقفول
-            (this as? android.widget.ImageButton)?.setColorFilter(
-                if (Prefs.tajweed) palette.gold else palette.muted
-            )
+            paintTajweedButton()
         }
         findViewById<View>(R.id.btnPrevSurah).setOnClickListener { go(surah - 1) }
         findViewById<View>(R.id.btnNextSurah).setOnClickListener { go(surah + 1) }
@@ -91,11 +88,8 @@ class MushafTextActivity : BaseActivity() {
         TranslationRepository.followLanguage(this)
         wirePlayerBar()
         wireBalloon()
+        if (wantedAyah > 0) playingAyah = wantedAyah
         show()
-        if (wantedAyah > 0) {
-            playingAyah = wantedAyah
-            list.post { list.setSelection((wantedAyah - 1).coerceAtLeast(0)) }
-        }
         // الشريط بيتفلّى من أول ما الشاشة تفتح، مش بعد أول ضغطة
         paintPlayer()
     }
@@ -173,7 +167,19 @@ class MushafTextActivity : BaseActivity() {
         }.getOrDefault(Prefs.continuePage)
         Prefs.continueSurah = surah
         Prefs.continueTime = System.currentTimeMillis()
-        list.setSelection(0)
+        // القارئ بيفتح على الآية اللي بيتقالت (أو اللي جاي من المصور)، مش على أول السورة
+        list.setSelection(if (playingAyah > 0) (playingAyah - 1).coerceAtLeast(0) else 0)
+        paintTajweedButton()
+    }
+
+    /** زرار التجويد: ذهبي لما التلوين شغال، باهت لما مقفول — وبيتحدّث بعد كل show(). */
+    private fun paintTajweedButton() {
+        val b = findViewById<View>(R.id.btnTajweed) as? android.widget.ImageButton ?: return
+        b.setBackgroundColor(android.graphics.Color.TRANSPARENT)
+        b.setColorFilter(if (Prefs.tajweed) palette.gold else palette.muted)
+        b.contentDescription = getString(
+            if (Prefs.tajweed) R.string.tajweed_on_toast else R.string.tajweed_off_toast
+        )
     }
 
     // ------------------------------------------------------------------ player

@@ -64,7 +64,7 @@ class ShareTasbihTest {
     }
 
     @Test
-    fun theLongestDhikrFitsWithoutScrolling() {
+    fun theLongestDhikrIsShownWholeInTheCard() {
         val context = ctx()
         Prefs.init(context)
         Prefs.language = "ar"
@@ -74,17 +74,22 @@ class ShareTasbihTest {
         val longest = AdhkarSets.all(context).maxByOrNull { it.text.length } ?: error("مفيش أذكار")
         println("TASBIH longest=" + longest.text.length + " chars")
         val text = activity.findViewById<TextView>(R.id.dhikrText)
-        val scroll = activity.findViewById<View>(R.id.dhikrScroll)
+        val card = activity.findViewById<View>(R.id.dhikrCard)
         text.text = longest.text
         activity.fitTextForTest()
         layout(activity)
         activity.fitTextForTest()
         layout(activity)
-        println("TASBIH textH=" + text.height + " scrollH=" + scroll.height +
-            " sp=" + (text.textSize / activity.resources.displayMetrics.scaledDensity))
-        assertTrue("النص داخل من غير سكرول", text.height <= scroll.height)
-        assertTrue("الخط مش أصغر من ١٦sp",
-            text.textSize / activity.resources.displayMetrics.scaledDensity >= 15.5f)
+        val sp = text.textSize / activity.resources.displayMetrics.scaledDensity
+        println("TASBIH textH=" + text.height + " cardW=" + card.width +
+            " textW=" + text.width + " sp=" + sp)
+        assertTrue("مفيش قص بالسطور", text.maxLines == Int.MAX_VALUE && text.ellipsize == null)
+        assertTrue("الخط مقروء مش متصغّر عشان يدخل", sp >= 20f)
+        assertTrue("الكارت اتقاس", card.width > 0 && card.height > 0)
+        assertTrue(
+            "النص بيلتف على عرض الكارت كامل",
+            text.width == card.width - card.paddingStart - card.paddingEnd
+        )
         val bmp = Bitmap.createBitmap(1080, 2160, Bitmap.Config.ARGB_8888)
         val root: View = activity.window.decorView
         root.measure(

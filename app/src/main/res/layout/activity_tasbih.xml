@@ -59,18 +59,15 @@
         android:paddingTop="6dp"
         android:paddingBottom="6dp" />
 
-    <!-- مساحة النص محدودة (٤ من ١٠ من ارتفاع الشاشة) وتتمرّر جوهريًا لو الذكر طويل،
-         فالحلقة والعدّاد تحتها ثابتين في مكانهم مهما كان طول الذكر. -->
+    <!-- الذكر كامل جوه كارت: الكارت بياخد طول النص بالظبط، والنص بيلتف على عرض الكارت.
+         مفيش قص ومفيش سكرول جوّه الكارت؛ لو النص أطول من الشاشة الصفحة كلها هي اللي تتمركّل. -->
     <ScrollView
         android:id="@+id/dhikrScroll"
         android:layout_width="match_parent"
         android:layout_height="0dp"
-        android:layout_weight="4"
-        android:requiresFadingEdge="vertical"
-        android:fadingEdgeLength="32dp"
-        android:fillViewport="false"
+        android:layout_weight="1"
+        android:fillViewport="true"
         android:clipToPadding="false"
-        android:paddingBottom="10dp"
         android:scrollbars="none">
 
         <LinearLayout
@@ -78,57 +75,63 @@
             android:layout_height="wrap_content"
             android:orientation="vertical"
             android:gravity="center"
-            android:paddingStart="22dp"
-            android:paddingEnd="22dp"
-            android:paddingTop="8dp"
-            android:paddingBottom="8dp">
+            android:paddingStart="14dp"
+            android:paddingEnd="14dp"
+            android:paddingTop="10dp"
+            android:paddingBottom="10dp">
 
-            <TextView
-                android:id="@+id/dhikrText"
+            <LinearLayout
+                android:id="@+id/dhikrCard"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:gravity="center"
-                android:lineSpacingMultiplier="1.5"
-                android:textSize="22sp"
-                android:textColor="?attr/mwText" />
+                android:orientation="vertical"
+                android:gravity="center_horizontal"
+                android:background="@drawable/card_bg"
+                android:paddingStart="18dp"
+                android:paddingEnd="18dp"
+                android:paddingTop="16dp"
+                android:paddingBottom="14dp">
 
+                <TextView
+                    android:id="@+id/dhikrText"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:gravity="center"
+                    android:textAlignment="center"
+                    android:breakStrategy="high_quality"
+                    android:hyphenationFrequency="none"
+                    android:lineSpacingMultiplier="1.45"
+                    android:textSize="22sp"
+                    android:textColor="?attr/mwText" />
+            </LinearLayout>
+
+            <!-- تحت الكارت: المصدر وعدّ المرات، وبعدهم علامة إتمام الورد -->
             <TextView
                 android:id="@+id/dhikrSource"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="10dp"
+                android:layout_marginTop="12dp"
                 android:gravity="center"
                 android:textSize="12sp"
-                android:textColor="?attr/mwTextMuted" />
+                android:textColor="?attr/mwText" />
 
             <TextView
                 android:id="@+id/doneMark"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="8dp"
+                android:gravity="center"
                 android:textSize="13sp"
                 android:visibility="gone"
                 android:text="@string/tasbih_wird_done" />
+
+            <!-- الحلقة تحت الكارت: مربّع = أصغر بُعد متاح (onMeasure في الـView) -->
+            <com.gprayer.app.ui.views.TasbihBeadsView
+                android:id="@+id/beads"
+                android:layout_width="match_parent"
+                android:layout_height="240dp"
+                android:layout_marginTop="12dp" />
         </LinearLayout>
     </ScrollView>
-
-    <!-- العدّاد ثابت تحت النص: الحلقة في النص، وأزرار النقص والزيادة في متناول الإبهام. -->
-    <LinearLayout
-        android:layout_width="match_parent"
-        android:layout_height="0dp"
-        android:layout_weight="5"
-        android:orientation="vertical"
-        android:gravity="center"
-        android:paddingTop="4dp"
-        android:paddingBottom="8dp">
-
-        <!-- الحلقة مربّع = أصغر بُعد متاح (onMeasure في الـView)، مفيش مقاس ثابت ولا padding كبير -->
-        <com.gprayer.app.ui.views.TasbihBeadsView
-            android:id="@+id/beads"
-            android:layout_width="match_parent"
-            android:layout_height="match_parent" />
-
-        <!-- محمد: شيل + و −. الخرزة نفسها هي اللي بتعدّ، و«تصفير» فوق. -->
-    </LinearLayout>
 
 </LinearLayout>

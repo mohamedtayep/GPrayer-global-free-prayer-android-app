@@ -50,10 +50,6 @@ class TasbihActivity : BaseActivity(), BottomNav.Tabbed {
     private lateinit var doneMark: TextView
     private lateinit var scroll: ScrollView
 
-    // نص الذكر بيتقص عند حد سطور كاملة وبعدها «…»؛ الضغط عليه يفتحه كامل
-    private var dhikrExpanded = false
-    private var dhikrTruncated = false
-    private var lastFitHeight = -1
     private lateinit var root: View
 
     private var items: List<TasbihDhikr> = emptyList()
@@ -83,8 +79,18 @@ class TasbihActivity : BaseActivity(), BottomNav.Tabbed {
         dhikrSource = findViewById(R.id.dhikrSource)
         doneMark = findViewById(R.id.doneMark)
         scroll = findViewById(R.id.dhikrScroll)
-        scroll.addOnLayoutChangeListener { _, _, _, _, _, _, _, _, _ -> fitDhikrText() }
         beads = findViewById(R.id.beads)
+
+        // الذكر كامل: النص بيلتف على عرض الكارت، سطور مفتوحة، ومفيش قص ولا تمرير جوّه الكارت.
+        // اللي بيتمرّر هو الصفحة نفسها لو النص أطول من الشاشة.
+        dhikrText.isSingleLine = false
+        dhikrText.maxLines = Int.MAX_VALUE
+        dhikrText.ellipsize = null
+        dhikrText.setHorizontallyScrolling(false)
+        dhikrText.breakStrategy = android.text.Layout.BREAK_STRATEGY_HIGH_QUALITY
+        dhikrText.hyphenationFrequency = android.text.Layout.HYPHENATION_FREQUENCY_NONE
+        dhikrText.textAlignment = View.TEXT_ALIGNMENT_CENTER
+        dhikrText.includeFontPadding = true
 
         Fonts.body(dhikrText, this)
         Fonts.body(dhikrSource, this)
@@ -216,76 +222,17 @@ class TasbihActivity : BaseActivity(), BottomNav.Tabbed {
     // ------------------------------------------------------------------ screen
 
     /**
-     * نص الذكر: عدد سطور كاملة بالظبط اللي بيسع المساحة، وآخر سطر بينتهي بـ«…».
-     * مفيش سطر بيتقطع نصّه، والضغط على النص يفتحه كامل ويرجّعه تاني.
-     */
-    private var textWeight = 4f
-
-    /**
-     * SPEC (136): الذكر يظهر كامل من غير سكرول.
-     * بنقيس النص عند أحجام مختلفة من ٢٢sp لـ١٦sp ونختار أكبر حجم يدخل في المساحة.
-     * لو لسه مش داخل عند ١٦sp، بناخد مساحة من السبحة (وزن النص ٥ ثم ٦ من ٩) بدل السكرول.
+     * الذكر يظهر كامل: مفيش قص، ومفيش تصغير خط عشان «يدخل».
+     * الكارت بياخد طول النص بالظبط، ولو النص أطول من الشاشة الصفحة تتمركّل.
      */
     private fun fitDhikrText() {
-        val width = scroll.width - scroll.paddingLeft - scroll.paddingRight -
-            dhikrText.paddingLeft - dhikrText.paddingRight
-        val available = scroll.height - scroll.paddingTop - scroll.paddingBottom
-        if (width <= 0 || available <= 0) return
         dhikrText.maxLines = Int.MAX_VALUE
         dhikrText.ellipsize = null
-        dhikrTruncated = false
-        dhikrExpanded = true
-
-        val sourceH = if (dhikrSource.visibility == View.VISIBLE) dhikrSource.height else 0
-        var size = 22f
-        var fits = false
-        while (size >= 16f) {
-            dhikrText.setTextSize(android.util.TypedValue.COMPLEX_UNIT_SP, size)
-            dhikrText.measure(
-                View.MeasureSpec.makeMeasureSpec(width, View.MeasureSpec.EXACTLY),
-                View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED)
-            )
-            if (dhikrText.measuredHeight + sourceH <= available) { fits = true; break }
-            size -= 1f
-        }
-        if (!fits && textWeight < 6f) {
-            // السبحة بتصغر شوية والذكر بياخد الباقي
-            textWeight += 1f
-            applyWeights()
-            scroll.post { fitDhikrText() }
-        }
-    }
-
-    /** أوزان المساحة: النص والسبحة بيتقاسموا الشاشة ٩ أجزاء */
-    private fun applyWeights() {
-        val parent = scroll.parent as? android.widget.LinearLayout ?: return
-        (scroll.layoutParams as? android.widget.LinearLayout.LayoutParams)?.let {
-            it.weight = textWeight
-            scroll.layoutParams = it
-        }
-        val beadsParent = (findViewById<View>(R.id.beads)?.parent as? View)?.parent as? View
-        val beadsBox = findViewById<View>(R.id.beads)
-        if (beadsBox != null) {
-            var v: View? = beadsBox
-            while (v != null && v.parent !== parent) v = v.parent as? View
-            (v?.layoutParams as? android.widget.LinearLayout.LayoutParams)?.let {
-                it.weight = 9f - textWeight
-                v.layoutParams = it
-            }
-        }
-    }
-
-    private fun inDhikrText(rawX: Float, rawY: Float): Boolean {
-        val loc = IntArray(2)
-        dhikrText.getLocationOnScreen(loc)
-        return rawX >= loc[0] && rawX <= loc[0] + dhikrText.width &&
-            rawY >= loc[1] && rawY <= loc[1] + dhikrText.height
     }
 
     private fun show() {
         val item = items.getOrNull(index) ?: return
-        dhikrExpanded = false
-        dhikrText.text = item.text
+        dhikrText.text = breakable(item.text)
         // أرقام السطر (اسم الكتاب + رقم الذكر) بالعربي-الهندي زي باقي الواجهة
         dhikrSource.text = getString(R.string.tasbih_source_line, Digits.of(item.source), timesText(item.count))
         // the drawn beads follow the saved count: leaving the screen and coming back
@@ -295,11 +242,21 @@ class TasbihActivity : BaseActivity(), BottomNav.Tabbed {
         doneMark.visibility = if (doneToday()) View.VISIBLE else View.GONE
         scroll.post {
             scroll.scrollTo(0, 0)
-            lastFitHeight = -1
             fitDhikrText()
         }
         paintCount()
     }
+
+    /**
+     * أي مسافة غير قابلة للكسر (NBSP وما شابهها) بتتحوّل لمسافة عادية.
+     * من غير كده السطر مالوش مكان يتكسر فيه، فبيطلع سطر واحد أطول من الشاشة ومقطوع من الجناب.
+     */
+    private fun breakable(raw: String): String = raw
+        .replace('\u00A0', ' ')
+        .replace('\u202F', ' ')
+        .replace('\u2007', ' ')
+        .replace('\u2009', ' ')
+        .replace(Regex("[ \\t]{2,}"), " ")
 
     /** «تُقال ٣ مرات» / «تُقال ٣٣ مرة» — العدد اللي العدّاد فعلاً بيقف عنده، بصيغة عربية سليمة. */
     private fun timesText(count: Int): String = when {
@@ -416,15 +373,8 @@ class TasbihActivity : BaseActivity(), BottomNav.Tabbed {
                         next(if (dx < 0f) 1 else -1)
                     }
                 } else if (!onControls && kotlin.math.abs(dx) < dp(20f) && kotlin.math.abs(dy) < dp(20f)) {
-                    // النص المقطوع: الضغطة بتفتحه كامل بدل ما تعدّ
-                    if (inDhikrText(event.rawX, event.rawY) && (dhikrTruncated || dhikrExpanded)) {
-                        dhikrExpanded = !dhikrExpanded
-                        lastFitHeight = -1
-                        fitDhikrText()
-                        scroll.scrollTo(0, 0)
-                    } else {
-                        count()
-                    }
+                    // النص مش بيتقص خلاص، فالضغطة على النص بتعدّ زي أي ضغطة على الصفحة
+                    count()
                 }
             }
         }
