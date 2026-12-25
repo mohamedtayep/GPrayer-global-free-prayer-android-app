@@ -899,13 +899,15 @@ class SettingsActivity : BaseActivity(), BottomNav.Tabbed {
 
     /** A small caption inside a section, so one long section still reads as four groups. */
     private fun groupLabel(titleRes: Int) {
+        // SPEC (2.0.0): العنوان الفرعي جوه الكارت سطر صغير بولد — مش عنوان قسم
         val caption = TextView(this).apply {
             text = getString(titleRes)
-            textSize = 12f
-            setTextColor(palette.muted)
-            setPadding(dp(20f), dp(14f), dp(20f), dp(4f))
+            textSize = 12.5f
+            setTextColor(palette.text)
+            setPadding(dp(12f), dp(12f), dp(12f), dp(4f))
             Fonts.body(this, this@SettingsActivity, isBold = true)
         }
+        newTileLine()
         // الكارت بيتعمل في section() قبل أي صف، فالعنوان لازم يدخل جوه الكارت فوق صفوفه
         // (كان بيتضاف للـcontainer بعد الكارت فيطلع تحت المجموعة بدل ما يبقى عنوانها)
         (card ?: hubCard ?: container).addView(caption)
@@ -1022,6 +1024,7 @@ class SettingsActivity : BaseActivity(), BottomNav.Tabbed {
 
     /** آخر سطر بلاطات: البلاطات بتتراص اتنين في السطر */
     private var tileLine: LinearLayout? = null
+    private var tileSpacer: View? = null
     private var tileCount = 0
 
     private fun baseRow(): LinearLayout {
@@ -1032,15 +1035,24 @@ class SettingsActivity : BaseActivity(), BottomNav.Tabbed {
             parent.addView(line, LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT
             ))
+            // فاضي في النص: البلاطة الوحيدة تاخد نص السطر مش السطر كله
+            val spacer = View(this)
+            line.addView(spacer, LinearLayout.LayoutParams(0, 1, 1f))
+            tileSpacer = spacer
             tileLine = line
             tileCount = 0
+        }
+        // لما تيجي البلاطة التانية نشيل الفراغ
+        if (tileCount == 1) {
+            tileSpacer?.let { tileLine?.removeView(it) }
+            tileSpacer = null
         }
         // SPEC (2.0.0): كل إعداد بلاطة — أيقونة فوق، الاسم، والقيمة الحالية تحته
         val row = LinearLayout(this)
         row.orientation = LinearLayout.VERTICAL
         row.gravity = Gravity.START
         row.minimumHeight = dp(96f)
-        row.setPadding(dp(10f), dp(10f), dp(10f), dp(10f))
+        row.setPadding(dp(10f), dp(8f), dp(10f), dp(8f))
         row.isClickable = true
         row.background = ContextCompat.getDrawable(this, R.drawable.card_bg)
         val lp = LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f)
@@ -1056,6 +1068,7 @@ class SettingsActivity : BaseActivity(), BottomNav.Tabbed {
     /** بداية سطر بلاطات جديد (بعد كارت الصلوات أو أي عنصر مش بلاطة) */
     private fun newTileLine() {
         tileLine = null
+        tileSpacer = null
         tileCount = 0
     }
 
@@ -1096,7 +1109,7 @@ class SettingsActivity : BaseActivity(), BottomNav.Tabbed {
         }
         row.addView(labels, LinearLayout.LayoutParams(
             ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT
-        ).apply { topMargin = dp(8f) })
+        ).apply { topMargin = dp(6f) })
         return tv
     }
 
