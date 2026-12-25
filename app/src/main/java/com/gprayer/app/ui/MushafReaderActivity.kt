@@ -721,7 +721,12 @@ class MushafReaderActivity : BaseActivity() {
                 // وتكمّل على اللي بعدها من غير ما يقلب بنفسه.
                 val atPageEnd = scroll.scrollY + scroll.height >= image.height - dp(2f)
                 if (Prefs.mushafScrollMode == 1) {
-                    if (atPageEnd) advanceForward(scroll.scrollY)
+                    // الصفحة اللي بتسع الشاشة مالهاش «آخر» يوصل له بالتمرير، فبتتقلب بوقتها؛
+                    // والصفحة الأطول بتتقلب لما القارئ يوصل آخرها، بعد وقفة قصيرة عشان
+                    // ما تقلبش زي الآلة لو الصفحة وصلت آخرها بسرعة.
+                    val scrollable = image.height > scroll.height + dp(2f)
+                    val dwell = if (scrollable) 1200L else seconds * 1000
+                    if (atPageEnd && elapsed >= dwell) advanceForward(scroll.scrollY)
                 } else if (elapsed >= seconds * 1000) {
                     advanceForward(scroll.scrollY)
                 }
