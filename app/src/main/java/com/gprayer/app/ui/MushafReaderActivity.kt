@@ -719,6 +719,15 @@ class MushafReaderActivity : BaseActivity() {
     private var repeatsDone = 0
     /** المستخدم ماسك شريط التقدم: التحديث التلقائي بيقف لحد ما يسيب. */
     private var seeking = false
+    /**
+     * المشغّل جاهز فعلاً (onPrepared وصل). أي قراءة لـduration/currentPosition قبل كده
+     * بترمي INVALID_OPERATION (-38) وبتطبع «getDuration in wrong state» — وده اللي كان
+     * بيولّد مئات الأخطاء في الدقيقة لأن الـtick بيقرا كل نص ثانية.
+     */
+    private var prepared = false
+    /** أخطاء متتالية من غير تشغيل ناجح واحد — بعد ٣ بنقف بدل ما نلف على ١١٤ سورة. */
+    private var consecutiveFailures = 0
+    private var bottomSpaceListenerAdded = false
     // آخر سورة جرّبناها مرة تانية بعد خطأ، عشان ما نفضلش نعيد للأبد
     private var retriedSurah = 0
     private var autoScrolling = false
@@ -743,6 +752,9 @@ class MushafReaderActivity : BaseActivity() {
     /** A compact player above the drawer band: it appears while the recitation runs. */
     /** ▶ / ⏸ بنفس سلوك وضع النص: ضغطة تبدّل الحالة، والوصف بيتغيّر معاها. */
     private fun toggleRecitation() {
+        // سطر تشخيصي مقصود: لو الضغطة وصلت، السطر ده لازم يظهر في اللوج. لو مش ظهر،
+        // اللمسة مش واصلة للزر أصلاً — والمشكلة ساعتها مش في المشغّل.
+        android.util.Log.i(AUDIO_TAG, "play tapped: player=" + (player != null) + " wanted=" + recitationWanted)
         if (player != null && recitationWanted) {
             stopRecitation()
         } else {
@@ -787,6 +799,7 @@ class MushafReaderActivity : BaseActivity() {
     }
 
     private fun startRecitation() {
+        android.util.Log.i(AUDIO_TAG, "startRecitation entered")
         val code = Prefs.quranReciter
         // الهدف الصريح (زرار سماع على آية) بيغلب الموضع المحفوظ
         surah = if (listenSurah in 1..QuranMeta.SURAH_COUNT) listenSurah else resumeSurah()
@@ -804,6 +817,7 @@ class MushafReaderActivity : BaseActivity() {
             "play surah " + surah + " from " + (if (fileSource != null) "file " else "stream ") + source
         )
         recitationWanted = true
+        prepared = false
         // نكمّل من آخر موضع: نفس السورة المحفوظة؟ نبدأ من آيتها مش من ٠:٠٠
         val resumeAyah = targetAyah()
         player?.release()
@@ -832,6 +846,8 @@ class MushafReaderActivity : BaseActivity() {
     /** المستمعين على أي مشغّل: الاستعداد، والنهاية اللي بتكمّل على السورة الجاية، والخطأ. */
     private fun wirePlayer(mp: android.media.MediaPlayer, code: String) {
         mp.setOnPreparedListener {
+            prepared = true
+            consecutiveFailures = 0
             android.util.Log.i(AUDIO_TAG, "prepared surah " + surah + " duration=" + it.duration + "ms, playing")
             val resume = targetAyah()
             if (resume >= 1) {
@@ -856,8 +872,12 @@ class MushafReaderActivity : BaseActivity() {
             // وبعدين تاني عند أي تغيير في الـlayout (دوران الشاشة، شريط النظام).
             pageBottomSpace()
             findViewById<View>(R.id.playerBar).post { pageBottomSpace() }
-            findViewById<View>(R.id.mushafRoot).addOnLayoutChangeListener { _, _, _, _, _, _, _, _, _ ->
-                pageBottomSpace()
+            // مستمع واحد بس: كان بيتضاف مع كل prepare فيتراكم مع كل سورة
+            if (!bottomSpaceListenerAdded) {
+                bottomSpaceListenerAdded = true
+                findViewById<View>(R.id.mushafRoot).addOnLayoutChangeListener { _, _, _, _, _, _, _, _, _ ->
+                    pageBottomSpace()
+                }
             }
             paintPlayButton()
             // «التلاوة: القارئ · السورة» — الشريط بيتكلم عن الصوت، مش عن الصفحة اللي على الشاشة
@@ -879,7 +899,17 @@ class MushafReaderActivity : BaseActivity() {
             }
         }
         mp.setOnErrorListener { _, what, extra ->
+            prepared = false
             android.util.Log.w(AUDIO_TAG, "player error what=" + what + " extra=" + extra + " surah=" + surah)
+            consecutiveFailures++
+            if (consecutiveFailures >= 3) {
+                // «مفيش صوت» عمرها ما تبقى لوب على ١١٤ سورة: نقف ونقول للمستخدم
+                android.util.Log.e(AUDIO_TAG, "stopping after " + consecutiveFailures + " failures")
+                consecutiveFailures = 0
+                stopRecitation()
+                android.widget.Toast.makeText(this, R.string.mushaf_audio_failed, android.widget.Toast.LENGTH_LONG).show()
+                return@setOnErrorListener true
+            }
             if (recitationWanted && !advancing) {
                 // محاولة تانية لنفس السورة قبل ما نتخطاها: السورة كانت بتتخطى في صمت
                 if (retriedSurah != surah) {
@@ -926,6 +956,11 @@ class MushafReaderActivity : BaseActivity() {
 
     private fun tick() {
         val mp = player ?: return
+        // مش متجهز = مفيش قراءة للزمن خالص، بس نعيد الجدولة ونستنى onPrepared
+        if (!prepared) {
+            findViewById<View>(R.id.playerBar).postDelayed({ if (player != null) tick() }, 500)
+            return
+        }
         paintPlayerLabel(mp)
         runCatching {
             if (mp.isPlaying && mp.duration > 0 && !seeking) {
@@ -983,7 +1018,7 @@ class MushafReaderActivity : BaseActivity() {
             }
 
             override fun onProgressChanged(sb: android.widget.SeekBar, progress: Int, fromUser: Boolean) {
-                if (!fromUser) return
+                if (!fromUser || !prepared) return
                 val mp = player ?: return
                 val duration = runCatching { mp.duration }.getOrDefault(0)
                 if (duration <= 0) return
@@ -992,6 +1027,7 @@ class MushafReaderActivity : BaseActivity() {
 
             override fun onStopTrackingTouch(sb: android.widget.SeekBar) {
                 val mp = player
+                if (!prepared) { seeking = false; return }
                 val duration = runCatching { mp?.duration ?: 0 }.getOrDefault(0)
                 if (mp != null && duration > 0) {
                     val ms = (duration.toLong() * sb.progress / 1000L).toInt()
@@ -1049,6 +1085,7 @@ class MushafReaderActivity : BaseActivity() {
 
     private fun stopRecitation() {
         recitationWanted = false
+        prepared = false
         android.util.Log.i(AUDIO_TAG, "recitation stopped by the reader")
         player?.release()
         player = null

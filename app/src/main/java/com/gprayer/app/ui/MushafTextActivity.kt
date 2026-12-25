@@ -48,6 +48,7 @@ class MushafTextActivity : BaseActivity() {
         palette = Palette.of(this)
         applyPaletteToStatusBar()
         setContentView(R.layout.activity_mushaf_text)
+        wireSeekBar()
 
         list = findViewById(R.id.verseList)
         title = findViewById(R.id.textTitle)
@@ -155,6 +156,8 @@ class MushafTextActivity : BaseActivity() {
      */
     private fun wirePlayerBar() {
         findViewById<View>(R.id.textPlay).setOnClickListener {
+            // نفس السطر التشخيصي بتاع وضع الصفحات: الضغطة وصلت ولا لأ
+            android.util.Log.i(AUDIO_TAG, "play tapped (text reader) surah=" + surah + " ayah=" + playingAyah)
             val state = recitation?.state
             when {
                 state == null || state.idle -> {
@@ -195,6 +198,55 @@ class MushafTextActivity : BaseActivity() {
         return made
     }
 
+    /** المستخدم ماسك الشريط: التحديث التلقائي بيقف لحد ما يسيب. */
+    private var seeking = false
+
+    /**
+     * شريط التقدم بيتسحب بالآية: المشغّل هنا آية-بآية، فالسحب بيختار آية و`jumpTo`
+     * بتعمل الباقي. الاسم اللي فوق بيتغيّر مع الصبع، والتشغيل يكمّل من الآية الجديدة.
+     */
+    private companion object {
+        /** نفس تاج وضع الصفحات، عشان اللوج يوضّح أي قارئ اشتغل. */
+        const val AUDIO_TAG = "GPrayerAudio"
+    }
+
+    private fun wireSeekBar() {
+        val bar = findViewById<android.widget.SeekBar>(R.id.textBarProgress) ?: return
+        bar.setOnSeekBarChangeListener(object : android.widget.SeekBar.OnSeekBarChangeListener {
+            override fun onStartTrackingTouch(sb: android.widget.SeekBar) {
+                seeking = true
+            }
+
+            override fun onProgressChanged(sb: android.widget.SeekBar, progress: Int, fromUser: Boolean) {
+                if (!fromUser) return
+                val target = ayahAt(progress)
+                findViewById<TextView>(R.id.textBarAyah).text = getString(
+                    R.string.reader_bar_verse, QuranMeta.name(surah),
+                    com.gprayer.app.core.Digits.of(target)
+                )
+            }
+
+            override fun onStopTrackingTouch(sb: android.widget.SeekBar) {
+                val target = ayahAt(sb.progress)
+                val c = recitation
+                val wasPlaying = c?.state?.playing == true
+                if (c != null) {
+                    c.jumpTo(target)
+                    if (wasPlaying) c.resume()
+                }
+                playingAyah = target
+                seeking = false
+                paintPlayer()
+            }
+        })
+    }
+
+    /** الآية المقابلة لنسبة على الشريط. */
+    private fun ayahAt(progress: Int): Int {
+        val total = QuranMeta.ayahCounts[surah.coerceIn(1, QuranMeta.SURAH_COUNT) - 1]
+        return ((progress / 1000f) * total).toInt().coerceIn(1, total)
+    }
+
     /** الزر والسطر والزمن والتقدّم — كلهم من المشغّل، مفيش عدّاد منفصل. */
     private fun paintPlayer() {
         val state = recitation?.state
@@ -219,8 +271,11 @@ class MushafTextActivity : BaseActivity() {
             com.gprayer.app.core.QuranAudio.current(this).arabic
         )
         val timed = com.gprayer.app.core.AyahTimeline.isTimed(this, Prefs.quranReciter, surah)
-        findViewById<android.widget.ProgressBar>(R.id.textBarProgress).progress =
-            if (timed && playingAyah > 0) (ayahNow * 1000 / QuranMeta.ayahCounts[surah - 1]) else 0
+        // وهو ماسك الشريط مفيش تحديث تلقائي، وإلا الرقم بيتناطح مع صبعه
+        if (!seeking) {
+            findViewById<android.widget.SeekBar>(R.id.textBarProgress).progress =
+                if (timed && playingAyah > 0) (ayahNow * 1000 / QuranMeta.ayahCounts[surah - 1]) else 0
+        }
         if (!timed) {
             findViewById<TextView>(R.id.textBarTime).text = getString(
                 R.string.text_player_no_timings, com.gprayer.app.core.QuranAudio.current(this).arabic

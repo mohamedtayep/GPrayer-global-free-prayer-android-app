@@ -198,6 +198,12 @@ internal class MediaPlayerRecitationController(private val context: Context) : R
     private var waitingForGap = false
     private var surah = 0
     private var playing = false
+    /**
+     * اللاعب جاهز (prepare/onPrepared خلص). أي قراءة للزمن قبله بتطبع
+     * «getDuration in wrong state» وتولّد مئات السطور في اللوج لأن الشريط بيقرا مرتين
+     * في الثانية — فبنرجّع صفر بدل ما نسأل لاعب مش جاهز.
+     */
+    private var prepared = false
     private var from = 0
     private var to = 0
     private var perAyah = true
@@ -220,7 +226,7 @@ internal class MediaPlayerRecitationController(private val context: Context) : R
     }
 
     override fun positionMs(): Long = try {
-        player?.currentPosition?.toLong() ?: 0L
+        if (!prepared) 0L else player?.currentPosition?.toLong() ?: 0L
     } catch (e: IllegalStateException) {
         0L
     }
@@ -231,6 +237,7 @@ internal class MediaPlayerRecitationController(private val context: Context) : R
     private var knownDurationMs = 0L
 
     override fun durationMs(): Long {
+        if (!prepared) return knownDurationMs
         val now = try {
             player?.duration?.toLong() ?: 0L
         } catch (e: IllegalStateException) {
@@ -423,11 +430,15 @@ internal class MediaPlayerRecitationController(private val context: Context) : R
             if (onDevice) {
                 mp.setDataSource(AudioLibrary.file(context, code, surah).absolutePath)
                 mp.prepare()
+                prepared = true
                 beginPlayback()
             } else {
                 // من الشبكة: بنستنى الـprepare، وبعدها بنشغّل. الزر بيتغيّر من publish.
                 mp.setDataSource(remote)
-                mp.setOnPreparedListener { beginPlayback() }
+                mp.setOnPreparedListener {
+                    prepared = true
+                    beginPlayback()
+                }
                 mp.prepareAsync()
                 playing = true
                 publish()
@@ -570,6 +581,7 @@ internal class MediaPlayerRecitationController(private val context: Context) : R
         stopTicker()
         stopSegmentClock()
         segment = null
+        prepared = false
         val p = player ?: return
         player = null
         try {

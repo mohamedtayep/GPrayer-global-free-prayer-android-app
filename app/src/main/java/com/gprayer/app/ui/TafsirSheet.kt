@@ -49,6 +49,9 @@ internal class TafsirSheet(
 
     /** صفوف الإجراءات — بتتحفظ هنا لأن `repaint` بتتعرف قبل ما الصفوف تتبني. */
     private var actionsRef: LinearLayout? = null
+    /** جسم الشيت — بيتسقّف في onMeasure بتاع اللوحة عشان الصف الأخير ما يتقصش. */
+    private var bodyRef: ScrollView? = null
+    private var clampingBody = false
 
     companion object {
         const val TAB_TAFSIR = 0
@@ -82,6 +85,19 @@ internal class TafsirSheet(
             override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
                 val cap = MeasureSpec.makeMeasureSpec(maxHeight, MeasureSpec.AT_MOST)
                 super.onMeasure(widthMeasureSpec, cap)
+                // لو المحتوى عدّى السقف، الجسم هو اللي بيتقصّر — مش الصف الأخير.
+                // (من غير ده كان «معاني الكلمات» الطويل بيمدّ الشيت ويقصّ الإجراءات من تحت.)
+                if (!clampingBody && measuredHeight >= maxHeight) {
+                    val bodyView = bodyRef ?: return
+                    val others = measuredHeight - bodyView.measuredHeight
+                    val room = (maxHeight - others).coerceAtLeast(dp(120))
+                    if (bodyView.measuredHeight > room) {
+                        clampingBody = true
+                        bodyView.layoutParams = bodyView.layoutParams.apply { height = room }
+                        super.onMeasure(widthMeasureSpec, cap)
+                        clampingBody = false
+                    }
+                }
             }
         }.apply {
             orientation = LinearLayout.VERTICAL
@@ -179,12 +195,9 @@ internal class TafsirSheet(
         val body = object : ScrollView(activity) {
             override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
                 // the list takes the room it needs, and scrolls only when it passes the cap
-                // الصفوف بقت اتنين، فالارتفاع اللي الكروت بتاخده بينقص بمقدار منطقة
-                // الإجراءات **المقاسة** (مش ٦٤dp مفترضة) عشان الشيت يفضل جوه الشاشة
-                // حتى مع خط نظام كبير.
-                val reserve = if (actionsReservePx > 0) actionsReservePx else dp(ACTION_ROW_HEIGHT)
-                val room = maxHeight * 0.72f - reserve
-                val cap = MeasureSpec.makeMeasureSpec(room.toInt().coerceAtLeast(dp(120)), MeasureSpec.AT_MOST)
+                // سقف مبدئي واسع؛ التضييق الحقيقي بيحصل في onMeasure بتاع اللوحة بعد ما
+                // تعرف ارتفاع الإجراءات والعنوان، فاللي بيتقصّر هو الجسم مش الإجراءات.
+                val cap = MeasureSpec.makeMeasureSpec(maxHeight, MeasureSpec.AT_MOST)
                 super.onMeasure(widthMeasureSpec, cap)
             }
         }.apply {
@@ -194,6 +207,7 @@ internal class TafsirSheet(
             )
             isFillViewport = false
         }
+        bodyRef = body
         panel.addView(body)
 
         fun repaint() {
