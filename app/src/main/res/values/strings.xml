@@ -488,6 +488,13 @@
     <string name="drawer_scroll">التمرير</string>
     <string name="scroll_off">إيقاف</string>
     <string name="scroll_vertical_on">تمرير رأسي مستمر</string>
+    <string name="scroll_vertical_short">تمرير رأسي</string>
+    <string name="scroll_flip_short">تقليب صفحة كل</string>
+    <string name="scroll_speed_1">بطيء جدًا</string>
+    <string name="scroll_speed_2">بطيء</string>
+    <string name="scroll_speed_3">متوسط</string>
+    <string name="scroll_speed_4">سريع</string>
+    <string name="scroll_speed_5">سريع جدًا</string>
     <string name="drawer_less">أقل</string>
     <string name="drawer_switch_on">مفعّل</string>
     <string name="drawer_switch_off">متوقف</string>

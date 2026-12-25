@@ -705,10 +705,52 @@ object Prefs {
         get() = p().getInt("continue_ayah", 0)
         set(value) = p().edit().putInt("continue_ayah", value.coerceIn(0, 286)).apply()
 
-    /** التمرير التلقائي: 0 مقفول، 1 بطيء، 2 متوسط، 3 سريع. */
+    /**
+     * وضع التمرير التلقائي: 0 مقفول، 1 تمرير رأسي مستمر، 2 تقليب صفحات بمدة.
+     * SPEC: خمس سرعات رأسية وأربع مدد للتقليب (٥/١٠/٢٠/٣٠ ثانية).
+     */
+    var mushafScrollMode: Int
+        get() {
+            val prefs = p()
+            if (!prefs.contains("mushaf_scroll_mode")) {
+                // هجرة مرة واحدة من المفتاح القديم (0..3) لو كان محفوظ
+                val old = prefs.getInt("mushaf_auto_turn", 0)
+                if (old in 1..5) {
+                    prefs.edit()
+                        .putInt("mushaf_scroll_mode", 1)
+                        .putInt("mushaf_scroll_speed", old)
+                        .apply()
+                    return 1
+                }
+            }
+            return prefs.getInt("mushaf_scroll_mode", 0).coerceIn(0, 2)
+        }
+        set(value) = p().edit().putInt("mushaf_scroll_mode", value.coerceIn(0, 2)).apply()
+
+    /** سرعة التمرير الرأسي ١..٥ (١ أبطأ، ٥ أسرع) — الافتراضي ٣. */
+    var mushafScrollSpeed: Int
+        get() = p().getInt("mushaf_scroll_speed", 3).coerceIn(1, 5)
+        set(value) = p().edit().putInt("mushaf_scroll_speed", value.coerceIn(1, 5)).apply()
+
+    /** مدة تقليب الصفحة في الوضع الأفقي بالثواني: ٥ أو ١٠ أو ٢٠ أو ٣٠. */
+    var mushafFlipSeconds: Int
+        get() = p().getInt("mushaf_flip_seconds", 10)
+            .let { if (it == 5 || it == 10 || it == 20 || it == 30) it else 10 }
+        set(value) = p().edit()
+            .putInt("mushaf_flip_seconds", if (value == 5 || value == 10 || value == 20 || value == 30) value else 10)
+            .apply()
+
+    /** توافق قديم: الكود اللي لسه بيسأل عن مستوى التمرير القديم (0..3). */
     var mushafAutoTurn: Int
-        get() = p().getInt("mushaf_auto_turn", 0)
-        set(value) = p().edit().putInt("mushaf_auto_turn", value).apply()
+        get() = if (mushafScrollMode == 1) mushafScrollSpeed else 0
+        set(value) {
+            if (value <= 0) {
+                mushafScrollMode = 0
+            } else {
+                mushafScrollMode = 1
+                mushafScrollSpeed = value
+            }
+        }
 
     /** الثيم اللي المستخدم اختاره آخر مرة ينزّل بيه صفحات المصحف. */
     var mushafDownloadNight: Boolean

@@ -991,7 +991,9 @@ class SettingsActivity : BaseActivity(), BottomNav.Tabbed {
         val t = title.trim()
         fun has(vararg words: String) = words.any { t.contains(it) }
         return when {
-            has("المدينة", "الموقع", "البلد", "القبلة") -> R.drawable.ds_qibla
+            has("مدينة", "البلد") -> R.drawable.ic_onb_city
+            has("الموقع") -> R.drawable.ic_place_pin
+            has("القبلة") -> R.drawable.ds_qibla
             has("الحساب") -> R.drawable.ic_m_layers
             has("المذهب") -> R.drawable.ic_tool_book
             has("الدقائق", "التعديل", "الاهتزاز") -> R.drawable.ic_m_settings

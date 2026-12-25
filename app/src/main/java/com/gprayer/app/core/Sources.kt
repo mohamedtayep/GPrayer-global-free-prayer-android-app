@@ -123,21 +123,6 @@ object Sources {
         // شرط ترخيص مش اختياري: كل ترجمة باسم مترجمها ومصدرها ورابط ترخيصها
         Group(context.getString(R.string.lic_translations), translationRows(context)),
         Group(
-            context.getString(R.string.lic_audio),
-            listOf(
-                row(
-                    context.getString(R.string.lic_adhan1),
-                    "CC0 1.0",
-                    "https://commons.wikimedia.org/wiki/File:The_Adhan_-_Muslim_Call_to_Prayer_-_Aaqib_Azeez.mp3"
-                ),
-                row(
-                    context.getString(R.string.lic_adhan_mecca),
-                    "CC BY 3.0",
-                    "https://commons.wikimedia.org/wiki/File:Mecca_2013.mp3"
-                )
-            )
-        ),
-        Group(
             context.getString(R.string.lic_radio),
             listOf(
                 row(context.getString(R.string.radio_cairo), context.getString(R.string.lic_stream), "https://stream.radiojar.com/8s5u5tpdtwzuv"),

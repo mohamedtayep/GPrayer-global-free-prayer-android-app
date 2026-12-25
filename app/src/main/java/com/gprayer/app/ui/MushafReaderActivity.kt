@@ -540,37 +540,57 @@ class MushafReaderActivity : BaseActivity() {
         findViewById<View>(R.id.pageBar).setBackgroundColor(bg)
     }
 
-    /** التمرير التلقائي: a page turns on its own at the speed the reader picked. */
-    private fun autoTurnName(): String = when (Prefs.mushafAutoTurn) {
-        1 -> getString(R.string.mushaf_auto_slow)
-        2 -> getString(R.string.mushaf_auto_medium)
-        3 -> getString(R.string.mushaf_auto_fast)
+    /** التمرير التلقائي: اسم الوضع الحالي زي ما المستخدم اختاره. */
+    private fun autoTurnName(): String = when (Prefs.mushafScrollMode) {
+        1 -> getString(R.string.scroll_vertical_short) + " · " + verticalSpeedName(Prefs.mushafScrollSpeed)
+        2 -> getString(R.string.scroll_flip_short) + " · " + Prefs.mushafFlipSeconds.toString() + "s"
         else -> getString(R.string.mushaf_state_off)
+    }
+
+    private fun verticalSpeedName(level: Int): String = when (level) {
+        1 -> getString(R.string.scroll_speed_1)
+        2 -> getString(R.string.scroll_speed_2)
+        3 -> getString(R.string.scroll_speed_3)
+        4 -> getString(R.string.scroll_speed_4)
+        else -> getString(R.string.scroll_speed_5)
     }
 
     /** «التمرير التلقائي مستقل تمامًا عن الصوت»: it starts the moment a speed is chosen. */
     private fun scheduleAutoTurn() {
         turnHandler.removeCallbacks(turnTask)
-        autoScrolling = Prefs.mushafAutoTurn != 0
+        autoScrolling = Prefs.mushafScrollMode != 0
         paintAutoButton()
         pageStartedAt = android.os.SystemClock.elapsedRealtime()
         if (autoScrolling) turnHandler.postDelayed(turnTask, 400)
     }
 
-    private fun autoSeconds(): Long = when (Prefs.mushafAutoTurn) {
-        1 -> 90L
-        2 -> 60L
-        3 -> 35L
+    /**
+     * المدة اللي الصفحة تاخدها: في الرأسي خمس سرعات (١٨٠ · ١٣٠ · ٩٠ · ٦٠ · ٣٥ ثانية)،
+     * وفي الأفقي مدة التقليب نفسها اللي المستخدم اختارها.
+     */
+    private fun autoSeconds(): Long = when (Prefs.mushafScrollMode) {
+        1 -> when (Prefs.mushafScrollSpeed) {
+            1 -> 180L
+            2 -> 130L
+            3 -> 90L
+            4 -> 60L
+            else -> 35L
+        }
+        2 -> Prefs.mushafFlipSeconds.toLong()
         else -> 0L
     }
 
     /** «زرار واحد ظاهر يبدأ ويوقف التمرير»: من الشريط اللي تحت الصفحة، وحالته بتتفضل محفوظة. */
     private fun toggleAutoScroll() {
         if (autoScrolling) {
-            Prefs.mushafAutoTurn = 0
+            Prefs.mushafScrollMode = 0
             stopAutoScroll()
         } else {
-            if (Prefs.mushafAutoTurn == 0) Prefs.mushafAutoTurn = 3
+            if (Prefs.mushafScrollMode == 0) {
+                // مفيش وضع محفوظ: الزر يبدأ التمرير الرأسي بالسرعة الوسطى
+                Prefs.mushafScrollMode = 1
+                Prefs.mushafScrollSpeed = 3
+            }
             scheduleAutoTurn()
         }
         paintAutoButton()
@@ -629,9 +649,12 @@ class MushafReaderActivity : BaseActivity() {
             val scroll = findViewById<android.widget.ScrollView>(R.id.pageScroll)
             val pageHeight = image.height
             if (pageHeight <= 0) { turnHandler.postDelayed(turnTask, STEP_MS); return }
-            // حركة مستمرة: خطوة صغيرة كل نبضة، ومجموعها الصفحة كلها في المدة المختارة
-            val px = nextStepPx(pageHeight, seconds)
-            if (px > 0) scroll.scrollBy(0, px)
+            // حركة مستمرة: خطوة صغيرة كل نبضة، ومجموعها الصفحة كلها في المدة المختارة.
+            // في وضع التقليب الأفقي مفيش زحزحة — الصفحة ثابتة وبتتقلب بالمدة.
+            if (Prefs.mushafScrollMode == 1) {
+                val px = nextStepPx(pageHeight, seconds)
+                if (px > 0) scroll.scrollBy(0, px)
+            }
             // الصفحة بقت على ارتفاع الشاشة، فمفيش مسافة تتمرّر: التقليب بييجي من الوقت،
             // مش من scrollY — وإلا الزر يغيّر شكله بس والصفحة تفضل واقفة.
             val elapsed = android.os.SystemClock.elapsedRealtime() - pageStartedAt
@@ -1021,7 +1044,7 @@ class MushafReaderActivity : BaseActivity() {
         drawer.visibility = View.GONE
         findViewById<View>(R.id.drawerScrim)?.visibility = View.GONE
         // «لما بشغلو واقفل الدرج بيوقف التمرير»: القفل مبقاش يوقف التمرير
-        if (resumeAfterDrawer && Prefs.mushafAutoTurn != 0 && !autoScrolling) {
+        if (resumeAfterDrawer && Prefs.mushafScrollMode != 0 && !autoScrolling) {
             autoScrolling = true
             paintAutoButton()
             turnHandler.postDelayed(turnTask, STEP_MS)
@@ -1199,9 +1222,7 @@ class MushafReaderActivity : BaseActivity() {
                     buildDrawer()
                 },
                 drawerRow(getString(R.string.mushaf_auto_turn), autoTurnName(), R.drawable.ic_m_repeat) {
-                    Prefs.mushafAutoTurn = (Prefs.mushafAutoTurn + 1) % 4
-                    scheduleAutoTurn()
-                    buildDrawer()
+                    showScrollOptions()
                 }
             )
         )
@@ -1385,27 +1406,41 @@ class MushafReaderActivity : BaseActivity() {
     }
 
     /**
-     * SPEC (136): كارت «التمرير» — تمرير رأسي مستمر وتقليب صفحات بمدة.
-     * النسخة الحالية بتستخدم محرك التمرير الموجود (مش مستويات سرعة جديدة) — المستويات
-     * الخمسة للسرعة وتوقيتات ٥/١٠/٢٠/٣٠ محتاجة دورة لوحدها.
+     * SPEC (137): كارت «التمرير» — عشر اختيارات في نافذة واحدة:
+     * إيقاف · خمس سرعات للتمرير الرأسي المستمر · أربع مدد لتقليب الصفحة (٥/١٠/٢٠/٣٠ ثانية).
+     * الاختيار بيبدأ فورًا، وبيتفضل محفوظ، واللمسة على الصفحة بتوقفه.
      */
     private fun showScrollOptions() {
         closeDrawer()
-        val items = arrayOf(
-            getString(R.string.scroll_off),
-            getString(R.string.scroll_vertical_on),
-            getString(R.string.mushaf_auto_slow),
-            getString(R.string.mushaf_auto_medium),
-            getString(R.string.mushaf_auto_fast)
-        )
-        val current = if (Prefs.mushafAutoTurn == 0) 0 else Prefs.mushafAutoTurn + 1
+        val labels = ArrayList<String>(10)
+        labels.add(getString(R.string.scroll_off))
+        for (level in 1..5) {
+            labels.add(getString(R.string.scroll_vertical_short) + " — " + verticalSpeedName(level))
+        }
+        for (seconds in intArrayOf(5, 10, 20, 30)) {
+            labels.add(getString(R.string.scroll_flip_short) + " — " + seconds.toString() + "s")
+        }
+        // الاختيار الحالي: 0 إيقاف، 1..5 سرعات، 6..9 مدد
+        val current = when (Prefs.mushafScrollMode) {
+            1 -> Prefs.mushafScrollSpeed - 1
+            2 -> 5 + when (Prefs.mushafFlipSeconds) { 5 -> 0; 10 -> 1; 20 -> 2; else -> 3 }
+            else -> 0
+        }
         android.app.AlertDialog.Builder(this)
             .setTitle(R.string.drawer_scroll)
-            .setSingleChoiceItems(items, current.coerceIn(0, items.size - 1)) { dialog, which ->
-                when (which) {
-                    0 -> { Prefs.mushafAutoTurn = 0; stopAutoScroll() }
-                    1 -> { if (Prefs.mushafAutoTurn == 0) Prefs.mushafAutoTurn = 3; scheduleAutoTurn() }
-                    else -> { Prefs.mushafAutoTurn = which - 1; scheduleAutoTurn() }
+            .setSingleChoiceItems(labels.toTypedArray(), current) { dialog, which ->
+                when {
+                    which == 0 -> { Prefs.mushafScrollMode = 0; stopAutoScroll() }
+                    which <= 5 -> {
+                        Prefs.mushafScrollMode = 1
+                        Prefs.mushafScrollSpeed = which
+                        scheduleAutoTurn()
+                    }
+                    else -> {
+                        Prefs.mushafScrollMode = 2
+                        Prefs.mushafFlipSeconds = when (which) { 6 -> 5; 7 -> 10; 8 -> 20; else -> 30 }
+                        scheduleAutoTurn()
+                    }
                 }
                 dialog.dismiss()
             }
