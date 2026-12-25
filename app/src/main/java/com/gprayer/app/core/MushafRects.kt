@@ -16,8 +16,10 @@ import org.json.JSONObject
 object MushafRects {
 
     /** The coordinate space the rectangles are measured in. */
-    const val W = 1080f
-    const val H = 2160f
+    // إحداثيات نسبية ٠..١ مبنية من الصفحات الحقيقية ١٠٨٠×٢٦١٢ — تشتغل مع أي مقاس صفحة،
+    // والمدمجة والمنزّلة بقوا على نفس الهندسة.
+    const val W = 1f
+    const val H = 1f
 
     private var pages: Map<String, Map<String, List<RectF>>>? = null
 

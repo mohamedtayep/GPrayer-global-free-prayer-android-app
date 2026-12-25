@@ -39,10 +39,11 @@ class AyahSheet(
 
     private val dialog = android.app.Dialog(context)
     private lateinit var body: LinearLayout
-    private var tab = startTab.coerceIn(0, 3)
+    // الترجمة اتشالت: تبقى تسبيحة/تفسير/معاني/أسباب النزول.
+    // startTab الجاي من البالون كان بيفرق بواحد (١=تفسير، ٢=معاني، ٣=أسباب) فبننزّل الفهرس.
+    private var tab = (if (startTab > 0) startTab - 1 else 0).coerceIn(0, 2)
 
     private val tabs = intArrayOf(
-        R.string.sheet_tab_translation,
         R.string.sheet_tab_tafsir,
         R.string.sheet_tab_words,
         R.string.sheet_tab_asbab
@@ -147,13 +148,12 @@ class AyahSheet(
             ) else null
         }
         body.removeAllViews()
-        if (tab == 2) {
+        if (tab == 1) {
             paintWords()
             return
         }
         val text = when (tab) {
-            0 -> TranslationRepository.ayah(context, surah, ayah)
-            1 -> TafsirPack.tafsir(context, surah, ayah).orEmpty()
+            0 -> TafsirPack.tafsir(context, surah, ayah).orEmpty()
             else -> TafsirPack.asbab(context, surah, ayah).orEmpty()
         }
         val line = TextView(context).apply {

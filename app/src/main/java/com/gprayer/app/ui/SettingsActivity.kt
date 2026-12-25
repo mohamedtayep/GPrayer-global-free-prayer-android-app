@@ -518,7 +518,6 @@ class SettingsActivity : BaseActivity(), BottomNav.Tabbed {
             // each one in its own script, never in the language of the screen it is listed on.
             choose(getString(R.string.language_title), com.gprayer.app.core.LocaleHelper.DISPLAY, Prefs.language) { lang ->
                 Prefs.language = lang
-                com.gprayer.app.core.TranslationRepository.followLanguage(this)
                 recreate()
             }
         }

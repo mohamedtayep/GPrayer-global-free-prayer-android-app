@@ -67,7 +67,6 @@ class AyahBalloon(
      */
     private val items = listOf(
         Item(R.drawable.ic_b_tafsir, R.string.balloon_tafsir),
-        Item(R.drawable.ic_b_translate, R.string.balloon_translation),
         Item(R.drawable.ic_b_words, R.string.balloon_words),
         Item(R.drawable.ic_b_asbab, R.string.balloon_asbab),
         Item(R.drawable.ic_tool_book, R.string.balloon_irab),
@@ -403,8 +402,7 @@ class AyahBalloon(
 
     private fun labelFor(index: Int): Int = when (index) {
         0 -> R.string.balloon_tafsir
-        1 -> R.string.balloon_translation
-        2 -> R.string.balloon_words
+        1 -> R.string.balloon_words
         else -> R.string.balloon_asbab
     }
 
@@ -461,9 +459,8 @@ class AyahBalloon(
 
     private fun fill(index: Int, host: LinearLayout) {
         when (index) {
-            2 -> paintWords(host)
-            1 -> paintText(host, TranslationRepository.ayah(activity, surah, ayah))
-            3 -> paintText(host, TafsirPack.asbab(activity, surah, ayah).orEmpty())
+            1 -> paintWords(host)
+            2 -> paintText(host, TafsirPack.asbab(activity, surah, ayah).orEmpty())
             else -> paintText(host, TafsirPack.tafsir(activity, surah, ayah).orEmpty())
         }
     }
@@ -517,8 +514,7 @@ class AyahBalloon(
 
     fun shareAyah() {
         try {
-            val text = QuranDisplay.ayah(activity, surah, ayah) + "\n" +
-                TranslationRepository.ayah(activity, surah, ayah)
+            val text = QuranDisplay.ayah(activity, surah, ayah)
             val send = Intent(Intent.ACTION_SEND).apply {
                 type = "text/plain"
                 putExtra(Intent.EXTRA_TEXT, text)

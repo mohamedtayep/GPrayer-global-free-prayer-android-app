@@ -242,29 +242,7 @@ internal class ReaderSheet(
         // and when it is on, its magnification sits right under it: five steps, 1x to 3x
         if (Prefs.loupe) column.addView(loupeZoomRow())
 
-        // SPEC: the translation is one switch and one language, side by side with the rest.
-        column.addView(switchRow(
-            activity.getString(R.string.sheet_setting_translation),
-            Prefs.translationOn
-        ) { on ->
-            // SPEC: the switch the reader sees is the switch the page obeys. It used to set a
-            // different flag, so turning it off left the translation drawn on the page.
-            Prefs.translationOn = on
-            Prefs.translationPrimary = on
-            activity.reloadPage()
-            activity.rebuildSheet()
-        })
-        if (Prefs.translationOn) {
-            column.addView(row(
-                activity.getString(R.string.sheet_setting_language),
-                com.gprayer.app.core.TranslationRepository.index(activity)
-                    .firstOrNull { it.code == Prefs.translationLanguage }
-                    ?.let { if (Prefs.language == "ar") it.nameAr else it.nameEn }
-                    ?: Prefs.translationLanguage
-            ) {
-                activity.showTranslationPicker()
-            })
-        }
+        // قرار محمد: الترجمة اتشالت من التطبيق — مفيش مفتاح ولا اختيار لغة في الشيت.
 
         // SPEC: every on/off row in this sheet is a switch, never the words on/off.
         column.addView(switchRow(

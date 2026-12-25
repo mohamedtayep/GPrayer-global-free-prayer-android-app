@@ -161,10 +161,7 @@ internal class TafsirSheet(
         tabs.addView(tafsirTab)
         val asbabTab = if (hasAsbab) tabLabel(activity.getString(R.string.tafsir_tab_asbab)).apply { tag = "tab_asbab" } else null
         asbabTab?.let { tabs.addView(it) }
-        // SPEC: the translation is its own tab beside the commentary — the same verse, and
-        // never mixed into the Arabic tafsir.
-        val translationTab = tabLabel(activity.getString(R.string.tafsir_tab_translation)).apply { tag = "tab_translation" }
-        tabs.addView(translationTab)
+        // الترجمة اتشالت — التبويبات: تفسير / أسباب النزول / معاني الكلمات.
         val back = TextView(activity).apply {
             text = activity.getString(R.string.tafsir_back_to_sections)
             textSize = 12.5f
@@ -234,10 +231,6 @@ internal class TafsirSheet(
                     activity.getString(R.string.tafsir_tab_tafsir),
                     com.gprayer.app.core.TafsirSources.current(activity).name
                 ) { tab = TAB_TAFSIR; repaint() }
-                sectionRow(
-                    activity.getString(R.string.sheet_setting_translation),
-                    com.gprayer.app.core.TranslationRepository.current(activity)?.nameAr.orEmpty()
-                ) { tab = TAB_TRANSLATION; repaint() }
                 if (com.gprayer.app.core.TafsirPack.hasAsbab(activity, surah, ayah)) {
                     sectionRow(activity.getString(R.string.tafsir_tab_asbab), "") { tab = TAB_ASBAB; repaint() }
                 }
@@ -377,11 +370,10 @@ internal class TafsirSheet(
             column.addView(footer())
             body.removeAllViews()
             body.addView(column)
-            paintTabs(tafsirTab, asbabTab, translationTab, tab)
+            paintTabs(tafsirTab, asbabTab, null, tab)
         }
         tafsirTab.setOnClickListener { this.tab = TAB_TAFSIR; repaint() }
         asbabTab?.setOnClickListener { this.tab = TAB_ASBAB; repaint() }
-        translationTab.setOnClickListener { this.tab = TAB_TRANSLATION; repaint() }
 
         // إجراءات الآية: صفين مش صف واحد. الصف الواحد كان بيسيب «بلاغة» و«التجويد» بره
         // الشاشة، والمستخدم مش مطلوب منه يخمّن إن فيه سحب. ٥ فوق و٤ تحت = الكل ظاهر

@@ -459,7 +459,6 @@ class QuranReaderActivity : BaseActivity(), BottomNav.Tabbed {
         }
         view.layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f)
         column.addView(view)
-        column.addView(translationStrip(page))
         return column
     }
 

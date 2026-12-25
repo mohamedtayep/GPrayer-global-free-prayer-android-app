@@ -134,47 +134,97 @@ open class BaseActivity : AppCompatActivity() {
     private fun dp(value: Int): Int = (value * resources.displayMetrics.density).toInt()
 
     private fun applyInsets(content: android.view.ViewGroup) {
-        // SPEC (136): الشريط السفلي بيلزق في آخر الشاشة. قبل كده كنا بنحط مساحة شريط
-        // النظام على المحتوى كله، فالشريط كان بيطلع فوق ويسيب فراغ كبير تحته.
-        // دلوقتي: المحتوى من غير padding سفلي، والشريط نفسه بياخد ارتفاع + padding
-        // بمقدار شريط النظام، فأيقوناته تفضل فوق الأزرار وخلفيته توصل لآخر الشاشة.
+        // الشريط السفلي: inset النظام **مرة واحدة**، والشريط يفضل آخر حاجة في الشاشة.
+        // (قبل كده: المحتوى كان بياخد حشو، والشريط بياخد حشو تاني، وبعد كده يفضل فراغ
+        // تحته — ٢٤٠px على لقطة الإعدادات ١٠٨٠×٢٣٤٠.)
         val navHost = content.findViewById<android.view.View>(R.id.bottomNavHost)
-        // الشاشات الأربعة بتحمل شريطها بنفسها (BottomTabsView، ٦٤dp) — من غير bottomNavHost.
-        // قبل كده المساحة كانت بتتحط على المحتوى، فالشريط كان بيقعد فوق فراغ ميت بمقدار
-        // شريط النظام. دلوقتي المساحة بتروح على الشريط نفسه زي مسار bottomNavHost بالظبط.
         val tabs = content.findViewById<android.view.View>(R.id.bottomTabs)
-        val pad = { v: android.view.View, bottom: Int ->
+        val bar = navHost ?: tabs
+
+        fun apply(bottom: Int) {
+            val inset = bottom.coerceAtLeast(0)
+            // المحتوى نفسه: مفيش حشو سفلي، الحشو كله على الشريط.
+            content.setPadding(content.paddingLeft, content.paddingTop, content.paddingRight, 0)
             if (navHost != null) {
-                v.setPadding(v.paddingLeft, v.paddingTop, v.paddingRight, 0)
                 val lp = navHost.layoutParams
-                lp.height = dp(46) + bottom
-                navHost.layoutParams = lp
-                navHost.setPadding(navHost.paddingLeft, navHost.paddingTop, navHost.paddingRight, bottom)
+                val want = dp(46) + inset
+                if (lp.height != want) { lp.height = want; navHost.layoutParams = lp }
+                navHost.setPadding(navHost.paddingLeft, navHost.paddingTop, navHost.paddingRight, inset)
             } else if (tabs != null) {
-                v.setPadding(v.paddingLeft, v.paddingTop, v.paddingRight, 0)
                 val lp = tabs.layoutParams
-                lp.height = dp(64) + bottom
-                tabs.layoutParams = lp
-                tabs.setPadding(tabs.paddingLeft, tabs.paddingTop, tabs.paddingRight, bottom)
+                val want = dp(64) + inset
+                if (lp.height != want) { lp.height = want; tabs.layoutParams = lp }
+                tabs.setPadding(tabs.paddingLeft, tabs.paddingTop, tabs.paddingRight, inset)
             } else {
-                // مساحة أمان صغيرة فوق شريط النظام: آخر سطر في أي قائمة مايلزقش في الحرف
-                v.setPadding(v.paddingLeft, v.paddingTop, v.paddingRight, bottom + dp(8))
+                content.setPadding(content.paddingLeft, content.paddingTop, content.paddingRight, inset + dp(8))
             }
+            pinBarToBottom(bar)
+            listClearOfBar(content, bar)
         }
-        androidx.core.view.ViewCompat.setOnApplyWindowInsetsListener(content) { v, insets ->
+
+        androidx.core.view.ViewCompat.setOnApplyWindowInsetsListener(content) { _, insets ->
             val bars = insets.getInsets(androidx.core.view.WindowInsetsCompat.Type.systemBars())
-            pad(v, bars.bottom)
+            apply(bars.bottom)
             insets
         }
-        // SPEC (121): المستمع اللي بيتسجّل بعد أول توزيع للـinsets مابيتنادىش تاني، وكان
-        // المحتوى بيفضل من غير مساحة تحت فيتقص آخر سطر ورا شريط التنقل. هنا بنقرا الـinsets
-        // الحالية مرة كمان بعد التخطيط.
+        // المستمع اللي بيتسجّل بعد أول توزيع مابيتنادىش تاني، فبنقرا القيمة الحالية كمان.
         content.post {
             val root = androidx.core.view.ViewCompat.getRootWindowInsets(content)
             val bars = root?.getInsets(androidx.core.view.WindowInsetsCompat.Type.systemBars())
-            pad(content, bars?.bottom ?: 0)
+            apply(bars?.bottom ?: 0)
         }
         androidx.core.view.ViewCompat.requestApplyInsets(content)
+    }
+
+    /**
+     * الشريط يفضل آخر حاجة في الشاشة: لو فيه أي حشو أو عنصر تحته في نفس الأب، بيتشال.
+     * الفراغ الميت اللي المستخدم بيشوفه تحت الشريط مصدره إن الشريط مش آخر عنصر فعلاً.
+     */
+    private fun pinBarToBottom(bar: android.view.View?) {
+        if (bar == null) return
+        val parent = bar.parent as? android.view.ViewGroup ?: return
+        if (parent.paddingBottom != 0) {
+            parent.setPadding(parent.paddingLeft, parent.paddingTop, parent.paddingRight, 0)
+        }
+        val lp = bar.layoutParams
+        if (lp is android.view.ViewGroup.MarginLayoutParams && lp.bottomMargin != 0) {
+            lp.bottomMargin = 0
+            bar.layoutParams = lp
+        }
+        // آخر عنصر: مفيش حاجة بعد الشريط تدفعه لفوق
+        if (parent is android.widget.LinearLayout && parent.childCount > 0 &&
+            parent.getChildAt(parent.childCount - 1) !== bar
+        ) {
+            parent.removeView(bar)
+            parent.addView(bar)
+        }
+    }
+
+    /**
+     * آخر عنصر في أي قائمة مايتمدّدش تحت الشريط: الحشو = التداخل الحقيقي بالبكسل + ١٦dp،
+     * ولو الشريط مش فوقها فـ١٦dp بس (الزيادة بتتحوّل فراغ ميت في آخر القائمة).
+     */
+    private fun listClearOfBar(content: android.view.ViewGroup, bar: android.view.View?) {
+        val lists = ArrayList<android.view.View>()
+        fun walk(v: android.view.View) {
+            if (v === bar) return
+            if (v is android.widget.ScrollView || v is android.widget.ListView) {
+                lists.add(v)
+                return
+            }
+            if (v is android.view.ViewGroup) for (i in 0 until v.childCount) walk(v.getChildAt(i))
+        }
+        walk(content)
+        if (lists.isEmpty()) return
+        val barLoc = IntArray(2)
+        bar?.getLocationInWindow(barLoc)
+        for (l in lists) {
+            val loc = IntArray(2)
+            l.getLocationInWindow(loc)
+            val overlap = if (bar != null && bar.height > 0) (loc[1] + l.height) - barLoc[1] else 0
+            val pad = (if (overlap > 0) overlap else 0) + dp(16)
+            if (l.paddingBottom != pad) l.setPadding(l.paddingLeft, l.paddingTop, l.paddingRight, pad)
+        }
     }
 
     /** A plain arrow above the content: the phone may have no back button at all. */

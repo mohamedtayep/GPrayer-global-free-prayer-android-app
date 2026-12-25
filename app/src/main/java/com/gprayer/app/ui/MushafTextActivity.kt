@@ -110,7 +110,6 @@ class MushafTextActivity : BaseActivity() {
         findViewById<View>(R.id.btnPrevSurah).setOnClickListener { go(surah - 1) }
         findViewById<View>(R.id.btnNextSurah).setOnClickListener { go(surah + 1) }
 
-        TranslationRepository.followLanguage(this)
         wirePlayerBar()
         wireBalloon()
         if (wantedAyah > 0) playingAyah = wantedAyah

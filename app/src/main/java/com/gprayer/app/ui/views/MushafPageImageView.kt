@@ -46,7 +46,17 @@ class MushafPageImageView @JvmOverloads constructor(
         }
 
     /** The verse to light up, as "surah:ayah"; null lights nothing. */
+    /**
+     * الآية المتظللة. المتغيّر ده كان بيتكتب من غير `invalidate()`، فالتظليل ما كانش
+     * بيترسم غير لما حاجة تانية تعيد الرسم — يعني الضغطة تفتح الكارت والظل ما يبانش.
+     */
     var highlight: String? = null
+        set(value) {
+            if (field != value) {
+                field = value
+                invalidate()
+            }
+        }
         set(value) {
             field = value
             invalidate()
@@ -113,8 +123,9 @@ class MushafPageImageView @JvmOverloads constructor(
 
     /** The copy that ships with the app: its own dark file when the night reading is on. */
     fun bundlePage(): Bitmap? {
-        val names = if (night) listOf("mushaf/p${page}dark.png", "mushaf/p$page.png")
-        else listOf("mushaf/p$page.png", "mushaf/p${page}dark.png")
+        // الصفحات المدمجة بقت نفس ملفات الحزمة الأصلية بايت ببايت (webp ١٠٨٠×٢٦١٢)،
+        // فالمدمج والمنزّل على نفس الهندسة — والحزمة ملهاش نسخة ليلية، فالوضعين نفس الملف.
+        val names = listOf("mushaf/p$page.webp")
         for (name in names) {
             try {
                 val b = context.assets.open(name).use { BitmapFactory.decodeStream(it) }
