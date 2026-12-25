@@ -375,7 +375,17 @@ class RecitationBarView @JvmOverloads constructor(
      */
     private fun paintSeek() {
         if (seeking) return
-        val state = controller?.state ?: return
+        val c = controller ?: return
+        val state = c.state
+        // وضع الملف الكامل (perAyah=false): الآية مش بتتقدّم رقم برقم، فالمؤشر لازم يتبع
+        // **الوقت** وإلا يقف مكانه. وضع الآية-بآية بيفضل بالفهرس لأنه هو اللي بيتسحب بيه.
+        if (!state.perAyah) {
+            val duration = runCatching { c.durationMs() }.getOrDefault(0L)
+            val position = runCatching { c.positionMs() }.getOrDefault(0L)
+            seekBar.progress = if (duration <= 0L) 0
+            else ((position * 1000L) / duration).toInt().coerceIn(0, 1000)
+            return
+        }
         val first = from.coerceAtLeast(1)
         val last = to.coerceAtLeast(first)
         if (last == first || state.ayah <= 0) {

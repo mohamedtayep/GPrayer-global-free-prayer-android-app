@@ -98,22 +98,18 @@ class AyahBalloon(
     fun clampCard(maxHeight: Int) {
         val scroll = cardScroll ?: return
         if (maxHeight <= 0) return
-        val measured = if (scroll.height > 0) scroll.height else scroll.measuredHeight
-        if (measured <= 0) return
+        // المقارنة بارتفاع **المحتوى** جوه السكرول، مش بارتفاع الـView: بعد الـclamp
+        // بيبقى height == maxHeight، فالمقارنة بالـView كانت بترجّعه WRAP_CONTENT
+        // في النداء اللي بعده والكارت يطول تاني.
+        val content = scroll.getChildAt(0)?.height ?: return
+        if (content <= 0) return
+        val wanted = if (content > maxHeight) maxHeight else ViewGroup.LayoutParams.WRAP_CONTENT
         val lp = scroll.layoutParams
-        if (measured <= maxHeight) {
-            // المحتوى قصير تاني: نرجّع الكارت لارتفاعه الطبيعي بدل ما يفضل طويل بسقف قديم
-            if (lp.height != ViewGroup.LayoutParams.WRAP_CONTENT) {
-                lp.height = ViewGroup.LayoutParams.WRAP_CONTENT
-                scroll.layoutParams = lp
-                scroll.requestLayout()
-            }
-            return
+        if (lp.height != wanted) {
+            lp.height = wanted
+            scroll.layoutParams = lp
+            scroll.requestLayout()
         }
-        if (lp.height == maxHeight) return
-        lp.height = maxHeight
-        scroll.layoutParams = lp
-        scroll.requestLayout()
     }
     private val card = LinearLayout(activity)
 

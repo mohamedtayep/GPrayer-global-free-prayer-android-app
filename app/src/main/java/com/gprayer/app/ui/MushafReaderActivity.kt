@@ -381,7 +381,11 @@ class MushafReaderActivity : BaseActivity() {
     /** يقفل البالونة ويرجّع مساحة الصفحة زي ما كانت */
     private fun closeBalloon() {
         balloon?.dismiss()
+        // مساحة البالونة لازم تتصفّر مع قفلها، وإلا الصفحة تفضل شايلة حشو سفلي للأبد
+        balloonSpace = 0
         findViewById<android.widget.ScrollView>(R.id.pageScroll)?.setPadding(0, 0, 0, 0)
+        // وبعدها نحسب مساحة المشغّل من جديد (لو كان شغال، حشوه يفضل)
+        pageBottomSpace()
     }
 
     private fun revealAboveCard(verse: String) {
@@ -411,7 +415,11 @@ class MushafReaderActivity : BaseActivity() {
         val extra = (rootHeight - cardTop).coerceAtLeast(0)
         balloonSpace = extra
         scroll.clipToPadding = false
-        scroll.setPadding(0, 0, 0, maxOf(extra, scroll.paddingBottom))
+        // مساحة المشغّل محفوظة، والبالونة بتضاف فوقها — مش الحشو الحالي (اللي بيكبر بس)
+        val playerSpace = if (findViewById<View>(R.id.playerBar)?.visibility == View.VISIBLE) {
+            dp(104f) + dp(56f)
+        } else 0
+        scroll.setPadding(0, 0, 0, maxOf(extra, playerSpace))
         val desired = cardTop - dp(12f)
         var target = (image.top + rect.bottom - desired).toInt().coerceAtLeast(0)
         // «النص مقصوص فوق»: بنقرّب الزحلقة لأقرب حد سطر كامل، والأولوية للآية —
@@ -986,15 +994,14 @@ class MushafReaderActivity : BaseActivity() {
         android.util.Log.i(AUDIO_TAG, "advancing " + surah + " -> " + next)
         repeatsDone = 0
         autoAdvancing = true
-        // السورة الجديدة بتبدأ من أولها: continueAyah بتاع السورة اللي فاتت مش مكانه هنا،
-        // وonPrepared بيقرا targetAyah() بعد ما autoAdvancing اتصفّر، فكان بيرجع لرقم
-        // آية السورة القديمة في السورة الجديدة.
-        Prefs.continueSurah = next
-        Prefs.continueAyah = 0
         // الترتيب مهم: show() بتحسب السورة من الصفحة، فبنكتب السورة بعدها عشان
         // حدود الصفحات مترجّعنا لسورة قديمة (ده اللي كان بيعيد نفس السورة)
         runCatching { show(QuranPages.pageOf(this, next, 1)) }
         surah = next
+        // بعد show() (اللي بتكتب continueSurah/continueAyah من الصفحة): السورة الجديدة
+        // بتبدأ من أولها، فـonPrepared مايلاقيش رقم آية السورة اللي فاتت.
+        Prefs.continueSurah = next
+        Prefs.continueAyah = 0
         ayah = 1
         image.highlight = "$surah:1"
         android.util.Log.i(AUDIO_TAG, "starting surah " + surah + " from ayah 1")
