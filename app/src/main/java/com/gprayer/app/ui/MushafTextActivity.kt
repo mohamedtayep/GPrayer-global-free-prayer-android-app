@@ -32,6 +32,9 @@ class MushafTextActivity : BaseActivity() {
 
     companion object {
         const val EXTRA_SURAH = "surah"
+
+        /** نفس تاج وضع الصفحات، عشان اللوج يوضّح أي قارئ اشتغل. */
+        private const val AUDIO_TAG = "GPrayerAudio"
     }
 
     private lateinit var palette: Palette
@@ -205,11 +208,6 @@ class MushafTextActivity : BaseActivity() {
      * شريط التقدم بيتسحب بالآية: المشغّل هنا آية-بآية، فالسحب بيختار آية و`jumpTo`
      * بتعمل الباقي. الاسم اللي فوق بيتغيّر مع الصبع، والتشغيل يكمّل من الآية الجديدة.
      */
-    private companion object {
-        /** نفس تاج وضع الصفحات، عشان اللوج يوضّح أي قارئ اشتغل. */
-        const val AUDIO_TAG = "GPrayerAudio"
-    }
-
     private fun wireSeekBar() {
         val bar = findViewById<android.widget.SeekBar>(R.id.textBarProgress) ?: return
         bar.setOnSeekBarChangeListener(object : android.widget.SeekBar.OnSeekBarChangeListener {
