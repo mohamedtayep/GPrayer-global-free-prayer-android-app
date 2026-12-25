@@ -189,6 +189,12 @@ class QiblaCompassView @JvmOverloads constructor(
         paint.color = withAlpha(palette.muted, 70)
         canvas.drawCircle(cx, cy, radius, paint)
 
+        // القرص بيلف عكس اتجاه الجهاز: حرف الشمال يفضل فوق الشمال الحقيقي، مش فوق الشاشة.
+        // قبل كده القرص كان ثابت والإبرة بس اللي بتلف، فاللي بيقرا يقارن الإبرة بحرف
+        // «ش» واقف فوق على طول، فيطلع الاتجاه غلط وهو صح.
+        canvas.save()
+        canvas.rotate(-azimuth, cx, cy)
+
         paint.strokeWidth = dp(1f)
         for (i in 0 until 72) {
             val angle = Math.toRadians((i * 5 - 90).toDouble())
@@ -226,7 +232,9 @@ class QiblaCompassView @JvmOverloads constructor(
             )
         }
 
-        // Qibla needle
+        canvas.restore()
+
+        // Qibla needle: زاوية القبلة من الشمال الحقيقي، مطروح منها اتجاه الجهاز
         val rotation = qiblaBearing - azimuth
         canvas.save()
         canvas.rotate(rotation, cx, cy)

@@ -280,6 +280,7 @@
     <string name="accuracy_medium">متوسطة</string>
     <string name="accuracy_low">منخفضة</string>
     <string name="accuracy_unreliable">غير موثوقة</string>
+    <string name="qibla_place_unset">موقعك مش متحدّد — الاتجاه محسوب على نقطة افتراضية مش مكانك. اضغط لاختيار مدينتك.</string>
     <string name="qibla_calibrate">حرّك الجهاز على شكل ٨ كام مرة لمعايرة البوصلة.</string>
     <string name="pre_alert_row">تنبيه قبل الأذان</string>
     <string name="pre_alert_off">مقفول</string>

@@ -17,6 +17,10 @@ class QiblaReferenceTest {
     @Test
     fun cairo() = assertEquals(136.7, bearing(30.0444, 31.2357), 0.6)
 
+    /** جرجا/سوهاج — مكان المستخدم اللي شاف الاتجاه غلط، فالرقم ده مرجع مش تقدير. */
+    @Test
+    fun girga() = assertEquals(122.2, bearing(26.3316, 31.8939), 0.6)
+
     @Test
     fun alexandria() = assertEquals(135.4, bearing(31.2001, 29.9187), 0.6)
 

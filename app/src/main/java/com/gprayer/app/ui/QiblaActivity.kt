@@ -1,14 +1,19 @@
 package com.gprayer.app.ui
 
+import android.content.Intent
 import android.os.Bundle
+import android.view.View
 import android.widget.ImageButton
 import android.widget.TextView
 import com.batoulapps.adhan.Coordinates
 import com.batoulapps.adhan.Qibla
 import com.gprayer.app.R
+import com.gprayer.app.core.CityLookup
 import com.gprayer.app.core.Fonts
+import com.gprayer.app.core.LocationHelper
 import com.gprayer.app.core.Palette
 import com.gprayer.app.core.Prefs
+import com.gprayer.app.core.TimesRepository
 import com.gprayer.app.ui.views.QiblaCompassView
 import kotlin.math.roundToInt
 
@@ -17,6 +22,18 @@ class QiblaActivity : BaseActivity(), BottomNav.Tabbed {
     /** الشاشة بتعلن تابها بنفسها؛ البار بيقرأ منها مش بيحسبه */
     override val tab = BottomNav.LIBRARY
 
+    private lateinit var palette: Palette
+    private lateinit var compass: QiblaCompassView
+    private lateinit var city: TextView
+    private lateinit var bearingText: TextView
+    private lateinit var hint: TextView
+    private lateinit var accuracyText: TextView
+
+    /**
+     * لما مفيش مكان حقيقي محفوظ، السطر ده بيقول الحقيقة بدل ما يفضل ساكت على القاهرة.
+     * وبيغلب أي رسالة تانية، عشان اللي بيقرا يعرف إن الاتجاه محسوب على نقطة مش مكانه.
+     */
+    private var placeWarning: String? = null
 
     /**
      * شاشة القبلة بتاخد المساحة **فوق** شريط التنقل: الشاشة كلها سكرول، ولازم آخر سطر
@@ -38,33 +55,74 @@ class QiblaActivity : BaseActivity(), BottomNav.Tabbed {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_qibla)
         clearBottomNav()
-        val palette = Palette.of(this)
+        palette = Palette.of(this)
         applyPaletteToStatusBar()
 
         findViewById<ImageButton>(R.id.btnBack).apply {
             setColorFilter(palette.text)
             setOnClickListener { finish() }
         }
-        val title = findViewById<TextView>(R.id.screenTitle)
-        Fonts.headline(title, this)
+        Fonts.headline(findViewById(R.id.screenTitle), this)
 
-        val compass = findViewById<QiblaCompassView>(R.id.compass)
-        val city = findViewById<TextView>(R.id.cityText)
+        compass = findViewById(R.id.compass)
+        city = findViewById(R.id.cityText)
+        bearingText = findViewById(R.id.bearingText)
+        hint = findViewById(R.id.hintText)
+        accuracyText = findViewById(R.id.accuracyText)
         Fonts.body(city, this)
-        city.text = getString(
-            R.string.qibla_place,
-            Prefs.city.ifBlank { getString(R.string.city_unknown) },
-            com.gprayer.app.core.Digits.of(String.format(java.util.Locale.US, "%.4f", Prefs.lat)),
-            com.gprayer.app.core.Digits.of(String.format(java.util.Locale.US, "%.4f", Prefs.lon))
-        )
         Fonts.body(findViewById(R.id.captionText), this)
-        val bearingText = findViewById<TextView>(R.id.bearingText)
-        val hint = findViewById<TextView>(R.id.hintText)
-        val accuracyText = findViewById<TextView>(R.id.accuracyText)
         Fonts.headline(bearingText, this)
         Fonts.body(hint, this)
         Fonts.body(accuracyText, this)
 
+        applyPlace()
+
+        if (!compass.sensorAvailable) {
+            showHint(getString(R.string.qibla_no_sensor))
+        }
+
+        accuracyText.visibility = if (compass.accuracy < 0) TextView.GONE else TextView.VISIBLE
+        compass.onAccuracy = { level ->
+            accuracyText.visibility = TextView.VISIBLE
+            val label = when {
+                level >= 3 -> getString(R.string.accuracy_high)
+                level == 2 -> getString(R.string.accuracy_medium)
+                level == 1 -> getString(R.string.accuracy_low)
+                else -> getString(R.string.accuracy_unreliable)
+            }
+            accuracyText.text = getString(R.string.qibla_accuracy, label)
+            accuracyText.setTextColor(
+                when {
+                    level >= 3 -> palette.accent
+                    level == 2 -> palette.gold
+                    else -> palette.gold
+                }
+            )
+            if (level <= 1) showHint(getString(R.string.qibla_calibrate))
+        }
+
+        compass.onAligned = { aligned ->
+            if (aligned) {
+                showHint(getString(R.string.qibla_aligned))
+            } else if (compass.sensorAvailable) {
+                showHint(getString(R.string.qibla_hint))
+            }
+        }
+
+        // لو مفيش مكان محفوظ، السطر بيقول كده وبيتحوّل لاختيار المدينة بضغطة.
+        if (!Prefs.isPlaceConfigured()) {
+            placeWarning = getString(R.string.qibla_place_unset)
+            showHint(placeWarning!!)
+            hint.isClickable = true
+            hint.setOnClickListener { chooseCity() }
+        }
+
+        // آخر موقع من الحساس أحسن من أي مدينة افتراضية: بنجيبه ونحسب عليه القبلة.
+        useFreshFix()
+    }
+
+    /** الزاوية والمكان اللي على الشاشة، من المكان المحفوظ فعلاً (GPS أو مدينة مختارة). */
+    private fun applyPlace() {
         val qibla = Qibla(Coordinates(Prefs.lat, Prefs.lon))
         val bearing = qibla.direction.toFloat()
         compass.qiblaBearing = bearing
@@ -82,41 +140,53 @@ class QiblaActivity : BaseActivity(), BottomNav.Tabbed {
             R.string.qibla_from_north,
             com.gprayer.app.core.Digits.of(bearing.roundToInt())
         )
-
-        if (!compass.sensorAvailable) {
-            hint.text = getString(R.string.qibla_no_sensor)
+        // اسم المكان اللي الحساب مبني عليه فعلاً: مدينة مختارة أو أقرب مدينة لموقع GPS.
+        // مفيش اسم؟ يبقى «لم يُحدَّد الموقع» — مش «القاهرة» وهي مش مكان المستخدم.
+        val name = if (Prefs.isPlaceConfigured()) {
+            Prefs.city.ifBlank { getString(R.string.city_unknown) }
+        } else {
+            getString(R.string.city_unknown)
         }
+        city.text = getString(
+            R.string.qibla_place,
+            name,
+            com.gprayer.app.core.Digits.of(String.format(java.util.Locale.US, "%.4f", Prefs.lat)),
+            com.gprayer.app.core.Digits.of(String.format(java.util.Locale.US, "%.4f", Prefs.lon))
+        )
+    }
 
-        accuracyText.visibility = if (compass.accuracy < 0) TextView.GONE else TextView.VISIBLE
-        // An empty banner is a box with nothing in it: it only exists while it has something to say.
+    /** الرسالة اللي بتغلب: تحذير المكان الأول، وبعده أي رسالة تانية. */
+    private fun showHint(text: String) {
+        hint.text = placeWarning ?: text
         hint.visibility = if (hint.text.isNullOrBlank()) TextView.GONE else TextView.VISIBLE
-        compass.onAccuracy = { level ->
-            accuracyText.visibility = TextView.VISIBLE
-            val label = when {
-                level >= 3 -> getString(R.string.accuracy_high)
-                level == 2 -> getString(R.string.accuracy_medium)
-                level == 1 -> getString(R.string.accuracy_low)
-                else -> getString(R.string.accuracy_unreliable)
-            }
-            accuracyText.text = getString(R.string.qibla_accuracy, label)
-            accuracyText.setTextColor(
-                when {
-                    level >= 3 -> palette.accent
-                    level == 2 -> palette.gold
-                    else -> palette.gold
-                }
-            )
-            if (level <= 1) {
-                hint.text = getString(R.string.qibla_calibrate)
-            }
-        }
+    }
 
-        compass.onAligned = { aligned ->
-            if (aligned) {
-                hint.text = getString(R.string.qibla_aligned)
-            } else if (compass.sensorAvailable) {
-                hint.text = getString(R.string.qibla_hint)
+    private fun chooseCity() {
+        startActivity(Intent(this, CityPickerActivity::class.java))
+    }
+
+    /**
+     * قراءة واحدة من الحساس. لو جات، بنحفظها مكان للمستخدم (زي ما شاشة المواقيت بتعمل)
+     * ونعيد حساب القبلة على إحداثياتها. لو ماجاتش، بنسيب المحفوظ زي ما هو ومش بنخترع مكان.
+     */
+    private fun useFreshFix() {
+        if (!LocationHelper.hasPermission(this)) return
+        if (!LocationHelper.locationEnabled(this)) return
+        LocationHelper.requestOnce(this) { location, _ ->
+            if (location == null) return@requestOnce
+            Prefs.lat = location.latitude
+            Prefs.lon = location.longitude
+            Prefs.hasLocation = true
+            CityLookup.nearestHit(this, location.latitude, location.longitude)?.let {
+                Prefs.city = it.name
+                Prefs.country = it.country
             }
+            placeWarning = null
+            hint.isClickable = false
+            hint.setOnClickListener(null)
+            applyPlace()
+            TimesRepository.resetCache()
+            showHint(if (compass.sensorAvailable) getString(R.string.qibla_hint) else getString(R.string.qibla_no_sensor))
         }
     }
 }
