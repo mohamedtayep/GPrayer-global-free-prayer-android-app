@@ -81,39 +81,13 @@ internal class TafsirSheet(
         val maxHeight = (activity.resources.displayMetrics.heightPixels * 0.8f).toInt()
         // SPEC: the sheet is as tall as what it holds, and only reaches its 80% ceiling when
         // the commentary is long. A short menu no longer leaves a screen of empty card.
-        val panel = object : LinearLayout(activity) {
-            override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
-                val cap = MeasureSpec.makeMeasureSpec(maxHeight, MeasureSpec.AT_MOST)
-                super.onMeasure(widthMeasureSpec, cap)
-                // لو المحتوى عدّى السقف، الجسم هو اللي بيتقصّر — مش الصف الأخير.
-                // (من غير ده كان «معاني الكلمات» الطويل بيمدّ الشيت ويقصّ الإجراءات من تحت.)
-                if (!clampingBody && measuredHeight >= maxHeight) {
-                    val bodyView = bodyRef ?: return
-                    // مجموع ارتفاع كل حاجة **مش** الجسم (العنوان + الرجوع + الشيبس + الفاصل
-                    // + الإجراءات). الطرح من measuredHeight كان غلط لأن measuredHeight
-                    // مسقوفة أصلاً، فالمجموع بيطلع صغير والقص بيوقع على الإجراءات من تحت.
-                    var others = 0
-                    for (i in 0 until childCount) {
-                        val child = getChildAt(i)
-                        if (child === bodyView || child.visibility == View.GONE) continue
-                        others += child.measuredHeight
-                        val lp = child.layoutParams as? ViewGroup.MarginLayoutParams
-                        if (lp != null) others += lp.topMargin + lp.bottomMargin
-                    }
-                    val room = (maxHeight - others).coerceAtLeast(dp(120))
-                    if (bodyView.measuredHeight > room) {
-                        clampingBody = true
-                        bodyView.layoutParams = bodyView.layoutParams.apply { height = room }
-                        super.onMeasure(widthMeasureSpec, cap)
-                        clampingBody = false
-                    }
-                }
-            }
-        }.apply {
+        // الشيت ارتفاعه ثابت عند السقف (٨٠٪ من الشاشة)، والجسم بياخد الوزن ويتقصّر
+        // ويتمرّر. كده صف الإجراءات ملزوق في القاعدة دائمًا ومستحيل يتزحلق بره الشاشة.
+        val panel = LinearLayout(activity).apply {
             orientation = LinearLayout.VERTICAL
             layoutParams = FrameLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT,
-                ViewGroup.LayoutParams.WRAP_CONTENT,
+                maxHeight,
                 Gravity.BOTTOM
             )
             background = GradientDrawable().apply {
@@ -202,19 +176,9 @@ internal class TafsirSheet(
         }
         panel.addView(back)
 
-        val body = object : ScrollView(activity) {
-            override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
-                // the list takes the room it needs, and scrolls only when it passes the cap
-                // سقف مبدئي واسع؛ التضييق الحقيقي بيحصل في onMeasure بتاع اللوحة بعد ما
-                // تعرف ارتفاع الإجراءات والعنوان، فاللي بيتقصّر هو الجسم مش الإجراءات.
-                val cap = MeasureSpec.makeMeasureSpec(maxHeight, MeasureSpec.AT_MOST)
-                super.onMeasure(widthMeasureSpec, cap)
-            }
-        }.apply {
-            layoutParams = LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT,
-                ViewGroup.LayoutParams.WRAP_CONTENT
-            )
+        val body = ScrollView(activity).apply {
+            // وزن ١: بياخد كل المساحة الباقية بعد العنوان والإجراءات، والباقي بيتتمرّر
+            layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f)
             isFillViewport = false
         }
         bodyRef = body
