@@ -315,6 +315,12 @@ class MainActivity : BaseActivity(), BottomNav.Tabbed {
         refresh()
         // الودجت بيتعاد رسمه مع كل فتح للتطبيق: صورة قديمة محفوظة في المشغّل كانت بتفضل
         // تعرض أرقام قبل آخر تغيير في الطريقة أو التوقيت، فتختلف دقيقة عن الشاشة.
+        // وقبل الرسم: لو المكان متحدد (يدوي أو GPS) والمنطقة لسه مش مختومة، بنختمها هنا.
+        // من غير السطرين دول كان `placeChosen` بيفضل false على أي تثبيت جديد، فالودجت
+        // يفضل على «افتح التطبيق مرة واحدة» للأبد حتى بعد ما التطبيق يفتح.
+        runCatching {
+            if (Prefs.isPlaceConfigured() && Prefs.placeZone.isEmpty()) Prefs.rememberPlaceZone()
+        }
         runCatching { com.gprayer.app.widget.PrayerWidgetProvider.refreshAll(this) }
         handler.removeCallbacks(refresher)
         handler.postDelayed(refresher, 30_000L)
