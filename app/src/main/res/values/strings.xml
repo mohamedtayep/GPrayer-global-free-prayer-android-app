@@ -1145,6 +1145,7 @@
     <string name="quran_index_title">فهرس القرآن</string>
     <string name="lib_group_names">الأسماء والسنن</string>
     <string name="lib_group_downloads">تنزيلات وأدوات</string>
+    <string name="book_loading">بيتم تحضير الكتاب…</string>
     <string name="book_index">الفهرس</string>
     <string name="book_page_of">صفحة %1$s من %2$s</string>
     <string name="book_prev">الصفحة السابقة</string>

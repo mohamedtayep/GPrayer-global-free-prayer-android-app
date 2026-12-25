@@ -65,69 +65,57 @@ class BookActivity : BaseActivity() {
         bookKey = intent.getStringExtra(EXTRA_BOOK) ?: TIBB
         // the corrected reading order moves the reader's own place with the text it belongs to
         com.gprayer.app.core.BookMigration.apply(this)
-        load(bookKey)
         collapsed = Prefs.bookCollapsed(bookKey).toMutableSet() as LinkedHashSet<String>
+        // الكتاب بيتقرا ويتفكّ في الخلفية: السيرة ٤٫٢ ميجا JSON، وفكّها على المين ثريد
+        // كان بيوقّف الشاشة لحد ما تخلص — وده اللي كان بيتحس كـ«لاج في الفهرس».
+        val ready = com.gprayer.app.core.BookStore.cached(bookKey)
+        if (ready != null) {
+            apply(ready)
+            openReader()
+        } else {
+            showLoading()
+            com.gprayer.app.core.BookStore.load(this, bookKey) { book ->
+                if (isFinishing || isDestroyed) return@load
+                apply(book ?: com.gprayer.app.core.BookStore.Book(bookKey, "", emptyList(), emptyList()))
+                openReader()
+            }
+        }
+    }
+
+    private fun apply(book: com.gprayer.app.core.BookStore.Book) {
+        bookTitle = book.title
+        pages = book.pages
+        roots = book.roots
+    }
+
+    private fun openReader() {
         buildUi()
         // SPEC: a book opens where the reader left it, not at its first page every time.
         show(Prefs.bookPage(bookKey))
     }
 
-    private fun load(key: String) {
-        val asset = when (key) {
-            RIYAD -> "content/book_riyad_salihin"
-            NAWAWI -> "content/book_nawawi40"
-            SEERAH -> "content/book_seerah"
-            QISAS -> "content/book_qisas_anbiya"
-            SAHABA -> "content/book_sahaba"
-            UMMAHAT -> "content/book_ummahat"
-            KIDS -> "content/book_kids"
-            else -> "content/book_tibb_nabawi"
+    /** شاشة الانتظار: الكتاب بيتفكّ في الخلفية، والقراءة تبدأ أول ما يخلص. */
+    private fun showLoading() {
+        val column = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            gravity = Gravity.CENTER
+            setBackgroundColor(palette.bg)
         }
-        try {
-            // The build unpacks a `.gz` asset while it packages the APK, so the name inside the
-            // app has no `.gz` - asking for the compressed name found nothing and every book
-            // opened on "الكتاب غير متاح". Both names are tried, and the bytes are only
-            // decompressed when they really are gzip.
-            val raw = openAsset(asset)
-            val text = org.json.JSONTokener(
-                String(decompress(raw), Charsets.UTF_8)
-            ).nextValue() as JSONObject
-            bookTitle = text.optString("title")
-            val pageArray = text.optJSONArray("pages")
-            val list = ArrayList<String>()
-            if (pageArray != null) for (i in 0 until pageArray.length()) list.add(pageArray.optString(i))
-            pages = list
-            // Where each page starts in the book's own text, so an index row's character offset
-            // lands on the page that really carries it.
-            val offsets = ArrayList<Int>(list.size)
-            var at = 0
-            for (pageText in list) {
-                offsets.add(at)
-                at += pageText.length
+        column.addView(
+            android.widget.ProgressBar(this),
+            LinearLayout.LayoutParams(dp(36f), dp(36f))
+        )
+        column.addView(
+            TextView(this).apply {
+                text = getString(R.string.book_loading)
+                textSize = 14f
+                gravity = Gravity.CENTER
+                setTextColor(palette.muted)
+                Fonts.body(this, this@BookActivity)
+                setPadding(0, dp(14f), 0, 0)
             }
-            roots = com.gprayer.app.core.BookIndex.parse(text, offsets)
-        } catch (e: Exception) {
-            // A missing asset leaves an empty book rather than a crash.
-        }
-    }
-
-    /** The book's bytes, under the name the APK actually carries. */
-    private fun openAsset(base: String): ByteArray {
-        for (name in listOf("$base.json", "$base.json.gz")) {
-            try {
-                return assets.open(name).use { it.readBytes() }
-            } catch (e: Exception) {
-                // Try the other name.
-            }
-        }
-        throw java.io.FileNotFoundException(base)
-    }
-
-    /** The book ships gzipped; the platform decoder reads it without a dependency. */
-    private fun decompress(bytes: ByteArray): ByteArray = try {
-        java.util.zip.GZIPInputStream(ByteArrayInputStream(bytes)).use { it.readBytes() }
-    } catch (e: Exception) {
-        bytes
+        )
+        setContentView(column)
     }
 
     private fun buildUi() {
@@ -338,58 +326,86 @@ class BookActivity : BaseActivity() {
      * an open one shows its chapters, the row the reader is standing in is marked, and a tap on a
      * row takes them to the position it starts at.
      */
+    /**
+     * الفهرس كقائمة قابلة لإعادة الاستخدام، مش صفوف بتتبني كلها مرة واحدة.
+     *
+     * فهرس السيرة ٢١٦٣ صف، وبناء صفّين TextView + حاوية لكل صف كان بيعمل ~٦٥٠٠ View
+     * في لفة واحدة على المين ثريد — وده اللاج نفسه. ListView بيرسم اللي على الشاشة بس.
+     */
     private fun showIndex() {
         if (roots.isEmpty()) return
         val dialog = android.app.AlertDialog.Builder(this).create()
-        val column = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
-        val scroll = ScrollView(this).apply { addView(column) }
+        val current = com.gprayer.app.core.BookIndex.currentAt(roots, page)
+        var visible = com.gprayer.app.core.BookIndex.rows(roots, collapsed)
 
-        fun rebuild() {
-            column.removeAllViews()
-            val current = com.gprayer.app.core.BookIndex.currentAt(roots, page)
-            for (row in com.gprayer.app.core.BookIndex.rows(roots, collapsed)) {
-                val here = current != null && current.id == row.node.id
-                val line = LinearLayout(this).apply {
+        val list = android.widget.ListView(this).apply {
+            divider = null
+            setBackgroundColor(palette.bg)
+        }
+        val adapter = object : android.widget.BaseAdapter() {
+            override fun getCount(): Int = visible.size
+            override fun getItem(position: Int): Any = visible[position]
+            override fun getItemId(position: Int): Long = position.toLong()
+
+            override fun getView(position: Int, convertView: View?, parent: ViewGroup?): View {
+                val row = visible[position]
+                val line = convertView as? LinearLayout ?: LinearLayout(this@BookActivity).apply {
                     orientation = LinearLayout.HORIZONTAL
                     gravity = Gravity.CENTER_VERTICAL
-                    setPadding(dp(6f) + dp(14f) * row.depth, dp(4f), dp(10f), dp(4f))
-                    setBackgroundColor(if (here) (palette.gold and 0x00FFFFFF) or (0x22 shl 24) else 0)
+                    addView(
+                        TextView(this@BookActivity).apply {
+                            textSize = 15f
+                            setTextColor(palette.gold)
+                            setPadding(dp(6f), dp(10f), dp(8f), dp(10f))
+                        },
+                        LinearLayout.LayoutParams(dp(28f), ViewGroup.LayoutParams.WRAP_CONTENT)
+                    )
+                    addView(
+                        TextView(this@BookActivity).apply {
+                            setPadding(dp(4f), dp(10f), dp(6f), dp(10f))
+                        },
+                        LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f)
+                    )
                 }
-                val marker = TextView(this).apply {
-                    text = when {
-                        row.hasChildren && row.open -> "▾"
-                        row.hasChildren -> "▸"
-                        else -> "•"
-                    }
-                    textSize = 15f
-                    setTextColor(palette.gold)
-                    setPadding(dp(6f), dp(10f), dp(8f), dp(10f))
-                    isClickable = row.hasChildren
-                    if (row.hasChildren) setOnClickListener {
-                        if (row.open) collapsed.add(row.node.id) else collapsed.remove(row.node.id)
-                        Prefs.setBookCollapsed(bookKey, collapsed)
-                        rebuild()
-                    }
+                val here = current != null && current.id == row.node.id
+                line.setPadding(dp(6f) + dp(14f) * row.depth, dp(4f), dp(10f), dp(4f))
+                line.setBackgroundColor(if (here) (palette.gold and 0x00FFFFFF) or (0x22 shl 24) else 0)
+
+                val marker = line.getChildAt(0) as TextView
+                marker.text = when {
+                    row.hasChildren && row.open -> "▾"
+                    row.hasChildren -> "▸"
+                    else -> "•"
                 }
-                val label = TextView(this).apply {
-                    text = row.node.title
-                    textSize = if (row.depth == 0) 16f else 14.5f
-                    setTextColor(if (here) palette.gold else palette.text)
-                    Fonts.body(this, this@BookActivity, row.depth == 0)
-                    setPadding(dp(4f), dp(10f), dp(6f), dp(10f))
-                    setOnClickListener {
-                        show(row.node.page)
-                        dialog.dismiss()
+                marker.isClickable = row.hasChildren
+                marker.setOnClickListener(
+                    if (!row.hasChildren) null else {
+                        View.OnClickListener {
+                            if (row.open) collapsed.add(row.node.id) else collapsed.remove(row.node.id)
+                            Prefs.setBookCollapsed(bookKey, collapsed)
+                            visible = com.gprayer.app.core.BookIndex.rows(roots, collapsed)
+                            notifyDataSetChanged()
+                        }
                     }
+                )
+
+                val label = line.getChildAt(1) as TextView
+                label.text = row.node.title
+                label.textSize = if (row.depth == 0) 16f else 14.5f
+                label.setTextColor(if (here) palette.gold else palette.text)
+                Fonts.body(label, this@BookActivity, row.depth == 0)
+                label.setOnClickListener {
+                    show(row.node.page)
+                    dialog.dismiss()
                 }
-                line.addView(marker, LinearLayout.LayoutParams(dp(28f), ViewGroup.LayoutParams.WRAP_CONTENT))
-                line.addView(label, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
-                column.addView(line)
+                return line
             }
         }
-        rebuild()
+        list.adapter = adapter
+        val here = visible.indexOfFirst { current != null && it.node.id == current.id }
+        if (here > 0) list.setSelection(here)
         dialog.setTitle(R.string.book_index)
-        dialog.setView(scroll)
+        dialog.setView(list)
         dialog.show()
     }
 
