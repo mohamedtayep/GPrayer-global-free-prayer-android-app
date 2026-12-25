@@ -1,8 +1,8 @@
 {
-  "versionCode": 54,
-  "versionName": "1.0.49",
-  "downloadUrl": "https://github.com/mohamedtayep/GPrayer-global-free-prayer-android-app/releases/download/v1.0.49/GPrayer-1.0.49.apk",
-  "notes": "١.٠.٤٩: التطبيق بقى بيتحقق من وجود تحديث ويفتح صفحة الإصدار في المتصفح — مفيش تنزيل ولا تثبيت من جوه التطبيق. لوحة المصحف بعشرة أبواب، شيت الآية بستة أزرار، تكبير العدسة من ١× لـ٣×، وتكبير الصفحة بإصبعين من ١× لـ٤× مع سحب وإرجاع، وفصل الإيماءات: لمسة للآية، ضغطة مطولة للتحديد، ضغطتين للعلامة، وإصبعين للتكبير.",
-  "sha256": "3af96f505e9be1b7387785e2eb65cbd1a52488a8ca54cae9a64f71d97e51ed0b",
-  "size": 24923593
+  "versionCode": 201,
+  "versionName": "2.0.1",
+  "downloadUrl": "https://github.com/mohamedtayep/GPrayer-global-free-prayer-android-app/releases/download/v2.0.1/GPrayer-2.0.1-201.apk",
+  "notes": "٢.٠.١: إصلاحات مراجعة شاملة — الصوت والتقدّم بين السور، شريط التقدّم، الإعراب والبلاغة لكل آية، الوضع النصي، الإذاعة، والويدجت.",
+  "sha256": "3c0aa7d2e41f4a63042bd20fd49187a7f36f01c6284cb3c49c1bfdfa2670ab1c",
+  "size": 33870211
 }

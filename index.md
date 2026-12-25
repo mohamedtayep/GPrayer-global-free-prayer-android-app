@@ -28,13 +28,13 @@ a.hero:hover { background: #095a31; }
 <p dir="ltr">Prayer times, Quran and adhkar. Works offline on Android 8 and later.</p>
 
 <div class="hero-wrap">
-  <a class="hero" href="https://github.com/mohamedtayep/GPrayer-global-free-prayer-android-app/releases/latest/download/GPrayer-latest.apk">⬇︎ تحميل آخر إصدار<br><span style="font-size:15px;font-weight:400">Download the latest APK</span></a>
+  <a class="hero" href="https://github.com/mohamedtayep/GPrayer-global-free-prayer-android-app/releases/download/latest/GPrayer-latest.apk">⬇︎ تحميل آخر إصدار<br><span style="font-size:15px;font-weight:400">Download the latest APK</span></a>
 </div>
 
 <p class="hero-sub" id="dl-meta">آخر إصدار</p>
 <p class="hero-stable" dir="rtl">لينك ثابت لا يتغير مع التحديثات:</p>
 <p class="hero-stable" dir="ltr">Permanent link, unchanged across updates:</p>
-<p class="hero-stable" dir="ltr"><a href="https://github.com/mohamedtayep/GPrayer-global-free-prayer-android-app/releases/latest/download/GPrayer-latest.apk">github.com/mohamedtayep/GPrayer-global-free-prayer-android-app/releases/latest/download/GPrayer-latest.apk</a></p>
+<p class="hero-stable" dir="ltr"><a href="https://github.com/mohamedtayep/GPrayer-global-free-prayer-android-app/releases/download/latest/GPrayer-latest.apk">github.com/mohamedtayep/GPrayer-global-free-prayer-android-app/releases/download/latest/GPrayer-latest.apk</a></p>
 
 ## صور من التطبيق · Screenshots
 
@@ -52,7 +52,7 @@ a.hero:hover { background: #095a31; }
 
 ## التحميل · Download
 
-- [أحدث إصدار — لينك ثابت · Latest (permanent link)](https://github.com/mohamedtayep/GPrayer-global-free-prayer-android-app/releases/latest/download/GPrayer-latest.apk)
+- [أحدث إصدار — لينك ثابت · Latest (permanent link)](https://github.com/mohamedtayep/GPrayer-global-free-prayer-android-app/releases/download/latest/GPrayer-latest.apk)
 - [نسخة مرآة على الموقع · Site mirror](download/GPrayer-latest.apk)
 - [نسخة مرقّمة 1.0.25 · Versioned file](download/GPrayer-1.0.25.apk)
 - [بيانات آخر إصدار · version.json](version.json)
