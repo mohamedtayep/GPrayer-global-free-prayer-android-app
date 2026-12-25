@@ -630,6 +630,8 @@ class QuranReaderActivity : BaseActivity(), BottomNav.Tabbed {
                 AyahSourceDialog.show(this, palette, com.gprayer.app.core.QuranSources.BALAGHA, surahNumber, ayahNumber)
                 clearSelection()
             },
+            R.string.balloon_asbab to { showAyah(surahNumber, ayahNumber, TafsirSheet.TAB_ASBAB); clearSelection() },
+            R.string.drawer_tajweed to { openSheet(ReaderSheet.TAB_TAJWEED); clearSelection() },
             R.string.sel_translate to { openSheet(ReaderSheet.TAB_SETTINGS); clearSelection() },
             R.string.sel_hifz to { openSheet(ReaderSheet.TAB_HIFZ); clearSelection() },
             R.string.sel_listen to {
@@ -643,6 +645,9 @@ class QuranReaderActivity : BaseActivity(), BottomNav.Tabbed {
                 text = getString(label)
                 textSize = 12f
                 setTextColor(palette.text)
+                // سطر واحد دايمًا: «استماع» كانت بتتكسر ٣ سطور وتتقص لما الأزرار تزحم
+                maxLines = 1
+                isSingleLine = true
                 setPadding(dp(10f), dp(10f), dp(10f), dp(10f))
                 Fonts.body(this, this@QuranReaderActivity, true)
                 setOnClickListener { action() }

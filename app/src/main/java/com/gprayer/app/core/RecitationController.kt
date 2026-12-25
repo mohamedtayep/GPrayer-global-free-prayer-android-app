@@ -30,7 +30,9 @@ data class RecitationState(
      * surah has no usable cut: the recording then plays whole, and nothing is highlighted
      * verse by verse, because a wrong highlight is worse than none.
      */
-    val perAyah: Boolean = true
+    val perAyah: Boolean = true,
+    /** التوقيتات متاحة للسورة دي مع القارئ ده — يعني التشغيل يبدأ من الآية المختارة. */
+    val timed: Boolean = false
 ) {
     val idle: Boolean get() = !playing && !waitingForGap
 }
@@ -595,7 +597,8 @@ internal class MediaPlayerRecitationController(private val context: Context) : R
             ayahPlay = sequence.play,
             ayahPlays = sequence.ayahPlays,
             speed = speed,
-            perAyah = perAyah
+            perAyah = perAyah,
+            timed = segment != null
         )
         state = next
         // SPEC: "carry on from here" is the verse that was actually being played, so it is

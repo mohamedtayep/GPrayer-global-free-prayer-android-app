@@ -400,6 +400,29 @@ internal class TafsirSheet(
         actions.addView(
             action(Symbols.SHARE, activity.getString(R.string.reader_action_share)) { onShare() }
         )
+        // الإعراب والبلاغة وسبب النزول والتجويد: كل سطح فيه إجراءات آية لازم يكون فيه
+        // نفس الإجراءات — الشيت ده كان ناقصهم فبقوا ستة أزرار بس.
+        actions.addView(
+            action(Symbols.INFO, activity.getString(R.string.balloon_asbab)) {
+                this.tab = TAB_ASBAB
+                repaint()
+            }
+        )
+        actions.addView(
+            action(Symbols.MENU_BOOK, activity.getString(R.string.balloon_irab)) {
+                AyahSourceDialog.show(activity, palette, com.gprayer.app.core.QuranSources.IRAB, surah, ayah)
+            }
+        )
+        actions.addView(
+            action(Symbols.ABC, activity.getString(R.string.balloon_balagha)) {
+                AyahSourceDialog.show(activity, palette, com.gprayer.app.core.QuranSources.BALAGHA, surah, ayah)
+            }
+        )
+        actions.addView(
+            action(Symbols.PALETTE, activity.getString(R.string.drawer_tajweed)) {
+                activity.openSheet(ReaderSheet.TAB_TAJWEED)
+            }
+        )
         actions.addView(
             action(Symbols.CLOSE, activity.getString(R.string.close)) { close() }
         )
@@ -408,7 +431,10 @@ internal class TafsirSheet(
             layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(1))
             setBackgroundColor(palette.stroke)
         })
-        panel.addView(actions)
+        panel.addView(android.widget.HorizontalScrollView(activity).apply {
+            isHorizontalScrollBarEnabled = false
+            addView(actions)
+        })
 
         repaint()
 
@@ -504,7 +530,11 @@ internal class TafsirSheet(
             isFocusable = true
             contentDescription = title
             setOnClickListener { onClick() }
-            layoutParams = LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f)
+            // عرض ثابت للخلية: الصف بيتسحب أفقيًا بدل ما عشرة أزرار تتزاحم وتتكسر أسماؤها
+            layoutParams = LinearLayout.LayoutParams(
+                (activity.resources.displayMetrics.density * 64).toInt(),
+                ViewGroup.LayoutParams.WRAP_CONTENT
+            )
         }
         cell.addView(TextView(activity).apply {
             text = String(Character.toChars(icon))

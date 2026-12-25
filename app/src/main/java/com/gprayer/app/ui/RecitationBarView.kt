@@ -349,7 +349,9 @@ class RecitationBarView @JvmOverloads constructor(
         paintSeek()
         val total = QuranMeta.ayahCounts[surah.coerceIn(1, QuranMeta.SURAH_COUNT) - 1]
         val heard = ListeningProgress.count(context, Prefs.quranReciter, surah)
-        progressLabel.text = if (perAyah) {
+        // التحذير ده كان بيطلع لما الملف مش منزّل، مع إن التوقيتات موجودة والتشغيل بيبدأ
+        // من الآية المختارة فعلاً. الصح: يطلع بس لما التوقيتات نفسها مش متاحة.
+        progressLabel.text = if (controller?.state?.timed == true || perAyah) {
             context.getString(R.string.listen_progress, HifzDigits.of(heard), HifzDigits.of(total))
         } else {
             context.getString(R.string.listen_no_timings)
