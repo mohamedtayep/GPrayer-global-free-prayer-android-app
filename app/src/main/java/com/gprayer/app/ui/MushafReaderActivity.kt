@@ -419,7 +419,6 @@ class MushafReaderActivity : BaseActivity() {
         // مساحة المشغّل بتتقاس من الشاشة زي pageBottomSpace بالظبط — مش أرقام ثابتة،
         // لأن الشريط بقى wrap_content وممكن يبقى أطول من ٥٦dp.
         val bar = findViewById<View>(R.id.playerBar)
-        val rootH = findViewById<View>(R.id.mushafRoot).height
         val playerSpace = if (bar != null && bar.visibility == View.VISIBLE) {
             if (bar.height > 0 && rootH > 0) (rootH - bar.top).coerceAtLeast(0)
             else dp(104f) + dp(56f)
