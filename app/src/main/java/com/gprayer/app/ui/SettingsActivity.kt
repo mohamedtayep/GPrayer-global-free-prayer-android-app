@@ -924,30 +924,31 @@ class SettingsActivity : BaseActivity(), BottomNav.Tabbed {
         // printed once, not twice.
         // SPEC (2.0.0): عنوان القسم سطر ذهبي صغير + أيقونته على اليمين، وفوقه خط رفيع —
         // زي الموك المعتمد، وبعدهم كارت الصفوف.
+        // العنوان على اليمين، والأيقونة على شماله بمسافة ٨dp، والخط الرفيع بيكمّل باقي العرض
         val head = LinearLayout(this)
         head.orientation = LinearLayout.HORIZONTAL
         head.gravity = Gravity.CENTER_VERTICAL
-        head.setPadding(dp(6f), dp(14f), dp(6f), dp(6f))
-        val mark = android.widget.ImageView(this)
-        mark.setImageResource(sectionIconFor(titleRes))
-        mark.setColorFilter(palette.gold)
-        head.addView(mark, LinearLayout.LayoutParams(dp(16f), dp(16f)).apply { marginStart = dp(6f) })
+        head.setPadding(dp(10f), dp(10f), dp(10f), dp(6f))
         val label = TextView(this)
         label.text = getString(titleRes)
         label.textSize = 12.5f
         label.setTextColor(palette.gold)
         Fonts.body(label, this, isBold = true)
-        head.addView(label, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f).apply {
-            marginEnd = dp(6f)
+        head.addView(label, LinearLayout.LayoutParams(
+            ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT
+        ))
+        val mark = android.widget.ImageView(this)
+        mark.setImageResource(sectionIconFor(titleRes))
+        mark.setColorFilter(palette.gold)
+        head.addView(mark, LinearLayout.LayoutParams(dp(15f), dp(15f)).apply { marginStart = dp(8f) })
+        val hair = View(this)
+        hair.setBackgroundColor(palette.divider)
+        head.addView(hair, LinearLayout.LayoutParams(0, Math.max(1, dp(0.6f)), 1f).apply {
+            marginStart = dp(10f)
         })
         container.addView(head, LinearLayout.LayoutParams(
             ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT
         ))
-        val hair = View(this)
-        hair.setBackgroundColor(palette.divider)
-        container.addView(hair, LinearLayout.LayoutParams(
-            ViewGroup.LayoutParams.MATCH_PARENT, Math.max(1, dp(0.6f))
-        ).apply { marginStart = dp(8f); marginEnd = dp(8f) })
 
         // SPEC: rows are grouped in rounded cards, not separated by hairlines - the section
         // heading opens the card that holds its rows.
@@ -978,6 +979,32 @@ class SettingsActivity : BaseActivity(), BottomNav.Tabbed {
             R.string.sec_theme -> R.drawable.ds_moon
             R.string.sec_data -> R.drawable.ds_download
             else -> R.drawable.ds_settings
+        }
+    }
+
+    /**
+     * SPEC (2.0.0): كل إعداد له أيقونته المعبّرة عنه — مش أيقونة القسم لكل الصفوف.
+     */
+    private fun rowIconFor(title: String): Int {
+        val t = title.trim()
+        fun has(vararg words: String) = words.any { t.contains(it) }
+        return when {
+            has("المدينة", "الموقع", "البلد", "القبلة") -> R.drawable.ds_qibla
+            has("الحساب") -> R.drawable.ic_m_layers
+            has("المذهب") -> R.drawable.ic_tool_book
+            has("الدقائق", "التعديل", "الاهتزاز") -> R.drawable.ic_m_settings
+            has("الأذان", "الإقامة", "الصوت", "التنبيهات", "الإشعارات", "المناسبات") -> R.drawable.ds_bell
+            has("القارئ", "التلاوة") -> R.drawable.ic_reader_listen
+            has("اللغة") -> R.drawable.ic_m_translate
+            has("القرآن", "المصحف", "حجم") -> R.drawable.ds_quran
+            has("الختمة", "الورد") -> R.drawable.ic_tool_calendar
+            has("المظهر", "الليلي", "الثيم") -> R.drawable.ds_moon
+            has("الوقت") -> R.drawable.ic_tab_clock
+            has("النسخ", "استيراد", "تصدير", "تنزيل", "المساحة") -> R.drawable.ds_download
+            has("التقييم", "شارك") -> R.drawable.ds_share
+            has("التحديث", "الإصدار") -> R.drawable.ic_m_info
+            has("المصادر", "التراخيص") -> R.drawable.ic_tool_book
+            else -> sectionIcon
         }
     }
 
@@ -1012,8 +1039,8 @@ class SettingsActivity : BaseActivity(), BottomNav.Tabbed {
         val row = LinearLayout(this)
         row.orientation = LinearLayout.VERTICAL
         row.gravity = Gravity.START
-        row.minimumHeight = dp(104f)
-        row.setPadding(dp(12f), dp(12f), dp(12f), dp(12f))
+        row.minimumHeight = dp(96f)
+        row.setPadding(dp(10f), dp(10f), dp(10f), dp(10f))
         row.isClickable = true
         row.background = ContextCompat.getDrawable(this, R.drawable.card_bg)
         val lp = LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f)
@@ -1045,7 +1072,7 @@ class SettingsActivity : BaseActivity(), BottomNav.Tabbed {
             setColor((palette.gold and 0x00FFFFFF) or (0x14 shl 24))
         }
         val icon = android.widget.ImageView(this)
-        icon.setImageResource(mark ?: sectionIcon)
+        icon.setImageResource(mark ?: rowIconFor(text))
         icon.setColorFilter(palette.gold)
         iconBox.addView(icon, android.widget.FrameLayout.LayoutParams(dp(18f), dp(18f), Gravity.CENTER))
         row.addView(iconBox, LinearLayout.LayoutParams(dp(34f), dp(34f)))
@@ -1113,7 +1140,21 @@ class SettingsActivity : BaseActivity(), BottomNav.Tabbed {
         chevron.setColorFilter(palette.gold)
         val lp = LinearLayout.LayoutParams(dp(14f), dp(14f))
         lp.marginStart = dp(6f)
-        row.addView(chevron, lp)
+        // السهم على شمال القيمة في نفس السطر الأخير (مش سطر لوحده تحت)
+        val last = if (row.childCount > 0) row.getChildAt(row.childCount - 1) else null
+        if (last is TextView) {
+            row.removeView(last)
+            val line = LinearLayout(this)
+            line.orientation = LinearLayout.HORIZONTAL
+            line.gravity = Gravity.CENTER_VERTICAL
+            line.addView(last, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
+            line.addView(chevron, lp)
+            row.addView(line, LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT
+            ))
+        } else {
+            row.addView(chevron, lp)
+        }
     }
 
     private fun actionRow(titleRes: Int, onClick: () -> Unit) {

@@ -31,8 +31,8 @@ class SettingsShotsTest {
         Prefs.theme = if (night) AppTheme.DARK else AppTheme.WHITE
         val activity = Robolectric.buildActivity(SettingsActivity::class.java).setup().get()
         val root: View = activity.window.decorView
-        val w = 720
-        val h = 1480
+        val w = 1080
+        val h = 2220
         root.measure(
             View.MeasureSpec.makeMeasureSpec(w, View.MeasureSpec.EXACTLY),
             View.MeasureSpec.makeMeasureSpec(h, View.MeasureSpec.EXACTLY)
