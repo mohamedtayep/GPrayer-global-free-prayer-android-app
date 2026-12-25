@@ -40,6 +40,16 @@ internal class TafsirSheet(
     /** Set once the panel's repaint function exists; the back row is built before it. */
     private var repaintRef: () -> Unit = {}
 
+    /**
+     * ارتفاع منطقة الإجراءات الحقيقي بعد الـlayout. الأول كنا بنطرح ٦٤dp ثابتة، والصفين
+     * الحقيقيين بياخدوا أكتر من كده (وأكتر بكتير مع خط النظام الكبير)، فالشيت كان ممكن
+     * يوصل سقفه ويتقص من تحت. القيمة دي بتتقاس مرة وبتتستخدم في سقف جسم الشيت.
+     */
+    private var actionsReservePx = -1
+
+    /** صفوف الإجراءات — بتتحفظ هنا لأن `repaint` بتتعرف قبل ما الصفوف تتبني. */
+    private var actionsRef: LinearLayout? = null
+
     companion object {
         const val TAB_TAFSIR = 0
         const val TAB_ASBAB = 1
@@ -169,9 +179,11 @@ internal class TafsirSheet(
         val body = object : ScrollView(activity) {
             override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
                 // the list takes the room it needs, and scrolls only when it passes the cap
-                // الصفوف بقت اتنين، فالارتفاع اللي الكروت بتاخده بينقص بمقدار صف زيادة
-                // عشان الشيت كله يفضل جوه الشاشة والكروت تتمرّر عادي.
-                val room = maxHeight * 0.72f - dp(ACTION_ROW_HEIGHT)
+                // الصفوف بقت اتنين، فالارتفاع اللي الكروت بتاخده بينقص بمقدار منطقة
+                // الإجراءات **المقاسة** (مش ٦٤dp مفترضة) عشان الشيت يفضل جوه الشاشة
+                // حتى مع خط نظام كبير.
+                val reserve = if (actionsReservePx > 0) actionsReservePx else dp(ACTION_ROW_HEIGHT)
+                val room = maxHeight * 0.72f - reserve
                 val cap = MeasureSpec.makeMeasureSpec(room.toInt().coerceAtLeast(dp(120)), MeasureSpec.AT_MOST)
                 super.onMeasure(widthMeasureSpec, cap)
             }
@@ -186,6 +198,12 @@ internal class TafsirSheet(
 
         fun repaint() {
             repaintRef = { repaint() }
+            // الصفوف ترجع للبداية مع كل تبديل تاب: الحالة المسحوبة مش بتفضل معلّقة
+            actionsRef?.let { rows ->
+                for (i in 0 until rows.childCount) {
+                    (rows.getChildAt(i) as? android.widget.HorizontalScrollView)?.scrollTo(0, 0)
+                }
+            }
             // the menu's first row already names the commentary and its source: no second copy
             picker.visibility = if (tab == TAB_MENU) View.GONE else View.VISIBLE
             if (tab == TAB_MENU) {
@@ -451,7 +469,16 @@ internal class TafsirSheet(
             layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(1))
             setBackgroundColor(palette.stroke)
         })
+        actionsRef = actions
         panel.addView(actions)
+        // أول ما منطقة الإجراءات تاخد ارتفاعها الحقيقي، بنستخدمه في سقف الجسم ونعيد القياس
+        actions.addOnLayoutChangeListener { _, _, top, _, bottom, _, _, _, _ ->
+            val measured = bottom - top
+            if (measured > 0 && measured != actionsReservePx) {
+                actionsReservePx = measured
+                body.requestLayout()
+            }
+        }
 
         repaint()
 
