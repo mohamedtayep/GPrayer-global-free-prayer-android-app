@@ -18,9 +18,26 @@ class QiblaActivity : BaseActivity(), BottomNav.Tabbed {
     override val tab = BottomNav.LIBRARY
 
 
+    /**
+     * شاشة القبلة بتاخد المساحة **فوق** شريط التنقل: الشاشة كلها سكرول، ولازم آخر سطر
+     * («دقة البوصلة») ما يعدّيش على التابات. بنقرا ارتفاع الشريط الفعلي بعد التخطيط
+     * ونحطه حشو سفلي على السكرول (والـclipToPadding=false عشان الحشو مايقصّش المحتوى).
+     */
+    private fun clearBottomNav() {
+        val scroll = findViewById<android.view.View>(R.id.qiblaScroll) ?: return
+        scroll.post {
+            val navHost = findViewById<android.view.View>(R.id.bottomNavHost)
+            val navHeight = navHost?.height ?: 0
+            if (navHeight > 0) {
+                scroll.setPadding(scroll.paddingLeft, scroll.paddingTop, scroll.paddingRight, navHeight)
+            }
+        }
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_qibla)
+        clearBottomNav()
         val palette = Palette.of(this)
         applyPaletteToStatusBar()
 
