@@ -122,6 +122,17 @@ object Sources {
         ),
         // شرط ترخيص مش اختياري: كل ترجمة باسم مترجمها ومصدرها ورابط ترخيصها
         Group(context.getString(R.string.lic_translations), translationRows(context)),
+        // تسجيلات الأذان اللي محمد بعتها بنفسه: الاسم والمصدر بس، من غير أي ادعاء ترخيص
+        Group(
+            context.getString(R.string.lic_audio),
+            listOf(
+                row(
+                    context.getString(R.string.lic_adhan_supplied),
+                    "",
+                    ""
+                )
+            )
+        ),
         Group(
             context.getString(R.string.lic_radio),
             listOf(

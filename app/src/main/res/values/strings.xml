@@ -795,7 +795,7 @@
     <string name="lic_hadith">الحديث — ستة كتب، 34,153 حديثًا</string>
     <string name="lic_adhkar">الأذكار — 132 بابًا</string>
     <string name="lic_cities">أسماء المدن للأوفلاين (6,463)</string>
-    <string name="lic_adhan1">الأذان ١ — مؤذن عاقب عزيز</string>
+    <string name="lic_adhan_supplied">الأذان والإقامة — إسلام صبحي (ملفات وفّرها صاحب التطبيق)</string>
     <string name="lic_app_icon">أيقونة التطبيق: خاتم النبي ﷺ</string>
     <string name="lic_public_domain">ملكية عامة</string>
     <string name="mushaf_status_plain">%1$d من %2$d صفحة</string>
