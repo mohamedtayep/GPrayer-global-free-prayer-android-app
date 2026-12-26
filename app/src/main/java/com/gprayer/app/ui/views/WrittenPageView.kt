@@ -738,6 +738,7 @@ class WrittenPageView @JvmOverloads constructor(
             }
         }
         drawTopBand(canvas, left, right, top)
+        drawFootBand(canvas, left, right, bottom)
         drawPageMedallion(canvas, (left + right) / 2f, bottom)
     }
 
@@ -780,7 +781,8 @@ class WrittenPageView @JvmOverloads constructor(
         frameText.textSize = dp(11f).toFloat()
         frameText.color = gold
         frameText.textAlign = android.graphics.Paint.Align.CENTER
-        val label = if (juz.isEmpty()) name else context.getString(R.string.frame_surah_juz, name, juz)
+        // زي المرجع المطبوع: الشريط العلوي فيه اسم السورة بس، والجزء نزل الشريط السفلي.
+        val label = name
         val baseline = top + dp(16f)
         // SPEC: the surah's name is one unbroken word across the band. The rule that runs under
         // it is measured from the text's own width, so it never crosses a letter - it used to
@@ -806,6 +808,37 @@ class WrittenPageView @JvmOverloads constructor(
         path.close()
         canvas.drawPath(path, framePaint)
         framePaint.style = android.graphics.Paint.Style.STROKE
+    }
+
+    /**
+     * الشريط السفلي زي المرجع المطبوع: الجزء على الشمال، رقم الصفحة في النص (ميدالية)،
+     * واسم السورة على اليمين.
+     */
+    private fun drawFootBand(canvas: Canvas, left: Float, right: Float, bottom: Float) {
+        val context = this.context
+        val surahName = try {
+            com.gprayer.app.core.QuranMeta.name(com.gprayer.app.core.QuranPages.surahOfPage(context, page))
+        } catch (e: Exception) {
+            ""
+        }
+        val juz = try {
+            com.gprayer.app.core.Digits.of(com.gprayer.app.core.QuranPages.juzOfPage(context, page).toString())
+        } catch (e: Exception) {
+            ""
+        }
+        frameText.typeface = Fonts.bold(context)
+        frameText.textSize = dp(10.5f).toFloat()
+        frameText.color = gold
+        val baseline = bottom - dp(8f)
+        if (juz.isNotEmpty()) {
+            frameText.textAlign = android.graphics.Paint.Align.LEFT
+            canvas.drawText(com.gprayer.app.core.Texts.juz(juz), left + dp(14f), baseline, frameText)
+        }
+        if (surahName.isNotEmpty()) {
+            frameText.textAlign = android.graphics.Paint.Align.RIGHT
+            canvas.drawText(surahName, right - dp(14f), baseline, frameText)
+        }
+        frameText.textAlign = android.graphics.Paint.Align.CENTER
     }
 
     /** The page's number in a gold medallion, in the frame's foot band. */
