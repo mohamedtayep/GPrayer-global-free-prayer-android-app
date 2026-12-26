@@ -41,6 +41,7 @@ internal class ReaderPanel(
         const val CELL_KHATMA = 8
         const val CELL_IRAB = 9
         const val CELL_BALAGHA = 10
+        const val CELL_MUSHAF = 11
         const val COUNT = 12
     }
 
@@ -140,9 +141,12 @@ internal class ReaderPanel(
         // فرسم جديد كان هيطلع مربع فاضي). باقي الخلايا زي ما هي.
         val drawables = intArrayOf(
             0, 0, 0, 0, 0, 0, 0, 0, 0,
-            R.drawable.ic_tool_book, R.drawable.ic_tool_book_leaf
+            R.drawable.ic_tool_book, R.drawable.ic_tool_book_leaf, R.drawable.ic_m_menu_book
         )
-        val extraTitles = intArrayOf(R.string.balloon_irab, R.string.balloon_balagha)
+        // الإعراب والبلاغة والمصحف: خلايا بأيقونات من رسم التطبيق نفسه (الخط المحزوم ١٤ رمز بس).
+        val extraTitles = intArrayOf(
+            R.string.balloon_irab, R.string.balloon_balagha, R.string.drawer_mushaf
+        )
         val total = titles.size + extraTitles.size
         val start = half * 6
         val count = (total - start).coerceIn(0, 6)

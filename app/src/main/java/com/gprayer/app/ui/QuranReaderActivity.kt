@@ -1077,6 +1077,15 @@ class QuranReaderActivity : BaseActivity(), BottomNav.Tabbed {
             ReaderPanel.CELL_BALAGHA -> AyahSourceDialog.show(
                 this, palette, com.gprayer.app.core.QuranSources.BALAGHA, surah, ayah
             )
+            // «المصحف»: رجوع لوضع الصور على نفس الصفحة اللي القارئ واقف عليها
+            ReaderPanel.CELL_MUSHAF -> {
+                Prefs.mushafTextMode = false
+                startActivity(
+                    android.content.Intent(this, MushafReaderActivity::class.java)
+                        .putExtra(MushafReaderActivity.EXTRA_PAGE, currentPage)
+                )
+                finish()
+            }
         }
     }
 

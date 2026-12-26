@@ -867,10 +867,10 @@ class WrittenPageView @JvmOverloads constructor(
     /** SPEC: 2x, a rounded window over the page, above the finger so the word stays readable. */
     override fun dispatchDraw(canvas: Canvas) {
         drawFrame(canvas)
-        // The washes go down under the letters but over the page's own background, which the
-        // view paints before its children: this is the one place both are true.
-        paintWashes(canvas)
         super.dispatchDraw(canvas)
+        // التظليل بيتصبغ **فوق** النص مش تحته: جسم الصفحة (TextView) بيرسم خلفيته بعد
+        // `drawFrame`، فأي ظل بيتحط تحته بيختفي. اللون شفاف (٢٢٪) فالحروف تفضل مقروءة.
+        paintWashes(canvas)
     }
 
     /** The magnified window itself, at the screen's scale, after the page has been drawn. */
