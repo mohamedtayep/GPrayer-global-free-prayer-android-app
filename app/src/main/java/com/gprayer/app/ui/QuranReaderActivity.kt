@@ -149,6 +149,7 @@ class QuranReaderActivity : BaseActivity(), BottomNav.Tabbed {
                 if (page == currentPage && pageMode) return
                 currentPage = page
                 Prefs.quranLastPage = page
+                clearVerseHighlight()
                 attachListening()
                 paintReadingProgress()
                 val first = firstVerseOf(page)
@@ -866,11 +867,21 @@ class QuranReaderActivity : BaseActivity(), BottomNav.Tabbed {
     /** The light wash under the verse whose sheet is open, on whichever page view holds it. */
     internal fun paintVerseHighlight(surahNumber: Int, ayahNumber: Int) {
         val tint = (palette.gold and 0x00FFFFFF) or 0x33000000
-        for (view in pageViews()) view.highlightVerse(surahNumber, ayahNumber, tint)
+        for (view in pageViews()) view.highlightVerse(surahNumber, ayahNumber, tint, "selected")
     }
 
     internal fun clearVerseHighlight() {
-        for (view in pageViews()) view.clearHighlight()
+        for (view in pageViews()) view.clearHighlight("selected")
+    }
+
+    /** ظل التلاوة مفتاحه `playing`، منفصل عن التحديد. */
+    private fun paintPlaying(surahNumber: Int, ayahNumber: Int) {
+        val tint = (palette.gold and 0x00FFFFFF) or 0x3D000000
+        for (view in pageViews()) view.highlightVerse(surahNumber, ayahNumber, tint, "playing")
+    }
+
+    private fun clearPlaying() {
+        for (view in pageViews()) view.clearHighlight("playing")
     }
 
     /** The printed pages in front of the reader: one page, or the two of the spread. */
@@ -894,7 +905,7 @@ class QuranReaderActivity : BaseActivity(), BottomNav.Tabbed {
     }
 
     internal fun closeTafsir() {
-        clearVerseHighlight()
+        // التحديد مش تابع لحياة الشيت: قفله ما يمسحش ظل الآية المختارة.
         val overlay = tafsirOverlay ?: return
         (overlay.parent as? ViewGroup)?.removeView(overlay)
         tafsirOverlay = null
@@ -1212,9 +1223,15 @@ class QuranReaderActivity : BaseActivity(), BottomNav.Tabbed {
                 if (!state.idle) startBarTicker()
                 // الآية اللي بتتقرأ بتتظلل على الصفحة، وبتنطفى لما الصوت يقف
                 if (state.ayah > 0 && !state.idle) {
-                    paintVerseHighlight(state.surah.coerceAtLeast(1), state.ayah)
+                    val ps = state.surah.coerceAtLeast(1)
+                    if (ps == verseSurah && state.ayah == verseAyah) {
+                        // نفس الآية المختارة: ظل واحد بس، مش اتنين فوق بعض
+                        clearPlaying()
+                    } else {
+                        paintPlaying(ps, state.ayah)
+                    }
                 } else {
-                    clearVerseHighlight()
+                    clearPlaying()
                 }
                 listenPanel?.let { it.setVerse(state.surah.coerceAtLeast(1), state.ayah.coerceAtLeast(1)) }
             }

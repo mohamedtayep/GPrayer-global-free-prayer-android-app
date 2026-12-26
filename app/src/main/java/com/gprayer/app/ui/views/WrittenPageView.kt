@@ -1878,18 +1878,19 @@ class WrittenPageView @JvmOverloads constructor(
      * while its sheet is open — a background, not a change of letter colour, so it never fights
      * the tajweed colours, and it is lifted as soon as the sheet closes or another verse is hit.
      */
-    fun highlightVerse(surah: Int, ayah: Int, color: Int) {
+    fun highlightVerse(surah: Int, ayah: Int, color: Int, key: String = "playing") {
         val text = (content ?: body.text) as? android.text.Spannable ?: return
-        clearHighlight()
+        clearHighlight(key)
         val spans = text.getSpans(0, text.length, VerseSpan::class.java)
         val target = spans.firstOrNull { it.surah == surah && it.ayah == ayah } ?: return
         val start = text.getSpanStart(target)
         val end = text.getSpanEnd(target)
         if (start < 0 || end <= start) return
-        setWash("playing", start, end, color)
+        setWash(key, start, end, color)
     }
 
-    fun clearHighlight() = clearWash("playing")
+    /** مفتاح مستقل لكل ظل: `selected` للتحديد اللي المستخدم داس عليه، `playing` للتلاوة. */
+    fun clearHighlight(key: String = "playing") = clearWash(key)
 
     /** The first verse actually set on this page, for tests that need a verse that exists here. */
     internal fun firstVerseOnPage(): Pair<Int, Int>? {
