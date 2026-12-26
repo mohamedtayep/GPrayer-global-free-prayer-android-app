@@ -46,17 +46,7 @@ class MushafPageImageView @JvmOverloads constructor(
         }
 
     /** The verse to light up, as "surah:ayah"; null lights nothing. */
-    /**
-     * الآية المتظللة. المتغيّر ده كان بيتكتب من غير `invalidate()`، فالتظليل ما كانش
-     * بيترسم غير لما حاجة تانية تعيد الرسم — يعني الضغطة تفتح الكارت والظل ما يبانش.
-     */
     var highlight: String? = null
-        set(value) {
-            if (field != value) {
-                field = value
-                invalidate()
-            }
-        }
         set(value) {
             field = value
             invalidate()
