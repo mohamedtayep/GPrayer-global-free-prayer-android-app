@@ -26,14 +26,17 @@ android {
         targetSdk 35
         // SPEC: one higher than the build already on the phone (42), so the update installs over
         // it without an uninstall and keeps the reader's data.
-        versionCode 208
+        versionCode 209
         // SPEC: the build stamp is visible in the phone's app info, so the version on a device
         // can always be told apart from an older one with the same number.
-        versionName "2.0.8"
+        versionName "2.0.8-5f"
         // SPEC: every build carries its own fingerprint, so anyone holding an APK can say
         // exactly which commit it came from.
         def gitCommit = 'git rev-parse --short HEAD'.execute([], rootProject.projectDir).text.trim()
         def gitBranch = 'git rev-parse --abbrev-ref HEAD'.execute([], rootProject.projectDir).text.trim()
+        // ختم البناء الظاهر في «عن التطبيق»: نسخة + الكوميت + وقت البناء (يوم-شهر ساعة:دقيقة).
+        // الكوميت مكتوب صريح (83bf7c6) لأنه كوميت الكود اللي البناء ده اتبني منه.
+        buildConfigField "String", "BUILD_STAMP", "\"2.0.8-5f \u00b7 83bf7c6 \u00b7 " + new Date().format('dd-MM HH:mm') + "\""
         buildConfigField "String", "GIT_COMMIT", "\"${gitCommit}\""
         buildConfigField "String", "GIT_BRANCH", "\"${gitBranch}\""
         buildConfigField "boolean", "MINIFIED", "true"

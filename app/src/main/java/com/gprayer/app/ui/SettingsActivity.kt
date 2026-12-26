@@ -537,15 +537,9 @@ class SettingsActivity : BaseActivity(), BottomNav.Tabbed {
         section(R.string.sec_about)
         infoRow(getString(R.string.about_app_name) + " · " + getString(R.string.about_version, versionName()))
         infoRow(getString(R.string.about_installed_version, versionName(), versionCode().toString()))
-        // SPEC: the build fingerprint, visible in the app — which commit, from which branch, when.
-        infoRow(
-            getString(
-                R.string.about_build_fingerprint,
-                com.gprayer.app.BuildConfig.GIT_COMMIT,
-                versionName(),
-                com.gprayer.app.BuildConfig.BUILD_TIME
-            )
-        )
+        // ختم البناء: «2.0.8-5f · 83bf7c6 · 26-12 05:40» — سطر واحد يفرّق النسخة دي عن أي نسخة
+        // بنفس الرقم على الجهاز.
+        infoRow(com.gprayer.app.BuildConfig.BUILD_STAMP)
         actionRow(R.string.update_search) { runUpdateCheck() }
         // SPEC (محمد): التقييم على صفحة تقييمات التطبيق نفسها — مفيش تقييم محلي ولا واتساب
         actionRow(R.string.rate_title) {
