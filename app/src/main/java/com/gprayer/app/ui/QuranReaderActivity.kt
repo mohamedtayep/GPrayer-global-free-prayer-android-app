@@ -34,6 +34,8 @@ import com.gprayer.app.core.ReadingHistory
  */
 class QuranReaderActivity : BaseActivity(), BottomNav.Tabbed {
 
+    override val handlesTopInset: Boolean get() = true
+
     /** الشاشة بتعلن تابها بنفسها؛ البار بيقرأ منها مش بيحسبه */
     override val tab = BottomNav.QURAN
 

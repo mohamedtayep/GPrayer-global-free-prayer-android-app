@@ -176,7 +176,7 @@ class QuranActivity : BaseActivity(), BottomNav.Tabbed {
         if (Prefs.mushafTextMode) {
             val start = runCatching { QuranPages.surahOfPage(this, page) }.getOrDefault(1)
             startActivity(
-                Intent(this, MushafTextActivity::class.java)
+                Intent(this, QuranReaderActivity::class.java)
                     .putExtra(MushafTextActivity.EXTRA_SURAH, start)
             )
             return
@@ -190,7 +190,7 @@ class QuranActivity : BaseActivity(), BottomNav.Tabbed {
     private fun open(surah: Int, ayah: Int) {
         if (Prefs.mushafTextMode) {
             startActivity(
-                Intent(this, MushafTextActivity::class.java)
+                Intent(this, QuranReaderActivity::class.java)
                     .putExtra(MushafTextActivity.EXTRA_SURAH, surah)
                     .putExtra(MushafTextActivity.EXTRA_AYAH, ayah)
             )

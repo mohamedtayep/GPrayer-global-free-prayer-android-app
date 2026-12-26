@@ -131,6 +131,13 @@ open class BaseActivity : AppCompatActivity() {
         }
     }
 
+    /** حشو المحتوى العلوي الأصلي — بيتقاس مرة واحدة عشان ما يتراكمش. */
+    private var baseTopPadding = -1
+
+    /** الشاشتين دول بيحطوا مساحة شريط الحالة بنفسهم، فالمحتوى ما ياخدهاش تاني. */
+    protected open val handlesTopInset: Boolean
+        get() = false
+
     private fun dp(value: Int): Int = (value * resources.displayMetrics.density).toInt()
 
     private fun applyInsets(content: android.view.ViewGroup) {
@@ -141,10 +148,13 @@ open class BaseActivity : AppCompatActivity() {
         val tabs = content.findViewById<android.view.View>(R.id.bottomTabs)
         val bar = navHost ?: tabs
 
-        fun apply(bottom: Int) {
+        if (baseTopPadding < 0) baseTopPadding = content.paddingTop
+        fun apply(top: Int, bottom: Int) {
             val inset = bottom.coerceAtLeast(0)
-            // المحتوى نفسه: مفيش حشو سفلي، الحشو كله على الشريط.
-            content.setPadding(content.paddingLeft, content.paddingTop, content.paddingRight, 0)
+            // شريط الحالة: بيتحسب مرة واحدة على المحتوى (targetSdk 35 = edge-to-edge، فالنافذة
+            // بتبدأ من تحت شريط الحالة). الشاشتين اللي بيتصرفوا في الـtop بنفسهم بياخدوا ٠.
+            val topPad = if (handlesTopInset) baseTopPadding else baseTopPadding + top.coerceAtLeast(0)
+            content.setPadding(content.paddingLeft, topPad, content.paddingRight, 0)
             if (navHost != null) {
                 val lp = navHost.layoutParams
                 val want = dp(46) + inset
@@ -164,14 +174,14 @@ open class BaseActivity : AppCompatActivity() {
 
         androidx.core.view.ViewCompat.setOnApplyWindowInsetsListener(content) { _, insets ->
             val bars = insets.getInsets(androidx.core.view.WindowInsetsCompat.Type.systemBars())
-            apply(bars.bottom)
+            apply(bars.top, bars.bottom)
             insets
         }
         // المستمع اللي بيتسجّل بعد أول توزيع مابيتنادىش تاني، فبنقرا القيمة الحالية كمان.
         content.post {
             val root = androidx.core.view.ViewCompat.getRootWindowInsets(content)
             val bars = root?.getInsets(androidx.core.view.WindowInsetsCompat.Type.systemBars())
-            apply(bars?.bottom ?: 0)
+            apply(bars?.top ?: 0, bars?.bottom ?: 0)
         }
         androidx.core.view.ViewCompat.requestApplyInsets(content)
     }

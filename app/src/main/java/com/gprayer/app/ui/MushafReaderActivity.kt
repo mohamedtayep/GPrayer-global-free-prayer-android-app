@@ -32,6 +32,8 @@ import com.gprayer.app.ui.views.MushafPageImageView
  */
 class MushafReaderActivity : BaseActivity() {
 
+    override val handlesTopInset: Boolean get() = true
+
     companion object {
         const val EXTRA_PAGE = "page"
         const val EXTRA_SURAH = "surah"
@@ -1318,7 +1320,7 @@ class MushafReaderActivity : BaseActivity() {
             Prefs.continueSurah = surah
             Prefs.continueAyah = ayah
             startActivity(
-                Intent(this, MushafTextActivity::class.java)
+                Intent(this, QuranReaderActivity::class.java)
                     .putExtra(MushafTextActivity.EXTRA_SURAH, surah)
                     .putExtra(MushafTextActivity.EXTRA_AYAH, ayah)
                     .putExtra(MushafTextActivity.EXTRA_FROM_PAGE, true)
@@ -1471,7 +1473,7 @@ class MushafReaderActivity : BaseActivity() {
                 ) {
                     Prefs.mushafTextMode = true
                     startActivity(
-                        Intent(this, MushafTextActivity::class.java)
+                        Intent(this, QuranReaderActivity::class.java)
                             .putExtra(MushafTextActivity.EXTRA_SURAH, surah)
                             .putExtra(MushafTextActivity.EXTRA_AYAH, ayah)
                             .putExtra(MushafTextActivity.EXTRA_FROM_PAGE, true)
