@@ -439,6 +439,34 @@ object Prefs {
         get() = p().getBoolean("adhkar_reminders_on", true)
         set(value) = p().edit().putBoolean("adhkar_reminders_on", value).apply()
 
+    // ---- مفتاح ووقت لكل تنبيه على حدة (شاشة التنبيهات) ----
+
+    /** مفتاح التنبيه، وافتراضيه زي ما كان قبل كده (بيقرأ المفتاح الجماعي). */
+    fun reminderOn(kind: Int, fallback: Boolean): Boolean =
+        p().getBoolean("reminder_on_$kind", fallback)
+
+    fun setReminderOn(kind: Int, value: Boolean) {
+        p().edit().putBoolean("reminder_on_$kind", value).apply()
+    }
+
+    /** الوقت اللي اختاره المستخدم (ساعة، دقيقة)، أو null لو لسه ما اختارش. */
+    fun reminderTimeOrNull(kind: Int): Pair<Int, Int>? {
+        val hour = p().getInt("reminder_hour_$kind", -1)
+        if (hour < 0) return null
+        return hour to p().getInt("reminder_minute_$kind", 0)
+    }
+
+    fun setReminderTime(kind: Int, hour: Int, minute: Int) {
+        p().edit()
+            .putInt("reminder_hour_$kind", hour)
+            .putInt("reminder_minute_$kind", minute)
+            .apply()
+    }
+
+    /** الوقت المعروض: اختيار المستخدم، وإلا الافتراضي. */
+    fun reminderTime(kind: Int, defaultHour: Int): Pair<Int, Int> =
+        reminderTimeOrNull(kind) ?: (defaultHour to 0)
+
     var khatmaReminderOn: Boolean
         get() = p().getBoolean("khatma_reminder_on", true)
         set(value) = p().edit().putBoolean("khatma_reminder_on", value).apply()

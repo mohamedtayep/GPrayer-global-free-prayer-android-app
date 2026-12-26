@@ -47,6 +47,25 @@ object ReminderScheduler {
         MORNING, EVENING, FRIDAY, FAST_MONDAY, FAST_THURSDAY, WARD, WHITE_EVE, WHITE_DAY
     ) + (0..4).map { PRAYED_BASE + it }
 
+    /** الساعة الافتراضية لكل تنبيه — نفس اللي كان شغال قبل ما الوقت يبقى في يد المستخدم. */
+    fun defaultHour(kind: Int): Int = when (kind) {
+        MORNING -> MORNING_HOUR
+        EVENING -> EVENING_HOUR
+        FRIDAY, FAST_MONDAY, FAST_THURSDAY -> EVE_BEFORE_HOUR
+        WARD -> Prefs.wardReminderHour
+        WHITE_EVE -> EVE_BEFORE_HOUR
+        WHITE_DAY -> MORNING_HOUR
+        else -> EVE_BEFORE_HOUR
+    }
+
+    /** الافتراضي لما المستخدم ما لمسش مفتاح التنبيه ده: نفس مفاتيح المجموعة القديمة. */
+    fun defaultEnabled(kind: Int): Boolean = when {
+        kind == WARD -> Prefs.wardReminderOn
+        kind in PRAYED_BASE until PRAYED_BASE + 5 -> Prefs.prayedReminderOn
+        kind == WHITE_EVE || kind == WHITE_DAY -> Prefs.whiteDaysReminderOn
+        else -> Prefs.adhkarRemindersOn
+    }
+
     private fun requestCode(kind: Int): Int = REQUEST_BASE + kind
 
     private fun pendingIntent(context: Context, kind: Int): PendingIntent {
@@ -68,7 +87,39 @@ object ReminderScheduler {
     }
 
     /** Next time this reminder should fire: today if it is still ahead, else its next slot. */
+    /** نفس منطق `at` بس بالدقايق كمان — لاختيار المستخدم. */
+    private fun at(hour: Int, day: DayOfWeek?, minute: Int, now: ZonedDateTime): ZonedDateTime {
+        var candidate = now.withHour(hour).withMinute(minute).withSecond(0).withNano(0)
+        if (day != null) {
+            while (candidate.dayOfWeek != day) candidate = candidate.plusDays(1)
+        }
+        if (!candidate.isAfter(now)) candidate = candidate.plusDays(1)
+        if (day != null) {
+            while (candidate.dayOfWeek != day) candidate = candidate.plusDays(1)
+        }
+        return candidate
+    }
+
     private fun nextRun(kind: Int, now: ZonedDateTime): ZonedDateTime {
+        // الوقت اللي المستخدم اختاره بنفسه هو اللي يحكم؛ لو ما اختارش، السلوك الذكي زي ما هو.
+        val chosen = Prefs.reminderTimeOrNull(kind)
+        if (chosen != null) {
+            val hour = chosen.first
+            val minute = chosen.second
+            return when (kind) {
+                FRIDAY -> at(hour, DayOfWeek.THURSDAY, minute, now)
+                FAST_MONDAY -> at(hour, DayOfWeek.SUNDAY, minute, now)
+                FAST_THURSDAY -> at(hour, DayOfWeek.WEDNESDAY, minute, now)
+                WARD -> {
+                    var candidate = now.withHour(hour).withMinute(minute).withSecond(0).withNano(0)
+                    if (!candidate.isAfter(now)) candidate = candidate.plusDays(1)
+                    candidate
+                }
+                WHITE_EVE -> whiteDays(now, eve = true, hour = hour)
+                WHITE_DAY -> whiteDays(now, eve = false, hour = hour)
+                else -> at(hour, null, minute, now)
+            }
+        }
         fun at(hour: Int, day: DayOfWeek? = null): ZonedDateTime {
             var candidate = now.withHour(hour).withMinute(0).withSecond(0).withNano(0)
             if (day != null) {
@@ -105,7 +156,7 @@ object ReminderScheduler {
     }
 
     /** أول ليلة/صباح للأيام البيض (١٣/١٤/١٥ من الشهر الهجري) بعد الوقت الحالي. */
-    private fun whiteDays(now: ZonedDateTime, eve: Boolean): ZonedDateTime {
+    private fun whiteDays(now: ZonedDateTime, eve: Boolean, hour: Int? = null): ZonedDateTime {
         fun at(date: java.time.LocalDate, hour: Int): ZonedDateTime =
             date.atTime(hour, 0).atZone(now.zone)
         var day = now.toLocalDate()
@@ -118,11 +169,11 @@ object ReminderScheduler {
                 }.getOrNull()
                 val whiteTomorrow = tomorrow != null && tomorrow.third in 13..15
                 if (eve && whiteTomorrow) {
-                    val candidate = at(day, EVE_BEFORE_HOUR)
+                    val candidate = at(day, hour ?: EVE_BEFORE_HOUR)
                     if (candidate.isAfter(now)) return candidate
                 }
                 if (!eve && white) {
-                    val candidate = at(day, MORNING_HOUR)
+                    val candidate = at(day, hour ?: MORNING_HOUR)
                     if (candidate.isAfter(now)) return candidate
                 }
             }
@@ -148,12 +199,7 @@ object ReminderScheduler {
         for (kind in kinds) {
             val pi = pendingIntent(context, kind)
             // SPEC: the ward has its own switch; the other reminders follow the adhkar one.
-            val enabled = when {
-                kind == WARD -> Prefs.wardReminderOn
-                kind in PRAYED_BASE until PRAYED_BASE + 5 -> Prefs.prayedReminderOn
-                kind == WHITE_EVE || kind == WHITE_DAY -> Prefs.whiteDaysReminderOn
-                else -> Prefs.adhkarRemindersOn
-            }
+            val enabled = Prefs.reminderOn(kind, defaultEnabled(kind))
             if (!Prefs.notificationsEnabled || !enabled) {
                 manager.cancel(pi)
                 continue

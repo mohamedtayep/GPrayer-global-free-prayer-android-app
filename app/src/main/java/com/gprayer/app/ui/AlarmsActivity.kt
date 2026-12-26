@@ -150,7 +150,8 @@ class AlarmsActivity : BaseActivity(), BottomNav.Tabbed {
                 shown++
             }
         }
-        for ((kind, at) in ReminderScheduler.upcoming(this).take(4)) {
+        // كل التنبيهات، مش ٤ بس — الشاشة دي هي المكان الوحيد اللي المستخدم بيتحكم منه فيهم.
+        for ((kind, at) in ReminderScheduler.upcoming(this)) {
             content.addView(reminderRow(kind, at))
         }
         if (shown == 0 && !Prefs.notificationsEnabled) {
@@ -179,6 +180,7 @@ class AlarmsActivity : BaseActivity(), BottomNav.Tabbed {
         Fonts.body(time, this, true)
         row.addView(time)
         return row
+
     }
 
     private fun reminderRow(kind: Int, at: ZonedDateTime): View {
@@ -194,7 +196,11 @@ class AlarmsActivity : BaseActivity(), BottomNav.Tabbed {
                 ReminderScheduler.EVENING -> R.string.reminder_evening_title
                 ReminderScheduler.FRIDAY -> R.string.reminder_friday_title
                 ReminderScheduler.FAST_MONDAY -> R.string.reminder_fast_monday_title
-                else -> R.string.reminder_fast_thursday_title
+                ReminderScheduler.FAST_THURSDAY -> R.string.reminder_fast_thursday_title
+                ReminderScheduler.WARD -> R.string.wird_reminder_title
+                ReminderScheduler.WHITE_EVE -> R.string.reminder_white_eve_title
+                ReminderScheduler.WHITE_DAY -> R.string.reminder_white_day_title
+                else -> R.string.reminder_prayed_title
             }
         )
         name.textSize = 15f
@@ -208,7 +214,32 @@ class AlarmsActivity : BaseActivity(), BottomNav.Tabbed {
         time.textSize = 14f
         time.setTextColor(palette.gold)
         Fonts.body(time, this, true)
+        // الوقت في يد المستخدم: ضغطة تفتح منتقي الساعة، والاختيار يتجدول فورًا.
+        time.setPadding(dp(8f), dp(6f), dp(8f), dp(6f))
+        time.setOnClickListener {
+            val shown = Prefs.reminderTime(kind, ReminderScheduler.defaultHour(kind))
+            android.app.TimePickerDialog(
+                this,
+                { _, hour, minute ->
+                    Prefs.setReminderTime(kind, hour, minute)
+                    ReminderScheduler.reschedule(this)
+                    build()
+                },
+                shown.first,
+                shown.second,
+                true
+            ).show()
+        }
         row.addView(time)
+
+        val toggle = com.gprayer.app.ui.views.LampSwitchView(this)
+        toggle.isChecked = Prefs.reminderOn(kind, ReminderScheduler.defaultEnabled(kind))
+        toggle.onToggle = { value ->
+            Prefs.setReminderOn(kind, value)
+            ReminderScheduler.reschedule(this)
+            build()
+        }
+        row.addView(toggle)
         return row
     }
 
