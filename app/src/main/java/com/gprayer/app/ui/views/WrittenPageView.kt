@@ -1521,13 +1521,10 @@ class WrittenPageView @JvmOverloads constructor(
                     // SPEC: the translation sits under the line where its verse ends - small,
                     // muted and never in place of the Arabic. A verse split across two lines is
                     // translated once, under the line it finishes on.
-                    if (Prefs.translationOn && endedHere.isNotEmpty()) appendTranslation(context, out, endedHere)
+
                 }
             }
-            out.setSpan(
-                AlignmentSpan.Standard(Layout.Alignment.ALIGN_CENTER),
-                paragraph, out.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE
-            )
+            // زي المطبوع: السطر بياخد عرض الصفحة كامل (ضبط بين الكلمات)، مش متوسّط.
             if (line !== lines.last()) out.append("\n")
         }
         return out

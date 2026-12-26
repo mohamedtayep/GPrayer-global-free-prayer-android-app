@@ -29,18 +29,18 @@ internal class ReaderPanel(
 ) {
 
     companion object {
+        // الترجمة اتشالت: مفيش خلية ليها، والفهارس اللي بعدها نزلت واحد.
         const val CELL_TAFSIR = 0
-        const val CELL_TRANSLATION = 1
-        const val CELL_WORDS = 2
-        const val CELL_ASBAB = 3
-        const val CELL_TAJWEED = 4
-        const val CELL_LISTEN = 5
-        const val CELL_MARKS = 6
-        const val CELL_SETTINGS = 7
-        const val CELL_HIFZ = 8
-        const val CELL_KHATMA = 9
-        const val CELL_IRAB = 10
-        const val CELL_BALAGHA = 11
+        const val CELL_WORDS = 1
+        const val CELL_ASBAB = 2
+        const val CELL_TAJWEED = 3
+        const val CELL_LISTEN = 4
+        const val CELL_MARKS = 5
+        const val CELL_SETTINGS = 6
+        const val CELL_HIFZ = 7
+        const val CELL_KHATMA = 8
+        const val CELL_IRAB = 9
+        const val CELL_BALAGHA = 10
         const val COUNT = 12
     }
 
@@ -126,11 +126,11 @@ internal class ReaderPanel(
         // Material Symbols codepoints: the approved icon set, drawn from the bundled face.
         // "settings" (E8B8) is not in the subset, so the reading settings cell uses "tune" (E429).
         val icons = intArrayOf(
-            Symbols.MENU_BOOK, Symbols.TRANSLATE, Symbols.ABC, Symbols.INFO, Symbols.PALETTE,
+            Symbols.MENU_BOOK, Symbols.ABC, Symbols.INFO, Symbols.PALETTE,
             Symbols.HEADPHONES, Symbols.BOOKMARK, Symbols.TUNE, Symbols.SCHOOL, Symbols.CALENDAR_MONTH
         )
         val titles = intArrayOf(
-            R.string.panel_tafsir, R.string.panel_translation,
+            R.string.panel_tafsir,
             R.string.panel_words, R.string.panel_asbab,
             R.string.panel_tajweed, R.string.panel_listen,
             R.string.panel_marks, R.string.panel_settings,
@@ -139,12 +139,15 @@ internal class ReaderPanel(
         // الإعراب والبلاغة: أيقوناتهما من رسم التطبيق نفسه (الخط المحزوم فيه ١٤ رمز بس،
         // فرسم جديد كان هيطلع مربع فاضي). باقي الخلايا زي ما هي.
         val drawables = intArrayOf(
-            0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+            0, 0, 0, 0, 0, 0, 0, 0, 0,
             R.drawable.ic_tool_book, R.drawable.ic_tool_book_leaf
         )
         val extraTitles = intArrayOf(R.string.balloon_irab, R.string.balloon_balagha)
-        return (0 until 6).map { i ->
-            val index = half * 6 + i
+        val total = titles.size + extraTitles.size
+        val start = half * 6
+        val count = (total - start).coerceIn(0, 6)
+        return (0 until count).map { i ->
+            val index = start + i
             val title = if (index < titles.size) titles[index] else extraTitles[index - titles.size]
             if (drawables[index] != 0) {
                 cellDrawable(drawables[index], title) { onCell(index) }

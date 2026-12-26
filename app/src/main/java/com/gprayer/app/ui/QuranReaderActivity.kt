@@ -1063,7 +1063,6 @@ class QuranReaderActivity : BaseActivity(), BottomNav.Tabbed {
         val ayah = first?.second ?: 1
         when (index) {
             ReaderPanel.CELL_TAFSIR -> showAyah(surah, ayah, TafsirSheet.TAB_TAFSIR)
-            ReaderPanel.CELL_TRANSLATION -> showAyah(surah, ayah, TafsirSheet.TAB_TRANSLATION)
             ReaderPanel.CELL_WORDS -> showAyah(surah, ayah, TafsirSheet.TAB_MEANINGS)
             ReaderPanel.CELL_ASBAB -> showAyah(surah, ayah, TafsirSheet.TAB_ASBAB)
             ReaderPanel.CELL_TAJWEED -> openSheet(ReaderSheet.TAB_TAJWEED)

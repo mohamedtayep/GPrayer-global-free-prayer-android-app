@@ -174,10 +174,11 @@ class QuranActivity : BaseActivity(), BottomNav.Tabbed {
     // شاشتين بس: المصحف المصوّر والنصي. مفيش قارئ تالت.
     private fun openPage(page: Int) {
         if (Prefs.mushafTextMode) {
-            val start = runCatching { QuranPages.surahOfPage(this, page) }.getOrDefault(1)
+            // الصفحة المطلوبة نفسها، مش أول صفحة في سورتها — ده اللي كان بيرجّع لصفحة ١
+            // وبيفتح ديالوج «تكمل من صفحة ١؟» وهو داخل على صفحة صريحة.
             startActivity(
                 Intent(this, QuranReaderActivity::class.java)
-                    .putExtra(MushafTextActivity.EXTRA_SURAH, start)
+                    .putExtra(MushafReaderActivity.EXTRA_PAGE, page)
             )
             return
         }
