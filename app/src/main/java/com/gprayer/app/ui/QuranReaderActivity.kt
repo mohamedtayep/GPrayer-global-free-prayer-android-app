@@ -836,6 +836,9 @@ class QuranReaderActivity : BaseActivity(), BottomNav.Tabbed {
         tab: Int = TafsirSheet.TAB_MENU
     ) {
         closeTafsir()
+        // `closeTafsir()` بينادي `clearVerseHighlight()`، فالتظليل اللي اتحط قبل النداء ده
+        // كان بيتشال في نفس اللحظة — الظل ما كانش بيوصل للشاشة أصلاً. بنحطه بعد الإغلاق.
+        paintVerseHighlight(surahNumber, ayahNumber)
         val overlay = TafsirSheet(
             this,
             palette,
