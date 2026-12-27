@@ -40,13 +40,9 @@ jobs:
             "platforms;android-35" "build-tools;35.0.0" >/dev/null
           echo "AAPT2_OVERRIDE=$ANDROID_HOME/build-tools/35.0.0/aapt2" >> "$GITHUB_ENV"
 
-      - name: Build release APK
-        run: |
-          set -o pipefail
-          ./gradlew --no-daemon -Pandroid.aapt2FromMavenOverride="$AAPT2_OVERRIDE" \
-            :app:assembleRelease -x lint -x test 2>&1 | tee build.log
-
-      - name: Build debug APK (installable without the release key)
+      # The release APK is signed with a key that lives outside the repository, so a CI run
+      # cannot build it - and the emulator walk does not need it: it installs the debug APK.
+      - name: Build debug APK (the one the emulator installs)
         run: |
           set -o pipefail
           ./gradlew --no-daemon -Pandroid.aapt2FromMavenOverride="$AAPT2_OVERRIDE" \
