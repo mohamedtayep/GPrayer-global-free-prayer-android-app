@@ -28,11 +28,20 @@ jobs:
             ~/.gradle/wrapper
           key: gradle-${{ hashFiles('**/*.gradle*', 'gradle/wrapper/gradle-wrapper.properties') }}
 
+      - name: Pin the build tools the project is built with
+        run: |
+          # the runner ships older build-tools than the platform this project compiles
+          # against, and their aapt2 cannot read platforms/android-35/android.jar
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses >/dev/null 2>&1 || true
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" \
+            "platforms;android-35" "build-tools;35.0.0" >/dev/null
+          echo "AAPT2_OVERRIDE=$ANDROID_HOME/build-tools/35.0.0/aapt2" >> "$GITHUB_ENV"
+
       - name: Build release APK
-        run: ./gradlew --no-daemon :app:assembleRelease -x lint -x test
+        run: ./gradlew --no-daemon -Pandroid.aapt2FromMavenOverride="$AAPT2_OVERRIDE" :app:assembleRelease -x lint -x test
 
       - name: Build debug APK (installable without the release key)
-        run: ./gradlew --no-daemon :app:assembleDebug -x lint -x test
+        run: ./gradlew --no-daemon -Pandroid.aapt2FromMavenOverride="$AAPT2_OVERRIDE" :app:assembleDebug -x lint -x test
 
       - name: Enable KVM
         run: |
