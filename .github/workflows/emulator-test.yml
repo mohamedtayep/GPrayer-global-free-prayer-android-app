@@ -3,6 +3,9 @@ name: emulator-test
 # Test-only job: builds the APK, installs it on a real Android emulator, walks the app,
 # takes a numbered screenshot after every step, and uploads the screenshots plus the full
 # logcat. No release, no tag, no store upload.
+permissions:
+  contents: write
+
 on:
   workflow_dispatch:
   push:
@@ -38,10 +41,16 @@ jobs:
           echo "AAPT2_OVERRIDE=$ANDROID_HOME/build-tools/35.0.0/aapt2" >> "$GITHUB_ENV"
 
       - name: Build release APK
-        run: ./gradlew --no-daemon -Pandroid.aapt2FromMavenOverride="$AAPT2_OVERRIDE" :app:assembleRelease -x lint -x test
+        run: |
+          set -o pipefail
+          ./gradlew --no-daemon -Pandroid.aapt2FromMavenOverride="$AAPT2_OVERRIDE" \
+            :app:assembleRelease -x lint -x test 2>&1 | tee build.log
 
       - name: Build debug APK (installable without the release key)
-        run: ./gradlew --no-daemon -Pandroid.aapt2FromMavenOverride="$AAPT2_OVERRIDE" :app:assembleDebug -x lint -x test
+        run: |
+          set -o pipefail
+          ./gradlew --no-daemon -Pandroid.aapt2FromMavenOverride="$AAPT2_OVERRIDE" \
+            :app:assembleDebug -x lint -x test 2>&1 | tee -a build.log
 
       - name: Enable KVM
         run: |
@@ -60,6 +69,19 @@ jobs:
           disable-animations: true
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
           script: bash .github/scripts/walk.sh
+
+      # A failing build is only useful with its own words: the last 300 lines of the Gradle
+      # output go back to the branch, so the log is readable from the repository itself.
+      - name: Publish the build log on failure
+        if: failure()
+        run: |
+          { echo "run $GITHUB_RUN_ID  commit $GITHUB_SHA  $(date -u)"; echo;
+            tail -n 300 build.log 2>/dev/null || echo "no build.log was written"; } > ci-build.log
+          git config user.name  "ci"
+          git config user.email "ci@users.noreply.github.com"
+          git add -f ci-build.log
+          git commit -m "ci: build log of run $GITHUB_RUN_ID" || true
+          git push origin HEAD:${GITHUB_REF_NAME} || true
 
       - name: Upload screenshots
         if: always()
