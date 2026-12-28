@@ -331,13 +331,13 @@ class SettingsActivity : BaseActivity(), BottomNav.Tabbed {
         fun reschedule() = com.gprayer.app.notify.ReminderScheduler.reschedule(this)
 
         // 1) الختمة والورد اليومي
-        card.addView(plainRow("الختمة والورد اليومي", onOff(Prefs.khatmaReminderOn) + " · " +
+        card.addView(plainRow(getString(R.string.settings_khatma_daily), onOff(Prefs.khatmaReminderOn) + " · " +
             clock(Prefs.khatmaReminderHour, Prefs.khatmaReminderMinute)) {
             Prefs.khatmaReminderOn = !Prefs.khatmaReminderOn
             reschedule(); buildReminders()
         })
         // 2) أذكار الصباح
-        card.addView(plainRow("أذكار الصباح", clock(Prefs.adhkarMorningHour, Prefs.adhkarMorningMinute)) {
+        card.addView(plainRow(getString(R.string.settings_adhkar_morning), clock(Prefs.adhkarMorningHour, Prefs.adhkarMorningMinute)) {
             chooseClock(Prefs.adhkarMorningHour, Prefs.adhkarMorningMinute) { h, m ->
                 Prefs.adhkarMorningHour = h; Prefs.adhkarMorningMinute = m
                 Prefs.adhkarRemindersOn = true
@@ -345,7 +345,7 @@ class SettingsActivity : BaseActivity(), BottomNav.Tabbed {
             }
         })
         // 3) أذكار المساء
-        card.addView(plainRow("أذكار المساء", clock(Prefs.adhkarEveningHour, Prefs.adhkarEveningMinute)) {
+        card.addView(plainRow(getString(R.string.settings_adhkar_evening), clock(Prefs.adhkarEveningHour, Prefs.adhkarEveningMinute)) {
             chooseClock(Prefs.adhkarEveningHour, Prefs.adhkarEveningMinute) { h, m ->
                 Prefs.adhkarEveningHour = h; Prefs.adhkarEveningMinute = m
                 Prefs.adhkarRemindersOn = true
@@ -353,18 +353,18 @@ class SettingsActivity : BaseActivity(), BottomNav.Tabbed {
             }
         })
         // 4) «صليت؟» — عشرين دقيقة بعد الأذان، ثابت
-        card.addView(plainRow("«صليت؟» بعد الأذان", onOff(Prefs.prayedReminderOn) + " · ٢٠ دقيقة") {
+        card.addView(plainRow(getString(R.string.settings_prayed_after_adhan), onOff(Prefs.prayedReminderOn) + " · ٢٠ دقيقة") {
             Prefs.prayedReminderOn = !Prefs.prayedReminderOn
             Prefs.prayedMinutes = 20
             reschedule(); buildReminders()
         })
         // 5) الأيام البيض
-        card.addView(plainRow("الأيام البيض", onOff(Prefs.whiteDaysReminderOn) + " · تنبيه قبلها بيوم") {
+        card.addView(plainRow(getString(R.string.settings_white_days), onOff(Prefs.whiteDaysReminderOn) + " · تنبيه قبلها بيوم") {
             Prefs.whiteDaysReminderOn = !Prefs.whiteDaysReminderOn
             reschedule(); buildReminders()
         })
         // 6) وقت الجمعة
-        card.addView(plainRow("وقت الجمعة", onOff(Prefs.fridayReminderOn) + " · " +
+        card.addView(plainRow(getString(R.string.settings_friday_time), onOff(Prefs.fridayReminderOn) + " · " +
             clock(Prefs.fridayReminderHour, Prefs.fridayReminderMinute)) {
             chooseClock(Prefs.fridayReminderHour, Prefs.fridayReminderMinute) { h, m ->
                 Prefs.fridayReminderHour = h; Prefs.fridayReminderMinute = m
@@ -373,12 +373,12 @@ class SettingsActivity : BaseActivity(), BottomNav.Tabbed {
             }
         })
         // 7) الاثنين والخميس
-        card.addView(plainRow("الاثنين والخميس", onOff(Prefs.mondayThursdayOn) + " · تنبيه قبلها بيوم") {
+        card.addView(plainRow(getString(R.string.settings_mon_thu), onOff(Prefs.mondayThursdayOn) + " · تنبيه قبلها بيوم") {
             Prefs.mondayThursdayOn = !Prefs.mondayThursdayOn
             reschedule(); buildReminders()
         })
         // 8) أذكار بعد الصلاة
-        card.addView(plainRow("أذكار بعد الصلاة", onOff(Prefs.adhkarAfterPrayer) + " · بعد الإقامة " +
+        card.addView(plainRow(getString(R.string.settings_adhkar_after_prayer), onOff(Prefs.adhkarAfterPrayer) + " · بعد الإقامة " +
             com.gprayer.app.core.Digits.of(Prefs.adhkarAfterMinutes.toString()) + " دقيقة") {
             chooseCompact(
                 "أذكار بعد الصلاة",
@@ -393,12 +393,12 @@ class SettingsActivity : BaseActivity(), BottomNav.Tabbed {
             }
         })
         // 9) المناسبات
-        card.addView(plainRow("المناسبات", "٨ مناسبات", {
+        card.addView(plainRow(getString(R.string.settings_occasions), "٨ مناسبات", {
             startActivity(Intent(this@SettingsActivity, SettingsActivity::class.java)
                 .putExtra(EXTRA_SECTION, SECTION_OCCASIONS))
         }))
         // 10) الإقامة
-        card.addView(plainRow("الإقامة", iqamaSummary(), {
+        card.addView(plainRow(getString(R.string.settings_iqama), iqamaSummary(), {
             startActivity(Intent(this@SettingsActivity, SettingsActivity::class.java)
                 .putExtra(EXTRA_SECTION, SECTION_IQAMA))
         }))
@@ -611,11 +611,11 @@ class SettingsActivity : BaseActivity(), BottomNav.Tabbed {
             dividerDrawable = ContextCompat.getDrawable(this@SettingsActivity, R.drawable.card_divider)
             dividerPadding = dp(14f)
         }
-        placeCard.addView(plainRow("اسم المدينة", cityLabel()) { searchCity() })
-        placeCard.addView(plainRow("اختار مدينة يدويًا", "") {
+        placeCard.addView(plainRow(getString(R.string.settings_city_name), cityLabel()) { searchCity() })
+        placeCard.addView(plainRow(getString(R.string.settings_pick_city), "") {
             startActivity(Intent(this, CityPickerActivity::class.java))
         })
-        placeCard.addView(plainRow("طريقة تحديد الموقع",
+        placeCard.addView(plainRow(getString(R.string.settings_location_method),
             getString(if (Prefs.hasLocation) R.string.location_mode_gps else R.string.location_mode_manual)) {
             choose(getString(R.string.location_mode), listOf(
                 true to getString(R.string.location_mode_gps),
@@ -626,7 +626,7 @@ class SettingsActivity : BaseActivity(), BottomNav.Tabbed {
                 build()
             }
         })
-        placeCard.addView(plainRow("طريقة الحساب", getString(Prefs.method.labelRes)) {
+        placeCard.addView(plainRow(getString(R.string.settings_calc_method), getString(Prefs.method.labelRes)) {
             choose(getString(R.string.method_title), CalcMethod.values().map { it to getString(it.labelRes) }, Prefs.method) {
                 Prefs.method = it
                 Prefs.methodPickedByHand = true
@@ -634,7 +634,7 @@ class SettingsActivity : BaseActivity(), BottomNav.Tabbed {
                 build()
             }
         })
-        placeCard.addView(plainRow("اتبع طريقة المدينة", if (Prefs.methodPickedByHand) "متوقف" else "مفعّل") {
+        placeCard.addView(plainRow(getString(R.string.settings_follow_city), if (Prefs.methodPickedByHand) "متوقف" else "مفعّل") {
             Prefs.methodPickedByHand = !Prefs.methodPickedByHand
             if (!Prefs.methodPickedByHand) {
                 com.gprayer.app.core.CalcMethod.applyForPlace(this, Prefs.lat, Prefs.lon)
@@ -643,8 +643,8 @@ class SettingsActivity : BaseActivity(), BottomNav.Tabbed {
             refreshEverything()
             build()
         })
-        placeCard.addView(plainRow("تعديل الدقائق", offsetsLabel()) { editOffsets() })
-        placeCard.addView(plainRow("قاعدة خطوط العرض العالية", getString(Prefs.highLat.labelRes)) {
+        placeCard.addView(plainRow(getString(R.string.settings_adjust_minutes), offsetsLabel()) { editOffsets() })
+        placeCard.addView(plainRow(getString(R.string.settings_high_lat), getString(Prefs.highLat.labelRes)) {
             choose(
                 getString(R.string.highlat_title),
                 com.gprayer.app.core.HighLat.values().map { it to getString(it.labelRes) },
@@ -656,7 +656,7 @@ class SettingsActivity : BaseActivity(), BottomNav.Tabbed {
                 build()
             }
         })
-        placeCard.addView(plainRow("مذهب صلاة العصر", getString(Prefs.madhab.labelRes)) {
+        placeCard.addView(plainRow(getString(R.string.settings_asr_madhab), getString(Prefs.madhab.labelRes)) {
             choose(getString(R.string.madhab_title), AsrMadhab.values().map { it to getString(it.labelRes) }, Prefs.madhab) {
                 Prefs.madhab = it
                 refreshEverything()
@@ -1000,14 +1000,14 @@ class SettingsActivity : BaseActivity(), BottomNav.Tabbed {
             dividerDrawable = ContextCompat.getDrawable(this@SettingsActivity, R.drawable.card_divider)
             dividerPadding = dp(14f)
         }
-        lookCard.addView(plainRow("المظهر", themeLabel()) { chooseTheme() })
-        lookCard.addView(plainRow("الوضع الليلي", nightModeLabel()) {
+        lookCard.addView(plainRow(getString(R.string.settings_appearance), themeLabel()) { chooseTheme() })
+        lookCard.addView(plainRow(getString(R.string.mushaf_night_mode), nightModeLabel()) {
             choose("الوضع الليلي", listOf("auto" to "تلقائي", "on" to "مفعّل", "off" to "متوقف"), Prefs.themeMode) {
                 Prefs.themeMode = it
                 recreate()
             }
         })
-        lookCard.addView(plainRow("حجم الخط", quranSizeLabel()) {
+        lookCard.addView(plainRow(getString(R.string.mushaf_font_size), quranSizeLabel()) {
             choose(getString(R.string.quran_text_size), listOf(
                 0.85f to getString(R.string.size_small),
                 1f to getString(R.string.size_medium),
@@ -1017,7 +1017,7 @@ class SettingsActivity : BaseActivity(), BottomNav.Tabbed {
                 build()
             }
         })
-        lookCard.addView(plainRow("اللغة", languageLabel()) {
+        lookCard.addView(plainRow(getString(R.string.language_title), languageLabel()) {
             choose(getString(R.string.language_title), com.gprayer.app.core.LocaleHelper.DISPLAY, Prefs.language) { lang ->
                 Prefs.language = lang
                 // قرار محمد (٢٨ ديسمبر): تغيير اللغة بيغيّر المصحف النصي كمان، مش الواجهة بس.
@@ -1052,13 +1052,13 @@ class SettingsActivity : BaseActivity(), BottomNav.Tabbed {
             dividerDrawable = ContextCompat.getDrawable(this@SettingsActivity, R.drawable.card_divider)
             dividerPadding = dp(14f)
         }
-        dataCard.addView(plainRow("المصحف", "٦٠٤ صفحة") { startActivity(Intent(this, DownloadsActivity::class.java)) })
-        dataCard.addView(plainRow("التلاوة", reciterLabel()) { startActivity(Intent(this, DownloadsActivity::class.java)) })
-        dataCard.addView(plainRow("الصوتيات", "") { startActivity(Intent(this, DownloadsActivity::class.java)) })
-        dataCard.addView(plainRow("كتب المكتبة", "") { startActivity(Intent(this, DownloadsActivity::class.java)) })
-        dataCard.addView(plainRow("المساحة المستخدمة", usedSpaceLabel()) {})
-        dataCard.addView(plainRow("تصدير ملف", "") { createBackup() })
-        dataCard.addView(plainRow("استيراد ملف", "") { restoreBackup() })
+        dataCard.addView(plainRow(getString(R.string.panel_mushaf), "٦٠٤ صفحة") { startActivity(Intent(this, DownloadsActivity::class.java)) })
+        dataCard.addView(plainRow(getString(R.string.settings_recitation), reciterLabel()) { startActivity(Intent(this, DownloadsActivity::class.java)) })
+        dataCard.addView(plainRow(getString(R.string.settings_audio), "") { startActivity(Intent(this, DownloadsActivity::class.java)) })
+        dataCard.addView(plainRow(getString(R.string.settings_library_books), "") { startActivity(Intent(this, DownloadsActivity::class.java)) })
+        dataCard.addView(plainRow(getString(R.string.settings_space_used), usedSpaceLabel()) {})
+        dataCard.addView(plainRow(getString(R.string.settings_export), "") { createBackup() })
+        dataCard.addView(plainRow(getString(R.string.settings_import), "") { restoreBackup() })
         dataCard.addView(plainRowRed("مسح التنزيلات", "") { confirmClearDownloads() })
         container.addView(dataCard, LinearLayout.LayoutParams(
             ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT

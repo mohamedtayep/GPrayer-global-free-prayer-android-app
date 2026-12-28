@@ -151,14 +151,14 @@ class MushafReaderActivity : BaseActivity() {
             // تلوين الأحكام وتعيد رسم الصفحة برسالة تقول الحالة.
             // SPEC (136): المشاركة بقت صورة الصفحة كاملة، مش نص الآية (النص ليه زرار النسخ).
             b.onShareImage = { sharePageImage() }
+            // عيب محمد (٢٨ ديسمبر): زرار «التجويد» في قارئ الصور كان بيقلب إعداد وبيعيد رسم
+            // الصفحة — والألوان في مصحف الصور أصلًا جزء من الصورة نفسها، فالمستخدم مش شايف
+            // أي تغيير غير إن البالون بيتقفل، ومعاه مستطيل أبيض على اسم السورة. دلوقتي
+            // الزرار بيقول الحقيقة: التجويد للمصحف النصي، من غير ما يلمس الصفحة.
             b.onTajweed = {
-                com.gprayer.app.core.Prefs.tajweed = !com.gprayer.app.core.Prefs.tajweed
                 android.widget.Toast.makeText(
-                    this,
-                    if (com.gprayer.app.core.Prefs.tajweed) R.string.tajweed_on_toast else R.string.tajweed_off_toast,
-                    android.widget.Toast.LENGTH_SHORT
+                    this, R.string.tajweed_text_only, android.widget.Toast.LENGTH_SHORT
                 ).show()
-                show(page)
             }
             (findViewById<android.view.View>(R.id.mushafRoot) as android.widget.FrameLayout).addView(
                 b.container,
@@ -1367,7 +1367,7 @@ class MushafReaderActivity : BaseActivity() {
                 }.isSuccess
                 android.widget.Toast.makeText(
                     this,
-                    if (done) "تم تنزيل تلاوة " + QuranMeta.name(surah) else "التنزيل ما نجحش",
+                    if (done) getString(R.string.mushaf_recitation_downloaded, QuranMeta.name(surah)) else getString(R.string.mushaf_download_failed_short),
                     android.widget.Toast.LENGTH_SHORT
                 ).show()
             },
@@ -1550,7 +1550,7 @@ class MushafReaderActivity : BaseActivity() {
             // الموك: الصفوف جوه كارت مستدير أفتح من اللوحة، بهامش 6dp يمين وشمال
             background = roundedCard()
         }
-        rows.addView(drawerRow("المصحف", if (Prefs.mushafTextMode) "نصي" else "صور", R.drawable.ic_m_menu_book) {
+        rows.addView(drawerRow(getString(R.string.panel_mushaf), if (Prefs.mushafTextMode) getString(R.string.mushaf_mode_text) else getString(R.string.mushaf_mode_image), R.drawable.ic_m_menu_book) {
             // التبديل لازم يحصل على الشاشة نفسها: الوضع التاني بيتفتح على نفس الآية
             Prefs.continueSurah = surah
             Prefs.continueAyah = ayah
@@ -1567,16 +1567,16 @@ class MushafReaderActivity : BaseActivity() {
             }
             finish()
         })
-        rows.addView(drawerRow("بحث في الآيات", "", R.drawable.ic_m_search, chevron = true) {
+        rows.addView(drawerRow(getString(R.string.panel_search_verses), "", R.drawable.ic_m_search, chevron = true) {
             startActivity(Intent(this, QuranSearchActivity::class.java))
         })
-        rows.addView(drawerRow("الفهرس", "", R.drawable.ic_nav_index, chevron = true) {
+        rows.addView(drawerRow(getString(R.string.panel_index), "", R.drawable.ic_nav_index, chevron = true) {
             startActivity(Intent(this, QuranActivity::class.java))
         })
         // طلب محمد: قائمة القرّاء منسدلة جوه الدرج — مستطيل بنفس عرض السطر يفتح تحته،
         // تختار قارئ → يتقفل والسطر يعرض الاسم الجديد. مفيش شيت ولا صفحة جوه صفحة.
         rows.addView(drawerRow(
-            "اختيار القارئ",
+            getString(R.string.panel_choose_reciter),
             reciterName(),
             R.drawable.ic_reader_listen,
             chevron = true,
@@ -1620,18 +1620,18 @@ class MushafReaderActivity : BaseActivity() {
                 marginStart = dp(6f); marginEnd = dp(6f); bottomMargin = dp(6f)
             })
         }
-        rows.addView(drawerRow("العلامات", "", R.drawable.ds_bookmark, chevron = true) {
+        rows.addView(drawerRow(getString(R.string.panel_marks), "", R.drawable.ds_bookmark, chevron = true) {
             startActivity(
                 Intent(this, ReadingLogActivity::class.java)
                     .putExtra(ReadingLogActivity.EXTRA_MARKS_ONLY, true)
             )
         })
-        rows.addView(drawerRow("التمرير التلقائي", if (Prefs.mushafScrollMode != 0) "مفعّل" else "متوقف", R.drawable.ic_m_speed) {
+        rows.addView(drawerRow(getString(R.string.panel_autoscroll), if (Prefs.mushafScrollMode != 0) getString(R.string.on) else getString(R.string.off), R.drawable.ic_m_speed) {
             // نفس مسار زرار الشريط بالظبط: بيبدأ ويوقف السكرول فعلاً، مش بيحفظ الإعداد بس
             toggleAutoScroll()
             buildDrawer()
         })
-        rows.addView(drawerRow("تكرار الآية", repeatName(), R.drawable.ic_m_repeat, divider = false, chevron = true) {
+        rows.addView(drawerRow(getString(R.string.panel_repeat_ayah), repeatName(), R.drawable.ic_m_repeat, divider = false, chevron = true) {
             Prefs.mushafRepeat = (Prefs.mushafRepeat + 1) % 5
             buildDrawer()
         })
@@ -1780,22 +1780,22 @@ class MushafReaderActivity : BaseActivity() {
                 orientation = LinearLayout.VERTICAL
                 background = roundedCard()
             }
-            box.addView(drawerRow("طريقة العرض", if (Prefs.mushafTextMode) "نصي" else "صور", 0) {
+            box.addView(drawerRow(getString(R.string.mushaf_display_mode), if (Prefs.mushafTextMode) getString(R.string.mushaf_mode_text) else getString(R.string.mushaf_mode_image), 0) {
                 Prefs.mushafTextMode = !Prefs.mushafTextMode
                 buildDrawer()
             })
-            box.addView(drawerRow("حجم الخط", com.gprayer.app.core.Digits.of(Prefs.quranLargeSize.toString()), 0) {
+            box.addView(drawerRow(getString(R.string.mushaf_font_size), com.gprayer.app.core.Digits.of(Prefs.quranLargeSize.toString()), 0) {
                 Prefs.quranLargeSize = if (Prefs.quranLargeSize >= 40) 20 else Prefs.quranLargeSize + 2
                 buildDrawer()
             })
-            box.addView(drawerRow("سرعة السكرول", com.gprayer.app.core.Digits.of(Prefs.mushafScrollSpeed.toString()), 0) {
+            box.addView(drawerRow(getString(R.string.mushaf_scroll_speed), com.gprayer.app.core.Digits.of(Prefs.mushafScrollSpeed.toString()), 0) {
                 Prefs.mushafScrollSpeed = if (Prefs.mushafScrollSpeed >= 10) 1 else Prefs.mushafScrollSpeed + 1
                 buildDrawer()
             })
-            box.addView(drawerRow("اتجاه الصفحات", "أفقي", 0) {
+            box.addView(drawerRow(getString(R.string.mushaf_page_direction), getString(R.string.mushaf_direction_horizontal), 0) {
                 toastShort("التمرير الرأسي في التحديث القادم")
             })
-            box.addView(drawerRow("الوضع الليلي", if (Prefs.mushafDarkPage) "مفعّل" else "متوقف", 0) {
+            box.addView(drawerRow(getString(R.string.mushaf_night_mode), if (Prefs.mushafDarkPage) getString(R.string.on) else getString(R.string.off), 0) {
                 Prefs.mushafDarkPage = !Prefs.mushafDarkPage
                 recreate()
             })

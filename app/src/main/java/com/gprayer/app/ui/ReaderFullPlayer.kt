@@ -87,12 +87,12 @@ class ReaderFullPlayer(
         val clock = TextView(activity).apply {
             textSize = 11.5f
             setTextColor(palette.muted)
-            text = "٠:٠٠ / ٠:٠٠"
+            text = activity.getString(com.gprayer.app.R.string.player_time_zero)
             setPadding(dp(8f), 0, dp(8f), 0)
         }
         head.addView(clock)
         val close = TextView(activity).apply {
-            text = "إغلاق"
+            text = activity.getString(com.gprayer.app.R.string.close)
             textSize = 11f
             setTextColor(palette.gold)
             setPadding(dp(10f), dp(6f), dp(10f), dp(6f))
@@ -154,7 +154,7 @@ class ReaderFullPlayer(
 
         // شيب التكرار
         val chip = TextView(activity).apply {
-            text = "تكرار · مرة واحدة"
+            text = activity.getString(com.gprayer.app.R.string.player_repeat_once)
             textSize = 10.5f
             gravity = Gravity.CENTER
             setTextColor(palette.gold)
@@ -166,7 +166,7 @@ class ReaderFullPlayer(
             isClickable = true
             setOnClickListener {
                 repeatOn = !repeatOn
-                text = if (repeatOn) "تكرار · مستمر" else "تكرار · مرة واحدة"
+                text = if (repeatOn) activity.getString(com.gprayer.app.R.string.player_repeat_continuous) else activity.getString(com.gprayer.app.R.string.player_repeat_once)
                 onRepeatToggle?.invoke(repeatOn)
             }
         }
@@ -193,7 +193,7 @@ class ReaderFullPlayer(
         }
         card.addView(reciterName, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
         val dl = TextView(activity).apply {
-            text = "تنزيل"
+            text = activity.getString(com.gprayer.app.R.string.player_download)
             textSize = 11f
             setTextColor(palette.gold)
             setPadding(dp(8f), dp(4f), dp(8f), dp(4f))

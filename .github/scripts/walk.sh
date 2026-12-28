@@ -230,8 +230,8 @@ close_balloon() {
 }
 
 
-# ================================================================= the five checks (v4)
-DEADLINE=$(( SECONDS + 780 ))
+# ================================================================= the six checks for 8a9d085
+DEADLINE=$(( SECONDS + 900 ))
 over() { [ "$SECONDS" -ge "$DEADLINE" ]; }
 adb() { command timeout 60 adb "$@"; }
 dump() {
@@ -256,29 +256,22 @@ for m in re.finditer(r'<node\b[^>]*>', xml):
     for k in ('text','content-desc'):
         v=a.get(k,'').strip()
         if v and v not in seen: seen.append(v)
-print('SCREEN:', ' | '.join(seen)[:1000])
+print('SCREEN:', ' | '.join(seen)[:900])
 PY
 }
-# the bounds of the first scrollable node, so the swipe lands inside it
-scrollbox() {
-  [ -s "$UI" ] || return 1
-  python3 - <<'PY'
-import re
-xml=open('/tmp/ui.xml',encoding='utf-8',errors='ignore').read()
-for m in re.finditer(r'<node\b[^>]*>', xml):
-    a=dict(re.findall(r'([\w:-]+)="([^"]*)"', m.group(0)))
-    if a.get('scrollable')!='true': continue
-    mm=re.match(r'\[(-?\d+),(-?\d+)\]\[(-?\d+),(-?\d+)\]', a.get('bounds',''))
-    if not mm: continue
-    x1,y1,x2,y2=map(int,mm.groups())
-    if x2-x1>100 and y2-y1>150:
-        print((x1+x2)//2, y2-60, (x1+x2)//2, y1+60); raise SystemExit
-raise SystemExit(1)
-PY
+md5of() { md5sum "$SHOTS/$1.png" 2>/dev/null | cut -d' ' -f1; }
+# two long swipes inside the card: 80% down to 20% up of the card band
+cardswipe() {
+  local top="${1:-1296}" bot="${2:-408}" i
+  for i in 1 2; do
+    command adb shell input swipe 540 "$top" 540 "$bot" 600
+    sleep 1
+  done
+  sleep 1
 }
 finish() {
   kill "${LOGPID:-0}" 2>/dev/null || true
-  { echo "== walk5e log =="; cat "$LOG"; echo; echo "== shots =="; ls -l "$SHOTS" 2>/dev/null; } > "$SHOTS/iconcheck.txt"
+  { echo "== walk6 log =="; cat "$LOG"; echo; echo "== shots =="; ls -l "$SHOTS" 2>/dev/null; } > "$SHOTS/iconcheck.txt"
 }
 command timeout 240 adb wait-for-device || { log "FAIL: no device"; finish; exit 1; }
 for i in $(seq 1 90); do
@@ -300,7 +293,7 @@ LOGPID=$!
 command adb shell monkey -p $PKG -c android.intent.category.LAUNCHER 1 >/dev/null 2>&1
 sleep 9
 
-# ---- 1 launch
+# ---- 6a first launch
 clear_dialogs || true
 for i in $(seq 1 14); do
   dump || break
@@ -313,7 +306,7 @@ sleep 2
 shot "01-home"
 log "FATAL at launch: $(grep -c 'FATAL EXCEPTION' "$OUT/logcat.txt" 2>/dev/null || echo 0)"
 
-# ---- 2 written mushaf, verse, words card with a real scroll
+# ---- the written reader
 if tap "القرآن" 3; then
   sleep 4
   if tap "سورة الفاتحة" 3; then
@@ -322,48 +315,68 @@ if tap "القرآن" 3; then
     sleep 1
     shot "02-reader-text"
     dump; texts
+
+    # ---- 1 the words card and its scroll
     if tap_verse; then
       shot "03-balloon"
-      dump; texts
       if tap "معاني الكلمات" 3; then
         sleep 3
-        shot "04-card-words"
+        shot "04-card-words"; A=$(md5of 04-card-words)
         dump
-        BOX=$(scrollbox)
-        if [ -n "$BOX" ]; then
-          log "scrolling inside the card: $BOX"
-          command adb shell input swipe $BOX 500
-          sleep 2
-          shot "05-card-words-scrolled"
-          dump
-          log "card close control: $(has "إغلاق" && echo present || echo missing)"
-        else
-          log "FAIL: no scrollable box found on the card"
-        fi
-        tap "إغلاق" 3 || back
-        sleep 1
+        log "words card close control: $(has "إغلاق" && echo present || echo missing)"
+        cardswipe 1296 408
+        shot "05-card-words-scrolled"; B=$(md5of 05-card-words-scrolled)
+        log "WORDS SCROLL: before=$A after=$B -> $( [ "$A" = "$B" ] && echo 'NO MOVEMENT (identical)' || echo 'changed' )"
+        tap "إغلاق" 3 || back; sleep 1
       else
         log "FAIL: the words card was not in the balloon"
       fi
-      # ---- 3 tajweed, from the balloon itself
+
+      # ---- 2 the irab card
       dump
-      if has "تفسير"; then
-        if tap "التجويد" 3; then
-          sleep 3
-          shot "06-tajweed-sheet"
-          dump; texts
-          tap "تلوين أحكام التجويد" 2 || tap "التجويد" 2 || true
-          sleep 2
-          shot "07-tajweed-on"
-          back; sleep 2
-          shot "08-tajweed-page"
-          dump; texts
-        else
-          log "FAIL: no tajweed card in the balloon"
-        fi
+      has "تفسير" || tap_verse
+      if tap "إعراب" 3; then
+        sleep 3
+        shot "06-card-irab"; C=$(md5of 06-card-irab)
+        dump
+        log "irab card close control: $(has "إغلاق" && echo present || echo missing)"
+        cardswipe 1296 408
+        shot "07-card-irab-scrolled"; D=$(md5of 07-card-irab-scrolled)
+        log "IRAB SCROLL: before=$C after=$D -> $( [ "$C" = "$D" ] && echo 'NO MOVEMENT (identical)' || echo 'changed' )"
+        tap "إغلاق" 3 || back; sleep 1
       else
-        log "FAIL: the balloon was not open for the tajweed step"
+        log "FAIL: the irab card was not in the balloon"
       fi
+
+      # ---- 2b the asbab card
+      dump
+      has "تفسير" || tap_verse
+      if tap "سبب النزول" 3; then
+        sleep 3
+        shot "08-card-asbab"; E=$(md5of 08-card-asbab)
+        dump
+        log "asbab card close control: $(has "إغلاق" && echo present || echo missing)"
+        cardswipe 1296 408
+        shot "09-card-asbab-scrolled"; F=$(md5of 09-card-asbab-scrolled)
+        log "ASBAB SCROLL: before=$E after=$F -> $( [ "$E" = "$F" ] && echo 'NO MOVEMENT (identical)' || echo 'changed' )"
+        tap "إغلاق" 3 || back; sleep 1
+      else
+        log "FAIL: the asbab card was not in the balloon"
+      fi
+
+      # ---- 4 tajweed in the written reader, then the surah name in the frame
+      dump
+      has "تفسير" || tap_verse
+      if tap "التجويد" 3; then
+        sleep 3
+        shot "10-text-tajweed"
+        dump
+        log "surah name in the frame after tajweed: $(grep -c 'سُورَة' "$UI" 2>/dev/null || echo 0) node(s) with سُورَة"
+        texts
+      else
+        log "FAIL: no tajweed control in the written reader"
+      fi
+      close_balloon || true
     else
       log "FAIL: the balloon did not open"
     fi
@@ -375,32 +388,54 @@ else
 fi
 go_home || true
 
-# ---- 5 settings, in Arabic (the tab label that worked)
-if tap "الإعدادات" 3; then
-  sleep 3
-  shot "09-settings"
-  dump; texts
-else
-  log "FAIL: the settings tab was not reachable"
+# ---- 3 the image mushaf and its tajweed button
+if tap "القرآن" 3; then
+  sleep 4
+  if tap "المصور" 3; then
+    sleep 6
+    ensure_drawer_closed || true
+    sleep 1
+    shot "11-image-reader"; G=$(md5of 11-image-reader)
+    dump; texts
+    if tap_verse; then
+      shot "12-image-balloon"
+      if tap "التجويد" 3; then
+        sleep 3
+        shot "13-image-tajweed"; H=$(md5of 13-image-tajweed)
+        dump
+        log "IMAGE TAJWEED: page before=$G after=$H -> $( [ "$G" = "$H" ] && echo 'unchanged' || echo 'CHANGED' )"
+        if grep -q 'المصحف النصي' "$UI" 2>/dev/null; then log "IMAGE TAJWEED message: found 'المصحف النصي' on screen"; else log "IMAGE TAJWEED message: NOT found on screen"; fi
+        texts
+      else
+        log "FAIL: no tajweed control in the image reader"
+      fi
+    else
+      log "FAIL: the balloon did not open in the image reader"
+    fi
+  else
+    log "FAIL: the pages mode control was not on the Quran tab"
+  fi
 fi
+go_home || true
 
-# ---- 4 English, then the written mushaf in English
-if tap "المظهر واللغة" 3; then
+# ---- 5 English, and the bottom bar must say Juz
+if tap "الإعدادات" 3; then
   sleep 2
+  tap "المظهر واللغة" 3 && sleep 2
   if tap "اللغة" 3; then
     sleep 2
     if tap "English" 3; then
       sleep 3
       go_home || true
-      shot "10-english-home"
       if tap "Quran" 2 || tap_xy 404 2225; then
         sleep 4
         if tap "Surah Al-Faatiha" 2 || tap "Al-Faatiha" 2; then
           sleep 5
           ensure_drawer_closed || true
           sleep 1
-          shot "11-english-reader"
+          shot "14-english-reader"
           dump; texts
+          log "english bottom bar: Juz=$(grep -c 'Juz' "$UI" 2>/dev/null || echo 0) arabic-juz=$(grep -c 'الجزء' "$UI" 2>/dev/null || echo 0)"
         else
           log "FAIL: no surah was reachable in English"
         fi
@@ -414,9 +449,17 @@ if tap "المظهر واللغة" 3; then
     log "FAIL: no language control"
   fi
 else
-  log "FAIL: appearance entry not found"
+  log "FAIL: settings tab not found"
 fi
+
+# ---- 6b open and close again
+command adb shell input keyevent KEYCODE_HOME >/dev/null 2>&1
+sleep 2
+command adb shell monkey -p $PKG -c android.intent.category.LAUNCHER 1 >/dev/null 2>&1
+sleep 6
+shot "15-reopened"
+log "reopen: home=$(has "Prayer times" && echo english-home || (has "المواقيت" && echo arabic-home || echo other))"
 log "FATAL in the whole run: $(grep -c 'FATAL EXCEPTION' "$OUT/logcat.txt" 2>/dev/null || echo 0)"
 grep -n 'FATAL EXCEPTION' -A 8 "$OUT/logcat.txt" 2>/dev/null | head -40 >> "$LOG" || true
 finish
-echo "walk5e done"
+echo "walk6 done"

@@ -378,6 +378,10 @@ class AyahBalloon(
     private fun buildCard() {
         card.orientation = LinearLayout.VERTICAL
         card.background = goldEdge(inner = palette.card)
+        // عيب محمد (٢٨ ديسمبر): النص كان بيترسم **بره** حدود الكارت ويركب على صف الأيقونات.
+        // الكارت لازم يقص أولاده على حدوده، والخلفية outline بتخلي القص بحدود الحواف المدورة.
+        card.clipChildren = true
+        card.clipToOutline = true
         card.setPadding(dp(14f), dp(10f), dp(14f), dp(10f))
 
         val head = LinearLayout(activity).apply {
@@ -600,17 +604,32 @@ class AyahBalloon(
         }
         card.post {
             if (card.visibility != View.VISIBLE) return@post
+            val scroll = cardScroll ?: return@post
+            val contentH = scroll.getChildAt(0)?.height ?: 0
+            if (contentH <= 0) return@post
             val rootH = if (container.height > 0) container.height else screen
             val rowsH = if (balloonRow.height > 0) balloonRow.height else dp(190f)
             val cap = minOf((screen * 0.70f).toInt(), rootH - rowsH - bottomInsetPx - dp(12f))
                 .coerceAtLeast(dp(180f))
-            if (card.height > cap) {
-                val lp = card.layoutParams
-                if (lp.height != cap) {
-                    lp.height = cap
-                    card.layoutParams = lp
-                    card.requestLayout()
-                }
+            // ارتفاع الرأس + التلميح + الحشو: الباقي هو اللي بيتاح للنص، وبعد كده النص
+            // بيتمرر جوه الـScrollView بدل ما يترسم بره الكارت.
+            val headH = (card.getChildAt(0) as? View)?.height ?: 0
+            val hintH = if (hint.height > 0) hint.height else 0
+            val chrome = headH + hintH + dp(8f) + dp(4f) + card.paddingTop + card.paddingBottom
+            val maxScroll = (cap - chrome).coerceAtLeast(dp(80f))
+            val wanted = minOf(contentH, maxScroll)
+            val lp = scroll.layoutParams
+            if (lp.height != wanted) {
+                lp.height = wanted
+                scroll.layoutParams = lp
+                scroll.requestLayout()
+            }
+            val cardWanted = minOf(cap, chrome + wanted)
+            val clp = card.layoutParams
+            if (clp.height != cardWanted) {
+                clp.height = cardWanted
+                card.layoutParams = clp
+                card.requestLayout()
             }
         }
     }

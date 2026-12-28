@@ -73,7 +73,10 @@ class LibraryActivity : BaseActivity(), BottomNav.Tabbed {
     private var groupAccent: Int = 0xFF8A6321.toInt()
 
     // المكتبة عربية بالكامل بقرار محمد: العناوين وأسماء الكتب عربية مهما كانت لغة الجهاز
-    private fun text(ar: String, en: String): String = ar
+    // عيب محمد (٢٨ ديسمبر): «اللغة بتتغير وفيه حاجات مش بتتغير» — الدالة دي كانت بترجّع
+    // العربي دايمًا، فكل عنوان مجموعة وكل كارت في المكتبة كان عربي مهما كانت اللغة.
+    private fun text(ar: String, en: String): String =
+        if (com.gprayer.app.core.Texts.isArabic()) ar else en
 
     /** One search field over the whole library. */
     private fun searchField() {
@@ -333,10 +336,10 @@ class LibraryActivity : BaseActivity(), BottomNav.Tabbed {
                 searchField()
                 // التصنيف المعتمد (محمد): ٥ مجموعات، ٣٠ كرت، ولون لكل مجموعة
                 group(0xFF2E7D5B.toInt(), "القرآن الكريم وعلومه", "The Quran and its sciences",
-                    Triple(R.drawable.ds_quran, 0) { startActivity(Intent(this, QuranActivity::class.java)) } to "فهرس القرآن",
-                    Triple(R.drawable.ic_tool_calendar, 0) { startActivity(Intent(this, KhatmaActivity::class.java)) } to "خطة الختمة",
-                    Triple(R.drawable.ds_bookmark, 0) { startActivity(Intent(this, HifzTestActivity::class.java)) } to "الحفظ",
-                    Triple(R.drawable.ds_download, 0) { startActivity(Intent(this, DownloadsActivity::class.java)) } to "التنزيلات"
+                    Triple(R.drawable.ds_quran, 0) { startActivity(Intent(this, QuranActivity::class.java)) } to text("فهرس القرآن", "Quran index"),
+                    Triple(R.drawable.ic_tool_calendar, 0) { startActivity(Intent(this, KhatmaActivity::class.java)) } to text("خطة الختمة", "Khatma plan"),
+                    Triple(R.drawable.ds_bookmark, 0) { startActivity(Intent(this, HifzTestActivity::class.java)) } to text("الحفظ", "Memorization"),
+                    Triple(R.drawable.ds_download, 0) { startActivity(Intent(this, DownloadsActivity::class.java)) } to text("التنزيلات", "Downloads")
                 )
                 group(0xFFB07B3B.toInt(), "الحديث", "Hadith",
                     hadithCard("bukhari", "البخاري", "Bukhari"),
@@ -345,30 +348,30 @@ class LibraryActivity : BaseActivity(), BottomNav.Tabbed {
                     hadithCard("tirmidhi", "الترمذي", "Tirmidhi"),
                     hadithCard("nasai", "النسائي", "Nasai"),
                     hadithCard("ibnmajah", "ابن ماجه", "Ibn Majah"),
-                    Triple(R.drawable.ds_hadith, 0) { openBook(BookActivity.NAWAWI) } to "الأربعين النووية"
+                    Triple(R.drawable.ds_hadith, 0) { openBook(BookActivity.NAWAWI) } to text("الأربعين النووية", "The Forty Hadith")
                 )
                 group(0xFF3F6FA8.toInt(), "الذكر", "Remembrance",
-                    Triple(R.drawable.ds_adhkar, 0) { startActivity(Intent(this, TasbihActivity::class.java)) } to "المسبحة",
-                    Triple(R.drawable.ds_adhkar, 0) { mode = Mode.ADHKAR; build() } to "الأذكار",
-                    Triple(R.drawable.ds_asma_99, 0) { startActivity(Intent(this, NamesActivity::class.java)) } to "الأسماء الحسنى",
-                    Triple(R.drawable.ds_sunnah, 0) { mode = Mode.SUNNAH; build() } to "سنن مهجورة"
+                    Triple(R.drawable.ds_adhkar, 0) { startActivity(Intent(this, TasbihActivity::class.java)) } to text("المسبحة", "Tasbih"),
+                    Triple(R.drawable.ds_adhkar, 0) { mode = Mode.ADHKAR; build() } to text("الأذكار", "Adhkar"),
+                    Triple(R.drawable.ds_asma_99, 0) { startActivity(Intent(this, NamesActivity::class.java)) } to text("الأسماء الحسنى", "The 99 Names"),
+                    Triple(R.drawable.ds_sunnah, 0) { mode = Mode.SUNNAH; build() } to text("سنن مهجورة", "Forgotten Sunnahs")
                 )
                 group(0xFF6B4E9B.toInt(), "كتب", "Books",
-                    Triple(R.drawable.ds_sira, 0) { openBook(BookActivity.SEERAH) } to "السيرة النبوية",
-                    Triple(R.drawable.ds_quran, 0) { openBook(BookActivity.TIBB) } to "الطب النبوي",
-                    Triple(R.drawable.ds_hadith, 0) { openBook(BookActivity.RIYAD) } to "رياض الصالحين",
-                    Triple(R.drawable.ds_prophets, 0) { openBook(BookActivity.QISAS) } to "قصص الأنبياء",
-                    Triple(R.drawable.ds_prophets, 0) { openBook(BookActivity.SAHABA) } to "سير الصحابة",
-                    Triple(R.drawable.ds_mosque, 0) { openBook(BookActivity.UMMAHAT) } to "أمهات المؤمنين",
-                    Triple(R.drawable.ds_bookmark, 0) { openBook(BookActivity.KIDS) } to "حكايات الصغار"
+                    Triple(R.drawable.ds_sira, 0) { openBook(BookActivity.SEERAH) } to text("السيرة النبوية", "The Prophet's biography"),
+                    Triple(R.drawable.ds_quran, 0) { openBook(BookActivity.TIBB) } to text("الطب النبوي", "Prophetic medicine"),
+                    Triple(R.drawable.ds_hadith, 0) { openBook(BookActivity.RIYAD) } to text("رياض الصالحين", "Riyad as-Salihin"),
+                    Triple(R.drawable.ds_prophets, 0) { openBook(BookActivity.QISAS) } to text("قصص الأنبياء", "Stories of the prophets"),
+                    Triple(R.drawable.ds_prophets, 0) { openBook(BookActivity.SAHABA) } to text("سير الصحابة", "Lives of the companions"),
+                    Triple(R.drawable.ds_mosque, 0) { openBook(BookActivity.UMMAHAT) } to text("أمهات المؤمنين", "Mothers of the believers"),
+                    Triple(R.drawable.ds_bookmark, 0) { openBook(BookActivity.KIDS) } to text("حكايات الصغار", "Stories for children")
                 )
                 group(0xFF1F8A8A.toInt(), "الأدوات", "Tools",
-                    Triple(R.drawable.ic_tool_qibla, 0) { startActivity(Intent(this, QiblaActivity::class.java)) } to "القبلة",
-                    Triple(R.drawable.ic_tool_calendar, 0) { startActivity(Intent(this, HijriActivity::class.java)) } to "التقويم",
-                    Triple(R.drawable.ic_tool_calendar, 0) { startActivity(Intent(this, MonthActivity::class.java)) } to "جدول مواقيت الشهر",
-                    Triple(R.drawable.ds_moon, 0) { startActivity(Intent(this, ImsakiyyaActivity::class.java)) } to "الإمساكية",
-                    Triple(R.drawable.ic_tool_zakat, 0) { startActivity(Intent(this, ZakatActivity::class.java)) } to "الزكاة",
-                    Triple(R.drawable.ds_radio, 0) { startActivity(Intent(this, RadioActivity::class.java)) } to "الإذاعة"
+                    Triple(R.drawable.ic_tool_qibla, 0) { startActivity(Intent(this, QiblaActivity::class.java)) } to text("القبلة", "Qibla"),
+                    Triple(R.drawable.ic_tool_calendar, 0) { startActivity(Intent(this, HijriActivity::class.java)) } to text("التقويم", "Calendar"),
+                    Triple(R.drawable.ic_tool_calendar, 0) { startActivity(Intent(this, MonthActivity::class.java)) } to text("جدول مواقيت الشهر", "Month prayer table"),
+                    Triple(R.drawable.ds_moon, 0) { startActivity(Intent(this, ImsakiyyaActivity::class.java)) } to text("الإمساكية", "Imsakiyya"),
+                    Triple(R.drawable.ic_tool_zakat, 0) { startActivity(Intent(this, ZakatActivity::class.java)) } to text("الزكاة", "Zakat"),
+                    Triple(R.drawable.ds_radio, 0) { startActivity(Intent(this, RadioActivity::class.java)) } to text("الإذاعة", "Radio")
                 )
             }
 
