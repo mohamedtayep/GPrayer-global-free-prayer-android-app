@@ -1,0 +1,79 @@
+== walk6 log ==
+boot=1
+Performing Streamed Install
+Success
+FAIL: dump produced no file
+tap 'التالي' @ 540 2118
+tap 'التالي' @ 540 2118
+tap 'التالي' @ 540 2118
+tap 'التالي' @ 540 2118
+tap 'تم' @ 540 2118
+launch: home reached
+shot 01-home (142852 bytes)
+FATAL at launch: 0
+0
+tap 'القرآن' @ 674 2225
+tap 'سورة الفاتحة' @ 596 850
+shot 02-reader-text (650400 bytes)
+SCREEN: تشغيل التلاوة | الجزء ١ | ١ | الفاتحة | تصفح
+tap xy 540,1200
+no balloon at 540,1200
+tap xy 540,1392
+balloon opened after tapping 540,1392
+shot 03-balloon (436735 bytes)
+tap 'معاني الكلمات' @ 938 1705
+shot 04-card-words (209592 bytes)
+words card close control: present
+shot 05-card-words-scrolled (240440 bytes)
+WORDS SCROLL: before=691663762a0b7dc88e080d4e0fb489ab after=f56f066fdc18b84199da6d063d7cb24b -> changed
+tap 'إغلاق' @ 120 235
+tap 'إعراب' @ 341 1918
+shot 06-card-irab (183205 bytes)
+irab card close control: present
+shot 07-card-irab-scrolled (170750 bytes)
+IRAB SCROLL: before=2729fa2f9eab84059aba8cf042793313 after=2bb426b903951cba85a76afca8e2eae9 -> changed
+tap 'إغلاق' @ 120 235
+tap 'سبب النزول' @ 142 1918
+shot 08-card-asbab (164980 bytes)
+asbab card close control: present
+shot 09-card-asbab-scrolled (181849 bytes)
+ASBAB SCROLL: before=396b399cb243f3c44507edc4ccae8a98 after=81163eb57a6480e71cbd74fde0f2b071 -> changed
+tap 'إغلاق' @ 120 235
+tap 'التجويد' @ 739 1705
+shot 10-text-tajweed (436413 bytes)
+surah name in the frame after tajweed: 0
+0 node(s) with سُورَة
+SCREEN: تشغيل التلاوة | الجزء ١ | ١ | الفاتحة | تصفح | معاني الكلمات | التجويد | نسخ | سماع | تفسير | علامة | مشاركة الصفحة كصورة | بلاغة | إعراب | سبب النزول
+tap xy 540,1392
+balloon closed
+tap 'القرآن' @ 1001 369
+MISS 'المصور' (element not on screen)
+FAIL: the pages mode control was not on the Quran tab
+tap 'الإعدادات' @ 135 2225
+tap 'المظهر واللغة' @ 195 675
+tap 'اللغة' @ 605 1033
+tap 'English' @ 540 466
+MISS 'Quran' (element not on screen)
+tap xy 404,2225
+MISS 'Surah Al-Faatiha' (element not on screen)
+MISS 'Al-Faatiha' (element not on screen)
+FAIL: no surah was reachable in English
+shot 15-reopened (177195 bytes)
+reopen: home=other
+FATAL in the whole run: 0
+0
+
+== shots ==
+total 2948
+-rw-r--r-- 1 runner runner 142852 Dec 28 09:32 01-home.png
+-rw-r--r-- 1 runner runner 650400 Dec 28 09:32 02-reader-text.png
+-rw-r--r-- 1 runner runner 436735 Dec 28 09:32 03-balloon.png
+-rw-r--r-- 1 runner runner 209592 Dec 28 09:32 04-card-words.png
+-rw-r--r-- 1 runner runner 240440 Dec 28 09:33 05-card-words-scrolled.png
+-rw-r--r-- 1 runner runner 183205 Dec 28 09:33 06-card-irab.png
+-rw-r--r-- 1 runner runner 170750 Dec 28 09:33 07-card-irab-scrolled.png
+-rw-r--r-- 1 runner runner 164980 Dec 28 09:33 08-card-asbab.png
+-rw-r--r-- 1 runner runner 181849 Dec 28 09:33 09-card-asbab-scrolled.png
+-rw-r--r-- 1 runner runner 436413 Dec 28 09:34 10-text-tajweed.png
+-rw-r--r-- 1 runner runner 177195 Dec 28 09:36 15-reopened.png
+-rw-r--r-- 1 runner runner   2403 Dec 28 09:36 iconcheck.txt
