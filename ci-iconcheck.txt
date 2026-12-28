@@ -1,66 +1,65 @@
-== walk5d log ==
+== walk5e log ==
 boot=1
 Performing Streamed Install
 Success
-FAIL: dump produced no file
 tap 'التالي' @ 540 2118
 tap 'التالي' @ 540 2118
 tap 'التالي' @ 540 2118
 tap 'التالي' @ 540 2118
 tap 'تم' @ 540 2118
 launch: home reached
-shot 01-home (144483 bytes)
+shot 01-home (144164 bytes)
 FATAL at launch: 0
 0
 tap 'القرآن' @ 674 2225
 tap 'سورة الفاتحة' @ 596 850
-shot 02-reader-text (650215 bytes)
+shot 02-reader-text (649339 bytes)
 SCREEN: تشغيل التلاوة | الجزء ١ | ١ | الفاتحة | تصفح
 tap xy 540,1200
 no balloon at 540,1200
 tap xy 540,1392
 balloon opened after tapping 540,1392
-shot 03-balloon (436784 bytes)
+shot 03-balloon (436064 bytes)
 SCREEN: تشغيل التلاوة | الجزء ١ | ١ | الفاتحة | تصفح | معاني الكلمات | التجويد | نسخ | سماع | تفسير | علامة | مشاركة الصفحة كصورة | بلاغة | إعراب | سبب النزول
 tap 'معاني الكلمات' @ 938 1705
-shot 04-card-words (210963 bytes)
-SCREEN: تشغيل التلاوة | الجزء ١ | ١ | الفاتحة | تصفح | آية ٥ · الفاتحة | إغلاق | معاني الكلمات | غريب القرآن · ابن قتيبة (ت 276هـ) | سورة الحمد&#10;«١»&#10;١- (بسم الله) اختصار كأنه قال: أبدأ باسم الله. أو بدأت باسم الله.&#10;٢- و (العالمون) أصناف الخلق الرّوحانيّين، وهم الإنس والجن والملائكة، كلّ صنف منهم عالم.&#10;٤- و (يوم الدّين) يوم القيامة. سمّى بذلك لأنه يوم الجزاء والحساب، ومنه يقال: دنته بما صنع، أي جازيته. ويقال في مثل: «كما تدين تدان» يراد كما تصنع يصنع بك. وكما تجازي تجازى.&#10;٦- و (الصّراط) الطريق. ومثله: وَأَنَّ هذا صِراطِي مُسْتَقِيماً فَاتَّبِعُوهُ وَلا تَتَّبِعُوا السُّبُلَ [سورة الأنعام آية: ١٥٣]، ومثله:&#10;(١)&#10;أخرج البخاري في كتاب تفسير القرآن عن أبي سعيد المعلى قال: كنت أصلي في المسجد فدعاني رسول الله صلّى الله عليه وآله وسلم فلم أجبه فقلت: يا رسول الله إني كنت أصلي فقال:&#10;ألم يقال الله: اسْتَجِيبُوا لِلَّهِ وَلِلرَّسُولِ إِذا دَعاكُمْ، ثم قال لي: لأعلمنك سورة هي أعظم السور في القرآن قبل أن تخرج من المسجد، ثم أخذ بيدي فلما أراد أن يخرج قلت له: ألم تقل لأعلمنك سورة هي أعظم سورة في القرآن قال: الحمد لله رب العالمين هي السبع المثاني والقرآن العظيم الذي أوتيته.&#10;وَإِنَّكَ لَتَهْدِي إِلى صِراطٍ مُسْتَقِيمٍ [سورة الشورى آية: ٥٢].&#10;٧- صِراطَ الَّذِينَ أَنْعَمْتَ
+shot 04-card-words (210441 bytes)
+scrolling inside the card: 540 2046 540 196
+shot 05-card-words-scrolled (210441 bytes)
 card close control: present
-scrollable nodes on the card: 1
-shot 05-card-words-scrolled (210963 bytes)
 tap 'إغلاق' @ 120 235
-tap xy 540,1392
-balloon closed
-MISS 'طريقة العرض' (element not on screen)
-MISS 'القائمة' (element not on screen)
-SKIP: the reader panel did not open
+tap 'التجويد' @ 739 1705
+shot 06-tajweed-sheet (649613 bytes)
+SCREEN: تشغيل التلاوة | الجزء ١ | ١ | الفاتحة | تصفح
+MISS 'تلوين أحكام التجويد' (element not on screen)
+MISS 'التجويد' (element not on screen)
+shot 07-tajweed-on (649203 bytes)
+shot 08-tajweed-page (148841 bytes)
+SCREEN: القرآن | المصور | سجل القراءة | ابحث في المصحف | السور | الأجزاء | الصفحات | ١ | سورة الفاتحة | مكية · ٧ آية | ٢ | سورة البقرة | مدنية · ٢٨٦ آية | ٣ | سورة آل عمران | مدنية · ٢٠٠ آية | ٤ | سورة النساء | مدنية · ١٧٦ آية | ٥ | سورة المائدة | مدنية · ١٢٠ آية | ٦ | سورة الأنعام | مكية · ١٦٥ آية | ٧ | سورة الأعراف | مكية · ٢٠٦ آية | المواقيت | المكتبة | الإعدادات
 tap 'الإعدادات' @ 135 2225
+shot 09-settings (101611 bytes)
+SCREEN: الإعدادات | الموقع والمواقيت | المدينة وطريقة الحساب | الإشعارات | الأذان والتنبيهات والورد | المظهر واللغة | الوضع الغامق وحجم الخط واللغة | البيانات والمساحة | التنزيلات والنسخ الاحتياطي | عن التطبيق | الإصدار والمصادر والتواصل | المواقيت | القرآن | المكتبة
 tap 'المظهر واللغة' @ 195 675
 tap 'اللغة' @ 605 1033
 tap 'English' @ 540 466
-shot 08-english-home (176026 bytes)
+shot 10-english-home (175187 bytes)
 tap 'Quran' @ 404 2225
-shot 09-english-quran (186170 bytes)
-SCREEN: The Quran | المصور | Reading log | Continue reading | Al-Faatiha · آية 1 · صفحة 1 | كمّل | Search the Quran | Surahs | Juz | Pages | 1 | Surah Al-Faatiha | Meccan · 7 verses | 2 | Surah Al-Baqara | Medinan · 286 verses | 3 | Surah Aal-i-Imraan | Medinan · 200 verses | 4 | Surah An-Nisaa | Medinan · 176 verses | 5 | Surah Al-Maaida | Medinan · 120 verses | Prayer times | Quran | Library | Settings
 tap 'Surah Al-Faatiha' @ 444 1218
-shot 10-english-reader (651676 bytes)
+shot 11-english-reader (650821 bytes)
 SCREEN: تشغيل التلاوة | الجزء 1 | 1 | Al-Faatiha | تصفح
-MISS 'Settings' (element not on screen)
-tap xy 960,2175
-shot 11-settings (699229 bytes)
-SCREEN: Search with your camera | Search with any image | Shop screenshots | Identify plants | Homework help | Translate images | Screenshots | To search with your photos, allow access to your photo library | Allow photo access | Close | More options | Google Lens | Lens
 FATAL in the whole run: 0
 0
 
 == shots ==
-total 3312
--rw-r--r-- 1 runner runner 144483 Dec 28 09:02 01-home.png
--rw-r--r-- 1 runner runner 650215 Dec 28 09:02 02-reader-text.png
--rw-r--r-- 1 runner runner 436784 Dec 28 09:03 03-balloon.png
--rw-r--r-- 1 runner runner 210963 Dec 28 09:03 04-card-words.png
--rw-r--r-- 1 runner runner 210963 Dec 28 09:03 05-card-words-scrolled.png
--rw-r--r-- 1 runner runner 176026 Dec 28 09:04 08-english-home.png
--rw-r--r-- 1 runner runner 186170 Dec 28 09:04 09-english-quran.png
--rw-r--r-- 1 runner runner 651676 Dec 28 09:05 10-english-reader.png
--rw-r--r-- 1 runner runner 699229 Dec 28 09:05 11-settings.png
--rw-r--r-- 1 runner runner   4556 Dec 28 09:05 iconcheck.txt
+total 3956
+-rw-r--r-- 1 runner runner 144164 Dec 28 09:12 01-home.png
+-rw-r--r-- 1 runner runner 649339 Dec 28 09:12 02-reader-text.png
+-rw-r--r-- 1 runner runner 436064 Dec 28 09:13 03-balloon.png
+-rw-r--r-- 1 runner runner 210441 Dec 28 09:13 04-card-words.png
+-rw-r--r-- 1 runner runner 210441 Dec 28 09:13 05-card-words-scrolled.png
+-rw-r--r-- 1 runner runner 649613 Dec 28 09:13 06-tajweed-sheet.png
+-rw-r--r-- 1 runner runner 649203 Dec 28 09:14 07-tajweed-on.png
+-rw-r--r-- 1 runner runner 148841 Dec 28 09:14 08-tajweed-page.png
+-rw-r--r-- 1 runner runner 101611 Dec 28 09:14 09-settings.png
+-rw-r--r-- 1 runner runner 175187 Dec 28 09:14 10-english-home.png
+-rw-r--r-- 1 runner runner 650821 Dec 28 09:15 11-english-reader.png
+-rw-r--r-- 1 runner runner   2890 Dec 28 09:15 iconcheck.txt
