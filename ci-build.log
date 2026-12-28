@@ -1,4 +1,4 @@
-run 52258440774  commit 4c040d4b0766b343c42bb8748ffbf8f8c1a48506  Mon Dec 28 08:47:11 UTC 2026
+run 52259909721  commit 479b3bafaba895499b28910e2e7338c8d6da400e  Mon Dec 28 08:57:04 UTC 2026
 
 
 Welcome to Gradle 7.6.4!
@@ -159,41 +159,71 @@ w: file:///home/runner/work/GPrayer-global-free-prayer-android-app/GPrayer-globa
 > Task :app:createDebugApkListingFileRedirect
 > Task :app:assembleDebug
 
-BUILD SUCCESSFUL in 1m 49s
+BUILD SUCCESSFUL in 1m 20s
 33 actionable tasks: 22 executed, 11 from cache
-== walk5b log ==
+== walk5c log ==
 boot_completed=1
 Performing Streamed Install
 Success
-FAIL: uiautomator dump produced no file
 tap 'التالي' @ 540 2118
 tap 'التالي' @ 540 2118
 tap 'التالي' @ 540 2118
 tap 'التالي' @ 540 2118
 tap 'تم' @ 540 2118
 launch: home reached
-shot 01-home (142813 bytes)
-FATAL EXCEPTION lines at launch: 0
+shot 01-home (144296 bytes)
+FATAL at launch: 0
 0
 tap 'القرآن' @ 674 2225
-FAIL: the Quran tab did not open
+shot 02-quran-tab (149637 bytes)
+SCREEN: القرآن | المصور | سجل القراءة | ابحث في المصحف | السور | الأجزاء | الصفحات | ١ | سورة الفاتحة | مكية · ٧ آية | ٢ | سورة البقرة | مدنية · ٢٨٦ آية | ٣ | سورة آل عمران | مدنية · ٢٠٠ آية | ٤ | سورة النساء | مدنية · ١٧٦ آية | ٥ | سورة المائدة | مدنية · ١٢٠ آية | ٦ | سورة الأنعام | مكية · ١٦٥ آية | ٧ | سورة الأعراف | مكية · ٢٠٦ آية | المواقيت | المكتبة | الإعدادات
+MISS 'المكتوب' (element not on screen)
+MISS 'مكتوب' (element not on screen)
+note: no written-mode control; assuming the reader opened
+shot 03-reader-text (149637 bytes)
+SCREEN: القرآن | المصور | سجل القراءة | ابحث في المصحف | السور | الأجزاء | الصفحات | ١ | سورة الفاتحة | مكية · ٧ آية | ٢ | سورة البقرة | مدنية · ٢٨٦ آية | ٣ | سورة آل عمران | مدنية · ٢٠٠ آية | ٤ | سورة النساء | مدنية · ١٧٦ آية | ٥ | سورة المائدة | مدنية · ١٢٠ آية | ٦ | سورة الأنعام | مكية · ١٦٥ آية | ٧ | سورة الأعراف | مكية · ٢٠٦ آية | المواقيت | المكتبة | الإعدادات
+tap xy 540,1200
+no balloon at 540,1200
+tap xy 540,1392
+no balloon at 540,1392
+tap xy 540,1008
+no balloon at 540,1008
+tap xy 540,1584
+no balloon at 540,1584
+tap xy 540,816
+no balloon at 540,816
+FAIL: the balloon did not open on the written page
+MISS 'القائمة' (element not on screen)
+MISS 'طريقة العرض' (element not on screen)
+MISS 'المصحف' (element not on screen)
+SKIP: the reader panel did not open
 tap 'الإعدادات' @ 135 2225
 tap 'المظهر واللغة' @ 195 675
 tap 'اللغة' @ 605 1033
 tap 'English' @ 540 466
-shot 08-english-home (175161 bytes)
+shot 10-english-home (176253 bytes)
 tap 'Quran' @ 404 2225
+shot 11-english-quran (187194 bytes)
+SCREEN: The Quran | المصور | Reading log | Continue reading | Aal-i-Imraan · آية 1 · صفحة 50 | كمّل | Search the Quran | Surahs | Juz | Pages | 1 | Surah Al-Faatiha | Meccan · 7 verses | 2 | Surah Al-Baqara | Medinan · 286 verses | 3 | Surah Aal-i-Imraan | Medinan · 200 verses | 4 | Surah An-Nisaa | Medinan · 176 verses | 5 | Surah Al-Maaida | Medinan · 120 verses | Prayer times | Quran | Library | Settings
 MISS 'Written' (element not on screen)
 MISS 'المكتوب' (element not on screen)
-FAIL: the written reader was not reachable in English
+MISS 'مكتوب' (element not on screen)
+shot 12-english-reader (187981 bytes)
+SCREEN: The Quran | المصور | Reading log | Continue reading | Aal-i-Imraan · آية 1 · صفحة 50 | كمّل | Search the Quran | Surahs | Juz | Pages | 1 | Surah Al-Faatiha | Meccan · 7 verses | 2 | Surah Al-Baqara | Medinan · 286 verses | 3 | Surah Aal-i-Imraan | Medinan · 200 verses | 4 | Surah An-Nisaa | Medinan · 176 verses | 5 | Surah Al-Maaida | Medinan · 120 verses | Prayer times | Quran | Library | Settings
 MISS 'Settings' (element not on screen)
-MISS 'الإعدادات' (element not on screen)
-FAIL: settings tab not found after the language switch
-FATAL EXCEPTION lines in the whole run: 0
+tap xy 640,2225
+shot 13-settings (123932 bytes)
+SCREEN: YouTube | Settings | Photos | Gmail | 0 | Search null | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | Search | Google app | Search apps, web and more | Home
+FATAL in the whole run: 0
 0
 
 == shots ==
-total 316
--rw-r--r-- 1 runner runner 142813 Dec 28 08:44 01-home.png
--rw-r--r-- 1 runner runner 175161 Dec 28 08:46 08-english-home.png
--rw-r--r-- 1 runner runner    931 Dec 28 08:47 iconcheck.txt
+total 1112
+-rw-r--r-- 1 runner runner 144296 Dec 28 08:53 01-home.png
+-rw-r--r-- 1 runner runner 149637 Dec 28 08:53 02-quran-tab.png
+-rw-r--r-- 1 runner runner 149637 Dec 28 08:53 03-reader-text.png
+-rw-r--r-- 1 runner runner 176253 Dec 28 08:55 10-english-home.png
+-rw-r--r-- 1 runner runner 187194 Dec 28 08:55 11-english-quran.png
+-rw-r--r-- 1 runner runner 187981 Dec 28 08:56 12-english-reader.png
+-rw-r--r-- 1 runner runner 123932 Dec 28 08:56 13-settings.png
+-rw-r--r-- 1 runner runner   3708 Dec 28 08:56 iconcheck.txt
