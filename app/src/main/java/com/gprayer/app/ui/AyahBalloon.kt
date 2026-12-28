@@ -126,6 +126,18 @@ class AyahBalloon(
     private val card = LinearLayout(activity)
     private var scrim: View? = null
 
+    /**
+     * ارتفاع الشريط السفلي في القارئ اللي بيستضيف البالونة. الدرج بيقف فوقه بالظبط،
+     * والمقبض (حد الدرج العلوي) بيبقى ملزوق فيه بمسافة صفر.
+     */
+    private var bottomInsetPx = 0
+
+    fun setBottomInset(px: Int) {
+        bottomInsetPx = px
+        container.setPadding(0, 0, 0, px)
+        setBalloonBottomMargin(collapsed)
+    }
+
     /** مطوية = الدرج مخفي والشريط الطرفي ظاهر. */
     private var collapsed = false
 
@@ -178,22 +190,10 @@ class AyahBalloon(
         container.addView(balloonRow, LinearLayout.LayoutParams(
             ViewGroup.LayoutParams.MATCH_PARENT, dp(190f)
         ).apply { gravity = Gravity.CENTER_HORIZONTAL })
-        // الشريط الطرفي: ٤٨×٦dp بلون ذهبي، ملزوق في طرف الشاشة تحت
-        // مقبض الدرج: حبّة ذهبية ٤٤×٥dp في النص، وبحاوية دوس ٢٦dp عشان الصباع تلقطها.
-        edgeHandle.addView(View(activity).apply { setBackgroundColor(palette.gold) },
-            LinearLayout.LayoutParams(dp(44f), dp(5f)))
+        // قرار محمد (Signal 1798434827991): **مفيش مقبض عايم على الشاشة**. الدرج بيتفتح
+        // من زرار البار السفلي، وبيتقفل من المقبض اللي جواه فوق الأيقونات أو بالدوسة برة
+        // اللوحة. لما الدرج مطوي مفيش أي حاجة فوق نص المصحف.
         edgeHandle.visibility = View.GONE
-        edgeHandle.setOnClickListener { expandFromHandle() }
-        // عيب محمد (٢٨ ديسمبر): المقبض كان واقف فوق شريط التنقل وبيغطي «الفاتحة».
-        // دلوقتي بيقف على **حد الدرج نفسه**: فوق شريط الصفحة السفلي (٥٦dp) بـ١٢dp زيادة.
-        container.addView(edgeHandle, LinearLayout.LayoutParams(
-            ViewGroup.LayoutParams.WRAP_CONTENT, dp(26f)
-        ).apply {
-            gravity = Gravity.BOTTOM or Gravity.CENTER_HORIZONTAL
-            // فوق الشريط السفلي كله (شريط القارئ + شريط الصفحة ≈ ١١٠dp) بمسافة واضحة،
-            // عشان المقبض مايغطيش أي نص ولا أيقونة تحته.
-            bottomMargin = dp(124f)
-        })
     }
 
     // ---------------------------------------------------------------- build
@@ -435,11 +435,23 @@ class AyahBalloon(
 
     fun show(s: Int, a: Int, tab: Int = 0, onPlaced: (() -> Unit)? = null) {
         // لازم الكونتير ياخد الشاشة كلها عشان الدوسة برة اللوحة تتلقط
-        (container.layoutParams as? LinearLayout.LayoutParams)?.let { lp ->
-            if (lp.height != LinearLayout.LayoutParams.MATCH_PARENT) {
-                lp.height = LinearLayout.LayoutParams.MATCH_PARENT
-                container.layoutParams = lp
+        // الحاوية لازم تاخد الشاشة كلها: الـscrim بيلقط الدوسة برة اللوحة، والدرج بيتحط
+        // في الآخر. قبل كده كانت بتتضاف بارتفاع WRAP_CONTENT، فالمقبض كان بيطلع عايم في
+        // نص الشاشة فوق نص المصحف (عيب محمد ٢٨ ديسمبر).
+        when (val lp = container.layoutParams) {
+            is LinearLayout.LayoutParams -> {
+                if (lp.height != LinearLayout.LayoutParams.MATCH_PARENT) {
+                    lp.height = LinearLayout.LayoutParams.MATCH_PARENT
+                    container.layoutParams = lp
+                }
             }
+            is android.widget.FrameLayout.LayoutParams -> {
+                if (lp.height != android.widget.FrameLayout.LayoutParams.MATCH_PARENT) {
+                    lp.height = android.widget.FrameLayout.LayoutParams.MATCH_PARENT
+                    container.layoutParams = lp
+                }
+            }
+            else -> Unit
         }
         surah = s
         ayah = a
@@ -473,20 +485,10 @@ class AyahBalloon(
     private fun collapse() {
         collapsed = true
         card.visibility = View.GONE
-        if (::iconsBox.isInitialized) iconsBox.visibility = View.GONE
-        balloonRow.visibility = View.VISIBLE
-        setBalloonBottomMargin(collapsed = true)
-        scrim?.let { s ->
-            s.isClickable = false
-            (s.layoutParams as? LinearLayout.LayoutParams)?.let { lp ->
-                lp.height = 0
-                lp.weight = 1f
-                s.layoutParams = lp
-            }
-        }
-        edgeHandle.visibility = View.VISIBLE
-        container.visibility = View.VISIBLE
-        container.bringToFront()
+        if (::iconsBox.isInitialized) iconsBox.visibility = View.VISIBLE
+        edgeHandle.visibility = View.GONE
+        container.visibility = View.GONE
+        showing = false
     }
 
     /** الدوس على الشريط الطرفي: الدرج يرجع بصف الأيقونات (الكارت يفضل مقفول). */
@@ -515,7 +517,7 @@ class AyahBalloon(
      */
     private fun setBalloonBottomMargin(collapsed: Boolean) {
         (balloonRow.layoutParams as? LinearLayout.LayoutParams)?.let { lp ->
-            val wantedMargin = if (collapsed) dp(110f) else 0
+            val wantedMargin = 0
             // مطوي: الدرج يقصر على المقبض بس (wrap_content) — قبل كده كان بيفضل بارتفاعه
             // الكامل (١٩٠dp) فبيبان كارت أبيض فاضي في نص الشاشة.
             val wantedHeight = if (collapsed) ViewGroup.LayoutParams.WRAP_CONTENT else dp(190f)

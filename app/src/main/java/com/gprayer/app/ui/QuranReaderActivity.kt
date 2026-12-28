@@ -751,6 +751,9 @@ class QuranReaderActivity : BaseActivity(), BottomNav.Tabbed {
     }
 
     private fun openVerse(surahNumber: Int, ayahNumber: Int) {
+        // عيب محمد (٢٨ ديسمبر): شيت النصوص القديم (TafsirSheet) كان بيفضل مفتوح فوق البالونة.
+        // أي ضغطة على آية تقفل أي شيت قديم الأول، وبعدها البالونة هي اللي تظهر.
+        runCatching { closeTafsir() }
         verseSurah = surahNumber
         verseAyah = ayahNumber
         paintVerseHighlight(surahNumber, ayahNumber)
@@ -773,8 +776,10 @@ class QuranReaderActivity : BaseActivity(), BottomNav.Tabbed {
             val host = findViewById<android.view.ViewGroup>(android.R.id.content)
             host.addView(fresh.container, android.widget.FrameLayout.LayoutParams(
                 android.view.ViewGroup.LayoutParams.MATCH_PARENT,
-                android.view.ViewGroup.LayoutParams.WRAP_CONTENT
+                android.view.ViewGroup.LayoutParams.MATCH_PARENT
             ).apply { gravity = android.view.Gravity.BOTTOM })
+            // شريط القارئ + شريط الصفحة ≈ ١١٠dp: الدرج يقف فوقهم بالظبط
+            fresh.setBottomInset(dp(110f))
             verseBalloon = fresh
         }
         b.show(surahNumber, ayahNumber)

@@ -143,14 +143,15 @@ class MushafReaderActivity : BaseActivity() {
                 b.container,
                 android.widget.FrameLayout.LayoutParams(
                     android.view.ViewGroup.LayoutParams.MATCH_PARENT,
-                    android.view.ViewGroup.LayoutParams.WRAP_CONTENT
+                    android.view.ViewGroup.LayoutParams.MATCH_PARENT
                 ).apply {
                     gravity = android.view.Gravity.BOTTOM
-                    bottomMargin = dp(56f)
                     marginStart = dp(16f)
                     marginEnd = dp(16f)
                 }
             )
+            // شريط الصفحة ٥٦dp: الدرج يقف فوقه بالظبط، والمقبض ملزوق في حد الدرج العلوي.
+            b.setBottomInset(dp(56f))
         }
 
         // «مسافة مفرغة فوق الشريط» (ملاحظة محمد): الشريط بقى بارتفاع محتواه + حد أدنى للمس ٤٨dp،
