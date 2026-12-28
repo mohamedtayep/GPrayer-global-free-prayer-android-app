@@ -189,6 +189,43 @@ done
 if waitfor "القرآن" 25 exact; then log "main screen reached"; else log "FAIL: main screen not reached"; fi
 shot "00-main"
 
+# a bottom tab by name, with the slot's position as the fallback
+tap_nav() {
+  local label="$1" pct="$2" size w h
+  tap "$label" 3 && return 0
+  size=$(adb shell wm size 2>/dev/null | tr -d '\r' | sed -n 's/.*: \([0-9]*\)x\([0-9]*\).*/\1 \2/p')
+  w=${size%% *}; h=${size##* }
+  [ -n "${w:-}" ] && [ -n "${h:-}" ] || { w=720; h=1600; }
+  log "nav '$label' not on screen by name, tapping its slot at $pct% width"
+  tap_xy $((w * pct / 100)) $((h * 93 / 100))
+}
+
+# ---------------------------------------------------------------- settings screen
+if tap_nav "الضبط" 12; then
+  if waitfor "طريقة الحساب" 10 || waitfor "المظهر" 6; then
+    shot "05-settings"
+  else
+    log "FAIL: settings screen never showed its cards"
+  fi
+else
+  log "FAIL: settings tab not reachable"
+fi
+
+# ---------------------------------------------------------------- library screen
+if tap_nav "المكتبة" 62; then
+  if waitfor "رياض الصالحين" 10 || waitfor "الطب النبوي" 6; then
+    shot "06-library"
+  else
+    log "FAIL: library screen never showed its cards"
+  fi
+else
+  log "FAIL: library tab not reachable"
+fi
+
+# back to the prayer screen before the reader walk
+tap_nav "المواقيت" 88 || true
+sleep 1
+
 # ---------------------------------------------------------------- quran screen: المكتوب card
 if tap "القرآن" 4; then
   if waitfor "المكتوب" 15 exact; then
