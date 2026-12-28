@@ -158,6 +158,7 @@ ensure_drawer_closed() {
 }
 
 # a verse lives on a canvas: tap the middle band of the screen and confirm the balloon opened
+LAST_X=0; LAST_Y=0
 tap_verse() {
   local size w h cx frac y
   size=$(adb shell wm size 2>/dev/null | tr -d '\r' | sed -n 's/.*: \([0-9]*\)x\([0-9]*\).*/\1 \2/p')
@@ -170,11 +171,28 @@ tap_verse() {
     sleep 1.6
     dump
     if has "تفسير"; then
+      LAST_X=$cx; LAST_Y=$y
       log "balloon opened after tapping $cx,$y"
       return 0
     fi
     log "no balloon at $cx,$y"
   done
+  return 1
+}
+
+# a second tap on the same verse puts the balloon away
+close_balloon() {
+  local i
+  for i in 1 2 3; do
+    dump
+    if ! has "تفسير"; then
+      log "balloon closed"
+      return 0
+    fi
+    tap_xy "$LAST_X" "$LAST_Y"
+    sleep 1.5
+  done
+  log "FAIL: balloon still open after three taps on the same verse"
   return 1
 }
 
@@ -234,7 +252,7 @@ tap_nav() {
 }
 
 # ---------------------------------------------------------------- settings screen
-if tap_nav "الضبط" 12; then
+if tap_nav "الإعدادات" 12; then
   if waitfor "طريقة الحساب" 10 || waitfor "المظهر" 6; then
     shot "05-settings"
   else
@@ -246,7 +264,7 @@ fi
 
 # ---------------------------------------------------------------- library screen
 if tap_nav "المكتبة" 62; then
-  if waitfor "رياض الصالحين" 10 || waitfor "الطب النبوي" 6; then
+  if waitfor "السنن والنوافل" 10 || waitfor "الأذكار" 6 || waitfor "الكتب" 4; then
     shot "06-library"
   else
     log "FAIL: library screen never showed its cards"
@@ -259,66 +277,61 @@ fi
 tap_nav "المواقيت" 88 || true
 sleep 1
 
-# ---------------------------------------------------------------- quran screen: المكتوب card
+# ---------------------------------------------------------------- quran screen
 if tap "القرآن" 4; then
-  if waitfor "المكتوب" 15 exact; then
+  if waitfor "المكتوب" 15 exact || waitfor "المصور" 10 exact; then
     shot "00-quran"
-    tap "المكتوب" 4 || log "FAIL: المكتوب card not found"
-    sleep 5
   else
-    log "FAIL: quran screen never showed المكتوب"
+    log "FAIL: quran screen never showed its mode toggle"
   fi
 else
   log "FAIL: bottom tab القرآن not found"
 fi
 
-# ---------------------------------------------------------------- shot 1: text mode + balloon
-ensure_drawer_closed || true
-if tap_verse; then
-  shot "01-text-balloon"
-else
-  log "FAIL: balloon did not open in text mode (تفسير never appeared)"
-fi
-tap "إغلاق" 3 || true
-sleep 1
-
-# ---------------------------------------------------------------- shot 2: image mode + balloon
-adb shell input keyevent KEYCODE_BACK
-sleep 2
-if waitfor "المصور" 15 exact; then
-  tap "المصور" 4 || log "FAIL: المصور card not found"
-  sleep 5
+# ---------------------------------------------------------------- the two readers
+# The Quran screen's header carries one toggle whose name is the mode it opens, so the mode
+# alternates with every visit. Whichever one is up first, both modes get their two shots.
+reader_round() {
+  local mode="$1" label balloon_shot collapsed_shot
+  if [ "$mode" = "image" ]; then
+    label="المصور"; balloon_shot="02-image-balloon"; collapsed_shot="03-image-collapsed"
+  else
+    label="المكتوب"; balloon_shot="01-text-balloon"; collapsed_shot="04-text-collapsed"
+  fi
+  if ! tap "$label" 4; then
+    log "FAIL: the '$label' toggle is not on the quran screen, so $mode mode was skipped"
+    return 1
+  fi
+  sleep 4
   ensure_drawer_closed || true
   if tap_verse; then
-    shot "02-image-balloon"
+    shot "$balloon_shot"
   else
-    log "FAIL: balloon did not open in image mode (تفسير never appeared)"
+    log "FAIL: balloon never opened in $mode mode ($balloon_shot not taken)"
   fi
-  tap "إغلاق" 3 || true
+  close_balloon || true
   sleep 1
-  # shot 3: image mode, drawer collapsed
   if ensure_drawer_closed; then
-    shot "03-image-collapsed"
+    shot "$collapsed_shot"
   else
-    log "FAIL: drawer would not collapse for shot 03"
+    log "FAIL: drawer would not collapse for $collapsed_shot"
   fi
-else
-  log "FAIL: quran screen not reached for image mode"
-fi
+  adb shell input keyevent KEYCODE_BACK
+  sleep 2
+  if ! waitfor "المكتوب" 8 exact && ! waitfor "المصور" 8 exact; then
+    log "note: back from $mode mode did not land on the quran screen"
+  fi
+  return 0
+}
 
-# ---------------------------------------------------------------- shot 4: text mode + collapsed
-adb shell input keyevent KEYCODE_BACK
-sleep 2
-if waitfor "المكتوب" 15 exact; then
-  tap "المكتوب" 4 || log "FAIL: المكتوب card not found (second pass)"
-  sleep 5
-  if ensure_drawer_closed; then
-    shot "04-text-collapsed"
-  else
-    log "FAIL: drawer would not collapse for shot 04"
-  fi
+if waitfor "المصور" 10 exact; then
+  reader_round "image"
+  reader_round "text"
+elif waitfor "المكتوب" 10 exact; then
+  reader_round "text"
+  reader_round "image"
 else
-  log "FAIL: quran screen not reached for text mode (shot 04)"
+  log "FAIL: the quran screen never showed its mode toggle"
 fi
 
 # ---------------------------------------------------------------- report
