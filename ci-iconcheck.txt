@@ -1,59 +1,131 @@
-== walkN log ==
+== walkP log ==
 boot=1
+zen_mode=0
 Performing Streamed Install
 Success
+FAIL: dump produced no file
 tap 'التالي' @ 540 2118
 tap 'التالي' @ 540 2118
 tap 'التالي' @ 540 2118
 tap 'التالي' @ 540 2118
 tap 'تم' @ 540 2118
 launch: home reached
+SCREEN: المواقيت | القاهرة · ١٩ رجب ١٤٤٨ · الهيئة المصرية العامة للمساحة | توقيت المدينة: القاهرة · +2:00 (توقيت جهازك +0:00 — المواقيت بتوقيت المدينة) | الصلاة القادمة | العشاء | ٦:٢٦ م | باقي ١:١٨ | الفجر | أذان | ٥:١٧ ص | الشروق | — | ٦:٥٠ ص | الظهر | ١١:٥٨ ص | العصر | ٢:٤٥ م | المغرب | ٥:٠٣ م | آية اليوم | وَمِنَ اللَّيْلِ فَتَهَجَّدْ بِهِ نَافِلَةً لَّكَ عَسَىٰ أَن يَبْعَثَكَ رَبُّكَ مَقَامًا مَّحْمُودًا | القرآن | المكتبة | الإعدادات
+shot 01-home-onboarding-done (140345 bytes)
 FATAL at launch: 0
 0
----- NOTIFICATION now ----
-        NotificationChannel{mId='active', mName=In progress, mDescription=, mImportance=1, mBypassDnd=false, mLockscreenVisibility=-1000, mSound=content://settings/system/notification_sound, mLights=false, mLightColor=0, mVibration=null, mUserLockedFields=0, mUserVisibleTaskShown=false, mVibrationEnabled=false, mShowBadge=true, mDeleted=false, mDeletedTimeMs=-1, mGroup='null', mAudioAttributes=AudioAttributes: usage=USAGE_NOTIFICATION content=CONTENT_TYPE_SONIFICATION flags=0x800 tags= bundle=null, mBlockableSystem=false, mAllowBubbles=-1, mImportanceLockedDefaultApp=true, mOriginalImp=1, mParent=null, mConversationId=null, mDemoted=false, mImportantConvo=false}
-shot 01-notification-now (114151 bytes)
+---- NOTIFICATION before-switch ----
+gprayer lines: 2
+        NotificationChannel{mId='native_transcode_alert_channel', mName=Native Transcode Alerts, mDescription=, mImportance=4, mBypassDnd=false, mLockscreenVisibility=-1000, mSound=content://settings/system/notification_sound, mLights=false, mLightColor=0, mVibration=null, mUserLockedFields=0, mUserVisibleTaskShown=false, mVibrationEnabled=false, mShowBadge=true, mDeleted=false, mDeletedTimeMs=-1, mGroup='null', mAudioAttributes=AudioAttributes: usage=USAGE_NOTIFICATION content=CONTENT_TYPE_SONIFICATION flags=0x800 tags= bundle=null, mBlockableSystem=false, mAllowBubbles=-1, mImportanceLockedDefaultApp=true, mOriginalImp=4, mParent=null, mConversationId=null, mDemoted=false, mImportantConvo=false}
+        NotificationChannel{mId='native_transcode_progress_channel', mName=Native Transcode Progress, mDescription=, mImportance=2, mBypassDnd=false, mLockscreenVisibility=-1000, mSound=content://settings/system/notification_sound, mLights=false, mLightColor=0, mVibration=null, mUserLockedFields=0, mUserVisibleTaskShown=false, mVibrationEnabled=false, mShowBadge=true, mDeleted=false, mDeletedTimeMs=-1, mGroup='null', mAudioAttributes=AudioAttributes: usage=USAGE_NOTIFICATION content=CONTENT_TYPE_SONIFICATION flags=0x800 tags= bundle=null, mBlockableSystem=false, mAllowBubbles=-1, mImportanceLockedDefaultApp=true, mOriginalImp=2, mParent=null, mConversationId=null, mDemoted=false, mImportantConvo=false}
+      AppSettings: com.gprayer.app (10192) importance=DEFAULT userSet=false
+        NotificationChannel{mId='prayer_pre_alert', mName=تنبيه قبل الأذان, mDescription=hasDescription , mImportance=4, mBypassDnd=false, mLockscreenVisibility=-1000, mSound=null, mLights=false, mLightColor=0, mVibration=null, mUserLockedFields=0, mUserVisibleTaskShown=false, mVibrationEnabled=false, mShowBadge=true, mDeleted=false, mDeletedTimeMs=-1, mGroup='null', mAudioAttributes=null, mBlockableSystem=false, mAllowBubbles=-1, mImportanceLockedDefaultApp=false, mOriginalImp=4, mParent=null, mConversationId=null, mDemoted=false, mImportantConvo=false}
+        NotificationChannel{mId='prayer_alert_n1294655687', mName=الأذان والإشعارات, mDescription=hasDescription , mImportance=5, mBypassDnd=false, mLockscreenVisibility=-1000, mSound=android.resource://com.gprayer.app/2131689472, mLights=false, mLightColor=0, mVibration=null, mUserLockedFields=0, mUserVisibleTaskShown=false, mVibrationEnabled=true, mShowBadge=true, mDeleted=false, mDeletedTimeMs=-1, mGroup='null', mAudioAttributes=AudioAttributes: usage=USAGE_ALARM content=CONTENT_TYPE_SONIFICATION flags=0x800 tags= bundle=null, mBlockableSystem=false, mAllowBubbles=-1, mImportanceLockedDefaultApp=false, mOriginalImp=5, mParent=null, mConversationId=null, mDemoted=false, mImportantConvo=false}
+        NotificationChannel{mId='prayer_silent', mName=الصلاة في صمت, mDescription=hasDescription , mImportance=2, mBypassDnd=false, mLockscreenVisibility=-1000, mSound=null, mLights=false, mLightColor=0, mVibration=null, mUserLockedFields=0, mUserVisibleTaskShown=false, mVibrationEnabled=false, mShowBadge=false, mDeleted=false, mDeletedTimeMs=-1, mGroup='null', mAudioAttributes=null, mBlockableSystem=false, mAllowBubbles=-1, mImportanceLockedDefaultApp=false, mOriginalImp=2, mParent=null, mConversationId=null, mDemoted=false, mImportantConvo=false}
+        NotificationChannel{mId='prayer_reminder', mName=تذكيرات, mDescription=hasDescription , mImportance=3, mBypassDnd=false, mLockscreenVisibility=-1000, mSound=null, mLights=false, mLightColor=0, mVibration=null, mUserLockedFields=0, mUserVisibleTaskShown=false, mVibrationEnabled=false, mShowBadge=true, mDeleted=false, mDeletedTimeMs=-1, mGroup='null', mAudioAttributes=null, mBlockableSystem=false, mAllowBubbles=-1, mImportanceLockedDefaultApp=false, mOriginalImp=3, mParent=null, mConversationId=null, mDemoted=false, mImportantConvo=false}
+--- title/text anywhere ---
+            tickerText=null
+            tickerText=Serial console enabled
+                android.title=String (Serial console enabled)
+                android.text=String (Performance is impacted. To disable, check bootloader.)
+            tickerText=null
+                android.title=String (Configure AT Translated Set 2 keyboard)
+                android.text=String (Tap to select language and layout)
+shot 02-notification-before-switch (114432 bytes)
+SCREEN: Internet, AndroidWifi | Internet,AndroidWifi | Internet | Bluetooth, On | Bluetooth. | Bluetooth | Flashlight, Camera in use | Flashlight | Do Not Disturb, Off | Do Not Disturb. | Do Not Disturb | Silent | Android System | Expand | 2 | Serial console enabled | Performance is impacted. To disable, check bootloader. | Configure AT Translated Set 2 keyboard | Tap to select language and layout | Manage | 3:07 | 3:07 PM | Mon, Dec 28 | Alarm set for Mon 4:26 PM. | Wifi signal full. | Phone signal full. | Battery charging, 100 percent. | 100%
+tap 'الإعدادات' @ 135 2225
+not found: 'كل الإشعارات' - scrolling
+not found: 'كل الإشعارات' - scrolling
+not found: 'كل الإشعارات' - scrolling
+not found: 'كل الإشعارات' - scrolling
+not found: 'كل الإشعارات' - scrolling
+not found: 'كل الإشعارات' - scrolling
+not found: 'كل الإشعارات' - scrolling
+FAIL: 'كل الإشعارات' not found
+SWITCHES: 
+not found: 'العد التنازلي للصلاة القادمة' - scrolling
+not found: 'العد التنازلي للصلاة القادمة' - scrolling
+not found: 'العد التنازلي للصلاة القادمة' - scrolling
+not found: 'العد التنازلي للصلاة القادمة' - scrolling
+not found: 'العد التنازلي للصلاة القادمة' - scrolling
+not found: 'العد التنازلي للصلاة القادمة' - scrolling
+not found: 'العد التنازلي للصلاة القادمة' - scrolling
+FAIL: 'العد التنازلي للصلاة القادمة' not found
+SWITCHES: 
+SCREEN: الإعدادات | الموقع والمواقيت | المدينة وطريقة الحساب | الإشعارات | الأذان والتنبيهات والورد | المظهر واللغة | الوضع الغامق وحجم الخط واللغة | البيانات والمساحة | التنزيلات والنسخ الاحتياطي | عن التطبيق | الإصدار والمصادر والتواصل | المواقيت | القرآن | المكتبة
+shot 03-settings-countdown-on (102394 bytes)
+SCREEN: المواقيت | القاهرة · ١٩ رجب ١٤٤٨ · الهيئة المصرية العامة للمساحة | توقيت المدينة: القاهرة · +2:00 (توقيت جهازك +0:00 — المواقيت بتوقيت المدينة) | الصلاة القادمة | العشاء | ٦:٢٦ م | باقي ١:١٧ | الفجر | أذان | ٥:١٧ ص | الشروق | — | ٦:٥٠ ص | الظهر | ١١:٥٨ ص | العصر | ٢:٤٥ م | المغرب | ٥:٠٣ م | آية اليوم | وَمِنَ اللَّيْلِ فَتَهَجَّدْ بِهِ نَافِلَةً لَّكَ عَسَىٰ أَن يَبْعَثَكَ رَبُّكَ مَقَامًا مَّحْمُودًا | القرآن | المكتبة | الإعدادات
+---- NOTIFICATION switch-on ----
+gprayer lines: 2
+        NotificationChannel{mId='native_transcode_alert_channel', mName=Native Transcode Alerts, mDescription=, mImportance=4, mBypassDnd=false, mLockscreenVisibility=-1000, mSound=content://settings/system/notification_sound, mLights=false, mLightColor=0, mVibration=null, mUserLockedFields=0, mUserVisibleTaskShown=false, mVibrationEnabled=false, mShowBadge=true, mDeleted=false, mDeletedTimeMs=-1, mGroup='null', mAudioAttributes=AudioAttributes: usage=USAGE_NOTIFICATION content=CONTENT_TYPE_SONIFICATION flags=0x800 tags= bundle=null, mBlockableSystem=false, mAllowBubbles=-1, mImportanceLockedDefaultApp=true, mOriginalImp=4, mParent=null, mConversationId=null, mDemoted=false, mImportantConvo=false}
+        NotificationChannel{mId='native_transcode_progress_channel', mName=Native Transcode Progress, mDescription=, mImportance=2, mBypassDnd=false, mLockscreenVisibility=-1000, mSound=content://settings/system/notification_sound, mLights=false, mLightColor=0, mVibration=null, mUserLockedFields=0, mUserVisibleTaskShown=false, mVibrationEnabled=false, mShowBadge=true, mDeleted=false, mDeletedTimeMs=-1, mGroup='null', mAudioAttributes=AudioAttributes: usage=USAGE_NOTIFICATION content=CONTENT_TYPE_SONIFICATION flags=0x800 tags= bundle=null, mBlockableSystem=false, mAllowBubbles=-1, mImportanceLockedDefaultApp=true, mOriginalImp=2, mParent=null, mConversationId=null, mDemoted=false, mImportantConvo=false}
+      AppSettings: com.gprayer.app (10192) importance=DEFAULT userSet=false
+        NotificationChannel{mId='prayer_pre_alert', mName=تنبيه قبل الأذان, mDescription=hasDescription , mImportance=4, mBypassDnd=false, mLockscreenVisibility=-1000, mSound=null, mLights=false, mLightColor=0, mVibration=null, mUserLockedFields=0, mUserVisibleTaskShown=false, mVibrationEnabled=false, mShowBadge=true, mDeleted=false, mDeletedTimeMs=-1, mGroup='null', mAudioAttributes=null, mBlockableSystem=false, mAllowBubbles=-1, mImportanceLockedDefaultApp=false, mOriginalImp=4, mParent=null, mConversationId=null, mDemoted=false, mImportantConvo=false}
+        NotificationChannel{mId='prayer_alert_n1294655687', mName=الأذان والإشعارات, mDescription=hasDescription , mImportance=5, mBypassDnd=false, mLockscreenVisibility=-1000, mSound=android.resource://com.gprayer.app/2131689472, mLights=false, mLightColor=0, mVibration=null, mUserLockedFields=0, mUserVisibleTaskShown=false, mVibrationEnabled=true, mShowBadge=true, mDeleted=false, mDeletedTimeMs=-1, mGroup='null', mAudioAttributes=AudioAttributes: usage=USAGE_ALARM content=CONTENT_TYPE_SONIFICATION flags=0x800 tags= bundle=null, mBlockableSystem=false, mAllowBubbles=-1, mImportanceLockedDefaultApp=false, mOriginalImp=5, mParent=null, mConversationId=null, mDemoted=false, mImportantConvo=false}
+        NotificationChannel{mId='prayer_silent', mName=الصلاة في صمت, mDescription=hasDescription , mImportance=2, mBypassDnd=false, mLockscreenVisibility=-1000, mSound=null, mLights=false, mLightColor=0, mVibration=null, mUserLockedFields=0, mUserVisibleTaskShown=false, mVibrationEnabled=false, mShowBadge=false, mDeleted=false, mDeletedTimeMs=-1, mGroup='null', mAudioAttributes=null, mBlockableSystem=false, mAllowBubbles=-1, mImportanceLockedDefaultApp=false, mOriginalImp=2, mParent=null, mConversationId=null, mDemoted=false, mImportantConvo=false}
+        NotificationChannel{mId='prayer_reminder', mName=تذكيرات, mDescription=hasDescription , mImportance=3, mBypassDnd=false, mLockscreenVisibility=-1000, mSound=null, mLights=false, mLightColor=0, mVibration=null, mUserLockedFields=0, mUserVisibleTaskShown=false, mVibrationEnabled=false, mShowBadge=true, mDeleted=false, mDeletedTimeMs=-1, mGroup='null', mAudioAttributes=null, mBlockableSystem=false, mAllowBubbles=-1, mImportanceLockedDefaultApp=false, mOriginalImp=3, mParent=null, mConversationId=null, mDemoted=false, mImportantConvo=false}
+--- title/text anywhere ---
+            tickerText=null
+            tickerText=Serial console enabled
+                android.title=String (Serial console enabled)
+                android.text=String (Performance is impacted. To disable, check bootloader.)
+            tickerText=null
+                android.title=String (Configure AT Translated Set 2 keyboard)
+                android.text=String (Tap to select language and layout)
+shot 04-notification-switch-on (114738 bytes)
+SCREEN: Internet, AndroidWifi | Internet,AndroidWifi | Internet | Bluetooth, On | Bluetooth. | Bluetooth | Flashlight, Camera in use | Flashlight | Do Not Disturb, Off | Do Not Disturb. | Do Not Disturb | Silent | Android System | Expand | 2 | Serial console enabled | Performance is impacted. To disable, check bootloader. | Configure AT Translated Set 2 keyboard | Tap to select language and layout | Manage | 3:08 | 3:08 PM | Mon, Dec 28 | Alarm set for Mon 4:26 PM. | Wifi signal full. | Phone three bars. | Battery charging, 100 percent. | 100%
 Mon Dec 28 12:30:00 UTC 2026
 clock set to 122812302026.00 -> Mon Dec 28 12:30:00 UTC 2026
 ---- NOTIFICATION after-dhuhr-12:30 ----
-        NotificationChannel{mId='active', mName=In progress, mDescription=, mImportance=1, mBypassDnd=false, mLockscreenVisibility=-1000, mSound=content://settings/system/notification_sound, mLights=false, mLightColor=0, mVibration=null, mUserLockedFields=0, mUserVisibleTaskShown=false, mVibrationEnabled=false, mShowBadge=true, mDeleted=false, mDeletedTimeMs=-1, mGroup='null', mAudioAttributes=AudioAttributes: usage=USAGE_NOTIFICATION content=CONTENT_TYPE_SONIFICATION flags=0x800 tags= bundle=null, mBlockableSystem=false, mAllowBubbles=-1, mImportanceLockedDefaultApp=true, mOriginalImp=1, mParent=null, mConversationId=null, mDemoted=false, mImportantConvo=false}
-shot 02-notification-after-dhuhr (112331 bytes)
+gprayer lines: 2
+        NotificationChannel{mId='native_transcode_alert_channel', mName=Native Transcode Alerts, mDescription=, mImportance=4, mBypassDnd=false, mLockscreenVisibility=-1000, mSound=content://settings/system/notification_sound, mLights=false, mLightColor=0, mVibration=null, mUserLockedFields=0, mUserVisibleTaskShown=false, mVibrationEnabled=false, mShowBadge=true, mDeleted=false, mDeletedTimeMs=-1, mGroup='null', mAudioAttributes=AudioAttributes: usage=USAGE_NOTIFICATION content=CONTENT_TYPE_SONIFICATION flags=0x800 tags= bundle=null, mBlockableSystem=false, mAllowBubbles=-1, mImportanceLockedDefaultApp=true, mOriginalImp=4, mParent=null, mConversationId=null, mDemoted=false, mImportantConvo=false}
+        NotificationChannel{mId='native_transcode_progress_channel', mName=Native Transcode Progress, mDescription=, mImportance=2, mBypassDnd=false, mLockscreenVisibility=-1000, mSound=content://settings/system/notification_sound, mLights=false, mLightColor=0, mVibration=null, mUserLockedFields=0, mUserVisibleTaskShown=false, mVibrationEnabled=false, mShowBadge=true, mDeleted=false, mDeletedTimeMs=-1, mGroup='null', mAudioAttributes=AudioAttributes: usage=USAGE_NOTIFICATION content=CONTENT_TYPE_SONIFICATION flags=0x800 tags= bundle=null, mBlockableSystem=false, mAllowBubbles=-1, mImportanceLockedDefaultApp=true, mOriginalImp=2, mParent=null, mConversationId=null, mDemoted=false, mImportantConvo=false}
+      AppSettings: com.gprayer.app (10192) importance=DEFAULT userSet=false
+        NotificationChannel{mId='prayer_pre_alert', mName=تنبيه قبل الأذان, mDescription=hasDescription , mImportance=4, mBypassDnd=false, mLockscreenVisibility=-1000, mSound=null, mLights=false, mLightColor=0, mVibration=null, mUserLockedFields=0, mUserVisibleTaskShown=false, mVibrationEnabled=false, mShowBadge=true, mDeleted=false, mDeletedTimeMs=-1, mGroup='null', mAudioAttributes=null, mBlockableSystem=false, mAllowBubbles=-1, mImportanceLockedDefaultApp=false, mOriginalImp=4, mParent=null, mConversationId=null, mDemoted=false, mImportantConvo=false}
+        NotificationChannel{mId='prayer_alert_n1294655687', mName=الأذان والإشعارات, mDescription=hasDescription , mImportance=5, mBypassDnd=false, mLockscreenVisibility=-1000, mSound=android.resource://com.gprayer.app/2131689472, mLights=false, mLightColor=0, mVibration=null, mUserLockedFields=0, mUserVisibleTaskShown=false, mVibrationEnabled=true, mShowBadge=true, mDeleted=false, mDeletedTimeMs=-1, mGroup='null', mAudioAttributes=AudioAttributes: usage=USAGE_ALARM content=CONTENT_TYPE_SONIFICATION flags=0x800 tags= bundle=null, mBlockableSystem=false, mAllowBubbles=-1, mImportanceLockedDefaultApp=false, mOriginalImp=5, mParent=null, mConversationId=null, mDemoted=false, mImportantConvo=false}
+        NotificationChannel{mId='prayer_silent', mName=الصلاة في صمت, mDescription=hasDescription , mImportance=2, mBypassDnd=false, mLockscreenVisibility=-1000, mSound=null, mLights=false, mLightColor=0, mVibration=null, mUserLockedFields=0, mUserVisibleTaskShown=false, mVibrationEnabled=false, mShowBadge=false, mDeleted=false, mDeletedTimeMs=-1, mGroup='null', mAudioAttributes=null, mBlockableSystem=false, mAllowBubbles=-1, mImportanceLockedDefaultApp=false, mOriginalImp=2, mParent=null, mConversationId=null, mDemoted=false, mImportantConvo=false}
+        NotificationChannel{mId='prayer_reminder', mName=تذكيرات, mDescription=hasDescription , mImportance=3, mBypassDnd=false, mLockscreenVisibility=-1000, mSound=null, mLights=false, mLightColor=0, mVibration=null, mUserLockedFields=0, mUserVisibleTaskShown=false, mVibrationEnabled=false, mShowBadge=true, mDeleted=false, mDeletedTimeMs=-1, mGroup='null', mAudioAttributes=null, mBlockableSystem=false, mAllowBubbles=-1, mImportanceLockedDefaultApp=false, mOriginalImp=3, mParent=null, mConversationId=null, mDemoted=false, mImportantConvo=false}
+--- title/text anywhere ---
+            tickerText=null
+            tickerText=Serial console enabled
+                android.title=String (Serial console enabled)
+                android.text=String (Performance is impacted. To disable, check bootloader.)
+            tickerText=null
+                android.title=String (Configure AT Translated Set 2 keyboard)
+                android.text=String (Tap to select language and layout)
+shot 05-after-dhuhr (112331 bytes)
+SCREEN: Internet, AndroidWifi | Internet,AndroidWifi | Internet | Bluetooth, On | Bluetooth. | Bluetooth | Flashlight, Camera in use | Flashlight | Do Not Disturb, Off | Do Not Disturb. | Do Not Disturb | Silent | Android System | Expand | 2 | Serial console enabled | Performance is impacted. To disable, check bootloader. | Configure AT Translated Set 2 keyboard | Tap to select language and layout | Manage | 12:30 | 12:30 PM | Mon, Dec 28 | Wifi signal full. | Phone signal full. | Battery charging, 100 percent. | 100%
 Mon Dec 28 18:30:00 UTC 2026
 clock set to 122818302026.00 -> Mon Dec 28 18:30:00 UTC 2026
 ---- NOTIFICATION after-maghrib-18:30 ----
-        NotificationChannel{mId='active', mName=In progress, mDescription=, mImportance=1, mBypassDnd=false, mLockscreenVisibility=-1000, mSound=content://settings/system/notification_sound, mLights=false, mLightColor=0, mVibration=null, mUserLockedFields=0, mUserVisibleTaskShown=false, mVibrationEnabled=false, mShowBadge=true, mDeleted=false, mDeletedTimeMs=-1, mGroup='null', mAudioAttributes=AudioAttributes: usage=USAGE_NOTIFICATION content=CONTENT_TYPE_SONIFICATION flags=0x800 tags= bundle=null, mBlockableSystem=false, mAllowBubbles=-1, mImportanceLockedDefaultApp=true, mOriginalImp=1, mParent=null, mConversationId=null, mDemoted=false, mImportantConvo=false}
-shot 03-notification-after-maghrib (112344 bytes)
-clock restored: Mon Dec 28 14:56:50 UTC 2026
-tap 'الإعدادات' @ 135 2225
-tap 'المظهر واللغة' @ 195 675
-tap 'اللغة' @ 605 1033
-tap 'English' @ 540 466
-tap xy 405,2175
-tap xy 540,1221
-tap xy 540,1200
-no balloon at 540,1200
-tap xy 540,1392
-no balloon at 540,1392
-tap xy 540,1008
-no balloon at 540,1008
-tap xy 540,1584
-no balloon at 540,1584
-tap xy 540,816
-no balloon at 540,816
-FAIL: the balloon did not open
-balloon closed
-tap 'Settings' @ 944 2225
-tap 'Data and space' @ 281 1146
-shot 05-data-and-space-en (98366 bytes)
-SCREEN: Data and storage | Mushaf | 604 pages | Recitation | أحمد بن علي العجمي | Audio | Library books | Space used | 1.4 MB | Export a file | Import a file | Clear downloads | Prayer times | Quran | Library | Settings
-pages line: 604 pages 
+gprayer lines: 2
+        NotificationChannel{mId='native_transcode_alert_channel', mName=Native Transcode Alerts, mDescription=, mImportance=4, mBypassDnd=false, mLockscreenVisibility=-1000, mSound=content://settings/system/notification_sound, mLights=false, mLightColor=0, mVibration=null, mUserLockedFields=0, mUserVisibleTaskShown=false, mVibrationEnabled=false, mShowBadge=true, mDeleted=false, mDeletedTimeMs=-1, mGroup='null', mAudioAttributes=AudioAttributes: usage=USAGE_NOTIFICATION content=CONTENT_TYPE_SONIFICATION flags=0x800 tags= bundle=null, mBlockableSystem=false, mAllowBubbles=-1, mImportanceLockedDefaultApp=true, mOriginalImp=4, mParent=null, mConversationId=null, mDemoted=false, mImportantConvo=false}
+        NotificationChannel{mId='native_transcode_progress_channel', mName=Native Transcode Progress, mDescription=, mImportance=2, mBypassDnd=false, mLockscreenVisibility=-1000, mSound=content://settings/system/notification_sound, mLights=false, mLightColor=0, mVibration=null, mUserLockedFields=0, mUserVisibleTaskShown=false, mVibrationEnabled=false, mShowBadge=true, mDeleted=false, mDeletedTimeMs=-1, mGroup='null', mAudioAttributes=AudioAttributes: usage=USAGE_NOTIFICATION content=CONTENT_TYPE_SONIFICATION flags=0x800 tags= bundle=null, mBlockableSystem=false, mAllowBubbles=-1, mImportanceLockedDefaultApp=true, mOriginalImp=2, mParent=null, mConversationId=null, mDemoted=false, mImportantConvo=false}
+      AppSettings: com.gprayer.app (10192) importance=DEFAULT userSet=false
+        NotificationChannel{mId='prayer_pre_alert', mName=تنبيه قبل الأذان, mDescription=hasDescription , mImportance=4, mBypassDnd=false, mLockscreenVisibility=-1000, mSound=null, mLights=false, mLightColor=0, mVibration=null, mUserLockedFields=0, mUserVisibleTaskShown=false, mVibrationEnabled=false, mShowBadge=true, mDeleted=false, mDeletedTimeMs=-1, mGroup='null', mAudioAttributes=null, mBlockableSystem=false, mAllowBubbles=-1, mImportanceLockedDefaultApp=false, mOriginalImp=4, mParent=null, mConversationId=null, mDemoted=false, mImportantConvo=false}
+        NotificationChannel{mId='prayer_alert_n1294655687', mName=الأذان والإشعارات, mDescription=hasDescription , mImportance=5, mBypassDnd=false, mLockscreenVisibility=-1000, mSound=android.resource://com.gprayer.app/2131689472, mLights=false, mLightColor=0, mVibration=null, mUserLockedFields=0, mUserVisibleTaskShown=false, mVibrationEnabled=true, mShowBadge=true, mDeleted=false, mDeletedTimeMs=-1, mGroup='null', mAudioAttributes=AudioAttributes: usage=USAGE_ALARM content=CONTENT_TYPE_SONIFICATION flags=0x800 tags= bundle=null, mBlockableSystem=false, mAllowBubbles=-1, mImportanceLockedDefaultApp=false, mOriginalImp=5, mParent=null, mConversationId=null, mDemoted=false, mImportantConvo=false}
+        NotificationChannel{mId='prayer_silent', mName=الصلاة في صمت, mDescription=hasDescription , mImportance=2, mBypassDnd=false, mLockscreenVisibility=-1000, mSound=null, mLights=false, mLightColor=0, mVibration=null, mUserLockedFields=0, mUserVisibleTaskShown=false, mVibrationEnabled=false, mShowBadge=false, mDeleted=false, mDeletedTimeMs=-1, mGroup='null', mAudioAttributes=null, mBlockableSystem=false, mAllowBubbles=-1, mImportanceLockedDefaultApp=false, mOriginalImp=2, mParent=null, mConversationId=null, mDemoted=false, mImportantConvo=false}
+        NotificationChannel{mId='prayer_reminder', mName=تذكيرات, mDescription=hasDescription , mImportance=3, mBypassDnd=false, mLockscreenVisibility=-1000, mSound=null, mLights=false, mLightColor=0, mVibration=null, mUserLockedFields=0, mUserVisibleTaskShown=false, mVibrationEnabled=false, mShowBadge=true, mDeleted=false, mDeletedTimeMs=-1, mGroup='null', mAudioAttributes=null, mBlockableSystem=false, mAllowBubbles=-1, mImportanceLockedDefaultApp=false, mOriginalImp=3, mParent=null, mConversationId=null, mDemoted=false, mImportantConvo=false}
+--- title/text anywhere ---
+            tickerText=null
+            tickerText=Serial console enabled
+                android.title=String (Serial console enabled)
+                android.text=String (Performance is impacted. To disable, check bootloader.)
+            tickerText=null
+                android.title=String (Configure AT Translated Set 2 keyboard)
+                android.text=String (Tap to select language and layout)
+shot 06-after-maghrib (112344 bytes)
+SCREEN: Internet, AndroidWifi | Internet,AndroidWifi | Internet | Bluetooth, On | Bluetooth. | Bluetooth | Flashlight, Camera in use | Flashlight | Do Not Disturb, Off | Do Not Disturb. | Do Not Disturb | Silent | Android System | Expand | 2 | Serial console enabled | Performance is impacted. To disable, check bootloader. | Configure AT Translated Set 2 keyboard | Tap to select language and layout | Manage | 6:30 | 6:30 PM | Mon, Dec 28 | Wifi signal full. | Phone signal full. | Battery charging, 100 percent. | 100%
+clock restored: Mon Dec 28 15:10:01 UTC 2026
 FATAL in the whole run: 0
 0
 
 == shots ==
-total 440
--rw-r--r-- 1 runner runner 114151 Dec 28 14:55 01-notification-now.png
--rw-r--r-- 1 runner runner 112331 Dec 28 14:56 02-notification-after-dhuhr.png
--rw-r--r-- 1 runner runner 112344 Dec 28 14:56 03-notification-after-maghrib.png
--rw-r--r-- 1 runner runner  98366 Dec 28 14:58 05-data-and-space-en.png
--rw-r--r-- 1 runner runner   3528 Dec 28 14:59 iconcheck.txt
+total 716
+-rw-r--r-- 1 runner runner 140345 Dec 28 15:07 01-home-onboarding-done.png
+-rw-r--r-- 1 runner runner 114432 Dec 28 15:07 02-notification-before-switch.png
+-rw-r--r-- 1 runner runner 102394 Dec 28 15:08 03-settings-countdown-on.png
+-rw-r--r-- 1 runner runner 114738 Dec 28 15:08 04-notification-switch-on.png
+-rw-r--r-- 1 runner runner 112331 Dec 28 15:09 05-after-dhuhr.png
+-rw-r--r-- 1 runner runner 112344 Dec 28 15:09 06-after-maghrib.png
+-rw-r--r-- 1 runner runner  23626 Dec 28 15:10 iconcheck.txt
