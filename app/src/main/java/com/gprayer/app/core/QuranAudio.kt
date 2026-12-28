@@ -262,4 +262,14 @@ object QuranAudio {
             connection?.disconnect()
         }
     }
+    /**
+     * اسم القارئ بلغة الواجهة: العربي بالحروف العربية، وأي لغة تانية بالحروف اللاتينية.
+     * عيب محمد (٢٨ ديسمبر): شريط التلاوة بالإنجليزي كان بيقول «Reciter: أحمد بن علي العجمي».
+     */
+    fun displayName(context: android.content.Context, reciter: Reciter?): String {
+        if (reciter == null) return DEFAULT
+        val latin = reciter.latin.trim()
+        return if (com.gprayer.app.core.LocaleHelper.tag() == "ar" || latin.isEmpty()) reciter.arabic else latin
+    }
+
 }

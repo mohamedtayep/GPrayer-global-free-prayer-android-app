@@ -206,7 +206,7 @@ internal class ReaderPanel(
                 reciters().forEach { r ->
                     val picked = r.code == currentReciter() || r.arabic == currentReciter()
                     list.addView(TextView(context).apply {
-                        text = (if (picked) "\u2713  " else "") + r.arabic
+                        text = (if (picked) "\u2713  " else "") + com.gprayer.app.core.QuranAudio.displayName(context, r)
                         textSize = 14f
                         setTextColor(if (picked) palette.gold else palette.text)
                         gravity = Gravity.RIGHT or Gravity.CENTER_VERTICAL

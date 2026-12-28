@@ -1102,7 +1102,7 @@ class MushafReaderActivity : BaseActivity() {
             findViewById<TextView>(R.id.playerSub).text = reciterName()
         findViewById<TextView>(R.id.playerLabel).text = getString(
                 R.string.mushaf_player_label_running,
-                QuranAudio.reciter(this, code)?.arabic ?: QuranAudio.DEFAULT,
+                QuranAudio.displayName(this, QuranAudio.reciter(this, code)),
                 QuranMeta.name(surah)
             )
             paintPlayerLabel(it)
@@ -1309,7 +1309,7 @@ class MushafReaderActivity : BaseActivity() {
         findViewById<TextView>(R.id.playerSub).text = reciterName()
         findViewById<TextView>(R.id.playerLabel).text = getString(
             if (hasTimings) R.string.mushaf_player_label_time else R.string.mushaf_player_label_running,
-            QuranAudio.reciter(this, Prefs.quranReciter)?.arabic ?: QuranAudio.DEFAULT,
+            QuranAudio.displayName(this, QuranAudio.reciter(this, Prefs.quranReciter)),
             QuranMeta.name(surah),
             clock(position),
             clock(duration)
@@ -1324,7 +1324,7 @@ class MushafReaderActivity : BaseActivity() {
         findViewById<TextView>(R.id.playerSub).text = reciterName()
         findViewById<TextView>(R.id.playerLabel).text = getString(
             if (hasTimings) R.string.mushaf_player_label_time else R.string.mushaf_player_label_running,
-            QuranAudio.reciter(this, Prefs.quranReciter)?.arabic ?: QuranAudio.DEFAULT,
+            QuranAudio.displayName(this, QuranAudio.reciter(this, Prefs.quranReciter)),
             QuranMeta.name(surah),
             clock(position),
             clock(duration)
@@ -1595,7 +1595,7 @@ class MushafReaderActivity : BaseActivity() {
                 .forEach { r ->
                     val picked = r.code == Prefs.quranReciter
                     list.addView(TextView(this).apply {
-                        text = (if (picked) "\u2713  " else "") + r.arabic
+                        text = (if (picked) "\u2713  " else "") + QuranAudio.displayName(this@MushafReaderActivity, r)
                         textSize = 14f
                         setTextColor(if (picked) palette.gold else palette.text)
                         gravity = Gravity.RIGHT or Gravity.CENTER_VERTICAL
@@ -2005,7 +2005,7 @@ class MushafReaderActivity : BaseActivity() {
                 isClickable = true
             }
             row.addView(TextView(this@MushafReaderActivity).apply {
-                text = reciter.arabic + if (reciter.riwayah.isNotBlank()) " · " + reciter.riwayah else ""
+                text = QuranAudio.displayName(this@MushafReaderActivity, reciter) + if (reciter.riwayah.isNotBlank()) " · " + reciter.riwayah else ""
                 textSize = 14f
                 setTextColor(if (i == current) palette.gold else palette.text)
                 Fonts.body(this, this@MushafReaderActivity, i == current)
@@ -2045,7 +2045,7 @@ class MushafReaderActivity : BaseActivity() {
     }
 
     private fun reciterName(): String =
-        QuranAudio.reciter(this, Prefs.quranReciter)?.arabic ?: QuranAudio.DEFAULT
+        QuranAudio.displayName(this, QuranAudio.reciter(this, Prefs.quranReciter))
 
     /** A line that only says where the thing lives now; it opens nothing. */
     private fun statusRow(label: String, value: String, iconRes: Int = 0): View =

@@ -230,7 +230,7 @@ close_balloon() {
 }
 
 
-# ================================================================= final focused pass: English settings, Juz, pages tajweed
+# ================================================================= the last English pass on the final build
 DEADLINE=$(( SECONDS + 900 ))
 over() { [ "$SECONDS" -ge "$DEADLINE" ]; }
 adb() { command timeout 60 adb "$@"; }
@@ -262,6 +262,7 @@ print('ARABIC:', ' | '.join(ar)[:500])
 PY
 }
 md5of() { md5sum "$SHOTS/$1.png" 2>/dev/null | cut -d' ' -f1; }
+fastshot() { adb exec-out screencap -p > "$SHOTS/$1.png" 2>/dev/null; log "fastshot $1 ($(stat -c%s "$SHOTS/$1.png" 2>/dev/null || echo 0) bytes)"; }
 fresh_start() {
   command adb shell am force-stop $PKG >/dev/null 2>&1
   sleep 2
@@ -271,7 +272,7 @@ fresh_start() {
 }
 finish() {
   kill "${LOGPID:-0}" 2>/dev/null || true
-  { echo "== walk10 log =="; cat "$LOG"; echo; echo "== shots =="; ls -l "$SHOTS" 2>/dev/null; } > "$SHOTS/iconcheck.txt"
+  { echo "== walk12 log =="; cat "$LOG"; echo; echo "== shots =="; ls -l "$SHOTS" 2>/dev/null; } > "$SHOTS/iconcheck.txt"
 }
 command timeout 240 adb wait-for-device || { log "FAIL: no device"; finish; exit 1; }
 for i in $(seq 1 90); do
@@ -300,7 +301,7 @@ done
 waitfor "المواقيت" 25 exact && log "launch: home reached" || log "FAIL: home not reached"
 log "FATAL at launch: $(grep -c 'FATAL EXCEPTION' "$OUT/logcat.txt" 2>/dev/null || echo 0)"
 
-# ---- switch to English, then a cold start so the app opens on its home screen
+# ---- switch to English and cold start
 if tap "الإعدادات" 3; then
   sleep 2
   tap "المظهر واللغة" 3 && sleep 2
@@ -310,83 +311,115 @@ fi
 fresh_start
 sleep 2
 shot "01-home-en"
-dump; texts
 
-# ---- 1 the settings grid and its sections, in English
+# ---- 1 the settings grid and three sections
 if tap "Settings" 2 || tap_xy 960 2175; then
   sleep 3
-  shot "02-settings-grid-en"; dump; texts
-  # the five tiles, by label when possible, else by the grid positions
-  for pair in "03-settings-appearance:Appearance" "04-settings-location:Location" "05-settings-data:Data"; do
-    name=${pair%%:*}; label=${pair#*:}
-    if tap "$label" 2; then
-      sleep 3
-      shot "$name"; dump; texts
-      command adb shell input keyevent KEYCODE_BACK; sleep 2
-    else
-      log "MISS tile '$label' by name"
-    fi
-  done
-  tap_xy 195 717; sleep 3; shot "06-tile-1"; dump; texts; command adb shell input keyevent KEYCODE_BACK; sleep 2
-  tap_xy 540 717; sleep 3; shot "07-tile-2"; dump; texts; command adb shell input keyevent KEYCODE_BACK; sleep 2
-  tap_xy 885 717; sleep 3; shot "08-tile-3"; dump; texts; command adb shell input keyevent KEYCODE_BACK; sleep 2
-  tap_xy 660 1238; sleep 3; shot "09-tile-4"; dump; texts; command adb shell input keyevent KEYCODE_BACK; sleep 2
+  shot "02-settings-grid"; dump; texts
+  if tap "Look and language" 2 || tap_xy 885 720; then
+    sleep 3
+    shot "03-appearance"; dump; texts
+    log "font size value: $(grep -oE 'Medium|متوسط' "$UI" 2>/dev/null | head -2 | tr '\n' ' ')"
+    command adb shell input keyevent KEYCODE_BACK; sleep 2
+  else
+    log "MISS section 'Look and language'"
+  fi
+  if tap "Place and prayer" 2 || tap_xy 192 720; then
+    sleep 3
+    shot "04-place-and-prayer"; dump; texts
+    command adb shell input keyevent KEYCODE_BACK; sleep 2
+  else
+    log "MISS section 'Place and prayer'"
+  fi
+  if tap "Data and space" 2 || tap_xy 278 1245; then
+    sleep 3
+    shot "05-data-and-space"; dump; texts
+    command adb shell input keyevent KEYCODE_BACK; sleep 2
+  else
+    log "MISS section 'Data and space'"
+  fi
 else
   log "FAIL: the settings tab was not reachable"
 fi
 
-# ---- 2 the Quran list, first item, and the bottom bar
+# ---- 2 the library
+if tap "Library" 2 || tap_xy 690 2175; then
+  sleep 3
+  shot "06-library"; dump; texts
+else
+  log "FAIL: the library tab was not reachable"
+fi
+
+# ---- 3/4/5 the written reader, its balloon, and the fast tajweed shot
 if tap "Quran" 2 || tap_xy 404 2175; then
   sleep 4
-  shot "10-quran-en"; dump; texts
+  shot "07-quran"; dump; texts
   tap_xy 540 1221; sleep 6
   dump
-  if ! has "تصفح" && ! has "Juz"; then
-    log "note: the first row tap did not open a page, trying a little higher"
-    tap_xy 540 1000; sleep 6
-    dump
-  fi
+  if ! has "Juz" && ! has "الجزء"; then tap_xy 540 1000; sleep 6; dump; fi
   ensure_drawer_closed || true
   sleep 1
-  shot "11-reader-en"; dump; texts
-  log "english bottom bar: Juz=$(grep -c 'Juz' "$UI" 2>/dev/null || echo 0) arabicJuz=$(grep -c 'الجزء' "$UI" 2>/dev/null || echo 0)"
-  # ---- 3 pages mode from the reader: back to the list, then the header icons
+  shot "08-reader-text"; dump; texts
+  log "text reader bar: Juz=$(grep -c 'Juz' "$UI" 2>/dev/null || echo 0) arabicJuz=$(grep -c 'الجزء' "$UI" 2>/dev/null || echo 0)"
+  if tap_verse; then
+    shot "09-balloon-en"; dump; texts
+    if tap "Tajweed" 2 || tap "التجويد" 2; then
+      fastshot "10-tajweed-fast"
+      sleep 2
+      shot "11-tajweed-after"; dump; texts
+    else
+      log "FAIL: no tajweed control in the balloon"
+    fi
+    if tap "Word meanings" 2 || tap "معاني الكلمات" 2; then
+      sleep 3
+      shot "12-card-words"; A=$(md5of 12-card-words)
+      command adb shell input swipe 540 1296 540 408 600; sleep 1
+      command adb shell input swipe 540 1296 540 408 600; sleep 1
+      shot "13-card-words-scrolled"; B=$(md5of 13-card-words-scrolled)
+      log "WORDS SCROLL: $A -> $B $( [ "$A" = "$B" ] && echo 'IDENTICAL' || echo 'moved' )"
+      dump; log "card close control: $(has "إغلاق" || has "Close" && echo present || echo missing)"
+      tap "إغلاق" 2 || tap "Close" 2 || back; sleep 1
+    else
+      log "FAIL: no word meanings card"
+    fi
+    close_balloon || true
+  else
+    log "FAIL: the balloon did not open"
+  fi
+  # ---- the pages reader in English
   command adb shell input keyevent KEYCODE_BACK; sleep 3
   dump; texts
-  tap "المصور" 2 || tap_xy 198 370; sleep 4; dump; texts
-  if ! has "تصفح"; then tap_xy 75 370; sleep 4; dump; texts; fi
-  tap_xy 540 1221; sleep 6
-  dump
-  if ! has "تصفح"; then tap_xy 540 1000; sleep 6; dump; fi
-  if has "تصفح"; then
+  if tap "Pages" 2 || tap "المصور" 2 || tap_xy 198 370; then
+    sleep 5
     ensure_drawer_closed || true
     sleep 1
-    shot "12-pages-en"; A=$(md5of 12-pages-en)
+    shot "14-pages-en"; C=$(md5of 14-pages-en); dump; texts
+    log "pages reader bar: Juz=$(grep -c 'Juz' "$UI" 2>/dev/null || echo 0) arabicJuz=$(grep -c 'الجزء' "$UI" 2>/dev/null || echo 0)"
     if tap_verse; then
-      shot "13-pages-balloon-en"
-      if tap "التجويد" 3 || tap "Tajweed" 3; then
-        sleep 3
-        shot "14-pages-tajweed"; B=$(md5of 14-pages-tajweed)
+      shot "15-pages-balloon"; dump; texts
+      if tap "Tajweed" 2 || tap "التجويد" 2; then
+        fastshot "16-pages-tajweed-fast"
+        sleep 2
+        shot "17-pages-tajweed-after"; D=$(md5of 17-pages-tajweed-after)
         dump; texts
-        log "PAGES TAJWEED page: $A -> $B $( [ "$A" = "$B" ] && echo 'unchanged' || echo 'CHANGED' )"
-        if grep -qE 'مصحف صور|التجويد في المصحف|image mushaf|written mushaf' "$UI" 2>/dev/null; then
-          log "PAGES TAJWEED message: FOUND"
-          grep -oE '[^"]{0,80}(مصحف صور|التجويد في المصحف|image mushaf|written mushaf)[^"]{0,80}' "$UI" | head -2 >> "$LOG" 2>/dev/null || true
+        log "PAGES TAJWEED page: $C -> $D $( [ "$C" = "$D" ] && echo 'unchanged' || echo 'changed' )"
+        if grep -qE 'written mushaf|image mushaf|المصحف النصي|مصحف صور' "$UI" 2>/dev/null; then
+          log "PAGES TAJWEED message: FOUND in the dump"
+          grep -oE '[^"]{0,90}(written mushaf|image mushaf|المصحف النصي|مصحف صور)[^"]{0,90}' "$UI" | head -2 >> "$LOG" 2>/dev/null || true
         else
-          log "PAGES TAJWEED message: NOT found on screen"
+          log "PAGES TAJWEED message: not in the dump after 2s (check the fast shot)"
         fi
       else
         log "FAIL: no tajweed control in the pages reader"
       fi
     else
-      log "FAIL: no balloon in the pages reader"
+      log "FAIL: the balloon did not open in the pages reader"
     fi
   else
     log "FAIL: the pages reader was not reached"
   fi
-else
-  log "FAIL: the Quran tab was not reachable"
 fi
 log "FATAL in the whole run: $(grep -c 'FATAL EXCEPTION' "$OUT/logcat.txt" 2>/dev/null || echo 0)"
+grep -n 'FATAL EXCEPTION' -A 8 "$OUT/logcat.txt" 2>/dev/null | head -30 >> "$LOG" || true
 finish
-echo "walk10 done"
+echo "walk12 done"

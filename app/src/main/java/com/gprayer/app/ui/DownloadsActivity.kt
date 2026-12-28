@@ -320,7 +320,7 @@ class DownloadsActivity : BaseActivity() {
     }
 
     private fun currentReaderName(): String =
-        QuranAudio.reciter(this, Prefs.quranReciter)?.arabic ?: QuranAudio.DEFAULT
+        QuranAudio.displayName(this, QuranAudio.reciter(this, Prefs.quranReciter))
 
     private fun pickReader() {
         val readers = QuranAudio.reciters(this)
@@ -337,7 +337,7 @@ class DownloadsActivity : BaseActivity() {
     private fun showReaderList(readers: List<QuranAudio.Reciter>, counts: Map<String, Pair<Int, Int>>) {
         val labels = readers.map { reciter ->
             val (done, total) = counts[reciter.code] ?: (0 to 114)
-            val base = reciter.arabic + " · " + Digits.of(done) + "/" + Digits.of(total)
+            val base = QuranAudio.displayName(this, reciter) + " · " + Digits.of(done) + "/" + Digits.of(total)
             if (reciter.downloadable) base else base + " · " + getString(R.string.downloads_unavailable)
         }.toTypedArray()
         android.app.AlertDialog.Builder(this)
@@ -347,7 +347,7 @@ class DownloadsActivity : BaseActivity() {
                 if (!chosen.downloadable) {
                     android.widget.Toast.makeText(
                         this,
-                        getString(R.string.downloads_unavailable_note, chosen.arabic),
+                        getString(R.string.downloads_unavailable_note, QuranAudio.displayName(this, chosen)),
                         android.widget.Toast.LENGTH_LONG
                     ).show()
                     return@setItems

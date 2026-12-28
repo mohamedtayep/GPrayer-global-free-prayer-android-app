@@ -1046,7 +1046,7 @@ class QuranReaderActivity : BaseActivity(), BottomNav.Tabbed {
                 .getOrDefault(emptyList()) },
             {
                 // السطر بيعرض اسم القارئ الحالي بالعربي، مش كود الملف
-                com.gprayer.app.core.QuranAudio.reciter(this, com.gprayer.app.core.Prefs.quranReciter)?.arabic
+                com.gprayer.app.core.QuranAudio.displayName(this, com.gprayer.app.core.QuranAudio.reciter(this, com.gprayer.app.core.Prefs.quranReciter))
                     ?: com.gprayer.app.core.Prefs.quranReciter
             },
             { code ->
@@ -1495,7 +1495,7 @@ class QuranReaderActivity : BaseActivity(), BottomNav.Tabbed {
     private fun chooseReciter() {
         val reciters = com.gprayer.app.core.QuranAudio.reciters(this)
         if (reciters.isEmpty()) return
-        val names = reciters.map { it.arabic }.toTypedArray()
+        val names = reciters.map { com.gprayer.app.core.QuranAudio.displayName(this, it) }.toTypedArray()
         val current = reciters.indexOfFirst { it.code == Prefs.quranReciter }.coerceAtLeast(0)
         showReciterSheet(reciters, current)
     }
@@ -1595,7 +1595,7 @@ class QuranReaderActivity : BaseActivity(), BottomNav.Tabbed {
                 isClickable = true
             }
             row.addView(TextView(this@QuranReaderActivity).apply {
-                text = reciter.arabic
+                text = com.gprayer.app.core.QuranAudio.displayName(this@QuranReaderActivity, reciter)
                 textSize = 14f
                 setTextColor(if (i == current) palette.gold else palette.text)
                 Fonts.body(this, this@QuranReaderActivity, i == current)
@@ -1763,7 +1763,7 @@ class QuranReaderActivity : BaseActivity(), BottomNav.Tabbed {
                 com.gprayer.app.core.Digits.of(clockOf(duration))
             )
         } else {
-            getString(R.string.reader_bar_reciter, com.gprayer.app.core.QuranAudio.current(this).arabic)
+            getString(R.string.reader_bar_reciter, com.gprayer.app.core.QuranAudio.displayName(this, com.gprayer.app.core.QuranAudio.current(this)))
         }
         val speed = state?.speed ?: 1f
         // SPEC: design v19 — the badge reads «١×» or «١٫٢٥×», never a percentage.
