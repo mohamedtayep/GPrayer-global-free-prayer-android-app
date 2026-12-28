@@ -54,7 +54,7 @@ a.hero:hover { background: #095a31; }
 
 - [أحدث إصدار — لينك ثابت · Latest (permanent link)](https://github.com/mohamedtayep/GPrayer-global-free-prayer-android-app/releases/download/latest/GPrayer-latest.apk)
 - [نسخة مرآة على الموقع · Site mirror](download/GPrayer-latest.apk)
-- [نسخة مرقّمة 1.0.25 · Versioned file](download/GPrayer-1.0.25.apk)
+- [نسخة مرقّمة 2.0.102 · Versioned file](https://github.com/mohamedtayep/GPrayer-global-free-prayer-android-app/releases/download/v2.0.102/GPrayer-2.0.102-213.apk)
 - [بيانات آخر إصدار · version.json](version.json)
 
 - [سياسة الخصوصية · Privacy policy](privacy.md)
