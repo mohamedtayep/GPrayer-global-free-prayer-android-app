@@ -1,0 +1,100 @@
+== walk8 log ==
+boot=1
+Performing Streamed Install
+Success
+tap 'التالي' @ 540 2118
+tap 'التالي' @ 540 2118
+tap 'التالي' @ 540 2118
+tap 'التالي' @ 540 2118
+tap 'تم' @ 540 2118
+launch: home reached
+FATAL at launch: 0
+0
+tap 'القرآن' @ 674 2225
+tap 'سورة الفاتحة' @ 596 850
+tap xy 540,1200
+no balloon at 540,1200
+tap xy 540,1392
+balloon opened after tapping 540,1392
+tap 'معاني الكلمات' @ 938 1705
+shot 01-card-words (208903 bytes)
+shot 02-card-words-scrolled (240278 bytes)
+WORDS SCROLL: 4f7e7d412b1a134de41748a0ca689ba2 -> 415f256917d5f57b38690e4fe6a04cfe moved
+words close control: present
+tap 'إغلاق' @ 120 235
+tap xy 540,1392
+balloon closed
+tap 'القرآن' @ 1001 369
+MISS 'المصور' (element not on screen)
+note: no المصور label, trying the header icons
+tap xy 198,370
+tap xy 75,370
+shot 03-pages-reader (140379 bytes)
+SCREEN: المواقيت | القاهرة · ١٩ رجب ١٤٤٨ · الهيئة المصرية العامة للمساحة | توقيت المدينة: القاهرة · +2:00 (توقيت جهازك +0:00 — المواقيت بتوقيت المدينة) | الصلاة القادمة | المغرب | ٥:٠٣ م | باقي ١:٣٦ | الفجر | أذان | ٥:١٧ ص | الشروق | — | ٦:٥٠ ص | الظهر | ١١:٥٨ ص | العصر | ٢:٤٥ م | العشاء | ٦:٢٦ م | آية اليوم | وَمِنَ اللَّيْلِ فَتَهَجَّدْ بِهِ نَافِلَةً لَّكَ عَسَىٰ أَن يَبْعَثَكَ رَبُّكَ مَقَامًا مَّحْمُودًا | القرآن | المكتبة | الإعدادات
+ARABIC: المواقيت | القاهرة · ١٩ رجب ١٤٤٨ · الهيئة المصرية العامة للمساحة | توقيت المدينة: القاهرة · +2:00 (توقيت جهازك +0:00 — المواقيت بتوقيت المدينة) | الصلاة القادمة | المغرب | ٥:٠٣ م | باقي ١:٣٦ | الفجر | أذان | ٥:١٧ ص | الشروق | ٦:٥٠ ص | الظهر | ١١:٥٨ ص | العصر | ٢:٤٥ م | العشاء | ٦:٢٦ م | آية اليوم | وَمِنَ اللَّيْلِ فَتَهَجَّدْ بِهِ نَافِلَةً لَّكَ عَسَىٰ أَن يَبْعَثَكَ رَبُّكَ مَقَامًا مَّحْمُودًا | القرآن | المكتبة | الإعدادات
+tap xy 540,1200
+no balloon at 540,1200
+tap xy 540,1392
+no balloon at 540,1392
+tap xy 540,1008
+no balloon at 540,1008
+tap xy 540,1584
+no balloon at 540,1584
+tap xy 540,816
+no balloon at 540,816
+FAIL: no balloon in the pages reader
+tap 'الإعدادات' @ 135 2225
+tap 'المظهر واللغة' @ 195 675
+tap 'اللغة' @ 605 1033
+tap 'English' @ 540 466
+shot 06-english-home (1392201 bytes)
+MISS 'Settings' (element not on screen)
+tap xy 960,2175
+shot 07-settings-en (698144 bytes)
+SCREEN: Search with your camera | Search with any image | Shop screenshots | Identify plants | Homework help | Translate images | Screenshots | To search with your photos, allow access to your photo library | Allow photo access | Close | More options | Google Lens | Lens
+ARABIC: 
+tap xy 195,717
+shot 08-settings-a (224498 bytes)
+SCREEN: Select an image from gallery | Shutter | Translate | Switch to Translate mode | Text | Switch to Text mode | Search | Switch to Search mode | Homework | Switch to Homework mode | Shopping | Switch to Shopping mode | Google Lens uses what your camera sees to find results only while the app is open. | Privacy Policy and Terms of Service apply. | Open camera | Close | More options | Google Lens | Lens
+ARABIC: 
+tap xy 540,717
+shot 09-settings-b (1392714 bytes)
+SCREEN: Mon, Dec 28 | Gmail | Photos | YouTube | Home | Phone | Messages | Chrome | GPrayer | Predicted app: GPrayer | Search | Google app | Voice search | Google Lens
+ARABIC: 
+tap xy 885,717
+shot 10-settings-c (1392714 bytes)
+SCREEN: Mon, Dec 28 | Gmail | Photos | YouTube | Home | Phone | Messages | Chrome | GPrayer | Predicted app: GPrayer | Search | Google app | Voice search | Google Lens
+ARABIC: 
+tap xy 660,1238
+shot 11-settings-d (1392714 bytes)
+SCREEN: Mon, Dec 28 | Gmail | Photos | YouTube | Home | Phone | Messages | Chrome | GPrayer | Predicted app: GPrayer | Search | Google app | Voice search | Google Lens
+ARABIC: 
+MISS 'Library' (element not on screen)
+tap xy 690,2175
+shot 12-library-en (122351 bytes)
+SCREEN: YouTube | Settings | Photos | Gmail | 0 | Search null | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | Search | Google app | Search apps, web and more | Home
+ARABIC: 
+MISS 'Quran' (element not on screen)
+tap xy 404,2175
+MISS 'Surah Al-Faatiha' (element not on screen)
+MISS 'Al-Faatiha' (element not on screen)
+FAIL: no surah reachable in English
+shot 14-reopened (179144 bytes)
+reopen screen: english
+FATAL in the whole run: 0
+0
+
+== shots ==
+total 7244
+-rw-r--r-- 1 runner runner  208903 Dec 28 13:25 01-card-words.png
+-rw-r--r-- 1 runner runner  240278 Dec 28 13:25 02-card-words-scrolled.png
+-rw-r--r-- 1 runner runner  140379 Dec 28 13:26 03-pages-reader.png
+-rw-r--r-- 1 runner runner 1392201 Dec 28 13:27 06-english-home.png
+-rw-r--r-- 1 runner runner  698144 Dec 28 13:27 07-settings-en.png
+-rw-r--r-- 1 runner runner  224498 Dec 28 13:28 08-settings-a.png
+-rw-r--r-- 1 runner runner 1392714 Dec 28 13:28 09-settings-b.png
+-rw-r--r-- 1 runner runner 1392714 Dec 28 13:28 10-settings-c.png
+-rw-r--r-- 1 runner runner 1392714 Dec 28 13:28 11-settings-d.png
+-rw-r--r-- 1 runner runner  122351 Dec 28 13:28 12-library-en.png
+-rw-r--r-- 1 runner runner  179144 Dec 28 13:29 14-reopened.png
+-rw-r--r-- 1 runner runner    4839 Dec 28 13:29 iconcheck.txt
