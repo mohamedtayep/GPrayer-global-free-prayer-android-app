@@ -39,15 +39,11 @@ a.hero:hover { background: #095a31; }
 ## صور من التطبيق · Screenshots
 
 <div class="gallery">
-  <img src="screenshots/00_library.png" alt="المكتبة">
-  <img src="screenshots/01_prayer.png" alt="مواقيت الصلاة">
-  <img src="screenshots/02_mushaf.png" alt="المصحف">
-  <img src="screenshots/03_tools.png" alt="المكتبة">
-  <img src="screenshots/04_qibla.png" alt="القبلة">
-  <img src="screenshots/05_month.png" alt="التقويم">
-  <img src="screenshots/06_settings.png" alt="الإعدادات">
-  <img src="screenshots/07_zakat.png" alt="الزكاة">
-  <img src="screenshots/08_topics.png" alt="المواضيع">
+  <img src="screenshots/01_prayer.png" alt="مواقيت الصلاة" />
+  <img src="screenshots/02_library.png" alt="المكتبة" />
+  <img src="screenshots/03_settings.png" alt="الإعدادات" />
+  <img src="screenshots/04_mushaf_text.png" alt="المصحف — وضع النص" />
+  <img src="screenshots/05_mushaf_pages.png" alt="المصحف — وضع الصور" />
 </div>
 
 ## التحميل · Download
