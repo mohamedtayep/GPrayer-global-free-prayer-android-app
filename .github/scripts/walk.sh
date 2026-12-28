@@ -120,7 +120,7 @@ tap() {  # tap <needle> [tries]
   return 1
 }
 
-tap_xy() { adb shell input tap "$1" "$2"; sleep 1.2; log "tap xy $1,$2"; }
+tap_xy() { adb shell input swipe "$1" "$2" "$1" "$2" 40; sleep 1.2; log "tap xy $1,$2"; }
 
 waitfor() {  # waitfor <needle> [seconds] [exact]
   local n="$1" secs="${2:-12}" mode="${3:-}" i
@@ -293,10 +293,11 @@ fi
 # alternates with every visit. Whichever one is up first, both modes get their two shots.
 reader_round() {
   local mode="$1" label balloon_shot collapsed_shot
+  # the header toggle is named after the mode you are IN, and tapping it opens the other one
   if [ "$mode" = "image" ]; then
-    label="المصور"; balloon_shot="02-image-balloon"; collapsed_shot="03-image-collapsed"
+    label="المكتوب"; balloon_shot="02-image-balloon"; collapsed_shot="03-image-collapsed"
   else
-    label="المكتوب"; balloon_shot="01-text-balloon"; collapsed_shot="04-text-collapsed"
+    label="المصور"; balloon_shot="01-text-balloon"; collapsed_shot="04-text-collapsed"
   fi
   if ! tap "$label" 4; then
     log "FAIL: the '$label' toggle is not on the quran screen, so $mode mode was skipped"
@@ -325,11 +326,11 @@ reader_round() {
 }
 
 if waitfor "المصور" 10 exact; then
-  reader_round "image"
   reader_round "text"
+  reader_round "image"
 elif waitfor "المكتوب" 10 exact; then
-  reader_round "text"
   reader_round "image"
+  reader_round "text"
 else
   log "FAIL: the quran screen never showed its mode toggle"
 fi
