@@ -304,9 +304,9 @@ reader_round() {
   local mode="$1" label balloon_shot collapsed_shot
   # the header toggle is named after the mode you are IN, and tapping it opens the other one
   if [ "$mode" = "image" ]; then
-    label="المكتوب"; balloon_shot="02-image-balloon"; collapsed_shot="03-image-collapsed"
+    label="المصور"; balloon_shot="02-image-balloon"; collapsed_shot="03-image-collapsed"
   else
-    label="المصور"; balloon_shot="01-text-balloon"; collapsed_shot="04-text-collapsed"
+    label="المكتوب"; balloon_shot="01-text-balloon"; collapsed_shot="04-text-collapsed"
   fi
   if ! tap "$label" 4; then
     log "FAIL: the '$label' toggle is not on the quran screen, so $mode mode was skipped"
@@ -335,11 +335,11 @@ reader_round() {
 }
 
 if waitfor "المصور" 10 exact; then
-  reader_round "text"
   reader_round "image"
+  reader_round "text"
 elif waitfor "المكتوب" 10 exact; then
-  reader_round "image"
   reader_round "text"
+  reader_round "image"
 else
   log "FAIL: the quran screen never showed its mode toggle"
 fi
