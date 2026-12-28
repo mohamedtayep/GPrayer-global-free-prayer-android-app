@@ -1,0 +1,59 @@
+== walkN log ==
+boot=1
+Performing Streamed Install
+Success
+tap 'التالي' @ 540 2118
+tap 'التالي' @ 540 2118
+tap 'التالي' @ 540 2118
+tap 'التالي' @ 540 2118
+tap 'تم' @ 540 2118
+launch: home reached
+FATAL at launch: 0
+0
+---- NOTIFICATION now ----
+        NotificationChannel{mId='active', mName=In progress, mDescription=, mImportance=1, mBypassDnd=false, mLockscreenVisibility=-1000, mSound=content://settings/system/notification_sound, mLights=false, mLightColor=0, mVibration=null, mUserLockedFields=0, mUserVisibleTaskShown=false, mVibrationEnabled=false, mShowBadge=true, mDeleted=false, mDeletedTimeMs=-1, mGroup='null', mAudioAttributes=AudioAttributes: usage=USAGE_NOTIFICATION content=CONTENT_TYPE_SONIFICATION flags=0x800 tags= bundle=null, mBlockableSystem=false, mAllowBubbles=-1, mImportanceLockedDefaultApp=true, mOriginalImp=1, mParent=null, mConversationId=null, mDemoted=false, mImportantConvo=false}
+shot 01-notification-now (114151 bytes)
+Mon Dec 28 12:30:00 UTC 2026
+clock set to 122812302026.00 -> Mon Dec 28 12:30:00 UTC 2026
+---- NOTIFICATION after-dhuhr-12:30 ----
+        NotificationChannel{mId='active', mName=In progress, mDescription=, mImportance=1, mBypassDnd=false, mLockscreenVisibility=-1000, mSound=content://settings/system/notification_sound, mLights=false, mLightColor=0, mVibration=null, mUserLockedFields=0, mUserVisibleTaskShown=false, mVibrationEnabled=false, mShowBadge=true, mDeleted=false, mDeletedTimeMs=-1, mGroup='null', mAudioAttributes=AudioAttributes: usage=USAGE_NOTIFICATION content=CONTENT_TYPE_SONIFICATION flags=0x800 tags= bundle=null, mBlockableSystem=false, mAllowBubbles=-1, mImportanceLockedDefaultApp=true, mOriginalImp=1, mParent=null, mConversationId=null, mDemoted=false, mImportantConvo=false}
+shot 02-notification-after-dhuhr (112331 bytes)
+Mon Dec 28 18:30:00 UTC 2026
+clock set to 122818302026.00 -> Mon Dec 28 18:30:00 UTC 2026
+---- NOTIFICATION after-maghrib-18:30 ----
+        NotificationChannel{mId='active', mName=In progress, mDescription=, mImportance=1, mBypassDnd=false, mLockscreenVisibility=-1000, mSound=content://settings/system/notification_sound, mLights=false, mLightColor=0, mVibration=null, mUserLockedFields=0, mUserVisibleTaskShown=false, mVibrationEnabled=false, mShowBadge=true, mDeleted=false, mDeletedTimeMs=-1, mGroup='null', mAudioAttributes=AudioAttributes: usage=USAGE_NOTIFICATION content=CONTENT_TYPE_SONIFICATION flags=0x800 tags= bundle=null, mBlockableSystem=false, mAllowBubbles=-1, mImportanceLockedDefaultApp=true, mOriginalImp=1, mParent=null, mConversationId=null, mDemoted=false, mImportantConvo=false}
+shot 03-notification-after-maghrib (112344 bytes)
+clock restored: Mon Dec 28 14:56:50 UTC 2026
+tap 'الإعدادات' @ 135 2225
+tap 'المظهر واللغة' @ 195 675
+tap 'اللغة' @ 605 1033
+tap 'English' @ 540 466
+tap xy 405,2175
+tap xy 540,1221
+tap xy 540,1200
+no balloon at 540,1200
+tap xy 540,1392
+no balloon at 540,1392
+tap xy 540,1008
+no balloon at 540,1008
+tap xy 540,1584
+no balloon at 540,1584
+tap xy 540,816
+no balloon at 540,816
+FAIL: the balloon did not open
+balloon closed
+tap 'Settings' @ 944 2225
+tap 'Data and space' @ 281 1146
+shot 05-data-and-space-en (98366 bytes)
+SCREEN: Data and storage | Mushaf | 604 pages | Recitation | أحمد بن علي العجمي | Audio | Library books | Space used | 1.4 MB | Export a file | Import a file | Clear downloads | Prayer times | Quran | Library | Settings
+pages line: 604 pages 
+FATAL in the whole run: 0
+0
+
+== shots ==
+total 440
+-rw-r--r-- 1 runner runner 114151 Dec 28 14:55 01-notification-now.png
+-rw-r--r-- 1 runner runner 112331 Dec 28 14:56 02-notification-after-dhuhr.png
+-rw-r--r-- 1 runner runner 112344 Dec 28 14:56 03-notification-after-maghrib.png
+-rw-r--r-- 1 runner runner  98366 Dec 28 14:58 05-data-and-space-en.png
+-rw-r--r-- 1 runner runner   3528 Dec 28 14:59 iconcheck.txt
