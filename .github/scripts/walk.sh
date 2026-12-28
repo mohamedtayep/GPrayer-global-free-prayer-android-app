@@ -108,45 +108,49 @@ kill $LOGPID 2>/dev/null || true
 echo "done: $n shots"
 ls -l "$SHOTS" | tail -5
 
-# ---- نسخ · سماع · علامة على إيميوليتر حقيقي -------------------------------------
-ICON=$SHOTS/iconcheck.txt
-: > "$ICON"
+# ---- نسخ · سماع · علامة + التظليل على إيميوليتر حقيقي -------------------------
+I=$SHOTS/iconcheck.txt
+: > "$I"
 dump_ui() { adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1; adb pull /sdcard/ui.xml /tmp/ui.xml >/dev/null 2>&1; }
-ui_texts() { grep -o 'text="[^"]*"' /tmp/ui.xml 2>/dev/null | sed 's/text="//;s/"$//' | grep -v '^$' | sort -u | tr '\n' '|'; }
-marks() { adb shell run-as $PKG cat shared_prefs/mawaqiti_prefs.xml 2>/dev/null | tr -d '\r' | grep -o 'name="reading_marks"[^<]*' | head -c 400; }
-bookmark() { adb shell run-as $PKG cat shared_prefs/mawaqiti_prefs.xml 2>/dev/null | tr -d '\r' | grep -oE 'name="(quran_bookmark_surah|quran_bookmark_ayah|continue_surah|continue_page)" value="[0-9]+"' | tr '\n' ' '; }
+ui_texts() { grep -o 'text="[^"]*"' /tmp/ui.xml 2>/dev/null | sed 's/text="//;s/"$//' | sort -u | tr '\n' '|'; }
+prefs_state() { adb shell run-as $PKG cat shared_prefs/mawaqiti_prefs.xml 2>/dev/null | tr -d '\r' | grep -oE 'name="(reading_marks|quran_bookmark_surah|quran_bookmark_ayah|continue_surah|continue_page)"[^>]*' | tr '\n' ' '; }
 
-adb shell am force-stop $PKG
-adb shell am start -n $PKG/.ui.QuranReaderActivity --ei surah 2 --ei ayah 255 >/dev/null 2>&1
+adb shell monkey -p $PKG -c android.intent.category.LAUNCHER 1 >/dev/null 2>&1
 sleep 6
-shot "t255-open"
-adb shell input tap 540 1000
+shot "icons-open-app"
+tap_text "القرآن" || tap_text "المصحف" || true
 sleep 3
-shot "t255-balloon"
-echo "== before ==" >> "$ICON"
-echo "bookmark: $(bookmark)" >> "$ICON"
-echo "marks: $(marks)" >> "$ICON"
+shot "icons-reader"
+opened=0
+for y in 1200 1000 1400 800 1600; do
+  adb shell input tap 540 "$y"
+  sleep 2
+  dump_ui
+  if grep -q 'text="تفسير"' /tmp/ui.xml; then opened=1; break; fi
+done
+echo "balloon-opened=$opened" >> "$I"
+echo "ui-at-balloon: $(ui_texts)" >> "$I"
+shot "icons-balloon"
 
-echo "== copy ==" >> "$ICON"
-if tap_text "نسخ"; then echo "tapped copy" >> "$ICON"; else echo "COPY ICON NOT FOUND" >> "$ICON"; fi
+echo "== copy ==" >> "$I"
+if tap_text "نسخ"; then echo "tapped copy" >> "$I"; else echo "COPY NOT FOUND" >> "$I"; fi
 dump_ui
-echo "ui-after-copy: $(ui_texts)" >> "$ICON"
-adb shell dumpsys clipboard 2>/dev/null | tr -d '\r' | head -6 >> "$ICON"
-shot "after-copy"
+echo "ui-after-copy: $(ui_texts)" >> "$I"
+adb shell dumpsys clipboard 2>/dev/null | tr -d '\r' | head -6 >> "$I"
+shot "icons-after-copy"
 
-echo "== listen ==" >> "$ICON"
-if tap_text "سماع"; then echo "tapped listen" >> "$ICON"; else echo "LISTEN ICON NOT FOUND" >> "$ICON"; fi
+echo "== listen ==" >> "$I"
+if tap_text "سماع"; then echo "tapped listen" >> "$I"; else echo "LISTEN NOT FOUND" >> "$I"; fi
 sleep 4
 dump_ui
-echo "ui-after-listen: $(ui_texts)" >> "$ICON"
-shot "after-listen"
+echo "ui-after-listen: $(ui_texts)" >> "$I"
+shot "icons-after-listen"
 
-echo "== mark ==" >> "$ICON"
-if tap_text "علامة"; then echo "tapped mark" >> "$ICON"; else echo "MARK ICON NOT FOUND" >> "$ICON"; fi
+echo "== mark ==" >> "$I"
+if tap_text "علامة"; then echo "tapped mark" >> "$I"; else echo "MARK NOT FOUND" >> "$I"; fi
 sleep 2
 dump_ui
-echo "ui-after-mark: $(ui_texts)" >> "$ICON"
-echo "bookmark: $(bookmark)" >> "$ICON"
-echo "marks: $(marks)" >> "$ICON"
-shot "after-mark"
-echo "== done ==" >> "$ICON"
+echo "ui-after-mark: $(ui_texts)" >> "$I"
+echo "prefs-after-mark: $(prefs_state)" >> "$I"
+shot "icons-after-mark"
+echo "== done ==" >> "$I"
