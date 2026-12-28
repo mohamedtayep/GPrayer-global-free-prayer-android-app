@@ -1,0 +1,98 @@
+== walk12 log ==
+boot=1
+Performing Streamed Install
+Success
+tap 'التالي' @ 540 2118
+tap 'التالي' @ 540 2118
+tap 'التالي' @ 540 2118
+tap 'التالي' @ 540 2118
+tap 'تم' @ 540 2118
+launch: home reached
+FATAL at launch: 0
+0
+tap 'الإعدادات' @ 135 2225
+tap 'المظهر واللغة' @ 195 675
+tap 'اللغة' @ 605 1033
+tap 'English' @ 540 466
+shot 01-home-en (178679 bytes)
+tap 'Settings' @ 944 2225
+shot 02-settings-grid (111160 bytes)
+SCREEN: Settings | Place and prayer times | City and calculation method | Notifications | Adhan, alerts and wird | Look and language | Dark mode, font size and language | Data and space | Downloads and backup | About the app | Version, sources and contact | Prayer times | Quran | Library
+ARABIC: 
+tap 'Look and language' @ 883 674
+shot 03-appearance (77902 bytes)
+SCREEN: Look and theme | Appearance | Night | Night mode | Auto | Font size | Medium | Language | English | Prayer times | Quran | Library | Settings
+ARABIC: 
+font size value: Medium 
+tap 'Place and prayer' @ 195 675
+shot 04-place-and-prayer (131714 bytes)
+SCREEN: Location and times | City name | القاهرة · محافظة القاهرة‬ | Choose a city manually | Location method | Manual coordinates | Calculation method | Egyptian General Authority of Survey | Follow the city method | مفعّل | Adjust minutes | No offsets | High latitude rule | Angle based | Asr madhab | Shafi (shadow = 1×) | Prayer times | Quran | Library | Settings
+ARABIC: القاهرة · محافظة القاهرة‬ | مفعّل
+tap 'Data and space' @ 281 1146
+shot 05-data-and-space (95229 bytes)
+SCREEN: Data and storage | Mushaf | ٦٠٤ صفحة | Recitation | أحمد بن علي العجمي | Audio | Library books | Space used | 1.2 MB | Export a file | Import a file | Clear downloads | Prayer times | Quran | Library | Settings
+ARABIC: ٦٠٤ صفحة | أحمد بن علي العجمي
+tap 'Library' @ 675 2225
+shot 06-library (136993 bytes)
+SCREEN: Library | Home | Everything on the phone · no internet | Search the library | Quran | Quran index | Khatma plan | Memorize | Downloads | Hadith | Bukhari | Muslim | Abu Dawud | Tirmidhi | Nasai | Ibn Majah | 40 Hadith | Remembrance | Tasbih | Adhkar | The 99 Names | Forgotten Sunnahs | Books | Prayer times | Settings
+ARABIC: 
+tap 'Quran' @ 540 785
+shot 07-quran (136993 bytes)
+SCREEN: Library | Home | Everything on the phone · no internet | Search the library | Quran | Quran index | Khatma plan | Memorize | Downloads | Hadith | Bukhari | Muslim | Abu Dawud | Tirmidhi | Nasai | Ibn Majah | 40 Hadith | Remembrance | Tasbih | Adhkar | The 99 Names | Forgotten Sunnahs | Books | Prayer times | Settings
+ARABIC: 
+tap xy 540,1221
+tap xy 540,1000
+shot 08-reader-text (347311 bytes)
+SCREEN: Back | كتاب الصلاة | سنن أبي داود (769 hadith) | Hadith 391 | Prayer times | Quran | Library | Settings
+ARABIC: كتاب الصلاة | سنن أبي داود (769 hadith)
+text reader bar: Juz=0
+0 arabicJuz=0
+0
+tap xy 540,1200
+no balloon at 540,1200
+tap xy 540,1392
+no balloon at 540,1392
+tap xy 540,1008
+no balloon at 540,1008
+tap xy 540,1584
+no balloon at 540,1584
+tap xy 540,816
+no balloon at 540,816
+FAIL: the balloon did not open
+SCREEN: Back | كتاب الصلاة | سنن أبي داود (769 hadith) | Hadith 391 | Prayer times | Quran | Library | Settings
+ARABIC: كتاب الصلاة | سنن أبي داود (769 hadith)
+MISS 'Pages' (element not on screen)
+MISS 'المصور' (element not on screen)
+tap xy 198,370
+shot 14-pages-en (278495 bytes)
+SCREEN: Back | كتاب الصلاة | سنن أبي داود (769 hadith) | Hadith 391 | Prayer times | Quran | Library | Settings
+ARABIC: كتاب الصلاة | سنن أبي داود (769 hadith)
+pages reader bar: Juz=0
+0 arabicJuz=0
+0
+tap xy 540,1200
+no balloon at 540,1200
+tap xy 540,1392
+no balloon at 540,1392
+tap xy 540,1008
+no balloon at 540,1008
+tap xy 540,1584
+no balloon at 540,1584
+tap xy 540,816
+no balloon at 540,816
+FAIL: the balloon did not open in the pages reader
+FATAL in the whole run: 0
+0
+
+== shots ==
+total 1484
+-rw-r--r-- 1 runner runner 178679 Dec 28 14:25 01-home-en.png
+-rw-r--r-- 1 runner runner 111160 Dec 28 14:25 02-settings-grid.png
+-rw-r--r-- 1 runner runner  77902 Dec 28 14:26 03-appearance.png
+-rw-r--r-- 1 runner runner 131714 Dec 28 14:26 04-place-and-prayer.png
+-rw-r--r-- 1 runner runner  95229 Dec 28 14:26 05-data-and-space.png
+-rw-r--r-- 1 runner runner 136993 Dec 28 14:26 06-library.png
+-rw-r--r-- 1 runner runner 136993 Dec 28 14:26 07-quran.png
+-rw-r--r-- 1 runner runner 347311 Dec 28 14:27 08-reader-text.png
+-rw-r--r-- 1 runner runner 278495 Dec 28 14:28 14-pages-en.png
+-rw-r--r-- 1 runner runner   4091 Dec 28 14:28 iconcheck.txt
