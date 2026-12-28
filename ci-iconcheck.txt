@@ -1,0 +1,36 @@
+== walk5b log ==
+boot_completed=1
+Performing Streamed Install
+Success
+FAIL: uiautomator dump produced no file
+tap 'التالي' @ 540 2118
+tap 'التالي' @ 540 2118
+tap 'التالي' @ 540 2118
+tap 'التالي' @ 540 2118
+tap 'تم' @ 540 2118
+launch: home reached
+shot 01-home (142813 bytes)
+FATAL EXCEPTION lines at launch: 0
+0
+tap 'القرآن' @ 674 2225
+FAIL: the Quran tab did not open
+tap 'الإعدادات' @ 135 2225
+tap 'المظهر واللغة' @ 195 675
+tap 'اللغة' @ 605 1033
+tap 'English' @ 540 466
+shot 08-english-home (175161 bytes)
+tap 'Quran' @ 404 2225
+MISS 'Written' (element not on screen)
+MISS 'المكتوب' (element not on screen)
+FAIL: the written reader was not reachable in English
+MISS 'Settings' (element not on screen)
+MISS 'الإعدادات' (element not on screen)
+FAIL: settings tab not found after the language switch
+FATAL EXCEPTION lines in the whole run: 0
+0
+
+== shots ==
+total 316
+-rw-r--r-- 1 runner runner 142813 Dec 28 08:44 01-home.png
+-rw-r--r-- 1 runner runner 175161 Dec 28 08:46 08-english-home.png
+-rw-r--r-- 1 runner runner    931 Dec 28 08:47 iconcheck.txt
