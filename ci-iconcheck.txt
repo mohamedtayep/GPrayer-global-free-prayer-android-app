@@ -1,57 +1,44 @@
 == walk log ==
 Performing Streamed Install
 Success
-tap 'التالي' @ 540 2118
-tap 'التالي' @ 540 2118
-tap 'التالي' @ 540 2118
-tap 'التالي' @ 540 2118
-tap 'تم' @ 540 2118
-onboarding finished with تم
-main screen reached
-shot 00-main (145032 bytes)
-tap 'الإعدادات' @ 135 2225
-shot 05-settings (102194 bytes)
-tap 'المكتبة' @ 404 2225
-shot 06-library (123410 bytes)
-tap 'المواقيت' @ 945 2225
-tap 'القرآن' @ 674 2225
-shot 00-quran (148874 bytes)
-tap 'المصور' @ 205 369
-drawer already closed
-tap xy 540,1200
-balloon opened after tapping 540,1200
-shot 02-image-balloon (161893 bytes)
-tap xy 540,1200
-tap xy 540,1200
-tap xy 540,1200
-FAIL: balloon still open after three taps on the same verse
-drawer already closed
-shot 03-image-collapsed (161893 bytes)
-tap 'المكتوب' @ 205 369
-drawer already closed
-tap xy 540,1200
-no balloon at 540,1200
-tap xy 540,1392
-balloon opened after tapping 540,1392
-shot 01-text-balloon (436775 bytes)
-tap xy 540,1392
-balloon closed
-drawer already closed
-shot 04-text-collapsed (650346 bytes)
+MISS 'التالي' (element not on screen)
+MISS 'التالي' (element not on screen)
+MISS 'التالي' (element not on screen)
+MISS 'التالي' (element not on screen)
+MISS 'التالي' (element not on screen)
+MISS 'التالي' (element not on screen)
+MISS 'التالي' (element not on screen)
+MISS 'التالي' (element not on screen)
+MISS 'التالي' (element not on screen)
+MISS 'التالي' (element not on screen)
+MISS 'التالي' (element not on screen)
+MISS 'التالي' (element not on screen)
+MISS 'التالي' (element not on screen)
+MISS 'التالي' (element not on screen)
+FAIL: تم never appeared
+FAIL: main screen not reached
+shot 00-main (81620 bytes)
+MISS 'الإعدادات' (element not on screen)
+nav 'الإعدادات' not on screen by name, tapping its slot at 12% width
+tap xy 129,2232
+FAIL: settings screen never showed its cards
+MISS 'المكتبة' (element not on screen)
+nav 'المكتبة' not on screen by name, tapping its slot at 62% width
+tap xy 669,2232
+FAIL: library screen never showed its cards
+MISS 'المواقيت' (element not on screen)
+nav 'المواقيت' not on screen by name, tapping its slot at 88% width
+tap xy 950,2232
+MISS 'القرآن' (element not on screen)
+FAIL: bottom tab القرآن not found
+FAIL: the quran screen never showed its mode toggle
 
 == shots ==
-total 1912
-drwxr-xr-x 2 runner runner   4096 Dec 28 05:37 .
-drwxr-xr-x 3 runner runner   4096 Dec 28 05:31 ..
--rw-r--r-- 1 runner runner 145032 Dec 28 05:32 00-main.png
--rw-r--r-- 1 runner runner 148874 Dec 28 05:35 00-quran.png
--rw-r--r-- 1 runner runner 436775 Dec 28 05:36 01-text-balloon.png
--rw-r--r-- 1 runner runner 161893 Dec 28 05:35 02-image-balloon.png
--rw-r--r-- 1 runner runner 161893 Dec 28 05:35 03-image-collapsed.png
--rw-r--r-- 1 runner runner 650346 Dec 28 05:36 04-text-collapsed.png
--rw-r--r-- 1 runner runner 102194 Dec 28 05:32 05-settings.png
--rw-r--r-- 1 runner runner 123410 Dec 28 05:33 06-library.png
--rw-r--r-- 1 runner runner   1092 Dec 28 05:37 iconcheck.txt
+total 92
+drwxr-xr-x 2 runner runner  4096 Dec 28 06:12 .
+drwxr-xr-x 3 runner runner  4096 Dec 28 05:59 ..
+-rw-r--r-- 1 runner runner 81620 Dec 28 06:06 00-main.png
+-rw-r--r-- 1 runner runner  1408 Dec 28 06:12 iconcheck.txt
 
 == ui texts at the end ==
-ابحث في المصحف|الأجزاء|الإعدادات|السور|الصفحات|القرآن|المصور|المكتبة|المواقيت|سجل القراءة|سورة آل عمران|سورة الأعراف|سورة الأنعام|سورة البقرة|سورة الفاتحة|سورة المائدة|سورة النساء|مدنية · ١٢٠ آية|مدنية · ١٧٦ آية|مدنية · ٢٠٠ آية|مدنية · ٢٨٦ آية|مكية · ١٦٥ آية|مكية · ٢٠٦ آية|مكية · ٧ آية|١|٢|٣|٤|٥|٦|٧
+Close app|Pixel Launcher isn't responding|Wait
