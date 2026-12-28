@@ -1,0 +1,93 @@
+== walk10 log ==
+boot=1
+Performing Streamed Install
+Success
+FAIL: dump produced no file
+tap 'التالي' @ 540 2118
+tap 'التالي' @ 540 2118
+tap 'التالي' @ 540 2118
+tap 'التالي' @ 540 2118
+tap 'تم' @ 540 2118
+launch: home reached
+FATAL at launch: 0
+0
+tap 'الإعدادات' @ 135 2225
+tap 'المظهر واللغة' @ 195 675
+tap 'اللغة' @ 605 1033
+tap 'English' @ 540 466
+shot 01-home-en (179035 bytes)
+SCREEN: Prayer times | القاهرة · 19 Rajab 1448 · Egyptian General Authority of Survey | City time: القاهرة · +2:00 (your device is +0:00 — prayer times follow the city) | Next prayer | Maghrib | 5:03 PM | 1:01 left | Fajr | Adhan | 5:17 AM | Sunrise | — | 6:50 AM | Dhuhr | 11:58 AM | Asr | 2:45 PM | Isha | 6:26 PM | Ayah of the day | (79) And from [part of] the night, pray[769] with it [i.e., recitation of the Qur’ān] as additional [worship] for you; it is expected that[770] your Lord will resurrect you to a praised station.[771] | Quran | Library | Settings
+ARABIC: القاهرة · 19 Rajab 1448 · Egyptian General Authority of Survey | City time: القاهرة · +2:00 (your device is +0:00 — prayer times follow the city)
+tap 'Settings' @ 944 2225
+shot 02-settings-grid-en (111309 bytes)
+SCREEN: Settings | Place and prayer times | City and calculation method | Notifications | Adhan, alerts and wird | Look and language | Dark mode, font size and language | Data and space | Downloads and backup | About the app | Version, sources and contact | Prayer times | Quran | Library
+ARABIC: 
+MISS 'Appearance' (element not on screen)
+MISS tile 'Appearance' by name
+MISS 'Location' (element not on screen)
+MISS tile 'Location' by name
+tap 'Data' @ 281 1146
+shot 05-settings-data (95031 bytes)
+SCREEN: Data and storage | Mushaf | ٦٠٤ صفحة | Recitation | أحمد بن علي العجمي | Audio | Library books | Space used | 1.2 MB | Export a file | Import a file | Clear downloads | Prayer times | Quran | Library | Settings
+ARABIC: ٦٠٤ صفحة | أحمد بن علي العجمي
+tap xy 195,717
+shot 06-tile-1 (131604 bytes)
+SCREEN: Location and times | City name | القاهرة · محافظة القاهرة‬ | Choose a city manually | Location method | Manual coordinates | Calculation method | Egyptian General Authority of Survey | Follow the city method | مفعّل | Adjust minutes | No offsets | High latitude rule | Angle based | Asr madhab | Shafi (shadow = 1×) | Prayer times | Quran | Library | Settings
+ARABIC: القاهرة · محافظة القاهرة‬ | مفعّل
+tap xy 540,717
+shot 07-tile-2 (145211 bytes)
+SCREEN: Notifications | All notifications | On | on | Adhan and iqama | Adhan sound | Full adhan — Islam Sobhi | Adhan — Fajr | Adhan — Dhuhr | Adhan — Asr | Adhan — Maghrib | Adhan — Isha | Iqama notification (the iqama has been called) | The iqama has been called | Alert before the adhan | 10 minutes | Prayer times | Quran | Library | Settings
+ARABIC: 
+tap xy 885,717
+shot 08-tile-3 (77179 bytes)
+SCREEN: Look and theme | Appearance | Night | Night mode | Auto | Font size | متوسط | Language | English | Prayer times | Quran | Library | Settings
+ARABIC: متوسط
+tap xy 660,1238
+shot 09-tile-4 (78263 bytes)
+SCREEN: About | Installed: 2.0.102 (213) | App update available | Rate the app | Share the app | المصادر والتراخيص | Privacy | Prayer times | Quran | Library | Settings
+ARABIC: المصادر والتراخيص
+tap 'Quran' @ 404 2225
+shot 10-quran-en (186369 bytes)
+SCREEN: The Quran | المصور | Reading log | Search the Quran | Surahs | Juz | Pages | 1 | Surah Al-Faatiha | Meccan · 7 verses | 2 | Surah Al-Baqara | Medinan · 286 verses | 3 | Surah Aal-i-Imraan | Medinan · 200 verses | 4 | Surah An-Nisaa | Medinan · 176 verses | 5 | Surah Al-Maaida | Medinan · 120 verses | 6 | Surah Al-An'aam | Meccan · 165 verses | 7 | Surah Al-A'raaf | Meccan · 206 verses | Prayer times | Quran | Library | Settings
+ARABIC: المصور
+tap xy 540,1221
+shot 11-reader-en (637267 bytes)
+SCREEN: تشغيل التلاوة | الجزء 3 | 50 | Aal-i-Imraan | تصفح
+ARABIC: تشغيل التلاوة | الجزء 3 | تصفح
+english bottom bar: Juz=1 arabicJuz=1
+SCREEN: The Quran | المصور | Reading log | Search the Quran | Surahs | Juz | Pages | 1 | Surah Al-Faatiha | Meccan · 7 verses | 2 | Surah Al-Baqara | Medinan · 286 verses | 3 | Surah Aal-i-Imraan | Medinan · 200 verses | 4 | Surah An-Nisaa | Medinan · 176 verses | 5 | Surah Al-Maaida | Medinan · 120 verses | 6 | Surah Al-An'aam | Meccan · 165 verses | 7 | Surah Al-A'raaf | Meccan · 206 verses | Prayer times | Quran | Library | Settings
+ARABIC: المصور
+tap 'المصور' @ 874 369
+SCREEN: سُورَةُ آل عمران&#10;بِسْمِ ٱللَّهِ ٱلرَّحْمَـٰنِ ٱلرَّحِيمِ&#10;الٓمٓ ⁠۝١  ٱللَّهُ لَآ إِلَـٰهَ إِلَّا هُوَ ٱلْحَىُّ ٱلْقَيُّومُ ⁠۝٢  نَزَّلَ عَلَيْكَ ٱلْكِتَـٰبَ &#10;بِٱلْحَقِّ مُصَدِّقًۭا لِّمَا بَيْنَ يَدَيْهِ وَأَنزَلَ ٱلتَّوْرَىٰةَ وَٱلْإِنجِيلَ ⁠۝٣  مِن &#10;قَبْلُ هُدًۭى لِّلنَّاسِ وَأَنزَلَ ٱلْفُرْقَانَ ۗ إِنَّ ٱلَّذِينَ كَفَرُوا۟ بِـَٔايَـٰتِ ٱللَّهِ لَهُمْ &#10;عَذَابٌۭ شَدِيدٌۭ ۗ وَٱللَّهُ عَزِيزٌۭ ذُو ٱنتِقَامٍ ⁠۝٤  إِنَّ ٱللَّهَ لَا يَخْفَىٰ عَلَيْهِ &#10;شَىْءٌۭ فِى ٱلْأَرْضِ وَلَا فِى ٱلسَّمَآءِ ⁠۝٥  هُوَ ٱلَّذِى يُصَوِّرُكُمْ &#10;فِى ٱلْأَرْحَامِ كَيْفَ يَشَآءُ ۚ لَآ إِلَـٰهَ إِلَّا هُوَ ٱلْعَزِيزُ ٱلْحَكِيمُ ⁠۝٦  هُوَ &#10;ٱلَّذِىٓ أَنزَلَ عَلَيْكَ ٱلْكِتَـٰبَ مِنْهُ ءَايَـٰتٌۭ مُّحْكَمَـٰتٌ هُنَّ أُمُّ ٱلْكِتَـٰبِ &#10;وَأُخَرُ مُتَشَـٰبِهَـٰتٌۭ ۖ فَأَمَّا ٱلَّذِين
+ARABIC: سُورَةُ آل عمران&#10;بِسْمِ ٱللَّهِ ٱلرَّحْمَـٰنِ ٱلرَّحِيمِ&#10;الٓمٓ ⁠۝١  ٱللَّهُ لَآ إِلَـٰهَ إِلَّا هُوَ ٱلْحَىُّ ٱلْقَيُّومُ ⁠۝٢  نَزَّلَ عَلَيْكَ ٱلْكِتَـٰبَ &#10;بِٱلْحَقِّ مُصَدِّقًۭا لِّمَا بَيْنَ يَدَيْهِ وَأَنزَلَ ٱلتَّوْرَىٰةَ وَٱلْإِنجِيلَ ⁠۝٣  مِن &#10;قَبْلُ هُدًۭى لِّلنَّاسِ وَأَنزَلَ ٱلْفُرْقَانَ ۗ إِنَّ ٱلَّذِينَ كَفَرُوا۟ بِـَٔايَـٰتِ ٱللَّهِ لَهُمْ &#10;عَذَابٌۭ شَدِيدٌۭ ۗ وَٱللَّهُ عَزِيزٌۭ ذُو ٱنتِقَامٍ ⁠۝٤  إِنَّ ٱللَّهَ لَا يَخْفَىٰ عَلَيْهِ &#10;شَىْءٌۭ فِى ٱلْأَرْضِ وَ
+tap xy 540,1221
+shot 12-pages-en (214978 bytes)
+tap xy 540,1200
+no balloon at 540,1200
+tap xy 540,1392
+balloon opened after tapping 540,1392
+shot 13-pages-balloon-en (214622 bytes)
+tap 'التجويد' @ 324 1564
+shot 14-pages-tajweed (227177 bytes)
+SCREEN: سُورَةُ آل عمران&#10;بِسْمِ ٱللَّهِ ٱلرَّحْمَـٰنِ ٱلرَّحِيمِ&#10;الٓمٓ ⁠۝١  ٱللَّهُ لَآ إِلَـٰهَ إِلَّا هُوَ ٱلْحَىُّ ٱلْقَيُّومُ ⁠۝٢  نَزَّلَ عَلَيْكَ ٱلْكِتَـٰبَ &#10;بِٱلْحَقِّ مُصَدِّقًۭا لِّمَا بَيْنَ يَدَيْهِ وَأَنزَلَ ٱلتَّوْرَىٰةَ وَٱلْإِنجِيلَ ⁠۝٣  مِن &#10;قَبْلُ هُدًۭى لِّلنَّاسِ وَأَنزَلَ ٱلْفُرْقَانَ ۗ إِنَّ ٱلَّذِينَ كَفَرُوا۟ بِـَٔايَـٰتِ ٱللَّهِ لَهُمْ &#10;عَذَابٌۭ شَدِيدٌۭ ۗ وَٱللَّهُ عَزِيزٌۭ ذُو ٱنتِقَامٍ ⁠۝٤  إِنَّ ٱللَّهَ لَا يَخْفَىٰ عَلَيْهِ &#10;شَىْءٌۭ فِى ٱلْأَرْضِ وَلَا فِى ٱلسَّمَآءِ ⁠۝٥  هُوَ ٱلَّذِى يُصَوِّرُكُمْ &#10;فِى ٱلْأَرْحَامِ كَيْفَ يَشَآءُ ۚ لَآ إِلَـٰهَ إِلَّا هُوَ ٱلْعَزِيزُ ٱلْحَكِيمُ ⁠۝٦  هُوَ &#10;ٱلَّذِىٓ أَنزَلَ عَلَيْكَ ٱلْكِتَـٰبَ مِنْهُ ءَايَـٰتٌۭ مُّحْكَمَـٰتٌ هُنَّ أُمُّ ٱلْكِتَـٰبِ &#10;وَأُخَرُ مُتَشَـٰبِهَـٰتٌۭ ۖ فَأَمَّا ٱلَّذِين
+ARABIC: سُورَةُ آل عمران&#10;بِسْمِ ٱللَّهِ ٱلرَّحْمَـٰنِ ٱلرَّحِيمِ&#10;الٓمٓ ⁠۝١  ٱللَّهُ لَآ إِلَـٰهَ إِلَّا هُوَ ٱلْحَىُّ ٱلْقَيُّومُ ⁠۝٢  نَزَّلَ عَلَيْكَ ٱلْكِتَـٰبَ &#10;بِٱلْحَقِّ مُصَدِّقًۭا لِّمَا بَيْنَ يَدَيْهِ وَأَنزَلَ ٱلتَّوْرَىٰةَ وَٱلْإِنجِيلَ ⁠۝٣  مِن &#10;قَبْلُ هُدًۭى لِّلنَّاسِ وَأَنزَلَ ٱلْفُرْقَانَ ۗ إِنَّ ٱلَّذِينَ كَفَرُوا۟ بِـَٔايَـٰتِ ٱللَّهِ لَهُمْ &#10;عَذَابٌۭ شَدِيدٌۭ ۗ وَٱللَّهُ عَزِيزٌۭ ذُو ٱنتِقَامٍ ⁠۝٤  إِنَّ ٱللَّهَ لَا يَخْفَىٰ عَلَيْهِ &#10;شَىْءٌۭ فِى ٱلْأَرْضِ وَ
+PAGES TAJWEED page: caccfb01ea382d9ad5e3501c926787de -> 8fd0a79b8f0701b85c1412b8620d32e6 CHANGED
+PAGES TAJWEED message: NOT found on screen
+FATAL in the whole run: 0
+0
+
+== shots ==
+total 2284
+-rw-r--r-- 1 runner runner 179035 Dec 28 14:01 01-home-en.png
+-rw-r--r-- 1 runner runner 111309 Dec 28 14:01 02-settings-grid-en.png
+-rw-r--r-- 1 runner runner  95031 Dec 28 14:02 05-settings-data.png
+-rw-r--r-- 1 runner runner 131604 Dec 28 14:02 06-tile-1.png
+-rw-r--r-- 1 runner runner 145211 Dec 28 14:02 07-tile-2.png
+-rw-r--r-- 1 runner runner  77179 Dec 28 14:02 08-tile-3.png
+-rw-r--r-- 1 runner runner  78263 Dec 28 14:02 09-tile-4.png
+-rw-r--r-- 1 runner runner 186369 Dec 28 14:03 10-quran-en.png
+-rw-r--r-- 1 runner runner 637267 Dec 28 14:03 11-reader-en.png
+-rw-r--r-- 1 runner runner 214978 Dec 28 14:03 12-pages-en.png
+-rw-r--r-- 1 runner runner 214622 Dec 28 14:04 13-pages-balloon-en.png
+-rw-r--r-- 1 runner runner 227177 Dec 28 14:04 14-pages-tajweed.png
+-rw-r--r-- 1 runner runner   9999 Dec 28 14:04 iconcheck.txt
