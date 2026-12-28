@@ -757,7 +757,7 @@ class MushafReaderActivity : BaseActivity() {
         3 -> getString(R.string.scroll_speed_3)
         4 -> getString(R.string.scroll_speed_4)
         5 -> getString(R.string.scroll_speed_5)
-        else -> "سرعة " + com.gprayer.app.core.Digits.of(level.coerceIn(1, 10).toString())
+        else -> getString(R.string.mushaf_speed, com.gprayer.app.core.Digits.of(level.coerceIn(1, 10).toString()))
     }
 
     /** «التمرير التلقائي مستقل تمامًا عن الصوت»: it starts the moment a speed is chosen. */
@@ -1767,7 +1767,7 @@ class MushafReaderActivity : BaseActivity() {
     private fun displayToggle(): View {
         val wrap = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
         val head = TextView(this).apply {
-            text = if (displayOpen) "العرض  \u25B4" else "العرض  \u25BE"
+            text = if (displayOpen) getString(R.string.mushaf_display_open) else getString(R.string.mushaf_display_closed)
             textSize = 13f
             setTextColor(palette.gold)
             setPadding(dp(10f), dp(12f), dp(10f), dp(8f))
@@ -1793,7 +1793,7 @@ class MushafReaderActivity : BaseActivity() {
                 buildDrawer()
             })
             box.addView(drawerRow(getString(R.string.mushaf_page_direction), getString(R.string.mushaf_direction_horizontal), 0) {
-                toastShort("التمرير الرأسي في التحديث القادم")
+                toastShort(getString(R.string.mushaf_vertical_next))
             })
             box.addView(drawerRow(getString(R.string.mushaf_night_mode), if (Prefs.mushafDarkPage) getString(R.string.on) else getString(R.string.off), 0) {
                 Prefs.mushafDarkPage = !Prefs.mushafDarkPage

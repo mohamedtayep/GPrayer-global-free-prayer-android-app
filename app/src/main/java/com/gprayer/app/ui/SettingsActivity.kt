@@ -113,9 +113,9 @@ class SettingsActivity : BaseActivity(), BottomNav.Tabbed {
 
     /** «جرجا · سوهاج» — المدينة والمحافظة من المحفوظ. */
     private fun iqamaSoundLabel(): String = when (Prefs.iqamaTone) {
-        "none" -> "صامت"
-        com.gprayer.app.notify.NotificationHelper.IQAMA_CALL -> "قد قامت الصلاة"
-        else -> "قد قامت الصلاة"
+        "none" -> getString(R.string.settings_silent)
+        com.gprayer.app.notify.NotificationHelper.IQAMA_CALL -> getString(R.string.settings_iqama_call)
+        else -> getString(R.string.settings_iqama_call)
     }
 
     private fun cityLabel(): String {
@@ -167,10 +167,10 @@ class SettingsActivity : BaseActivity(), BottomNav.Tabbed {
 
     private fun partTitle(part: Int): String = when (part) {
         SECTION_PRAYER -> getString(R.string.sec_place_times)
-        SECTION_ADHAN -> "الإشعارات"
-        SECTION_REMINDERS -> "التذكيرات والمناسبات"
-        SECTION_IQAMA -> "الإقامة"
-        SECTION_OCCASIONS -> "المناسبات"
+        SECTION_ADHAN -> getString(R.string.settings_sec_notifications)
+        SECTION_REMINDERS -> getString(R.string.settings_sec_reminders)
+        SECTION_IQAMA -> getString(R.string.settings_sec_iqama)
+        SECTION_OCCASIONS -> getString(R.string.settings_sec_occasions)
         SECTION_LOOK -> getString(R.string.sec_theme)
         SECTION_MUSHAF -> getString(R.string.sec_quran)
         SECTION_DATA -> getString(R.string.sec_data)
@@ -201,8 +201,8 @@ class SettingsActivity : BaseActivity(), BottomNav.Tabbed {
             val hijri = if (date != null && date.first in 1..12) {
                 com.gprayer.app.core.Digits.of(date.second.toString()) + " " + months[date.first - 1]
             } else ""
-            val value = (if (hijri.isNotBlank()) hijri + " · " else "") + "٨:٠٠ م"
-            card.addView(plainRow(label, if (on) "مفعّل · " + value else "متوقف · " + value) {
+            val value = (if (hijri.isNotBlank()) hijri + " · " else "") + getString(R.string.settings_eight_pm)
+            card.addView(plainRow(label, if (on) getString(R.string.on) + " · " + value else getString(R.string.off) + " · " + value) {
                 Prefs.setOccasion(occasion, !on)
                 com.gprayer.app.notify.OccasionScheduler.reschedule(this)
                 buildOccasionsScreen()
@@ -212,7 +212,7 @@ class SettingsActivity : BaseActivity(), BottomNav.Tabbed {
             ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT
         ))
         container.addView(TextView(this).apply {
-            text = "التنبيه يأتي قبل المناسبة بيوم"
+            text = getString(R.string.settings_occasion_day_before)
             textSize = 11.5f
             setTextColor(palette.muted)
             setPadding(dp(12f), dp(10f), dp(12f), dp(10f))
@@ -231,16 +231,16 @@ class SettingsActivity : BaseActivity(), BottomNav.Tabbed {
             dividerDrawable = ContextCompat.getDrawable(this@SettingsActivity, R.drawable.card_divider)
             dividerPadding = dp(14f)
         }
-        val names = listOf("الفجر", "الظهر", "العصر", "المغرب", "العشاء")
+        val names = listOf(getString(R.string.prayer_fajr), getString(R.string.prayer_dhuhr), getString(R.string.prayer_asr), getString(R.string.prayer_maghrib), getString(R.string.prayer_isha))
         for (i in 0..4) {
             card.addView(readOnlyRow(names[i],
-                com.gprayer.app.core.Digits.of(Prefs.iqamaFor(i).toString()) + " دقيقة"))
+                getString(R.string.settings_minutes_unit, com.gprayer.app.core.Digits.of(Prefs.iqamaFor(i).toString()))))
         }
         container.addView(card, LinearLayout.LayoutParams(
             ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT
         ))
         container.addView(TextView(this).apply {
-            text = "في رمضان: المغرب ٥ دقائق فقط"
+            text = getString(R.string.settings_ramadan_maghrib)
             textSize = 11.5f
             setTextColor(palette.muted)
             setPadding(dp(12f), dp(10f), dp(12f), dp(10f))
@@ -310,7 +310,7 @@ class SettingsActivity : BaseActivity(), BottomNav.Tabbed {
         return row
     }
 
-    private fun onOff(on: Boolean): String = if (on) "مفعّل" else "متوقف"
+    private fun onOff(on: Boolean): String = if (on) getString(R.string.on) else getString(R.string.off)
 
     private fun clock(hour: Int, minute: Int): String = clockLabel(hour, minute)
 
@@ -378,12 +378,11 @@ class SettingsActivity : BaseActivity(), BottomNav.Tabbed {
             reschedule(); buildReminders()
         })
         // 8) أذكار بعد الصلاة
-        card.addView(plainRow(getString(R.string.settings_adhkar_after_prayer), onOff(Prefs.adhkarAfterPrayer) + " · بعد الإقامة " +
-            com.gprayer.app.core.Digits.of(Prefs.adhkarAfterMinutes.toString()) + " دقيقة") {
+        card.addView(plainRow(getString(R.string.settings_adhkar_after_prayer), onOff(Prefs.adhkarAfterPrayer) + " · " + getString(R.string.settings_after_iqama, com.gprayer.app.core.Digits.of(Prefs.adhkarAfterMinutes.toString()) + " " + getString(R.string.settings_minutes_unit, ""))) {
             chooseCompact(
-                "أذكار بعد الصلاة",
+                getString(R.string.settings_adhkar_after_prayer),
                 listOf(5, 10, 15, 20, 25, 30, 35, 40, 45, 50, 55, 60).map {
-                    it to com.gprayer.app.core.Digits.of(it.toString()) + " دقيقة"
+                    it to getString(R.string.settings_minutes_unit, com.gprayer.app.core.Digits.of(it.toString()))
                 },
                 Prefs.adhkarAfterMinutes
             ) {
@@ -420,23 +419,23 @@ class SettingsActivity : BaseActivity(), BottomNav.Tabbed {
             names.map { com.gprayer.app.notify.NotificationHelper.occasionLabel(it) as CharSequence }.toTypedArray()
         val checked = names.map { Prefs.occasionOn(it) }.toBooleanArray()
         android.app.AlertDialog.Builder(this)
-            .setTitle("المناسبات")
+            .setTitle(getString(R.string.settings_sec_occasions))
             .setMultiChoiceItems(labels, checked,
                 android.content.DialogInterface.OnMultiChoiceClickListener { _, which, isChecked ->
                     Prefs.setOccasion(names[which], isChecked)
                     com.gprayer.app.notify.OccasionScheduler.reschedule(this)
                 })
-            .setPositiveButton("تم") { _, _ -> buildReminders() }
+            .setPositiveButton(getString(R.string.settings_done)) { _, _ -> buildReminders() }
             .show()
     }
 
     private fun buildHub() {
         val cards = listOf(
-            Hub("الموقع والمواقيت", "المدينة وطريقة الحساب", SECTION_PRAYER, R.drawable.ds_prayer_times, 0xFF2E7D5B.toInt()),
-            Hub("الإشعارات", "الأذان والتنبيهات والورد", SECTION_ADHAN, R.drawable.ds_bell, 0xFFB07B3B.toInt()),
-            Hub("المظهر واللغة", "الوضع الغامق وحجم الخط واللغة", SECTION_LOOK, R.drawable.ds_moon, 0xFF6B4E9B.toInt()),
-            Hub("البيانات والمساحة", "التنزيلات والنسخ الاحتياطي", SECTION_DATA, R.drawable.ds_download, 0xFF1F8A8A.toInt()),
-            Hub("عن التطبيق", "الإصدار والمصادر والتواصل", SECTION_ABOUT, R.drawable.ic_m_info, 0xFF8A6321.toInt())
+            Hub(getString(R.string.settings_hub_place), getString(R.string.settings_hub_place_sub), SECTION_PRAYER, R.drawable.ds_prayer_times, 0xFF2E7D5B.toInt()),
+            Hub(getString(R.string.settings_hub_notif), getString(R.string.settings_hub_notif_sub), SECTION_ADHAN, R.drawable.ds_bell, 0xFFB07B3B.toInt()),
+            Hub(getString(R.string.settings_hub_look), getString(R.string.settings_hub_look_sub), SECTION_LOOK, R.drawable.ds_moon, 0xFF6B4E9B.toInt()),
+            Hub(getString(R.string.settings_hub_data), getString(R.string.settings_hub_data_sub), SECTION_DATA, R.drawable.ds_download, 0xFF1F8A8A.toInt()),
+            Hub(getString(R.string.settings_hub_about), getString(R.string.settings_hub_about_sub), SECTION_ABOUT, R.drawable.ic_m_info, 0xFF8A6321.toInt())
         )
         // مقاسات مقيسة من الموك set_cards_ar-6cc8f457.png (1080×2340 = 360×780dp، 3px = 1dp):
         // الكارت 106.7dp عرض × 168dp ارتفاع، الفاصل الأفقي 7.4dp، الرأسي 12dp،
@@ -547,9 +546,9 @@ class SettingsActivity : BaseActivity(), BottomNav.Tabbed {
     /** مجموع حجم كل الحزم المنزّلة على الجهاز، مقروء بالميجا. */
     /** نسبة المساحة المستخدمة من مساحة التطبيق، ٠–١٠٠ للشريط. */
     private fun nightModeLabel(): String = when (Prefs.themeMode) {
-        "on" -> "مفعّل"
-        "off" -> "متوقف"
-        else -> "تلقائي"
+        "on" -> getString(R.string.on)
+        "off" -> getString(R.string.off)
+        else -> getString(R.string.settings_auto)
     }
 
     private fun usedSpacePercent(): Int {
@@ -566,10 +565,10 @@ class SettingsActivity : BaseActivity(), BottomNav.Tabbed {
     }
 
     private fun formatBytes(bytes: Long): String = when {
-        bytes >= 1L shl 30 -> String.format(java.util.Locale.US, "%.1f جيجا", bytes / (1L shl 30).toDouble())
-        bytes >= 1L shl 20 -> String.format(java.util.Locale.US, "%.1f ميجا", bytes / (1L shl 20).toDouble())
-        bytes >= 1024 -> (bytes / 1024).toString() + " كيلو"
-        else -> bytes.toString() + " بايت"
+        bytes >= 1L shl 30 -> getString(R.string.settings_gb, String.format(java.util.Locale.US, "%.1f", bytes / (1L shl 30).toDouble()))
+        bytes >= 1L shl 20 -> getString(R.string.settings_mb, String.format(java.util.Locale.US, "%.1f", bytes / (1L shl 20).toDouble()))
+        bytes >= 1024 -> getString(R.string.settings_kb, (bytes / 1024).toString())
+        else -> getString(R.string.settings_bytes_unit, bytes.toString())
     }
 
     /** مسح التنزيلات: بيحذف الحزم القابلة للحذف بس، وبيسيب صفحات المصحف المدمجة. */
@@ -578,16 +577,16 @@ class SettingsActivity : BaseActivity(), BottomNav.Tabbed {
             .filter { it.deletable }
         val total = formatBytes(packs.sumOf { it.bytes })
         if (packs.isEmpty()) {
-            toast("لا توجد تنزيلات للحذف")
+            toast(getString(R.string.settings_no_downloads))
             return
         }
         android.app.AlertDialog.Builder(this)
-            .setTitle("مسح التنزيلات")
-            .setMessage("سيُحذف $total من الحزم المنزّلة (" + packs.size + " حزمة). الصفحات المدمجة والتلاوات مش هتتأثر.")
-            .setNegativeButton("إلغاء", null)
-            .setPositiveButton("امسح") { _, _ ->
+            .setTitle(getString(R.string.settings_clear_downloads))
+            .setMessage(getString(R.string.settings_clear_downloads_body, total, packs.size.toString()))
+            .setNegativeButton(getString(R.string.settings_cancel), null)
+            .setPositiveButton(getString(R.string.settings_erase)) { _, _ ->
                 packs.forEach { pack -> pack.roots.forEach { runCatching { it.deleteRecursively() } } }
-                toast("تم المسح " + total)
+                toast(getString(R.string.settings_erased, total))
                 build()
             }
             .show()
@@ -692,7 +691,7 @@ class SettingsActivity : BaseActivity(), BottomNav.Tabbed {
             row.addView(t, LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT
             ).apply { marginStart = dp(12f) })
-            val isMaster = label == "كل الإشعارات"
+            val isMaster = label == getString(R.string.settings_all_notifications)
             if (!masterOn && !isMaster) {
                 row.alpha = 0.4f
                 t.isEnabled = false
@@ -720,7 +719,7 @@ class SettingsActivity : BaseActivity(), BottomNav.Tabbed {
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT
             ))
         }
-        fun minutesLabel(minutes: Int): String = com.gprayer.app.core.Digits.of(minutes.toString()) + " دقيقة"
+        fun minutesLabel(minutes: Int): String = getString(R.string.settings_minutes_unit, com.gprayer.app.core.Digits.of(minutes.toString()))
         fun switchOnEveryNotification() {
             Prefs.adhanEnabled = true
             Prefs.notificationsEnabled = true
@@ -759,9 +758,9 @@ class SettingsActivity : BaseActivity(), BottomNav.Tabbed {
 
         // المفتاح الرئيسي: بيقفل/بيفتح كل مفاتيح الكارت
         switchLine(
-            "كل الإشعارات",
+            getString(R.string.settings_all_notifications),
             Prefs.notifMaster,
-            if (Prefs.notifMaster) "مفعّلة" else "متوقفة"
+            if (Prefs.notifMaster) getString(R.string.settings_notif_on) else getString(R.string.settings_notif_off)
         ) { on ->
             Prefs.notifMaster = on
             if (on) switchOnEveryNotification() else switchOffEveryNotification()
@@ -770,31 +769,31 @@ class SettingsActivity : BaseActivity(), BottomNav.Tabbed {
         }
 
         // ---- مجموعة ١: الأذان والإقامة ----
-        groupLabel("الأذان والإقامة")
+        groupLabel(getString(R.string.settings_group_adhan_iqama))
         // ١ صوت الأذان
-        actionLine("صوت الأذان", soundLabel(Prefs.adhanSound)) { chooseSound() }
+        actionLine(getString(R.string.settings_adhan_sound), soundLabel(Prefs.adhanSound)) { chooseSound() }
         // ٢ الأذان لكل صلاة — خمس سويتشات
-        val prayerNames = listOf("الفجر", "الظهر", "العصر", "المغرب", "العشاء")
+        val prayerNames = listOf(getString(R.string.prayer_fajr), getString(R.string.prayer_dhuhr), getString(R.string.prayer_asr), getString(R.string.prayer_maghrib), getString(R.string.prayer_isha))
         com.gprayer.app.core.Prayer.five.forEachIndexed { i, pr ->
-            switchLine("الأذان — " + prayerNames[i], Prefs.notifyFor(pr)) { on ->
+            switchLine(getString(R.string.settings_adhan_for, prayerNames[i]), Prefs.notifyFor(pr)) { on ->
                 Prefs.setNotifyFor(pr, on)
                 PrayerAlarmScheduler.reschedule(this)
             }
         }
         // ٣ إشعار الإقامة — الصوت ثابت، والوقت محسوب تلقائي
         switchLine(
-            "إشعار الإقامة (قد قامت الصلاة)",
+            getString(R.string.settings_iqama_notification),
             Prefs.iqamaTone != "none",
-            "قد قامت الصلاة"
+            getString(R.string.settings_iqama_call)
         ) { on ->
             Prefs.iqamaTone = if (on) com.gprayer.app.notify.NotificationHelper.IQAMA_CALL else "none"
             PrayerAlarmScheduler.reschedule(this)
         }
         // ٤ التنبيه قبل الأذان — سويتش + ٥/١٠/١٥ (١٠ افتراضي) + صوت لكل صلاة
         switchLine(
-            "التنبيه قبل الأذان",
+            getString(R.string.settings_pre_adhan_alert),
             Prefs.preAlertMinutes > 0,
-            if (Prefs.preAlertMinutes > 0) minutesLabel(Prefs.preAlertMinutes) else "متوقف",
+            if (Prefs.preAlertMinutes > 0) minutesLabel(Prefs.preAlertMinutes) else getString(R.string.off),
             onToggle = { on ->
                 Prefs.preAlertMinutes = if (on) 10 else 0
                 PrayerAlarmScheduler.reschedule(this)
@@ -802,7 +801,7 @@ class SettingsActivity : BaseActivity(), BottomNav.Tabbed {
             },
             onRowTap = {
                 chooseCompact(
-                    "التنبيه قبل الأذان",
+                    getString(R.string.settings_pre_adhan_alert),
                     listOf(5, 10, 15).map { it to minutesLabel(it) },
                     if (Prefs.preAlertMinutes == 0) 10 else Prefs.preAlertMinutes
                 ) {
@@ -812,15 +811,15 @@ class SettingsActivity : BaseActivity(), BottomNav.Tabbed {
                 }
             }
         )
-        actionLine("صوت التنبيه لكل صلاة", "مقطع لكل صلاة") {
-            infoRow("كل صلاة ليها مقطعها: اقتربت صلاة الفجر · الظهر · العصر · المغرب · العشاء")
+        actionLine(getString(R.string.settings_alert_sound_per_prayer), getString(R.string.settings_clip_per_prayer)) {
+            infoRow(getString(R.string.settings_pre_alert_info))
         }
 
         // ---- مجموعة ٢: تنبيهات الصلاة ----
-        groupLabel("تنبيهات الصلاة")
+        groupLabel(getString(R.string.settings_group_prayer_alerts))
         // ٥ «صليت؟ اقرا أذكار بعد الصلاة» — سويتش + ٢٠/٢٥/٣٠ (٢٥ افتراضي)
         switchLine(
-            "«صليت؟ اقرا أذكار بعد الصلاة»",
+            getString(R.string.settings_prayed_read_adhkar),
             Prefs.adhkarAfterPrayer,
             minutesLabel(Prefs.adhkarAfterMinutes),
             onToggle = { on ->
@@ -830,7 +829,7 @@ class SettingsActivity : BaseActivity(), BottomNav.Tabbed {
             },
             onRowTap = {
                 chooseCompact(
-                    "«صليت؟ اقرا أذكار بعد الصلاة»",
+                    getString(R.string.settings_prayed_read_adhkar),
                     listOf(20, 25, 30).map { it to minutesLabel(it) },
                     Prefs.adhkarAfterMinutes
                 ) {
@@ -843,18 +842,18 @@ class SettingsActivity : BaseActivity(), BottomNav.Tabbed {
         )
         // ٦ العد التنازلي
         switchLine(
-            "العد التنازلي للصلاة القادمة",
+            getString(R.string.settings_next_prayer_countdown),
             com.gprayer.app.core.CountdownNotification.enabled(this)
         ) { on -> com.gprayer.app.core.CountdownNotification.setEnabled(this, on) }
         // ٧ تجاوز عدم الإزعاج
-        switchLine("تجاوز عدم الإزعاج", dndAllowed()) { openDndSettings(); build() }
+        switchLine(getString(R.string.settings_dnd_bypass), dndAllowed()) { openDndSettings(); build() }
 
         // ---- مجموعة ٣: الأذكار والورد ----
-        groupLabel("الأذكار والورد")
+        groupLabel(getString(R.string.settings_group_adhkar))
         // ٨ الختمة والورد اليومي
         val wardTime = Prefs.reminderTimeOrNull(com.gprayer.app.notify.ReminderScheduler.WARD) ?: (16 to 30)
         switchLine(
-            "الختمة والورد اليومي",
+            getString(R.string.settings_khatma_daily),
             Prefs.khatmaReminderOn,
             clock(wardTime.first, wardTime.second),
             onToggle = { on ->
@@ -876,7 +875,7 @@ class SettingsActivity : BaseActivity(), BottomNav.Tabbed {
         // ٩ أذكار الصباح
         val morningTime = Prefs.reminderTimeOrNull(com.gprayer.app.notify.ReminderScheduler.MORNING) ?: (6 to 0)
         switchLine(
-            "أذكار الصباح",
+            getString(R.string.settings_adhkar_morning),
             Prefs.adhkarRemindersOn,
             clock(morningTime.first, morningTime.second),
             onToggle = { on ->
@@ -898,7 +897,7 @@ class SettingsActivity : BaseActivity(), BottomNav.Tabbed {
         // ١٠ أذكار المساء
         val eveningTime = Prefs.reminderTimeOrNull(com.gprayer.app.notify.ReminderScheduler.EVENING) ?: (18 to 0)
         switchLine(
-            "أذكار المساء",
+            getString(R.string.settings_adhkar_evening),
             Prefs.adhkarRemindersOn,
             clock(eveningTime.first, eveningTime.second),
             onToggle = { on ->
@@ -919,11 +918,11 @@ class SettingsActivity : BaseActivity(), BottomNav.Tabbed {
         )
 
         // ---- مجموعة ٤: الأسبوع ----
-        groupLabel("الأسبوع")
+        groupLabel(getString(R.string.settings_group_week))
         // ١١ تذكير الجمعة
         val fridayTime = Prefs.reminderTimeOrNull(com.gprayer.app.notify.ReminderScheduler.FRIDAY) ?: (10 to 0)
         switchLine(
-            "تذكير الجمعة",
+            getString(R.string.settings_friday_reminder),
             Prefs.fridayReminderOn,
             clock(fridayTime.first, fridayTime.second),
             onToggle = { on ->
@@ -943,33 +942,33 @@ class SettingsActivity : BaseActivity(), BottomNav.Tabbed {
             }
         )
         // ١٢ الأيام البيض
-        switchLine("الأيام البيض", Prefs.whiteDaysReminderOn, "قبلها بيوم ٨ م") { on ->
+        switchLine(getString(R.string.settings_white_days), Prefs.whiteDaysReminderOn, getString(R.string.settings_day_before_8pm)) { on ->
             Prefs.whiteDaysReminderOn = on
             rescheduleAll()
         }
         // ١٣ الاثنين والخميس
-        switchLine("الاثنين والخميس", Prefs.mondayThursdayOn, "قبلها بيوم ٨ م") { on ->
+        switchLine(getString(R.string.settings_mon_thu), Prefs.mondayThursdayOn, getString(R.string.settings_day_before_8pm)) { on ->
             Prefs.mondayThursdayOn = on
             rescheduleAll()
         }
 
         // ---- مجموعة ٥: المناسبات (٨ سويتشات، تنبيه قبلها بيوم ٨ م) ----
-        groupLabel("المناسبات")
+        groupLabel(getString(R.string.settings_sec_occasions))
         for (occasion in com.gprayer.app.notify.OccasionScheduler.ALL) {
             val label = getString(com.gprayer.app.notify.NotificationHelper.occasionLabel(occasion))
-            switchLine(label, Prefs.occasionOn(occasion), "قبلها بيوم ٨ م") { on ->
+            switchLine(label, Prefs.occasionOn(occasion), getString(R.string.settings_day_before_8pm)) { on ->
                 Prefs.setOccasion(occasion, on)
                 com.gprayer.app.notify.OccasionScheduler.reschedule(this)
             }
         }
 
         // ---- مجموعة ٦: جاهزية التنبيهات ----
-        groupLabel("جاهزية التنبيهات")
+        groupLabel(getString(R.string.settings_group_ready))
         // ٢٢ حالة الإشعارات
         val notifAllowed = androidx.core.app.NotificationManagerCompat.from(this).areNotificationsEnabled()
-        actionLine("حالة الإشعارات", if (notifAllowed) "مفعّلة" else "مرفوضة") {
+        actionLine(getString(R.string.settings_notif_state), if (notifAllowed) getString(R.string.settings_enabled) else getString(R.string.settings_denied)) {
             if (notifAllowed) {
-                infoRow("الإشعارات مفعّلة للتطبيق")
+                infoRow(getString(R.string.settings_notif_allowed))
             } else {
                 try {
                     startActivity(Intent(android.provider.Settings.ACTION_APP_NOTIFICATION_SETTINGS)
@@ -980,13 +979,13 @@ class SettingsActivity : BaseActivity(), BottomNav.Tabbed {
             }
         }
         // ٢٣ الجدولة الدقيقة
-        switchLine("الجدولة الدقيقة", exactAlarmAllowed()) { openExactAlarmSettings(); build() }
+        switchLine(getString(R.string.settings_exact_scheduling), exactAlarmAllowed()) { openExactAlarmSettings(); build() }
         // ٢٤ استثناء البطارية
-        actionLine("استثناء البطارية", if (ignoringBattery()) "مستثنى" else "غير مستثنى") {
+        actionLine(getString(R.string.settings_battery_exemption), if (ignoringBattery()) getString(R.string.settings_exempt) else getString(R.string.settings_not_exempt)) {
             openBatterySettings()
         }
         // ٢٥ جرّب الأذان — ٥ ثواني من الصوت المختار
-        actionLine("جرّب الأذان", "٥ ثواني") { playAdhanSample() }
+        actionLine(getString(R.string.settings_try_adhan), getString(R.string.settings_five_seconds)) { playAdhanSample() }
         }
 
         if (want(SECTION_LOOK)) run {
@@ -1002,7 +1001,7 @@ class SettingsActivity : BaseActivity(), BottomNav.Tabbed {
         }
         lookCard.addView(plainRow(getString(R.string.settings_appearance), themeLabel()) { chooseTheme() })
         lookCard.addView(plainRow(getString(R.string.mushaf_night_mode), nightModeLabel()) {
-            choose("الوضع الليلي", listOf("auto" to "تلقائي", "on" to "مفعّل", "off" to "متوقف"), Prefs.themeMode) {
+            choose(getString(R.string.mushaf_night_mode), listOf("auto" to getString(R.string.settings_auto), "on" to getString(R.string.on), "off" to getString(R.string.off)), Prefs.themeMode) {
                 Prefs.themeMode = it
                 recreate()
             }
@@ -1011,7 +1010,7 @@ class SettingsActivity : BaseActivity(), BottomNav.Tabbed {
             choose(getString(R.string.quran_text_size), listOf(
                 0.85f to getString(R.string.size_small),
                 1f to getString(R.string.size_medium),
-                1.2f to "كبير"
+                1.2f to getString(R.string.settings_large)
             ), Prefs.quranTextScale) { picked ->
                 Prefs.quranTextScale = picked
                 build()
@@ -1059,7 +1058,7 @@ class SettingsActivity : BaseActivity(), BottomNav.Tabbed {
         dataCard.addView(plainRow(getString(R.string.settings_space_used), usedSpaceLabel()) {})
         dataCard.addView(plainRow(getString(R.string.settings_export), "") { createBackup() })
         dataCard.addView(plainRow(getString(R.string.settings_import), "") { restoreBackup() })
-        dataCard.addView(plainRowRed("مسح التنزيلات", "") { confirmClearDownloads() })
+        dataCard.addView(plainRowRed(getString(R.string.settings_clear_downloads), "") { confirmClearDownloads() })
         container.addView(dataCard, LinearLayout.LayoutParams(
             ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT
         ).apply { bottomMargin = dp(12f) })
@@ -1075,7 +1074,7 @@ class SettingsActivity : BaseActivity(), BottomNav.Tabbed {
         }
         actionRow(R.string.share_app_title) { shareApp() }
         actionRow(R.string.about_sources) { showLicenses() }
-        textActionRow("الخصوصية") {
+        textActionRow(getString(R.string.settings_privacy)) {
             infoRow(getString(R.string.about_privacy_net))
         }
         }
@@ -2268,7 +2267,7 @@ class SettingsActivity : BaseActivity(), BottomNav.Tabbed {
                 }
             }, 5000L)
         } catch (e: Exception) {
-            android.widget.Toast.makeText(this, "مش قادر يشغّل العينة", android.widget.Toast.LENGTH_SHORT).show()
+            android.widget.Toast.makeText(this, getString(R.string.settings_sample_failed), android.widget.Toast.LENGTH_SHORT).show()
         }
     }
 

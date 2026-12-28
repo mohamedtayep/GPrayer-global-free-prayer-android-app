@@ -214,7 +214,7 @@ class QiblaCompassView @JvmOverloads constructor(
         val labels = if (english) {
             listOf("N" to 0f, "E" to 90f, "S" to 180f, "W" to 270f)
         } else {
-            listOf("ش" to 0f, "ق" to 90f, "ج" to 180f, "غ" to 270f)
+            listOf(context.getString(com.gprayer.app.R.string.compass_north) to 0f, context.getString(com.gprayer.app.R.string.compass_east) to 90f, context.getString(com.gprayer.app.R.string.compass_south) to 180f, context.getString(com.gprayer.app.R.string.compass_west) to 270f)
         }
         paint.style = Paint.Style.FILL
         paint.typeface = bold

@@ -1150,10 +1150,7 @@ class QuranReaderActivity : BaseActivity(), BottomNav.Tabbed {
             ReaderPanel.DISPLAY_SPEED -> showSpeedChooser()
             ReaderPanel.DISPLAY_DIRECTION -> Toast.makeText(
                 this,
-                com.gprayer.app.core.Texts.t(
-                    "اتجاه الصفحات الرأسي هييجي في التحديث الجاي",
-                    "Vertical pages are coming next update"
-                ),
+                getString(R.string.mushaf_vertical_next),
                 Toast.LENGTH_SHORT
             ).show()
             ReaderPanel.DISPLAY_NIGHT -> {
@@ -1534,7 +1531,7 @@ class QuranReaderActivity : BaseActivity(), BottomNav.Tabbed {
                 }.isSuccess
                 android.widget.Toast.makeText(
                     this,
-                    if (ok) "تم تنزيل التلاوة" else "التنزيل ما نجحش",
+                    if (ok) getString(R.string.reader_recitation_downloaded) else getString(R.string.mushaf_download_failed_short),
                     android.widget.Toast.LENGTH_SHORT
                 ).show()
             }
@@ -1966,10 +1963,7 @@ class QuranReaderActivity : BaseActivity(), BottomNav.Tabbed {
             // حركة بتحصل بعد المدة المختارة. الإشعار ده بيقول السرعة الحالية.
             android.widget.Toast.makeText(
                 this,
-                com.gprayer.app.core.Texts.t(
-                    "التمرير التلقائي شغّال — صفحة كل " + pageMinutes() + " دقيقة",
-                    "Auto-scroll on — a page every " + pageMinutes() + " min"
-                ),
+                getString(R.string.settings_autoscroll_on, com.gprayer.app.core.Digits.of(pageMinutes().toString())),
                 android.widget.Toast.LENGTH_SHORT
             ).show()
         }
