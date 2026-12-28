@@ -230,7 +230,7 @@ close_balloon() {
 }
 
 
-# ================================================================= the five checks (v3)
+# ================================================================= the five checks (v4)
 DEADLINE=$(( SECONDS + 780 ))
 over() { [ "$SECONDS" -ge "$DEADLINE" ]; }
 adb() { command timeout 60 adb "$@"; }
@@ -256,12 +256,29 @@ for m in re.finditer(r'<node\b[^>]*>', xml):
     for k in ('text','content-desc'):
         v=a.get(k,'').strip()
         if v and v not in seen: seen.append(v)
-print('SCREEN:', ' | '.join(seen)[:1200])
+print('SCREEN:', ' | '.join(seen)[:1000])
+PY
+}
+# the bounds of the first scrollable node, so the swipe lands inside it
+scrollbox() {
+  [ -s "$UI" ] || return 1
+  python3 - <<'PY'
+import re
+xml=open('/tmp/ui.xml',encoding='utf-8',errors='ignore').read()
+for m in re.finditer(r'<node\b[^>]*>', xml):
+    a=dict(re.findall(r'([\w:-]+)="([^"]*)"', m.group(0)))
+    if a.get('scrollable')!='true': continue
+    mm=re.match(r'\[(-?\d+),(-?\d+)\]\[(-?\d+),(-?\d+)\]', a.get('bounds',''))
+    if not mm: continue
+    x1,y1,x2,y2=map(int,mm.groups())
+    if x2-x1>100 and y2-y1>150:
+        print((x1+x2)//2, y2-60, (x1+x2)//2, y1+60); raise SystemExit
+raise SystemExit(1)
 PY
 }
 finish() {
   kill "${LOGPID:-0}" 2>/dev/null || true
-  { echo "== walk5d log =="; cat "$LOG"; echo; echo "== shots =="; ls -l "$SHOTS" 2>/dev/null; } > "$SHOTS/iconcheck.txt"
+  { echo "== walk5e log =="; cat "$LOG"; echo; echo "== shots =="; ls -l "$SHOTS" 2>/dev/null; } > "$SHOTS/iconcheck.txt"
 }
 command timeout 240 adb wait-for-device || { log "FAIL: no device"; finish; exit 1; }
 for i in $(seq 1 90); do
@@ -296,7 +313,7 @@ sleep 2
 shot "01-home"
 log "FATAL at launch: $(grep -c 'FATAL EXCEPTION' "$OUT/logcat.txt" 2>/dev/null || echo 0)"
 
-# ---- 2 the written mushaf: a surah, a verse, the words card
+# ---- 2 written mushaf, verse, words card with a real scroll
 if tap "القرآن" 3; then
   sleep 4
   if tap "سورة الفاتحة" 3; then
@@ -308,44 +325,47 @@ if tap "القرآن" 3; then
     if tap_verse; then
       shot "03-balloon"
       dump; texts
-      if tap "معاني الكلمات" 3 || tap "معاني" 3; then
+      if tap "معاني الكلمات" 3; then
         sleep 3
         shot "04-card-words"
-        dump; texts
-        log "card close control: $(has "إغلاق" && echo present || echo missing)"
-        log "scrollable nodes on the card: $(grep -c 'scrollable="true"' "$UI" 2>/dev/null || echo 0)"
-        SZ=$(command adb shell wm size 2>/dev/null | tr -d '\r' | sed -n 's/.*: \([0-9]*\)x\([0-9]*\).*/\1 \2/p'); W=${SZ%% *}; H=${SZ##* }; [ -n "${W:-}" ] || { W=1080; H=2400; }
-        command adb shell input swipe $((W/2)) $((H*68/100)) $((W/2)) $((H*42/100)) 400
-        sleep 2
-        shot "05-card-words-scrolled"
-        tap "إغلاق" 2 || back
+        dump
+        BOX=$(scrollbox)
+        if [ -n "$BOX" ]; then
+          log "scrolling inside the card: $BOX"
+          command adb shell input swipe $BOX 500
+          sleep 2
+          shot "05-card-words-scrolled"
+          dump
+          log "card close control: $(has "إغلاق" && echo present || echo missing)"
+        else
+          log "FAIL: no scrollable box found on the card"
+        fi
+        tap "إغلاق" 3 || back
+        sleep 1
       else
         log "FAIL: the words card was not in the balloon"
       fi
-      close_balloon || true
-    else
-      log "FAIL: the balloon did not open"
-    fi
-    # ---- 3 tajweed
-    if tap "طريقة العرض" 2 || tap "القائمة" 2; then
-      sleep 2
-      dump; texts
-      if tap "التجويد" 2; then
-        sleep 3
-        shot "06-tajweed-sheet"
-        dump; texts
-        tap "تلوين أحكام التجويد" 2 || true
-        sleep 2
-        back; sleep 2
-        ensure_drawer_closed || true
-        sleep 1
-        shot "07-tajweed-page"
-        dump; texts
+      # ---- 3 tajweed, from the balloon itself
+      dump
+      if has "تفسير"; then
+        if tap "التجويد" 3; then
+          sleep 3
+          shot "06-tajweed-sheet"
+          dump; texts
+          tap "تلوين أحكام التجويد" 2 || tap "التجويد" 2 || true
+          sleep 2
+          shot "07-tajweed-on"
+          back; sleep 2
+          shot "08-tajweed-page"
+          dump; texts
+        else
+          log "FAIL: no tajweed card in the balloon"
+        fi
       else
-        log "SKIP: no tajweed control in the panel"
+        log "FAIL: the balloon was not open for the tajweed step"
       fi
     else
-      log "SKIP: the reader panel did not open"
+      log "FAIL: the balloon did not open"
     fi
   else
     log "FAIL: the surah card was not on the Quran tab"
@@ -355,41 +375,37 @@ else
 fi
 go_home || true
 
-# ---- 4 English, then the written mushaf in English
+# ---- 5 settings, in Arabic (the tab label that worked)
 if tap "الإعدادات" 3; then
+  sleep 3
+  shot "09-settings"
+  dump; texts
+else
+  log "FAIL: the settings tab was not reachable"
+fi
+
+# ---- 4 English, then the written mushaf in English
+if tap "المظهر واللغة" 3; then
   sleep 2
-  tap "المظهر واللغة" 3 && sleep 2
   if tap "اللغة" 3; then
     sleep 2
     if tap "English" 3; then
       sleep 3
       go_home || true
-      shot "08-english-home"
+      shot "10-english-home"
       if tap "Quran" 2 || tap_xy 404 2225; then
         sleep 4
-        shot "09-english-quran"
-        dump; texts
         if tap "Surah Al-Faatiha" 2 || tap "Al-Faatiha" 2; then
           sleep 5
           ensure_drawer_closed || true
           sleep 1
-          shot "10-english-reader"
+          shot "11-english-reader"
           dump; texts
-          back; sleep 1
         else
           log "FAIL: no surah was reachable in English"
         fi
       else
         log "FAIL: the Quran tab was not reachable in English"
-      fi
-      go_home || true
-      # ---- 5 settings
-      if tap "Settings" 2 || tap_xy 960 2175; then
-        sleep 3
-        shot "11-settings"
-        dump; texts
-      else
-        log "FAIL: settings tab not reachable"
       fi
     else
       log "FAIL: English was not on the language screen"
@@ -398,9 +414,9 @@ if tap "الإعدادات" 3; then
     log "FAIL: no language control"
   fi
 else
-  log "FAIL: settings tab not found"
+  log "FAIL: appearance entry not found"
 fi
 log "FATAL in the whole run: $(grep -c 'FATAL EXCEPTION' "$OUT/logcat.txt" 2>/dev/null || echo 0)"
-grep -n 'FATAL EXCEPTION' -A 8 "$OUT/logcat.txt" 2>/dev/null | head -50 >> "$LOG" || true
+grep -n 'FATAL EXCEPTION' -A 8 "$OUT/logcat.txt" 2>/dev/null | head -40 >> "$LOG" || true
 finish
-echo "walk5d done"
+echo "walk5e done"
