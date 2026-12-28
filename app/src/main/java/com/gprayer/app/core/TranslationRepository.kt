@@ -79,7 +79,10 @@ object TranslationRepository {
         Prefs.init(context)
         val code = Prefs.translationLanguage
         val all = index(context)
+        val ui = packForLanguage(com.gprayer.app.core.LocaleHelper.tag())
         return all.firstOrNull { it.code == code && it.bundled }
+            // ما دام المستخدم ماختارش حاجة، نسخة المصحف تتبع لغة الواجهة
+            ?: all.firstOrNull { it.code == ui && it.bundled }
             ?: all.firstOrNull { it.code == "en" }
             ?: all.firstOrNull()
     }

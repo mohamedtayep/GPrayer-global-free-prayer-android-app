@@ -203,6 +203,17 @@ class QuranReaderActivity : BaseActivity(), BottomNav.Tabbed {
     private fun wireBack() {
         onBackPressedDispatcher.addCallback(this, object : androidx.activity.OnBackPressedCallback(true) {
             override fun handleOnBackPressed() {
+                // قرار محمد (٢٨ ديسمبر): الرجوع يقفل الكارت الأول، وبعده الدرج، وبعدها الشاشة
+                val b = verseBalloon
+                if (b != null && b.isCardOpen()) {
+                    b.closeCard()
+                    return
+                }
+                if (b != null && b.isShowing()) {
+                    b.dismiss()
+                    clearSelection()
+                    return
+                }
                 // the reader's back leaves the reading mode first, then the screen
                 if (Prefs.quranLargeReading) {
                     leaveLargeReading()
@@ -1406,6 +1417,11 @@ class QuranReaderActivity : BaseActivity(), BottomNav.Tabbed {
                         }
                     }
                     paintPlaying(ps, state.ayah)
+                    // عيب محمد (٢٨ ديسمبر): لما الصفحة تتقلب مع التلاوة، الصفحة الجديدة بتترسم
+                    // بعد النداء ده، فالظل كان بيروح. بنعيد الرسم بعد ما الصفحة تستقر.
+                    pager.postDelayed({
+                        runCatching { paintPlaying(ps, state.ayah) }
+                    }, 260L)
                 } else {
                     clearPlaying()
                 }
@@ -1925,15 +1941,38 @@ class QuranReaderActivity : BaseActivity(), BottomNav.Tabbed {
         dialog.show()
     }
 
-    private fun intervalMs(): Long =
-        (pageMinutes() * 60_000L / autoScrollStepsPerPage).coerceAtLeast(1000L)
+    /**
+     * قرار محمد (٢٨ ديسمبر): السرعة بالدقايق لكل صفحة. في وضع الصفحات الصفحة تتقلب مرة كل
+     * المدة المختارة (وإلا كانت بتتقلب كل ٢٥ ثانية وده مش اللي المستخدم اختاره)، وفي
+     * التمرير المتصل/القراءة الكبيرة الحركة بتتقسّم على ١٢ خطوة عشان تبان سلسة.
+     */
+    private fun intervalMs(): Long {
+        val ms = pageMinutes() * 60_000L
+        return if (Prefs.quranContinuous || Prefs.quranLargeReading) {
+            (ms / autoScrollStepsPerPage).coerceAtLeast(1000L)
+        } else {
+            ms.coerceAtLeast(1000L)
+        }
+    }
 
     internal fun isAutoScrolling(): Boolean = autoScrollOn
 
     internal fun toggleAutoScroll() {
         autoScrollOn = !autoScrollOn
         handler.removeCallbacks(autoTick)
-        if (autoScrollOn) handler.postDelayed(autoTick, intervalMs())
+        if (autoScrollOn) {
+            handler.postDelayed(autoTick, intervalMs())
+            // من غير علامة ظاهرة المستخدم مش بيعرف إن التمرير اشتغل ولا لأ — خصوصًا إن أول
+            // حركة بتحصل بعد المدة المختارة. الإشعار ده بيقول السرعة الحالية.
+            android.widget.Toast.makeText(
+                this,
+                com.gprayer.app.core.Texts.t(
+                    "التمرير التلقائي شغّال — صفحة كل " + pageMinutes() + " دقيقة",
+                    "Auto-scroll on — a page every " + pageMinutes() + " min"
+                ),
+                android.widget.Toast.LENGTH_SHORT
+            ).show()
+        }
     }
 
     /** Starts the reading that moves by itself, from the speed the reader chose. */

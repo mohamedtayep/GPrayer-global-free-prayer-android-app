@@ -230,17 +230,13 @@ close_balloon() {
 }
 
 
-# ================================================================= five shots
-# A short walk for the site page: the prayer screen, the library, the settings,
-# a page of the written mushaf and a page of the image mushaf. Every adb call is
-# bounded and the whole walk gives up at a deadline, so a stuck emulator can never
-# hold the job: whatever was captured still gets uploaded.
-DEADLINE=$(( SECONDS + 660 ))
+# ================================================================= the five checks
+DEADLINE=$(( SECONDS + 780 ))
 over() { [ "$SECONDS" -ge "$DEADLINE" ]; }
 adb() { command timeout 60 adb "$@"; }
 
 dump() {
-  over && { log "deadline reached, stopping the walk"; return 1; }
+  over && { log "deadline reached, stopping"; return 1; }
   local i
   for i in 1 2 3; do
     if timeout 30 adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1; then
@@ -254,7 +250,7 @@ dump() {
 
 finish() {
   kill "${LOGPID:-0}" 2>/dev/null || true
-  { echo "== walk5 log =="; cat "$LOG"; echo; echo "== shots =="; ls -l "$SHOTS" 2>/dev/null; } > "$SHOTS/iconcheck.txt"
+  { echo "== walk5b log =="; cat "$LOG"; echo; echo "== shots =="; ls -l "$SHOTS" 2>/dev/null; } > "$SHOTS/iconcheck.txt"
 }
 
 command timeout 240 adb wait-for-device || { log "FAIL: no device"; finish; exit 1; }
@@ -276,70 +272,120 @@ command adb logcat -c >/dev/null 2>&1 || true
 command adb logcat >"$OUT/logcat.txt" &
 LOGPID=$!
 command adb shell monkey -p $PKG -c android.intent.category.LAUNCHER 1 >/dev/null 2>&1
-sleep 8
+sleep 9
 
-# ---------------------------------------------------------------- onboarding
+# ---- 1 install and launch
 clear_dialogs || true
 for i in $(seq 1 14); do
   dump || break
   has "المواقيت" exact && break
-  if has "تم" exact; then
-    tap "تم" 3 && sleep 2
-    dump && has "المواقيت" exact && break
-  fi
+  if has "تم" exact; then tap "تم" 3 && sleep 2; dump && has "المواقيت" exact && break; fi
   tap "التالي" 3 || true
   sleep 1
 done
-if waitfor "المواقيت" 25 exact; then log "home reached"; else log "FAIL: home screen not reached"; fi
+if waitfor "المواقيت" 25 exact; then log "launch: home reached"; else log "FAIL: home not reached"; fi
 sleep 2
-shot "01-prayer"
+shot "01-home"
+CRASH=$(grep -c 'FATAL EXCEPTION' "$OUT/logcat.txt" 2>/dev/null || echo 0)
+log "FATAL EXCEPTION lines at launch: $CRASH"
 
-# ---------------------------------------------------------------- library
-if tap "المكتبة" 3; then
-  sleep 2
-  if waitfor "الكتب" 10; then shot "00-library"; else log "FAIL: library did not show"; shot "00-library-unverified"; fi
+# ---- 2 written mushaf: a verse, the words card, its close button and its scroll
+if tap "القرآن" 3 && waitfor "المكتوب" 12 exact; then
+  tap "المكتوب" 3 && sleep 5
+  ensure_drawer_closed || true
+  sleep 1
+  shot "02-reader-text"
+  if tap_verse; then
+    shot "03-balloon"
+    if tap "معاني الكلمات" 3 || tap "معاني" 3; then
+      sleep 3
+      shot "04-card-words"
+      dump
+      if has "إغلاق" || has "close" || has "Close"; then log "card close control: present"; else log "note: no close control found by name in the card dump"; fi
+      grep -o 'scrollable="true"' "$UI" | head -3 | tr '\n' ' ' > /dev/null
+      SCROLLS=$(grep -c 'scrollable="true"' "$UI" 2>/dev/null || echo 0)
+      log "scrollable nodes on the card screen: $SCROLLS"
+      SZ=$(command adb shell wm size 2>/dev/null | tr -d '\r' | sed -n 's/.*: \([0-9]*\)x\([0-9]*\).*/\1 \2/p')
+      W=${SZ%% *}; H=${SZ##* }
+      [ -n "${W:-}" ] || { W=720; H=1600; }
+      command adb shell input swipe $((W/2)) $((H*70/100)) $((W/2)) $((H*40/100)) 400
+      sleep 2
+      shot "05-card-words-scrolled"
+      dump && has "تفسير" && { tap "إغلاق" 2 || back; } || true
+    else
+      log "FAIL: the words card was not in the balloon"
+    fi
+    close_balloon || true
+  else
+    log "FAIL: the balloon did not open on the written page"
+  fi
+
+  # ---- 3 tajweed on, then the page in colour
+  if tap "التجويد" 2; then
+    sleep 2
+    shot "06-tajweed-toggle"
+  else
+    if tap "طريقة العرض" 2 || tap "القائمة" 2; then
+      sleep 2
+      if tap "التجويد" 2; then sleep 2; shot "06-tajweed-toggle"; else log "SKIP: no tajweed control in the drawer"; fi
+      ensure_drawer_closed || true
+    else
+      log "SKIP: no tajweed control found on the written page"
+    fi
+  fi
+  sleep 1
+  shot "07-tajweed-page"
 else
-  log "SKIP: المكتبة tab not found"
+  log "FAIL: the Quran tab did not open"
 fi
 go_home || true
 
-# ---------------------------------------------------------------- settings
+# ---- 4 English, then the written mushaf in English
 if tap "الإعدادات" 3; then
   sleep 2
-  if waitfor "المظهر" 10; then shot "06-settings"; else log "FAIL: settings did not show"; shot "06-settings-unverified"; fi
-else
-  log "SKIP: الإعدادات tab not found"
-fi
-go_home || true
-
-# ---------------------------------------------------------------- written mushaf page
-if tap "القرآن" 3 && waitfor "المكتوب" 12 exact; then
-  if tap "المكتوب" 3; then
-    sleep 5
-    ensure_drawer_closed || true
-    sleep 1
-    shot "02-mushaf-text"
+  tap "المظهر واللغة" 3 && sleep 2
+  if tap "اللغة" 3 || tap "English" 3; then
+    sleep 2
+    if tap "English" 3; then
+      sleep 3
+      go_home || true
+      shot "08-english-home"
+      if tap "Quran" 2 || tap "القرآن" 2; then
+        sleep 2
+        if tap "Written" 2 || tap "المكتوب" 2; then
+          sleep 4
+          ensure_drawer_closed || true
+          sleep 1
+          shot "09-english-reader"
+          dump
+          if has "Written" || has "Surah" || has "Juz"; then log "english reader: english labels visible"; else log "note: english labels not found in the reader dump"; fi
+          back; sleep 1
+        else
+          log "FAIL: the written reader was not reachable in English"
+        fi
+      else
+        log "FAIL: the Quran tab was not reachable in English"
+      fi
+      go_home || true
+      # ---- 5 settings, in English
+      if tap "Settings" 2 || tap "الإعدادات" 2; then
+        sleep 2
+        shot "10-settings"
+      else
+        log "FAIL: settings tab not found after the language switch"
+      fi
+    else
+      log "FAIL: English was not on the language screen"
+    fi
   else
-    log "FAIL: المكتوب card not found"
+    log "FAIL: the language control was not found"
   fi
 else
-  log "FAIL: the Quran tab did not show its two modes"
-fi
-go_home || true
-
-# ---------------------------------------------------------------- image mushaf page
-if tap "القرآن" 3 && waitfor "المصور" 12 exact; then
-  if tap "المصور" 3; then
-    sleep 5
-    ensure_drawer_closed || true
-    sleep 1
-    shot "09-image-mushaf"
-  else
-    log "FAIL: المصور card not found"
-  fi
-else
-  log "FAIL: the Quran tab did not show its two modes"
+  log "FAIL: settings tab not found"
 fi
 
+CRASH2=$(grep -c 'FATAL EXCEPTION' "$OUT/logcat.txt" 2>/dev/null || echo 0)
+log "FATAL EXCEPTION lines in the whole run: $CRASH2"
+grep -n 'FATAL EXCEPTION' -A 6 "$OUT/logcat.txt" 2>/dev/null | head -40 >> "$LOG" || true
 finish
-echo "walk5 done"
+echo "walk5b done"

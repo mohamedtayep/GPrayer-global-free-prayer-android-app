@@ -15,6 +15,16 @@ class MawaqitiApp : Application() {
         Prefs.init(this)
         com.gprayer.app.core.TimesRepository.attach(this)
         com.gprayer.app.core.Digits.init(this)
+        // قرار محمد (٢٨ ديسمبر): لغة الواجهة تتطبّق من نظام الـlocales بتاع appcompat، مش من
+        // createConfigurationContext بس — كده الشاشات اللي بتتبني بعدين (وكل النصوص الجديدة)
+        // بتتولد باللغة الصح.
+        runCatching {
+            val tag = com.gprayer.app.core.LocaleHelper.tag()
+            val wanted = androidx.core.os.LocaleListCompat.forLanguageTags(tag)
+            if (androidx.appcompat.app.AppCompatDelegate.getApplicationLocales() != wanted) {
+                androidx.appcompat.app.AppCompatDelegate.setApplicationLocales(wanted)
+            }
+        }
 
         // SPEC: the launch is instant — notification channels, the year's alarms, the widget
         // tick and the verse panel's books are all prepared behind the first screen, never in

@@ -97,6 +97,27 @@ class MushafReaderActivity : BaseActivity() {
         }
         dressPaper()
 
+        // قرار محمد (٢٨ ديسمبر): مفتاح الرجوع يقفل الكارت الأول، وبعده الدرج، وبعدها الشاشة —
+        // قبل كده كان بيقفل الشاشة والكارت مفتوح، فالمستخدم يلاقي نفسه بره المصحف.
+        onBackPressedDispatcher.addCallback(this, object : androidx.activity.OnBackPressedCallback(true) {
+            override fun handleOnBackPressed() {
+                val b = balloon
+                if (b != null && b.isCardOpen()) {
+                    b.closeCard()
+                    return
+                }
+                if (b != null && b.isShowing()) {
+                    closeBalloon()
+                    return
+                }
+                if (drawer.visibility == View.VISIBLE) {
+                    drawer.visibility = View.GONE
+                    return
+                }
+                finish()
+            }
+        })
+
         // بالونة الآية (ب): كارت تحت إطار الصفحة، مش أوفرلاي فوق النص
         balloon = AyahBalloon(
             this,
@@ -596,6 +617,79 @@ class MushafReaderActivity : BaseActivity() {
         // العدّاد بيبدأ من جديد بعد كل تقليب: من غير السطر ده، الوقت يفضل «خلص» فكل نبضة
         // تقلّب صفحة، والصفحة تجري لآخر المصحف في ثواني (اللي حصل فعلاً: ٣ → ٦٠٤).
         pageStartedAt = android.os.SystemClock.elapsedRealtime()
+        prefetchAhead()
+    }
+
+    /** تنزيل مسبق: الجزء اللي جاي بيتنزّل في الخلفية قبل ما المستخدم يوصله (طلب محمد ٢٨ ديسمبر). */
+    private var prefetching = false
+
+    private fun prefetchAhead() {
+        val night = Prefs.theme != com.gprayer.app.core.AppTheme.WHITE
+        val next = page + 1
+        if (next > MushafImages.PAGE_COUNT || prefetching) return
+        if (!com.gprayer.app.core.Net.online(this)) return
+        // بلا واي فاي مفيش تنزيل في الخلفية من غير ما المستخدم يطلب — الباقة مش بتاعتنا
+        if (!com.gprayer.app.core.Net.unmetered(this)) return
+        val part = com.gprayer.app.core.MushafParts.partOf(next)
+        if (com.gprayer.app.core.MushafParts.isReady(this, part, night)) return
+        prefetching = true
+        kotlin.concurrent.thread {
+            runCatching { com.gprayer.app.core.MushafParts.fetchPart(this, part, night) }
+            prefetching = false
+        }
+    }
+
+    /** «نزّل المصحف كاملاً»: كل الأجزاء الناقصة ورا بعض، والبانر بيقول التقدّم. */
+    private fun downloadWholeMushaf() {
+        val night = Prefs.theme != com.gprayer.app.core.AppTheme.WHITE
+        val missing = (1..com.gprayer.app.core.MushafParts.partOf(MushafImages.PAGE_COUNT))
+            .filter { !com.gprayer.app.core.MushafParts.isReady(this, it, night) }
+        val banner = findViewById<TextView>(R.id.packStateBanner)
+        if (missing.isEmpty()) {
+            banner.visibility = View.VISIBLE
+            banner.text = getString(R.string.mushaf_download_done)
+            banner.postDelayed({ banner.visibility = View.GONE }, 3000)
+            return
+        }
+        if (!com.gprayer.app.core.Net.online(this)) {
+            banner.visibility = View.VISIBLE
+            banner.text = getString(R.string.mushaf_offline_banner)
+            banner.postDelayed({ banner.visibility = View.GONE }, 5000)
+            return
+        }
+        banner.visibility = View.VISIBLE
+        banner.text = getString(
+            R.string.mushaf_download_progress,
+            Digits.of("1"), Digits.of(missing.size.toString())
+        )
+        kotlin.concurrent.thread {
+            for ((i, part) in missing.withIndex()) {
+                val label = getString(
+                    R.string.mushaf_download_progress,
+                    Digits.of((i + 1).toString()), Digits.of(missing.size.toString())
+                )
+                runOnUiThread { banner.text = label }
+                val ok = runCatching {
+                    com.gprayer.app.core.MushafParts.fetchPart(this, part, night)
+                }.getOrDefault(false)
+                if (!ok) {
+                    runOnUiThread {
+                        banner.text = if (com.gprayer.app.core.Net.online(this)) {
+                            getString(R.string.mushaf_download_failed)
+                        } else {
+                            getString(R.string.mushaf_offline_banner)
+                        }
+                        banner.postDelayed({ banner.visibility = View.GONE }, 5000)
+                    }
+                    return@thread
+                }
+            }
+            runOnUiThread {
+                banner.text = getString(R.string.mushaf_download_done)
+                banner.postDelayed({ banner.visibility = View.GONE }, 3000)
+                if (!image.hasPage()) { image.page = page; if (!image.hasPage()) loadFromBundle() }
+            }
+        }
     }
 
     /** A page that is not on the device yet: shown from the copy that ships with the app. */
@@ -610,6 +704,14 @@ class MushafReaderActivity : BaseActivity() {
     private fun fetchThisPage(target: Int) {
         val night = Prefs.theme != com.gprayer.app.core.AppTheme.WHITE
         val banner = findViewById<TextView>(R.id.packStateBanner)
+        // عيب محمد (٢٨ ديسمبر): من غير نت كانت الرسالة «التنزيل وقف» ومش بتقول السبب.
+        // دلوقتي بنقولها صريح إن مفيش اتصال، والصفحة بتفضل من النسخة المدمجة.
+        if (!com.gprayer.app.core.Net.online(this)) {
+            banner.visibility = View.VISIBLE
+            banner.text = getString(R.string.mushaf_offline_banner)
+            banner.postDelayed({ if (banner.text == getString(R.string.mushaf_offline_banner)) banner.visibility = View.GONE }, 5000)
+            return
+        }
         banner.visibility = View.VISIBLE
         banner.text = getString(R.string.mushaf_page_fetching, Digits.of(target.toString()))
         kotlin.concurrent.thread {
@@ -1788,6 +1890,9 @@ class MushafReaderActivity : BaseActivity() {
         )
         sections.add(
             R.string.mushaf_section_downloads to listOf(
+                drawerRow(getString(R.string.mushaf_download_all), "", R.drawable.ic_m_download) {
+                    downloadWholeMushaf()
+                },
                 drawerRow(getString(R.string.downloads_title), "", R.drawable.ic_m_download) {
                     startActivity(Intent(this, DownloadsActivity::class.java))
                 }

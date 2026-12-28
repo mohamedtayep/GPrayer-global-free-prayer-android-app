@@ -229,7 +229,9 @@ object Prefs {
 
     /** Which bundled translation the reader sees; the code from the translations index. */
     var translationLanguage: String
-        get() = p().getString("translation_language", "en").orEmpty()
+        // قرار محمد (٢٨ ديسمبر): مفيش «en» ثابتة. فاضي = لغة الترجمة تتبع لغة الواجهة
+        // (TranslationRepository.current بيحلّها)، والمستخدم لو اختار حاجة بنفسه بتتغلب.
+        get() = p().getString("translation_language", "").orEmpty()
         set(value) = p().edit().putString("translation_language", value).apply()
 
     var quranRiwaya: String

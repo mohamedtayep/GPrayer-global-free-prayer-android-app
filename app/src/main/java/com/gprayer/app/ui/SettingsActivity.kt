@@ -1020,6 +1020,19 @@ class SettingsActivity : BaseActivity(), BottomNav.Tabbed {
         lookCard.addView(plainRow("اللغة", languageLabel()) {
             choose(getString(R.string.language_title), com.gprayer.app.core.LocaleHelper.DISPLAY, Prefs.language) { lang ->
                 Prefs.language = lang
+                // قرار محمد (٢٨ ديسمبر): تغيير اللغة بيغيّر المصحف النصي كمان، مش الواجهة بس.
+                // قبل كده الشاشة كانت بتتعاد باللغة الجديدة والمصحف النصي يفضل بنسخة اللغة
+                // القديمة (أو عربي) لأن followLanguage مكانش بيتنادى من هنا — كان في شاشة
+                // الترحيب بس. الدالة دي بتربط نسخة المصحف المدمجة بلغة الواجهة.
+                com.gprayer.app.core.TranslationRepository.followLanguage(this@SettingsActivity)
+                // اللغة تتطبّق على نظام الـlocales كمان، وده بيعيد بناء الشاشة لوحده
+                runCatching {
+                    androidx.appcompat.app.AppCompatDelegate.setApplicationLocales(
+                        androidx.core.os.LocaleListCompat.forLanguageTags(
+                            com.gprayer.app.core.LocaleHelper.tag()
+                        )
+                    )
+                }
                 recreate()
             }
         })

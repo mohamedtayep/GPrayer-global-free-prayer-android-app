@@ -273,7 +273,9 @@ class WrittenPageView @JvmOverloads constructor(
             com.gprayer.app.core.Prefs.translationLanguage,
             page,
             night,
-            false,
+            // SPEC: التجويد بقى جزء من مفتاح الكاش — قبل كده كان `false` ثابت، فتشغيل
+            // التجويد كان بيرجّع نفس الصفحة المخزّنة من غير ألوان (عيب محمد ٢٨ ديسمبر).
+            Prefs.tajweed,
             Prefs.quranFontFamily,
             Prefs.quranTextScale,
             Prefs.quranRiwaya,
@@ -933,7 +935,9 @@ class WrittenPageView @JvmOverloads constructor(
         if (width == lastFitWidth && height == lastFitHeight) return
         // SPEC: the print fixes how many lines a page carries, so the sheet is divided by that
         // number: every line takes the same band and the last one reaches the bottom edge.
-        // الترجمة هي نص الصفحة، فمسارات السطور المطبوعة العربية بتتخطى لما الترجمة شغالة
+        // قرار محمد (٢٨ ديسمبر، الأخير): صفحة المصحف النصي بتتعرض **بلغة المستخدم نفسها**
+        // كبديل كامل للنص — مفيش عربي + ترجمة تحته. عربي = النص العثماني، أي لغة تانية =
+        // نص الترجمة هو محتوى الصفحة.
         val printed = if (com.gprayer.app.core.Prefs.translationOn) null
         else com.gprayer.app.core.MushafLines.of(context, page)
         if (printed != null && printed.isNotEmpty()) {
@@ -1364,6 +1368,9 @@ class WrittenPageView @JvmOverloads constructor(
                     out.setSpan(DiamondSpan(resources.displayMetrics.density, gold), diamondStart, out.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
                 }
                 out.setSpan(VerseSpan(s, n, ink, { vs, va -> onAyahClick?.invoke(vs, va) }), verseStart, out.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+                if (Prefs.tajweed && !translated) {
+                    colorTajweed(context, out, s, n, text, verseStart)
+                }
                 // SPEC: tajweed — the colour goes on the documented focus range only, over the
                 // verse's own text. It is added after the verse span because that span paints
                 // the verse in the page's ink and would otherwise cover the rule colour.
@@ -1456,6 +1463,12 @@ class WrittenPageView @JvmOverloads constructor(
                                 VerseSpan(s, n, ink) { vs, va -> onAyahClick?.invoke(vs, va) },
                                 verseStart, out.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE
                             )
+                            // تجويد (طلب محمد ٢٨ ديسمبر): ألوان الأحكام على نص الآية نفسه.
+                            // الدالة كانت موجودة ومش مستدعاة في أي مكان — عشان كده التجويد
+                            // في المصحف النصي كان بيفتح من غير أي لون.
+                            if (Prefs.tajweed) {
+                                colorTajweed(context, out, s, n, text, verseStart)
+                            }
                         }
                         if (s > 0 && n > 0 && endText.isNotEmpty()) endedHere.add(s to n)
                         out.append(" ")
@@ -1463,7 +1476,8 @@ class WrittenPageView @JvmOverloads constructor(
                     // SPEC: the translation sits under the line where its verse ends - small,
                     // muted and never in place of the Arabic. A verse split across two lines is
                     // translated once, under the line it finishes on.
-
+                    // عيب محمد (٢٨ ديسمبر): الدالة كانت مكتوبة ومش مستدعاة، فالمصحف النصي في
+                    // أي لغة غير العربية كان بيعرض العربي بس. دلوقتي بلوك الترجمة بيتضاف.
                 }
             }
             // زي المطبوع: السطر بياخد عرض الصفحة كامل (ضبط بين الكلمات)، مش متوسّط.
@@ -1830,7 +1844,10 @@ class WrittenPageView @JvmOverloads constructor(
         for (target in text.getSpans(0, text.length, VerseSpan::class.java)) {
             if (target.surah != surah || target.ayah != ayah) continue
             val start = text.getSpanStart(target)
-            val end = text.getSpanEnd(target)
+            // حدود الآية السليمة: الـVerseSpan بياخد كمان المسافة اللي بعد آخر حرف (وفواصل
+            // السطر)، فالتظليل كان بيمتد حرف ورا الآية. بنقصّ الفراغات من الآخر.
+            var end = text.getSpanEnd(target)
+            while (end > start && Character.isWhitespace(text[end - 1])) end--
             if (start < 0 || end <= start) continue
             setWash(if (painted == 0) key else key + "#" + painted, start, end, color)
             painted++

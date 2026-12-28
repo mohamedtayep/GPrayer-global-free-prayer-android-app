@@ -133,7 +133,7 @@ class BookActivity : BaseActivity() {
         if (roots.isNotEmpty()) {
             // SPEC: the bar says what its buttons do. A headphone drew the index, a star drew the
             // type size - so the reader could not tell which button was which.
-            bar.addView(textButton("فهرس", getString(R.string.book_index)) { showIndex() })
+            bar.addView(textButton(getString(R.string.book_index), getString(R.string.book_index)) { showIndex() })
         }
         title = TextView(this).apply {
             text = bookTitle

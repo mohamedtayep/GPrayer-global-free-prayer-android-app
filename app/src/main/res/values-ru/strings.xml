@@ -1073,4 +1073,13 @@
     <string name="alarms_readiness">Готовность азана</string>
     <string name="tasbih_chapter_done">Этот набор азкаров завершён.</string>
     <string name="tasbih_position">Азкар %1$s из %2$s · повторов %3$s</string>
+    <string name="panel_mushaf">Mushaf</string>
+    <string name="panel_search_verses">Search verses</string>
+    <string name="panel_index">Index</string>
+    <string name="panel_choose_reciter">Choose reciter</string>
+    <string name="panel_marks">Marks</string>
+    <string name="panel_autoscroll">Auto-scroll</string>
+    <string name="panel_repeat_ayah">Repeat verse</string>
+    <string name="mushaf_offline_banner">No internet — this page is the copy that ships with the app. It will be fetched when the connection is back.</string>
+    <string name="mushaf_download_all">Download the whole mushaf</string>
 </resources>

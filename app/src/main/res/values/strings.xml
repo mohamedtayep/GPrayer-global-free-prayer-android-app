@@ -1380,4 +1380,12 @@
     <string name="balloon_title_asbab">سبب النزول · الآية %s</string>
     <string name="mushaf_section_tools">الأدوات</string>
     <string name="mushaf_section_reading">القراءة</string>
+    <string name="panel_mushaf">المصحف</string>
+    <string name="panel_search_verses">بحث في الآيات</string>
+    <string name="panel_index">الفهرس</string>
+    <string name="panel_choose_reciter">اختيار القارئ</string>
+    <string name="panel_autoscroll">التمرير التلقائي</string>
+    <string name="panel_repeat_ayah">تكرار الآية</string>
+    <string name="mushaf_offline_banner">لا يوجد اتصال بالإنترنت — الصفحة دي من النسخة المدمجة، وهنحاول تاني أول ما النت يرجع.</string>
+    <string name="mushaf_download_all">نزّل المصحف كاملاً</string>
 </resources>

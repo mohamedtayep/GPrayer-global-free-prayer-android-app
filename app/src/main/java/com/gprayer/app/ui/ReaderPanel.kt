@@ -103,8 +103,9 @@ internal class ReaderPanel(
         gravity = Gravity.CENTER_VERTICAL
         setPadding(0, 0, 0, dp(12f))
         addView(TextView(context).apply {
-            // نفس عنوان درج قارئ الصور بالحرف — تطابق كامل بين القارئين
-            text = "المصحف"
+            // نفس عنوان درج قارئ الصور بالحرف — تطابق كامل بين القارئين، ومن resources
+            // عشان يتغير مع لغة التطبيق (طلب محمد ٢٨ ديسمبر)
+            text = context.getString(R.string.panel_mushaf)
             textSize = 18f
             setTextColor(palette.text)
             typeface = Fonts.bold(context)
@@ -131,14 +132,15 @@ internal class ReaderPanel(
             Symbols.BOOKMARK, Symbols.TUNE, Symbols.CALENDAR_MONTH
         )
         // نفس أسماء صفوف درج قارئ الصور بالحرف — القارئان بيتكلموا بنفس اللغة
+        // من resources مش نصوص مكتوبة في الكود — عشان تتغير مع لغة التطبيق
         val titles = arrayOf(
-            "المصحف",
-            "بحث في الآيات",
-            "الفهرس",
-            "اختيار القارئ",
-            "العلامات",
-            "التمرير التلقائي",
-            "تكرار الآية"
+            context.getString(R.string.panel_mushaf),
+            context.getString(R.string.panel_search_verses),
+            context.getString(R.string.panel_index),
+            context.getString(R.string.panel_choose_reciter),
+            context.getString(R.string.panel_marks),
+            context.getString(R.string.panel_autoscroll),
+            context.getString(R.string.panel_repeat_ayah)
         )
         val wrap = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL }
         val line = LinearLayout(context).apply {

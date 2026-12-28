@@ -389,13 +389,21 @@ class AyahBalloon(
         title.gravity = Gravity.START or Gravity.CENTER_VERTICAL
         Fonts.body(title, activity, true)
         head.addView(title, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
+        // قرار محمد (٢٨ ديسمبر): زر إغلاق ظاهر (X) على **كل** كارت — معاني · سبب النزول ·
+        // إعراب · بلاغة · تفسير — بنفس شكل كارت التفسير اللي في الصورة. قبل كده الـX كان
+        // ١٨dp ومطلي بلون باهت، ولأن الكارت كان بيطلع بره الشاشة من فوق مكانش بيبان خالص.
+        // الإغلاق بيرجّع لصف الأيقونات، مش بيقفل الدرج كله.
         head.addView(ImageView(activity).apply {
             setImageResource(R.drawable.ic_close)
-            setColorFilter(palette.muted)
+            setColorFilter(palette.gold)
             contentDescription = activity.getString(R.string.close)
-            setPadding(dp(2f), dp(2f), dp(2f), dp(2f))
-            setOnClickListener { dismiss() }
-        }, LinearLayout.LayoutParams(dp(18f), dp(18f)))
+            setPadding(dp(7f), dp(7f), dp(7f), dp(7f))
+            background = android.graphics.drawable.GradientDrawable().apply {
+                shape = android.graphics.drawable.GradientDrawable.OVAL
+                setColor((palette.text and 0x00FFFFFF) or 0x14000000)
+            }
+            setOnClickListener { closeCard() }
+        }, LinearLayout.LayoutParams(dp(32f), dp(32f)))
         card.addView(head, LinearLayout.LayoutParams(
             ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT
         ))
@@ -571,7 +579,53 @@ class AyahBalloon(
         )
         buildSections()
         hint.text = activity.getString(R.string.balloon_hint)
+        fitCardHeight()
     }
+
+    /**
+     * قرار محمد (٢٨ ديسمبر) — «مش كارت متمدد لمليون الشاشة ومقطوع من فوق»:
+     * الكارت بيقف عند ٧٠٪ من الشاشة كحد أقصى، والنص بيتمرر جوّاه، والعنوان وأول النص
+     * بيبانوا من فوق. قبل كده كان الـScrollView بيتقاس WRAP_CONTENT فالكونتينر كان بيتمدّ
+     * لفوق والشاشة تقص أول الكارت (العنوان والـX).
+     */
+    private fun fitCardHeight() {
+        val screen = activity.resources.displayMetrics.heightPixels
+        // كارت جديد: نرجع لـWRAP_CONTENT الأول عشان قسم قصير ما يورّثش ارتفاع قسم طويل
+        (card.layoutParams as? LinearLayout.LayoutParams)?.let { lp ->
+            if (lp.height != ViewGroup.LayoutParams.WRAP_CONTENT) {
+                lp.height = ViewGroup.LayoutParams.WRAP_CONTENT
+                card.layoutParams = lp
+                card.requestLayout()
+            }
+        }
+        card.post {
+            if (card.visibility != View.VISIBLE) return@post
+            val rootH = if (container.height > 0) container.height else screen
+            val rowsH = if (balloonRow.height > 0) balloonRow.height else dp(190f)
+            val cap = minOf((screen * 0.70f).toInt(), rootH - rowsH - bottomInsetPx - dp(12f))
+                .coerceAtLeast(dp(180f))
+            if (card.height > cap) {
+                val lp = card.layoutParams
+                if (lp.height != cap) {
+                    lp.height = cap
+                    card.layoutParams = lp
+                    card.requestLayout()
+                }
+            }
+        }
+    }
+
+    /** إغلاق الكارت لوحده: النص يختفي وصف الأيقونات يفضل مكانه (طلب محمد ٢٨ ديسمبر). */
+    fun closeCard() {
+        card.visibility = View.GONE
+        if (::iconsBox.isInitialized) iconsBox.visibility = View.VISIBLE
+        balloonRow.visibility = View.VISIBLE
+        container.visibility = View.VISIBLE
+        showing = true
+    }
+
+    /** للاختبارات ومفتاح الرجوع: الكارت مفتوح ولا لأ. */
+    fun isCardOpen(): Boolean = card.visibility == View.VISIBLE
 
     private val sectionBody = HashMap<Int, LinearLayout>()
     private val sectionChevron = HashMap<Int, ImageView>()

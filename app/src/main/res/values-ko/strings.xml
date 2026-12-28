@@ -946,4 +946,13 @@
     <string name="alarms_readiness">아잔 준비</string>
     <string name="tasbih_chapter_done">이 지크르 모음이 완료되었습니다.</string>
     <string name="tasbih_position">지크르 %1$s / %2$s · 반복 %3$s</string>
+    <string name="panel_mushaf">Mushaf</string>
+    <string name="panel_search_verses">Search verses</string>
+    <string name="panel_index">Index</string>
+    <string name="panel_choose_reciter">Choose reciter</string>
+    <string name="panel_marks">Marks</string>
+    <string name="panel_autoscroll">Auto-scroll</string>
+    <string name="panel_repeat_ayah">Repeat verse</string>
+    <string name="mushaf_offline_banner">No internet — this page is the copy that ships with the app. It will be fetched when the connection is back.</string>
+    <string name="mushaf_download_all">Download the whole mushaf</string>
 </resources>
