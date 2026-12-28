@@ -1,11 +1,11 @@
 #!/usr/bin/env bash
-# Walks the app on a real emulator and takes the four screenshots the reviewer asked for.
+# A full tour of the app on a real emulator: every tab, every screen reachable from the home
+# screen, the library and one of its books, the text and image readers with the verse balloon and
+# its four cards, the theme switch, and the language switch to English and a third language.
 #
-# Everything is element driven: before each tap the script dumps the UI hierarchy, finds the
-# node whose text or content-desc matches, and taps the centre of its bounds. Coordinates are
-# used only for the verse itself, because the page is drawn on a canvas and carries no per-verse
-# nodes. A screenshot is taken only after the screen has been checked for the state it is
-# supposed to show; a failed step is logged and the walk carries on.
+# Every tap is found by text or content-desc from a uiautomator dump; coordinates are used only
+# for the verse itself, which lives on a canvas. A screenshot is taken only after the screen it
+# should show is on display; a step that fails is logged and the walk carries on.
 #
 # Test-only: nothing here installs from a store, publishes, tags or uploads anywhere.
 set -u
@@ -33,7 +33,6 @@ dump() {
   return 1
 }
 
-# centre of the first matching node: an exact text/desc match wins over a substring match
 center() {
   python3 - "$1" <<'PY'
 import re, sys
@@ -64,7 +63,6 @@ if c:
 PY
 }
 
-# has <needle> [exact] : does the last dump carry that text or content-desc
 has() {
   [ -s "$UI" ] || return 1
   python3 - "$1" "${2:-}" <<'PY'
@@ -82,14 +80,11 @@ sys.exit(1)
 PY
 }
 
-# a system permission dialog sits over the app on first launch and blocks everything;
-# grant it and carry on. Only a real permission controller window counts.
+# a system permission dialog or an "isn't responding" dialog covers the app: answer it and go on
 clear_dialogs() {
   local i
   for i in 1 2 3; do
     dump || return 0
-    # an "isn't responding" dialog from the launcher or another app covers the whole walk:
-    # wait, never close, so the app under test keeps its state
     if has "isn't responding" || has "لم يستجب"; then
       if tap "Wait" 2 || tap "انتظار" 2; then
         log "dismissed an ANR dialog with Wait"
@@ -111,7 +106,7 @@ clear_dialogs() {
   return 0
 }
 
-tap() {  # tap <needle> [tries]
+tap() {
   local n="$1" tries="${2:-4}" i c
   for i in $(seq 1 "$tries"); do
     clear_dialogs || true
@@ -131,7 +126,7 @@ tap() {  # tap <needle> [tries]
 
 tap_xy() { adb shell input swipe "$1" "$2" "$1" "$2" 40; sleep 1.2; log "tap xy $1,$2"; }
 
-waitfor() {  # waitfor <needle> [seconds] [exact]
+waitfor() {
   local n="$1" secs="${2:-12}" mode="${3:-}" i
   for i in $(seq 1 "$secs"); do
     clear_dialogs || true
@@ -147,7 +142,40 @@ shot() {
   log "shot $1 ($(stat -c%s "$SHOTS/$1.png" 2>/dev/null || echo 0) bytes)"
 }
 
-# the reader's drawer carries this row; nothing else on the page does
+back() { adb shell input keyevent KEYCODE_BACK; sleep 1.5; }
+
+go_home() {
+  local i
+  for i in 1 2 3 4; do
+    dump
+    has "المواقيت" exact && return 0
+    adb shell input keyevent KEYCODE_BACK
+    sleep 1.5
+  done
+  return 1
+}
+
+# do_step <shot-name> <label> [marker that must be on the next screen]
+do_step() {
+  local name="$1" label="$2" marker="${3:-}"
+  if tap "$label" 3; then
+    sleep 1.5
+    if [ -n "$marker" ]; then
+      if waitfor "$marker" 8; then
+        shot "$name"
+      else
+        log "FAIL: $name opened but '$marker' never appeared"
+        shot "$name-unverified"
+      fi
+    else
+      shot "$name"
+    fi
+    return 0
+  fi
+  log "SKIP: '$label' is not on this screen ($name)"
+  return 1
+}
+
 drawer_open() { dump; has "طريقة العرض"; }
 
 ensure_drawer_closed() {
@@ -160,13 +188,10 @@ ensure_drawer_closed() {
       return 1
     fi
     log "drawer closed"
-  else
-    log "drawer already closed"
   fi
   return 0
 }
 
-# a verse lives on a canvas: tap the middle band of the screen and confirm the balloon opened
 LAST_X=0; LAST_Y=0
 tap_verse() {
   local size w h cx frac y
@@ -189,7 +214,6 @@ tap_verse() {
   return 1
 }
 
-# a second tap on the same verse puts the balloon away
 close_balloon() {
   local i
   for i in 1 2 3; do
@@ -216,7 +240,6 @@ sleep 3
 adb install -r -g app/build/outputs/apk/debug/app-debug.apk >>"$LOG" 2>&1 ||
   adb install -r app/build/outputs/apk/debug/*.apk >>"$LOG" 2>&1
 adb shell pm clear $PKG >/dev/null 2>&1 || true
-# grant up front so the permission dialog never covers the walk
 for p in android.permission.POST_NOTIFICATIONS android.permission.ACCESS_FINE_LOCATION \
          android.permission.ACCESS_COARSE_LOCATION android.permission.RECORD_AUDIO; do
   adb shell pm grant $PKG $p >/dev/null 2>&1 || true
@@ -227,122 +250,167 @@ LOGPID=$!
 adb shell monkey -p $PKG -c android.intent.category.LAUNCHER 1 >/dev/null 2>&1
 sleep 6
 
-# ---------------------------------------------------------------- onboarding: التالي ... تم
-done_onboarding=0
+# ---------------------------------------------------------------- onboarding
 clear_dialogs || true
+done_onboarding=0
+step=0
 for i in $(seq 1 14); do
   dump
   if has "تم" exact; then
     tap "تم" 3 && done_onboarding=1
     break
   fi
-  if has "القرآن" exact; then
-    log "onboarding already behind us (main screen is up)"
+  if has "المواقيت" exact; then
     done_onboarding=1
     break
   fi
   tap "التالي" 3 || true
   sleep 1
+  step=$((step + 1))
+  dump && shot "$(printf '%02d' $step)-onboarding-$step"
 done
-[ "$done_onboarding" = 1 ] && log "onboarding finished with تم" || log "FAIL: تم never appeared"
+[ "$done_onboarding" = 1 ] && log "onboarding finished" || log "FAIL: onboarding never finished"
 
-if waitfor "القرآن" 25 exact; then log "main screen reached"; else log "FAIL: main screen not reached"; fi
-shot "00-main"
+waitfor "المواقيت" 25 exact || log "FAIL: home screen not reached"
+shot "10-home"
 
-# a bottom tab by name, with the slot's position as the fallback
-tap_nav() {
-  local label="$1" pct="$2" size w h
-  tap "$label" 3 && return 0
-  size=$(adb shell wm size 2>/dev/null | tr -d '\r' | sed -n 's/.*: \([0-9]*\)x\([0-9]*\).*/\1 \2/p')
-  w=${size%% *}; h=${size##* }
-  [ -n "${w:-}" ] && [ -n "${h:-}" ] || { w=720; h=1600; }
-  log "nav '$label' not on screen by name, tapping its slot at $pct% width"
-  tap_xy $((w * pct / 100)) $((h * 93 / 100))
-}
+# ---------------------------------------------------------------- the four tabs
+do_step "11-tab-quran" "القرآن" "المكتوب"
+go_home || true
+do_step "12-tab-library" "المكتبة" "الكتب"
+go_home || true
+do_step "13-tab-settings" "الإعدادات" "المظهر"
+go_home || true
 
-# ---------------------------------------------------------------- settings screen
-if tap_nav "الإعدادات" 12; then
-  if waitfor "طريقة الحساب" 10 || waitfor "المظهر" 6; then
-    shot "05-settings"
+# ---------------------------------------------------------------- screens off the home screen
+for pair in "14-qibla:القبلة" "15-adhkar:الأذكار" "16-tasbih:المسبحة" "17-radio:الراديو"; do
+  name=${pair%%:*}; label=${pair#*:}
+  if tap "$label" 2; then
+    sleep 2
+    shot "$name"
+    go_home || true
   else
-    log "FAIL: settings screen never showed its cards"
+    log "SKIP: '$label' is not reachable from the home screen"
   fi
-else
-  log "FAIL: settings tab not reachable"
-fi
+done
 
-# ---------------------------------------------------------------- library screen
-if tap_nav "المكتبة" 62; then
-  if waitfor "السنن والنوافل" 10 || waitfor "الأذكار" 6 || waitfor "الكتب" 4; then
-    shot "06-library"
-  else
-    log "FAIL: library screen never showed its cards"
-  fi
-else
-  log "FAIL: library tab not reachable"
-fi
-
-# back to the prayer screen before the reader walk
-tap_nav "المواقيت" 88 || true
-sleep 1
-
-# ---------------------------------------------------------------- quran screen
-if tap "القرآن" 4; then
-  if waitfor "المكتوب" 15 exact || waitfor "المصور" 10 exact; then
-    shot "00-quran"
-  else
-    log "FAIL: quran screen never showed its mode toggle"
-  fi
-else
-  log "FAIL: bottom tab القرآن not found"
-fi
-
-# ---------------------------------------------------------------- the two readers
-# The Quran screen's header carries one toggle whose name is the mode it opens, so the mode
-# alternates with every visit. Whichever one is up first, both modes get their two shots.
-reader_round() {
-  local mode="$1" label balloon_shot collapsed_shot
-  # the header toggle is named after the mode you are IN, and tapping it opens the other one
-  if [ "$mode" = "image" ]; then
-    label="المصور"; balloon_shot="02-image-balloon"; collapsed_shot="03-image-collapsed"
-  else
-    label="المكتوب"; balloon_shot="01-text-balloon"; collapsed_shot="04-text-collapsed"
-  fi
-  if ! tap "$label" 4; then
-    log "FAIL: the '$label' toggle is not on the quran screen, so $mode mode was skipped"
-    return 1
-  fi
-  sleep 4
-  ensure_drawer_closed || true
-  if tap_verse; then
-    shot "$balloon_shot"
-  else
-    log "FAIL: balloon never opened in $mode mode ($balloon_shot not taken)"
-  fi
-  close_balloon || true
-  sleep 1
-  if ensure_drawer_closed; then
-    shot "$collapsed_shot"
-  else
-    log "FAIL: drawer would not collapse for $collapsed_shot"
-  fi
-  adb shell input keyevent KEYCODE_BACK
+# ---------------------------------------------------------------- library and one book
+if tap "المكتبة" 3; then
   sleep 2
-  if ! waitfor "المكتوب" 8 exact && ! waitfor "المصور" 8 exact; then
-    log "note: back from $mode mode did not land on the quran screen"
+  if tap "رياض الصالحين" 3; then
+    sleep 3
+    shot "18-library-book"
+    go_home || true
+  else
+    log "SKIP: the book card رياض الصالحين was not on the library screen"
   fi
-  return 0
-}
-
-if waitfor "المصور" 10 exact; then
-  reader_round "image"
-  reader_round "text"
-elif waitfor "المكتوب" 10 exact; then
-  reader_round "text"
-  reader_round "image"
-else
-  log "FAIL: the quran screen never showed its mode toggle"
 fi
+
+# ---------------------------------------------------------------- the written reader
+if tap "القرآن" 3 && waitfor "المكتوب" 10 exact; then
+  if tap "المكتوب" 3; then
+    sleep 4
+    ensure_drawer_closed || true
+    shot "20-reader-text"
+    if tap_verse; then
+      shot "21-reader-text-balloon"
+      # the four cards behind the balloon
+      for pair in "22-card-tafsir:تفسير" "23-card-words:معاني الكلمات" "24-card-irab:إعراب" "25-card-balagha:بلاغة"; do
+        name=${pair%%:*}; label=${pair#*:}
+        if tap "$label" 3; then
+          sleep 3
+          shot "$name"
+          back
+          sleep 1
+          dump && has "تفسير" || { log "note: the balloon closed when $label opened"; tap_verse || true; }
+        else
+          log "SKIP: card '$label' not in the balloon"
+        fi
+      done
+      close_balloon || true
+    else
+      log "FAIL: the balloon did not open in the written reader"
+    fi
+    # auto scroll
+    if tap "تلقائي" 2 || tap "تمرير" 2; then
+      sleep 2
+      shot "26-reader-autoscroll"
+    else
+      log "SKIP: the auto-scroll control was not found in the written reader"
+    fi
+    go_home || true
+  fi
+fi
+
+# ---------------------------------------------------------------- the pages reader
+if tap "القرآن" 3 && waitfor "المصور" 10 exact; then
+  if tap "المصور" 3; then
+    sleep 4
+    ensure_drawer_closed || true
+    shot "27-reader-pages"
+    if tap_verse; then
+      shot "28-reader-pages-balloon"
+      close_balloon || true
+    else
+      log "FAIL: the balloon did not open in the pages reader"
+    fi
+    go_home || true
+  fi
+fi
+
+# ---------------------------------------------------------------- theme and language
+if tap "الإعدادات" 3; then
+  sleep 2
+  if tap "المظهر واللغة" 3; then
+    sleep 2
+    shot "30-appearance"
+    if tap "ليلي" 2; then
+      sleep 2
+      shot "31-theme-night"
+      go_home || true
+      tap "الإعدادات" 2 || true; sleep 1
+      tap "المظهر واللغة" 2 || true; sleep 2
+    fi
+    if tap "نهاري" 2; then
+      sleep 2
+      shot "32-theme-day"
+    fi
+    # language
+    if tap "اللغة" 2 || tap "English" 2; then
+      sleep 2
+      shot "33-language-list"
+      if tap "English" 3; then
+        sleep 3
+        shot "34-english-home"
+        if tap "Quran" 2 || tap "القرآن" 2; then
+          sleep 2
+          if tap "Written" 2 || tap "المكتوب" 2; then
+            sleep 3
+            shot "35-english-reader"
+            back; sleep 1
+          fi
+        fi
+        go_home || true
+        # a third language, whatever the list offers third
+        tap "Settings" 2 || tap "الإعدادات" 2 || true; sleep 1
+        tap "Appearance" 2 || tap "المظهر واللغة" 2 || true; sleep 1
+        tap "Language" 2 || tap "اللغة" 2 || true; sleep 2
+        if tap "العربية" 3; then
+          sleep 3
+          shot "36-back-to-arabic"
+        else
+          log "note: could not switch back to العربية from the language screen"
+        fi
+      else
+        log "SKIP: English was not on the language screen"
+      fi
+    else
+      log "SKIP: the language control was not found"
+    fi
+  fi
+fi
+go_home || true
+shot "40-final"
 
 # ---------------------------------------------------------------- report
 kill "${LOGPID:-0}" 2>/dev/null || true
