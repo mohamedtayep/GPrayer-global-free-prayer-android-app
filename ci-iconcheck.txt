@@ -8,16 +8,26 @@ tap 'التالي' @ 540 2118
 tap 'تم' @ 540 2118
 onboarding finished with تم
 main screen reached
-shot 00-main (145335 bytes)
-MISS 'الضبط' (element not on screen)
-nav 'الضبط' not on screen by name, tapping its slot at 12% width
-tap xy 129,2232
-shot 05-settings (102134 bytes)
+shot 00-main (144724 bytes)
+tap 'الإعدادات' @ 135 2225
+shot 05-settings (102302 bytes)
 tap 'المكتبة' @ 404 2225
-FAIL: library screen never showed its cards
+shot 06-library (123556 bytes)
 tap 'المواقيت' @ 945 2225
 tap 'القرآن' @ 674 2225
-FAIL: quran screen never showed المكتوب
+shot 00-quran (148255 bytes)
+tap 'المصور' @ 205 369
+drawer already closed
+tap xy 540,1200
+balloon opened after tapping 540,1200
+shot 02-image-balloon (161884 bytes)
+tap xy 540,1200
+tap xy 540,1200
+tap xy 540,1200
+FAIL: balloon still open after three taps on the same verse
+drawer already closed
+shot 03-image-collapsed (161884 bytes)
+tap 'المكتوب' @ 205 369
 drawer already closed
 tap xy 540,1200
 no balloon at 540,1200
@@ -29,30 +39,23 @@ tap xy 540,1584
 no balloon at 540,1584
 tap xy 540,816
 no balloon at 540,816
-FAIL: balloon did not open in text mode (تفسير never appeared)
-MISS 'إغلاق' (element not on screen)
-tap 'المصور' @ 205 369
+FAIL: balloon never opened in text mode (01-text-balloon not taken)
+balloon closed
 drawer already closed
-tap xy 540,1200
-balloon opened after tapping 540,1200
-shot 02-image-balloon (322491 bytes)
-MISS 'إغلاق' (element not on screen)
-drawer already closed
-shot 03-image-collapsed (322491 bytes)
-tap 'المكتوب' @ 205 369
-drawer already closed
-shot 04-text-collapsed (602793 bytes)
+shot 04-text-collapsed (563189 bytes)
 
 == shots ==
-total 1480
-drwxr-xr-x 2 runner runner   4096 Dec 28 05:03 .
-drwxr-xr-x 3 runner runner   4096 Dec 28 04:57 ..
--rw-r--r-- 1 runner runner 145335 Dec 28 04:58 00-main.png
--rw-r--r-- 1 runner runner 322491 Dec 28 05:03 02-image-balloon.png
--rw-r--r-- 1 runner runner 322491 Dec 28 05:03 03-image-collapsed.png
--rw-r--r-- 1 runner runner 602793 Dec 28 05:03 04-text-collapsed.png
--rw-r--r-- 1 runner runner 102134 Dec 28 04:59 05-settings.png
--rw-r--r-- 1 runner runner   1292 Dec 28 05:03 iconcheck.txt
+total 1400
+drwxr-xr-x 2 runner runner   4096 Dec 28 05:14 .
+drwxr-xr-x 3 runner runner   4096 Dec 28 05:07 ..
+-rw-r--r-- 1 runner runner 144724 Dec 28 05:09 00-main.png
+-rw-r--r-- 1 runner runner 148255 Dec 28 05:11 00-quran.png
+-rw-r--r-- 1 runner runner 161884 Dec 28 05:12 02-image-balloon.png
+-rw-r--r-- 1 runner runner 161884 Dec 28 05:12 03-image-collapsed.png
+-rw-r--r-- 1 runner runner 563189 Dec 28 05:13 04-text-collapsed.png
+-rw-r--r-- 1 runner runner 102302 Dec 28 05:09 05-settings.png
+-rw-r--r-- 1 runner runner 123556 Dec 28 05:10 06-library.png
+-rw-r--r-- 1 runner runner   1208 Dec 28 05:14 iconcheck.txt
 
 == ui texts at the end ==
-آل عمران|الجزء ٣|تشغيل التلاوة|تصفح|٥٠
+ابحث في المصحف|الأجزاء|الإعدادات|السور|الصفحات|القرآن|المصور|المكتبة|المواقيت|سجل القراءة|سورة آل عمران|سورة الأعراف|سورة الأنعام|سورة البقرة|سورة الفاتحة|سورة المائدة|سورة النساء|مدنية · ١٢٠ آية|مدنية · ١٧٦ آية|مدنية · ٢٠٠ آية|مدنية · ٢٨٦ آية|مكية · ١٦٥ آية|مكية · ٢٠٦ آية|مكية · ٧ آية|١|٢|٣|٤|٥|٦|٧
