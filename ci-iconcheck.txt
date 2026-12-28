@@ -1,0 +1,13 @@
+balloon-opened=0
+ui-at-balloon: |Allow|Allow GPrayer to send you notifications?|Don’t allow|
+== copy ==
+COPY NOT FOUND
+ui-after-copy: |Allow|Allow GPrayer to send you notifications?|Don’t allow|
+== listen ==
+LISTEN NOT FOUND
+ui-after-listen: |Allow|Allow GPrayer to send you notifications?|Don’t allow|
+== mark ==
+MARK NOT FOUND
+ui-after-mark: |Allow|Allow GPrayer to send you notifications?|Don’t allow|
+prefs-after-mark: name="continue_page" value="0" / 
+== done ==

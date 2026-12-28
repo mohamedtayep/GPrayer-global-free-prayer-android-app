@@ -1,0 +1,178 @@
+run 52224599459  commit 289aa59d80518717272f19ce52e7a3553bfdc1f9  Mon Dec 28 04:36:21 UTC 2026
+
+Downloading https://services.gradle.org/distributions/gradle-7.6.4-bin.zip
+...........10%............20%............30%...........40%............50%............60%...........70%............80%............90%............100%
+
+Welcome to Gradle 7.6.4!
+
+Here are the highlights of this release:
+ - Added support for Java 19.
+ - Introduced `--rerun` flag for individual task rerun.
+ - Improved dependency block for test suites to be strongly typed.
+ - Added a pluggable system for Java toolchains provisioning.
+
+For more details see https://docs.gradle.org/7.6.4/release-notes.html
+
+To honour the JVM settings for this build a single-use Daemon process will be forked. See https://docs.gradle.org/7.6.4/userguide/gradle_daemon.html#sec:disabling_the_daemon.
+Daemon will be stopped at the end of the build 
+
+> Configure project :app
+WARNING:The option setting 'android.aapt2FromMavenOverride=/usr/local/lib/android/sdk/build-tools/35.0.0/aapt2' is experimental.
+Warning: SDK processing. This version only understands SDK XML versions up to 3 but an SDK XML file of version 4 was encountered. This can happen if you use versions of Android Studio and the command-line tools that were released at different times.
+Checking the license for package Android SDK Build-Tools 30.0.3 in /usr/local/lib/android/sdk/licenses
+License for package Android SDK Build-Tools 30.0.3 accepted.
+Preparing "Install Android SDK Build-Tools 30.0.3 (revision: 30.0.3)".
+"Install Android SDK Build-Tools 30.0.3 (revision: 30.0.3)" ready.
+Installing Android SDK Build-Tools 30.0.3 in /usr/local/lib/android/sdk/build-tools/30.0.3
+"Install Android SDK Build-Tools 30.0.3 (revision: 30.0.3)" complete.
+"Install Android SDK Build-Tools 30.0.3 (revision: 30.0.3)" finished.
+
+> Task :app:preBuild UP-TO-DATE
+> Task :app:preDebugBuild UP-TO-DATE
+> Task :app:mergeDebugNativeDebugMetadata NO-SOURCE
+> Task :app:compileDebugAidl NO-SOURCE
+> Task :app:compileDebugRenderscript NO-SOURCE
+> Task :app:generateDebugBuildConfig
+> Task :app:checkDebugAarMetadata
+> Task :app:generateDebugResValues
+> Task :app:mapDebugSourceSetPaths
+> Task :app:generateDebugResources
+> Task :app:mergeDebugResources
+> Task :app:packageDebugResources
+> Task :app:parseDebugLocalResources
+> Task :app:createDebugCompatibleScreenManifests
+> Task :app:extractDeepLinksDebug
+> Task :app:processDebugMainManifest
+> Task :app:processDebugManifest
+> Task :app:processDebugManifestForPackage
+warn: removing resource com.gprayer.app:string/index_screen_iqama without required default value.
+warn: removing resource com.gprayer.app:string/index_screen_iqama_sub without required default value.
+warn: removing resource com.gprayer.app:string/iqama_hint without required default value.
+warn: removing resource com.gprayer.app:string/iqama_start without required default value.
+warn: removing resource com.gprayer.app:string/iqama_stop without required default value.
+warn: removing resource com.gprayer.app:string/lic_adhan1 without required default value.
+warn: removing resource com.gprayer.app:string/lic_translation without required default value.
+
+> Task :app:processDebugResources
+> Task :app:compileDebugKotlin
+w: file:///home/runner/work/GPrayer-global-free-prayer-android-app/GPrayer-global-free-prayer-android-app/app/src/main/java/com/gprayer/app/core/AdhkarReminder.kt:52:22 Parameter 'context' is never used
+w: file:///home/runner/work/GPrayer-global-free-prayer-android-app/GPrayer-global-free-prayer-android-app/app/src/main/java/com/gprayer/app/core/AdhkarSets.kt:36:78 Elvis operator (?:) always returns the left operand of non-nullable type String
+w: file:///home/runner/work/GPrayer-global-free-prayer-android-app/GPrayer-global-free-prayer-android-app/app/src/main/java/com/gprayer/app/core/CountdownNotification.kt:87:23 Parameter 'context' is never used
+w: file:///home/runner/work/GPrayer-global-free-prayer-android-app/GPrayer-global-free-prayer-android-app/app/src/main/java/com/gprayer/app/core/Fonts.kt:29:26 Parameter 'context' is never used
+w: file:///home/runner/work/GPrayer-global-free-prayer-android-app/GPrayer-global-free-prayer-android-app/app/src/main/java/com/gprayer/app/core/HadithRepository.kt:78:21 Parameter 'context' is never used
+w: file:///home/runner/work/GPrayer-global-free-prayer-android-app/GPrayer-global-free-prayer-android-app/app/src/main/java/com/gprayer/app/core/KhatmaScheduler.kt:177:25 Parameter 'context' is never used
+w: file:///home/runner/work/GPrayer-global-free-prayer-android-app/GPrayer-global-free-prayer-android-app/app/src/main/java/com/gprayer/app/core/KhatmaScheduler.kt:223:44 Parameter 'today' is never used
+w: file:///home/runner/work/GPrayer-global-free-prayer-android-app/GPrayer-global-free-prayer-android-app/app/src/main/java/com/gprayer/app/core/LocaleHelper.kt:52:16 Parameter 'context' is never used
+w: file:///home/runner/work/GPrayer-global-free-prayer-android-app/GPrayer-global-free-prayer-android-app/app/src/main/java/com/gprayer/app/core/LocaleHelper.kt:59:22 Parameter 'context' is never used
+w: file:///home/runner/work/GPrayer-global-free-prayer-android-app/GPrayer-global-free-prayer-android-app/app/src/main/java/com/gprayer/app/core/LocationHelper.kt:59:57 Unnecessary non-null assertion (!!) on a non-null receiver of type Location
+w: file:///home/runner/work/GPrayer-global-free-prayer-android-app/GPrayer-global-free-prayer-android-app/app/src/main/java/com/gprayer/app/core/LocationHelper.kt:100:26 This declaration overrides deprecated member but not marked as deprecated itself. This deprecation won't be inherited in future releases. Please add @Deprecated annotation or suppress. See https://youtrack.jetbrains.com/issue/KT-47902 for details
+w: file:///home/runner/work/GPrayer-global-free-prayer-android-app/GPrayer-global-free-prayer-android-app/app/src/main/java/com/gprayer/app/core/LocationHelper.kt:121:25 'requestSingleUpdate(String, LocationListener, Looper?): Unit' is deprecated. Deprecated in Java
+w: file:///home/runner/work/GPrayer-global-free-prayer-android-app/GPrayer-global-free-prayer-android-app/app/src/main/java/com/gprayer/app/core/LocationHelper.kt:142:26 This declaration overrides deprecated member but not marked as deprecated itself. This deprecation won't be inherited in future releases. Please add @Deprecated annotation or suppress. See https://youtrack.jetbrains.com/issue/KT-47902 for details
+w: file:///home/runner/work/GPrayer-global-free-prayer-android-app/GPrayer-global-free-prayer-android-app/app/src/main/java/com/gprayer/app/core/QuranDisplay.kt:23:26 Parameter 'riwaya' is never used
+w: file:///home/runner/work/GPrayer-global-free-prayer-android-app/GPrayer-global-free-prayer-android-app/app/src/main/java/com/gprayer/app/core/RadioPlayer.kt:20:16 Parameter 'context' is never used
+w: file:///home/runner/work/GPrayer-global-free-prayer-android-app/GPrayer-global-free-prayer-android-app/app/src/main/java/com/gprayer/app/core/Readiness.kt:120:92 'versionCode: Int' is deprecated. Deprecated in Java
+w: file:///home/runner/work/GPrayer-global-free-prayer-android-app/GPrayer-global-free-prayer-android-app/app/src/main/java/com/gprayer/app/core/TranslationRepository.kt:40:83 Elvis operator (?:) always returns the left operand of non-nullable type String
+w: file:///home/runner/work/GPrayer-global-free-prayer-android-app/GPrayer-global-free-prayer-android-app/app/src/main/java/com/gprayer/app/core/UpdateChecker.kt:46:71 'versionCode: Int' is deprecated. Deprecated in Java
+w: file:///home/runner/work/GPrayer-global-free-prayer-android-app/GPrayer-global-free-prayer-android-app/app/src/main/java/com/gprayer/app/notify/PrayerAlarmScheduler.kt:129:24 Parameter 'context' is never used
+w: file:///home/runner/work/GPrayer-global-free-prayer-android-app/GPrayer-global-free-prayer-android-app/app/src/main/java/com/gprayer/app/notify/PrayerAlarmScheduler.kt:202:31 Parameter 'context' is never used
+w: file:///home/runner/work/GPrayer-global-free-prayer-android-app/GPrayer-global-free-prayer-android-app/app/src/main/java/com/gprayer/app/radio/RadioService.kt:233:9 'stopForeground(Boolean): Unit' is deprecated. Deprecated in Java
+w: file:///home/runner/work/GPrayer-global-free-prayer-android-app/GPrayer-global-free-prayer-android-app/app/src/main/java/com/gprayer/app/ui/AyahBalloon.kt:436:30 Parameter 'tab' is never used
+w: file:///home/runner/work/GPrayer-global-free-prayer-android-app/GPrayer-global-free-prayer-android-app/app/src/main/java/com/gprayer/app/ui/BaseActivity.kt:267:16 'setter for statusBarColor: Int' is deprecated. Deprecated in Java
+w: file:///home/runner/work/GPrayer-global-free-prayer-android-app/GPrayer-global-free-prayer-android-app/app/src/main/java/com/gprayer/app/ui/BaseActivity.kt:268:16 'setter for navigationBarColor: Int' is deprecated. Deprecated in Java
+w: file:///home/runner/work/GPrayer-global-free-prayer-android-app/GPrayer-global-free-prayer-android-app/app/src/main/java/com/gprayer/app/ui/FirstRunActivity.kt:385:13 'startActivityForResult(Intent, Int): Unit' is deprecated. Deprecated in Java
+w: file:///home/runner/work/GPrayer-global-free-prayer-android-app/GPrayer-global-free-prayer-android-app/app/src/main/java/com/gprayer/app/ui/FirstRunActivity.kt:393:15 'onActivityResult(Int, Int, Intent?): Unit' is deprecated. Overrides deprecated member in 'androidx.activity.ComponentActivity'. Deprecated in Java
+w: file:///home/runner/work/GPrayer-global-free-prayer-android-app/GPrayer-global-free-prayer-android-app/app/src/main/java/com/gprayer/app/ui/FirstRunActivity.kt:395:28 'getParcelableExtra(String!): T?' is deprecated. Deprecated in Java
+w: file:///home/runner/work/GPrayer-global-free-prayer-android-app/GPrayer-global-free-prayer-android-app/app/src/main/java/com/gprayer/app/ui/FirstRunActivity.kt:442:25 Variable 'built' initializer is redundant
+w: file:///home/runner/work/GPrayer-global-free-prayer-android-app/GPrayer-global-free-prayer-android-app/app/src/main/java/com/gprayer/app/ui/ImsakiyyaActivity.kt:124:18 Variable 'hijriYear' is never used
+w: file:///home/runner/work/GPrayer-global-free-prayer-android-app/GPrayer-global-free-prayer-android-app/app/src/main/java/com/gprayer/app/ui/LibraryActivity.kt:76:34 Parameter 'en' is never used
+w: file:///home/runner/work/GPrayer-global-free-prayer-android-app/GPrayer-global-free-prayer-android-app/app/src/main/java/com/gprayer/app/ui/MainActivity.kt:178:31 Parameter 'zone' is never used
+w: file:///home/runner/work/GPrayer-global-free-prayer-android-app/GPrayer-global-free-prayer-android-app/app/src/main/java/com/gprayer/app/ui/MainActivity.kt:382:45 Parameter 'current' is never used
+w: file:///home/runner/work/GPrayer-global-free-prayer-android-app/GPrayer-global-free-prayer-android-app/app/src/main/java/com/gprayer/app/ui/MushafReaderActivity.kt:362:55 'scaledDensity: Float' is deprecated. Deprecated in Java
+w: file:///home/runner/work/GPrayer-global-free-prayer-android-app/GPrayer-global-free-prayer-android-app/app/src/main/java/com/gprayer/app/ui/MushafReaderActivity.kt:923:13 Variable 'resumeAyah' is never used
+w: file:///home/runner/work/GPrayer-global-free-prayer-android-app/GPrayer-global-free-prayer-android-app/app/src/main/java/com/gprayer/app/ui/MushafReaderActivity.kt:1635:100 'scaledDensity: Float' is deprecated. Deprecated in Java
+w: file:///home/runner/work/GPrayer-global-free-prayer-android-app/GPrayer-global-free-prayer-android-app/app/src/main/java/com/gprayer/app/ui/QuranReaderActivity.kt:546:13 Variable 'ayah' is never used
+w: file:///home/runner/work/GPrayer-global-free-prayer-android-app/GPrayer-global-free-prayer-android-app/app/src/main/java/com/gprayer/app/ui/QuranReaderActivity.kt:1219:13 Variable 'surah' is never used
+w: file:///home/runner/work/GPrayer-global-free-prayer-android-app/GPrayer-global-free-prayer-android-app/app/src/main/java/com/gprayer/app/ui/QuranReaderActivity.kt:1220:13 Variable 'ayah' is never used
+w: file:///home/runner/work/GPrayer-global-free-prayer-android-app/GPrayer-global-free-prayer-android-app/app/src/main/java/com/gprayer/app/ui/QuranReaderActivity.kt:1480:13 Variable 'names' is never used
+w: file:///home/runner/work/GPrayer-global-free-prayer-android-app/GPrayer-global-free-prayer-android-app/app/src/main/java/com/gprayer/app/ui/SettingsActivity.kt:125:18 'getFromLocation(Double, Double, Int): (Mutable)List<Address!>?' is deprecated. Deprecated in Java
+w: file:///home/runner/work/GPrayer-global-free-prayer-android-app/GPrayer-global-free-prayer-android-app/app/src/main/java/com/gprayer/app/ui/SettingsActivity.kt:420:85 This cast can never succeed
+w: file:///home/runner/work/GPrayer-global-free-prayer-android-app/GPrayer-global-free-prayer-android-app/app/src/main/java/com/gprayer/app/ui/SettingsActivity.kt:444:13 Variable 'colW' is never used
+w: file:///home/runner/work/GPrayer-global-free-prayer-android-app/GPrayer-global-free-prayer-android-app/app/src/main/java/com/gprayer/app/ui/SettingsActivity.kt:1158:13 'startActivityForResult(Intent, Int): Unit' is deprecated. Deprecated in Java
+w: file:///home/runner/work/GPrayer-global-free-prayer-android-app/GPrayer-global-free-prayer-android-app/app/src/main/java/com/gprayer/app/ui/SettingsActivity.kt:1167:13 'startActivityForResult(Intent, Int): Unit' is deprecated. Deprecated in Java
+w: file:///home/runner/work/GPrayer-global-free-prayer-android-app/GPrayer-global-free-prayer-android-app/app/src/main/java/com/gprayer/app/ui/SettingsActivity.kt:1630:85 Parameter 'mark' is never used
+w: file:///home/runner/work/GPrayer-global-free-prayer-android-app/GPrayer-global-free-prayer-android-app/app/src/main/java/com/gprayer/app/ui/SettingsActivity.kt:2337:17 'overridePendingTransition(Int, Int): Unit' is deprecated. Deprecated in Java
+w: file:///home/runner/work/GPrayer-global-free-prayer-android-app/GPrayer-global-free-prayer-android-app/app/src/main/java/com/gprayer/app/ui/SettingsActivity.kt:2355:13 'startActivityForResult(Intent, Int): Unit' is deprecated. Deprecated in Java
+w: file:///home/runner/work/GPrayer-global-free-prayer-android-app/GPrayer-global-free-prayer-android-app/app/src/main/java/com/gprayer/app/ui/SettingsActivity.kt:2363:15 'onActivityResult(Int, Int, Intent?): Unit' is deprecated. Overrides deprecated member in 'androidx.activity.ComponentActivity'. Deprecated in Java
+w: file:///home/runner/work/GPrayer-global-free-prayer-android-app/GPrayer-global-free-prayer-android-app/app/src/main/java/com/gprayer/app/ui/SettingsActivity.kt:2398:35 'getParcelableExtra(String!): T?' is deprecated. Deprecated in Java
+w: file:///home/runner/work/GPrayer-global-free-prayer-android-app/GPrayer-global-free-prayer-android-app/app/src/main/java/com/gprayer/app/ui/views/IconFlowLayout.kt:57:13 Variable 'rowStart' is never used
+w: file:///home/runner/work/GPrayer-global-free-prayer-android-app/GPrayer-global-free-prayer-android-app/app/src/main/java/com/gprayer/app/ui/views/MushafPageImageView.kt:89:13 Variable 'b' is never used
+w: file:///home/runner/work/GPrayer-global-free-prayer-android-app/GPrayer-global-free-prayer-android-app/app/src/main/java/com/gprayer/app/ui/views/MushafPageImageView.kt:276:18 Name shadowed: b
+w: file:///home/runner/work/GPrayer-global-free-prayer-android-app/GPrayer-global-free-prayer-android-app/app/src/main/java/com/gprayer/app/ui/views/NextPrayerView.kt:79:76 'scaledDensity: Float' is deprecated. Deprecated in Java
+w: file:///home/runner/work/GPrayer-global-free-prayer-android-app/GPrayer-global-free-prayer-android-app/app/src/main/java/com/gprayer/app/ui/views/PrayerTrackView.kt:45:53 'scaledDensity: Float' is deprecated. Deprecated in Java
+w: file:///home/runner/work/GPrayer-global-free-prayer-android-app/GPrayer-global-free-prayer-android-app/app/src/main/java/com/gprayer/app/ui/views/PrayerTrackView.kt:104:65 'scaledDensity: Float' is deprecated. Deprecated in Java
+w: file:///home/runner/work/GPrayer-global-free-prayer-android-app/GPrayer-global-free-prayer-android-app/app/src/main/java/com/gprayer/app/ui/views/QiblaCompassView.kt:175:76 'scaledDensity: Float' is deprecated. Deprecated in Java
+w: file:///home/runner/work/GPrayer-global-free-prayer-android-app/GPrayer-global-free-prayer-android-app/app/src/main/java/com/gprayer/app/ui/views/WrittenPageView.kt:728:13 Variable 'juz' is never used
+w: file:///home/runner/work/GPrayer-global-free-prayer-android-app/GPrayer-global-free-prayer-android-app/app/src/main/java/com/gprayer/app/ui/views/WrittenPageView.kt:872:77 'scaledDensity: Float' is deprecated. Deprecated in Java
+w: file:///home/runner/work/GPrayer-global-free-prayer-android-app/GPrayer-global-free-prayer-android-app/app/src/main/java/com/gprayer/app/ui/views/WrittenPageView.kt:950:47 'scaledDensity: Float' is deprecated. Deprecated in Java
+w: file:///home/runner/work/GPrayer-global-free-prayer-android-app/GPrayer-global-free-prayer-android-app/app/src/main/java/com/gprayer/app/ui/views/WrittenPageView.kt:987:47 'scaledDensity: Float' is deprecated. Deprecated in Java
+w: file:///home/runner/work/GPrayer-global-free-prayer-android-app/GPrayer-global-free-prayer-android-app/app/src/main/java/com/gprayer/app/ui/views/WrittenPageView.kt:1047:62 'scaledDensity: Float' is deprecated. Deprecated in Java
+w: file:///home/runner/work/GPrayer-global-free-prayer-android-app/GPrayer-global-free-prayer-android-app/app/src/main/java/com/gprayer/app/ui/views/WrittenPageView.kt:1079:58 'scaledDensity: Float' is deprecated. Deprecated in Java
+w: file:///home/runner/work/GPrayer-global-free-prayer-android-app/GPrayer-global-free-prayer-android-app/app/src/main/java/com/gprayer/app/ui/views/WrittenPageView.kt:1102:13 Variable 'stretchable' is never used
+w: file:///home/runner/work/GPrayer-global-free-prayer-android-app/GPrayer-global-free-prayer-android-app/app/src/main/java/com/gprayer/app/ui/views/WrittenPageView.kt:1148:58 'scaledDensity: Float' is deprecated. Deprecated in Java
+w: file:///home/runner/work/GPrayer-global-free-prayer-android-app/GPrayer-global-free-prayer-android-app/app/src/main/java/com/gprayer/app/ui/views/WrittenPageView.kt:1251:47 'scaledDensity: Float' is deprecated. Deprecated in Java
+w: file:///home/runner/work/GPrayer-global-free-prayer-android-app/GPrayer-global-free-prayer-android-app/app/src/main/java/com/gprayer/app/ui/views/WrittenPageView.kt:1320:60 Name shadowed: s
+w: file:///home/runner/work/GPrayer-global-free-prayer-android-app/GPrayer-global-free-prayer-android-app/app/src/main/java/com/gprayer/app/ui/views/WrittenPageView.kt:1390:17 Variable 'paragraph' is never used
+w: file:///home/runner/work/GPrayer-global-free-prayer-android-app/GPrayer-global-free-prayer-android-app/app/src/main/java/com/gprayer/app/widget/WidgetRenderer.kt:65:29 'scaledDensity: Float' is deprecated. Deprecated in Java
+w: file:///home/runner/work/GPrayer-global-free-prayer-android-app/GPrayer-global-free-prayer-android-app/app/src/main/java/com/gprayer/app/widget/WidgetRenderer.kt:65:52 'scaledDensity: Float' is deprecated. Deprecated in Java
+w: file:///home/runner/work/GPrayer-global-free-prayer-android-app/GPrayer-global-free-prayer-android-app/app/src/main/java/com/gprayer/app/widget/WidgetRenderer.kt:114:65 Parameter 'remaining' is never used
+w: file:///home/runner/work/GPrayer-global-free-prayer-android-app/GPrayer-global-free-prayer-android-app/app/src/main/java/com/gprayer/app/widget/WidgetRenderer.kt:131:38 Parameter 'remaining' is never used
+w: file:///home/runner/work/GPrayer-global-free-prayer-android-app/GPrayer-global-free-prayer-android-app/app/src/main/java/com/gprayer/app/widget/WidgetRenderer.kt:166:38 Parameter 'remaining' is never used
+w: file:///home/runner/work/GPrayer-global-free-prayer-android-app/GPrayer-global-free-prayer-android-app/app/src/main/java/com/gprayer/app/widget/WidgetRenderer.kt:215:65 Parameter 'remaining' is never used
+w: file:///home/runner/work/GPrayer-global-free-prayer-android-app/GPrayer-global-free-prayer-android-app/app/src/main/java/com/gprayer/app/widget/WidgetRenderer.kt:256:84 Parameter 'remaining' is never used
+w: file:///home/runner/work/GPrayer-global-free-prayer-android-app/GPrayer-global-free-prayer-android-app/app/src/main/java/com/gprayer/app/widget/WidgetRenderer.kt:268:38 Parameter 'remaining' is never used
+w: file:///home/runner/work/GPrayer-global-free-prayer-android-app/GPrayer-global-free-prayer-android-app/app/src/main/java/com/gprayer/app/widget/WidgetRenderer.kt:297:38 Parameter 'remaining' is never used
+w: file:///home/runner/work/GPrayer-global-free-prayer-android-app/GPrayer-global-free-prayer-android-app/app/src/main/java/com/gprayer/app/widget/WidgetRenderer.kt:385:76 Parameter 'typeface' is never used
+w: file:///home/runner/work/GPrayer-global-free-prayer-android-app/GPrayer-global-free-prayer-android-app/app/src/main/java/com/gprayer/app/widget/WidgetRenderer.kt:466:17 Variable 'suffixWidth' is never used
+w: file:///home/runner/work/GPrayer-global-free-prayer-android-app/GPrayer-global-free-prayer-android-app/app/src/main/java/com/gprayer/app/widget/Widgets.kt:121:9 Parameter 'heightDp' is never used
+
+> Task :app:javaPreCompileDebug
+> Task :app:compileDebugJavaWithJavac
+> Task :app:mergeDebugShaders
+> Task :app:compileDebugShaders NO-SOURCE
+> Task :app:generateDebugAssets UP-TO-DATE
+> Task :app:mergeDebugAssets
+> Task :app:compressDebugAssets
+> Task :app:l8DexDesugarLibDebug
+> Task :app:processDebugJavaRes NO-SOURCE
+> Task :app:mergeDebugJavaResource
+> Task :app:checkDebugDuplicateClasses
+> Task :app:desugarDebugFileDependencies
+> Task :app:mergeExtDexDebug
+> Task :app:mergeLibDexDebug
+> Task :app:dexBuilderDebug
+> Task :app:mergeProjectDexDebug
+> Task :app:mergeDebugJniLibFolders
+> Task :app:mergeDebugNativeLibs NO-SOURCE
+> Task :app:stripDebugDebugSymbols NO-SOURCE
+> Task :app:validateSigningDebug
+> Task :app:writeDebugAppMetadata
+> Task :app:writeDebugSigningConfigVersions
+> Task :app:packageDebug
+> Task :app:createDebugApkListingFileRedirect
+> Task :app:assembleDebug
+
+BUILD SUCCESSFUL in 2m 3s
+33 actionable tasks: 33 executed
+balloon-opened=0
+ui-at-balloon: |Allow|Allow GPrayer to send you notifications?|Don’t allow|
+== copy ==
+COPY NOT FOUND
+ui-after-copy: |Allow|Allow GPrayer to send you notifications?|Don’t allow|
+== listen ==
+LISTEN NOT FOUND
+ui-after-listen: |Allow|Allow GPrayer to send you notifications?|Don’t allow|
+== mark ==
+MARK NOT FOUND
+ui-after-mark: |Allow|Allow GPrayer to send you notifications?|Don’t allow|
+prefs-after-mark: name="continue_page" value="0" / 
+== done ==
