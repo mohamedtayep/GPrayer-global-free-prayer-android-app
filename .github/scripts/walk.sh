@@ -230,8 +230,8 @@ close_balloon() {
 }
 
 
-# ================================================================= notification, balloon labels, data section
-DEADLINE=$(( SECONDS + 1000 ))
+# ================================================================= notification with the countdown switch ON
+DEADLINE=$(( SECONDS + 900 ))
 over() { [ "$SECONDS" -ge "$DEADLINE" ]; }
 adb() { command timeout 60 adb "$@"; }
 dump() {
@@ -256,20 +256,67 @@ for m in re.finditer(r'<node\b[^>]*>', xml):
     for k in ('text','content-desc'):
         v=a.get(k,'').strip()
         if v and v not in seen: seen.append(v)
-print('SCREEN:', ' | '.join(seen)[:800])
+print('SCREEN:', ' | '.join(seen)[:900])
 PY
 }
-# the app's notifications, as the system holds them
+switches() {
+  python3 - <<'PY' >> "$LOG" 2>&1
+import re
+xml=open('/tmp/ui.xml',encoding='utf-8',errors='ignore').read()
+rows=[]
+for m in re.finditer(r'<node\b[^>]*>', xml):
+    a=dict(re.findall(r'([\w:-]+)="([^"]*)"', m.group(0)))
+    t=(a.get('text','') or a.get('content-desc','')).strip()
+    if a.get('checkable')=='true' or a.get('class','').endswith('Switch') or a.get('class','').endswith('CheckBox'):
+        rows.append(f"{t[:40]!r} checked={a.get('checked')} enabled={a.get('enabled')} cls={a.get('class','').split('.')[-1]}")
+print('SWITCHES:', ' ; '.join(rows)[:600])
+PY
+}
+ui_tap() {
+  local i xy
+  for i in 1 2 3 4 5 6 7; do
+    dump || return 1
+    xy=$(python3 - "$1" <<'PY'
+import re,sys
+sub=sys.argv[1]
+xml=open('/tmp/ui.xml',encoding='utf-8',errors='ignore').read()
+for m in re.finditer(r'<node\b[^>]*>', xml):
+    a=dict(re.findall(r'([\w:-]+)="([^"]*)"', m.group(0)))
+    t=((a.get('text') or '')+' '+(a.get('content-desc') or '')).strip()
+    if sub in t:
+        b=re.search(r'bounds="\[(-?\d+),(-?\d+)\]\[(-?\d+),(-?\d+)\]"', m.group(0))
+        if b:
+            x1,y1,x2,y2=map(int,b.groups())
+            print((x1+x2)//2,(y1+y2)//2); sys.exit(0)
+print('')
+PY
+)
+    if [ -n "$xy" ]; then
+      log "ui_tap '$1' -> $xy"
+      command adb shell input tap $xy >/dev/null 2>&1
+      return 0
+    fi
+    log "not found: '$1' - scrolling"
+    command adb shell input swipe 540 1900 540 1000 300 >/dev/null 2>&1
+    sleep 1
+  done
+  log "FAIL: '$1' not found"
+  return 1
+}
 notif() {
   { echo "---- NOTIFICATION $1 ----"
-    command timeout 30 adb shell dumpsys notification --noredact 2>/dev/null |
-      sed -n '/com\.gprayer\.app/,/^  [a-zA-Z]/p' | grep -E 'android.title|android.text|tickerText|contentText|android.subText|progress' | head -20
+    command timeout 40 adb shell dumpsys notification --noredact 2>/dev/null > /tmp/notif.txt
+    echo "gprayer lines: $(grep -ci gprayer /tmp/notif.txt)"
+    grep -i -A2 -B2 'gprayer' /tmp/notif.txt | grep -viE 'AppsFilter|ImeTracker' | head -40
+    echo "--- title/text anywhere ---"
+    grep -E 'android\.title=|android\.text=|android\.subText=|tickerText' /tmp/notif.txt | head -20
   } >> "$LOG" 2>&1
 }
 shade() {
   command adb shell cmd statusbar expand-notifications >/dev/null 2>&1
   sleep 3
   shot "$1"
+  dump && texts
   command adb shell cmd statusbar collapse >/dev/null 2>&1
   sleep 1
 }
@@ -291,7 +338,7 @@ fresh_start() {
 finish() {
   kill "${LOGPID:-0}" 2>/dev/null || true
   command adb shell settings put global auto_time 1 >/dev/null 2>&1
-  { echo "== walkN log =="; cat "$LOG"; echo; echo "== shots =="; ls -l "$SHOTS" 2>/dev/null; } > "$SHOTS/iconcheck.txt"
+  { echo "== walkP log =="; cat "$LOG"; echo; echo "== shots =="; ls -l "$SHOTS" 2>/dev/null; } > "$SHOTS/iconcheck.txt"
 }
 command timeout 240 adb wait-for-device || { log "FAIL: no device"; finish; exit 1; }
 for i in $(seq 1 90); do
@@ -300,6 +347,10 @@ for i in $(seq 1 90); do
 done
 log "boot=$(command timeout 20 adb shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')"
 sleep 3
+# 1) do not disturb off, so a low-priority notification is not swallowed by the shade filter
+command adb shell settings put global zen_mode 0 >/dev/null 2>&1
+command adb shell cmd notification set_dnd off >/dev/null 2>&1 || true
+log "zen_mode=$(command adb shell settings get global zen_mode 2>/dev/null | tr -d '\r')"
 command timeout 300 adb install -r -g app/build/outputs/apk/debug/app-debug.apk >>"$LOG" 2>&1 ||
   command timeout 300 adb install -r app/build/outputs/apk/debug/*.apk >>"$LOG" 2>&1
 command adb shell pm clear $PKG >/dev/null 2>&1 || true
@@ -311,79 +362,50 @@ command adb logcat -c >/dev/null 2>&1 || true
 command adb logcat >"$OUT/logcat.txt" &
 LOGPID=$!
 fresh_start
-for i in $(seq 1 14); do
+# 2) the first run: walk the onboarding through to the home screen
+for i in $(seq 1 16); do
   dump || break
   has "المواقيت" exact && break
   if has "تم" exact; then tap "تم" 3 && sleep 2; dump && has "المواقيت" exact && break; fi
   tap "التالي" 3 || true; sleep 1
 done
 waitfor "المواقيت" 25 exact && log "launch: home reached" || log "FAIL: home not reached"
+sleep 3
+dump && texts && shot "01-home-onboarding-done"
 log "FATAL at launch: $(grep -c 'FATAL EXCEPTION' "$OUT/logcat.txt" 2>/dev/null || echo 0)"
+notif "before-switch"
+shade "02-notification-before-switch"
 
-# ---- 1 the persistent notification, at the device's own clock
-sleep 8
-notif "now"
-shade "01-notification-now"
+# 3) switch the countdown on in Settings (master notifications first, the row is disabled without it)
+if tap "الإعدادات" 3; then
+  sleep 3
+  ui_tap "كل الإشعارات" && sleep 3
+  dump && switches
+  ui_tap "العد التنازلي للصلاة القادمة" && sleep 3
+  dump && switches && texts && shot "03-settings-countdown-on"
+else
+  log "FAIL: settings not reachable"
+fi
+command adb shell input keyevent KEYCODE_BACK >/dev/null 2>&1; sleep 2
+command adb shell input keyevent KEYCODE_BACK >/dev/null 2>&1; sleep 3
+dump && texts
+notif "switch-on"
+shade "04-notification-switch-on"
 
-# after Dhuhr
+# 4) the clock past Dhuhr, then past Maghrib
 setclock 122812302026.00
 fresh_start
-sleep 8
+sleep 10
 notif "after-dhuhr-12:30"
-shade "02-notification-after-dhuhr"
-
-# after Maghrib
+shade "05-after-dhuhr"
 setclock 122818302026.00
 fresh_start
-sleep 8
+sleep 10
 notif "after-maghrib-18:30"
-shade "03-notification-after-maghrib"
-
-# put the clock back
+shade "06-after-maghrib"
 command adb shell settings put global auto_time 1 >/dev/null 2>&1
 log "clock restored: $(command adb shell date 2>/dev/null | tr -d '\r')"
-
-# ---- 2 the English balloon labels
-fresh_start
-sleep 2
-if tap "الإعدادات" 3; then
-  sleep 2
-  tap "المظهر واللغة" 3 && sleep 2
-  tap "اللغة" 3 && sleep 2
-  tap "English" 3 && sleep 4
-fi
-fresh_start
-sleep 2
-tap_xy 405 2175; sleep 4; dump
-if ! has "Surahs"; then tap "Quran" 2 || true; sleep 3; dump; fi
-tap_xy 540 1221; sleep 6
-dump
-if ! has "Juz" && ! has "الجزء"; then tap_xy 540 1000; sleep 6; dump; fi
-ensure_drawer_closed || true
-sleep 1
-if tap_verse; then
-  sleep 1
-  shot "04-balloon-en"; dump; texts
-else
-  log "FAIL: the balloon did not open"
-fi
-close_balloon || true
-command adb shell input keyevent KEYCODE_BACK; sleep 2
-
-# ---- 3 the data and storage section in English
-if tap "Settings" 2 || tap_xy 960 2175; then
-  sleep 3
-  if tap "Data and space" 2 || tap_xy 278 1245; then
-    sleep 3
-    shot "05-data-and-space-en"; dump; texts
-    log "pages line: $(grep -oE '604 pages|٦٠٤ صفحة' "$UI" 2>/dev/null | head -2 | tr '\n' ' ')"
-  else
-    log "FAIL: the data section was not reachable"
-  fi
-else
-  log "FAIL: the settings tab was not reachable"
-fi
 log "FATAL in the whole run: $(grep -c 'FATAL EXCEPTION' "$OUT/logcat.txt" 2>/dev/null || echo 0)"
 grep -n 'FATAL EXCEPTION' -A 8 "$OUT/logcat.txt" 2>/dev/null | head -30 >> "$LOG" || true
 finish
-echo "walkN done"
+echo "walkP done"
