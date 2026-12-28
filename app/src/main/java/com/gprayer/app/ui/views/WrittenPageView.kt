@@ -426,9 +426,10 @@ class WrittenPageView @JvmOverloads constructor(
                     hold.removeCallbacks(holdRun)
                     // SPEC: the hold is timed here, not left to the text view's own long click:
                     // the page reads the press itself, so word selection always gets it first.
-                    // SPEC (محمد): مفيش ضغط مطوّل في القارئ — اللمسة الواحدة هي الاختيار،
-                    // والصباعين تقريب. الـhold اتشال خلاص.
+                    // الضغط المطوّل رجع: هو اللي بيعمل التحديد/اختيار الكلمة. الضغطة
+                    // العادية بقت تفتح البالونة (فوق في decideTap).
                     hold.removeCallbacks(holdRun)
+                    hold.postDelayed(holdRun, HOLD_MS)
                 }
                 android.view.MotionEvent.ACTION_POINTER_DOWN -> {
                     // the second finger turns the gesture into a pinch: no tap, no hold, no pick
@@ -502,7 +503,10 @@ class WrittenPageView @JvmOverloads constructor(
         if (verse != null) {
             lastTapUp = 0L
             anchor = null
-            onAyahLongPress?.invoke(verse.surah, verse.ayah)
+            // عيب محمد (٢٨ ديسمبر): الضغطة العادية كانت بتنادي onAyahLongPress (التحديد)
+            // فبتفتح شريط الاختيار القديم بدل البالونة. الضغطة = البالونة، والضغط المطوّل
+            // هو اللي بيحدد (holdRun تحت).
+            onAyahClick?.invoke(verse.surah, verse.ayah)
             return
         }
         // SPEC (محمد): لمسة على ورق فاضي مش إيماءة — مفيش فتح/قفل للأدوات ولا علامة بالضغطتين.
