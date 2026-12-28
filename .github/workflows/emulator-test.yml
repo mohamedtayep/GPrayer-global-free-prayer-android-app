@@ -68,15 +68,19 @@ jobs:
 
       # A failing build is only useful with its own words: the last 300 lines of the Gradle
       # output go back to the branch, so the log is readable from the repository itself.
-      - name: Publish the build log on failure
-        if: failure()
+      # Every check the walk makes writes its result into the repository itself, so the answer
+      # is readable from the branch and never locked inside an artifact download.
+      - name: Publish the check results (and the build log on failure)
+        if: always()
         run: |
           { echo "run $GITHUB_RUN_ID  commit $GITHUB_SHA  $(date -u)"; echo;
             tail -n 300 build.log 2>/dev/null || echo "no build.log was written"; } > ci-build.log
+          cat ci-out/shots/iconcheck.txt >> ci-build.log 2>/dev/null || echo "no iconcheck.txt" >> ci-build.log
+          cp ci-out/shots/iconcheck.txt ci-iconcheck.txt 2>/dev/null || echo "no iconcheck.txt" > ci-iconcheck.txt
           git config user.name  "ci"
           git config user.email "ci@users.noreply.github.com"
-          git add -f ci-build.log
-          git commit -m "ci: build log of run $GITHUB_RUN_ID" || true
+          git add -f ci-build.log ci-iconcheck.txt
+          git commit -m "ci: check results of run $GITHUB_RUN_ID" || true
           git push origin HEAD:${GITHUB_REF_NAME} || true
 
       - name: Upload screenshots
