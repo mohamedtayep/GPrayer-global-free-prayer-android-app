@@ -1509,4 +1509,5 @@
     <string name="compass_east">ق</string>
     <string name="compass_south">ج</string>
     <string name="compass_west">غ</string>
+    <string name="settings_pages_count">%1$s صفحة</string>
 </resources>

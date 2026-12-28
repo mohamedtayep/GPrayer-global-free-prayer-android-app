@@ -1051,7 +1051,7 @@ class SettingsActivity : BaseActivity(), BottomNav.Tabbed {
             dividerDrawable = ContextCompat.getDrawable(this@SettingsActivity, R.drawable.card_divider)
             dividerPadding = dp(14f)
         }
-        dataCard.addView(plainRow(getString(R.string.panel_mushaf), "٦٠٤ صفحة") { startActivity(Intent(this, DownloadsActivity::class.java)) })
+        dataCard.addView(plainRow(getString(R.string.panel_mushaf), getString(R.string.settings_pages_count, com.gprayer.app.core.Digits.of("604"))) { startActivity(Intent(this, DownloadsActivity::class.java)) })
         dataCard.addView(plainRow(getString(R.string.settings_recitation), reciterLabel()) { startActivity(Intent(this, DownloadsActivity::class.java)) })
         dataCard.addView(plainRow(getString(R.string.settings_audio), "") { startActivity(Intent(this, DownloadsActivity::class.java)) })
         dataCard.addView(plainRow(getString(R.string.settings_library_books), "") { startActivity(Intent(this, DownloadsActivity::class.java)) })

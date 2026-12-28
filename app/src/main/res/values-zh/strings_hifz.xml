@@ -84,7 +84,7 @@
     <string name="countdown_channel">下一次祈祷倒计时</string>
     <string name="countdown_channel_desc">锁屏上的常设通知倒计时到下一次祈祷</string>
     <string name="countdown_title">%1$s 在</string>
-    <string name="countdown_text">%1$s·%2$s</string>
+    <string name="countdown_text">Adhan %1$s</string>
     <string name="countdown_off">倒计时已结束</string>
     <string name="hifz_tile_label">阿尔援助</string>
     <string name="hifz_tile_sub">还剩 %1$s · %2$s</string>
@@ -108,4 +108,5 @@
     <string name="hifz_days_count">每周 %1$s 天</string>
     <string name="khatma_remaining_label">左</string>
     <string name="khatma_daily_label">每日份量</string>
+    <string name="countdown_now">It is time for %1$s</string>
 </resources>

@@ -84,7 +84,7 @@
     <string name="countdown_channel">Aftellen naar het volgende gebed</string>
     <string name="countdown_channel_desc">Een permanente melding op het vergrendelscherm die telt tot het volgende gebed</string>
     <string name="countdown_title">%1$s binnen</string>
-    <string name="countdown_text">%1$s · %2$s</string>
+    <string name="countdown_text">Adhan %1$s</string>
     <string name="countdown_off">Het aftellen is uitgeschakeld</string>
     <string name="hifz_tile_label">Al-Aid</string>
     <string name="hifz_tile_sub">%1$s · %2$s over</string>
@@ -108,4 +108,5 @@
     <string name="hifz_days_count">%1$s dagen per week</string>
     <string name="khatma_remaining_label">Links</string>
     <string name="khatma_daily_label">Dagelijkse portie</string>
+    <string name="countdown_now">It is time for %1$s</string>
 </resources>

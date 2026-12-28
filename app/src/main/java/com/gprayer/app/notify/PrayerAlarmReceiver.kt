@@ -22,6 +22,9 @@ class PrayerAlarmReceiver : BroadcastReceiver() {
 
     override fun onReceive(context: Context, intent: Intent) {
         Prefs.init(context)
+        // كل ما صلاة تيجي، الإشعار الدائم ينتقل للصلاة اللي بعدها (عيب محمد ٢٨ ديسمبر:
+        // كان بيفضل على الظهر بعد ما يعدّي، والعداد يبقى سالب).
+        runCatching { com.gprayer.app.core.CountdownNotification.refresh(context) }
         if (intent.action == ACTION_RESTORE_DND) {
             restoreSound(context)
             return

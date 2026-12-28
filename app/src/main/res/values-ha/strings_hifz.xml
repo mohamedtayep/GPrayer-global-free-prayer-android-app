@@ -84,7 +84,7 @@
     <string name="countdown_channel">Kidaga zuwa sallah ta gaba</string>
     <string name="countdown_channel_desc">Sanarwa ta tsaye akan allon kulle tana ƙirgawa zuwa addu\'a ta gaba</string>
     <string name="countdown_title">%1$s a ciki</string>
-    <string name="countdown_text">%1$s · %2$s</string>
+    <string name="countdown_text">Adhan %1$s</string>
     <string name="countdown_off">An kashe kirgawa</string>
     <string name="hifz_tile_label">Al-Aid</string>
     <string name="hifz_tile_sub">%1$s · %2$s ya rage</string>
@@ -108,4 +108,5 @@
     <string name="hifz_days_count">%1$s kwanaki a mako</string>
     <string name="khatma_remaining_label">Hagu</string>
     <string name="khatma_daily_label">Rabon yau da kullun</string>
+    <string name="countdown_now">It is time for %1$s</string>
 </resources>

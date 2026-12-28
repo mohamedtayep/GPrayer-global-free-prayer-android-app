@@ -301,6 +301,8 @@ class MainActivity : BaseActivity(), BottomNav.Tabbed {
 
     override fun onResume() {
         super.onResume()
+        // فتح التطبيق = تصحيح فوري للإشعار الدائم لو كان واقف على صلاة عدّت
+        runCatching { com.gprayer.app.core.CountdownNotification.refresh(this) }
         // الثيم اتغيّر من الإعدادات والشاشة دي كانت مفتوحة؟ نعيد بناءها مرة واحدة بالثيم الجديد.
         // المقارنة بالقيمة المخزّنة، مش بكائن جديد: Palette.of() بترجّع كائن جديد كل مرة،
         // والمقارنة بالهوية كانت بتعمل recreate في كل onResume = شاشة سودا.

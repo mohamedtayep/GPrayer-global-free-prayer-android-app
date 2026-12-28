@@ -91,7 +91,7 @@
     <string name="countdown_channel">العد التنازلي للصلاة القادمة</string>
     <string name="countdown_channel_desc">إشعار مستمر يبقى على شاشة القفل ويعد حتى الصلاة القادمة</string>
     <string name="countdown_title">%1$s بعد</string>
-    <string name="countdown_text">%1$s · %2$s</string>
+    <string name="countdown_text">أذان %1$s</string>
     <string name="countdown_off">العد التنازلي مغلق</string>
     <string name="hifz_tile_label">العائد</string>
     <string name="hifz_tile_sub">%1$s · باقي %2$s</string>
@@ -115,4 +115,5 @@
     <string name="hifz_days_count">%1$s أيام في الأسبوع</string>
     <string name="khatma_remaining_label">فاضل</string>
     <string name="khatma_daily_label">الورد اليومي</string>
+    <string name="countdown_now">حان وقت %1$s</string>
 </resources>

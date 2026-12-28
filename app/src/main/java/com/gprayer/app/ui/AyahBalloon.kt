@@ -363,10 +363,12 @@ class AyahBalloon(
         })
         val label = TextView(activity).apply {
             text = activity.getString(item.label)
-            textSize = 10f
+            // عيب محمد (٢٨ ديسمبر): «Share the page as image» و«Occasion of revelation» كانوا
+            // بيتقصّوا. سطرين بخط أصغر بدل سطر واحد مقصوص.
+            textSize = 9f
             setTextColor(palette.muted)
             gravity = Gravity.CENTER
-            maxLines = 1
+            maxLines = 2
             Fonts.body(this, activity)
         }
         box.addView(label, LinearLayout.LayoutParams(

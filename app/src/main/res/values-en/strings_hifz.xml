@@ -88,7 +88,7 @@
     <string name="countdown_channel">Countdown to the next prayer</string>
     <string name="countdown_channel_desc">A standing notification on the lock screen counting to the next prayer</string>
     <string name="countdown_title">%1$s in</string>
-    <string name="countdown_text">%1$s · %2$s</string>
+    <string name="countdown_text">Adhan %1$s</string>
     <string name="countdown_off">The countdown is off</string>
     <string name="hifz_tile_label">Al-Aid</string>
     <string name="hifz_tile_sub">%1$s · %2$s left</string>
@@ -112,4 +112,5 @@
     <string name="hifz_days_count">%1$s days a week</string>
     <string name="khatma_remaining_label">Left</string>
     <string name="khatma_daily_label">Daily portion</string>
+    <string name="countdown_now">It is time for %1$s</string>
 </resources>

@@ -931,7 +931,6 @@
     <string name="countdown_channel">Countdown to the next prayer</string>
     <string name="countdown_channel_desc">A standing notification on the lock screen counting to the next prayer</string>
     <string name="countdown_title">In %1$s</string>
-    <string name="countdown_text">%1$s · %2$s</string>
     <string name="countdown_off">The countdown is off</string>
     <string name="hifz_tile_label">Al-A\'id</string>
     <string name="hifz_tile_sub">%1$s · %2$s left</string>
@@ -1219,7 +1218,7 @@
     <string name="auto_on_desc">Auto-scroll: on</string>
     <string name="auto_scroll_page_minutes">%1$s minutes per page</string>
     <string name="auto_scroll_title">Auto-scroll</string>
-    <string name="balloon_asbab">Occasion of revelation</string>
+    <string name="balloon_asbab">Occasion</string>
     <string name="balloon_balagha">Rhetoric</string>
     <string name="balloon_copy">Copy</string>
     <string name="balloon_header">Verse %1$s · %2$s</string>
@@ -1229,7 +1228,7 @@
     <string name="balloon_mark">Bookmark</string>
     <string name="balloon_more">More</string>
     <string name="balloon_more_sections">More sections</string>
-    <string name="balloon_share_image">Share the page as an image</string>
+    <string name="balloon_share_image">Share page</string>
     <string name="balloon_tafsir">Tafsir</string>
     <string name="balloon_tajweed">Tajweed</string>
     <string name="balloon_title_asbab">Occasion · verse %s</string>
@@ -1590,4 +1589,5 @@
     <string name="widget_name_tall">Al-Aid — tall</string>
     <string name="widget_name_wide">Al-Aid — wide</string>
     <string name="widget_need_open">Open the app once so the prayer times appear</string>
+    <string name="settings_pages_count">%1$s pages</string>
 </resources>

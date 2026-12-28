@@ -84,7 +84,7 @@
     <string name="countdown_channel">Contagem regressiva para a próxima oração</string>
     <string name="countdown_channel_desc">Uma notificação permanente na tela de bloqueio contando até a próxima oração</string>
     <string name="countdown_title">%1$s em</string>
-    <string name="countdown_text">%1$s · %2$s</string>
+    <string name="countdown_text">Adhan %1$s</string>
     <string name="countdown_off">A contagem regressiva acabou</string>
     <string name="hifz_tile_label">Al-Aid</string>
     <string name="hifz_tile_sub">%1$s · %2$s restantes</string>
@@ -108,4 +108,5 @@
     <string name="hifz_days_count">%1$s dias por semana</string>
     <string name="khatma_remaining_label">Esquerda</string>
     <string name="khatma_daily_label">Porção diária</string>
+    <string name="countdown_now">It is time for %1$s</string>
 </resources>

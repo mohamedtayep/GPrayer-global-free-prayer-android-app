@@ -56,14 +56,24 @@ object CountdownNotification {
         }
         val name = context.getString(next.prayer.labelRes)
         val clock = Formats.time(next.at, context)
+        // عيب محمد (٢٨ ديسمبر): الإشعار فضل على «الظهر بعد» بعد ما الظهر عدّى، والعداد رجع
+        // بالسالب (-4:39:49). السبب إن الإشعار كان بيتحسب مرة واحدة ومش بيتجدد، والوقت اللي
+        // فات بيتحسب كـcountdown فيبقى سالب. دلوقتي: لو الوقت عدّى بنقول «حان وقت …» من غير
+        // عدّاد، ولو لسه جاي بنعرض العدّاد للصلاة الجاية.
+        val now = ZonedDateTime.now(Prefs.zone())
+        val passed = !next.at.isAfter(now)
         ensureChannel(context)
-        val notification = NotificationCompat.Builder(context, CHANNEL)
+        val builder = NotificationCompat.Builder(context, CHANNEL)
             .setSmallIcon(R.drawable.ic_notification)
-            .setContentTitle(context.getString(R.string.countdown_title, name))
-            .setContentText(context.getString(R.string.countdown_text, clock, context.getString(R.string.khatma_title)))
+            .setContentTitle(
+                if (passed) context.getString(R.string.countdown_now, name)
+                else context.getString(R.string.countdown_title, name)
+            )
+            .setContentText(context.getString(R.string.countdown_text, clock))
+        val notification = builder
             .setWhen(next.at.toInstant().toEpochMilli())
-            .setUsesChronometer(true)
-            .setChronometerCountDown(true)
+            .setUsesChronometer(!passed)
+            .setChronometerCountDown(!passed)
             .setShowWhen(true)
             .setOngoing(true)
             .setOnlyAlertOnce(true)

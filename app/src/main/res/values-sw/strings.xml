@@ -946,4 +946,6 @@
     <string name="alarms_readiness">Utayari wa adhana</string>
     <string name="tasbih_chapter_done">Seti ya dhikri imekamilika.</string>
     <string name="tasbih_position">Dhikri %1$s kati ya %2$s · marudio %3$s</string>
+    <string name="balloon_share_image">Share page</string>
+    <string name="balloon_asbab">Occasion</string>
 </resources>
