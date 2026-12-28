@@ -230,6 +230,29 @@ close_balloon() {
 }
 
 
+
+# an English-aware verse tap: the balloon may be labelled Tafsir or Word meanings
+tap_verse() {
+  local size w h cx frac y
+  size=$(adb shell wm size 2>/dev/null | tr -d '\r' | sed -n 's/.*: \([0-9]*\)x\([0-9]*\).*/\1 \2/p')
+  w=${size%% *}; h=${size##* }
+  [ -n "${w:-}" ] && [ -n "${h:-}" ] || { w=1080; h=2400; }
+  cx=$((w / 2))
+  for frac in 50 58 42 66 34; do
+    y=$((h * frac / 100))
+    tap_xy "$cx" "$y"
+    sleep 1.6
+    dump
+    if has "تفسير" || has "Tafsir" || has "Word meanings" || has "معاني الكلمات"; then
+      LAST_X=$cx; LAST_Y=$y
+      log "balloon opened after tapping $cx,$y"
+      return 0
+    fi
+    log "no balloon at $cx,$y"
+  done
+  return 1
+}
+
 # ================================================================= the last English pass on the final build
 DEADLINE=$(( SECONDS + 900 ))
 over() { [ "$SECONDS" -ge "$DEADLINE" ]; }
@@ -351,8 +374,10 @@ else
 fi
 
 # ---- 3/4/5 the written reader, its balloon, and the fast tajweed shot
-if tap "Quran" 2 || tap_xy 404 2175; then
-  sleep 4
+tap_xy 405 2175; sleep 3; dump
+  if ! has "Surahs"; then tap "Quran" 2 || true; sleep 3; dump; fi
+  if has "Surahs" || has "Surah"; then
+  sleep 2
   shot "07-quran"; dump; texts
   tap_xy 540 1221; sleep 6
   dump
