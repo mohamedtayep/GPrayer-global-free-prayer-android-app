@@ -353,7 +353,7 @@ if tap "Quran" 2 || tap_xy 404 2175; then
   # ---- 3 pages mode from the reader: back to the list, then the header icons
   command adb shell input keyevent KEYCODE_BACK; sleep 3
   dump; texts
-  tap_xy 198 370; sleep 4; dump; texts
+  tap "المصور" 2 || tap_xy 198 370; sleep 4; dump; texts
   if ! has "تصفح"; then tap_xy 75 370; sleep 4; dump; texts; fi
   tap_xy 540 1221; sleep 6
   dump

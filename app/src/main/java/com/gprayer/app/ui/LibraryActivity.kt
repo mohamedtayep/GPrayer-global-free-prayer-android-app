@@ -164,9 +164,13 @@ class LibraryActivity : BaseActivity(), BottomNav.Tabbed {
                     gravity = Gravity.CENTER
                     setTextColor(palette.text)
                     androidx.core.widget.TextViewCompat.setAutoSizeTextTypeUniformWithConfiguration(
-                        this, 9, 12, 1, android.util.TypedValue.COMPLEX_UNIT_SP
+                        this, 8, 12, 1, android.util.TypedValue.COMPLEX_UNIT_SP
                     )
                     maxLines = 2
+                    // عيب محمد (٢٨ ديسمبر): «Memorization» كانت بتتكسر في نص الكلمة
+                    // («Memoratio / n»). التقسيم المتوازن + عدم كسر الكلمة.
+                    breakStrategy = android.text.Layout.BREAK_STRATEGY_BALANCED
+                    hyphenationFrequency = android.text.Layout.HYPHENATION_FREQUENCY_NONE
                     ellipsize = android.text.TextUtils.TruncateAt.END
                     includeFontPadding = false
                     setPadding(dp(6f), 0, dp(6f), dp(6f))
@@ -338,7 +342,7 @@ class LibraryActivity : BaseActivity(), BottomNav.Tabbed {
                 group(0xFF2E7D5B.toInt(), getString(R.string.lib_group_quran), getString(R.string.lib_group_quran),
                     Triple(R.drawable.ds_quran, 0) { startActivity(Intent(this, QuranActivity::class.java)) } to text("فهرس القرآن", "Quran index"),
                     Triple(R.drawable.ic_tool_calendar, 0) { startActivity(Intent(this, KhatmaActivity::class.java)) } to text("خطة الختمة", "Khatma plan"),
-                    Triple(R.drawable.ds_bookmark, 0) { startActivity(Intent(this, HifzTestActivity::class.java)) } to text("الحفظ", "Memorization"),
+                    Triple(R.drawable.ds_bookmark, 0) { startActivity(Intent(this, HifzTestActivity::class.java)) } to text("الحفظ", "Memorize"),
                     Triple(R.drawable.ds_download, 0) { startActivity(Intent(this, DownloadsActivity::class.java)) } to text("التنزيلات", "Downloads")
                 )
                 group(0xFFB07B3B.toInt(), getString(R.string.lib_group_hadith), getString(R.string.lib_group_hadith),
@@ -348,7 +352,7 @@ class LibraryActivity : BaseActivity(), BottomNav.Tabbed {
                     hadithCard("tirmidhi", getString(R.string.lib_tirmidhi), getString(R.string.lib_tirmidhi)),
                     hadithCard("nasai", getString(R.string.lib_nasai), getString(R.string.lib_nasai)),
                     hadithCard("ibnmajah", getString(R.string.lib_ibnmajah), getString(R.string.lib_ibnmajah)),
-                    Triple(R.drawable.ds_hadith, 0) { openBook(BookActivity.NAWAWI) } to text("الأربعين النووية", "The Forty Hadith")
+                    Triple(R.drawable.ds_hadith, 0) { openBook(BookActivity.NAWAWI) } to text("الأربعين النووية", "40 Hadith")
                 )
                 group(0xFF3F6FA8.toInt(), getString(R.string.lib_group_dhikr), getString(R.string.lib_group_dhikr),
                     Triple(R.drawable.ds_adhkar, 0) { startActivity(Intent(this, TasbihActivity::class.java)) } to text("المسبحة", "Tasbih"),
