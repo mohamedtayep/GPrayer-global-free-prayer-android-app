@@ -1,4 +1,4 @@
-== walk9 log ==
+== walk10 log ==
 boot=1
 Performing Streamed Install
 Success
@@ -15,54 +15,69 @@ tap 'الإعدادات' @ 135 2225
 tap 'المظهر واللغة' @ 195 675
 tap 'اللغة' @ 605 1033
 tap 'English' @ 540 466
-shot 01-english-home (77630 bytes)
-SCREEN: Look and theme | Appearance | Night | Night mode | Auto | Font size | متوسط | Language | English | Prayer times | Quran | Library | Settings
-ARABIC: متوسط
+shot 01-home-en (178815 bytes)
+SCREEN: Prayer times | القاهرة · 19 Rajab 1448 · Egyptian General Authority of Survey | City time: القاهرة · +2:00 (your device is +0:00 — prayer times follow the city) | Next prayer | Maghrib | 5:03 PM | 1:12 left | Fajr | Adhan | 5:17 AM | Sunrise | — | 6:50 AM | Dhuhr | 11:58 AM | Asr | 2:45 PM | Isha | 6:26 PM | Ayah of the day | (79) And from [part of] the night, pray[769] with it [i.e., recitation of the Qur’ān] as additional [worship] for you; it is expected that[770] your Lord will resurrect you to a praised station.[771] | Quran | Library | Settings
+ARABIC: القاهرة · 19 Rajab 1448 · Egyptian General Authority of Survey | City time: القاهرة · +2:00 (your device is +0:00 — prayer times follow the city)
 tap 'Settings' @ 944 2225
-shot 02-settings-en (77630 bytes)
-SCREEN: Look and theme | Appearance | Night | Night mode | Auto | Font size | متوسط | Language | English | Prayer times | Quran | Library | Settings
-ARABIC: متوسط
-tap xy 195,717
-shot 03-settings-a (84888 bytes)
-SCREEN: Night mode | Auto | On | Off | CANCEL
+shot 02-settings-grid-en (110652 bytes)
+SCREEN: Settings | Place and prayer times | City and calculation method | Notifications | Adhan, alerts and wird | Look and language | Dark mode, font size and language | Data and space | Downloads and backup | About the app | Version, sources and contact | Prayer times | Quran | Library
 ARABIC: 
+MISS 'Appearance' (element not on screen)
+MISS tile 'Appearance' by name
+MISS 'Location' (element not on screen)
+MISS tile 'Location' by name
+tap 'Data' @ 281 1146
+shot 05-settings-data (94509 bytes)
+SCREEN: Data and storage | Mushaf | ٦٠٤ صفحة | Recitation | أحمد بن علي العجمي | Audio | Library books | Space used | 1.2 MB | Export a file | Import a file | Clear downloads | Prayer times | Quran | Library | Settings
+ARABIC: ٦٠٤ صفحة | أحمد بن علي العجمي
+tap xy 195,717
+shot 06-tile-1 (131083 bytes)
+SCREEN: Location and times | City name | القاهرة · محافظة القاهرة‬ | Choose a city manually | Location method | Manual coordinates | Calculation method | Egyptian General Authority of Survey | Follow the city method | مفعّل | Adjust minutes | No offsets | High latitude rule | Angle based | Asr madhab | Shafi (shadow = 1×) | Prayer times | Quran | Library | Settings
+ARABIC: القاهرة · محافظة القاهرة‬ | مفعّل
 tap xy 540,717
-shot 04-settings-b (84888 bytes)
-SCREEN: Night mode | Auto | On | Off | CANCEL
+shot 07-tile-2 (144775 bytes)
+SCREEN: Notifications | All notifications | On | on | Adhan and iqama | Adhan sound | Full adhan — Islam Sobhi | Adhan — Fajr | Adhan — Dhuhr | Adhan — Asr | Adhan — Maghrib | Adhan — Isha | Iqama notification (the iqama has been called) | The iqama has been called | Alert before the adhan | 10 minutes | Prayer times | Quran | Library | Settings
 ARABIC: 
 tap xy 885,717
-shot 05-settings-c (84888 bytes)
-SCREEN: Night mode | Auto | On | Off | CANCEL
-ARABIC: 
-tap xy 660,1238
-shot 06-settings-d (77688 bytes)
+shot 08-tile-3 (76635 bytes)
 SCREEN: Look and theme | Appearance | Night | Night mode | Auto | Font size | متوسط | Language | English | Prayer times | Quran | Library | Settings
 ARABIC: متوسط
-tap 'Library' @ 675 2225
-shot 07-library-en (140360 bytes)
-SCREEN: Library | Home | Everything on the phone · no internet | Search the library | Quran | Quran index | Khatma plan | Memorization | Downloads | Hadith | Bukhari | Muslim | Abu Dawud | Tirmidhi | Nasai | Ibn Majah | The Forty Hadith | Remembrance | Tasbih | Adhkar | The 99 Names | Forgotten Sunnahs | Books | Prayer times | Settings
+tap xy 660,1238
+shot 09-tile-4 (78419 bytes)
+SCREEN: About | Installed: 2.0.102 (213) | App update available | Rate the app | Share the app | المصادر والتراخيص | Privacy | Prayer times | Quran | Library | Settings
+ARABIC: المصادر والتراخيص
+tap 'Quran' @ 404 2225
+shot 10-quran-en (185775 bytes)
+SCREEN: The Quran | المصور | Reading log | Search the Quran | Surahs | Juz | Pages | 1 | Surah Al-Faatiha | Meccan · 7 verses | 2 | Surah Al-Baqara | Medinan · 286 verses | 3 | Surah Aal-i-Imraan | Medinan · 200 verses | 4 | Surah An-Nisaa | Medinan · 176 verses | 5 | Surah Al-Maaida | Medinan · 120 verses | 6 | Surah Al-An'aam | Meccan · 165 verses | 7 | Surah Al-A'raaf | Meccan · 206 verses | Prayer times | Quran | Library | Settings
+ARABIC: المصور
+tap xy 540,1221
+shot 11-reader-en (636652 bytes)
+SCREEN: تشغيل التلاوة | الجزء 3 | 50 | Aal-i-Imraan | تصفح
+ARABIC: تشغيل التلاوة | الجزء 3 | تصفح
+english bottom bar: Juz=1 arabicJuz=1
+SCREEN: The Quran | المصور | Reading log | Search the Quran | Surahs | Juz | Pages | 1 | Surah Al-Faatiha | Meccan · 7 verses | 2 | Surah Al-Baqara | Medinan · 286 verses | 3 | Surah Aal-i-Imraan | Medinan · 200 verses | 4 | Surah An-Nisaa | Medinan · 176 verses | 5 | Surah Al-Maaida | Medinan · 120 verses | 6 | Surah Al-An'aam | Meccan · 165 verses | 7 | Surah Al-A'raaf | Meccan · 206 verses | Prayer times | Quran | Library | Settings
+ARABIC: المصور
+tap xy 198,370
+SCREEN: The Quran | المصور | Reading log | Search the Quran | Surahs | Juz | Pages | 1 | Surah Al-Faatiha | Meccan · 7 verses | 2 | Surah Al-Baqara | Medinan · 286 verses | 3 | Surah Aal-i-Imraan | Medinan · 200 verses | 4 | Surah An-Nisaa | Medinan · 176 verses | 5 | Surah Al-Maaida | Medinan · 120 verses | 6 | Surah Al-An'aam | Meccan · 165 verses | 7 | Surah Al-A'raaf | Meccan · 206 verses | Prayer times | Quran | Library | Settings
+ARABIC: المصور
+tap xy 75,370
+SCREEN: Settings | Place and prayer times | City and calculation method | Notifications | Adhan, alerts and wird | Look and language | Dark mode, font size and language | Data and space | Downloads and backup | About the app | Version, sources and contact | Prayer times | Quran | Library
 ARABIC: 
-tap 'Quran' @ 540 785
-shot 08-quran-en (139971 bytes)
-SCREEN: Library | Home | Everything on the phone · no internet | Search the library | Quran | Quran index | Khatma plan | Memorization | Downloads | Hadith | Bukhari | Muslim | Abu Dawud | Tirmidhi | Nasai | Ibn Majah | The Forty Hadith | Remembrance | Tasbih | Adhkar | The 99 Names | Forgotten Sunnahs | Books | Prayer times | Settings
-ARABIC: 
-MISS 'Surah Al-Faatiha' (element not on screen)
-MISS 'Al-Faatiha' (element not on screen)
-MISS 'Surah Al-Fatiha' (element not on screen)
-FAIL: no surah reachable in English
-MISS 'الإعدادات' (element not on screen)
-MISS 'القرآن' (element not on screen)
+tap xy 540,1221
+tap xy 540,1000
+FAIL: the pages reader was not reached
 FATAL in the whole run: 0
 0
 
 == shots ==
-total 764
--rw-r--r-- 1 runner runner  77630 Dec 28 13:39 01-english-home.png
--rw-r--r-- 1 runner runner  77630 Dec 28 13:39 02-settings-en.png
--rw-r--r-- 1 runner runner  84888 Dec 28 13:39 03-settings-a.png
--rw-r--r-- 1 runner runner  84888 Dec 28 13:39 04-settings-b.png
--rw-r--r-- 1 runner runner  84888 Dec 28 13:39 05-settings-c.png
--rw-r--r-- 1 runner runner  77688 Dec 28 13:39 06-settings-d.png
--rw-r--r-- 1 runner runner 140360 Dec 28 13:39 07-library-en.png
--rw-r--r-- 1 runner runner 139971 Dec 28 13:40 08-quran-en.png
--rw-r--r-- 1 runner runner   2490 Dec 28 13:41 iconcheck.txt
+total 1632
+-rw-r--r-- 1 runner runner 178815 Dec 28 13:50 01-home-en.png
+-rw-r--r-- 1 runner runner 110652 Dec 28 13:51 02-settings-grid-en.png
+-rw-r--r-- 1 runner runner  94509 Dec 28 13:51 05-settings-data.png
+-rw-r--r-- 1 runner runner 131083 Dec 28 13:51 06-tile-1.png
+-rw-r--r-- 1 runner runner 144775 Dec 28 13:51 07-tile-2.png
+-rw-r--r-- 1 runner runner  76635 Dec 28 13:51 08-tile-3.png
+-rw-r--r-- 1 runner runner  78419 Dec 28 13:52 09-tile-4.png
+-rw-r--r-- 1 runner runner 185775 Dec 28 13:52 10-quran-en.png
+-rw-r--r-- 1 runner runner 636652 Dec 28 13:52 11-reader-en.png
+-rw-r--r-- 1 runner runner   5618 Dec 28 13:53 iconcheck.txt
