@@ -1,7 +1,5 @@
-run 52224599459  commit 289aa59d80518717272f19ce52e7a3553bfdc1f9  Mon Dec 28 04:36:21 UTC 2026
+run 52227518356  commit 7a1004465b9efe2dd6511185180d775e4488f4b9  Mon Dec 28 05:03:46 UTC 2026
 
-Downloading https://services.gradle.org/distributions/gradle-7.6.4-bin.zip
-...........10%............20%............30%...........40%............50%............60%...........70%............80%............90%............100%
 
 Welcome to Gradle 7.6.4!
 
@@ -34,26 +32,18 @@ Installing Android SDK Build-Tools 30.0.3 in /usr/local/lib/android/sdk/build-to
 > Task :app:compileDebugRenderscript NO-SOURCE
 > Task :app:generateDebugBuildConfig
 > Task :app:checkDebugAarMetadata
-> Task :app:generateDebugResValues
+> Task :app:generateDebugResValues FROM-CACHE
 > Task :app:mapDebugSourceSetPaths
-> Task :app:generateDebugResources
-> Task :app:mergeDebugResources
-> Task :app:packageDebugResources
-> Task :app:parseDebugLocalResources
+> Task :app:generateDebugResources UP-TO-DATE
+> Task :app:mergeDebugResources FROM-CACHE
+> Task :app:packageDebugResources FROM-CACHE
+> Task :app:parseDebugLocalResources FROM-CACHE
 > Task :app:createDebugCompatibleScreenManifests
-> Task :app:extractDeepLinksDebug
-> Task :app:processDebugMainManifest
-> Task :app:processDebugManifest
-> Task :app:processDebugManifestForPackage
-warn: removing resource com.gprayer.app:string/index_screen_iqama without required default value.
-warn: removing resource com.gprayer.app:string/index_screen_iqama_sub without required default value.
-warn: removing resource com.gprayer.app:string/iqama_hint without required default value.
-warn: removing resource com.gprayer.app:string/iqama_start without required default value.
-warn: removing resource com.gprayer.app:string/iqama_stop without required default value.
-warn: removing resource com.gprayer.app:string/lic_adhan1 without required default value.
-warn: removing resource com.gprayer.app:string/lic_translation without required default value.
-
-> Task :app:processDebugResources
+> Task :app:extractDeepLinksDebug FROM-CACHE
+> Task :app:processDebugMainManifest FROM-CACHE
+> Task :app:processDebugManifest FROM-CACHE
+> Task :app:processDebugManifestForPackage FROM-CACHE
+> Task :app:processDebugResources FROM-CACHE
 > Task :app:compileDebugKotlin
 w: file:///home/runner/work/GPrayer-global-free-prayer-android-app/GPrayer-global-free-prayer-android-app/app/src/main/java/com/gprayer/app/core/AdhkarReminder.kt:52:22 Parameter 'context' is never used
 w: file:///home/runner/work/GPrayer-global-free-prayer-android-app/GPrayer-global-free-prayer-android-app/app/src/main/java/com/gprayer/app/core/AdhkarSets.kt:36:78 Elvis operator (?:) always returns the left operand of non-nullable type String
@@ -135,23 +125,23 @@ w: file:///home/runner/work/GPrayer-global-free-prayer-android-app/GPrayer-globa
 w: file:///home/runner/work/GPrayer-global-free-prayer-android-app/GPrayer-global-free-prayer-android-app/app/src/main/java/com/gprayer/app/widget/WidgetRenderer.kt:466:17 Variable 'suffixWidth' is never used
 w: file:///home/runner/work/GPrayer-global-free-prayer-android-app/GPrayer-global-free-prayer-android-app/app/src/main/java/com/gprayer/app/widget/Widgets.kt:121:9 Parameter 'heightDp' is never used
 
-> Task :app:javaPreCompileDebug
+> Task :app:javaPreCompileDebug FROM-CACHE
 > Task :app:compileDebugJavaWithJavac
-> Task :app:mergeDebugShaders
+> Task :app:mergeDebugShaders FROM-CACHE
 > Task :app:compileDebugShaders NO-SOURCE
 > Task :app:generateDebugAssets UP-TO-DATE
-> Task :app:mergeDebugAssets
-> Task :app:compressDebugAssets
-> Task :app:l8DexDesugarLibDebug
+> Task :app:mergeDebugAssets FROM-CACHE
+> Task :app:compressDebugAssets FROM-CACHE
+> Task :app:l8DexDesugarLibDebug FROM-CACHE
 > Task :app:processDebugJavaRes NO-SOURCE
 > Task :app:mergeDebugJavaResource
 > Task :app:checkDebugDuplicateClasses
-> Task :app:desugarDebugFileDependencies
-> Task :app:mergeExtDexDebug
-> Task :app:mergeLibDexDebug
+> Task :app:desugarDebugFileDependencies FROM-CACHE
+> Task :app:mergeExtDexDebug FROM-CACHE
+> Task :app:mergeLibDexDebug FROM-CACHE
 > Task :app:dexBuilderDebug
 > Task :app:mergeProjectDexDebug
-> Task :app:mergeDebugJniLibFolders
+> Task :app:mergeDebugJniLibFolders FROM-CACHE
 > Task :app:mergeDebugNativeLibs NO-SOURCE
 > Task :app:stripDebugDebugSymbols NO-SOURCE
 > Task :app:validateSigningDebug
@@ -161,18 +151,63 @@ w: file:///home/runner/work/GPrayer-global-free-prayer-android-app/GPrayer-globa
 > Task :app:createDebugApkListingFileRedirect
 > Task :app:assembleDebug
 
-BUILD SUCCESSFUL in 2m 3s
-33 actionable tasks: 33 executed
-balloon-opened=0
-ui-at-balloon: |Allow|Allow GPrayer to send you notifications?|Don’t allow|
-== copy ==
-COPY NOT FOUND
-ui-after-copy: |Allow|Allow GPrayer to send you notifications?|Don’t allow|
-== listen ==
-LISTEN NOT FOUND
-ui-after-listen: |Allow|Allow GPrayer to send you notifications?|Don’t allow|
-== mark ==
-MARK NOT FOUND
-ui-after-mark: |Allow|Allow GPrayer to send you notifications?|Don’t allow|
-prefs-after-mark: name="continue_page" value="0" / 
-== done ==
+BUILD SUCCESSFUL in 1m 17s
+33 actionable tasks: 15 executed, 18 from cache
+== walk log ==
+Performing Streamed Install
+Success
+tap 'التالي' @ 540 2118
+tap 'التالي' @ 540 2118
+tap 'التالي' @ 540 2118
+tap 'التالي' @ 540 2118
+tap 'تم' @ 540 2118
+onboarding finished with تم
+main screen reached
+shot 00-main (145335 bytes)
+MISS 'الضبط' (element not on screen)
+nav 'الضبط' not on screen by name, tapping its slot at 12% width
+tap xy 129,2232
+shot 05-settings (102134 bytes)
+tap 'المكتبة' @ 404 2225
+FAIL: library screen never showed its cards
+tap 'المواقيت' @ 945 2225
+tap 'القرآن' @ 674 2225
+FAIL: quran screen never showed المكتوب
+drawer already closed
+tap xy 540,1200
+no balloon at 540,1200
+tap xy 540,1392
+no balloon at 540,1392
+tap xy 540,1008
+no balloon at 540,1008
+tap xy 540,1584
+no balloon at 540,1584
+tap xy 540,816
+no balloon at 540,816
+FAIL: balloon did not open in text mode (تفسير never appeared)
+MISS 'إغلاق' (element not on screen)
+tap 'المصور' @ 205 369
+drawer already closed
+tap xy 540,1200
+balloon opened after tapping 540,1200
+shot 02-image-balloon (322491 bytes)
+MISS 'إغلاق' (element not on screen)
+drawer already closed
+shot 03-image-collapsed (322491 bytes)
+tap 'المكتوب' @ 205 369
+drawer already closed
+shot 04-text-collapsed (602793 bytes)
+
+== shots ==
+total 1480
+drwxr-xr-x 2 runner runner   4096 Dec 28 05:03 .
+drwxr-xr-x 3 runner runner   4096 Dec 28 04:57 ..
+-rw-r--r-- 1 runner runner 145335 Dec 28 04:58 00-main.png
+-rw-r--r-- 1 runner runner 322491 Dec 28 05:03 02-image-balloon.png
+-rw-r--r-- 1 runner runner 322491 Dec 28 05:03 03-image-collapsed.png
+-rw-r--r-- 1 runner runner 602793 Dec 28 05:03 04-text-collapsed.png
+-rw-r--r-- 1 runner runner 102134 Dec 28 04:59 05-settings.png
+-rw-r--r-- 1 runner runner   1292 Dec 28 05:03 iconcheck.txt
+
+== ui texts at the end ==
+آل عمران|الجزء ٣|تشغيل التلاوة|تصفح|٥٠
