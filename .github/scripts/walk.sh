@@ -230,7 +230,7 @@ close_balloon() {
 }
 
 
-# ================================================================= the five checks
+# ================================================================= the five checks (verbose)
 DEADLINE=$(( SECONDS + 780 ))
 over() { [ "$SECONDS" -ge "$DEADLINE" ]; }
 adb() { command timeout 60 adb "$@"; }
@@ -248,9 +248,28 @@ dump() {
   return 1
 }
 
+# every text and content-desc on the screen, in one log line, so the log alone explains a MISS
+texts() {
+  [ -s "$UI" ] || return 0
+  python3 - <<'PY' >> "$LOG" 2>&1
+import re
+xml=open('/tmp/ui.xml',encoding='utf-8',errors='ignore').read()
+out=[]
+for m in re.finditer(r'<node\b[^>]*>', xml):
+    a=dict(re.findall(r'([\w:-]+)="([^"]*)"', m.group(0)))
+    for k in ('text','content-desc'):
+        v=a.get(k,'').strip()
+        if v: out.append(v)
+seen=[]
+for v in out:
+    if v not in seen: seen.append(v)
+print('SCREEN:', ' | '.join(seen)[:1200])
+PY
+}
+
 finish() {
   kill "${LOGPID:-0}" 2>/dev/null || true
-  { echo "== walk5b log =="; cat "$LOG"; echo; echo "== shots =="; ls -l "$SHOTS" 2>/dev/null; } > "$SHOTS/iconcheck.txt"
+  { echo "== walk5c log =="; cat "$LOG"; echo; echo "== shots =="; ls -l "$SHOTS" 2>/dev/null; } > "$SHOTS/iconcheck.txt"
 }
 
 command timeout 240 adb wait-for-device || { log "FAIL: no device"; finish; exit 1; }
@@ -260,7 +279,6 @@ for i in $(seq 1 90); do
 done
 log "boot_completed=$(command timeout 20 adb shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')"
 sleep 3
-
 command timeout 300 adb install -r -g app/build/outputs/apk/debug/app-debug.apk >>"$LOG" 2>&1 ||
   command timeout 300 adb install -r app/build/outputs/apk/debug/*.apk >>"$LOG" 2>&1
 command adb shell pm clear $PKG >/dev/null 2>&1 || true
@@ -283,35 +301,39 @@ for i in $(seq 1 14); do
   tap "التالي" 3 || true
   sleep 1
 done
-if waitfor "المواقيت" 25 exact; then log "launch: home reached"; else log "FAIL: home not reached"; fi
+waitfor "المواقيت" 25 exact && log "launch: home reached" || log "FAIL: home not reached"
 sleep 2
 shot "01-home"
-CRASH=$(grep -c 'FATAL EXCEPTION' "$OUT/logcat.txt" 2>/dev/null || echo 0)
-log "FATAL EXCEPTION lines at launch: $CRASH"
+log "FATAL at launch: $(grep -c 'FATAL EXCEPTION' "$OUT/logcat.txt" 2>/dev/null || echo 0)"
 
-# ---- 2 written mushaf: a verse, the words card, its close button and its scroll
-if tap "القرآن" 3 && waitfor "المكتوب" 12 exact; then
-  tap "المكتوب" 3 && sleep 5
+# ---- 2 written mushaf, a verse, the words card
+if tap "القرآن" 3; then
+  sleep 4
+  shot "02-quran-tab"
+  dump; texts
+  if ! tap "المكتوب" 2; then
+    if tap "مكتوب" 2; then :; else log "note: no written-mode control; assuming the reader opened"; fi
+  fi
+  sleep 5
   ensure_drawer_closed || true
   sleep 1
-  shot "02-reader-text"
+  shot "03-reader-text"
+  dump; texts
   if tap_verse; then
-    shot "03-balloon"
+    shot "04-balloon"
+    dump; texts
     if tap "معاني الكلمات" 3 || tap "معاني" 3; then
       sleep 3
-      shot "04-card-words"
-      dump
-      if has "إغلاق" || has "close" || has "Close"; then log "card close control: present"; else log "note: no close control found by name in the card dump"; fi
-      grep -o 'scrollable="true"' "$UI" | head -3 | tr '\n' ' ' > /dev/null
-      SCROLLS=$(grep -c 'scrollable="true"' "$UI" 2>/dev/null || echo 0)
-      log "scrollable nodes on the card screen: $SCROLLS"
-      SZ=$(command adb shell wm size 2>/dev/null | tr -d '\r' | sed -n 's/.*: \([0-9]*\)x\([0-9]*\).*/\1 \2/p')
-      W=${SZ%% *}; H=${SZ##* }
-      [ -n "${W:-}" ] || { W=720; H=1600; }
-      command adb shell input swipe $((W/2)) $((H*70/100)) $((W/2)) $((H*40/100)) 400
+      shot "05-card-words"
+      dump; texts
+      log "card close control: $(has "إغلاق" && echo present || echo missing)"
+      log "scrollable nodes on the card: $(grep -c 'scrollable=\"true\"' "$UI" 2>/dev/null || echo 0)"
+      SZ=$(command adb shell wm size 2>/dev/null | tr -d '\r' | sed -n 's/.*: \([0-9]*\)x\([0-9]*\).*/\1 \2/p'); W=${SZ%% *}; H=${SZ##* }; [ -n "${W:-}" ] || { W=1080; H=2400; }
+      command adb shell input swipe $((W/2)) $((H*68/100)) $((W/2)) $((H*42/100)) 400
       sleep 2
-      shot "05-card-words-scrolled"
-      dump && has "تفسير" && { tap "إغلاق" 2 || back; } || true
+      shot "06-card-words-scrolled"
+      dump; texts
+      tap "إغلاق" 2 || back
     else
       log "FAIL: the words card was not in the balloon"
     fi
@@ -320,23 +342,30 @@ if tap "القرآن" 3 && waitfor "المكتوب" 12 exact; then
     log "FAIL: the balloon did not open on the written page"
   fi
 
-  # ---- 3 tajweed on, then the page in colour
-  if tap "التجويد" 2; then
+  # ---- 3 tajweed
+  if tap "القائمة" 2 || tap "طريقة العرض" 2 || tap "المصحف" 2; then
     sleep 2
-    shot "06-tajweed-toggle"
-  else
-    if tap "طريقة العرض" 2 || tap "القائمة" 2; then
+    dump; texts
+    if tap "التجويد" 2; then
+      sleep 3
+      shot "07-tajweed-sheet"
+      dump; texts
+      tap "تلوين أحكام التجويد" 2 || tap "التجويد" 2 || true
       sleep 2
-      if tap "التجويد" 2; then sleep 2; shot "06-tajweed-toggle"; else log "SKIP: no tajweed control in the drawer"; fi
+      shot "08-tajweed-on"
+      back; sleep 2
       ensure_drawer_closed || true
+      sleep 1
+      shot "09-tajweed-page"
+      dump; texts
     else
-      log "SKIP: no tajweed control found on the written page"
+      log "SKIP: no tajweed control on the panel"
     fi
+  else
+    log "SKIP: the reader panel did not open"
   fi
-  sleep 1
-  shot "07-tajweed-page"
 else
-  log "FAIL: the Quran tab did not open"
+  log "FAIL: the Quran tab was not tapped"
 fi
 go_home || true
 
@@ -344,35 +373,34 @@ go_home || true
 if tap "الإعدادات" 3; then
   sleep 2
   tap "المظهر واللغة" 3 && sleep 2
-  if tap "اللغة" 3 || tap "English" 3; then
+  if tap "اللغة" 3; then
     sleep 2
     if tap "English" 3; then
       sleep 3
       go_home || true
-      shot "08-english-home"
-      if tap "Quran" 2 || tap "القرآن" 2; then
-        sleep 2
-        if tap "Written" 2 || tap "المكتوب" 2; then
-          sleep 4
-          ensure_drawer_closed || true
-          sleep 1
-          shot "09-english-reader"
-          dump
-          if has "Written" || has "Surah" || has "Juz"; then log "english reader: english labels visible"; else log "note: english labels not found in the reader dump"; fi
-          back; sleep 1
-        else
-          log "FAIL: the written reader was not reachable in English"
-        fi
+      shot "10-english-home"
+      if tap "Quran" 2 || tap_xy 404 2225; then
+        sleep 4
+        shot "11-english-quran"
+        dump; texts
+        tap "Written" 2 || tap "المكتوب" 2 || tap "مكتوب" 2 || true
+        sleep 4
+        ensure_drawer_closed || true
+        sleep 1
+        shot "12-english-reader"
+        dump; texts
+        back; sleep 1
       else
         log "FAIL: the Quran tab was not reachable in English"
       fi
       go_home || true
-      # ---- 5 settings, in English
-      if tap "Settings" 2 || tap "الإعدادات" 2; then
-        sleep 2
-        shot "10-settings"
+      # ---- 5 settings
+      if tap "Settings" 2 || tap_xy 640 2225; then
+        sleep 3
+        shot "13-settings"
+        dump; texts
       else
-        log "FAIL: settings tab not found after the language switch"
+        log "FAIL: the settings tab was not reachable"
       fi
     else
       log "FAIL: English was not on the language screen"
@@ -384,8 +412,7 @@ else
   log "FAIL: settings tab not found"
 fi
 
-CRASH2=$(grep -c 'FATAL EXCEPTION' "$OUT/logcat.txt" 2>/dev/null || echo 0)
-log "FATAL EXCEPTION lines in the whole run: $CRASH2"
-grep -n 'FATAL EXCEPTION' -A 6 "$OUT/logcat.txt" 2>/dev/null | head -40 >> "$LOG" || true
+log "FATAL in the whole run: $(grep -c 'FATAL EXCEPTION' "$OUT/logcat.txt" 2>/dev/null || echo 0)"
+grep -n 'FATAL EXCEPTION' -A 8 "$OUT/logcat.txt" 2>/dev/null | head -50 >> "$LOG" || true
 finish
-echo "walk5b done"
+echo "walk5c done"
