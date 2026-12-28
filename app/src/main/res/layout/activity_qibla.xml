@@ -2,9 +2,12 @@
 <!-- SPEC: design v19 screen 08 — title, the city, a 280dp compass, the angle at 44sp,
      and the sensor state in a bordered banner. No shadow, 1dp rules only. -->
 <ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/qiblaScroll"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
+    android:layout_weight="1"
     android:fillViewport="true"
+    android:clipToPadding="false"
     android:scrollbars="none"
     android:background="?attr/mwBg">
 
@@ -37,7 +40,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginStart="4dp"
-            style="@style/MwText.Title"
+            style="@style/MwText.Display"
             android:textSize="24sp"
             android:textColor="?attr/mwText"
             android:text="@string/qibla_title" />

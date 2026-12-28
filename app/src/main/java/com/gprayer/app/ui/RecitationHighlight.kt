@@ -29,18 +29,14 @@ class RecitationHighlight(
     private val controller: RecitationController,
     private val pageOf: (surah: Int, ayah: Int) -> Int,
     private val currentPage: () -> Int,
-    private val turnTo: (surah: Int, ayah: Int) -> Unit
+    private val turnTo: (surah: Int, ayah: Int) -> Unit,
+    /** The printed pages the reader is looking at right now: one, or two in the spread. */
+    private val visiblePages: () -> List<Int> = { listOf(currentPage()) }
 ) : RecitationController.Listener {
 
     private val palette = Palette.of(root.context)
 
     private var playing: Pair<Int, Int>? = null
-
-    /** The verse being played: a wash strong enough to follow with the eye. */
-    private val playingTint: Int get() = (palette.gold and 0x00FFFFFF) or 0x33
-
-    /** A verse already heard: the same wash, quiet enough to leave the letters alone. */
-    private val heardTint: Int get() = (palette.gold and 0x00FFFFFF) or 0x14
 
     fun attach() {
         controller.addListener(this)
@@ -49,7 +45,6 @@ class RecitationHighlight(
 
     fun detach() {
         controller.removeListener(this)
-        for (view in pages()) view.clearHighlight()
         playing = null
     }
 
@@ -62,59 +57,28 @@ class RecitationHighlight(
     fun refresh() = repaint()
 
     override fun onAyahFinished(surah: Int, ayah: Int) {
-        // The controller has already written it to ListeningProgress; the page only redraws.
-        for (view in pages()) view.markListened(surah, ayah, heardTint)
+        // SPEC: the recitation no longer tints the page - the sound follows the reader, the page
+        // stays as printed. Nothing to mark here.
     }
 
-    /** Where the wash goes for the state the controller is in now. */
+    /** The page follows the sound; the page itself is never painted over. */
     private fun show(state: RecitationState) {
         val surah = state.surah
         val ayah = state.ayah
-        // A surah with no usable cut plays whole: nothing is highlighted verse by verse,
-        // because a wash on the wrong verse is worse than none.
-        if (surah <= 0 || ayah <= 0 || state.idle || !state.perAyah) {
-            clearPlaying()
-            return
-        }
-        val views = pages()
-        var onScreen = false
-        for (view in views) {
-            if (view.holdsVerse(surah, ayah)) {
-                view.highlightVerse(surah, ayah, playingTint)
-                onScreen = true
-            } else {
-                view.clearHighlight()
-            }
-        }
+        if (surah <= 0 || ayah <= 0 || state.idle || !state.perAyah) return
+        val shown = visiblePages().toSet()
+        val onScreen = pages().any { it.pageNumber() in shown && it.holdsVerse(surah, ayah) }
         playing = surah to ayah
         if (!onScreen && pageOf(surah, ayah) != currentPage()) {
-            // The verse is on a page the listener cannot see: turn to it, then paint again
-            // once the new page has been laid out.
+            // The verse is on a page the listener cannot see: turn to it.
             turnTo(surah, ayah)
             root.postDelayed({ repaint() }, 350L)
         }
     }
 
-    /** Redraws the verse being played and every verse already heard in that surah. */
+    /** After a page is rebuilt: with no wash, this only re-checks the page turn. */
     private fun repaint() {
-        val state = controller.state
-        show(state)
-        if (state.surah in 1..QuranMeta.SURAH_COUNT) paintHeard(state.surah)
-    }
-
-    private fun paintHeard(surah: Int) {
-        val flags = ListeningProgress.listened(root.context, Prefs.quranReciter, surah)
-        val views = pages()
-        for (index in flags.indices) {
-            if (!flags[index]) continue
-            for (view in views) view.markListened(surah, index + 1, heardTint)
-        }
-    }
-
-    private fun clearPlaying() {
-        if (playing == null) return
-        for (view in pages()) view.clearHighlight()
-        playing = null
+        show(controller.state)
     }
 
     private fun pages(): List<WrittenPageView> {

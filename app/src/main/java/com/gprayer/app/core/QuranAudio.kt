@@ -27,8 +27,6 @@ object QuranAudio {
         val complete: Boolean,
         val surahCount: Int,
         val hasTimings: Boolean,
-        /** The surahs the source actually offers, empty when the whole book is there. */
-        val surahs: Set<Int> = emptySet(),
         /** False when the source's own files for this reader are unusable, checked, not guessed. */
         val downloadable: Boolean = true
     )
@@ -37,7 +35,7 @@ object QuranAudio {
     private var missing: Map<String, List<Int>>? = null
 
     /** The default reciter, kept when the reader has not picked one. */
-    const val DEFAULT = "mishary-alafasy"
+    const val DEFAULT = "ahmad-ajmi"
 
     /** Test seam: where a download reads from, so the whole path can run against a local server. */
     internal var addressOverride: ((code: String, surah: Int) -> String)? = null
@@ -65,10 +63,6 @@ object QuranAudio {
                         complete = item.optBoolean("complete", false),
                         surahCount = item.optInt("surah_count", 114),
                         hasTimings = item.optBoolean("has_ayah_timings", false),
-                        surahs = item.optString("surah_list")
-                            .split(',')
-                            .mapNotNull { it.trim().toIntOrNull() }
-                            .toSet(),
                         downloadable = item.optBoolean("downloadable", true)
                     )
                 )
@@ -109,9 +103,6 @@ object QuranAudio {
         val reciter = reciter(context, code) ?: return false
         if (surah !in 1..114) return false
         if (missingMap(context)[code]?.contains(surah) == true) return false
-        // SPEC: a source that lists its surahs is trusted over its count - Al-Hudhaify offers 110
-        // surahs and is missing four in the middle, so "surah <= count" refused 114 wrongly.
-        if (reciter.surahs.isNotEmpty()) return surah in reciter.surahs
         return reciter.complete || surah <= reciter.surahCount
     }
 

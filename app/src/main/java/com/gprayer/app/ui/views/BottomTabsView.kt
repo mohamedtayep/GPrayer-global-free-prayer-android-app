@@ -26,10 +26,10 @@ class BottomTabsView @JvmOverloads constructor(
 ) : LinearLayout(context, attrs, defStyle) {
 
     private val icons = intArrayOf(
-        R.drawable.ic_set_clock,
-        R.drawable.ic_set_mushaf,
-        R.drawable.ic_set_shelf,
-        R.drawable.ic_set_sliders
+        R.drawable.ic_tab_clock,
+        R.drawable.ic_nav_quran,
+        R.drawable.ic_nav_library,
+        R.drawable.ic_settings_line
     )
     private val labels = intArrayOf(
         R.string.home_title,
@@ -39,14 +39,6 @@ class BottomTabsView @JvmOverloads constructor(
     )
 
     private var current = BottomNav.PRAYER
-
-    /**
-     * SPEC: the user's decision (19 Dec) — on the times screen the bar's glass is painted by the
-     * photo behind it, so the bar itself draws no surface. Every other screen keeps the solid bar.
-     */
-    fun setGlassMode(on: Boolean) {
-        setBackgroundColor(if (on) android.graphics.Color.TRANSPARENT else Palette.of(context).bg)
-    }
 
     init {
         orientation = HORIZONTAL
@@ -70,11 +62,9 @@ class BottomTabsView @JvmOverloads constructor(
                 isClickable = true
                 setOnClickListener {
                     if (i == current) return@setOnClickListener
-                    val activity = (context as? android.app.Activity)
-                    val intent = if (activity != null) BottomNav.intent(activity, i)
-                    else Intent(context, BottomNav.target(i))
                     context.startActivity(
-                        intent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP)
+                        Intent(context, BottomNav.target(i))
+                            .addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP)
                     )
                 }
             }
@@ -87,11 +77,17 @@ class BottomTabsView @JvmOverloads constructor(
                 text = context.getString(labels[i])
                 textSize = 11f
                 setTextColor(if (active) palette.gold else palette.muted)
-                typeface = com.gprayer.app.core.Fonts.regular(context)
+                typeface = ResourcesCompat.getFont(context, R.font.tajawal_regular) ?: Typeface.DEFAULT
                 layoutParams = LayoutParams(LayoutParams.WRAP_CONTENT, LayoutParams.WRAP_CONTENT).apply {
                     topMargin = (3 * density).toInt()
                 }
             }
+            // SPEC: اللمس على السطر كله، مش على الأيقونة بس. الأيقونة والنص مالهمش مستمع
+            // خاص، فأي ضغطة عليهم بتتنقل للخلية نفسها.
+            icon.isClickable = false
+            label.isClickable = false
+            icon.setOnClickListener { item.performClick() }
+            label.setOnClickListener { item.performClick() }
             item.addView(icon)
             item.addView(label)
             addView(item)

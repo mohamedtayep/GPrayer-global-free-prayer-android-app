@@ -14,6 +14,7 @@ import com.gprayer.app.core.Fonts
 import com.gprayer.app.core.Palette
 import com.gprayer.app.core.Prefs
 import com.gprayer.app.core.QuranMeta
+import com.gprayer.app.core.Symbols
 import com.gprayer.app.core.TafsirPack
 
 /**
@@ -30,13 +31,27 @@ internal class TafsirSheet(
     private val onShare: () -> Unit,
     private val onMark: () -> Unit = {},
     private val onListen: () -> Unit = {},
-    private val onNote: () -> Unit = {}
+    private val onNote: () -> Unit = {},
+    startTab: Int = TAB_MENU
 ) {
 
-    private var tab = TAB_MENU
+    private var tab = startTab
 
     /** Set once the panel's repaint function exists; the back row is built before it. */
     private var repaintRef: () -> Unit = {}
+
+    /**
+     * ارتفاع منطقة الإجراءات الحقيقي بعد الـlayout. الأول كنا بنطرح ٦٤dp ثابتة، والصفين
+     * الحقيقيين بياخدوا أكتر من كده (وأكتر بكتير مع خط النظام الكبير)، فالشيت كان ممكن
+     * يوصل سقفه ويتقص من تحت. القيمة دي بتتقاس مرة وبتتستخدم في سقف جسم الشيت.
+     */
+    private var actionsReservePx = -1
+
+    /** صفوف الإجراءات — بتتحفظ هنا لأن `repaint` بتتعرف قبل ما الصفوف تتبني. */
+    private var actionsRef: LinearLayout? = null
+    /** جسم الشيت — بيتسقّف في onMeasure بتاع اللوحة عشان الصف الأخير ما يتقصش. */
+    private var bodyRef: ScrollView? = null
+    private var clampingBody = false
 
     companion object {
         const val TAB_TAFSIR = 0
@@ -64,6 +79,10 @@ internal class TafsirSheet(
             setOnClickListener { close() }
         }
         val maxHeight = (activity.resources.displayMetrics.heightPixels * 0.8f).toInt()
+        // SPEC: the sheet is as tall as what it holds, and only reaches its 80% ceiling when
+        // the commentary is long. A short menu no longer leaves a screen of empty card.
+        // الشيت ارتفاعه ثابت عند السقف (٨٠٪ من الشاشة)، والجسم بياخد الوزن ويتقصّر
+        // ويتمرّر. كده صف الإجراءات ملزوق في القاعدة دائمًا ومستحيل يتزحلق بره الشاشة.
         val panel = LinearLayout(activity).apply {
             orientation = LinearLayout.VERTICAL
             layoutParams = FrameLayout.LayoutParams(
@@ -142,10 +161,7 @@ internal class TafsirSheet(
         tabs.addView(tafsirTab)
         val asbabTab = if (hasAsbab) tabLabel(activity.getString(R.string.tafsir_tab_asbab)).apply { tag = "tab_asbab" } else null
         asbabTab?.let { tabs.addView(it) }
-        // SPEC: the translation is its own tab beside the commentary — the same verse, and
-        // never mixed into the Arabic tafsir.
-        val translationTab = tabLabel(activity.getString(R.string.tafsir_tab_translation)).apply { tag = "tab_translation" }
-        tabs.addView(translationTab)
+        // الترجمة اتشالت — التبويبات: تفسير / أسباب النزول / معاني الكلمات.
         val back = TextView(activity).apply {
             text = activity.getString(R.string.tafsir_back_to_sections)
             textSize = 12.5f
@@ -158,27 +174,33 @@ internal class TafsirSheet(
         panel.addView(back)
 
         val body = ScrollView(activity).apply {
-            layoutParams = LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT,
-                0,
-                1f
-            )
-            isFillViewport = true
+            // وزن ١: بياخد كل المساحة الباقية بعد العنوان والإجراءات، والباقي بيتتمرّر
+            layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f)
+            isFillViewport = false
         }
+        bodyRef = body
         panel.addView(body)
 
         fun repaint() {
             repaintRef = { repaint() }
+            // الصفوف ترجع للبداية مع كل تبديل تاب: الحالة المسحوبة مش بتفضل معلّقة
+            actionsRef?.let { rows ->
+                for (i in 0 until rows.childCount) {
+                    (rows.getChildAt(i) as? android.widget.HorizontalScrollView)?.scrollTo(0, 0)
+                }
+            }
+            // the menu's first row already names the commentary and its source: no second copy
+            picker.visibility = if (tab == TAB_MENU) View.GONE else View.VISIBLE
             if (tab == TAB_MENU) {
                 val menu = LinearLayout(activity).apply {
                     orientation = LinearLayout.VERTICAL
-                    setPadding(dp(14), dp(6), dp(14), dp(14) + ACTION_ROW_HEIGHT)
+                    setPadding(dp(14), dp(2), dp(14), dp(8))
                 }
                 fun sectionRow(title: String, subtitle: String, open: () -> Unit) {
                     val rowView = LinearLayout(activity).apply {
                         orientation = LinearLayout.HORIZONTAL
                         gravity = android.view.Gravity.CENTER_VERTICAL
-                        setPadding(dp(12), dp(12), dp(12), dp(12))
+                        setPadding(dp(12), dp(9), dp(12), dp(9))
                         isClickable = true
                         setOnClickListener { open() }
                     }
@@ -209,10 +231,6 @@ internal class TafsirSheet(
                     activity.getString(R.string.tafsir_tab_tafsir),
                     com.gprayer.app.core.TafsirSources.current(activity).name
                 ) { tab = TAB_TAFSIR; repaint() }
-                sectionRow(
-                    activity.getString(R.string.sheet_setting_translation),
-                    com.gprayer.app.core.TranslationRepository.current(activity)?.nameAr.orEmpty()
-                ) { tab = TAB_TRANSLATION; repaint() }
                 if (com.gprayer.app.core.TafsirPack.hasAsbab(activity, surah, ayah)) {
                     sectionRow(activity.getString(R.string.tafsir_tab_asbab), "") { tab = TAB_ASBAB; repaint() }
                 }
@@ -221,14 +239,6 @@ internal class TafsirSheet(
                         com.gprayer.app.core.WordMeanings.title(activity),
                         activity.getString(R.string.word_meanings_sub)
                     ) { tab = TAB_MEANINGS; repaint() }
-                }
-                sectionRow(
-                    activity.getString(R.string.sheet_tajweed_switch),
-                    activity.getString(if (Prefs.tajweed) R.string.on else R.string.off)
-                ) {
-                    Prefs.tajweed = !Prefs.tajweed
-                    activity.reloadPage()
-                    repaint()
                 }
                 body.removeAllViews()
                 body.addView(menu)
@@ -243,7 +253,7 @@ internal class TafsirSheet(
             }
             val column = LinearLayout(activity).apply {
                 orientation = LinearLayout.VERTICAL
-                setPadding(dp(20), dp(10), dp(20), dp(14) + ACTION_ROW_HEIGHT)
+                setPadding(dp(20), dp(10), dp(20), dp(14))
             }
             if (tab == TAB_ASBAB) {
                 column.addView(TextView(activity).apply {
@@ -360,25 +370,95 @@ internal class TafsirSheet(
             column.addView(footer())
             body.removeAllViews()
             body.addView(column)
-            paintTabs(tafsirTab, asbabTab, translationTab, tab)
+            paintTabs(tafsirTab, asbabTab, null, tab)
         }
         tafsirTab.setOnClickListener { this.tab = TAB_TAFSIR; repaint() }
         asbabTab?.setOnClickListener { this.tab = TAB_ASBAB; repaint() }
-        translationTab.setOnClickListener { this.tab = TAB_TRANSLATION; repaint() }
 
+        // إجراءات الآية: صفين مش صف واحد. الصف الواحد كان بيسيب «بلاغة» و«التجويد» بره
+        // الشاشة، والمستخدم مش مطلوب منه يخمّن إن فيه سحب. ٥ فوق و٤ تحت = الكل ظاهر
+        // كامل على ٣٦٠dp، وكل صف ملفوف في سكرول كاحتياطي لو الشاشة أضيق من كده.
+        val actionCells = ArrayList<View>(9)
         val actions = LinearLayout(activity).apply {
-            orientation = LinearLayout.HORIZONTAL
-            setPadding(dp(12), dp(4), dp(12), dp(10))
+            orientation = LinearLayout.VERTICAL
+            setPadding(dp(8), dp(8), dp(8), dp(10))
+            background = GradientDrawable().apply {
+                setColor(palette.card)
+            }
         }
-        // SPEC: one panel per verse — commentary, occasion, mark and listening all act on the
-        // same surah and ayah, so the reader never has to leave the verse to use them.
-        actions.addView(action(activity.getString(R.string.reader_action_listen)) { onListen() })
-        actions.addView(action(activity.getString(R.string.reader_action_note)) { onNote() })
-        actions.addView(action(activity.getString(R.string.reader_action_mark)) { onMark() })
-        actions.addView(action(activity.getString(R.string.reader_action_copy)) { onCopy() })
-        actions.addView(action(activity.getString(R.string.reader_action_share)) { onShare() })
-        actions.addView(action(activity.getString(R.string.close)) { close() })
+        fun add(cell: View) {
+            actionCells.add(cell)
+        }
+        add(
+            action(Symbols.HEADPHONES, activity.getString(R.string.reader_action_listen)) { onListen() }
+        )
+        add(
+            action(Symbols.EDIT_NOTE, activity.getString(R.string.reader_action_note)) { onNote() }
+        )
+        add(
+            action(Symbols.BOOKMARK, activity.getString(R.string.reader_action_mark)) { onMark() }
+        )
+        add(
+            action(Symbols.CONTENT_COPY, activity.getString(R.string.reader_action_copy)) { onCopy() }
+        )
+        add(
+            action(Symbols.SHARE, activity.getString(R.string.reader_action_share)) { onShare() }
+        )
+        // الإعراب والبلاغة وسبب النزول والتجويد: كل سطح فيه إجراءات آية لازم يكون فيه
+        // نفس الإجراءات — الشيت ده كان ناقصهم فبقوا ستة أزرار بس.
+        add(
+            action(Symbols.INFO, activity.getString(R.string.balloon_asbab)) {
+                this.tab = TAB_ASBAB
+                repaint()
+            }
+        )
+        add(
+            action(Symbols.MENU_BOOK, activity.getString(R.string.balloon_irab)) {
+                AyahSourceDialog.show(activity, palette, com.gprayer.app.core.QuranSources.IRAB, surah, ayah)
+            }
+        )
+        add(
+            action(Symbols.ABC, activity.getString(R.string.balloon_balagha)) {
+                AyahSourceDialog.show(activity, palette, com.gprayer.app.core.QuranSources.BALAGHA, surah, ayah)
+            }
+        )
+        add(
+            action(Symbols.PALETTE, activity.getString(R.string.drawer_tajweed)) {
+                activity.toggleTajweed()
+            }
+        )
+        add(
+            action(Symbols.CLOSE, activity.getString(R.string.close)) { close() }
+        )
+        // الصفوف: ٥ فوق و٤ تحت، وكل صف في سكرول أفقي كاحتياطي على الشاشات الأضيق من ٣٦٠dp
+        actionCells.chunked(5).forEach { chunk ->
+            val row = LinearLayout(activity).apply {
+                orientation = LinearLayout.HORIZONTAL
+                gravity = Gravity.CENTER_VERTICAL
+            }
+            chunk.forEach { row.addView(it) }
+            actions.addView(android.widget.HorizontalScrollView(activity).apply {
+                isHorizontalScrollBarEnabled = false
+                addView(row)
+            }, LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT
+            ))
+        }
+        // the hairline that separates the verse's text from its actions
+        panel.addView(View(activity).apply {
+            layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(1))
+            setBackgroundColor(palette.stroke)
+        })
+        actionsRef = actions
         panel.addView(actions)
+        // أول ما منطقة الإجراءات تاخد ارتفاعها الحقيقي، بنستخدمه في سقف الجسم ونعيد القياس
+        actions.addOnLayoutChangeListener { _, _, top, _, bottom, _, _, _, _ ->
+            val measured = bottom - top
+            if (measured > 0 && measured != actionsReservePx) {
+                actionsReservePx = measured
+                body.requestLayout()
+            }
+        }
 
         repaint()
 
@@ -461,18 +541,56 @@ internal class TafsirSheet(
         }
     }
 
-    private fun action(title: String, onClick: () -> Unit): TextView = TextView(activity).apply {
-        text = title
-        textSize = 13f
-        gravity = Gravity.CENTER
-        setTextColor(palette.gold)
-        typeface = Fonts.bold(activity)
-        setPadding(dp(12), dp(8), dp(12), dp(8))
-        layoutParams = LinearLayout.LayoutParams(
-            ViewGroup.LayoutParams.WRAP_CONTENT,
-            ViewGroup.LayoutParams.WRAP_CONTENT
-        ).apply { marginEnd = dp(8) }
-        setOnClickListener { onClick() }
+    /**
+     * SPEC: one action is an icon over its name. The name never breaks inside a word and never
+     * carries an ellipsis: it comes down in size until the widest word fits its share.
+     */
+    private fun action(icon: Int, title: String, onClick: () -> Unit): View {
+        val cell = LinearLayout(activity).apply {
+            orientation = LinearLayout.VERTICAL
+            gravity = Gravity.CENTER
+            setPadding(dp(2), dp(4), dp(2), dp(2))
+            isClickable = true
+            isFocusable = true
+            contentDescription = title
+            setOnClickListener { onClick() }
+            // عرض ثابت للخلية: الصف بيتسحب أفقيًا بدل ما عشرة أزرار تتزاحم وتتكسر أسماؤها
+            layoutParams = LinearLayout.LayoutParams(
+                (activity.resources.displayMetrics.density * 64).toInt(),
+                ViewGroup.LayoutParams.WRAP_CONTENT
+            )
+        }
+        cell.addView(TextView(activity).apply {
+            text = String(Character.toChars(icon))
+            typeface = Fonts.symbols(activity)
+            textSize = 22f
+            setTextColor(palette.gold)
+            gravity = Gravity.CENTER
+        }, LinearLayout.LayoutParams(dp(26), dp(26)))
+        val name = TextView(activity).apply {
+            text = title
+            textSize = 11.5f
+            gravity = Gravity.CENTER
+            setTextColor(palette.gold)
+            maxLines = 1
+            setPadding(0, dp(4), 0, 0)
+            Fonts.body(this, activity)
+            breakStrategy = android.text.Layout.BREAK_STRATEGY_SIMPLE
+            hyphenationFrequency = android.text.Layout.HYPHENATION_FREQUENCY_NONE
+        }
+        cell.addView(name)
+        // once the row knows its width, bring the name down until its widest word fits
+        cell.addOnLayoutChangeListener { _, _, _, _, _, _, _, _, _ ->
+            val inner = cell.width - cell.paddingStart - cell.paddingEnd
+            if (inner <= 0) return@addOnLayoutChangeListener
+            var guard = 0
+            while (guard++ < 40) {
+                val widest = name.text.split(' ').maxOfOrNull { name.paint.measureText(it) } ?: 0f
+                if (widest <= inner) break
+                name.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, name.textSize * 0.94f)
+            }
+        }
+        return cell
     }
 
     private fun close() {

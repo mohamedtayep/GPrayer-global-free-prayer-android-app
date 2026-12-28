@@ -20,8 +20,9 @@ import androidx.core.content.ContextCompat
 import com.gprayer.app.R
 import com.gprayer.app.core.DayTimes
 import com.gprayer.app.core.CityLookup
-import com.gprayer.app.core.DailyAyah
 import com.gprayer.app.core.Digits
+import com.gprayer.app.core.QuranMeta
+import com.gprayer.app.core.QuranPages
 import com.gprayer.app.core.Fonts
 import com.gprayer.app.core.Formats
 import com.gprayer.app.core.LocationHelper
@@ -29,24 +30,20 @@ import com.gprayer.app.core.Palette
 import com.gprayer.app.core.Prayer
 import com.gprayer.app.core.PrayerMode
 import com.gprayer.app.core.CalcMethod
-import com.gprayer.app.core.KhatmaScheduler
 import com.gprayer.app.core.Prefs
-import com.gprayer.app.core.QuranMeta
-import com.gprayer.app.core.QuranPages
-import com.gprayer.app.core.ReadingPosition
 import com.gprayer.app.core.TimesRepository
 import com.gprayer.app.notify.NotificationHelper
 import com.gprayer.app.notify.PrayerAlarmScheduler
 import com.gprayer.app.ui.views.NextPrayerView
 import com.gprayer.app.widget.PrayerWidgetProvider
 import java.time.Duration
-import java.time.LocalDate
 import java.time.ZonedDateTime
 import java.util.Locale
 
-class MainActivity : BaseActivity() {
-    /** The one-shot fix still running, so the screen can stop it when it goes away. */
-    private var pendingFix: (() -> Unit)? = null
+class MainActivity : BaseActivity(), BottomNav.Tabbed {
+
+    /** الشاشة بتعلن تابها بنفسها؛ البار بيقرأ منها مش بيحسبه */
+    override val tab = BottomNav.PRAYER
 
 
     companion object {
@@ -58,6 +55,8 @@ class MainActivity : BaseActivity() {
     }
 
     private lateinit var palette: Palette
+    /** الثيم اللي الشاشة دي اتعرضت بيه — يتغيّر بس لما المستخدم يغيّره فعلًا. */
+    private var appliedTheme: com.gprayer.app.core.AppTheme? = null
     private lateinit var nextTime: TextView
     private lateinit var nextName: TextView
     private lateinit var nextCountdown: TextView
@@ -67,13 +66,7 @@ class MainActivity : BaseActivity() {
     private lateinit var prayerList: LinearLayout
     private val rows = LinkedHashMap<Prayer, View>()
     private var autoCityTried = false
-    /** The ayah card is read off the main thread; these keep that read to one at a time. */
-    private var ayahLoading = false
-    private var ayahFailedDay = Long.MIN_VALUE
     private val handler = Handler(Looper.getMainLooper())
-
-    /** The photo behind this screen and the glass the blocks float on. */
-    private lateinit var aqsaBg: com.gprayer.app.ui.views.AqsaBackgroundView
 
     private val refresher = object : Runnable {
         override fun run() {
@@ -86,7 +79,9 @@ class MainActivity : BaseActivity() {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_main)
         palette = Palette.of(this)
+        appliedTheme = Prefs.theme
         applyPaletteToStatusBar()
+        com.gprayer.app.core.Storage.purgeLegacy(this)
 
         nextTime = findViewById(R.id.nextTime)
         nextName = findViewById(R.id.nextName)
@@ -95,23 +90,20 @@ class MainActivity : BaseActivity() {
         prayerTrack = findViewById(R.id.prayerTrack)
         metaText = findViewById(R.id.metaText)
         prayerList = findViewById(R.id.prayerList)
-        // SPEC: the six prayers are drawn once, as the list that carries their times. The track
-        // above it repeated the same six names and made the screen say everything twice.
-        prayerTrack.visibility = View.GONE
 
         styleHeader()
-        styleCards()
         buildRows()
+        paintDailyCards()
         wireUpdateBar()
         wireActions()
         // SPEC: design v19 — the four-destination bar lives on this screen too.
         findViewById<com.gprayer.app.ui.views.BottomTabsView>(R.id.bottomTabs).show(BottomNav.PRAYER)
-        installAqsaGlass()
 
         // SPEC: the launch is instant — the country the coordinates fall in is resolved after
         // the first frame, off the main thread, and the times are repainted once it lands.
         window.decorView.post {
-            paintLocationNotice()
+            // SPEC: the times screen carries the five prayers and nothing else - the notes that
+            // used to appear under them (location off, high latitude) are gone from this screen.
             refreshAlarmsLater()
             resolveCountryInBackground()
         }
@@ -179,25 +171,106 @@ class MainActivity : BaseActivity() {
     /** The small chip opens the radio tab; the tab itself owns playing and stopping. */
 
     /** «جرجا · سوهاج» — but never «القاهرة · القاهرة»: the governorate is only shown when it adds. */
+    /**
+     * «توقيت المدينة»: المواقيت بتتحسب بتوقيت المدينة المختارة، مش بتوقيت الجهاز. السطر ده
+     * بيقول التوقيت اللي الحساب ماشي بيه، ولو تليفون المسافر على توقيت تاني بيحذّره.
+     */
+    private fun paintZoneLine(zone: java.time.ZoneId, now: java.time.ZonedDateTime) {
+        val view = findViewById<TextView>(R.id.zoneText) ?: return
+        val citySeconds = now.offset.totalSeconds
+        val deviceSeconds = java.time.ZoneId.systemDefault().rules
+            .getOffset(java.time.Instant.now()).totalSeconds
+        val city = Prefs.city.ifBlank { getString(R.string.city_unknown) }
+        view.text = if (citySeconds == deviceSeconds) {
+            getString(R.string.home_zone_line, city, offsetText(citySeconds))
+        } else {
+            getString(R.string.home_zone_warning, city, offsetText(citySeconds), offsetText(deviceSeconds))
+        }
+        view.visibility = View.VISIBLE
+    }
+
+    /** +2:00 / -08:00 — الساعات والدقائق، مش رقم دقائق مطبوع. */
+    private fun offsetText(totalSeconds: Int): String {
+        val sign = if (totalSeconds < 0) "-" else "+"
+        val abs = kotlin.math.abs(totalSeconds)
+        return String.format(java.util.Locale.US, "%s%d:%02d", sign, abs / 3600, (abs % 3600) / 60)
+    }
+
     private fun cityLabel(name: String): String {
         if (name.isBlank()) return getString(R.string.city_unknown)
         // SPEC: the launch is instant — the governorate was resolved once and stored beside the
         // city, so drawing this line never opens the place table.
-        // SPEC: an English interface shows the Latin name of the place, never an Arabic one.
-        val shown = com.gprayer.app.core.CityLookup.displayName(this, name)
-        val gov = com.gprayer.app.core.CityLookup.displayName(this, Prefs.storedGovernorate())
-        return if (gov.isBlank() || gov == shown || gov == name) shown else "$shown · $gov"
+        val gov = Prefs.storedGovernorate()
+        return if (gov.isBlank() || gov == name) name else "$name · $gov"
     }
 
     private fun styleHeader() {
         // SPEC: design v19 — the screen title is Amiri 400, not the interface face.
-        findViewById<TextView>(R.id.appTitle).let { Fonts.title(it, this) }
+        findViewById<TextView>(R.id.appTitle).let { it.typeface = Fonts.displayLight(this) }
         Fonts.body(metaText, this)
         Fonts.body(findViewById(R.id.nextLabel), this)
         Fonts.body(nextName, this)
+        // كل نص جوه البطاقة الخمرية أبيض — بما فيهم العدّاد اللي كان بيرجع للون النص العام
+        nextCountdown.setTextColor(android.graphics.Color.WHITE)
+        findViewById<TextView>(R.id.nextTime)?.setTextColor(android.graphics.Color.WHITE)
+        // البطاقة الخمرية: كل نص جواها أبيض، عشان التباين يفضل ١٠:١
+        for (id in intArrayOf(R.id.nextLabel, R.id.nextName, R.id.nextTime, R.id.nextCountdown)) {
+            findViewById<TextView>(id)?.setTextColor(android.graphics.Color.WHITE)
+        }
+        findViewById<TextView>(R.id.nextLabel)?.alpha = 0.85f
         Fonts.headline(nextTime, this)
         Fonts.body(nextCountdown, this, isBold = true)
         nextCountdown.setTextColor(palette.text)
+    }
+
+    /**
+     * SPEC: the user's request (19 Dec) - «آية اليوم» and «وردك النهاردة» sit under the times.
+     * The card that opens the reader at the verse is the one that used to close the app: the
+     * reader is handed a surah and an ayah and checks them itself, so a bad verse can only
+     * land on the first page, never on a crash. Both cards hide themselves when empty.
+     */
+    private fun paintDailyCards() {
+        val ayahCard = findViewById<View?>(R.id.ayahCard) ?: return
+        val body = findViewById<TextView>(R.id.ayahCardText)
+        val ref = findViewById<TextView>(R.id.ayahCardRef)
+        findViewById<TextView?>(R.id.ayahCardTitle)?.let { Fonts.body(it, this, isBold = true) }
+        findViewById<TextView?>(R.id.wirdCardTitle)?.let { Fonts.body(it, this, isBold = true) }
+        Fonts.headline(findViewById(R.id.wirdCardPage), this)
+        Fonts.body(ref, this)
+        body.typeface = Fonts.script(this)
+
+        val verse = com.gprayer.app.core.DailyContent.ayahOfDay(this)
+        if (verse == null || verse.text.isBlank()) {
+            ayahCard.visibility = View.GONE
+        } else {
+            body.text = verse.text
+            ref.text = QuranMeta.name(verse.surah) + " · " + Digits.of(verse.number)
+            ayahCard.visibility = View.VISIBLE
+            ayahCard.setOnClickListener {
+                val intent = Intent(this, MushafReaderActivity::class.java)
+                intent.putExtra(MushafReaderActivity.EXTRA_SURAH, verse.surah)
+                intent.putExtra(MushafReaderActivity.EXTRA_AYAH, verse.number)
+                startActivity(intent)
+            }
+        }
+
+
+        // «وردك النهاردة»: where the reader stopped, and the way back there.
+        val wirdCard = findViewById<View?>(R.id.wirdCard) ?: return
+        // كارت بيختفي من غير سبب بيبان كأنه باج: يظهر دايمًا، وصفحة ١ لو لا يوجد موضع محفوظ
+        val page = Prefs.continuePage.takeIf { it in 1..QuranPages.PAGE_COUNT } ?: 1
+        if (true) {
+            findViewById<TextView>(R.id.wirdCardPage).text =
+                getString(R.string.reader_page_word) + " " + Digits.of(page)
+            wirdCard.visibility = View.VISIBLE
+            wirdCard.setOnClickListener {
+                val intent = Intent(this, MushafReaderActivity::class.java)
+                intent.putExtra(MushafReaderActivity.EXTRA_PAGE, page)
+                startActivity(intent)
+            }
+        } else {
+            wirdCard.visibility = View.GONE
+        }
     }
 
     private fun buildRows() {
@@ -216,27 +289,6 @@ class MainActivity : BaseActivity() {
     }
 
     private fun wireActions() {
-        // SPEC: the user's decision (19 Dec) - the small shortcut above the title opens the radio.
-        findViewById<android.view.View?>(R.id.radioShortcut)?.setOnClickListener {
-            startActivity(Intent(this, RadioActivity::class.java))
-        }
-        // SPEC: the counter is one tap from the home screen, beside the radio shortcut.
-        val shortcut = findViewById<android.view.View?>(R.id.radioShortcut)
-        val parent = shortcut?.parent as? android.view.ViewGroup
-        if (shortcut != null && parent != null) {
-            val counter = android.widget.ImageButton(this).apply {
-                setImageResource(R.drawable.ic_set_tasbih)
-                background = null
-                scaleType = android.widget.ImageView.ScaleType.CENTER_INSIDE
-                setColorFilter(palette.gold)
-                contentDescription = getString(R.string.tasbih_title)
-                setOnClickListener {
-                    startActivity(Intent(this@MainActivity, com.gprayer.app.ui.TasbihActivity::class.java))
-                }
-            }
-            val side = (44 * resources.displayMetrics.density).toInt()
-            parent.addView(counter, parent.indexOfChild(shortcut), android.view.ViewGroup.LayoutParams(side, side))
-        }
         // SPEC: design v19 — the header carries no buttons; every destination is on the
         // bottom bar, and the city is changed from the picker in Settings.
         metaText.setOnClickListener {
@@ -249,8 +301,27 @@ class MainActivity : BaseActivity() {
 
     override fun onResume() {
         super.onResume()
+        // الثيم اتغيّر من الإعدادات والشاشة دي كانت مفتوحة؟ نعيد بناءها مرة واحدة بالثيم الجديد.
+        // المقارنة بالقيمة المخزّنة، مش بكائن جديد: Palette.of() بترجّع كائن جديد كل مرة،
+        // والمقارنة بالهوية كانت بتعمل recreate في كل onResume = شاشة سودا.
+        if (appliedTheme != null && appliedTheme != Prefs.theme) {
+            appliedTheme = Prefs.theme
+            recreate()
+            return
+        }
+        appliedTheme = Prefs.theme
         maybeAutoCity()
+        refreshCountryInBackground()
         refresh()
+        // الودجت بيتعاد رسمه مع كل فتح للتطبيق: صورة قديمة محفوظة في المشغّل كانت بتفضل
+        // تعرض أرقام قبل آخر تغيير في الطريقة أو التوقيت، فتختلف دقيقة عن الشاشة.
+        // وقبل الرسم: لو المكان متحدد (يدوي أو GPS) والمنطقة لسه مش مختومة، بنختمها هنا.
+        // من غير السطرين دول كان `placeChosen` بيفضل false على أي تثبيت جديد، فالودجت
+        // يفضل على «افتح التطبيق مرة واحدة» للأبد حتى بعد ما التطبيق يفتح.
+        runCatching {
+            if (Prefs.isPlaceConfigured() && Prefs.placeZone.isEmpty()) Prefs.rememberPlaceZone()
+        }
+        runCatching { com.gprayer.app.widget.PrayerWidgetProvider.refreshAll(this) }
         handler.removeCallbacks(refresher)
         handler.postDelayed(refresher, 30_000L)
     }
@@ -276,123 +347,25 @@ class MainActivity : BaseActivity() {
             Formats.hijri(this, now.toLocalDate(), Prefs.hijriOffset),
             getString(Prefs.method.labelRes)
         )
+        paintZoneLine(zone, now)
         val nextAt = today.atOrNull(next.prayer)
         // SPEC: design v19 prints the clock time alone — no ص/م suffix on this screen.
-        nextTime.text = nextAt?.let { Formats.timeParts(this, it).first }
-            ?: getString(R.string.time_unavailable)
+        // SPEC: the clock carries its own ص/م beside it, so 5:13 is never read as a 24-hour time.
+        nextTime.text = nextAt?.let {
+            val (digits, suffix) = Formats.timeParts(this, it)
+            if (suffix.isBlank()) digits else "$digits $suffix"
+        } ?: getString(R.string.time_unavailable)
         nextName.text = getString(next.prayer.labelRes)
         val remaining = next.remainingAt(now)
         nextCountdown.text = getString(R.string.next_countdown, shortCountdown(remaining))
+        // العدّاد جوه البطاقة الخمرية: أبيض، وإلا يبان غامق على غامق
+        nextCountdown.setTextColor(android.graphics.Color.WHITE)
         // v20: the period bar shows how much of the wait between the two prayers has passed.
         val total = Duration.between(next.previousAt, next.at).seconds.coerceAtLeast(1)
         val done = total - remaining.seconds
         periodProgress.progress = ((done * 1000) / total).coerceIn(0, 1000).toInt()
         prayerTrack.set(current, next.prayer, done.toFloat() / total.toFloat())
         updateRows(today, current, next.prayer)
-        paintCards()
-    }
-
-    // ------------------------------------------------------------- the two cards
-
-    private fun styleCards() {
-        findViewById<TextView?>(R.id.ayahCardTitle)?.let { Fonts.body(it, this, isBold = true) }
-        // Fully vocalised Quran text: the mushaf face, not the interface face.
-        findViewById<TextView?>(R.id.ayahCardText)?.let { it.typeface = Fonts.script(this) }
-        findViewById<TextView?>(R.id.ayahCardRef)?.let { Fonts.body(it, this) }
-        findViewById<TextView?>(R.id.wirdCardTitle)?.let { Fonts.body(it, this, isBold = true) }
-        findViewById<TextView?>(R.id.wirdCardPage)?.let { Fonts.headline(it, this) }
-        findViewById<TextView?>(R.id.wirdCardPercent)?.let { Fonts.body(it, this) }
-    }
-
-    /**
-     * SPEC: the user's request (19 Dec) - «آية اليوم» and «وردك النهاردة» sit under the times.
-     * Each card hides itself when it has nothing to say, so the screen never shows an empty
-     * box: the ayah card waits for the text, the wird card needs a position or a khatma.
-     */
-    private fun paintCards() {
-        paintAyahCard()
-        paintWirdCard()
-    }
-
-    private fun paintAyahCard() {
-        val card = findViewById<View?>(R.id.ayahCard) ?: return
-        val body = findViewById<TextView>(R.id.ayahCardText)
-        val ref = findViewById<TextView>(R.id.ayahCardRef)
-        val today = LocalDate.now(Prefs.zone())
-        val verse = DailyAyah.peek(today)
-        if (verse == null) {
-            card.visibility = View.GONE
-            loadAyahOnce(today)
-            return
-        }
-        body.text = verse.text
-        ref.text = getString(R.string.ayah_card_ref, QuranMeta.name(verse.surah), Digits.of(verse.ayah))
-        card.visibility = View.VISIBLE
-        card.setOnClickListener {
-            val intent = Intent(this, QuranReaderActivity::class.java)
-            intent.putExtra(QuranReaderActivity.EXTRA_SURAH, verse.surah)
-            intent.putExtra(QuranReaderActivity.EXTRA_AYAH, verse.ayah)
-            startActivity(intent)
-        }
-    }
-
-    /**
-     * The whole mushaf is one bundled file: reading it on the main thread would stall the first
-     * frame, so it is read once, off the main thread, and kept for the day. A day that fails is
-     * not retried on every repaint - the card simply stays away until tomorrow.
-     */
-    private fun loadAyahOnce(day: LocalDate) {
-        if (ayahLoading || ayahFailedDay == day.toEpochDay()) return
-        ayahLoading = true
-        val app = applicationContext
-        Thread {
-            val verse = try {
-                DailyAyah.get(app, day)
-            } catch (e: Exception) {
-                null
-            }
-            runOnUiThread {
-                ayahLoading = false
-                if (isFinishing || isDestroyed) return@runOnUiThread
-                if (verse == null) ayahFailedDay = day.toEpochDay() else paintAyahCard()
-            }
-        }.apply { isDaemon = true }.start()
-    }
-
-    /** «صفحة ١٢٣» and how much of the khatma is done; nothing at all when neither is known. */
-    private fun paintWirdCard() {
-        val card = findViewById<View?>(R.id.wirdCard) ?: return
-        val pageText = findViewById<TextView>(R.id.wirdCardPage)
-        val percentText = findViewById<TextView>(R.id.wirdCardPercent)
-        val spot = ReadingPosition.get(this)
-        val page = spot?.page?.takeIf { it in 1..QuranPages.PAGE_COUNT }
-            ?: Prefs.quranLastPage.takeIf { it in 2..QuranPages.PAGE_COUNT }
-        val khatma = KhatmaScheduler.started(this)
-        if (page == null && !khatma) {
-            card.visibility = View.GONE
-            return
-        }
-        card.visibility = View.VISIBLE
-        if (page == null) {
-            pageText.visibility = View.GONE
-        } else {
-            pageText.visibility = View.VISIBLE
-            pageText.text = getString(R.string.index_mark_meta, Digits.of(page))
-        }
-        if (khatma) {
-            percentText.visibility = View.VISIBLE
-            percentText.text = getString(
-                R.string.wird_card_progress,
-                Digits.of(KhatmaScheduler.progressPercent(this))
-            )
-        } else {
-            percentText.visibility = View.GONE
-        }
-        card.setOnClickListener {
-            val intent = Intent(this, QuranReaderActivity::class.java)
-            if (page != null) intent.putExtra(QuranReaderActivity.EXTRA_PAGE, page)
-            startActivity(intent)
-        }
     }
 
     /** «١:٢٣» — hours and minutes only, which is what the design prints under the time. */
@@ -417,7 +390,9 @@ class MainActivity : BaseActivity() {
             // A polar day has no such time at all: the row says so instead of crashing.
             val at = today.atOrNull(prayer)
             time.text = if (at != null) {
-                Formats.timeParts(this, at).first
+                Formats.timeParts(this, at).let { (digits, suffix) ->
+                    if (suffix.isBlank()) digits else "$digits $suffix"
+                }
             } else {
                 getString(R.string.time_unavailable)
             }
@@ -483,7 +458,8 @@ class MainActivity : BaseActivity() {
 
 
     private fun openUpdatePage() {
-        val url = com.gprayer.app.core.UpdateChecker.pending(this)?.downloadUrl.orEmpty()
+        // SPEC: the release page in the browser - the app never downloads or installs an APK
+        val url = com.gprayer.app.core.UpdateLinks.target()
         if (url.isNotBlank()) {
             try {
                 startActivity(Intent(Intent.ACTION_VIEW, android.net.Uri.parse(url)))
@@ -497,6 +473,10 @@ class MainActivity : BaseActivity() {
 
     private fun maybeAutoCity() {
         if (autoCityTried) return
+        // SPEC: مكان تلقائي بس لما المستخدم يشغّل وضع «تلقائي (GPS)» بنفسه. قبل كده التطبيق
+        // كان بياخد أقرب مدينة من آخر إشارة GPS (مكان مشغّل المحاكي مثلًا) ويكتبها باسم
+        // المستخدم، والودجت يعرضها قبل ما حد يختار حاجة.
+        if (!Prefs.hasLocation) return
         if (!LocationHelper.hasPermission(this)) return
         autoCityTried = true
         val last = try {
@@ -509,7 +489,7 @@ class MainActivity : BaseActivity() {
             applyAutoCityInBackground(last.latitude, last.longitude)
             return
         }
-        pendingFix = LocationHelper.requestOnce(this, 12000) { location ->
+        LocationHelper.requestOnce(this, 12000) { location, _ ->
             if (location != null) applyAutoCityInBackground(location.latitude, location.longitude)
         }
     }
@@ -519,6 +499,21 @@ class MainActivity : BaseActivity() {
      * of finding the city, so they run off the main thread. The screen has already drawn with
      * the saved city by then; it is repainted only if the fix actually moved the place.
      */
+    /** بلد الإحداثيات الحالية بيتظبط لو مش مطابق، فالطريقة الافتراضية تتبع المدينة. */
+    private fun refreshCountryInBackground() {
+        if (Prefs.methodPickedByHand) return
+        val lat = Prefs.lat
+        val lon = Prefs.lon
+        Thread {
+            val code = com.gprayer.app.core.CityLookup.countryAt(this, lat, lon) ?: return@Thread
+            if (code == Prefs.storedCountry()) return@Thread
+            Prefs.country = code
+            Prefs.storeCountry(code)
+            com.gprayer.app.core.TimesRepository.resetCache()
+            runOnUiThread { if (!isFinishing) refresh() }
+        }.apply { isDaemon = true }.start()
+    }
+
     private fun applyAutoCityInBackground(lat: Double, lon: Double) {
         if (Prefs.cityManual) return
         Thread {
@@ -531,10 +526,13 @@ class MainActivity : BaseActivity() {
                     CityLookup.nearestHit(this, lat, lon)?.let {
                         Prefs.country = it.country
                         Prefs.storeCountry(it.country)
+                        // «بتوقيت المدينة مش توقيت الجهاز»: المنطقة بتتحسب من البلد + خط الطول
+                        // وقت القراءة، فلا يوجد قيمة مخزّنة تقدر تقدم بعد تغيير المدينة
                     }
                     Prefs.lat = lat
                     Prefs.lon = lon
                     Prefs.hasLocation = true
+                    com.gprayer.app.widget.Widgets.placeChanged(this)
                     CalcMethod.applyForPlace(this, lat, lon)
                     TimesRepository.resetCache()
                     PrayerAlarmScheduler.reschedule(this)
@@ -565,56 +563,6 @@ class MainActivity : BaseActivity() {
      * given the one button that fixes it. The saved city keeps the times right meanwhile, and
      * the fix is asked for once per launch, never in a loop.
      */
-    private fun paintLocationNotice() {
-        val note = findViewById<TextView>(R.id.highLatNote) ?: return
-        val permitted = LocationHelper.hasPermission(this)
-        val manager = getSystemService(android.content.Context.LOCATION_SERVICE) as? android.location.LocationManager
-        val serviceOn = manager != null && (
-            manager.isProviderEnabled(android.location.LocationManager.GPS_PROVIDER) ||
-                manager.isProviderEnabled(android.location.LocationManager.NETWORK_PROVIDER)
-            )
-        if (permitted && serviceOn) return
-        note.visibility = View.VISIBLE
-        note.text = if (!permitted) {
-            getString(R.string.location_permission_off, com.gprayer.app.core.CityLookup.displayName(this, Prefs.city))
-        } else {
-            getString(R.string.location_service_off, com.gprayer.app.core.CityLookup.displayName(this, Prefs.city))
-        }
-        note.setOnClickListener {
-            if (!permitted) {
-                requestLocation()
-            } else {
-                try {
-                    startActivity(Intent(android.provider.Settings.ACTION_LOCATION_SOURCE_SETTINGS))
-                } catch (e: Exception) {
-                    android.widget.Toast.makeText(this, R.string.error_generic, android.widget.Toast.LENGTH_SHORT).show()
-                }
-            }
-        }
-    }
-
-    /**
-     * SPEC: above 48° the sun may never reach the twilight angle, so the rule decides Fajr
-     * and Isha. The screen says which rule is in force instead of quietly differing.
-     */
-    private fun paintHighLatNote() {
-        val note = findViewById<TextView>(R.id.highLatNote) ?: return
-        val latitude = kotlin.math.abs(Prefs.lat)
-        if (latitude < 48.0) {
-            note.visibility = View.GONE
-            return
-        }
-        val today = com.gprayer.app.core.TimesRepository.day(java.time.LocalDate.now())
-        note.text = if (today.missing.isNotEmpty()) {
-            getString(R.string.highlat_missing)
-        } else {
-            getString(R.string.highlat_note, getString(Prefs.highLat.labelRes))
-        }
-        note.setTextColor(Palette.of(this).muted)
-        Fonts.body(note, this)
-        note.visibility = View.VISIBLE
-    }
-
     private fun requestLocation() {
         if (!LocationHelper.hasPermission(this)) {
             ActivityCompat.requestPermissions(
@@ -629,7 +577,22 @@ class MainActivity : BaseActivity() {
 
     private fun resolveLocation() {
         Toast.makeText(this, R.string.locating, Toast.LENGTH_SHORT).show()
-        LocationHelper.requestOnce(this) { location ->
+        LocationHelper.requestOnce(this) { location, state ->
+            when (state) {
+                LocationHelper.FixState.PERMISSION_DENIED -> {
+                    LocationPrompt.denied(this)
+                    return@requestOnce
+                }
+                LocationHelper.FixState.LOCATION_OFF -> {
+                    LocationPrompt.off(this) { resolveLocation() }
+                    return@requestOnce
+                }
+                LocationHelper.FixState.TIMEOUT -> {
+                    Toast.makeText(this, R.string.location_failed, Toast.LENGTH_LONG).show()
+                    return@requestOnce
+                }
+                LocationHelper.FixState.OK -> Unit
+            }
             if (location == null) {
                 Toast.makeText(this, R.string.location_failed, Toast.LENGTH_LONG).show()
                 return@requestOnce
@@ -637,12 +600,14 @@ class MainActivity : BaseActivity() {
             Prefs.lat = location.latitude
             Prefs.lon = location.longitude
             Prefs.hasLocation = true
+            com.gprayer.app.widget.Widgets.placeChanged(this)
             CalcMethod.applyForPlace(this, location.latitude, location.longitude)
             // SPEC: the display name and the country come from the bundled place table — the
             // calculation itself already uses the fix's own coordinates.
             CityLookup.nearestHit(this, location.latitude, location.longitude)?.let {
                 Prefs.city = it.name
                 Prefs.country = it.country
+                Prefs.storeCountry(it.country)
             }
             TimesRepository.resetCache()
             PrayerAlarmScheduler.reschedule(this)
@@ -690,59 +655,12 @@ class MainActivity : BaseActivity() {
     /** Straight into the reader at the saved page: one bookmark, no list. */
     private fun openMark() {
         val page = com.gprayer.app.core.Prefs.continuePage
-        val intent = Intent(this, QuranReaderActivity::class.java)
+        val intent = Intent(this, MushafReaderActivity::class.java)
         if (page in 1..com.gprayer.app.core.QuranPages.PAGE_COUNT) {
-            intent.putExtra(QuranReaderActivity.EXTRA_PAGE, page)
+            intent.putExtra(MushafReaderActivity.EXTRA_PAGE, page)
         } else {
             Toast.makeText(this, R.string.no_mark_yet, Toast.LENGTH_SHORT).show()
         }
         startActivity(intent)
-    }
-
-    /**
-     * SPEC: the user's decision (19 Dec) — the photo is behind the whole screen, the next prayer,
-     * the times and the bar float on it as glass, and the status and navigation bars are see-
-     * through so the photo reaches the edges. The glass itself is drawn by [aqsaBg]; the blocks
-     * only register their rectangles, so nothing sits on top of anything else.
-     */
-    private fun installAqsaGlass() {
-        aqsaBg = findViewById(R.id.aqsaBg)
-        aqsaBg.bindPalette(palette)
-        aqsaBg.attachPane(findViewById(R.id.nextPane), 28f)
-        aqsaBg.attachPane(findViewById(R.id.timesPane), 28f)
-        aqsaBg.attachPane(findViewById(R.id.wirdCard), 28f)
-        aqsaBg.attachPane(findViewById(R.id.ayahCard), 28f)
-        aqsaBg.attachPane(
-            findViewById(R.id.bottomTabs), 0f,
-            tintAlpha = if (palette.night) 132 else 112, veilAlpha = 0
-        )
-        findViewById<com.gprayer.app.ui.views.BottomTabsView>(R.id.bottomTabs).setGlassMode(true)
-        findViewById<android.widget.ScrollView>(R.id.homeScroll)
-            .setOnScrollChangeListener { _, _, _, _, _ -> aqsaBg.invalidate() }
-        goEdgeToEdge()
-    }
-
-    /** The photo runs under both system bars; the content keeps its own distance from them. */
-    private fun goEdgeToEdge() {
-        androidx.core.view.WindowCompat.setDecorFitsSystemWindows(window, false)
-        window.statusBarColor = android.graphics.Color.TRANSPARENT
-        window.navigationBarColor = android.graphics.Color.TRANSPARENT
-        androidx.core.view.WindowInsetsControllerCompat(window, window.decorView)
-            .isAppearanceLightStatusBars = !palette.night
-        val content = findViewById<View>(R.id.homeContent)
-        androidx.core.view.ViewCompat.setOnApplyWindowInsetsListener(content) { view, insets ->
-            val bars = insets.getInsets(
-                androidx.core.view.WindowInsetsCompat.Type.systemBars() or
-                    androidx.core.view.WindowInsetsCompat.Type.displayCutout()
-            )
-            view.setPadding(bars.left, bars.top, bars.right, bars.bottom)
-            insets
-        }
-    }
-
-    override fun onDestroy() {
-        pendingFix?.invoke()
-        pendingFix = null
-        super.onDestroy()
     }
 }

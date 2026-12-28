@@ -32,6 +32,8 @@ class RadioService : Service() {
         const val ACTION_STOP = "com.gprayer.app.radio.STOP"
         const val EXTRA_KEY = "station"
         const val CHANNEL = "radio_playback"
+        /** تاج اللوج: منه يتعرف إذا السيرفس اشتغلت أصلاً على جهاز المستخدم. */
+        const val TAG = "GPrayerRadio"
         private const val NOTIFICATION_ID = 7701
 
         @Volatile
@@ -40,6 +42,14 @@ class RadioService : Service() {
 
         @Volatile
         var lastError: String? = null
+            private set
+
+        /**
+         * المحطة اللي بتحمّل دلوقتي. من غيرها الشاشة كانت بتفضل تقول «متوقفة» من لحظة
+         * الضغط لحد ما الصوت يبدأ (١–٥ ثواني) — والمستخدم بيفتكر إن الزرار مش شغال.
+         */
+        @Volatile
+        var startingKey: String? = null
             private set
 
         fun start(context: Context, key: String) {
@@ -51,12 +61,22 @@ class RadioService : Service() {
             else context.startService(intent)
         }
 
+        /** The tests mark a station as playing without opening a stream. */
+        internal fun setPlayingForTest(key: String?) {
+            playingKey = key
+        }
+
         fun stop(context: Context) {
             context.startService(Intent(context, RadioService::class.java).apply { action = ACTION_STOP })
         }
 
         fun clearError() {
             lastError = null
+        }
+
+        /** للاختبارات وللشاشة: الحالة الحقيقية للسيرفس في لحظة واحدة. */
+        internal fun setStartingForTest(key: String?) {
+            startingKey = key
         }
     }
 
@@ -94,8 +114,9 @@ class RadioService : Service() {
         stopPlayback()
         currentKey = key
         lastError = null
-        val localized = LocaleHelper.localized(this)
-        val title = localized.getString(station.nameRes)
+        startingKey = key
+        android.util.Log.i(TAG, "radio start " + key + " url=" + station.urls.getOrNull(urlIndex))
+        val title = station.name
         startForeground(NOTIFICATION_ID, buildNotification(title, false))
         try {
             val mp = MediaPlayer()
@@ -108,11 +129,14 @@ class RadioService : Service() {
             mp.setDataSource(station.urls[urlIndex.coerceIn(0, station.urls.size - 1)])
             mp.setOnPreparedListener {
                 cancelWatchdog()
+                android.util.Log.i(TAG, "radio prepared " + key)
                 it.start()
                 playingKey = key
+                startingKey = null
                 updateNotification(title, true)
             }
-            mp.setOnErrorListener { _, _, _ ->
+            mp.setOnErrorListener { _, what, extra ->
+                android.util.Log.w(TAG, "radio error " + key + " what=" + what + " extra=" + extra)
                 // Try the station's next address before giving up on it.
                 val stationNow = RadioStations.byKey(key)
                 if (stationNow != null && urlIndex + 1 < stationNow.urls.size) {
@@ -173,6 +197,7 @@ class RadioService : Service() {
         cancelWatchdog()
         lastError = "stream"
         playingKey = null
+        startingKey = null
         stopPlayback()
         val localized = LocaleHelper.localized(this)
         val notification = NotificationCompat.Builder(this, CHANNEL)
@@ -201,6 +226,7 @@ class RadioService : Service() {
         }
         player = null
         playingKey = null
+        startingKey = null
         session?.isActive = false
         session?.release()
         session = null

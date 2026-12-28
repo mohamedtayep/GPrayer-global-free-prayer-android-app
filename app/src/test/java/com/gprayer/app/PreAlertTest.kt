@@ -107,6 +107,31 @@ class PreAlertTest {
     }
 
     @Test
+    fun theEarlyReminderNamesTheAdhanTimeNotTheMinuteItFires() {
+        val context = context()
+        NotificationHelper.ensureChannels(context)
+        val reminder = PrayerAlarmScheduler.planned(context, earlyMorning()).first { it.pre }
+        val adhanAt = TimesRepository.day(java.time.LocalDate.now()).at(reminder.prayer)
+        val adhanMillis = adhanAt.toInstant().toEpochMilli()
+
+        PrayerAlarmReceiver().onReceive(context, reminderIntent(context, reminder).apply {
+            putExtra(PrayerAlarmScheduler.EXTRA_ADHAN, adhanMillis)
+        })
+
+        val manager = context.getSystemService(NotificationManager::class.java)
+        val text = shadowOf(manager).allNotifications.last()
+            .extras.getCharSequence("android.text")?.toString().orEmpty()
+        val adhanClock = com.gprayer.app.core.Formats.time(adhanAt, context)
+        val reminderClock = com.gprayer.app.core.Formats.time(
+            java.time.Instant.ofEpochMilli(reminder.atMillis).atZone(java.time.ZoneId.systemDefault()),
+            context
+        )
+        // The reminder fires before the adhan; the body must name the adhan's own clock time.
+        assertTrue("the body does not name the adhan time ($adhanClock): $text", text.contains(adhanClock))
+        assertTrue("the body still names the minute it fires ($reminderClock): $text", !text.contains(reminderClock))
+    }
+
+    @Test
     fun aMissingNotificationPermissionStopsItQuietlyInsteadOfCrashing() {
         val context = context()
         NotificationHelper.ensureChannels(context)

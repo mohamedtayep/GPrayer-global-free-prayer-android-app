@@ -4,6 +4,7 @@ import android.content.Intent
 import android.os.Bundle
 import android.view.Gravity
 import android.view.View
+import android.widget.FrameLayout
 import android.view.ViewGroup
 import android.widget.LinearLayout
 import android.widget.TextView
@@ -24,9 +25,13 @@ import com.gprayer.app.core.SunnahContent
  * hadith collections, the remembrances, the names and the on-device times. No cards,
  * no grids; every line is a 56dp row with a 1dp rule under it, exactly as the design.
  */
-class LibraryActivity : BaseActivity() {
+class LibraryActivity : BaseActivity(), BottomNav.Tabbed {
 
-    private enum class Mode { HOME, BOOKS, CHAPTERS, ADHKAR, SUNNAH, TOOLS }
+    /** الشاشة بتعلن تابها بنفسها؛ البار بيقرأ منها مش بيحسبه */
+    override val tab = BottomNav.LIBRARY
+
+
+    private enum class Mode { HOME, BOOKS, CHAPTERS, ADHKAR, SUNNAH, OCCASIONS, TOOLS }
 
     private lateinit var palette: Palette
     private lateinit var container: LinearLayout
@@ -54,13 +59,138 @@ class LibraryActivity : BaseActivity() {
         }
         screenTitle = findViewById(R.id.screenTitle)
         screenSub = findViewById(R.id.screenSub)
-        Fonts.title(screenTitle, this)
+        Fonts.headline(screenTitle, this)
         Fonts.body(screenSub, this)
         findViewById<com.gprayer.app.ui.views.BottomTabsView>(R.id.bottomTabs)?.show(BottomNav.LIBRARY)
         build()
     }
 
     private fun dp(value: Float): Int = (value * resources.displayMetrics.density).toInt()
+
+    // ------------------------------------------------------------------ the library grid
+
+    /** The colour of the group being drawn: its title, its icons and their circles. */
+    private var groupAccent: Int = 0xFF8A6321.toInt()
+
+    // المكتبة عربية بالكامل بقرار محمد: العناوين وأسماء الكتب عربية مهما كانت لغة الجهاز
+    private fun text(ar: String, en: String): String = ar
+
+    /** One search field over the whole library. */
+    private fun searchField() {
+        val wrap = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+            setPadding(dp(14f), dp(12f), dp(14f), dp(12f))
+            background = android.graphics.drawable.GradientDrawable().apply {
+                cornerRadius = dp(14f).toFloat()
+                setColor(palette.card)
+                setStroke(Math.max(1, dp(1f)), palette.stroke)
+            }
+            isClickable = true
+            setOnClickListener { startActivity(Intent(this@LibraryActivity, HadithSearchActivity::class.java)) }
+        }
+        wrap.addView(android.widget.ImageView(this).apply {
+            setImageResource(R.drawable.ds_search)
+            setColorFilter(palette.muted)
+        }, LinearLayout.LayoutParams(dp(18f), dp(18f)).apply { marginEnd = dp(10f) })
+        wrap.addView(TextView(this).apply {
+            text = text("ابحث في المكتبة", "Search the library")
+            textSize = 14f
+            setTextColor(palette.muted)
+            Fonts.body(this, this@LibraryActivity)
+        }, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
+        container.addView(wrap, LinearLayout.LayoutParams(
+            ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT
+        ).apply {
+            marginStart = dp(12f); marginEnd = dp(12f); topMargin = dp(6f); bottomMargin = dp(4f)
+        })
+    }
+
+    /** A group: its coloured title, then its cards three to a row. */
+    private fun group(accent: Int, titleAr: String, titleEn: String, vararg cards: Pair<Triple<Int, Int, () -> Unit>, String>) {
+        groupAccent = accent
+        val head = TextView(this).apply {
+            text = text(titleAr, titleEn)
+            textSize = 12.5f
+            setTextColor(accent)
+            setPadding(dp(16f), dp(10f), dp(16f), dp(6f))
+            Fonts.body(this, this@LibraryActivity, isBold = true)
+        }
+        container.addView(head)
+        val chunks = cards.toList().chunked(5)
+        for (chunk in chunks) {
+            val row = LinearLayout(this).apply {
+                orientation = LinearLayout.HORIZONTAL
+                setPadding(dp(10f), 0, dp(10f), dp(10f))
+            }
+            val gap = dp(6f)
+            // الصف الأخير الناقص بيتوسّط: فراغات متساوية قبله وبعده، فالكروت تحافظ على
+            // نفس مقاس شبكة الخمسة ولا يوجد حافة مقطوعة على اليمين
+            val missing = 5 - chunk.size
+            repeat(missing / 2) {
+                row.addView(View(this), LinearLayout.LayoutParams(0, 0).apply { weight = 1f })
+            }
+            for ((index, card) in chunk.withIndex()) {
+                val cell = FrameLayout(this)
+                val view = LinearLayout(this).apply {
+                    orientation = LinearLayout.VERTICAL
+                    gravity = Gravity.CENTER
+                    isClickable = true
+                    isFocusable = true
+                    background = android.graphics.drawable.GradientDrawable().apply {
+                        cornerRadius = dp(14f).toFloat()
+                        setColor(palette.card)
+                        setStroke(Math.max(1, dp(1f)), palette.stroke)
+                    }
+                    setOnClickListener { card.first.third() }
+                }
+                // الأيقونة على دايرة خفيفة من نفس لون المجموعة
+                val circle = FrameLayout(this).apply {
+                    background = android.graphics.drawable.GradientDrawable().apply {
+                        shape = android.graphics.drawable.GradientDrawable.OVAL
+                        setColor((accent and 0x00FFFFFF) or 0x22000000)
+                    }
+                }
+                circle.addView(android.widget.ImageView(this).apply {
+                    setImageResource(card.first.first)
+                    setColorFilter(accent)
+                }, FrameLayout.LayoutParams(dp(16f), dp(16f), Gravity.CENTER))
+                view.addView(circle, LinearLayout.LayoutParams(dp(30f), dp(30f)).apply { bottomMargin = dp(4f) })
+                view.addView(TextView(this).apply {
+                    text = text(card.second, card.second)
+                    gravity = Gravity.CENTER
+                    setTextColor(palette.text)
+                    androidx.core.widget.TextViewCompat.setAutoSizeTextTypeUniformWithConfiguration(
+                        this, 9, 12, 1, android.util.TypedValue.COMPLEX_UNIT_SP
+                    )
+                    maxLines = 2
+                    ellipsize = android.text.TextUtils.TruncateAt.END
+                    includeFontPadding = false
+                    setPadding(dp(6f), 0, dp(6f), dp(6f))
+                    Fonts.body(this, this@LibraryActivity, isBold = true)
+                })
+                cell.addView(view, FrameLayout.LayoutParams(
+                    ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT
+                ))
+                row.addView(cell, LinearLayout.LayoutParams(0, dp(82f)).apply {
+                    weight = 1f
+                    if (index < chunk.size - 1) marginEnd = gap
+                })
+            }
+            for (i in 0 until (missing - missing / 2)) {
+                row.addView(View(this), LinearLayout.LayoutParams(0, 0).apply { weight = 1f })
+            }
+            container.addView(row)
+        }
+    }
+
+    /** A hadith book as a card: it opens that collection's chapters. */
+    private fun hadithCard(key: String, ar: String, en: String): Pair<Triple<Int, Int, () -> Unit>, String> =
+        Triple(R.drawable.ds_hadith, 0) {
+            openCollection = key
+            mode = Mode.CHAPTERS
+            build()
+        } to text(ar, en)
 
     // ------------------------------------------------------------------ rows
 
@@ -70,96 +200,84 @@ class LibraryActivity : BaseActivity() {
             text = getString(titleRes)
             textSize = 12.5f
             setTextColor(palette.gold)
-            setPadding(dp(18f), dp(8f), dp(18f), dp(4f))
+            // إيقاع رأسي واحد: ١٦ فوق العنوان و٨ تحته، فالمسافات بين الصفوف والأقسام متساوية
+            setPadding(dp(16f), dp(10f), dp(16f), dp(6f))
             Fonts.body(this, this@LibraryActivity, isBold = true)
         }
         container.addView(title)
     }
 
-    /**
-     * SPEC: one flat grid, three columns, no section headings - seven headings cost about 168dp
-     * of the vertical budget, and that is what pushed the grid off the screen.
-     *
-     * The cards are start-aligned on the column line, never centred: a partial row used to drift
-     * away from the gutter.
-     */
-    private fun grid(cards: List<Card>) {
-        val columns = 3
-        val gap = dp(14f).toInt()
-        val screen = resources.displayMetrics.widthPixels
-        val gutters = dp(20f).toInt()
-        // (screen - two gutters - two gaps) / 3, so the three columns come out identical.
-        val width = ((screen - 2 * gutters - 2 * gap) / columns).coerceAtLeast(dp(60f).toInt())
-        var index = 0
-        while (index < cards.size) {
-            val row = LinearLayout(this).apply {
-                orientation = LinearLayout.HORIZONTAL
-                gravity = Gravity.START
-                setPadding(gutters, 0, gutters, 0)
+    /** Square cards, three to a row: the icon above, the name under it. */
+    private fun cardRow(vararg cards: Triple<Int, Int, () -> Unit>) {
+        // أكتر من ٣ كروت في الصف بتتقسم: صف ٤ كروت كان بيعمل كروت أضيق من الباقي
+        if (cards.size > 3) {
+            for (chunk in cards.toList().chunked(3)) {
+                cardRow(*chunk.toTypedArray())
             }
-            for (column in 0 until columns) {
-                val card = cards.getOrNull(index + column)
-                if (card == null) {
-                    // No ghost tile: an empty slot stays empty.
-                    row.addView(View(this), LinearLayout.LayoutParams(width, cardHeight()))
-                } else {
-                    row.addView(cardView(card, width), LinearLayout.LayoutParams(width, cardHeight()).apply {
-                        if (column < columns - 1) marginEnd = gap
-                    })
+            return
+        }
+        val row = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            setPadding(dp(10f), 0, dp(10f), dp(10f))
+        }
+        val gap = dp(8f).toInt()
+        // Three equal columns, laid out by weight instead of a measured side: a side computed
+        // from displayMetrics came out a few pixels too wide on a real phone, and the leftmost
+        // card of every three-card row was cut at the edge. A weighted column can never overflow
+        // the row, whatever the screen says its width is.
+        // عيب محمد (٢٨ ديسمبر): «خانتين فاضيتين في صفين». الصف اللي فيه كارتين كان بيسيب
+        // الخانة التالتة فاضية. دلوقتي الكروت بتملأ الصف: ٣ كروت = تلت، كارتين = نص،
+        // وكارت واحد = الصف كله — مفيش خانة فاضية في أي صف.
+        val columns = cards.size.coerceAtLeast(1)
+        for ((index, card) in cards.withIndex()) {
+            val view = LinearLayout(this).apply {
+                orientation = LinearLayout.VERTICAL
+                gravity = Gravity.CENTER
+                isClickable = true
+                isFocusable = true
+                background = android.graphics.drawable.GradientDrawable().apply {
+                    cornerRadius = dp(14f).toFloat()
+                    setColor(palette.card)
+                    // حدود الهوية: ١dp بلون الحدود الرسمي، مش رمادي تقيل
+                    setStroke(Math.max(1, dp(1f)), palette.stroke)
                 }
+                setOnClickListener { card.third() }
             }
-            container.addView(row, LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT
-            ).apply { bottomMargin = gap })
-            index += columns
-        }
-    }
-
-    /** SPEC: 84dp at the default scale, grown by the label's own two lines at a larger one. */
-    private fun cardHeight(): Int {
-        val scale = resources.configuration.fontScale
-        val label = (2 * 12f * 1.15f * scale * resources.displayMetrics.scaledDensity).toInt()
-        return (dp(8f) + dp(22f) + dp(6f) + label + dp(8f)).coerceAtLeast(dp(84f))
-    }
-
-    private class Card(val icon: Int, val label: Int, val open: () -> Unit)
-
-    private fun cardView(card: Card, width: Int): View {
-        val view = LinearLayout(this).apply {
-            orientation = LinearLayout.VERTICAL
-            gravity = Gravity.CENTER_HORIZONTAL
-            isClickable = true
-            isFocusable = true
-            // SPEC: the refined card radius, no shadow and no icon plate.
-            background = android.graphics.drawable.GradientDrawable().apply {
-                cornerRadius = dp(20f).toFloat()
-                setColor(palette.card)
-                setStroke(dp(1f), palette.stroke)
+            val icon = android.widget.ImageView(this).apply {
+                setImageResource(card.first)
+                setColorFilter(palette.gold)
             }
-            setOnClickListener { card.open() }
+            view.addView(icon, LinearLayout.LayoutParams(dp(22f).toInt(), dp(22f).toInt()))
+            val label = TextView(this).apply {
+                text = getString(card.second)
+                gravity = Gravity.CENTER
+                setTextColor(palette.text)
+                // اسم طويل بيصغر تلقائيًا لحد ٣ سطور بدل ما يتقطع: «صلوات المناسبات» و«الأسماء الحسنى»
+                androidx.core.widget.TextViewCompat.setAutoSizeTextTypeUniformWithConfiguration(
+                    this, 9, 11, 1, android.util.TypedValue.COMPLEX_UNIT_SP
+                )
+                maxLines = 3
+                ellipsize = android.text.TextUtils.TruncateAt.END
+                includeFontPadding = false
+                setPadding(dp(6f).toInt(), dp(6f).toInt(), dp(6f).toInt(), dp(6f).toInt())
+                Fonts.body(this, this@LibraryActivity, isBold = true)
+            }
+            view.addView(label)
+            // كارت بارتفاع ثابت: المربّع كان بيكبر مع طول الاسم، فكروت الصف الواحد
+            // كانت بتطلع ٢٥٠px في صف و١٨٧px في صف تاني. الارتفاع الثابت بيوحّدهم.
+            val cell = android.widget.FrameLayout(this).apply {
+                addView(view, LinearLayout.LayoutParams(
+                    ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT
+                ))
+            }
+            row.addView(cell, LinearLayout.LayoutParams(0, dp(96f).toInt()).apply {
+                weight = 1f
+                // SPEC: every column is the same width in every row - the empty slot of a
+                // two-card row keeps its gap, so no card is ever a different size.
+                if (index < columns - 1) marginEnd = gap
+            })
         }
-        val icon = android.widget.ImageView(this).apply {
-            setImageResource(card.icon)
-            setColorFilter(palette.gold)
-        }
-        view.addView(icon, LinearLayout.LayoutParams(dp(22f), dp(22f)).apply { topMargin = dp(8f) })
-        val label = TextView(this).apply {
-            text = getString(card.label)
-            textSize = 12f
-            gravity = Gravity.CENTER
-            setTextColor(palette.text)
-            maxLines = 2
-            ellipsize = android.text.TextUtils.TruncateAt.END
-            includeFontPadding = false
-            setLineSpacing(0f, 1.15f)
-            // SPEC: card labels stay Regular at 12sp - the bold reads heavier than the Medium
-            // this family does not ship.
-            Fonts.body(this, this@LibraryActivity)
-        }
-        view.addView(label, LinearLayout.LayoutParams(
-            ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT
-        ).apply { topMargin = dp(6f) })
-        return view
+        container.addView(row)
     }
 
     private fun row(title: String, sub: String, accent: Boolean = false, open: () -> Unit) {
@@ -212,60 +330,45 @@ class LibraryActivity : BaseActivity() {
         when (mode) {
             Mode.HOME -> {
                 header(getString(R.string.library_title), getString(R.string.lib_sub_offline))
-                // SPEC: the order carries the grouping, so no heading is drawn. Card one is the
-                // Quran: the reader itself at the last position, because the index lives inside
-                // the reader and there is no second index screen.
-                grid(
-                    listOf(
-                        Card(R.drawable.ic_set_mushaf, R.string.lib_card_quran) {
-                            startActivity(
-                                Intent(this, QuranReaderActivity::class.java)
-                                    .putExtra(QuranReaderActivity.EXTRA_PAGE, com.gprayer.app.core.Prefs.quranLastPage)
-                            )
-                        },
-                        Card(R.drawable.ic_set_radio, R.string.tools_radio) {
-                            startActivity(Intent(this, RadioActivity::class.java))
-                        },
-                        Card(R.drawable.ic_set_book, R.string.lib_row_hadith) {
-                            mode = Mode.BOOKS; build()
-                        },
-                        Card(R.drawable.ic_set_search, R.string.lib_row_search) {
-                            startActivity(Intent(this, HadithSearchActivity::class.java))
-                        },
-                        Card(R.drawable.ic_set_tasbih, R.string.lib_row_adhkar) {
-                            mode = Mode.ADHKAR; build()
-                        },
-                        Card(R.drawable.ic_set_dua, R.string.lib_row_duas) {
-                            startActivity(Intent(this, DuasActivity::class.java))
-                        },
-                        Card(R.drawable.ic_set_ruqya, R.string.lib_row_ruqya) {
-                            startActivity(Intent(this, RuqyaActivity::class.java))
-                        },
-                        Card(R.drawable.ic_set_clock, R.string.tasbih_title) {
-                            startActivity(Intent(this, com.gprayer.app.ui.TasbihActivity::class.java))
-                        },
-                        Card(R.drawable.ic_set_names, R.string.lib_row_names) {
-                            startActivity(Intent(this, NamesActivity::class.java))
-                        },
-                        Card(R.drawable.ic_set_mosque, R.string.lib_row_sunnah_books) {
-                            startActivity(Intent(this, SunnahActivity::class.java))
-                        },
-                        Card(R.drawable.ic_set_shelf, R.string.lib_book_tibb) {
-                            startActivity(
-                                Intent(this, BookActivity::class.java)
-                                    .putExtra(BookActivity.EXTRA_BOOK, BookActivity.TIBB)
-                            )
-                        },
-                        Card(R.drawable.ic_set_headphones, R.string.downloads_title) {
-                            startActivity(Intent(this, DownloadsActivity::class.java))
-                        },
-                        Card(R.drawable.ic_set_calendar, R.string.tools_month) {
-                            startActivity(Intent(this, MonthActivity::class.java))
-                        },
-                        Card(R.drawable.ic_set_crescent, R.string.lib_row_imsakiyya) {
-                            startActivity(Intent(this, ImsakiyyaActivity::class.java))
-                        }
-                    )
+                searchField()
+                // التصنيف المعتمد (محمد): ٥ مجموعات، ٣٠ كرت، ولون لكل مجموعة
+                group(0xFF2E7D5B.toInt(), "القرآن الكريم وعلومه", "The Quran and its sciences",
+                    Triple(R.drawable.ds_quran, 0) { startActivity(Intent(this, QuranActivity::class.java)) } to "فهرس القرآن",
+                    Triple(R.drawable.ic_tool_calendar, 0) { startActivity(Intent(this, KhatmaActivity::class.java)) } to "خطة الختمة",
+                    Triple(R.drawable.ds_bookmark, 0) { startActivity(Intent(this, HifzTestActivity::class.java)) } to "الحفظ",
+                    Triple(R.drawable.ds_download, 0) { startActivity(Intent(this, DownloadsActivity::class.java)) } to "التنزيلات"
+                )
+                group(0xFFB07B3B.toInt(), "الحديث", "Hadith",
+                    hadithCard("bukhari", "البخاري", "Bukhari"),
+                    hadithCard("muslim", "مسلم", "Muslim"),
+                    hadithCard("abudawud", "أبو داود", "Abu Dawud"),
+                    hadithCard("tirmidhi", "الترمذي", "Tirmidhi"),
+                    hadithCard("nasai", "النسائي", "Nasai"),
+                    hadithCard("ibnmajah", "ابن ماجه", "Ibn Majah"),
+                    Triple(R.drawable.ds_hadith, 0) { openBook(BookActivity.NAWAWI) } to "الأربعين النووية"
+                )
+                group(0xFF3F6FA8.toInt(), "الذكر", "Remembrance",
+                    Triple(R.drawable.ds_adhkar, 0) { startActivity(Intent(this, TasbihActivity::class.java)) } to "المسبحة",
+                    Triple(R.drawable.ds_adhkar, 0) { mode = Mode.ADHKAR; build() } to "الأذكار",
+                    Triple(R.drawable.ds_asma_99, 0) { startActivity(Intent(this, NamesActivity::class.java)) } to "الأسماء الحسنى",
+                    Triple(R.drawable.ds_sunnah, 0) { mode = Mode.SUNNAH; build() } to "سنن مهجورة"
+                )
+                group(0xFF6B4E9B.toInt(), "كتب", "Books",
+                    Triple(R.drawable.ds_sira, 0) { openBook(BookActivity.SEERAH) } to "السيرة النبوية",
+                    Triple(R.drawable.ds_quran, 0) { openBook(BookActivity.TIBB) } to "الطب النبوي",
+                    Triple(R.drawable.ds_hadith, 0) { openBook(BookActivity.RIYAD) } to "رياض الصالحين",
+                    Triple(R.drawable.ds_prophets, 0) { openBook(BookActivity.QISAS) } to "قصص الأنبياء",
+                    Triple(R.drawable.ds_prophets, 0) { openBook(BookActivity.SAHABA) } to "سير الصحابة",
+                    Triple(R.drawable.ds_mosque, 0) { openBook(BookActivity.UMMAHAT) } to "أمهات المؤمنين",
+                    Triple(R.drawable.ds_bookmark, 0) { openBook(BookActivity.KIDS) } to "حكايات الصغار"
+                )
+                group(0xFF1F8A8A.toInt(), "الأدوات", "Tools",
+                    Triple(R.drawable.ic_tool_qibla, 0) { startActivity(Intent(this, QiblaActivity::class.java)) } to "القبلة",
+                    Triple(R.drawable.ic_tool_calendar, 0) { startActivity(Intent(this, HijriActivity::class.java)) } to "التقويم",
+                    Triple(R.drawable.ic_tool_calendar, 0) { startActivity(Intent(this, MonthActivity::class.java)) } to "جدول مواقيت الشهر",
+                    Triple(R.drawable.ds_moon, 0) { startActivity(Intent(this, ImsakiyyaActivity::class.java)) } to "الإمساكية",
+                    Triple(R.drawable.ic_tool_zakat, 0) { startActivity(Intent(this, ZakatActivity::class.java)) } to "الزكاة",
+                    Triple(R.drawable.ds_radio, 0) { startActivity(Intent(this, RadioActivity::class.java)) } to "الإذاعة"
                 )
             }
 
@@ -277,10 +380,7 @@ class LibraryActivity : BaseActivity() {
                 }
                 for (key in listOf("bukhari", "muslim") + sunanKeys) {
                     val collection = HadithRepository.collection(this, key) ?: continue
-                    row(
-                        collection.name,
-                        resources.getQuantityString(R.plurals.hadith_count, collection.count, collection.count)
-                    ) {
+                    row(collection.name, getString(R.string.hadith_count, collection.count)) {
                         openCollection = key
                         mode = Mode.CHAPTERS
                         build()
@@ -295,13 +395,12 @@ class LibraryActivity : BaseActivity() {
                 val key = openCollection
                 val collection = key?.let { HadithRepository.collection(this, it) }
                 if (collection == null) { mode = Mode.BOOKS; build(); return }
-                header(collection.name, resources.getQuantityString(R.plurals.hadith_count, collection.count, collection.count))
+                header(collection.name, getString(R.string.hadith_count, collection.count))
                 back()
                 val marks = com.gprayer.app.core.HadithMarks.all(this).size
                 if (marks > 0) row(getString(R.string.marks_title), com.gprayer.app.core.Digits.of(marks)) { showMarks() }
                 for (chapter in collection.chapters) {
-                    val count = chapter.last - chapter.first + 1
-                    row(chapter.title, resources.getQuantityString(R.plurals.hadith_count, count, count)) {
+                    row(chapter.title, getString(R.string.hadith_count, chapter.last - chapter.first + 1)) {
                         openChapter(collection, chapter.id, chapter.title)
                     }
                 }
@@ -310,24 +409,46 @@ class LibraryActivity : BaseActivity() {
             Mode.ADHKAR -> {
                 header(getString(R.string.lib_row_adhkar), getString(R.string.lib_row_adhkar_sub))
                 back()
+                // SPEC: the duas and the ruqya live inside the adhkar, not beside them on the front.
+                row(getString(R.string.lib_row_duas), getString(R.string.lib_hint_duas)) {
+                    startActivity(Intent(this, DuasActivity::class.java))
+                }
+                row(getString(R.string.lib_row_ruqya), getString(R.string.lib_hint_ruqya)) {
+                    startActivity(Intent(this, RuqyaActivity::class.java))
+                }
+                // SPEC: the tasbih is reachable from the adhkar, and the adhkar from the tasbih.
+                row(getString(R.string.tools_tasbih), getString(R.string.lib_tool_tasbih_sub)) {
+                    startActivity(Intent(this, TasbihActivity::class.java))
+                }
                 val morning = AdhkarRepository.chapter(this, AdhkarRepository.MORNING_EVENING)
                 if (morning != null) {
-                    row(morning.title, resources.getQuantityString(R.plurals.adhkar_count, morning.items.size, morning.items.size)) {
+                    row(morning.title, getString(R.string.adhkar_count, morning.items.size)) {
                         openAdhkar(morning.id, morning.title)
                     }
                 }
                 for (chapter in AdhkarRepository.chapters(this)) {
                     if (morning != null && chapter.id == morning.id) continue
-                    row(chapter.title, resources.getQuantityString(R.plurals.adhkar_count, chapter.items.size, chapter.items.size)) {
+                    row(chapter.title, getString(R.string.adhkar_count, chapter.items.size)) {
                         openAdhkar(chapter.id, chapter.title)
                     }
                 }
             }
 
             Mode.SUNNAH -> {
-                header(getString(R.string.lib_section_sunnah), getString(R.string.lib_hint_sunnah))
+                // «سنن مهجورة»: محتوى «السنن والصلوات» + محتوى «صلوات المناسبات» مع بعض
+                header(text("سنن مهجورة", "Abandoned sunnahs"), getString(R.string.lib_hint_sunnah))
                 back()
                 for (item in SunnahContent.nawafil + SunnahContent.occasions) {
+                    row(item.title, item.time) {
+                        showSunnah(item.title, item.rakats, item.time, item.note, item.source)
+                    }
+                }
+            }
+
+            Mode.OCCASIONS -> {
+                header(getString(R.string.sunnah_occasions), getString(R.string.lib_hint_sunnah))
+                back()
+                for (item in SunnahContent.occasions) {
                     row(item.title, item.time) {
                         showSunnah(item.title, item.rakats, item.time, item.note, item.source)
                     }
@@ -360,6 +481,12 @@ class LibraryActivity : BaseActivity() {
                 }
             }
         }
+    }
+
+    private fun openBook(key: String) {
+        startActivity(
+            Intent(this, BookActivity::class.java).putExtra(BookActivity.EXTRA_BOOK, key)
+        )
     }
 
     private fun goHome() {

@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+    <!-- Listening tab: the passage, what has been heard, and where the listener stopped. -->
+    <string name="listen_mode_single">一阿耶</string>
+    <string name="listen_mode_to_end">到本古兰经的结尾</string>
+    <string name="listen_mode_range">通道</string>
+    <string name="listen_resume_from">从 %1$s 继续，呀 %2$s</string>
+    <string name="listen_progress">%2$s %1$s 听到了</string>
+    <string name="listen_no_timings">在本章节中，该背诵者无法获得 Ayah 计时，因此整个录音播放时不会突出显示 ayah by ayah。</string>
+</resources>

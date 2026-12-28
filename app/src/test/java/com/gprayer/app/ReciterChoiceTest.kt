@@ -10,7 +10,6 @@ import com.gprayer.app.core.Prefs
 import com.gprayer.app.core.QuranAudio
 import com.gprayer.app.core.QuranPages
 import com.gprayer.app.ui.QuranReaderActivity
-import com.gprayer.app.ui.ReaderSheet
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
@@ -58,21 +57,24 @@ class ReciterChoiceTest {
         val reciters = QuranAudio.reciters(activity)
         assertTrue("no reciters are bundled", reciters.size > 1)
 
-        activity.openSheet(ReaderSheet.TAB_LISTEN)
+        activity.openPanel()
         shadowOf(android.os.Looper.getMainLooper()).idle()
 
+        // السطر بيعرض «اختيار القارئ · اسم القارئ» — مش نص واحد ثابت
         val reciterRow = allViews(activity.window.decorView).filterIsInstance<TextView>()
-            .firstOrNull { it.text?.toString() == activity.getString(R.string.listen_reciter) }
-            ?: throw AssertionError("no reciter row in the listen tab")
+            .firstOrNull { it.text?.toString()?.startsWith("اختيار القارئ") == true }
+            ?: throw AssertionError("no reciter row in the drawer")
         var node: View? = reciterRow
         while (node != null && !node.isClickable) node = node.parent as? View
         (node ?: reciterRow).performClick()
         shadowOf(android.os.Looper.getMainLooper()).idle()
 
-        val dialog = ShadowAlertDialog.getLatestAlertDialog()
-            ?: throw AssertionError("the reciter list did not open")
+        // القائمة المنسدلة جوه الدرج: صف لكل قارئ، والدوس على أي صف يختاره
         val target = reciters.size - 1
-        shadowOf(dialog).clickOnItem(target)
+        val targetRow = allViews(activity.window.decorView).filterIsInstance<TextView>()
+            .firstOrNull { it.text?.toString()?.contains(reciters[target].arabic) == true }
+            ?: throw AssertionError("the reciter list did not open")
+        targetRow.performClick()
         shadowOf(android.os.Looper.getMainLooper()).idle()
 
         assertEquals("the choice was not saved", reciters[target].code, Prefs.quranReciter)

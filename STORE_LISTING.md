@@ -1,14 +1,14 @@
-# العائد · Globe Prayer — قائمة المتجر
+# العائد · GPrayer :global free prayer android app — قائمة المتجر
 
-`applicationId`: com.gprayer.app · الإصدار 1.0.5 (versionCode 12) · APK: `dist/GPrayer-global-free-prayer-android-app-1.0.5.apk`
+`applicationId`: com.gprayer.app · الإصدار 2.0.0 (versionCode 200) · APK: `dist/GPrayer-2.0.0-vc200.apk`
 
 ## الاسم
 - عربي: **العائد**
-- إنجليزي: **Globe Prayer**
+- إنجليزي: **GPrayer :global free prayer android app**
 
 ## وصف قصير (٨٠ حرف)
 - عربي: `العائد — مواقيت صلاة ومصحف كامل يعمل بدون إنترنت، بدون حساب ولا إعلانات.`
-- إنجليزي: `Globe Prayer — prayer times and the full Mushaf, offline. No account, no ads.`
+- إنجليزي: `GPrayer — prayer times and the full Mushaf, offline. No account, no ads.`
 
 ## وصف كامل — عربي
 

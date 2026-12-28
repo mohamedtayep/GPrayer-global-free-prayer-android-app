@@ -1,45 +1,70 @@
 package com.gprayer.app.ui
 
-import android.os.Build
+import android.graphics.drawable.GradientDrawable
+import android.text.TextUtils
 import android.os.Bundle
-import android.os.VibrationEffect
-import android.os.Vibrator
 import android.view.Gravity
-import android.view.ViewGroup
+import android.view.MotionEvent
+import android.view.View
+import android.view.WindowManager
 import android.widget.ImageButton
 import android.widget.LinearLayout
+import android.widget.ScrollView
 import android.widget.TextView
-import com.gprayer.app.ui.views.TasbihDial
 import com.gprayer.app.R
-import com.gprayer.app.core.AdhkarCounts
-import com.gprayer.app.core.AdhkarRepository
+import com.gprayer.app.core.AdhkarSets
+import com.gprayer.app.core.Digits
 import com.gprayer.app.core.Fonts
 import com.gprayer.app.core.Palette
 import com.gprayer.app.core.Prefs
-import com.gprayer.app.core.TasbihSession
+import com.gprayer.app.core.TasbihDhikr
+import com.gprayer.app.ui.views.TasbihBeadsView
 
-/** A counter that keeps the running total and buzzes on every tap. */
-class TasbihActivity : BaseActivity() {
+/**
+ * The tasbih: the remembrance written in full, the counter under it, and three sets to walk.
+ *
+ * The screen counts, not the bead: the whole page is the target. Swiping sideways moves to the
+ * next remembrance, and the set itself is chosen on the line above the words.
+ */
+class TasbihActivity : BaseActivity(), BottomNav.Tabbed {
+
+    /** الشاشة بتعلن تابها بنفسها؛ البار بيقرأ منها مش بيحسبه */
+    override val tab = BottomNav.LIBRARY
+
+
+    companion object {
+        /** The set the screen opens on, so a reminder can land on the right adhkar. */
+        const val EXTRA_GROUP = "tasbih_group"
+
+        const val GROUP_MORNING = 0
+        const val GROUP_EVENING = 1
+        const val GROUP_SLEEP = 2
+        const val GROUP_AFTER_PRAYER = 3
+        private const val GROUP_RANDOM = 4
+    }
 
     private lateinit var palette: Palette
-    private lateinit var countText: TextView
-    private lateinit var totalText: TextView
-    private lateinit var hint: TextView
-    private lateinit var targetRow: LinearLayout
+    private lateinit var beads: TasbihBeadsView
+    private lateinit var groupRow: LinearLayout
+    private lateinit var dhikrText: TextView
+    private lateinit var dhikrSource: TextView
+    private lateinit var doneMark: TextView
+    private lateinit var scroll: ScrollView
 
-    /** SPEC: the counter and the remembrances are one screen; this is the chapter being walked. */
-    private var session: TasbihSession? = null
-    private var dhikrText: TextView? = null
-    private var dial: com.gprayer.app.ui.views.TasbihDial? = null
-    private var dhikrLabel: TextView? = null
-    private var chosenDhikr: String = ""
-    private var chosenTarget: Int = 33
-    /** The chapter the chosen dhikr came from; its count is stored under that chapter. */
-    private var chosenChapter: Int = 0
+    private lateinit var root: View
+
+    private var items: List<TasbihDhikr> = emptyList()
+    private var index = 0
+
+    private var downX = 0f
+    private var downY = 0f
+    private var swiped = false
+    private var onControls = false
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_tasbih)
+        window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
         palette = Palette.of(this)
         applyPaletteToStatusBar()
 
@@ -47,367 +72,328 @@ class TasbihActivity : BaseActivity() {
             setColorFilter(palette.text)
             setOnClickListener { finish() }
         }
-        Fonts.title(findViewById(R.id.screenTitle), this)
-        wireVibrateToggle()
+        Fonts.headline(findViewById(R.id.screenTitle), this)
 
-        countText = findViewById(R.id.countText)
-        totalText = findViewById(R.id.totalText)
-        hint = findViewById(R.id.hintText)
-        targetRow = findViewById(R.id.targetRow)
-        Fonts.headline(countText, this)
-        Fonts.body(totalText, this)
-        Fonts.body(hint, this)
+        root = findViewById(R.id.tasbihRoot)
+        groupRow = findViewById(R.id.groupRow)
+        dhikrText = findViewById(R.id.dhikrText)
+        dhikrSource = findViewById(R.id.dhikrSource)
+        doneMark = findViewById(R.id.doneMark)
+        scroll = findViewById(R.id.dhikrScroll)
+        beads = findViewById(R.id.beads)
 
-        findViewById<android.view.View>(R.id.tapArea).setOnClickListener { addOne() }
-        findViewById<TextView>(R.id.resetButton).apply {
-            Fonts.body(this, this@TasbihActivity, isBold = true)
-            setOnClickListener {
-                session?.let { started ->
-                    started.reset()
-                    AdhkarCounts.clearChapter(this@TasbihActivity, started.chapterId)
-                    renderSession(started)
-                    return@setOnClickListener
-                }
-                // SPEC: «تصفير» must clear the number on the dial, which is the chosen dhikr's
-                // own count - not only the legacy global counter behind it.
-                Prefs.tasbihCount = 0
-                if (chosenDhikr.isNotEmpty()) {
-                    AdhkarCounts.set(this@TasbihActivity, chosenChapter, chosenDhikr, 0)
-                    dial?.count = 0
-                }
-                render()
-            }
-        }
-        buildTargets()
-        buildDial()
-        buildDhikrPicker()
-        render()
-        startSessionIfAsked()
-    }
+        // الذكر كامل: النص بيلتف على عرض الكارت، سطور مفتوحة، ولا يوجد قص ولا تمرير جوّه الكارت.
+        // اللي بيتمرّر هو الصفحة نفسها لو النص أطول من الشاشة.
+        dhikrText.isSingleLine = false
+        dhikrText.maxLines = Int.MAX_VALUE
+        dhikrText.ellipsize = null
+        dhikrText.setHorizontallyScrolling(false)
+        dhikrText.breakStrategy = android.text.Layout.BREAK_STRATEGY_HIGH_QUALITY
+        dhikrText.hyphenationFrequency = android.text.Layout.HYPHENATION_FREQUENCY_NONE
+        dhikrText.textAlignment = View.TEXT_ALIGNMENT_CENTER
+        dhikrText.includeFontPadding = true
 
-    private fun buildTargets() {
-        targetRow.removeAllViews()
-        val density = resources.displayMetrics.density
-        for (target in intArrayOf(33, 99, 100, 1000, 0)) {
-            val chip = TextView(this)
-            // SPEC: «بلا نهاية» is the endless counter: a target of zero, no ceiling at all.
-            chip.text = if (target == 0) "\u221E" else com.gprayer.app.core.Digits.of(target)
-            // SPEC: the ∞ sits small in its face, so the endless chip gets two points more; the
-            // numbers beside it stay at the size they had.
-            chip.textSize = if (target == 0) 16f else 13.5f
-            chip.gravity = Gravity.CENTER
-            // SPEC: the ∞ marker needs a face that has it; the interface faces in Urdu, Russian,
-            // Turkish and on the royal theme have no U+221E and would draw a box.
-            // A chip label is interface text, not scripture: the normal family, bold.
-            chip.typeface = Fonts.bold(this)
-            chip.setTextColor(if (Prefs.tasbihTarget == target) palette.gold else palette.muted)
-            chip.setBackgroundResource(R.drawable.chip_bg)
-            val lp = LinearLayout.LayoutParams(0, (40 * density).toInt(), 1f)
-            lp.marginEnd = (8 * density).toInt()
-            chip.layoutParams = lp
-            chip.setOnClickListener {
-                Prefs.tasbihTarget = target
-                buildTargets()
-                render()
-            }
-            targetRow.addView(chip)
-        }
-    }
+        Fonts.body(dhikrText, this)
+        Fonts.body(dhikrSource, this)
+        Fonts.body(doneMark, this)
+        dhikrText.setTextColor(palette.text)
+        // سطر «حصن المسلم — الذكر ١» كان باهت لدرجة إنه بيتقري غلط، فبقى لون النص نفسه
+        dhikrSource.setTextColor(palette.text)
+        doneMark.setTextColor(palette.accent)
+        beads.palette = palette
+        beads.interactive = false
+        beads.centreScale = 1.9f
 
-    /**
-     * SPEC: the user's decision (19 Dec) - a reminder opens the counter on the remembrance itself:
-     * the text on screen, the count the hadith gives, then the next dhikr without leaving.
-     */
-    private fun startSessionIfAsked() {
-        val chapterId = intent.getIntExtra(EXTRA_CHAPTER, 0)
-        if (chapterId == 0) return
-        val chapter = AdhkarRepository.chapter(this, chapterId) ?: return
-        if (chapter.items.isEmpty()) return
-        val started = TasbihSession(chapter.id, chapter.items)
-        session = started
-        targetRow.visibility = android.view.View.GONE
-
-        val text = TextView(this).apply {
-            textSize = 16f
-            gravity = Gravity.CENTER
-            textDirection = android.view.View.TEXT_DIRECTION_RTL
-            setTextColor(palette.text)
-            Fonts.body(this, this@TasbihActivity)
-            setPadding(dp(20f), 0, dp(20f), dp(10f))
-        }
-        dhikrText = text
-        val parent = countText.parent as? ViewGroup
-        if (parent != null) {
-            parent.addView(text, parent.indexOfChild(countText))
-        }
-        render()
-    }
-
-    private fun renderSession(session: TasbihSession) {
-        dhikrText?.text = session.text
-        // The dial follows the dhikr the session is on, so the ring fills with its own repeat.
-        dial?.target = session.target
-        dial?.count = session.done
-        dhikrLabel?.text = session.text
-        countText.text = com.gprayer.app.core.Digits.of(session.done)
-        totalText.text = getString(
-            R.string.tasbih_session_position,
-            com.gprayer.app.core.Digits.of(session.index + 1),
-            com.gprayer.app.core.Digits.of(session.items.size)
-        )
-        hint.text = when {
-            session.finished -> getString(R.string.tasbih_session_done)
-            else -> getString(R.string.tasbih_session_repeat, com.gprayer.app.core.Digits.of(session.target))
-        }
-        hint.setTextColor(if (session.finished) palette.gold else palette.muted)
-    }
-
-
-    /** SPEC: the counter is a dial in the middle of the screen; the whole circle takes the tap. */
-    private fun buildDial() {
-        val area = findViewById<LinearLayout>(R.id.tapArea)
-        findViewById<TextView>(R.id.countText).visibility = android.view.View.GONE
-        val size = minOf((resources.displayMetrics.widthPixels * 0.58f).toInt(), dp(300f))
-        val view = TasbihDial(this).apply {
-            ringColor = palette.gold
-            inkColor = palette.text
-            mutedColor = palette.muted
-            fillColor = palette.card
-            onTap = { addOne() }
-        }
-        dial = view
-        area.addView(view, 0, LinearLayout.LayoutParams(size, size).apply {
-            gravity = Gravity.CENTER_HORIZONTAL
-        })
-        area.setOnClickListener { addOne() }
-    }
-
-    /** SPEC: the six short remembrances, each with its own count, and a way into every chapter. */
-    private fun buildDhikrPicker() {
-        // SPEC: the picker goes under the activity's own root. AppCompat wraps the layout in a
-        // ContentFrameLayout on some API levels, so a hard cast crashed the screen there.
-        val content = findViewById<android.view.ViewGroup>(android.R.id.content)
-        val root = (0 until content.childCount)
-            .map { content.getChildAt(it) }
-            .filterIsInstance<LinearLayout>()
-            .firstOrNull()
-            ?: LinearLayout(this).also { content.addView(it) }
-        val row = LinearLayout(this).apply {
-            orientation = LinearLayout.HORIZONTAL
-            setPadding(dp(12f), dp(4f), dp(12f), dp(8f))
-        }
-        val scroller = android.widget.HorizontalScrollView(this).apply {
-            isHorizontalScrollBarEnabled = false
-            addView(row)
-        }
-        val label = TextView(this).apply {
-            textSize = 16f
-            gravity = Gravity.CENTER
-            setTextColor(palette.text)
-            setPadding(dp(20f), dp(6f), dp(20f), dp(6f))
-            Fonts.body(this, this@TasbihActivity)
-        }
-        dhikrLabel = label
-        val labelHolder = LinearLayout(this).apply {
-            orientation = LinearLayout.VERTICAL
-            addView(label)
-            addView(scroller)
-        }
-        root.addView(labelHolder, 1)
-        for ((text, count) in SHORT_DHIKR) {
-            val chip = TextView(this).apply {
-                this.text = text
-                textSize = 12.5f
-                gravity = Gravity.CENTER
-                setPadding(dp(14f), dp(8f), dp(14f), dp(8f))
-                setTextColor(palette.text)
-                background = android.graphics.drawable.GradientDrawable().apply {
-                    cornerRadius = dp(16f).toFloat()
-                    setColor(palette.card)
-                    setStroke(dp(1f), palette.stroke)
-                }
-                setOnClickListener {
-                    chooseDhikr(text, count)
-                }
-            }
-            row.addView(chip, LinearLayout.LayoutParams(
-                LinearLayout.LayoutParams.WRAP_CONTENT,
-                LinearLayout.LayoutParams.WRAP_CONTENT
-            ).apply { marginEnd = dp(8f) })
-        }
-        val random = TextView(this).apply {
-            text = getString(R.string.tasbih_random)
-            textSize = 12.5f
-            gravity = Gravity.CENTER
-            setTextColor(palette.gold)
-            setPadding(dp(14f), dp(8f), dp(14f), dp(8f))
+        findViewById<TextView>(R.id.btnReset).apply {
+            setTextColor(palette.accent)
             background = android.graphics.drawable.GradientDrawable().apply {
-                cornerRadius = dp(16f).toFloat()
-                setStroke(dp(1f), palette.gold)
+                cornerRadius = dp(12f).toFloat()
+                setColor(0x00000000)
+                setStroke(Math.max(1, dp(1f)), palette.accent)
             }
-            setOnClickListener {
-                val pick = SHORT_DHIKR.random()
-                chooseDhikr(pick.first, pick.second)
-            }
+            Fonts.body(this, this@TasbihActivity, isBold = true)
+            setOnClickListener { reset() }
         }
-        row.addView(random, LinearLayout.LayoutParams(
-            LinearLayout.LayoutParams.WRAP_CONTENT,
-            LinearLayout.LayoutParams.WRAP_CONTENT
-        ).apply { marginEnd = dp(8f) })
-        val more = TextView(this).apply {
-            text = getString(R.string.tasbih_chapters)
-            textSize = 12.5f
-            gravity = Gravity.CENTER
-            setTextColor(palette.gold)
-            setPadding(dp(14f), dp(8f), dp(14f), dp(8f))
-            setOnClickListener { showChapters() }
+
+        buildGroups()
+        loadSet(intent.getIntExtra(EXTRA_GROUP, Prefs.tasbihGroup))
+    }
+
+    // ------------------------------------------------------------------ sets
+
+    private fun buildGroups() {
+        groupRow.removeAllViews()
+        for ((group, label) in listOf(
+            GROUP_MORNING to getString(R.string.tasbih_group_morning),
+            GROUP_EVENING to getString(R.string.tasbih_group_evening),
+            GROUP_SLEEP to getString(R.string.tasbih_group_sleep),
+            GROUP_AFTER_PRAYER to getString(R.string.tasbih_group_after_prayer),
+            GROUP_RANDOM to getString(R.string.tasbih_group_random)
+        )) {
+            val chip = TextView(this)
+            chip.text = label
+            chip.textSize = 11.5f
+            chip.gravity = Gravity.CENTER
+            chip.setPadding(dp(6f), dp(7f), dp(6f), dp(7f))
+            // a long label wraps to a second line instead of being cut off
+            chip.maxLines = 2
+            chip.includeFontPadding = false
+            Fonts.body(chip, this, isBold = true)
+            // four sets share the row: equal widths, so none of them is cut off at the edge
+            val params = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
+            params.marginStart = dp(3f)
+            params.marginEnd = dp(3f)
+            chip.layoutParams = params
+            chip.setOnClickListener { loadSet(group) }
+            groupRow.addView(chip)
         }
-        row.addView(more)
-        restoreDhikr()
+        paintGroups()
+        // once the row knows its width, shrink the labels if the system font is large
+        groupRow.addOnLayoutChangeListener { _, _, _, _, _, _, _, _, _ -> fitChips() }
     }
 
     /**
-     * SPEC: the dhikr the reader left the counter on comes back with it. Before this, reopening
-     * always dropped to «سبحان الله» whatever was being counted.
+     * Four labels share one row. With a large system font a word can grow wider than
+     * its share of the row, so the size comes down until the widest word fits: no
+     * label is ever cut off at the edge, whatever the phone width or font scale.
      */
-    private fun restoreDhikr() {
-        val saved = Prefs.tasbihDhikr
-        if (saved.isEmpty()) {
-            chooseDhikr(SHORT_DHIKR.first().first, SHORT_DHIKR.first().second)
-            return
-        }
-        chosenDhikr = saved
-        chosenTarget = Prefs.tasbihDhikrTarget
-        chosenChapter = Prefs.tasbihDhikrChapter
-        dhikrLabel?.text = saved
-        val savedCount = AdhkarCounts.get(this, chosenChapter, saved)
-        dial?.count = savedCount
-        countText.text = com.gprayer.app.core.Digits.of(savedCount)
-        render()
-    }
+    /** للاختبارات: يشغّل ملاءمة النص على اللي معروض دلوقتي */
+    internal fun fitTextForTest() = fitDhikrText()
 
-    private fun chooseDhikr(text: String, target: Int, chapter: Int = 0) {
-        chosenDhikr = text
-        chosenTarget = target
-        chosenChapter = chapter
-        dhikrLabel?.text = text
-        dial?.target = target
-        Prefs.tasbihTarget = target
-        Prefs.tasbihDhikr = text
-        Prefs.tasbihDhikrTarget = target
-        Prefs.tasbihDhikrChapter = chapter
-        val saved = AdhkarCounts.get(this, chapter, text)
-        dial?.count = saved
-        countText.text = com.gprayer.app.core.Digits.of(saved)
-        render()
-    }
-
-    private fun showChapters() {
-        val chapters = AdhkarRepository.chapters(this)
-        val titles = chapters.map { it.title }.toTypedArray()
-        android.app.AlertDialog.Builder(this)
-            .setTitle(R.string.tasbih_chapters)
-            .setItems(titles) { _, which ->
-                val chapter = chapters[which]
-                val first = chapter.items.firstOrNull() ?: return@setItems
-                chooseDhikr(first.text, first.repeat.coerceAtLeast(1), chapter.id)
+    internal fun fitChips() {
+        val count = groupRow.childCount
+        if (count == 0) return
+        val rowWidth = groupRow.width - groupRow.paddingStart - groupRow.paddingEnd
+        if (rowWidth <= 0) return
+        val inner = rowWidth / count - dp(6f) - dp(12f)
+        if (inner <= 0) return
+        for (i in 0 until count) {
+            val chip = groupRow.getChildAt(i) as TextView
+            val before = chip.textSize
+            var guard = 0
+            while (guard++ < 60) {
+                val widest = chip.text.split(' ').maxOfOrNull { chip.paint.measureText(it) } ?: 0f
+                if (widest <= inner) break
+                chip.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, chip.textSize * 0.94f)
             }
-            .show()
+            if (chip.textSize != before) chip.requestLayout()
+        }
     }
 
-    private fun addOne() {
-        session?.let { started ->
-            val moved = started.tap()
-            AdhkarCounts.set(this, started.chapterId, started.text, started.done)
-            Prefs.recordTasbihTap()
-            buzz()
-            if (moved && started.finished) AdhkarCounts.clearChapter(this, started.chapterId)
-            renderSession(started)
-            return
-        }
-        // A target is a round, not a line to overrun: the tap that fills the round is the one
-        // that shows the finished line, and the tap after it starts the next round at one. The
-        // lifetime count lives in tasbihTotal, so nothing is lost by wrapping here.
-        val target = Prefs.tasbihTarget
-        Prefs.tasbihCount = if (target > 0 && Prefs.tasbihCount >= target) 1 else Prefs.tasbihCount + 1
-        Prefs.recordTasbihTap()
-        if (chosenDhikr.isNotEmpty()) {
-            val next = AdhkarCounts.get(this, chosenChapter, chosenDhikr) + 1
-            AdhkarCounts.set(this, chosenChapter, chosenDhikr, next)
-            dial?.count = next
-        }
-        buzz()
-        render()
-    }
-
-    private fun buzz() {
-        if (!Prefs.tasbihVibrate) return
-        val vibrator = getSystemService(Vibrator::class.java) ?: return
-        if (!vibrator.hasVibrator()) return
-        try {
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-                vibrator.vibrate(VibrationEffect.createOneShot(18, VibrationEffect.DEFAULT_AMPLITUDE))
-            } else {
-                @Suppress("DEPRECATION")
-                vibrator.vibrate(18)
+    private fun paintGroups() {
+        val current = Prefs.tasbihGroup
+        for (i in 0 until groupRow.childCount) {
+            val chip = groupRow.getChildAt(i) as TextView
+            val selected = i == current
+            chip.setTextColor(if (selected) palette.gold else palette.muted)
+            chip.background = GradientDrawable().apply {
+                cornerRadius = dp(14f).toFloat()
+                setColor(if (selected) (palette.gold and 0x00FFFFFF) or (0x1F shl 24) else 0x00000000)
+                setStroke(dp(1f), if (selected) palette.gold else palette.stroke)
             }
-        } catch (e: Exception) {
-            // No vibration motor.
         }
     }
 
-    companion object {
-        private val SHORT_DHIKR = listOf(
-            "سبحان الله" to 33,
-            "الحمد لله" to 33,
-            "الله أكبر" to 33,
-            "لا إله إلا الله" to 100,
-            "أستغفر الله" to 100,
-            "لا حول ولا قوة إلا بالله" to 100
+    private fun loadSet(group: Int) {
+        Prefs.tasbihGroup = group
+        items = when (group) {
+            GROUP_MORNING -> AdhkarSets.morning(this)
+            GROUP_EVENING -> AdhkarSets.evening(this)
+            GROUP_SLEEP -> AdhkarSets.sleep(this)
+            GROUP_AFTER_PRAYER -> AdhkarSets.afterPrayer(this)
+            else -> AdhkarSets.all(this)
+        }
+        if (items.isEmpty()) return
+        index = if (group == GROUP_RANDOM) pickRandom() else Prefs.tasbihIndex % items.size
+        paintGroups()
+        show()
+    }
+
+    /** A random remembrance that is never the one already on screen. */
+    private fun pickRandom(): Int {
+        if (items.size <= 1) return 0
+        var next = index
+        var guard = 0
+        while (next == index && guard < 24) {
+            next = (Math.random() * items.size).toInt().coerceIn(0, items.size - 1)
+            guard++
+        }
+        Prefs.tasbihRandomIndex = next
+        return next
+    }
+
+    // ------------------------------------------------------------------ screen
+
+    /**
+     * الذكر يظهر كامل: لا يوجد قص، ولا يوجد تصغير خط عشان «يدخل».
+     * الكارت بياخد طول النص بالظبط، ولو النص أطول من الشاشة الصفحة تتمركّل.
+     */
+    private fun fitDhikrText() {
+        dhikrText.maxLines = Int.MAX_VALUE
+        dhikrText.ellipsize = null
+    }
+
+    private fun show() {
+        val item = items.getOrNull(index) ?: return
+        dhikrText.text = breakable(item.text)
+        // أرقام السطر (اسم الكتاب + رقم الذكر) بالعربي-الهندي زي باقي الواجهة
+        dhikrSource.text = getString(R.string.tasbih_source_line, Digits.of(item.source), timesText(item.count))
+        // the drawn beads follow the saved count: leaving the screen and coming back
+        // must not paint a fresh chain while the middle still says "1/3"
+        beads.count = Prefs.tasbihBead
+        beads.locked = false
+        doneMark.visibility = if (doneToday()) View.VISIBLE else View.GONE
+        scroll.post {
+            scroll.scrollTo(0, 0)
+            fitDhikrText()
+        }
+        paintCount()
+    }
+
+    /**
+     * أي مسافة غير قابلة للكسر (NBSP وما شابهها) بتتحوّل لمسافة عادية.
+     * من غير كده السطر مالوش مكان يتكسر فيه، فبيطلع سطر واحد أطول من الشاشة ومقطوع من الجناب.
+     */
+    private fun breakable(raw: String): String = raw
+        .replace('\u00A0', ' ')
+        .replace('\u202F', ' ')
+        .replace('\u2007', ' ')
+        .replace('\u2009', ' ')
+        .replace(Regex("[ \\t]{2,}"), " ")
+
+    /** «تُقال ٣ مرات» / «تُقال ٣٣ مرة» — العدد اللي العدّاد فعلاً بيقف عنده، بصيغة عربية سليمة. */
+    private fun timesText(count: Int): String = when {
+        count == 1 -> getString(R.string.tasbih_times_once)
+        count == 2 -> getString(R.string.tasbih_times_twice)
+        count in 3..10 -> getString(R.string.tasbih_times_few, Digits.of(count))
+        else -> getString(R.string.tasbih_times_many, Digits.of(count))
+    }
+
+    private fun paintCount() {
+        val item = items.getOrNull(index) ?: return
+        // SPEC: the middle of the chain says "0/3", not a bare zero - a lone zero in Arabic
+        // script is a dot, and a dot does not tell the reader where they stand.
+        // «١ من ٣» بدل «١/٣»: الشرطة المائلة مش بتقول إن ١ عدّ و٣ هو الهدف
+        beads.dhikrText = getString(
+            R.string.tasbih_count_of, Digits.of(Prefs.tasbihBead), Digits.of(item.count)
         )
-
-        /** The chapter to walk, or nothing for the plain counter. */
-        const val EXTRA_CHAPTER = "tasbih_chapter"
+        beads.subText = ""
     }
 
-    /** «اهتزاز»: on by default, remembered, and it silences the buzz on the spot. */
-    private fun wireVibrateToggle() {
-        val toggle = findViewById<TextView?>(R.id.vibrateToggle) ?: return
-        Fonts.body(toggle, this)
-        toggle.setOnClickListener {
-            Prefs.tasbihVibrate = !Prefs.tasbihVibrate
-            paintVibrateToggle(toggle)
-            buzz()
+    private fun doneToday(): Boolean = Prefs.tasbihDoneDate == today()
+
+    private fun today(): String {
+        val c = java.util.Calendar.getInstance()
+        return "${c.get(java.util.Calendar.YEAR)}-${c.get(java.util.Calendar.MONTH) + 1}-${c.get(java.util.Calendar.DAY_OF_MONTH)}"
+    }
+
+    // ------------------------------------------------------------------ counting
+
+    private fun count() {
+        val item = items.getOrNull(index) ?: return
+        if (Prefs.tasbihBead >= item.count) {
+            // the remembrance is finished: the next tap carries on to the next one
+            advance()
+            return
         }
-        paintVibrateToggle(toggle)
+        Prefs.tasbihBead = Prefs.tasbihBead + 1
+        beads.count = Prefs.tasbihBead
+        root.performHapticFeedback(android.view.HapticFeedbackConstants.VIRTUAL_KEY)
+        paintCount()
+        if (Prefs.tasbihBead >= item.count) finished()
     }
 
-    private fun paintVibrateToggle(toggle: TextView) {
-        val on = Prefs.tasbihVibrate
-        toggle.setTextColor(if (on) palette.gold else palette.muted)
-        toggle.alpha = if (on) 1f else 0.65f
+    private fun advance() {
+        if (items.isEmpty()) return
+        root.removeCallbacks(autoAdvance)
+        index = if (Prefs.tasbihGroup == GROUP_RANDOM) pickRandom() else (index + 1) % items.size
+        if (Prefs.tasbihGroup == GROUP_RANDOM) Prefs.tasbihRandomIndex = index else Prefs.tasbihIndex = index
+        Prefs.tasbihBead = 0
+        show()
+    }
+
+    /** زر النقص: يرجع خطوة واحدة، ولو العدد صفر بيفضل صفر. */
+    private fun decrement() {
+        if (Prefs.tasbihBead <= 0) return
+        Prefs.tasbihBead = Prefs.tasbihBead - 1
+        beads.count = Prefs.tasbihBead
+        root.performHapticFeedback(android.view.HapticFeedbackConstants.VIRTUAL_KEY)
+        paintCount()
+    }
+
+    private fun reset() {
+        Prefs.tasbihBead = 0
+        beads.count = 0
+        beads.invalidate()
+        paintCount()
+        // تأكيد مرئي: الضغطة لازم ترد بحاجة، حتى لو الشاشة زي ما هي
+        android.widget.Toast.makeText(this, R.string.tasbih_reset_done, android.widget.Toast.LENGTH_SHORT).show()
+        root.performHapticFeedback(android.view.HapticFeedbackConstants.LONG_PRESS)
+    }
+
+    private val autoAdvance = Runnable {
+        if (Prefs.tasbihGroup == GROUP_RANDOM) advance()
+    }
+
+    private fun finished() {
+        Prefs.tasbihDoneDate = today()
+        doneMark.visibility = View.VISIBLE
+        root.performHapticFeedback(android.view.HapticFeedbackConstants.LONG_PRESS)
+        if (Prefs.tasbihGroup == GROUP_RANDOM) root.postDelayed(autoAdvance, 900L)
+    }
+
+    private fun next(step: Int) {
+        if (items.isEmpty()) return
+        index = ((index + step) % items.size + items.size) % items.size
+        if (Prefs.tasbihGroup == GROUP_RANDOM) Prefs.tasbihRandomIndex = index else Prefs.tasbihIndex = index
+        Prefs.tasbihBead = 0
+        show()
+    }
+
+    /**
+     * Every touch on the page is counted here, before any child sees it.
+     *
+     * The scroll view fills the screen, so an OnClickListener on the root never fired: the
+     * scroll view took the tap and the counter stood still. Listening at the window level
+     * means the page counts wherever the finger lands, the chips and the back button still
+     * work, and a sideways drag changes the remembrance.
+     */
+    override fun dispatchTouchEvent(event: MotionEvent): Boolean {
+        when (event.actionMasked) {
+            MotionEvent.ACTION_DOWN -> {
+                downX = event.x
+                downY = event.y
+                swiped = false
+                onControls = inControls(event.rawX, event.rawY)
+            }
+            MotionEvent.ACTION_UP -> {
+                val dx = event.x - downX
+                val dy = event.y - downY
+                val sideways = kotlin.math.abs(dx) > dp(46f) && kotlin.math.abs(dx) > kotlin.math.abs(dy)
+                if (sideways) {
+                    if (!swiped) {
+                        swiped = true
+                        next(if (dx < 0f) 1 else -1)
+                    }
+                } else if (!onControls && kotlin.math.abs(dx) < dp(20f) && kotlin.math.abs(dy) < dp(20f)) {
+                    // النص مش بيتقص خلاص، فالضغطة على النص بتعدّ زي أي ضغطة على الصفحة
+                    count()
+                }
+            }
+        }
+        return super.dispatchTouchEvent(event)
+    }
+
+    /** The chips, the back button and the reset chip answer for themselves. */
+    private fun inControls(rawX: Float, rawY: Float): Boolean {
+        val views = listOfNotNull(groupRow, findViewById<View?>(R.id.btnBack), findViewById<View?>(R.id.btnReset))
+        for (v in views) {
+            val loc = IntArray(2)
+            v.getLocationOnScreen(loc)
+            if (rawX >= loc[0] && rawX <= loc[0] + v.width && rawY >= loc[1] && rawY <= loc[1] + v.height) return true
+        }
+        return false
     }
 
     private fun dp(value: Float): Int = (value * resources.displayMetrics.density).toInt()
-
-    private fun render() {
-        val count = Prefs.tasbihCount
-        val target = Prefs.tasbihTarget
-        countText.text = com.gprayer.app.core.Digits.of(count)
-        dial?.target = Prefs.tasbihTarget
-        // A stored count from an older build can sit above the target; the dial must not draw a
-        // ring fuller than its own circle while it waits for the next tap to wrap it.
-        dial?.count = if (target > 0) count.coerceAtMost(target) else count
-        totalText.text = getString(R.string.tasbih_total, com.gprayer.app.core.Digits.of(Prefs.tasbihTotal))
-        // SPEC: «بلا نهاية» is a target of zero: no «خلصت» line, and no arithmetic on the target.
-        val reached = target > 0 && count >= target
-        hint.text = when {
-            // SPEC: the strings carry a ✓ that no bundled font has, so the mark is taken off the
-            // text here rather than left to the phone's own font to draw.
-            reached ->
-                getString(R.string.tasbih_done).replace("\u2713", "").trim()
-            else -> getString(R.string.tasbih_hint)
-        }
-        hint.setTextColor(if (reached) palette.gold else palette.muted)
-    }
 }

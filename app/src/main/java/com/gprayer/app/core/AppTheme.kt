@@ -2,11 +2,10 @@ package com.gprayer.app.core
 
 import com.gprayer.app.R
 
-/** The looks the user can pick from: White, Dark and Sepia. */
+/** The two looks the user can pick from: White and Dark. */
 enum class AppTheme(val key: String) {
     WHITE("white"),
-    DARK("dark"),
-    SEPIA("sepia");
+    DARK("dark");
 
     val night: Boolean get() = this == DARK
 
@@ -17,7 +16,6 @@ enum class AppTheme(val key: String) {
         get() = when (this) {
             WHITE -> R.style.Theme_Mawaqiti_White
             DARK -> R.style.Theme_Mawaqiti
-            SEPIA -> R.style.Theme_Mawaqiti_Sepia
         }
 
     companion object {

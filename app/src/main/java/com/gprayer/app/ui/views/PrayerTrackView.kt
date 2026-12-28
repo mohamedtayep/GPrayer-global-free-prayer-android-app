@@ -42,7 +42,7 @@ class PrayerTrackView @JvmOverloads constructor(
         strokeWidth = 1.5f * density
     }
     private val labelPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-        textSize = 11f * resources.displayMetrics.scaledDensity
+        textSize = 10.5f * resources.displayMetrics.scaledDensity
         textAlign = Paint.Align.CENTER
     }
 
@@ -54,7 +54,7 @@ class PrayerTrackView @JvmOverloads constructor(
     private var fraction = 0f
 
     init {
-        labelTypeface = com.gprayer.app.core.Fonts.regular(context)
+        labelTypeface = ResourcesCompat.getFont(context, R.font.tajawal_regular) ?: Typeface.DEFAULT
         labelPaint.typeface = labelTypeface
     }
 
@@ -69,7 +69,8 @@ class PrayerTrackView @JvmOverloads constructor(
         super.onDraw(canvas)
         val prayers = Prayer.all
         if (prayers.isEmpty()) return
-        val padH = 8f * density
+        // inset متساوي على الجهتين: «العشاء» كانت لازقة في الحرف الشمال
+        val padH = 26f * density
         val left = padH
         val right = width - padH
         val usable = right - left
@@ -82,7 +83,8 @@ class PrayerTrackView @JvmOverloads constructor(
         // and the one being waited for, by the same ratio the period bar uses.
         val currentIndex = prayers.indexOf(current).takeIf { it >= 0 } ?: 0
         val markerX = right - (currentIndex + fraction) * step
-        marker.color = palette.gold
+        // الهوية: النبيتي هو اللون النشط، والذهبي للزخرفة بس
+        marker.color = palette.accent
         canvas.drawLine(markerX, lineY - 13f * density, markerX, lineY - 4f * density, marker)
 
         val r = 3.5f * density
@@ -93,14 +95,22 @@ class PrayerTrackView @JvmOverloads constructor(
             val isNext = prayer == next
             // SPEC: the copper dot marks the prayer being waited for; the marker says where
             // the clock is between the two.
-            dot.color = if (isNext) palette.gold else palette.stroke
-            dotRing.color = if (isNext) palette.gold else palette.stroke
+            dot.color = if (isNext) palette.accent else palette.stroke
+            dotRing.color = if (isNext) palette.accent else palette.stroke
             canvas.drawCircle(cx, lineY, r, dot)
-            labelPaint.color = if (isCurrent) palette.gold else palette.muted
+            labelPaint.color = if (isCurrent) palette.accent else palette.muted
+            // SPEC: six names on one line ran into each other ("الفجرالشروق"). They sit on two
+            // staggered rows instead, each still over its own dot.
+            labelPaint.textSize = 9f * resources.displayMetrics.scaledDensity
+            val label = context.getString(prayer.labelRes)
+            // النص بيتوسّط على نقطته: drawText بيرسم من x لليمين، فكانت الأسماء بتزحلق
+            // على بعضها («المغرب» فوق «العشاء»)
+            val labelWidth = labelPaint.measureText(label)
+            val centerX = cx.coerceIn(left + labelWidth / 2f, right - labelWidth / 2f)
             canvas.drawText(
-                context.getString(prayer.labelRes),
-                cx.coerceIn(left + step * 0.4f, right - step * 0.4f),
-                height * 0.82f,
+                label,
+                centerX - labelWidth / 2f,
+                if (index % 2 == 0) height * 0.74f else height * 0.93f,
                 labelPaint
             )
         }

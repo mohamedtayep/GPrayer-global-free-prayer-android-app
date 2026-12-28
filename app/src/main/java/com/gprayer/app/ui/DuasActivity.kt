@@ -16,7 +16,11 @@ import com.gprayer.app.core.Fonts
 import com.gprayer.app.core.Palette
 
 /** Duas and ruqya, chapter by chapter, from Hisn al-Muslim (bundled). */
-class DuasActivity : BaseActivity() {
+class DuasActivity : BaseActivity(), BottomNav.Tabbed {
+
+    /** الشاشة بتعلن تابها بنفسها؛ البار بيقرأ منها مش بيحسبه */
+    override val tab = BottomNav.LIBRARY
+
 
     /** This screen draws its own arrow in the header. */
     override val showsBackArrow: Boolean = false
@@ -56,7 +60,7 @@ class DuasActivity : BaseActivity() {
         title.text = getString(R.string.duas_title)
         title.setTextColor(palette.gold)
         title.textSize = 24f
-        Fonts.title(title, this)
+        Fonts.headline(title, this)
         header.addView(title, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
         root.addView(header)
 

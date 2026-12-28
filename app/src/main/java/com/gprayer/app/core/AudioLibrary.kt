@@ -13,14 +13,6 @@ import java.io.File
  */
 object AudioLibrary {
 
-    /**
-     * SPEC: the reader's rule, in one place. Downloads wait for Wi-Fi unless the switch is off,
-     * so a recitation never eats a data plan by accident; the screens ask this before they start
-     * and offer to go ahead anyway.
-     */
-    fun mayDownload(context: Context): Boolean =
-        !Prefs.wifiOnlyDownloads || Net.unmetered(context)
-
     /** What one reader looks like from here: their name, and how much of the mushaf is here. */
     data class State(
         val code: String,
@@ -68,6 +60,24 @@ object AudioLibrary {
         QuranAudio.isDownloaded(context, code, surah)
 
     fun file(context: Context, code: String, surah: Int): File = QuranAudio.surahFile(context, code, surah)
+
+    /** How long the file on the device really is, in milliseconds; 0 when it cannot be read. */
+    fun durationMs(context: Context, code: String, surah: Int): Long {
+        val f = file(context, code, surah)
+        if (!f.exists()) return 0L
+        return try {
+            val retriever = android.media.MediaMetadataRetriever()
+            try {
+                retriever.setDataSource(f.absolutePath)
+                retriever.extractMetadata(android.media.MediaMetadataRetriever.METADATA_KEY_DURATION)
+                    ?.toLongOrNull() ?: 0L
+            } finally {
+                retriever.release()
+            }
+        } catch (e: Exception) {
+            0L
+        }
+    }
 
     /** One surah through the same door as the rest: same checks, same failure reasons. */
     fun downloadSurah(context: Context, code: String, surah: Int): Boolean =
@@ -180,15 +190,11 @@ object AudioLibrary {
         return freed
     }
 
-    /** "٤٥٠ م.ب" / "450 MB" — the size the screen shows before and after a download. */
-    fun sizeLabel(context: android.content.Context, bytes: Long): String {
+    /** "٤٥٠ م.ب" — the size the screen shows before and after a download. */
+    fun sizeLabel(bytes: Long): String {
         val mb = bytes / (1024.0 * 1024.0)
         val text = if (mb >= 1) String.format(java.util.Locale.ROOT, "%.1f", mb)
         else String.format(java.util.Locale.ROOT, "%.0f", bytes / 1024.0)
-        // The unit is a word, not a symbol: it comes from strings.xml like every other label.
-        val unit = context.getString(
-            if (mb >= 1) com.gprayer.app.R.string.space_unit_mb else com.gprayer.app.R.string.space_unit_kb
-        )
-        return Digits.of(text) + " " + unit
+        return Digits.of(text) + if (mb >= 1) " م.ب" else " ك.ب"
     }
 }

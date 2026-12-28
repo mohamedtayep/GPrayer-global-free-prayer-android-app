@@ -14,9 +14,6 @@ import com.gprayer.app.ui.QuranActivity
 import com.gprayer.app.ui.SettingsActivity
 import com.gprayer.app.ui.SunnahActivity
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertNotNull
-import com.gprayer.app.ui.QuranReaderActivity
-import android.os.Looper
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.Robolectric
@@ -53,30 +50,22 @@ class ScreenReachTest {
     private fun started(activity: Activity): String? =
         shadowOf(activity).nextStartedActivity?.component?.className
 
-    /** Walks the tree for the control carrying a content description. */
-    private fun described(view: View, text: String): View? {
-        if (view.contentDescription?.toString() == text) return view
-        if (view is android.view.ViewGroup) {
-            for (index in 0 until view.childCount) {
-                described(view.getChildAt(index), text)?.let { return it }
-            }
-        }
-        return null
+    @Test
+    fun theSearchOpensFromTheQuranTab() {
+        val context = ApplicationProvider.getApplicationContext<Context>()
+        Prefs.init(context)
+        val activity = Robolectric.buildActivity(QuranActivity::class.java).setup().get()
+        activity.findViewById<View>(R.id.quranSearchBox).performClick()
+        assertEquals(com.gprayer.app.ui.QuranSearchActivity::class.java.name, started(activity))
     }
 
     @Test
-    fun theIndexOpensFromTheReader() {
-        // SPEC: one door to the index - the reader's own index control. The Quran tab is the
-        // reader, and the library card opens the reader too.
+    fun theReadingLogOpensFromTheQuranTab() {
         val context = ApplicationProvider.getApplicationContext<Context>()
         Prefs.init(context)
-        val activity = Robolectric.buildActivity(QuranReaderActivity::class.java).setup().get()
-        shadowOf(Looper.getMainLooper()).idle()
-        val control = described(activity.window.decorView, activity.getString(R.string.reader_index))
-        assertNotNull("the reader has no index control", control)
-        control!!.performClick()
-        shadowOf(Looper.getMainLooper()).idle()
-        assertEquals(QuranActivity::class.java.name, started(activity))
+        val activity = Robolectric.buildActivity(QuranActivity::class.java).setup().get()
+        activity.findViewById<View>(R.id.btnLog).performClick()
+        assertEquals(com.gprayer.app.ui.ReadingLogActivity::class.java.name, started(activity))
     }
 
     @Test

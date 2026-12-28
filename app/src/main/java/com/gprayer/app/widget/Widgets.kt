@@ -25,11 +25,7 @@ import java.time.ZonedDateTime
  */
 object Widgets {
 
-    /**
-     * Every provider the manifest declares. A provider missing from this list is never
-     * refreshed and - worse - `hasAny` does not see it, so a phone carrying only that widget
-     * cancels the prayer-boundary alarm and the card freezes on yesterday's times.
-     */
+    /** Two designs only: the geometric one and the small one. */
     val providers: List<Class<out BaseWidget>> = listOf(
         GeometricWidgetProvider::class.java,
         MinimalWidgetProvider::class.java,
@@ -41,22 +37,74 @@ object Widgets {
 
     fun render(context: Context, manager: AppWidgetManager, widgetId: Int, style: String) {
         val options: Bundle = manager.getAppWidgetOptions(widgetId)
-        val widthDp = options.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH, 110)
-        val heightDp = options.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT, 110)
-        val rendered = WidgetRenderer.renderWithAnchor(
-            context,
-            widthDp.coerceIn(60, 420),
-            heightDp.coerceIn(40, 420),
-            forceStyle = style
-        )
-        val views = RemoteViews(context.packageName, R.layout.widget_prayer)
-        views.setImageViewBitmap(R.id.widget_image, rendered.bitmap)
-        placeCountdown(context, views, rendered.countdown, widthDp, heightDp)
-        views.setOnClickPendingIntent(R.id.widget_image, openApp(context))
+        var widthDp = options.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH, 110)
+        var heightDp = options.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT, 110)
+        // «Tap to open this app so your widget can refresh» = رسالة المشغّل نفسه، ومعناها إن
+        // مفيش RemoteViews اتسلّمت أبدًا: أي استثناء في الرسم كان بيمنع الويدجت من الظهور.
+        // دلوقتي كل محاولة محاطة، وفيه بديل مضمون لو الرسم فشل، فالمشغّل مايشوفش فراغ.
+        // مكانش اتظبط بعد: مفيش أرقام. القيم الافتراضية كانت بتعرض القاهرة بساعة الجهاز
+        // «وقت صلاة غلط قبل أول فتح أسوأ من إنه يبان فاضي»: مفيش رسم غير لما المكان
+        // والمنطقة يبقوا محفوظين ومتطابقين، والوقت الجاي يبقى معقول
+        if (!canRenderTimes(context)) {
+            pushFallback(context, manager, widgetId)
+            return
+        }
+        var attempt = 0
+        while (attempt < 2) {
+            try {
+                val rendered = WidgetRenderer.renderWithAnchor(
+                    context,
+                    widthDp.coerceIn(60, 420),
+                    heightDp.coerceIn(40, 420),
+                    forceStyle = style
+                )
+                val views = RemoteViews(context.packageName, R.layout.widget_prayer)
+                views.setImageViewBitmap(R.id.widget_image, rendered.bitmap)
+                placeCountdown(context, views, rendered.countdown, widthDp, heightDp)
+                views.setOnClickPendingIntent(R.id.widget_image, openApp(context))
+                manager.updateAppWidget(widgetId, views)
+                return
+            } catch (t: Throwable) {
+                // صورة كبيرة اترفضت من المشغّل: نجرب أصغر مرة واحدة قبل البديل النصي.
+                attempt++
+                widthDp = (widthDp * 2 / 3).coerceAtLeast(60)
+                heightDp = (heightDp * 2 / 3).coerceAtLeast(40)
+            }
+        }
+        pushFallback(context, manager, widgetId)
+    }
+
+    /**
+     * بوابة الودجت: مكان متحدد + منطقة محفوظة مطابقة + وقت جاي معقول.
+     * أي شرط يسقط → البديل «افتح التطبيق»، مش رقم محسوب بمنطقة غلط.
+     */
+    /** المكان اتغير: نثبّت المنطقة ونبعت تحديث فوري لكل نسخ الودجت. */
+    fun placeChanged(context: Context) {
+        Prefs.init(context)
+        Prefs.rememberPlaceZone()
+        refreshAll(context)
+    }
+
+    internal fun canRenderTimes(context: Context): Boolean {
+        Prefs.init(context)
+        if (!Prefs.widgetPlaceReady()) return false
+        val zone = runCatching { Prefs.zone() }.getOrNull() ?: return false
+        val next = runCatching { TimesRepository.next(ZonedDateTime.now(zone)) }.getOrNull() ?: return false
+        val now = ZonedDateTime.now(zone)
+        // وقت فات أكتر من ساعتين = حساب بمنطقة غلط
+        return next.at.plusHours(2).isAfter(now)
+    }
+
+    /** بديل بسيط ونص بلغة التطبيق: الويدجت يفضل موجود بدل رسالة المشغّل الإنجليزية. */
+    private fun pushFallback(context: Context, manager: AppWidgetManager, widgetId: Int) {
         try {
+            val localized = com.gprayer.app.core.LocaleHelper.localized(context)
+            val views = RemoteViews(context.packageName, R.layout.widget_fallback)
+            views.setTextViewText(R.id.widget_fallback_text, localized.getString(R.string.widget_need_open))
+            views.setOnClickPendingIntent(R.id.widget_fallback_root, openApp(context))
             manager.updateAppWidget(widgetId, views)
-        } catch (e: Exception) {
-            // Bitmap rejected by the launcher (too large): redraw smaller next tick.
+        } catch (t: Throwable) {
+            // لا شيء آخر ممكن نعمله؛ المحاولة القادمة (كل صلاة) هتعيد الرسم.
         }
     }
 
@@ -116,8 +164,10 @@ object Widgets {
     }
 
     fun styleOf(provider: Class<*>): String = when (provider) {
-        GeometricWidgetProvider::class.java, WideWidgetProvider::class.java -> "geometric"
-        MinimalWidgetProvider::class.java, TallWidgetProvider::class.java -> "minimal"
+        GeometricWidgetProvider::class.java -> "geometric"
+        WideWidgetProvider::class.java -> "geometric"
+        MinimalWidgetProvider::class.java -> "minimal"
+        TallWidgetProvider::class.java -> "minimal"
         BarWidgetProvider::class.java -> "bar"
         else -> "ornament"
     }

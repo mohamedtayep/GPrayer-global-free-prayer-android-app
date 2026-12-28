@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+    <!-- Listening tab: the passage, what has been heard, and where the listener stopped. -->
+    <string name="listen_mode_single">ワンアヤ</string>
+    <string name="listen_mode_to_end">スーラの終わりまで</string>
+    <string name="listen_mode_range">通路</string>
+    <string name="listen_resume_from">%1$s から続けて、やあ %2$s</string>
+    <string name="listen_progress">%1$s / %2$s のアヤが聞こえました</string>
+    <string name="listen_no_timings">このスーラでは、この朗読者にはアーヤのタイミングが利用できないため、録音はアーヤによるハイライトなしで全体が再生されます。</string>
+</resources>

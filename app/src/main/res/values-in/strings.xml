@@ -87,7 +87,6 @@
     <string name="about_calc">Perhitungan waktu salat: pustaka sumber terbuka Adhan (MIT).</string>
     <string name="about_font">Huruf: Tajawal dan Amiri — SIL Open Font License 1.1.</string>
     <string name="about_audio">Audio azan: rekaman CC0 dari Wikimedia Commons.</string>
-    <string name="about_quran_tanzil">Terjemahan Al-Qur\'an: Proyek Tanzil — penggunaan nonkomersial. tanzil.net/trans</string>
     <string name="about_licenses">Lisensi lengkap</string>
 
     <string name="month_title">Kalender bulanan</string>
@@ -119,8 +118,6 @@
     <string name="quran_title">Al-Qur’an</string>
     <string name="quran_tab_surahs">Surah</string>
     <string name="quran_tab_juz">Juz</string>
-    <string name="index_hizb">Hizb</string>
-    <string name="index_rub">Rubu</string>
     <string name="quran_resume">Lanjutkan membaca</string>
     <string name="quran_mode_toggle">Beralih antara gambar halaman dan teks</string>
     <string name="quran_font_size">Ukuran huruf Al-Qur’an</string>
@@ -130,7 +127,7 @@
     <string name="sunnah_rakats">Rakaat: %1$s</string>
     <string name="sunnah_time">Waktu: %1$s</string>
     <string name="quran_tab_pages">Halaman</string>
-    <string name="index_title">Indeks mushaf</string>
+    <string name="index_title">Alat</string>
     <string name="log_title">Riwayat bacaan</string>
     <string name="log_tab_log">Terakhir dibaca</string>
     <string name="log_tab_marks">Penanda</string>
@@ -170,6 +167,7 @@
     <string name="lib_tab_sunnah">Sunah</string>
     <string name="lib_hint_collection">Pilih kitab untuk melihat babnya</string>
     <string name="lib_hint_chapter">Pilih bab untuk melihat hadisnya</string>
+    <string name="hadith_count">%1$d hadis</string>
     <string name="hadith_number">Hadis %1$d</string>
     <string name="hadith_source">Sumber: %1$s</string>
     <string name="adhkar_repeat">Baca %1$d kali</string>
@@ -191,6 +189,7 @@
     <string name="widget_desc_geometric">Tata letak geometris bersih untuk widget lebar.</string>
     <string name="widget_desc_minimal">Hanya salat berikutnya, waktu, dan hitungan mundur, dalam ukuran kecil.</string>
     <string name="widget_desc_bar">Satu baris dengan kelima salat.</string>
+    <string name="adhkar_count">%1$d zikir</string>
     <string name="close">Tutup</string>
     <string name="loading">Memuat…</string>
     <string name="sec_prayer">Salat</string>
@@ -201,8 +200,9 @@
     <string name="mode_vibrate">Getar</string>
     <string name="mode_silent">Senyap</string>
     <string name="offset_none">Tanpa penyesuaian</string>
+    <string name="offset_minutes">%1$d mnt</string>
     <string name="offset_summary">%1$d salat disesuaikan</string>
-    <string name="pre_alert_title">Salat %1$s sebentar lagi</string>
+    <string name="pre_alert_title">Salat %1$s sudah dekat</string>
     <string name="pre_alert_text">%1$s — azan pukul %2$s</string>
     <string name="qibla_accuracy">Akurasi kompas: %1$s</string>
     <string name="accuracy_high">tinggi</string>
@@ -212,6 +212,7 @@
     <string name="qibla_calibrate">Gerakkan ponsel membentuk angka 8 beberapa kali untuk mengalibrasi kompas.</string>
     <string name="pre_alert_row">Pengingat sebelum azan</string>
     <string name="pre_alert_off">Nonaktif</string>
+    <string name="pre_alert_minutes">%1$s menit</string>
     <string name="places_title">Lokasi tersimpan</string>
     <string name="place_add">Simpan lokasi ini</string>
     <string name="place_name_hint">Nama tempat (rumah, kantor…)</string>
@@ -222,20 +223,11 @@
     <string name="share_card_ayah">Surah %1$s · ayat %2$d</string>
     <string name="share_card_hadith">%1$s · hadis %2$d</string>
     <string name="share_as_image">Bagikan sebagai gambar</string>
-    <string name="reader_share_page_image">Bagikan halaman sebagai gambar</string>
-    <string name="reader_free_select">Pilih bebas</string>
-    <string name="reader_select_copy">Salin</string>
-    <string name="reader_share_failed">Gambar tidak bisa disiapkan. Coba lagi.</string>
     <string name="quran_search_title">Cari di Al-Qur’an</string>
     <string name="quran_search_hint">Ketik satu kata atau bagian ayat</string>
-    <string name="quran_search_hint_all">Ketik satu kata — pencarian mencakup teks dan semua terjemahan yang disertakan</string>
-    <string name="search_translation_tag">Terjemahan: %1$s</string>
-    <string name="search_running">Mencari…</string>
     <string name="search_no_results">Tidak ada yang ditemukan.</string>
     <string name="search_results">%1$s hasil</string>
     <string name="tasbih_title">Penghitung tasbih</string>
-    <string name="tasbih_vibrate">Getaran</string>
-    <string name="stats_tasbih_line">Tasbih: %1$s · hari ini: %2$s</string>
     <string name="tasbih_hint">Ketuk untuk menghitung</string>
     <string name="tasbih_total">Total: %1$s</string>
     <string name="tasbih_reset">Atur ulang</string>
@@ -288,7 +280,7 @@
     <string name="meccan">Makkiyah</string>
     <string name="medinan">Madaniyah</string>
     <string name="verses_count">%1$d ayat</string>
-    <string name="juz_label">Juz %1$s</string>
+    <string name="juz_label">Juz %1$d</string>
     <string name="page_label">Halaman %1$d</string>
     <string name="index_surah_sub">Juz %1$d · %2$d ayat</string>
     <string name="index_hadith_sub">%1$d hadis · %2$d kitab</string>
@@ -451,9 +443,6 @@
     <string name="surah_band">Surah %1$s</string>
     <string name="reader_action_copy">Salin</string>
     <string name="reader_action_share">Bagikan</string>
-    <string name="reader_copy_ayah">Salin ayat</string>
-    <string name="reader_copy_translation">Salin terjemahan</string>
-    <string name="reader_copy_both">Salin ayat dan terjemahan</string>
     <string name="reader_menu">Indeks</string>
     <string name="mushaf_download_title">Halaman mushaf</string>
     <string name="mushaf_download_body">Aplikasi mengunduh halaman mushaf Madinah (604 halaman, ~129 MB) satu kali. Setelah itu membaca sepenuhnya luring.</string>
@@ -737,6 +726,7 @@
     <string name="lib_row_duas_sub">Doa dari Al-Qur\'an dan sunah</string>
     <string name="lib_row_sunnah_books">Sunah dan salat</string>
     <string name="lib_row_sunnah_books_sub">Sunah, nawafil, dan salat khusus</string>
+    <string name="iqama_minutes">%1$d menit</string>
     <string name="reader_action_listen">Dengar</string>
     <string name="home_title">Waktu salat</string>
     <string name="home_meta_line">%1$s · %2$s · %3$s</string>
@@ -785,7 +775,6 @@
     <string name="highlat_missing">The sun neither sets nor rises here today: the times cannot be computed.</string>
     <string name="lib_sub_offline">Semua di ponsel · tanpa internet</string>
     <string name="lib_row_quran">Indeks mushaf</string>
-    <string name="lib_card_quran">Al-Qur\'an</string>
     <string name="reader_tools_handle">Alat baca</string>
     <string name="lib_row_quran_sub">604 halaman · al-Muyassar</string>
     <string name="lib_row_hadith">Hadis</string>
@@ -807,14 +796,6 @@
     <string name="lib_tool_log_sub">Terakhir kamu baca</string>
     <string name="lib_tool_radio_sub">Radio Al-Qur\'an</string>
     <string name="sheet_setting_translation">Terjemahan</string>
-    <string name="sheet_setting_translation_language">Bahasa terjemahan</string>
-    <string name="translation_none">Tanpa terjemahan</string>
-    <!-- SPEC: the three ways the reader's page can read, and the size of a pack the phone
-         does not have yet. -->
-    <string name="translation_mode_arabic">Arab</string>
-    <string name="translation_mode_translation">Terjemahan</string>
-    <string name="translation_mode_both">Keduanya</string>
-    <string name="translation_download_size">%1$d KB</string>
     <string name="translation_english">Inggris — Pickthall</string>
     <string name="translation_title">Terjemahan</string>
     <string name="readiness_row_ok">Semua siap</string>
@@ -931,6 +912,7 @@
     <string name="rec_apply">Selesai</string>
     <string name="khatma_mode_days">Durasi</string>
     <string name="khatma_mode_date">Tanggal selesai</string>
+    <string name="khatma_days_value">%1$s hari</string>
     <string name="khatma_end_date">Selesai %1$s</string>
     <string name="khatma_remaining">%1$s hari lagi</string>
     <string name="khatma_daily_now">Porsi hari ini sekarang: %1$s ayat</string>
@@ -1053,73 +1035,42 @@
     <string name="book_missing">Buku tidak tersedia</string>
     <string name="lib_group_books">Buku</string>
     <string name="lib_book_tibb">Kedokteran nabawi</string>
-
-    <string name="imsakiyya_col_day">Hari</string>
-    <string name="imsakiyya_col_fast">Puasa</string>
-    <string name="imsakiyya_col_greg">Masehi</string>
-    <string name="imsakiyya_col_ramadan">Ramadan</string>
+    <string name="lib_group_tools">Alat</string>
+    <string name="lib_book_riyad">Riyad as-Salihin</string>
+    <string name="lib_book_nawawi">Empat Puluh Hadis Nawawi</string>
+    <string name="iqama_tone">Nada iqamah</string>
+    <string name="iqama_tone_call">Suara iqamah bawaan</string>
+    <string name="iqama_tone_full">Azan lengkap</string>
+    <string name="iqama_tone_short">Azan pendek</string>
+    <string name="iqama_tone_none">Tanpa nada</string>
+    <string name="iqama_tone_channel">Nada iqamah</string>
+    <string name="iqama_tone_channel_desc">Suara yang diputar saat hitungan iqamah selesai</string>
+    <string name="time_format_title">Format waktu</string>
+    <string name="time_format_12">12 jam (AM/PM)</string>
+    <string name="time_format_24">24 jam</string>
+    <string name="lic_surah_names">Nama surah (transliterasi Inggris)</string>
+    <string name="lib_row_ruqya">Ruqyah syar\'iyah</string>
+    <string name="ruqya_title">Ruqyah syar\'iyah</string>
+    <string name="ruqya_hint">Ayat dan doa berurutan, masing-masing dengan sumbernya.</string>
+    <string name="ruqya_note_title">Tata cara ruqyah</string>
+    <string name="imsakiyya_title">Jadwal Ramadan</string>
+    <string name="imsakiyya_hint">Setiap hari Ramadan dengan imsak dan iftar dihitung di perangkat.</string>
+    <string name="imsakiyya_none">Tidak ada data Ramadan.</string>
     <string name="imsakiyya_day">Hari</string>
     <string name="imsakiyya_fajr">Imsak</string>
-    <string name="imsakiyya_fast_value">%1$s j %2$s mnt</string>
-    <string name="imsakiyya_hint">Setiap hari Ramadan dengan imsak dan iftar, dihitung di ponsel.</string>
     <string name="imsakiyya_maghrib">Iftar</string>
-    <string name="imsakiyya_none">Data Ramadan tidak tersedia.</string>
-    <string name="imsakiyya_title">Imsakiyah Ramadan</string>
-    <string name="lib_row_imsakiyya">Imsakiyah Ramadan</string>
-    <string name="lib_row_ruqya">Ruqyah</string>
-    <string name="lic_surah_names">Nama surah (transliterasi Inggris)</string>
-    <string name="pick_city_save">Simpan kota</string>
-    <string name="reader_index">Daftar isi</string>
-    <string name="ruqya_hint">Ayat dan doa berurutan, masing-masing dengan sumbernya.</string>
-    <string name="ruqya_note_title">Cara melakukannya</string>
-    <string name="ruqya_title">Ruqyah</string>
-    <string name="sheet_setting_auto_read">Pembacaan otomatis</string>
-    <string name="tasbih_chapters">Zikir</string>
-    <string name="tasbih_random">Zikir acak</string>
-    <string name="tasbih_session_done">Zikir sudah selesai</string>
-    <string name="tasbih_session_position">Zikir %1$s dari %2$s</string>
-    <string name="tasbih_session_repeat">Ulangi: %1$s</string>
-
-    <string name="widget_name_ornament">GPrayer — berhias</string>
-    <string name="widget_name_bar">GPrayer — bilah</string>
-    <string name="widget_name_tall">GPrayer — tinggi</string>
-    <string name="widget_name_wide">GPrayer — lebar</string>
-
-    <string name="compass_n">U</string>
-    <string name="compass_e">T</string>
-    <string name="compass_s">S</string>
-    <string name="compass_w">B</string>
-
-    <!-- The same months in the form a date needs: Russian writes "5 января",
-         not "5 январь". -->
-    <string-array name="gregorian_months_date">
-        <item>Januari</item>
-        <item>Februari</item>
-        <item>Maret</item>
-        <item>April</item>
-        <item>Mei</item>
-        <item>Juni</item>
-        <item>Juli</item>
-        <item>Agustus</item>
-        <item>September</item>
-        <item>Oktober</item>
-        <item>November</item>
-        <item>Desember</item>
-    </string-array>
-
-    <!-- SPEC: the home cards, the daily ayah reminder and the «continue reading» widget. -->
-    <string name="ayah_card_ref">Surah %1$s · ayat %2$s</string>
-    <string name="daily_ayah_notify">Notifikasi ayat hari ini</string>
-    <string name="daily_ayah_time">Waktu notifikasi</string>
-    <string name="wird_card_progress">Khatam %1$s%%</string>
-    <string name="continue_widget_name">Lanjutkan bacaan</string>
-    <string name="continue_widget_empty">Al-Qur\'an belum dibuka</string>
-    <string name="continue_widget_desc">Membuka halaman terakhir tempat Anda berhenti.</string>
-    <string name="downloads_wifi_only">Unduh hanya lewat Wi-Fi</string>
-    <string name="downloads_wifi_only_note">Unduhan menunggu Wi-Fi. Lanjutkan lewat data seluler?</string>
-    <string name="theme_auto">Otomatis</string>
-    <string name="theme_auto_note">Terang setelah subuh, gelap setelah magrib. Dihitung dari jadwal Anda, tanpa internet.</string>
-    <string name="ayah_widget_desc">Satu ayat sehari dari mushaf, teks yang sama dengan aplikasi.</string>
-    <string name="ayah_widget_empty">Buka aplikasi untuk melihat ayat hari ini</string>
-    <string name="theme_sepia">Sepia</string>
+    <string name="lib_row_imsakiyya">Jadwal Ramadan</string>
+    <string name="imsakiyya_gregorian">Masehi</string>
+    <string name="imsakiyya_hijri">Hijriah</string>
+    <string name="imsakiyya_ramadan_day">Ramadan</string>
+    <string name="imsakiyya_hijri_year">Tahun %1$s H</string>
+    <string name="tasbih_pick">Pilih zikir</string>
+    <string name="settings_adhkar_after">Pengingat zikir setelah salat</string>
+    <string name="settings_adhkar_delay">Setelah azan</string>
+    <string name="adhkar_after_title">Zikir setelah salat</string>
+    <string name="adhkar_after_body">Jangan lupa zikir setelah salat.</string>
+    <string name="times_polar_note">Hari ini di lintang ini beberapa salat tidak memiliki waktu.</string>
+    <string name="alarms_readiness">Kesiapan azan</string>
+    <string name="tasbih_chapter_done">Set zikir ini selesai.</string>
+    <string name="tasbih_position">Zikir %1$s dari %2$s · ulangan %3$s</string>
 </resources>

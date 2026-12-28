@@ -23,11 +23,12 @@ object BottomNav {
     const val LIBRARY = 2
     const val SETTINGS = 3
 
+    // طقم الأيقونات الموحّد: ٢٤dp · سماكة ٢ · نفس الشبكة في كل التطبيق
     private val icons = intArrayOf(
-        R.drawable.ic_set_clock,
-        R.drawable.ic_set_mushaf,
-        R.drawable.ic_set_shelf,
-        R.drawable.ic_set_sliders
+        R.drawable.ds_prayer_times,
+        R.drawable.ds_quran,
+        R.drawable.ds_library,
+        R.drawable.ds_settings
     )
 
     private val labels = intArrayOf(
@@ -37,86 +38,34 @@ object BottomNav {
         R.string.nav_settings
     )
 
-    /**
-     * SPEC: the Quran tab is where you read, not where you pick a surah. The index is opened
-     * from inside the reader, so the tab lands on the page you left.
-     */
+    /** كل شاشة تعلن تابها بنفسها؛ لا يوجد حساب index من الـback stack ولا خريطة أنواع. */
+    interface Tabbed {
+        val tab: Int
+    }
+
     fun target(index: Int): Class<*> = when (index) {
-        QURAN -> QuranReaderActivity::class.java
+        QURAN -> QuranActivity::class.java
         LIBRARY -> LibraryActivity::class.java
         SETTINGS -> SettingsActivity::class.java
         else -> MainActivity::class.java
     }
 
-    /** The intent that opens a destination, with whatever that screen needs to land where it left. */
-    fun intent(activity: Activity, index: Int): Intent {
-        val intent = Intent(activity, target(index))
-        if (index == QURAN) {
-            intent.putExtra(QuranReaderActivity.EXTRA_PAGE, com.gprayer.app.core.Prefs.quranLastPage)
-        }
-        return intent
-    }
-
-    /** Which of the four destinations a screen belongs to, or -1 for a screen that is none of them. */
-    fun indexFor(activity: Activity): Int = when (activity) {
-        is MainActivity -> PRAYER
-        is QuranActivity, is QuranReaderActivity, is QuranSearchActivity -> QURAN
-        is LibraryActivity, is HadithChapterActivity,
-        is HadithSearchActivity, is AdhkarChapterActivity, is SunnahActivity,
-        is NamesActivity, is DuasActivity, is TasbihActivity,
-        is RadioActivity, is IqamaActivity, is QiblaActivity, is MonthActivity,
-        is HijriActivity, is ZakatActivity, is KhatmaActivity, is ReadingLogActivity,
-        is AlarmsActivity -> LIBRARY
-        is SettingsActivity -> SETTINGS
-        else -> -1
-    }
-
     fun attach(activity: Activity, current: Int) {
         val host = activity.findViewById<LinearLayout>(R.id.bottomNavHost) ?: return
         host.removeAllViews()
-        val palette = Palette.of(activity)
-        val density = activity.resources.displayMetrics.density
-        // On the main screen itself there is nowhere to go back to.
-        if (activity is MainActivity) {
-            host.visibility = View.GONE
-            return
-        }
-        host.visibility = View.VISIBLE
-        host.gravity = Gravity.CENTER
-        val button = LinearLayout(activity).apply {
-            orientation = LinearLayout.HORIZONTAL
-            gravity = Gravity.CENTER
-            layoutParams = LinearLayout.LayoutParams(
-                LinearLayout.LayoutParams.WRAP_CONTENT,
-                LinearLayout.LayoutParams.MATCH_PARENT
-            )
-            setPadding((14 * density).toInt(), 0, (14 * density).toInt(), 0)
-            isClickable = true
-            setOnClickListener {
-                activity.startActivity(
-                    Intent(activity, MainActivity::class.java)
-                        .addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP)
-                )
-            }
-        }
-        val icon = ImageView(activity)
-        val size = (18 * density).toInt()
-        icon.layoutParams = LinearLayout.LayoutParams(size, size)
-        icon.setImageResource(R.drawable.ic_home)
-        icon.setColorFilter(palette.gold)
-        button.addView(icon)
-        val label = TextView(activity)
-        label.text = activity.getString(R.string.nav_home)
-        label.textSize = 11f
-        label.setTextColor(palette.gold)
-        label.typeface = Fonts.bold(activity)
-        label.layoutParams = LinearLayout.LayoutParams(
-            LinearLayout.LayoutParams.WRAP_CONTENT,
-            LinearLayout.LayoutParams.WRAP_CONTENT
-        ).apply { marginStart = (5 * density).toInt() }
-        button.addView(label)
-        host.addView(button)
+        // شريط واحد في كل الشاشات: نفس الـ٤ تابات ونفس الترتيب ونفس اللون (النشط خمري).
+        // الشاشة اللي مش من الأربعة بتظهر والمواقيت هي النشطة، زي ما الشريط في الرئيسية.
+        // الشاشات اللي مش من الأربعة الأساسية مالهاش تاب ملوّن: تلوين تاب مش بتاعها
+        // (زي ما كان الراديو بيلوّن «المكتبة») بيلخبط المستخدم
+        val index = current
+        val tabs = com.gprayer.app.ui.views.BottomTabsView(activity)
+        tabs.layoutParams = LinearLayout.LayoutParams(
+            LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.MATCH_PARENT
+        )
+        host.addView(tabs)
+        tabs.show(index)
     }
+
     /** Small helper so list rows can tint themselves the same way. */
     fun typeface(activity: Activity, bold: Boolean): Typeface =
         if (bold) Fonts.bold(activity) else Fonts.regular(activity)

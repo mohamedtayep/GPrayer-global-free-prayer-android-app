@@ -48,6 +48,10 @@ object AyahTimings {
     fun segment(context: Context, reciter: String, surah: Int, ayah: Int): Segment? =
         segments(context, reciter, surah).firstOrNull { it.ayah == ayah }
 
+    /** The verse being recited at a moment of the surah's audio. */
+    fun at(context: Context, reciter: String, surah: Int, positionMs: Long): Segment? =
+        segments(context, reciter, surah).lastOrNull { it.startMs <= positionMs }
+
     fun hasTimings(context: Context, reciter: String): Boolean =
         root(context)?.has(reciter) == true
 

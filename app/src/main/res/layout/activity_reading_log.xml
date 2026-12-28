@@ -29,23 +29,11 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginStart="4dp"
-            style="@style/MwText.Title"
+            style="@style/MwText.Display"
             android:textSize="22sp"
             android:textColor="?attr/mwText"
             android:text="@string/log_title" />
     </LinearLayout>
-
-    <!-- SPEC: the tasbih numbers belong on the stats screen too: the running total and today. -->
-    <TextView
-        android:id="@+id/tasbihSummary"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:paddingStart="20dp"
-        android:paddingEnd="20dp"
-        android:paddingBottom="8dp"
-        style="@style/MwText.Body"
-        android:textSize="12.5sp"
-        android:textColor="?attr/mwTextMuted" />
 
     <LinearLayout
         android:layout_width="match_parent"
@@ -60,9 +48,14 @@
             style="@style/MwText.Value" android:textSize="13.5sp" android:text="@string/log_tab_log" />
 
         <TextView android:id="@+id/tabMarks" android:layout_width="0dp" android:layout_height="40dp"
-            android:layout_weight="1" android:layout_marginStart="10dp" android:gravity="center"
+            android:layout_weight="1" android:layout_marginStart="8dp" android:gravity="center"
             android:background="@drawable/btn_ghost_bg" style="@style/MwText.Value" android:textSize="13.5sp"
             android:text="@string/log_tab_marks" />
+
+        <TextView android:id="@+id/tabKhatma" android:layout_width="0dp" android:layout_height="40dp"
+            android:layout_weight="1" android:layout_marginStart="8dp" android:gravity="center"
+            android:background="@drawable/btn_ghost_bg" style="@style/MwText.Value" android:textSize="13.5sp"
+            android:text="@string/log_tab_khatma" />
     </LinearLayout>
 
     <ListView
@@ -71,8 +64,8 @@
         android:layout_width="match_parent"
         android:layout_height="0dp"
         android:layout_weight="1"
-        android:divider="?attr/mwDivider"
-        android:dividerHeight="0.5dp"
+        android:divider="@null"
+        android:dividerHeight="0dp"
         android:paddingBottom="20dp"
         android:clipToPadding="false" />
 

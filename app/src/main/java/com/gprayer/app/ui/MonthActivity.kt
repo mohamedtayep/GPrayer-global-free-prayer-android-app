@@ -18,7 +18,11 @@ import java.time.LocalDate
 import java.time.YearMonth
 
 /** The whole stored year is browsable: every day of the month with its five times. */
-class MonthActivity : BaseActivity() {
+class MonthActivity : BaseActivity(), BottomNav.Tabbed {
+
+    /** الشاشة بتعلن تابها بنفسها؛ البار بيقرأ منها مش بيحسبه */
+    override val tab = BottomNav.LIBRARY
+
 
     private lateinit var palette: Palette
     private lateinit var container: LinearLayout
@@ -37,7 +41,7 @@ class MonthActivity : BaseActivity() {
         headerRow = findViewById(R.id.monthHeaderRow)
         title = findViewById(R.id.monthTitle)
         yearLabel = findViewById(R.id.monthYear)
-        Fonts.title(title, this)
+        Fonts.headline(title, this)
         Fonts.body(yearLabel, this)
 
         findViewById<ImageButton>(R.id.btnBack).apply {
@@ -107,7 +111,7 @@ class MonthActivity : BaseActivity() {
     private fun render() {
         val months = resources.getStringArray(R.array.gregorian_months)
         title.text = months[month.monthValue - 1]
-        yearLabel.text = com.gprayer.app.core.Digits.of(month.year)
+        yearLabel.text = String.format(java.util.Locale.US, "%d", month.year)
         container.removeAllViews()
 
         val yearDays = TimesRepository.year(this, month.year)
@@ -138,9 +142,7 @@ class MonthActivity : BaseActivity() {
 
         for (prayer in Prayer.five) {
             val tv = TextView(this)
-            // SPEC: a prayer the sun never reaches shows a dash, never a made-up time.
-            val when0 = times.atOrNull(prayer)
-            tv.text = if (when0 == null) "—" else Formats.time(when0, this)
+            tv.text = Formats.timeCompact(times.at(prayer), this)
             tv.textSize = 12f
             tv.gravity = Gravity.CENTER
             tv.setTextColor(if (isToday) palette.text else palette.muted)

@@ -181,10 +181,11 @@ class MemorizationActivity : BaseActivity() {
     }
 
     private fun shortDay(day: DayOfWeek): String {
-        // The one weekday table the app ships, in the screen's own language. A hardcoded
-        // Arabic/English pair here left French, Turkish and Urdu showing "Mon".
-        val names = resources.getStringArray(R.array.weekdays_short)
-        return names.getOrElse(day.value % 7) { "" }
+
+        val arabic = arrayOf("الاثنين", "الثلاثاء", "الأربعاء", "الخميس", "الجمعة", "السبت", "الأحد")
+        val english = arrayOf("Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun")
+        val isArabic = resources.configuration.locales[0].language.startsWith("ar")
+        return if (isArabic) arabic[day.value - 1] else english[day.value - 1]
     }
 
     // ---- the sitting ------------------------------------------------------
@@ -230,7 +231,7 @@ class MemorizationActivity : BaseActivity() {
             showPractice()
         })
         container.addView(ghost(getString(R.string.hifz_next_ayah)) {
-            HifzPrefs.save(this, item.copy(lastSeen = LocalDate.now(com.gprayer.app.core.Prefs.zone()).toEpochDay()))
+            HifzPrefs.save(this, item.copy(lastSeen = LocalDate.now().toEpochDay()))
             if (index + 1 < queue.size) {
                 index++
                 revealed.clear()
@@ -247,9 +248,9 @@ class MemorizationActivity : BaseActivity() {
         container.addView(row(getString(R.string.hifz_open_reader), "") {
             ReadingPosition.set(this, item.surah, item.ayah)
             startActivity(
-                Intent(this, QuranReaderActivity::class.java)
-                    .putExtra(QuranReaderActivity.EXTRA_SURAH, item.surah)
-                    .putExtra(QuranReaderActivity.EXTRA_AYAH, item.ayah)
+                Intent(this, MushafReaderActivity::class.java)
+                    .putExtra(MushafReaderActivity.EXTRA_SURAH, item.surah)
+                    .putExtra(MushafReaderActivity.EXTRA_AYAH, item.ayah)
             )
         })
     }

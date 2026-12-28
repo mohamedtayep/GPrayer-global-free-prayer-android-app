@@ -11,7 +11,11 @@ import com.gprayer.app.core.SunnahContent
 import com.gprayer.app.core.SunnahItem
 
 /** Nawafil and occasion prayers, each with its narration cited underneath. */
-class SunnahActivity : BaseActivity() {
+class SunnahActivity : BaseActivity(), BottomNav.Tabbed {
+
+    /** الشاشة بتعلن تابها بنفسها؛ البار بيقرأ منها مش بيحسبه */
+    override val tab = BottomNav.LIBRARY
+
 
     private lateinit var palette: Palette
     private lateinit var container: LinearLayout
@@ -26,7 +30,7 @@ class SunnahActivity : BaseActivity() {
             setColorFilter(palette.text)
             setOnClickListener { finish() }
         }
-        Fonts.title(findViewById(R.id.screenTitle), this)
+        Fonts.headline(findViewById(R.id.screenTitle), this)
 
         section(R.string.sunnah_nawafil)
         SunnahContent.nawafil.forEach { card(it) }
@@ -65,7 +69,7 @@ class SunnahActivity : BaseActivity() {
             text = item.title
             textSize = 18f
             setTextColor(palette.text)
-            typeface = Fonts.bold(this@SunnahActivity)
+            Fonts.headline(this, this@SunnahActivity)
         })
 
         card.addView(line(getString(R.string.sunnah_rakats, item.rakats), palette.text, 13.5f, top = 8))

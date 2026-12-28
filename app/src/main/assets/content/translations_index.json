@@ -1,13 +1,26 @@
 {
  "schema_version": 1,
  "kind": "translations-index",
- "generated_at": "2026-12-18",
+ "generated_at": "2026-12-24",
  "source": {
-  "name": "QuranEnc",
+  "name": "QuranEnc.com + Tanzil.net",
   "url": "https://quranenc.com",
-  "list_api": "https://quranenc.com/api/v1/translations/list"
+  "list_api": "https://quranenc.com/api/v1/translations/list",
+  "additional": [
+   {
+    "name": "Tanzil.net",
+    "url": "https://tanzil.net/trans/",
+    "used_for": [
+     "it",
+     "ms",
+     "pl",
+     "ru"
+    ],
+    "terms": "non-commercial use only, attribution and link back, no modification"
+   }
+  ]
  },
- "count": 22,
+ "count": 27,
  "bundled": {
   "codes": [
    "am",
@@ -21,9 +34,14 @@
    "ha",
    "hi",
    "id",
+   "it",
    "ja",
+   "ko",
+   "ms",
    "nl",
+   "pl",
    "pt",
+   "ru",
    "sq",
    "sw",
    "ta",
@@ -33,7 +51,7 @@
    "ur",
    "zh"
   ],
-  "total_bytes": 6547624,
+  "total_bytes": 7704316,
   "reason_ar": "كل الـ٢٢ لغة مدمجة بناءً على طلب المستخدم؛ التحميل الاختياري يبقى مسار تحديث."
  },
  "downloadable": [
@@ -46,9 +64,13 @@
   "fr",
   "ha",
   "hi",
+  "it",
   "ja",
+  "ms",
   "nl",
+  "pl",
   "pt",
+  "ru",
   "sq",
   "sw",
   "ta",
@@ -69,7 +91,7 @@
    "version": "1.1.2",
    "licence": {
     "name": "QuranEnc terms of use",
-    "url": "https://quranenc.com/en/about",
+    "url": "https://quranenc.com/en/home/api/",
     "summary_ar": "إعادة النشر مسموحة مع ذكر المصدر والنسخة، ويُمنع التعديل، ويجب توفير مسار تحديث وسبيل للإبلاغ عن الخطأ.",
     "attribution_required": true,
     "modification_allowed": false,
@@ -96,7 +118,7 @@
    "version": "1.1.4",
    "licence": {
     "name": "QuranEnc terms of use",
-    "url": "https://quranenc.com/en/about",
+    "url": "https://quranenc.com/en/home/api/",
     "summary_ar": "إعادة النشر مسموحة مع ذكر المصدر والنسخة، ويُمنع التعديل، ويجب توفير مسار تحديث وسبيل للإبلاغ عن الخطأ.",
     "attribution_required": true,
     "modification_allowed": false,
@@ -123,7 +145,7 @@
    "version": "2.0.4",
    "licence": {
     "name": "QuranEnc terms of use",
-    "url": "https://quranenc.com/en/about",
+    "url": "https://quranenc.com/en/home/api/",
     "summary_ar": "إعادة النشر مسموحة مع ذكر المصدر والنسخة، ويُمنع التعديل، ويجب توفير مسار تحديث وسبيل للإبلاغ عن الخطأ.",
     "attribution_required": true,
     "modification_allowed": false,
@@ -150,7 +172,7 @@
    "version": "1.1.5",
    "licence": {
     "name": "QuranEnc terms of use",
-    "url": "https://quranenc.com/en/about",
+    "url": "https://quranenc.com/en/home/api/",
     "summary_ar": "إعادة النشر مسموحة مع ذكر المصدر والنسخة، ويُمنع التعديل، ويجب توفير مسار تحديث وسبيل للإبلاغ عن الخطأ.",
     "attribution_required": true,
     "modification_allowed": false,
@@ -177,21 +199,21 @@
    "version": "1.1.2",
    "licence": {
     "name": "QuranEnc terms of use",
-    "url": "https://quranenc.com/en/about",
+    "url": "https://quranenc.com/en/home/api/",
     "summary_ar": "إعادة النشر مسموحة مع ذكر المصدر والنسخة، ويُمنع التعديل، ويجب توفير مسار تحديث وسبيل للإبلاغ عن الخطأ.",
     "attribution_required": true,
     "modification_allowed": false,
     "redistribution_allowed": true,
     "update_path_required": true
    },
-   "size_bytes": 271292,
-   "size_kb": 264.9,
+   "size_bytes": 225872,
+   "size_kb": 220.6,
    "path": "assets/content/translations/translation_en_english_saheeh.json.xz",
    "source_file": "translation_en_english_saheeh.json.xz",
    "has_footnotes": true,
    "footnote_count": 1613,
    "ayah_count": 6236,
-   "sha256": "76d8b18bb64b315754cc1d48983a36888d990de4a2e653f12da265a74dbc8d01",
+   "sha256": "bc1b7ba2bcd8268785d1d94ada330c0e91c0c7f6ea34b03dda90159eab26f070",
    "download_url": "https://quranenc.com/downloads/sqlite/english_saheeh.zip"
   },
   {
@@ -204,21 +226,21 @@
    "version": "1.0.2",
    "licence": {
     "name": "QuranEnc terms of use",
-    "url": "https://quranenc.com/en/about",
+    "url": "https://quranenc.com/en/home/api/",
     "summary_ar": "إعادة النشر مسموحة مع ذكر المصدر والنسخة، ويُمنع التعديل، ويجب توفير مسار تحديث وسبيل للإبلاغ عن الخطأ.",
     "attribution_required": true,
     "modification_allowed": false,
     "redistribution_allowed": true,
     "update_path_required": true
    },
-   "size_bytes": 310484,
-   "size_kb": 303.2,
+   "size_bytes": 246168,
+   "size_kb": 240.4,
    "path": "assets/content/translations/translation_es_spanish_garcia.json.xz",
    "source_file": "translation_es_spanish_garcia.json.xz",
    "has_footnotes": true,
    "footnote_count": 1011,
    "ayah_count": 6236,
-   "sha256": "073272e637e6074f0d87ac8d93d471eacc966174bdaea472967d58a8b223cec1",
+   "sha256": "c6152ec454cff44b5479825c5266a64e6101b559d40588027b8aad6c0d044d37",
    "download_url": "https://quranenc.com/downloads/sqlite/spanish_garcia.zip"
   },
   {
@@ -231,7 +253,7 @@
    "version": "1.1.3",
    "licence": {
     "name": "QuranEnc terms of use",
-    "url": "https://quranenc.com/en/about",
+    "url": "https://quranenc.com/en/home/api/",
     "summary_ar": "إعادة النشر مسموحة مع ذكر المصدر والنسخة، ويُمنع التعديل، ويجب توفير مسار تحديث وسبيل للإبلاغ عن الخطأ.",
     "attribution_required": true,
     "modification_allowed": false,
@@ -258,21 +280,21 @@
    "version": "1.0.3",
    "licence": {
     "name": "QuranEnc terms of use",
-    "url": "https://quranenc.com/en/about",
+    "url": "https://quranenc.com/en/home/api/",
     "summary_ar": "إعادة النشر مسموحة مع ذكر المصدر والنسخة، ويُمنع التعديل، ويجب توفير مسار تحديث وسبيل للإبلاغ عن الخطأ.",
     "attribution_required": true,
     "modification_allowed": false,
     "redistribution_allowed": true,
     "update_path_required": true
    },
-   "size_bytes": 290456,
-   "size_kb": 283.6,
+   "size_bytes": 242336,
+   "size_kb": 236.7,
    "path": "assets/content/translations/translation_fr_french_rashid.json.xz",
    "source_file": "translation_fr_french_rashid.json.xz",
    "has_footnotes": true,
    "footnote_count": 1330,
    "ayah_count": 6236,
-   "sha256": "31f756b8d12684e13ecb2ba5b6aa509f3d60bb085eb80eadeecdd15dbaa7a575",
+   "sha256": "30c41969be9d00f10407b74621af12b26230c5fb6e24937febf8dae2ded2ed55",
    "download_url": "https://quranenc.com/downloads/sqlite/french_rashid.zip"
   },
   {
@@ -285,7 +307,7 @@
    "version": "1.2.3",
    "licence": {
     "name": "QuranEnc terms of use",
-    "url": "https://quranenc.com/en/about",
+    "url": "https://quranenc.com/en/home/api/",
     "summary_ar": "إعادة النشر مسموحة مع ذكر المصدر والنسخة، ويُمنع التعديل، ويجب توفير مسار تحديث وسبيل للإبلاغ عن الخطأ.",
     "attribution_required": true,
     "modification_allowed": false,
@@ -312,7 +334,7 @@
    "version": "1.1.5",
    "licence": {
     "name": "QuranEnc terms of use",
-    "url": "https://quranenc.com/en/about",
+    "url": "https://quranenc.com/en/home/api/",
     "summary_ar": "إعادة النشر مسموحة مع ذكر المصدر والنسخة، ويُمنع التعديل، ويجب توفير مسار تحديث وسبيل للإبلاغ عن الخطأ.",
     "attribution_required": true,
     "modification_allowed": false,
@@ -339,22 +361,49 @@
    "version": "1.0.1",
    "licence": {
     "name": "QuranEnc terms of use",
-    "url": "https://quranenc.com/en/about",
+    "url": "https://quranenc.com/en/home/api/",
     "summary_ar": "إعادة النشر مسموحة مع ذكر المصدر والنسخة، ويُمنع التعديل، ويجب توفير مسار تحديث وسبيل للإبلاغ عن الخطأ.",
     "attribution_required": true,
     "modification_allowed": false,
     "redistribution_allowed": true,
     "update_path_required": true
    },
-   "size_bytes": 273928,
-   "size_kb": 267.5,
+   "size_bytes": 236220,
+   "size_kb": 230.7,
    "path": "assets/content/translations/translation_id_indonesian_affairs.json.xz",
    "source_file": "translation_id_indonesian_affairs.json.xz",
    "has_footnotes": true,
    "footnote_count": 825,
    "ayah_count": 6236,
-   "sha256": "73d4eb7e242328572e280b58a04bb1a18a17bbcd98767632a82743231b37312e",
+   "sha256": "a2f3d63d437c0f58c75dfd141f91b9540a28c4a1fdc438288c0013f5d27f5957",
    "download_url": "https://quranenc.com/downloads/sqlite/indonesian_affairs.zip"
+  },
+  {
+   "code": "it",
+   "name_ar": "الإيطالية",
+   "name_en": "Italian",
+   "direction": "LTR",
+   "translator": "Hamza Roberto Piccardo",
+   "publisher": "Tanzil.net — Italian translation by Hamza Roberto Piccardo",
+   "version": "2011-01-02",
+   "licence": {
+    "name": "Tanzil Project terms of use",
+    "url": "https://tanzil.net/trans/",
+    "summary_ar": "استخدام غير تجاري فقط، مع ذكر المترجم والمصدر (Tanzil.net) ورابط إليه، ويُمنع تعديل النص؛ أي استخدام آخر يحتاج إذن المترجم أو الناشر.",
+    "attribution_required": true,
+    "modification_allowed": false,
+    "redistribution_allowed": true,
+    "update_path_required": false
+   },
+   "size_bytes": 224564,
+   "size_kb": 219.3,
+   "path": "assets/content/translations/translation_it_italian_piccardo.json.xz",
+   "source_file": "translation_it_italian_piccardo.json.xz",
+   "has_footnotes": false,
+   "footnote_count": 0,
+   "ayah_count": 6236,
+   "sha256": "8a4f5282fdf7411bff1a9955b2a49afd7e8694ffa083369c4478af55a755e5b1",
+   "download_url": "https://tanzil.net/trans/it.piccardo"
   },
   {
    "code": "ja",
@@ -366,7 +415,7 @@
    "version": "1.0.13",
    "licence": {
     "name": "QuranEnc terms of use",
-    "url": "https://quranenc.com/en/about",
+    "url": "https://quranenc.com/en/home/api/",
     "summary_ar": "إعادة النشر مسموحة مع ذكر المصدر والنسخة، ويُمنع التعديل، ويجب توفير مسار تحديث وسبيل للإبلاغ عن الخطأ.",
     "attribution_required": true,
     "modification_allowed": false,
@@ -384,6 +433,60 @@
    "download_url": "https://quranenc.com/downloads/sqlite/japanese_saeedsato.zip"
   },
   {
+   "code": "ko",
+   "name_ar": "الكورية",
+   "name_en": "Korean",
+   "direction": "LTR",
+   "translator": "Rowwad Translation Center",
+   "publisher": "Translated by Rowwad Translation Center",
+   "version": "1.0.0",
+   "licence": {
+    "name": "QuranEnc terms of use",
+    "url": "https://quranenc.com/en/home/api/",
+    "summary_ar": "إعادة النشر مسموحة مع ذكر المصدر والنسخة، ويُمنع التعديل، ويجب توفير مسار تحديث وسبيل للإبلاغ عن الخطأ.",
+    "attribution_required": true,
+    "modification_allowed": false,
+    "redistribution_allowed": true,
+    "update_path_required": true
+   },
+   "size_bytes": 167760,
+   "size_kb": 163.8,
+   "path": "assets/content/translations/translation_ko_korean_rwwad.json.xz",
+   "source_file": "translation_ko_korean_rwwad.json.xz",
+   "has_footnotes": true,
+   "footnote_count": 0,
+   "ayah_count": 6236,
+   "sha256": "2a6910fe035cc5f9ddf21189ac1b1cb65adae76c45f67280b3c33f1c7104cb2f",
+   "download_url": "https://quranenc.com/downloads/sqlite/korean_rwwad.zip"
+  },
+  {
+   "code": "ms",
+   "name_ar": "الملايوية",
+   "name_en": "Malay",
+   "direction": "LTR",
+   "translator": "Abdullah Muhammad Basmeih",
+   "publisher": "Tanzil.net — Malay translation by Abdullah Muhammad Basmeih",
+   "version": "2012-09-07",
+   "licence": {
+    "name": "Tanzil Project terms of use",
+    "url": "https://tanzil.net/trans/",
+    "summary_ar": "استخدام غير تجاري فقط، مع ذكر المترجم والمصدر (Tanzil.net) ورابط إليه، ويُمنع تعديل النص؛ أي استخدام آخر يحتاج إذن المترجم أو الناشر.",
+    "attribution_required": true,
+    "modification_allowed": false,
+    "redistribution_allowed": true,
+    "update_path_required": false
+   },
+   "size_bytes": 299156,
+   "size_kb": 292.1,
+   "path": "assets/content/translations/translation_ms_malay_basmeih.json.xz",
+   "source_file": "translation_ms_malay_basmeih.json.xz",
+   "has_footnotes": false,
+   "footnote_count": 0,
+   "ayah_count": 6236,
+   "sha256": "499da0556a166273db474f7d5cf362fb3fccd228594d046e68dc515ae52947ae",
+   "download_url": "https://tanzil.net/trans/ms.basmeih"
+  },
+  {
    "code": "nl",
    "name_ar": "الهولندية",
    "name_en": "Dutch",
@@ -393,7 +496,7 @@
    "version": "2.0.10",
    "licence": {
     "name": "QuranEnc terms of use",
-    "url": "https://quranenc.com/en/about",
+    "url": "https://quranenc.com/en/home/api/",
     "summary_ar": "إعادة النشر مسموحة مع ذكر المصدر والنسخة، ويُمنع التعديل، ويجب توفير مسار تحديث وسبيل للإبلاغ عن الخطأ.",
     "attribution_required": true,
     "modification_allowed": false,
@@ -411,6 +514,33 @@
    "download_url": "https://quranenc.com/downloads/sqlite/dutch_center.zip"
   },
   {
+   "code": "pl",
+   "name_ar": "البولندية",
+   "name_en": "Polish",
+   "direction": "LTR",
+   "translator": "Józef Bielawski",
+   "publisher": "Tanzil.net — Polish translation by Józef Bielawski",
+   "version": "2010-08-16",
+   "licence": {
+    "name": "Tanzil Project terms of use",
+    "url": "https://tanzil.net/trans/",
+    "summary_ar": "استخدام غير تجاري فقط، مع ذكر المترجم والمصدر (Tanzil.net) ورابط إليه، ويُمنع تعديل النص؛ أي استخدام آخر يحتاج إذن المترجم أو الناشر.",
+    "attribution_required": true,
+    "modification_allowed": false,
+    "redistribution_allowed": true,
+    "update_path_required": false
+   },
+   "size_bytes": 231828,
+   "size_kb": 226.4,
+   "path": "assets/content/translations/translation_pl_polish_bielawski.json.xz",
+   "source_file": "translation_pl_polish_bielawski.json.xz",
+   "has_footnotes": false,
+   "footnote_count": 0,
+   "ayah_count": 6236,
+   "sha256": "d47f3173b1b24f8b9edab9e002a0984d4f1c92274b8d56fd0995b6e11a9c2ab1",
+   "download_url": "https://tanzil.net/trans/pl.bielawskiego"
+  },
+  {
    "code": "pt",
    "name_ar": "البرتغالية",
    "name_en": "Portuguese",
@@ -420,7 +550,7 @@
    "version": "1.4.1",
    "licence": {
     "name": "QuranEnc terms of use",
-    "url": "https://quranenc.com/en/about",
+    "url": "https://quranenc.com/en/home/api/",
     "summary_ar": "إعادة النشر مسموحة مع ذكر المصدر والنسخة، ويُمنع التعديل، ويجب توفير مسار تحديث وسبيل للإبلاغ عن الخطأ.",
     "attribution_required": true,
     "modification_allowed": false,
@@ -438,6 +568,33 @@
    "download_url": "https://quranenc.com/downloads/sqlite/portuguese_nasr.zip"
   },
   {
+   "code": "ru",
+   "name_ar": "الروسية",
+   "name_en": "Russian",
+   "direction": "LTR",
+   "translator": "Elmir Kuliev",
+   "publisher": "Tanzil.net — Russian translation by Elmir Kuliev",
+   "version": "2011-05-29",
+   "licence": {
+    "name": "Tanzil Project terms of use",
+    "url": "https://tanzil.net/trans/",
+    "summary_ar": "استخدام غير تجاري فقط، مع ذكر المترجم والمصدر (Tanzil.net) ورابط إليه، ويُمنع تعديل النص؛ أي استخدام آخر يحتاج إذن المترجم أو الناشر.",
+    "attribution_required": true,
+    "modification_allowed": false,
+    "redistribution_allowed": true,
+    "update_path_required": false
+   },
+   "size_bytes": 233384,
+   "size_kb": 227.9,
+   "path": "assets/content/translations/translation_ru_russian_kuliev.json.xz",
+   "source_file": "translation_ru_russian_kuliev.json.xz",
+   "has_footnotes": false,
+   "footnote_count": 0,
+   "ayah_count": 6236,
+   "sha256": "3874a3e1c79cd63783c15ba56e28c2b90900dc840b7d6dca0743dcbd4834c82d",
+   "download_url": "https://tanzil.net/trans/ru.kuliev"
+  },
+  {
    "code": "sq",
    "name_ar": "الألبانية",
    "name_en": "Albanian",
@@ -447,7 +604,7 @@
    "version": "1.1.0",
    "licence": {
     "name": "QuranEnc terms of use",
-    "url": "https://quranenc.com/en/about",
+    "url": "https://quranenc.com/en/home/api/",
     "summary_ar": "إعادة النشر مسموحة مع ذكر المصدر والنسخة، ويُمنع التعديل، ويجب توفير مسار تحديث وسبيل للإبلاغ عن الخطأ.",
     "attribution_required": true,
     "modification_allowed": false,
@@ -474,7 +631,7 @@
    "version": "1.0.1",
    "licence": {
     "name": "QuranEnc terms of use",
-    "url": "https://quranenc.com/en/about",
+    "url": "https://quranenc.com/en/home/api/",
     "summary_ar": "إعادة النشر مسموحة مع ذكر المصدر والنسخة، ويُمنع التعديل، ويجب توفير مسار تحديث وسبيل للإبلاغ عن الخطأ.",
     "attribution_required": true,
     "modification_allowed": false,
@@ -501,7 +658,7 @@
    "version": "1.0.4",
    "licence": {
     "name": "QuranEnc terms of use",
-    "url": "https://quranenc.com/en/about",
+    "url": "https://quranenc.com/en/home/api/",
     "summary_ar": "إعادة النشر مسموحة مع ذكر المصدر والنسخة، ويُمنع التعديل، ويجب توفير مسار تحديث وسبيل للإبلاغ عن الخطأ.",
     "attribution_required": true,
     "modification_allowed": false,
@@ -528,7 +685,7 @@
    "version": "1.0.1",
    "licence": {
     "name": "QuranEnc terms of use",
-    "url": "https://quranenc.com/en/about",
+    "url": "https://quranenc.com/en/home/api/",
     "summary_ar": "إعادة النشر مسموحة مع ذكر المصدر والنسخة، ويُمنع التعديل، ويجب توفير مسار تحديث وسبيل للإبلاغ عن الخطأ.",
     "attribution_required": true,
     "modification_allowed": false,
@@ -555,7 +712,7 @@
    "version": "1.1.4",
    "licence": {
     "name": "QuranEnc terms of use",
-    "url": "https://quranenc.com/en/about",
+    "url": "https://quranenc.com/en/home/api/",
     "summary_ar": "إعادة النشر مسموحة مع ذكر المصدر والنسخة، ويُمنع التعديل، ويجب توفير مسار تحديث وسبيل للإبلاغ عن الخطأ.",
     "attribution_required": true,
     "modification_allowed": false,
@@ -582,21 +739,21 @@
    "version": "1.0.4",
    "licence": {
     "name": "QuranEnc terms of use",
-    "url": "https://quranenc.com/en/about",
+    "url": "https://quranenc.com/en/home/api/",
     "summary_ar": "إعادة النشر مسموحة مع ذكر المصدر والنسخة، ويُمنع التعديل، ويجب توفير مسار تحديث وسبيل للإبلاغ عن الخطأ.",
     "attribution_required": true,
     "modification_allowed": false,
     "redistribution_allowed": true,
     "update_path_required": true
    },
-   "size_bytes": 243380,
-   "size_kb": 237.7,
+   "size_bytes": 242200,
+   "size_kb": 236.5,
    "path": "assets/content/translations/translation_tr_turkish_rwwad.json.xz",
    "source_file": "translation_tr_turkish_rwwad.json.xz",
    "has_footnotes": true,
    "footnote_count": 29,
    "ayah_count": 6236,
-   "sha256": "463eefd59dd3d1417eeea18de041eda7a1a227c0dad146b00ce94643b420fcc7",
+   "sha256": "3cd9205fe33ba25ad185a1e54dabae5193a48e1ec92d3b711f953fb3a3408d3a",
    "download_url": "https://quranenc.com/downloads/sqlite/turkish_rwwad.zip"
   },
   {
@@ -609,21 +766,21 @@
    "version": "1.1.3",
    "licence": {
     "name": "QuranEnc terms of use",
-    "url": "https://quranenc.com/en/about",
+    "url": "https://quranenc.com/en/home/api/",
     "summary_ar": "إعادة النشر مسموحة مع ذكر المصدر والنسخة، ويُمنع التعديل، ويجب توفير مسار تحديث وسبيل للإبلاغ عن الخطأ.",
     "attribution_required": true,
     "modification_allowed": false,
     "redistribution_allowed": true,
     "update_path_required": true
    },
-   "size_bytes": 1049680,
-   "size_kb": 1025.1,
+   "size_bytes": 273680,
+   "size_kb": 267.3,
    "path": "assets/content/translations/translation_ur_urdu_junagarhi.json.xz",
    "source_file": "translation_ur_urdu_junagarhi.json.xz",
    "has_footnotes": true,
    "footnote_count": 4813,
    "ayah_count": 6236,
-   "sha256": "a9e4070fe87d9b96a25d2c445c23c3ce40b1e7047c415143f57e270fbb50bc67",
+   "sha256": "15a0bb0019d691a63b01a7cc7aca64fe98e4193c40b51f40d0140f37117f7df4",
    "download_url": "https://quranenc.com/downloads/sqlite/urdu_junagarhi.zip"
   },
   {
@@ -636,7 +793,7 @@
    "version": "1.0.2",
    "licence": {
     "name": "QuranEnc terms of use",
-    "url": "https://quranenc.com/en/about",
+    "url": "https://quranenc.com/en/home/api/",
     "summary_ar": "إعادة النشر مسموحة مع ذكر المصدر والنسخة، ويُمنع التعديل، ويجب توفير مسار تحديث وسبيل للإبلاغ عن الخطأ.",
     "attribution_required": true,
     "modification_allowed": false,

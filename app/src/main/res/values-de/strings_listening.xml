@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+    <!-- Listening tab: the passage, what has been heard, and where the listener stopped. -->
+    <string name="listen_mode_single">Ein Ayah</string>
+    <string name="listen_mode_to_end">Bis zum Ende der Sure</string>
+    <string name="listen_mode_range">Passage</string>
+    <string name="listen_resume_from">Mach weiter mit %1$s, ja, %2$s</string>
+    <string name="listen_progress">%1$s von %2$s Ayahs gehört</string>
+    <string name="listen_no_timings">Für diesen Rezitator in dieser Sure sind keine Ayah-Timings verfügbar, daher wird die Aufnahme komplett ohne Ayah-für-Ayah-Hervorhebung abgespielt.</string>
+</resources>

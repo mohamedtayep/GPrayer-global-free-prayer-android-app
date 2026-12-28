@@ -1,0 +1,86 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  GPrayer — Design tokens v1.0 · 24 Dec 2026
+  الهوية: خمري غامق + ذهبي + ورق كريمي.
+  * أسماء الموارد snake_case لأن أندرويد لا يقبل حروفًا كبيرة في أسماء الموارد.
+  * النسخة الليلية في res/values-night/colors.xml بنفس الأسماء (ملف colors-night.xml هنا).
+  * الأسماء camelCase (colorPrimary، colorPrimaryContainer …) هي theme attributes في themes.xml.
+  * كل قيمة هنا مقاسة التباين: النص الأبيض على primary = 10.2:1.
+-->
+<resources>
+
+    <!-- ===== 1. Brand — الأسطح المهمة فقط ===== -->
+    <color name="primary">#7B1E28</color>
+    <color name="primary_gradient_end">#A62D3C</color>
+    <color name="on_primary">#FFFFFF</color>
+    <color name="primary_container">#F6DEE1</color>
+    <color name="on_primary_container">#4A1119</color>
+
+    <!-- البطاقة الخمرية الغامقة (بطاقة الصلاة القادمة + زر الفعل): نفس الدرجة في الثيمين -->
+    <color name="hero_gradient_start">#7B1E28</color>
+    <color name="hero_gradient_end">#A62D3C</color>
+    <color name="on_hero">#FFFFFF</color>
+    <color name="hero_overlay">#1AFFFFFF</color>
+
+    <!-- بدائل ليلية صريحة (مطابقة لقيم colors-night.xml) -->
+    <color name="primary_dark">#E5808A</color>
+    <color name="primary_gradient_end_dark">#CE6E79</color>
+    <color name="on_primary_dark">#2B0A0F</color>
+    <color name="primary_container_dark">#3B1419</color>
+    <color name="on_primary_container_dark">#F3C6CA</color>
+
+    <!-- ===== 2. Gold / Mushaf — الذهبي للمصحف والزخرفة فقط ===== -->
+    <color name="gold">#C79A3A</color>
+    <color name="gold_container">#F6E9CB</color>
+    <color name="gold_dark">#E2BE7C</color>
+    <color name="gold_container_dark">#3A2F1C</color>
+    <color name="paper">#FBF5E6</color>
+    <color name="paper_dark">#16211D</color>
+    <color name="mushaf_text">#12211D</color>
+    <color name="mushaf_text_dark">#E8E2D2</color>
+    <!-- تظليل الآية: ذهبي شفاف 20% — ممنوع الأحمر/الوردي هنا -->
+    <color name="ayah_highlight">#33C79A3A</color>
+    <color name="ayah_highlight_dark">#33E2BE7C</color>
+    <color name="mushaf_frame">#C79A3A</color>
+    <color name="mushaf_frame_dark">#E2BE7C</color>
+
+    <!-- ===== 3. Surfaces ===== -->
+    <color name="background">#F4F2EC</color>
+    <color name="background_dark">#0B1412</color>
+    <color name="surface">#FFFFFF</color>
+    <color name="surface_dark">#14201D</color>
+    <color name="surface_variant">#EDEAE1</color>
+    <color name="surface_variant_dark">#1B2925</color>
+    <color name="on_surface">#12211D</color>
+    <color name="on_surface_dark">#E9F1ED</color>
+    <color name="on_surface_variant">#5B6B65</color>
+    <color name="on_surface_variant_dark">#9BADA6</color>
+    <color name="outline">#E3E0D6</color>
+    <color name="outline_dark">#26342F</color>
+
+    <!-- ===== 4. Semantic — الحذف والخطأ برتقالي محروق، مش أحمر ===== -->
+    <color name="error">#B45309</color>
+    <color name="error_dark">#ED9A5A</color>
+    <color name="on_error">#FFFFFF</color>
+    <color name="on_error_dark">#2B1503</color>
+
+    <!-- ===== 5. Navigation ===== -->
+    <color name="nav_background">@color/surface</color>
+    <color name="nav_active_pill">@color/primary_container</color>
+    <color name="nav_active_icon">@color/primary</color>
+    <color name="nav_inactive">@color/on_surface_variant</color>
+    <color name="nav_divider">@color/outline</color>
+
+    <!-- ===== 6. System & overlays ===== -->
+    <color name="status_bar">@color/background</color>
+    <color name="navigation_bar">@color/background</color>
+    <color name="scrim">#66000000</color>
+    <color name="ripple_primary">#1F7B1E28</color>
+    <color name="ripple_neutral">#1412211D</color>
+    <color name="switch_on">@color/primary</color>
+    <color name="switch_off">#1A1A1A</color>
+    <color name="switch_thumb">#FFFFFF</color>
+    <color name="player_bar">@color/surface</color>
+    <color name="track_inactive">@color/outline</color>
+
+</resources>

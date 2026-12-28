@@ -19,6 +19,13 @@ class ReminderReceiver : BroadcastReceiver() {
         Prefs.init(context)
         val kind = intent.getIntExtra(ReminderScheduler.EXTRA_KIND, 0)
         if (kind == 0) return
+        // الجمعة/الاثنين/الخميس: لو تنبيه المناسبة دمج سطره امبارح بالليل، مفيش إشعار تاني
+        if (kind == ReminderScheduler.FRIDAY || kind == ReminderScheduler.FAST_MONDAY ||
+            kind == ReminderScheduler.FAST_THURSDAY
+        ) {
+            val today = java.time.LocalDate.now(Prefs.zone()).toString()
+            if (Prefs.foldedWeeklyDay == today) return
+        }
         if (Prefs.notificationsEnabled && NotificationHelper.canNotify(context)) {
             val localized = LocaleHelper.localized(context)
             val title = when (kind) {
@@ -27,6 +34,16 @@ class ReminderReceiver : BroadcastReceiver() {
                 ReminderScheduler.FRIDAY -> localized.getString(R.string.reminder_friday_title)
                 ReminderScheduler.FAST_MONDAY -> localized.getString(R.string.reminder_fast_monday_title)
                 ReminderScheduler.FAST_THURSDAY -> localized.getString(R.string.reminder_fast_thursday_title)
+                ReminderScheduler.WARD -> localized.getString(R.string.reminder_ward_title)
+                ReminderScheduler.WHITE_EVE -> localized.getString(R.string.reminder_white_eve_title)
+                ReminderScheduler.WHITE_DAY -> localized.getString(R.string.reminder_white_day_title)
+                in ReminderScheduler.PRAYED_BASE until ReminderScheduler.PRAYED_BASE + 5 ->
+                    localized.getString(
+                        R.string.reminder_prayed_title,
+                        localized.getString(
+                            com.gprayer.app.core.Prayer.five[kind - ReminderScheduler.PRAYED_BASE].labelRes
+                        )
+                    )
                 else -> return
             }
             val body = when (kind) {
@@ -35,10 +52,27 @@ class ReminderReceiver : BroadcastReceiver() {
                 ReminderScheduler.FRIDAY -> localized.getString(R.string.reminder_friday_body)
                 ReminderScheduler.FAST_MONDAY -> localized.getString(R.string.reminder_fast_body)
                 ReminderScheduler.FAST_THURSDAY -> localized.getString(R.string.reminder_fast_body)
+                ReminderScheduler.WARD -> localized.getString(R.string.reminder_ward_body)
+                ReminderScheduler.WHITE_EVE -> localized.getString(R.string.reminder_white_eve_body)
+                ReminderScheduler.WHITE_DAY -> localized.getString(R.string.reminder_white_day_body)
+                in ReminderScheduler.PRAYED_BASE until ReminderScheduler.PRAYED_BASE + 5 ->
+                    localized.getString(R.string.reminder_prayed_body)
                 else -> ""
             }
-            val open = Intent(context, MainActivity::class.java).apply {
-                flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP
+            // SPEC: the morning and evening reminders open the tasbih on their own set, not the
+            // home screen - the reminder is about the adhkar, so it lands on the adhkar.
+            val open = if (kind == ReminderScheduler.MORNING || kind == ReminderScheduler.EVENING) {
+                Intent(context, com.gprayer.app.ui.TasbihActivity::class.java).apply {
+                    flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP
+                    putExtra(
+                        com.gprayer.app.ui.TasbihActivity.EXTRA_GROUP,
+                        if (kind == ReminderScheduler.MORNING) 0 else 1
+                    )
+                }
+            } else {
+                Intent(context, MainActivity::class.java).apply {
+                    flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP
+                }
             }
             var flags = PendingIntent.FLAG_UPDATE_CURRENT
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) flags = flags or PendingIntent.FLAG_IMMUTABLE

@@ -7,153 +7,167 @@ import androidx.core.content.res.ResourcesCompat
 import com.gprayer.app.R
 
 /**
- * SPEC: the user's decision (19 Dec) - "راعي إن الخطوط متواجدة على كل الأجهزة ... وياريت توحّد
- * خط للتطبيق بالكامل". Every letter the interface draws comes from a font that ships inside the
- * app, so a phone with a different set of system fonts cannot change a shape, break a joining or
- * draw a box where a letter should be.
- *
- * Three faces, all bundled, chosen by the script the interface is being read in:
- *  - Tajawal carries Arabic and Latin: ar, en, es, fr, id;
- *  - Amiri carries the Urdu letters Tajawal has none of (ٹ ڈ ڑ ک ں ھ ہ ۂ ۃ ی ے ۓ ۔);
- *  - Noto Sans carries Cyrillic and the Turkish letters Tajawal lacks (Ğ ğ İ Ş ş).
- *
- * The mushaf's own face is content, not interface: [mushaf] and [script] never change here.
- * All are SIL OFL 1.1. Noto Sans ships subsetted to Latin, Latin-1, Latin Extended-A, Cyrillic
- * and punctuation: 46 KB a weight instead of the 1 MB full face.
+ * Tajawal for the interface, Amiri for display lines. Both are SIL OFL 1.1.
+ * The royal theme uses Amiri for body text too, which is what changes the feel
+ * of the whole app when the user picks it.
  */
 object Fonts {
-    private var tajawalReg: Typeface? = null
-    private var tajawalBld: Typeface? = null
-    private var amiriReg: Typeface? = null
-    private var amiriBld: Typeface? = null
-    private var latinReg: Typeface? = null
-    private var latinBld: Typeface? = null
-    private var scriptReg: Typeface? = null
-    private var scriptBld: Typeface? = null
-
-    /** The language being read. Not cached: the reader can change language without restarting. */
-    private fun tag(): String = LocaleHelper.tag()
-
-    /** Urdu writes letters Tajawal does not carry, so the whole interface switches to Amiri. */
-    private fun urduScript(): Boolean = tag() == "ur"
-
-    /** Russian needs Cyrillic and Turkish needs Ğ ğ İ Ş ş: neither is in Tajawal. */
-    private fun latinScript(): Boolean = tag() == "ru" || tag() == "tr"
-
-    fun regular(context: Context): Typeface = uiFace(context, bold = false)
-
-    fun bold(context: Context): Typeface = uiFace(context, bold = true)
+    private var regular: Typeface? = null
+    private var bold: Typeface? = null
+    private var displayRegular: Typeface? = null
+    private var displayBold: Typeface? = null
+    private var scriptRegular: Typeface? = null
+    private var scriptBold: Typeface? = null
 
     /**
-     * The interface's body face for this language. Amiri stays available as the body face of the
-     * royal theme, but it cannot draw Cyrillic, so a Russian interface never asks for it.
+     * للرندر في الاختبارات بس: خطوط الأصول (Amiri / Scheherazade / Uthmanic) ما بتتشكّلش عربي
+     * في Robolectric، فبنجبر كل الأوجه ترجع Cairo وقت اللقطة. التطبيق نفسه ما بيتأثرش.
      */
-    private fun uiFace(context: Context, bold: Boolean): Typeface {
-        if (urduScript()) return if (bold) amiri(context, true) else amiri(context, false)
-        if (latinScript()) return if (bold) latin(context, true) else latin(context, false)
-        if (Prefs.theme.amiriBody) return if (bold) display(context) else displayLight(context)
-        return if (bold) tajawal(context, true) else tajawal(context, false)
+    internal var renderOverride = false
+    private var overrideFace: android.graphics.Typeface? = null
+
+    private fun override(context: Context): Typeface {
+        overrideFace?.let { return it }
+        // Robolectric: خط النظام (Noto) هو الوحيد اللي بيتشكّل عربي صح في الرندر
+        val tf = android.graphics.Typeface.DEFAULT
+        overrideFace = tf
+        return tf
     }
 
-    fun display(context: Context): Typeface =
-        if (latinScript()) latin(context, true) else amiri(context, true)
+    fun regular(context: Context): Typeface {
+        if (renderOverride) return override(context)
+        if (Prefs.theme.amiriBody) return displayLight(context)
+        regular?.let { return it }
+        val tf = ResourcesCompat.getFont(context, R.font.cairo_regular) ?: Typeface.DEFAULT
+        regular = tf
+        return tf
+    }
 
-    fun displayLight(context: Context): Typeface =
-        if (latinScript()) latin(context, false) else amiri(context, false)
+    fun bold(context: Context): Typeface {
+        if (renderOverride) return override(context)
+        if (Prefs.theme.amiriBody) return display(context)
+        bold?.let { return it }
+        val tf = ResourcesCompat.getFont(context, R.font.cairo_bold) ?: Typeface.DEFAULT_BOLD
+        bold = tf
+        return tf
+    }
+
+    fun display(context: Context): Typeface {
+        if (renderOverride) return override(context)
+        displayBold?.let { return it }
+        val tf = ResourcesCompat.getFont(context, R.font.amiri_bold) ?: Typeface.DEFAULT_BOLD
+        displayBold = tf
+        return tf
+    }
+
+    fun displayLight(context: Context): Typeface {
+        if (renderOverride) return override(context)
+        displayRegular?.let { return it }
+        val tf = ResourcesCompat.getFont(context, R.font.amiri_regular) ?: Typeface.DEFAULT
+        displayRegular = tf
+        return tf
+    }
 
     /**
-     * SPEC: one riwaya ships - Hafs - so the mushaf always uses its own face: Scheherazade New
-     * for complete tashkeel, or Amiri when the reader picks it. This is content, not interface.
-     * It asks for Amiri directly rather than through displayLight(): that one answers in the
-     * Latin face on a Russian or Turkish interface, which would leave the mushaf with no Arabic.
+     * For fully vocalised religious text: Quran, hadith, tafsir, adhkar.
+     * Scheherazade New is drawn for complete tashkeel, so the marks sit on their
+     * letters instead of colliding with the line above.
      */
-    fun mushaf(context: Context): Typeface =
-        if (Prefs.quranFontFamily == "amiri") amiri(context, false) else script(context)
+    /**
+     * SPEC: reader v19 — the mushaf page follows the reader's font choice.
+     */
+    /** SPEC: one riwaya ships - Hafs - so the mushaf always uses its own face. */
+    private var uthmanic: Typeface? = null
+
+    /**
+     * The face the mushaf page is set in: KFGQPC HAFS Uthmanic Script, the font of the Madinah
+     * printed mushaf itself, bundled unmodified under its own licence. The reader's Amiri choice
+     * still wins when the reader picked it.
+     */
+    /**
+     * SPEC: the end-of-ayah ornament is the printed one, and it is drawn by the face that carries
+     * it: Amiri Quran sets U+06DD with the number inside it, the way the Madinah page prints it.
+     */
+    private var quranMark: Typeface? = null
+
+    /** The approved icon set: Material Symbols outlined, kept to the icons the app uses. */
+    private var symbolsFace: android.graphics.Typeface? = null
+
+    fun symbols(context: android.content.Context): android.graphics.Typeface {
+        symbolsFace?.let { return it }
+        val face = try {
+            android.graphics.Typeface.createFromAsset(context.assets, "fonts/MaterialSymbolsIcons.ttf")
+        } catch (e: Exception) {
+            android.graphics.Typeface.DEFAULT
+        }
+        symbolsFace = face
+        return face
+    }
+
+    fun ayahMark(context: Context): Typeface {
+        quranMark?.let { return it }
+        val tf = try {
+            Typeface.createFromAsset(context.assets, "fonts/AmiriQuran.ttf")
+        } catch (e: Exception) {
+            mushaf(context)
+        }
+        quranMark = tf
+        return tf
+    }
+
+    /** Writes a bundled face to the cache as a file, which the fallback builder needs. */
+    private fun fontFile(context: Context, resId: Int, name: String): java.io.File {
+        val out = java.io.File(context.cacheDir, name)
+        if (out.length() > 0L) return out
+        context.resources.openRawResource(resId).use { input ->
+            out.outputStream().use { input.copyTo(it) }
+        }
+        return out
+    }
+
+    private fun fontFile(context: Context, asset: String, name: String): java.io.File {
+        val out = java.io.File(context.cacheDir, name)
+        if (out.length() > 0L) return out
+        context.assets.open(asset).use { input ->
+            out.outputStream().use { input.copyTo(it) }
+        }
+        return out
+    }
+
+    /**
+     * The page face: the printed Hafs face, with Amiri Quran behind it for the marks the Hafs face
+     * has no glyph for - U+06DF, U+06E0, U+06E1, U+06E2, U+06E5, U+06E6, U+06ED. Amiri Quran draws
+     * them as the print does, small round signs above the letter; without it U+06E0 came out as a
+     * fat white filled circle.
+     */
+    fun mushaf(context: Context): Typeface {
+        if (renderOverride) return override(context)
+        if (Prefs.quranFontFamily == "amiri") return displayLight(context)
+        uthmanic?.let { return it }
+        // SPEC: the page is set in Amiri Quran. It is the only bundled face that draws the
+        // Uthmanic small marks the way the print does: U+06E0 comes out as the small round zero
+        // above the letter, while KFGQPC Hafs V30 draws it as a fat filled disc.
+        val tf = ayahMark(context)
+        uthmanic = tf
+        return tf
+    }
+
 
     fun script(context: Context): Typeface {
-        scriptReg?.let { return it }
-        val tf = ResourcesCompat.getFont(context, R.font.scheherazade_regular) ?: amiri(context, false)
-        scriptReg = tf
+        if (renderOverride) return override(context)
+        scriptRegular?.let { return it }
+        val tf = ResourcesCompat.getFont(context, R.font.scheherazade_regular) ?: displayLight(context)
+        scriptRegular = tf
         return tf
     }
 
     fun scriptBold(context: Context): Typeface {
-        scriptBld?.let { return it }
-        val tf = ResourcesCompat.getFont(context, R.font.scheherazade_bold) ?: amiri(context, true)
-        scriptBld = tf
+        if (renderOverride) return override(context)
+        scriptBold?.let { return it }
+        val tf = ResourcesCompat.getFont(context, R.font.scheherazade_bold) ?: display(context)
+        scriptBold = tf
         return tf
     }
-
-    private fun tajawal(context: Context, bold: Boolean): Typeface {
-        val cached = if (bold) tajawalBld else tajawalReg
-        cached?.let { return it }
-        val tf = ResourcesCompat.getFont(
-            context, if (bold) R.font.tajawal_bold else R.font.tajawal_regular
-        ) ?: amiri(context, bold)
-        if (bold) tajawalBld = tf else tajawalReg = tf
-        return tf
-    }
-
-    private fun amiri(context: Context, bold: Boolean): Typeface {
-        val cached = if (bold) amiriBld else amiriReg
-        cached?.let { return it }
-        val tf = ResourcesCompat.getFont(
-            context, if (bold) R.font.amiri_bold else R.font.amiri_regular
-        ) ?: Typeface.create(Typeface.SERIF, if (bold) Typeface.BOLD else Typeface.NORMAL)
-        if (bold) amiriBld = tf else amiriReg = tf
-        return tf
-    }
-
-    private fun latin(context: Context, bold: Boolean): Typeface {
-        val cached = if (bold) latinBld else latinReg
-        cached?.let { return it }
-        val tf = ResourcesCompat.getFont(
-            context, if (bold) R.font.ui_latin_bold else R.font.ui_latin_regular
-        ) ?: tajawal(context, bold)
-        if (bold) latinBld = tf else latinReg = tf
-        return tf
-    }
-
-    /**
-     * SPEC: a screen laid out with one of the app's own interface faces has to follow a change of
-     * language, or an Urdu letter would be drawn by a face that has no glyph for it. The mushaf's
-     * face is not in this list: a page of the Quran keeps its own font.
-     */
-    fun followsLanguage(context: Context, tf: Typeface?): Boolean {
-        if (tf == null || tf == Typeface.DEFAULT || tf == Typeface.DEFAULT_BOLD) return true
-        if (tf == tajawal(context, false) || tf == tajawal(context, true)) return true
-        if (tf == latin(context, false) || tf == latin(context, true)) return true
-        // Amiri is the Urdu body face, and the one face that cannot draw Russian or Turkish.
-        if ((urduScript() || latinScript()) &&
-            (tf == amiri(context, false) || tf == amiri(context, true))
-        ) {
-            return true
-        }
-        return false
-    }
-
-    /** A face that was already the bold one, so a swap keeps the weight the screen asked for. */
-    fun isBoldFace(context: Context, tf: Typeface?): Boolean {
-        if (tf == null) return false
-        return tf == Typeface.DEFAULT_BOLD ||
-            tf == tajawal(context, true) ||
-            tf == amiri(context, true) ||
-            tf == latin(context, true)
-    }
-
-    /** True for the bundled Latin/Cyrillic face, whose line box is not the app's own. */
-    fun isLatinFace(context: Context, tf: Typeface?): Boolean {
-        if (tf == null) return false
-        return tf == latin(context, false) || tf == latin(context, true)
-    }
-
-    /**
-     * SPEC: Noto Sans reports a 1.362 em line box against Tajawal's 1.000 em. Left alone, a
-     * Turkish or Russian screen would space every line 36% wider than the same screen in English.
-     * Setting the multiplier to this puts the box back at the app's own height, so a change of
-     * language never re-spaces a screen.
-     */
-    const val LATIN_LINE_FIX = 0.734f
 
     fun body(view: TextView, context: Context, isBold: Boolean = false) {
         view.typeface = if (isBold) bold(context) else regular(context)
@@ -161,13 +175,5 @@ object Fonts {
 
     fun headline(view: TextView, context: Context) {
         view.typeface = display(context)
-    }
-
-    /**
-     * SPEC: a screen title is an interface heading, not calligraphy — Tajawal Bold. headline()
-     * stays what it was: it is also the face of the numbers a person reads, and those are Amiri.
-     */
-    fun title(view: TextView, context: Context) {
-        view.typeface = tajawal(context, true)
     }
 }

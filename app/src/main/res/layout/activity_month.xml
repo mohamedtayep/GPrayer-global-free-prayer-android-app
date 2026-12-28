@@ -38,7 +38,7 @@
                 android:layout_height="wrap_content"
                 android:maxLines="1"
                 android:ellipsize="end"
-                style="@style/MwText.Title"
+                style="@style/MwText.Display"
                 android:textSize="21sp"
                 android:textColor="?attr/mwText" />
 

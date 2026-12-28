@@ -19,7 +19,7 @@
             android:id="@+id/screenTitle"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            style="@style/MwText.Title"
+            style="@style/MwText.Display"
             android:textSize="24sp"
             android:textColor="?attr/mwText"
             android:text="@string/nav_settings" />
@@ -37,9 +37,9 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="vertical"
-            android:paddingStart="20dp"
-            android:paddingEnd="20dp"
-            android:paddingBottom="56dp" />
+            android:paddingStart="12.7dp"
+            android:paddingEnd="12.7dp"
+            android:paddingBottom="12dp" />
     </ScrollView>
 
     <View

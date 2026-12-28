@@ -28,7 +28,7 @@ object OccasionScheduler {
     const val HIJRI_NEW_YEAR = "hijri_new_year"
 
     private const val REQUEST_BASE = 8600
-    private const val HOUR = 8
+    private const val HOUR = 20
 
     /** Every occasion the app can announce, in the order the settings screen lists them. */
     val ALL = listOf(RAMADAN, QADR, EID_FITR, EID_ADHA, ARAFAH, ASHURA, DHUL_HIJJAH, HIJRI_NEW_YEAR)

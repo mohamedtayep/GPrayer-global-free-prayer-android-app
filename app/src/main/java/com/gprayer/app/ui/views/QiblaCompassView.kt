@@ -12,7 +12,6 @@ import android.hardware.SensorEventListener
 import android.hardware.SensorManager
 import android.util.AttributeSet
 import android.view.View
-import com.gprayer.app.R
 import com.gprayer.app.core.Fonts
 import com.gprayer.app.core.Palette
 import kotlin.math.abs
@@ -43,6 +42,8 @@ class QiblaCompassView @JvmOverloads constructor(
 
     private var azimuth = 0f
     private var hasReading = false
+    /** الزاوية بعد التنعيم؛ NaN معناها «لسه مفيش قراءة»، وأول قراءة بتتاخد كما هي. */
+    private var smoothed = Float.NaN
 
     private val gravity = FloatArray(3)
     private val geomagnetic = FloatArray(3)
@@ -69,7 +70,14 @@ class QiblaCompassView @JvmOverloads constructor(
 
     var onAccuracy: ((Int) -> Unit)? = null
 
-    val sensorAvailable: Boolean get() = rotationSensor != null || (accelerometer != null && magnetometer != null)
+    /**
+     * SPEC: a renderer has no sensors. This seam lets a test say "this device has a compass" so the
+     * screen can be photographed as it looks on a phone that has one; nothing in the app sets it.
+     */
+    internal var assumeSensorForTest = false
+
+    val sensorAvailable: Boolean
+        get() = assumeSensorForTest || rotationSensor != null || (accelerometer != null && magnetometer != null)
     val aligned: Boolean get() = hasReading && abs(normalize(qiblaBearing - azimuth)) < 5f
 
     override fun onAttachedToWindow() {
@@ -117,11 +125,31 @@ class QiblaCompassView @JvmOverloads constructor(
         }
     }
 
+    /**
+     * الإبرة مش بتاخد قراءة الحساس زي ما هي: كل قراءة بتزوّدها خطوة صغيرة ناحية الهدف
+     * على **أقصر مسار**، فالقراءات اللي بتترعش بتتهدّى، والإبرة ما تلفّش لفة كاملة
+     * لما تعدّي من ٣٥٩ لـ٠. ولما تكون قريبة (أقل من درجتين) بتثبت مكانها.
+     */
     private fun updateAzimuth(value: Float) {
-        azimuth = normalize(value + magneticDeclination)
+        val target = normalize(value + magneticDeclination)
+        smoothed = if (smoothed.isNaN()) {
+            target
+        } else {
+            val delta = shortestDelta(smoothed, target)
+            if (abs(delta) < DEAD_ZONE) smoothed else normalize(smoothed + SMOOTHING * delta)
+        }
+        azimuth = smoothed
         hasReading = true
         onAligned?.invoke(aligned)
         invalidate()
+    }
+
+    /** أقصر فرق بين زاويتين: ٣٥٩ ← ٠ فرقها درجة واحدة، مش ٣٥٩. */
+    private fun shortestDelta(from: Float, to: Float): Float {
+        var d = (to - from) % 360f
+        if (d > 180f) d -= 360f
+        if (d < -180f) d += 360f
+        return d
     }
 
     override fun onAccuracyChanged(sensor: Sensor?, accuracy: Int) {
@@ -134,6 +162,13 @@ class QiblaCompassView @JvmOverloads constructor(
         var d = degrees % 360f
         if (d < 0) d += 360f
         return d
+    }
+
+    private companion object {
+        /** معامل التنعيم: ٠٫١٥ = هدوء واضح من غير تأخير محسوس في اللف. */
+        const val SMOOTHING = 0.15f
+        /** منطقة ثبات: فرق أقل من درجتين ما يحرّكش الإبرة. */
+        const val DEAD_ZONE = 2f
     }
 
     private fun dp(value: Float): Float = value * resources.displayMetrics.density
@@ -154,6 +189,12 @@ class QiblaCompassView @JvmOverloads constructor(
         paint.color = withAlpha(palette.muted, 70)
         canvas.drawCircle(cx, cy, radius, paint)
 
+        // القرص بيلف عكس اتجاه الجهاز: حرف الشمال يفضل فوق الشمال الحقيقي، مش فوق الشاشة.
+        // قبل كده القرص كان ثابت والإبرة بس اللي بتلف، فاللي بيقرا يقارن الإبرة بحرف
+        // «ش» واقف فوق على طول، فيطلع الاتجاه غلط وهو صح.
+        canvas.save()
+        canvas.rotate(-azimuth, cx, cy)
+
         paint.strokeWidth = dp(1f)
         for (i in 0 until 72) {
             val angle = Math.toRadians((i * 5 - 90).toDouble())
@@ -167,15 +208,14 @@ class QiblaCompassView @JvmOverloads constructor(
             )
         }
 
-        // SPEC: the four directions are named in the app's own language, from strings.xml.
-        // The system locale was deciding this, so every interface except English got Arabic
-        // letters — including French, Turkish and Russian.
-        val labels = listOf(
-            context.getString(R.string.compass_n) to 0f,
-            context.getString(R.string.compass_e) to 90f,
-            context.getString(R.string.compass_s) to 180f,
-            context.getString(R.string.compass_w) to 270f
-        )
+        // SPEC: the four directions are named in the app's own language — Arabic letters in an
+        // Arabic interface, N/E/S/W in English.
+        val english = java.util.Locale.getDefault().language == "en"
+        val labels = if (english) {
+            listOf("N" to 0f, "E" to 90f, "S" to 180f, "W" to 270f)
+        } else {
+            listOf("ش" to 0f, "ق" to 90f, "ج" to 180f, "غ" to 270f)
+        }
         paint.style = Paint.Style.FILL
         paint.typeface = bold
         paint.textSize = sp(14f)
@@ -192,7 +232,9 @@ class QiblaCompassView @JvmOverloads constructor(
             )
         }
 
-        // Qibla needle
+        canvas.restore()
+
+        // Qibla needle: زاوية القبلة من الشمال الحقيقي، مطروح منها اتجاه الجهاز
         val rotation = qiblaBearing - azimuth
         canvas.save()
         canvas.rotate(rotation, cx, cy)

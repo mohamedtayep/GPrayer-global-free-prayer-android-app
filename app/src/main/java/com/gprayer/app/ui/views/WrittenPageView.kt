@@ -1,12 +1,15 @@
 package com.gprayer.app.ui.views
 
 import android.content.Context
+import android.graphics.Bitmap
 import android.graphics.Canvas
+import android.graphics.drawable.GradientDrawable
 import android.graphics.Paint
-import android.graphics.Path
 import android.graphics.RectF
 import android.text.Layout
 import android.text.SpannableStringBuilder
+import android.text.style.ScaleXSpan
+import android.text.Spannable
 import android.text.Spanned
 import android.text.StaticLayout
 import android.text.TextPaint
@@ -23,14 +26,11 @@ import android.view.Gravity
 import android.view.MotionEvent
 import android.view.View
 import android.widget.FrameLayout
-import android.widget.LinearLayout
-import android.widget.ScrollView
 import android.widget.TextView
 import androidx.core.content.ContextCompat
 import com.gprayer.app.R
 import com.gprayer.app.core.Digits
 import com.gprayer.app.core.Fonts
-import com.gprayer.app.core.MushafStyle
 import com.gprayer.app.core.Prefs
 import com.gprayer.app.core.TafsirPack
 import com.gprayer.app.core.Palette
@@ -54,96 +54,186 @@ class WrittenPageView @JvmOverloads constructor(
 ) : FrameLayout(context, attrs) {
 
     var onAyahClick: ((surah: Int, ayah: Int) -> Unit)? = null
+
+    /** SPEC: a long press on a verse selects it; the reader's small bar acts on the selection. */
+    var onAyahLongPress: ((surah: Int, ayah: Int) -> Unit)? = null
+
+    private var downX = 0f
+    private var downY = 0f
+
+    /**
+     * SPEC: every tint on the page - the reader's selection, the word they picked, the verse being
+     * recited, the verses already heard - is painted by the page itself, behind the letters, in
+     * [draw]. A background span depends on the text view painting spans it may no longer hold a
+     * live copy of; a layer the page draws is on the screen whatever the text does.
+     */
+    private data class Wash(val start: Int, val end: Int, val color: Int, val key: String)
+    private val washes = ArrayList<Wash>()
+    private val washPaint = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG)
+
+    private fun setWash(key: String, start: Int, end: Int, color: Int) {
+        washes.removeAll { it.key == key }
+        if (end > start) washes.add(Wash(start, end, color, key))
+        invalidate()
+    }
+
+    private fun clearWash(key: String) {
+        // ظل الآية الطويلة بيتقسم على أكتر من شريحة ("$key#1"، "$key#2"…)، والقفل لازم
+        // يشيلهم كلهم — والعلامة "#" هي اللي بتمنع "heard_2-25" إنها تمسح "heard_2-255".
+        if (washes.removeAll { it.key == key || it.key.startsWith(key + "#") }) invalidate()
+    }
+
+    private fun clearWashes(prefix: String) {
+        if (washes.removeAll { it.key.startsWith(prefix) }) invalidate()
+    }
+
+    /** Where each wash of exactly this colour starts, for tests that follow it on the page. */
+    internal fun debugWashes(color: Int): List<Int> =
+        washes.filter { it.color == color }.map { it.start }.sorted()
+
+    /** Every wash the page holds, whatever its colour, for tests that check the layer. */
+    internal fun debugWashCount(): Int = washes.size
+    internal fun debugHasLayout(): Boolean = body.layout != null
+    internal fun debugBodyRect(): android.graphics.Rect = android.graphics.Rect(body.left, body.top, body.right, body.bottom)
+
+    /** The verse the selection began on, while a drag is extending it. */
+    private var anchor: Pair<Int, Int>? = null
+
+    /** SPEC: a hold picks the word under the finger; the reader can copy or share just that. */
+    var onWordSelected: ((surah: Int, ayah: Int, text: String) -> Unit)? = null
+
+    private var wordStart = -1
+    private var wordEnd = -1
+    private var wordSurah = 0
+    private var wordAyah = 0
+
+    /** The words the reader has picked, exactly as they are on the page. */
+    fun selectedWord(): String {
+        val text = content ?: return ""
+        if (wordStart < 0 || wordEnd <= wordStart || wordEnd > text.length) return ""
+        return text.subSequence(wordStart, wordEnd).toString().trim()
+    }
+
+    fun clearWordSelection() {
+        clearWash("word")
+        wordStart = -1
+        wordEnd = -1
+    }
+
+    /** A finger point, turned into the page's own point once the zoom and the pan are off it. */
+    private fun pageX(x: Float): Float = (x - panX) / pageZoom
+    private fun pageY(y: Float): Float = (y - panY) / pageZoom
+
+    /** The word under a touch: from the space before it to the space after it. */
+    private fun selectWordAt(x: Float, y: Float): Boolean {
+        val text = content ?: return false
+        val offset = body.getOffsetForPosition(pageX(x), pageY(y)).coerceIn(0, text.length)
+        val verse = verseAt(offset) ?: return false
+        var start = offset
+        while (start > 0 && !isWordBreak(text[start - 1])) start--
+        var end = offset
+        while (end < text.length && !isWordBreak(text[end])) end++
+        if (end <= start) return false
+        wordSurah = verse.surah
+        wordAyah = verse.ayah
+        paintWord(start, end)
+        onWordSelected?.invoke(verse.surah, verse.ayah, selectedWord())
+        return true
+    }
+
+    /** Dragging after a hold extends the pick word by word. */
+    private fun extendWordTo(x: Float, y: Float) {
+        val text = content ?: return
+        if (wordStart < 0) return
+        val offset = body.getOffsetForPosition(pageX(x), pageY(y)).coerceIn(0, text.length)
+        val start = if (offset < wordStart) {
+            var s = offset
+            while (s > 0 && !isWordBreak(text[s - 1])) s--
+            s
+        } else wordStart
+        val end = if (offset > wordEnd) {
+            var e = offset
+            while (e < text.length && !isWordBreak(text[e])) e++
+            e
+        } else wordEnd
+        paintWord(start, end)
+    }
+
+    private fun isWordBreak(c: Char): Boolean =
+        c.isWhitespace() || c == '\n' || c == '\u2060' || c == '\u06DD'
+
+    private fun paintWord(start: Int, end: Int) {
+        wordStart = start
+        wordEnd = end
+        setWash("word", start, end, 0x33E0BC77)
+    }
+
+    /** Runs while the finger drags after a long press, with the range the finger now covers. */
+    var onAyahRangeChanged: ((surah: Int, fromAyah: Int, toAyah: Int) -> Unit)? = null
+
+    // ------------------------------------------------------------------ the four gestures
+    // SPEC: one page, four gestures, no overlap. A tap opens the verse, a hold selects a word,
+    // two taps mark the verse, and two fingers pinch the page. Each one cancels the others.
+    private val tapHandler = android.os.Handler(android.os.Looper.getMainLooper())
+    private var tapX = 0f
+    private var tapY = 0f
+    private var lastTapUp = 0L
+    private var holdFired = false
+    private var twoFingers = false
+    private var movedFar = false
+
+    // ------------------------------------------------------------------ the page's own zoom
+    // SPEC: the page behaves like a printed sheet: two fingers pinch it between 1x and 4x, one
+    // finger pans it while it is enlarged, and it comes back to 1x with the small chip.
+    private var pageZoom = 1f
+    private var panX = 0f
+    private var panY = 0f
+    private var pinchStartDistance = 0f
+    private var pinchStartZoom = 1f
+    private var pinchFocusX = 0f
+    private var pinchFocusY = 0f
+    private var panStartX = 0f
+    private var panStartY = 0f
+
+    /** Fires a single tap once the window for a second tap has closed. */
+    private val tapRun = Runnable {
+        val span = verseAt(tapX, tapY)
+        if (span != null) onAyahClick?.invoke(span.surah, span.ayah) else onPageTap?.invoke()
+    }
+
+
+    /** The press that has to be held before it counts as a hold. */
+    private val hold = android.os.Handler(android.os.Looper.getMainLooper())
+    private var holdRun = Runnable { }
+    var debugPresses = 0
+    var debugHolds = 0
     var onPageTap: (() -> Unit)? = null
     var onPageDoubleTap: (() -> Unit)? = null
 
     /** SPEC: a long press on the page shares it as an image. */
     var onPageLongPress: (() -> Unit)? = null
 
-    /** SPEC: a pinch on the page changes the reading size, the way a pinch changes a map. */
-    var onPinch: ((Float) -> Unit)? = null
+    /** SPEC: the reader's finger is the reader taking over - the automatic scroll stops on it. */
+    var onPageTouchDown: (() -> Unit)? = null
 
-    /**
-     * SPEC: the user's decision (19 Dec) - a long press on a verse opens that verse's own menu
-     * (copy, copy the translation, copy both, share). A long press that lands between verses
-     * still shares the page.
-     */
-    var onAyahLongPress: ((surah: Int, ayah: Int, ruleId: String?) -> Unit)? = null
-
-    /** SPEC: pinch-to-zoom - the reader holds the page turn while the fingers are down. */
-    var onZoomStart: (() -> Unit)? = null
-
-    /** The size the fingers settled on, so the reader can store it as its own setting. */
-    var onZoom: ((Float) -> Unit)? = null
-
-    /** A finger on the page: the reader stops whatever it was scrolling by itself. */
-    var onTouchDown: (() -> Unit)? = null
-
-    /**
-     * SPEC: a sideways fling on the page turns it. The page scrolls down now, so the list under
-     * it never sees a horizontal drag: the page reads the swipe itself and asks the reader.
-     */
-    var onPageSwipe: ((Int) -> Unit)? = null
-
-
-    private val body = SelectableText(context) { copySelection(it) }.apply {
-        layoutParams = LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT)
+    private val body = TextView(context).apply {
+        layoutParams = LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT)
         gravity = Gravity.CENTER_HORIZONTAL
         textDirection = View.TEXT_DIRECTION_RTL
-        setPadding(dp(20f), dp(72f), dp(20f), dp(86f))
+        // SPEC: the printed sheet's own margins, and no room kept for a bar that is not there
+        // SPEC: the words sit inside the printed frame: below its top band, above its foot band
+        // the start side carries a touch more room: the first glyph of an RTL line sits
+        // closer to its edge than the last one does, which read as an uneven margin
+        setPadding(dp(30f), dp(30f), dp(34f), dp(26f))
         breakStrategy = Layout.BREAK_STRATEGY_SIMPLE
         hyphenationFrequency = Layout.HYPHENATION_FREQUENCY_NONE
         letterSpacing = 0f
+        // SPEC: the print justifies its lines: every line reaches both edges and the words
+        // share the room between them, which is what makes the page read as a printed page.
         if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.O) {
-            // SPEC: the approved page is one continuous column, justified from edge to edge.
             justificationMode = Layout.JUSTIFICATION_MODE_INTER_WORD
         }
     }
-
-    // SPEC: the sheet is fitted to the screen at 100%. A larger size is a bigger page than the
-    // screen, so it scrolls - the one thing it must never do is cut its last line.
-    private val pageScroll = ScrollView(context).apply {
-        layoutParams = LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT)
-        isFillViewport = false
-    }
-
-    /**
-     * SPEC: the approved page's top band - the surah's name in the middle and the juz's name at
-     * the page's own start, in the frame's gold, with the band's rule under them. It is a view of
-     * its own and not a line of the text: it belongs to the page, so it is drawn on every page,
-     * whether a surah starts there or not.
-     */
-    private class PageBand(context: Context) : View(context) {
-
-        var surah: String = ""
-        var juz: String = ""
-        var gold: Int = 0
-        var textSizePx: Float = 0f
-
-        private val paint = Paint(Paint.ANTI_ALIAS_FLAG)
-        private val rule = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE }
-
-        override fun onDraw(canvas: Canvas) {
-            val w = width.toFloat()
-            val h = height.toFloat()
-            if (w <= 0f || h <= 0f) return
-            paint.color = gold
-            paint.textAlign = Paint.Align.CENTER
-            paint.typeface = Fonts.bold(context)
-            paint.textSize = textSizePx
-            val baseline = h * 0.62f
-            if (surah.isNotEmpty()) canvas.drawText(surah, w / 2f, baseline, paint)
-            paint.typeface = Fonts.regular(context)
-            paint.textSize = textSizePx * 0.72f
-            paint.textAlign = Paint.Align.RIGHT
-            if (juz.isNotEmpty()) canvas.drawText(juz, w - textSizePx * 0.6f, baseline, paint)
-            rule.color = gold
-            rule.strokeWidth = (h * 0.05f).coerceAtLeast(1f)
-            canvas.drawLine(h * 0.25f, h - rule.strokeWidth, w - h * 0.25f, h - rule.strokeWidth, rule)
-        }
-    }
-
-    private val band = PageBand(context)
 
     private val number = TextView(context).apply {
         layoutParams = LayoutParams(
@@ -152,84 +242,19 @@ class WrittenPageView @JvmOverloads constructor(
             Gravity.BOTTOM or Gravity.CENTER_HORIZONTAL
         )
         gravity = Gravity.CENTER
-        setPadding(0, 0, 0, dp(4f))
+        setPadding(0, 0, 0, dp(9f))
     }
 
-    /**
-     * SPEC: the user's decision (19 Dec) - the reader keeps the printed page's own frame: a gold
-     * hairline just inside the edge, a fainter one inside it, an ornament turned into each of the
-     * four corners, and the page's number in a capsule that sits on the foot rule.
-     */
-    private val framePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE }
-    private val fillPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.FILL }
-    private val ruleRect = RectF()
-    private var cornerArt: android.graphics.drawable.Drawable? = null
-
-    internal var page = 0
-        private set
+    private var page = 0
     private var paletteNight = true
     private var ink = 0
     private var gold = 0
-    private var paper = 0
-    /** The page's number as the frame measures it: built once per page, never per frame. */
-    private var numberLabel = ""
-    /** How many lines the page actually sets: the printed count less any band line. */
-    private var printedLines = 15
-
-    /**
-     * SPEC: which of the page's two surah names is drawn. true keeps the printed band from the
-     * layout file (and leaves the sheet's own cartouche above it); false keeps the cartouche
-     * alone. One line to switch, both paths kept.
-     */
-    private val SHOW_PRINTED_BAND = false
-
-    /**
-     * SPEC: the reader answered with a photograph of a printed Madinah page - one band at the top
-     * inside the border, the text block under it, the number at the foot inside the border. Our
-     * own cartouche above the band is not part of that page, so it is not drawn; the flag keeps
-     * the path for a one-line reversal.
-     */
-    private val SHOW_CARTOUCHE = false
-    private var content: SpannableStringBuilder? = null
+    private var content: android.text.Spannable? = null
     private var lastFitWidth = 0
     private var lastFitHeight = 0
-    /** The size the page's fit last settled on, so a pinch re-applies it without a new search. */
-    private var fittedSize = 0f
-    /** The size the medallions were built for: a different one rebuilds the page's text. */
-    private var medallionSize = -1f
-    /** The text width the page was stretched to, and the layout it was built from. */
-    private var builtWidth = -1
-    private var builtGeneration = Int.MIN_VALUE
-    /** One rebuild is queued at a time when the printed layout lands mid-draw. */
-    private var rebuildPosted = false
-    /** The size on screen right now: the reader's setting, or the live value under two fingers. */
-    private var viewScale = 1f
-
-    // SPEC: the user's decision (19 Dec) - with a translation on, the page is read verse by
-    // verse. Each ayah is its own block: the Arabic whole, its translation under it, each in
-    // its own size. The printed page is one sheet fitted to the screen, so anything added to
-    // it used to shrink the Arabic and cut its last lines; a column is never cut.
-    private val scroll = ScrollView(context).apply {
-        layoutParams = LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT)
-        isFillViewport = false
-        visibility = View.GONE
-    }
-    private val column = LinearLayout(context).apply {
-        orientation = LinearLayout.VERTICAL
-        // SPEC: the same margin the printed page keeps, so the frame's rules never run under a
-        // verse and the translation's column sits inside the same page as the Arabic does.
-        setPadding(dp(16f), dp(12f), dp(16f), dp(12f))
-    }
-    private var verseRows: List<VerseRow> = emptyList()
-    private var highlightRow: View? = null
-    private val heardRows = ArrayList<VerseRow>()
 
     init {
-        pageScroll.addView(body)
-        addView(pageScroll)
-        scroll.addView(column)
-        addView(scroll)
-        if (SHOW_CARTOUCHE) addView(band)
+        addView(body)
         addView(number)
     }
 
@@ -244,46 +269,27 @@ class WrittenPageView @JvmOverloads constructor(
         private const val MAX = 6
         private val entries = LinkedHashMap<String, android.text.SpannableStringBuilder>(16, 0.75f, true)
 
-        /** The interface language the stored pages were built in. */
-        private var language = ""
-
-        /**
-         * SPEC: a page carries its surah's name, so a change of interface language makes every
-         * stored page stale. The cache is static and outlives the activity that a language change
-         * recreates, so it is emptied here the first time a page is asked for in the new language.
-         */
-        @Synchronized
-        fun sync(tag: String) {
-            if (tag == language) return
-            language = tag
-            entries.clear()
-        }
-
-        fun key(context: Context, page: Int, night: Boolean, sizeSp: Float, width: Int): String = listOf(
+        fun key(context: Context, page: Int, night: Boolean): String = listOf(
+            com.gprayer.app.core.Prefs.translationLanguage,
             page,
             night,
-            language,
-            Prefs.tajweed,
+            false,
             Prefs.quranFontFamily,
             Prefs.quranTextScale,
             Prefs.quranRiwaya,
-            // The ayah's medallion is drawn at a diameter taken from the body's size, so a page
-            // built at one size is not the same page at another.
-            (sizeSp * 10f).toInt(),
-            // The printed page's breaks come from the layout, and its lines are stretched to the
-            // width it has: a page built before the layout landed, or at another width, is not
-            // this page.
-            com.gprayer.app.core.MushafLayout.generation,
-            width
+            // SPEC: the translation is drawn into the page text, so the switch and the chosen
+            // language belong in the key - otherwise turning it on shows a cached page.
+            Prefs.translationOn,
+            com.gprayer.app.core.TranslationRepository.current(context)?.code.orEmpty()
         ).joinToString("|")
 
         @Synchronized
-        fun get(context: Context, page: Int, night: Boolean, sizeSp: Float, width: Int): android.text.SpannableStringBuilder? =
-            entries[key(context, page, night, sizeSp, width)]
+        fun get(context: Context, page: Int, night: Boolean): android.text.SpannableStringBuilder? =
+            entries[key(context, page, night)]
 
         @Synchronized
-        fun put(context: Context, page: Int, night: Boolean, sizeSp: Float, width: Int, text: android.text.SpannableStringBuilder) {
-            entries[key(context, page, night, sizeSp, width)] = text
+        fun put(context: Context, page: Int, night: Boolean, text: android.text.SpannableStringBuilder) {
+            entries[key(context, page, night)] = text
             while (entries.size > MAX) {
                 val oldest = entries.keys.firstOrNull() ?: break
                 entries.remove(oldest)
@@ -295,262 +301,595 @@ class WrittenPageView @JvmOverloads constructor(
     }
 
     /** A fresh, editable copy: spans are per view, the built text is shared. */
-    /** The page's own text, built again at the size its medallions are drawn for. */
-    private fun rebuild() {
-        val built = pageText(context, page)
-        content = built
-        body.setText(built, TextView.BufferType.SPANNABLE)
-    }
-
-    /** The size the page's own body is set at right now, for the medallions it draws. */
-    private fun arabicBodySp(): Float = body.textSize / resources.displayMetrics.scaledDensity
-
     private fun pageText(context: Context, page: Int): android.text.SpannableStringBuilder {
-        PageTextCache.sync(com.gprayer.app.core.LocaleHelper.tag())
-        val size = arabicBodySp()
-        val width = textBlockWidth()
-        val cached = PageTextCache.get(context, page, paletteNight, size, width)
+        val cached = PageTextCache.get(context, page, paletteNight)
         if (cached != null) return android.text.SpannableStringBuilder(cached)
         val built = build(context, page)
-        PageTextCache.put(context, page, paletteNight, size, width, android.text.SpannableStringBuilder(built))
+        PageTextCache.put(context, page, paletteNight, android.text.SpannableStringBuilder(built))
         return built
     }
 
     fun setPage(context: Context, page: Int, palette: Palette) {
-        // A page that is turned, or rebuilt, is not the page a selection was made on.
-        if (isFreeSelecting) setFreeSelection(false)
         // The page reads the reader's size and font settings, so prefs must be up first.
         Prefs.init(context)
-        // SPEC: the printed page's own lines are read once, off this frame. Until they land the
-        // page flows, and it is built again the moment they do (see dispatchDraw).
-        com.gprayer.app.core.MushafLayout.prefetch(context)
         this.page = page
         paletteNight = palette.night
-        ink = if (palette.night) 0xFFF1E6CE.toInt() else 0xFF2B2118.toInt()
-        // SPEC: one gold, from one resource, on both sheets (see MushafStyle).
-        gold = MushafStyle.gold(context)
-        paper = MushafStyle.paper(context, palette.night)
+        // SPEC: the page must be read, not admired. Day: near-black on paper white; night: a
+        // warm light ink on the dark page. Both clear WCAG AA (4.5:1) against the page colour.
+        ink = if (palette.night) 0xFFEDE6D6.toInt() else 0xFF1A1A1A.toInt()
+        gold = if (palette.night) 0xFFE0BC77.toInt() else 0xFF8A6321.toInt()
         // SPEC: design v19 §3 — the page is the screen: no frame, no separate paper colour.
         setBackgroundColor(android.graphics.Color.TRANSPARENT)
         body.setTextColor(ink)
+        // اتجاه الصفحة يتبع لغة النص المعروض: عربي/أردو من اليمين، وباقي اللغات من الشمال
+        body.textDirection = when {
+            !com.gprayer.app.core.Prefs.translationOn -> View.TEXT_DIRECTION_RTL
+            com.gprayer.app.core.TranslationRepository.current(context)?.isRtl == true -> View.TEXT_DIRECTION_RTL
+            else -> View.TEXT_DIRECTION_LTR
+        }
         body.typeface = Fonts.mushaf(context)
         body.setTextSize(TypedValue.COMPLEX_UNIT_SP, 16f)
         body.setLineSpacing(dp(9f).toFloat(), LINE_MULTIPLIER)
-        // SPEC: edge to edge - the frame and the text both start below the system's status bar,
-        // so no line of the page is ever drawn under it.
-        applyPagePadding()
-        // SPEC: the approved page - the band at its head carries the surah and the juz, every page.
-        if (SHOW_CARTOUCHE) {
-            band.gold = gold
-            band.textSizePx = 13f * resources.displayMetrics.scaledDensity
-            band.surah = context.getString(R.string.surah_band, QuranMeta.name(QuranPages.surahOfPage(context, page)))
-            band.juz = context.getString(
-                R.string.juz_label,
-                Digits.of(QuranPages.juzOfPage(context, page))
-            )
-            band.invalidate()
-        }
-        number.setTextColor(ink)
+        number.setTextColor(gold)
         number.typeface = Fonts.bold(context)
         number.textSize = 11f
         number.text = Digits.of(page)
-        // SPEC: the frame draws every time the page does; the string it measures is kept, not
-        // built again on every frame.
-        numberLabel = Digits.of(page)
+        // SPEC: the page number lives in the top bar with the surah and the juz; drawn again at
+        // the foot of the page it sat under the tool bar and read as a stray vertical stroke.
+        number.visibility = View.GONE
         content = pageText(context, page)
-        viewScale = Prefs.quranTextScale
         // The old page's marks die with the old text; the new page starts unmarked.
-        heardSpans.clear()
-        heardRows.clear()
-        highlight = null
-        highlightRow = null
-        lastFitWidth = 0
-        lastFitHeight = 0
-        if (Prefs.translationOn || Prefs.translationPrimary) {
-            body.setText("")
-            body.visibility = View.GONE
-            scroll.visibility = View.VISIBLE
-            buildVerseColumn(context, page)
-        } else {
-            verseRows = emptyList()
-            column.removeAllViews()
-            scroll.visibility = View.GONE
-            body.visibility = View.VISIBLE
-            // SPANNABLE keeps the builder live, so the verse tint can be added and lifted later
-            // without rebuilding the page (setText alone hands the view a frozen SpannedString).
-            body.setText(content, TextView.BufferType.SPANNABLE)
-            fit()
-        }
-    }
-
-
-
-    override fun dispatchDraw(canvas: Canvas) {
-        // SPEC: the printed page's layout is read off this frame, so a page drawn before it landed
-        // is built again as soon as it does - once, and never inside the draw itself.
-        if (com.gprayer.app.core.MushafLayout.generation != builtGeneration && !rebuildPosted) {
-            rebuildPosted = true
-            post {
-                rebuildPosted = false
-                if (com.gprayer.app.core.MushafLayout.generation != builtGeneration) {
-                    builtGeneration = com.gprayer.app.core.MushafLayout.generation
-                    rebuild()
+        washes.clear()
+        // SPANNABLE keeps the builder live, so the verse tint can be added and lifted later
+        // without rebuilding the page (setText alone hands the view a frozen SpannedString).
+        body.setText(content, TextView.BufferType.SPANNABLE)
+        // The view keeps the text it will draw, and it is not always the object it was handed.
+        // Every mark - the verse being recited, the verses already heard, the word the reader
+        // picked - has to go on the copy the view draws, or it is set on a text nothing paints.
+        // a builder, so the kashida can be inserted into the very text the page draws
+        content = android.text.SpannableStringBuilder(body.text)
+        holdRun = Runnable {
+            debugHolds++
+            // SPEC: two fingers on the page are never a hold: they are the pinch, and nothing else.
+            if (twoFingers) return@Runnable
+            holdFired = true
+            // the hold answers the tap: a tap that follows it must not open the verse as well
+            tapHandler.removeCallbacks(tapRun)
+            lastTapUp = 0L
+            // SPEC: a hold on a word picks that word and nothing more - the verse is not taken
+            // over it, so the reader can pick any word on the page and drag to extend the pick.
+            // A hold that lands where there is no word still selects the verse under it.
+            if (!selectWordAt(downX, downY)) {
+                val verse = verseAt(body.getOffsetForPosition(pageX(downX), pageY(downY)))
+                if (verse != null) {
+                    anchor = verse.surah to verse.ayah
+                    onAyahLongPress?.invoke(verse.surah, verse.ayah)
+                } else {
+                    // empty paper: the hold keeps its old meaning there, sharing the page itself
+                    onPageLongPress?.invoke()
                 }
             }
         }
-        if (gold != 0 && width > 0 && height > 0 && computeSheet()) {
-            // SPEC: the sheet is the paper; round it is the reader's own background.
-            fillPaint.color = paper
-            canvas.drawRoundRect(sheet, dp(6f).toFloat(), dp(6f).toFloat(), fillPaint)
-            drawFrame(canvas)
-            drawCorners(canvas)
-            drawNumberTab(canvas)
-        }
-        super.dispatchDraw(canvas)
+        lastFitWidth = 0
+        lastFitHeight = 0
+        fit()
     }
 
     /**
-     * SPEC: the approved page is a sheet of paper with the printed page's own proportions - not a
-     * screen of text. Its height follows from its width (Madinah 14.5 x 20.5cm), it is centred in
-     * what the reader's row leaves, and the space round it is background, not paper.
+     * SPEC: the page takes the press before anything inside it does, so a hold selects a word
+     * no matter which part of the page the finger landed on.
      */
-    private val sheet = RectF()
-
-    private fun computeSheet(): Boolean {
-        val w = width
-        val h = height
-        if (w <= 0 || h <= 0) return false
-        val top = statusInset() + dp(52f).toFloat()
-        // SPEC: the sheet keeps the reader's ribbon clear - the page number sits at its foot and
-        // the toolbar used to be drawn straight over it.
-        val available = h - top - dp(10f) - bottomInsetPx
-        if (available <= dp(80f)) return false
-        // SPEC: the printed page uses the height it is given. The width is what fits the screen,
-        // and the fifteen lines stand in the sheet from the head rule to the foot rule: a sheet
-        // that stopped two thirds of the way down was not a page of the mushaf.
-        val sheetWidth = minOf(w - 2 * dp(8f), dp(MAX_SHEET_WIDTH_DP)).toFloat()
-        val sheetHeight = available.toFloat()
-        val left = (w - sheetWidth) / 2f
-        val sheetTop = top
-        sheet.set(left, sheetTop, left + sheetWidth, sheetTop + sheetHeight)
-        return true
+    override fun dispatchTouchEvent(event: android.view.MotionEvent): Boolean {
+        if (event.pointerCount >= 2) {
+            when (event.actionMasked) {
+                android.view.MotionEvent.ACTION_POINTER_DOWN -> startPinch(event)
+                android.view.MotionEvent.ACTION_MOVE -> updatePinch(event)
+                android.view.MotionEvent.ACTION_POINTER_UP,
+                android.view.MotionEvent.ACTION_UP,
+                android.view.MotionEvent.ACTION_CANCEL -> {
+                    if (event.pointerCount <= 2) endPinch()
+                }
+            }
+            // while the page is enlarged the pager must not steal the gesture for a page turn
+            parent?.requestDisallowInterceptTouchEvent(true)
+        }
+        if (pageZoom > 1.01f && !holdFired && event.actionMasked == android.view.MotionEvent.ACTION_MOVE) {
+            // one finger on an enlarged page moves the page, it does not turn it
+            panBy(event.x - downX, event.y - downY)
+            downX = event.x
+            downY = event.y
+        }
+        handlePress(event)
+        val handled = super.dispatchTouchEvent(event)
+        // SPEC: the text view claims the gesture as soon as it is pressed (it carries the verse
+        // spans), which left a scrolling reader unable to scroll. The page hands the gesture back
+        // to its parent, so a vertical drag scrolls the mushaf and a still finger still selects.
+        if (event.actionMasked == android.view.MotionEvent.ACTION_DOWN) {
+            parent?.requestDisallowInterceptTouchEvent(false)
+        }
+        return handled
     }
 
-    /** The frame's rule stands this far in from the sheet's sides and foot. */
-    private fun frameInset(): Float = dp(7f).toFloat()
+    private fun handlePress(event: android.view.MotionEvent) {
+        debugPresses++
 
-    /** The head rule stands inside the sheet's head, so the reader's row never cuts it. */
-    private fun frameTop(): Float = sheet.top + frameInset()
+            when (event.actionMasked) {
+                android.view.MotionEvent.ACTION_DOWN -> {
+                    onPageTouchDown?.invoke()
+                    downX = event.x
+                    downY = event.y
+                    holdFired = false
+                    movedFar = false
+                    twoFingers = event.pointerCount > 1
+                    // a new press decides for itself: the tap waiting on the last one is dropped
+                    tapHandler.removeCallbacks(tapRun)
+                    hold.removeCallbacks(holdRun)
+                    // SPEC: the hold is timed here, not left to the text view's own long click:
+                    // the page reads the press itself, so word selection always gets it first.
+                    // SPEC (محمد): مفيش ضغط مطوّل في القارئ — اللمسة الواحدة هي الاختيار،
+                    // والصباعين تقريب. الـhold اتشال خلاص.
+                    hold.removeCallbacks(holdRun)
+                }
+                android.view.MotionEvent.ACTION_POINTER_DOWN -> {
+                    // the second finger turns the gesture into a pinch: no tap, no hold, no pick
+                    twoFingers = true
+                    hold.removeCallbacks(holdRun)
+                    tapHandler.removeCallbacks(tapRun)
+                    lastTapUp = 0L
+                    anchor = null
+                    clearWordSelection()
+                }
+                android.view.MotionEvent.ACTION_MOVE -> {
+                    // a pinch in progress reads no words and starts no hold
+                    if (twoFingers) return
+                    if (anchor == null &&
+                        (kotlin.math.abs(event.x - downX) > dp(10f) || kotlin.math.abs(event.y - downY) > dp(10f))
+                    ) {
+                        movedFar = true
+                        hold.removeCallbacks(holdRun)
+                    }
+                    if (wordStart >= 0) extendWordTo(event.x, event.y)
+                    // SPEC: once a verse is held, dragging extends the selection over the verses
+                    // the finger passes, and the bar acts on the whole range.
+                    val start = anchor
+                    if (start != null) {
+                        val span = verseAt(body.getOffsetForPosition(pageX(event.x), pageY(event.y)))
+                        if (span != null && span.surah == start.first && span.ayah != start.second) {
+                            val from = minOf(start.second, span.ayah)
+                            val to = maxOf(start.second, span.ayah)
+                            selectRange(start.first, from, to)
+                            onAyahRangeChanged?.invoke(start.first, from, to)
+                        }
+                    }
+                }
+                android.view.MotionEvent.ACTION_UP -> {
+                    hold.removeCallbacks(holdRun)
+                    anchor = null
+                    val wasTwoFingers = twoFingers
+                    if (event.pointerCount <= 1) twoFingers = false
+                    // a pinch, a hold and a drag are not taps
+                    if (wasTwoFingers || holdFired || movedFar) return
+                    decideTap()
+                }
+                android.view.MotionEvent.ACTION_CANCEL -> {
+                    hold.removeCallbacks(holdRun)
+                    tapHandler.removeCallbacks(tapRun)
+                    anchor = null
+                    twoFingers = false
+                }
+            }
+    }
 
     /**
-     * SPEC: the printed sheet's frame - a rule at the edge and a quieter one inside it, so the
-     * page reads as a page and not as a screen. It is drawn before the children, so no verse is
-     * ever covered, and every measurement comes from the view's own size.
+     * SPEC: a tap is decided only after the window for a second tap has closed, so a double tap
+     * is never read as two taps - and the wait is the shortest one that still tells them apart.
+     */
+    private fun decideTap() {
+        val now = android.os.SystemClock.uptimeMillis()
+        if (lastTapUp != 0L && now - lastTapUp <= DOUBLE_TAP_MS) {
+            // the second tap of a double tap: the first one never becomes a tap of its own
+            lastTapUp = 0L
+            tapHandler.removeCallbacks(tapRun)
+            onPageDoubleTap?.invoke()
+            return
+        }
+        lastTapUp = now
+        tapX = downX
+        tapY = downY
+        // SPEC (محمد): لمسة واحدة على آية بتختارها وتفتح الفقاعة — دي إيماءة الاختيار الوحيدة
+        // بصبع واحد. مفيش ضغط مطوّل، ومفيش اختيار كلمة، ومفيش أي إيماءة زيادة.
+        val verse = verseAt(body.getOffsetForPosition(tapX, tapY))
+        if (verse != null) {
+            lastTapUp = 0L
+            anchor = null
+            onAyahLongPress?.invoke(verse.surah, verse.ayah)
+            return
+        }
+        // SPEC (محمد): لمسة على ورق فاضي مش إيماءة — مفيش فتح/قفل للأدوات ولا علامة بالضغطتين.
+        lastTapUp = 0L
+    }
+
+    private fun paintWashes(canvas: Canvas) {
+        if (washes.isEmpty()) return
+        // The text view builds its layout lazily; a wash asked for before that first draw must
+        // still land on the right lines, so the page lays the same text out itself.
+        val layout = body.layout ?: lazyLayout() ?: return
+        val length = layout.text.length
+        if (length <= 0) return
+        val left = (body.left + body.compoundPaddingLeft + layout.getLineLeft(0).coerceAtMost(0f)).toFloat()
+        val right = left + layout.width
+        val top0 = (body.top + body.extendedPaddingTop).toFloat()
+        val radius = dp(5f).toFloat()
+        for (wash in washes) {
+            washPaint.color = wash.color
+            val first = layout.getLineForOffset(wash.start.coerceIn(0, length))
+            val last = layout.getLineForOffset((wash.end - 1).coerceIn(0, length - 1))
+            for (line in first..last) {
+                val top = top0 + layout.getLineTop(line)
+                val bottom = top0 + layout.getLineBottom(line)
+                canvas.drawRoundRect(left, top, right, bottom, radius, radius, washPaint)
+            }
+        }
+    }
+
+    /** The page's own layout of the text, built the way the view builds it, when it has none yet. */
+    private fun lazyLayout(): android.text.Layout? {
+        val text = body.text ?: return null
+        val width = (body.width - body.paddingLeft - body.paddingRight).coerceAtLeast(1)
+        if (width <= 1 || text.isEmpty()) return null
+        return android.text.StaticLayout.Builder.obtain(text, 0, text.length, body.paint, width)
+            .setLineSpacing(body.lineSpacingExtra, body.lineSpacingMultiplier)
+            .setAlignment(android.text.Layout.Alignment.ALIGN_CENTER)
+            .setIncludePad(true)
+            .setBreakStrategy(android.text.Layout.BREAK_STRATEGY_SIMPLE)
+            .setHyphenationFrequency(android.text.Layout.HYPHENATION_FREQUENCY_NONE)
+            .build()
+    }
+
+    // ------------------------------------------------------------------ pinch, pan, reset
+
+    private fun startPinch(event: android.view.MotionEvent) {
+        pinchStartDistance = distanceBetween(event).coerceAtLeast(1f)
+        pinchStartZoom = pageZoom
+        val mid = midpoint(event)
+        pinchFocusX = mid.first
+        pinchFocusY = mid.second
+    }
+
+    private fun updatePinch(event: android.view.MotionEvent) {
+        if (pinchStartDistance <= 0f) return
+        val factor = distanceBetween(event) / pinchStartDistance
+        val next = (pinchStartZoom * factor).coerceIn(ZOOM_MIN, ZOOM_MAX)
+        // the paper under the two fingers stays under them while they open and close
+        val pageX = (pinchFocusX - panX) / pageZoom
+        val pageY = (pinchFocusY - panY) / pageZoom
+        pageZoom = next
+        panX = pinchFocusX - pageX * pageZoom
+        panY = pinchFocusY - pageY * pageZoom
+        clampPan()
+        if (pageZoom <= 1.01f) {
+            pageZoom = 1f
+            panX = 0f
+            panY = 0f
+        }
+        invalidate()
+    }
+
+    private fun endPinch() {
+        pinchStartDistance = 0f
+        // the page came back to its own size: the pager takes the finger again
+        if (pageZoom <= 1.01f) parent?.requestDisallowInterceptTouchEvent(false)
+    }
+
+    private fun panBy(dx: Float, dy: Float) {
+        panX += dx
+        panY += dy
+        clampPan()
+        invalidate()
+    }
+
+    private fun clampPan() {
+        val maxX = (width * (pageZoom - 1f)).coerceAtLeast(0f)
+        val maxY = (height * (pageZoom - 1f)).coerceAtLeast(0f)
+        panX = panX.coerceIn(-maxX, 0f)
+        panY = panY.coerceIn(-maxY, 0f)
+    }
+
+    /** Back to the page's own size, from the chip or from anywhere else. */
+    fun resetZoom() {
+        pageZoom = 1f
+        panX = 0f
+        panY = 0f
+        parent?.requestDisallowInterceptTouchEvent(false)
+        invalidate()
+    }
+
+    private fun distanceBetween(event: android.view.MotionEvent): Float {
+        if (event.pointerCount < 2) return 0f
+        val dx = event.getX(1) - event.getX(0)
+        val dy = event.getY(1) - event.getY(0)
+        return kotlin.math.hypot(dx, dy)
+    }
+
+    private fun midpoint(event: android.view.MotionEvent): Pair<Float, Float> =
+        if (event.pointerCount < 2) event.x to event.y
+        else ((event.getX(0) + event.getX(1)) / 2f) to ((event.getY(0) + event.getY(1)) / 2f)
+
+    /** How many lines the page actually drew, for the test that compares it with the print. */
+    internal fun drawnLineCountForTest(): Int = body.layout?.lineCount ?: -1
+
+    /** The verse under a page point, for the tests that aim a finger at a verse. */
+    internal fun verseAtForTest(x: Float, y: Float): Pair<Int, Int>? =
+        verseAt(x, y)?.let { it.surah to it.ayah }
+
+    /** The word the hold picked, empty when nothing is picked. */
+    internal fun selectedWordForTest(): String = selectedWord()
+
+    /** Sets the zoom and pan directly, for the test that draws the enlarged page. */
+    internal fun zoomForTest(zoom: Float, panLeft: Float, panTop: Float) {
+        pageZoom = zoom.coerceIn(ZOOM_MIN, ZOOM_MAX)
+        panX = panLeft
+        panY = panTop
+        clampPan()
+        invalidate()
+    }
+
+    /** The page's zoom and the pan that follows it, for the tests that prove the gesture. */
+    internal fun pageZoomForTest(): Float = pageZoom
+    internal fun panForTest(): Pair<Float, Float> = panX to panY
+
+    /**
+     * SPEC: the zoom is the page's own, so it wraps everything the page draws - the printed
+     * sheet and its text, so a pinch grows the page the reader is reading.
+     */
+    override fun draw(canvas: Canvas) {
+        val zoomSave = canvas.save()
+        canvas.translate(panX, panY)
+        canvas.scale(pageZoom, pageZoom)
+        super.draw(canvas)
+        canvas.restoreToCount(zoomSave)
+    }
+
+    // ------------------------------------------------------------------ the printed frame
+
+    /** The frame's paint, kept so the page does not build it on every draw. */
+    private val framePaint = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG)
+    private val frameText = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG)
+
+    /**
+     * SPEC (محمد): the page is printed inside a decorated frame - a quiet gold border with
+     * flourishes in its corners, the surah and the juz in the top band, and the page's number in
+     * a medallion in the foot band. The same shape on every page, in both themes.
      */
     private fun drawFrame(canvas: Canvas) {
-        val o = frameInset()
-        val top = frameTop()
-        val bottom = sheet.bottom - o
-        if (bottom - top < dp(40f)) return
-        val r = dp(12f).toFloat()
-        framePaint.color = (gold and 0x00FFFFFF) or 0x59000000
-        framePaint.strokeWidth = dp(2.4f).toFloat().coerceAtLeast(2f)
-        ruleRect.set(sheet.left + o, top, sheet.right - o, bottom)
-        canvas.drawRoundRect(ruleRect, r, r, framePaint)
-        val i = dp(3.5f).toFloat()
-        framePaint.color = (gold and 0x00FFFFFF) or 0x2E000000
-        framePaint.strokeWidth = dp(1.2f).toFloat().coerceAtLeast(1f)
-        ruleRect.set(sheet.left + o + i, top + i, sheet.right - o - i, bottom - i)
-        canvas.drawRoundRect(ruleRect, (r - dp(3f)).coerceAtLeast(1f), (r - dp(3f)).coerceAtLeast(1f), framePaint)
-    }
-
-    /** The printed frame's own corners: one vector turned into each of the four. */
-    private fun drawCorners(canvas: Canvas) {
-        val art = cornerArt
-            ?: ContextCompat.getDrawable(context, R.drawable.reader_corner_ornament)?.also { cornerArt = it }
-            ?: return
-        val size = dp(44f)
-        val o = frameInset().toInt()
-        val top = frameTop().toInt()
-        val left = sheet.left.toInt()
-        val right = sheet.right.toInt()
-        val foot = sheet.bottom.toInt()
-        val xs = intArrayOf(left + o, right - o, right - o, left + o)
-        val ys = intArrayOf(top, top, foot - o, foot - o)
-        for (k in 0 until 4) {
-            canvas.save()
-            canvas.rotate(k * 90f, xs[k].toFloat(), ys[k].toFloat())
-            art.setBounds(xs[k], ys[k], xs[k] + size, ys[k] + size)
-            art.draw(canvas)
-            canvas.restore()
-        }
-    }
-
-    /** The page's number, set into a capsule that sits on the frame's foot rule. */
-    private fun drawNumberTab(canvas: Canvas) {
-        if (numberLabel.isEmpty()) return
-        val cx = sheet.centerX()
-        val cy = sheet.bottom - dp(10f).toFloat()
-        val textWidth = number.paint.measureText(numberLabel)
-        val half = kotlin.math.max(dp(22f).toFloat(), textWidth / 2f + dp(9f).toFloat())
-        val h = dp(10f).toFloat()
-        ruleRect.set(cx - half, cy - h, cx + half, cy + h)
-        fillPaint.color = paper
-        canvas.drawRoundRect(ruleRect, h, h, fillPaint)
+        if (width <= 0 || height <= 0) return
+        val inset = dp(9f).toFloat()
+        val corner = dp(7f).toFloat()
+        framePaint.style = android.graphics.Paint.Style.STROKE
+        framePaint.strokeWidth = dp(1.4f).toFloat()
         framePaint.color = gold
-        framePaint.strokeWidth = dp(1f).toFloat().coerceAtLeast(1f)
-        canvas.drawRoundRect(ruleRect, h, h, framePaint)
-    }
-
-    /** The top of the system's bars, as the last inset pass reported it; -1 until one arrives. */
-    private var lastTopInset = -1
-
-    /**
-     * How much of the bottom the reader's own controls cover: the sheet stops above them, so the
-     * page number is never drawn under the ribbon.
-     */
-    var bottomInsetPx: Int = 0
-        set(value) {
-            if (field == value) return
-            field = value
-            lastFitWidth = 0
-            lastFitHeight = 0
-            applyPagePadding()
-            requestLayout()
-            invalidate()
+        framePaint.alpha = 200
+        // the outer rule, drawn as four sides with their corners left open for the flourishes
+        val left = inset
+        val top = inset
+        val right = width - inset
+        val bottom = height - inset
+        canvas.drawLine(left + corner, top, right - corner, top, framePaint)
+        canvas.drawLine(left + corner, bottom, right - corner, bottom, framePaint)
+        canvas.drawLine(left, top + corner, left, bottom - corner, framePaint)
+        canvas.drawLine(right, top + corner, right, bottom - corner, framePaint)
+        // the inner hairline, a breath inside the rule
+        val inner = inset + dp(3.5f).toFloat()
+        framePaint.strokeWidth = dp(0.8f).toFloat()
+        framePaint.alpha = 120
+        canvas.drawRect(inner, inner, width - inner, height - inner, framePaint)
+        framePaint.alpha = 200
+        framePaint.strokeWidth = dp(1.4f).toFloat()
+        // the corner flourishes: a diamond with two leaves, the same in all four corners
+        for (cx in floatArrayOf(left, right)) {
+            for (cy in floatArrayOf(top, bottom)) {
+                drawFlourish(canvas, cx, cy, corner)
+            }
         }
-
-    /**
-     * The height the system's status bar takes at the top of the screen, in pixels.
-     *
-     * SPEC: the reader is edge to edge, so this number is only known once the view is attached -
-     * after the page has already been built. The last inset pass is kept, and the page re-reads it
-     * instead of the value the first measure happened to see.
-     */
-    private fun statusInset(): Int {
-        if (lastTopInset >= 0) return lastTopInset
-        return androidx.core.view.ViewCompat.getRootWindowInsets(this)
-            ?.getInsets(androidx.core.view.WindowInsetsCompat.Type.systemBars())?.top ?: 0
+        drawTopBand(canvas, left, right, top)
+        drawFootBand(canvas, left, right, bottom)
+        drawPageMedallion(canvas, (left + right) / 2f, bottom)
     }
 
-    /**
-     * SPEC: the page's own padding stands on the status bar's height, and it was read once. When
-     * the insets arrive - on first attach, on a rotation, on a split screen - the padding is
-     * applied again and the fit is dropped so the page fills the sheet it now has.
-     */
-    override fun onApplyWindowInsets(insets: android.view.WindowInsets): android.view.WindowInsets {
-        val bars = androidx.core.view.WindowInsetsCompat.toWindowInsetsCompat(insets)
-            .getInsets(androidx.core.view.WindowInsetsCompat.Type.systemBars())
-        if (bars.top != lastTopInset) {
-            lastTopInset = bars.top
-            lastFitWidth = 0
-            lastFitHeight = 0
-            applyPagePadding()
-            requestLayout()
-            invalidate()
+    /** A small gold diamond with two leaves, drawn at one corner of the frame. */
+    private fun drawFlourish(canvas: Canvas, cx: Float, cy: Float, size: Float) {
+        val path = android.graphics.Path()
+        val s = size
+        path.moveTo(cx, cy - s)
+        path.lineTo(cx + s * 0.62f, cy)
+        path.lineTo(cx, cy + s)
+        path.lineTo(cx - s * 0.62f, cy)
+        path.close()
+        framePaint.style = android.graphics.Paint.Style.FILL
+        framePaint.alpha = 235
+        canvas.drawPath(path, framePaint)
+        framePaint.style = android.graphics.Paint.Style.STROKE
+        framePaint.strokeWidth = dp(0.8f).toFloat()
+        framePaint.alpha = 150
+        canvas.drawCircle(cx, cy - s * 1.5f, s * 0.34f, framePaint)
+        canvas.drawCircle(cx, cy + s * 1.5f, s * 0.34f, framePaint)
+        framePaint.strokeWidth = dp(1.4f).toFloat()
+        framePaint.alpha = 200
+    }
+
+    /** The surah and the juz, printed inside the frame's own top band. */
+    private fun drawTopBand(canvas: Canvas, left: Float, right: Float, top: Float) {
+        val context = this.context
+        val name = try {
+            com.gprayer.app.core.QuranMeta.name(com.gprayer.app.core.QuranPages.surahOfPage(context, page))
+        } catch (e: Exception) {
+            ""
         }
-        return super.onApplyWindowInsets(insets)
+        val juz = try {
+            com.gprayer.app.core.Digits.of(com.gprayer.app.core.QuranPages.juzOfPage(context, page).toString())
+        } catch (e: Exception) {
+            ""
+        }
+        if (name.isEmpty()) return
+        frameText.typeface = Fonts.bold(context)
+        frameText.textSize = dp(11f).toFloat()
+        frameText.color = gold
+        frameText.textAlign = android.graphics.Paint.Align.CENTER
+        // زي المرجع المطبوع: الشريط العلوي فيه اسم السورة بس، والجزء نزل الشريط السفلي.
+        val label = name
+        val baseline = top + dp(16f)
+        // SPEC: the surah's name is one unbroken word across the band. The rule that runs under
+        // it is measured from the text's own width, so it never crosses a letter - it used to
+        // cut «عِمْرَان» in half.
+        val labelWidth = frameText.measureText(label)
+        canvas.drawText(label, (left + right) / 2f, baseline, frameText)
+        val y = baseline + dp(6f)
+        val mid = (left + right) / 2f
+        framePaint.style = android.graphics.Paint.Style.STROKE
+        framePaint.strokeWidth = dp(0.7f).toFloat()
+        framePaint.alpha = 110
+        val gap = labelWidth / 2f + dp(8f)
+        canvas.drawLine(left + dp(14f), y, mid - gap, y, framePaint)
+        canvas.drawLine(mid + gap, y, right - dp(14f), y, framePaint)
+        framePaint.style = android.graphics.Paint.Style.FILL
+        framePaint.alpha = 200
+        val d = dp(3f).toFloat()
+        val path = android.graphics.Path()
+        path.moveTo(mid, y - d)
+        path.lineTo(mid + d, y)
+        path.lineTo(mid, y + d)
+        path.lineTo(mid - d, y)
+        path.close()
+        canvas.drawPath(path, framePaint)
+        framePaint.style = android.graphics.Paint.Style.STROKE
     }
+
+    /**
+     * الشريط السفلي زي المرجع المطبوع: الجزء على الشمال، رقم الصفحة في النص (ميدالية)،
+     * واسم السورة على اليمين.
+     */
+    private fun drawFootBand(canvas: Canvas, left: Float, right: Float, bottom: Float) {
+        val context = this.context
+        val surahName = try {
+            com.gprayer.app.core.QuranMeta.name(com.gprayer.app.core.QuranPages.surahOfPage(context, page))
+        } catch (e: Exception) {
+            ""
+        }
+        val juz = try {
+            com.gprayer.app.core.Digits.of(com.gprayer.app.core.QuranPages.juzOfPage(context, page).toString())
+        } catch (e: Exception) {
+            ""
+        }
+        frameText.typeface = Fonts.bold(context)
+        frameText.textSize = dp(10.5f).toFloat()
+        frameText.color = gold
+        val baseline = bottom - dp(8f)
+        if (juz.isNotEmpty()) {
+            frameText.textAlign = android.graphics.Paint.Align.LEFT
+            canvas.drawText(com.gprayer.app.core.Texts.juz(juz), left + dp(14f), baseline, frameText)
+        }
+        if (surahName.isNotEmpty()) {
+            frameText.textAlign = android.graphics.Paint.Align.RIGHT
+            canvas.drawText(surahName, right - dp(14f), baseline, frameText)
+        }
+        frameText.textAlign = android.graphics.Paint.Align.CENTER
+    }
+
+    /** The page's number in a gold medallion, in the frame's foot band. */
+    private fun drawPageMedallion(canvas: Canvas, cx: Float, bottom: Float) {
+        val r = dp(10f).toFloat()
+        // SPEC: the medallion sits inside the frame's foot band, clear of its rule - it used to
+        // hang over the bottom line and the recitation bar's edge crossed it.
+        val cy = bottom - r - dp(5f)
+        framePaint.style = android.graphics.Paint.Style.STROKE
+        framePaint.strokeWidth = dp(1.1f).toFloat()
+        framePaint.alpha = 210
+        canvas.drawCircle(cx, cy, r, framePaint)
+        framePaint.strokeWidth = dp(0.7f).toFloat()
+        framePaint.alpha = 130
+        canvas.drawCircle(cx, cy, r * 0.78f, framePaint)
+        framePaint.alpha = 210
+        framePaint.strokeWidth = dp(1.1f).toFloat()
+        frameText.typeface = Fonts.bold(context)
+        frameText.textSize = dp(10f).toFloat()
+        frameText.color = gold
+        frameText.textAlign = android.graphics.Paint.Align.CENTER
+        val baseline = cy - (frameText.descent() + frameText.ascent()) / 2f
+        canvas.drawText(com.gprayer.app.core.Digits.of(page), cx, baseline, frameText)
+    }
+
+    /** SPEC: 2x, a rounded window over the page, above the finger so the word stays readable. */
+    override fun dispatchDraw(canvas: Canvas) {
+        drawFrame(canvas)
+        super.dispatchDraw(canvas)
+        // التظليل بيتصبغ **فوق** النص مش تحته: جسم الصفحة (TextView) بيرسم خلفيته بعد
+        // `drawFrame`، فأي ظل بيتحط تحته بيختفي. اللون شفاف (٢٢٪) فالحروف تفضل مقروءة.
+        paintWashes(canvas)
+    }
+
+    /** The verse under a character offset, or null when the offset falls between verses. */
+    private fun verseAt(offset: Int): VerseSpan? {
+        val text = body.text as? Spanned ?: return null
+        val spans = text.getSpans(0, text.length, VerseSpan::class.java)
+        for (span in spans) {
+            val from = text.getSpanStart(span)
+            val to = text.getSpanEnd(span)
+            if (offset in from until to) return span
+        }
+        return null
+    }
+
+    /** SPEC: a run of verses is tinted as one, from the first verse's first letter to the last. */
+    fun selectRange(surah: Int, fromAyah: Int, toAyah: Int) {
+        val text = body.text as? Spannable ?: return
+        val spans = text.getSpans(0, text.length, VerseSpan::class.java)
+            .filter { it.surah == surah && it.ayah in fromAyah..toAyah }
+        if (spans.isEmpty()) return
+        val start = spans.minOf { text.getSpanStart(it) }
+        val end = spans.maxOf { text.getSpanEnd(it) }
+        setWash("selection", start, end, if (paletteNight) 0x33E0BC77 else 0x338A6321)
+    }
+
+    /** SPEC: the selected verse carries a quiet tint that never hides its letters. */
+    fun selectVerse(surah: Int, ayah: Int) {
+        val text = body.text as? Spannable ?: return
+        val spans = text.getSpans(0, text.length, VerseSpan::class.java)
+        val span = spans.firstOrNull { it.surah == surah && it.ayah == ayah } ?: return
+        setWash(
+            "selection", text.getSpanStart(span), text.getSpanEnd(span),
+            if (paletteNight) 0x33E0BC77 else 0x338A6321
+        )
+    }
+
+    fun clearSelection() = clearWash("selection")
+
+    /** Test hook: the bottom of the last drawn line, the room the page has, and what it drew. */
+    fun debugLastLineBottom(): Int = body.layout?.let { it.getLineBottom(it.lineCount - 1) } ?: -1
+
+    fun debugRoom(): Int = body.height - body.paddingTop - body.paddingBottom
+
+    /** The size the page is really drawn at, in sp: what the reader sees, not what was asked for. */
+    fun debugTextSizeSp(): Float = body.textSize / resources.displayMetrics.scaledDensity
+
+    /** The printed page this view carries. */
+    fun pageNumber(): Int = page
+
+
+    /** Test hook: run the hold now, as the timer would. */
+    fun debugHoldNow() = holdRun.run()
+
+    /** Test hook: how many presses the page has taken. */
+    fun debugHoldsTimed(): Int = debugPresses
+
+    /** How many verses the page drew a rosette for. */
+    fun debugMarkCount(): Int {
+        val text = content ?: return 0
+        return text.getSpans(0, text.length, AyahMark::class.java).size
+    }
+
+    fun debugLineCount(): Int = body.layout?.lineCount ?: -1
+
+    fun debugDrawnText(): String = body.text?.toString().orEmpty()
 
     override fun onLayout(changed: Boolean, left: Int, top: Int, right: Int, bottom: Int) {
         super.onLayout(changed, left, top, right, bottom)
@@ -566,8 +905,8 @@ class WrittenPageView @JvmOverloads constructor(
         private const val MAX = 8
         private val entries = LinkedHashMap<String, Float>(16, 0.75f, true)
 
-        fun key(page: Int, width: Int, height: Int, font: String): String =
-            "$page|$width|$height|$font"
+        fun key(page: Int, width: Int, height: Int, scale: Float, font: String): String =
+            "$page|$width|$height|$scale|$font"
 
         @Synchronized
         fun get(key: String): Float? = entries[key]
@@ -582,752 +921,353 @@ class WrittenPageView @JvmOverloads constructor(
         }
     }
 
-    /**
-     * SPEC: the user's decision (19 Dec) - no frame at all. The page keeps only the margin a page
-     * needs: 16dp at the sides and 12dp at the foot, and at the head the reader's own row (44dp)
-     * plus 12dp, so the first line never runs under the buttons. Every dp taken back here is a dp
-     * the page's own fit turns into a larger line.
-     */
-    private fun pageSide(): Int =
-        if (sheet.width() <= 0f) dp(20f)
-        else (sheet.width() * (1f - TEXT_WIDTH_OF_SHEET) / 2f).toInt()
-
-    /** The head of the sheet: the band stands in it, and no verse does. */
-    private fun headHeight(): Int =
-        if (!SHOW_CARTOUCHE) {
-            // No cartouche: the printed band is the page's first line, so the head keeps only the
-            // frame's own margin.
-            if (sheet.height() <= 0f) dp(18f) else (sheet.height() * 0.03f).toInt().coerceAtLeast(dp(12f))
-        } else if (sheet.height() <= 0f) dp(52f) else (sheet.height() * HEAD_OF_SHEET).toInt()
-
-    /** The foot of the sheet: the page's number in its capsule, and nothing else. */
-    private fun footHeight(): Int =
-        if (sheet.height() <= 0f) dp(40f) else (sheet.height() * FOOT_OF_SHEET).toInt()
-
-    /** The band's own height: the surah's name, the juz's name and the rule under them. */
-    private fun bandHeight(): Int =
-        if (sheet.height() <= 0f) dp(34f)
-        else (headHeight() * 0.64f).toInt().coerceAtLeast(dp(22f))
-
-    private fun pageTop(): Int = (sheet.top + headHeight()).toInt()
-
-    private fun pageBottom(): Int = footHeight()
-
-    private fun applyPagePadding() {
-        if (width <= 0 || !computeSheet()) return
-        // SPEC: the page keeps the printed sheet's own margins - a tenth of its width at each
-        // side, a tenth of its height at the head and six hundredths at the foot. Every one of
-        // them is a fraction of the sheet, never a fixed dp, so the printed rhythm survives every
-        // screen size instead of holding on one and drifting on the rest.
-        val side = pageSide()
-        // The band sits inside the frame's head, from the frame to the frame.
-        val inset = frameInset().toInt()
-        val bandParams = if (SHOW_CARTOUCHE) band.layoutParams as? LayoutParams else null
-        if (bandParams != null) {
-            val bandTop = (sheet.top + headHeight() * 0.16f).toInt()
-            if (bandParams.width != sheet.width().toInt() - 2 * inset ||
-                bandParams.height != bandHeight() ||
-                bandParams.topMargin != bandTop ||
-                bandParams.leftMargin != sheet.left.toInt() + inset
-            ) {
-                bandParams.width = sheet.width().toInt() - 2 * inset
-                bandParams.height = bandHeight()
-                bandParams.topMargin = bandTop
-                bandParams.leftMargin = sheet.left.toInt() + inset
-                bandParams.rightMargin = (width - sheet.right).toInt() + inset
-                band.layoutParams = bandParams
-            }
-        }
-        val top = pageTop()
-        val bottom = (height - sheet.bottom + pageBottom()).toInt()
-        val right = (width - sheet.right).toInt() + side
-        // SPEC: the text is laid into the sheet's own inner height, not into its natural one:
-        // a box that hugs the text leaves the paper under the last line empty, which is what the
-        // page looked like. With the box fixed, the leading distribution fills it.
-        val inner = (sheet.height() - headHeight() - footHeight()).toInt().coerceAtLeast(1)
-        // The view's height carries its own padding, so the box the text draws in is exactly the
-        // sheet's inner height and nothing more.
-        val boxHeight = inner + top + bottom
-        val params = body.layoutParams
-        if (params != null && params.height != boxHeight) {
-            params.height = boxHeight
-            body.layoutParams = params
-            lastFitWidth = 0
-            lastFitHeight = 0
-        }
-        if (body.paddingLeft == side && body.paddingTop == top && body.paddingBottom == bottom) return
-        body.setPadding(side, top, right, bottom)
-        column.setPadding(side, top, right, bottom)
-        lastFitWidth = 0
-        lastFitHeight = 0
-    }
-
     private fun fit() {
-        applyPagePadding()
-        // The verse column sets its own sizes; the sheet's fit belongs to the printed page.
-        if (scroll.visibility == View.VISIBLE) return
         val text = content ?: return
-        val width = pageScroll.width - body.paddingLeft - body.paddingRight
-        val height = pageScroll.height - body.paddingTop - body.paddingBottom
+        val width = body.width - body.paddingLeft - body.paddingRight
+        val height = body.height - body.paddingTop - body.paddingBottom
         if (width <= 0 || height <= 0) return
-        if (width == lastFitWidth && height == lastFitHeight && fittedSize > 0f) return
+        if (width == lastFitWidth && height == lastFitHeight) return
+        // SPEC: the print fixes how many lines a page carries, so the sheet is divided by that
+        // number: every line takes the same band and the last one reaches the bottom edge.
+        // الترجمة هي نص الصفحة، فمسارات السطور المطبوعة العربية بتتخطى لما الترجمة شغالة
+        val printed = if (com.gprayer.app.core.Prefs.translationOn) null
+        else com.gprayer.app.core.MushafLines.of(context, page)
+        if (printed != null && printed.isNotEmpty()) {
+            lastFitWidth = width
+            lastFitHeight = height
+            fitPrinted(printed, width, height)
+            return
+        }
         lastFitWidth = width
         lastFitHeight = height
-        val cacheKey = FitCache.key(page, width, height, Prefs.quranFontFamily)
+        val cacheKey = FitCache.key(page, width, height, Prefs.quranTextScale, Prefs.quranFontFamily)
         val known = FitCache.get(cacheKey)
         if (known != null) {
             applyFit(known)
             return
         }
-        // SPEC: one size for the whole book - the size at which the widest line of the printed
-        // mushaf fills the sheet's own text width. No per-page search, no stretching.
-        val scaled = resources.displayMetrics.scaledDensity
-        val bookSize = width / WIDEST_LINE_EM / scaled
         val paint = TextPaint(body.paint)
-        // SPEC: the printed page's rhythm is taken from the sheet, so fifteen lines stand in the
-        // sheet's own text height by construction - the page needs no floor and never scrolls.
-        // The walk only guards the pages that wrap tighter than the print: it comes down from the
-        // book's size until this page's own verses are no taller than the sheet.
-        var low = 5f
-        var high = bookSize
-        repeat(12) {
+        val scaled = resources.displayMetrics.scaledDensity
+        var low = 7f
+        var high = 42f
+        var best = low
+        repeat(14) {
             val mid = (low + high) / 2f
             paint.textSize = mid * scaled
-            if (measure(text, paint, width, leadingFor(mid)).height <= height) low = mid else high = mid
+            if (measure(text, paint, width, dp(9f).toFloat()).height <= height) {
+                best = mid
+                low = mid
+            } else {
+                high = mid
+            }
         }
-        val best = low.coerceAtMost(bookSize)
         FitCache.put(cacheKey, best)
         applyFit(best)
     }
 
+    /**
+     * SPEC: the printed page fills the sheet. The band each line gets is the height divided by
+     * the print's own line count; the face is the largest that keeps every printed line whole,
+     * so a line is never wrapped and no space is left at the foot of the page.
+     */
+    /**
+     * SPEC: the page always fits. One rule for the whole sheet: the print says how many lines the
+     * page carries, the translation adds a row under the verse it belongs to, and the type is set
+     * to the largest size at which the layout the view will really draw still fits the space it
+     * really has. Nothing is ever pushed out of the page - if the rows do not fit, the type is
+     * smaller, not the page.
+     */
+    private fun fitPrinted(
+        lines: List<com.gprayer.app.core.MushafLines.Line>,
+        width: Int,
+        height: Int
+    ) {
+        val text = content ?: return
+        if (width <= 0 || height <= 0) return
+        val scaled = resources.displayMetrics.scaledDensity
+        val paint = TextPaint(body.paint)
+        // The translation rows are marked and carry a smaller size; both travel with the text,
+        // so a measured layout is the layout that gets drawn.
+        fun layoutAt(size: Float): StaticLayout {
+            paint.textSize = size * scaled
+            val builder = StaticLayout.Builder.obtain(text, 0, text.length, paint, width)
+                .setLineSpacing(0f, 1f)
+                .setAlignment(Layout.Alignment.ALIGN_NORMAL)
+                .setBreakStrategy(Layout.BREAK_STRATEGY_SIMPLE)
+                .setHyphenationFrequency(Layout.HYPHENATION_FREQUENCY_NONE)
+            if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.O) {
+                builder.setJustificationMode(Layout.JUSTIFICATION_MODE_INTER_WORD)
+            }
+            return builder.build()
+        }
+        // the search finds the true ceiling of the sheet; the reader's choice is applied after it,
+        // by PageType, so the ceiling does not move when the choice does
+        val cap = 96f
+        var low = 5f
+        var high = cap
+        var best = low
+        // SPEC: with no translation on the page, the sheet must break its lines exactly where the
+        // print does - not one line more. So the size is the largest that both fits and keeps the
+        // printed line count. With a translation under the verses, wrapping is allowed (a verse
+        // may need it), so there the only rule is that everything fits.
+        val translationRows = text.getSpans(0, text.length, TranslationMark::class.java).size
+        repeat(12) {
+            val mid = (low + high) / 2f
+            val probe = layoutAt(mid)
+            val fits = probe.height <= height * 0.995f &&
+                (translationRows > 0 || probe.lineCount <= lines.size)
+            if (fits) {
+                best = mid
+                low = mid
+            } else {
+                high = mid
+            }
+        }
+        // SPEC: the type's own size comes from the sheet's width, so a wide screen sets a bigger
+        // page and a narrow one a smaller page; the reader's own choice scales that, and the fit
+        // above is the ceiling - the page is never pushed out of the screen.
+        val density = resources.displayMetrics.density
+        val widthDp = width / density
+        val base = PageType.base(widthDp)
+        val chosen = PageType.target(base, best, Prefs.quranTextScale)
+        // the size the page is really drawn at is kept, so the next page and the next launch
+        // start from the same place instead of searching again from scratch
+        Prefs.quranFontSize = chosen
+        body.setTextSize(TypedValue.COMPLEX_UNIT_SP, chosen)
+        // SPEC: the sheet is filled. The print fixes the line breaks, so whatever room is left
+        // over after the last line is shared between the gaps - the page reaches the foot instead
+        // of stopping half way down.
+        val drawn = layoutAt(chosen)
+        val slack = (height - drawn.height).coerceAtLeast(0)
+        val gaps = (drawn.lineCount - 1).coerceAtLeast(1)
+        // «التباعد بعدد الأسطر مش بارتفاع الصفحة»: السقف مرتبط بحجم الخط (٣٥٪ منه) مش رقم
+        // كبير مطلق، فصفحة فيها ٣ سور ما تطلعش بفراغات ١٥٠px فوق لافتة السورة.
+        // التوزيع الرأسي بيتكيّف مع عدد سطور الصفحة: صفحة ٨ سطور تاخد تباعد أكبر
+        // لحد ما تملأ نفس ارتفاع الإطار اللي بتاخده صفحة ١٥ سطر
+        val ceiling = chosen * 3f * resources.displayMetrics.scaledDensity
+        val extra: Int = (slack / gaps).coerceIn(0, ceiling.toInt())
+        body.setLineSpacing(extra.toFloat(), 1f)
+        // SPEC: the print's lines are all one width. Each printed line is stretched to the sheet's
+        // own width, so no line is shorter than its neighbour - the last line of the page aside.
+        justifyWithScale(chosen, width)
+    }
+
+    /**
+     * SPEC (محمد): the printed page is justified with kashida - the letters themselves are
+     * stretched, not the spaces between the words. Each printed line is filled to the sheet's
+     * own width by inserting the kashida character at the places Arabic allows it: between two
+     * letters that join, never after a letter that does not join forward (ا د ذ ر ز و ء ة ى),
+     * never before a letter carrying a shadda, and never inside a mark.
+     */
+    /**
+     * SPEC (محمد): every printed line runs from one margin to the other, and nothing is inserted
+     * into the words. The line is stretched as a whole: a horizontal scale of exactly
+     * target ÷ natural. When a line would need more than 6% (which distorts the letterforms),
+     * the room is made with letter spacing first and only the remainder is scaled.
+     *
+     * The surah band and the basmala are left exactly as the print sets them.
+     */
+    private fun justifyWithScale(size: Float, width: Int) {
+        // الصفحة بتيجي Spannable مش SpannableStringBuilder — الكاست القديم كان بيرجع فاضي
+        // فالسطور ما كانتش بتتضبط على عرض الإطار في القارئ النصي
+        val text = content ?: return
+        injected.clear()
+        // a second fit must not stack on the first one's spans
+        for (span in text.getSpans(0, text.length, ScaleXSpan::class.java)) text.removeSpan(span)
+        for (span in text.getSpans(0, text.length, LetterSpacingSpan::class.java)) text.removeSpan(span)
+        val paint = TextPaint(body.paint)
+        paint.textSize = size * resources.displayMetrics.scaledDensity
+        val target = (width - dp(2f)).toFloat()
+        if (target <= 0f) return
+
+        val ranges = ArrayList<IntArray>()
+        var start = 0
+        for (i in 0 until text.length) {
+            if (text[i] == '\n') {
+                if (i > start) ranges.add(intArrayOf(start, i))
+                start = i + 1
+            }
+        }
+        if (start < text.length) ranges.add(intArrayOf(start, text.length))
+
+        // A page the print itself centres (the Fatiha) has lines that are short on purpose:
+        // stretching them would change the page, so such a page is set centred and left alone.
+        val measured = ArrayList<Float>()
+        for (range in ranges) {
+            val line = text.subSequence(range[0], range[1]).toString()
+            if (line.contains("سُورَةُ") || line.trimStart().startsWith("بِسْمِ")) continue
+            val natural = paint.measureText(text, range[0], range[1])
+            if (natural > 0f) measured.add(target / natural)
+        }
+        val stretchable = measured.count { it > 1.001f }
+        // صفحة الفاتحة بس هي اللي متوسطة في المطبوع؛ الباقي بيبدأ من الهامش وبيتمدّد
+        val centredPage = page == 1
+        body.textAlignment = if (centredPage) View.TEXT_ALIGNMENT_CENTER else View.TEXT_ALIGNMENT_VIEW_START
+        if (centredPage) return
+
+        for (range in ranges) {
+            val from = range[0]
+            val to = range[1]
+            val line = text.subSequence(from, to).toString()
+            // the two centred lines keep their own shape
+            if (line.contains("سُورَةُ") || line.trimStart().startsWith("بِسْمِ")) continue
+            val natural = paint.measureText(text, from, to)
+            if (natural <= 0f) continue
+            val ratio = target / natural
+            if (ratio <= 1.001f) continue
+            if (ratio <= 1.6f) {
+                text.setSpan(ScaleXSpan(ratio), from, to, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+                injected.add(from)
+            } else {
+                // make most of the room with air between the letters, then scale the rest
+                val chars = (to - from).coerceAtLeast(1)
+                val extraPx = (target - natural) / chars
+                text.setSpan(LetterSpacingSpan(extraPx), from, to, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+                injected.add(from)
+            }
+        }
+        // النص اللي بيترسم هو body.text — السبانز على نسخة تانية مش بتظهر
+        body.setText(text, android.widget.TextView.BufferType.SPANNABLE)
+    }
+
+    /** Letter spacing for one line, so a line that needs a lot of room keeps its letterforms. */
+    private class LetterSpacingSpan(private val px: Float) : android.text.style.MetricAffectingSpan() {
+        override fun updateDrawState(tp: TextPaint) {
+            tp.letterSpacing = if (tp.textSize > 0f) px / tp.textSize else 0f
+        }
+
+        override fun updateMeasureState(tp: TextPaint) {
+            tp.letterSpacing = if (tp.textSize > 0f) px / tp.textSize else 0f
+        }
+    }
+
+    private fun justifyWithKashida(size: Float, width: Int) {
+        val text = content as? android.text.SpannableStringBuilder ?: return
+        injected.clear()
+        val paint = TextPaint(body.paint)
+        paint.textSize = size * resources.displayMetrics.scaledDensity
+        val kashida = "\u0640"
+        val kashidaWidth = paint.measureText(kashida)
+        if (kashidaWidth <= 0f) return
+        val target = (width - dp(2f)).toFloat()
+        // the line ranges, split on the print's own hard breaks
+        val lines = ArrayList<IntArray>()
+        var lineStart = 0
+        for (i in 0 until text.length) {
+            if (text[i] == '\n') {
+                if (i > lineStart) lines.add(intArrayOf(lineStart, i))
+                lineStart = i + 1
+            }
+        }
+        if (lineStart < text.length) lines.add(intArrayOf(lineStart, text.length))
+        // from the last line backwards, so an insertion never moves a line still to be measured
+        for (index in lines.indices.reversed()) {
+            if (index == lines.lastIndex) continue // the page's own last line stays as printed
+            var lineEnd = lines[index][1]
+            val lineFrom = lines[index][0]
+            // SPEC: the surah's name and the basmala are not stretched at all. They are the two
+            // lines the print centres as they are, so a stretch there is a defect, not a fit.
+            val lineText = text.subSequence(lineFrom, lineEnd).toString()
+            if (lineText.contains("سُورَةُ") || lineText.trimStart().startsWith("بِسْمِ")) continue
+            var guard = 0
+            while (guard++ < 10) {
+                val natural = paint.measureText(text, lineFrom, lineEnd)
+                if (natural >= target - kashidaWidth * 0.5f) break
+                val spots = kashidaSpots(text, lineFrom, lineEnd)
+                if (spots.isEmpty()) break
+                val needed = (((target - natural) / kashidaWidth).toInt()).coerceAtLeast(1)
+                if (needed > spots.size) {
+                    for (position in spots.sortedDescending()) {
+                        text.insert(position, kashida)
+                        injected.add(position)
+                        lineEnd++
+                    }
+                    continue
+                }
+                // spread the needed kashidas evenly along the line
+                val step = spots.size.toFloat() / needed
+                val chosen = ArrayList<Int>()
+                var walk = 0f
+                while (walk < spots.size && chosen.size < needed) {
+                    chosen.add(spots[walk.toInt()])
+                    walk += step
+                }
+                for (position in chosen.sortedDescending()) {
+                    text.insert(position, kashida)
+                    injected.add(position)
+                    lineEnd++
+                }
+            }
+        }
+        body.setText(text, TextView.BufferType.SPANNABLE)
+    }
+
+    /** The positions inside one line where Arabic allows a kashida. */
+    private fun kashidaSpots(text: CharSequence, from: Int, to: Int): List<Int> {
+        val spots = ArrayList<Int>()
+        for (i in (from + 1) until to) {
+            // The letter the stretch would run into: its BASE letter, looking forward over the
+            // marks that belong to it, never the mark itself.
+            var ahead = i
+            while (ahead < to && !isArabicLetter(text[ahead])) ahead++
+            if (ahead >= to) continue
+            val next = text[ahead]
+            if (next == '\u0621') continue // ء joins nothing
+            // never up against the end-of-ayah rosette or its digits
+            if (next == '\u06DD' || next in '\u0660'..'\u0669') continue
+            // no stretch inside a doubled letter: a shadda anywhere between the spot and the
+            // letter it carries belongs to that letter
+            var doubled = false
+            for (k in i until ahead) if (text[k] == '\u0651') doubled = true
+            if (doubled) continue
+            // the letter before, looking back over any marks
+            var back = i - 1
+            while (back >= from && !isArabicLetter(text[back])) back--
+            if (back < from) continue
+            val prev = text[back]
+            // the base letter decides: alef, dal, thal, ra, zay, waw, hamza, ta marbuta, alef
+            // maqsura and alef wasla (the one «الله» and «الرحمن» are written with) never join
+            // what comes after them, so a stretch there tears the word apart.
+            if (!joinsForward(prev)) continue
+            if (i - 1 >= from && text[i - 1] == ' ') continue
+            spots.add(i)
+        }
+        return spots
+    }
+
+    private fun isArabicLetter(c: Char): Boolean =
+        (c in '\u0621'..'\u064A') || c == '\u0671' || (c in '\u06A0'..'\u06FF')
+
+    /** The letters that never join the letter after them, so no kashida may follow them. */
+    private fun joinsForward(c: Char): Boolean = c !in "\u0627\u0623\u0625\u0622\u062F\u0630\u0631\u0632\u0648\u0624\u0621\u0629\u0649\u0671"
+
     /** Puts a known size on the page: the same steps the search ends with, without the search. */
     private fun applyFit(best: Float) {
-        fittedSize = best
         val text = content ?: return
-        val width = pageScroll.width - body.paddingLeft - body.paddingRight
-        val height = pageScroll.height - body.paddingTop - body.paddingBottom
+        val width = body.width - body.paddingLeft - body.paddingRight
+        val height = body.height - body.paddingTop - body.paddingBottom
         if (width <= 0 || height <= 0) return
         val paint = TextPaint(body.paint)
         val scaled = resources.displayMetrics.scaledDensity
-        // SPEC: the sheet's size control and a pinch are one multiplier on the book's own size,
-        // the same on every page. There is no floor here: the page is always complete, and the
-        // multiplier is what the reader asked for.
-        val size = best * viewScale
-        // SPEC: the rhythm is the printed page's own - a pitch of 2.86 em, taken from the sheet -
-        // so it is the same on every page and every screen, and it is never stretched. Growing
-        // the size grows the sheet's text with it, so the page keeps its proportions.
-        paint.textSize = size * scaled
-        val leading = leadingFor(size)
-        body.setTextSize(TypedValue.COMPLEX_UNIT_SP, size)
-        // SPEC: the sheet's height is filled line for line. The size comes from the width, as
-        // before; whatever height is left over is shared out between the page's own line gaps, so
-        // the last line stands on the foot rule instead of hanging in the middle of the sheet.
-        val lines = printedLines.coerceAtLeast(2)
-        val probe = TextPaint(body.paint).apply { textSize = size * scaled }
-        val natural = measure(text, probe, width, leading).height
-        val slack = ((height - natural).coerceAtLeast(0)).toFloat() / (lines - 1).toFloat()
-        body.setLineSpacing(leading + slack, 1f)
-        // The medallions are drawn by their spans, so a change of size has to rebuild the page.
-        // The printed page's stretch is measured at the page's own width, and its breaks come from
-        // the layout, so a new width or an arriving layout rebuilds it too.
-        if (kotlin.math.abs(size - medallionSize) > 0.05f || width != builtWidth ||
-            com.gprayer.app.core.MushafLayout.generation != builtGeneration
-        ) {
-            medallionSize = size
-            builtWidth = width
-            builtGeneration = com.gprayer.app.core.MushafLayout.generation
-            rebuild()
-        }
-    }
-
-    /**
-     * SPEC: pinch-to-zoom - the page takes the size the fingers give it, and the reader stores
-     * the result when the gesture ends. Nothing is rebuilt mid-gesture: the sizes are set on the
-     * views already on screen.
-     */
-    fun setScale(scale: Float) {
-        viewScale = scale.coerceIn(Prefs.QURAN_SCALE_MIN, Prefs.QURAN_SCALE_MAX)
-        if (scroll.visibility == View.VISIBLE) {
-            for (row in verseRows) {
-                row.arabic.setTextSize(TypedValue.COMPLEX_UNIT_SP, arabicSp())
-                row.translation?.setTextSize(TypedValue.COMPLEX_UNIT_SP, translationSp())
-            }
-            column.requestLayout()
-        } else if (fittedSize > 0f) {
-            applyFit(fittedSize)
-        } else {
-            fit()
-        }
-    }
-
-    /**
-     * SPEC: the user's request (19 Dec) - free selection: the system's own handles on the page's
-     * text, so the reader takes the words they want and nothing else. It is off until it is asked
-     * for from the verse's menu: while it is on, the page's own gestures - the tap, the swipe,
-     * the pinch - stand aside and the text has the finger; the moment it is off they all come
-     * back, because the page goes back to the text it was drawn from.
-     */
-    var isFreeSelecting: Boolean = false
-        private set
-
-    /** The views a selection may live in: the printed page's text, or the column's own views. */
-    private val armed = ArrayList<SelectableText>()
-    private var selectionBar: android.view.ActionMode? = null
-
-    fun setFreeSelection(on: Boolean, surah: Int = -1, ayah: Int = -1) {
-        if (on == isFreeSelecting) return
-        isFreeSelecting = on
-        // A pinch that was in flight when the mode changed must not stay half open.
-        zooming = false
-        if (!on) {
-            leaveSelection()
-            return
-        }
-        val inColumn = scroll.visibility == View.VISIBLE
-        if (inColumn) {
-            for (row in verseRows) {
-                // The block's own tap and long press belong to the page, not to the selection.
-                row.block.isClickable = false
-                row.block.isLongClickable = false
-                (row.arabic as? SelectableText)?.let { arm(it) }
-                (row.translation as? SelectableText)?.let { arm(it) }
-            }
-        } else {
-            arm(body)
-        }
-        // The verse the menu was opened on is selected at once, so the handles and the copy bar
-        // are there the moment the mode is on; a touch anywhere else picks other words.
-        val view: SelectableText? = if (inColumn) {
-            (verseRows.firstOrNull { it.surah == surah && it.ayah == ayah }?.arabic as? SelectableText)
-                ?: armed.firstOrNull()
-        } else {
-            body
-        }
-        if (view == null) return
-        val range = (view.text as? Spanned)?.let {
-            if (inColumn) verseBodyRange(it) else verseRangeOf(it, surah, ayah)
-        }
-        selectIn(view, range)
-        // Posted: the menu that asked for the mode is still closing, and an action bar that
-        // arrives while a dialog is leaving would be torn down with it.
-        post { if (isFreeSelecting) startSelectionBar(view) }
-    }
-
-    /** The selection is the one thing the mode exists for, so it starts with the verse in it. */
-    private fun selectIn(view: SelectableText, range: IntRange?) {
-        view.post {
-            if (!isFreeSelecting) return@post
-            val text = view.text as? android.text.Spannable ?: return@post
-            val from = (range?.first ?: 0).coerceIn(0, text.length)
-            val to = ((range?.last ?: (text.length - 1)) + 1).coerceIn(from, text.length)
-            if (to <= from) return@post
-            android.text.Selection.setSelection(text, from, to)
-            view.requestFocus()
-            view.invalidate()
-        }
-    }
-
-    /** Copy, share and done, over the words the reader picked and nothing else. */
-    private fun startSelectionBar(view: SelectableText) {
-        selectionBar?.finish()
-        selectionBar = view.startActionMode(object : android.view.ActionMode.Callback {
-            override fun onCreateActionMode(mode: android.view.ActionMode, menu: android.view.Menu): Boolean {
-                menu.add(android.view.Menu.NONE, ID_COPY, 0, R.string.reader_select_copy)
-                menu.add(android.view.Menu.NONE, ID_SHARE, 1, R.string.reader_action_share)
-                menu.add(android.view.Menu.NONE, ID_DONE, 2, R.string.done)
-                return true
-            }
-
-            override fun onPrepareActionMode(mode: android.view.ActionMode, menu: android.view.Menu): Boolean = false
-
-            override fun onActionItemClicked(mode: android.view.ActionMode, item: android.view.MenuItem): Boolean = when (item.itemId) {
-                ID_COPY -> { copySelection(view); true }
-                ID_SHARE -> { shareSelection(view); true }
-                ID_DONE -> {
-                    view.post { setFreeSelection(false) }
-                    true
-                }
-                else -> false
-            }
-
-            override fun onDestroyActionMode(mode: android.view.ActionMode) {
-                if (selectionBar === mode) selectionBar = null
-            }
-        })
-    }
-
-    private fun arm(view: SelectableText) {
-        // A selectable text view is focusable in touch mode on its own: that is what lets the
-        // handles take the finger.
-        view.original = view.text
-        view.setTextIsSelectable(true)
-        armed.add(view)
-    }
-
-    private fun leaveSelection() {
-        selectionBar?.finish()
-        selectionBar = null
-        for (view in armed) {
-            (view.text as? android.text.Spannable)?.let { android.text.Selection.removeSelection(it) }
-            view.setTextIsSelectable(false)
-            // A selectable text view keeps an editable copy of what it draws, and that copy is
-            // not guaranteed to carry the verse's own spans. The exact text the view was given
-            // goes back in - on the page and on every block of the column alike - so a tap on a
-            // verse still opens it and its colours are still its own.
-            view.original?.let { view.setText(it, TextView.BufferType.SPANNABLE) }
-            view.original = null
-            view.clearFocus()
-        }
-        armed.clear()
-        for (row in verseRows) {
-            row.block.isClickable = true
-            row.block.isLongClickable = true
-        }
-        requestLayout()
-        invalidate()
-    }
-
-    /** True while a run of the page's own characters is actually selected. */
-    private fun hasSelection(): Boolean {
-        for (view in armed) {
-            val text = view.text ?: continue
-            val start = android.text.Selection.getSelectionStart(text)
-            val end = android.text.Selection.getSelectionEnd(text)
-            if (start in 0 until end) return true
-        }
-        return false
-    }
-
-    /**
-     * SPEC: the copy is the reader's words, clean: the surah's band, the ayah's mark and its
-     * number are drawn inside the same run of characters, so they are lifted out here rather
-     * than pasted along with the verse.
-     */
-    private fun selectedClean(view: SelectableText): String {
-        val text = view.text as? Spanned ?: return ""
-        val start = android.text.Selection.getSelectionStart(text)
-        val end = android.text.Selection.getSelectionEnd(text)
-        val from = minOf(start, end)
-        val to = maxOf(start, end)
-        if (from < 0 || to <= from) return ""
-        val skip = skipRangesOf(text)
-        val out = StringBuilder(to - from)
-        for (i in from until to) {
-            if (skip.any { i >= it.first && i <= it.last }) continue
-            out.append(text[i])
-        }
-        return out.toString().trim()
-    }
-
-    /** The ranges of [text] that are ornament: the surah's band, and each verse's mark and number. */
-    private fun skipRangesOf(text: Spanned): List<IntRange> {
-        val out = ArrayList<IntRange>()
-        // The approved page draws the ayah's number inside a medallion instead of the mark, so
-        // its range is ornament too and never reaches the clipboard.
-        for (span in text.getSpans(0, text.length, MedallionSpan::class.java)) {
-            val start = text.getSpanStart(span)
-            val end = text.getSpanEnd(span)
-            if (start in 0 until end) out.add(start until end)
-        }
-        var i = 0
-        while (i < text.length) {
-            if (text[i] == '\u06DD') {
-                var start = i
-                while (start > 0 && (text[start - 1] == '\u2060' || text[start - 1] == '\u200F')) start--
-                var end = i + 1
-                while (end < text.length && Character.isDigit(text[end])) end++
-                out.add(start until end)
-                i = end
-            } else {
-                i++
-            }
-        }
-        return out
-    }
-
-    /** The characters of one verse on the printed page, without its mark. */
-    private fun verseRangeOf(text: Spanned, surah: Int, ayah: Int): IntRange? {
-        for (span in text.getSpans(0, text.length, VerseSpan::class.java)) {
-            if (span.surah != surah || span.ayah != ayah) continue
-            val start = text.getSpanStart(span)
-            val end = text.getSpanEnd(span)
-            if (start in 0 until end) return start until end
-        }
-        return null
-    }
-
-    /** The characters of one verse's own view in the column, without its mark. */
-    private fun verseBodyRange(text: Spanned): IntRange? {
-        var end = text.length
-        for (range in skipRangesOf(text)) end = minOf(end, range.first)
-        return if (end > 0) 0 until end else null
-    }
-
-    private fun copySelection(view: SelectableText): Boolean {
-        val clean = selectedClean(view)
-        if (clean.isEmpty()) return false
-        val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as? android.content.ClipboardManager
-            ?: return false
-        clipboard.setPrimaryClip(android.content.ClipData.newPlainText(context.getString(R.string.app_name), clean))
-        android.widget.Toast.makeText(context, R.string.copied, android.widget.Toast.LENGTH_SHORT).show()
-        return true
-    }
-
-    private fun shareSelection(view: SelectableText): Boolean {
-        val clean = selectedClean(view)
-        if (clean.isEmpty()) return false
-        val send = android.content.Intent(android.content.Intent.ACTION_SEND).apply {
-            type = "text/plain"
-            putExtra(android.content.Intent.EXTRA_TEXT, clean)
-        }
-        context.startActivity(android.content.Intent.createChooser(send, context.getString(R.string.reader_action_share)))
-        return true
-    }
-
-    /**
-     * SPEC: the user's request (19 Dec) - the page shared as a picture is the whole page: every
-     * verse, the frame, the number, in both reading modes, at twice the screen's density. It is
-     * drawn by a page of its own at the height it really needs, so the part that scrolls off the
-     * screen is in the picture too, and the reader's own page is never disturbed.
-     */
-    fun snapshot(
-        palette: Palette,
-        paper: Int,
-        scale: Float = 2f,
-        drawHeader: ((Canvas, Float, Int) -> Unit)? = null
-    ): android.graphics.Bitmap? {
-        val pageWidth = width
-        val screenHeight = height
-        if (pageWidth <= 0 || screenHeight <= 0) return null
-        return try {
-            val shot = WrittenPageView(context)
-            shot.setPage(context, page, palette)
-            val exactWidth = MeasureSpec.makeMeasureSpec(pageWidth, MeasureSpec.EXACTLY)
-            // First at the height the reader's page has, so the fit is the one they are looking at...
-            shot.measure(exactWidth, MeasureSpec.makeMeasureSpec(screenHeight, MeasureSpec.EXACTLY))
-            shot.layout(0, 0, pageWidth, screenHeight)
-            shot.fit()
-            // ...then as tall as the page really is, so nothing is left out of the picture.
-            shot.measure(exactWidth, MeasureSpec.makeMeasureSpec(0, MeasureSpec.UNSPECIFIED))
-            val full = shot.measuredHeight
-            if (full <= 0) return null
-            shot.layout(0, 0, pageWidth, full)
-            // SPEC: one bitmap from end to end - the header band and the page share it. A second
-            // copy of a long page is exactly what runs a phone out of memory at the moment the
-            // picture is needed. The budget is the heap the app was really given, not a number
-            // picked here: a quarter of it leaves room for the page itself and the encoder.
-            val budget = (Runtime.getRuntime().maxMemory() / 4L)
-                .coerceIn(8L * 1024 * 1024, 64L * 1024 * 1024)
-            val density = resources.displayMetrics.density
-            var factor = scale.coerceIn(0.5f, 3f)
-            var header = if (drawHeader != null) (34 * density * factor).toInt() else 0
-            while (factor > 0.5f &&
-                (pageWidth * factor).toLong() * ((full * factor).toLong() + header) * 4L > budget
-            ) {
-                factor -= 0.1f
-                header = if (drawHeader != null) (34 * density * factor).toInt() else 0
-            }
-            val bitmap = android.graphics.Bitmap.createBitmap(
-                (pageWidth * factor).toInt(),
-                (full * factor).toInt() + header,
-                android.graphics.Bitmap.Config.ARGB_8888
-            )
-            val canvas = Canvas(bitmap)
-            canvas.drawColor(palette.bgDeep)
-            canvas.save()
-            canvas.translate(0f, header.toFloat())
-            canvas.scale(factor, factor)
-            canvas.drawColor(paper)
-            shot.draw(canvas)
-            canvas.restore()
-            drawHeader?.invoke(canvas, factor, header)
-            bitmap
-        } catch (e: OutOfMemoryError) {
-            // A page too big for this phone is a message, never a crash.
-            null
-        } catch (e: RuntimeException) {
-            null
-        }
-    }
-
-    /** One verse's block in the column: the Arabic, its translation, and the row that holds them. */
-    private class VerseRow(
-        val surah: Int,
-        val ayah: Int,
-        val block: View,
-        val arabic: TextView,
-        val translation: TextView?
-    )
-
-    /** The Arabic size in sp: the reader's size setting, times any pinch in progress. */
-    private fun arabicSp(): Float = (ARABIC_SP * viewScale).coerceIn(14f, 34f)
-
-    /** The translation is always a step smaller than the Arabic, and never below the readable floor. */
-    private fun translationSp(): Float = (arabicSp() * 0.66f).coerceIn(TRANSLATION_MIN_SP, 20f)
-
-    private fun fill(): LinearLayout.LayoutParams = LinearLayout.LayoutParams(
-        LayoutParams.MATCH_PARENT,
-        LayoutParams.WRAP_CONTENT
-    )
-
-    /**
-     * The page as a column of verses, used while a translation is on: one block per ayah, the
-     * Arabic whole above, the translation whole below. Every block is a view of its own, so a
-     * verse is never cut and a translation never runs into the Arabic.
-     */
-    private fun buildVerseColumn(context: Context, page: Int) {
-        column.removeAllViews()
-        val rows = ArrayList<VerseRow>()
-        val range = QuranPages.rangeOf(context, page)
-        if (range != null) {
-            val first = range.first
-            val last = range.second
-            val info = com.gprayer.app.core.TranslationRepository.current(context)
-            // SPEC: the translation-only page carries no Arabic at all - not the verses, not the
-            // basmala. The surah's own name stays, because it is the page's own label.
-            val showArabic =
-                com.gprayer.app.core.TranslationMode.of(context) != com.gprayer.app.core.TranslationMode.TRANSLATION
-            for (s in first.first..last.first) {
-                val verses = try {
-                    QuranDisplay.surah(context, s)
-                } catch (e: Exception) {
-                    emptyList()
-                }
-                if (verses.isEmpty()) continue
-                var from = if (s == first.first) first.second else 1
-                val to = if (s == last.first) last.second.coerceAtMost(verses.size) else verses.size
-                if (from > to) continue
-                if (from == 1) {
-                    column.addView(surahHeader(context, s))
-                    if (s != 9 && showArabic) {
-                        val basmalaView = basmalaRow(context)
-                        // In al-Fatiha the basmala is verse one, so it is a verse block like any
-                        // other: its translation sits under it and a tap opens that verse.
-                        if (s == 1) {
-                            val (block, translation) = verseBlock(context, 1, 1, BASMALA, info, basmalaView, showArabic)
-                            column.addView(block)
-                            rows.add(VerseRow(1, 1, block, basmalaView, translation))
-                            if (from < 2) from = 2
-                        } else {
-                            column.addView(basmalaView)
-                        }
-                    }
-                }
-                for (n in from..to) {
-                    val arabic = QuranDisplay.stripBasmala(context, s, n, verses[n - 1])
-                    if (arabic.isBlank()) continue
-                    val arabicView = verseArabicView(context, s, n, arabic)
-                    val (block, translation) = verseBlock(context, s, n, arabic, info, arabicView, showArabic)
-                    column.addView(block)
-                    rows.add(VerseRow(s, n, block, arabicView, translation))
-                }
-            }
-        }
-        verseRows = rows
-        column.requestLayout()
-    }
-
-    /** One verse's Arabic, set whole in the mushaf font, with its mark and its tajweed colours. */
-    private fun verseArabicView(context: Context, surah: Int, ayah: Int, arabic: String): SelectableText =
-        SelectableText(context) { copySelection(it) }.apply {
-            text = verseMark(context, surah, ayah, arabic)
-            typeface = Fonts.mushaf(context)
-            setTextSize(TypedValue.COMPLEX_UNIT_SP, arabicSp())
-            setTextColor(ink)
-            gravity = Gravity.CENTER
-            textDirection = View.TEXT_DIRECTION_RTL
-            breakStrategy = Layout.BREAK_STRATEGY_SIMPLE
-            hyphenationFrequency = Layout.HYPHENATION_FREQUENCY_NONE
-            setLineSpacing(dp(7f).toFloat(), 1.20f)
-            layoutParams = fill()
-        }
-
-    /**
-     * One verse's block: the Arabic above, its translation under it, and the row that takes the
-     * tap. The translation is a view of its own in its own size, never a run of the Arabic text.
-     */
-    private fun verseBlock(
-        context: Context,
-        surah: Int,
-        ayah: Int,
-        arabic: String,
-        info: com.gprayer.app.core.TranslationInfo?,
-        arabicView: TextView,
-        showArabic: Boolean
-    ): Pair<LinearLayout, TextView?> {
-        var translationView: TextView? = null
-        val block = LinearLayout(context).apply {
-            orientation = LinearLayout.VERTICAL
-            layoutParams = fill()
-            setPadding(dp(2f), dp(10f), dp(2f), dp(10f))
-            isClickable = true
-            isFocusable = true
-            setOnClickListener { onAyahClick?.invoke(surah, ayah) }
-            // A long click carries no coordinates, so the press point is kept from the touch.
-            var pressX = 0f
-            var pressY = 0f
-            setOnTouchListener { _, event ->
-                if (event.actionMasked == MotionEvent.ACTION_DOWN) {
-                    pressX = event.x
-                    pressY = event.y
-                }
-                false
-            }
-            setOnLongClickListener {
-                // A page with no Arabic has no tajweed to name, so the press maps to what is there.
-                val target = if (showArabic) arabicView else translationView ?: arabicView
-                onAyahLongPress?.invoke(
-                    surah,
-                    ayah,
-                    ruleAt(target, pressX - target.left, pressY - target.top)
-                )
-                true
-            }
-        }
-        if (showArabic) block.addView(arabicView)
-        val words = com.gprayer.app.core.TranslationRepository.ayah(context, surah, ayah)
-        if (words.isNotBlank() && words != arabic) {
-            val rtl = info?.isRtl == true
-            val view = SelectableText(context) { copySelection(it) }.apply {
-                text = words
-                setTextSize(TypedValue.COMPLEX_UNIT_SP, translationSp())
-                setTextColor((ink and 0x00FFFFFF) or 0xCC000000.toInt())
-                textDirection = if (rtl) View.TEXT_DIRECTION_RTL else View.TEXT_DIRECTION_LTR
-                gravity = if (rtl) Gravity.END else Gravity.START
-                setPadding(dp(4f), dp(7f), dp(4f), 0)
-                setLineSpacing(dp(3f).toFloat(), 1.30f)
-                layoutParams = fill()
-            }
-            Fonts.body(view, context)
-            block.addView(view)
-            translationView = view
-        }
-        return block to translationView
-    }
-
-    /** The surah's own name, in the same cartouche the printed page's band carries it in. */
-    private fun surahHeader(context: Context, surah: Int): View = TextView(context).apply {
-        val label = context.getString(R.string.surah_band, QuranMeta.name(surah))
-        val marked = SpannableStringBuilder(label)
-        // SPEC: the user's decision (19 Dec) - the name is a plain centred line, no cartouche.
-        marked.setSpan(ForegroundColorSpan(ink), 0, marked.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
-        text = marked
-        typeface = Fonts.bold(context)
-        setTextSize(TypedValue.COMPLEX_UNIT_SP, (arabicSp() * 0.85f).coerceAtLeast(15f))
-        setTextColor(ink)
-        gravity = Gravity.CENTER
-        textDirection = View.TEXT_DIRECTION_RTL
-        setPadding(0, dp(12f), 0, dp(6f))
-        layoutParams = fill()
-    }
-
-    /** The basmala that opens a surah. */
-    private fun basmalaRow(context: Context): SelectableText =
-        SelectableText(context) { copySelection(it) }.apply {
-        text = BASMALA
-        typeface = Fonts.mushaf(context)
-        setTextSize(TypedValue.COMPLEX_UNIT_SP, arabicSp() * 0.92f)
-        setTextColor(gold)
-        gravity = Gravity.CENTER
-        textDirection = View.TEXT_DIRECTION_RTL
-        setPadding(0, 0, 0, dp(8f))
-        layoutParams = fill()
-    }
-
-    /** The verse's Arabic with its end-of-ayah mark, and the tajweed colours when they are on. */
-    private fun verseMark(context: Context, surah: Int, ayah: Int, arabic: String): CharSequence {
-        val out = SpannableStringBuilder(arabic)
-        out.append("\u2060\u200F\u06DD")
-        val markStart = out.length - 3
-        out.append(Digits.of(ayah))
-        out.setSpan(RelativeSizeSpan(0.82f), markStart, out.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
-        if (Prefs.tajweed) colorTajweed(context, out, surah, ayah, arabic, 0)
-        return out
-    }
-
-    /**
-     * SPEC: one finger event is read exactly once. The page is a scroll view inside a scroll view,
-     * so a touch could reach the detectors twice - once through a child's touch listener and once
-     * through this view's own onTouchEvent - and a long press opened the verse menu twice while a
-     * single drag turned two pages. dispatchTouchEvent is the one door every event comes through,
-     * before the tree decides which child consumes it.
-     */
-    override fun dispatchTouchEvent(event: MotionEvent): Boolean {
-        // SPEC: free selection - while the reader is picking words the page's own gestures stand
-        // aside: no tap, no swipe, no pinch. They come back the moment the mode is off.
-        if (isFreeSelecting) {
-            val handled = super.dispatchTouchEvent(event)
-            if (event.actionMasked == MotionEvent.ACTION_UP && !hasSelection()) {
-                // A touch that leaves nothing selected is the reader stepping out of the mode.
-                post { if (isFreeSelecting) setFreeSelection(false) }
-            }
-            return handled
-        }
-        feed(event)
-        return super.dispatchTouchEvent(event)
-    }
-
-    /** The one read of one event: the bars, the taps, the swipes and the pinch. */
-    private fun feed(event: MotionEvent) {
-        if (event.actionMasked == MotionEvent.ACTION_DOWN) onTouchDown?.invoke()
-        if (!zooming) {
-            gestures.onTouchEvent(event)
-            swipes.onTouchEvent(event)
-        }
-        zoomer.onTouchEvent(event)
-        // SPEC: a gesture the system takes away - the shade pulled down, a call, another window
-        // taking the finger - never reaches onScaleEnd. Left alone, the pinch would stay open and
-        // the page turn would stay held for good, so its end is called here.
-        if (zooming && (event.actionMasked == MotionEvent.ACTION_CANCEL ||
-                event.actionMasked == MotionEvent.ACTION_UP)
-        ) {
-            zooming = false
-            onZoom?.invoke(viewScale)
-        }
-    }
-
-    private var zooming = false
-
-    /**
-     * SPEC: pinch-to-zoom - two fingers on the page change its size while they move, and the
-     * reader is told the size they settled on. The page itself is never rebuilt mid-gesture.
-     */
-    private val zoomer = android.view.ScaleGestureDetector(
-        context,
-        object : android.view.ScaleGestureDetector.SimpleOnScaleGestureListener() {
-            override fun onScaleBegin(detector: android.view.ScaleGestureDetector): Boolean {
-                zooming = true
-                onZoomStart?.invoke()
-                return true
-            }
-
-            override fun onScale(detector: android.view.ScaleGestureDetector): Boolean {
-                setScale(viewScale * detector.scaleFactor)
-                return true
-            }
-
-            override fun onScaleEnd(detector: android.view.ScaleGestureDetector) {
-                zooming = false
-                onZoom?.invoke(viewScale)
-            }
-        }
-    )
-
-    /**
-     * SPEC: the printed page's pitch - the sheet's text height over its fifteen lines, which is
-     * 2.86 times the em - expressed as the spacing a line adds to its own height. It is the same
-     * ratio on every page and every screen, and it is never stretched: only the size grows.
-     */
-    private fun leadingFor(sizeSp: Float): Float {
-        val scaled = resources.displayMetrics.scaledDensity
-        val target = PITCH_OF_EM * sizeSp * scaled
-        val fm = body.paint.fontMetrics
-        return (target - (fm.descent - fm.ascent)).coerceAtLeast(0f)
+        // SPEC: reader v19 — the page fills by default; the sheet's size control scales it.
+        val scale = Prefs.quranTextScale
+        paint.textSize = best * scale * scaled
+        val probe = measure(text, paint, width, dp(9f).toFloat())
+        // Whatever room is left over is shared between the lines, so the page's own verses
+        // fill the sheet the way the printed page does instead of stopping half way down.
+        val lines = probe.lineCount.coerceAtLeast(1)
+        // «التباعد بين الآيات بعدد الأسطر مش بارتفاع الصفحة»: الفراغ المتبقي ما بيتوزّعش على
+        // المسافات بين السطور. كان بيتوزّع لحد ٣٤dp لكل سطر، فصفحة قصيرة زي الفاتحة تطلع
+        // بسطور متباعدة بشكل غريب. المسافة بقت قيمة طباعية ثابتة، والصفحة القصيرة بتتوسّط.
+        val extra = dp(9f) + if (lines > 1) dp(1.5f) else 0
+        Prefs.quranFontSize = best * scale
+        body.setTextSize(TypedValue.COMPLEX_UNIT_SP, best * scale)
+        body.setLineSpacing(extra.toFloat(), LINE_MULTIPLIER)
     }
 
     private fun measure(text: CharSequence, paint: TextPaint, width: Int, extra: Float): StaticLayout =
         StaticLayout.Builder.obtain(text, 0, text.length, paint, width)
-            .setLineSpacing(extra, 1f)
+            .setLineSpacing(extra, LINE_MULTIPLIER)
             .setAlignment(Layout.Alignment.ALIGN_CENTER)
             .setBreakStrategy(Layout.BREAK_STRATEGY_SIMPLE)
             .setHyphenationFrequency(Layout.HYPHENATION_FREQUENCY_NONE)
@@ -1335,17 +1275,15 @@ class WrittenPageView @JvmOverloads constructor(
             .setIncludePad(true)
             .build()
 
-    /**
-     * The page as text: the printed page's own lines when the layout is there, and the verses of
-     * the page in flow when it is not.
-     */
-    /** True when this page was set from the printed layout, false when it fell back to flowing. */
-    internal var printedPath = false
-        private set
+    /** Where a stretch was put in by the fit, so a test can tell it from the text's own tatweel. */
+    private val injected = ArrayList<Int>()
 
-    internal fun build(context: Context, page: Int): SpannableStringBuilder {
-        buildPrinted(context, page)?.let { printedPath = true; return it }
-        printedPath = false
+    internal fun injectedStretchIndices(): List<Int> = injected.toList()
+
+    /** The page as text: bands, basmalas and verses, exactly the verses the page holds. */
+    private fun build(context: Context, page: Int): SpannableStringBuilder {
+        val printed = com.gprayer.app.core.MushafLines.of(context, page)
+        if (printed != null) return buildPrinted(context, printed)
         val out = SpannableStringBuilder()
         val range = QuranPages.rangeOf(context, page) ?: return out
         val firstSurah = range.first.first
@@ -1366,37 +1304,55 @@ class WrittenPageView @JvmOverloads constructor(
                 band(out, context, s)
                 out.append("\n")
                 if (s != 9) {
-                    appendBasmala(out, context, s)
-                    if (s == 1 && from < 2) from = 2
+                    val start = out.length
+                    out.append(BASMALA)
+                    out.setSpan(ForegroundColorSpan(gold), start, out.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+                    out.setSpan(RelativeSizeSpan(0.86f), start, out.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+                    out.setSpan(
+                        AlignmentSpan.Standard(Layout.Alignment.ALIGN_CENTER),
+                        start, out.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE
+                    )
+                    // SPEC: in al-Fatiha the basmala is verse one. Drawing it here — styled like
+                    // every other surah's, and carrying the verse's own span — keeps the display
+                    // consistent, the numbering at 7 and the verse still tappable, with no copy
+                    // of it left in the text below.
+                    if (s == 1) {
+                        out.setSpan(VerseSpan(1, 1, ink, { s, a -> onAyahClick?.invoke(s, a) }), start, out.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+                        if (from < 2) from = 2
+                    }
                     out.append("\n")
                 }
             }
-            // SPEC: the user's decision (19 Dec) - this text is the Arabic page, and nothing
-            // else. A translation never enters it: it is drawn as its own block under its verse
-            // (see buildVerseColumn), because one fitted sheet cannot hold both without
-            // shrinking the Arabic and cutting its last lines.
+            val paragraph = out.length
+            // SPEC: the page is the mushaf, in Arabic, always. A translation is never drawn in
+            // place of the verse: the reader's language decides the app's own words, never the
+            // Quran's. The old branch swapped the Arabic for an English translation whenever the
+            // stored language was anything but "ar" - including when it was never set at all,
+            // which is how a fresh install opened the Quran tab on an English page.
+            // SPEC (محمد): المصحف النصي بلغة المستخدم — للمستخدم غير العربي الصفحة نفسها
+            // بترجمة لغته، والعربي بيفضل على النص العثماني. الترجمة بتحل محل نص الآية هنا
+            // بس، ومفيش لوحة ترجمة جنب الصفحة.
+            val translated = com.gprayer.app.core.Prefs.translationOn
             for (n in from..to) {
-                val arabic = QuranDisplay.stripBasmala(context, s, n, verses[n - 1])
+                val text = if (translated) {
+                    com.gprayer.app.core.TranslationRepository.ayah(context, s, n)
+                        .ifBlank { QuranDisplay.stripBasmala(context, s, n, verses[n - 1]) }
+                } else {
+                    QuranDisplay.stripBasmala(context, s, n, verses[n - 1])
+                }
                 val verseStart = out.length
-                out.append(arabic)
+                out.append(text)
                 // The mark belongs to the verse's last word: the word joiner keeps a line
                 // from ever starting with it.
                 out.append("\u2060")
                 val markStart = out.length
+                out.append("\u06DD")
                 out.append(Digits.of(n))
-                // SPEC: the approved medallion - the number in a rosette seven tenths of the
-                // line's height, drawn inside the line it ends.
                 out.setSpan(
-                    MedallionSpan(
-                        resources.displayMetrics.density,
-                        gold,
-                        ink,
-                        MEDALLION_OF_EM * arabicBodySp() *
-                            resources.displayMetrics.scaledDensity,
-                        Digits.of(n)
-                    ),
+                    PrintMark(Digits.of(n), Fonts.ayahMark(context), gold, ink),
                     markStart, out.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE
                 )
+                out.setSpan(RelativeSizeSpan(0.88f), markStart, out.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
                 // SPEC: the ayah marker — a 6x6 diamond for the verses that have an occasion.
                 if (TafsirPack.hasAsbab(context, s, n)) {
                     val diamondStart = out.length
@@ -1404,395 +1360,141 @@ class WrittenPageView @JvmOverloads constructor(
                     out.setSpan(DiamondSpan(resources.displayMetrics.density, gold), diamondStart, out.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
                 }
                 out.setSpan(VerseSpan(s, n, ink, { vs, va -> onAyahClick?.invoke(vs, va) }), verseStart, out.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
-                // SPEC: the ayah's mark stays the page's ink. Gold on cream paper reads at
-                // 3.2:1, under the 4.5:1 a small number needs, so the gold is left to the frame.
                 // SPEC: tajweed — the colour goes on the documented focus range only, over the
                 // verse's own text. It is added after the verse span because that span paints
                 // the verse in the page's ink and would otherwise cover the rule colour.
-                // The rules are colours on Arabic letters, so only the Arabic is coloured.
-                if (Prefs.tajweed) colorTajweed(context, out, s, n, arabic, verseStart)
+                // The rules are colours on Arabic letters; a translation has none to colour.
                 out.append(" ")
             }
+            out.setSpan(
+                AlignmentSpan.Standard(Layout.Alignment.ALIGN_CENTER),
+                paragraph, out.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE
+            )
             out.append("\n")
         }
         return out
     }
 
     /**
-     * SPEC: a tajweed colour that remembers the rule behind it. The colour is what the reader
-     * sees; the id is what the verse's menu names and explains, and it costs nothing per span.
+     * SPEC: the page is the print's own page - the same fifteen lines, in the same order, each
+     * line holding the verses the KFGQPC page holds. A line is never re-wrapped by the device.
      */
-    class TajweedSpan(val ruleId: String, color: Int) : ForegroundColorSpan(color)
-
-    /**
-     * The tajweed rule under a point of one of the page's text views, or null when the page is
-     * not coloured there. The slice named is the same focus range that is drawn.
-     */
-    private fun ruleAt(target: TextView, x: Float, y: Float): String? {
-        if (!Prefs.tajweed) return null
-        val layout = target.layout ?: return null
-        if (layout.lineCount == 0) return null
-        val localX = x - target.compoundPaddingLeft
-        val localY = y - target.extendedPaddingTop
-        if (localY < 0f || localY > layout.height) return null
-        val text = target.text as? Spanned ?: return null
-        if (text.isEmpty()) return null
-        val line = layout.getLineForVertical(localY.toInt())
-        val offset = layout.getOffsetForHorizontal(line, localX)
-            .coerceIn(0, text.length - 1)
-        return text.getSpans(offset, offset + 1, TajweedSpan::class.java).firstOrNull()?.ruleId
-    }
-
-    /**
-     * SPEC: the basmala as its own line of the page - gold, a little smaller than the body, and
-     * centred, the way the printed page sets it above the surah it opens.
-     */
-    private fun appendBasmala(out: SpannableStringBuilder, context: Context, surah: Int) {
-        if (surah == 9) return
-        val start = out.length
-        out.append(BASMALA)
-        out.setSpan(ForegroundColorSpan(gold), start, out.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
-        out.setSpan(RelativeSizeSpan(0.86f), start, out.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
-        out.setSpan(
-            AlignmentSpan.Standard(Layout.Alignment.ALIGN_CENTER),
-            start, out.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE
-        )
-        // SPEC: in al-Fatiha the basmala is verse one. Drawing it here — styled like every other
-        // surah's, and carrying the verse's own span — keeps the display consistent, the numbering
-        // at 7 and the verse still tappable, with no copy of it left in the text below.
-        if (surah == 1) {
-            out.setSpan(
-                VerseSpan(1, 1, ink, { s, a -> onAyahClick?.invoke(s, a) }),
-                start, out.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE
-            )
-        }
-    }
-
-    /**
-     * SPEC: the printed page - the layout's own lines in the layout's own order, broken where the
-     * printed page breaks them. A line never re-wraps: its words come from the layout file, and the
-     * only thing that grows to fill the sheet is the space between them. Null when this build has
-     * no layout, so the flowing page stands in until it arrives.
-     */
-    private fun buildPrinted(context: Context, page: Int): SpannableStringBuilder? {
-        val printed = com.gprayer.app.core.MushafLayout.await(context) ?: return null
-        if (!printed.has(page)) return null
-        val lines = printed.lineCount(page)
-        if (lines <= 0) return null
-        val verseCache = HashMap<Long, PrintedVerse>(8)
-        if (!fitsPrintedText(context, printed, page, lines, verseCache)) return null
+    private fun buildPrinted(
+        context: Context,
+        lines: List<com.gprayer.app.core.MushafLines.Line>
+    ): SpannableStringBuilder {
         val out = SpannableStringBuilder()
-        val scaled = resources.displayMetrics.scaledDensity
-        val size = arabicBodySp()
-        val paint = TextPaint(body.paint).apply { textSize = (size * scaled).coerceAtLeast(1f) }
-        val textWidth = textBlockWidth()
-        val space = if (textWidth > 0) paint.measureText(" ").coerceAtLeast(0.1f) else 0f
-        for (i in 0 until lines) {
-            when (printed.kind(page, i)) {
-                com.gprayer.app.core.MushafLayout.KIND_BAND -> {
-                    // SPEC: the page names the surah twice - our cartouche in the sheet's head and
-                    // the printed band a line under it. Which one stays is the reader's call and
-                    // is still open, so both paths are kept and one flag switches between them.
-                    if (SHOW_PRINTED_BAND) {
-                        val s = printed.surahOfLine(page, i)
-                        if (s in 1..114) band(out, context, s)
+        // SPEC: a verse the reader wrote a note on carries a small mark, so the note is findable.
+        val noted = com.gprayer.app.core.AyahNotes.all(context).map { it.surah to it.ayah }.toSet()
+        for (line in lines) {
+            val paragraph = out.length
+            when (line.kind) {
+                'h' -> {
+                    val start = out.length
+                    // SPEC: the printed header already carries its own «سورة», so the band's
+                    // prefix is only added to a bare name - never doubled.
+                    val name = line.segments.firstOrNull()?.second.orEmpty().trim()
+                    val bandText = if (name.contains("سورة")) {
+                        name.replaceFirst("سورة", "سُورَةُ")
                     } else {
-                        out.append("")
-                        continue
+                        context.getString(R.string.surah_band, name)
                     }
+                    out.append(bandText)
+                    out.setSpan(ForegroundColorSpan(gold), start, out.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+                    out.setSpan(RelativeSizeSpan(0.7f), start, out.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
                 }
-                com.gprayer.app.core.MushafLayout.KIND_BASMALA -> {
-                    val s = printed.surahOfLine(page, i)
-                    if (s in 1..114) appendBasmala(out, context, s)
+                'b' -> {
+                    val start = out.length
+                    out.append(line.segments.firstOrNull()?.second.orEmpty())
+                    out.setSpan(ForegroundColorSpan(gold), start, out.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+                    out.setSpan(RelativeSizeSpan(0.86f), start, out.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
                 }
-                else -> appendPrintedLine(
-                    context, printed, page, i, printed.isCentered(page, i),
-                    out, paint, space, textWidth, verseCache
-                )
+                else -> {
+                    val endedHere = ArrayList<Pair<Int, Int>>()
+                    for ((verse, text, endText) in line.segments) {
+                        val parts = verse.split(":")
+                        val s = parts.getOrNull(0)?.toIntOrNull() ?: 0
+                        val n = parts.getOrNull(1)?.toIntOrNull() ?: 0
+                        val verseStart = out.length
+                        out.append(text)
+                        if (endText.isNotEmpty()) {
+                            // SPEC: one rosette per verse, with the number inside it. The page no
+                            // longer relies on the font's own end-of-ayah glyph, which drew the
+                            // number beside the ornament instead of inside it.
+                            // SPEC: the printed end-of-ayah ornament, drawn by Amiri Quran from
+                            // U+06DD and the Arabic-Indic number after it - nothing is drawn by
+                            // hand, so the page matches the printed mushaf.
+                            // SPEC: a fixed gap on both sides of the rosette. The number used
+                            // to sit on the last letter of the word before it; the gap is a
+                            // non-breaking space, so the rosette stays with its word.
+                            out.append("\u00A0\u2060")
+                            val markStart = out.length
+                            out.append("\u06DD")
+                            out.append(endText)
+                            out.setSpan(
+                                // the number sits inside the gold ornament, so it is set in the
+                                // page ink: it contrasts with the ornament and with the page
+                                PrintMark(endText, Fonts.ayahMark(context), gold, ink),
+                                markStart, out.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE
+                            )
+                            out.append("\u00A0")
+                        }
+                        if (noted.contains(s to n)) {
+                            val markStart = out.length
+                            out.append("\u2009•")
+                            out.setSpan(
+                                ForegroundColorSpan(gold), markStart, out.length,
+                                Spanned.SPAN_EXCLUSIVE_EXCLUSIVE
+                            )
+                        }
+                        if (s > 0 && n > 0) {
+                            out.setSpan(
+                                VerseSpan(s, n, ink) { vs, va -> onAyahClick?.invoke(vs, va) },
+                                verseStart, out.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE
+                            )
+                        }
+                        if (s > 0 && n > 0 && endText.isNotEmpty()) endedHere.add(s to n)
+                        out.append(" ")
+                    }
+                    // SPEC: the translation sits under the line where its verse ends - small,
+                    // muted and never in place of the Arabic. A verse split across two lines is
+                    // translated once, under the line it finishes on.
+
+                }
             }
-            // One line, one paragraph: the break stands where the printed page puts it.
-            if (i < lines - 1) out.append("\n")
+            // زي المطبوع: السطر بياخد عرض الصفحة كامل (ضبط بين الكلمات)، مش متوسّط.
+            if (line !== lines.last()) out.append("\n")
         }
-        // The lines that were actually set: the band is gone, so the stretch is shared over what
-        // is on the page, not over the printed count.
-        printedLines = out.count { it == '\n' } + 1
         return out
     }
 
-    /**
-     * A page whose text and whose layout disagree on a word count is not built from the layout:
-     * the flowing page stands in rather than a page that has lost a word.
-     */
-    private fun fitsPrintedText(
+    /** Appends the translation of these verses under the line, in the page's own ink palette. */
+    private fun appendTranslation(
         context: Context,
-        printed: com.gprayer.app.core.MushafLayout,
-        page: Int,
-        lines: Int,
-        cache: HashMap<Long, PrintedVerse>
-    ): Boolean {
-        for (i in 0 until lines) {
-            if (printed.kind(page, i) != com.gprayer.app.core.MushafLayout.KIND_TEXT) continue
-            val count = printed.wordCount(page, i)
-            for (k in 0 until count) {
-                val word = printed.word(page, i, k)
-                val verse = printedVerse(
-                    context,
-                    cache,
-                    com.gprayer.app.core.MushafLayout.surahOf(word),
-                    com.gprayer.app.core.MushafLayout.ayahOf(word),
-                    printed.verseWordCount(
-                        com.gprayer.app.core.MushafLayout.surahOf(word),
-                        com.gprayer.app.core.MushafLayout.ayahOf(word)
-                    )
-                ) ?: return false
-                val index = com.gprayer.app.core.MushafLayout.indexOf(word)
-                if (index < 1 || index > verse.words.size) return false
-                // SPEC: the printed page's count is the one the marks are mapped by. The two
-                // verses the layout keeps whole are joined before this, so a count that still
-                // differs is a page the flowing text draws better than a page drawn wrong.
-                val expected = printed.verseWordCount(
-                    com.gprayer.app.core.MushafLayout.surahOf(word),
-                    com.gprayer.app.core.MushafLayout.ayahOf(word)
-                )
-                if (expected > 0 && verse.words.size != expected) return false
-            }
-        }
-        return true
-    }
-
-    /**
-     * One verse's text, its words, and where each word starts in it: split once per page. A word
-     * the printed page keeps whole is one entry here with two runs in [merged] - its two halves in
-     * the verse's own coordinates - so each half keeps its own colour.
-     */
-    private class PrintedVerse(
-        val text: String,
-        val words: List<String>,
-        val offsets: IntArray,
-        val merged: List<IntArray?>
-    )
-
-    private fun printedVerse(
-        context: Context,
-        cache: HashMap<Long, PrintedVerse>,
-        surah: Int,
-        ayah: Int,
-        expected: Int
-    ): PrintedVerse? {
-        val key = (surah.toLong() shl 32) or (ayah.toLong() and 0xffffffffL)
-        cache[key]?.let { return it }
-        val verses = try {
-            QuranDisplay.surah(context, surah)
-        } catch (e: Exception) {
-            return null
-        }
-        if (ayah < 1 || ayah > verses.size) return null
-        val text = QuranDisplay.stripBasmala(context, surah, ayah, verses[ayah - 1])
-        val words = ArrayList<String>(16)
-        val offsets = ArrayList<Int>(16)
-        var i = 0
-        while (i < text.length) {
-            while (i < text.length && text[i].isWhitespace()) i++
-            val start = i
-            while (i < text.length && !text[i].isWhitespace()) i++
-            if (i > start) {
-                words.add(text.substring(start, i))
-                offsets.add(start)
-            }
-        }
-        if (words.isEmpty()) return null
-        val merged = ArrayList<IntArray?>(words.size)
-        for (i in words.indices) merged.add(null)
-        // SPEC: the app's text splits a word the printed page keeps whole. The pair is joined
-        // here, before any word is mapped, so the word after it keeps its own mark.
-        if (expected > 0 && words.size == expected + 1) {
-            val whole = com.gprayer.app.core.MushafLayout.joinedWord(surah, ayah)
-            if (whole != null) {
-                for (i in 0 until words.size - 1) {
-                    if (bareWord(words[i] + words[i + 1]) != whole) continue
-                    merged[i] = intArrayOf(offsets[i], words[i].length, offsets[i + 1], words[i + 1].length)
-                    words[i] = words[i] + words[i + 1]
-                    words.removeAt(i + 1)
-                    offsets.removeAt(i + 1)
-                    merged.removeAt(i + 1)
-                    break
-                }
-            }
-        }
-        val verse = PrintedVerse(text, words, offsets.toIntArray(), merged)
-        cache[key] = verse
-        return verse
-    }
-
-    /** One line of the printed page: its words, its marks, and the space between them. */
-    private fun appendPrintedLine(
-        context: Context,
-        printed: com.gprayer.app.core.MushafLayout,
-        page: Int,
-        line: Int,
-        centered: Boolean,
         out: SpannableStringBuilder,
-        paint: TextPaint,
-        space: Float,
-        textWidth: Int,
-        cache: HashMap<Long, PrintedVerse>
+        verses: List<Pair<Int, Int>>
     ) {
-        val count = printed.wordCount(page, line)
-        if (count <= 0) return
-        val scaled = resources.displayMetrics.scaledDensity
-        val size = arabicBodySp()
-        val lineStart = out.length
-        var gaps = 0
-        var verseSurah = -1
-        var verseAyah = -1
-        var verseStart = -1
-        val ranges = ArrayList<IntArray>(3)
-        for (k in 0 until count) {
-            val word = printed.word(page, line, k)
-            val s = com.gprayer.app.core.MushafLayout.surahOf(word)
-            val a = com.gprayer.app.core.MushafLayout.ayahOf(word)
-            val index = com.gprayer.app.core.MushafLayout.indexOf(word)
-            val verse = printedVerse(context, cache, s, a, printed.verseWordCount(s, a)) ?: continue
-            if (index < 1 || index > verse.words.size) continue
-            if (s != verseSurah || a != verseAyah) {
-                if (verseStart >= 0) ranges.add(intArrayOf(verseSurah, verseAyah, verseStart, out.length))
-                verseSurah = s
-                verseAyah = a
-                if (out.length > lineStart) {
-                    out.append(' ')
-                    gaps++
-                }
-                verseStart = out.length
-            } else {
-                out.append(' ')
-                gaps++
+        val muted = if (paletteNight) 0xFFBCAC90.toInt() else 0xFF6E5E48.toInt()
+        for ((surah, ayah) in verses) {
+            val words = try {
+                com.gprayer.app.core.TranslationRepository.ayah(context, surah, ayah)
+            } catch (e: Exception) {
+                ""
             }
-            val text = verse.words[index - 1]
-            val pageStart = out.length
-            out.append(text)
-            if (Prefs.tajweed) {
-                val runs = verse.merged[index - 1]
-                if (runs != null) {
-                    colorTajweedPart(context, out, s, a, verse.text, runs[0], runs[0] + runs[1], pageStart)
-                    colorTajweedPart(
-                        context, out, s, a, verse.text,
-                        runs[2], runs[2] + runs[3], pageStart + runs[1]
-                    )
-                } else {
-                    val from = verse.offsets[index - 1]
-                    colorTajweedPart(context, out, s, a, verse.text, from, from + text.length, pageStart)
-                }
-            }
-            if (com.gprayer.app.core.MushafLayout.endsAyah(word)) {
-                // The mark belongs to the verse's last word: the word joiner keeps a line from
-                // ever starting with it.
-                out.append("\u2060")
-                val markStart = out.length
-                out.append(Digits.of(a))
-                out.setSpan(
-                    MedallionSpan(
-                        resources.displayMetrics.density,
-                        gold,
-                        ink,
-                        MEDALLION_OF_EM * size * scaled,
-                        Digits.of(a)
-                    ),
-                    markStart, out.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE
-                )
-                if (TafsirPack.hasAsbab(context, s, a)) {
-                    val diamondStart = out.length
-                    out.append("\u2009")
-                    out.setSpan(
-                        DiamondSpan(resources.displayMetrics.density, gold),
-                        diamondStart, out.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE
-                    )
-                }
-            }
-        }
-        if (verseStart >= 0) ranges.add(intArrayOf(verseSurah, verseAyah, verseStart, out.length))
-        for (r in ranges) {
+            if (words.isBlank()) continue
+            out.append("\n")
+            val start = out.length
+            // SPEC: the page is a right-to-left paragraph; a Latin translation inside it gets
+            // an LTR isolate, or its commas and brackets jump to the wrong end of the line.
+            out.append("\u2066").append(words).append("\u2069")
+            out.setSpan(RelativeSizeSpan(0.45f), start, out.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+            out.setSpan(TranslationMark(), start, out.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+            out.setSpan(ForegroundColorSpan(muted), start, out.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
             out.setSpan(
-                VerseSpan(r[0], r[1], ink, { vs, va -> onAyahClick?.invoke(vs, va) }),
-                r[2], r[3], Spanned.SPAN_EXCLUSIVE_EXCLUSIVE
+                AlignmentSpan.Standard(Layout.Alignment.ALIGN_OPPOSITE),
+                start, out.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE
             )
         }
-        if (centered) {
-            // SPEC: a line the printed page centres - the Fatiha's short verses, a surah's last
-            // line - is centred as it stands and is never stretched.
-            out.setSpan(
-                AlignmentSpan.Standard(Layout.Alignment.ALIGN_CENTER),
-                lineStart, out.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE
-            )
-            return
-        }
-        stretchLine(out, lineStart, out.length, gaps, paint, space, textWidth)
-    }
-
-    /**
-     * SPEC: the printed line fills the sheet's width, and only the space between its words grows.
-     * The words keep their own size and their own places in the line, so the break stands where the
-     * layout file put it. A line the print left short - the last line of a surah - is left short.
-     */
-    private fun stretchLine(
-        out: SpannableStringBuilder,
-        start: Int,
-        end: Int,
-        gaps: Int,
-        paint: TextPaint,
-        space: Float,
-        textWidth: Int
-    ) {
-        if (gaps <= 0 || textWidth <= 0 || space <= 0f || end <= start) return
-        val natural = measuredWidth(out, start, end, paint)
-        if (natural <= 0f || natural > textWidth) return
-        // A short line is the print's own short line; stretching it would be a gap, not a line.
-        if (natural < textWidth * 0.45f) return
-        val scale = ((textWidth - natural) / gaps + space) / space
-        if (scale <= 1.02f) return
-        val capped = scale.coerceAtMost(9f)
-        for (k in start until end) {
-            if (out[k] == ' ') {
-                out.setSpan(
-                    android.text.style.ScaleXSpan(capped),
-                    k, k + 1, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE
-                )
-            }
-        }
-    }
-
-    /** The width one line of the page takes when nothing is stretched. */
-    private fun measuredWidth(text: CharSequence, start: Int, end: Int, paint: TextPaint): Float {
-        if (end <= start) return 0f
-        return try {
-            val layout = StaticLayout.Builder.obtain(text, start, end, paint, 1000000)
-                .setIncludePad(false)
-                .build()
-            layout.getLineWidth(0)
-        } catch (e: Exception) {
-            0f
-        }
-    }
-
-    /** A word with its marks taken off, so two spellings of the same word compare equal. */
-    private fun bareWord(text: String): String {
-        val out = StringBuilder(text.length)
-        for (c in text) {
-            when (Character.getType(c)) {
-                Character.NON_SPACING_MARK.toInt(),
-                Character.COMBINING_SPACING_MARK.toInt(),
-                Character.ENCLOSING_MARK.toInt() -> Unit
-                else -> out.append(c)
-            }
-        }
-        return out.toString()
-    }
-
-    /** The width the page's text block has right now, in px; 0 before the first measure. */
-    private fun textBlockWidth(): Int {
-        val fromView = pageScroll.width - body.paddingLeft - body.paddingRight
-        if (fromView > 0) return fromView
-        if (sheet.width() > 0f) return (sheet.width() * TEXT_WIDTH_OF_SHEET).toInt()
-        return 0
     }
 
     /**
@@ -1807,21 +1509,6 @@ class WrittenPageView @JvmOverloads constructor(
         ayah: Int,
         text: String,
         verseStart: Int
-    ) = colorTajweedPart(context, out, surah, ayah, text, 0, text.length, verseStart)
-
-    /**
-     * Colours the annotated ranges of one verse, clipped to the part of it that stands on this
-     * line: a printed line can hold the middle of a verse, and the colours follow its words.
-     */
-    private fun colorTajweedPart(
-        context: Context,
-        out: SpannableStringBuilder,
-        surah: Int,
-        ayah: Int,
-        text: String,
-        partStart: Int,
-        partEnd: Int,
-        pageStart: Int
     ) {
         val pack = com.gprayer.app.core.TajweedPack.forContext(context) ?: return
         val spans = try {
@@ -1847,13 +1534,10 @@ class WrittenPageView @JvmOverloads constructor(
             val from = if (span.focusEnd > span.focusStart) span.focusStart else span.start
             val to = if (span.focusEnd > span.focusStart) span.focusEnd else span.end
             if (from < 0 || to > points || to <= from) continue
-            val a = charOf[from].coerceAtLeast(partStart)
-            val b = charOf[to].coerceAtMost(partEnd)
-            if (b <= a) continue
             out.setSpan(
-                TajweedSpan(span.ruleId, color),
-                pageStart + (a - partStart),
-                pageStart + (b - partStart),
+                ForegroundColorSpan(color),
+                verseStart + charOf[from],
+                verseStart + charOf[to],
                 Spanned.SPAN_EXCLUSIVE_EXCLUSIVE
             )
         }
@@ -1861,168 +1545,13 @@ class WrittenPageView @JvmOverloads constructor(
 
     private fun band(out: SpannableStringBuilder, context: Context, surah: Int) {
         val start = out.length
-        // SPEC: the in-text band is not drawn any more - the frame carries the page's one title -
-        // but the line stays whole for the flowing path, which still uses it.
         out.append(context.getString(R.string.surah_band, QuranMeta.name(surah)))
-        // SPEC: the user's decision (19 Dec) - the band runs the width of the page, from the frame
-        // to the frame, its ends pointed, a second rule inside it and a diamond at each end, and
-        // the surah's name set in the frame's own gold.
-        out.setSpan(
-            BandSpan(resources.displayMetrics.density, gold, dp(150f).toFloat()),
-            start, out.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE
-        )
         out.setSpan(ForegroundColorSpan(gold), start, out.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
-        out.setSpan(RelativeSizeSpan(0.82f), start, out.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+        out.setSpan(RelativeSizeSpan(0.68f), start, out.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
         out.setSpan(
             AlignmentSpan.Standard(Layout.Alignment.ALIGN_CENTER),
             start, out.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE
         )
-    }
-
-    /**
-     * SPEC: the user's decision (19 Dec) - the printed band the surah's name sits in: it runs from
-     * the frame to the frame, its ends come to a point, a second rule runs inside it, and a small
-     * diamond sits at each end of the name. Plain class, not an inner one, for the same reason the
-     * page's marks are: a cached page must not hold the view it was built for.
-     */
-    private class BandSpan(
-        private val density: Float,
-        private val gold: Int,
-        private val side: Float
-    ) : LineBackgroundSpan {
-        private fun dp(value: Float): Int = (value * density).toInt()
-        private val stroke = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-            style = Paint.Style.STROKE
-            strokeWidth = density
-        }
-        private val fill = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.FILL }
-        private val path = android.graphics.Path()
-
-        override fun drawBackground(
-            canvas: Canvas,
-            paint: Paint,
-            left: Int,
-            right: Int,
-            top: Int,
-            baseline: Int,
-            bottom: Int,
-            text: CharSequence,
-            start: Int,
-            end: Int,
-            lineNumber: Int
-        ) {
-            val inset = dp(1f).toFloat()
-            val trim = ((bottom - top) * 0.30f).coerceAtLeast(dp(2f).toFloat())
-            val rect = RectF(left - side + inset, top + trim, right + side - inset, bottom - trim)
-            val minHeight = dp(30f).toFloat()
-            if (rect.height() < minHeight) {
-                val middle = rect.centerY()
-                rect.top = middle - minHeight / 2f
-                rect.bottom = middle + minHeight / 2f
-            }
-            fill.color = (gold and 0x00FFFFFF) or 0x1F000000
-            stroke.color = gold
-            stroke.strokeWidth = density
-            cartouche(canvas, rect, dp(9f).toFloat(), fill, stroke)
-            val inner = RectF(
-                rect.left + dp(3f), rect.top + dp(2.5f), rect.right - dp(3f), rect.bottom - dp(2.5f)
-            )
-            stroke.strokeWidth = (density * 0.6f).coerceAtLeast(0.6f)
-            if (inner.width() > dp(8f) && inner.height() > 0f) {
-                cartouche(canvas, inner, dp(6f).toFloat(), null, stroke)
-            }
-            stroke.strokeWidth = density
-            val size = dp(3.2f).toFloat()
-            for (cx in floatArrayOf(rect.left + dp(7f), rect.right - dp(7f))) {
-                val cy = rect.centerY()
-                path.reset()
-                path.moveTo(cx, cy - size)
-                path.lineTo(cx + size, cy)
-                path.lineTo(cx, cy + size)
-                path.lineTo(cx - size, cy)
-                path.close()
-                canvas.drawPath(path, fill)
-                canvas.drawPath(path, stroke)
-            }
-        }
-
-        /** A band whose two ends meet in a point, as the printed cartouche is drawn. */
-        private fun cartouche(canvas: Canvas, rect: RectF, tipWanted: Float, fillPaint: Paint?, strokePaint: Paint) {
-            if (rect.width() <= 0f || rect.height() <= 0f) return
-            val tip = minOf(tipWanted, rect.width() * 0.2f, rect.height() * 0.9f)
-            if (tip <= 0f) return
-            path.reset()
-            path.moveTo(rect.left + tip, rect.top)
-            path.lineTo(rect.right - tip, rect.top)
-            path.quadTo(rect.right + tip * 0.4f, rect.centerY(), rect.right - tip, rect.bottom)
-            path.lineTo(rect.left + tip, rect.bottom)
-            path.quadTo(rect.left - tip * 0.4f, rect.centerY(), rect.left + tip, rect.top)
-            path.close()
-            if (fillPaint != null) canvas.drawPath(path, fillPaint)
-            canvas.drawPath(path, strokePaint)
-        }
-    }
-
-    /**
-     * SPEC: the approved medallion - the ayah's number inside a gold rosette whose diameter is
-     * seven tenths of the line's height, so it always sits inside its own line and never pushes
-     * the leading apart. The number is drawn by the span itself, so the text it replaces stays
-     * clean for a copy and the tajweed colours on the verse around it are untouched.
-     */
-    private class MedallionSpan(
-        private val density: Float,
-        private val gold: Int,
-        private val ink: Int,
-        private val diameterPx: Float,
-        private val digits: String
-    ) : ReplacementSpan() {
-
-        private val ring = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE }
-        private val fill = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.FILL }
-        private val number = Paint(Paint.ANTI_ALIAS_FLAG)
-
-        override fun getSize(
-            paint: Paint,
-            text: CharSequence,
-            start: Int,
-            end: Int,
-            fm: Paint.FontMetricsInt?
-        ): Int {
-            // The line is told to make room for the medallion, so a rosette larger than the
-            // font's own box is never clipped by the line above it.
-            if (fm != null) {
-                val half = (diameterPx / 2f).toInt() + 1
-                if (fm.ascent > -half) fm.ascent = -half
-                if (fm.descent < half) fm.descent = half
-                if (fm.top > -half) fm.top = -half
-                if (fm.bottom < half) fm.bottom = half
-            }
-            return (diameterPx + density * 1.2f).toInt()
-        }
-
-        override fun draw(
-            canvas: Canvas,
-            text: CharSequence,
-            start: Int,
-            end: Int,
-            x: Float,
-            top: Int,
-            y: Int,
-            bottom: Int,
-            paint: Paint
-        ) {
-            val d = diameterPx
-            val cx = x + d / 2f + density * 0.6f
-            val cy = (top + bottom) / 2f
-            fill.color = gold
-            canvas.drawCircle(cx, cy, d / 2f, fill)
-            number.color = ink
-            number.typeface = paint.typeface
-            number.textAlign = Paint.Align.CENTER
-            number.textSize = d * 0.52f
-            val baseline = cy - (number.fontMetrics.ascent + number.fontMetrics.descent) / 2f
-            canvas.drawText(digits, cx, baseline, number)
-        }
     }
 
     /** SPEC: the ayah marker — a small diamond after the number, only where a sabab exists. */
@@ -2070,6 +1599,177 @@ class WrittenPageView @JvmOverloads constructor(
         }
     }
 
+    /** The framed strip the printed page puts its surah name in, drawn behind that line. */
+    private class BandSpan(private val density: Float, private val gold: Int) : LineBackgroundSpan {
+        private fun dp(value: Float): Int = (value * density).toInt()
+        private val stroke = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            style = Paint.Style.STROKE
+            strokeWidth = density
+        }
+        private val fill = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.FILL }
+
+        override fun drawBackground(
+            canvas: Canvas,
+            paint: Paint,
+            left: Int,
+            right: Int,
+            top: Int,
+            baseline: Int,
+            bottom: Int,
+            text: CharSequence,
+            start: Int,
+            end: Int,
+            lineNumber: Int
+        ) {
+            // A slim strip inside the line the band occupies, as the printed page draws it.
+            val inset = dp(1f).toFloat()
+            val trim = ((bottom - top) * 0.30f).coerceAtLeast(dp(2f).toFloat())
+            val rect = RectF(left + inset, top + trim, right - inset, bottom - trim)
+            fill.color = (gold and 0x00FFFFFF) or 0x1F000000
+            stroke.color = gold
+            val radius = dp(5f).toFloat()
+            canvas.drawRoundRect(rect, radius, radius, fill)
+            canvas.drawRoundRect(rect, radius, radius, stroke)
+        }
+    }
+
+    /**
+     * SPEC: the end-of-ayah rosette. Drawn by us - a ring in the page's gold with the verse
+     * number set inside it - so every verse on every page carries exactly one, and the number
+     * is never left outside the ornament.
+     */
+    private class AyahMark(
+        private val number: String,
+        private val ink: Int,
+        private val gold: Int
+    ) : android.text.style.ReplacementSpan() {
+        override fun getSize(
+            paint: Paint,
+            text: CharSequence,
+            start: Int,
+            end: Int,
+            fm: Paint.FontMetricsInt?
+        ): Int = (paint.textSize * 1.5f).toInt()
+
+        override fun draw(
+            canvas: Canvas,
+            text: CharSequence,
+            start: Int,
+            end: Int,
+            x: Float,
+            top: Int,
+            y: Int,
+            bottom: Int,
+            paint: Paint
+        ) {
+            val size = paint.textSize * 1.32f
+            val cx = x + size / 2f
+            val cy = (top + bottom) / 2f
+            val oldStyle = paint.style
+            val oldColor = paint.color
+            val oldStroke = paint.strokeWidth
+            val oldSize = paint.textSize
+            paint.style = Paint.Style.STROKE
+            paint.strokeWidth = (size * 0.045f).coerceAtLeast(1f)
+            paint.color = gold
+            canvas.drawCircle(cx, cy, size * 0.40f, paint)
+            paint.style = Paint.Style.FILL
+            paint.color = ink
+            paint.textSize = size * 0.62f
+            val width = paint.measureText(number)
+            val baseline = cy - (paint.descent() + paint.ascent()) / 2f
+            canvas.drawText(number, cx - width / 2f, baseline, paint)
+            paint.style = oldStyle
+            paint.color = oldColor
+            paint.strokeWidth = oldStroke
+            paint.textSize = oldSize
+        }
+    }
+
+    /**
+     * The printed end-of-ayah ornament: the shape is the font's own U+06DD glyph from Amiri Quran,
+     * stretched just enough to hold the number, with the Arabic-Indic number set inside it. Nothing
+     * is drawn by hand - no ring, no circle - the ornament comes from the face that prints it.
+     */
+    private class PrintMark(
+        private val number: String,
+        private val face: android.graphics.Typeface,
+        private val color: Int,
+        private val numberColor: Int
+    ) : ReplacementSpan() {
+        private val markPaint = TextPaint(Paint.ANTI_ALIAS_FLAG).apply {
+            typeface = face
+            this.color = this@PrintMark.color
+            isSubpixelText = true
+        }
+        private val numberPaint = TextPaint(Paint.ANTI_ALIAS_FLAG).apply {
+            typeface = face
+            color = numberColor
+            isSubpixelText = true
+        }
+
+        private fun size(paint: Paint) {
+            markPaint.textSize = paint.textSize
+            numberPaint.textSize = paint.textSize * 0.60f
+            // the ornament is Amiri Quran's; the number keeps the page's own face, whose digits
+            // are the printed ones and are always present
+            paint.typeface?.let { numberPaint.typeface = it }
+        }
+
+        private fun width(paint: Paint): Float {
+            size(paint)
+            val ow = markPaint.measureText(ORN)
+            val nw = numberPaint.measureText(number)
+            return maxOf(ow, nw * 1.35f)
+        }
+
+        override fun getSize(
+            paint: Paint, text: CharSequence, start: Int, end: Int, fm: Paint.FontMetricsInt?
+        ): Int {
+            size(paint)
+            if (fm != null) {
+                val m = markPaint.fontMetricsInt
+                fm.ascent = m.ascent
+                fm.descent = m.descent
+                fm.top = m.top
+                fm.bottom = m.bottom
+                fm.leading = 0
+            }
+            return width(paint).toInt()
+        }
+
+        override fun draw(
+            canvas: Canvas, text: CharSequence, start: Int, end: Int,
+            x: Float, top: Int, y: Int, bottom: Int, paint: Paint
+        ) {
+            size(paint)
+            val ow = markPaint.measureText(ORN)
+            val w = width(paint)
+            val base = y.toFloat()
+            canvas.save()
+            if (w > ow + 0.5f) canvas.scale(w / ow, 1f, x + w / 2f, base)
+            canvas.drawText(ORN, x, base, markPaint)
+            canvas.restore()
+            // the ornament's body sits just above the baseline, so the number rides the baseline;
+            // digits are placed one by one so the Arabic-Indic order survives the page's RTL run
+            val nw = number.sumOf { numberPaint.measureText(it.toString()).toDouble() }.toFloat()
+            val nBase = base - paint.textSize * 0.02f
+            var dx = x + (w - nw) / 2f
+            for (c in number) {
+                val cw = numberPaint.measureText(c.toString())
+                canvas.drawText(c.toString(), dx, nBase, numberPaint)
+                dx += cw
+            }
+        }
+
+        private companion object { const val ORN = "\u06DD" }
+    }
+
+    /** Marks the row a translation occupies, so the fit can give that row its own height. */
+    class TranslationMark : android.text.style.CharacterStyle() {
+        override fun updateDrawState(tp: TextPaint) {}
+    }
+
     private class VerseSpan(
         val surah: Int,
         val ayah: Int,
@@ -2086,83 +1786,14 @@ class WrittenPageView @JvmOverloads constructor(
         }
     }
 
-    private val gestures = GestureDetector(context, object : GestureDetector.SimpleOnGestureListener() {
-        override fun onSingleTapConfirmed(e: MotionEvent): Boolean {
-            val span = verseAt(e.x, e.y)
-            if (span != null) {
-                onAyahClick?.invoke(span.surah, span.ayah)
-            } else if (verseRowAt(e) == null) {
-                // A tap on a verse block is the block's own click; only the empty page is ours.
-                onPageTap?.invoke()
-            }
-            return true
-        }
-
-        override fun onDoubleTap(e: MotionEvent): Boolean {
-            onPageDoubleTap?.invoke()
-            return true
-        }
-
-        override fun onLongPress(e: MotionEvent) {
-            val span = verseAt(e.x, e.y)
-            if (span != null) {
-                // The point is already resolved to a verse; the same point names the rule it
-                // landed on, so the verse's menu can explain it without a second gesture.
-                onAyahLongPress?.invoke(
-                    span.surah,
-                    span.ayah,
-                    ruleAt(body, e.x - body.left, e.y - body.top)
-                )
-            } else if (verseRowAt(e) == null) {
-                // The block under the finger has its own long press; the page only takes the rest.
-                onPageLongPress?.invoke()
-            }
-        }
-    })
-
-    /** A sideways fling: right to left is the next page, left to right the one before it. */
-    private val swipes = GestureDetector(context, object : GestureDetector.SimpleOnGestureListener() {
-        override fun onDown(e: MotionEvent): Boolean = false
-
-        override fun onFling(from: MotionEvent?, to: MotionEvent, vx: Float, vy: Float): Boolean {
-            if (from == null) return false
-            val dx = to.x - from.x
-            val dy = to.y - from.y
-            if (Math.abs(dx) < dp(56f) || Math.abs(dx) < Math.abs(dy) * 1.4f) return false
-            onPageSwipe?.invoke(if (dx < 0) 1 else -1)
-            return true
-        }
-    })
-
-    /**
-     * The verse block under a finger in the verse column, so a tap or a long press that belongs to
-     * a block is not also read as one on the page. The column is a scrolling child, so the test is
-     * made in screen coordinates.
-     */
-    private fun verseRowAt(event: MotionEvent): VerseRow? {
-        if (scroll.visibility != View.VISIBLE) return null
-        val spot = IntArray(2)
-        for (row in verseRows) {
-            row.block.getLocationOnScreen(spot)
-            val left = spot[0]
-            val top = spot[1]
-            if (event.rawX >= left && event.rawX <= left + row.block.width &&
-                event.rawY >= top && event.rawY <= top + row.block.height
-            ) {
-                return row
-            }
-        }
-        return null
-    }
-
     /** The verse under a point, from the page's own layout line and offset. */
     private fun verseAt(x: Float, y: Float): VerseSpan? {
         val layout = body.layout ?: return null
         if (layout.lineCount == 0) return null
         // The layout is drawn inside the body's padding, so a finger position only maps to a
         // line after the compound padding is taken off - otherwise the page reads one line low.
-        val localX = x - body.left - body.compoundPaddingLeft
-        val localY = y - body.top - body.extendedPaddingTop
+        val localX = pageX(x) - body.left - body.compoundPaddingLeft
+        val localY = pageY(y) - body.top - body.extendedPaddingTop
         if (localY < 0f || localY > layout.height) return null
         val text = body.text as? Spanned ?: return null
         val line = layout.getLineForVertical(localY.toInt())
@@ -2171,58 +1802,62 @@ class WrittenPageView @JvmOverloads constructor(
         return text.getSpans(offset, offset, VerseSpan::class.java).firstOrNull()
     }
 
-    private val pinch = android.view.ScaleGestureDetector(context, object : android.view.ScaleGestureDetector.SimpleOnScaleGestureListener() {
-        override fun onScale(detector: android.view.ScaleGestureDetector): Boolean {
-            onPinch?.invoke(detector.scaleFactor)
-            return true
-        }
-    })
-
     override fun onTouchEvent(event: MotionEvent): Boolean {
-        pinch.onTouchEvent(event)
-        // The events themselves are read once, in dispatchTouchEvent; this only keeps the stream
-        // alive for the views above.
-        // A view that answers false on DOWN never sees the UP: the detector then never fires
-        // and the page reads as dead to the finger. Consume the stream here; a real drag still
-        // reaches the pager or the list, because they intercept on MOVE and send us a CANCEL.
+        // The page reads the whole stream itself: the four gestures are decided in handlePress.
+        // A real drag still reaches the pager or the list, because they intercept on MOVE and
+        // send this view a CANCEL.
         return true
     }
 
-    private var highlight: android.text.style.BackgroundColorSpan? = null
-    private val heardSpans = ArrayList<android.text.style.BackgroundColorSpan>()
+
 
     /**
      * SPEC: a tap must feel like a tap. The verse under the finger is washed with a light tint
      * while its sheet is open — a background, not a change of letter colour, so it never fights
      * the tajweed colours, and it is lifted as soon as the sheet closes or another verse is hit.
      */
-    fun highlightVerse(surah: Int, ayah: Int, color: Int) {
-        clearHighlight()
-        if (scroll.visibility == View.VISIBLE) {
-            val row = verseRows.firstOrNull { it.surah == surah && it.ayah == ayah } ?: return
-            row.block.setBackgroundColor(color)
-            highlightRow = row.block
-            return
-        }
+    fun highlightVerse(surah: Int, ayah: Int, color: Int, key: String = "playing") {
         val text = (content ?: body.text) as? android.text.Spannable ?: return
-        val spans = text.getSpans(0, text.length, VerseSpan::class.java)
-        val target = spans.firstOrNull { it.surah == surah && it.ayah == ayah } ?: return
-        val start = text.getSpanStart(target)
-        val end = text.getSpanEnd(target)
-        if (start < 0 || end <= start) return
-        val span = android.text.style.BackgroundColorSpan(color)
-        text.setSpan(span, start, end, android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
-        highlight = span
-        body.invalidate()
+        clearHighlight(key)
+        // عيب محمد (٢٨ ديسمبر): الآية الطويلة بتتقسم على كذا سطر، ولكل سطر span لوحده.
+        // الكود القديم كان بياخد أول span بس، فالتظليل كان بيغطي أول شريحة من الآية
+        // (٢:٢٥٥ = ٦ شرائح، أولها ٣٣ حرف بس من ٤٣٢). دلوقتي بنظلل كل شرائح الآية.
+        var painted = 0
+        for (target in text.getSpans(0, text.length, VerseSpan::class.java)) {
+            if (target.surah != surah || target.ayah != ayah) continue
+            val start = text.getSpanStart(target)
+            val end = text.getSpanEnd(target)
+            if (start < 0 || end <= start) continue
+            setWash(if (painted == 0) key else key + "#" + painted, start, end, color)
+            painted++
+        }
     }
 
-    fun clearHighlight() {
-        highlightRow?.setBackgroundColor(android.graphics.Color.TRANSPARENT)
-        highlightRow = null
-        val text = (content ?: body.text) as? android.text.Spannable ?: return
-        highlight?.let { text.removeSpan(it) }
-        highlight = null
-        body.invalidate()
+    /** مفتاح مستقل لكل ظل: `selected` للتحديد اللي المستخدم داس عليه، `playing` للتلاوة. */
+    fun clearHighlight(key: String = "playing") = clearWash(key)
+
+    /** Every painted slice of one verse: a long verse is split over the page's lines. */
+    internal fun verseSlices(surah: Int, ayah: Int): List<String> {
+        val text = (content ?: body.text) as? android.text.Spannable ?: return emptyList()
+        val out = ArrayList<String>()
+        for (span in text.getSpans(0, text.length, VerseSpan::class.java)) {
+            if (span.surah != surah || span.ayah != ayah) continue
+            val st = text.getSpanStart(span).coerceAtLeast(0)
+            val en = text.getSpanEnd(span).coerceAtMost(text.length)
+            if (en > st) out.add(text.subSequence(st, en).toString())
+        }
+        return out
+    }
+
+    /** The exact characters painted for one verse, so a test can check where its wash stops. */
+    internal fun verseSlice(surah: Int, ayah: Int): String? {
+        val text = (content ?: body.text) as? android.text.Spannable ?: return null
+        val target = text.getSpans(0, text.length, VerseSpan::class.java)
+            .firstOrNull { it.surah == surah && it.ayah == ayah } ?: return null
+        val st = text.getSpanStart(target).coerceAtLeast(0)
+        val en = text.getSpanEnd(target).coerceAtMost(text.length)
+        if (en <= st) return null
+        return text.subSequence(st, en).toString()
     }
 
     /** The first verse actually set on this page, for tests that need a verse that exists here. */
@@ -2243,117 +1878,50 @@ class WrittenPageView @JvmOverloads constructor(
      * quieter wash than the one that follows the sound, so it stays after the recitation moves on.
      */
     fun markListened(surah: Int, ayah: Int, color: Int) {
-        if (scroll.visibility == View.VISIBLE) {
-            val row = verseRows.firstOrNull { it.surah == surah && it.ayah == ayah } ?: return
-            if (heardRows.contains(row)) return
-            row.block.setBackgroundColor(color)
-            heardRows.add(row)
-            return
-        }
         val text = (content ?: body.text) as? android.text.Spannable ?: return
-        val target = text.getSpans(0, text.length, VerseSpan::class.java)
-            .firstOrNull { it.surah == surah && it.ayah == ayah } ?: return
-        val start = text.getSpanStart(target)
-        val end = text.getSpanEnd(target)
-        if (start < 0 || end <= start) return
-        val already = text.getSpans(start, end, android.text.style.BackgroundColorSpan::class.java)
-            .firstOrNull { heardSpans.contains(it) }
-        if (already != null) return
-        val span = android.text.style.BackgroundColorSpan(color)
-        text.setSpan(span, start, end, android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
-        heardSpans.add(span)
-        body.invalidate()
+        // نفس قاعدة التظليل: علامة «اتسمعت» بتغطي كل شرائح الآية مش أولها بس.
+        var painted = 0
+        for (target in text.getSpans(0, text.length, VerseSpan::class.java)) {
+            if (target.surah != surah || target.ayah != ayah) continue
+            val start = text.getSpanStart(target)
+            val end = text.getSpanEnd(target)
+            if (start < 0 || end <= start) continue
+            val key = "heard_$surah-$ayah" + if (painted == 0) "" else "#$painted"
+            setWash(key, start, end, color)
+            painted++
+        }
     }
 
     /** Lifts every heard mark from this page. */
-    fun clearListened() {
-        for (row in heardRows) row.block.setBackgroundColor(android.graphics.Color.TRANSPARENT)
-        heardRows.clear()
-        val text = (content ?: body.text) as? android.text.Spannable ?: return
-        for (span in heardSpans) text.removeSpan(span)
-        heardSpans.clear()
-        body.invalidate()
-    }
+    fun clearListened() = clearWashes("heard_")
 
     /** The page's own text, for tests that check what was painted on it. */
     internal fun pageText(): CharSequence? = content
+
+    /** The text the view is really drawing, for tests about marks on the page. */
+    internal fun drawnText(): CharSequence = body.text
 
     /** The verse under a point in this view's coordinates, for the touch test. */
     internal fun verseUnder(x: Float, y: Float): Pair<Int, Int>? =
         verseAt(x, y)?.let { it.surah to it.ayah }
 
-    /**
-     * SPEC: free selection - the page's own text, selectable only while the reader asks for it.
-     * The ayah's mark and number are part of the same run of characters, so a plain copy would
-     * carry them; the copy made here leaves them behind.
-     */
-    private class SelectableText(
-        context: Context,
-        private val copyClean: (SelectableText) -> Boolean
-    ) : TextView(context) {
-        /** The text this view was given, kept so the view can be handed it back exactly. */
-        var original: CharSequence? = null
-
-        override fun onTextContextMenuItem(id: Int): Boolean {
-            // The system's own Copy is what the reader reaches for once the handles are being
-            // dragged, so it is answered here too and the mark never reaches the clipboard.
-            if (id == android.R.id.copy && copyClean(this)) return true
-            return super.onTextContextMenuItem(id)
-        }
-    }
-
     private fun dp(value: Float): Int = (value * resources.displayMetrics.density).toInt()
 
     private companion object {
+
+        /** How long a press must last before it counts as a hold. */
+        const val HOLD_MS = 420L
+
+        /**
+         * How long the page waits before it calls a press a tap: long enough to tell a double
+         * tap from two taps, short enough that a tap still feels immediate.
+         */
+        const val DOUBLE_TAP_MS = 220L
+
+        /** The page's own pinch range: its printed size up to four times that. */
+        const val ZOOM_MIN = 1f
+        const val ZOOM_MAX = 4f
         const val BASMALA = "بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ"
         const val LINE_MULTIPLIER = 1.12f
-        /** The Arabic size of the verse column before the reader's own scale. */
-        const val ARABIC_SP = 19f
-        /** The translation never goes below this: under it, it stops being readable. */
-        const val TRANSLATION_MIN_SP = 13f
-        /** Nothing on the reader's page is set smaller than this. */
-        const val MIN_SP = 11f
-        /** The selection bar's own items: well clear of the platform's own menu ids. */
-        const val ID_COPY = 0x0100
-        const val ID_SHARE = 0x0101
-        const val ID_DONE = 0x0102
-        /** SPEC: the printed Madinah sheet - its height is its width times this. */
-        const val SHEET_RATIO = 1.414f
-        /**
-         * SPEC: the widest line of the printed mushaf in em of the reader's own font, measured on
-         * all 8,820 text lines of the 604 pages (page 591 line 5). The one book size is the size
-         * at which that line still fits the sheet's text width.
-         */
-        const val WIDEST_LINE_EM = 28.62f
-        /**
-         * SPEC: the printed sheet's own text block, as fractions of the sheet - the block runs
-         * 11.5 of the Madinah sheet's 14.5cm, its head takes a tenth of the height and its foot
-         * six hundredths. These are what make the page fill, and they are the reason a leading
-         * of 1.75 never could: the printed pitch is 2.86 em, not 1.75.
-         */
-        const val TEXT_WIDTH_OF_SHEET = 0.793f
-        const val HEAD_OF_SHEET = 0.10f
-        const val FOOT_OF_SHEET = 0.06f
-        /** The printed sheet's fifteen lines, the whole of its text block. */
-        const val LINES_PER_SHEET = 15
-        /**
-         * SPEC: the printed page's rhythm, derived and not chosen - the text block's height over
-         * its fifteen lines, divided by the em the widest line sets. It comes out at 2.86, the
-         * reference page's 54px pitch over its 18.9px em, and it is the same on every screen
-         * because every number it is made of is a fraction of the sheet.
-         */
-        val PITCH_OF_EM = (1f - HEAD_OF_SHEET - FOOT_OF_SHEET) * SHEET_RATIO * WIDEST_LINE_EM /
-            (LINES_PER_SHEET * TEXT_WIDTH_OF_SHEET)
-        /**
-         * SPEC: the ayah's medallion, in em of the body - the approved 0.7 of a 1.75 line. It is
-         * held in em of the letters and not of the new pitch, so the taller printed rhythm does
-         * not swell the rosette into the lines above and below it.
-         */
-        const val MEDALLION_OF_EM = 1.22f
-        /**
-         * The widest sheet, in dp: the printed page's 440dp column over its 0.793 share of the
-         * sheet. Past it the sheet stops growing, so a tablet reads the same page, larger.
-         */
-        const val MAX_SHEET_WIDTH_DP = 555f
     }
 }

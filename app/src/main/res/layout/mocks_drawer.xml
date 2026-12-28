@@ -1,0 +1,163 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent" android:layout_height="match_parent" android:background="#F4F2EC">
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:orientation="vertical" android:padding="12dp">
+        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+            android:text="٣) الدرج — اقتراح أ (قائمة صفوف)" android:textColor="#7B1E28" android:textSize="16sp"
+            android:textStyle="bold" android:layout_marginTop="12dp" android:layout_marginBottom="6dp" />
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:background="#FFFFFF" android:orientation="vertical" android:padding="14dp">
+            <View android:layout_width="40dp" android:layout_height="4dp" android:layout_gravity="center_horizontal"
+                android:background="#E3E0D6" />
+            <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:layout_marginTop="10dp" android:text="أدوات القراءة" android:textColor="#12211D"
+                android:textSize="15sp" android:textStyle="bold" />
+            <LinearLayout android:layout_width="match_parent" android:layout_height="42dp"
+                android:gravity="center_vertical" android:orientation="horizontal">
+                <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1"
+                    android:text="القارئ" android:textColor="#12211D" android:textSize="13sp" />
+                <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+                    android:text="أحمد بن علي العجمي" android:textColor="#5B6B65" android:textSize="12sp" />
+            </LinearLayout>
+            <LinearLayout android:layout_width="match_parent" android:layout_height="42dp"
+                android:gravity="center_vertical" android:orientation="horizontal">
+                <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1"
+                    android:text="التوقيت" android:textColor="#12211D" android:textSize="13sp" />
+                <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+                    android:text="مش منزّل" android:textColor="#5B6B65" android:textSize="12sp" />
+            </LinearLayout>
+            <LinearLayout android:layout_width="match_parent" android:layout_height="42dp"
+                android:gravity="center_vertical" android:orientation="horizontal">
+                <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1"
+                    android:text="الملف" android:textColor="#12211D" android:textSize="13sp" />
+                <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+                    android:text="١٢٧ ميجا" android:textColor="#5B6B65" android:textSize="12sp" />
+            </LinearLayout>
+            <LinearLayout android:layout_width="match_parent" android:layout_height="42dp"
+                android:gravity="center_vertical" android:orientation="horizontal">
+                <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1"
+                    android:text="الموضع" android:textColor="#12211D" android:textSize="13sp" />
+                <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+                    android:text="٧ من ٢٨٦" android:textColor="#5B6B65" android:textSize="12sp" />
+            </LinearLayout>
+            <LinearLayout android:layout_width="match_parent" android:layout_height="42dp"
+                android:gravity="center_vertical" android:orientation="horizontal">
+                <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1"
+                    android:text="السرعة" android:textColor="#12211D" android:textSize="13sp" />
+                <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+                    android:text="١×" android:textColor="#5B6B65" android:textSize="12sp" />
+            </LinearLayout>
+            <LinearLayout android:layout_width="match_parent" android:layout_height="42dp"
+                android:gravity="center_vertical" android:orientation="horizontal">
+                <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1"
+                    android:text="النطاق" android:textColor="#12211D" android:textSize="13sp" />
+                <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+                    android:text="آخر السورة" android:textColor="#5B6B65" android:textSize="12sp" />
+            </LinearLayout>
+            <LinearLayout android:layout_width="match_parent" android:layout_height="42dp"
+                android:gravity="center_vertical" android:orientation="horizontal">
+                <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1"
+                    android:text="التكرار" android:textColor="#12211D" android:textSize="13sp" />
+                <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+                    android:text="مقفول" android:textColor="#5B6B65" android:textSize="12sp" />
+            </LinearLayout>
+            <LinearLayout android:layout_width="match_parent" android:layout_height="42dp"
+                android:gravity="center_vertical" android:orientation="horizontal">
+                <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1"
+                    android:text="كمّل من حيث وقفت" android:textColor="#12211D" android:textSize="13sp" />
+                <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+                    android:text="آية ٧" android:textColor="#5B6B65" android:textSize="12sp" />
+            </LinearLayout>
+        </LinearLayout>
+        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+            android:text="٤) الدرج — اقتراح ب (شبكة أدوات)" android:textColor="#7B1E28" android:textSize="16sp"
+            android:textStyle="bold" android:layout_marginTop="12dp" android:layout_marginBottom="6dp" />
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:background="#FFFFFF" android:orientation="vertical" android:padding="12dp">
+            <View android:layout_width="40dp" android:layout_height="4dp" android:layout_gravity="center_horizontal"
+                android:background="#E3E0D6" />
+            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:layout_marginTop="8dp" android:orientation="horizontal">
+                <LinearLayout android:layout_width="0dp" android:layout_height="66dp" android:layout_weight="1"
+                    android:layout_marginEnd="6dp" android:background="#F6DEE1" android:gravity="center"
+                    android:orientation="vertical">
+                    <ImageView android:layout_width="20dp" android:layout_height="20dp"
+                        android:src="@drawable/ds_radio" android:tint="#7B1E28" />
+                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+                        android:text="القارئ" android:textColor="#4A1119" android:textSize="11sp" />
+                </LinearLayout>
+                <LinearLayout android:layout_width="0dp" android:layout_height="66dp" android:layout_weight="1"
+                    android:layout_marginEnd="6dp" android:background="#F6DEE1" android:gravity="center"
+                    android:orientation="vertical">
+                    <ImageView android:layout_width="20dp" android:layout_height="20dp"
+                        android:src="@drawable/ds_prayer_times" android:tint="#7B1E28" />
+                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+                        android:text="التوقيت" android:textColor="#4A1119" android:textSize="11sp" />
+                </LinearLayout>
+                <LinearLayout android:layout_width="0dp" android:layout_height="66dp" android:layout_weight="1"
+                    android:layout_marginEnd="6dp" android:background="#F6DEE1" android:gravity="center"
+                    android:orientation="vertical">
+                    <ImageView android:layout_width="20dp" android:layout_height="20dp"
+                        android:src="@drawable/ds_download" android:tint="#7B1E28" />
+                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+                        android:text="الملف" android:textColor="#4A1119" android:textSize="11sp" />
+                </LinearLayout>
+            </LinearLayout>
+            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:layout_marginTop="8dp" android:orientation="horizontal">
+                <LinearLayout android:layout_width="0dp" android:layout_height="66dp" android:layout_weight="1"
+                    android:layout_marginEnd="6dp" android:background="#F6DEE1" android:gravity="center"
+                    android:orientation="vertical">
+                    <ImageView android:layout_width="20dp" android:layout_height="20dp"
+                        android:src="@drawable/ds_refresh" android:tint="#7B1E28" />
+                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+                        android:text="السرعة" android:textColor="#4A1119" android:textSize="11sp" />
+                </LinearLayout>
+                <LinearLayout android:layout_width="0dp" android:layout_height="66dp" android:layout_weight="1"
+                    android:layout_marginEnd="6dp" android:background="#F6DEE1" android:gravity="center"
+                    android:orientation="vertical">
+                    <ImageView android:layout_width="20dp" android:layout_height="20dp"
+                        android:src="@drawable/ds_quran" android:tint="#7B1E28" />
+                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+                        android:text="النطاق" android:textColor="#4A1119" android:textSize="11sp" />
+                </LinearLayout>
+                <LinearLayout android:layout_width="0dp" android:layout_height="66dp" android:layout_weight="1"
+                    android:layout_marginEnd="6dp" android:background="#F6DEE1" android:gravity="center"
+                    android:orientation="vertical">
+                    <ImageView android:layout_width="20dp" android:layout_height="20dp"
+                        android:src="@drawable/ds_bookmark" android:tint="#7B1E28" />
+                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+                        android:text="التكرار" android:textColor="#4A1119" android:textSize="11sp" />
+                </LinearLayout>
+            </LinearLayout>
+            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:layout_marginTop="8dp" android:orientation="horizontal">
+                <LinearLayout android:layout_width="0dp" android:layout_height="66dp" android:layout_weight="1"
+                    android:layout_marginEnd="6dp" android:background="#F6DEE1" android:gravity="center"
+                    android:orientation="vertical">
+                    <ImageView android:layout_width="20dp" android:layout_height="20dp"
+                        android:src="@drawable/ds_arrow_left" android:tint="#7B1E28" />
+                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+                        android:text="كمّل" android:textColor="#4A1119" android:textSize="11sp" />
+                </LinearLayout>
+                <LinearLayout android:layout_width="0dp" android:layout_height="66dp" android:layout_weight="1"
+                    android:layout_marginEnd="6dp" android:background="#F6DEE1" android:gravity="center"
+                    android:orientation="vertical">
+                    <ImageView android:layout_width="20dp" android:layout_height="20dp"
+                        android:src="@drawable/ds_star" android:tint="#7B1E28" />
+                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+                        android:text="سمعت" android:textColor="#4A1119" android:textSize="11sp" />
+                </LinearLayout>
+                <LinearLayout android:layout_width="0dp" android:layout_height="66dp" android:layout_weight="1"
+                    android:layout_marginEnd="6dp" android:background="#F6DEE1" android:gravity="center"
+                    android:orientation="vertical">
+                    <ImageView android:layout_width="20dp" android:layout_height="20dp"
+                        android:src="@drawable/ic_tool_log" android:tint="#7B1E28" />
+                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+                        android:text="تنزيل" android:textColor="#4A1119" android:textSize="11sp" />
+                </LinearLayout>
+            </LinearLayout>
+        </LinearLayout>
+    </LinearLayout>
+</ScrollView>

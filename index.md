@@ -1,5 +1,5 @@
 ---
-title: "GPrayer :global free prayer android app"
+title: GPrayer :global free prayer android app
 ---
 
 <style>
@@ -39,16 +39,15 @@ a.hero:hover { background: #095a31; }
 ## صور من التطبيق · Screenshots
 
 <div class="gallery">
+  <img src="screenshots/00_library.png" alt="المكتبة">
   <img src="screenshots/01_prayer.png" alt="مواقيت الصلاة">
-  <img src="screenshots/02_prayer_dark.png" alt="المواقيت في الثيم الغامق">
-  <img src="screenshots/03_mushaf.png" alt="صفحة المصحف">
-  <img src="screenshots/04_mushaf_dark.png" alt="المصحف في الثيم الغامق">
-  <img src="screenshots/05_adhkar.png" alt="أذكار الصباح والمساء">
-  <img src="screenshots/06_reader_panel.png" alt="لوحة المصحف">
-  <img src="screenshots/07_qibla.png" alt="اتجاه القبلة">
-  <img src="screenshots/08_radio.png" alt="الإذاعة">
-  <img src="screenshots/09_settings.png" alt="الضبط">
-  <img src="screenshots/10_reading_sheet.png" alt="إعدادات القراءة">
+  <img src="screenshots/02_mushaf.png" alt="المصحف">
+  <img src="screenshots/03_tools.png" alt="المكتبة">
+  <img src="screenshots/04_qibla.png" alt="القبلة">
+  <img src="screenshots/05_month.png" alt="التقويم">
+  <img src="screenshots/06_settings.png" alt="الإعدادات">
+  <img src="screenshots/07_zakat.png" alt="الزكاة">
+  <img src="screenshots/08_topics.png" alt="المواضيع">
 </div>
 
 ## التحميل · Download

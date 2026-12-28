@@ -21,8 +21,6 @@ import com.gprayer.app.core.Prefs
 import com.gprayer.app.core.Prayer
 import com.gprayer.app.notify.NotificationHelper
 import com.gprayer.app.ui.BookActivity
-import com.gprayer.app.ui.QuranActivity
-import com.gprayer.app.ui.IqamaActivity
 import com.gprayer.app.ui.LibraryActivity
 import com.gprayer.app.ui.MainActivity
 import com.gprayer.app.ui.QiblaActivity
@@ -136,13 +134,6 @@ class QaShotsB40Test {
     @Test
     fun adhanPickerEnglish() = settingsSection("adhan", "en", R.string.adhan_sound)
 
-    // ---- الإقامة ------------------------------------------------------------------------
-    @Test
-    fun iqamaArabic() = activityShot("iqama", "ar") { decor(IqamaActivity::class.java) }
-
-    @Test
-    fun iqamaEnglish() = activityShot("iqama", "en") { decor(IqamaActivity::class.java) }
-
     // ---- المناسبات ----------------------------------------------------------------------
     @Test
     fun occasionsArabic() = settingsSection("occasions", "ar", R.string.notif_group_occasions)
@@ -174,17 +165,23 @@ class QaShotsB40Test {
     fun bookIndexEnglish() = activityShot("book-index", "en") { bookIndex() }
 
     private fun bookIndex(): View {
-        // SPEC: the index is a screen of its own now, reached from the reader, so the shot is of
-        // that screen rather than of the old dialog behind the book bar's list button.
-        val controller = Robolectric.buildActivity(QuranActivity::class.java).setup()
+        val controller = Robolectric.buildActivity(BookActivity::class.java, bookIntent()).setup()
         shadowOf(Looper.getMainLooper()).idle()
-        val indexRoot: View = controller.get().window.decorView
-        indexRoot.measure(
+        val activity = controller.get()
+        val root: View = activity.window.decorView
+        root.measure(
             View.MeasureSpec.makeMeasureSpec(width, View.MeasureSpec.EXACTLY),
             View.MeasureSpec.makeMeasureSpec(height, View.MeasureSpec.EXACTLY)
         )
-        indexRoot.layout(0, 0, width, height)
-        return indexRoot
+        root.layout(0, 0, width, height)
+        // The index lives behind the bar's list button: press the same button a finger would.
+        val button = findButton(root as ViewGroup)
+        requireNotNull(button) { "no index button on the book bar" }
+        button.performClick()
+        shadowOf(Looper.getMainLooper()).idle()
+        val dialog = ShadowDialog.getLatestDialog()
+        requireNotNull(dialog) { "the book index dialog never opened" }
+        return dialog.window!!.decorView
     }
 
     private fun findButton(parent: ViewGroup): View? {

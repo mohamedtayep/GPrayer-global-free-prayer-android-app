@@ -1,0 +1,87 @@
+package com.gprayer.app.core
+
+import android.content.Context
+import java.io.File
+import java.net.HttpURLConnection
+import java.net.URL
+
+/**
+ * The 604 pages as parts of twenty, one set for each reading.
+ *
+ * SPEC (محمد): «مجموعتين منفصلتين (نهاري وليلي)، التطبيق ينزّل اللي على الثيم النشط بس، وكل ثيم
+ * يتقسم أجزاء (~٢٠ صفحة/جزء، ~٣.٥ ميجا) تنزيل تدريجي عند الحاجة… الصور نفسها تفضل بايت-بايت
+ * زي المصدر». So a part is only a way to fetch twenty of the source's own files; nothing is
+ * re-packed, re-encoded or resized, and each page keeps its published SHA-256 and size.
+ */
+object MushafParts {
+
+    const val PAGES_PER_PART = 20
+    val PART_COUNT = (MushafImages.PAGE_COUNT + PAGES_PER_PART - 1) / PAGES_PER_PART
+
+    fun firstPage(part: Int): Int = (part - 1) * PAGES_PER_PART + 1
+
+    fun lastPage(part: Int): Int = (firstPage(part) + PAGES_PER_PART - 1).coerceAtMost(MushafImages.PAGE_COUNT)
+
+    fun pages(part: Int): IntRange = firstPage(part)..lastPage(part)
+
+    /** The part a page belongs to. */
+    fun partOf(page: Int): Int = ((page - 1) / PAGES_PER_PART) + 1
+
+    /** The part's own size as the source serves it, light or dark. */
+    fun sizeBytes(context: Context, part: Int, night: Boolean): Long =
+        pages(part).sumOf { MushafImages.fact(context, it, night)?.size ?: 0L }
+
+    fun isReady(context: Context, part: Int, night: Boolean): Boolean =
+        pages(part).all { MushafImages.isDownloaded(context, it, night) }
+
+    fun readyCount(context: Context, night: Boolean): Int =
+        (1..PART_COUNT).count { isReady(context, it, night) }
+
+    /**
+     * Fetches one page and keeps it only if it matches the published digest.
+     * Returns true when the page is on the device afterwards.
+     */
+    fun fetchPage(context: Context, page: Int, night: Boolean): Boolean {
+        if (MushafImages.isDownloaded(context, page, night)) return true
+        for (url in MushafImages.urls(page, night)) {
+            val bytes = read(url) ?: continue
+            if (MushafImages.save(context, page, bytes, night) != null) return true
+        }
+        return false
+    }
+
+    /** Fetches a whole part, reporting 0..100 inside it. */
+    fun fetchPart(context: Context, part: Int, night: Boolean, onProgress: (Int) -> Unit = {}): Boolean {
+        val range = pages(part)
+        for ((i, page) in range.withIndex()) {
+            if (!fetchPage(context, page, night)) return false
+            onProgress((i + 1) * 100 / range.count())
+        }
+        return true
+    }
+
+    private fun read(url: String): ByteArray? {
+        val conn = (URL(url).openConnection() as HttpURLConnection).apply {
+            connectTimeout = 20_000
+            readTimeout = 30_000
+        }
+        return try {
+            conn.connect()
+            if (conn.responseCode != 200) return null
+            conn.inputStream.use { it.readBytes() }
+        } catch (e: Exception) {
+            null
+        } finally {
+            conn.disconnect()
+        }
+    }
+
+    /** A short human size in the interface's own digits, e.g. «٣٫٤». */
+    fun sizeLabel(bytes: Long): String {
+        val mb = bytes / 1_048_576.0
+        val text = String.format(java.util.Locale.US, "%.1f", mb).replace(".", "٫")
+        return Digits.of(text)
+    }
+
+    fun partFile(context: Context): File = File(context.filesDir, "mushaf-parts")
+}

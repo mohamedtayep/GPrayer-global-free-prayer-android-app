@@ -20,7 +20,11 @@ import com.gprayer.app.core.Fonts
 import com.gprayer.app.core.Palette
 
 /** One chapter of Hisn al-Muslim: the words, how many times, and the source. */
-class AdhkarChapterActivity : BaseActivity() {
+class AdhkarChapterActivity : BaseActivity(), BottomNav.Tabbed {
+
+    /** الشاشة بتعلن تابها بنفسها؛ البار بيقرأ منها مش بيحسبه */
+    override val tab = BottomNav.LIBRARY
+
 
     companion object {
         const val EXTRA_ID = "id"
@@ -47,9 +51,13 @@ class AdhkarChapterActivity : BaseActivity() {
         }
         val header = findViewById<TextView>(R.id.screenTitle)
         header.text = title
-        Fonts.title(header, this)
+        Fonts.headline(header, this)
         val sub = findViewById<TextView>(R.id.screenSub)
         Fonts.body(sub, this)
+        // SPEC: the source is one line, always - a long attribution is cut with an ellipsis
+        // instead of wrapping into a second line that leaves a stray word behind.
+        sub.maxLines = 1
+        sub.ellipsize = android.text.TextUtils.TruncateAt.END
         sub.text = getString(R.string.adhkar_source)
 
         chapterId = id
@@ -100,7 +108,7 @@ class AdhkarChapterActivity : BaseActivity() {
             body.text = item.text
             body.textSize = 19f
             body.setTextColor(palette.text)
-            Fonts.body(body, this@AdhkarChapterActivity)
+            body.typeface = Fonts.script(this@AdhkarChapterActivity)
             body.setLineSpacing(0f, 1.95f)
             body.gravity = Gravity.START
             row.addView(body)

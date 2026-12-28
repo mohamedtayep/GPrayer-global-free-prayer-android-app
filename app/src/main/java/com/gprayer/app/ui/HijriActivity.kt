@@ -18,7 +18,11 @@ import com.gprayer.app.core.Palette
 import java.time.LocalDate
 
 /** Converts both ways between the Umm al-Qura Hijri date and the Gregorian one. */
-class HijriActivity : BaseActivity() {
+class HijriActivity : BaseActivity(), BottomNav.Tabbed {
+
+    /** الشاشة بتعلن تابها بنفسها؛ البار بيقرأ منها مش بيحسبه */
+    override val tab = BottomNav.LIBRARY
+
 
     /** This screen draws its own arrow in the header. */
     override val showsBackArrow: Boolean = false
@@ -58,7 +62,7 @@ class HijriActivity : BaseActivity() {
             textSize = 21f
             setPadding(dp(6f), 0, 0, 0)
         }
-        Fonts.title(title, this)
+        Fonts.headline(title, this)
         bar.addView(title)
         root.addView(bar)
 
@@ -163,13 +167,7 @@ class HijriActivity : BaseActivity() {
 
     private fun showGregorian(date: LocalDate) {
         picked = date
-        val hijri = HijriTable.toHijriOrNull(date)
-        if (hijri == null) {
-            gregResult.text = getString(R.string.hijri_gregorian_line, Formats.gregorian(this, date)) +
-                "\n" + "—"
-            return
-        }
-        val (year, month, day) = hijri
+        val (year, month, day) = HijriTable.toHijri(date)
         val months = resources.getStringArray(R.array.hijri_months)
         val monthName = months.getOrElse(month - 1) { "" }
         gregResult.text = getString(R.string.hijri_gregorian_line, Formats.gregorian(this, date)) +

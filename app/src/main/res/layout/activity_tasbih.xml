@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/tasbihRoot"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:orientation="vertical"
@@ -25,82 +26,112 @@
 
         <TextView
             android:id="@+id/screenTitle"
-            android:layout_width="0dp"
-            android:layout_weight="1"
+            android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginStart="4dp"
-            style="@style/MwText.Title"
+            style="@style/MwText.Display"
             android:textSize="24sp"
             android:textColor="?attr/mwGold"
             android:text="@string/tasbih_title" />
 
-        <!-- SPEC: the buzz can be switched off, and the switch sits where the thumb already is. -->
         <TextView
-            android:id="@+id/vibrateToggle"
+            android:id="@+id/btnReset"
             android:layout_width="wrap_content"
-            android:layout_height="40dp"
-            android:gravity="center"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="10dp"
             android:paddingStart="12dp"
             android:paddingEnd="12dp"
-            android:textSize="12.5sp"
-            android:background="?attr/selectableItemBackgroundBorderless"
-            android:text="@string/tasbih_vibrate" />
+            android:paddingTop="6dp"
+            android:paddingBottom="6dp"
+            android:background="@drawable/chip_bg"
+            android:textSize="12sp"
+            android:text="@string/tasbih_reset" />
     </LinearLayout>
 
     <LinearLayout
-        android:id="@+id/tapArea"
-        android:layout_width="match_parent"
-        android:layout_height="0dp"
-        android:layout_weight="1"
-        android:orientation="vertical"
-        android:gravity="center">
-
-        <TextView
-            android:id="@+id/countText"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            style="@style/MwText.Display"
-            android:textSize="96sp"
-            android:textColor="?attr/mwGold" />
-
-        <TextView
-            android:id="@+id/hintText"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            style="@style/MwText.Body"
-            android:textSize="14sp"
-            android:textColor="?attr/mwTextMuted"
-            android:text="@string/tasbih_hint" />
-
-        <TextView
-            android:id="@+id/totalText"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="18dp"
-            style="@style/MwText.Body"
-            android:textSize="13sp"
-            android:textColor="?attr/mwTextMuted" />
-    </LinearLayout>
-
-    <LinearLayout
-        android:id="@+id/targetRow"
+        android:id="@+id/groupRow"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="horizontal"
-        android:paddingStart="20dp"
-        android:paddingEnd="20dp"
-        android:paddingBottom="12dp" />
-
-    <TextView
-        android:id="@+id/resetButton"
-        android:layout_width="match_parent"
-        android:layout_height="46dp"
-        android:layout_marginStart="20dp"
-        android:layout_marginEnd="20dp"
-        android:layout_marginBottom="20dp"
         android:gravity="center"
-        android:background="@drawable/btn_ghost_bg"
-        style="@style/MwText.Value"
-        android:textColor="?attr/mwText"
-        android:text="@string/tasbih_reset" />
+        android:paddingStart="14dp"
+        android:paddingEnd="14dp"
+        android:paddingTop="6dp"
+        android:paddingBottom="6dp" />
+
+    <!-- الذكر كامل جوه كارت: الكارت بياخد طول النص بالظبط، والنص بيلتف على عرض الكارت.
+         مفيش قص ومفيش سكرول جوّه الكارت؛ لو النص أطول من الشاشة الصفحة كلها هي اللي تتمركّل. -->
+    <ScrollView
+        android:id="@+id/dhikrScroll"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:fillViewport="true"
+        android:clipToPadding="false"
+        android:scrollbars="none">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:gravity="center"
+            android:paddingStart="14dp"
+            android:paddingEnd="14dp"
+            android:paddingTop="10dp"
+            android:paddingBottom="10dp">
+
+            <LinearLayout
+                android:id="@+id/dhikrCard"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:gravity="center_horizontal"
+                android:background="@drawable/card_bg"
+                android:paddingStart="18dp"
+                android:paddingEnd="18dp"
+                android:paddingTop="16dp"
+                android:paddingBottom="14dp">
+
+                <TextView
+                    android:id="@+id/dhikrText"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:gravity="center"
+                    android:textAlignment="center"
+                    android:breakStrategy="high_quality"
+                    android:hyphenationFrequency="none"
+                    android:lineSpacingMultiplier="1.45"
+                    android:textSize="22sp"
+                    android:textColor="?attr/mwText" />
+            </LinearLayout>
+
+            <!-- تحت الكارت: المصدر وعدّ المرات، وبعدهم علامة إتمام الورد -->
+            <TextView
+                android:id="@+id/dhikrSource"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:gravity="center"
+                android:textSize="12sp"
+                android:textColor="?attr/mwText" />
+
+            <TextView
+                android:id="@+id/doneMark"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:gravity="center"
+                android:textSize="13sp"
+                android:visibility="gone"
+                android:text="@string/tasbih_wird_done" />
+
+            <!-- الحلقة تحت الكارت: مربّع = أصغر بُعد متاح (onMeasure في الـView) -->
+            <com.gprayer.app.ui.views.TasbihBeadsView
+                android:id="@+id/beads"
+                android:layout_width="match_parent"
+                android:layout_height="240dp"
+                android:layout_marginTop="12dp" />
+        </LinearLayout>
+    </ScrollView>
+
 </LinearLayout>

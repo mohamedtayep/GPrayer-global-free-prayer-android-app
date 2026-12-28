@@ -1,39 +1,25 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!--
-      SPEC: one gold for the whole app, defined here and nowhere else. The frame of the
-      reader's page, the surah's cartouche, the index's rings and the ayah's rosette all read
-      this one value, so no screen can drift into its own shade of gold. It is set at the
-      weight that still reads on the cream paper and on the night sheet alike (3.2:1 on the
-      paper, 5:1 on the night page).
-    -->
-    <color name="mushaf_gold">#A8802F</color>
-
-    <!-- Night palette: deep teal-black with the mushaf's gold -->
-    <color name="night_900">#0E1512</color>
-    <color name="night_800">#161F1A</color>
-    <color name="teal_500">#1F6F7A</color>
-    <color name="teal_300">#4E6A5A</color>
-    <item type="color" name="gold_500">@color/mushaf_gold</item>
-    <item type="color" name="gold_400">@color/mushaf_gold</item>
+    <!-- Night palette: deep teal-black with sand gold -->
+    <color name="night_900">#0B1412</color>
+    <color name="night_800">#14201D</color>
+    <color name="teal_500">#7B1E28</color>
+    <color name="teal_300">#E5808A</color>
+    <color name="gold_500">#C9A356</color>
+    <color name="gold_400">#C79A3A</color>
     <color name="sand_100">#ECE6DA</color>
-    <color name="muted_night">#A8AFA6</color>
-    <color name="divider_night">#24302B</color>
-    <color name="highlight_night">#132F39</color>
+    <color name="muted_night">#A3A9A5</color>
+    <color name="divider_night">#26342F</color>
+    <color name="highlight_night">#2A1518</color>
 
     <!-- Day palette: warm paper with deep teal -->
-    <color name="paper_100">#F6F1E7</color>
+    <color name="paper_100">#F4F2EC</color>
     <color name="paper_200">#FFFFFF</color>
-    <color name="ink_900">#151A17</color>
-    <color name="muted_day">#5C6660</color>
-    <color name="divider_day">#E2D9C8</color>
-    <color name="highlight_day">#F1E7D2</color>
-    <item type="color" name="gold_deep">@color/mushaf_gold</item>
-
-    <!-- The sheet the mushaf is printed on, day and night: one pair of values, so the page,
-         the pager behind it and the medallion that carries its number are one piece of paper. -->
-    <color name="mushaf_paper">#F7F1E4</color>
-    <color name="mushaf_paper_night">#14110E</color>
+    <color name="ink_900">#12211D</color>
+    <color name="muted_day">#6A6E6B</color>
+    <color name="divider_day">#E3E0D6</color>
+    <color name="highlight_day">#F6DEE1</color>
+    <color name="gold_deep">#A8792A</color>
 
     <!-- Royal palette: navy and gold, the traditional mushaf look -->
 
@@ -43,14 +29,4 @@
     <!-- design tokens 1.0 (tokens.json): readiness states -->
     <color name="readiness_ok">#4E6A5A</color>
     <color name="readiness_missing">#C0563F</color>
-    <!-- SPEC: the third look — warm paper and ink, easy on the eye in daylight. -->
-    <color name="sepia_100">#F6ECD8</color>
-    <color name="sepia_200">#EFE1C6</color>
-    <color name="sepia_card">#FBF4E4</color>
-    <color name="sepia_stroke">#D8C6A0</color>
-    <color name="sepia_ink">#2E2418</color>
-    <color name="sepia_muted">#6B5A42</color>
-    <color name="sepia_gold">#A9743A</color>
-    <color name="sepia_accent">#8C5A2B</color>
-    <color name="sepia_highlight">#EADBBB</color>
 </resources>

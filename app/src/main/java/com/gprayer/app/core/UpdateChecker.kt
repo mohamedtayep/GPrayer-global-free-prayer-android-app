@@ -20,12 +20,15 @@ object UpdateChecker {
     const val MANIFEST_URL =
         "https://drive.google.com/uc?export=download&id=19PhxI7tYJ0IQMFSVZGA5uTCk8zXME0Ff"
 
-    /** The same file in the repo, tried only if Drive does not answer with a version. */
+    /** The file in the repo: the copy published with every build, and the one read first. */
     const val MANIFEST_FALLBACK_URL =
         "https://raw.githubusercontent.com/mohamedtayep/GPrayer-global-free-prayer-android-app/main/version.json"
 
-    /** The manifest, in the order they are tried. */
-    val MANIFEST_URLS = listOf(MANIFEST_URL, MANIFEST_FALLBACK_URL)
+    /**
+     * SPEC: the repo's version.json is read first, because it is published with the build it
+     * describes; the Drive copy is only a fallback for when GitHub is unreachable.
+     */
+    val MANIFEST_URLS = listOf(MANIFEST_FALLBACK_URL, MANIFEST_URL)
 
     private const val WEEK_MS = 7L * 24L * 60L * 60L * 1000L
 

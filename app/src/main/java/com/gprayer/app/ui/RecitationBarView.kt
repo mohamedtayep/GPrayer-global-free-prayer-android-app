@@ -72,6 +72,11 @@ class RecitationBarView @JvmOverloads constructor(
     private val resumeChip = chip(13f)
     private val progressLabel = label("", 12.5f, palette.muted)
 
+    /** شريط التقدم: بيتسحب بالآية — المشغّل هنا آية بآية، فالسحب بيختار آية مش ميلي ثانية. */
+    private val seekBar = android.widget.SeekBar(context)
+    private var seeking = false
+    private var dragAyah = 0
+
     private val listener = object : RecitationController.Listener {
         override fun onState(state: RecitationState) = render(state)
 
@@ -120,10 +125,14 @@ class RecitationBarView @JvmOverloads constructor(
         val total = QuranMeta.ayahCounts[safeSurah - 1]
         val safeAyah = ayah.coerceIn(1, total)
         val playing = controller?.state?.let { !it.idle } == true
+        // «الوقوف المؤقت مش اختيار جديد»: المشغّل لما يكون واقف على آية (paused) لسه شايل
+        // المقطع الصح، فإعادة ضبطه على أول آية في الصفحة كانت بترجّع العنوان لآية تانية.
+        // إعادة الضبط بتحصل بس لما المشغّل فاضي (idle) — يعني لا يوجد حاجة متحمّلة أصلاً.
+        val idle = controller?.state?.loaded != true
         if (safeSurah != this.surah) {
             this.surah = safeSurah
             applyMode(safeAyah)
-        } else if (!playing) {
+        } else if (idle) {
             when (mode) {
                 ListeningProgress.Mode.SINGLE -> if (safeAyah != from) applyMode(safeAyah)
                 ListeningProgress.Mode.TO_END -> if (safeAyah != from) applyMode(safeAyah)
@@ -153,6 +162,11 @@ class RecitationBarView @JvmOverloads constructor(
             gravity = Gravity.CENTER_VERTICAL
         }
         playButton.layoutParams = LayoutParams(dp(44f), dp(44f)).apply { marginEnd = dp(12f) }
+        playButton.contentDescription = context.getString(
+            if (controller?.state?.playing == true) R.string.rec_pause_desc else R.string.rec_play_desc
+        )
+        playButton.isFocusable = true
+        playButton.importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_YES
         playButton.setOnClickListener { togglePlay() }
         row1.addView(playButton)
         row1.addView(nowLabel)
@@ -161,6 +175,42 @@ class RecitationBarView @JvmOverloads constructor(
         }
         row1.addView(speedPill)
         addView(row1)
+
+        seekBar.max = 1000
+        seekBar.progress = 0
+        seekBar.layoutParams = LayoutParams(LayoutParams.MATCH_PARENT, dp(24f)).apply {
+            topMargin = dp(8f)
+        }
+        seekBar.setOnSeekBarChangeListener(object : android.widget.SeekBar.OnSeekBarChangeListener {
+            override fun onStartTrackingTouch(sb: android.widget.SeekBar) {
+                seeking = true
+            }
+
+            override fun onProgressChanged(sb: android.widget.SeekBar, progress: Int, fromUser: Boolean) {
+                if (!fromUser) return
+                dragAyah = ayahAt(progress)
+                // الاسم بيتغيّر مع الصبع: المستخدم شايف الآية اللي هيروح لها قبل ما يسيب
+                nowLabel.text = context.getString(R.string.rec_now, HifzDigits.of(dragAyah))
+            }
+
+            override fun onStopTrackingTouch(sb: android.widget.SeekBar) {
+                val c = controller
+                val first = from.coerceAtLeast(1)
+                val last = to.coerceAtLeast(first)
+                val target = ayahAt(sb.progress).coerceIn(first, last)
+                dragAyah = target
+                if (c != null) {
+                    val wasPlaying = c.state.playing
+                    // آية تانية = مقطع جديد من نفس السورة، والعنوان يتبعها
+                    c.jumpTo(target)
+                    if (wasPlaying) c.resume()
+                    render(c.state)
+                }
+                nowLabel.text = context.getString(R.string.rec_now, HifzDigits.of(target))
+                seeking = false
+            }
+        })
+        addView(seekBar)
 
         speedsRow.orientation = HORIZONTAL
         speedsRow.layoutParams = LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT).apply {
@@ -271,7 +321,7 @@ class RecitationBarView @JvmOverloads constructor(
         rangeLabel.visibility = if (showRange) View.VISIBLE else View.GONE
         editChip.visibility = if (showRange) View.VISIBLE else View.GONE
         for (i in 0 until speedsRow.childCount) {
-            val option = speedsRow.getChildAt(i) as? TextView ?: continue
+            val option = speedsRow.getChildAt(i) as TextView
             style(option, RecitationController.SPEEDS[i] == speed)
         }
         paintResume()
@@ -298,13 +348,56 @@ class RecitationBarView @JvmOverloads constructor(
     }
 
     private fun paintProgress() {
+        paintSeek()
         val total = QuranMeta.ayahCounts[surah.coerceIn(1, QuranMeta.SURAH_COUNT) - 1]
         val heard = ListeningProgress.count(context, Prefs.quranReciter, surah)
-        progressLabel.text = if (perAyah) {
+        // التحذير ده كان بيطلع لما الملف مش منزّل، مع إن التوقيتات موجودة والتشغيل بيبدأ
+        // من الآية المختارة فعلاً. الصح: يطلع بس لما التوقيتات نفسها مش متاحة.
+        progressLabel.text = if (controller?.state?.timed == true || perAyah) {
             context.getString(R.string.listen_progress, HifzDigits.of(heard), HifzDigits.of(total))
         } else {
             context.getString(R.string.listen_no_timings)
         }
+    }
+
+    /** الآية المقابلة لنسبة على الشريط، بين from وto. */
+    private fun ayahAt(progress: Int): Int {
+        val first = from.coerceAtLeast(1)
+        val last = to.coerceAtLeast(first)
+        if (last == first) return first
+        val span = last - first
+        return (first + Math.round(span * (progress / 1000f))).coerceIn(first, last)
+    }
+
+    /**
+     * الشريط بيمشي بنفس اللي السحب بيقراه: رقم الآية جوه المقطع، مش زمن الملف.
+     * (كان بيرسم بالزمن ويـseek بالفهرس، فالشريط يتحرك لآخر السورة والسحب يروح لآية تانية.)
+     */
+    private fun paintSeek() {
+        val c0 = controller
+        // في وضع الملف الكامل الشريط بيعرض التقدم بس ومش بيتسحب: السحب بيروح لآية
+        // بالمؤشر والرسم بالوقت، فالاتنين مايتطابقوش — والشريط مايصحش يكدب.
+        seekBar.isEnabled = c0?.state?.perAyah ?: false
+        if (seeking) return
+        val c = controller ?: return
+        val state = c.state
+        // وضع الملف الكامل (perAyah=false): الآية مش بتتقدّم رقم برقم، فالمؤشر لازم يتبع
+        // **الوقت** وإلا يقف مكانه. وضع الآية-بآية بيفضل بالفهرس لأنه هو اللي بيتسحب بيه.
+        if (!state.perAyah) {
+            val duration = runCatching { c.durationMs() }.getOrDefault(0L)
+            val position = runCatching { c.positionMs() }.getOrDefault(0L)
+            seekBar.progress = if (duration <= 0L) 0
+            else ((position * 1000L) / duration).toInt().coerceIn(0, 1000)
+            return
+        }
+        val first = from.coerceAtLeast(1)
+        val last = to.coerceAtLeast(first)
+        if (last == first || state.ayah <= 0) {
+            seekBar.progress = 0
+            return
+        }
+        val done = (state.ayah - first).coerceIn(0, last - first)
+        seekBar.progress = (done * 1000 / (last - first)).coerceIn(0, 1000)
     }
 
     private fun render(state: RecitationState) {
@@ -318,6 +411,7 @@ class RecitationBarView @JvmOverloads constructor(
         }
         perAyah = state.perAyah
         playButton.playing = state.playing
+        paintSeek()
         nowLabel.text = when {
             state.waitingForGap -> context.getString(R.string.rec_waiting)
             state.ayah > 0 -> context.getString(R.string.rec_now, HifzDigits.of(state.ayah))
@@ -329,7 +423,18 @@ class RecitationBarView @JvmOverloads constructor(
     // ---- actions ----------------------------------------------------------
 
     private fun togglePlay() {
+        // تشخيص مقصود: لو الضغطة واصلة، الرسالة دي لازم تظهر. لو مش ظهرت، اللمسة بتتسرق
+        // قبل الزر (scrim/overlay)، والمشكلة مش في الصوت.
+        android.widget.Toast.makeText(context, R.string.rec_press_seen, android.widget.Toast.LENGTH_SHORT).show()
         val c = controller ?: return
+        // السورة مش على الجهاز؟ نشغّل من الشبكة وننزّلها في الخلفية للمرة القادمة.
+        if (!com.gprayer.app.core.AudioLibrary.isReady(context, com.gprayer.app.core.Prefs.quranReciter, surah)) {
+            val code = com.gprayer.app.core.Prefs.quranReciter
+            val number = surah
+            Thread {
+                runCatching { com.gprayer.app.core.AudioLibrary.downloadSurah(context, code, number) }
+            }.start()
+        }
         val state = c.state
         when {
             state.playing -> c.pause()
@@ -409,11 +514,11 @@ class RecitationBarView @JvmOverloads constructor(
         }
         val fromRow = stepper(context.getString(R.string.rec_range_from), start) { delta ->
             start = (start + delta).coerceIn(1, end)
-            stepValue(box.getChildAt(0))?.text = HifzDigits.of(start)
+            box.getChildAt(0)?.let { (it as LinearLayout).getChildAt(2).let { n -> (n as TextView).text = HifzDigits.of(start) } }
         }
         val toRow = stepper(context.getString(R.string.rec_range_to), end) { delta ->
             end = (end + delta).coerceIn(start, total)
-            stepValue(box.getChildAt(1))?.text = HifzDigits.of(end)
+            box.getChildAt(1)?.let { (it as LinearLayout).getChildAt(2).let { n -> (n as TextView).text = HifzDigits.of(end) } }
         }
         box.addView(fromRow)
         box.addView(toRow)
@@ -431,14 +536,6 @@ class RecitationBarView @JvmOverloads constructor(
             .setNegativeButton(R.string.test_restart, null)
             .show()
     }
-
-    /**
-     * The number inside one of the stepper rows built below: the row's third child is its value.
-     * Reading it here, once, keeps a change to the row's shape from becoming a hard cast in two
-     * callbacks.
-     */
-    private fun stepValue(row: android.view.View?): TextView? =
-        (row as? LinearLayout)?.getChildAt(2) as? TextView
 
     /** A label with a number between two step buttons; the number sits at index 2. */
     private fun stepper(labelText: String, value: Int, onChange: (Int) -> Unit): LinearLayout {

@@ -30,7 +30,6 @@ object Storage {
     /** Folder names the app writes, with the label each one shows. */
     private val KNOWN = mapOf(
         "tajweed" to R.string.space_pack_tajweed,
-        "mushaf" to R.string.space_pack_mushaf,
         "tafsir" to R.string.space_pack_tafsir,
         "translation" to R.string.space_pack_translation,
         "hadith" to R.string.space_pack_hadith,
@@ -231,6 +230,15 @@ object Storage {
             }
         }
         return ok
+    }
+
+    /**
+     * The mushaf is text now: the page images an older version downloaded are dead weight, so the
+     * folder they sat in is removed once, on start, and the space comes back to the reader.
+     */
+    fun purgeLegacy(context: Context) {
+        val old = File(context.filesDir, "mushaf")
+        if (old.isDirectory) old.deleteRecursively()
     }
 
     /** "12.4 م.ب" / "480 ك.ب" / "11.8 ج.ب", written in the digits the rest of the app uses. */

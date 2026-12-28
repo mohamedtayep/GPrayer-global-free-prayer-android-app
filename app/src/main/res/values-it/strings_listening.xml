@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+    <!-- Listening tab: the passage, what has been heard, and where the listener stopped. -->
+    <string name="listen_mode_single">Uno sì</string>
+    <string name="listen_mode_to_end">Fino alla fine della Sura</string>
+    <string name="listen_mode_range">Passaggio</string>
+    <string name="listen_resume_from">Continua da %1$s, sì %2$s</string>
+    <string name="listen_progress">%1$s di %2$s ayah ascoltate</string>
+    <string name="listen_no_timings">I tempi dell\'ayah non sono disponibili per questo recitatore in questa sura, quindi la registrazione viene riprodotta interamente senza l\'evidenziazione dell\'ayah.</string>
+</resources>

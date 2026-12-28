@@ -17,9 +17,6 @@ object QuranPages {
 
     const val PAGE_COUNT = 604
 
-    /** The last ayah of the mushaf as a page key: 114:6. Nothing may ask past it. */
-    private const val LAST_AYAH_KEY = 114 * 1000 + 6
-
     private var cached: IntArray? = null
     private var loaded = false
 
@@ -47,9 +44,8 @@ object QuranPages {
                     result[page] = row.getInt(1) * 1000 + row.getInt(2)
                 }
             }
-            // The page after the last one ends the mushaf: one past 114:6, the last ayah, so the
-            // last page never reports the invented ayah (114, 999).
-            result[PAGE_COUNT + 1] = LAST_AYAH_KEY + 1
+            // The page after the last one ends the mushaf.
+            result[PAGE_COUNT + 1] = 115 * 1000
             result
         } catch (e: Exception) {
             null
@@ -84,23 +80,30 @@ object QuranPages {
             }
         }
         val first = start / 1000 to start % 1000
-        val endKey = if (next == 0) LAST_AYAH_KEY else next - 1
+        val endKey = if (next == 0) 115 * 1000 else next - 1
         return first to (endKey / 1000 to endKey % 1000)
     }
 
     /** Surah that a page belongs to, for the page header. */
     fun surahOfPage(context: Context, page: Int): Int = rangeOf(context, page)?.first?.first ?: 1
 
+    /**
+     * The juz a page belongs to: the last juz whose own first verse is on or before the page's
+     * first verse. Comparing surahs alone put every page of al-Baqarah in the second juz.
+     */
     fun juzOfPage(context: Context, page: Int): Int {
-        // SPEC: a page starts part-way through a juz, so the surah alone is not enough - page 2
-        // begins in Al-Baqara, which opens juz 1, but the page's first ayah decides.
-        val (surah, ayah) = rangeOf(context, page)?.first ?: (1 to 1)
+        val first = rangeOf(context, page)?.first ?: return 1
+        val key = first.first * 1000 + first.second
         var juz = 1
         for (j in 0 until QuranMeta.JUZ_COUNT) {
-            val js = QuranMeta.juzSurah[j]
-            val ja = QuranMeta.juzAyah[j]
-            if (js < surah || (js == surah && ja <= ayah)) juz = j + 1
+            if (QuranMeta.juzSurah[j] * 1000 + QuranMeta.juzAyah[j] <= key) juz = j + 1
         }
         return juz
+    }
+
+    /** The page each juz starts on, for the shelf and for the test that guards the table. */
+    fun juzStartPage(context: Context, juz: Int): Int {
+        if (juz !in 1..QuranMeta.JUZ_COUNT) return 1
+        return pageOf(context, QuranMeta.juzSurah[juz - 1], QuranMeta.juzAyah[juz - 1])
     }
 }

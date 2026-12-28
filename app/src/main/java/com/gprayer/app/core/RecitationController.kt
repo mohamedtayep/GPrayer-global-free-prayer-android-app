@@ -30,7 +30,15 @@ data class RecitationState(
      * surah has no usable cut: the recording then plays whole, and nothing is highlighted
      * verse by verse, because a wrong highlight is worse than none.
      */
-    val perAyah: Boolean = true
+    val perAyah: Boolean = true,
+    /** التوقيتات متاحة للسورة دي مع القارئ ده — يعني التشغيل يبدأ من الآية المختارة. */
+    val timed: Boolean = false,
+    /**
+     * فيه ملف متحمّل فعلاً (واقف أو شغال). `idle` القديمة كانت `!playing && !waitingForGap`،
+     * يعني المشغّل **الواقف** كان بيتعامل كأنه فاضي، فأي تحريك للصفحة كان بيرجّع المقطع
+     * لأول آية في الصفحة — وده كان عيب «العنوان بيرجع لأول آية».
+     */
+    val loaded: Boolean = false
 ) {
     val idle: Boolean get() = !playing && !waitingForGap
 }
@@ -89,6 +97,12 @@ interface RecitationController {
 
     /** Steps the range selection while stopped, so the bar can be set up before playing. */
     fun select(surah: Int, fromAyah: Int, toAyah: Int)
+
+    /** Where the sound is in the surah file right now, for the reader's own diagnostic line. */
+    fun positionMs(): Long
+
+    /** طول التسجيل الحالي بالمللي ثانية، أو ٠ لو لسه مش معروف. */
+    fun durationMs(): Long
 
     fun addListener(listener: Listener)
     fun removeListener(listener: Listener)
@@ -190,6 +204,12 @@ internal class MediaPlayerRecitationController(private val context: Context) : R
     private var waitingForGap = false
     private var surah = 0
     private var playing = false
+    /**
+     * اللاعب جاهز (prepare/onPrepared خلص). أي قراءة للزمن قبله بتطبع
+     * «getDuration in wrong state» وتولّد مئات السطور في اللوج لأن الشريط بيقرا مرتين
+     * في الثانية — فبنرجّع صفر بدل ما نسأل لاعب مش جاهز.
+     */
+    private var prepared = false
     private var from = 0
     private var to = 0
     private var perAyah = true
@@ -209,6 +229,28 @@ internal class MediaPlayerRecitationController(private val context: Context) : R
         sequence.start(from, to, repeatRange, repeatAyah)
         waitingForGap = false
         startCurrent()
+    }
+
+    override fun positionMs(): Long = try {
+        if (!prepared) 0L else player?.currentPosition?.toLong() ?: 0L
+    } catch (e: IllegalStateException) {
+        0L
+    }
+
+    /** طول الملف اللي شغال دلوقتي — بيتعرض جنب الموضع في شريط المشغّل. */
+    // مدة الستريم بتتقدّر أول ما يبدأ البافر ويعدّلها اللاعب بعدها؛ بنمسك أكبر مدة شفناها
+    // عشان العدّاد الكلي ماينقصش في نص التشغيل (٣٦:٣٧ ← ١١:٥٠)
+    private var knownDurationMs = 0L
+
+    override fun durationMs(): Long {
+        if (!prepared) return knownDurationMs
+        val now = try {
+            player?.duration?.toLong() ?: 0L
+        } catch (e: IllegalStateException) {
+            0L
+        }
+        if (now > knownDurationMs) knownDurationMs = now
+        return knownDurationMs
     }
 
     override fun jumpTo(ayah: Int) {
@@ -329,11 +371,14 @@ internal class MediaPlayerRecitationController(private val context: Context) : R
 
     private fun startCurrent() {
         release()
+        knownDurationMs = 0L
         val ayah = sequence.ayah
         val code = Prefs.quranReciter
-        // SPEC: nothing is streamed. A surah that is not on the device is an error the bar
-        // explains, never a silent fall back to the network.
-        if (!AudioLibrary.isReady(context, code, surah)) {
+        // «المستخدم مش لازم ينزّل الأول»: السورة اللي مش على الجهاز بتشتغل من الشبكة على طول،
+        // زي وضع صفحات المصحف. الضغطة عمرها ما تتبلع في صمت.
+        val onDevice = AudioLibrary.isReady(context, code, surah)
+        val remote = if (onDevice) null else com.gprayer.app.core.QuranAudio.url(context, code, surah)
+        if (!onDevice && remote == null) {
             playing = false
             perAyah = false
             segment = null
@@ -341,15 +386,20 @@ internal class MediaPlayerRecitationController(private val context: Context) : R
             notify { it.onError(RecitationError.NOT_DOWNLOADED, surah, ayah) }
             return
         }
-        val file = AudioLibrary.file(context, code, surah)
+        // في الستريم مفيش قطع لكل آية: لاعب واحد للسورة كلها، والآية بتتغيّر من تايم لاين
+        // السورة. لاعب جديد لكل آية على الشبكة = وقفة وقطع بعد ثواني.
+        // القطع بيتحسب في الحالتين: على الشبكة محتاجينه عشان نبدأ من الآية المختارة
+        // (كارت «كمّل» بيدخل على نص السورة)، مش عشان نقطع لكل آية.
         val cut = AyahTimeline.segment(context, code, surah, ayah)
-        segment = cut
-        perAyah = cut != null
+        segment = if (onDevice) cut else null
+        perAyah = onDevice && cut != null
+        // من غير تايم لاين على الشبكة الصوت هيبدأ من أول السورة فعلًا، فالنطاق لازم يبدأ من ١
+        // عشان الرقم والتظليل يتبعوا اللي بيتسمع مش الآية اللي اتطلبَت
+        if (!onDevice && cut == null && sequence.fromAyah > 1) {
+            sequence.start(1, to, repeatRange, repeatAyah)
+        }
         try {
             val mp = newPlayer()
-            mp.setDataSource(file.absolutePath)
-            mp.prepare()
-            applySpeed(mp)
             mp.setOnCompletionListener { onAyahComplete() }
             mp.setOnErrorListener { _, _, _ ->
                 playing = false
@@ -361,17 +411,44 @@ internal class MediaPlayerRecitationController(private val context: Context) : R
             if (cut != null) {
                 // The verse starts where its slice starts, and the end of the slice is the
                 // end of the verse: the clock is set once the seek has landed.
-                mp.setOnSeekCompleteListener { scheduleSegmentEnd() }
-                mp.seekTo(cut.startMs.toInt())
+                mp.setOnSeekCompleteListener { if (onDevice) scheduleSegmentEnd() }
             }
-            mp.start()
-            playing = true
-            startTicker()
-            // Armed twice on purpose: once from the slice itself, so the clock runs even on a
-            // device that never reports the seek back, and once from the seek callback, which
-            // is the precise one when it does arrive.
-            if (cut != null) scheduleSegmentEnd(cut.startMs) else stopSegmentClock()
-            publish()
+            val beginPlayback = {
+                runCatching { applySpeed(mp) }
+                // البدء من نص السورة: بننقل للآية المختارة على الجهاز وعلى الشبكة
+                if (cut != null) runCatching { mp.seekTo(cut.startMs.toInt()) }
+                mp.start()
+                playing = true
+                startTicker()
+                // Armed twice on purpose: once from the slice itself, so the clock runs even on a
+                // device that never reports the seek back, and once from the seek callback.
+                if (onDevice && cut != null) scheduleSegmentEnd(cut.startMs) else stopSegmentClock()
+                // على الشبكة النقل ممكن يتوه قبل ما البافر يتملى: محاولة تانية بعد ثانية
+                if (!onDevice && cut != null) {
+                    handler.postDelayed({
+                        runCatching {
+                            if (mp.currentPosition < cut.startMs - 2000L) mp.seekTo(cut.startMs.toInt())
+                        }
+                    }, 1200L)
+                }
+                publish()
+            }
+            if (onDevice) {
+                mp.setDataSource(AudioLibrary.file(context, code, surah).absolutePath)
+                mp.prepare()
+                prepared = true
+                beginPlayback()
+            } else {
+                // من الشبكة: بنستنى الـprepare، وبعدها بنشغّل. الزر بيتغيّر من publish.
+                mp.setDataSource(remote)
+                mp.setOnPreparedListener {
+                    prepared = true
+                    beginPlayback()
+                }
+                mp.prepareAsync()
+                playing = true
+                publish()
+            }
         } catch (e: Exception) {
             player = null
             playing = false
@@ -414,7 +491,12 @@ internal class MediaPlayerRecitationController(private val context: Context) : R
             return
         }
         val cut = AyahTimeline.of(context, Prefs.quranReciter, surah)
-        if (cut.isEmpty()) return
+        if (cut.isEmpty()) {
+            // مفيش تايم لاين: مفيش تقدير. التظليل والرقم مايتحركوش غير من موضع حقيقي
+            // في التوقيتات؛ التقدير من نسبة المدة كان بيجري أسرع من الصوت ويلخبط العرض.
+            publish()
+            return
+        }
         val playingNow = cut.firstOrNull { position >= it.startMs && position < it.endMs } ?: return
         if (playingNow.ayah == sequence.ayah) return
         sequence.seek(playingNow.ayah)
@@ -505,6 +587,7 @@ internal class MediaPlayerRecitationController(private val context: Context) : R
         stopTicker()
         stopSegmentClock()
         segment = null
+        prepared = false
         val p = player ?: return
         player = null
         try {
@@ -532,7 +615,9 @@ internal class MediaPlayerRecitationController(private val context: Context) : R
             ayahPlay = sequence.play,
             ayahPlays = sequence.ayahPlays,
             speed = speed,
-            perAyah = perAyah
+            perAyah = perAyah,
+            timed = segment != null,
+            loaded = player != null
         )
         state = next
         // SPEC: "carry on from here" is the verse that was actually being played, so it is

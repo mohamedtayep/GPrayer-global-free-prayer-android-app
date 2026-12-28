@@ -27,7 +27,11 @@ import java.time.ZonedDateTime
  * Everything that keeps the adhan and the reminders firing: the three permissions
  * each phone needs, a test button, and the list of alarms actually scheduled.
  */
-class AlarmsActivity : BaseActivity() {
+class AlarmsActivity : BaseActivity(), BottomNav.Tabbed {
+
+    /** الشاشة بتعلن تابها بنفسها؛ البار بيقرأ منها مش بيحسبه */
+    override val tab = BottomNav.SETTINGS
+
 
     private lateinit var palette: Palette
     private lateinit var content: LinearLayout
@@ -37,7 +41,7 @@ class AlarmsActivity : BaseActivity() {
         super.onCreate(savedInstanceState)
         palette = Palette.of(this)
         applyPaletteToStatusBar()
-        val scroll = ScrollView(this)
+        val scroll = ScrollView(this).apply { isVerticalScrollBarEnabled = false }
         scroll.setBackgroundColor(palette.bg)
         content = LinearLayout(this)
         content.orientation = LinearLayout.VERTICAL
@@ -138,7 +142,8 @@ class AlarmsActivity : BaseActivity() {
                 shown++
             }
         }
-        for ((kind, at) in ReminderScheduler.upcoming(this).take(4)) {
+        // كل التنبيهات، مش ٤ بس — الشاشة دي هي المكان الوحيد اللي المستخدم بيتحكم منه فيهم.
+        for ((kind, at) in ReminderScheduler.upcoming(this)) {
             content.addView(reminderRow(kind, at))
         }
         if (shown == 0 && !Prefs.notificationsEnabled) {
@@ -167,6 +172,7 @@ class AlarmsActivity : BaseActivity() {
         Fonts.body(time, this, true)
         row.addView(time)
         return row
+
     }
 
     private fun reminderRow(kind: Int, at: ZonedDateTime): View {
@@ -182,7 +188,11 @@ class AlarmsActivity : BaseActivity() {
                 ReminderScheduler.EVENING -> R.string.reminder_evening_title
                 ReminderScheduler.FRIDAY -> R.string.reminder_friday_title
                 ReminderScheduler.FAST_MONDAY -> R.string.reminder_fast_monday_title
-                else -> R.string.reminder_fast_thursday_title
+                ReminderScheduler.FAST_THURSDAY -> R.string.reminder_fast_thursday_title
+                ReminderScheduler.WARD -> R.string.wird_reminder_title
+                ReminderScheduler.WHITE_EVE -> R.string.reminder_white_eve_title
+                ReminderScheduler.WHITE_DAY -> R.string.reminder_white_day_title
+                else -> R.string.reminder_prayed_title
             }
         )
         name.textSize = 15f
@@ -196,7 +206,32 @@ class AlarmsActivity : BaseActivity() {
         time.textSize = 14f
         time.setTextColor(palette.gold)
         Fonts.body(time, this, true)
+        // الوقت في يد المستخدم: ضغطة تفتح منتقي الساعة، والاختيار يتجدول فورًا.
+        time.setPadding(dp(8f), dp(6f), dp(8f), dp(6f))
+        time.setOnClickListener {
+            val shown = Prefs.reminderTime(kind, ReminderScheduler.defaultHour(kind))
+            android.app.TimePickerDialog(
+                this,
+                { _, hour, minute ->
+                    Prefs.setReminderTime(kind, hour, minute)
+                    ReminderScheduler.reschedule(this)
+                    build()
+                },
+                shown.first,
+                shown.second,
+                true
+            ).show()
+        }
         row.addView(time)
+
+        val toggle = com.gprayer.app.ui.views.LampSwitchView(this)
+        toggle.isChecked = Prefs.reminderOn(kind, ReminderScheduler.defaultEnabled(kind))
+        toggle.onToggle = { value ->
+            Prefs.setReminderOn(kind, value)
+            ReminderScheduler.reschedule(this)
+            build()
+        }
+        row.addView(toggle)
         return row
     }
 
@@ -216,14 +251,11 @@ class AlarmsActivity : BaseActivity() {
         head.orientation = LinearLayout.HORIZONTAL
         head.gravity = Gravity.CENTER_VERTICAL
 
-        // SPEC: the mark is drawn, not typed. The app's own fonts carry neither ✓ nor ✕, so a
-        // character here would be drawn by whatever font the phone happens to have.
-        val mark = android.widget.ImageView(this)
-        mark.setImageResource(if (granted) R.drawable.ic_check else R.drawable.ic_close)
-        mark.setColorFilter(if (granted) palette.gold else palette.muted)
-        mark.layoutParams = LinearLayout.LayoutParams(dp(18f), dp(18f)).apply {
-            marginEnd = dp(8f)
-        }
+        val mark = TextView(this)
+        mark.text = if (granted) "✓" else "✕"
+        mark.textSize = 17f
+        mark.setTextColor(if (granted) palette.gold else palette.muted)
+        mark.setPaddingRelative(0, 0, dp(8f), 0)
         head.addView(mark)
 
         val name = TextView(this)
@@ -267,7 +299,7 @@ class AlarmsActivity : BaseActivity() {
         tv.textSize = 24f
         tv.setTextColor(palette.gold)
         tv.setPadding(0, dp(6f), 0, dp(14f))
-        Fonts.title(tv, this)
+        Fonts.headline(tv, this)
         return tv
     }
 

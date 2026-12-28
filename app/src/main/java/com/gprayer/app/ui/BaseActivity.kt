@@ -23,59 +23,21 @@ open class BaseActivity : AppCompatActivity() {
         super.attachBaseContext(base)
     }
 
-    /**
-     * SPEC: the user's decision (19 Dec) - the old grey scrollbar is gone from every screen. One
-     * sweep after the layout covers the lists this screen builds now and the ones it adds later.
-     */
-    override fun onPostCreate(savedInstanceState: android.os.Bundle?) {
-        super.onPostCreate(savedInstanceState)
-        hideScrollbars(window.decorView)
-        addBackIfMissing()
-    }
-
-    /**
-     * SPEC: the user's decision (19 Dec) - every screen that opens from a library card carries a
-     * way back, drawn the same way on all of them. A screen that already has its own is left alone.
-     */
-    private fun addBackIfMissing() {
-        if (this is MainActivity || this is FirstRunActivity || this is QuranReaderActivity) return
-        val root = findViewById<android.view.ViewGroup>(android.R.id.content) ?: return
-        val content = root.getChildAt(0) as? android.view.ViewGroup ?: return
-        if (content.findViewById<android.view.View>(R.id.btnBack) != null) return
-        if (content.findViewById<android.view.View>(R.id.screenTitle) == null) return
-        val button = android.widget.ImageButton(this).apply {
-            setImageResource(R.drawable.ic_arrow_back)
-            background = null
-            setColorFilter(com.gprayer.app.core.Palette.of(this@BaseActivity).text)
-            contentDescription = getString(R.string.back)
-            setOnClickListener { finish() }
-        }
-        val side = (40 * resources.displayMetrics.density).toInt()
-        val params = android.widget.FrameLayout.LayoutParams(side, side)
-        params.gravity = android.view.Gravity.TOP or android.view.Gravity.START
-        params.topMargin = (8 * resources.displayMetrics.density).toInt()
-        params.marginStart = (8 * resources.displayMetrics.density).toInt()
-        content.addView(button, params)
-    }
-
-    private fun hideScrollbars(view: android.view.View) {
-        when (view) {
-            is android.widget.ScrollView -> view.isVerticalScrollBarEnabled = false
-            is android.widget.HorizontalScrollView -> view.isHorizontalScrollBarEnabled = false
-            is android.widget.ListView -> view.isVerticalScrollBarEnabled = false
-            is android.widget.GridView -> view.isVerticalScrollBarEnabled = false
-            is androidx.recyclerview.widget.RecyclerView -> view.isVerticalScrollBarEnabled = false
-        }
-        if (view is android.view.ViewGroup) {
-            for (index in 0 until view.childCount) hideScrollbars(view.getChildAt(index))
-        }
-    }
+    /** التاب اللي الشاشة بتعلنه بنفسها، أو -1 لو الشاشة مش من الأربعة. */
+    private fun declaredTab(): Int = (this as? BottomNav.Tabbed)?.tab ?: -1
 
     /** The theme in force: the user's pick, or day/night following the system. */
     protected open val activeTheme: com.gprayer.app.core.AppTheme
-        // SPEC: «تلقائي» follows this place's maghrib and fajr, offline - the phone's own
-        // day/night mode knows nothing about the sun here.
-        get() = com.gprayer.app.core.DayNight.theme(this)
+        get() {
+            val chosen = Prefs.theme
+            if (!Prefs.autoNight) return chosen
+            val mode = resources.configuration.uiMode and android.content.res.Configuration.UI_MODE_NIGHT_MASK
+            return if (mode == android.content.res.Configuration.UI_MODE_NIGHT_YES) {
+                com.gprayer.app.core.AppTheme.DARK
+            } else {
+                com.gprayer.app.core.AppTheme.WHITE
+            }
+        }
 
     /** The mushaf reader stays page-fullscreen and onboarding has no chrome. */
     protected open val showsBottomNav: Boolean
@@ -83,7 +45,7 @@ open class BaseActivity : AppCompatActivity() {
 
     /** Every screen except the main one gets its own way back, above the content. */
     protected open val showsBackArrow: Boolean
-        get() = this !is MainActivity
+        get() = this !is MainActivity && this !is FirstRunActivity
 
     override fun onCreate(savedInstanceState: android.os.Bundle?) {
         setTheme(activeTheme.styleRes)
@@ -109,7 +71,7 @@ open class BaseActivity : AppCompatActivity() {
                 (ownBack as? android.widget.ImageButton)?.contentDescription = getString(R.string.back)
             }
             if ((!showsBackArrow || ownBack != null) && (hasNav || !showsBottomNav)) {
-                if (hasNav) BottomNav.attach(this, BottomNav.indexFor(this))
+                if (hasNav) BottomNav.attach(this, declaredTab())
                 return@post
             }
             content.removeView(root)
@@ -132,7 +94,7 @@ open class BaseActivity : AppCompatActivity() {
                     android.view.ViewGroup.LayoutParams.MATCH_PARENT
                 )
             )
-            if (hasNav || showsBottomNav) BottomNav.attach(this, BottomNav.indexFor(this))
+            if (hasNav || showsBottomNav) BottomNav.attach(this, declaredTab())
         }
     }
 
@@ -149,33 +111,18 @@ open class BaseActivity : AppCompatActivity() {
         content.post {
             applyFont(content)
             applyInsets(content)
-            // SPEC: Arabic-Indic digits on every Arabic screen - a number the platform wrote
-            // gets the same digits as one the app wrote. Re-checked on each layout pass so a
-            // list row bound after the screen was up is covered too.
-            com.gprayer.app.core.Digits.applyTo(content)
-            content.viewTreeObserver.addOnGlobalLayoutListener {
-                content.post { com.gprayer.app.core.Digits.applyTo(content) }
-            }
         }
     }
 
     private fun applyFont(view: android.view.View) {
         if (view is android.widget.TextView) {
             val tf = view.typeface
-            // SPEC: a screen laid out with one of the app's own faces follows the language, so a
-            // phone's system font never draws a letter the app's own fonts do not carry.
-            if (com.gprayer.app.core.Fonts.followsLanguage(this, tf)) {
-                val bold = com.gprayer.app.core.Fonts.isBoldFace(this, tf)
-                val face = if (bold) {
+            val system = tf == null || tf == android.graphics.Typeface.DEFAULT || tf == android.graphics.Typeface.DEFAULT_BOLD
+            if (system) {
+                view.typeface = if (tf == android.graphics.Typeface.DEFAULT_BOLD) {
                     com.gprayer.app.core.Fonts.bold(this)
                 } else {
                     com.gprayer.app.core.Fonts.regular(this)
-                }
-                view.typeface = face
-                // SPEC: the Latin face reports a taller line box than Tajawal's; the box is set
-                // back to the app's own height so a change of language never re-spaces a screen.
-                if (com.gprayer.app.core.Fonts.isLatinFace(this, face)) {
-                    view.setLineSpacing(0f, com.gprayer.app.core.Fonts.LATIN_LINE_FIX)
                 }
             }
         }
@@ -184,13 +131,110 @@ open class BaseActivity : AppCompatActivity() {
         }
     }
 
+    /** حشو المحتوى العلوي الأصلي — بيتقاس مرة واحدة عشان ما يتراكمش. */
+    private var baseTopPadding = -1
+
+    /** الشاشتين دول بيحطوا مساحة شريط الحالة بنفسهم، فالمحتوى ما ياخدهاش تاني. */
+    protected open val handlesTopInset: Boolean
+        get() = false
+
+    private fun dp(value: Int): Int = (value * resources.displayMetrics.density).toInt()
+
     private fun applyInsets(content: android.view.ViewGroup) {
-        androidx.core.view.ViewCompat.setOnApplyWindowInsetsListener(content) { v, insets ->
+        // الشريط السفلي: inset النظام **مرة واحدة**، والشريط يفضل آخر حاجة في الشاشة.
+        // (قبل كده: المحتوى كان بياخد حشو، والشريط بياخد حشو تاني، وبعد كده يفضل فراغ
+        // تحته — ٢٤٠px على لقطة الإعدادات ١٠٨٠×٢٣٤٠.)
+        val navHost = content.findViewById<android.view.View>(R.id.bottomNavHost)
+        val tabs = content.findViewById<android.view.View>(R.id.bottomTabs)
+        val bar = navHost ?: tabs
+
+        if (baseTopPadding < 0) baseTopPadding = content.paddingTop
+        fun apply(top: Int, bottom: Int) {
+            val inset = bottom.coerceAtLeast(0)
+            // شريط الحالة: بيتحسب مرة واحدة على المحتوى (targetSdk 35 = edge-to-edge، فالنافذة
+            // بتبدأ من تحت شريط الحالة). الشاشتين اللي بيتصرفوا في الـtop بنفسهم بياخدوا ٠.
+            val topPad = if (handlesTopInset) baseTopPadding else baseTopPadding + top.coerceAtLeast(0)
+            content.setPadding(content.paddingLeft, topPad, content.paddingRight, 0)
+            if (navHost != null) {
+                val lp = navHost.layoutParams
+                val want = dp(46) + inset
+                if (lp.height != want) { lp.height = want; navHost.layoutParams = lp }
+                navHost.setPadding(navHost.paddingLeft, navHost.paddingTop, navHost.paddingRight, inset)
+            } else if (tabs != null) {
+                val lp = tabs.layoutParams
+                val want = dp(64) + inset
+                if (lp.height != want) { lp.height = want; tabs.layoutParams = lp }
+                tabs.setPadding(tabs.paddingLeft, tabs.paddingTop, tabs.paddingRight, inset)
+            } else {
+                content.setPadding(content.paddingLeft, content.paddingTop, content.paddingRight, inset + dp(8))
+            }
+            pinBarToBottom(bar)
+            listClearOfBar(content, bar)
+        }
+
+        androidx.core.view.ViewCompat.setOnApplyWindowInsetsListener(content) { _, insets ->
             val bars = insets.getInsets(androidx.core.view.WindowInsetsCompat.Type.systemBars())
-            v.setPadding(v.paddingLeft, v.paddingTop, v.paddingRight, bars.bottom)
+            apply(bars.top, bars.bottom)
             insets
         }
+        // المستمع اللي بيتسجّل بعد أول توزيع مابيتنادىش تاني، فبنقرا القيمة الحالية كمان.
+        content.post {
+            val root = androidx.core.view.ViewCompat.getRootWindowInsets(content)
+            val bars = root?.getInsets(androidx.core.view.WindowInsetsCompat.Type.systemBars())
+            apply(bars?.top ?: 0, bars?.bottom ?: 0)
+        }
         androidx.core.view.ViewCompat.requestApplyInsets(content)
+    }
+
+    /**
+     * الشريط يفضل آخر حاجة في الشاشة: لو فيه أي حشو أو عنصر تحته في نفس الأب، بيتشال.
+     * الفراغ الميت اللي المستخدم بيشوفه تحت الشريط مصدره إن الشريط مش آخر عنصر فعلاً.
+     */
+    private fun pinBarToBottom(bar: android.view.View?) {
+        if (bar == null) return
+        val parent = bar.parent as? android.view.ViewGroup ?: return
+        if (parent.paddingBottom != 0) {
+            parent.setPadding(parent.paddingLeft, parent.paddingTop, parent.paddingRight, 0)
+        }
+        val lp = bar.layoutParams
+        if (lp is android.view.ViewGroup.MarginLayoutParams && lp.bottomMargin != 0) {
+            lp.bottomMargin = 0
+            bar.layoutParams = lp
+        }
+        // آخر عنصر: لا يوجد حاجة بعد الشريط تدفعه لفوق
+        if (parent is android.widget.LinearLayout && parent.childCount > 0 &&
+            parent.getChildAt(parent.childCount - 1) !== bar
+        ) {
+            parent.removeView(bar)
+            parent.addView(bar)
+        }
+    }
+
+    /**
+     * آخر عنصر في أي قائمة مايتمدّدش تحت الشريط: الحشو = التداخل الحقيقي بالبكسل + ١٦dp،
+     * ولو الشريط مش فوقها فـ١٦dp بس (الزيادة بتتحوّل فراغ ميت في آخر القائمة).
+     */
+    private fun listClearOfBar(content: android.view.ViewGroup, bar: android.view.View?) {
+        val lists = ArrayList<android.view.View>()
+        fun walk(v: android.view.View) {
+            if (v === bar) return
+            if (v is android.widget.ScrollView || v is android.widget.ListView) {
+                lists.add(v)
+                return
+            }
+            if (v is android.view.ViewGroup) for (i in 0 until v.childCount) walk(v.getChildAt(i))
+        }
+        walk(content)
+        if (lists.isEmpty()) return
+        val barLoc = IntArray(2)
+        bar?.getLocationInWindow(barLoc)
+        for (l in lists) {
+            val loc = IntArray(2)
+            l.getLocationInWindow(loc)
+            val overlap = if (bar != null && bar.height > 0) (loc[1] + l.height) - barLoc[1] else 0
+            val pad = (if (overlap > 0) overlap else 0) + dp(16)
+            if (l.paddingBottom != pad) l.setPadding(l.paddingLeft, l.paddingTop, l.paddingRight, pad)
+        }
     }
 
     /** A plain arrow above the content: the phone may have no back button at all. */
@@ -213,37 +257,24 @@ open class BaseActivity : AppCompatActivity() {
         row.addView(back)
         row.layoutParams = android.widget.LinearLayout.LayoutParams(
             android.widget.LinearLayout.LayoutParams.MATCH_PARENT,
-            android.widget.LinearLayout.LayoutParams.WRAP_CONTENT
+            (44 * density).toInt()
         )
-        // The inset is added to this row's top padding, so a fixed height would cut the button
-        // underneath it. It wraps its own content and keeps the 44dp touch target as a minimum.
-        row.minimumHeight = (44 * density).toInt()
-        applyTopInset(row)
         return row
-    }
-
-    /**
-     * SPEC: Android 15 draws the app edge to edge, so the system's status bar is painted over the
-     * top of the screen. A screen's own top row takes the bar's height as its top padding, and
-     * only that row: padding the whole root would push every screen's content down whether it has
-     * a top row or not.
-     */
-    protected fun applyTopInset(view: android.view.View) {
-        // The row's own padding, read once: the bar's height is added to this number every time,
-        // never to the padding a previous pass left behind. A rotation or a split screen delivers
-        // the insets again, and a running total would walk the row down the screen.
-        val ownTop = view.paddingTop
-        androidx.core.view.ViewCompat.setOnApplyWindowInsetsListener(view) { v, insets ->
-            val bars = insets.getInsets(androidx.core.view.WindowInsetsCompat.Type.systemBars())
-            v.setPadding(v.paddingLeft, ownTop + bars.top, v.paddingRight, v.paddingBottom)
-            insets
-        }
-        androidx.core.view.ViewCompat.requestApplyInsets(view)
     }
 
     protected fun applyPaletteToStatusBar() {
         val palette = com.gprayer.app.core.Palette.of(this)
         window.statusBarColor = palette.bg
         window.navigationBarColor = palette.bg
+        // SPEC: لون الشريط لوحده مش كفاية — أيقوناته بتفضل بيضا على خلفية فاتحة في الوضع
+        // النهاري. الوضع بيتحدد مع كل تبديل ثيم، مش مرة واحدة في الـXML.
+        try {
+            androidx.core.view.WindowCompat.getInsetsController(window, window.decorView)
+                .isAppearanceLightStatusBars = !palette.night
+            androidx.core.view.WindowCompat.getInsetsController(window, window.decorView)
+                .isAppearanceLightNavigationBars = !palette.night
+        } catch (e: Exception) {
+            // جهاز قديم من غير دعم: اللون الغامق نفسه بيحل معظم الحالة.
+        }
     }
 }

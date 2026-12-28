@@ -19,7 +19,11 @@ import com.gprayer.app.core.HadithRepository
 import com.gprayer.app.core.Palette
 
 /** The hadith of one chapter, read straight from the bundled table. */
-class HadithChapterActivity : BaseActivity() {
+class HadithChapterActivity : BaseActivity(), BottomNav.Tabbed {
+
+    /** الشاشة بتعلن تابها بنفسها؛ البار بيقرأ منها مش بيحسبه */
+    override val tab = BottomNav.LIBRARY
+
 
     companion object {
         const val EXTRA_KEY = "collection"
@@ -47,7 +51,7 @@ class HadithChapterActivity : BaseActivity() {
         }
         val header = findViewById<TextView>(R.id.screenTitle)
         header.text = title
-        Fonts.title(header, this)
+        Fonts.headline(header, this)
         val sub = findViewById<TextView>(R.id.screenSub)
         Fonts.body(sub, this)
         list = findViewById(R.id.readerList)
@@ -64,8 +68,7 @@ class HadithChapterActivity : BaseActivity() {
             }
             runOnUiThread {
                 items = loaded
-                sub.text = "$collectionName (" +
-                    resources.getQuantityString(R.plurals.hadith_count, loaded.size, loaded.size) + ")"
+                sub.text = "$collectionName (" + getString(R.string.hadith_count, loaded.size) + ")"
                 (list.adapter as Adapter).notifyDataSetChanged()
             }
         }.start()
@@ -99,7 +102,7 @@ class HadithChapterActivity : BaseActivity() {
             body.text = text
             body.textSize = 17f
             body.setTextColor(palette.text)
-            Fonts.body(body, this@HadithChapterActivity)
+            body.typeface = Fonts.script(this@HadithChapterActivity)
             body.setLineSpacing(0f, 1.38f)
             body.gravity = Gravity.START
             body.layoutParams = LinearLayout.LayoutParams(

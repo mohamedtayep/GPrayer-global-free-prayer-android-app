@@ -87,7 +87,6 @@
     <string name="about_calc">Расчёт времени намаза: открытая библиотека Adhan (MIT).</string>
     <string name="about_font">Шрифты: Tajawal и Amiri — SIL Open Font License 1.1.</string>
     <string name="about_audio">Азан: запись CC0 с Wikimedia Commons.</string>
-    <string name="about_quran_tanzil">Переводы Корана: проект Tanzil — некоммерческое использование. tanzil.net/trans</string>
     <string name="about_licenses">Полные лицензии</string>
 
     <string name="month_title">Календарь на месяц</string>
@@ -119,8 +118,6 @@
     <string name="quran_title">Коран</string>
     <string name="quran_tab_surahs">Суры</string>
     <string name="quran_tab_juz">Джузы</string>
-    <string name="index_hizb">Хизбы</string>
-    <string name="index_rub">Руб</string>
     <string name="quran_resume">Продолжить чтение</string>
     <string name="quran_mode_toggle">Переключить между изображением страницы и текстом</string>
     <string name="quran_font_size">Размер шрифта Корана</string>
@@ -130,7 +127,7 @@
     <string name="sunnah_rakats">Ракатов: %1$s</string>
     <string name="sunnah_time">Время: %1$s</string>
     <string name="quran_tab_pages">Страницы</string>
-    <string name="index_title">Указатель мусхафа</string>
+    <string name="index_title">Инструменты</string>
     <string name="log_title">Журнал чтения</string>
     <string name="log_tab_log">Последние места</string>
     <string name="log_tab_marks">Закладки</string>
@@ -170,6 +167,7 @@
     <string name="lib_tab_sunnah">Сунна</string>
     <string name="lib_hint_collection">Выберите книгу, чтобы увидеть её главы</string>
     <string name="lib_hint_chapter">Выберите главу, чтобы увидеть хадисы</string>
+    <string name="hadith_count">%1$d хадисов</string>
     <string name="hadith_number">Хадис %1$d</string>
     <string name="hadith_source">Источник: %1$s</string>
     <string name="adhkar_repeat">Повторить %1$d раз</string>
@@ -191,6 +189,7 @@
     <string name="widget_desc_geometric">Чистая геометрическая раскладка для широкого виджета.</string>
     <string name="widget_desc_minimal">Только следующий намаз, время и отсчёт — в малом размере.</string>
     <string name="widget_desc_bar">Одна строка со всеми пятью намазами.</string>
+    <string name="adhkar_count">%1$d поминаний</string>
     <string name="close">Закрыть</string>
     <string name="loading">Загрузка…</string>
     <string name="sec_prayer">Намаз</string>
@@ -201,8 +200,9 @@
     <string name="mode_vibrate">Вибрация</string>
     <string name="mode_silent">Без звука</string>
     <string name="offset_none">Без поправки</string>
+    <string name="offset_minutes">%1$d мин</string>
     <string name="offset_summary">Изменено намазов: %1$d</string>
-    <string name="pre_alert_title">Скоро намаз %1$s</string>
+    <string name="pre_alert_title">Приближается намаз %1$s</string>
     <string name="pre_alert_text">%1$s — азан в %2$s</string>
     <string name="qibla_accuracy">Точность компаса: %1$s</string>
     <string name="accuracy_high">высокая</string>
@@ -212,6 +212,7 @@
     <string name="qibla_calibrate">Несколько раз проведите телефоном по восьмёрке, чтобы откалибровать компас.</string>
     <string name="pre_alert_row">Напоминание перед азаном</string>
     <string name="pre_alert_off">Выключено</string>
+    <string name="pre_alert_minutes">%1$s минут</string>
     <string name="places_title">Сохранённые места</string>
     <string name="place_add">Сохранить это место</string>
     <string name="place_name_hint">Название места (дом, работа…)</string>
@@ -222,20 +223,11 @@
     <string name="share_card_ayah">Сура %1$s · аят %2$d</string>
     <string name="share_card_hadith">%1$s · хадис %2$d</string>
     <string name="share_as_image">Поделиться как изображение</string>
-    <string name="reader_share_page_image">Поделиться страницей как изображением</string>
-    <string name="reader_free_select">Свободный выбор</string>
-    <string name="reader_select_copy">Копировать</string>
-    <string name="reader_share_failed">Не удалось подготовить изображение. Попробуйте снова.</string>
     <string name="quran_search_title">Поиск по Корану</string>
     <string name="quran_search_hint">Введите слово или часть аята</string>
-    <string name="quran_search_hint_all">Введите слово — поиск идёт по тексту и всем встроенным переводам</string>
-    <string name="search_translation_tag">Перевод: %1$s</string>
-    <string name="search_running">Поиск…</string>
     <string name="search_no_results">Ничего не найдено.</string>
     <string name="search_results">Результатов: %1$s</string>
     <string name="tasbih_title">Счётчик тасбиха</string>
-    <string name="tasbih_vibrate">Вибрация</string>
-    <string name="stats_tasbih_line">Тасбих: %1$s · сегодня: %2$s</string>
     <string name="tasbih_hint">Нажмите, чтобы считать</string>
     <string name="tasbih_total">Всего: %1$s</string>
     <string name="tasbih_reset">Сбросить</string>
@@ -288,7 +280,7 @@
     <string name="meccan">Мекканская</string>
     <string name="medinan">Мединская</string>
     <string name="verses_count">%1$d аятов</string>
-    <string name="juz_label">Джуз %1$s</string>
+    <string name="juz_label">Джуз %1$d</string>
     <string name="page_label">Страница %1$d</string>
     <string name="index_surah_sub">Джуз %1$d · %2$d аятов</string>
     <string name="index_hadith_sub">%1$d хадисов · %2$d книг</string>
@@ -451,9 +443,6 @@
     <string name="surah_band">Сура %1$s</string>
     <string name="reader_action_copy">Копировать</string>
     <string name="reader_action_share">Поделиться</string>
-    <string name="reader_copy_ayah">Копировать аят</string>
-    <string name="reader_copy_translation">Копировать перевод</string>
-    <string name="reader_copy_both">Копировать аят и перевод</string>
     <string name="reader_menu">Указатель</string>
     <string name="mushaf_download_title">Страницы мусхафа</string>
     <string name="mushaf_download_body">Приложение один раз скачивает страницы мусхафа Медины (604 страницы, ~129 МБ). После этого чтение полностью офлайн.</string>
@@ -737,6 +726,7 @@
     <string name="lib_row_duas_sub">Дуа из Корана и Сунны</string>
     <string name="lib_row_sunnah_books">Сунны и намазы</string>
     <string name="lib_row_sunnah_books_sub">Сунны, нафиль и особые намазы</string>
+    <string name="iqama_minutes">%1$d мин</string>
     <string name="reader_action_listen">Слушать</string>
     <string name="home_title">Времена намаза</string>
     <string name="home_meta_line">%1$s · %2$s · %3$s</string>
@@ -785,7 +775,6 @@
     <string name="highlat_missing">The sun neither sets nor rises here today: the times cannot be computed.</string>
     <string name="lib_sub_offline">Всё на телефоне · без интернета</string>
     <string name="lib_row_quran">Указатель мусхафа</string>
-    <string name="lib_card_quran">Коран</string>
     <string name="reader_tools_handle">Инструменты чтения</string>
     <string name="lib_row_quran_sub">604 страницы · аль-Муюссар</string>
     <string name="lib_row_hadith">Хадисы</string>
@@ -807,14 +796,6 @@
     <string name="lib_tool_log_sub">Что вы читали последним</string>
     <string name="lib_tool_radio_sub">Радио Корана</string>
     <string name="sheet_setting_translation">Перевод</string>
-    <string name="sheet_setting_translation_language">Язык перевода</string>
-    <string name="translation_none">Без перевода</string>
-    <!-- SPEC: the three ways the reader's page can read, and the size of a pack the phone
-         does not have yet. -->
-    <string name="translation_mode_arabic">Арабский</string>
-    <string name="translation_mode_translation">Перевод</string>
-    <string name="translation_mode_both">Оба</string>
-    <string name="translation_download_size">%1$d КБ</string>
     <string name="translation_english">Английский — Пиктолл</string>
     <string name="translation_title">Перевод</string>
     <string name="readiness_row_ok">Всё готово</string>
@@ -931,6 +912,7 @@
     <string name="rec_apply">Готово</string>
     <string name="khatma_mode_days">Длительность</string>
     <string name="khatma_mode_date">Дата окончания</string>
+    <string name="khatma_days_value">Дней: %1$s</string>
     <string name="khatma_end_date">Завершится %1$s</string>
     <string name="khatma_remaining">Осталось дней: %1$s</string>
     <string name="khatma_daily_now">Порция на сегодня: аятов %1$s</string>
@@ -1053,73 +1035,42 @@
     <string name="book_missing">Книга недоступна</string>
     <string name="lib_group_books">Книги</string>
     <string name="lib_book_tibb">Пророческая медицина</string>
-
-    <string name="imsakiyya_col_day">День</string>
-    <string name="imsakiyya_col_fast">Пост</string>
-    <string name="imsakiyya_col_greg">Григорианский</string>
-    <string name="imsakiyya_col_ramadan">Рамадан</string>
+    <string name="lib_group_tools">Инструменты</string>
+    <string name="lib_book_riyad">Рияд ас-Салихин</string>
+    <string name="lib_book_nawawi">Сорок хадисов ан-Навави</string>
+    <string name="iqama_tone">Звук икамы</string>
+    <string name="iqama_tone_call">Встроенный призыв к икаме</string>
+    <string name="iqama_tone_full">Полный азан</string>
+    <string name="iqama_tone_short">Короткий азан</string>
+    <string name="iqama_tone_none">Без звука</string>
+    <string name="iqama_tone_channel">Звук икамы</string>
+    <string name="iqama_tone_channel_desc">Звук, который играет по окончании отсчёта икамы</string>
+    <string name="time_format_title">Формат времени</string>
+    <string name="time_format_12">12 часов (AM/PM)</string>
+    <string name="time_format_24">24 часа</string>
+    <string name="lic_surah_names">Названия сур (английская транслитерация)</string>
+    <string name="lib_row_ruqya">Шариатская рукья</string>
+    <string name="ruqya_title">Шариатская рукья</string>
+    <string name="ruqya_hint">Аяты и дуа по порядку, каждый с указанием источника.</string>
+    <string name="ruqya_note_title">Описание рукьи</string>
+    <string name="imsakiyya_title">Расписание Рамадана</string>
+    <string name="imsakiyya_hint">Каждый день Рамадана: имсак и ифтар рассчитаны на устройстве.</string>
+    <string name="imsakiyya_none">Нет данных Рамадана.</string>
     <string name="imsakiyya_day">День</string>
     <string name="imsakiyya_fajr">Имсак</string>
-    <string name="imsakiyya_fast_value">%1$s ч %2$s мин</string>
-    <string name="imsakiyya_hint">Каждый день Рамадана: имсак и ифтар рассчитаны на самом телефоне.</string>
     <string name="imsakiyya_maghrib">Ифтар</string>
-    <string name="imsakiyya_none">Данных о Рамадане нет.</string>
-    <string name="imsakiyya_title">Имсакия Рамадана</string>
-    <string name="lib_row_imsakiyya">Имсакия Рамадана</string>
-    <string name="lib_row_ruqya">Рукья</string>
-    <string name="lic_surah_names">Названия сур (английская транслитерация)</string>
-    <string name="pick_city_save">Сохранить город</string>
-    <string name="reader_index">Оглавление</string>
-    <string name="ruqya_hint">Аяты и мольбы по порядку, каждый со своим источником.</string>
-    <string name="ruqya_note_title">Как совершать</string>
-    <string name="ruqya_title">Рукья</string>
-    <string name="sheet_setting_auto_read">Автоматическое чтение</string>
-    <string name="tasbih_chapters">Поминания</string>
-    <string name="tasbih_random">Случайное поминание</string>
-    <string name="tasbih_session_done">Поминания завершены</string>
-    <string name="tasbih_session_position">Поминание %1$s из %2$s</string>
-    <string name="tasbih_session_repeat">Повторы: %1$s</string>
-
-    <string name="widget_name_ornament">GPrayer — с орнаментом</string>
-    <string name="widget_name_bar">GPrayer — полоса</string>
-    <string name="widget_name_tall">GPrayer — вертикальный</string>
-    <string name="widget_name_wide">GPrayer — широкий</string>
-
-    <string name="compass_n">С</string>
-    <string name="compass_e">В</string>
-    <string name="compass_s">Ю</string>
-    <string name="compass_w">З</string>
-
-    <!-- The same months in the form a date needs: Russian writes "5 января",
-         not "5 январь". -->
-    <string-array name="gregorian_months_date">
-        <item>января</item>
-        <item>февраля</item>
-        <item>марта</item>
-        <item>апреля</item>
-        <item>мая</item>
-        <item>июня</item>
-        <item>июля</item>
-        <item>августа</item>
-        <item>сентября</item>
-        <item>октября</item>
-        <item>ноября</item>
-        <item>декабря</item>
-    </string-array>
-
-    <!-- SPEC: the home cards, the daily ayah reminder and the «continue reading» widget. -->
-    <string name="ayah_card_ref">Сура %1$s · аят %2$s</string>
-    <string name="daily_ayah_notify">Уведомление об аяте дня</string>
-    <string name="daily_ayah_time">Время уведомления</string>
-    <string name="wird_card_progress">Хатм %1$s%%</string>
-    <string name="continue_widget_name">Продолжить чтение</string>
-    <string name="continue_widget_empty">Коран ещё не открывали</string>
-    <string name="continue_widget_desc">Открывает последнюю страницу, на которой вы остановились.</string>
-    <string name="downloads_wifi_only">Скачивать только по Wi-Fi</string>
-    <string name="downloads_wifi_only_note">Скачивание ждёт Wi-Fi. Продолжить через мобильную сеть?</string>
-    <string name="theme_auto">Авто</string>
-    <string name="theme_auto_note">Светлая тема после фаджра, тёмная после магриба. По вашим временам, офлайн.</string>
-    <string name="ayah_widget_desc">Один аят в день из мусхафа, тот же текст, что в приложении.</string>
-    <string name="ayah_widget_empty">Откройте приложение, чтобы увидеть аят дня</string>
-    <string name="theme_sepia">Сепия</string>
+    <string name="lib_row_imsakiyya">Расписание Рамадана</string>
+    <string name="imsakiyya_gregorian">Григорианский</string>
+    <string name="imsakiyya_hijri">Хиджры</string>
+    <string name="imsakiyya_ramadan_day">Рамадан</string>
+    <string name="imsakiyya_hijri_year">Год %1$s х.</string>
+    <string name="tasbih_pick">Выбрать зикр</string>
+    <string name="settings_adhkar_after">Напоминание об азкарах после намаза</string>
+    <string name="settings_adhkar_delay">После азана</string>
+    <string name="adhkar_after_title">Азкары после намаза</string>
+    <string name="adhkar_after_body">Не забудьте азкары после намаза.</string>
+    <string name="times_polar_note">Сегодня на этой широте некоторых намазов по времени нет.</string>
+    <string name="alarms_readiness">Готовность азана</string>
+    <string name="tasbih_chapter_done">Этот набор азкаров завершён.</string>
+    <string name="tasbih_position">Азкар %1$s из %2$s · повторов %3$s</string>
 </resources>

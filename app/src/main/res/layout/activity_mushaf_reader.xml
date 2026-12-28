@@ -1,0 +1,309 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/mushafRoot"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="?attr/mwBg">
+
+    <!-- the page edge to edge at the screen's width, taller than the screen: the finger scrolls it -->
+    <ScrollView
+        android:id="@+id/pageScroll"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:scrollbars="none"
+        android:fillViewport="false">
+
+        <!-- الصفحة اللي بعدها تحت اللي على الشاشة، فالصفحة تتحرك لفوق حركة مستمرة
+             بنفس حجمها المعتمد من غير تصغير ولا قص، ولما تخلص اللي بعدها بقت مكانها -->
+        <LinearLayout
+            android:id="@+id/pageStrip"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical">
+
+            <com.gprayer.app.ui.views.MushafPageImageView
+                android:id="@+id/pageImage"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content" />
+
+            <com.gprayer.app.ui.views.MushafPageImageView
+                android:id="@+id/pageNext"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content" />
+        </LinearLayout>
+    </ScrollView>
+
+    <TextView
+        android:id="@+id/packStateBanner"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_gravity="center"
+        android:paddingStart="14dp"
+        android:paddingEnd="14dp"
+        android:paddingTop="8dp"
+        android:paddingBottom="8dp"
+        android:background="?attr/mwCard"
+        android:textSize="13sp"
+        android:textColor="?attr/mwText"
+        android:visibility="gone" />
+
+    <!-- المشغّل المقفول: 42dp = خط تقدم 2dp + صف 40dp (دايرة إيقاف 34dp يمين · عنوان وقارئ · سهم فتح 20dp شمال) -->
+    <LinearLayout
+        android:id="@+id/playerBar"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_gravity="bottom"
+        android:layout_marginBottom="56dp"
+        android:orientation="vertical"
+        android:visibility="gone"
+        android:background="?attr/mwCard">
+
+        <SeekBar
+            android:id="@+id/playerProgress"
+            android:layout_width="match_parent"
+            android:layout_height="2dp"
+            android:max="1000"
+            android:paddingStart="0dp"
+            android:paddingEnd="0dp"
+            android:splitTrack="false"
+            android:progressDrawable="@drawable/progress_line"
+            android:thumb="@drawable/dot_gold" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="40dp"
+            android:orientation="horizontal"
+            android:gravity="center_vertical"
+            android:paddingStart="12dp"
+            android:paddingEnd="12dp">
+
+            <ImageView
+                android:id="@+id/playerStop"
+                android:layout_width="34dp"
+                android:layout_height="34dp"
+                android:padding="9dp"
+                android:background="@drawable/circle_gold"
+                android:src="@drawable/ds_pause"
+                android:tint="?attr/mwCard"
+                android:contentDescription="@string/rec_pause_desc" />
+
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:layout_marginStart="10dp"
+                android:layout_marginEnd="8dp"
+                android:orientation="vertical">
+
+                <TextView
+                    android:id="@+id/playerLabel"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:gravity="start"
+                    android:maxLines="1"
+                    android:ellipsize="end"
+                    android:textStyle="bold"
+                    android:textSize="13sp"
+                    android:textColor="?attr/mwText" />
+
+                <TextView
+                    android:id="@+id/playerSub"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:gravity="start"
+                    android:maxLines="1"
+                    android:ellipsize="end"
+                    android:textSize="10.5sp"
+                    android:textColor="?attr/mwTextMuted" />
+            </LinearLayout>
+
+            <ImageView
+                android:id="@+id/playerExpand"
+                android:layout_width="20dp"
+                android:layout_height="20dp"
+                android:padding="3dp"
+                android:src="@drawable/ic_chevron_up"
+                android:tint="?attr/mwTextMuted"
+                android:contentDescription="@string/rec_play_desc" />
+        </LinearLayout>
+    </LinearLayout>
+
+    <!-- the bar under the page: the drawer handle, the juz, the page, the surah -->
+    <!-- الشريط السفلي: زر تشغيل واحد ٤٨dp، والجزء والصفحة والسورة ١٤sp على خط واحد،
+         ومقبض الدرج في الطرف. مفيش أيقونات زيادة (ملاحظة محمد على رندر البالونة). -->
+    <LinearLayout
+        android:id="@+id/pageBar"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:minHeight="48dp"
+        android:layout_gravity="bottom"
+        android:orientation="horizontal"
+        android:gravity="center_vertical"
+        android:paddingStart="24dp"
+        android:paddingEnd="24dp"
+        android:paddingTop="0dp"
+        android:paddingBottom="0dp"
+        android:layoutDirection="ltr"
+        android:background="?attr/mwBg">
+
+        <!-- نفس الوزن البصري لمقبض الدرج: ٢٤dp جوه مربع ٤٨dp، وقلم رفيع مش مملوء -->
+        <ImageView
+            android:id="@+id/barPlay"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
+            android:padding="12dp"
+            android:src="@drawable/ds_play"
+            android:tint="?attr/mwGold"
+            android:focusable="true"
+            android:importantForAccessibility="yes"
+            android:contentDescription="@string/rec_play_desc" />
+
+        <!-- مخفي: الاستماع واختيار القارئ بقوا في الدرج، والمشغّل واحد بس -->
+        <TextView
+            android:id="@+id/barListen"
+            android:layout_width="0dp"
+            android:layout_height="0dp"
+            android:visibility="gone" />
+
+        <TextView
+            android:id="@+id/btnAutoScroll"
+            android:layout_width="0dp"
+            android:layout_height="0dp"
+            android:visibility="gone" />
+
+        <TextView
+            android:id="@+id/barJuz"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="12dp"
+            android:textSize="14sp"
+            android:textColor="?attr/mwTextMuted" />
+
+        <TextView
+            android:id="@+id/barPage"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:gravity="center"
+            android:textSize="14sp"
+            android:textColor="?attr/mwText" />
+
+        <TextView
+            android:id="@+id/barSurah"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginEnd="12dp"
+            android:textSize="14sp"
+            android:textColor="?attr/mwText" />
+
+        <FrameLayout
+            android:id="@+id/btnDrawer"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
+            android:background="@drawable/bg_drawer_button"
+            android:contentDescription="@string/mushaf_browse">
+
+            <LinearLayout
+                android:layout_width="24dp"
+                android:layout_height="wrap_content"
+                android:layout_gravity="center"
+                android:orientation="vertical">
+
+                <View
+                    android:layout_width="match_parent"
+                    android:layout_height="2.5dp"
+                    android:background="?attr/mwText" />
+
+                <View
+                    android:layout_width="match_parent"
+                    android:layout_height="2.5dp"
+                    android:layout_marginTop="4dp"
+                    android:background="?attr/mwText" />
+
+                <View
+                    android:layout_width="match_parent"
+                    android:layout_height="2.5dp"
+                    android:layout_marginTop="4dp"
+                    android:background="?attr/mwText" />
+            </LinearLayout>
+        </FrameLayout>
+    </LinearLayout>
+
+    <LinearLayout
+        android:id="@+id/drawerScrim"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:background="#99000000"
+        android:visibility="gone"
+        android:clickable="true"
+        android:focusable="false" />
+
+    <LinearLayout
+        android:id="@+id/drawer"
+        android:layout_width="260dp"
+        android:layout_height="match_parent"
+        android:layout_gravity="end"
+        android:orientation="vertical"
+        android:visibility="gone"
+        android:background="?attr/mwBg"
+        android:paddingBottom="10dp">
+
+        <!-- مقبض السحب: الشكل المعتمد في الموك -->
+        <View
+            android:id="@+id/sheetHandle"
+            android:layout_width="40dp"
+            android:layout_height="4dp"
+            android:layout_gravity="center_horizontal"
+            android:layout_marginTop="8dp"
+            android:layout_marginBottom="4dp"
+            android:background="?attr/mwDivider" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:gravity="center_vertical"
+            android:paddingStart="12dp"
+            android:paddingEnd="16dp">
+
+            <TextView
+                android:id="@+id/sheetTitle"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:gravity="end"
+                android:text="القارئ"
+                android:textSize="17sp"
+                android:textStyle="bold"
+                android:textColor="?attr/mwText" />
+
+            <ImageButton
+                android:id="@+id/btnCloseDrawer"
+                android:layout_width="34dp"
+                android:layout_height="34dp"
+                android:padding="8dp"
+                android:background="?attr/selectableItemBackgroundBorderless"
+                android:src="@drawable/ic_close"
+                android:contentDescription="@string/close" />
+        </LinearLayout>
+
+        <ScrollView
+            android:id="@+id/sheetScroll"
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="1"
+            android:fillViewport="true"
+            android:overScrollMode="never">
+
+            <LinearLayout
+                android:id="@+id/drawerColumn"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:orientation="vertical"
+                android:paddingStart="8dp"
+                android:paddingEnd="8dp"
+                android:paddingBottom="6dp" />
+        </ScrollView>
+    </LinearLayout>
+
+    </FrameLayout>

@@ -4,8 +4,6 @@ import android.content.Intent
 import android.os.Bundle
 import android.view.Gravity
 import android.view.View
-import android.widget.ImageButton
-import android.view.ViewGroup
 import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.TextView
@@ -27,7 +25,11 @@ import java.time.LocalDate
  *
  * SPEC: day 3 - khatma as a system, automatic redistribution, last position.
  */
-class KhatmaActivity : BaseActivity() {
+class KhatmaActivity : BaseActivity(), BottomNav.Tabbed {
+
+    /** الشاشة بتعلن تابها بنفسها؛ البار بيقرأ منها مش بيحسبه */
+    override val tab = BottomNav.LIBRARY
+
 
     private lateinit var palette: Palette
     private lateinit var container: LinearLayout
@@ -36,7 +38,7 @@ class KhatmaActivity : BaseActivity() {
         super.onCreate(savedInstanceState)
         palette = Palette.of(this)
         applyPaletteToStatusBar()
-        val scroll = ScrollView(this)
+        val scroll = ScrollView(this).apply { isVerticalScrollBarEnabled = false }
         container = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             setPadding(dp(20f), dp(8f), dp(20f), dp(28f))
@@ -54,9 +56,7 @@ class KhatmaActivity : BaseActivity() {
         val done = plan.done
         val percent = KhatmaScheduler.progressPercent(this)
 
-        // SPEC: every screen except home, the library cards, first run and the reader carries a
-        // back control at its top. The khatma screen is not one of the exceptions.
-        container.addView(topBar(getString(R.string.khatma_title)))
+        container.addView(title(getString(R.string.khatma_title)))
 
         // How the plan is set: a number of days, or the day it should end.
         val modes = LinearLayout(this).apply {
@@ -73,15 +73,11 @@ class KhatmaActivity : BaseActivity() {
         })
         container.addView(modes)
 
-        container.addView(row(
-            getString(R.string.khatma_mode_days),
-            resources.getQuantityString(R.plurals.khatma_days_value, plan.days, HifzDigits.of(plan.days))
-        ) { pickDays() })
+        container.addView(row(getString(R.string.khatma_mode_days), getString(R.string.khatma_days_value, HifzDigits.of(plan.days))) { pickDays() })
         container.addView(row(getString(R.string.khatma_mode_date), getString(R.string.khatma_end_date, dateText(LocalDate.ofEpochDay(plan.end)))) { pickEndDate() })
-        val daysLeft = KhatmaScheduler.daysLeft(this, today)
         container.addView(row(
             getString(R.string.khatma_remaining_label),
-            resources.getQuantityString(R.plurals.khatma_days_value, daysLeft, HifzDigits.of(daysLeft))
+            getString(R.string.khatma_days_value, HifzDigits.of(KhatmaScheduler.daysLeft(this, today)))
         ) {})
         container.addView(row(
             getString(R.string.khatma_daily_label),
@@ -158,9 +154,9 @@ class KhatmaActivity : BaseActivity() {
                 name + " · " + HifzDigits.of(spot.ayah)
             )) {
                 startActivity(
-                    Intent(this, QuranReaderActivity::class.java)
-                        .putExtra(QuranReaderActivity.EXTRA_SURAH, spot.surah)
-                        .putExtra(QuranReaderActivity.EXTRA_AYAH, spot.ayah)
+                    Intent(this, MushafReaderActivity::class.java)
+                        .putExtra(MushafReaderActivity.EXTRA_SURAH, spot.surah)
+                        .putExtra(MushafReaderActivity.EXTRA_AYAH, spot.ayah)
                 )
             })
         } else {
@@ -183,9 +179,7 @@ class KhatmaActivity : BaseActivity() {
 
     private fun pickDays() {
         val options = intArrayOf(7, 15, 30, 60, 90, 180, 365)
-        val labels = options.map {
-            resources.getQuantityString(R.plurals.khatma_days_value, it, HifzDigits.of(it))
-        }.toTypedArray()
+        val labels = options.map { getString(R.string.khatma_days_value, HifzDigits.of(it)) }.toTypedArray()
         androidx.appcompat.app.AlertDialog.Builder(this)
             .setTitle(R.string.khatma_mode_days)
             .setItems(labels) { _, which ->
@@ -240,25 +234,6 @@ class KhatmaActivity : BaseActivity() {
     // ---- building blocks --------------------------------------------------
 
     private fun dp(value: Float): Int = (value * resources.displayMetrics.density).toInt()
-
-    /** The title with its back arrow on one line: what a finger looks for at the top. */
-    private fun topBar(text: String): View {
-        val bar = LinearLayout(this).apply {
-            orientation = LinearLayout.HORIZONTAL
-            gravity = Gravity.CENTER_VERTICAL
-        }
-        val back = ImageButton(this).apply {
-            setImageResource(R.drawable.ic_arrow_back)
-            contentDescription = getString(R.string.back)
-            background = null
-            setColorFilter(palette.text)
-            setPadding(dp(10f), dp(10f), dp(10f), dp(10f))
-            setOnClickListener { finish() }
-        }
-        bar.addView(back, LinearLayout.LayoutParams(dp(44f), dp(44f)))
-        bar.addView(title(text), LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
-        return bar
-    }
 
     private fun title(text: String): TextView = TextView(this).apply {
         this.text = text

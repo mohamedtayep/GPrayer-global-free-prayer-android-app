@@ -19,7 +19,11 @@ import com.gprayer.app.core.HadithRepository
 import com.gprayer.app.core.Palette
 
 /** Searches every bundled collection. Runs off the main thread; each book is read once. */
-class HadithSearchActivity : BaseActivity() {
+class HadithSearchActivity : BaseActivity(), BottomNav.Tabbed {
+
+    /** الشاشة بتعلن تابها بنفسها؛ البار بيقرأ منها مش بيحسبه */
+    override val tab = BottomNav.LIBRARY
+
 
     private data class Hit(val collection: String, val collectionName: String, val number: Int, val chapter: Int, val text: String)
 
@@ -41,7 +45,7 @@ class HadithSearchActivity : BaseActivity() {
         }
         val title = findViewById<TextView>(R.id.screenTitle)
         title.text = getString(R.string.hadith_search_title)
-        Fonts.title(title, this)
+        Fonts.headline(title, this)
 
         val input = findViewById<EditText>(R.id.searchInput)
         input.hint = getString(R.string.hadith_search_hint)
@@ -138,7 +142,7 @@ class HadithSearchActivity : BaseActivity() {
             body.textSize = 16f
             body.maxLines = 3
             body.setTextColor(palette.text)
-            Fonts.body(body, this@HadithSearchActivity)
+            body.typeface = Fonts.script(this@HadithSearchActivity)
             body.setLineSpacing((4 * density).toFloat(), 1.62f)
             body.gravity = Gravity.START
             body.layoutParams = LinearLayout.LayoutParams(

@@ -87,7 +87,6 @@
     <string name="about_calc">Calcul des heures de prière : la bibliothèque libre Adhan (MIT).</string>
     <string name="about_font">Polices : Tajawal et Amiri — licence libre SIL Open Font 1.1.</string>
     <string name="about_audio">Audio de l’adhan : enregistrement CC0 de Wikimedia Commons.</string>
-    <string name="about_quran_tanzil">Traductions du Coran : projet Tanzil — usage non commercial. tanzil.net/trans</string>
     <string name="about_licenses">Licences complètes</string>
 
     <string name="month_title">Calendrier mensuel</string>
@@ -119,8 +118,6 @@
     <string name="quran_title">Le Coran</string>
     <string name="quran_tab_surahs">Sourates</string>
     <string name="quran_tab_juz">Juz</string>
-    <string name="index_hizb">Hizb</string>
-    <string name="index_rub">Quarts</string>
     <string name="quran_resume">Reprendre la lecture</string>
     <string name="quran_mode_toggle">Basculer entre l’image de la page et le texte</string>
     <string name="quran_font_size">Taille de police du Coran</string>
@@ -130,7 +127,7 @@
     <string name="sunnah_rakats">Rakats : %1$s</string>
     <string name="sunnah_time">Heure : %1$s</string>
     <string name="quran_tab_pages">Pages</string>
-    <string name="index_title">Index du mushaf</string>
+    <string name="index_title">Outils</string>
     <string name="log_title">Journal de lecture</string>
     <string name="log_tab_log">Reprises récentes</string>
     <string name="log_tab_marks">Signets</string>
@@ -170,6 +167,7 @@
     <string name="lib_tab_sunnah">Sunna</string>
     <string name="lib_hint_collection">Choisissez un livre pour voir ses chapitres</string>
     <string name="lib_hint_chapter">Choisissez un chapitre pour voir ses hadiths</string>
+    <string name="hadith_count">%1$d hadiths</string>
     <string name="hadith_number">Hadith %1$d</string>
     <string name="hadith_source">Source : %1$s</string>
     <string name="adhkar_repeat">À dire %1$d fois</string>
@@ -191,6 +189,7 @@
     <string name="widget_desc_geometric">Une mise en page géométrique sobre pour un widget large.</string>
     <string name="widget_desc_minimal">Prochaine prière, heure et compte à rebours seulement, en petit format.</string>
     <string name="widget_desc_bar">Une ligne avec les cinq prières.</string>
+    <string name="adhkar_count">%1$d invocations</string>
     <string name="close">Fermer</string>
     <string name="loading">Chargement…</string>
     <string name="sec_prayer">Prière</string>
@@ -201,6 +200,7 @@
     <string name="mode_vibrate">Vibreur</string>
     <string name="mode_silent">Silencieux</string>
     <string name="offset_none">Aucun ajustement</string>
+    <string name="offset_minutes">%1$d min</string>
     <string name="offset_summary">%1$d prières ajustées</string>
     <string name="pre_alert_title">La prière de %1$s approche</string>
     <string name="pre_alert_text">%1$s — adhan à %2$s</string>
@@ -212,6 +212,7 @@
     <string name="qibla_calibrate">Faites plusieurs fois un mouvement en 8 avec le téléphone pour calibrer la boussole.</string>
     <string name="pre_alert_row">Rappel avant l’adhan</string>
     <string name="pre_alert_off">Désactivé</string>
+    <string name="pre_alert_minutes">%1$s minutes</string>
     <string name="places_title">Lieux enregistrés</string>
     <string name="place_add">Enregistrer cette position</string>
     <string name="place_name_hint">Nom du lieu (maison, travail…)</string>
@@ -222,20 +223,11 @@
     <string name="share_card_ayah">Sourate %1$s · verset %2$d</string>
     <string name="share_card_hadith">%1$s · hadith %2$d</string>
     <string name="share_as_image">Partager en image</string>
-    <string name="reader_share_page_image">Partager la page en image</string>
-    <string name="reader_free_select">Sélection libre</string>
-    <string name="reader_select_copy">Copier</string>
-    <string name="reader_share_failed">Impossible de préparer l\'image. Réessayez.</string>
     <string name="quran_search_title">Rechercher dans le Coran</string>
     <string name="quran_search_hint">Saisissez un mot ou une partie de verset</string>
-    <string name="quran_search_hint_all">Saisissez un mot : la recherche couvre le texte et toutes les traductions integrees</string>
-    <string name="search_translation_tag">Traduction : %1$s</string>
-    <string name="search_running">Recherche…</string>
     <string name="search_no_results">Rien trouvé.</string>
     <string name="search_results">%1$s résultats</string>
     <string name="tasbih_title">Compteur de tasbih</string>
-    <string name="tasbih_vibrate">Vibration</string>
-    <string name="stats_tasbih_line">Tasbih : %1$s · aujourd\'hui : %2$s</string>
     <string name="tasbih_hint">Appuyez pour compter</string>
     <string name="tasbih_total">Total : %1$s</string>
     <string name="tasbih_reset">Réinitialiser</string>
@@ -288,7 +280,7 @@
     <string name="meccan">Mecquoise</string>
     <string name="medinan">Médinoise</string>
     <string name="verses_count">%1$d versets</string>
-    <string name="juz_label">Juz %1$s</string>
+    <string name="juz_label">Juz %1$d</string>
     <string name="page_label">Page %1$d</string>
     <string name="index_surah_sub">Juz %1$d · %2$d versets</string>
     <string name="index_hadith_sub">%1$d hadiths · %2$d livres</string>
@@ -451,9 +443,6 @@
     <string name="surah_band">Sourate %1$s</string>
     <string name="reader_action_copy">Copier</string>
     <string name="reader_action_share">Partager</string>
-    <string name="reader_copy_ayah">Copier le verset</string>
-    <string name="reader_copy_translation">Copier la traduction</string>
-    <string name="reader_copy_both">Copier le verset et la traduction</string>
     <string name="reader_menu">Index</string>
     <string name="mushaf_download_title">Pages du mushaf</string>
     <string name="mushaf_download_body">L’application télécharge une fois les pages du mushaf de Médine (604 pages, ~129 Mo). Ensuite la lecture est entièrement hors ligne.</string>
@@ -737,6 +726,7 @@
     <string name="lib_row_duas_sub">Invocations du Livre et de la Sunna</string>
     <string name="lib_row_sunnah_books">Sunan et prières</string>
     <string name="lib_row_sunnah_books_sub">Sunan, nawafil et prières particulières</string>
+    <string name="iqama_minutes">%1$d minutes</string>
     <string name="reader_action_listen">Écouter</string>
     <string name="home_title">Horaires de prière</string>
     <string name="home_meta_line">%1$s · %2$s · %3$s</string>
@@ -785,7 +775,6 @@
     <string name="highlat_missing">The sun neither sets nor rises here today: the times cannot be computed.</string>
     <string name="lib_sub_offline">Tout sur le téléphone · sans internet</string>
     <string name="lib_row_quran">Index du mushaf</string>
-    <string name="lib_card_quran">Coran</string>
     <string name="reader_tools_handle">Outils de lecture</string>
     <string name="lib_row_quran_sub">604 pages · al-Muyassar</string>
     <string name="lib_row_hadith">Hadith</string>
@@ -807,14 +796,6 @@
     <string name="lib_tool_log_sub">Vos dernières lectures</string>
     <string name="lib_tool_radio_sub">Radio Coran</string>
     <string name="sheet_setting_translation">Traduction</string>
-    <string name="sheet_setting_translation_language">Langue de traduction</string>
-    <string name="translation_none">Sans traduction</string>
-    <!-- SPEC: the three ways the reader's page can read, and the size of a pack the phone
-         does not have yet. -->
-    <string name="translation_mode_arabic">Arabe</string>
-    <string name="translation_mode_translation">Traduction</string>
-    <string name="translation_mode_both">Les deux</string>
-    <string name="translation_download_size">%1$d Ko</string>
     <string name="translation_english">Anglais — Pickthall</string>
     <string name="translation_title">Traduction</string>
     <string name="readiness_row_ok">Tout est prêt</string>
@@ -931,6 +912,7 @@
     <string name="rec_apply">Terminé</string>
     <string name="khatma_mode_days">Durée</string>
     <string name="khatma_mode_date">Date de fin</string>
+    <string name="khatma_days_value">%1$s jours</string>
     <string name="khatma_end_date">Se termine le %1$s</string>
     <string name="khatma_remaining">%1$s jours restants</string>
     <string name="khatma_daily_now">Portion du jour : %1$s versets</string>
@@ -1053,75 +1035,42 @@
     <string name="book_missing">Le livre n\'est pas disponible</string>
     <string name="lib_group_books">Livres</string>
     <string name="lib_book_tibb">Médecine prophétique</string>
-
-    <string name="imsakiyya_col_day">Jour</string>
-    <string name="imsakiyya_col_fast">Jeûne</string>
-    <string name="imsakiyya_col_greg">Grégorien</string>
-    <string name="imsakiyya_col_ramadan">Ramadan</string>
+    <string name="lib_group_tools">Outils</string>
+    <string name="lib_book_riyad">Riyad as-Salihin</string>
+    <string name="lib_book_nawawi">Les Quarante Hadiths de Nawawi</string>
+    <string name="iqama_tone">Son de l\'iqama</string>
+    <string name="iqama_tone_call">Appel à l\'iqama fourni</string>
+    <string name="iqama_tone_full">Adhan complet</string>
+    <string name="iqama_tone_short">Adhan court</string>
+    <string name="iqama_tone_none">Aucun son</string>
+    <string name="iqama_tone_channel">Son de l\'iqama</string>
+    <string name="iqama_tone_channel_desc">Le son joué à la fin du compte à rebours de l\'iqama</string>
+    <string name="time_format_title">Format de l\'heure</string>
+    <string name="time_format_12">12 heures (AM/PM)</string>
+    <string name="time_format_24">24 heures</string>
+    <string name="lic_surah_names">Noms des sourates (translittération anglaise)</string>
+    <string name="lib_row_ruqya">La roqya légiférée</string>
+    <string name="ruqya_title">La roqya légiférée</string>
+    <string name="ruqya_hint">Les versets et les invocations dans l\'ordre, chacun avec sa référence.</string>
+    <string name="ruqya_note_title">Description de la roqya</string>
+    <string name="imsakiyya_title">Calendrier du Ramadan</string>
+    <string name="imsakiyya_hint">Chaque jour du Ramadan avec l\'imsak et l\'iftar calculés sur l\'appareil.</string>
+    <string name="imsakiyya_none">Aucune donnée du Ramadan disponible.</string>
     <string name="imsakiyya_day">Jour</string>
     <string name="imsakiyya_fajr">Imsak</string>
-    <string name="imsakiyya_fast_value">%1$s h %2$s min</string>
-    <string name="imsakiyya_hint">Chaque jour du Ramadan avec son imsak et son iftar, calculés sur le téléphone.</string>
     <string name="imsakiyya_maghrib">Iftar</string>
-    <string name="imsakiyya_none">Aucune donnée de Ramadan disponible.</string>
-    <string name="imsakiyya_title">Imsakiyya du Ramadan</string>
-    <string name="lib_row_imsakiyya">Imsakiyya du Ramadan</string>
-    <string name="lib_row_ruqya">Roqya</string>
-    <string name="lic_surah_names">Noms des sourates (translittération anglaise)</string>
-    <string name="pick_city_save">Enregistrer la ville</string>
-    <string name="reader_index">Sommaire</string>
-    <string name="ruqya_hint">Les versets et les invocations dans l\'ordre, chacun avec sa référence.</string>
-    <string name="ruqya_note_title">Comment la pratiquer</string>
-    <string name="ruqya_title">Roqya</string>
-    <string name="sheet_setting_auto_read">Lecture automatique</string>
-    <string name="tasbih_chapters">Invocations</string>
-    <string name="tasbih_random">Dhikr aléatoire</string>
-    <string name="tasbih_session_done">Les invocations sont terminées</string>
-    <string name="tasbih_session_position">Dhikr %1$s sur %2$s</string>
-    <string name="tasbih_session_repeat">Répétition : %1$s</string>
-
-    <string name="widget_name_ornament">GPrayer — ornemental</string>
-    <string name="widget_name_bar">GPrayer — bandeau</string>
-    <string name="widget_name_tall">GPrayer — vertical</string>
-    <string name="widget_name_wide">GPrayer — large</string>
-
-    <string name="compass_n">N</string>
-    <string name="compass_e">E</string>
-    <string name="compass_s">S</string>
-    <string name="compass_w">O</string>
-
-    <!-- The same months in the form a date needs: Russian writes "5 января",
-         not "5 январь". -->
-    <string-array name="gregorian_months_date">
-        <item>janvier</item>
-        <item>février</item>
-        <item>mars</item>
-        <item>avril</item>
-        <item>mai</item>
-        <item>juin</item>
-        <item>juillet</item>
-        <item>août</item>
-        <item>septembre</item>
-        <item>octobre</item>
-        <item>novembre</item>
-        <item>décembre</item>
-    </string-array>
-
-    <!-- SPEC: the home cards, the daily ayah reminder and the «continue reading» widget. -->
-    <string name="ayah_card_ref">Sourate %1$s · verset %2$s</string>
-    <string name="daily_ayah_notify">Notification du verset du jour</string>
-    <string name="daily_ayah_time">Heure de la notification</string>
-    <string name="wird_card_progress">Khatma %1$s%%</string>
-    <string name="continue_widget_name">Reprendre la lecture</string>
-    <string name="continue_widget_empty">Le Coran n\'a pas encore été ouvert</string>
-    <string name="continue_widget_desc">Ouvre la dernière page où vous vous êtes arrêté, en un geste.</string>
-    <string name="downloads_wifi_only">Télécharger en Wi-Fi uniquement</string>
-    <string name="downloads_wifi_only_note">Les téléchargements attendent le Wi-Fi. Continuer en données mobiles ?</string>
-    <string name="theme_auto">Automatique</string>
-    <string name="theme_auto_note">Clair après le fajr, sombre après le maghrib. Calculé d\'après vos horaires, hors ligne.</string>
-    <string name="ayah_widget_desc">Un verset par jour du mushaf, le même texte que dans l\'application.</string>
-    <string name="ayah_widget_empty">Ouvrez l\'application pour voir le verset du jour</string>
-    <string name="theme_sepia">Sépia</string>
-    <string name="book_loading">Ouverture du livre…</string>
-    <string name="book_retry">Réessayer</string>
+    <string name="lib_row_imsakiyya">Calendrier du Ramadan</string>
+    <string name="imsakiyya_gregorian">Grégorien</string>
+    <string name="imsakiyya_hijri">Hégirien</string>
+    <string name="imsakiyya_ramadan_day">Ramadan</string>
+    <string name="imsakiyya_hijri_year">Année %1$s H</string>
+    <string name="tasbih_pick">Choisir un dhikr</string>
+    <string name="settings_adhkar_after">Rappel des adhkar après la prière</string>
+    <string name="settings_adhkar_delay">Après l\'adhan</string>
+    <string name="adhkar_after_title">Adhkar après la prière</string>
+    <string name="adhkar_after_body">N\'oubliez pas les adhkar après la prière.</string>
+    <string name="times_polar_note">Certaines prières n\'ont pas d\'horaire aujourd\'hui à cette latitude.</string>
+    <string name="alarms_readiness">Préparation de l\'adhan</string>
+    <string name="tasbih_chapter_done">Cette série d\'adhkar est terminée.</string>
+    <string name="tasbih_position">Dhikr %1$s sur %2$s · répétition %3$s</string>
 </resources>

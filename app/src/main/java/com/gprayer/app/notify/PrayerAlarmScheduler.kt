@@ -24,6 +24,14 @@ object PrayerAlarmScheduler {
     const val EXTRA_PRAYER = "prayer"
     const val EXTRA_TIME = "time"
     const val EXTRA_PRE = "pre"
+    /**
+     * The prayer's own clock time, carried on an early reminder. The reminder fires a few
+     * minutes before the adhan, so the time it fires at is not the time the adhan is - the
+     * notification said "the adhan is at 5:30" while the adhan was at 5:45.
+     */
+    const val EXTRA_ADHAN = "adhan"
+    /** True when this alarm is the iqama call, not the adhan and not the early reminder. */
+    const val EXTRA_IQAMA = "iqama"
 
     // SPEC: day 1 — a rolling week instead of a month: seven days of alarms, renewed
     // every night at 00:05 by DailyScheduler, keeps the system alarm table small.
@@ -43,6 +51,12 @@ object PrayerAlarmScheduler {
      */
     private const val PRE_BASE = 2000
 
+    /**
+     * The iqama call ("قد قامت الصلاة") has its own block too: it fires after the adhan, and it
+     * must never share a request code with a prayer alarm or a reminder.
+     */
+    private const val IQAMA_BASE = 3000
+
     private fun alarmManager(context: Context): AlarmManager? =
         context.getSystemService(Context.ALARM_SERVICE) as? AlarmManager
 
@@ -51,7 +65,9 @@ object PrayerAlarmScheduler {
         requestCode: Int,
         prayer: Prayer?,
         atMillis: Long,
-        pre: Boolean = false
+        pre: Boolean = false,
+        adhanMillis: Long = atMillis,
+        iqama: Boolean = false
     ): PendingIntent {
         val intent = Intent(context, PrayerAlarmReceiver::class.java).apply {
             action = ACTION_PRAYER_ALARM
@@ -59,6 +75,8 @@ object PrayerAlarmScheduler {
                 putExtra(EXTRA_PRAYER, prayer.key)
                 putExtra(EXTRA_TIME, atMillis)
                 putExtra(EXTRA_PRE, pre)
+                putExtra(EXTRA_ADHAN, adhanMillis)
+                putExtra(EXTRA_IQAMA, iqama)
             }
         }
         var flags = PendingIntent.FLAG_UPDATE_CURRENT
@@ -77,14 +95,29 @@ object PrayerAlarmScheduler {
     }
 
     /** One alarm the rolling window would set: the prayer itself or its early reminder. */
-    private data class Plan(val requestCode: Int, val prayer: Prayer, val atMillis: Long, val pre: Boolean)
+    private data class Plan(
+        val requestCode: Int,
+        val prayer: Prayer,
+        val atMillis: Long,
+        val pre: Boolean,
+        val adhanMillis: Long = atMillis,
+        val iqama: Boolean = false
+    )
 
     /** One alarm the window would hold, with the clock supplied — so a test is not time-of-day. */
-    internal data class PlannedAlarm(val requestCode: Int, val prayer: Prayer, val atMillis: Long, val pre: Boolean)
+    internal data class PlannedAlarm(
+        val requestCode: Int,
+        val prayer: Prayer,
+        val atMillis: Long,
+        val pre: Boolean,
+        val iqama: Boolean = false
+    )
 
     internal fun planned(context: Context, now: java.time.ZonedDateTime): List<PlannedAlarm> {
         Prefs.init(context)
-        return planAt(context, now).map { PlannedAlarm(it.requestCode, it.prayer, it.atMillis, it.pre) }
+        return planAt(context, now).map {
+            PlannedAlarm(it.requestCode, it.prayer, it.atMillis, it.pre, it.iqama)
+        }
     }
 
     /**
@@ -102,38 +135,52 @@ object PrayerAlarmScheduler {
             val dayTimes = TimesRepository.day(date)
             for (prayer in Prayer.five) {
                 if (!Prefs.notifyFor(prayer)) continue
-                val at = dayTimes.at(prayer)
+                // SPEC: a prayer the sun never reaches at this latitude has no time at all -
+                // the alarm is skipped instead of ringing at the fallback (Fajr) moment.
+                if (prayer in dayTimes.missing) continue
+                val at = dayTimes.atOrNull(prayer) ?: continue
                 if (!at.isAfter(now)) continue
                 val millis = at.toInstant().toEpochMilli()
                 val rc = REQUEST_BASE + day * 10 + prayer.ordinal
                 out.add(Plan(rc, prayer, millis, pre = false))
                 // The early reminder is only needed for the day in hand: the 00:05 renewal
                 // re-arms it for every new day, which keeps the alarm table under 40 entries.
-                if (preMinutes > 0 && day == 0) {
+                // عيب محمد (٢٨ ديسمبر): تنبيه الفجر المجيء قبل الأذان ماكانش بييجي. السبب إن
+                // التنبيه كان بيتخطّط ليوم النهارده بس: لو الخطة اتكتبت بعد وقت التنبيه
+                // (مثلاً فتح التطبيق الساعة ٨ صباحًا)، تنبيه بكرة ماكانش بيتخطّط خالص،
+                // والتجديد الساعة ٠٠:٠٥ مش مضمون مع Doze. دلوقتي بيتخطّط لكل أيام النافذة.
+                if (preMinutes > 0) {
                     val preAt = at.minusMinutes(preMinutes.toLong())
                     if (preAt.isAfter(now)) {
                         val preRc = PRE_BASE + day * 10 + prayer.ordinal
-                        out.add(Plan(preRc, prayer, preAt.toInstant().toEpochMilli(), pre = true))
+                        out.add(
+                            Plan(
+                                preRc, prayer, preAt.toInstant().toEpochMilli(),
+                                pre = true, adhanMillis = millis
+                            )
+                        )
+                    }
+                }
+                // الإقامة: الأذان + الدقايق اللي المستخدم اختارها، بنغمة «قد قامت الصلاة».
+                val iqamaMinutes = Prefs.iqamaFor(prayer.ordinal)
+                if (iqamaMinutes > 0) {
+                    val iqamaAt = at.plusMinutes(iqamaMinutes.toLong())
+                    if (iqamaAt.isAfter(now)) {
+                        out.add(
+                            Plan(
+                                IQAMA_BASE + day * 10 + prayer.ordinal,
+                                prayer,
+                                iqamaAt.toInstant().toEpochMilli(),
+                                pre = false,
+                                adhanMillis = millis,
+                                iqama = true
+                            )
+                        )
                     }
                 }
             }
         }
         return out
-    }
-
-    /**
-     * The one way to change the reminder before the adhan: the setting is written and the plan
-     * is re-armed in the same breath, so the change lands whether it was made in the settings,
-     * on the first run, or anywhere else that ever offers it.
-     */
-    fun setPreAlertMinutes(context: Context, minutes: Int) {
-        Prefs.init(context)
-        Prefs.preAlertMinutes = minutes
-        try {
-            reschedule(context)
-        } catch (e: Exception) {
-            // The signature check on the next launch re-arms it if this attempt failed.
-        }
     }
 
     /** How many alarms the rolling window holds right now; the readiness log reports it. */
@@ -156,7 +203,8 @@ object PrayerAlarmScheduler {
         val times = Prayer.all.joinToString(",") { it.key + "=" + Prefs.minuteOffset(it) }
         return listOf(
             Prefs.lat, Prefs.lon, Prefs.method.key, Prefs.madhab.key, Prefs.highLat.key,
-            Prefs.zone().id, Prefs.preAlertMinutes, Prefs.iqamaMinutes, times
+            Prefs.zone().id, Prefs.preAlertMinutes,
+            (0..4).joinToString(",") { Prefs.iqamaFor(it).toString() }, times
         ).joinToString("|")
     }
 
@@ -181,6 +229,8 @@ object PrayerAlarmScheduler {
         ReminderScheduler.reschedule(context)
         // SPEC: day 1 — the nightly renewal keeps the rolling window from running out.
         DailyScheduler.scheduleRenewal(context)
+        // SPEC: the post-prayer adhkar reminder rides the same daily re-arm.
+        com.gprayer.app.core.AdhkarReminder.schedule(context)
         val manager = alarmManager(context) ?: return
 
         pruneLegacyWindow(context, manager)
@@ -190,8 +240,15 @@ object PrayerAlarmScheduler {
         val plans = plan(context)
         var fallbacks = 0
         for (item in plans) {
-            val pi = pendingIntent(context, item.requestCode, item.prayer, item.atMillis, item.pre)
+            val pi = pendingIntent(
+                context, item.requestCode, item.prayer, item.atMillis, item.pre, item.adhanMillis,
+                item.iqama
+            )
             if (item.pre) {
+                scheduleExact(manager, item.atMillis, pi)
+            } else if (item.iqama) {
+                // الإقامة إشعار عادي مش منبّه كامل: Exact هو اللي يوصّلها في وقتها بدون ما
+                // يقلب الشاشة ولا يزوّد أيقونة المنبّه في شريط الحالة.
                 scheduleExact(manager, item.atMillis, pi)
             } else if (!scheduleAlarmClock(context, manager, item.atMillis, pi)) {
                 fallbacks++

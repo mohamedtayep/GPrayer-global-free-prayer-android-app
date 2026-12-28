@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+    <!-- Listening tab: the passage, what has been heard, and where the listener stopped. -->
+    <string name="listen_mode_single">aya aya</string>
+    <string name="listen_mode_to_end">Zuwa karshen surar</string>
+    <string name="listen_mode_range">Wucewa</string>
+    <string name="listen_resume_from">Ci gaba daga %1$s, ayah %2$s</string>
+    <string name="listen_progress">An ji %1$s na %2$s</string>
+    <string name="listen_no_timings">Babu lokacin ayah ga wannan mai karantawa a cikin wannan sura, don haka rikodi yana wasa gabaɗaya ba tare da ayah ta haskaka ba.</string>
+</resources>

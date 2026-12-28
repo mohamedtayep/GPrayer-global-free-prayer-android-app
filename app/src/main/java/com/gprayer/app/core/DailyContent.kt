@@ -11,12 +11,7 @@ object DailyContent {
 
     private val BOOKS = listOf("bukhari", "muslim", "abudawud", "tirmidhi", "nasai", "ibnmajah")
 
-    /**
-     * The day's verse as a reference: date in, surah and ayah out, no text read at all.
-     * A broadcast that must answer inside ten seconds can ask this and decide whether it can
-     * afford the text; the pick itself stays one formula in one place.
-     */
-    fun ayahRefOfDay(date: LocalDate = LocalDate.now()): Pair<Int, Int> {
+    fun ayahOfDay(context: Context, date: LocalDate = LocalDate.now()): Ayah? = try {
         val total = QuranMeta.ayahCounts.sum()
         var index = (date.toEpochDay() % total).toInt()
         if (index < 0) index += total
@@ -25,13 +20,13 @@ object DailyContent {
             index -= QuranMeta.ayahCounts[surah - 1]
             surah += 1
         }
-        return surah to index + 1
-    }
-
-    fun ayahOfDay(context: Context, date: LocalDate = LocalDate.now()): Ayah? = try {
-        val (surah, ayah) = ayahRefOfDay(date)
-        val text = QuranRepository.ayah(context, surah, ayah)
-        if (text.isBlank()) null else Ayah(surah, ayah, text)
+        val ayahNumber = index + 1
+        // SPEC: آية اليوم بلغة القارئ — الترجمة المختارة هي النص، والعربي هو الأصل لو مفيش ترجمة.
+        val translated = runCatching {
+            if (Prefs.translationOn) TranslationRepository.ayah(context, surah, ayahNumber) else ""
+        }.getOrDefault("")
+        val text = translated.ifBlank { QuranRepository.ayah(context, surah, ayahNumber) }
+        if (text.isBlank()) null else Ayah(surah, ayahNumber, text)
     } catch (e: Exception) {
         null
     }

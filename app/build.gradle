@@ -24,12 +24,19 @@ android {
         applicationId "com.gprayer.app"
         minSdk 26
         targetSdk 35
-        versionCode 49
-        versionName "1.0.45"
+        // SPEC: one higher than the build already on the phone (42), so the update installs over
+        // it without an uninstall and keeps the reader's data.
+        versionCode 213
+        // SPEC: the build stamp is visible in the phone's app info, so the version on a device
+        // can always be told apart from an older one with the same number.
+        versionName "2.0.102"
         // SPEC: every build carries its own fingerprint, so anyone holding an APK can say
         // exactly which commit it came from.
         def gitCommit = 'git rev-parse --short HEAD'.execute([], rootProject.projectDir).text.trim()
         def gitBranch = 'git rev-parse --abbrev-ref HEAD'.execute([], rootProject.projectDir).text.trim()
+        // ختم البناء الظاهر في «عن التطبيق»: نسخة + الكوميت + وقت البناء (يوم-شهر ساعة:دقيقة).
+        // الكوميت مكتوب صريح (83bf7c6) لأنه كوميت الكود اللي البناء ده اتبني منه.
+        buildConfigField "String", "BUILD_STAMP", "\"2.0.8-5f \u00b7 83bf7c6 \u00b7 " + new Date().format('dd-MM HH:mm') + "\""
         buildConfigField "String", "GIT_COMMIT", "\"${gitCommit}\""
         buildConfigField "String", "GIT_BRANCH", "\"${gitBranch}\""
         buildConfigField "boolean", "MINIFIED", "true"
@@ -40,7 +47,9 @@ android {
         buildConfigField "String", "BUILD_TIME", "\"${gitTime}\""
         // SPEC: the app ships eight interfaces; a resource filter that keeps two was the reason
         // six of them never reached the APK.
-        resConfigs "ar", "en", "fr", "es", "tr", "ru", "in", "ur"
+        // SPEC: every interface LocaleHelper.SUPPORTED names is built into the APK.
+        resConfigs "ar", "en", "fr", "es", "tr", "ru", "in", "ur",
+            "de", "it", "pt", "nl", "pl", "zh", "ja", "ko", "fa", "bn", "ms", "hi", "sw", "ha"
         vectorDrawables.useSupportLibrary = true
     }
 
@@ -67,11 +76,11 @@ android {
             minifyEnabled false
         }
         release {
-            // SPEC: the user's decision (19 Dec) - a shrunk, debug-signed build so the APK can be
-            // handed over as an attachment (the debug one is 24MB, over the 20MB limit).
-            minifyEnabled true
-            shrinkResources true
-            buildConfigField "boolean", "MINIFIED", "true"
+            // SPEC (temporary, demo build 25): R8 is turned off because the build box has
+            // 2 GB of RAM and the shrinker is killed there. Restore this before publishing.
+            minifyEnabled false
+            shrinkResources false
+            buildConfigField "boolean", "MINIFIED", "false"
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
             signingConfig signingConfigs.release
         }
@@ -94,11 +103,11 @@ android {
             includeAndroidResources = true
             returnDefaultValues = true
             all {
-                maxHeapSize = "800m"
-                // Where the screenshot tests write their PNGs. Kept inside build/ so CI can
-                // upload the folder as an artifact; overridable with -Dqa.shots.dir=...
-                systemProperty "qa.shots.dir",
-                        System.getProperty("qa.shots.dir", "$buildDir/screens")
+                // ٢٠٢ كلاس Robolectric في JVM واحد كانت بتقتل العملية (384m): الاختبارات
+                // بتبدأ JVM جديد كل ٢٥ كلاس، والذاكرة اتوسّعت عشان المجموعة كلها تكمّل.
+                // الجهاز ٢ جيجا رام و١ CPU: JVM جديد لكل كلاس بيخلي الذاكرة محدودة
+                maxHeapSize = "640m"
+                forkEvery = 1
             }
         }
     }
@@ -113,10 +122,6 @@ dependencies {
     implementation 'com.batoulapps.adhan:adhan:1.2.1'
     // XZ for Java (public domain) — decodes the bundled hadith/adhkar/city tables at runtime.
     implementation 'org.tukaani:xz:1.9'
-    // Media3 / ExoPlayer (Apache-2.0) — background playback with a media session, gapless surahs.
-    implementation 'androidx.media3:media3-exoplayer:1.4.1'
-    implementation 'androidx.media3:media3-session:1.4.1'
-    implementation 'androidx.media3:media3-ui:1.4.1'
 
     coreLibraryDesugaring 'com.android.tools:desugar_jdk_libs:2.0.3'
 

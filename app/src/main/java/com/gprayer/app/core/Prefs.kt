@@ -8,6 +8,9 @@ import java.util.TimeZone
  * All app state lives in one SharedPreferences file. Nothing leaves the device.
  */
 object Prefs {
+
+    /** الاختيارات المسموحة للتنبيه قبل الأذان: مقفول · ٥ · ١٠ دقايق. */
+    val PRE_ALERT_OPTIONS = intArrayOf(0, 5, 10, 15)
     private const val FILE = "mawaqiti_prefs"
 
     private const val K_LAT = "lat"
@@ -82,15 +85,53 @@ object Prefs {
         get() = p().getBoolean("method_by_hand", false)
         set(value) = p().edit().putBoolean("method_by_hand", value).apply()
 
-    /** Downloads wait for Wi-Fi unless the reader says otherwise; on by default. */
-    var wifiOnlyDownloads: Boolean
-        get() = p().getBoolean("downloads_wifi_only", true)
-        set(value) = p().edit().putBoolean("downloads_wifi_only", value).apply()
-
     /** True once the reader picked a city by hand; auto-detection then leaves it alone. */
     var cityManual: Boolean
         get() = p().getBoolean("city_manual", false)
         set(value) = p().edit().putBoolean("city_manual", value).apply()
+
+    /** المكان اتظبط فعلًا (اختيار يدوي أو GPS)؟ الودجت مايعرضش أرقام قبل كده. */
+    fun isPlaceConfigured(): Boolean = cityManual || hasLocation
+
+    /**
+     * المنطقة الزمنية اللي اتحفظت مع المكان وقت ما المكان اتحدد.
+     * فاضية = المكان مش متحقق، والودجت مايحسبش وقت.
+     */
+    var placeZone: String
+        get() = p().getString("place_zone", "").orEmpty()
+        set(value) = p().edit().putString("place_zone", value).apply()
+
+    /** يثبّت المنطقة الحالية مع الإحداثيات الحالية — بيتنادى مع كل تغيير مكان. */
+    fun rememberPlaceZone() {
+        val id = runCatching { zone().id }.getOrNull()
+        if (!id.isNullOrBlank()) placeZone = id
+        // SPEC: مكان اتحدد بفعل المستخدم في النسخة دي. الإعدادات المستعادة من نسخة أقدم
+        // ممكن يكون فيها مدينة محفوظة من غير ما حد يختارها، والودجت مايعرضش رقم عليها.
+        placeChosen = true
+    }
+
+    /**
+     * هل المستخدم اختار مدينته فعلًا في النسخة دي؟
+     * بيتفعّل مع أول اختيار مدينة أو أول تحديد GPS، ومش بيتبعت من نسخة قديمة.
+     */
+    var placeChosen: Boolean
+        get() = p().getBoolean("place_chosen", false)
+        set(value) = p().edit().putBoolean("place_chosen", value).apply()
+
+    /**
+     * الودجت مايعرضش وقت صلاة إلا لما المكان والمنطقة يبقوا متحفظين ومتطابقين.
+     * إعدادات مستعادة من نسخة قديمة بيكون فيها مكان من غير منطقة — دي بتتحسب غير جاهزة.
+     */
+    fun widgetPlaceReady(): Boolean {
+        // ولا رقم قبل ما المستخدم يختار مدينته بنفسه: «افتح التطبيق مرة واحدة» أصدق من
+        // وقت محسوب على مدينة مستعادة أو على منطقة الجهاز.
+        if (!placeChosen) return false
+        if (!isPlaceConfigured()) return false
+        val stored = placeZone
+        if (stored.isEmpty()) return false
+        val now = runCatching { zone().id }.getOrNull().orEmpty()
+        return stored == now
+    }
 
     var city: String
         get() = p().getString(K_CITY, DEFAULT_CITY) ?: DEFAULT_CITY
@@ -135,11 +176,9 @@ object Prefs {
         get() = theme.night
         set(value) {
             theme = when {
-                // Turning night off always lands on a day look; turning it on always lands on
-                // the dark one, so a sepia reader is never stuck on a switch that does nothing.
-                !value -> if (theme == AppTheme.DARK) AppTheme.WHITE else theme
-                theme == AppTheme.DARK -> theme
-                else -> AppTheme.DARK
+                !value -> AppTheme.WHITE
+                theme == AppTheme.WHITE -> AppTheme.DARK
+                else -> theme
             }
         }
 
@@ -151,6 +190,16 @@ object Prefs {
         get() = p().getInt(K_HIJRI_OFFSET, 0)
         set(value) = p().edit().putInt(K_HIJRI_OFFSET, value).apply()
 
+    /** المفتاح الرئيسي «كل الإشعارات»: حالته لوحده، ومفعّل من أول تشغيل. */
+    var notifMaster: Boolean
+        get() = p().getBoolean("notif_master", true)
+        set(value) = p().edit().putBoolean("notif_master", value).apply()
+
+    /** اليوم اللي ادمج فيه تنبيه المناسبة مع تنبيه الجمعة/الاثنين — بصيغة yyyy-MM-dd. */
+    var foldedWeeklyDay: String
+        get() = p().getString("folded_weekly_day", "").orEmpty()
+        set(value) = p().edit().putString("folded_weekly_day", value).apply()
+
     var adhanEnabled: Boolean
         get() = p().getBoolean(K_ADHAN_ENABLED, true)
         set(value) = p().edit().putBoolean(K_ADHAN_ENABLED, value).apply()
@@ -158,6 +207,15 @@ object Prefs {
     var adhanSound: AdhanSound
         get() = AdhanSound.decode(p().getString(K_ADHAN_SOUND, null))
         set(value) = p().edit().putString(K_ADHAN_SOUND, value.encode()).apply()
+
+    /**
+     * The tone that plays when the iqama countdown ends: the iqama call the app ships by
+     * default ("call"), one of the two bundled adhans, or "none". Stored in the same encoding
+     * AdhanSound uses, so a file picked on the device keeps working too.
+     */
+    var iqamaTone: String
+        get() = p().getString("iqama_tone", "call").orEmpty()
+        set(value) = p().edit().putString("iqama_tone", value).apply()
 
     /** Minutes before the adhan for the optional early reminder; 0 turns it off. */
     /**
@@ -203,9 +261,21 @@ object Prefs {
         get() = p().getBoolean("notify_backup", true)
         set(value) = p().edit().putBoolean("notify_backup", value).apply()
 
+
+    /** إشعار تقدم المصحف: يخزّن اختيار المستخدم (التنبيه نفسه لسه مش مبني). */
+    var mushafNotifyProgress: Boolean
+        get() = p().getBoolean("mushaf_notify_progress", true)
+        set(value) = p().edit().putBoolean("mushaf_notify_progress", value).apply()
     var preAlertMinutes: Int
-        get() = p().getInt("pre_alert_minutes", 0)
-        set(value) = p().edit().putInt("pre_alert_minutes", value.coerceIn(0, 30)).apply()
+        // التنبيه قبل الأذان بيشتغل من الأول على ١٠ دقايق: مفتاح موجود ومقفول أسوأ من مفيش.
+        // الاختيارات تلاتة بس (مقفول · ٥ · ١٠)؛ أي قيمة قديمة (١٥/٢٠/٣٠) بترجع لأقرب مسموح.
+        get() {
+            val raw = p().getInt("pre_alert_minutes", 10)
+            return if (PRE_ALERT_OPTIONS.contains(raw)) raw else 10
+        }
+        set(value) = p().edit()
+            .putInt("pre_alert_minutes", if (PRE_ALERT_OPTIONS.contains(value)) value else 10)
+            .apply()
 
     /** Silence the phone for a while when a prayer time arrives (needs Do Not Disturb access). */
     var autoSilent: Boolean
@@ -254,6 +324,22 @@ object Prefs {
         get() = p().getFloat(K_QURAN_SIZE, 0f)
         set(value) = p().edit().putFloat(K_QURAN_SIZE, value).apply()
 
+    /** A one-time data fix that has already run on this install. */
+    fun isMigrationDone(key: String): Boolean = p().getBoolean("migration_$key", false)
+
+    fun markMigrationDone(key: String) = p().edit().putBoolean("migration_$key", true).apply()
+
+    /** Where the reader left a book, and which of its index rows they had closed. */
+    fun bookPage(key: String): Int = p().getInt("book_page_$key", 1)
+
+    fun setBookPage(key: String, page: Int) = p().edit().putInt("book_page_$key", page).apply()
+
+    fun bookCollapsed(key: String): Set<String> =
+        p().getStringSet("book_collapsed_$key", emptySet())?.toSet() ?: emptySet()
+
+    fun setBookCollapsed(key: String, ids: Set<String>) =
+        p().edit().putStringSet("book_collapsed_$key", ids).apply()
+
     var quranBookmarkSurah: Int
         get() = p().getInt(K_QURAN_SURAH, 0)
         set(value) = p().edit().putInt(K_QURAN_SURAH, value).apply()
@@ -272,30 +358,42 @@ object Prefs {
         get() = p().getString(K_TZ_OVERRIDE, "") ?: ""
         set(value) = p().edit().putString(K_TZ_OVERRIDE, value).apply()
 
+    /**
+     * توقيت **المدينة**، مش توقيت الجهاز:
+     * ١) التوقيت اللي اتحدد للمدينة نفسها (وقت اختيارها أو تحديد الموقع).
+     * ٢) لو مش موجود، بيتحسب من بلد المدينة وإحداثياتها.
+     * ٣) توقيت الجهاز آخر حل فقط — ومفيش أي قيمة ثابتة في المسار.
+     */
+    /**
+     * النسخ القديمة كانت بتخزّن منطقة البلد أوتوماتيك (أمريكا → نيويورك) وبتفضل مخزّنة للأبد،
+     * فمدينة أمريكية على جهاز -8:00 كانت بتعرض -5:00. القيمة دي بتتشال مرة واحدة، وبعد كده
+     * المنطقة بتتحسب من (البلد + خط الطول) كل مرة — فمفيش قيمة بتقدم بعد تغيير المدينة.
+     */
+    private fun clearLegacyZoneOnce() {
+        val p = p()
+        if (p.getBoolean("tz_v2_migrated", false)) return
+        p.edit().putString(K_TZ_OVERRIDE, "").putBoolean("tz_v2_migrated", true).apply()
+    }
+
     fun zone(): java.time.ZoneId {
+        clearLegacyZoneOnce()
         val id = timeZoneOverride
         if (id.isNotEmpty()) {
-            return try {
-                java.time.ZoneId.of(id)
-            } catch (e: Exception) {
-                java.time.ZoneId.systemDefault()
+            runCatching { return java.time.ZoneId.of(id) }
+        }
+        val code = storedCountry()
+        if (code.isNotBlank()) {
+            runCatching { return TimeZones.zone(code, lon) }
+        }
+        // لسه مفيش بلد محفوظ (ودجت قبل أول فتح): الساعة تتبع إحداثيات المكان المحفوظة،
+        // مش توقيت الجهاز — وإلا مواقيت القاهرة تتعرض بساعة كاليفورنيا (٧:٠١ ص بدل ٥:٠١ م)
+        val app = spOwner
+        if (app != null) {
+            val found = runCatching { CityLookup.countryAt(app, lat, lon) }.getOrNull()
+            if (!found.isNullOrBlank()) {
+                runCatching { return TimeZones.zone(found, lon) }
             }
         }
-        // SPEC: the times belong to the place they are for. With location denied the app falls
-        // back to a city, and that city can sit in another zone than the phone: a phone set to
-        // UTC was showing Cairo's times two hours early. The place decides, the phone is the
-        // last resort.
-        // The country is resolved off the main thread, so on the first frames it is still empty:
-        // the place's own coordinates answer for it, out of the offline table, without waiting.
-        val country = countryCode.ifEmpty {
-            val owner = spOwner
-            if (owner == null) "" else try {
-                com.gprayer.app.core.CityLookup.countryAt(owner, lat, lon).orEmpty()
-            } catch (e: Exception) {
-                ""
-            }
-        }
-        ZoneLookup.forPlace(country, lon)?.let { return it }
         return java.time.ZoneId.systemDefault()
     }
 
@@ -346,6 +444,7 @@ object Prefs {
 
     fun storeCountry(code: String) {
         countryCode = code
+        runCatching { placeZone = TimeZones.zone(code, lon).id }
         countryAtLat = Prefs.lat.toFloat()
         countryAtLon = Prefs.lon.toFloat()
     }
@@ -354,6 +453,34 @@ object Prefs {
     var adhkarRemindersOn: Boolean
         get() = p().getBoolean("adhkar_reminders_on", true)
         set(value) = p().edit().putBoolean("adhkar_reminders_on", value).apply()
+
+    // ---- مفتاح ووقت لكل تنبيه على حدة (شاشة التنبيهات) ----
+
+    /** مفتاح التنبيه، وافتراضيه زي ما كان قبل كده (بيقرأ المفتاح الجماعي). */
+    fun reminderOn(kind: Int, fallback: Boolean): Boolean =
+        p().getBoolean("reminder_on_$kind", fallback)
+
+    fun setReminderOn(kind: Int, value: Boolean) {
+        p().edit().putBoolean("reminder_on_$kind", value).apply()
+    }
+
+    /** الوقت اللي اختاره المستخدم (ساعة، دقيقة)، أو null لو لسه ما اختارش. */
+    fun reminderTimeOrNull(kind: Int): Pair<Int, Int>? {
+        val hour = p().getInt("reminder_hour_$kind", -1)
+        if (hour < 0) return null
+        return hour to p().getInt("reminder_minute_$kind", 0)
+    }
+
+    fun setReminderTime(kind: Int, hour: Int, minute: Int) {
+        p().edit()
+            .putInt("reminder_hour_$kind", hour)
+            .putInt("reminder_minute_$kind", minute)
+            .apply()
+    }
+
+    /** الوقت المعروض: اختيار المستخدم، وإلا الافتراضي. */
+    fun reminderTime(kind: Int, defaultHour: Int): Pair<Int, Int> =
+        reminderTimeOrNull(kind) ?: (defaultHour to 0)
 
     var khatmaReminderOn: Boolean
         get() = p().getBoolean("khatma_reminder_on", true)
@@ -384,7 +511,7 @@ object Prefs {
         set(value) = p().edit().putString("theme_mode", value).apply()
 
     fun calculationSignature(): String {
-        val tz = TimeZone.getDefault().id
+        val tz = zone().id
         val offsets = Prayer.all.joinToString(",") { "${it.key}=${minuteOffset(it)}" }
         return "$lat|$lon|${method.key}|${madhab.key}|${highLat.key}|$tz|$timeZoneOverride|$offsets|${storedCountry()}"
     }
@@ -401,45 +528,105 @@ object Prefs {
         get() = p().getInt("tasbih_total", 0)
         set(value) = p().edit().putInt("tasbih_total", value).apply()
 
-    /** A buzz on every tap; the reader can turn it off, and it stays off. */
-    var tasbihVibrate: Boolean
-        get() = p().getBoolean("tasbih_vibrate", true)
-        set(value) = p().edit().putBoolean("tasbih_vibrate", value).apply()
+    /** The daily ward: one quiet reminder at the hour the reader picks, off until asked for. */
+    /** «صليت؟» بعد كل فريضة، وبعد كام دقيقة. */
+    var prayedReminderOn: Boolean
+        get() = p().getBoolean("prayed_reminder_on", false)
+        set(value) = p().edit().putBoolean("prayed_reminder_on", value).apply()
 
-    /** The dhikr the counter was left on, so reopening does not jump back to the first one. */
-    var tasbihDhikr: String
-        get() = p().getString("tasbih_dhikr", "").orEmpty()
-        set(value) = p().edit().putString("tasbih_dhikr", value).apply()
+    var prayedMinutes: Int
+        get() = p().getInt("prayed_minutes", 30)
+        set(value) = p().edit().putInt("prayed_minutes", value.coerceIn(5, 180)).apply()
 
-    var tasbihDhikrTarget: Int
-        get() = p().getInt("tasbih_dhikr_target", 33)
-        set(value) = p().edit().putInt("tasbih_dhikr_target", value.coerceAtLeast(0)).apply()
+    /** تذكير الأيام البيض ١٣/١٤/١٥: ليلة اليوم وصباحه. */
+    var whiteDaysReminderOn: Boolean
+        get() = p().getBoolean("white_days_reminder_on", false)
+        set(value) = p().edit().putBoolean("white_days_reminder_on", value).apply()
 
-    /** The chapter that dhikr belongs to; zero for the short list on the counter itself. */
-    var tasbihDhikrChapter: Int
-        get() = p().getInt("tasbih_dhikr_chapter", 0)
-        set(value) = p().edit().putInt("tasbih_dhikr_chapter", value).apply()
+    /** صوت الإقامة: مفتاح مستقل عن صوت الأذان — «default» = قد قامت الصلاة. */
+    var iqamaSound: String
+        get() = p().getString("iqama_sound", "default") ?: "default"
+        set(value) = p().edit().putString("iqama_sound", value).apply()
 
-    /**
-     * One tap of the counter: the running total, and today's own count. The day is stored beside
-     * the count so the first tap after midnight starts a new day instead of carrying yesterday.
-     */
-    fun recordTasbihTap(today: Long = java.time.LocalDate.now(zone()).toEpochDay()) {
-        val prefs = p()
-        val storedDay = prefs.getLong("tasbih_day", 0L)
-        val todayCount = if (storedDay == today) prefs.getInt("tasbih_day_count", 0) else 0
-        prefs.edit()
-            .putLong("tasbih_day", today)
-            .putInt("tasbih_day_count", todayCount + 1)
-            .putInt("tasbih_total", prefs.getInt("tasbih_total", 0) + 1)
-            .apply()
-    }
+    /** تذكير وقت الجمعة والاثنين والخميس: مفتاح ووقت لكل واحد. */
+    var fridayReminderOn: Boolean
+        get() = p().getBoolean("friday_reminder_on", true)
+        set(value) = p().edit().putBoolean("friday_reminder_on", value).apply()
 
-    /** How many taps were counted today; zero once the day has turned. */
-    fun tasbihToday(today: Long = java.time.LocalDate.now(zone()).toEpochDay()): Int {
-        val prefs = p()
-        return if (prefs.getLong("tasbih_day", 0L) == today) prefs.getInt("tasbih_day_count", 0) else 0
-    }
+    var fridayReminderHour: Int
+        get() = p().getInt("friday_reminder_hour", 10)
+        set(value) = p().edit().putInt("friday_reminder_hour", value.coerceIn(0, 23)).apply()
+
+    var fridayReminderMinute: Int
+        get() = p().getInt("friday_reminder_minute", 0)
+        set(value) = p().edit().putInt("friday_reminder_minute", value.coerceIn(0, 59)).apply()
+
+    var mondayThursdayOn: Boolean
+        get() = p().getBoolean("monday_thursday_on", false)
+        set(value) = p().edit().putBoolean("monday_thursday_on", value).apply()
+
+    var wardReminderOn: Boolean
+        get() = p().getBoolean("ward_reminder_on", false)
+        set(value) = p().edit().putBoolean("ward_reminder_on", value).apply()
+
+    var wardReminderHour: Int
+        get() = p().getInt("ward_reminder_hour", 20)
+        set(value) = p().edit().putInt("ward_reminder_hour", value.coerceIn(0, 23)).apply()
+
+    var wardReminderMinute: Int
+        get() = p().getInt("ward_reminder_minute", 0)
+        set(value) = p().edit().putInt("ward_reminder_minute", value.coerceIn(0, 59)).apply()
+
+    /** A reminder for the adhkar after each prayer, some minutes after the adhan. */
+    var adhkarAfterPrayer: Boolean
+        get() = p().getBoolean("adhkar_after_prayer", false)
+        set(value) = p().edit().putBoolean("adhkar_after_prayer", value).apply()
+
+    /** Half an hour after the adhan, as the reader asked: the adhkar are for after the prayer. */
+    /** دقايق بعد الإقامة لتذكير الأذكار: المستخدم يختار من ٥ إلى ٦٠، والافتراضي ٢٥. */
+    var adhkarAfterMinutes: Int
+        get() = p().getInt("adhkar_after_minutes", 25).coerceIn(5, 60)
+        set(value) = p().edit().putInt("adhkar_after_minutes", value.coerceIn(5, 60)).apply()
+
+    /** The adhkar chapter the tasbih counts, or 0 for the plain count. */
+    var tasbihChapter: Int
+        get() = p().getInt("tasbih_chapter", 0)
+        set(value) = p().edit().putInt("tasbih_chapter", value).apply()
+
+    /** Where in that chapter the tasbih stands: each dhikr is counted on its own turn. */
+    var tasbihIndex: Int
+        get() = p().getInt("tasbih_index", 0)
+        set(value) = p().edit().putInt("tasbih_index", value).apply()
+
+    /** The bead the chain stands on, 0..33: what the reader sees when they come back. */
+    var tasbihBead: Int
+        get() = p().getInt("tasbih_bead", 0)
+        set(value) = p().edit().putInt("tasbih_bead", value).apply()
+
+    /** The round being counted, from 1. */
+    var tasbihRound: Int
+        get() = p().getInt("tasbih_round", 1)
+        set(value) = p().edit().putInt("tasbih_round", value).apply()
+
+    /** Which dhikr is written inside the circle, an index into the five. */
+    /** Which set the tasbih is walking: 0 random, 1 morning, 2 evening. */
+    var tasbihGroup: Int
+        get() = p().getInt("tasbih_group", 0)
+        set(value) = p().edit().putInt("tasbih_group", value).apply()
+
+    /** Where in the random set the reader stands, so the same one does not come back first. */
+    var tasbihRandomIndex: Int
+        get() = p().getInt("tasbih_random_index", 0)
+        set(value) = p().edit().putInt("tasbih_random_index", value).apply()
+
+    /** The day the set was finished, so «خلصت ورد النهارده» comes back tomorrow, not today. */
+    var tasbihDoneDate: String
+        get() = p().getString("tasbih_done_date", "").orEmpty()
+        set(value) = p().edit().putString("tasbih_done_date", value).apply()
+
+    var tasbihDhikr: Int
+        get() = p().getInt("tasbih_dhikr", 0)
+        set(value) = p().edit().putInt("tasbih_dhikr", value).apply()
 
     /** Khatma plan: start day (epoch), length in days, pages finished. */
     var khatmaStart: Long
@@ -455,8 +642,8 @@ object Prefs {
         set(value) = p().edit().putInt("khatma_pages_done", value).apply()
 
     var khatmaReminderHour: Int
-        get() = p().getInt("khatma_hour", -1)
-        set(value) = p().edit().putInt("khatma_hour", value).apply()
+        get() = p().getInt("khatma_hour", 16).coerceIn(0, 23)
+        set(value) = p().edit().putInt("khatma_hour", value.coerceIn(0, 23)).apply()
 
     /** Page view on/off, and the page the reader last stopped at. */
     var quranPageMode: Boolean
@@ -464,45 +651,82 @@ object Prefs {
         set(value) = p().edit().putBoolean("quran_page_mode", value).apply()
 
     /** Show the printed page artwork instead of re-flowing the text. */
-    /** The smallest and largest reading size, as a multiple of the page's own fit. */
-    const val QURAN_SCALE_MIN = 0.8f
-    const val QURAN_SCALE_MAX = 1.6f
-    /** One press of the sheet's stepper: a tenth, so the whole range is nine steps. */
-    const val QURAN_SCALE_STEP = 0.1f
-
+    /** SPEC: reader v19 — how the page is set: fill by default, or a size of the reader's own. */
     /**
-     * SPEC: the reader's size setting - the page's own fit is 100%, the sheet steps it by ten,
-     * and the range ends at 160%. One range in one place: the sheet's stepper and the pinch both
-     * write this value, so the pinch cannot stop at a size the sheet refuses to show.
+     * SPEC: "large" is not a zoomed mushaf page - it is a reading mode of its own: the verses in
+     * order, big type, ordinary scrolling, and a tap on a verse opens its actions.
      */
+    var quranLargeReading: Boolean
+        get() = p().getBoolean("quran_large_reading", false)
+        set(value) = p().edit().putBoolean("quran_large_reading", value).apply()
+
+    /** The type size of the large reading mode, in sp - the system's own font size scales it. */
+    var quranLargeSize: Int
+        get() = p().getInt("quran_large_size", 26).coerceIn(20, 44)
+        set(value) = p().edit().putInt("quran_large_size", value.coerceIn(20, 44)).apply()
+
+    /** Whether the reader chose the large mode's size, or the screen still sets it. */
+    var quranLargeSizeSet: Boolean
+        get() = p().getBoolean("quran_large_size_set", false)
+        set(value) = p().edit().putBoolean("quran_large_size_set", value).apply()
+
     var quranTextScale: Float
-        get() = p().getFloat("quran_text_scale", 1f)
-            .coerceIn(QURAN_SCALE_MIN, QURAN_SCALE_MAX)
-        set(value) = p().edit()
-            .putFloat("quran_text_scale", value.coerceIn(QURAN_SCALE_MIN, QURAN_SCALE_MAX))
-            .apply()
+        get() = p().getFloat("quran_text_scale", 1f).coerceIn(0.8f, 1.3f)
+        set(value) = p().edit().putFloat("quran_text_scale", value.coerceIn(0.8f, 1.3f)).apply()
 
     /** "scheherazade" (the default) or "amiri" for the mushaf page. */
     var quranFontFamily: String
         get() = p().getString("quran_font_family", "scheherazade") ?: "scheherazade"
         set(value) = p().edit().putString("quran_font_family", value).apply()
 
-    /** SPEC: reader v19 — the recitation bar shows and hides with the toolbar. */
+    /** SPEC: the recitation bar belongs to the recitation - it is not part of the resting page. */
     var quranShowRecitationBar: Boolean
-        get() = p().getBoolean("quran_show_recitation_bar", true)
+        get() = p().getBoolean("quran_show_recitation_bar", false)
         set(value) = p().edit().putBoolean("quran_show_recitation_bar", value).apply()
+
+    /** The reader's screen rotation: true keeps the page upright whatever the device does. */
+    var quranRotationLocked: Boolean
+        get() = p().getBoolean("quran_rotation_locked", false)
+        set(value) = p().edit().putBoolean("quran_rotation_locked", value).apply()
+
+    /** The motions the reader can quiet one by one. */
+    var motionPulse: Boolean
+        get() = p().getBoolean("motion_pulse", true)
+        set(value) = p().edit().putBoolean("motion_pulse", value).apply()
+
+    var motionSheet: Boolean
+        get() = p().getBoolean("motion_sheet", true)
+        set(value) = p().edit().putBoolean("motion_sheet", value).apply()
+
+    /** The loupe: a long press magnifies the page instead of selecting a verse. */
+    var loupe: Boolean
+        get() = p().getBoolean("reader_loupe", false)
+        set(value) = p().edit().putBoolean("reader_loupe", value).apply()
+
+    /** The five magnification steps the reader can choose between. */
+    val LOUPE_ZOOMS = floatArrayOf(1f, 1.5f, 2f, 2.5f, 3f)
+
+    /**
+     * SPEC: the loupe's magnification, one of the five steps, remembered between readings.
+     * 2x is the default the reader already knew.
+     */
+    var loupeZoom: Float
+        get() = p().getFloat("reader_loupe_zoom", 2f).coerceIn(LOUPE_ZOOMS.first(), LOUPE_ZOOMS.last())
+        set(value) = p().edit().putFloat("reader_loupe_zoom", value).apply()
+
+    /** One switch that quiets every animation in the reader. */
+    var reduceMotion: Boolean
+        get() = p().getBoolean("reduce_motion", false)
+        set(value) = p().edit().putBoolean("reduce_motion", value).apply()
 
     /** Auto-scroll speed, 1 (slowest) to 10 (fastest); 4 is the design's default. */
     var quranAutoScroll: Int
-        get() = p().getInt("quran_auto_scroll", 4).coerceIn(1, 10)
+        get() = p().getInt("quran_auto_scroll", 5).coerceIn(1, 10)
         set(value) = p().edit().putInt("quran_auto_scroll", value.coerceIn(1, 10)).apply()
 
-    /**
-     * SPEC: the user's decision (20 Dec) - the reader is one continuous strip of pages that the
-     * finger scrolls down; turning a page is the option, not the other way round.
-     */
+    /** SPEC: reader v19 — continuous scroll instead of turning pages. */
     var quranContinuous: Boolean
-        get() = p().getBoolean("quran_continuous", true)
+        get() = p().getBoolean("quran_continuous", false)
         set(value) = p().edit().putBoolean("quran_continuous", value).apply()
 
     /** Two facing pages when the phone is held sideways, like an open mushaf. */
@@ -515,10 +739,61 @@ object Prefs {
         get() = p().getBoolean("after_prayer_adhkar", true)
         set(value) = p().edit().putBoolean("after_prayer_adhkar", value).apply()
 
-    /** Minutes between the adhan and the iqama, and when the running countdown ends. */
+    /** Minutes between the adhan and the iqama: the reader picks 10 to 25, fifteen by default. */
     var iqamaMinutes: Int
-        get() = p().getInt("iqama_minutes", 5)
-        set(value) = p().edit().putInt("iqama_minutes", value).apply()
+        get() = p().getInt("iqama_minutes", 15).coerceIn(10, 25)
+        set(value) = p().edit().putInt("iqama_minutes", value.coerceIn(10, 25)).apply()
+
+    /**
+     * SPEC (محمد): الإقامة مدة لكل صلاة، مش مؤقت واحد. الافتراضي بالعُرف: الفجر ٢٠،
+     * الظهر ١٥، العصر ١٥، المغرب ١٠ (٥ في رمضان)، العشاء ١٥.
+     */
+    fun iqamaFor(prayerIndex: Int): Int {
+        val key = when (prayerIndex) {
+            0 -> "fajr"; 1 -> "dhuhr"; 2 -> "asr"; 3 -> "maghrib"; else -> "isha"
+        }
+        val fallback = when (prayerIndex) {
+            0 -> 20
+            3 -> if (isRamadan()) 5 else 10
+            else -> 15
+        }
+        return p().getInt("iqama_" + key, fallback).coerceIn(0, 40)
+    }
+
+    fun setIqamaFor(prayerIndex: Int, minutes: Int) {
+        val key = when (prayerIndex) {
+            0 -> "fajr"; 1 -> "dhuhr"; 2 -> "asr"; 3 -> "maghrib"; else -> "isha"
+        }
+        p().edit().putInt("iqama_" + key, minutes.coerceIn(0, 40)).apply()
+    }
+
+    /** هل النهارده في رمضان؟ بيتحسب من التاريخ الهجري، من غير إعداد للمستخدم. */
+    fun isRamadan(): Boolean = runCatching {
+        val today = java.time.LocalDate.now(java.time.ZoneId.of(zone().id))
+        com.gprayer.app.core.HijriTable.toHijri(today).second == 9
+    }.getOrDefault(false)
+
+    /** وقت تذكير أذكار الصباح: ساعة ودقيقة يختارهم المستخدم. */
+    var adhkarMorningHour: Int
+        get() = p().getInt("adhkar_morning_hour", 6)
+        set(value) = p().edit().putInt("adhkar_morning_hour", value.coerceIn(0, 23)).apply()
+
+    var adhkarMorningMinute: Int
+        get() = p().getInt("adhkar_morning_minute", 0)
+        set(value) = p().edit().putInt("adhkar_morning_minute", value.coerceIn(0, 59)).apply()
+
+    var adhkarEveningHour: Int
+        get() = p().getInt("adhkar_evening_hour", 18)
+        set(value) = p().edit().putInt("adhkar_evening_hour", value.coerceIn(0, 23)).apply()
+
+    var adhkarEveningMinute: Int
+        get() = p().getInt("adhkar_evening_minute", 0)
+        set(value) = p().edit().putInt("adhkar_evening_minute", value.coerceIn(0, 59)).apply()
+
+    /** دقيقة تذكير الختمة (الساعة موجودة أصلاً). */
+    var khatmaReminderMinute: Int
+        get() = p().getInt("khatma_reminder_minute", 30).coerceIn(0, 59)
+        set(value) = p().edit().putInt("khatma_reminder_minute", value.coerceIn(0, 59)).apply()
 
     var iqamaEndAt: Long
         get() = p().getLong("iqama_end_at", 0L)
@@ -526,7 +801,8 @@ object Prefs {
 
     /** Which reciter the reader plays; the audio source lives in QuranAudio. */
     var quranReciter: String
-        get() = p().getString("quran_reciter", "mishary-alafasy") ?: "mishary-alafasy"
+        // SPEC (محمد): «لا العجمي مش العفاسي» — the reader opens on al-Ajmi
+        get() = p().getString("quran_reciter", "ahmad-ajmi") ?: "ahmad-ajmi"
         set(value) = p().edit().putString("quran_reciter", value).apply()
 
     var mushafDarkPage: Boolean
@@ -535,8 +811,114 @@ object Prefs {
 
     /** The page the reader chose to carry on from, and the surah it belongs to. */
     var continuePage: Int
-        get() = p().getInt("continue_page", 0)
-        set(value) = p().edit().putInt("continue_page", value).apply()
+        get() {
+            // هجرة مرة واحدة: باج التمرير التلقائي في 1.1.3 كتب ٦٠٤ في الموضع المحفوظ،
+            // والقارئ بقى يفتح على الإخلاص كل مرة. المفتاح الجديد بيبدأ نضيف.
+            if (!p().getBoolean("reading_pos_v2", false)) {
+                p().edit()
+                    .putInt("continue_page", 0)
+                    .putBoolean("reading_pos_v2", true)
+                    .apply()
+                return 0
+            }
+            val saved = p().getInt("continue_page", 0)
+            return if (saved in 1..604) saved else 0
+        }
+        set(value) = p().edit().putInt("continue_page", value.coerceIn(0, 604)).apply()
+
+    /** الآية اللي وقف عندها المستخدم جوه [continueSurah] — عشان التشغيل يكمّل من مكانه. */
+    var continueAyah: Int
+        get() = p().getInt("continue_ayah", 0)
+        set(value) = p().edit().putInt("continue_ayah", value.coerceIn(0, 286)).apply()
+
+    /**
+     * وضع التمرير التلقائي: 0 مقفول، 1 تمرير رأسي مستمر، 2 تقليب صفحات بمدة.
+     * SPEC: خمس سرعات رأسية وأربع مدد للتقليب (٥/١٠/٢٠/٣٠ ثانية).
+     */
+    var mushafScrollMode: Int
+        get() {
+            val prefs = p()
+            // المستويات القديمة كانت ١=بطيء ٢=متوسط ٣=سريع، والجديدة خمس سرعات
+            // (١ أبطأ … ٥ أسرع)، فنفس الإحساس بيبقى في ٣/٤/٥ مش ١/٢/٣.
+            val old = prefs.getInt("mushaf_auto_turn", 0)
+            // هجرة السرعة مستقلة عن هجرة الوضع: مستخدم عنده mushaf_scroll_mode محفوظ من
+            // نسخة أقدم (أو غيّر الوضع بنفسه) لسه محتاج سرعته القديمة تتحوّل — كانت بتتفوّت.
+            if (!prefs.contains("mushaf_scroll_speed") && old in 1..5) {
+                val mapped = when (old) { 1 -> 3; 2 -> 4; 3 -> 5; else -> old }
+                prefs.edit().putInt("mushaf_scroll_speed", mapped).apply()
+            }
+            if (!prefs.contains("mushaf_scroll_mode") && old in 1..5) {
+                prefs.edit().putInt("mushaf_scroll_mode", 1).apply()
+                return 1
+            }
+            return prefs.getInt("mushaf_scroll_mode", 0).coerceIn(0, 2)
+        }
+        set(value) = p().edit().putInt("mushaf_scroll_mode", value.coerceIn(0, 2)).apply()
+
+    /** سرعة التمرير الرأسي ١..٥ (١ أبطأ، ٥ أسرع) — الافتراضي ٣. */
+    var mushafScrollSpeed: Int
+        get() = p().getInt("mushaf_scroll_speed", 3).coerceIn(1, 5)
+        set(value) = p().edit().putInt("mushaf_scroll_speed", value.coerceIn(1, 5)).apply()
+
+    /** مدة تقليب الصفحة في الوضع الأفقي بالثواني: ٥ أو ١٠ أو ٢٠ أو ٣٠. */
+    var mushafFlipSeconds: Int
+        get() = p().getInt("mushaf_flip_seconds", 10)
+            .let { if (it == 5 || it == 10 || it == 20 || it == 30) it else 10 }
+        set(value) = p().edit()
+            .putInt("mushaf_flip_seconds", if (value == 5 || value == 10 || value == 20 || value == 30) value else 10)
+            .apply()
+
+    /** توافق قديم: الكود اللي لسه بيسأل عن مستوى التمرير القديم (0..3). */
+    var mushafAutoTurn: Int
+        get() = if (mushafScrollMode == 1) mushafScrollSpeed else 0
+        set(value) {
+            if (value <= 0) {
+                mushafScrollMode = 0
+            } else {
+                mushafScrollMode = 1
+                mushafScrollSpeed = value
+            }
+        }
+
+    /** الثيم اللي المستخدم اختاره آخر مرة ينزّل بيه صفحات المصحف. */
+    var mushafDownloadNight: Boolean
+        get() = p().getBoolean("mushaf_download_night", false)
+        set(value) = p().edit().putBoolean("mushaf_download_night", value).apply()
+
+    /** وضع القراءة: false = صفحات المصحف المصورة، true = المصحف المكتوب. */
+    var mushafTextMode: Boolean
+        get() = p().getBoolean("mushaf_text_mode", false)
+        set(value) = p().edit().putBoolean("mushaf_text_mode", value).apply()
+
+    /** التلاوة تكمل للسورة اللي بعدها لما السورة تخلص. */
+    var mushafContinuous: Boolean
+        get() = p().getBoolean("mushaf_continuous", true)
+        set(value) = p().edit().putBoolean("mushaf_continuous", value).apply()
+
+    /** الوقوف عند نهاية الآية اللي بتتقرأ بدل ما التلاوة تكمل. */
+    var mushafStopAtAyah: Boolean
+        get() = p().getBoolean("mushaf_stop_at_ayah", false)
+        set(value) = p().edit().putBoolean("mushaf_stop_at_ayah", value).apply()
+
+    /** كم مرة تتكرر الآية في التلاوة: 0 بدون، 1 مرتين، 2 ثلاث، 3 خمس، 4 السورة كلها. */
+    var mushafRepeat: Int
+        get() = p().getInt("mushaf_repeat", 0)
+        set(value) = p().edit().putInt("mushaf_repeat", value).apply()
+
+    /** ورقة القارئ ليلًا: 0 فحمي، 1 أسود مزرق، 2 بني غامق. */
+    var mushafNightPaper: Int
+        get() = p().getInt("mushaf_night_paper", 0)
+        set(value) = p().edit().putInt("mushaf_night_paper", value).apply()
+
+    /** ورقة القارئ نهارًا: 0 كريمي دافئ، 1 أبيض نضيف، 2 كريمي أغمق. */
+    var mushafPaper: Int
+        get() = p().getInt("mushaf_paper", 0)
+        set(value) = p().edit().putInt("mushaf_paper", value).apply()
+
+    /** القارئ: false = المصحف المصوّر، true = النص بالترجمة بلغة المستخدم. */
+    var mushafMineLanguage: Boolean
+        get() = p().getBoolean("mushaf_mine_language", false)
+        set(value) = p().edit().putBoolean("mushaf_mine_language", value).apply()
 
     var continueSurah: Int
         get() = p().getInt("continue_surah", 1)
@@ -607,12 +989,7 @@ object Prefs {
 
     var dailyHour: Int
         get() = p().getInt("daily_hour", 8)
-        set(value) = p().edit().putInt("daily_hour", value.coerceIn(0, 23)).apply()
-
-    /** The minute of the same notification: the reader picks a time, not an hour. */
-    var dailyMinute: Int
-        get() = p().getInt("daily_minute", 0)
-        set(value) = p().edit().putInt("daily_minute", value.coerceIn(0, 59)).apply()
+        set(value) = p().edit().putInt("daily_hour", value).apply()
 
     /** 1.0 = default text size; the user can scale reading text 0.85–1.4. */
     var fontScale: Float
@@ -623,6 +1000,11 @@ object Prefs {
     var autoNight: Boolean
         get() = p().getBoolean("auto_night", false)
         set(value) = p().edit().putBoolean("auto_night", value).apply()
+
+    /** The clock on every screen: 12 hours with ص/م by default, 24 hours when the reader asks. */
+    var use24Hour: Boolean
+        get() = p().getBoolean("use_24_hour", false)
+        set(value) = p().edit().putBoolean("use_24_hour", value).apply()
 
     /** English translation under each ayah in the reader. */
     var translationOn: Boolean

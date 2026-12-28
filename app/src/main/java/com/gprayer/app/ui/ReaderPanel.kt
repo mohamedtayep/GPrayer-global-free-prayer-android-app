@@ -1,0 +1,259 @@
+package com.gprayer.app.ui
+
+import android.content.Context
+import android.graphics.drawable.GradientDrawable
+import android.view.Gravity
+import android.view.View
+import android.view.ViewGroup
+import android.widget.ImageView
+import android.widget.LinearLayout
+import android.widget.TextView
+import com.gprayer.app.R
+import com.gprayer.app.core.Fonts
+import com.gprayer.app.core.Symbols
+import com.gprayer.app.core.Palette
+
+/**
+ * SPEC: the reading screen carries no buttons and no menus. Everything lives in this one panel,
+ * which the reader opens and hides: a handle at its top, a title, and eight cells in two rows.
+ * Each cell opens its own screen; the panel itself only chooses.
+ *
+ * The shape is fixed by the approved design: two rows of four, cells 104dp tall, icons 22dp,
+ * the panel's top corners rounded, the sheet sliding from the foot of the page.
+ */
+internal class ReaderPanel(
+    private val context: Context,
+    private val palette: Palette,
+    private val onCell: (Int) -> Unit,
+    private val onHandle: () -> Unit = {},
+    private val onDisplay: (Int) -> Unit = {},
+    private val reciters: () -> List<com.gprayer.app.core.QuranAudio.Reciter> = { emptyList() },
+    private val currentReciter: () -> String = { "" },
+    private val onReciterPicked: (String) -> Unit = {}
+) {
+
+    /** يقفل قائمة القرّاء المنسدلة — بينده لما المستخدم يدوس برة سطر القرّاء. */
+    private var collapseReciters: (() -> Unit)? = null
+
+    companion object {
+        // الترجمة اتشالت: لا يوجد خلية ليها، والفهارس اللي بعدها نزلت واحد.
+        // SPEC (محمد): الدرج ٧ خلايا بس — لا يوجد تكرار مع الفقاعة ولا صفوف عرض
+        const val CELL_MUSHAF = 0
+        const val CELL_SEARCH = 1
+        const val CELL_INDEX = 2
+        const val CELL_RECITER = 3
+        const val CELL_MARKS = 4
+        const val CELL_AUTOSCROLL = 5
+        const val CELL_REPEAT = 6
+        const val COUNT = 7
+
+        // قسم «العرض» المطوي في آخر الدرج
+        const val DISPLAY_MODE = 0
+        const val DISPLAY_FONT = 1
+        const val DISPLAY_SPEED = 2
+        const val DISPLAY_DIRECTION = 3
+        const val DISPLAY_NIGHT = 4
+    }
+
+    private fun dp(value: Float): Int =
+        (value * context.resources.displayMetrics.density + 0.5f).toInt()
+
+    /** The panel's own view: the handle, the title, and the eight cells. */
+    fun build(): View {
+        val panel = LinearLayout(context).apply {
+            orientation = LinearLayout.VERTICAL
+            background = GradientDrawable().apply {
+                cornerRadii = floatArrayOf(
+                    dp(26f).toFloat(), dp(26f).toFloat(),
+                    dp(26f).toFloat(), dp(26f).toFloat(),
+                    0f, 0f, 0f, 0f
+                )
+                setColor(palette.card)
+            }
+            setPadding(dp(18f), dp(14f), dp(18f), dp(20f))
+        }
+        panel.addView(handle())
+        panel.addView(header())
+        // الموك: سبعة صفوف كاملة العرض — نفس درج قارئ الصور بالحرف
+        for (i in 0..6) panel.addView(rowItem(i))
+        // لمسة برة سطر القرّاء بتقفل القائمة المنسدلة (طلب محمد)
+        panel.isClickable = true
+        panel.setOnClickListener { collapseReciters?.invoke() }
+        return panel
+    }
+
+    /** The grip the reader drags, and the small translucent target that also opens the panel. */
+    private fun handle(): View = View(context).apply {
+        background = GradientDrawable().apply {
+            cornerRadius = dp(3f).toFloat()
+            setColor(palette.muted)
+        }
+        alpha = 0.55f
+        layoutParams = LinearLayout.LayoutParams(dp(44f), dp(4f)).apply {
+            gravity = Gravity.CENTER_HORIZONTAL
+            bottomMargin = dp(14f)
+        }
+        contentDescription = context.getString(R.string.panel_handle)
+        setOnClickListener { onHandle() }
+    }
+
+    /** The panel's name at the start of the row and the X that closes it at the end. */
+    private fun header(): View = LinearLayout(context).apply {
+        orientation = LinearLayout.HORIZONTAL
+        gravity = Gravity.CENTER_VERTICAL
+        setPadding(0, 0, 0, dp(12f))
+        addView(TextView(context).apply {
+            // نفس عنوان درج قارئ الصور بالحرف — تطابق كامل بين القارئين
+            text = "المصحف"
+            textSize = 18f
+            setTextColor(palette.text)
+            typeface = Fonts.bold(context)
+        }, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
+        addView(close())
+    }
+
+    private fun close(): View = TextView(context).apply {
+        text = "\u2715"
+        textSize = 17f
+        setTextColor(palette.muted)
+        gravity = Gravity.CENTER
+        isClickable = true
+        isFocusable = true
+        contentDescription = context.getString(R.string.close)
+        setOnClickListener { onHandle() }
+        layoutParams = LinearLayout.LayoutParams(dp(40f), dp(40f))
+    }
+
+    /** صف كامل العرض: أيقونة ذهبية، عنوان، سهم — زي درج قارئ الصور. */
+    private fun rowItem(index: Int): View {
+        val icons = intArrayOf(
+            Symbols.MENU_BOOK, Symbols.ABC, Symbols.INFO, Symbols.HEADPHONES,
+            Symbols.BOOKMARK, Symbols.TUNE, Symbols.CALENDAR_MONTH
+        )
+        // نفس أسماء صفوف درج قارئ الصور بالحرف — القارئان بيتكلموا بنفس اللغة
+        val titles = arrayOf(
+            "المصحف",
+            "بحث في الآيات",
+            "الفهرس",
+            "اختيار القارئ",
+            "العلامات",
+            "التمرير التلقائي",
+            "تكرار الآية"
+        )
+        val wrap = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL }
+        val line = LinearLayout(context).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+            setPadding(dp(6f), dp(15f), dp(6f), dp(15f))
+            isClickable = true
+            isFocusable = true
+            setOnClickListener { onCell(index) }
+        }
+        line.addView(android.widget.TextView(context).apply {
+            text = String(Character.toChars(icons[index]))
+            typeface = com.gprayer.app.core.Fonts.symbols(context)
+            textSize = 18f
+            setTextColor(palette.gold)
+        }, LinearLayout.LayoutParams(dp(22f), dp(22f)).apply { marginEnd = dp(10f) })
+        val reciterRow = index == CELL_RECITER
+        // «اختيار القارئ» بيعرض اسم القارئ الحالي، وسطرين لو الاسم طويل — ممنوع يتقصّ
+        val titleView = android.widget.TextView(context).apply {
+            text = if (reciterRow) titles[index] + " · " + currentReciter() else titles[index]
+            textSize = 14.5f
+            setTextColor(palette.text)
+            gravity = Gravity.RIGHT or Gravity.CENTER_VERTICAL
+            maxLines = if (reciterRow) 2 else 1
+            ellipsize = null
+            setPadding(dp(10f), 0, 0, 0)
+        }
+        line.addView(titleView, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f))
+        val chevronView = android.widget.TextView(context).apply {
+            text = if (reciterRow) "\u25BE" else "‹"
+            textSize = 16f
+            setTextColor(palette.muted)
+        }
+        line.addView(chevronView)
+        wrap.addView(line, LinearLayout.LayoutParams(
+            LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT
+        ))
+        wrap.addView(View(context).apply { setBackgroundColor(palette.divider) },
+            LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, Math.max(1, dp(0.6f))).apply {
+                marginStart = dp(32f)
+            })
+        if (reciterRow) {
+            // قائمة منسدلة جوه الدرج: مستطيل بنفس عرض السطر، تحته — مش شيت ولا صفحة جوه صفحة
+            val list = LinearLayout(context).apply {
+                orientation = LinearLayout.VERTICAL
+                background = GradientDrawable().apply {
+                    cornerRadius = dp(12f).toFloat()
+                    setColor(palette.card)
+                    setStroke(Math.max(1, dp(1f)), palette.stroke)
+                }
+                setPadding(dp(6f), dp(4f), dp(6f), dp(6f))
+            }
+            // القائمة الطويلة بتتمرّر جوه نفس المستطيل — الصفوف السبعة بتفضل كلها ظاهرة
+            val scroller = android.widget.ScrollView(context).apply {
+                isFillViewport = false
+                addView(list, LinearLayout.LayoutParams(
+                    LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT))
+            }
+            // القائمة مقفولة في الأصل: مفيش مساحة محجوزة وهي مقفولة
+            scroller.visibility = View.GONE
+            fun fill() {
+                list.removeAllViews()
+                reciters().forEach { r ->
+                    val picked = r.code == currentReciter() || r.arabic == currentReciter()
+                    list.addView(TextView(context).apply {
+                        text = (if (picked) "\u2713  " else "") + r.arabic
+                        textSize = 14f
+                        setTextColor(if (picked) palette.gold else palette.text)
+                        gravity = Gravity.RIGHT or Gravity.CENTER_VERTICAL
+                        setPadding(dp(12f), dp(11f), dp(12f), dp(11f))
+                        isClickable = true
+                        Fonts.body(this, context, picked)
+                        setOnClickListener {
+                            onReciterPicked(r.code)
+                            scroller.visibility = View.GONE
+                            chevronView.text = "\u25BE"
+                            titleView.text = titles[CELL_RECITER] + " · " + currentReciter()
+                        }
+                    }, LinearLayout.LayoutParams(
+                        LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT))
+                }
+            }
+            line.setOnClickListener {
+                if (scroller.visibility == View.VISIBLE) {
+                    scroller.visibility = View.GONE
+                    chevronView.text = "\u25BE"
+                } else {
+                    fill()
+                    scroller.visibility = View.VISIBLE
+                    chevronView.text = "\u25B4"
+                }
+            }
+            collapseReciters = {
+                if (scroller.visibility == View.VISIBLE) {
+                    scroller.visibility = View.GONE
+                    chevronView.text = "\u25BE"
+                }
+            }
+            wrap.addView(scroller, LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT, dp(210f)).apply {
+                marginStart = dp(6f); marginEnd = dp(6f); bottomMargin = dp(6f)
+            })
+        }
+        return wrap
+    }
+
+    /** The whole panel as a child of the page, so the caller only has to add and animate it. */
+    fun attach(parent: ViewGroup): View {
+        val view = build()
+        // الدرج بيطلع من الجنب (طلب محمد): عرض 260dp من ناحية النهاية، بكامل الارتفاع
+        val lp = android.widget.FrameLayout.LayoutParams(
+            dp(260f), ViewGroup.LayoutParams.MATCH_PARENT
+        ).apply { gravity = Gravity.RIGHT }
+        view.elevation = dp(12f).toFloat()
+        parent.addView(view, lp)
+        return view
+    }
+}

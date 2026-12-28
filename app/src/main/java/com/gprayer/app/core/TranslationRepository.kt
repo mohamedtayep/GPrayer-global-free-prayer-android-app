@@ -22,7 +22,6 @@ data class TranslationInfo(
     val path: String,
     val hasFootnotes: Boolean,
     val licenceUrl: String,
-    val licenceName: String,
     val version: String
 ) {
     val isRtl: Boolean get() = direction.equals("RTL", ignoreCase = true)
@@ -30,22 +29,9 @@ data class TranslationInfo(
 
 object TranslationRepository {
 
-    /** The most language packs kept in memory; the search walks past more than this. */
-    private const val MAX_PACKS = 6
-
     private var indexCache: List<TranslationInfo>? = null
-
-    /** Six packs at most: the search reads all 22 in turn, and only the recent ones stay. */
-    private val packs = object : java.util.LinkedHashMap<String, Array<Array<String>>>(8, 0.75f, true) {
-        override fun removeEldestEntry(eldest: MutableMap.MutableEntry<String, Array<Array<String>>>): Boolean =
-            size > MAX_PACKS
-    }
-
-    /** The Arabic-script languages folded for search, dropped in the same order and for the same reason. */
-    private val folded = object : java.util.LinkedHashMap<String, Array<Array<String>>>(8, 0.75f, true) {
-        override fun removeEldestEntry(eldest: MutableMap.MutableEntry<String, Array<Array<String>>>): Boolean =
-            size > MAX_PACKS
-    }
+    private var cache: Array<Array<String>>? = null
+    private var cacheCode: String? = null
 
     fun index(context: Context): List<TranslationInfo> {
         indexCache?.let { return it }
@@ -75,8 +61,6 @@ object TranslationRepository {
                         path = item.optString("path"),
                         hasFootnotes = item.optBoolean("has_footnotes", false),
                         licenceUrl = licence?.optString("url").orEmpty(),
-                        // SPEC: the list shows every language's licence by name, not by its URL.
-                        licenceName = licence?.optString("name").orEmpty(),
                         version = item.optString("version")
                     )
                 )
@@ -90,64 +74,59 @@ object TranslationRepository {
 
     fun info(context: Context, code: String): TranslationInfo? = index(context).firstOrNull { it.code == code }
 
-    /**
-     * The translation the reader picked, or nothing. There is deliberately no fallback to
-     * another language: a page whose language has no pack reads the Arabic text, and a reader
-     * who asked for French is never handed English words.
-     */
+    /** The language the reader picked; English when nothing is chosen or the choice is gone. */
     fun current(context: Context): TranslationInfo? {
         Prefs.init(context)
         val code = Prefs.translationLanguage
-        if (code.isBlank()) return null
-        index(context).firstOrNull { it.code == code && it.bundled }?.let { return it }
-        // A downloaded pack is a translation the app can read; describe it the same way so the
-        // page, the credit line and the direction rule do not care where the text came from.
-        val pack = ContentPacks.quranTranslation(context, code) ?: return null
-        if (!ContentPacks.isDownloaded(context, pack)) return null
-        return TranslationInfo(
-            code = pack.lang,
-            nameAr = pack.translator,
-            nameEn = pack.translator,
-            direction = if (code == "ur") "RTL" else "LTR",
-            translator = pack.translator,
-            publisher = "",
-            sizeBytes = pack.bytes,
-            bundled = true,
-            path = "",
-            hasFootnotes = false,
-            licenceUrl = "https://tanzil.net/trans/",
-            licenceName = "",
-            version = ""
-        )
+        val all = index(context)
+        return all.firstOrNull { it.code == code && it.bundled }
+            ?: all.firstOrNull { it.code == "en" }
+            ?: all.firstOrNull()
     }
 
     /**
      * SPEC: the interface language is the page's language. A language whose translation ships
      * inside the app reads the page in it; Arabic reads the Uthmani text.
      */
+    /**
+     * The pack that speaks an interface language, or null when the language reads the Uthmani
+     * text itself (Arabic) or has no pack at all.
+     *
+     * SPEC: «اللغة تتوحّد على اللي المستخدم اختاره» — لكل لغة في الواجهة ترجمتها، مش عربي
+     * ولا إنجليزي بديل. أندرويد بيسمّي الإندونيسي `in` والحزمة اسمها `id`، فده التحويل الوحيد.
+     */
+    fun packForLanguage(tag: String): String? = when (tag) {
+        "ar" -> null
+        "in" -> "id"
+        else -> tag
+    }
+
+    /** Does this interface language have a bundled mushaf text of its own? */
+    fun hasPackFor(context: Context, tag: String): Boolean {
+        val pack = packForLanguage(tag) ?: return false
+        return info(context, pack)?.bundled == true
+    }
+
     fun followLanguage(context: Context) {
         Prefs.init(context)
         val language = com.gprayer.app.core.LocaleHelper.tag()
-        if (language == "ar") {
+        val pack = packForLanguage(language)
+        if (pack == null || !select(context, pack)) {
+            // عربي = النص العثماني. لغة بلا حزمة (الكورية) ما بتاخدش عربي ولا إنجليزي بديل:
+            // تفضل على النص العثماني لحد ما توصل حزمتها.
             Prefs.translationOn = false
             return
         }
-        if (select(context, language)) {
-            Prefs.translationOn = true
-        } else {
-            // No pack for this interface yet: the page reads Arabic, never another language.
-            Prefs.translationOn = false
-            Prefs.translationLanguage = ""
-        }
+        Prefs.translationOn = true
     }
 
     fun select(context: Context, code: String): Boolean {
         Prefs.init(context)
-        val bundled = info(context, code)?.bundled == true
-        val pack = ContentPacks.quranTranslation(context, code)
-        val downloaded = pack != null && ContentPacks.isDownloaded(context, pack)
-        if (!bundled && !downloaded) return false
+        val target = info(context, code) ?: return false
+        if (!target.bundled) return false
         Prefs.translationLanguage = code
+        cache = null
+        cacheCode = null
         return true
     }
 
@@ -159,10 +138,9 @@ object TranslationRepository {
     }
 
     private fun load(context: Context, code: String): Array<Array<String>> {
-        synchronized(packs) { packs[code] }?.let { return it }
+        if (cache != null && cacheCode == code) return cache!!
         val data = Array(QuranMeta.SURAH_COUNT) { arrayOfNulls<String>(QuranMeta.ayahCounts[it]) }
         val target = info(context, code)?.takeIf { it.bundled }
-        val pack = if (target == null) ContentPacks.quranTranslation(context, code) else null
         if (target != null) {
             try {
                 val raw = Assets.unxz(context, target.path.removePrefix("assets/content/"))
@@ -184,30 +162,12 @@ object TranslationRepository {
             } catch (e: Exception) {
                 // An unreadable pack leaves the language empty rather than borrowing another's text.
             }
-        } else if (pack != null) {
-            // A downloaded pack keeps the shape the CDN serves: {"quran":[{"chapter","verse","text"}]}.
-            try {
-                val raw = ContentPacks.text(context, pack)
-                val list = if (raw == null) null else JSONObject(raw).optJSONArray("quran")
-                if (list != null) {
-                    for (i in 0 until list.length()) {
-                        val item = list.optJSONObject(i) ?: continue
-                        val surah = item.optInt("chapter", 0)
-                        val ayah = item.optInt("verse", 0)
-                        if (surah !in 1..QuranMeta.SURAH_COUNT) continue
-                        val row = data[surah - 1]
-                        if (ayah < 1 || ayah > row.size) continue
-                        row[ayah - 1] = item.optString("text", "")
-                    }
-                }
-            } catch (e: Exception) {
-                // Same rule as above: a broken pack leaves the language empty.
-            }
         }
         val filled = Array(QuranMeta.SURAH_COUNT) { index ->
             Array(QuranMeta.ayahCounts[index]) { i -> data[index][i] ?: "" }
         }
-        synchronized(packs) { packs[code] = filled }
+        cache = filled
+        cacheCode = code
         return filled
     }
 
@@ -221,79 +181,4 @@ object TranslationRepository {
     }
 
     fun creditLegacy(): String = "M. Pickthall (1930), public domain"
-
-    /** One match in one language, with the ayah it belongs to. */
-    data class Hit(val surah: Int, val ayah: Int, val text: String, val language: String)
-
-    /** The bundled languages written in Arabic script; the rest are searched as plain text. */
-    private val arabicScript = setOf("ur", "fa")
-
-    /**
-     * SPEC: one search box covers the whole library. The Quran text is searched first, then
-     * every translation that ships inside the app, each hit carrying its language so the row
-     * can say where it came from. Nothing here touches the network.
-     *
-     * A Latin-script language is compared case-insensitively on the text itself, so a keystroke
-     * does not build 6,236 normalised strings per language; the two Arabic-script languages are
-     * folded once and kept.
-     */
-    fun search(context: Context, query: String, limit: Int = 40, perLanguage: Int = 6): List<Hit> {
-        val needle = query.trim()
-        if (needle.length < 2) return emptyList()
-        val out = ArrayList<Hit>()
-        for (info in index(context)) {
-            if (!info.bundled) continue
-            val rows = try {
-                load(context, info.code)
-            } catch (e: Exception) {
-                continue
-            }
-            val arabic = info.code in arabicScript
-            val foldedNeedle = if (arabic) AppIndex.normalize(needle) else needle
-            if (foldedNeedle.length < 2) continue
-            val foldedRows = if (arabic) folded(context, info.code) else null
-            var found = 0
-            var stop = false
-            for (s in rows.indices) {
-                val row = rows[s]
-                for (a in row.indices) {
-                    val text = row[a]
-                    if (text.isEmpty()) continue
-                    val hit = if (foldedRows != null) {
-                        foldedRows[s][a].contains(foldedNeedle)
-                    } else {
-                        text.contains(needle, ignoreCase = true)
-                    }
-                    if (hit) {
-                        out.add(Hit(s + 1, a + 1, text, info.nameAr.ifBlank { info.nameEn }))
-                        found++
-                        if (found >= perLanguage || out.size >= limit) {
-                            stop = true
-                            break
-                        }
-                    }
-                }
-                if (stop) break
-            }
-            if (out.size >= limit) break
-        }
-        return out
-    }
-
-    private fun folded(context: Context, code: String): Array<Array<String>> {
-        synchronized(folded) { folded[code] }?.let { return it }
-        val rows = load(context, code)
-        val out = Array(rows.size) { s -> Array(rows[s].size) { a -> AppIndex.normalize(rows[s][a]) } }
-        synchronized(folded) { folded[code] = out }
-        return out
-    }
-
-    /**
-     * SPEC: the search reads languages the reader may never open again, so the system can ask for
-     * that memory back at any point; the next search simply reads the packs off the disk again.
-     */
-    fun trimMemory() {
-        synchronized(packs) { packs.clear() }
-        synchronized(folded) { folded.clear() }
-    }
 }

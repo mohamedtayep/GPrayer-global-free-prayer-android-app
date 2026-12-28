@@ -1,10 +1,7 @@
-# Attribution — العائد | Globe Prayer
+# Attribution — العائد | GPrayer :global free prayer android app
 
 Every library and asset in this app is free and openly licensed. Nothing here is
 paid, unlicensed, or of unknown origin.
-
-> Content is not code: the Quran translations and hadith texts carry their own terms, which
-> are not the Unlicense — see `THIRD-PARTY-NOTICES.md`.
 
 ## Code libraries
 
@@ -38,24 +35,14 @@ user can point the app at an audio file of their own instead.
 No recording of a living reciter under an unclear or commercial licence is used.
 The user can also point the app at an audio file of their own.
 
-## Photographs
-
-| File | Subject | Author | Licence | Source |
-|---|---|---|---|---|
-| `res/drawable-nodpi/aqsa_bg_day.webp`, `aqsa_bg_night.webp`, and the `_blur` copies | The southern façade and silver dome of Al-Aqsa Mosque, Jerusalem | Godot13 | **CC BY-SA 4.0** | https://commons.wikimedia.org/wiki/File:Jerusalem-2013-Al-Aqsa_Mosque_04.jpg |
-
-The photograph was cropped, lightened for the day background and darkened for the night one, and a
-quarter-size blurred copy of each was made for the frosted panes. Those modified images stay under
-CC BY-SA 4.0; the licence covers the images only, not the app's code or the rest of the app.
-
-Attribution line: "Godot13, CC BY-SA 4.0, via Wikimedia Commons."
-
 ## Text content
 
 | Content | Source | Licence / terms |
 |---|---|---|
 | Quran text (`res/raw/quran_simple.txt`, 6,236 ayat, verbatim) | Tanzil Quran Text, simple edition v1.1 | CC BY 3.0 — https://tanzil.net |
 | Sahih al-Bukhari, Sahih Muslim, Sunan Abu Dawud, Tirmidhi, an-Nasa'i, Ibn Majah — 34,153 hadith, **Arabic only** (`assets/content/hadith_*.xz`) | Arabic text from `fawazahmed0/hadith-api` (digitised from sunnah.com); Arabic book titles from `AhmedBaset/hadith-json` | **The Unlicense / public domain.** The dataset's LICENSE file dedicates it to the public domain "for any purpose, commercial or non-commercial" (https://github.com/fawazahmed0/hadith-api/blob/1/LICENSE). The Arabic matn of these collections is itself a classical public-domain work. **No English translation is bundled**, so no translator's or publisher's text is redistributed. Fetched at build time, stored compressed, no network at runtime. |
+| Riyad as-Salihin — 1,896 hadith, **Arabic only** (`assets/content/book_riyad_salihin.json.gz`) | Arabic matn digitised from the open `uthumany/all-hadith-books` dataset | The book is a classical public-domain work (Imam an-Nawawi, d. 676 AH); only the Arabic matn is bundled, no translation. |
+| Forty Hadith of an-Nawawi — 42 hadith, **Arabic only** (`assets/content/book_nawawi40.json.gz`) | Arabic text from `fawazahmed0/hadith-api` (the same public-domain source as the six hadith collections above) | **The Unlicense / public domain** (https://github.com/fawazahmed0/hadith-api/blob/1/LICENSE); the matn itself is a classical public-domain work. |
 | Hisn al-Muslim — 132 chapters, 267 adhkar (`assets/content/adhkar.xz`) | hisnmuslim.com Arabic API (the book's own publisher) | Read at build time and bundled offline. Book: Sa'id ibn Ali ibn Wahf al-Qahtani. |
 | City names for offline reverse geocoding (`assets/content/cities.xz`, 6,463 places) | GeoNames `cities15000` | CC BY 4.0 — https://www.geonames.org |
 

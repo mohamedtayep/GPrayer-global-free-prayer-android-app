@@ -48,6 +48,9 @@ object Places {
         Prefs.cityManual = true
         Prefs.hasLocation = true
         CalcMethod.applyForPlace(context, place.lat, place.lon)
+        Prefs.rememberPlaceZone()
         TimesRepository.resetCache()
+        // «الودجت يتحدّث لوحده من غير ما يتشال ويتركب» — تحديث فوري لكل النسخ
+        runCatching { com.gprayer.app.widget.Widgets.refreshAll(context) }
     }
 }

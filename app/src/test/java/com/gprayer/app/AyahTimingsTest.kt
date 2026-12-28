@@ -58,21 +58,17 @@ class AyahTimingsTest {
     }
 
     @Test
-    fun theManifestCarriesTwentyThreeRecitersAndTheirGaps() {
+    fun theManifestCarriesSixteenRecitersAndTheirGaps() {
         val reciters = QuranAudio.reciters(context)
-        assertEquals(23, reciters.size)
+        assertEquals(16, reciters.size)
         assertTrue(reciters.all { it.base.startsWith("https://") })
         // Al-Hudhaify is missing four surahs, and they are reported as unavailable.
         assertFalse(QuranAudio.isAvailable(context, "ahmad-hudhaifi", 33))
         assertTrue(QuranAudio.isAvailable(context, "ahmad-hudhaifi", 32))
         assertTrue(QuranAudio.isAvailable(context, "mishary-alafasy", 33))
-        // SPEC: the app ships the manifest's own base, which is the CDN. server10 was the old
-        // sample URL and the test was the stale side of this.
-        val expected = QuranAudio.reciter(context, "ibrahim-dosari")!!.base + "001.mp3"
-        assertEquals(expected, QuranAudio.url(context, "ibrahim-dosari", 1))
-        assertTrue(
-            "the audio base is not the CDN: $expected",
-            expected.startsWith("https://cdn.mp3quran.net/")
+        assertEquals(
+            "https://server10.mp3quran.net/ibrahim_dosri/Rewayat-Hafs-A-n-Assem/001.mp3",
+            QuranAudio.url(context, "ibrahim-dosari", 1)
         )
         assertNull(QuranAudio.url(context, "no-such-reciter", 1))
     }

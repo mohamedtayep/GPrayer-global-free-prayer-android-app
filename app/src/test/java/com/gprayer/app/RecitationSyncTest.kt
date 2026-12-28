@@ -75,16 +75,10 @@ class RecitationSyncTest {
 
     /** The colour the app washes the verse being played with, read from the same palette. */
     private val playingTint: Int
-        get() = (Palette.of(context).gold and 0x00FFFFFF) or 0x33
+        get() = (Palette.of(context).gold and 0x00FFFFFF) or (0x33 shl 24)
 
     /** Where each wash of exactly this colour starts: the playing wash and the heard marks apart. */
-    private fun tintStarts(view: WrittenPageView, color: Int): List<Int> {
-        val text = view.pageText() as Spannable
-        return text.getSpans(0, text.length, BackgroundColorSpan::class.java)
-            .filter { it.backgroundColor == color }
-            .map { text.getSpanStart(it) }
-            .sorted()
-    }
+    private fun tintStarts(view: WrittenPageView, color: Int): List<Int> = view.debugWashes(color)
 
     @Test
     fun theWashFollowsTheSoundVerseByVerse() {
@@ -129,7 +123,7 @@ class RecitationSyncTest {
         assertTrue("the wash moved again", tintStarts(view, playingTint) != secondStop)
 
         // The verses already heard keep their quieter mark, so the page shows the way back.
-        val heard = (Palette.of(context).gold and 0x00FFFFFF) or 0x14
+        val heard = (Palette.of(context).gold and 0x00FFFFFF) or (0x14 shl 24)
         assertEquals("two verses have been heard", 2, tintStarts(view, heard).size)
         controller.stop()
     }

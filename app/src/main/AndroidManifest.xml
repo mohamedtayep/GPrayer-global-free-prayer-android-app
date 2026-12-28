@@ -10,7 +10,6 @@
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
     <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" />
     <uses-permission android:name="android.permission.USE_EXACT_ALARM" />
-    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <!-- SPEC: day 2 — without this the app never appears in the Do Not Disturb access list,
          so the adhan can never ring through total silence. -->
@@ -19,8 +18,6 @@
     <uses-permission android:name="android.permission.WAKE_LOCK" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK" />
-    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_DATA_SYNC" />
-    <uses-permission android:name="android.permission.USE_FULL_SCREEN_INTENT" />
 
     <application
         android:name=".MawaqitiApp"
@@ -33,21 +30,11 @@
         android:label="@string/app_name"
         android:supportsRtl="true"
         android:theme="@style/Theme.Mawaqiti">
-
-        <activity
-            android:name=".ui.IqamaActivity"
-            android:exported="false"
-            android:configChanges="orientation|screenSize|keyboardHidden" />
-
-        <activity
+<activity
             android:name=".ui.HijriActivity"
             android:exported="false"
             android:configChanges="orientation|screenSize|keyboardHidden" />
 
-        <activity
-            android:name=".ui.SpaceActivity"
-            android:exported="false"
-            android:configChanges="orientation|screenSize|keyboardHidden" />
 
         <activity
             android:name=".ui.ZakatActivity"
@@ -59,6 +46,8 @@
             android:exported="false"
             android:configChanges="orientation|screenSize|keyboardHidden" />
 
+        <!-- SPEC: the launcher. It was lost with the iqama screen, and the app then installed
+             with no way to open it at all - the entry point was gone from the manifest. -->
         <activity
             android:name=".ui.MainActivity"
             android:exported="true"
@@ -90,6 +79,16 @@
 
         <activity
             android:name=".ui.QuranReaderActivity"
+            android:exported="false"
+            android:configChanges="orientation|screenSize|keyboardHidden" />
+
+        <activity
+            android:name=".ui.MushafReaderActivity"
+            android:exported="false"
+            android:configChanges="orientation|screenSize|keyboardHidden" />
+
+        <activity
+            android:name=".ui.MushafDownloadActivity"
             android:exported="false"
             android:configChanges="orientation|screenSize|keyboardHidden" />
 
@@ -185,6 +184,7 @@
         <activity
             android:name=".ui.QiblaActivity"
             android:exported="false"
+            android:screenOrientation="portrait"
             android:configChanges="orientation|screenSize|keyboardHidden" />
 
 
@@ -202,6 +202,61 @@
             <meta-data
                 android:name="android.appwidget.provider"
                 android:resource="@xml/widget_geometric_info" />
+        </receiver>
+
+        <!-- مشغّل التحديث الدوري بيتبعت لـPrayerWidgetProvider، فلازم يكون معلن هنا:
+             receiver غير معلن = مفيش تحديث تلقائي، والودجت المحطوط من نسخة قديمة يفضل فاضي -->
+        <receiver
+            android:name=".widget.PrayerWidgetProvider"
+            android:exported="true"
+            android:label="@string/widget_name">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+                <action android:name="com.gprayer.app.action.WIDGET_TICK" />
+                <action android:name="android.intent.action.TIME_SET" />
+                <action android:name="android.intent.action.TIMEZONE_CHANGED" />
+                <action android:name="android.intent.action.DATE_CHANGED" />
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/prayer_widget_info" />
+        </receiver>
+
+        <receiver
+            android:name=".widget.BarWidgetProvider"
+            android:exported="true"
+            android:label="@string/widget_name">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_bar_info" />
+        </receiver>
+
+        <receiver
+            android:name=".widget.TallWidgetProvider"
+            android:exported="true"
+            android:label="@string/widget_name_minimal">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_tall_info" />
+        </receiver>
+
+        <receiver
+            android:name=".widget.WideWidgetProvider"
+            android:exported="true"
+            android:label="@string/widget_name_geometric">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_wide_info" />
         </receiver>
 
         <receiver
@@ -232,10 +287,6 @@
 
 
         <receiver
-            android:name=".core.InstallResultReceiver"
-            android:exported="false" />
-
-        <receiver
             android:name=".notify.ReminderReceiver"
             android:exported="false" />
 
@@ -247,114 +298,7 @@
         <receiver
             android:name=".notify.RenewReceiver"
             android:exported="false" />
-
-        <receiver
-            android:name=".notify.IqamaReceiver"
-            android:exported="false" />
-
-        <!-- SPEC: the four designs the picker offers. A provider that is not declared here can
-             never be placed at all, and one declared without these actions is never redrawn
-             after a reboot, a clock or timezone change, or an app update. -->
-        <receiver
-            android:name=".widget.PrayerWidgetProvider"
-            android:exported="true"
-            android:label="@string/widget_name_ornament">
-            <intent-filter>
-                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
-                <action android:name="android.intent.action.TIME_SET" />
-                <action android:name="android.intent.action.TIMEZONE_CHANGED" />
-                <action android:name="android.intent.action.DATE_CHANGED" />
-                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
-            </intent-filter>
-            <meta-data
-                android:name="android.appwidget.provider"
-                android:resource="@xml/prayer_widget_info" />
-        </receiver>
-
-        <receiver
-            android:name=".widget.BarWidgetProvider"
-            android:exported="true"
-            android:label="@string/widget_name_bar">
-            <intent-filter>
-                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
-                <action android:name="android.intent.action.TIME_SET" />
-                <action android:name="android.intent.action.TIMEZONE_CHANGED" />
-                <action android:name="android.intent.action.DATE_CHANGED" />
-                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
-            </intent-filter>
-            <meta-data
-                android:name="android.appwidget.provider"
-                android:resource="@xml/widget_bar_info" />
-        </receiver>
-
-        <receiver
-            android:name=".widget.TallWidgetProvider"
-            android:exported="true"
-            android:label="@string/widget_name_tall">
-            <intent-filter>
-                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
-                <action android:name="android.intent.action.TIME_SET" />
-                <action android:name="android.intent.action.TIMEZONE_CHANGED" />
-                <action android:name="android.intent.action.DATE_CHANGED" />
-                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
-            </intent-filter>
-            <meta-data
-                android:name="android.appwidget.provider"
-                android:resource="@xml/widget_tall_info" />
-        </receiver>
-
-        <receiver
-            android:name=".widget.WideWidgetProvider"
-            android:exported="true"
-            android:label="@string/widget_name_wide">
-            <intent-filter>
-                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
-                <action android:name="android.intent.action.TIME_SET" />
-                <action android:name="android.intent.action.TIMEZONE_CHANGED" />
-                <action android:name="android.intent.action.DATE_CHANGED" />
-                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
-            </intent-filter>
-            <meta-data
-                android:name="android.appwidget.provider"
-                android:resource="@xml/widget_wide_info" />
-        </receiver>
-        <!-- SPEC: the user's request (19 Dec) - «أكمل قراءتك». Declared exactly like the prayer
-             widgets: APPWIDGET_UPDATE plus the clock, date, timezone and update actions, and the
-             provider info beside it. -->
-        <receiver
-            android:name=".widget.ContinueWidgetProvider"
-            android:exported="true"
-            android:label="@string/continue_widget_name">
-            <intent-filter>
-                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
-                <action android:name="android.intent.action.TIME_SET" />
-                <action android:name="android.intent.action.TIMEZONE_CHANGED" />
-                <action android:name="android.intent.action.DATE_CHANGED" />
-                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
-            </intent-filter>
-            <meta-data
-                android:name="android.appwidget.provider"
-                android:resource="@xml/widget_continue_info" />
-        </receiver>
-        <!-- SPEC: the user's request (19 Dec) - «آية اليوم». Declared exactly like the prayer
-             widgets: APPWIDGET_UPDATE plus the clock, date and timezone actions, and the provider
-             info beside it, so a new day redraws the card without opening the app. -->
-        <receiver
-            android:name=".widget.AyahWidgetProvider"
-            android:exported="true"
-            android:label="@string/daily_ayah_title">
-            <intent-filter>
-                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
-                <action android:name="android.intent.action.TIME_SET" />
-                <action android:name="android.intent.action.TIMEZONE_CHANGED" />
-                <action android:name="android.intent.action.DATE_CHANGED" />
-                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
-            </intent-filter>
-            <meta-data
-                android:name="android.appwidget.provider"
-                android:resource="@xml/widget_ayah_info" />
-        </receiver>
-        <receiver
+<receiver
             android:name=".notify.OccasionReceiver"
             android:exported="false" />
         <receiver
@@ -366,6 +310,10 @@
 
         <receiver
             android:name=".notify.PrayerAlarmReceiver"
+            android:exported="false" />
+
+        <receiver
+            android:name=".notify.AdhkarReminderReceiver"
             android:exported="false" />
 
         <receiver
@@ -383,10 +331,6 @@
 
         <!-- SPEC: day 2 — the readiness screen: four checks, the exportable log and the
              first-week measurement steps. Reached from settings and from the home banner. -->
-        <activity
-            android:name=".ui.AdhanReadinessActivity"
-            android:exported="false"
-            android:label="@string/readiness_title" />
 
         <service
             android:name=".notify.AdhanService"

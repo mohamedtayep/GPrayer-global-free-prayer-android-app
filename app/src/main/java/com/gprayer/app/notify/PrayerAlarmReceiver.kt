@@ -30,10 +30,21 @@ class PrayerAlarmReceiver : BroadcastReceiver() {
 
         val prayer = Prayer.fromKey(intent.getStringExtra(PrayerAlarmScheduler.EXTRA_PRAYER)) ?: return
         val atMillis = intent.getLongExtra(PrayerAlarmScheduler.EXTRA_TIME, System.currentTimeMillis())
+        // The reminder fires before the adhan: the notification names the adhan's own time.
+        val adhanMillis = intent.getLongExtra(PrayerAlarmScheduler.EXTRA_ADHAN, atMillis)
+
+        // الإقامة: «قد قامت الصلاة» بنغمة مختارة، بعد الأذان بالدقايق اللي المستخدم ظبطها.
+        if (intent.getBooleanExtra(PrayerAlarmScheduler.EXTRA_IQAMA, false)) {
+            if (Prefs.notificationsEnabled && Prefs.notifyFor(prayer)) {
+                NotificationHelper.showIqama(context, prayer, atMillis)
+            }
+            PrayerAlarmScheduler.reschedule(context)
+            return
+        }
 
         if (intent.getBooleanExtra(PrayerAlarmScheduler.EXTRA_PRE, false)) {
             if (Prefs.notificationsEnabled && Prefs.notifyFor(prayer) && Prefs.preAlertMinutes > 0) {
-                NotificationHelper.showPreAlert(context, prayer, atMillis, Prefs.preAlertMinutes)
+                NotificationHelper.showPreAlert(context, prayer, adhanMillis, Prefs.preAlertMinutes)
             }
             PrayerAlarmScheduler.reschedule(context)
             return
