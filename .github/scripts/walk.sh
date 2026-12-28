@@ -88,6 +88,15 @@ clear_dialogs() {
   local i
   for i in 1 2 3; do
     dump || return 0
+    # an "isn't responding" dialog from the launcher or another app covers the whole walk:
+    # wait, never close, so the app under test keeps its state
+    if has "isn't responding" || has "لم يستجب"; then
+      if tap "Wait" 2 || tap "انتظار" 2; then
+        log "dismissed an ANR dialog with Wait"
+        sleep 2
+        continue
+      fi
+    fi
     grep -q 'permissioncontroller' "$UI" 2>/dev/null || return 0
     if has "Allow" exact; then
       tap "Allow" 2 && log "granted a system permission dialog"
