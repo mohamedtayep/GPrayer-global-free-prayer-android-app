@@ -50,7 +50,9 @@ object NotificationHelper {
     /** The iqama tone the reader chose, as something the notification can play. */
     fun iqamaSoundUri(context: Context, tone: String): Uri? = when {
         tone == "none" -> null
-        tone.isEmpty() || tone == IQAMA_CALL ->
+        // عيب محمد (٢٨ ديسمبر): القيمة الافتراضية لـPrefs.iqamaSound هي "default" و`decode`
+        // كان بيرجّعها «بدون صوت»، فقناة الإقامة كانت بتتعمل **صامتة** من أول لحظة.
+        tone.isEmpty() || tone == IQAMA_CALL || tone == "default" ->
             Uri.parse("android.resource://" + context.packageName + "/" + R.raw.iqama_call)
         else -> soundUri(context, AdhanSound.decode(tone))
     }
@@ -302,7 +304,8 @@ object NotificationHelper {
     fun showIqama(context: Context, prayer: Prayer, adhanMillis: Long) {
         if (!canNotify(context)) return
         val localized = LocaleHelper.localized(context)
-        val tone = Prefs.iqamaSound
+        // نفس الإعداد اللي المستخدم بيشغّله من المفتاح (iqamaTone)، مش مفتاح تاني مشغول
+        val tone = Prefs.iqamaTone
         val channel = iqamaChannel(context, tone)
         val time = Instant.ofEpochMilli(adhanMillis).atZone(com.gprayer.app.core.Prefs.zone())
         val title = localized.getString(R.string.iqama_call_title)

@@ -230,8 +230,8 @@ close_balloon() {
 }
 
 
-# ================================================================= notification with the countdown switch ON
-DEADLINE=$(( SECONDS + 900 ))
+# ================================================================= iqama sound, standing countdown, French settings
+DEADLINE=$(( SECONDS + 1100 ))
 over() { [ "$SECONDS" -ge "$DEADLINE" ]; }
 adb() { command timeout 60 adb "$@"; }
 dump() {
@@ -267,14 +267,14 @@ rows=[]
 for m in re.finditer(r'<node\b[^>]*>', xml):
     a=dict(re.findall(r'([\w:-]+)="([^"]*)"', m.group(0)))
     t=(a.get('text','') or a.get('content-desc','')).strip()
-    if a.get('checkable')=='true' or a.get('class','').endswith('Switch') or a.get('class','').endswith('CheckBox'):
-        rows.append(f"{t[:40]!r} checked={a.get('checked')} enabled={a.get('enabled')} cls={a.get('class','').split('.')[-1]}")
-print('SWITCHES:', ' ; '.join(rows)[:600])
+    if a.get('checkable')=='true' or a.get('class','').endswith(('Switch','CheckBox','SwitchView')):
+        rows.append(f"{t[:45]!r} checked={a.get('checked')} enabled={a.get('enabled')}")
+print('SWITCHES:', ' ; '.join(rows)[:800])
 PY
 }
 ui_tap() {
   local i xy
-  for i in 1 2 3 4 5 6 7; do
+  for i in 1 2 3 4 5 6 7 8; do
     dump || return 1
     xy=$(python3 - "$1" <<'PY'
 import re,sys
@@ -306,10 +306,12 @@ PY
 notif() {
   { echo "---- NOTIFICATION $1 ----"
     command timeout 40 adb shell dumpsys notification --noredact 2>/dev/null > /tmp/notif.txt
-    echo "gprayer lines: $(grep -ci gprayer /tmp/notif.txt)"
-    grep -i -A2 -B2 'gprayer' /tmp/notif.txt | grep -viE 'AppsFilter|ImeTracker' | head -40
-    echo "--- title/text anywhere ---"
-    grep -E 'android\.title=|android\.text=|android\.subText=|tickerText' /tmp/notif.txt | head -20
+    echo "== iqama channels =="
+    grep -oE "NotificationChannel\{mId='iqama[^']*'[^}]*mSound=[^,]*" /tmp/notif.txt | head -5
+    echo "== gprayer channels (id + sound) =="
+    grep -oE "NotificationChannel\{mId='[^']*', mName=[^,]*, mDescription=[^,]*, mImportance=[0-9]+, mBypassDnd=[a-z]+, mLockscreenVisibility=-?[0-9]+, mSound=[^,]*" /tmp/notif.txt | sed -n '/prayer_countdown\|iqama/p' | head -6
+    echo "== posted notifications (title/text) =="
+    grep -E 'android\.title=|android\.text=|android\.subText=' /tmp/notif.txt | head -14
   } >> "$LOG" 2>&1
 }
 shade() {
@@ -338,7 +340,7 @@ fresh_start() {
 finish() {
   kill "${LOGPID:-0}" 2>/dev/null || true
   command adb shell settings put global auto_time 1 >/dev/null 2>&1
-  { echo "== walkP log =="; cat "$LOG"; echo; echo "== shots =="; ls -l "$SHOTS" 2>/dev/null; } > "$SHOTS/iconcheck.txt"
+  { echo "== walkQ log =="; cat "$LOG"; echo; echo "== shots =="; ls -l "$SHOTS" 2>/dev/null; } > "$SHOTS/iconcheck.txt"
 }
 command timeout 240 adb wait-for-device || { log "FAIL: no device"; finish; exit 1; }
 for i in $(seq 1 90); do
@@ -347,7 +349,6 @@ for i in $(seq 1 90); do
 done
 log "boot=$(command timeout 20 adb shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')"
 sleep 3
-# 1) do not disturb off, so a low-priority notification is not swallowed by the shade filter
 command adb shell settings put global zen_mode 0 >/dev/null 2>&1
 command adb shell cmd notification set_dnd off >/dev/null 2>&1 || true
 log "zen_mode=$(command adb shell settings get global zen_mode 2>/dev/null | tr -d '\r')"
@@ -362,7 +363,6 @@ command adb logcat -c >/dev/null 2>&1 || true
 command adb logcat >"$OUT/logcat.txt" &
 LOGPID=$!
 fresh_start
-# 2) the first run: walk the onboarding through to the home screen
 for i in $(seq 1 16); do
   dump || break
   has "المواقيت" exact && break
@@ -371,41 +371,66 @@ for i in $(seq 1 16); do
 done
 waitfor "المواقيت" 25 exact && log "launch: home reached" || log "FAIL: home not reached"
 sleep 3
-dump && texts && shot "01-home-onboarding-done"
+dump && texts && shot "01-home"
 log "FATAL at launch: $(grep -c 'FATAL EXCEPTION' "$OUT/logcat.txt" 2>/dev/null || echo 0)"
-notif "before-switch"
-shade "02-notification-before-switch"
 
-# 3) switch the countdown on in Settings (master notifications first, the row is disabled without it)
+# ---- 1 the switches: master notifications, the countdown, the iqama notification
 if tap "الإعدادات" 3; then
   sleep 3
+  ui_tap "الإشعارات" && sleep 3
+  dump && texts
   ui_tap "كل الإشعارات" && sleep 3
   dump && switches
-  ui_tap "العد التنازلي للصلاة القادمة" && sleep 3
-  dump && switches && texts && shot "03-settings-countdown-on"
+  ui_tap "العد التنازلي للصلاة القادمة" && sleep 2
+  ui_tap "إشعار الإقامة" && sleep 2
+  dump && switches && texts && shot "02-notification-switches"
 else
   log "FAIL: settings not reachable"
 fi
 command adb shell input keyevent KEYCODE_BACK >/dev/null 2>&1; sleep 2
 command adb shell input keyevent KEYCODE_BACK >/dev/null 2>&1; sleep 3
-dump && texts
-notif "switch-on"
-shade "04-notification-switch-on"
+notif "switches-on"
+shade "03-shade-switches-on"
 
-# 4) the clock past Dhuhr, then past Maghrib
-setclock 122812302026.00
+# ---- 2 the iqama call: Maghrib 17:03 Cairo, iqama +10 = 17:13 -> device clock 15:11:30 UTC
+setclock 122815112026.30
 fresh_start
-sleep 10
-notif "after-dhuhr-12:30"
-shade "05-after-dhuhr"
-setclock 122818302026.00
+sleep 100
+notif "iqama-window-1"
+sleep 40
+notif "iqama-window-2"
+shade "04-iqama-and-countdown"
+sleep 30
+notif "iqama-window-3"
+shade "05-iqama-later"
+
+# ---- 3 the standing countdown after Dhuhr (12:30 Cairo = 10:30 UTC)
+setclock 122810302026.00
 fresh_start
-sleep 10
-notif "after-maghrib-18:30"
-shade "06-after-maghrib"
+sleep 15
+notif "after-dhuhr"
+shade "06-after-dhuhr"
+
+# ---- 4 the whole settings screen in French
 command adb shell settings put global auto_time 1 >/dev/null 2>&1
-log "clock restored: $(command adb shell date 2>/dev/null | tr -d '\r')"
+fresh_start
+sleep 2
+if tap "الإعدادات" 3; then
+  sleep 3
+  ui_tap "المظهر واللغة" && sleep 3
+  ui_tap "اللغة" && sleep 3
+  dump && texts
+  ui_tap "Français" && sleep 6
+  dump && texts && shot "07-settings-french"
+  command adb shell input keyevent KEYCODE_BACK >/dev/null 2>&1; sleep 3
+  dump && texts && shot "08-settings-french-hub"
+  ui_tap "Notifications" && sleep 3
+  dump && texts && shot "09-notifications-french"
+else
+  log "FAIL: settings not reachable for the French step"
+fi
+log "clock: $(command adb shell date 2>/dev/null | tr -d '\r')"
 log "FATAL in the whole run: $(grep -c 'FATAL EXCEPTION' "$OUT/logcat.txt" 2>/dev/null || echo 0)"
 grep -n 'FATAL EXCEPTION' -A 8 "$OUT/logcat.txt" 2>/dev/null | head -30 >> "$LOG" || true
 finish
-echo "walkP done"
+echo "walkQ done"

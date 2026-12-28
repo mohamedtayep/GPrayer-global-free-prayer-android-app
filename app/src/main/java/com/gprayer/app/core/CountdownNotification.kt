@@ -54,26 +54,29 @@ object CountdownNotification {
         } catch (e: Exception) {
             return
         }
-        val name = context.getString(next.prayer.labelRes)
-        val clock = Formats.time(next.at, context)
-        // عيب محمد (٢٨ ديسمبر): الإشعار فضل على «الظهر بعد» بعد ما الظهر عدّى، والعداد رجع
-        // بالسالب (-4:39:49). السبب إن الإشعار كان بيتحسب مرة واحدة ومش بيتجدد، والوقت اللي
-        // فات بيتحسب كـcountdown فيبقى سالب. دلوقتي: لو الوقت عدّى بنقول «حان وقت …» من غير
-        // عدّاد، ولو لسه جاي بنعرض العدّاد للصلاة الجاية.
+        // قرار المستخدم (٢٨ ديسمبر): السطر الأساسي هو **الوقت المتبقي** للصلاة الجاية مع اسمها
+        // ووقتها، مش وقت الأذان بس. والعدّاد بيتجدد مع كل صلاة وعند فتح التطبيق، فمستحيل يبان
+        // سالب. لو الصلاة عدّت، بنحسب اللي بعدها فورًا — مفيش حالة «حان وقت» واقفة.
+        var upcoming = next
         val now = ZonedDateTime.now(Prefs.zone())
-        val passed = !next.at.isAfter(now)
+        if (!upcoming.at.isAfter(now)) {
+            upcoming = try {
+                TimesRepository.next(now.plusSeconds(90))
+            } catch (e: Exception) {
+                upcoming
+            }
+        }
+        val name = context.getString(upcoming.prayer.labelRes)
+        val clock = Formats.time(upcoming.at, context)
+        val left = Formats.countdown(Duration.between(now, upcoming.at))
         ensureChannel(context)
-        val builder = NotificationCompat.Builder(context, CHANNEL)
+        val notification = NotificationCompat.Builder(context, CHANNEL)
             .setSmallIcon(R.drawable.ic_notification)
-            .setContentTitle(
-                if (passed) context.getString(R.string.countdown_now, name)
-                else context.getString(R.string.countdown_title, name)
-            )
+            .setContentTitle(context.getString(R.string.countdown_body, left, name, clock))
             .setContentText(context.getString(R.string.countdown_text, clock))
-        val notification = builder
-            .setWhen(next.at.toInstant().toEpochMilli())
-            .setUsesChronometer(!passed)
-            .setChronometerCountDown(!passed)
+            .setWhen(upcoming.at.toInstant().toEpochMilli())
+            .setUsesChronometer(true)
+            .setChronometerCountDown(true)
             .setShowWhen(true)
             .setOngoing(true)
             .setOnlyAlertOnce(true)
@@ -86,6 +89,29 @@ object CountdownNotification {
             manager.notify(ID, notification)
         } catch (e: SecurityException) {
             // Notification permission was taken away; nothing to show.
+        }
+        // تحديث عند وقت الصلاة الجاية نفسها: حتى لو إشعارات الأذان مقفولة، الإشعار الدائم
+        // بيتجدد لوحده من غير ما التطبيق يتفتح (طلب المستخدم ٢٨ ديسمبر).
+        scheduleNextRefresh(context, upcoming.at.toInstant().toEpochMilli() + 3_000L)
+    }
+
+    /** منبّه دقيق عند وقت الصلاة الجاية يعيد بناء الإشعار للصلاة اللي بعدها. */
+    private fun scheduleNextRefresh(context: Context, atMillis: Long) {
+        val manager = context.getSystemService(Context.ALARM_SERVICE) as? android.app.AlarmManager ?: return
+        val intent = Intent(context, com.gprayer.app.notify.BootReceiver::class.java).apply {
+            action = "com.gprayer.app.action.COUNTDOWN_REFRESH"
+        }
+        var flags = PendingIntent.FLAG_UPDATE_CURRENT
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) flags = flags or PendingIntent.FLAG_IMMUTABLE
+        val pending = PendingIntent.getBroadcast(context, 3202, intent, flags)
+        try {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && !manager.canScheduleExactAlarms()) {
+                manager.setAndAllowWhileIdle(android.app.AlarmManager.RTC_WAKEUP, atMillis, pending)
+            } else {
+                manager.setExactAndAllowWhileIdle(android.app.AlarmManager.RTC_WAKEUP, atMillis, pending)
+            }
+        } catch (e: Exception) {
+            // بلا صلاحية المنبهات الدقيقة: الإشعار هيتصلح عند أول فتح للتطبيق أو أول صلاة.
         }
     }
 

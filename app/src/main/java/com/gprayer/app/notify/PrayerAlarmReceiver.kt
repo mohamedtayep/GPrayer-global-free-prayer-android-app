@@ -38,7 +38,9 @@ class PrayerAlarmReceiver : BroadcastReceiver() {
 
         // الإقامة: «قد قامت الصلاة» بنغمة مختارة، بعد الأذان بالدقايق اللي المستخدم ظبطها.
         if (intent.getBooleanExtra(PrayerAlarmScheduler.EXTRA_IQAMA, false)) {
-            if (Prefs.notificationsEnabled && Prefs.notifyFor(prayer)) {
+            // الإقامة ليها مفتاحها المستقل: تطلع لو الإشعارات مفعّلة والنغمة مش "none"،
+            // حتى لو إشعار الأذان للصلاة دي مقفول (كانت بتتقفل معاه بالغلط).
+            if (Prefs.notificationsEnabled && Prefs.iqamaTone != "none") {
                 NotificationHelper.showIqama(context, prayer, atMillis)
             }
             PrayerAlarmScheduler.reschedule(context)
