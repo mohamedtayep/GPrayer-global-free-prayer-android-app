@@ -1,8 +1,9 @@
 {
-  "versionCode": 201,
-  "versionName": "2.0.1",
-  "downloadUrl": "https://github.com/mohamedtayep/GPrayer-global-free-prayer-android-app/releases/download/v2.0.1/GPrayer-2.0.1-201.apk",
-  "notes": "٢.٠.١: إصلاحات مراجعة شاملة — الصوت والتقدّم بين السور، شريط التقدّم، الإعراب والبلاغة لكل آية، الوضع النصي، الإذاعة، والويدجت.",
-  "sha256": "3c0aa7d2e41f4a63042bd20fd49187a7f36f01c6284cb3c49c1bfdfa2670ab1c",
-  "size": 33870211
+  "versionCode": 213,
+  "versionName": "2.0.102",
+  "url": "https://github.com/mohamedtayep/GPrayer-global-free-prayer-android-app/releases/download/v2.0.102/GPrayer-2.0.102-213.apk",
+  "downloadUrl": "https://github.com/mohamedtayep/GPrayer-global-free-prayer-android-app/releases/download/v2.0.102/GPrayer-2.0.102-213.apk",
+  "notes": "٢.٠.١٠٢ (٢١٣): بالونة الآية بالأيقونات في وضع النص ووضع الصور، مقبض الدرج في حده فوق شريط القارئ، ولمسة الآية في وضع النص بقت تفتح البالونة بدل شريط التحديد القديم.",
+  "sha256": "f452702eff7a3548d3d7692aed6bee6af7ce1ecffccde61db5e5e1607c831510",
+  "size": 33858229
 }

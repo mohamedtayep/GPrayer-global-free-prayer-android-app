@@ -1,0 +1,7 @@
+{
+  "version": 1,
+  "pages": 604,
+  "format": "webp",
+  "width": 1240,
+  "pattern": "pages/%03d.webp"
+}
