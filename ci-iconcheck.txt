@@ -3,43 +3,2209 @@ boot=1
 zen_mode=0
 Performing Streamed Install
 Success
-MISS 'التالي' (element not on screen)
-MISS 'التالي' (element not on screen)
-MISS 'التالي' (element not on screen)
-MISS 'التالي' (element not on screen)
-MISS 'التالي' (element not on screen)
-MISS 'التالي' (element not on screen)
-MISS 'التالي' (element not on screen)
-MISS 'التالي' (element not on screen)
-MISS 'التالي' (element not on screen)
-MISS 'التالي' (element not on screen)
-MISS 'التالي' (element not on screen)
-MISS 'التالي' (element not on screen)
-MISS 'التالي' (element not on screen)
-MISS 'التالي' (element not on screen)
-MISS 'التالي' (element not on screen)
-MISS 'التالي' (element not on screen)
+deadline reached
+deadline reached
+tap 'Wait' @ 540 1363
+dismissed an ANR dialog with Wait
+deadline reached
+deadline reached
+tap 'Wait' @ 540 1363
+dismissed an ANR dialog with Wait
+deadline reached
+deadline reached
+tap 'Wait' @ 540 1363
+dismissed an ANR dialog with Wait
+deadline reached
+deadline reached
+tap 'Wait' @ 540 1363
+dismissed an ANR dialog with Wait
+deadline reached
+deadline reached
+tap 'Wait' @ 540 1363
+dismissed an ANR dialog with Wait
+deadline reached
+deadline reached
+tap 'Wait' @ 540 1363
+dismissed an ANR dialog with Wait
+deadline reached
+deadline reached
+tap 'Wait' @ 540 1363
+dismissed an ANR dialog with Wait
+deadline reached
+deadline reached
+tap 'Wait' @ 540 1363
+dismissed an ANR dialog with Wait
+deadline reached
+deadline reached
+tap 'Wait' @ 540 1363
+dismissed an ANR dialog with Wait
+deadline reached
+deadline reached
+tap 'Wait' @ 540 1363
+dismissed an ANR dialog with Wait
+deadline reached
+deadline reached
+tap 'Wait' @ 540 1363
+dismissed an ANR dialog with Wait
+deadline reached
+deadline reached
+tap 'Wait' @ 540 1363
+dismissed an ANR dialog with Wait
+deadline reached
+deadline reached
+tap 'Wait' @ 540 1363
+dismissed an ANR dialog with Wait
+deadline reached
+deadline reached
+tap 'Wait' @ 540 1363
+dismissed an ANR dialog with Wait
+deadline reached
+deadline reached
+tap 'Wait' @ 540 1363
+dismissed an ANR dialog with Wait
+deadline reached
+deadline reached
+tap 'Wait' @ 540 1363
+dismissed an ANR dialog with Wait
+deadline reached
+deadline reached
+tap 'Wait' @ 540 1363
+dismissed an ANR dialog with Wait
+deadline reached
+deadline reached
+tap 'Wait' @ 540 1363
+dismissed an ANR dialog with Wait
+deadline reached
+deadline reached
+tap 'Wait' @ 540 1363
+dismissed an ANR dialog with Wait
+deadline reached
+deadline reached
+tap 'Wait' @ 540 1363
+dismissed an ANR dialog with Wait
+deadline reached
+deadline reached
+tap 'Wait' @ 540 1363
+dismissed an ANR dialog with Wait
+deadline reached
+deadline reached
+tap 'Wait' @ 540 1363
+dismissed an ANR dialog with Wait
+deadline reached
+deadline reached
+tap 'Wait' @ 540 1363
+dismissed an ANR dialog with Wait
+deadline reached
+deadline reached
+tap 'Wait' @ 540 1363
+dismissed an ANR dialog with Wait
+deadline reached
+deadline reached
+tap 'Wait' @ 540 1363
+dismissed an ANR dialog with Wait
+deadline reached
+deadline reached
+tap 'Wait' @ 540 1363
+dismissed an ANR dialog with Wait
+deadline reached
+deadline reached
+tap 'Wait' @ 540 1363
+dismissed an ANR dialog with Wait
+deadline reached
+deadline reached
+tap 'Wait' @ 540 1363
+dismissed an ANR dialog with Wait
+deadline reached
+deadline reached
+tap 'Wait' @ 540 1363
+dismissed an ANR dialog with Wait
+deadline reached
+deadline reached
+tap 'Wait' @ 540 1363
+dismissed an ANR dialog with Wait
+deadline reached
+deadline reached
+tap 'Wait' @ 540 1363
+dismissed an ANR dialog with Wait
+deadline reached
+deadline reached
+tap 'Wait' @ 540 1363
+dismissed an ANR dialog with Wait
+deadline reached
+deadline reached
+tap 'Wait' @ 540 1363
+dismissed an ANR dialog with Wait
+deadline reached
+deadline reached
+tap 'Wait' @ 540 1363
+dismissed an ANR dialog with Wait
+deadline reached
+deadline reached
+tap 'Wait' @ 540 1363
+dismissed an ANR dialog with Wait
+deadline reached
+deadline reached
+tap 'Wait' @ 540 1363
+dismissed an ANR dialog with Wait
+deadline reached
+deadline reached
+tap 'Wait' @ 540 1363
+dismissed an ANR dialog with Wait
+deadline reached
+deadline reached
+tap 'Wait' @ 540 1363
+dismissed an ANR dialog with Wait
+deadline reached
+deadline reached
+tap 'Wait' @ 540 1363
+dismissed an ANR dialog with Wait
+deadline reached
+deadline reached
+tap 'Wait' @ 540 1363
+dismissed an ANR dialog with Wait
+deadline reached
+deadline reached
+tap 'Wait' @ 540 1363
+dismissed an ANR dialog with Wait
+deadline reached
+deadline reached
+tap 'Wait' @ 540 1363
+dismissed an ANR dialog with Wait
+deadline reached
+deadline reached
+tap 'Wait' @ 540 1363
+dismissed an ANR dialog with Wait
+deadline reached
+deadline reached
+tap 'Wait' @ 540 1363
+dismissed an ANR dialog with Wait
+deadline reached
+deadline reached
+tap 'Wait' @ 540 1363
+dismissed an ANR dialog with Wait
+deadline reached
+deadline reached
+tap 'Wait' @ 540 1363
+dismissed an ANR dialog with Wait
+deadline reached
+deadline reached
+tap 'Wait' @ 540 1363
+dismissed an ANR dialog with Wait
+deadline reached
+deadline reached
+tap 'Wait' @ 540 1363
+dismissed an ANR dialog with Wait
+deadline reached
+deadline reached
+tap 'Wait' @ 540 1363
+dismissed an ANR dialog with Wait
+deadline reached
+deadline reached
+tap 'Wait' @ 540 1363
+dismissed an ANR dialog with Wait
+deadline reached
+deadline reached
+tap 'Wait' @ 540 1363
+dismissed an ANR dialog with Wait
+deadline reached
+deadline reached
+tap 'Wait' @ 540 1363
+dismissed an ANR dialog with Wait
+deadline reached
+deadline reached
+tap 'Wait' @ 540 1363
+dismissed an ANR dialog with Wait
+deadline reached
+deadline reached
+tap 'Wait' @ 540 1363
+dismissed an ANR dialog with Wait
+deadline reached
+deadline reached
+tap 'Wait' @ 540 1363
+dismissed an ANR dialog with Wait
+deadline reached
+deadline reached
+tap 'Wait' @ 540 1363
+dismissed an ANR dialog with Wait
+deadline reached
+deadline reached
+tap 'Wait' @ 540 1363
+dismissed an ANR dialog with Wait
+deadline reached
+deadline reached
+tap 'Wait' @ 540 1363
+dismissed an ANR dialog with Wait
+deadline reached
+deadline reached
+tap 'Wait' @ 540 1363
+dismissed an ANR dialog with Wait
+deadline reached
+deadline reached
+tap 'Wait' @ 540 1363
+dismissed an ANR dialog with Wait
+deadline reached
+deadline reached
+tap 'Wait' @ 540 1363
+dismissed an ANR dialog with Wait
+deadline reached
+deadline reached
+tap 'Wait' @ 540 1363
+dismissed an ANR dialog with Wait
+deadline reached
+deadline reached
+tap 'Wait' @ 540 1363
+dismissed an ANR dialog with Wait
+deadline reached
+deadline reached
+tap 'Wait' @ 540 1363
+dismissed an ANR dialog with Wait
+deadline reached
+deadline reached
+tap 'Wait' @ 540 1363
+dismissed an ANR dialog with Wait
+deadline reached
+deadline reached
+tap 'Wait' @ 540 1363
+dismissed an ANR dialog with Wait
+deadline reached
+deadline reached
+tap 'Wait' @ 540 1363
+dismissed an ANR dialog with Wait
+deadline reached
+deadline reached
+tap 'Wait' @ 540 1363
+dismissed an ANR dialog with Wait
+deadline reached
+deadline reached
+tap 'Wait' @ 540 1363
+dismissed an ANR dialog with Wait
+deadline reached
+deadline reached
+tap 'Wait' @ 540 1363
+dismissed an ANR dialog with Wait
+deadline reached
+deadline reached
+tap 'Wait' @ 540 1363
+dismissed an ANR dialog with Wait
+deadline reached
+deadline reached
+tap 'Wait' @ 540 1363
+dismissed an ANR dialog with Wait
+deadline reached
+deadline reached
+tap 'Wait' @ 540 1363
+dismissed an ANR dialog with Wait
+deadline reached
+deadline reached
+tap 'Wait' @ 540 1363
+dismissed an ANR dialog with Wait
+deadline reached
+deadline reached
+tap 'Wait' @ 540 1363
+dismissed an ANR dialog with Wait
+deadline reached
+deadline reached
+tap 'Wait' @ 540 1363
+dismissed an ANR dialog with Wait
+deadline reached
+deadline reached
+tap 'Wait' @ 540 1363
+dismissed an ANR dialog with Wait
+deadline reached
+deadline reached
+tap 'Wait' @ 540 1363
+dismissed an ANR dialog with Wait
+deadline reached
+deadline reached
+tap 'Wait' @ 540 1363
+dismissed an ANR dialog with Wait
+deadline reached
+deadline reached
+tap 'Wait' @ 540 1363
+dismissed an ANR dialog with Wait
+deadline reached
+deadline reached
+tap 'Wait' @ 540 1363
+dismissed an ANR dialog with Wait
+deadline reached
+deadline reached
+tap 'Wait' @ 540 1363
+dismissed an ANR dialog with Wait
+deadline reached
+deadline reached
+tap 'Wait' @ 540 1363
+dismissed an ANR dialog with Wait
+deadline reached
+deadline reached
+tap 'Wait' @ 540 1363
+dismissed an ANR dialog with Wait
+deadline reached
+deadline reached
+tap 'Wait' @ 540 1363
+dismissed an ANR dialog with Wait
+deadline reached
+deadline reached
+tap 'Wait' @ 540 1363
+dismissed an ANR dialog with Wait
+deadline reached
+deadline reached
+tap 'Wait' @ 540 1363
+dismissed an ANR dialog with Wait
+deadline reached
+deadline reached
+tap 'Wait' @ 540 1363
+dismissed an ANR dialog with Wait
+deadline reached
+deadline reached
+tap 'Wait' @ 540 1363
+dismissed an ANR dialog with Wait
+deadline reached
+deadline reached
+tap 'Wait' @ 540 1363
+dismissed an ANR dialog with Wait
+deadline reached
+deadline reached
+tap 'Wait' @ 540 1363
+dismissed an ANR dialog with Wait
+deadline reached
+deadline reached
+tap 'Wait' @ 540 1363
+dismissed an ANR dialog with Wait
+deadline reached
+deadline reached
+tap 'Wait' @ 540 1363
+dismissed an ANR dialog with Wait
+deadline reached
+deadline reached
+tap 'Wait' @ 540 1363
+dismissed an ANR dialog with Wait
+deadline reached
+deadline reached
+tap 'Wait' @ 540 1363
+dismissed an ANR dialog with Wait
+deadline reached
+deadline reached
+tap 'Wait' @ 540 1363
+dismissed an ANR dialog with Wait
+deadline reached
+deadline reached
+tap 'Wait' @ 540 1363
+dismissed an ANR dialog with Wait
+deadline reached
+deadline reached
+tap 'Wait' @ 540 1363
+dismissed an ANR dialog with Wait
+deadline reached
+deadline reached
+tap 'Wait' @ 540 1363
+dismissed an ANR dialog with Wait
+deadline reached
+deadline reached
+tap 'Wait' @ 540 1363
+dismissed an ANR dialog with Wait
+deadline reached
+deadline reached
+tap 'Wait' @ 540 1363
+dismissed an ANR dialog with Wait
+deadline reached
+deadline reached
+tap 'Wait' @ 540 1363
+dismissed an ANR dialog with Wait
+deadline reached
+deadline reached
+tap 'Wait' @ 540 1363
+dismissed an ANR dialog with Wait
+deadline reached
+deadline reached
+tap 'Wait' @ 540 1363
+dismissed an ANR dialog with Wait
+deadline reached
+deadline reached
+tap 'Wait' @ 540 1363
+dismissed an ANR dialog with Wait
+deadline reached
+deadline reached
+tap 'Wait' @ 540 1363
+dismissed an ANR dialog with Wait
+deadline reached
+deadline reached
+tap 'Wait' @ 540 1363
+dismissed an ANR dialog with Wait
+deadline reached
+deadline reached
+tap 'Wait' @ 540 1363
+dismissed an ANR dialog with Wait
+deadline reached
+deadline reached
+tap 'Wait' @ 540 1363
+dismissed an ANR dialog with Wait
+deadline reached
+deadline reached
+tap 'Wait' @ 540 1363
+dismissed an ANR dialog with Wait
+deadline reached
+deadline reached
+tap 'Wait' @ 540 1363
+dismissed an ANR dialog with Wait
+deadline reached
+deadline reached
+tap 'Wait' @ 540 1363
+dismissed an ANR dialog with Wait
+deadline reached
+deadline reached
+tap 'Wait' @ 540 1363
+dismissed an ANR dialog with Wait
+deadline reached
+deadline reached
+tap 'Wait' @ 540 1363
+dismissed an ANR dialog with Wait
+deadline reached
+deadline reached
+tap 'Wait' @ 540 1363
+dismissed an ANR dialog with Wait
+deadline reached
+deadline reached
+tap 'Wait' @ 540 1363
+dismissed an ANR dialog with Wait
+deadline reached
+deadline reached
+tap 'Wait' @ 540 1363
+dismissed an ANR dialog with Wait
+deadline reached
+deadline reached
+tap 'Wait' @ 540 1363
+dismissed an ANR dialog with Wait
+deadline reached
+deadline reached
+tap 'Wait' @ 540 1363
+dismissed an ANR dialog with Wait
+deadline reached
+deadline reached
+tap 'Wait' @ 540 1363
+dismissed an ANR dialog with Wait
+deadline reached
+deadline reached
+tap 'Wait' @ 540 1363
+dismissed an ANR dialog with Wait
+deadline reached
+deadline reached
+tap 'Wait' @ 540 1363
+dismissed an ANR dialog with Wait
+deadline reached
+deadline reached
+tap 'Wait' @ 540 1363
+dismissed an ANR dialog with Wait
+deadline reached
+deadline reached
+tap 'Wait' @ 540 1363
+dismissed an ANR dialog with Wait
+deadline reached
+deadline reached
+tap 'Wait' @ 540 1363
+dismissed an ANR dialog with Wait
+deadline reached
+deadline reached
+tap 'Wait' @ 540 1363
+dismissed an ANR dialog with Wait
+deadline reached
+deadline reached
+tap 'Wait' @ 540 1363
+dismissed an ANR dialog with Wait
+deadline reached
+deadline reached
+tap 'Wait' @ 540 1363
+dismissed an ANR dialog with Wait
+deadline reached
+deadline reached
+tap 'Wait' @ 540 1363
+dismissed an ANR dialog with Wait
+deadline reached
+deadline reached
+tap 'Wait' @ 540 1363
+dismissed an ANR dialog with Wait
+deadline reached
+deadline reached
+tap 'Wait' @ 540 1363
+dismissed an ANR dialog with Wait
+deadline reached
+deadline reached
+tap 'Wait' @ 540 1363
+dismissed an ANR dialog with Wait
+deadline reached
+deadline reached
+tap 'Wait' @ 540 1363
+dismissed an ANR dialog with Wait
+deadline reached
+deadline reached
+tap 'Wait' @ 540 1363
+dismissed an ANR dialog with Wait
+deadline reached
+deadline reached
+tap 'Wait' @ 540 1363
+dismissed an ANR dialog with Wait
+deadline reached
+deadline reached
+tap 'Wait' @ 540 1363
+dismissed an ANR dialog with Wait
+deadline reached
+deadline reached
+tap 'Wait' @ 540 1363
+dismissed an ANR dialog with Wait
+deadline reached
+deadline reached
+tap 'Wait' @ 540 1363
+dismissed an ANR dialog with Wait
+deadline reached
+deadline reached
+tap 'Wait' @ 540 1363
+dismissed an ANR dialog with Wait
+deadline reached
+deadline reached
+tap 'Wait' @ 540 1363
+dismissed an ANR dialog with Wait
+deadline reached
+deadline reached
+tap 'Wait' @ 540 1363
+dismissed an ANR dialog with Wait
+deadline reached
+deadline reached
+tap 'Wait' @ 540 1363
+dismissed an ANR dialog with Wait
+deadline reached
+deadline reached
+tap 'Wait' @ 540 1363
+dismissed an ANR dialog with Wait
+deadline reached
+deadline reached
+tap 'Wait' @ 540 1363
+dismissed an ANR dialog with Wait
+deadline reached
+deadline reached
+tap 'Wait' @ 540 1363
+dismissed an ANR dialog with Wait
+deadline reached
+deadline reached
+tap 'Wait' @ 540 1363
+dismissed an ANR dialog with Wait
+deadline reached
+deadline reached
+tap 'Wait' @ 540 1363
+dismissed an ANR dialog with Wait
+deadline reached
+deadline reached
+tap 'Wait' @ 540 1363
+dismissed an ANR dialog with Wait
+deadline reached
+deadline reached
+tap 'Wait' @ 540 1363
+dismissed an ANR dialog with Wait
+deadline reached
+deadline reached
+tap 'Wait' @ 540 1363
+dismissed an ANR dialog with Wait
+deadline reached
+deadline reached
+tap 'Wait' @ 540 1363
+dismissed an ANR dialog with Wait
+deadline reached
+deadline reached
+tap 'Wait' @ 540 1363
+dismissed an ANR dialog with Wait
+deadline reached
+deadline reached
+tap 'Wait' @ 540 1363
+dismissed an ANR dialog with Wait
+deadline reached
+deadline reached
+tap 'Wait' @ 540 1363
+dismissed an ANR dialog with Wait
+deadline reached
+deadline reached
+tap 'Wait' @ 540 1363
+dismissed an ANR dialog with Wait
+deadline reached
+deadline reached
+tap 'Wait' @ 540 1363
+dismissed an ANR dialog with Wait
+deadline reached
+deadline reached
+tap 'Wait' @ 540 1363
+dismissed an ANR dialog with Wait
+deadline reached
+deadline reached
+tap 'Wait' @ 540 1363
+dismissed an ANR dialog with Wait
+deadline reached
+deadline reached
+tap 'Wait' @ 540 1363
+dismissed an ANR dialog with Wait
+deadline reached
+deadline reached
+tap 'Wait' @ 540 1363
+dismissed an ANR dialog with Wait
+deadline reached
+deadline reached
+tap 'Wait' @ 540 1363
+dismissed an ANR dialog with Wait
+deadline reached
+deadline reached
+tap 'Wait' @ 540 1363
+dismissed an ANR dialog with Wait
+deadline reached
+deadline reached
+tap 'Wait' @ 540 1363
+dismissed an ANR dialog with Wait
+deadline reached
+deadline reached
+tap 'Wait' @ 540 1363
+dismissed an ANR dialog with Wait
+deadline reached
+deadline reached
+tap 'Wait' @ 540 1363
+dismissed an ANR dialog with Wait
+deadline reached
+deadline reached
+tap 'Wait' @ 540 1363
+dismissed an ANR dialog with Wait
+deadline reached
+deadline reached
+tap 'Wait' @ 540 1363
+dismissed an ANR dialog with Wait
+deadline reached
+deadline reached
+tap 'Wait' @ 540 1363
+dismissed an ANR dialog with Wait
+deadline reached
+deadline reached
+tap 'Wait' @ 540 1363
+dismissed an ANR dialog with Wait
+deadline reached
+deadline reached
+tap 'Wait' @ 540 1363
+dismissed an ANR dialog with Wait
+deadline reached
+deadline reached
+tap 'Wait' @ 540 1363
+dismissed an ANR dialog with Wait
+deadline reached
+deadline reached
+tap 'Wait' @ 540 1363
+dismissed an ANR dialog with Wait
+deadline reached
+deadline reached
+tap 'Wait' @ 540 1363
+dismissed an ANR dialog with Wait
+deadline reached
+deadline reached
+tap 'Wait' @ 540 1363
+dismissed an ANR dialog with Wait
+deadline reached
+deadline reached
+tap 'Wait' @ 540 1363
+dismissed an ANR dialog with Wait
+deadline reached
+deadline reached
+tap 'Wait' @ 540 1363
+dismissed an ANR dialog with Wait
+deadline reached
+deadline reached
+tap 'Wait' @ 540 1363
+dismissed an ANR dialog with Wait
+deadline reached
+deadline reached
+tap 'Wait' @ 540 1363
+dismissed an ANR dialog with Wait
+deadline reached
+deadline reached
+tap 'Wait' @ 540 1363
+dismissed an ANR dialog with Wait
+deadline reached
+deadline reached
+tap 'Wait' @ 540 1363
+dismissed an ANR dialog with Wait
+deadline reached
+deadline reached
+tap 'Wait' @ 540 1363
+dismissed an ANR dialog with Wait
+deadline reached
+deadline reached
+tap 'Wait' @ 540 1363
+dismissed an ANR dialog with Wait
+deadline reached
+deadline reached
+tap 'Wait' @ 540 1363
+dismissed an ANR dialog with Wait
+deadline reached
+deadline reached
+tap 'Wait' @ 540 1363
+dismissed an ANR dialog with Wait
+deadline reached
+deadline reached
+tap 'Wait' @ 540 1363
+dismissed an ANR dialog with Wait
+deadline reached
+deadline reached
+tap 'Wait' @ 540 1363
+dismissed an ANR dialog with Wait
+deadline reached
+deadline reached
+tap 'Wait' @ 540 1363
+dismissed an ANR dialog with Wait
+deadline reached
+deadline reached
+tap 'Wait' @ 540 1363
+dismissed an ANR dialog with Wait
+deadline reached
+deadline reached
+tap 'Wait' @ 540 1363
+dismissed an ANR dialog with Wait
+deadline reached
+deadline reached
+tap 'Wait' @ 540 1363
+dismissed an ANR dialog with Wait
+deadline reached
+deadline reached
+tap 'Wait' @ 540 1363
+dismissed an ANR dialog with Wait
+deadline reached
+deadline reached
+tap 'Wait' @ 540 1363
+dismissed an ANR dialog with Wait
+deadline reached
+deadline reached
+tap 'Wait' @ 540 1363
+dismissed an ANR dialog with Wait
+deadline reached
+deadline reached
+tap 'Wait' @ 540 1363
+dismissed an ANR dialog with Wait
+deadline reached
+deadline reached
+tap 'Wait' @ 540 1363
+dismissed an ANR dialog with Wait
+deadline reached
+deadline reached
+tap 'Wait' @ 540 1363
+dismissed an ANR dialog with Wait
+deadline reached
+deadline reached
+tap 'Wait' @ 540 1363
+dismissed an ANR dialog with Wait
+deadline reached
+deadline reached
+tap 'Wait' @ 540 1363
+dismissed an ANR dialog with Wait
+deadline reached
+deadline reached
+tap 'Wait' @ 540 1363
+dismissed an ANR dialog with Wait
+deadline reached
+deadline reached
+tap 'Wait' @ 540 1363
+dismissed an ANR dialog with Wait
+deadline reached
+deadline reached
+tap 'Wait' @ 540 1363
+dismissed an ANR dialog with Wait
+deadline reached
+deadline reached
+tap 'Wait' @ 540 1363
+dismissed an ANR dialog with Wait
+deadline reached
+deadline reached
+tap 'Wait' @ 540 1363
+dismissed an ANR dialog with Wait
+deadline reached
+deadline reached
+tap 'Wait' @ 540 1363
+dismissed an ANR dialog with Wait
+deadline reached
+deadline reached
+tap 'Wait' @ 540 1363
+dismissed an ANR dialog with Wait
+deadline reached
+deadline reached
+tap 'Wait' @ 540 1363
+dismissed an ANR dialog with Wait
+deadline reached
+deadline reached
+tap 'Wait' @ 540 1363
+dismissed an ANR dialog with Wait
+deadline reached
+deadline reached
+tap 'Wait' @ 540 1363
+dismissed an ANR dialog with Wait
+deadline reached
+deadline reached
+tap 'Wait' @ 540 1363
+dismissed an ANR dialog with Wait
+deadline reached
+deadline reached
+tap 'Wait' @ 540 1363
+dismissed an ANR dialog with Wait
+deadline reached
+deadline reached
+tap 'Wait' @ 540 1363
+dismissed an ANR dialog with Wait
+deadline reached
+deadline reached
+tap 'Wait' @ 540 1363
+dismissed an ANR dialog with Wait
+deadline reached
+deadline reached
+tap 'Wait' @ 540 1363
+dismissed an ANR dialog with Wait
+deadline reached
+deadline reached
+tap 'Wait' @ 540 1363
+dismissed an ANR dialog with Wait
+deadline reached
+deadline reached
+tap 'Wait' @ 540 1363
+dismissed an ANR dialog with Wait
+deadline reached
+deadline reached
+tap 'Wait' @ 540 1363
+dismissed an ANR dialog with Wait
+deadline reached
+deadline reached
+tap 'Wait' @ 540 1363
+dismissed an ANR dialog with Wait
+deadline reached
+deadline reached
+tap 'Wait' @ 540 1363
+dismissed an ANR dialog with Wait
+deadline reached
+deadline reached
+tap 'Wait' @ 540 1363
+dismissed an ANR dialog with Wait
+deadline reached
+deadline reached
+tap 'Wait' @ 540 1363
+dismissed an ANR dialog with Wait
+deadline reached
+deadline reached
+tap 'Wait' @ 540 1363
+dismissed an ANR dialog with Wait
+deadline reached
+deadline reached
+tap 'Wait' @ 540 1363
+dismissed an ANR dialog with Wait
+deadline reached
+deadline reached
+tap 'Wait' @ 540 1363
+dismissed an ANR dialog with Wait
+deadline reached
+deadline reached
+tap 'Wait' @ 540 1363
+dismissed an ANR dialog with Wait
+deadline reached
+deadline reached
+tap 'Wait' @ 540 1363
+dismissed an ANR dialog with Wait
+deadline reached
+deadline reached
+tap 'Wait' @ 540 1363
+dismissed an ANR dialog with Wait
+deadline reached
+deadline reached
+tap 'Wait' @ 540 1363
+dismissed an ANR dialog with Wait
+deadline reached
+deadline reached
+tap 'Wait' @ 540 1363
+dismissed an ANR dialog with Wait
+deadline reached
+deadline reached
+tap 'Wait' @ 540 1363
+dismissed an ANR dialog with Wait
+deadline reached
+deadline reached
+tap 'Wait' @ 540 1363
+dismissed an ANR dialog with Wait
+deadline reached
+deadline reached
+tap 'Wait' @ 540 1363
+dismissed an ANR dialog with Wait
+deadline reached
+deadline reached
+tap 'Wait' @ 540 1363
+dismissed an ANR dialog with Wait
+deadline reached
+deadline reached
+tap 'Wait' @ 540 1363
+dismissed an ANR dialog with Wait
+deadline reached
+deadline reached
+tap 'Wait' @ 540 1363
+dismissed an ANR dialog with Wait
+deadline reached
+deadline reached
+tap 'Wait' @ 540 1363
+dismissed an ANR dialog with Wait
+deadline reached
+deadline reached
+tap 'Wait' @ 540 1363
+dismissed an ANR dialog with Wait
+deadline reached
+deadline reached
+tap 'Wait' @ 540 1363
+dismissed an ANR dialog with Wait
+deadline reached
+deadline reached
+tap 'Wait' @ 540 1363
+dismissed an ANR dialog with Wait
+deadline reached
+deadline reached
+tap 'Wait' @ 540 1363
+dismissed an ANR dialog with Wait
+deadline reached
+deadline reached
+tap 'Wait' @ 540 1363
+dismissed an ANR dialog with Wait
+deadline reached
+deadline reached
+tap 'Wait' @ 540 1363
+dismissed an ANR dialog with Wait
+deadline reached
+deadline reached
+tap 'Wait' @ 540 1363
+dismissed an ANR dialog with Wait
+deadline reached
+deadline reached
+tap 'Wait' @ 540 1363
+dismissed an ANR dialog with Wait
+deadline reached
+deadline reached
+tap 'Wait' @ 540 1363
+dismissed an ANR dialog with Wait
+deadline reached
+deadline reached
+tap 'Wait' @ 540 1363
+dismissed an ANR dialog with Wait
+deadline reached
+deadline reached
+tap 'Wait' @ 540 1363
+dismissed an ANR dialog with Wait
+deadline reached
+deadline reached
+tap 'Wait' @ 540 1363
+dismissed an ANR dialog with Wait
+deadline reached
+deadline reached
+tap 'Wait' @ 540 1363
+dismissed an ANR dialog with Wait
+deadline reached
+deadline reached
+tap 'Wait' @ 540 1363
+dismissed an ANR dialog with Wait
+deadline reached
+deadline reached
+tap 'Wait' @ 540 1363
+dismissed an ANR dialog with Wait
+deadline reached
+deadline reached
+tap 'Wait' @ 540 1363
+dismissed an ANR dialog with Wait
+deadline reached
+deadline reached
+tap 'Wait' @ 540 1363
+dismissed an ANR dialog with Wait
+deadline reached
+deadline reached
+tap 'Wait' @ 540 1363
+dismissed an ANR dialog with Wait
+deadline reached
+deadline reached
+tap 'Wait' @ 540 1363
+dismissed an ANR dialog with Wait
+deadline reached
+deadline reached
+tap 'Wait' @ 540 1363
+dismissed an ANR dialog with Wait
+deadline reached
+deadline reached
+tap 'Wait' @ 540 1363
+dismissed an ANR dialog with Wait
+deadline reached
+deadline reached
+tap 'Wait' @ 540 1363
+dismissed an ANR dialog with Wait
+deadline reached
+deadline reached
+tap 'Wait' @ 540 1363
+dismissed an ANR dialog with Wait
+deadline reached
+deadline reached
+tap 'Wait' @ 540 1363
+dismissed an ANR dialog with Wait
+deadline reached
+deadline reached
+tap 'Wait' @ 540 1363
+dismissed an ANR dialog with Wait
+deadline reached
+deadline reached
+tap 'Wait' @ 540 1363
+dismissed an ANR dialog with Wait
+deadline reached
+deadline reached
+tap 'Wait' @ 540 1363
+dismissed an ANR dialog with Wait
+deadline reached
+deadline reached
+tap 'Wait' @ 540 1363
+dismissed an ANR dialog with Wait
+deadline reached
+deadline reached
+tap 'Wait' @ 540 1363
+dismissed an ANR dialog with Wait
+deadline reached
+deadline reached
+tap 'Wait' @ 540 1363
+dismissed an ANR dialog with Wait
+deadline reached
+deadline reached
+tap 'Wait' @ 540 1363
+dismissed an ANR dialog with Wait
+deadline reached
+deadline reached
+tap 'Wait' @ 540 1363
+dismissed an ANR dialog with Wait
+deadline reached
+deadline reached
+tap 'Wait' @ 540 1363
+dismissed an ANR dialog with Wait
+deadline reached
+deadline reached
+tap 'Wait' @ 540 1363
+dismissed an ANR dialog with Wait
+deadline reached
+deadline reached
+tap 'Wait' @ 540 1363
+dismissed an ANR dialog with Wait
+deadline reached
+deadline reached
+tap 'Wait' @ 540 1363
+dismissed an ANR dialog with Wait
+deadline reached
+deadline reached
+tap 'Wait' @ 540 1363
+dismissed an ANR dialog with Wait
+deadline reached
+deadline reached
+tap 'Wait' @ 540 1363
+dismissed an ANR dialog with Wait
+deadline reached
+deadline reached
+tap 'Wait' @ 540 1363
+dismissed an ANR dialog with Wait
+deadline reached
+deadline reached
+tap 'Wait' @ 540 1363
+dismissed an ANR dialog with Wait
+deadline reached
+deadline reached
+tap 'Wait' @ 540 1363
+dismissed an ANR dialog with Wait
+deadline reached
+deadline reached
+tap 'Wait' @ 540 1363
+dismissed an ANR dialog with Wait
+deadline reached
+deadline reached
+tap 'Wait' @ 540 1363
+dismissed an ANR dialog with Wait
+deadline reached
+deadline reached
+tap 'Wait' @ 540 1363
+dismissed an ANR dialog with Wait
+deadline reached
+deadline reached
+tap 'Wait' @ 540 1363
+dismissed an ANR dialog with Wait
+deadline reached
+deadline reached
+tap 'Wait' @ 540 1363
+dismissed an ANR dialog with Wait
+deadline reached
+deadline reached
+tap 'Wait' @ 540 1363
+dismissed an ANR dialog with Wait
+deadline reached
+deadline reached
+tap 'Wait' @ 540 1363
+dismissed an ANR dialog with Wait
+deadline reached
+deadline reached
+tap 'Wait' @ 540 1363
+dismissed an ANR dialog with Wait
+deadline reached
+deadline reached
+tap 'Wait' @ 540 1363
+dismissed an ANR dialog with Wait
+deadline reached
+deadline reached
+tap 'Wait' @ 540 1363
+dismissed an ANR dialog with Wait
+deadline reached
+deadline reached
+tap 'Wait' @ 540 1363
+dismissed an ANR dialog with Wait
+deadline reached
+deadline reached
+tap 'Wait' @ 540 1363
+dismissed an ANR dialog with Wait
+deadline reached
+deadline reached
+tap 'Wait' @ 540 1363
+dismissed an ANR dialog with Wait
+deadline reached
+deadline reached
+tap 'Wait' @ 540 1363
+dismissed an ANR dialog with Wait
+deadline reached
+deadline reached
+tap 'Wait' @ 540 1363
+dismissed an ANR dialog with Wait
+deadline reached
+deadline reached
+tap 'Wait' @ 540 1363
+dismissed an ANR dialog with Wait
+deadline reached
+deadline reached
+tap 'Wait' @ 540 1363
+dismissed an ANR dialog with Wait
+deadline reached
+deadline reached
+tap 'Wait' @ 540 1363
+dismissed an ANR dialog with Wait
+deadline reached
+deadline reached
+tap 'Wait' @ 540 1363
+dismissed an ANR dialog with Wait
+deadline reached
+deadline reached
+tap 'Wait' @ 540 1363
+dismissed an ANR dialog with Wait
+deadline reached
+deadline reached
+tap 'Wait' @ 540 1363
+dismissed an ANR dialog with Wait
+deadline reached
+deadline reached
+tap 'Wait' @ 540 1363
+dismissed an ANR dialog with Wait
+deadline reached
+deadline reached
+tap 'Wait' @ 540 1363
+dismissed an ANR dialog with Wait
+deadline reached
+deadline reached
+tap 'Wait' @ 540 1363
+dismissed an ANR dialog with Wait
+deadline reached
+deadline reached
+tap 'Wait' @ 540 1363
+dismissed an ANR dialog with Wait
+deadline reached
+deadline reached
+tap 'Wait' @ 540 1363
+dismissed an ANR dialog with Wait
+deadline reached
+deadline reached
+tap 'Wait' @ 540 1363
+dismissed an ANR dialog with Wait
+deadline reached
+deadline reached
+tap 'Wait' @ 540 1363
+dismissed an ANR dialog with Wait
+deadline reached
+deadline reached
+tap 'Wait' @ 540 1363
+dismissed an ANR dialog with Wait
+deadline reached
+deadline reached
+tap 'Wait' @ 540 1363
+dismissed an ANR dialog with Wait
+deadline reached
+deadline reached
+tap 'Wait' @ 540 1363
+dismissed an ANR dialog with Wait
+deadline reached
+deadline reached
+tap 'Wait' @ 540 1363
+dismissed an ANR dialog with Wait
+deadline reached
+deadline reached
+tap 'Wait' @ 540 1363
+dismissed an ANR dialog with Wait
+deadline reached
+deadline reached
+tap 'Wait' @ 540 1363
+dismissed an ANR dialog with Wait
+deadline reached
+deadline reached
+tap 'Wait' @ 540 1363
+dismissed an ANR dialog with Wait
+deadline reached
+deadline reached
+tap 'Wait' @ 540 1363
+dismissed an ANR dialog with Wait
+deadline reached
+deadline reached
+tap 'Wait' @ 540 1363
+dismissed an ANR dialog with Wait
+deadline reached
+deadline reached
+tap 'Wait' @ 540 1363
+dismissed an ANR dialog with Wait
+deadline reached
+deadline reached
+tap 'Wait' @ 540 1363
+dismissed an ANR dialog with Wait
+deadline reached
+deadline reached
+tap 'Wait' @ 540 1363
+dismissed an ANR dialog with Wait
+deadline reached
+deadline reached
+tap 'Wait' @ 540 1363
+dismissed an ANR dialog with Wait
+deadline reached
+deadline reached
+tap 'Wait' @ 540 1363
+dismissed an ANR dialog with Wait
+deadline reached
+deadline reached
+tap 'Wait' @ 540 1363
+dismissed an ANR dialog with Wait
+deadline reached
+deadline reached
+tap 'Wait' @ 540 1363
+dismissed an ANR dialog with Wait
+deadline reached
+deadline reached
+tap 'Wait' @ 540 1363
+dismissed an ANR dialog with Wait
+deadline reached
+deadline reached
+tap 'Wait' @ 540 1363
+dismissed an ANR dialog with Wait
+deadline reached
+deadline reached
+tap 'Wait' @ 540 1363
+dismissed an ANR dialog with Wait
+deadline reached
+deadline reached
+tap 'Wait' @ 540 1363
+dismissed an ANR dialog with Wait
+deadline reached
+deadline reached
+tap 'Wait' @ 540 1363
+dismissed an ANR dialog with Wait
+deadline reached
+deadline reached
+tap 'Wait' @ 540 1363
+dismissed an ANR dialog with Wait
+deadline reached
+deadline reached
+tap 'Wait' @ 540 1363
+dismissed an ANR dialog with Wait
+deadline reached
+deadline reached
+tap 'Wait' @ 540 1363
+dismissed an ANR dialog with Wait
+deadline reached
+deadline reached
+tap 'Wait' @ 540 1363
+dismissed an ANR dialog with Wait
+deadline reached
+deadline reached
+tap 'Wait' @ 540 1363
+dismissed an ANR dialog with Wait
+deadline reached
+deadline reached
+tap 'Wait' @ 540 1363
+dismissed an ANR dialog with Wait
+deadline reached
+deadline reached
+tap 'Wait' @ 540 1363
+dismissed an ANR dialog with Wait
+deadline reached
+deadline reached
+tap 'Wait' @ 540 1363
+dismissed an ANR dialog with Wait
+deadline reached
+deadline reached
+tap 'Wait' @ 540 1363
+dismissed an ANR dialog with Wait
+deadline reached
+deadline reached
+tap 'Wait' @ 540 1363
+dismissed an ANR dialog with Wait
+deadline reached
+deadline reached
+tap 'Wait' @ 540 1363
+dismissed an ANR dialog with Wait
+deadline reached
+deadline reached
+tap 'Wait' @ 540 1363
+dismissed an ANR dialog with Wait
+deadline reached
+deadline reached
+tap 'Wait' @ 540 1363
+dismissed an ANR dialog with Wait
+deadline reached
+deadline reached
+tap 'Wait' @ 540 1363
+dismissed an ANR dialog with Wait
+deadline reached
+deadline reached
+tap 'Wait' @ 540 1363
+dismissed an ANR dialog with Wait
+deadline reached
+deadline reached
+tap 'Wait' @ 540 1363
+dismissed an ANR dialog with Wait
+deadline reached
+deadline reached
+tap 'Wait' @ 540 1363
+dismissed an ANR dialog with Wait
+deadline reached
+deadline reached
+tap 'Wait' @ 540 1363
+dismissed an ANR dialog with Wait
+deadline reached
+deadline reached
+tap 'Wait' @ 540 1363
+dismissed an ANR dialog with Wait
+deadline reached
+deadline reached
+tap 'Wait' @ 540 1363
+dismissed an ANR dialog with Wait
+deadline reached
+deadline reached
+tap 'Wait' @ 540 1363
+dismissed an ANR dialog with Wait
+deadline reached
+deadline reached
+tap 'Wait' @ 540 1363
+dismissed an ANR dialog with Wait
+deadline reached
+deadline reached
+tap 'Wait' @ 540 1363
+dismissed an ANR dialog with Wait
+deadline reached
+deadline reached
+tap 'Wait' @ 540 1363
+dismissed an ANR dialog with Wait
+deadline reached
+deadline reached
+tap 'Wait' @ 540 1363
+dismissed an ANR dialog with Wait
+deadline reached
+deadline reached
+tap 'Wait' @ 540 1363
+dismissed an ANR dialog with Wait
+deadline reached
+deadline reached
+tap 'Wait' @ 540 1363
+dismissed an ANR dialog with Wait
+deadline reached
+deadline reached
+tap 'Wait' @ 540 1363
+dismissed an ANR dialog with Wait
+deadline reached
+deadline reached
+tap 'Wait' @ 540 1363
+dismissed an ANR dialog with Wait
+deadline reached
+deadline reached
+tap 'Wait' @ 540 1363
+dismissed an ANR dialog with Wait
+deadline reached
+deadline reached
+tap 'Wait' @ 540 1363
+dismissed an ANR dialog with Wait
+deadline reached
+deadline reached
+tap 'Wait' @ 540 1363
+dismissed an ANR dialog with Wait
+deadline reached
+deadline reached
+tap 'Wait' @ 540 1363
+dismissed an ANR dialog with Wait
+deadline reached
+deadline reached
+tap 'Wait' @ 540 1363
+dismissed an ANR dialog with Wait
+deadline reached
+deadline reached
+tap 'Wait' @ 540 1363
+dismissed an ANR dialog with Wait
+deadline reached
+deadline reached
+tap 'Wait' @ 540 1363
+dismissed an ANR dialog with Wait
+deadline reached
+deadline reached
+tap 'Wait' @ 540 1363
+dismissed an ANR dialog with Wait
+deadline reached
+deadline reached
+tap 'Wait' @ 540 1363
+dismissed an ANR dialog with Wait
+deadline reached
+deadline reached
+tap 'Wait' @ 540 1363
+dismissed an ANR dialog with Wait
+deadline reached
+deadline reached
+tap 'Wait' @ 540 1363
+dismissed an ANR dialog with Wait
+deadline reached
+deadline reached
+tap 'Wait' @ 540 1363
+dismissed an ANR dialog with Wait
+deadline reached
+deadline reached
+tap 'Wait' @ 540 1363
+dismissed an ANR dialog with Wait
+deadline reached
+deadline reached
+tap 'Wait' @ 540 1363
+dismissed an ANR dialog with Wait
+deadline reached
+deadline reached
+tap 'Wait' @ 540 1363
+dismissed an ANR dialog with Wait
+deadline reached
+deadline reached
+tap 'Wait' @ 540 1363
+dismissed an ANR dialog with Wait
+deadline reached
+deadline reached
+tap 'Wait' @ 540 1363
+dismissed an ANR dialog with Wait
+deadline reached
+deadline reached
+tap 'Wait' @ 540 1363
+dismissed an ANR dialog with Wait
+deadline reached
+deadline reached
+tap 'Wait' @ 540 1363
+dismissed an ANR dialog with Wait
+deadline reached
+deadline reached
+tap 'Wait' @ 540 1363
+dismissed an ANR dialog with Wait
+deadline reached
+deadline reached
+tap 'Wait' @ 540 1363
+dismissed an ANR dialog with Wait
+deadline reached
+deadline reached
+tap 'Wait' @ 540 1363
+dismissed an ANR dialog with Wait
+deadline reached
+deadline reached
+tap 'Wait' @ 540 1363
+dismissed an ANR dialog with Wait
+deadline reached
+deadline reached
+tap 'Wait' @ 540 1363
+dismissed an ANR dialog with Wait
+deadline reached
+deadline reached
+tap 'Wait' @ 540 1363
+dismissed an ANR dialog with Wait
+deadline reached
+deadline reached
+tap 'Wait' @ 540 1363
+dismissed an ANR dialog with Wait
+deadline reached
+deadline reached
+tap 'Wait' @ 540 1363
+dismissed an ANR dialog with Wait
+deadline reached
+deadline reached
+tap 'Wait' @ 540 1363
+dismissed an ANR dialog with Wait
+deadline reached
+deadline reached
+tap 'Wait' @ 540 1363
+dismissed an ANR dialog with Wait
+deadline reached
+deadline reached
+tap 'Wait' @ 540 1363
+dismissed an ANR dialog with Wait
+deadline reached
+deadline reached
+tap 'Wait' @ 540 1363
+dismissed an ANR dialog with Wait
+deadline reached
+deadline reached
+tap 'Wait' @ 540 1363
+dismissed an ANR dialog with Wait
+deadline reached
+deadline reached
+tap 'Wait' @ 540 1363
+dismissed an ANR dialog with Wait
+deadline reached
+deadline reached
+tap 'Wait' @ 540 1363
+dismissed an ANR dialog with Wait
+deadline reached
+deadline reached
+tap 'Wait' @ 540 1363
+dismissed an ANR dialog with Wait
+deadline reached
+deadline reached
+tap 'Wait' @ 540 1363
+dismissed an ANR dialog with Wait
+deadline reached
+deadline reached
+tap 'Wait' @ 540 1363
+dismissed an ANR dialog with Wait
+deadline reached
+deadline reached
+tap 'Wait' @ 540 1363
+dismissed an ANR dialog with Wait
+deadline reached
+deadline reached
+tap 'Wait' @ 540 1363
+dismissed an ANR dialog with Wait
+deadline reached
+deadline reached
+tap 'Wait' @ 540 1363
+dismissed an ANR dialog with Wait
+deadline reached
+deadline reached
+tap 'Wait' @ 540 1363
+dismissed an ANR dialog with Wait
+deadline reached
+deadline reached
+tap 'Wait' @ 540 1363
+dismissed an ANR dialog with Wait
+deadline reached
+deadline reached
+tap 'Wait' @ 540 1363
+dismissed an ANR dialog with Wait
+deadline reached
+deadline reached
+tap 'Wait' @ 540 1363
+dismissed an ANR dialog with Wait
+deadline reached
+deadline reached
+tap 'Wait' @ 540 1363
+dismissed an ANR dialog with Wait
+deadline reached
+deadline reached
+tap 'Wait' @ 540 1363
+dismissed an ANR dialog with Wait
+deadline reached
+deadline reached
+tap 'Wait' @ 540 1363
+dismissed an ANR dialog with Wait
+deadline reached
+deadline reached
+tap 'Wait' @ 540 1363
+dismissed an ANR dialog with Wait
+deadline reached
+deadline reached
+tap 'Wait' @ 540 1363
+dismissed an ANR dialog with Wait
+deadline reached
+deadline reached
+tap 'Wait' @ 540 1363
+dismissed an ANR dialog with Wait
+deadline reached
+deadline reached
+tap 'Wait' @ 540 1363
+dismissed an ANR dialog with Wait
+deadline reached
+deadline reached
+tap 'Wait' @ 540 1363
+dismissed an ANR dialog with Wait
+deadline reached
+deadline reached
+tap 'Wait' @ 540 1363
+dismissed an ANR dialog with Wait
+deadline reached
+deadline reached
+tap 'Wait' @ 540 1363
+dismissed an ANR dialog with Wait
+deadline reached
+deadline reached
+tap 'Wait' @ 540 1363
+dismissed an ANR dialog with Wait
+deadline reached
+deadline reached
+tap 'Wait' @ 540 1363
+dismissed an ANR dialog with Wait
+deadline reached
+deadline reached
+tap 'Wait' @ 540 1363
+dismissed an ANR dialog with Wait
+deadline reached
+deadline reached
+tap 'Wait' @ 540 1363
+dismissed an ANR dialog with Wait
+deadline reached
+deadline reached
+tap 'Wait' @ 540 1363
+dismissed an ANR dialog with Wait
+deadline reached
+deadline reached
+tap 'Wait' @ 540 1363
+dismissed an ANR dialog with Wait
+deadline reached
+deadline reached
+tap 'Wait' @ 540 1363
+dismissed an ANR dialog with Wait
+deadline reached
+deadline reached
+tap 'Wait' @ 540 1363
+dismissed an ANR dialog with Wait
+deadline reached
+deadline reached
+tap 'Wait' @ 540 1363
+dismissed an ANR dialog with Wait
+deadline reached
+deadline reached
+tap 'Wait' @ 540 1363
+dismissed an ANR dialog with Wait
+deadline reached
+deadline reached
+tap 'Wait' @ 540 1363
+dismissed an ANR dialog with Wait
+deadline reached
+deadline reached
+tap 'Wait' @ 540 1363
+dismissed an ANR dialog with Wait
+deadline reached
+deadline reached
+tap 'Wait' @ 540 1363
+dismissed an ANR dialog with Wait
+deadline reached
+deadline reached
+tap 'Wait' @ 540 1363
+dismissed an ANR dialog with Wait
+deadline reached
+deadline reached
+tap 'Wait' @ 540 1363
+dismissed an ANR dialog with Wait
+deadline reached
+deadline reached
+tap 'Wait' @ 540 1363
+dismissed an ANR dialog with Wait
+deadline reached
+deadline reached
+tap 'Wait' @ 540 1363
+dismissed an ANR dialog with Wait
+deadline reached
+deadline reached
+tap 'Wait' @ 540 1363
+dismissed an ANR dialog with Wait
+deadline reached
+deadline reached
+tap 'Wait' @ 540 1363
+dismissed an ANR dialog with Wait
+deadline reached
+deadline reached
+tap 'Wait' @ 540 1363
+dismissed an ANR dialog with Wait
+deadline reached
+deadline reached
+tap 'Wait' @ 540 1363
+dismissed an ANR dialog with Wait
+deadline reached
+deadline reached
+tap 'Wait' @ 540 1363
+dismissed an ANR dialog with Wait
+deadline reached
+deadline reached
+tap 'Wait' @ 540 1363
+dismissed an ANR dialog with Wait
+deadline reached
+deadline reached
+tap 'Wait' @ 540 1363
+dismissed an ANR dialog with Wait
+deadline reached
+deadline reached
+tap 'Wait' @ 540 1363
+dismissed an ANR dialog with Wait
+deadline reached
+deadline reached
+tap 'Wait' @ 540 1363
+dismissed an ANR dialog with Wait
+deadline reached
+deadline reached
+tap 'Wait' @ 540 1363
+dismissed an ANR dialog with Wait
+deadline reached
+deadline reached
+tap 'Wait' @ 540 1363
+dismissed an ANR dialog with Wait
+deadline reached
+deadline reached
+tap 'Wait' @ 540 1363
+dismissed an ANR dialog with Wait
+deadline reached
+deadline reached
+tap 'Wait' @ 540 1363
+dismissed an ANR dialog with Wait
+deadline reached
+deadline reached
+tap 'Wait' @ 540 1363
+dismissed an ANR dialog with Wait
+deadline reached
+deadline reached
+tap 'Wait' @ 540 1363
+dismissed an ANR dialog with Wait
+deadline reached
+deadline reached
+tap 'Wait' @ 540 1363
+dismissed an ANR dialog with Wait
+deadline reached
+deadline reached
+tap 'Wait' @ 540 1363
+dismissed an ANR dialog with Wait
+deadline reached
+deadline reached
+tap 'Wait' @ 540 1363
+dismissed an ANR dialog with Wait
+deadline reached
+deadline reached
+tap 'Wait' @ 540 1363
+dismissed an ANR dialog with Wait
+deadline reached
+deadline reached
+tap 'Wait' @ 540 1363
+dismissed an ANR dialog with Wait
+deadline reached
+deadline reached
+tap 'Wait' @ 540 1363
+dismissed an ANR dialog with Wait
+deadline reached
+deadline reached
+tap 'Wait' @ 540 1363
+dismissed an ANR dialog with Wait
+deadline reached
+deadline reached
+tap 'Wait' @ 540 1363
+dismissed an ANR dialog with Wait
+deadline reached
+deadline reached
+tap 'Wait' @ 540 1363
+dismissed an ANR dialog with Wait
+deadline reached
+deadline reached
+tap 'Wait' @ 540 1363
+dismissed an ANR dialog with Wait
+deadline reached
+deadline reached
+tap 'Wait' @ 540 1363
+dismissed an ANR dialog with Wait
+deadline reached
+deadline reached
+tap 'Wait' @ 540 1363
+dismissed an ANR dialog with Wait
+deadline reached
+deadline reached
+tap 'Wait' @ 540 1363
+dismissed an ANR dialog with Wait
+deadline reached
+deadline reached
+tap 'Wait' @ 540 1363
+dismissed an ANR dialog with Wait
+deadline reached
+deadline reached
+tap 'Wait' @ 540 1363
+dismissed an ANR dialog with Wait
+deadline reached
+deadline reached
+tap 'Wait' @ 540 1363
+dismissed an ANR dialog with Wait
+deadline reached
+deadline reached
+tap 'Wait' @ 540 1363
+dismissed an ANR dialog with Wait
+deadline reached
+deadline reached
+tap 'Wait' @ 540 1363
+dismissed an ANR dialog with Wait
+deadline reached
+deadline reached
+tap 'Wait' @ 540 1363
+dismissed an ANR dialog with Wait
+deadline reached
+deadline reached
+tap 'Wait' @ 540 1363
+dismissed an ANR dialog with Wait
+deadline reached
+deadline reached
+tap 'Wait' @ 540 1363
+dismissed an ANR dialog with Wait
+deadline reached
+deadline reached
+tap 'Wait' @ 540 1363
+dismissed an ANR dialog with Wait
+deadline reached
+deadline reached
+tap 'Wait' @ 540 1363
+dismissed an ANR dialog with Wait
+deadline reached
+deadline reached
+tap 'Wait' @ 540 1363
+dismissed an ANR dialog with Wait
+deadline reached
+deadline reached
+tap 'Wait' @ 540 1363
+dismissed an ANR dialog with Wait
+deadline reached
+deadline reached
+tap 'Wait' @ 540 1363
+dismissed an ANR dialog with Wait
+deadline reached
+deadline reached
+tap 'Wait' @ 540 1363
+dismissed an ANR dialog with Wait
+deadline reached
+deadline reached
+tap 'Wait' @ 540 1363
+dismissed an ANR dialog with Wait
+deadline reached
+deadline reached
+tap 'Wait' @ 540 1363
+dismissed an ANR dialog with Wait
+deadline reached
+deadline reached
+tap 'Wait' @ 540 1363
+dismissed an ANR dialog with Wait
+deadline reached
+deadline reached
+tap 'Wait' @ 540 1363
+dismissed an ANR dialog with Wait
+deadline reached
+deadline reached
+tap 'Wait' @ 540 1363
+dismissed an ANR dialog with Wait
+deadline reached
+deadline reached
+tap 'Wait' @ 540 1363
+dismissed an ANR dialog with Wait
+deadline reached
+deadline reached
+tap 'Wait' @ 540 1363
+dismissed an ANR dialog with Wait
+deadline reached
+deadline reached
+tap 'Wait' @ 540 1363
+dismissed an ANR dialog with Wait
+deadline reached
+deadline reached
+tap 'Wait' @ 540 1363
+dismissed an ANR dialog with Wait
+deadline reached
+deadline reached
+tap 'Wait' @ 540 1363
+dismissed an ANR dialog with Wait
+deadline reached
+deadline reached
+tap 'Wait' @ 540 1363
+dismissed an ANR dialog with Wait
+deadline reached
+deadline reached
+tap 'Wait' @ 540 1363
+dismissed an ANR dialog with Wait
+deadline reached
+deadline reached
+tap 'Wait' @ 540 1363
+dismissed an ANR dialog with Wait
+deadline reached
+deadline reached
+tap 'Wait' @ 540 1363
+dismissed an ANR dialog with Wait
+deadline reached
+deadline reached
+tap 'Wait' @ 540 1363
+dismissed an ANR dialog with Wait
+deadline reached
+deadline reached
+tap 'Wait' @ 540 1363
+dismissed an ANR dialog with Wait
+deadline reached
+deadline reached
+tap 'Wait' @ 540 1363
+dismissed an ANR dialog with Wait
+deadline reached
+deadline reached
+tap 'Wait' @ 540 1363
+dismissed an ANR dialog with Wait
+deadline reached
+deadline reached
+tap 'Wait' @ 540 1363
+dismissed an ANR dialog with Wait
+deadline reached
+deadline reached
+tap 'Wait' @ 540 1363
+dismissed an ANR dialog with Wait
+deadline reached
+deadline reached
+tap 'Wait' @ 540 1363
+dismissed an ANR dialog with Wait
+deadline reached
+deadline reached
+tap 'Wait' @ 540 1363
+dismissed an ANR dialog with Wait
+deadline reached
+deadline reached
+tap 'Wait' @ 540 1363
+dismissed an ANR dialog with Wait
+deadline reached
+deadline reached
+tap 'Wait' @ 540 1363
+dismissed an ANR dialog with Wait
+deadline reached
+deadline reached
+tap 'Wait' @ 540 1363
+dismissed an ANR dialog with Wait
+deadline reached
+deadline reached
+tap 'Wait' @ 540 1363
+dismissed an ANR dialog with Wait
+deadline reached
+deadline reached
+tap 'Wait' @ 540 1363
+dismissed an ANR dialog with Wait
+deadline reached
+deadline reached
+tap 'Wait' @ 540 1363
+dismissed an ANR dialog with Wait
+deadline reached
+deadline reached
+tap 'Wait' @ 540 1363
+dismissed an ANR dialog with Wait
+deadline reached
+deadline reached
+tap 'Wait' @ 540 1363
+dismissed an ANR dialog with Wait
+deadline reached
+deadline reached
+tap 'Wait' @ 540 1363
+dismissed an ANR dialog with Wait
+deadline reached
+deadline reached
+tap 'Wait' @ 540 1363
+dismissed an ANR dialog with Wait
+deadline reached
+deadline reached
+tap 'Wait' @ 540 1363
+dismissed an ANR dialog with Wait
+deadline reached
+deadline reached
+tap 'Wait' @ 540 1363
+dismissed an ANR dialog with Wait
+deadline reached
+deadline reached
+tap 'Wait' @ 540 1363
+dismissed an ANR dialog with Wait
+deadline reached
+deadline reached
+tap 'Wait' @ 540 1363
+dismissed an ANR dialog with Wait
+deadline reached
+deadline reached
+tap 'Wait' @ 540 1363
+dismissed an ANR dialog with Wait
+deadline reached
+deadline reached
+tap 'Wait' @ 540 1363
+dismissed an ANR dialog with Wait
+deadline reached
+deadline reached
+tap 'Wait' @ 540 1363
+dismissed an ANR dialog with Wait
+deadline reached
+deadline reached
+tap 'Wait' @ 540 1363
+dismissed an ANR dialog with Wait
+deadline reached
+deadline reached
+tap 'Wait' @ 540 1363
+dismissed an ANR dialog with Wait
+deadline reached
+deadline reached
+tap 'Wait' @ 540 1363
+dismissed an ANR dialog with Wait
+deadline reached
+deadline reached
+tap 'Wait' @ 540 1363
+dismissed an ANR dialog with Wait
+deadline reached
+deadline reached
+tap 'Wait' @ 540 1363
+dismissed an ANR dialog with Wait
+deadline reached
+deadline reached
+tap 'Wait' @ 540 1363
+dismissed an ANR dialog with Wait
+deadline reached
+deadline reached
+tap 'Wait' @ 540 1363
+dismissed an ANR dialog with Wait
+deadline reached
+deadline reached
+tap 'Wait' @ 540 1363
+dismissed an ANR dialog with Wait
+deadline reached
+deadline reached
+tap 'Wait' @ 540 1363
+dismissed an ANR dialog with Wait
+deadline reached
+deadline reached
+tap 'Wait' @ 540 1363
+dismissed an ANR dialog with Wait
+deadline reached
+deadline reached
+tap 'Wait' @ 540 1363
+dismissed an ANR dialog with Wait
+deadline reached
+deadline reached
+tap 'Wait' @ 540 1363
+dismissed an ANR dialog with Wait
+deadline reached
+deadline reached
+tap 'Wait' @ 540 1363
+dismissed an ANR dialog with Wait
+deadline reached
+deadline reached
+tap 'Wait' @ 540 1363
+dismissed an ANR dialog with Wait
+deadline reached
+deadline reached
+tap 'Wait' @ 540 1363
+dismissed an ANR dialog with Wait
+deadline reached
+deadline reached
+tap 'Wait' @ 540 1363
+dismissed an ANR dialog with Wait
+deadline reached
+deadline reached
+tap 'Wait' @ 540 1363
+dismissed an ANR dialog with Wait
+deadline reached
+deadline reached
+tap 'Wait' @ 540 1363
+dismissed an ANR dialog with Wait
+deadline reached
+deadline reached
+tap 'Wait' @ 540 1363
+dismissed an ANR dialog with Wait
+deadline reached
+deadline reached
+tap 'Wait' @ 540 1363
+dismissed an ANR dialog with Wait
+deadline reached
+deadline reached
+tap 'Wait' @ 540 1363
+dismissed an ANR dialog with Wait
+deadline reached
+deadline reached
+deadline reached
+deadline reached
+deadline reached
+deadline reached
+deadline reached
+deadline reached
+deadline reached
+deadline reached
+deadline reached
+deadline reached
+deadline reached
+deadline reached
+deadline reached
+deadline reached
+deadline reached
+deadline reached
+deadline reached
+deadline reached
+deadline reached
+deadline reached
+deadline reached
+deadline reached
+deadline reached
+deadline reached
+deadline reached
+deadline reached
+deadline reached
+deadline reached
+deadline reached
+deadline reached
+deadline reached
+deadline reached
+deadline reached
+deadline reached
+deadline reached
+deadline reached
+deadline reached
+deadline reached
+deadline reached
+deadline reached
+deadline reached
+deadline reached
+deadline reached
+deadline reached
+deadline reached
+deadline reached
+deadline reached
+deadline reached
+deadline reached
+deadline reached
 FAIL: home not reached
-SCREEN: Mon, Dec 28 | Gmail | Photos | YouTube | Home | Phone | Messages | Chrome | GPrayer | Predicted app: GPrayer | Search | Google app | Voice search | Google Lens
-shot 01-home (1392811 bytes)
-FATAL at launch: 1
+deadline reached
+FATAL at launch: 0
+0
+deadline reached
+deadline reached
+deadline reached
+deadline reached
+deadline reached
+deadline reached
 MISS 'الإعدادات' (element not on screen)
 FAIL: settings not reachable
 ---- NOTIFICATION switches-on ----
 == iqama channels ==
+NotificationChannel{mId='iqama_v2_2e7a5e', mName=نغمة الإقامة, mDescription=hasDescription , mImportance=4, mBypassDnd=false, mLockscreenVisibility=-1000, mSound=android.resource://com.gprayer.app/2131689474
+NotificationChannel{mId='iqama_v2_2e7a5e', mName=نغمة الإقامة, mDescription=hasDescription , mImportance=4, mBypassDnd=false, mLockscreenVisibility=-1000, mSound=android.resource://com.gprayer.app/2131689474
 == gprayer channels (id + sound) ==
+NotificationChannel{mId='iqama_v2_2e7a5e', mName=نغمة الإقامة, mDescription=hasDescription , mImportance=4, mBypassDnd=false, mLockscreenVisibility=-1000, mSound=android.resource://com.gprayer.app/2131689474
+NotificationChannel{mId='iqama_v2_2e7a5e', mName=نغمة الإقامة, mDescription=hasDescription , mImportance=4, mBypassDnd=false, mLockscreenVisibility=-1000, mSound=android.resource://com.gprayer.app/2131689474
 == posted notifications (title/text) ==
+                android.title=String (قد قامت الصلاة)
+                android.subText=null
+                android.text=String (العشاء — الإقامة الآن (أذان ٦:٤١ م))
+                android.title=String (اقتربت صلاة العشاء)
+                android.subText=null
+                android.text=String (الأذان ٦:٢٦ م — بعد ١٠ دقيقة)
+                android.title=String (أذكار بعد صلاة العشاء)
+                android.subText=null
+                android.text=String (اضغط لقراءة الأذكار بعد السلام من الصلاة.)
                 android.title=String (Serial console enabled)
                 android.text=String (Performance is impacted. To disable, check bootloader.)
                 android.title=String (Configure AT Translated Set 2 keyboard)
                 android.text=String (Tap to select language and layout)
-shot 03-shade-switches-on (112156 bytes)
-SCREEN: Internet, AndroidWifi | Internet,AndroidWifi | Internet | Bluetooth, On | Bluetooth. | Bluetooth | Flashlight, Camera in use | Flashlight | Do Not Disturb, Off | Do Not Disturb. | Do Not Disturb | Silent | Android System | Expand | 2 | Serial console enabled | Performance is impacted. To disable, check bootloader. | Configure AT Translated Set 2 keyboard | Tap to select language and layout | Manage | 3:39 | 3:39 PM | Mon, Dec 28 | Wifi signal full. | Phone signal full. | Battery charging, 100 percent. | 100%
+shot 03-shade-switches-on (161109 bytes)
+deadline reached
 Mon Dec 28 15:11:30 UTC 2026
 clock set to 122815112026.30 -> Mon Dec 28 15:11:30 UTC 2026
+deadline reached
 ---- NOTIFICATION iqama-window-1 ----
 == iqama channels ==
+NotificationChannel{mId='iqama_v2_2e7a5e', mName=نغمة الإقامة, mDescription=hasDescription , mImportance=4, mBypassDnd=false, mLockscreenVisibility=-1000, mSound=android.resource://com.gprayer.app/2131689474
 == gprayer channels (id + sound) ==
+NotificationChannel{mId='iqama_v2_2e7a5e', mName=نغمة الإقامة, mDescription=hasDescription , mImportance=4, mBypassDnd=false, mLockscreenVisibility=-1000, mSound=android.resource://com.gprayer.app/2131689474
 == posted notifications (title/text) ==
                 android.title=String (Serial console enabled)
                 android.text=String (Performance is impacted. To disable, check bootloader.)
@@ -47,55 +2213,60 @@ clock set to 122815112026.30 -> Mon Dec 28 15:11:30 UTC 2026
                 android.text=String (Tap to select language and layout)
 ---- NOTIFICATION iqama-window-2 ----
 == iqama channels ==
+NotificationChannel{mId='iqama_v2_2e7a5e', mName=نغمة الإقامة, mDescription=hasDescription , mImportance=4, mBypassDnd=false, mLockscreenVisibility=-1000, mSound=android.resource://com.gprayer.app/2131689474
 == gprayer channels (id + sound) ==
+NotificationChannel{mId='iqama_v2_2e7a5e', mName=نغمة الإقامة, mDescription=hasDescription , mImportance=4, mBypassDnd=false, mLockscreenVisibility=-1000, mSound=android.resource://com.gprayer.app/2131689474
 == posted notifications (title/text) ==
                 android.title=String (Serial console enabled)
                 android.text=String (Performance is impacted. To disable, check bootloader.)
                 android.title=String (Configure AT Translated Set 2 keyboard)
                 android.text=String (Tap to select language and layout)
 shot 04-iqama-and-countdown (111609 bytes)
-SCREEN: Internet, AndroidWifi | Internet,AndroidWifi | Internet | Bluetooth, On | Bluetooth. | Bluetooth | Flashlight, Camera in use | Flashlight | Do Not Disturb, Off | Do Not Disturb. | Do Not Disturb | Silent | Android System | Expand | 2 | Serial console enabled | Performance is impacted. To disable, check bootloader. | Configure AT Translated Set 2 keyboard | Tap to select language and layout | Manage | 3:14 | 3:14 PM | Mon, Dec 28 | Wifi signal full. | Phone signal full. | Battery charging, 100 percent. | 100%
+deadline reached
 ---- NOTIFICATION iqama-window-3 ----
 == iqama channels ==
+NotificationChannel{mId='iqama_v2_2e7a5e', mName=نغمة الإقامة, mDescription=hasDescription , mImportance=4, mBypassDnd=false, mLockscreenVisibility=-1000, mSound=android.resource://com.gprayer.app/2131689474
 == gprayer channels (id + sound) ==
+NotificationChannel{mId='iqama_v2_2e7a5e', mName=نغمة الإقامة, mDescription=hasDescription , mImportance=4, mBypassDnd=false, mLockscreenVisibility=-1000, mSound=android.resource://com.gprayer.app/2131689474
 == posted notifications (title/text) ==
                 android.title=String (Serial console enabled)
                 android.text=String (Performance is impacted. To disable, check bootloader.)
                 android.title=String (Configure AT Translated Set 2 keyboard)
                 android.text=String (Tap to select language and layout)
 shot 05-iqama-later (111609 bytes)
-SCREEN: Internet, AndroidWifi | Internet,AndroidWifi | Internet | Bluetooth, On | Bluetooth. | Bluetooth | Flashlight, Camera in use | Flashlight | Do Not Disturb, Off | Do Not Disturb. | Do Not Disturb | Silent | Android System | Expand | 2 | Serial console enabled | Performance is impacted. To disable, check bootloader. | Configure AT Translated Set 2 keyboard | Tap to select language and layout | Manage | 3:14 | 3:14 PM | Mon, Dec 28 | Wifi signal full. | Phone signal full. | Battery charging, 100 percent. | 100%
+deadline reached
 Mon Dec 28 10:30:00 UTC 2026
 clock set to 122810302026.00 -> Mon Dec 28 10:30:00 UTC 2026
+deadline reached
 ---- NOTIFICATION after-dhuhr ----
 == iqama channels ==
+NotificationChannel{mId='iqama_v2_2e7a5e', mName=نغمة الإقامة, mDescription=hasDescription , mImportance=4, mBypassDnd=false, mLockscreenVisibility=-1000, mSound=android.resource://com.gprayer.app/2131689474
 == gprayer channels (id + sound) ==
+NotificationChannel{mId='iqama_v2_2e7a5e', mName=نغمة الإقامة, mDescription=hasDescription , mImportance=4, mBypassDnd=false, mLockscreenVisibility=-1000, mSound=android.resource://com.gprayer.app/2131689474
 == posted notifications (title/text) ==
                 android.title=String (Serial console enabled)
                 android.text=String (Performance is impacted. To disable, check bootloader.)
                 android.title=String (Configure AT Translated Set 2 keyboard)
                 android.text=String (Tap to select language and layout)
-shot 06-after-dhuhr (112405 bytes)
-SCREEN: Internet, AndroidWifi | Internet,AndroidWifi | Internet | Bluetooth, On | Bluetooth. | Bluetooth | Flashlight, Camera in use | Flashlight | Do Not Disturb, Off | Do Not Disturb. | Do Not Disturb | Silent | Android System | Expand | 2 | Serial console enabled | Performance is impacted. To disable, check bootloader. | Configure AT Translated Set 2 keyboard | Tap to select language and layout | Manage | 10:30 | 10:30 AM | Mon, Dec 28 | Wifi signal full. | Phone signal full. | Battery charging, 100 percent. | 100%
+shot 06-after-dhuhr (112209 bytes)
+deadline reached
+deadline reached
+deadline reached
+deadline reached
+deadline reached
+deadline reached
+deadline reached
+deadline reached
 MISS 'الإعدادات' (element not on screen)
 FAIL: settings not reachable for the French step
-clock: Mon Dec 28 15:44:22 UTC 2026
-FATAL in the whole run: 1
-3096:12-28 15:31:56.396  3552  3711 E AndroidRuntime: FATAL EXCEPTION: Thread-6
-3097-12-28 15:31:56.396  3552  3711 E AndroidRuntime: Process: com.gprayer.app, PID: 3552
-3098-12-28 15:31:56.396  3552  3711 E AndroidRuntime: java.io.FileNotFoundException: content/cities.xz
-3099-12-28 15:31:56.396  3552  3711 E AndroidRuntime: 	at android.content.res.AssetManager.nativeOpenAsset(Native Method)
-3100-12-28 15:31:56.396  3552  3711 E AndroidRuntime: 	at android.content.res.AssetManager.open(AssetManager.java:904)
-3101-12-28 15:31:56.396  3552  3711 E AndroidRuntime: 	at android.content.res.AssetManager.open(AssetManager.java:881)
-3102-12-28 15:31:56.396  3552  3711 E AndroidRuntime: 	at com.gprayer.app.core.Assets.unxz(Assets.kt:13)
-3103-12-28 15:31:56.396  3552  3711 E AndroidRuntime: 	at com.gprayer.app.core.CityLookup.load(CityLookup.kt:34)
-3104-12-28 15:31:56.396  3552  3711 E AndroidRuntime: 	at com.gprayer.app.core.CityLookup.nearestHit(CityLookup.kt:162)
+clock: Mon Dec 28 16:56:47 UTC 2026
+FATAL in the whole run: 0
+0
 
 == shots ==
-total 1820
--rw-r--r-- 1 runner runner 1392811 Dec 28 15:39 01-home.png
--rw-r--r-- 1 runner runner  112156 Dec 28 15:39 03-shade-switches-on.png
--rw-r--r-- 1 runner runner  111609 Dec 28 15:42 04-iqama-and-countdown.png
--rw-r--r-- 1 runner runner  111609 Dec 28 15:43 05-iqama-later.png
--rw-r--r-- 1 runner runner  112405 Dec 28 15:43 06-after-dhuhr.png
--rw-r--r-- 1 runner runner    6863 Dec 28 15:44 iconcheck.txt
+total 552
+-rw-r--r-- 1 runner runner 161109 Dec 28 16:52 03-shade-switches-on.png
+-rw-r--r-- 1 runner runner 111609 Dec 28 16:55 04-iqama-and-countdown.png
+-rw-r--r-- 1 runner runner 111609 Dec 28 16:55 05-iqama-later.png
+-rw-r--r-- 1 runner runner 112209 Dec 28 16:56 06-after-dhuhr.png
+-rw-r--r-- 1 runner runner  54813 Dec 28 16:56 iconcheck.txt
