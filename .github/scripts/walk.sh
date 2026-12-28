@@ -82,9 +82,30 @@ sys.exit(1)
 PY
 }
 
+# a system permission dialog sits over the app on first launch and blocks everything;
+# grant it and carry on. Only a real permission controller window counts.
+clear_dialogs() {
+  local i
+  for i in 1 2 3; do
+    dump || return 0
+    grep -q 'permissioncontroller' "$UI" 2>/dev/null || return 0
+    if has "Allow" exact; then
+      tap "Allow" 2 && log "granted a system permission dialog"
+    elif has "OK" exact; then
+      tap "OK" 2 && log "dismissed a system dialog with OK"
+    else
+      log "a permission dialog is up but neither Allow nor OK is on it"
+      return 1
+    fi
+    sleep 1
+  done
+  return 0
+}
+
 tap() {  # tap <needle> [tries]
   local n="$1" tries="${2:-4}" i c
   for i in $(seq 1 "$tries"); do
+    clear_dialogs || true
     dump
     c=$(center "$n")
     if [ -n "$c" ]; then
@@ -104,6 +125,7 @@ tap_xy() { adb shell input tap "$1" "$2"; sleep 1.2; log "tap xy $1,$2"; }
 waitfor() {  # waitfor <needle> [seconds] [exact]
   local n="$1" secs="${2:-12}" mode="${3:-}" i
   for i in $(seq 1 "$secs"); do
+    clear_dialogs || true
     dump
     if [ "$mode" = "exact" ]; then has "$n" exact && return 0; else has "$n" && return 0; fi
     sleep 1
@@ -167,6 +189,11 @@ sleep 3
 adb install -r -g app/build/outputs/apk/debug/app-debug.apk >>"$LOG" 2>&1 ||
   adb install -r app/build/outputs/apk/debug/*.apk >>"$LOG" 2>&1
 adb shell pm clear $PKG >/dev/null 2>&1 || true
+# grant up front so the permission dialog never covers the walk
+for p in android.permission.POST_NOTIFICATIONS android.permission.ACCESS_FINE_LOCATION \
+         android.permission.ACCESS_COARSE_LOCATION android.permission.RECORD_AUDIO; do
+  adb shell pm grant $PKG $p >/dev/null 2>&1 || true
+done
 adb logcat -c >/dev/null 2>&1 || true
 adb logcat >"$OUT/logcat.txt" &
 LOGPID=$!
@@ -175,10 +202,16 @@ sleep 6
 
 # ---------------------------------------------------------------- onboarding: التالي ... تم
 done_onboarding=0
-for i in $(seq 1 12); do
+clear_dialogs || true
+for i in $(seq 1 14); do
   dump
   if has "تم" exact; then
     tap "تم" 3 && done_onboarding=1
+    break
+  fi
+  if has "القرآن" exact; then
+    log "onboarding already behind us (main screen is up)"
+    done_onboarding=1
     break
   fi
   tap "التالي" 3 || true
