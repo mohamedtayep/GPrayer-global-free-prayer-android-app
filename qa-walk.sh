@@ -193,6 +193,52 @@ setclock() {  # setclock <MMDDhhmmYYYY.ss>
   log "clock set to $1 -> $(adb shell date 2>/dev/null | tr -d '\r')"
 }
 
+DENSITY=$(adb shell wm density 2>/dev/null | tr -d '\r' | sed -n 's/.*: \([0-9]*\).*/\1/p'); DENSITY=${DENSITY:-420}
+
+# every clickable node smaller than 48dp, by name, into qa-out/touch-targets.txt
+touch_targets() {
+  python3 - "$DENSITY" "$1" <<'PY' >> "$OUT/touch-targets.txt" 2>&1
+import re, sys
+d = float(sys.argv[1] or 420); scale = d / 160.0; label = sys.argv[2]
+try:
+    xml = open('/tmp/ui.xml', encoding='utf-8', errors='ignore').read()
+except OSError:
+    raise SystemExit
+print(f'---- {label} (density {d:g} dpi, 1dp = {scale:.3f}px)')
+for m in re.finditer(r'<node\b[^>]*>', xml):
+    a = dict(re.findall(r'([\w:-]+)="([^"]*)"', m.group(0)))
+    if a.get('clickable') != 'true':
+        continue
+    b = re.search(r'\[(-?\d+),(-?\d+)\]\[(-?\d+),(-?\d+)\]', a.get('bounds', ''))
+    if not b:
+        continue
+    x1, y1, x2, y2 = map(int, b.groups())
+    w = (x2 - x1) / scale; h = (y2 - y1) / scale
+    if w <= 0 or h <= 0:
+        continue
+    if w < 48 or h < 48:
+        name = (a.get('text') or a.get('content-desc') or a.get('class', '')).strip()[:40]
+        print(f'  {w:5.1f}x{h:5.1f}dp  {name}')
+PY
+  log "touch targets under 48dp logged for $1"
+}
+
+# frame timing for the last ~120 frames, straight from the platform
+gfx() {
+  adb shell dumpsys gfxinfo $PKG > "$OUT/gfxinfo-$1.txt" 2>/dev/null
+  { echo "-- gfx: $1"; grep -E 'Total frames|Janky frames|50th percentile|90th percentile|95th percentile|99th percentile|Number Missed Vsync|Number Slow UI thread|Number Slow issue draw commands' "$OUT/gfxinfo-$1.txt" | head -12; } >> "$LOG"
+  log "gfxinfo captured for $1"
+}
+
+# back must land somewhere sensible and must never close the app
+back_check() {
+  adb shell input keyevent KEYCODE_BACK >/dev/null 2>&1
+  sleep 2
+  local pid; pid=$(adb shell pidof $PKG 2>/dev/null | tr -d '\r')
+  dump && texts
+  if [ -n "$pid" ]; then log "back from $1: app still running (pid $pid)"; else log "FAIL: back from $1 closed the app"; fi
+}
+
 shot_and_log() { dump && texts; shot "$1"; }
 
 # a bottom tab by name, with its slot as the fallback
@@ -261,12 +307,13 @@ dump && texts
 
 # ---------------------------------------------------------------- onboarding
 onb=0
+ONB_TAPS=0
 for i in $(seq 1 16); do
   dump || break
   if has "تم" exact; then
     shot "01b-onboarding-last"
     texts
-    tap "تم" 3 && onb=1
+    tap "تم" 3 && ONB_TAPS=$((ONB_TAPS + 1)) && onb=1
     break
   fi
   if has "الصلاة" exact || has "المواقيت" exact; then
@@ -276,7 +323,7 @@ for i in $(seq 1 16); do
   fi
   shot "01-onboarding-$i"
   texts
-  tap "التالي" 3 || { log "no التالي on onboarding step $i"; break; }
+  tap "التالي" 3 && ONB_TAPS=$((ONB_TAPS + 1)) || { log "no التالي on onboarding step $i"; break; }
   sleep 1
 done
 [ "$onb" = 1 ] && log "onboarding finished" || log "FAIL: onboarding did not finish"
@@ -529,6 +576,82 @@ fi
 adb shell input keyevent KEYCODE_HOME >/dev/null 2>&1; sleep 4
 shot_and_log "23-widget-after-city"
 log "widget texts after the city change:"; dump && texts
+
+# ---------------------------------------------------------------- UX checks (the user's eye)
+# 1) how many taps the very first run costs
+log "first run: $ONB_TAPS taps from launch to the prayer screen"
+gfx "home-before"
+
+# 2) touch targets and text on the main screens
+touch_targets "prayer-times"
+tap_nav "القرآن" 12 || true; sleep 2; dump && touch_targets "quran"; shot_and_log "24-quran-ux"
+tap_nav "المكتبة" 62 || true; sleep 2; dump && touch_targets "library"; shot_and_log "25-library-ux"
+tap_nav "الإعدادات" 88 || true; sleep 2; dump && touch_targets "settings"; shot_and_log "26-settings-ux"
+
+# 3) jank while scrolling the mushaf and while the drawer moves
+tap_nav "القرآن" 12 || true; sleep 2
+if tap "صفحات المصحف" 3 || tap "المصور" 3; then
+  sleep 3
+  adb shell dumpsys gfxinfo $PKG reset >/dev/null 2>&1
+  for i in 1 2 3; do adb shell input swipe 900 1200 180 1200 250 >/dev/null 2>&1; sleep 1; done
+  for i in 1 2; do adb shell input swipe 180 1200 900 1200 250 >/dev/null 2>&1; sleep 1; done
+  gfx "mushaf-scroll"
+  shot_and_log "27-mushaf-after-scroll"
+  adb shell input keyevent KEYCODE_BACK >/dev/null 2>&1; sleep 2
+fi
+
+# 4) back from every main screen: the app must survive and land on a parent screen
+tap_nav "القرآن" 12 || true; sleep 2; back_check "quran tab"
+tap_nav "المكتبة" 62 || true; sleep 2; back_check "library tab"
+tap_nav "الإعدادات" 88 || true; sleep 2; back_check "settings tab"
+adb shell input keyevent KEYCODE_HOME >/dev/null 2>&1; sleep 2
+
+# 5) dark theme and English, one screenshot each, then back to Arabic and light
+adb shell monkey -p $PKG -c android.intent.category.LAUNCHER 1 >/dev/null 2>&1; sleep 5
+if tap_nav "الإعدادات" 88; then
+  sleep 2
+  if ui_tap "المظهر واللغة"; then
+    sleep 2
+    shot_and_log "28-look-hub"
+    if ui_tap "المظهر"; then
+      sleep 2
+      shot_and_log "29-theme-options"
+      tap "داكن" 2 || tap "غامق" 2 || true
+      sleep 3
+      back
+      tap_nav "المواقيت" 12 || tap_nav "الصلاة" 12 || true
+      sleep 2
+      shot_and_log "30-home-dark"
+      back_check "home in dark theme"
+      adb shell monkey -p $PKG -c android.intent.category.LAUNCHER 1 >/dev/null 2>&1; sleep 4
+      tap_nav "الإعدادات" 88 || true; sleep 2; ui_tap "المظهر واللغة" || true; sleep 2
+    fi
+    if ui_tap "اللغة"; then
+      sleep 2
+      shot_and_log "31-language-options"
+      if tap "English" 2; then
+        sleep 5
+        shot_and_log "32-home-english"
+        tap_nav "Quran" 12 || tap_nav "القرآن" 12 || true
+        sleep 2
+        shot_and_log "33-quran-english"
+        back_check "quran in English"
+        adb shell monkey -p $PKG -c android.intent.category.LAUNCHER 1 >/dev/null 2>&1; sleep 4
+        tap_nav "Settings" 88 || tap_nav "الإعدادات" 88 || true; sleep 2
+        ui_tap "Language" || ui_tap "اللغة" || true; sleep 2
+        tap "العربية" 2 || tap "Arabic" 2 || true
+        sleep 5
+        shot_and_log "34-back-to-arabic"
+      else
+        log "no English entry in the language list"
+      fi
+    else
+      log "no اللغة row"
+    fi
+  else
+    log "no المظهر واللغة row in settings"
+  fi
+fi
 
 # ---------------------------------------------------------------- report
 kill "${LOGPID:-0}" 2>/dev/null || true
