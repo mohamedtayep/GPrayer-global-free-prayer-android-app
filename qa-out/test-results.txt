@@ -1,14 +1,1 @@
-== GPrayer unit tests (testDebugUnitTest) ==
-result files: 1
-total:    1
-passed:   1
-failed:   0
-errors:   0
-skipped:  0
-gradle exit code: 1
-
-== failures ==
-none
-
-== tests per class ==
-   1  com.gprayer.app.AudioManifestConsistencyTest
+no JUnit XML was written - falling back to the Gradle console log

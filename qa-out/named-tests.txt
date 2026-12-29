@@ -1,0 +1,20 @@
+===== AudioManifestConsistencyTest =====
+BUILD FAILED in 7s
+exit=1
+
+===== WrittenPageTest =====
+BUILD FAILED in 3s
+exit=1
+
+===== CalcMethodCountryTest =====
+BUILD FAILED in 3s
+exit=1
+
+===== AudioOverrideGuardTest =====
+BUILD FAILED in 3s
+exit=1
+
+===== StringFormatCallTest =====
+BUILD FAILED in 3s
+exit=1
+
