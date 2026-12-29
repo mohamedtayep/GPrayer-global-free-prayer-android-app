@@ -149,5 +149,5 @@ Wrote HTML report to file:///tmp/src/app/build/reports/lint-results-debug.html
 
 > Task :app:lintDebug
 
-BUILD SUCCESSFUL in 3m 6s
+BUILD SUCCESSFUL in 3m 24s
 23 actionable tasks: 16 executed, 7 from cache
