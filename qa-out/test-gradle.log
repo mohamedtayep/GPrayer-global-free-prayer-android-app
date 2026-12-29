@@ -1,5 +1,3 @@
-Downloading https://services.gradle.org/distributions/gradle-7.6.4-bin.zip
-...........10%............20%............30%...........40%............50%............60%...........70%............80%............90%............100%
 
 Welcome to Gradle 7.6.4!
 
@@ -31,18 +29,18 @@ Installing Android SDK Build-Tools 30.0.3 in /usr/local/lib/android/sdk/build-to
 > Task :app:compileDebugRenderscript NO-SOURCE
 > Task :app:generateDebugBuildConfig
 > Task :app:checkDebugAarMetadata
-> Task :app:generateDebugResValues
+> Task :app:generateDebugResValues FROM-CACHE
 > Task :app:mapDebugSourceSetPaths
-> Task :app:generateDebugResources
-> Task :app:mergeDebugResources
-> Task :app:packageDebugResources
-> Task :app:parseDebugLocalResources
+> Task :app:generateDebugResources UP-TO-DATE
+> Task :app:mergeDebugResources FROM-CACHE
+> Task :app:packageDebugResources FROM-CACHE
+> Task :app:parseDebugLocalResources FROM-CACHE
 > Task :app:createDebugCompatibleScreenManifests
-> Task :app:extractDeepLinksDebug
-> Task :app:processDebugMainManifest
-> Task :app:processDebugManifest
-> Task :app:processDebugManifestForPackage
-> Task :app:processDebugResources
+> Task :app:extractDeepLinksDebug FROM-CACHE
+> Task :app:processDebugMainManifest FROM-CACHE
+> Task :app:processDebugManifest FROM-CACHE
+> Task :app:processDebugManifestForPackage FROM-CACHE
+> Task :app:processDebugResources FROM-CACHE
 > Task :app:compileDebugKotlin
 w: file:///tmp/src/gprayer-2.0.102/app/src/main/java/com/gprayer/app/core/AdhkarReminder.kt:52:22 Parameter 'context' is never used
 w: file:///tmp/src/gprayer-2.0.102/app/src/main/java/com/gprayer/app/core/AdhkarSets.kt:36:78 Elvis operator (?:) always returns the left operand of non-nullable type String
@@ -137,7 +135,7 @@ w: file:///tmp/src/gprayer-2.0.102/app/src/main/java/com/gprayer/app/widget/Widg
 w: file:///tmp/src/gprayer-2.0.102/app/src/main/java/com/gprayer/app/widget/WidgetRenderer.kt:466:17 Variable 'suffixWidth' is never used
 w: file:///tmp/src/gprayer-2.0.102/app/src/main/java/com/gprayer/app/widget/Widgets.kt:162:9 Parameter 'heightDp' is never used
 
-> Task :app:javaPreCompileDebug
+> Task :app:javaPreCompileDebug FROM-CACHE
 > Task :app:compileDebugJavaWithJavac
 > Task :app:bundleDebugClassesToRuntimeJar
 > Task :app:bundleDebugClassesToCompileJar
@@ -215,20 +213,6 @@ com.gprayer.app.AyahTapTest > tappingAVerseWorksInTheTwoPageSpread FAILED
 
 com.gprayer.app.AyahTimingsTest > theManifestCarriesSixteenRecitersAndTheirGaps FAILED
     java.lang.AssertionError at AyahTimingsTest.kt:63
-ERROR: Failed to destroy temp directory
-java.nio.file.DirectoryNotEmptyException: /tmp/robolectric-AyahTimingsTest_alBaqarah255IsTheThroneVerseWithNoOffset14701044696073236499/com.gprayer.app-dataDir
-	at java.base/sun.nio.fs.UnixFileSystemProvider.implDelete(UnixFileSystemProvider.java:246)
-	at java.base/sun.nio.fs.AbstractFileSystemProvider.delete(AbstractFileSystemProvider.java:105)
-	at java.base/java.nio.file.Files.delete(Files.java:1152)
-	at org.robolectric.util.TempDirectory$1.postVisitDirectory(TempDirectory.java:129)
-	at org.robolectric.util.TempDirectory$1.postVisitDirectory(TempDirectory.java:119)
-	at java.base/java.nio.file.Files.walkFileTree(Files.java:2828)
-	at java.base/java.nio.file.Files.walkFileTree(Files.java:2882)
-	at org.robolectric.util.TempDirectory.clearDirectory(TempDirectory.java:119)
-	at org.robolectric.util.TempDirectory.destroy(TempDirectory.java:111)
-	at java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1136)
-	at java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:635)
-	at java.base/java.lang.Thread.run(Thread.java:840)
 
 com.gprayer.app.BackupRoundTripTest > theBackupCarriesMarksNotesKhatmaAndPosition FAILED
     java.lang.AssertionError at BackupRoundTripTest.kt:49
@@ -260,9 +244,6 @@ com.gprayer.app.BottomNavInsetsTest > systemBarSpaceGoesOnTheBarNotTheContent FA
 Exception: java.lang.OutOfMemoryError thrown from the UncaughtExceptionHandler in thread "SDK 33 Main Thread"
 
 Exception: java.lang.OutOfMemoryError thrown from the UncaughtExceptionHandler in thread "Test worker"
-
-com.gprayer.app.CalcMethodCountryTest > gulfAndAsiaFollowTheirOwnCalendars FAILED
-    java.lang.AssertionError at CalcMethodCountryTest.kt:67
 
 com.gprayer.app.CityZoneTest > withNothingKnownTheDeviceZoneIsTheLastResort FAILED
     org.junit.ComparisonFailure at CityZoneTest.kt:139
@@ -582,7 +563,7 @@ com.gprayer.app.WordPickTest > aHoldPicksAWordAndTheBarActsOnIt FAILED
 com.gprayer.app.WrittenPageTest > theSettingHasNaturalSpacingAndNoAddedGaps FAILED
     java.lang.AssertionError at WrittenPageTest.kt:126
 
-582 tests completed, 126 failed, 1 skipped
+582 tests completed, 125 failed, 1 skipped
 
 > Task :app:testDebugUnitTest FAILED
 
@@ -601,5 +582,5 @@ Execution failed for task ':app:testDebugUnitTest'.
 
 * Get more help at https://help.gradle.org
 
-BUILD FAILED in 20m 22s
-26 actionable tasks: 25 executed, 1 from cache
+BUILD FAILED in 26m 10s
+26 actionable tasks: 15 executed, 11 from cache
