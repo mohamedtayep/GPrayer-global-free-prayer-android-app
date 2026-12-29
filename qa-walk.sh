@@ -18,7 +18,7 @@ mkdir -p "$SHOTS"
 
 log() { echo "$*" | tee -a "$LOG"; }
 
-DEADLINE=$(( SECONDS + 1500 ))
+DEADLINE=$(( SECONDS + 2400 ))
 over() { [ "$SECONDS" -ge "$DEADLINE" ]; }
 adb() { command timeout 90 adb "$@"; }
 
@@ -670,6 +670,67 @@ if tap_nav "الإعدادات" 88; then
     fi
   else
     log "no المظهر واللغة row in settings"
+  fi
+fi
+
+# ---------------------------------------------------------------- the screens the first pass did not photograph
+# 6) zoom in the written reader, the verse card's own tabs, a verse tapped in image mode,
+#    and the tasbih groups. Every step is guarded: a miss is logged and the walk carries on.
+log "---- extra pass: zoom, verse card tabs, image verse, tasbih groups"
+if tap_nav "القرآن" 50; then sleep 2; fi
+if tap "المكتوب" 3 || tap "المصحف المكتوب" 3; then
+  sleep 3
+  shot "35-text-before-zoom"
+  # a pinch needs two fingers at once, which `adb shell input` cannot do: two opposite swipes
+  # started together are the closest it gets. The before/after shots are what show the result.
+  ( adb shell input swipe 540 1500 540 900 400 >/dev/null 2>&1 ) &
+  ( adb shell input swipe 540 900 540 1500 400 >/dev/null 2>&1 ) &
+  wait
+  sleep 2
+  shot_and_log "36-text-after-pinch"
+  if tap_verse; then
+    sleep 1
+    shot_and_log "37-verse-card"
+    for lbl in "معاني الكلمات" "سبب النزول" "إعراب" "بلاغة" "تفسير" "ترجمة"; do
+      if ui_tap "$lbl"; then
+        sleep 2
+        shot_and_log "38-card-$(echo "$lbl" | tr ' ' '-')"
+      else
+        log "no card tab: $lbl"
+      fi
+    done
+    back
+  else
+    log "the verse card did not open in the extra pass"
+  fi
+else
+  log "the written reader did not open for the zoom step"
+fi
+
+# a verse tapped on the image page: the page must show the verse's own shading and number
+if tap "المصحف" 3 || tap "وضع الصور" 3; then
+  sleep 4
+  if tap_verse; then
+    sleep 1
+    shot_and_log "39-image-verse-tap"
+    back
+  else
+    log "no verse highlight on the image page"
+  fi
+fi
+
+# the tasbih screen with its groups: the texts are logged, so the groups are named even if a tap misses
+if tap_nav "المكتبة" 62; then
+  sleep 2
+  if ui_tap "التسبيح"; then
+    sleep 3
+    shot_and_log "40-tasbih-groups"
+    for g in "مجموعات" "المجموعات" "أذكار الصباح" "أذكار المساء"; do
+      if ui_tap "$g"; then sleep 2; shot_and_log "41-tasbih-$(echo "$g" | tr ' ' '-')"; fi
+    done
+    back
+  else
+    log "no التسبيح entry in the library"
   fi
 fi
 
