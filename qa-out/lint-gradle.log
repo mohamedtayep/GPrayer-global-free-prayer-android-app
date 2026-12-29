@@ -1,3 +1,5 @@
+Downloading https://services.gradle.org/distributions/gradle-7.6.4-bin.zip
+...........10%............20%............30%...........40%............50%............60%...........70%............80%............90%............100%
 
 Welcome to Gradle 7.6.4!
 
@@ -29,18 +31,26 @@ Installing Android SDK Build-Tools 30.0.3 in /usr/local/lib/android/sdk/build-to
 > Task :app:compileDebugRenderscript NO-SOURCE
 > Task :app:generateDebugBuildConfig
 > Task :app:checkDebugAarMetadata
-> Task :app:generateDebugResValues FROM-CACHE
+> Task :app:generateDebugResValues
 > Task :app:mapDebugSourceSetPaths
-> Task :app:generateDebugResources UP-TO-DATE
-> Task :app:mergeDebugResources FROM-CACHE
-> Task :app:packageDebugResources FROM-CACHE
-> Task :app:parseDebugLocalResources FROM-CACHE
+> Task :app:generateDebugResources
+> Task :app:mergeDebugResources
+> Task :app:packageDebugResources
+> Task :app:parseDebugLocalResources
 > Task :app:createDebugCompatibleScreenManifests
-> Task :app:extractDeepLinksDebug FROM-CACHE
-> Task :app:processDebugMainManifest FROM-CACHE
-> Task :app:processDebugManifest FROM-CACHE
-> Task :app:processDebugManifestForPackage FROM-CACHE
-> Task :app:processDebugResources FROM-CACHE
+> Task :app:extractDeepLinksDebug
+> Task :app:processDebugMainManifest
+> Task :app:processDebugManifest
+> Task :app:processDebugManifestForPackage
+warn: removing resource com.gprayer.app:string/index_screen_iqama without required default value.
+warn: removing resource com.gprayer.app:string/index_screen_iqama_sub without required default value.
+warn: removing resource com.gprayer.app:string/iqama_hint without required default value.
+warn: removing resource com.gprayer.app:string/iqama_start without required default value.
+warn: removing resource com.gprayer.app:string/iqama_stop without required default value.
+warn: removing resource com.gprayer.app:string/lic_adhan1 without required default value.
+warn: removing resource com.gprayer.app:string/lic_translation without required default value.
+
+> Task :app:processDebugResources
 > Task :app:compileDebugKotlin
 w: file:///home/runner/work/GPrayer-global-free-prayer-android-app/GPrayer-global-free-prayer-android-app/app/src/main/java/com/gprayer/app/core/AdhkarReminder.kt:52:22 Parameter 'context' is never used
 w: file:///home/runner/work/GPrayer-global-free-prayer-android-app/GPrayer-global-free-prayer-android-app/app/src/main/java/com/gprayer/app/core/AdhkarSets.kt:36:78 Elvis operator (?:) always returns the left operand of non-nullable type String
@@ -122,7 +132,7 @@ w: file:///home/runner/work/GPrayer-global-free-prayer-android-app/GPrayer-globa
 w: file:///home/runner/work/GPrayer-global-free-prayer-android-app/GPrayer-global-free-prayer-android-app/app/src/main/java/com/gprayer/app/widget/WidgetRenderer.kt:466:17 Variable 'suffixWidth' is never used
 w: file:///home/runner/work/GPrayer-global-free-prayer-android-app/GPrayer-global-free-prayer-android-app/app/src/main/java/com/gprayer/app/widget/Widgets.kt:121:9 Parameter 'heightDp' is never used
 
-> Task :app:javaPreCompileDebug FROM-CACHE
+> Task :app:javaPreCompileDebug
 > Task :app:compileDebugJavaWithJavac
 > Task :app:bundleDebugClassesToCompileJar
 > Task :app:preDebugAndroidTestBuild SKIPPED
@@ -132,16 +142,10 @@ w: file:///home/runner/work/GPrayer-global-free-prayer-android-app/GPrayer-globa
 > Task :app:generateDebugAndroidTestResValues FROM-CACHE
 > Task :app:lintAnalyzeDebug
 
-Expiring Daemon because JVM heap space is exhausted
+> Task :app:lintReportDebug
+Wrote HTML report to file:///home/runner/work/GPrayer-global-free-prayer-android-app/GPrayer-global-free-prayer-android-app/app/build/reports/lint-results-debug.html
 
-FAILURE: Build failed with an exception.
+> Task :app:lintDebug
 
-* What went wrong:
-Gradle build daemon has been stopped: JVM garbage collector thrashing and after running out of JVM memory
-
-* Try:
-> Run with --stacktrace option to get the stack trace.
-> Run with --info or --debug option to get more log output.
-> Run with --scan to get full insights.
-
-* Get more help at https://help.gradle.org
+BUILD SUCCESSFUL in 3m 43s
+23 actionable tasks: 22 executed, 1 from cache
