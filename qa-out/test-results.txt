@@ -23,7 +23,7 @@ com.gprayer.app.BackupRoundTripTest.theBackupCarriesMarksNotesKhatmaAndPosition 
 com.gprayer.app.BookBarTest.theBarCarriesAWordForEveryButtonAndTheSizeButtonsWork  ::  java.lang.AssertionError at BookBarTest.kt:44
 com.gprayer.app.BookIndexTest.everyChapterOfEveryBookOpensText  ::  java.lang.AssertionError at BookIndexTest.kt:104
 com.gprayer.app.BottomNavInsetsTest.systemBarSpaceGoesOnTheBarNotTheContent  ::  java.lang.AssertionError at BottomNavInsetsTest.kt:60
-com.gprayer.app.CalcMethodCountryTest.gulfAndAsiaFollowTheirOwnCalendars  ::  java.lang.AssertionError at CalcMethodCountryTest.kt:98
+com.gprayer.app.CityZoneTest.mountainViewIsPacificNotNewYork  ::  org.junit.ComparisonFailure at CityZoneTest.kt:77
 com.gprayer.app.Day1AlarmPathTest.theRollingWeekStaysUnderFortyAlarms  ::  java.lang.AssertionError at Day1AlarmPathTest.kt:70
 com.gprayer.app.Day1AlarmPathTest.earlyRemindersDoNotStackUpForEveryDay  ::  java.lang.AssertionError at Day1AlarmPathTest.kt:77
 com.gprayer.app.Day1WidgetShotTest.geometricCompact  ::  java.lang.AssertionError at Day1WidgetShotTest.kt:33
@@ -137,7 +137,7 @@ com.gprayer.app.WordPickTest.aHoldPicksAWordAndTheBarActsOnIt  ::  java.lang.Ass
    1  com.gprayer.app.BookBarTest
    1  com.gprayer.app.BookIndexTest
    1  com.gprayer.app.BottomNavInsetsTest
-   1  com.gprayer.app.CalcMethodCountryTest
+   1  com.gprayer.app.CityZoneTest
    1  com.gprayer.app.DrawerScrollTest
    1  com.gprayer.app.FontSizePagesTest
    1  com.gprayer.app.FontSizeTest
