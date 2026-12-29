@@ -15,7 +15,7 @@ on:
     branches: [ qa/emulator ]
 
 env:
-  SRC_SHA256: 238c60d4c9fd02093ff5cd838ad99fde4b7485854e6cc4f6e0c3bb5ec8c1a0a1
+  SRC_SHA256: 8e300143c960d2d0a7cbb7ce89962c747e43b439ba01c6b4404e59a99c654294
 
 jobs:
   test-and-lint:
@@ -146,7 +146,8 @@ jobs:
                   where = ''
                   if loc is not None:
                       where = f"{loc.get('file','')}:{loc.get('line','')}"
-                  issues.append(f"{sev}  {iss.get('id')}  {where}  {(iss.get('message') or '')[:160]}")
+                  src = (iss.get('errorLine1') or '').strip().replace('\n', ' ')
+          issues.append(f"{sev} | {iss.get('id')} | {where} | {(iss.get('message') or '')[:400]} | source: {src[:300]}")
           exit_code = 'unknown'
           try:
               exit_code = open('/tmp/lint-exit.txt').read().strip()
@@ -261,7 +262,7 @@ jobs:
           disable-animations: true
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
           # the walk cannot be allowed to hold a runner: cap it, then always collect what it got
-          script: timeout 1200 bash qa-walk.sh || echo "the walk hit its 20-minute cap"
+          script: timeout 1800 bash qa-walk.sh || echo "the walk hit its 30-minute cap"
 
       # the answer is committed to the branch itself, so it is readable without downloading an
       # artifact; [skip ci] keeps this push from starting another run.
