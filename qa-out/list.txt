@@ -1,8 +1,13 @@
 ls: cannot access 'qa-out/shots': No such file or directory
 qa-out:
-total 20
-drwxr-xr-x  2 runner runner 4096 Dec 29 06:47 .
-drwxr-xr-x 17 runner runner 4096 Dec 29 06:47 ..
--rw-r--r--  1 runner runner  187 Dec 29 06:47 build-info.txt
--rw-r--r--  1 runner runner 1118 Dec 29 06:47 build-tail.log
--rw-r--r--  1 runner runner   60 Dec 29 06:47 list.txt
+total 372
+drwxr-xr-x  2 runner runner   4096 Dec 29 07:05 .
+drwxr-xr-x 17 runner runner   4096 Dec 29 07:05 ..
+-rw-r--r--  1 runner runner    187 Dec 29 07:05 build-info.txt
+-rw-r--r--  1 runner runner     25 Dec 29 07:05 build-tail.log
+-rw-r--r--  1 runner runner  16009 Dec 29 07:05 lint-gradle.log
+-rw-r--r--  1 runner runner 311561 Dec 29 07:05 lint-results.txt
+-rw-r--r--  1 runner runner     60 Dec 29 07:05 list.txt
+-rw-r--r--  1 runner runner  17246 Dec 29 07:05 test-gradle.log
+-rw-r--r--  1 runner runner    185 Dec 29 07:05 test-results.txt
+-rw-r--r--  1 runner runner    192 Dec 29 07:05 tests-build-info.txt
