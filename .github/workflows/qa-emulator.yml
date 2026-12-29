@@ -1,10 +1,12 @@
 name: qa-emulator
 
-# QA only: unpacks the exact source tree under test (the two parts committed under the repository
-# root), then in two separate jobs (1) builds its debug APK, installs it on a real Android
-# emulator, walks every main screen and photographs each one, and (2) runs the developer unit
-# tests and Android lint. Both jobs commit their results back to this branch. No release, no tag,
-# no store upload, and nothing here touches main.
+# QA only. Three separate jobs on the exact source tree committed under the repository root:
+#   lint      - Android lint, its own job so a slow test can never hold its numbers hostage
+#   test      - the developer unit tests (JUnit + Robolectric)
+#   emulator  - builds the debug APK, installs it on a real Android emulator, walks every main
+#               screen, photographs each one, and checks the widget, themes, languages and back
+# Each job commits its own results back to this branch. No release, no tag, no store upload,
+# and nothing here touches main.
 
 permissions:
   contents: write
@@ -15,12 +17,12 @@ on:
     branches: [ qa/emulator ]
 
 env:
-  SRC_SHA256: 6f5f53c995401a017e0418d6b73bd4cdf6d2671ae3e920d475af8fa7949bc5c6
+  SRC_SHA256: 538a94f1f77edb0b61f46e23b17b3d6e77c030b10e3050ef535924bc4344fa1a
 
 jobs:
-  test-and-lint:
+  lint:
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
 
@@ -28,7 +30,7 @@ jobs:
         run: |
           set -euo pipefail
           test -f src.zip.part0 || { echo "src.zip.part0 is missing - there is no source under test"; exit 1; }
-          cat src.zip.part0 src.zip.part1 > /tmp/src.zip
+          cat src.zip.part0 src.zip.part1 src.zip.part2 > /tmp/src.zip
           echo "$SRC_SHA256  /tmp/src.zip" | sha256sum -c -
           mkdir -p /tmp/src && unzip -q /tmp/src.zip -d /tmp/src
           root=/tmp/src/$(ls /tmp/src | head -1)
@@ -55,27 +57,130 @@ jobs:
             "platforms;android-35" "build-tools;35.0.0" >/dev/null
           echo "AAPT2_OVERRIDE=$ANDROID_HOME/build-tools/35.0.0/aapt2" >> "$GITHUB_ENV"
 
-      # a failing test or a lint error must not stop the job before its numbers are collected,
-      # so each step records Gradle's own exit code and always moves on.
-      - name: Unit tests (JUnit + Robolectric)
-        run: |
-          set +e
-          cd "$QA_ROOT"
-          ./gradlew --no-daemon -Pandroid.aapt2FromMavenOverride="$AAPT2_OVERRIDE" \
-            :app:testDebugUnitTest -x lint 2>&1 | tee /tmp/test.log
-          echo "${PIPESTATUS[0]}" > /tmp/test-exit.txt
-          exit 0
-
       - name: Android lint
         run: |
           set +e
           cd "$QA_ROOT"
-          ./gradlew --no-daemon -Pandroid.aapt2FromMavenOverride="$AAPT2_OVERRIDE" \
+          timeout 900 ./gradlew --no-daemon -Pandroid.aapt2FromMavenOverride="$AAPT2_OVERRIDE" \
             :app:lintDebug 2>&1 | tee /tmp/lint.log
           echo "${PIPESTATUS[0]}" > /tmp/lint-exit.txt
           exit 0
 
-      - name: Collect the numbers
+      - name: Collect the lint numbers
+        if: always()
+        run: |
+          set +e
+          mkdir -p qa-out
+          python3 - > qa-out/lint-results.txt <<'PY'
+          import glob, xml.etree.ElementTree as ET
+          xs = sorted(glob.glob('/tmp/src/*/app/build/reports/lint-results-debug.xml'))
+          counts = {}
+          issues = []
+          for x in xs:
+              try:
+                  root = ET.parse(x).getroot()
+              except Exception as e:
+                  print(f'unreadable: {x}: {e}')
+                  continue
+              for iss in root.iter('issue'):
+                  sev = iss.get('severity') or 'Unknown'
+                  counts[sev] = counts.get(sev, 0) + 1
+                  loc = iss.find('location')
+                  where = ''
+                  if loc is not None:
+                      where = f"{loc.get('file','')}:{loc.get('line','')}"
+                  src = (iss.get('errorLine1') or '').strip().replace('\n', ' ')
+          issues.append(f"{sev} | {iss.get('id')} | {where} | {(iss.get('message') or '')[:400]} | source: {src[:300]}")
+          exit_code = 'unknown'
+          try:
+              exit_code = open('/tmp/lint-exit.txt').read().strip()
+          except OSError:
+              pass
+          print('== GPrayer Android lint (lintDebug) ==')
+          print(f'report files: {len(xs)}')
+          for sev in ('Fatal', 'Error', 'Warning', 'Information'):
+              print(f'{sev.lower() + ":":10s} {counts.get(sev, 0)}')
+          print(f'gradle exit code: {exit_code}')
+          print()
+          print('== issues ==')
+          for line in issues[:2000]:
+              print(line)
+          if not issues:
+              print('none reported')
+          PY
+
+          cp /tmp/lint.log qa-out/lint-gradle.log 2>/dev/null || true
+          { echo "run $GITHUB_RUN_ID  commit $GITHUB_SHA  $(date -u)"
+            echo "source sha256 $SRC_SHA256"; } > qa-out/lint-build-info.txt
+          cat qa-out/lint-results.txt
+      - name: Commit the results to the branch
+        if: always()
+        run: |
+          git config user.name  "qa-ci"
+          git config user.email "qa-ci@users.noreply.github.com"
+          git add -f qa-out
+          git commit -m "qa: run $GITHUB_RUN_ID lint [skip ci]" || echo "nothing to commit"
+          for i in 1 2 3 4; do
+            git push origin HEAD:${GITHUB_REF_NAME} && break
+            git pull --rebase origin ${GITHUB_REF_NAME} || true
+            sleep 5
+          done
+
+      - name: Upload the lint results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: qa-lint
+          path: qa-out
+          if-no-files-found: warn
+
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Unpack the source under test
+        run: |
+          set -euo pipefail
+          test -f src.zip.part0 || { echo "src.zip.part0 is missing - there is no source under test"; exit 1; }
+          cat src.zip.part0 src.zip.part1 src.zip.part2 > /tmp/src.zip
+          echo "$SRC_SHA256  /tmp/src.zip" | sha256sum -c -
+          mkdir -p /tmp/src && unzip -q /tmp/src.zip -d /tmp/src
+          root=/tmp/src/$(ls /tmp/src | head -1)
+          echo "QA_ROOT=$root" >> "$GITHUB_ENV"
+          echo "tree under test: $root"
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Gradle cache
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+          key: gradle-${{ env.SRC_SHA256 }}
+
+      - name: Pin the build tools the project is built with
+        run: |
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses >/dev/null 2>&1 || true
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" \
+            "platforms;android-35" "build-tools;35.0.0" >/dev/null
+          echo "AAPT2_OVERRIDE=$ANDROID_HOME/build-tools/35.0.0/aapt2" >> "$GITHUB_ENV"
+
+      - name: Unit tests (JUnit + Robolectric)
+        run: |
+          set +e
+          cd "$QA_ROOT"
+          timeout 2400 ./gradlew --no-daemon -Pandroid.aapt2FromMavenOverride="$AAPT2_OVERRIDE" \
+            :app:testDebugUnitTest -x lint 2>&1 | tee /tmp/test.log
+          echo "${PIPESTATUS[0]}" > /tmp/test-exit.txt
+          exit 0
+
+      - name: Collect the test numbers
         if: always()
         run: |
           set +e
@@ -128,66 +233,25 @@ jobs:
           for cn, n in sorted(classes.items(), key=lambda kv: -kv[1]):
               print(f'{n:4d}  {cn}')
           PY
-          python3 - > qa-out/lint-results.txt <<'PY'
-          import glob, xml.etree.ElementTree as ET
-          xs = sorted(glob.glob('/tmp/src/*/app/build/reports/lint-results-debug.xml'))
-          counts = {}
-          issues = []
-          for x in xs:
-              try:
-                  root = ET.parse(x).getroot()
-              except Exception as e:
-                  print(f'unreadable: {x}: {e}')
-                  continue
-              for iss in root.iter('issue'):
-                  sev = iss.get('severity') or 'Unknown'
-                  counts[sev] = counts.get(sev, 0) + 1
-                  loc = iss.find('location')
-                  where = ''
-                  if loc is not None:
-                      where = f"{loc.get('file','')}:{loc.get('line','')}"
-                  src = (iss.get('errorLine1') or '').strip().replace('\n', ' ')
-          issues.append(f"{sev} | {iss.get('id')} | {where} | {(iss.get('message') or '')[:400]} | source: {src[:300]}")
-          exit_code = 'unknown'
-          try:
-              exit_code = open('/tmp/lint-exit.txt').read().strip()
-          except OSError:
-              pass
-          print('== GPrayer Android lint (lintDebug) ==')
-          print(f'report files: {len(xs)}')
-          for sev in ('Fatal', 'Error', 'Warning', 'Information'):
-              print(f'{sev.lower() + ":":10s} {counts.get(sev, 0)}')
-          print(f'gradle exit code: {exit_code}')
-          print()
-          print('== issues ==')
-          for line in issues[:2000]:
-              print(line)
-          if not issues:
-              print('none reported')
-          PY
-          cp /tmp/test.log qa-out/test-gradle.log 2>/dev/null || true
-          cp /tmp/lint.log qa-out/lint-gradle.log 2>/dev/null || true
-          { echo "run $GITHUB_RUN_ID  commit $GITHUB_SHA  $(date -u)"
-            echo "source sha256 $SRC_SHA256"
-            echo "job test-and-lint"; } > qa-out/tests-build-info.txt
-          cat qa-out/test-results.txt
-          echo
-          cat qa-out/lint-results.txt
 
-      - name: Commit the test and lint results to the branch
+          cp /tmp/test.log qa-out/test-gradle.log 2>/dev/null || true
+          { echo "run $GITHUB_RUN_ID  commit $GITHUB_SHA  $(date -u)"
+            echo "source sha256 $SRC_SHA256"; } > qa-out/test-build-info.txt
+          cat qa-out/test-results.txt
+      - name: Commit the results to the branch
         if: always()
         run: |
           git config user.name  "qa-ci"
           git config user.email "qa-ci@users.noreply.github.com"
           git add -f qa-out
-          git commit -m "qa: run $GITHUB_RUN_ID unit tests and lint [skip ci]" || echo "nothing to commit"
+          git commit -m "qa: run $GITHUB_RUN_ID unit tests [skip ci]" || echo "nothing to commit"
           for i in 1 2 3 4; do
             git push origin HEAD:${GITHUB_REF_NAME} && break
             git pull --rebase origin ${GITHUB_REF_NAME} || true
             sleep 5
           done
 
-      - name: Upload the same results as an artifact
+      - name: Upload the test results
         if: always()
         uses: actions/upload-artifact@v4
         with:
@@ -196,6 +260,9 @@ jobs:
           if-no-files-found: warn
 
   emulator:
+    # the full walk costs half an hour: it runs on demand, or on a commit marked [walk],
+    # never on every source push. lint and test still run on every push.
+    if: github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[walk]')
     runs-on: ubuntu-latest
     timeout-minutes: 75
     steps:
@@ -205,13 +272,12 @@ jobs:
         run: |
           set -euo pipefail
           test -f src.zip.part0 || { echo "src.zip.part0 is missing - there is no source under test"; exit 1; }
-          cat src.zip.part0 src.zip.part1 > /tmp/src.zip
+          cat src.zip.part0 src.zip.part1 src.zip.part2 > /tmp/src.zip
           echo "$SRC_SHA256  /tmp/src.zip" | sha256sum -c -
           mkdir -p /tmp/src && unzip -q /tmp/src.zip -d /tmp/src
           root=/tmp/src/$(ls /tmp/src | head -1)
           echo "QA_ROOT=$root" >> "$GITHUB_ENV"
           echo "tree under test: $root"
-          ls "$root" | head -20
 
       - uses: actions/setup-java@v4
         with:
@@ -264,16 +330,13 @@ jobs:
           # the walk cannot be allowed to hold a runner: cap it, then always collect what it got
           script: timeout 1800 bash qa-walk.sh || echo "the walk hit its 30-minute cap"
 
-      # the answer is committed to the branch itself, so it is readable without downloading an
-      # artifact; [skip ci] keeps this push from starting another run.
       - name: Commit the shots and the logs to the branch
         if: always()
         run: |
           mkdir -p qa-out
           tail -n 200 /tmp/build.log > qa-out/build-tail.log 2>/dev/null || echo "no build.log was written" > qa-out/build-tail.log
           { echo "run $GITHUB_RUN_ID  commit $GITHUB_SHA  $(date -u)"
-            echo "source sha256 $SRC_SHA256"
-            echo "job emulator"; } > qa-out/build-info.txt
+            echo "source sha256 $SRC_SHA256"; } > qa-out/build-info.txt
           ls -la qa-out qa-out/shots > qa-out/list.txt 2>&1 || true
           git config user.name  "qa-ci"
           git config user.email "qa-ci@users.noreply.github.com"
