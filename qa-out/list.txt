@@ -1,0 +1,7 @@
+ls: cannot access 'qa-out/shots': No such file or directory
+qa-out:
+total 16
+drwxr-xr-x  2 runner runner 4096 Dec 29 06:06 .
+drwxr-xr-x 18 runner runner 4096 Dec 29 06:06 ..
+-rw-r--r--  1 runner runner 3114 Dec 29 06:06 build-tail.log
+-rw-r--r--  1 runner runner   60 Dec 29 06:06 list.txt
