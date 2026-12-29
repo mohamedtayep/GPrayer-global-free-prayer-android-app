@@ -8,7 +8,7 @@
 set -u
 
 PKG=com.gprayer.app
-OUT=qa-out
+OUT="${QA_OUT:-qa-out}"
 SHOTS=$OUT/shots
 UI=/tmp/ui.xml
 LOG=$OUT/walk.log
@@ -230,8 +230,16 @@ sleep 3
 log "boot=$(adb shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')"
 log "model=$(adb shell getprop ro.product.model 2>/dev/null | tr -d '\r') sdk=$(adb shell getprop ro.build.version.sdk 2>/dev/null | tr -d '\r')"
 
-adb install -r app/build/outputs/apk/debug/app-debug.apk >>"$LOG" 2>&1 ||
-  adb install -r app/build/outputs/apk/debug/*.apk >>"$LOG" 2>&1
+# the APK under test: the one the workflow names, else the one just built anywhere on the runner
+APK="${QA_APK:-}"
+if [ -z "$APK" ] || [ ! -f "$APK" ]; then
+  APK=$(ls -1 /tmp/src/*/app/build/outputs/apk/debug/app-debug.apk 2>/dev/null | head -1)
+fi
+if [ -z "${APK:-}" ] || [ ! -f "$APK" ]; then
+  APK=$(ls -1 app/build/outputs/apk/debug/app-debug.apk app/build/outputs/apk/debug/*.apk 2>/dev/null | head -1)
+fi
+log "apk under test: ${APK:-none found}"
+adb install -r "$APK" >>"$LOG" 2>&1 || adb install -r app/build/outputs/apk/debug/*.apk >>"$LOG" 2>&1
 adb shell pm clear $PKG >/dev/null 2>&1 || true
 adb logcat -c >/dev/null 2>&1 || true
 adb logcat >"$OUT/logcat.txt" 2>/dev/null &
