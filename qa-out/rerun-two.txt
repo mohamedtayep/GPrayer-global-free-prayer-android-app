@@ -1,13 +1,34 @@
 source sha256 76923ebd1af838a2e71a6ff96e0dc1126a0d3e242ea35adafa7683018bffecda
+===== attempt 1 : CalcMethodCountryTest =====
+gradle exit: 0
+BUILD SUCCESSFUL in 3m 20s
+no failing testcase in the XML for CalcMethodCountryTest
 ===== attempt 1 : CityZoneTest =====
 gradle exit: 0
-BUILD SUCCESSFUL in 3m 9s
-===== attempt 1 : TajweedColorTest =====
+BUILD SUCCESSFUL in 2m 9s
+no failing testcase in the XML for CityZoneTest
+===== attempt 2 : CalcMethodCountryTest =====
 gradle exit: 0
-BUILD SUCCESSFUL in 2m 1s
+BUILD SUCCESSFUL in 2m 3s
+no failing testcase in the XML for CalcMethodCountryTest
 ===== attempt 2 : CityZoneTest =====
 gradle exit: 0
-BUILD SUCCESSFUL in 1m 58s
-===== attempt 2 : TajweedColorTest =====
+BUILD SUCCESSFUL in 2m 4s
+no failing testcase in the XML for CityZoneTest
+===== attempt 3 : CalcMethodCountryTest =====
 gradle exit: 0
-BUILD SUCCESSFUL in 2m 1s
+BUILD SUCCESSFUL in 2m 2s
+no failing testcase in the XML for CalcMethodCountryTest
+===== attempt 3 : CityZoneTest =====
+gradle exit: 1
+12 tests completed, 1 failed
+BUILD FAILED in 2m 5s
+FAILED com.gprayer.app.CityZoneTest.aZoneTheUserSetsAfterUpgradeWins (0.172s)
+   msg: org.junit.ComparisonFailure: expected:<[Europe/Istanbul]> but was:<[Africa/Cairo]>
+   at : org.junit.ComparisonFailure: expected:<[Europe/Istanbul]> but was:<[Africa/Cairo]>
+   at : 	at org.junit.Assert.assertEquals(Assert.java:117)
+   at : 	at org.junit.Assert.assertEquals(Assert.java:146)
+   at : 	at com.gprayer.app.CityZoneTest.aZoneTheUserSetsAfterUpgradeWins(CityZoneTest.kt:70)
+   at : 	at java.base/jdk.internal.reflect.NativeMethodAccessorImpl.invoke0(Native Method)
+   at : 	at java.base/jdk.internal.reflect.NativeMethodAccessorImpl.invoke(NativeMethodAccessorImpl.java:77)
+----- summary -----
