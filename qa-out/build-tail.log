@@ -161,5 +161,5 @@ w: file:///tmp/src/app/src/main/java/com/gprayer/app/widget/Widgets.kt:162:9 Par
 > Task :app:createDebugApkListingFileRedirect
 > Task :app:assembleDebug
 
-BUILD SUCCESSFUL in 1m 46s
+BUILD SUCCESSFUL in 1m 35s
 33 actionable tasks: 27 executed, 6 from cache
