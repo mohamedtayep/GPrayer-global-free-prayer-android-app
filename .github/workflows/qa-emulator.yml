@@ -209,15 +209,10 @@ jobs:
     # four shards in parallel: the whole suite took ~30 minutes on one runner, and almost all of
     # that is wall time inside Gradle, so the only way down is to run slices side by side.
     # A single class or a family can be run alone with the classes input (workflow_dispatch).
-    if: github.event_name != 'workflow_dispatch' || inputs.classes == '' || matrix.shard == 1
     strategy:
       fail-fast: false
       matrix:
         shard: [1, 2, 3, 4]
-    env:
-      SHARD: ${{ matrix.shard }}
-      SHARDS: 4
-      ONLY_CLASSES: ${{ inputs.classes }}
     steps:
       - uses: actions/checkout@v4
 
@@ -268,6 +263,10 @@ jobs:
       # the class list is read from the source itself, so a new test class needs no edit here.
       # Each shard takes every Nth class, which spreads the heavy classes over the shards.
       - name: Pick this shard's classes
+        env:
+          SHARD: ${{ matrix.shard }}
+          SHARDS: 4
+          ONLY_CLASSES: ${{ inputs.classes }}
         run: |
           set -euo pipefail
           cd "$QA_ROOT"
@@ -297,6 +296,8 @@ jobs:
           { echo "SHARD_CLASSES<<SHARDEOF"; tr '\n' ' ' < /tmp/shard.txt; echo; echo SHARDEOF; } >> "$GITHUB_ENV"
 
       - name: Run this shard
+        env:
+          SHARD: ${{ matrix.shard }}
         run: |
           set +e
           cd "$QA_ROOT" || { echo "FATAL: cannot cd into QA_ROOT='$QA_ROOT'"; exit 0; }
@@ -328,6 +329,8 @@ jobs:
 
       - name: Write this shard's numbers
         if: always()
+        env:
+          SHARD: ${{ matrix.shard }}
         run: |
           set +e
           cd "$QA_ROOT"
