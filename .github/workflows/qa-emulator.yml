@@ -172,7 +172,14 @@ jobs:
             # qa-out files are written by every run, so a rebase onto a newer branch always
             # conflicts on them: in a rebase "theirs" is OUR commit, so this keeps this run's results.
             git rebase --abort || true
-            git -c rebase.autoStash=true pull --rebase -X theirs origin ${GITHUB_REF_NAME} || { git rebase --abort || true; }
+            if ! git -c rebase.autoStash=true pull --rebase origin ${GITHUB_REF_NAME}; then
+              # every conflict is on qa-out, which this run just wrote from scratch: during a
+              # rebase "theirs" is our own commit, so this keeps this run's results and lets
+              # the rebase finish. Without it the files were committed WITH conflict markers.
+              git checkout --theirs -- qa-out || true
+              git add -A qa-out
+              git -c core.editor=true rebase --continue || { git rebase --abort || true; }
+            fi
             sleep 5
           done
           echo "results pushed: $pushed"
@@ -375,7 +382,14 @@ jobs:
             # qa-out files are written by every run, so a rebase onto a newer branch always
             # conflicts on them: in a rebase "theirs" is OUR commit, so this keeps this run's results.
             git rebase --abort || true
-            git -c rebase.autoStash=true pull --rebase -X theirs origin ${GITHUB_REF_NAME} || { git rebase --abort || true; }
+            if ! git -c rebase.autoStash=true pull --rebase origin ${GITHUB_REF_NAME}; then
+              # every conflict is on qa-out, which this run just wrote from scratch: during a
+              # rebase "theirs" is our own commit, so this keeps this run's results and lets
+              # the rebase finish. Without it the files were committed WITH conflict markers.
+              git checkout --theirs -- qa-out || true
+              git add -A qa-out
+              git -c core.editor=true rebase --continue || { git rebase --abort || true; }
+            fi
             sleep 5
           done
           echo "results pushed: $pushed"
@@ -462,7 +476,8 @@ jobs:
       - name: Emulator walk and screenshots
         uses: reactivecircus/android-emulator-runner@v2
         env:
-          QA_APK: /tmp/src/gprayer-2.0.102/app/build/outputs/apk/debug/app-debug.apk
+          # the source zip has no wrapper directory: the project root is /tmp/src itself
+          QA_APK: /tmp/src/app/build/outputs/apk/debug/app-debug.apk
           QA_OUT: ${{ github.workspace }}/qa-out
         with:
           api-level: 34
@@ -472,7 +487,7 @@ jobs:
           disable-animations: true
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
           # the walk cannot be allowed to hold a runner: cap it, then always collect what it got
-          script: timeout 1800 bash qa-walk.sh || echo "the walk hit its 30-minute cap"
+          script: timeout 3000 bash qa-walk.sh || echo "the walk hit its 50-minute cap"
 
       - name: Commit the shots and the logs to the branch
         if: always()
@@ -486,11 +501,18 @@ jobs:
           git config user.email "qa-ci@users.noreply.github.com"
           git add -f qa-out
           git commit -m "qa: run $GITHUB_RUN_ID shots, walk log and crashes [skip ci]" || echo "nothing to commit"
-          for i in 1 2 3 4; do
-            git push origin HEAD:${GITHUB_REF_NAME} && break
-            git pull --rebase origin ${GITHUB_REF_NAME} || true
+          pushed=no
+          for i in 1 2 3 4 5; do
+            if git push origin HEAD:${GITHUB_REF_NAME}; then pushed=yes; break; fi
+            git rebase --abort || true
+            if ! git -c rebase.autoStash=true pull --rebase origin ${GITHUB_REF_NAME}; then
+              git checkout --theirs -- qa-out || true
+              git add -A qa-out
+              git -c core.editor=true rebase --continue || { git rebase --abort || true; }
+            fi
             sleep 5
           done
+          echo "shots pushed: $pushed"
 
       - name: Upload the same results as an artifact
         if: always()
