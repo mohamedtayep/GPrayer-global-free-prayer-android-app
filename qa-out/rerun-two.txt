@@ -1,0 +1,39 @@
+source sha256 8b229726229911280ef262aecba620b9aa9a98d008de5f62f537a520f369be58
+===== attempt 1 : CityZoneTest =====
+gradle exit: 1
+12 tests completed, 2 failed
+BUILD FAILED in 3m 10s
+com.gprayer.app.CityZoneTest > mountainViewIsPacificNotNewYork FAILED
+    org.junit.ComparisonFailure at CityZoneTest.kt:70
+
+com.gprayer.app.CityZoneTest > withNothingKnownTheDeviceZoneIsTheLastResort FAILED
+    org.junit.ComparisonFailure at CityZoneTest.kt:139
+
+12 tests completed, 2 failed
+--
+> Task :app:testDebugUnitTest FAILED
+
+FAILURE: Build failed with an exception.
+
+===== attempt 1 : TajweedColorTest =====
+gradle exit: 0
+BUILD SUCCESSFUL in 2m 4s
+===== attempt 2 : CityZoneTest =====
+gradle exit: 1
+12 tests completed, 2 failed
+BUILD FAILED in 2m 1s
+com.gprayer.app.CityZoneTest > aZoneTheUserSetsAfterUpgradeWins FAILED
+    org.junit.ComparisonFailure at CityZoneTest.kt:63
+
+com.gprayer.app.CityZoneTest > withNothingKnownTheDeviceZoneIsTheLastResort FAILED
+    org.junit.ComparisonFailure at CityZoneTest.kt:139
+
+12 tests completed, 2 failed
+--
+> Task :app:testDebugUnitTest FAILED
+
+FAILURE: Build failed with an exception.
+
+===== attempt 2 : TajweedColorTest =====
+gradle exit: 0
+BUILD SUCCESSFUL in 2m 1s
