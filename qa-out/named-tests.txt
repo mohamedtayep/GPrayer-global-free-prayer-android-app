@@ -1,96 +1,53 @@
 ===== AudioManifestConsistencyTest =====
-gradle exit: 1
-BUILD FAILED in 38s
-> Task :app:compileDebugKotlin FAILED
-
-FAILURE: Build failed with an exception.
-
+gradle exit: 0
+BUILD SUCCESSFUL in 2m 4s
 
 ===== WrittenPageTest =====
-gradle exit: 1
-BUILD FAILED in 38s
-BUILD FAILED in 40s
-> Task :app:compileDebugKotlin FAILED
-
-FAILURE: Build failed with an exception.
-
---
-> Task :app:compileDebugKotlin FAILED
-
-FAILURE: Build failed with an exception.
-
+gradle exit: 0
+BUILD SUCCESSFUL in 2m 4s
+BUILD SUCCESSFUL in 2m 14s
 
 ===== CalcMethodCountryTest =====
 gradle exit: 1
-BUILD FAILED in 38s
-BUILD FAILED in 40s
-BUILD FAILED in 40s
-> Task :app:compileDebugKotlin FAILED
+BUILD SUCCESSFUL in 2m 14s
+6 tests completed, 1 failed
+BUILD FAILED in 2m 4s
+com.gprayer.app.CalcMethodCountryTest > gulfAndAsiaFollowTheirOwnCalendars FAILED
+    java.lang.AssertionError at CalcMethodCountryTest.kt:91
 
-FAILURE: Build failed with an exception.
-
+6 tests completed, 1 failed
 --
-> Task :app:compileDebugKotlin FAILED
-
-FAILURE: Build failed with an exception.
-
---
-> Task :app:compileDebugKotlin FAILED
+> Task :app:testDebugUnitTest FAILED
 
 FAILURE: Build failed with an exception.
 
 
 ===== AudioOverrideGuardTest =====
-gradle exit: 1
-BUILD FAILED in 40s
-BUILD FAILED in 40s
-BUILD FAILED in 41s
-> Task :app:compileDebugKotlin FAILED
+gradle exit: 0
+6 tests completed, 1 failed
+BUILD FAILED in 2m 4s
+BUILD SUCCESSFUL in 2m 2s
+com.gprayer.app.CalcMethodCountryTest > gulfAndAsiaFollowTheirOwnCalendars FAILED
+    java.lang.AssertionError at CalcMethodCountryTest.kt:91
 
-FAILURE: Build failed with an exception.
-
+6 tests completed, 1 failed
 --
-> Task :app:compileDebugKotlin FAILED
-
-FAILURE: Build failed with an exception.
-
---
-> Task :app:compileDebugKotlin FAILED
-
-FAILURE: Build failed with an exception.
-
---
-> Task :app:compileDebugKotlin FAILED
+> Task :app:testDebugUnitTest FAILED
 
 FAILURE: Build failed with an exception.
 
 
 ===== StringFormatCallTest =====
-gradle exit: 1
-BUILD FAILED in 40s
-BUILD FAILED in 41s
-BUILD FAILED in 39s
-> Task :app:compileDebugKotlin FAILED
+gradle exit: 0
+BUILD FAILED in 2m 4s
+BUILD SUCCESSFUL in 2m 2s
+BUILD SUCCESSFUL in 2m 1s
+com.gprayer.app.CalcMethodCountryTest > gulfAndAsiaFollowTheirOwnCalendars FAILED
+    java.lang.AssertionError at CalcMethodCountryTest.kt:91
 
-FAILURE: Build failed with an exception.
-
+6 tests completed, 1 failed
 --
-> Task :app:compileDebugKotlin FAILED
-
-FAILURE: Build failed with an exception.
-
---
-> Task :app:compileDebugKotlin FAILED
-
-FAILURE: Build failed with an exception.
-
---
-> Task :app:compileDebugKotlin FAILED
-
-FAILURE: Build failed with an exception.
-
---
-> Task :app:compileDebugKotlin FAILED
+> Task :app:testDebugUnitTest FAILED
 
 FAILURE: Build failed with an exception.
 
