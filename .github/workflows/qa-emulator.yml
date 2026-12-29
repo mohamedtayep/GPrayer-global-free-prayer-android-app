@@ -13,6 +13,16 @@ permissions:
 
 on:
   workflow_dispatch:
+    inputs:
+      classes:
+        description: 'Run only these test classes (comma separated, * allowed, e.g. CityZoneTest or City*). Empty = the whole suite.'
+        required: false
+        default: ''
+      walk:
+        description: 'Also run the emulator walk'
+        required: false
+        type: boolean
+        default: false
   push:
     branches: [ qa/emulator ]
     # only a change to this file starts a run: otherwise a push that touches another
@@ -195,7 +205,19 @@ jobs:
 
   test:
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    timeout-minutes: 45
+    # four shards in parallel: the whole suite took ~30 minutes on one runner, and almost all of
+    # that is wall time inside Gradle, so the only way down is to run slices side by side.
+    # A single class or a family can be run alone with the classes input (workflow_dispatch).
+    if: github.event_name != 'workflow_dispatch' || inputs.classes == '' || matrix.shard == 1
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3, 4]
+    env:
+      SHARD: ${{ matrix.shard }}
+      SHARDS: 4
+      ONLY_CLASSES: ${{ inputs.classes }}
     steps:
       - uses: actions/checkout@v4
 
@@ -243,16 +265,53 @@ jobs:
             "platforms;android-35" "build-tools;35.0.0" >/dev/null
           echo "AAPT2_OVERRIDE=$ANDROID_HOME/build-tools/35.0.0/aapt2" >> "$GITHUB_ENV"
 
-      - name: Unit tests (JUnit + Robolectric)
+      # the class list is read from the source itself, so a new test class needs no edit here.
+      # Each shard takes every Nth class, which spreads the heavy classes over the shards.
+      - name: Pick this shard's classes
+        run: |
+          set -euo pipefail
+          cd "$QA_ROOT"
+          : > /tmp/classes.txt
+          while IFS= read -r f; do
+            grep -qE '^[[:space:]]*abstract class' "$f" && continue
+            pkg=$(grep -m1 -E '^[[:space:]]*package ' "$f" | awk '{print $2}' | tr -d '\r')
+            cls=$(basename "$f" .kt)
+            [ -n "$pkg" ] && echo "$pkg.$cls" >> /tmp/classes.txt
+          done < <(find app/src/test -name '*Test.kt' | sort)
+          sort -u /tmp/classes.txt -o /tmp/classes.txt
+          echo "test classes in this source: $(wc -l < /tmp/classes.txt)"
+          if [ -n "${ONLY_CLASSES:-}" ]; then
+            : > /tmp/picked.txt
+            for pat in $(echo "$ONLY_CLASSES" | tr ',' ' '); do
+              rx=$(echo "$pat" | sed 's/[.]/\\./g; s/[*]/.*/g')
+              grep -E "(\\.|^)${rx}$" /tmp/classes.txt >> /tmp/picked.txt || true
+            done
+            sort -u /tmp/picked.txt -o /tmp/picked.txt
+            echo "only-classes '$ONLY_CLASSES' matched $(wc -l < /tmp/picked.txt) classes"
+          else
+            cp /tmp/classes.txt /tmp/picked.txt
+          fi
+          awk -v s="$SHARD" -v n="$SHARDS" 'NR % n == (s-1) % n' /tmp/picked.txt > /tmp/shard.txt
+          echo "shard $SHARD of $SHARDS gets $(wc -l < /tmp/shard.txt) of $(wc -l < /tmp/picked.txt) classes:"
+          sed 's/^/  /' /tmp/shard.txt
+          { echo "SHARD_CLASSES<<SHARDEOF"; tr '\n' ' ' < /tmp/shard.txt; echo; echo SHARDEOF; } >> "$GITHUB_ENV"
+
+      - name: Run this shard
         run: |
           set +e
           cd "$QA_ROOT" || { echo "FATAL: cannot cd into QA_ROOT='$QA_ROOT'"; exit 0; }
-          echo "tests run in: $(pwd)"; ls -d app/src/main 2>/dev/null
+          mkdir -p "/tmp/out-shard-$SHARD"
+          if [ -z "$(echo ${SHARD_CLASSES:-} | tr -d ' ')" ]; then
+            echo "this shard has no classes" > "/tmp/out-shard-$SHARD/numbers.txt"
+            exit 0
+          fi
+          ARGS=""
+          for C in $SHARD_CLASSES; do ARGS="$ARGS --tests $C"; done
           run_tests() {
             timeout 2400 ./gradlew --no-daemon -Dorg.gradle.jvmargs="-Xmx5g -XX:MaxMetaspaceSize=1024m" \
               -Drobolectric.dependency.repo.url=https://repo.maven.apache.org/maven2 \
               -Pandroid.aapt2FromMavenOverride="$AAPT2_OVERRIDE" \
-              :app:testDebugUnitTest -x lint 2>&1 | tee /tmp/test.log
+              :app:testDebugUnitTest -x lint $ARGS 2>&1 | tee /tmp/test.log
             echo "${PIPESTATUS[0]}" > /tmp/test-exit.txt
           }
           run_tests
@@ -261,51 +320,23 @@ jobs:
             sleep 20
             run_tests
           fi
-          grep -c 'MavenArtifactFetcher' /tmp/test.log | sed 's/^/MavenArtifactFetcher lines after retry: /'
+          echo "gradle exit: $(cat /tmp/test-exit.txt)"
+          grep -c 'MavenArtifactFetcher' /tmp/test.log | sed 's/^/MavenArtifactFetcher lines: /'
+          mkdir -p "/tmp/out-shard-$SHARD"
+          cp /tmp/test.log "/tmp/out-shard-$SHARD/test-gradle.log"
           exit 0
 
-      # the classes the builder names by hand: each gets its own run and its own result line,
-      # so "did it pass" never has to be inferred from an absence in the full run.
-      - name: The named test classes, one by one
+      - name: Write this shard's numbers
         if: always()
         run: |
           set +e
           cd "$QA_ROOT"
-          # keep the full run's JUnit XML before these single-class runs overwrite the folder
-          rm -rf /tmp/full-xml && mkdir -p /tmp/full-xml
-          cp app/build/test-results/testDebugUnitTest/*.xml /tmp/full-xml/ 2>/dev/null || echo "no XML from the full run"
-          echo "full-run XML files kept: $(ls /tmp/full-xml 2>/dev/null | wc -l)"
-          : > /tmp/named-tests.txt
-          for C in AudioManifestConsistencyTest WrittenPageTest CalcMethodCountryTest AudioOverrideGuardTest StringFormatCallTest; do
-            echo "===== $C =====" >> /tmp/named-tests.txt
-            timeout 900 ./gradlew --no-daemon -Dorg.gradle.jvmargs="-Xmx5g -XX:MaxMetaspaceSize=1024m" \
-            -Drobolectric.dependency.repo.url=https://repo.maven.apache.org/maven2 \
-            -Pandroid.aapt2FromMavenOverride="$AAPT2_OVERRIDE" \
-              :app:testDebugUnitTest --tests "com.gprayer.app.$C" 2>&1 | tee -a /tmp/named-tests.log \
-              > /dev/null
-            echo "gradle exit: ${PIPESTATUS[0]}" >> /tmp/named-tests.txt
-            # the failing test names, then the assertion line and the frame under each of them
-            grep -E 'tests completed|BUILD (SUCCESSFUL|FAILED)|JVM garbage|out of JVM memory' /tmp/named-tests.log | tail -3 >> /tmp/named-tests.txt
-            grep -A3 -E ' FAILED$' /tmp/named-tests.log | tail -60 >> /tmp/named-tests.txt
-            echo >> /tmp/named-tests.txt
-          done
-          cat /tmp/named-tests.txt
-          exit 0
-
-      - name: Collect the test numbers
-        if: always()
-        run: |
-          set +e
-          mkdir -p qa-out
-          python3 - > qa-out/test-results.txt <<'PY'
-          import sys
+          python3 - "$SHARD" > "/tmp/shard-$SHARD-numbers.txt" <<'PY'
+          import sys, glob, xml.etree.ElementTree as ET
           sys.stdout.reconfigure(errors='replace')
-          import re
-          import glob, xml.etree.ElementTree as ET
-          files = sorted(glob.glob('/tmp/full-xml/*.xml')) or sorted(glob.glob('/tmp/src/*/app/build/test-results/testDebugUnitTest/*.xml'))
+          files = sorted(glob.glob('app/build/test-results/testDebugUnitTest/*.xml'))
           total = fails = errs = skips = 0
           failed = []
-          classes = {}
           for f in files:
               try:
                   root = ET.parse(f).getroot()
@@ -314,78 +345,176 @@ jobs:
                   continue
               total += int(root.get('tests', 0) or 0)
               fails += int(root.get('failures', 0) or 0)
-              errs += int(root.get('errors', 0) or 0)
+              errs  += int(root.get('errors', 0) or 0)
               skips += int(root.get('skipped', 0) or 0)
               for tc in root.iter('testcase'):
-                  cn = tc.get('classname') or ''
-                  classes[cn] = classes.get(cn, 0) + 1
-                  bad = tc.find('failure') if tc.find('failure') is not None else tc.find('error')
-                  if bad is not None:
-                      msg = (bad.get('message') or bad.text or '').strip().splitlines()
-                      failed.append(f"{cn}.{tc.get('name')}" + (f"  ::  {msg[0][:200]}" if msg else ''))
-          if not files:
-              print('no JUnit XML was written - falling back to the Gradle console log')
-              log = open('/tmp/test.log', encoding='utf-8', errors='ignore').read().splitlines()
-              for i, l in enumerate(log):
-                  m = re.match(r'^(com\.gprayer\.\S+) > (.+?) FAILED\s*$', l.strip())
-                  if m:
-                      nxt = log[i + 1].strip()[:200] if i + 1 < len(log) else ''
-                      failed.append(f'{m.group(1)}.{m.group(2)}  ::  {nxt}')
-                      classes[m.group(1)] = classes.get(m.group(1), 0) + 1
-              for l in log:
-                  m = re.search(r'(\d+) tests completed(?:, (\d+) failed)?(?:, (\d+) skipped)?', l)
-                  if m:
-                      total = int(m.group(1)); fails = int(m.group(2) or 0); skips = int(m.group(3) or 0)
-                      break
-          exit_code = 'unknown'
-          try:
-              exit_code = open('/tmp/test-exit.txt').read().strip()
-          except OSError:
-              pass
-          print('== GPrayer unit tests (testDebugUnitTest) ==')
-          print(f'result files: {len(files)}')
-          print(f'total:    {total}')
-          print(f'passed:   {total - fails - errs - skips}')
-          print(f'failed:   {fails}')
-          print(f'errors:   {errs}')
-          print(f'skipped:  {skips}')
-          print(f'gradle exit code: {exit_code}')
+                  for fail in list(tc.findall('failure')) + list(tc.findall('error')):
+                      msg = (fail.get('message') or fail.get('type') or '').strip().splitlines()
+                      first = msg[0][:220] if msg else ''
+                      failed.append(f'{tc.get("classname")}.{tc.get("name")}  ::  {first}')
+          print(f'summary total: {total}')
+          print(f'summary passed: {total - fails - errs - skips}')
+          print(f'summary failed: {fails}')
+          print(f'summary errors: {errs}')
+          print(f'summary skipped: {skips}')
+          print(f'summary files: {len(files)}')
+          print('-- failures --')
+          for f in sorted(set(failed)):
+              print(f)
+          PY
+          mkdir -p "/tmp/out-shard-$SHARD"
+          cp "/tmp/shard-$SHARD-numbers.txt" "/tmp/out-shard-$SHARD/numbers.txt"
+          cat "/tmp/shard-$SHARD-numbers.txt"
+
+      - name: Upload this shard's numbers
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: qa-tests-shard-${{ matrix.shard }}
+          path: /tmp/out-shard-${{ matrix.shard }}
+          if-no-files-found: warn
+
+  # the classes the builder names by hand: each gets its own run and its own result line,
+  # so "did it pass" never has to be inferred from an absence in the full run.
+  named:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Fetch the source under test
+        run: |
+          set -euo pipefail
+          BASE="https://github.com/${{ github.repository }}/releases/download/qa-src"
+          SHORT="${SRC_SHA256:0:12}"
+          for n in 0 1 2; do
+            curl -fsSL --retry 3 -o "/tmp/src.p$n" "$BASE/src-${SHORT}-p$n.zip" \
+              || { echo "asset src-${SHORT}-p$n.zip is missing"; exit 1; }
+          done
+          cat /tmp/src.p0 /tmp/src.p1 /tmp/src.p2 > /tmp/src.zip
+          echo "$SRC_SHA256  /tmp/src.zip" | sha256sum -c -
+          mkdir -p /tmp/src && unzip -q /tmp/src.zip -d /tmp/src
+          test -f /tmp/src/settings.gradle || { echo "unexpected zip layout:"; ls -la /tmp/src | head -20; exit 1; }
+          echo "QA_ROOT=/tmp/src" >> "$GITHUB_ENV"
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Gradle cache
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+          key: gradle-robolectric-v2
+          restore-keys: |
+            gradle-robolectric-
+
+      - name: Pin the build tools the project is built with
+        run: |
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses >/dev/null 2>&1 || true
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" \
+            "platforms;android-35" "build-tools;35.0.0" >/dev/null
+          echo "AAPT2_OVERRIDE=$ANDROID_HOME/build-tools/35.0.0/aapt2" >> "$GITHUB_ENV"
+
+      - name: The named classes, one by one
+        run: |
+          set +e
+          cd "$QA_ROOT"
+          mkdir -p /tmp/named
+          : > /tmp/named/named-tests.txt
+          for C in AudioManifestConsistencyTest WrittenPageTest CalcMethodCountryTest AudioOverrideGuardTest StringFormatCallTest; do
+            echo "===== $C =====" >> /tmp/named/named-tests.txt
+            timeout 900 ./gradlew --no-daemon -Dorg.gradle.jvmargs="-Xmx5g -XX:MaxMetaspaceSize=1024m" \
+              -Drobolectric.dependency.repo.url=https://repo.maven.apache.org/maven2 \
+              -Pandroid.aapt2FromMavenOverride="$AAPT2_OVERRIDE" \
+              :app:testDebugUnitTest --tests "com.gprayer.app.$C" > /tmp/named-$C.log 2>&1
+            echo "gradle exit: $?" >> /tmp/named/named-tests.txt
+            grep -E 'tests completed|BUILD (SUCCESSFUL|FAILED)|JVM garbage|out of JVM memory' /tmp/named-$C.log | tail -3 >> /tmp/named/named-tests.txt
+            grep -A3 -E ' FAILED$' /tmp/named-$C.log | head -40 >> /tmp/named/named-tests.txt
+            echo >> /tmp/named/named-tests.txt
+          done
+          cat /tmp/named/named-tests.txt
+          exit 0
+
+      - name: Upload the named results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: qa-tests-named
+          path: /tmp/named
+          if-no-files-found: warn
+
+  # one place that turns the four shards back into the single result file the builder reads
+  merge:
+    needs: [ test, named ]
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: qa-tests-*
+          path: /tmp/parts
+
+      - name: Merge the shards into qa-out
+        run: |
+          set +e
+          ls -R /tmp/parts | head -40
+          mkdir -p qa-out
+          python3 - > qa-out/test-results.txt <<'PY'
+          import sys, glob, os
+          sys.stdout.reconfigure(errors='replace')
+          totals = dict(total=0, passed=0, failed=0, errors=0, skipped=0)
+          failures = []
+          parts = sorted(glob.glob('/tmp/parts/**/numbers.txt', recursive=True))
+          for p in parts:
+              for line in open(p, encoding='utf-8', errors='replace'):
+                  line = line.rstrip('\n')
+                  if line.startswith('summary '):
+                      k = line.split(':', 1)[0].replace('summary ', '').strip()
+                      v = line.split(':', 1)[1].strip()
+                      if k in totals and v.isdigit():
+                          totals[k] += int(v)
+                  elif '  ::  ' in line:
+                      failures.append(line)
+          print('== GPrayer unit tests (testDebugUnitTest), four parallel shards ==')
+          print(f'shards merged: {len(parts)}')
+          print(f'total:    {totals["total"]}')
+          print(f'passed:   {totals["passed"]}')
+          print(f'failed:   {totals["failed"]}')
+          print(f'errors:   {totals["errors"]}')
+          print(f'skipped:  {totals["skipped"]}')
           print()
           print('== failures ==')
-          if failed:
-              for line in failed:
-                  print(line)
-          else:
+          for f in sorted(set(failures)):
+              print(f)
+          if not failures:
               print('none')
-          print()
-          print('== tests per class ==')
-          for cn, n in sorted(classes.items(), key=lambda kv: -kv[1]):
-              print(f'{n:4d}  {cn}')
           PY
-
-          cp /tmp/test.log qa-out/test-gradle.log 2>/dev/null || true
-          cp /tmp/named-tests.txt qa-out/named-tests.txt 2>/dev/null || echo "no named-tests.txt" > qa-out/named-tests.txt
-          cat qa-out/named-tests.txt
+          NAMED=$(ls /tmp/parts/qa-tests-named/named-tests.txt 2>/dev/null || true)
+          if [ -n "$NAMED" ]; then cp "$NAMED" qa-out/named-tests.txt; else echo "no named results" > qa-out/named-tests.txt; fi
           { echo "run $GITHUB_RUN_ID  commit $GITHUB_SHA  $(date -u)"
             echo "source sha256 $SRC_SHA256"; } > qa-out/test-build-info.txt
-          cat qa-out/test-results.txt
-      - name: Commit the results to the branch
-        if: always()
+          head -20 qa-out/test-results.txt
+          cat qa-out/named-tests.txt
+
+      - name: Commit the merged results
         run: |
+          set +e
           git config user.name  "qa-ci"
           git config user.email "qa-ci@users.noreply.github.com"
           git add -f qa-out
-          git commit -m "qa: run $GITHUB_RUN_ID unit tests [skip ci]" || echo "nothing to commit"
+          git commit -m "qa: run $GITHUB_RUN_ID unit tests (4 shards) [skip ci]" || echo "nothing to commit"
           pushed=no
           for i in 1 2 3 4 5; do
             if git push origin HEAD:${GITHUB_REF_NAME}; then pushed=yes; break; fi
-            # qa-out files are written by every run, so a rebase onto a newer branch always
-            # conflicts on them: in a rebase "theirs" is OUR commit, so this keeps this run's results.
             git rebase --abort || true
             if ! git -c rebase.autoStash=true pull --rebase origin ${GITHUB_REF_NAME}; then
-              # every conflict is on qa-out, which this run just wrote from scratch: during a
-              # rebase "theirs" is our own commit, so this keeps this run's results and lets
-              # the rebase finish. Without it the files were committed WITH conflict markers.
               git checkout --theirs -- qa-out || true
               git add -A qa-out
               git -c core.editor=true rebase --continue || { git rebase --abort || true; }
@@ -395,18 +524,10 @@ jobs:
           echo "results pushed: $pushed"
           [ "$pushed" = yes ] || { echo "::error::the results could not be pushed"; exit 1; }
 
-      - name: Upload the test results
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: qa-tests
-          path: qa-out
-          if-no-files-found: warn
-
   emulator:
     # the full walk costs half an hour: it runs on demand, or on a commit marked [walk],
     # never on every source push. lint and test still run on every push.
-    if: github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[walk]')
+    if: contains(github.event.head_commit.message, '[walk]') || (github.event_name == 'workflow_dispatch' && inputs.walk)
     runs-on: ubuntu-latest
     timeout-minutes: 75
     steps:
