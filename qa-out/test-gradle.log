@@ -233,9 +233,6 @@ Exception: java.lang.OutOfMemoryError thrown from the UncaughtExceptionHandler i
 
 Exception: java.lang.OutOfMemoryError thrown from the UncaughtExceptionHandler in thread "Test worker"
 
-com.gprayer.app.CityZoneTest > mountainViewIsPacificNotNewYork FAILED
-    org.junit.ComparisonFailure at CityZoneTest.kt:70
-
 com.gprayer.app.CityZoneTest > withNothingKnownTheDeviceZoneIsTheLastResort FAILED
     org.junit.ComparisonFailure at CityZoneTest.kt:139
 
@@ -446,9 +443,6 @@ com.gprayer.app.TafsirPathTest > theOccasionAppearsOnlyWhereThePackHasOne FAILED
 com.gprayer.app.TafsirSheetTest > aVerseWithoutAnOccasionHasOnlyOneTab FAILED
     java.lang.AssertionError at TafsirSheetTest.kt:106
 
-com.gprayer.app.TajweedColorTest > aVerseWithAnnotationsGetsColourAndTheBareOneDoesNot FAILED
-    java.lang.AssertionError at TajweedColorTest.kt:98
-
 com.gprayer.app.TajweedPixelTest > withTheSwitchOffNoRuleColourAppears FAILED
     java.lang.AssertionError at TajweedPixelTest.kt:102
 
@@ -533,7 +527,7 @@ com.gprayer.app.WashCoversTheVerseTest > washOnPage14Verse18CoversTheWholeVerse 
 com.gprayer.app.WordPickTest > aHoldPicksAWordAndTheBarActsOnIt FAILED
     java.lang.AssertionError at WordPickTest.kt:105
 
-589 tests completed, 115 failed, 1 skipped
+589 tests completed, 113 failed, 1 skipped
 
 > Task :app:testDebugUnitTest FAILED
 
@@ -552,5 +546,5 @@ Execution failed for task ':app:testDebugUnitTest'.
 
 * Get more help at https://help.gradle.org
 
-BUILD FAILED in 26m 34s
+BUILD FAILED in 29m 21s
 26 actionable tasks: 19 executed, 7 from cache
