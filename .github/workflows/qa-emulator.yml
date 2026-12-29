@@ -19,7 +19,7 @@ on:
 env:
   # lint and 376 Kotlin sources together exhaust the default Gradle heap on a 7 GB runner:
   # the daemon was killed with "JVM garbage collector thrashing" and wrote no report at all.
-  SRC_SHA256: 51f349ccf1a0e7df1dc7a0f0d0c99912c9b22af8af8832c9697f16444fbe3aca
+  SRC_SHA256: 8b229726229911280ef262aecba620b9aa9a98d008de5f62f537a520f369be58
 
 jobs:
   lint:
