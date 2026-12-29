@@ -26,11 +26,18 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Unpack the source under test
+      # the source under test lives as release assets (release tag qa-src), not in the repository:
+      # a 35 MB tree committed on every build would grow the history forever and slow every checkout.
+      - name: Fetch the source under test
         run: |
           set -euo pipefail
-          test -f src.zip.part0 || { echo "src.zip.part0 is missing - there is no source under test"; exit 1; }
-          cat src.zip.part0 src.zip.part1 src.zip.part2 > /tmp/src.zip
+          BASE="https://github.com/${{ github.repository }}/releases/download/qa-src"
+          SHORT="${SRC_SHA256:0:12}"
+          for n in 0 1 2; do
+            curl -fsSL --retry 3 -o "/tmp/src.p$n" "$BASE/src-${SHORT}-p$n.zip" \
+              || { echo "asset src-${SHORT}-p$n.zip is missing from the qa-src release"; exit 1; }
+          done
+          cat /tmp/src.p0 /tmp/src.p1 /tmp/src.p2 > /tmp/src.zip
           echo "$SRC_SHA256  /tmp/src.zip" | sha256sum -c -
           mkdir -p /tmp/src && unzip -q /tmp/src.zip -d /tmp/src
           root=/tmp/src/$(ls /tmp/src | head -1)
@@ -140,11 +147,18 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Unpack the source under test
+      # the source under test lives as release assets (release tag qa-src), not in the repository:
+      # a 35 MB tree committed on every build would grow the history forever and slow every checkout.
+      - name: Fetch the source under test
         run: |
           set -euo pipefail
-          test -f src.zip.part0 || { echo "src.zip.part0 is missing - there is no source under test"; exit 1; }
-          cat src.zip.part0 src.zip.part1 src.zip.part2 > /tmp/src.zip
+          BASE="https://github.com/${{ github.repository }}/releases/download/qa-src"
+          SHORT="${SRC_SHA256:0:12}"
+          for n in 0 1 2; do
+            curl -fsSL --retry 3 -o "/tmp/src.p$n" "$BASE/src-${SHORT}-p$n.zip" \
+              || { echo "asset src-${SHORT}-p$n.zip is missing from the qa-src release"; exit 1; }
+          done
+          cat /tmp/src.p0 /tmp/src.p1 /tmp/src.p2 > /tmp/src.zip
           echo "$SRC_SHA256  /tmp/src.zip" | sha256sum -c -
           mkdir -p /tmp/src && unzip -q /tmp/src.zip -d /tmp/src
           root=/tmp/src/$(ls /tmp/src | head -1)
@@ -268,11 +282,18 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Unpack the source under test
+      # the source under test lives as release assets (release tag qa-src), not in the repository:
+      # a 35 MB tree committed on every build would grow the history forever and slow every checkout.
+      - name: Fetch the source under test
         run: |
           set -euo pipefail
-          test -f src.zip.part0 || { echo "src.zip.part0 is missing - there is no source under test"; exit 1; }
-          cat src.zip.part0 src.zip.part1 src.zip.part2 > /tmp/src.zip
+          BASE="https://github.com/${{ github.repository }}/releases/download/qa-src"
+          SHORT="${SRC_SHA256:0:12}"
+          for n in 0 1 2; do
+            curl -fsSL --retry 3 -o "/tmp/src.p$n" "$BASE/src-${SHORT}-p$n.zip" \
+              || { echo "asset src-${SHORT}-p$n.zip is missing from the qa-src release"; exit 1; }
+          done
+          cat /tmp/src.p0 /tmp/src.p1 /tmp/src.p2 > /tmp/src.zip
           echo "$SRC_SHA256  /tmp/src.zip" | sha256sum -c -
           mkdir -p /tmp/src && unzip -q /tmp/src.zip -d /tmp/src
           root=/tmp/src/$(ls /tmp/src | head -1)
