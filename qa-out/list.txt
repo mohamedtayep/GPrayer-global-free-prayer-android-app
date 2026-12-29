@@ -1,13 +1,13 @@
 ls: cannot access 'qa-out/shots': No such file or directory
 qa-out:
-total 68
-drwxr-xr-x  2 runner runner  4096 Dec 29 07:19 .
-drwxr-xr-x 17 runner runner  4096 Dec 29 07:19 ..
--rw-r--r--  1 runner runner   187 Dec 29 07:19 build-info.txt
--rw-r--r--  1 runner runner    25 Dec 29 07:19 build-tail.log
--rw-r--r--  1 runner runner 16009 Dec 29 07:19 lint-gradle.log
--rw-r--r--  1 runner runner   163 Dec 29 07:19 lint-results.txt
--rw-r--r--  1 runner runner    60 Dec 29 07:19 list.txt
--rw-r--r--  1 runner runner 17246 Dec 29 07:19 test-gradle.log
--rw-r--r--  1 runner runner   191 Dec 29 07:19 test-results.txt
--rw-r--r--  1 runner runner   192 Dec 29 07:19 tests-build-info.txt
+total 64
+drwxr-xr-x  2 runner runner  4096 Dec 29 07:30 .
+drwxr-xr-x 17 runner runner  4096 Dec 29 07:30 ..
+-rw-r--r--  1 runner runner   187 Dec 29 07:30 build-info.txt
+-rw-r--r--  1 runner runner    25 Dec 29 07:30 build-tail.log
+-rw-r--r--  1 runner runner 16009 Dec 29 07:30 lint-gradle.log
+-rw-r--r--  1 runner runner     0 Dec 29 07:30 lint-results.txt
+-rw-r--r--  1 runner runner    60 Dec 29 07:30 list.txt
+-rw-r--r--  1 runner runner 17246 Dec 29 07:30 test-gradle.log
+-rw-r--r--  1 runner runner   191 Dec 29 07:30 test-results.txt
+-rw-r--r--  1 runner runner   192 Dec 29 07:30 tests-build-info.txt
