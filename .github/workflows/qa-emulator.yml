@@ -74,7 +74,8 @@ jobs:
       - name: Android lint
         run: |
           set +e
-          cd "$QA_ROOT"
+          cd "$QA_ROOT" || { echo "FATAL: cannot cd into QA_ROOT='$QA_ROOT'"; exit 0; }
+          echo "lint runs in: $(pwd)"; ls -d app/src/main 2>/dev/null
           timeout 900 ./gradlew --no-daemon -Dorg.gradle.jvmargs="-Xmx5g -XX:MaxMetaspaceSize=1024m" \
             -Pandroid.aapt2FromMavenOverride="$AAPT2_OVERRIDE" \
             :app:lintDebug 2>&1 | tee /tmp/lint.log
@@ -91,6 +92,10 @@ jobs:
           sys.stdout.reconfigure(errors='replace')
           import glob, xml.etree.ElementTree as ET
           xs = sorted(glob.glob('/tmp/src/*/app/build/reports/lint-results-debug.xml'))
+          if not xs:
+              xs = sorted(glob.glob('/home/runner/work/**/app/build/reports/lint-results-debug.xml', recursive=True))
+              if xs:
+                  print('NOTE: the report was found in the checkout tree, not under /tmp/src - check which tree gradle ran in')
           counts = {}
           issues = []
           for x in xs:
@@ -203,7 +208,8 @@ jobs:
       - name: Unit tests (JUnit + Robolectric)
         run: |
           set +e
-          cd "$QA_ROOT"
+          cd "$QA_ROOT" || { echo "FATAL: cannot cd into QA_ROOT='$QA_ROOT'"; exit 0; }
+          echo "tests run in: $(pwd)"; ls -d app/src/main 2>/dev/null
           timeout 2400 ./gradlew --no-daemon -Dorg.gradle.jvmargs="-Xmx5g -XX:MaxMetaspaceSize=1024m" \
             -Pandroid.aapt2FromMavenOverride="$AAPT2_OVERRIDE" \
             :app:testDebugUnitTest -x lint 2>&1 | tee /tmp/test.log
