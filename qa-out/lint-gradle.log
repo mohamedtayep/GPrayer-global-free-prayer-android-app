@@ -132,6 +132,7 @@ w: file:///home/runner/work/GPrayer-global-free-prayer-android-app/GPrayer-globa
 > Task :app:generateDebugAndroidTestResValues FROM-CACHE
 > Task :app:lintAnalyzeDebug
 
+Expiring Daemon because JVM heap space is exhausted
 
 FAILURE: Build failed with an exception.
 
