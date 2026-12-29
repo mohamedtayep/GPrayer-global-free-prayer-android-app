@@ -1,63 +1,96 @@
 ===== AudioManifestConsistencyTest =====
-gradle exit: 0
-BUILD SUCCESSFUL in 1m 27s
+gradle exit: 1
+BUILD FAILED in 38s
+> Task :app:compileDebugKotlin FAILED
+
+FAILURE: Build failed with an exception.
+
 
 ===== WrittenPageTest =====
 gradle exit: 1
-BUILD SUCCESSFUL in 1m 27s
-5 tests completed, 1 failed
-BUILD FAILED in 1m 41s
-com.gprayer.app.WrittenPageTest > theSettingHasNaturalSpacingAndNoAddedGaps FAILED
-    java.lang.AssertionError at WrittenPageTest.kt:133
+BUILD FAILED in 38s
+BUILD FAILED in 40s
+> Task :app:compileDebugKotlin FAILED
 
-5 tests completed, 1 failed
+FAILURE: Build failed with an exception.
+
 --
-> Task :app:testDebugUnitTest FAILED
+> Task :app:compileDebugKotlin FAILED
 
 FAILURE: Build failed with an exception.
 
 
 ===== CalcMethodCountryTest =====
-gradle exit: 0
-5 tests completed, 1 failed
-BUILD FAILED in 1m 41s
-BUILD SUCCESSFUL in 1m 20s
-com.gprayer.app.WrittenPageTest > theSettingHasNaturalSpacingAndNoAddedGaps FAILED
-    java.lang.AssertionError at WrittenPageTest.kt:133
+gradle exit: 1
+BUILD FAILED in 38s
+BUILD FAILED in 40s
+BUILD FAILED in 40s
+> Task :app:compileDebugKotlin FAILED
 
-5 tests completed, 1 failed
+FAILURE: Build failed with an exception.
+
 --
-> Task :app:testDebugUnitTest FAILED
+> Task :app:compileDebugKotlin FAILED
+
+FAILURE: Build failed with an exception.
+
+--
+> Task :app:compileDebugKotlin FAILED
 
 FAILURE: Build failed with an exception.
 
 
 ===== AudioOverrideGuardTest =====
-gradle exit: 0
-BUILD FAILED in 1m 41s
-BUILD SUCCESSFUL in 1m 20s
-BUILD SUCCESSFUL in 1m 17s
-com.gprayer.app.WrittenPageTest > theSettingHasNaturalSpacingAndNoAddedGaps FAILED
-    java.lang.AssertionError at WrittenPageTest.kt:133
+gradle exit: 1
+BUILD FAILED in 40s
+BUILD FAILED in 40s
+BUILD FAILED in 41s
+> Task :app:compileDebugKotlin FAILED
 
-5 tests completed, 1 failed
+FAILURE: Build failed with an exception.
+
 --
-> Task :app:testDebugUnitTest FAILED
+> Task :app:compileDebugKotlin FAILED
+
+FAILURE: Build failed with an exception.
+
+--
+> Task :app:compileDebugKotlin FAILED
+
+FAILURE: Build failed with an exception.
+
+--
+> Task :app:compileDebugKotlin FAILED
 
 FAILURE: Build failed with an exception.
 
 
 ===== StringFormatCallTest =====
-gradle exit: 0
-BUILD SUCCESSFUL in 1m 20s
-BUILD SUCCESSFUL in 1m 17s
-BUILD SUCCESSFUL in 1m 17s
-com.gprayer.app.WrittenPageTest > theSettingHasNaturalSpacingAndNoAddedGaps FAILED
-    java.lang.AssertionError at WrittenPageTest.kt:133
+gradle exit: 1
+BUILD FAILED in 40s
+BUILD FAILED in 41s
+BUILD FAILED in 39s
+> Task :app:compileDebugKotlin FAILED
 
-5 tests completed, 1 failed
+FAILURE: Build failed with an exception.
+
 --
-> Task :app:testDebugUnitTest FAILED
+> Task :app:compileDebugKotlin FAILED
+
+FAILURE: Build failed with an exception.
+
+--
+> Task :app:compileDebugKotlin FAILED
+
+FAILURE: Build failed with an exception.
+
+--
+> Task :app:compileDebugKotlin FAILED
+
+FAILURE: Build failed with an exception.
+
+--
+> Task :app:compileDebugKotlin FAILED
 
 FAILURE: Build failed with an exception.
 
