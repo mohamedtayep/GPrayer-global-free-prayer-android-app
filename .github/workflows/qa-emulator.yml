@@ -1,6 +1,7 @@
 name: qa-emulator
 
-# QA only: builds the debug APK, installs it on a real Android emulator, walks every main screen,
+# QA only: unpacks the exact source tree under test (the two parts committed under qa-src/),
+# builds its debug APK, installs it on a real Android emulator, walks every main screen,
 # photographs each one, and commits the shots, the walk log and the crash extract back to this
 # branch. No release, no tag, no store upload, and nothing here touches main.
 
@@ -12,12 +13,27 @@ on:
   push:
     branches: [ qa/emulator ]
 
+env:
+  SRC_SHA256: ef66df5831d1e0d491dc25a9b11b1ff1b0bb9ad285792a5ecce9cd12cc9f1555
+
 jobs:
   emulator:
     runs-on: ubuntu-latest
     timeout-minutes: 75
     steps:
       - uses: actions/checkout@v4
+
+      - name: Unpack the source under test
+        run: |
+          set -euo pipefail
+          test -f src.zip.part0 || { echo "src.zip.part0 is missing - there is no source under test"; exit 1; }
+          cat src.zip.part0 src.zip.part1 > /tmp/src.zip
+          echo "$SRC_SHA256  /tmp/src.zip" | sha256sum -c -
+          mkdir -p /tmp/src && unzip -q /tmp/src.zip -d /tmp/src
+          root=/tmp/src/$(ls /tmp/src | head -1)
+          echo "QA_ROOT=$root" >> "$GITHUB_ENV"
+          echo "tree under test: $root"
+          ls "$root" | head -20
 
       - uses: actions/setup-java@v4
         with:
@@ -30,7 +46,7 @@ jobs:
           path: |
             ~/.gradle/caches
             ~/.gradle/wrapper
-          key: gradle-${{ hashFiles('**/*.gradle*', 'gradle/wrapper/gradle-wrapper.properties') }}
+          key: gradle-${{ env.SRC_SHA256 }}
 
       - name: Pin the build tools the project is built with
         run: |
@@ -44,8 +60,9 @@ jobs:
       - name: Build the debug APK
         run: |
           set -o pipefail
+          cd "$QA_ROOT"
           ./gradlew --no-daemon -Pandroid.aapt2FromMavenOverride="$AAPT2_OVERRIDE" \
-            :app:assembleDebug -x lint -x test 2>&1 | tee build.log
+            :app:assembleDebug -x lint -x test 2>&1 | tee /tmp/build.log
 
       - name: Enable KVM
         run: |
@@ -56,6 +73,9 @@ jobs:
 
       - name: Emulator walk and screenshots
         uses: reactivecircus/android-emulator-runner@v2
+        env:
+          QA_APK: /tmp/src/gprayer-2.0.102/app/build/outputs/apk/debug/app-debug.apk
+          QA_OUT: ${{ github.workspace }}/qa-out
         with:
           api-level: 34
           target: google_apis
@@ -71,7 +91,9 @@ jobs:
         if: always()
         run: |
           mkdir -p qa-out
-          tail -n 200 build.log > qa-out/build-tail.log 2>/dev/null || echo "no build.log was written" > qa-out/build-tail.log
+          tail -n 200 /tmp/build.log > qa-out/build-tail.log 2>/dev/null || echo "no build.log was written" > qa-out/build-tail.log
+          { echo "run $GITHUB_RUN_ID  commit $GITHUB_SHA  $(date -u)"
+            echo "source sha256 $SRC_SHA256"; } > qa-out/build-info.txt
           ls -la qa-out qa-out/shots > qa-out/list.txt 2>&1 || true
           git config user.name  "qa-ci"
           git config user.email "qa-ci@users.noreply.github.com"
