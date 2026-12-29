@@ -94,7 +94,7 @@ jobs:
           import glob, xml.etree.ElementTree as ET
           import os, re
           hint = ''
-          for cand in ('qa-out/lint-gradle.log', '/tmp/lint.log'):
+          for cand in ('/tmp/lint.log', 'qa-out/lint-gradle.log'):
               try:
                   txt = open(cand, encoding='utf-8', errors='replace').read()
               except Exception:
@@ -105,6 +105,10 @@ jobs:
                   print('report path taken from gradle output: ' + hint)
                   break
           xs = [hint] if hint and os.path.exists(hint) else []
+          if not xs:
+              xs = sorted(glob.glob('/tmp/src/app/build/reports/lint-results-debug.xml'))
+          if not xs:
+              xs = sorted(glob.glob('/tmp/src/**/lint-results-debug.xml', recursive=True))
           if not xs:
               xs = sorted(glob.glob('/tmp/src/*/app/build/reports/lint-results-debug.xml'))
           if not xs:
