@@ -79,6 +79,8 @@ jobs:
           set +e
           mkdir -p qa-out
           python3 - > qa-out/lint-results.txt <<'PY'
+          import sys
+          sys.stdout.reconfigure(errors='replace')
           import glob, xml.etree.ElementTree as ET
           xs = sorted(glob.glob('/tmp/src/*/app/build/reports/lint-results-debug.xml'))
           counts = {}
@@ -200,6 +202,8 @@ jobs:
           set +e
           mkdir -p qa-out
           python3 - > qa-out/test-results.txt <<'PY'
+          import sys
+          sys.stdout.reconfigure(errors='replace')
           import glob, xml.etree.ElementTree as ET
           files = sorted(glob.glob('/tmp/src/*/app/build/test-results/testDebugUnitTest/*.xml'))
           total = fails = errs = skips = 0
