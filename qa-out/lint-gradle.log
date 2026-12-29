@@ -1,28 +1,48 @@
+Downloading https://services.gradle.org/distributions/gradle-7.6.4-bin.zip
+...........10%............20%............30%...........40%............50%............60%...........70%............80%............90%............100%
+
+Welcome to Gradle 7.6.4!
+
+Here are the highlights of this release:
+ - Added support for Java 19.
+ - Introduced `--rerun` flag for individual task rerun.
+ - Improved dependency block for test suites to be strongly typed.
+ - Added a pluggable system for Java toolchains provisioning.
+
+For more details see https://docs.gradle.org/7.6.4/release-notes.html
+
 To honour the JVM settings for this build a single-use Daemon process will be forked. See https://docs.gradle.org/7.6.4/userguide/gradle_daemon.html#sec:disabling_the_daemon.
 Daemon will be stopped at the end of the build 
 
 > Configure project :app
 WARNING:The option setting 'android.aapt2FromMavenOverride=/usr/local/lib/android/sdk/build-tools/35.0.0/aapt2' is experimental.
 Warning: SDK processing. This version only understands SDK XML versions up to 3 but an SDK XML file of version 4 was encountered. This can happen if you use versions of Android Studio and the command-line tools that were released at different times.
+Checking the license for package Android SDK Build-Tools 30.0.3 in /usr/local/lib/android/sdk/licenses
+License for package Android SDK Build-Tools 30.0.3 accepted.
+Preparing "Install Android SDK Build-Tools 30.0.3 (revision: 30.0.3)".
+"Install Android SDK Build-Tools 30.0.3 (revision: 30.0.3)" ready.
+Installing Android SDK Build-Tools 30.0.3 in /usr/local/lib/android/sdk/build-tools/30.0.3
+"Install Android SDK Build-Tools 30.0.3 (revision: 30.0.3)" complete.
+"Install Android SDK Build-Tools 30.0.3 (revision: 30.0.3)" finished.
 
 > Task :app:preBuild UP-TO-DATE
 > Task :app:preDebugBuild UP-TO-DATE
 > Task :app:compileDebugAidl NO-SOURCE
 > Task :app:compileDebugRenderscript NO-SOURCE
 > Task :app:generateDebugBuildConfig
-> Task :app:checkDebugAarMetadata UP-TO-DATE
-> Task :app:generateDebugResValues UP-TO-DATE
-> Task :app:mapDebugSourceSetPaths UP-TO-DATE
-> Task :app:generateDebugResources UP-TO-DATE
-> Task :app:mergeDebugResources UP-TO-DATE
-> Task :app:packageDebugResources UP-TO-DATE
-> Task :app:parseDebugLocalResources UP-TO-DATE
-> Task :app:createDebugCompatibleScreenManifests UP-TO-DATE
-> Task :app:extractDeepLinksDebug UP-TO-DATE
-> Task :app:processDebugMainManifest UP-TO-DATE
-> Task :app:processDebugManifest UP-TO-DATE
-> Task :app:processDebugManifestForPackage UP-TO-DATE
-> Task :app:processDebugResources UP-TO-DATE
+> Task :app:checkDebugAarMetadata
+> Task :app:generateDebugResValues
+> Task :app:mapDebugSourceSetPaths
+> Task :app:generateDebugResources
+> Task :app:mergeDebugResources
+> Task :app:packageDebugResources
+> Task :app:parseDebugLocalResources
+> Task :app:createDebugCompatibleScreenManifests
+> Task :app:extractDeepLinksDebug
+> Task :app:processDebugMainManifest
+> Task :app:processDebugManifest
+> Task :app:processDebugManifestForPackage
+> Task :app:processDebugResources
 > Task :app:compileDebugKotlin
 w: file:///tmp/src/gprayer-2.0.102/app/src/main/java/com/gprayer/app/core/AdhkarReminder.kt:52:22 Parameter 'context' is never used
 w: file:///tmp/src/gprayer-2.0.102/app/src/main/java/com/gprayer/app/core/AdhkarSets.kt:36:78 Elvis operator (?:) always returns the left operand of non-nullable type String
@@ -117,7 +137,7 @@ w: file:///tmp/src/gprayer-2.0.102/app/src/main/java/com/gprayer/app/widget/Widg
 w: file:///tmp/src/gprayer-2.0.102/app/src/main/java/com/gprayer/app/widget/WidgetRenderer.kt:466:17 Variable 'suffixWidth' is never used
 w: file:///tmp/src/gprayer-2.0.102/app/src/main/java/com/gprayer/app/widget/Widgets.kt:162:9 Parameter 'heightDp' is never used
 
-> Task :app:javaPreCompileDebug UP-TO-DATE
+> Task :app:javaPreCompileDebug
 > Task :app:compileDebugJavaWithJavac
 > Task :app:bundleDebugClassesToCompileJar
 > Task :app:preDebugAndroidTestBuild SKIPPED
@@ -132,5 +152,5 @@ Wrote HTML report to file:///tmp/src/gprayer-2.0.102/app/build/reports/lint-resu
 
 > Task :app:lintDebug
 
-BUILD SUCCESSFUL in 2m 15s
-23 actionable tasks: 9 executed, 1 from cache, 13 up-to-date
+BUILD SUCCESSFUL in 2m 57s
+23 actionable tasks: 22 executed, 1 from cache
