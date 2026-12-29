@@ -376,6 +376,26 @@ fi
 if tap "المكتوب" 3 || tap "المصحف المكتوب" 3; then
   sleep 4
   shot_and_log "07-text-reader"
+  # page 2 of the written reader (Al-Baqarah): one page turn, and if that lands elsewhere the
+  # other direction is tried too. Both are photographed and their texts logged, so the right one
+  # is identifiable by its surah name rather than by hope.
+  adb shell input swipe 900 1200 180 1200 300 >/dev/null 2>&1; sleep 3
+  dump && texts
+  if has "البقرة"; then
+    shot_and_log "07b-text-reader-page2-baqarah"
+  else
+    log "page turn right-to-left did not land on Al-Baqarah"
+    shot_and_log "07b-text-reader-turn-a"
+    adb shell input swipe 180 1200 900 1200 300 >/dev/null 2>&1; sleep 2
+    adb shell input swipe 180 1200 900 1200 300 >/dev/null 2>&1; sleep 3
+    dump && texts
+    if has "البقرة"; then
+      shot_and_log "07b-text-reader-page2-baqarah"
+    else
+      log "FAIL: Al-Baqarah was not reached in the written reader"
+      shot_and_log "07b-text-reader-turn-b"
+    fi
+  fi
 else
   log "FAIL: the text mode is not reachable from here"
 fi
