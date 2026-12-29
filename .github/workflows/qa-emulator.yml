@@ -1,9 +1,10 @@
 name: qa-emulator
 
-# QA only: unpacks the exact source tree under test (the two parts committed under qa-src/),
-# builds its debug APK, installs it on a real Android emulator, walks every main screen,
-# photographs each one, and commits the shots, the walk log and the crash extract back to this
-# branch. No release, no tag, no store upload, and nothing here touches main.
+# QA only: unpacks the exact source tree under test (the two parts committed under the repository
+# root), then in two separate jobs (1) builds its debug APK, installs it on a real Android
+# emulator, walks every main screen and photographs each one, and (2) runs the developer unit
+# tests and Android lint. Both jobs commit their results back to this branch. No release, no tag,
+# no store upload, and nothing here touches main.
 
 permissions:
   contents: write
@@ -17,6 +18,182 @@ env:
   SRC_SHA256: ef66df5831d1e0d491dc25a9b11b1ff1b0bb9ad285792a5ecce9cd12cc9f1555
 
 jobs:
+  test-and-lint:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Unpack the source under test
+        run: |
+          set -euo pipefail
+          test -f src.zip.part0 || { echo "src.zip.part0 is missing - there is no source under test"; exit 1; }
+          cat src.zip.part0 src.zip.part1 > /tmp/src.zip
+          echo "$SRC_SHA256  /tmp/src.zip" | sha256sum -c -
+          mkdir -p /tmp/src && unzip -q /tmp/src.zip -d /tmp/src
+          root=/tmp/src/$(ls /tmp/src | head -1)
+          echo "QA_ROOT=$root" >> "$GITHUB_ENV"
+          echo "tree under test: $root"
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Gradle cache
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+          key: gradle-${{ env.SRC_SHA256 }}
+
+      - name: Pin the build tools the project is built with
+        run: |
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses >/dev/null 2>&1 || true
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" \
+            "platforms;android-35" "build-tools;35.0.0" >/dev/null
+          echo "AAPT2_OVERRIDE=$ANDROID_HOME/build-tools/35.0.0/aapt2" >> "$GITHUB_ENV"
+
+      # a failing test or a lint error must not stop the job before its numbers are collected,
+      # so each step records Gradle's own exit code and always moves on.
+      - name: Unit tests (JUnit + Robolectric)
+        run: |
+          set +e
+          cd "$QA_ROOT"
+          ./gradlew --no-daemon -Pandroid.aapt2FromMavenOverride="$AAPT2_OVERRIDE" \
+            :app:testDebugUnitTest -x lint 2>&1 | tee /tmp/test.log
+          echo "${PIPESTATUS[0]}" > /tmp/test-exit.txt
+          exit 0
+
+      - name: Android lint
+        run: |
+          set +e
+          cd "$QA_ROOT"
+          ./gradlew --no-daemon -Pandroid.aapt2FromMavenOverride="$AAPT2_OVERRIDE" \
+            :app:lintDebug 2>&1 | tee /tmp/lint.log
+          echo "${PIPESTATUS[0]}" > /tmp/lint-exit.txt
+          exit 0
+
+      - name: Collect the numbers
+        if: always()
+        run: |
+          set +e
+          mkdir -p qa-out
+          python3 - > qa-out/test-results.txt <<'PY'
+          import glob, xml.etree.ElementTree as ET
+          files = sorted(glob.glob('/tmp/src/*/app/build/test-results/testDebugUnitTest/*.xml'))
+          total = fails = errs = skips = 0
+          failed = []
+          classes = {}
+          for f in files:
+              try:
+                  root = ET.parse(f).getroot()
+              except Exception as e:
+                  print(f'unreadable: {f}: {e}')
+                  continue
+              total += int(root.get('tests', 0) or 0)
+              fails += int(root.get('failures', 0) or 0)
+              errs += int(root.get('errors', 0) or 0)
+              skips += int(root.get('skipped', 0) or 0)
+              for tc in root.iter('testcase'):
+                  cn = tc.get('classname') or ''
+                  classes[cn] = classes.get(cn, 0) + 1
+                  bad = tc.find('failure') if tc.find('failure') is not None else tc.find('error')
+                  if bad is not None:
+                      msg = (bad.get('message') or bad.text or '').strip().splitlines()
+                      failed.append(f"{cn}.{tc.get('name')}" + (f"  ::  {msg[0][:200]}" if msg else ''))
+          exit_code = 'unknown'
+          try:
+              exit_code = open('/tmp/test-exit.txt').read().strip()
+          except OSError:
+              pass
+          print('== GPrayer unit tests (testDebugUnitTest) ==')
+          print(f'result files: {len(files)}')
+          print(f'total:    {total}')
+          print(f'passed:   {total - fails - errs - skips}')
+          print(f'failed:   {fails}')
+          print(f'errors:   {errs}')
+          print(f'skipped:  {skips}')
+          print(f'gradle exit code: {exit_code}')
+          print()
+          print('== failures ==')
+          if failed:
+              for line in failed:
+                  print(line)
+          else:
+              print('none')
+          print()
+          print('== tests per class ==')
+          for cn, n in sorted(classes.items(), key=lambda kv: -kv[1]):
+              print(f'{n:4d}  {cn}')
+          PY
+          python3 - > qa-out/lint-results.txt <<'PY'
+          import glob, xml.etree.ElementTree as ET
+          xs = sorted(glob.glob('/tmp/src/*/app/build/reports/lint-results-debug.xml'))
+          counts = {}
+          issues = []
+          for x in xs:
+              try:
+                  root = ET.parse(x).getroot()
+              except Exception as e:
+                  print(f'unreadable: {x}: {e}')
+                  continue
+              for iss in root.iter('issue'):
+                  sev = iss.get('severity') or 'Unknown'
+                  counts[sev] = counts.get(sev, 0) + 1
+                  loc = iss.find('location')
+                  where = ''
+                  if loc is not None:
+                      where = f"{loc.get('file','')}:{loc.get('line','')}"
+                  issues.append(f"{sev}  {iss.get('id')}  {where}  {(iss.get('message') or '')[:160]}")
+          exit_code = 'unknown'
+          try:
+              exit_code = open('/tmp/lint-exit.txt').read().strip()
+          except OSError:
+              pass
+          print('== GPrayer Android lint (lintDebug) ==')
+          print(f'report files: {len(xs)}')
+          for sev in ('Fatal', 'Error', 'Warning', 'Information'):
+              print(f'{sev.lower() + ":":10s} {counts.get(sev, 0)}')
+          print(f'gradle exit code: {exit_code}')
+          print()
+          print('== issues ==')
+          for line in issues[:400]:
+              print(line)
+          if not issues:
+              print('none reported')
+          PY
+          cp /tmp/test.log qa-out/test-gradle.log 2>/dev/null || true
+          cp /tmp/lint.log qa-out/lint-gradle.log 2>/dev/null || true
+          { echo "run $GITHUB_RUN_ID  commit $GITHUB_SHA  $(date -u)"
+            echo "source sha256 $SRC_SHA256"
+            echo "job test-and-lint"; } > qa-out/tests-build-info.txt
+          cat qa-out/test-results.txt
+          echo
+          cat qa-out/lint-results.txt
+
+      - name: Commit the test and lint results to the branch
+        if: always()
+        run: |
+          git config user.name  "qa-ci"
+          git config user.email "qa-ci@users.noreply.github.com"
+          git add -f qa-out
+          git commit -m "qa: run $GITHUB_RUN_ID unit tests and lint [skip ci]" || echo "nothing to commit"
+          for i in 1 2 3 4; do
+            git push origin HEAD:${GITHUB_REF_NAME} && break
+            git pull --rebase origin ${GITHUB_REF_NAME} || true
+            sleep 5
+          done
+
+      - name: Upload the same results as an artifact
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: qa-tests
+          path: qa-out
+          if-no-files-found: warn
+
   emulator:
     runs-on: ubuntu-latest
     timeout-minutes: 75
@@ -93,13 +270,18 @@ jobs:
           mkdir -p qa-out
           tail -n 200 /tmp/build.log > qa-out/build-tail.log 2>/dev/null || echo "no build.log was written" > qa-out/build-tail.log
           { echo "run $GITHUB_RUN_ID  commit $GITHUB_SHA  $(date -u)"
-            echo "source sha256 $SRC_SHA256"; } > qa-out/build-info.txt
+            echo "source sha256 $SRC_SHA256"
+            echo "job emulator"; } > qa-out/build-info.txt
           ls -la qa-out qa-out/shots > qa-out/list.txt 2>&1 || true
           git config user.name  "qa-ci"
           git config user.email "qa-ci@users.noreply.github.com"
           git add -f qa-out
           git commit -m "qa: run $GITHUB_RUN_ID shots, walk log and crashes [skip ci]" || echo "nothing to commit"
-          git push origin HEAD:${GITHUB_REF_NAME} || echo "push of the results failed"
+          for i in 1 2 3 4; do
+            git push origin HEAD:${GITHUB_REF_NAME} && break
+            git pull --rebase origin ${GITHUB_REF_NAME} || true
+            sleep 5
+          done
 
       - name: Upload the same results as an artifact
         if: always()
