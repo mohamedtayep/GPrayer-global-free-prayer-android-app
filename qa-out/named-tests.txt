@@ -1,5 +1,6 @@
 ===== AudioManifestConsistencyTest =====
 gradle exit: 0
+<<<<<<< HEAD
 BUILD SUCCESSFUL in 2m 3s
 
 ===== WrittenPageTest =====
@@ -24,4 +25,30 @@ gradle exit: 0
 BUILD SUCCESSFUL in 2m 5s
 BUILD SUCCESSFUL in 2m 3s
 BUILD SUCCESSFUL in 1m 59s
+=======
+BUILD SUCCESSFUL in 1m 43s
+
+===== WrittenPageTest =====
+gradle exit: 0
+BUILD SUCCESSFUL in 1m 43s
+BUILD SUCCESSFUL in 1m 51s
+
+===== CalcMethodCountryTest =====
+gradle exit: 0
+BUILD SUCCESSFUL in 1m 43s
+BUILD SUCCESSFUL in 1m 51s
+BUILD SUCCESSFUL in 1m 46s
+
+===== AudioOverrideGuardTest =====
+gradle exit: 0
+BUILD SUCCESSFUL in 1m 51s
+BUILD SUCCESSFUL in 1m 46s
+BUILD SUCCESSFUL in 1m 43s
+
+===== StringFormatCallTest =====
+gradle exit: 0
+BUILD SUCCESSFUL in 1m 46s
+BUILD SUCCESSFUL in 1m 43s
+BUILD SUCCESSFUL in 1m 44s
+>>>>>>> 9388e55 (qa: run 52535708848 unit tests [skip ci])
 
