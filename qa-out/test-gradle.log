@@ -64,8 +64,8 @@ w: file:///tmp/src/app/src/main/java/com/gprayer/app/core/UpdateChecker.kt:46:71
 w: file:///tmp/src/app/src/main/java/com/gprayer/app/notify/PrayerAlarmScheduler.kt:129:24 Parameter 'context' is never used
 w: file:///tmp/src/app/src/main/java/com/gprayer/app/notify/PrayerAlarmScheduler.kt:202:31 Parameter 'context' is never used
 w: file:///tmp/src/app/src/main/java/com/gprayer/app/radio/RadioService.kt:233:9 'stopForeground(Boolean): Unit' is deprecated. Deprecated in Java
-w: file:///tmp/src/app/src/main/java/com/gprayer/app/ui/AyahBalloon.kt:427:30 Parameter 'tab' is never used
-w: file:///tmp/src/app/src/main/java/com/gprayer/app/ui/AyahBalloon.kt:600:45 No cast needed
+w: file:///tmp/src/app/src/main/java/com/gprayer/app/ui/AyahBalloon.kt:387:30 Parameter 'tab' is never used
+w: file:///tmp/src/app/src/main/java/com/gprayer/app/ui/AyahBalloon.kt:560:45 No cast needed
 w: file:///tmp/src/app/src/main/java/com/gprayer/app/ui/BaseActivity.kt:284:16 'setter for statusBarColor: Int' is deprecated. Deprecated in Java
 w: file:///tmp/src/app/src/main/java/com/gprayer/app/ui/BaseActivity.kt:285:16 'setter for navigationBarColor: Int' is deprecated. Deprecated in Java
 w: file:///tmp/src/app/src/main/java/com/gprayer/app/ui/FirstRunActivity.kt:390:13 'startActivityForResult(Intent, Int): Unit' is deprecated. Deprecated in Java
@@ -233,8 +233,8 @@ Exception: java.lang.OutOfMemoryError thrown from the UncaughtExceptionHandler i
 
 Exception: java.lang.OutOfMemoryError thrown from the UncaughtExceptionHandler in thread "Test worker"
 
-com.gprayer.app.CalcMethodCountryTest > aMethodChosenByHandSurvivesAMoveToAnotherCountry FAILED
-    java.lang.AssertionError at CalcMethodCountryTest.kt:104
+com.gprayer.app.CityZoneTest > mountainViewIsPacificNotNewYork FAILED
+    org.junit.ComparisonFailure at CityZoneTest.kt:70
 
 com.gprayer.app.CityZoneTest > withNothingKnownTheDeviceZoneIsTheLastResort FAILED
     org.junit.ComparisonFailure at CityZoneTest.kt:139
@@ -325,20 +325,6 @@ com.gprayer.app.MushafEntryTest > theQuranTabOpensThePrintedPage FAILED
 
 com.gprayer.app.MushafFixShotsTest > theFiveFixes FAILED
     java.io.FileNotFoundException at MushafFixShotsTest.kt:41
-ERROR: Failed to destroy temp directory
-java.nio.file.DirectoryNotEmptyException: /tmp/robolectric-MushafFixShotsTest_theJuzOfEveryPageFollowsTheRealBoundaries7696255488445467355/com.gprayer.app-dataDir/shared_prefs
-	at java.base/sun.nio.fs.UnixFileSystemProvider.implDelete(UnixFileSystemProvider.java:246)
-	at java.base/sun.nio.fs.AbstractFileSystemProvider.delete(AbstractFileSystemProvider.java:105)
-	at java.base/java.nio.file.Files.delete(Files.java:1152)
-	at org.robolectric.util.TempDirectory$1.postVisitDirectory(TempDirectory.java:129)
-	at org.robolectric.util.TempDirectory$1.postVisitDirectory(TempDirectory.java:119)
-	at java.base/java.nio.file.Files.walkFileTree(Files.java:2828)
-	at java.base/java.nio.file.Files.walkFileTree(Files.java:2882)
-	at org.robolectric.util.TempDirectory.clearDirectory(TempDirectory.java:119)
-	at org.robolectric.util.TempDirectory.destroy(TempDirectory.java:111)
-	at java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1136)
-	at java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:635)
-	at java.base/java.lang.Thread.run(Thread.java:840)
 
 com.gprayer.app.MushafRound4Test > thePageTurnsWithAFling FAILED
     java.lang.AssertionError at MushafRound4Test.kt:88
@@ -460,6 +446,9 @@ com.gprayer.app.TafsirPathTest > theOccasionAppearsOnlyWhereThePackHasOne FAILED
 com.gprayer.app.TafsirSheetTest > aVerseWithoutAnOccasionHasOnlyOneTab FAILED
     java.lang.AssertionError at TafsirSheetTest.kt:106
 
+com.gprayer.app.TajweedColorTest > aVerseWithAnnotationsGetsColourAndTheBareOneDoesNot FAILED
+    java.lang.AssertionError at TajweedColorTest.kt:98
+
 com.gprayer.app.TajweedPixelTest > withTheSwitchOffNoRuleColourAppears FAILED
     java.lang.AssertionError at TajweedPixelTest.kt:102
 
@@ -544,7 +533,7 @@ com.gprayer.app.WashCoversTheVerseTest > washOnPage14Verse18CoversTheWholeVerse 
 com.gprayer.app.WordPickTest > aHoldPicksAWordAndTheBarActsOnIt FAILED
     java.lang.AssertionError at WordPickTest.kt:105
 
-589 tests completed, 114 failed, 1 skipped
+589 tests completed, 115 failed, 1 skipped
 
 > Task :app:testDebugUnitTest FAILED
 
@@ -563,5 +552,5 @@ Execution failed for task ':app:testDebugUnitTest'.
 
 * Get more help at https://help.gradle.org
 
-BUILD FAILED in 29m 23s
+BUILD FAILED in 26m 34s
 26 actionable tasks: 19 executed, 7 from cache
