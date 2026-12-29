@@ -1,0 +1,13 @@
+== GPrayer unit tests (testDebugUnitTest) ==
+result files: 0
+total:    0
+passed:   0
+failed:   0
+errors:   0
+skipped:  0
+gradle exit code: 1
+
+== failures ==
+none
+
+== tests per class ==
