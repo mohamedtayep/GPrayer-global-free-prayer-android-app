@@ -4,7 +4,7 @@ fatal:     0
 error:     0
 warning:   0
 information: 0
-gradle exit code: unknown
+gradle exit code: 1
 
 == issues ==
 none reported
