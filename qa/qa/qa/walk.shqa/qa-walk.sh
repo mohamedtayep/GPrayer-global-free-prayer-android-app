@@ -1,0 +1,428 @@
+#!/usr/bin/env bash
+# GPrayer QA walk: launches the app on a real emulator and photographs every main screen.
+#
+# Every tap is found by text or content-desc from a uiautomator dump; a coordinate is used only
+# on the mushaf canvas, which carries no per-verse nodes. Every screen's visible texts are written
+# to the log, so a screen that does not open still tells us what the app showed instead.
+# A step that misses is logged and the walk carries on. Test-only: nothing is published anywhere.
+set -u
+
+PKG=com.gprayer.app
+OUT=qa-out
+SHOTS=$OUT/shots
+UI=/tmp/ui.xml
+LOG=$OUT/walk.log
+mkdir -p "$SHOTS"
+: > "$OUT/logcat.txt"
+: > "$LOG"
+
+log() { echo "$*" | tee -a "$LOG"; }
+
+DEADLINE=$(( SECONDS + 1500 ))
+over() { [ "$SECONDS" -ge "$DEADLINE" ]; }
+adb() { command timeout 90 adb "$@"; }
+
+# ---------------------------------------------------------------- ui helpers
+dump() {
+  over && { log "deadline reached"; return 1; }
+  local i
+  for i in 1 2 3; do
+    if adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1; then
+      adb pull /sdcard/ui.xml "$UI" >/dev/null 2>&1 && [ -s "$UI" ] && return 0
+    fi
+    sleep 1
+  done
+  log "dump produced no file"
+  return 1
+}
+
+# centre of the first matching node: an exact text/desc match wins over a substring match
+center() {
+  python3 - "$1" <<'PY'
+import re, sys
+needle = sys.argv[1]
+try:
+    xml = open('/tmp/ui.xml', encoding='utf-8', errors='ignore').read()
+except OSError:
+    sys.exit(0)
+exact = partial = None
+for m in re.finditer(r'<node\b[^>]*>', xml):
+    attrs = dict(re.findall(r'([\w:-]+)="([^"]*)"', m.group(0)))
+    mm = re.match(r'\[(-?\d+),(-?\d+)\]\[(-?\d+),(-?\d+)\]', attrs.get('bounds', ''))
+    if not mm:
+        continue
+    x1, y1, x2, y2 = map(int, mm.groups())
+    if x2 <= x1 or y2 <= y1:
+        continue
+    c = ((x1 + x2) // 2, (y1 + y2) // 2)
+    vals = [attrs.get('text', ''), attrs.get('content-desc', '')]
+    if exact is None and any(v == needle for v in vals):
+        exact = c
+        break
+    if partial is None and any(needle in v for v in vals if v):
+        partial = c
+c = exact or partial
+if c:
+    print(c[0], c[1])
+PY
+}
+
+has() {  # has <needle> [exact]
+  [ -s "$UI" ] || return 1
+  python3 - "$1" "${2:-}" <<'PY'
+import re, sys
+needle, exact = sys.argv[1], (sys.argv[2] if len(sys.argv) > 2 else '') == 'exact'
+try:
+    xml = open('/tmp/ui.xml', encoding='utf-8', errors='ignore').read()
+except OSError:
+    sys.exit(1)
+for m in re.finditer(r'<node\b[^>]*>', xml):
+    for v in re.findall(r'(?:text|content-desc)="([^"]*)"', m.group(0)):
+        if (v == needle) if exact else (needle in v):
+            sys.exit(0)
+sys.exit(1)
+PY
+}
+
+# every visible text and content-desc on the current screen, in order, into the log
+texts() {
+  [ -s "$UI" ] || return 0
+  python3 - <<'PY' >> "$LOG" 2>&1
+import re
+try:
+    xml = open('/tmp/ui.xml', encoding='utf-8', errors='ignore').read()
+except OSError:
+    raise SystemExit
+seen = []
+for m in re.finditer(r'<node\b[^>]*>', xml):
+    a = dict(re.findall(r'([\w:-]+)="([^"]*)"', m.group(0)))
+    for k in ('text', 'content-desc'):
+        v = a.get(k, '').strip()
+        if v and v not in seen:
+            seen.append(v)
+print('SCREEN:', ' | '.join(seen)[:1400])
+PY
+}
+
+clear_dialogs() {
+  local i
+  for i in 1 2 3; do
+    dump || return 0
+    if has "isn't responding" || has "لم يستجب"; then
+      tap "Wait" 2 || tap "انتظار" 2 || true
+      sleep 2
+      continue
+    fi
+    grep -q 'permissioncontroller' "$UI" 2>/dev/null || return 0
+    if has "Allow" exact; then
+      shot "00-permission-dialog" || true
+      tap "Allow" 2 && log "granted a system permission dialog"
+    elif has "While using the app" exact; then
+      tap "While using the app" 2 && log "granted location while using the app"
+    elif has "OK" exact; then
+      tap "OK" 2 && log "dismissed a system dialog with OK"
+    else
+      log "a system dialog is up but has no Allow/OK on it"
+      return 1
+    fi
+    sleep 1
+  done
+  return 0
+}
+
+tap() {  # tap <needle> [tries]
+  local n="$1" tries="${2:-4}" i c
+  for i in $(seq 1 "$tries"); do
+    clear_dialogs || true
+    dump
+    c=$(center "$n")
+    if [ -n "$c" ]; then
+      adb shell input tap $c >/dev/null 2>&1
+      sleep 1.4
+      log "tap '$n' @ $c"
+      return 0
+    fi
+    sleep 1
+  done
+  log "MISS '$n' (not on screen)"
+  return 1
+}
+
+tap_xy() { adb shell input swipe "$1" "$2" "$1" "$2" 40 >/dev/null 2>&1; sleep 1.2; log "tap xy $1,$2"; }
+
+waitfor() {  # waitfor <needle> [seconds] [exact]
+  local n="$1" secs="${2:-12}" mode="${3:-}" i
+  for i in $(seq 1 "$secs"); do
+    over && return 1
+    clear_dialogs || true
+    dump
+    if [ "$mode" = "exact" ]; then has "$n" exact && return 0; else has "$n" && return 0; fi
+    sleep 1
+  done
+  return 1
+}
+
+shot() {
+  adb exec-out screencap -p > "$SHOTS/$1.png" 2>/dev/null
+  log "shot $1 ($(stat -c%s "$SHOTS/$1.png" 2>/dev/null || echo 0) bytes)"
+}
+
+back() { adb shell input keyevent KEYCODE_BACK >/dev/null 2>&1; sleep 1.8; }
+
+# tap a label, scrolling the page down once or twice if it is not on screen yet
+ui_tap() {
+  local n="$1" i c
+  for i in 1 2 3 4; do
+    dump
+    c=$(center "$n")
+    if [ -n "$c" ]; then adb shell input tap $c >/dev/null 2>&1; sleep 1.4; log "ui_tap '$n' @ $c"; return 0; fi
+    log "'$n' not on screen - scrolling"
+    adb shell input swipe 540 1900 540 1100 300 >/dev/null 2>&1
+    sleep 1
+  done
+  log "MISS '$n' (after scrolling)"
+  return 1
+}
+
+shot_and_log() { dump && texts; shot "$1"; }
+
+# a bottom tab by name, with its slot as the fallback
+tap_nav() {
+  local label="$1" pct="$2" size w h
+  tap "$label" 3 && return 0
+  size=$(adb shell wm size 2>/dev/null | tr -d '\r' | sed -n 's/.*: \([0-9]*\)x\([0-9]*\).*/\1 \2/p')
+  w=${size%% *}; h=${size##* }
+  [ -n "${w:-}" ] && [ -n "${h:-}" ] || { w=1080; h=2400; }
+  log "nav '$label' not on screen by name, tapping its slot at $pct% width"
+  tap_xy $((w * pct / 100)) $((h * 94 / 100))
+}
+
+# the verse lives on a canvas: tap the middle band and confirm the panel opened
+LAST_X=0; LAST_Y=0
+tap_verse() {
+  local size w h cx frac y
+  size=$(adb shell wm size 2>/dev/null | tr -d '\r' | sed -n 's/.*: \([0-9]*\)x\([0-9]*\).*/\1 \2/p')
+  w=${size%% *}; h=${size##* }
+  [ -n "${w:-}" ] && [ -n "${h:-}" ] || { w=1080; h=2400; }
+  cx=$((w / 2))
+  for frac in 50 58 42 66 34; do
+    y=$((h * frac / 100))
+    tap_xy "$cx" "$y"
+    sleep 1.6
+    dump
+    if has "تفسير" || has "السماع" || has "سبب النزول"; then
+      LAST_X=$cx; LAST_Y=$y
+      log "verse panel opened after tapping $cx,$y"
+      return 0
+    fi
+    log "no verse panel at $cx,$y"
+  done
+  return 1
+}
+
+# ================================================================ install and launch
+adb wait-for-device
+for i in $(seq 1 120); do
+  [ "$(adb shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" = "1" ] && break
+  sleep 2
+done
+sleep 3
+log "boot=$(adb shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')"
+log "model=$(adb shell getprop ro.product.model 2>/dev/null | tr -d '\r') sdk=$(adb shell getprop ro.build.version.sdk 2>/dev/null | tr -d '\r')"
+
+adb install -r app/build/outputs/apk/debug/app-debug.apk >>"$LOG" 2>&1 ||
+  adb install -r app/build/outputs/apk/debug/*.apk >>"$LOG" 2>&1
+adb shell pm clear $PKG >/dev/null 2>&1 || true
+adb logcat -c >/dev/null 2>&1 || true
+adb logcat >"$OUT/logcat.txt" 2>/dev/null &
+LOGPID=$!
+adb shell monkey -p $PKG -c android.intent.category.LAUNCHER 1 >/dev/null 2>&1
+sleep 8
+clear_dialogs || true
+shot "01-first-launch"
+dump && texts
+
+# ---------------------------------------------------------------- onboarding
+onb=0
+for i in $(seq 1 16); do
+  dump || break
+  if has "تم" exact; then
+    shot "01b-onboarding-last"
+    texts
+    tap "تم" 3 && onb=1
+    break
+  fi
+  if has "الصلاة" exact || has "المواقيت" exact; then
+    log "onboarding already behind us"
+    onb=1
+    break
+  fi
+  shot "01-onboarding-$i"
+  texts
+  tap "التالي" 3 || { log "no التالي on onboarding step $i"; break; }
+  sleep 1
+done
+[ "$onb" = 1 ] && log "onboarding finished" || log "FAIL: onboarding did not finish"
+
+# ---------------------------------------------------------------- home / prayer times
+if waitfor "الصلاة" 25 exact || waitfor "المواقيت" 10 exact; then log "home reached"; else log "FAIL: home not reached"; fi
+sleep 3
+shot_and_log "02-prayer-times"
+
+# ---------------------------------------------------------------- qibla
+if tap "القبلة" 2 || tap "اتجاه القبلة" 2 || tap "بوصلة" 2; then
+  sleep 3
+  shot_and_log "03-qibla"
+  back
+else
+  log "qibla entry not on the home screen"
+fi
+
+# ---------------------------------------------------------------- quran tab
+if tap_nav "القرآن" 12; then
+  sleep 2
+  shot_and_log "04-quran"
+else
+  log "FAIL: quran tab not reachable"
+fi
+
+# ---------------------------------------------------------------- image reader (mushaf pages)
+if tap "صفحات المصحف" 3 || tap "المصور" 3; then
+  sleep 4
+  shot_and_log "05-mushaf-image"
+  # a one-time page download may sit in front of the page: log it and accept it
+  if dump && has "تنزيل"; then
+    log "a download prompt is up in the image reader"
+    shot "05b-mushaf-download-prompt"
+    texts
+    tap "تنزيل" 2 || tap "تحميل" 2 || true
+    sleep 12
+    shot_and_log "05c-mushaf-after-download"
+  fi
+  # next page: a right-to-left flip, then the other way, keeping both shots
+  adb shell input swipe 900 1200 180 1200 300 >/dev/null 2>&1; sleep 3
+  shot_and_log "06-mushaf-page-next"
+  adb shell input swipe 180 1200 900 1200 300 >/dev/null 2>&1; sleep 3
+  shot_and_log "06b-mushaf-page-back"
+else
+  log "FAIL: the pages card is not on the quran screen"
+fi
+
+# ---------------------------------------------------------------- text reader
+if tap "المكتوب" 3 || tap "المصحف المكتوب" 3; then
+  sleep 4
+  shot_and_log "07-text-reader"
+else
+  log "FAIL: the text mode is not reachable from here"
+fi
+
+# ---------------------------------------------------------------- reading drawer (scroll settings)
+if tap "مقبض اللوحة" 2; then
+  sleep 2
+  shot_and_log "08-reading-drawer"
+  ui_tap "التمرير" && { sleep 2; shot_and_log "09-scroll-options"; }
+  if dump && has "إغلاق" exact; then tap "إغلاق" 2; else back; fi
+else
+  log "drawer handle not found - swiping up from the bottom instead"
+  adb shell input swipe 540 2300 540 1500 300 >/dev/null 2>&1; sleep 2
+  shot_and_log "08-reading-drawer"
+fi
+
+# ---------------------------------------------------------------- the verse panel (the 12 functions)
+if tap_verse; then
+  shot "10-verse-panel"
+  texts
+  # the panel's own sections, so the log names them even when a tap misses
+  for lbl in تفسير ترجمة "معاني الكلمات" "سبب النزول" تجويد السماع العلامات إعراب بلاغة نسخ مشاركة "إعدادات القراءة" الحفظ الختمة; do
+    dump && has "$lbl" && log "panel has: $lbl"
+  done
+  if ui_tap "السماع"; then
+    sleep 3
+    shot_and_log "11-listen"
+    if ui_tap "اختيار القارئ" || ui_tap "القارئ"; then
+      sleep 3
+      shot_and_log "12-reciter-list"
+      # the reciter search field: tap the first EditText, type a Latin name, photograph the result
+      xy=$(python3 - <<'PY'
+import re
+try:
+    xml = open('/tmp/ui.xml', encoding='utf-8', errors='ignore').read()
+except OSError:
+    raise SystemExit
+for m in re.finditer(r'<node\b[^>]*>', xml):
+    a = dict(re.findall(r'([\w:-]+)="([^"]*)"', m.group(0)))
+    if a.get('class', '').endswith('EditText'):
+        b = re.search(r'\[(-?\d+),(-?\d+)\]\[(-?\d+),(-?\d+)\]', a.get('bounds', ''))
+        if b:
+            x1, y1, x2, y2 = map(int, b.groups())
+            print((x1 + x2) // 2, (y1 + y2) // 2)
+            break
+PY
+)
+      if [ -n "$xy" ]; then
+        adb shell input tap $xy >/dev/null 2>&1; sleep 1
+        adb shell input text "Ajmi" >/dev/null 2>&1; sleep 3
+        shot_and_log "13-reciter-search"
+      else
+        log "no search field on the reciter list"
+      fi
+    else
+      log "the listen sheet has no reciter entry"
+    fi
+    back; back
+  else
+    log "the verse panel has no السماع entry"
+  fi
+else
+  log "FAIL: the verse panel never opened"
+fi
+
+# ---------------------------------------------------------------- library, adhkar, tasbih
+if tap_nav "المكتبة" 62; then
+  sleep 2
+  shot_and_log "14-library"
+  if ui_tap "الأذكار"; then
+    sleep 3
+    shot_and_log "15-adhkar"
+    back
+  else
+    log "no adhkar card in the library"
+  fi
+  if ui_tap "المسبحة"; then
+    sleep 3
+    shot_and_log "16-tasbih"
+    back
+  else
+    log "no tasbih card in the library"
+  fi
+else
+  log "FAIL: library tab not reachable"
+fi
+
+# ---------------------------------------------------------------- settings
+if tap_nav "الإعدادات" 88; then
+  sleep 2
+  shot_and_log "17-settings"
+  ui_tap "المظهر واللغة" && { sleep 2; shot_and_log "18-appearance"; back; }
+else
+  log "FAIL: settings tab not reachable"
+fi
+
+# ---------------------------------------------------------------- report
+kill "${LOGPID:-0}" 2>/dev/null || true
+sleep 1
+{
+  echo "== walk log =="; cat "$LOG"
+  echo; echo "== shots =="; ls -la "$SHOTS" 2>/dev/null
+} > "$SHOTS/qa-report.txt" 2>&1
+{
+  echo "== FATAL count =="
+  grep -c 'FATAL EXCEPTION' "$OUT/logcat.txt" 2>/dev/null || echo 0
+  echo "== crashes =="
+  grep -n 'FATAL EXCEPTION' -A 12 "$OUT/logcat.txt" 2>/dev/null | head -200 || true
+  echo "== app errors =="
+  grep -nE 'E/AndroidRuntime|E/.*gprayer|ANR in com.gprayer.app' "$OUT/logcat.txt" 2>/dev/null | head -80 || true
+} > "$OUT/crashes.txt" 2>&1
+log "FATAL EXCEPTION lines: $(grep -c 'FATAL EXCEPTION' "$OUT/logcat.txt" 2>/dev/null || echo 0)"
+log "done"
+ls -la "$SHOTS"
