@@ -201,6 +201,10 @@ jobs:
         run: |
           set +e
           cd "$QA_ROOT"
+          # keep the full run's JUnit XML before this single-class run overwrites the folder
+          rm -rf /tmp/full-xml && mkdir -p /tmp/full-xml
+          cp app/build/test-results/testDebugUnitTest/*.xml /tmp/full-xml/ 2>/dev/null || echo "no XML from the full run"
+          ls /tmp/full-xml | wc -l
           timeout 900 ./gradlew --no-daemon -Pandroid.aapt2FromMavenOverride="$AAPT2_OVERRIDE" \
             :app:testDebugUnitTest --tests 'com.gprayer.app.AudioManifestConsistencyTest' 2>&1 | tee /tmp/audio-test.log
           echo "AUDIO_TEST_EXIT=${PIPESTATUS[0]}" >> "$GITHUB_ENV"
@@ -216,7 +220,7 @@ jobs:
           import sys
           sys.stdout.reconfigure(errors='replace')
           import glob, xml.etree.ElementTree as ET
-          files = sorted(glob.glob('/tmp/src/*/app/build/test-results/testDebugUnitTest/*.xml'))
+          files = sorted(glob.glob('/tmp/full-xml/*.xml')) or sorted(glob.glob('/tmp/src/*/app/build/test-results/testDebugUnitTest/*.xml'))
           total = fails = errs = skips = 0
           failed = []
           classes = {}
