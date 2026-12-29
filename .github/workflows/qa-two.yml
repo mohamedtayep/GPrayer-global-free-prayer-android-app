@@ -1,0 +1,90 @@
+name: qa-two
+
+# QA only: re-runs two named test classes, twice each, on one pinned source tree,
+# to tell a real failure from a flaky one. Result goes to qa-out/rerun-two.txt on this branch.
+# Nothing here touches main, and no release or tag is made.
+
+permissions:
+  contents: write
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ qa/emulator ]
+    paths:
+      - '.github/workflows/qa-two.yml'
+
+env:
+  SRC_SHA256: 8b229726229911280ef262aecba620b9aa9a98d008de5f62f537a520f369be58
+  CLASSES: CityZoneTest TajweedColorTest
+
+jobs:
+  two:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Fetch the source under test
+        run: |
+          set -euo pipefail
+          BASE="https://github.com/${{ github.repository }}/releases/download/qa-src"
+          SHORT="${SRC_SHA256:0:12}"
+          for n in 0 1 2; do
+            curl -fsSL --retry 3 -o "/tmp/src.p$n" "$BASE/src-${SHORT}-p$n.zip" \
+              || { echo "asset src-${SHORT}-p$n.zip is missing"; exit 1; }
+          done
+          cat /tmp/src.p0 /tmp/src.p1 /tmp/src.p2 > /tmp/src.zip
+          echo "$SRC_SHA256  /tmp/src.zip" | sha256sum -c -
+          mkdir -p /tmp/src && unzip -q /tmp/src.zip -d /tmp/src
+          test -f /tmp/src/settings.gradle || { echo "unexpected zip layout:"; ls -la /tmp/src | head -20; exit 1; }
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Pin the build tools the project is built with
+        run: |
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses >/dev/null 2>&1 || true
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" \
+            "platforms;android-35" "build-tools;35.0.0" >/dev/null
+          echo "AAPT2_OVERRIDE=$ANDROID_HOME/build-tools/35.0.0/aapt2" >> "$GITHUB_ENV"
+
+      - name: Each class twice
+        run: |
+          set +e
+          mkdir -p /tmp/out
+          : > /tmp/out/rerun-two.txt
+          echo "source sha256 $SRC_SHA256" >> /tmp/out/rerun-two.txt
+          cd /tmp/src
+          for attempt in 1 2; do
+            for C in $CLASSES; do
+              echo "===== attempt $attempt : $C =====" >> /tmp/out/rerun-two.txt
+              timeout 900 ./gradlew --no-daemon -Dorg.gradle.jvmargs="-Xmx5g -XX:MaxMetaspaceSize=1024m" \
+                -Drobolectric.dependency.repo.url=https://repo.maven.apache.org/maven2 \
+                -Pandroid.aapt2FromMavenOverride="$AAPT2_OVERRIDE" \
+                :app:testDebugUnitTest --tests "com.gprayer.app.$C" > /tmp/g.log 2>&1
+              echo "gradle exit: $?" >> /tmp/out/rerun-two.txt
+              grep -E 'tests completed|BUILD (SUCCESSFUL|FAILED)|MavenArtifactFetcher|heap space' /tmp/g.log | tail -3 >> /tmp/out/rerun-two.txt
+              grep -A3 -E ' FAILED$' /tmp/g.log | head -30 >> /tmp/out/rerun-two.txt
+            done
+          done
+          cat /tmp/out/rerun-two.txt
+          exit 0
+
+      - name: Commit the result
+        if: always()
+        run: |
+          set +e
+          mkdir -p qa-out
+          if [ -f /tmp/out/rerun-two.txt ]; then cp /tmp/out/rerun-two.txt qa-out/rerun-two.txt; else echo "no output was produced" > qa-out/rerun-two.txt; fi
+          git config user.name  "qa-ci"
+          git config user.email "qa-ci@users.noreply.github.com"
+          git add -f qa-out/rerun-two.txt
+          git commit -m "qa: two-class rerun [skip ci]" || echo "nothing to commit"
+          for i in 1 2 3 4; do
+            git push origin HEAD:${GITHUB_REF_NAME} && break
+            git pull --rebase origin ${GITHUB_REF_NAME} || true
+            sleep 5
+          done
