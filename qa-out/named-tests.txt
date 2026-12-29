@@ -1,54 +1,27 @@
 ===== AudioManifestConsistencyTest =====
 gradle exit: 0
-BUILD SUCCESSFUL in 1m 33s
+BUILD SUCCESSFUL in 1m 53s
 
 ===== WrittenPageTest =====
 gradle exit: 0
-BUILD SUCCESSFUL in 1m 33s
-BUILD SUCCESSFUL in 1m 41s
+BUILD SUCCESSFUL in 1m 53s
+BUILD SUCCESSFUL in 1m 59s
 
 ===== CalcMethodCountryTest =====
-gradle exit: 1
-BUILD SUCCESSFUL in 1m 41s
-6 tests completed, 1 failed
-BUILD FAILED in 1m 34s
-com.gprayer.app.CalcMethodCountryTest > gulfAndAsiaFollowTheirOwnCalendars FAILED
-    java.lang.AssertionError at CalcMethodCountryTest.kt:95
-
-6 tests completed, 1 failed
---
-> Task :app:testDebugUnitTest FAILED
-
-FAILURE: Build failed with an exception.
-
+gradle exit: 0
+BUILD SUCCESSFUL in 1m 53s
+BUILD SUCCESSFUL in 1m 59s
+BUILD SUCCESSFUL in 2m 3s
 
 ===== AudioOverrideGuardTest =====
 gradle exit: 0
-6 tests completed, 1 failed
-BUILD FAILED in 1m 34s
-BUILD SUCCESSFUL in 1m 32s
-com.gprayer.app.CalcMethodCountryTest > gulfAndAsiaFollowTheirOwnCalendars FAILED
-    java.lang.AssertionError at CalcMethodCountryTest.kt:95
-
-6 tests completed, 1 failed
---
-> Task :app:testDebugUnitTest FAILED
-
-FAILURE: Build failed with an exception.
-
+BUILD SUCCESSFUL in 1m 59s
+BUILD SUCCESSFUL in 2m 3s
+BUILD SUCCESSFUL in 1m 57s
 
 ===== StringFormatCallTest =====
 gradle exit: 0
-BUILD FAILED in 1m 34s
-BUILD SUCCESSFUL in 1m 32s
-BUILD SUCCESSFUL in 1m 33s
-com.gprayer.app.CalcMethodCountryTest > gulfAndAsiaFollowTheirOwnCalendars FAILED
-    java.lang.AssertionError at CalcMethodCountryTest.kt:95
-
-6 tests completed, 1 failed
---
-> Task :app:testDebugUnitTest FAILED
-
-FAILURE: Build failed with an exception.
-
+BUILD SUCCESSFUL in 2m 3s
+BUILD SUCCESSFUL in 1m 57s
+BUILD SUCCESSFUL in 1m 55s
 

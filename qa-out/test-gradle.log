@@ -146,7 +146,7 @@ w: file:///tmp/src/app/src/test/java/com/gprayer/app/Day1AlarmPathTest.kt:52:28 
 w: file:///tmp/src/app/src/test/java/com/gprayer/app/Day1AlarmPathTest.kt:84:19 'operation: PendingIntent?' is deprecated. Deprecated in Java
 w: file:///tmp/src/app/src/test/java/com/gprayer/app/Day1AlarmPathTest.kt:85:32 'operation: PendingIntent?' is deprecated. Deprecated in Java
 w: file:///tmp/src/app/src/test/java/com/gprayer/app/DownloadsHubTest.kt:51:13 Variable 'root' is never used
-w: file:///tmp/src/app/src/test/java/com/gprayer/app/MakkahPublishedCompareTest.kt:86:13 Variable 'head' is never used
+w: file:///tmp/src/app/src/test/java/com/gprayer/app/MakkahPublishedCompareTest.kt:92:13 Variable 'head' is never used
 w: file:///tmp/src/app/src/test/java/com/gprayer/app/MushafLinesMatchRectMapTest.kt:51:20 Variable 'page' initializer is redundant
 w: file:///tmp/src/app/src/test/java/com/gprayer/app/MushafLinesMatchRectMapTest.kt:57:13 Variable 'depth' is never used
 w: file:///tmp/src/app/src/test/java/com/gprayer/app/PageWidthTest.kt:47:45 Parameter 'widthPx' is never used
@@ -223,19 +223,12 @@ com.gprayer.app.BookBarTest > theBarCarriesAWordForEveryButtonAndTheSizeButtonsW
 com.gprayer.app.BookIndexTest > everyChapterOfEveryBookOpensText FAILED
     java.lang.AssertionError at BookIndexTest.kt:104
 
-com.gprayer.app.BooksTest > everyNewBookOpens FAILED
-    java.io.FileNotFoundException at BooksTest.kt:57
-
 com.gprayer.app.BottomNavInsetsTest > systemBarSpaceGoesOnTheBarNotTheContent FAILED
     java.lang.AssertionError at BottomNavInsetsTest.kt:60
 
 Exception: java.lang.OutOfMemoryError thrown from the UncaughtExceptionHandler in thread "SDK 33 Main Thread"
 
-<<<<<<< HEAD
 Exception: java.lang.OutOfMemoryError thrown from the UncaughtExceptionHandler in thread "Test worker"
-
-com.gprayer.app.CalcMethodCountryTest > gulfAndAsiaFollowTheirOwnCalendars FAILED
-    java.lang.AssertionError at CalcMethodCountryTest.kt:96
 
 com.gprayer.app.CityZoneTest > aZoneTheUserSetsAfterUpgradeWins FAILED
     org.junit.ComparisonFailure at CityZoneTest.kt:70
@@ -252,11 +245,22 @@ com.gprayer.app.Day1WidgetShotTest > geometricCompact FAILED
 com.gprayer.app.Day1WidgetShotTest > minimalSquare FAILED
     java.lang.AssertionError at Day1WidgetShotTest.kt:33
 
-com.gprayer.app.DownloadsHubTest > theHubAndItsConfirmation FAILED
-    java.io.FileNotFoundException at DownloadsHubTest.kt:36
-
 com.gprayer.app.DrawerScrollTest > closingTheDrawerKeepsItRunning FAILED
     org.junit.ComparisonFailure at DrawerScrollTest.kt:70
+ERROR: Failed to destroy temp directory
+java.nio.file.DirectoryNotEmptyException: /tmp/robolectric-FirstRunColdStartTest_theBackgroundWarmupSurvivesAMissingContentFile5347005115543276780/com.gprayer.app-dataDir/shared_prefs
+	at java.base/sun.nio.fs.UnixFileSystemProvider.implDelete(UnixFileSystemProvider.java:246)
+	at java.base/sun.nio.fs.AbstractFileSystemProvider.delete(AbstractFileSystemProvider.java:105)
+	at java.base/java.nio.file.Files.delete(Files.java:1152)
+	at org.robolectric.util.TempDirectory$1.postVisitDirectory(TempDirectory.java:129)
+	at org.robolectric.util.TempDirectory$1.postVisitDirectory(TempDirectory.java:119)
+	at java.base/java.nio.file.Files.walkFileTree(Files.java:2828)
+	at java.base/java.nio.file.Files.walkFileTree(Files.java:2882)
+	at org.robolectric.util.TempDirectory.clearDirectory(TempDirectory.java:119)
+	at org.robolectric.util.TempDirectory.destroy(TempDirectory.java:111)
+	at java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1136)
+	at java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:635)
+	at java.base/java.lang.Thread.run(Thread.java:840)
 
 com.gprayer.app.Fixes1024Test > anOldChoiceWithoutANameStillShowsOne FAILED
     org.junit.ComparisonFailure at Fixes1024Test.kt:158
@@ -288,9 +292,6 @@ com.gprayer.app.HomeDailyCardsTest > theAyahCardShowsUnderTheTimesAndOpensTheVer
 com.gprayer.app.HomeDailyCardsTest > theWirdCardShowsOnlyWithAPageAndOpensIt FAILED
     java.lang.AssertionError at HomeDailyCardsTest.kt:51
 
-com.gprayer.app.HubAudioShotTest > theRecitationsSection FAILED
-    java.io.FileNotFoundException at HubAudioShotTest.kt:56
-
 com.gprayer.app.LanguageScopeTest > onlyArabicAndEnglishAreOffered FAILED
     java.lang.AssertionError at LanguageScopeTest.kt:28
 
@@ -299,11 +300,8 @@ com.gprayer.app.LanguageScopeTest > aStoredLanguageOutsideTheScopeFallsBackToAra
 
 com.gprayer.app.LargeReadingTest > largeShowsTheVersesInOneBigScrollAndATapOpensTheVerse FAILED
     java.lang.AssertionError at LargeReadingTest.kt:72
-
-com.gprayer.app.LocaleCoverageTest > everyLanguageCarriesEveryString FAILED
-    java.lang.AssertionError at LocaleCoverageTest.kt:62
 ERROR: Failed to destroy temp directory
-java.nio.file.DirectoryNotEmptyException: /tmp/robolectric-LocaleFormatProbeTest_probe9710980891566679751/com.gprayer.app-dataDir/cache
+java.nio.file.DirectoryNotEmptyException: /tmp/robolectric-LaunchSmokeTest_opensOnTopOfTheOldVersionData18151315922025926303/com.gprayer.app-dataDir/shared_prefs
 	at java.base/sun.nio.fs.UnixFileSystemProvider.implDelete(UnixFileSystemProvider.java:246)
 	at java.base/sun.nio.fs.AbstractFileSystemProvider.delete(AbstractFileSystemProvider.java:105)
 	at java.base/java.nio.file.Files.delete(Files.java:1152)
@@ -317,8 +315,8 @@ java.nio.file.DirectoryNotEmptyException: /tmp/robolectric-LocaleFormatProbeTest
 	at java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:635)
 	at java.base/java.lang.Thread.run(Thread.java:840)
 
-com.gprayer.app.MakkahPublishedCompareTest > everyPublishedCalendarAgainstTheApp FAILED
-    java.lang.AssertionError at MakkahPublishedCompareTest.kt:84
+com.gprayer.app.LocaleCoverageTest > everyLanguageCarriesEveryString FAILED
+    java.lang.AssertionError at LocaleCoverageTest.kt:62
 
 com.gprayer.app.MarkFlowTest > doubleTapSavesThePage FAILED
     java.lang.AssertionError at MarkFlowTest.kt:70
@@ -326,38 +324,20 @@ com.gprayer.app.MarkFlowTest > doubleTapSavesThePage FAILED
 com.gprayer.app.MarkFlowTest > noFloatingIcons FAILED
     java.lang.AssertionError at MarkFlowTest.kt:94
 
-com.gprayer.app.MarkListTest > theMarkShowsInTheList FAILED
-    java.io.FileNotFoundException at MarkListTest.kt:51
-
 com.gprayer.app.MarkTest > doubleTapMarksAndUnmarks FAILED
-    java.io.FileNotFoundException at MarkTest.kt:40
+    java.lang.AssertionError at MarkTest.kt:87
 
 com.gprayer.app.MarksTest > allFourColoursAndThreeLabelsRoundTrip FAILED
     java.lang.AssertionError at MarksTest.kt:52
 
-com.gprayer.app.MushafEntryTest > theQuranTabOpensThePrintedPage FAILED
-    java.io.FileNotFoundException at MushafEntryTest.kt:76
-
-com.gprayer.app.MushafFixShotsTest > theFiveFixes FAILED
-    java.io.FileNotFoundException at MushafFixShotsTest.kt:41
-
 com.gprayer.app.MushafRound4Test > thePageTurnsWithAFling FAILED
     java.lang.AssertionError at MushafRound4Test.kt:88
-
-com.gprayer.app.MushafRound4Test > thePartsScreenAlwaysOpens FAILED
-    java.io.FileNotFoundException at MushafRound4Test.kt:46
-
-com.gprayer.app.MushafRound4Test > theReciterIsChosenInsideTheReader FAILED
-    java.io.FileNotFoundException at MushafRound4Test.kt:46
 
 com.gprayer.app.NetworkDownloadCheck > everyReaderInTheManifestIsCheckedEndToEnd FAILED
     java.lang.AssertionError at NetworkDownloadCheck.kt:60
 
 com.gprayer.app.NetworkDownloadCheck > theUnavailableReaderIsRefusedNotSilentlyBroken FAILED
     java.lang.AssertionError at NetworkDownloadCheck.kt:67
-
-com.gprayer.app.NewRemindersTest > theSettingsShowTheNewSwitches FAILED
-    java.io.FileNotFoundException at NewRemindersTest.kt:33
 
 com.gprayer.app.PageBugsTest > everyVerseHasExactlyOneRosette FAILED
     java.lang.AssertionError at PageBugsTest.kt:86
@@ -420,31 +400,13 @@ com.gprayer.app.ScreenReachTest > theNotificationsScreenOpensFromSettings FAILED
     java.lang.AssertionError at ScreenReachTest.kt:95
 
 com.gprayer.app.ScrollChainTest > oneContinuousScrollThroughThreePages FAILED
-    java.io.FileNotFoundException at ScrollChainTest.kt:40
+    java.lang.AssertionError at ScrollChainTest.kt:79
 
 com.gprayer.app.ScrollStripTest > thePageMovesUpAtItsOwnSize FAILED
-    java.io.FileNotFoundException at ScrollStripTest.kt:36
-
-com.gprayer.app.ScrollVideoTest > theScrollAsItHappens FAILED
-    java.io.FileNotFoundException at ScrollVideoTest.kt:40
+    java.lang.AssertionError at ScrollStripTest.kt:72
 
 com.gprayer.app.SelectionBarTest > aLongPressSelectsTheVerseAndATapClearsIt FAILED
     java.lang.AssertionError at SelectionBarTest.kt:45
-
-com.gprayer.app.SettingsShotsTest > day FAILED
-    java.io.FileNotFoundException at SettingsShotsTest.kt:44
-
-com.gprayer.app.SettingsShotsTest > night FAILED
-    java.io.FileNotFoundException at SettingsShotsTest.kt:44
-
-com.gprayer.app.ShareTasbihTest > pageShareImageIsRendered FAILED
-    java.io.FileNotFoundException at ShareTasbihTest.kt:61
-
-com.gprayer.app.ShareTasbihTest > theLongestDhikrIsShownWholeInTheCard FAILED
-    java.io.FileNotFoundException at ShareTasbihTest.kt:102
-
-com.gprayer.app.ShareTasbihTest > quranScreenAt360 FAILED
-    java.io.FileNotFoundException at ShareTasbihTest.kt:122
 
 com.gprayer.app.StoreShotsTest > shot05Settings FAILED
     java.lang.AssertionError at StoreShotsTest.kt:170
@@ -468,7 +430,7 @@ com.gprayer.app.TapTest > theNextSurahStartsOnItsOwn FAILED
     java.lang.AssertionError at TapTest.kt:146
 
 com.gprayer.app.TapTest > aSingleTapOpensTheSheetAndTheHighlightDraws FAILED
-    java.io.FileNotFoundException at TapTest.kt:36
+    java.lang.AssertionError at TapTest.kt:100
 
 com.gprayer.app.TapTest > aDoubleTapStillMarks FAILED
     java.lang.AssertionError at TapTest.kt:117
@@ -499,9 +461,6 @@ com.gprayer.app.TasbihTapTest > theCountSurvivesLeavingTheScreen FAILED
 
 com.gprayer.app.TasbihTapTest > aTapCountsAndTheCounterShowsIt FAILED
     org.junit.ComparisonFailure at TasbihTapTest.kt:52
-
-com.gprayer.app.TimeFixTest > theZoneFollowsTheCity FAILED
-    java.lang.AssertionError at TimeFixTest.kt:31
 
 com.gprayer.app.TimingsCoverageTest > everyReciterHasItsSurahsTimed FAILED
     java.lang.AssertionError at TimingsCoverageTest.kt:39
@@ -536,30 +495,13 @@ com.gprayer.app.VerseSheetTest > theSheetIsDrawnInBothThemes FAILED
 com.gprayer.app.VerseSheetTest > sixActionsWithAnIconAndANameEach FAILED
     java.lang.AssertionError at VerseSheetTest.kt:91
 
-com.gprayer.app.VisualSweepTest > theQuranIndexBefore FAILED
-    java.io.FileNotFoundException at VisualSweepTest.kt:32
-
 com.gprayer.app.WashCoversTheVerseTest > washOnPage14Verse18CoversTheWholeVerse FAILED
     java.lang.AssertionError at WashCoversTheVerseTest.kt:46
-ERROR: Failed to destroy temp directory
-java.nio.file.DirectoryNotEmptyException: /tmp/robolectric-WidgetPlaceGateTest_freshInstallRendersNothing11592830470693842928/com.gprayer.app-dataDir/shared_prefs
-	at java.base/sun.nio.fs.UnixFileSystemProvider.implDelete(UnixFileSystemProvider.java:246)
-	at java.base/sun.nio.fs.AbstractFileSystemProvider.delete(AbstractFileSystemProvider.java:105)
-	at java.base/java.nio.file.Files.delete(Files.java:1152)
-	at org.robolectric.util.TempDirectory$1.postVisitDirectory(TempDirectory.java:129)
-	at org.robolectric.util.TempDirectory$1.postVisitDirectory(TempDirectory.java:119)
-	at java.base/java.nio.file.Files.walkFileTree(Files.java:2828)
-	at java.base/java.nio.file.Files.walkFileTree(Files.java:2882)
-	at org.robolectric.util.TempDirectory.clearDirectory(TempDirectory.java:119)
-	at org.robolectric.util.TempDirectory.destroy(TempDirectory.java:111)
-	at java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1136)
-	at java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:635)
-	at java.base/java.lang.Thread.run(Thread.java:840)
 
 com.gprayer.app.WordPickTest > aHoldPicksAWordAndTheBarActsOnIt FAILED
     java.lang.AssertionError at WordPickTest.kt:105
 
-589 tests completed, 114 failed, 1 skipped
+589 tests completed, 95 failed, 2 skipped
 
 > Task :app:testDebugUnitTest FAILED
 
@@ -567,7 +509,9 @@ FAILURE: Build failed with an exception.
 
 * What went wrong:
 Execution failed for task ':app:testDebugUnitTest'.
-> There were failing tests. See the report at: file:///tmp/src/app/build/reports/tests/testDebugUnitTest/index.html
+> Process 'Gradle Test Executor 46' finished with non-zero exit value 1
+  This problem might be caused by incorrect test process configuration.
+  Please refer to the test execution section in the User Manual at https://docs.gradle.org/7.6.4/userguide/java_testing.html#sec:test_execution
 
 * Try:
 > Run with --stacktrace option to get the stack trace.
@@ -576,5 +520,5 @@ Execution failed for task ':app:testDebugUnitTest'.
 
 * Get more help at https://help.gradle.org
 
-BUILD FAILED in 21m 2s
+BUILD FAILED in 27m 8s
 26 actionable tasks: 19 executed, 7 from cache
