@@ -215,8 +215,11 @@ jobs:
             echo "===== $C =====" >> /tmp/named-tests.txt
             timeout 900 ./gradlew --no-daemon -Pandroid.aapt2FromMavenOverride="$AAPT2_OVERRIDE" \
               :app:testDebugUnitTest --tests "com.gprayer.app.$C" 2>&1 | tee -a /tmp/named-tests.log \
-              | grep -E "tests completed|BUILD (SUCCESSFUL|FAILED)|FAILED$" | tee -a /tmp/named-tests.txt
-            echo "exit=${PIPESTATUS[0]}" >> /tmp/named-tests.txt
+              > /dev/null
+            echo "gradle exit: ${PIPESTATUS[0]}" >> /tmp/named-tests.txt
+            # the failing test names, then the assertion line and the frame under each of them
+            grep -E 'tests completed|BUILD (SUCCESSFUL|FAILED)|JVM garbage|out of JVM memory' /tmp/named-tests.log | tail -3 >> /tmp/named-tests.txt
+            grep -A3 -E ' FAILED$' /tmp/named-tests.log | tail -60 >> /tmp/named-tests.txt
             echo >> /tmp/named-tests.txt
           done
           cat /tmp/named-tests.txt
