@@ -1,3 +1,4 @@
+report path taken from gradle output: /home/runner/work/GPrayer-global-free-prayer-android-app/GPrayer-global-free-prayer-android-app/app/build/reports/lint-results-debug.xml
 == GPrayer Android lint (lintDebug) ==
 report files: 0
 fatal:     0
