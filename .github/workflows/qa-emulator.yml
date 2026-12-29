@@ -196,6 +196,17 @@ jobs:
           echo "${PIPESTATUS[0]}" > /tmp/test-exit.txt
           exit 0
 
+      - name: The one test class the builder doubts, on its own
+        if: always()
+        run: |
+          set +e
+          cd "$QA_ROOT"
+          timeout 900 ./gradlew --no-daemon -Pandroid.aapt2FromMavenOverride="$AAPT2_OVERRIDE" \
+            :app:testDebugUnitTest --tests 'com.gprayer.app.AudioManifestConsistencyTest' 2>&1 | tee /tmp/audio-test.log
+          echo "AUDIO_TEST_EXIT=${PIPESTATUS[0]}" >> "$GITHUB_ENV"
+          grep -E 'AudioManifestConsistencyTest|tests completed|BUILD (SUCCESSFUL|FAILED)' /tmp/audio-test.log | tail -20
+          exit 0
+
       - name: Collect the test numbers
         if: always()
         run: |
@@ -226,6 +237,20 @@ jobs:
                   if bad is not None:
                       msg = (bad.get('message') or bad.text or '').strip().splitlines()
                       failed.append(f"{cn}.{tc.get('name')}" + (f"  ::  {msg[0][:200]}" if msg else ''))
+          if not files:
+              print('no JUnit XML was written - falling back to the Gradle console log')
+              log = open('/tmp/test.log', encoding='utf-8', errors='ignore').read().splitlines()
+              for i, l in enumerate(log):
+                  m = re.match(r'^(com\.gprayer\.\S+) > (.+?) FAILED\s*$', l.strip())
+                  if m:
+                      nxt = log[i + 1].strip()[:200] if i + 1 < len(log) else ''
+                      failed.append(f'{m.group(1)}.{m.group(2)}  ::  {nxt}')
+                      classes[m.group(1)] = classes.get(m.group(1), 0) + 1
+              for l in log:
+                  m = re.search(r'(\d+) tests completed(?:, (\d+) failed)?(?:, (\d+) skipped)?', l)
+                  if m:
+                      total = int(m.group(1)); fails = int(m.group(2) or 0); skips = int(m.group(3) or 0)
+                      break
           exit_code = 'unknown'
           try:
               exit_code = open('/tmp/test-exit.txt').read().strip()
@@ -253,6 +278,9 @@ jobs:
           PY
 
           cp /tmp/test.log qa-out/test-gradle.log 2>/dev/null || true
+          { echo "AudioManifestConsistencyTest exit code: ${AUDIO_TEST_EXIT:-unknown}"
+            grep -E 'AudioManifestConsistencyTest|tests completed|BUILD (SUCCESSFUL|FAILED)' /tmp/audio-test.log 2>/dev/null | tail -20; } > qa-out/audio-test-result.txt
+          cat qa-out/audio-test-result.txt
           { echo "run $GITHUB_RUN_ID  commit $GITHUB_SHA  $(date -u)"
             echo "source sha256 $SRC_SHA256"; } > qa-out/test-build-info.txt
           cat qa-out/test-results.txt
