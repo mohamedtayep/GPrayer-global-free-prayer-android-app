@@ -1,6 +1,6 @@
 ===== AudioManifestConsistencyTest =====
 gradle exit: 1
-BUILD FAILED in 1m 32s
+BUILD FAILED in 1m 41s
 > Task :app:testDebugUnitTest FAILED
 
 FAILURE: Build failed with an exception.
@@ -8,9 +8,9 @@ FAILURE: Build failed with an exception.
 
 ===== WrittenPageTest =====
 gradle exit: 1
-BUILD FAILED in 1m 32s
+BUILD FAILED in 1m 41s
 5 tests completed, 5 failed
-BUILD FAILED in 1m 31s
+BUILD FAILED in 1m 30s
 > Task :app:testDebugUnitTest FAILED
 
 FAILURE: Build failed with an exception.
@@ -45,9 +45,9 @@ com.gprayer.app.WrittenPageTest > theSettingHasNaturalSpacingAndNoAddedGaps FAIL
 
 ===== CalcMethodCountryTest =====
 gradle exit: 1
-BUILD FAILED in 1m 31s
+BUILD FAILED in 1m 30s
 6 tests completed, 6 failed
-BUILD FAILED in 1m 31s
+BUILD FAILED in 1m 30s
 
 --
 > Task :app:testDebugUnitTest FAILED
@@ -112,8 +112,8 @@ com.gprayer.app.CalcMethodCountryTest > riyadhIsUmmAlQura FAILED
 ===== AudioOverrideGuardTest =====
 gradle exit: 1
 6 tests completed, 6 failed
-BUILD FAILED in 1m 31s
-BUILD FAILED in 1m 28s
+BUILD FAILED in 1m 30s
+BUILD FAILED in 1m 30s
     java.lang.AssertionError at MavenArtifactFetcher.java:129
         Caused by: java.util.concurrent.ExecutionException at AbstractFuture.java:588
             Caused by: java.io.IOException at HttpURLConnection.java:2059
@@ -177,9 +177,9 @@ FAILURE: Build failed with an exception.
 
 ===== StringFormatCallTest =====
 gradle exit: 1
-BUILD FAILED in 1m 31s
+BUILD FAILED in 1m 30s
+BUILD FAILED in 1m 30s
 BUILD FAILED in 1m 28s
-BUILD FAILED in 1m 31s
     java.lang.AssertionError at MavenArtifactFetcher.java:129
         Caused by: java.util.concurrent.ExecutionException at AbstractFuture.java:588
             Caused by: java.io.IOException at HttpURLConnection.java:2059
