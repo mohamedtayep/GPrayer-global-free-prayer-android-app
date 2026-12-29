@@ -1,27 +1,54 @@
 ===== AudioManifestConsistencyTest =====
 gradle exit: 0
-BUILD SUCCESSFUL in 1m 39s
+BUILD SUCCESSFUL in 1m 43s
 
 ===== WrittenPageTest =====
 gradle exit: 0
-BUILD SUCCESSFUL in 1m 39s
-BUILD SUCCESSFUL in 1m 49s
+BUILD SUCCESSFUL in 1m 43s
+BUILD SUCCESSFUL in 1m 56s
 
 ===== CalcMethodCountryTest =====
-gradle exit: 0
-BUILD SUCCESSFUL in 1m 39s
-BUILD SUCCESSFUL in 1m 49s
-BUILD SUCCESSFUL in 1m 41s
+gradle exit: 1
+BUILD SUCCESSFUL in 1m 56s
+6 tests completed, 1 failed
+BUILD FAILED in 1m 48s
+com.gprayer.app.CalcMethodCountryTest > aMethodChosenByHandSurvivesAMoveToAnotherCountry FAILED
+    java.lang.AssertionError at CalcMethodCountryTest.kt:110
+
+6 tests completed, 1 failed
+--
+> Task :app:testDebugUnitTest FAILED
+
+FAILURE: Build failed with an exception.
+
 
 ===== AudioOverrideGuardTest =====
 gradle exit: 0
-BUILD SUCCESSFUL in 1m 49s
-BUILD SUCCESSFUL in 1m 41s
-BUILD SUCCESSFUL in 1m 38s
+6 tests completed, 1 failed
+BUILD FAILED in 1m 48s
+BUILD SUCCESSFUL in 1m 47s
+com.gprayer.app.CalcMethodCountryTest > aMethodChosenByHandSurvivesAMoveToAnotherCountry FAILED
+    java.lang.AssertionError at CalcMethodCountryTest.kt:110
+
+6 tests completed, 1 failed
+--
+> Task :app:testDebugUnitTest FAILED
+
+FAILURE: Build failed with an exception.
+
 
 ===== StringFormatCallTest =====
 gradle exit: 0
-BUILD SUCCESSFUL in 1m 41s
-BUILD SUCCESSFUL in 1m 38s
-BUILD SUCCESSFUL in 1m 41s
+BUILD FAILED in 1m 48s
+BUILD SUCCESSFUL in 1m 47s
+BUILD SUCCESSFUL in 1m 44s
+com.gprayer.app.CalcMethodCountryTest > aMethodChosenByHandSurvivesAMoveToAnotherCountry FAILED
+    java.lang.AssertionError at CalcMethodCountryTest.kt:110
+
+6 tests completed, 1 failed
+--
+> Task :app:testDebugUnitTest FAILED
+
+FAILURE: Build failed with an exception.
+
 
