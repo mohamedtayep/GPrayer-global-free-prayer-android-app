@@ -15,6 +15,11 @@ on:
   workflow_dispatch:
   push:
     branches: [ qa/emulator ]
+    # only a change to this file starts a run: otherwise a push that touches another
+    # workflow (or a helper) started a second full run on the same source, and the two
+    # raced on the qa-out commit until one lost its rebase and silently pushed nothing.
+    paths:
+      - '.github/workflows/qa-emulator.yml'
 
 env:
   # lint and 376 Kotlin sources together exhaust the default Gradle heap on a 7 GB runner:
@@ -161,11 +166,17 @@ jobs:
           git config user.email "qa-ci@users.noreply.github.com"
           git add -f qa-out
           git commit -m "qa: run $GITHUB_RUN_ID lint [skip ci]" || echo "nothing to commit"
-          for i in 1 2 3 4; do
-            git push origin HEAD:${GITHUB_REF_NAME} && break
-            git pull --rebase origin ${GITHUB_REF_NAME} || true
+          pushed=no
+          for i in 1 2 3 4 5; do
+            if git push origin HEAD:${GITHUB_REF_NAME}; then pushed=yes; break; fi
+            # qa-out files are written by every run, so a rebase onto a newer branch always
+            # conflicts on them: in a rebase "theirs" is OUR commit, so this keeps this run's results.
+            git rebase --abort || true
+            git -c rebase.autoStash=true pull --rebase -X theirs origin ${GITHUB_REF_NAME} || { git rebase --abort || true; }
             sleep 5
           done
+          echo "results pushed: $pushed"
+          [ "$pushed" = yes ] || { echo "::error::the results could not be pushed"; exit 1; }
 
       - name: Upload the lint results
         if: always()
@@ -358,11 +369,17 @@ jobs:
           git config user.email "qa-ci@users.noreply.github.com"
           git add -f qa-out
           git commit -m "qa: run $GITHUB_RUN_ID unit tests [skip ci]" || echo "nothing to commit"
-          for i in 1 2 3 4; do
-            git push origin HEAD:${GITHUB_REF_NAME} && break
-            git pull --rebase origin ${GITHUB_REF_NAME} || true
+          pushed=no
+          for i in 1 2 3 4 5; do
+            if git push origin HEAD:${GITHUB_REF_NAME}; then pushed=yes; break; fi
+            # qa-out files are written by every run, so a rebase onto a newer branch always
+            # conflicts on them: in a rebase "theirs" is OUR commit, so this keeps this run's results.
+            git rebase --abort || true
+            git -c rebase.autoStash=true pull --rebase -X theirs origin ${GITHUB_REF_NAME} || { git rebase --abort || true; }
             sleep 5
           done
+          echo "results pushed: $pushed"
+          [ "$pushed" = yes ] || { echo "::error::the results could not be pushed"; exit 1; }
 
       - name: Upload the test results
         if: always()
