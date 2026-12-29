@@ -184,6 +184,15 @@ ui_tap() {
   return 1
 }
 
+setclock() {  # setclock <MMDDhhmmYYYY.ss>
+  command timeout 20 adb root >/dev/null 2>&1
+  sleep 3
+  command timeout 30 adb wait-for-device >/dev/null 2>&1
+  adb shell settings put global auto_time 0 >/dev/null 2>&1
+  adb shell date "$1" >>"$LOG" 2>&1
+  log "clock set to $1 -> $(adb shell date 2>/dev/null | tr -d '\r')"
+}
+
 shot_and_log() { dump && texts; shot "$1"; }
 
 # a bottom tab by name, with its slot as the fallback
@@ -415,6 +424,111 @@ if tap_nav "الإعدادات" 88; then
 else
   log "FAIL: settings tab not reachable"
 fi
+
+# ---------------------------------------------------------------- the widget on the home screen
+# the widget is placed the way a person places it: long-press the home screen, open Widgets, find
+# the app, drag the widget onto a home screen page. Then it is photographed, and photographed again
+# after the device clock moves, with the widget's own text logged both times.
+adb shell input keyevent KEYCODE_HOME >/dev/null 2>&1; sleep 3
+adb shell input swipe 540 1100 540 1100 1200 >/dev/null 2>&1; sleep 3
+shot_and_log "19-home-longpress"
+placed=0
+if tap "Widgets" 3 || tap "الودجات" 3 || tap "الأدوات" 3; then
+  sleep 3
+  shot_and_log "19b-widget-picker"
+  for i in 1 2 3 4 5 6 7 8; do
+    dump
+    if has "GPrayer" || has "العائد"; then log "the widget list shows the app (scroll $i)"; break; fi
+    adb shell input swipe 540 1800 540 800 300 >/dev/null 2>&1; sleep 1
+  done
+  shot_and_log "19c-widget-list"
+  if tap "GPrayer" 2 || tap "العائد" 2; then
+    sleep 3
+    shot_and_log "19d-widget-preview"
+    # the preview has to be held and dragged onto a home screen page
+    for try in 1 2 3; do
+      adb shell input swipe 540 1500 540 700 1500 >/dev/null 2>&1
+      sleep 3
+      adb shell input keyevent KEYCODE_HOME >/dev/null 2>&1
+      sleep 3
+      dump
+      if has "الصلاة" || has "الفجر" || has "المغرب" || has "GPrayer" || has "العائد"; then
+        placed=1; log "a widget is on the home screen (try $try)"; break
+      fi
+      log "no widget on the home screen yet (try $try)"
+      adb shell input keyevent KEYCODE_BACK >/dev/null 2>&1; sleep 1
+    done
+  else
+    log "the widget picker has no GPrayer entry"
+  fi
+else
+  log "the launcher long-press menu has no Widgets entry"
+fi
+shot_and_log "20-widget"
+if [ "$placed" = 1 ]; then
+  # the widget must redraw on its own when the time moves: the same nodes are logged before and after
+  log "widget texts before the clock moves:"; dump && texts
+  setclock 122818450026.00
+  sleep 75
+  log "widget texts after the clock moved:"; dump && texts
+  shot_and_log "21-widget-after-clock"
+  adb shell settings put global auto_time 1 >/dev/null 2>&1
+else
+  log "FAIL: the widget was never placed, so the redraw test could not run"
+fi
+
+# ---------------------------------------------------------------- change the city, then the widget again
+# the second half of the widget test: the place changes, so the times must change without a tap on
+# the widget. Everything the screen shows is logged at each step, so a miss is diagnosable.
+log "== city change from settings =="
+if tap_nav "الإعدادات" 88; then
+  sleep 2
+  if ui_tap "الموقع"; then
+    sleep 2
+    shot_and_log "22-location-settings"
+    if ui_tap "تحديد يدوي" || ui_tap "اسم المدينة"; then
+      sleep 2
+      shot_and_log "22b-manual-location"
+      xy=$(python3 - <<'PY'
+import re
+try:
+    xml = open('/tmp/ui.xml', encoding='utf-8', errors='ignore').read()
+except OSError:
+    raise SystemExit
+for m in re.finditer(r'<node\b[^>]*>', xml):
+    a = dict(re.findall(r'([\w:-]+)="([^"]*)"', m.group(0)))
+    if a.get('class', '').endswith('EditText'):
+        b = re.search(r'\[(-?\d+),(-?\d+)\]\[(-?\d+),(-?\d+)\]', a.get('bounds', ''))
+        if b:
+            x1, y1, x2, y2 = map(int, b.groups())
+            print((x1 + x2) // 2, (y1 + y2) // 2)
+            break
+PY
+)
+      if [ -n "$xy" ]; then
+        adb shell input tap $xy >/dev/null 2>&1; sleep 1
+        adb shell input text "Cairo" >/dev/null 2>&1; sleep 3
+        shot_and_log "22c-city-typed"
+        tap "Cairo" 2 || tap "القاهرة" 2 || true
+        sleep 3
+        shot_and_log "22d-city-picked"
+      else
+        log "no city text field on the manual location screen"
+      fi
+    else
+      log "the location section has no manual entry"
+    fi
+    back
+  else
+    log "no الموقع row in settings"
+  fi
+  back
+else
+  log "FAIL: settings not reachable for the city change"
+fi
+adb shell input keyevent KEYCODE_HOME >/dev/null 2>&1; sleep 4
+shot_and_log "23-widget-after-city"
+log "widget texts after the city change:"; dump && texts
 
 # ---------------------------------------------------------------- report
 kill "${LOGPID:-0}" 2>/dev/null || true
