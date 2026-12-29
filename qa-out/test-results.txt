@@ -1,13 +1,8 @@
 == GPrayer unit tests (testDebugUnitTest) ==
 result files: 218
 total:    589
-<<<<<<< HEAD
-passed:   475
-failed:   113
-=======
-passed:   476
-failed:   112
->>>>>>> 9388e55 (qa: run 52535708848 unit tests [skip ci])
+passed:   474
+failed:   114
 errors:   0
 skipped:  1
 gradle exit code: 1
@@ -29,7 +24,8 @@ com.gprayer.app.BookBarTest.theBarCarriesAWordForEveryButtonAndTheSizeButtonsWor
 com.gprayer.app.BookIndexTest.everyChapterOfEveryBookOpensText  ::  java.lang.AssertionError at BookIndexTest.kt:104
 com.gprayer.app.BooksTest.everyNewBookOpens  ::  java.io.FileNotFoundException at BooksTest.kt:57
 com.gprayer.app.BottomNavInsetsTest.systemBarSpaceGoesOnTheBarNotTheContent  ::  java.lang.AssertionError at BottomNavInsetsTest.kt:60
-com.gprayer.app.CityZoneTest.withNothingKnownTheDeviceZoneIsTheLastResort  ::  org.junit.ComparisonFailure at CityZoneTest.kt:139
+com.gprayer.app.CalcMethodCountryTest.gulfAndAsiaFollowTheirOwnCalendars  ::  java.lang.AssertionError at CalcMethodCountryTest.kt:96
+com.gprayer.app.CityZoneTest.aZoneTheUserSetsAfterUpgradeWins  ::  org.junit.ComparisonFailure at CityZoneTest.kt:70
 com.gprayer.app.Day1AlarmPathTest.theRollingWeekStaysUnderFortyAlarms  ::  java.lang.AssertionError at Day1AlarmPathTest.kt:70
 com.gprayer.app.Day1AlarmPathTest.earlyRemindersDoNotStackUpForEveryDay  ::  java.lang.AssertionError at Day1AlarmPathTest.kt:77
 com.gprayer.app.Day1WidgetShotTest.geometricCompact  ::  java.lang.AssertionError at Day1WidgetShotTest.kt:33
@@ -67,14 +63,13 @@ com.gprayer.app.NetworkDownloadCheck.theUnavailableReaderIsRefusedNotSilentlyBro
 com.gprayer.app.NewRemindersTest.theSettingsShowTheNewSwitches  ::  java.io.FileNotFoundException at NewRemindersTest.kt:33
 com.gprayer.app.PageBugsTest.everyVerseHasExactlyOneRosette  ::  java.lang.AssertionError at PageBugsTest.kt:86
 com.gprayer.app.PageFitsTest.everyPageDrawsItsLastVerseWithAndWithoutTheTranslation  ::  java.lang.AssertionError at PageFitsTest.kt:66
-com.gprayer.app.PageZoomTest.aVerseIsStillFoundAfterThePageIsEnlarged  ::  java.lang.AssertionError at PageZoomTest.kt:149
+com.gprayer.app.PageZoomTest.aVerseIsStillFoundAfterThePageIsEnlarged  ::  java.lang.AssertionError at PageZoomTest.kt:151
 com.gprayer.app.PreAlertTest.theEarlyReminderIsPlannedForEveryPrayerOfTheDay  ::  java.lang.AssertionError at PreAlertTest.kt:63
 com.gprayer.app.PreAlertTest.firingTheEarlyReminderPostsANotificationOnABannerChannel  ::  org.junit.ComparisonFailure at PreAlertTest.kt:98
 com.gprayer.app.QaShotsB40Test.bookIndexArabic  ::  java.lang.IllegalArgumentException at QaShotsB40Test.kt:183
 com.gprayer.app.QaShotsB40Test.bookIndexEnglish  ::  java.lang.IllegalArgumentException at QaShotsB40Test.kt:183
-com.gprayer.app.ReaderDrawerTest.textReaderDrawerTiles  ::  java.lang.NoSuchMethodException at ReaderDrawerTest.kt:38
-com.gprayer.app.ReaderDrawerTest.imageReaderDrawerTiles  ::  java.lang.NoSuchMethodException at ReaderDrawerTest.kt:27
-com.gprayer.app.ReaderDrawerTest.bothDrawersCarryTheSameTilesInTheSameOrder  ::  java.lang.NoSuchMethodException at ReaderDrawerTest.kt:27
+com.gprayer.app.ReaderDrawerTest.textReaderDrawerTiles  ::  java.lang.NoSuchMethodException at ReaderDrawerTest.kt:58
+com.gprayer.app.ReaderDrawerTest.bothDrawersCarryTheSameTilesInTheSameOrder  ::  java.lang.AssertionError at ReaderDrawerTest.kt:135
 com.gprayer.app.ReaderHandleTest.theHandleIsThereWhenTheToolsAreHidden  ::  java.lang.ClassCastException at ReaderHandleTest.kt:40
 com.gprayer.app.ReadingLogSectionsTest.theThreeSectionsAreThereAndTheFirstIsThePosition  ::  java.lang.AssertionError at ReadingLogSectionsTest.kt:52
 com.gprayer.app.RecitationFollowTest.thePageFollowsTheRecitationAndTurnsByItself  ::  java.lang.AssertionError at RecitationFollowTest.kt:100
@@ -113,6 +108,7 @@ com.gprayer.app.TasbihTapTest.theWholeTargetWalksThroughItsCounts  ::  java.lang
 com.gprayer.app.TasbihTapTest.theResetChipClearsTheCounter  ::  java.lang.AssertionError at TasbihTapTest.kt:86
 com.gprayer.app.TasbihTapTest.theCountSurvivesLeavingTheScreen  ::  java.lang.AssertionError at TasbihTapTest.kt:63
 com.gprayer.app.TasbihTapTest.aTapCountsAndTheCounterShowsIt  ::  org.junit.ComparisonFailure at TasbihTapTest.kt:52
+com.gprayer.app.TimeFixTest.theZoneFollowsTheCity  ::  java.lang.AssertionError at TimeFixTest.kt:31
 com.gprayer.app.TimingsCoverageTest.everyReciterHasItsSurahsTimed  ::  java.lang.AssertionError at TimingsCoverageTest.kt:39
 com.gprayer.app.TranslationDisplayTest.theEnglishTextIsOnThePageWhenTheOptionIsOn  ::  java.lang.AssertionError at TranslationDisplayTest.kt:68
 com.gprayer.app.TranslationDisplayTest.theLastAyahOfThePageIsThereToo  ::  java.lang.AssertionError at TranslationDisplayTest.kt:85
@@ -300,19 +296,7 @@ com.gprayer.app.WordPickTest.aHoldPicksAWordAndTheBarActsOnIt  ::  java.lang.Ass
    3  com.gprayer.app.AccordionShotsTest
    3  com.gprayer.app.AudioAvailabilityTest
    3  com.gprayer.app.AyahBalloonShotTest
-   3  com.gprayer.app.AyahRectMapCompleteTest
-   3  com.gprayer.app.FontSizeTest
-   3  com.gprayer.app.HomeDailyCardsTest
-   3  com.gprayer.app.KashidaRuleTest
-   3  com.gprayer.app.LanguageShotTest
-   3  com.gprayer.app.ListenFromAyahTest
-   3  com.gprayer.app.LocationStateTest
-   3  com.gprayer.app.MarkFlowTest
-   3  com.gprayer.app.PageBugsTest
-   3  com.gprayer.app.PageWidthTest
-   3  com.gprayer.app.ReaderDrawerTest
-   3  com.gprayer.app.ReaderSpreadTest
-   3  com.gprayer.app.RectMapSizeTest
+   3  com.gprayer.app.MushafRound4Test
    3  com.gprayer.app.ShareTasbihTest
    3  com.gprayer.app.StringKeysTest
    3  com.gprayer.app.TafsirSheetTest
@@ -338,6 +322,7 @@ com.gprayer.app.WordPickTest.aHoldPicksAWordAndTheBarActsOnIt  ::  java.lang.Ass
    2  com.gprayer.app.NetworkDownloadCheck
    2  com.gprayer.app.PreAlertTest
    2  com.gprayer.app.QaShotsB40Test
+   2  com.gprayer.app.ReaderDrawerTest
    2  com.gprayer.app.RecitationSyncTest
 =======
    2  com.gprayer.app.BalloonDrawerShotTest
@@ -406,7 +391,7 @@ com.gprayer.app.WordPickTest.aHoldPicksAWordAndTheBarActsOnIt  ::  java.lang.Ass
    1  com.gprayer.app.BookStoreTest
    1  com.gprayer.app.BooksTest
    1  com.gprayer.app.BottomNavInsetsTest
-<<<<<<< HEAD
+   1  com.gprayer.app.CalcMethodCountryTest
    1  com.gprayer.app.CityZoneTest
 =======
    1  com.gprayer.app.ButtonSweepTest
@@ -464,17 +449,7 @@ com.gprayer.app.WordPickTest.aHoldPicksAWordAndTheBarActsOnIt  ::  java.lang.Ass
    1  com.gprayer.app.TafsirSheetTest
    1  com.gprayer.app.TajweedPixelTest
    1  com.gprayer.app.TasbihShotTest
-=======
-   1  com.gprayer.app.SettingsBottomTest
-   1  com.gprayer.app.SettingsShotTest
-   1  com.gprayer.app.SettingsSwitchTest
-   1  com.gprayer.app.SheetDesignTest
-   1  com.gprayer.app.StringFormatTest
-   1  com.gprayer.app.Sweep2Test
-   1  com.gprayer.app.SymbolIconsTest
-   1  com.gprayer.app.TajweedDiagnoseTest
-   1  com.gprayer.app.TimeFormatTest
->>>>>>> 9388e55 (qa: run 52535708848 unit tests [skip ci])
+   1  com.gprayer.app.TimeFixTest
    1  com.gprayer.app.TimingsCoverageTest
    1  com.gprayer.app.TranslationSwitchTest
    1  com.gprayer.app.UpgradeKeepsDataTest

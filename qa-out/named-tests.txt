@@ -1,54 +1,54 @@
 ===== AudioManifestConsistencyTest =====
 gradle exit: 0
-<<<<<<< HEAD
-BUILD SUCCESSFUL in 2m 3s
+BUILD SUCCESSFUL in 1m 33s
 
 ===== WrittenPageTest =====
 gradle exit: 0
-BUILD SUCCESSFUL in 2m 3s
-BUILD SUCCESSFUL in 2m 11s
+BUILD SUCCESSFUL in 1m 33s
+BUILD SUCCESSFUL in 1m 41s
 
 ===== CalcMethodCountryTest =====
-gradle exit: 0
-BUILD SUCCESSFUL in 2m 3s
-BUILD SUCCESSFUL in 2m 11s
-BUILD SUCCESSFUL in 2m 5s
+gradle exit: 1
+BUILD SUCCESSFUL in 1m 41s
+6 tests completed, 1 failed
+BUILD FAILED in 1m 34s
+com.gprayer.app.CalcMethodCountryTest > gulfAndAsiaFollowTheirOwnCalendars FAILED
+    java.lang.AssertionError at CalcMethodCountryTest.kt:95
+
+6 tests completed, 1 failed
+--
+> Task :app:testDebugUnitTest FAILED
+
+FAILURE: Build failed with an exception.
+
 
 ===== AudioOverrideGuardTest =====
 gradle exit: 0
-BUILD SUCCESSFUL in 2m 11s
-BUILD SUCCESSFUL in 2m 5s
-BUILD SUCCESSFUL in 2m 3s
+6 tests completed, 1 failed
+BUILD FAILED in 1m 34s
+BUILD SUCCESSFUL in 1m 32s
+com.gprayer.app.CalcMethodCountryTest > gulfAndAsiaFollowTheirOwnCalendars FAILED
+    java.lang.AssertionError at CalcMethodCountryTest.kt:95
+
+6 tests completed, 1 failed
+--
+> Task :app:testDebugUnitTest FAILED
+
+FAILURE: Build failed with an exception.
+
 
 ===== StringFormatCallTest =====
 gradle exit: 0
-BUILD SUCCESSFUL in 2m 5s
-BUILD SUCCESSFUL in 2m 3s
-BUILD SUCCESSFUL in 1m 59s
-=======
-BUILD SUCCESSFUL in 1m 43s
+BUILD FAILED in 1m 34s
+BUILD SUCCESSFUL in 1m 32s
+BUILD SUCCESSFUL in 1m 33s
+com.gprayer.app.CalcMethodCountryTest > gulfAndAsiaFollowTheirOwnCalendars FAILED
+    java.lang.AssertionError at CalcMethodCountryTest.kt:95
 
-===== WrittenPageTest =====
-gradle exit: 0
-BUILD SUCCESSFUL in 1m 43s
-BUILD SUCCESSFUL in 1m 51s
+6 tests completed, 1 failed
+--
+> Task :app:testDebugUnitTest FAILED
 
-===== CalcMethodCountryTest =====
-gradle exit: 0
-BUILD SUCCESSFUL in 1m 43s
-BUILD SUCCESSFUL in 1m 51s
-BUILD SUCCESSFUL in 1m 46s
+FAILURE: Build failed with an exception.
 
-===== AudioOverrideGuardTest =====
-gradle exit: 0
-BUILD SUCCESSFUL in 1m 51s
-BUILD SUCCESSFUL in 1m 46s
-BUILD SUCCESSFUL in 1m 43s
-
-===== StringFormatCallTest =====
-gradle exit: 0
-BUILD SUCCESSFUL in 1m 46s
-BUILD SUCCESSFUL in 1m 43s
-BUILD SUCCESSFUL in 1m 44s
->>>>>>> 9388e55 (qa: run 52535708848 unit tests [skip ci])
 

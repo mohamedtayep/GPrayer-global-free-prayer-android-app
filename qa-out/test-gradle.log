@@ -234,11 +234,11 @@ Exception: java.lang.OutOfMemoryError thrown from the UncaughtExceptionHandler i
 <<<<<<< HEAD
 Exception: java.lang.OutOfMemoryError thrown from the UncaughtExceptionHandler in thread "Test worker"
 
-com.gprayer.app.CityZoneTest > withNothingKnownTheDeviceZoneIsTheLastResort FAILED
-    org.junit.ComparisonFailure at CityZoneTest.kt:139
-=======
-Exception: java.lang.OutOfMemoryError thrown from the UncaughtExceptionHandler in thread "/127.0.0.1:53858 to /127.0.0.1:42215 workers Thread 2"
->>>>>>> 9388e55 (qa: run 52535708848 unit tests [skip ci])
+com.gprayer.app.CalcMethodCountryTest > gulfAndAsiaFollowTheirOwnCalendars FAILED
+    java.lang.AssertionError at CalcMethodCountryTest.kt:96
+
+com.gprayer.app.CityZoneTest > aZoneTheUserSetsAfterUpgradeWins FAILED
+    org.junit.ComparisonFailure at CityZoneTest.kt:70
 
 com.gprayer.app.Day1AlarmPathTest > theRollingWeekStaysUnderFortyAlarms FAILED
     java.lang.AssertionError at Day1AlarmPathTest.kt:70
@@ -559,11 +559,7 @@ java.nio.file.DirectoryNotEmptyException: /tmp/robolectric-WidgetPlaceGateTest_f
 com.gprayer.app.WordPickTest > aHoldPicksAWordAndTheBarActsOnIt FAILED
     java.lang.AssertionError at WordPickTest.kt:105
 
-<<<<<<< HEAD
-589 tests completed, 113 failed, 1 skipped
-=======
-589 tests completed, 112 failed, 1 skipped
->>>>>>> 9388e55 (qa: run 52535708848 unit tests [skip ci])
+589 tests completed, 114 failed, 1 skipped
 
 > Task :app:testDebugUnitTest FAILED
 
@@ -580,9 +576,5 @@ Execution failed for task ':app:testDebugUnitTest'.
 
 * Get more help at https://help.gradle.org
 
-<<<<<<< HEAD
-BUILD FAILED in 29m 21s
-=======
-BUILD FAILED in 24m 52s
->>>>>>> 9388e55 (qa: run 52535708848 unit tests [skip ci])
+BUILD FAILED in 21m 2s
 26 actionable tasks: 19 executed, 7 from cache
