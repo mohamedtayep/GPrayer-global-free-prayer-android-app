@@ -64,8 +64,8 @@ w: file:///tmp/src/app/src/main/java/com/gprayer/app/core/UpdateChecker.kt:46:71
 w: file:///tmp/src/app/src/main/java/com/gprayer/app/notify/PrayerAlarmScheduler.kt:129:24 Parameter 'context' is never used
 w: file:///tmp/src/app/src/main/java/com/gprayer/app/notify/PrayerAlarmScheduler.kt:202:31 Parameter 'context' is never used
 w: file:///tmp/src/app/src/main/java/com/gprayer/app/radio/RadioService.kt:233:9 'stopForeground(Boolean): Unit' is deprecated. Deprecated in Java
-w: file:///tmp/src/app/src/main/java/com/gprayer/app/ui/AyahBalloon.kt:427:30 Parameter 'tab' is never used
-w: file:///tmp/src/app/src/main/java/com/gprayer/app/ui/AyahBalloon.kt:600:45 No cast needed
+w: file:///tmp/src/app/src/main/java/com/gprayer/app/ui/AyahBalloon.kt:387:30 Parameter 'tab' is never used
+w: file:///tmp/src/app/src/main/java/com/gprayer/app/ui/AyahBalloon.kt:560:45 No cast needed
 w: file:///tmp/src/app/src/main/java/com/gprayer/app/ui/BaseActivity.kt:284:16 'setter for statusBarColor: Int' is deprecated. Deprecated in Java
 w: file:///tmp/src/app/src/main/java/com/gprayer/app/ui/BaseActivity.kt:285:16 'setter for navigationBarColor: Int' is deprecated. Deprecated in Java
 w: file:///tmp/src/app/src/main/java/com/gprayer/app/ui/FirstRunActivity.kt:390:13 'startActivityForResult(Intent, Int): Unit' is deprecated. Deprecated in Java
@@ -149,5 +149,5 @@ Wrote HTML report to file:///tmp/src/app/build/reports/lint-results-debug.html
 
 > Task :app:lintDebug
 
-BUILD SUCCESSFUL in 2m 49s
+BUILD SUCCESSFUL in 2m 23s
 23 actionable tasks: 16 executed, 7 from cache

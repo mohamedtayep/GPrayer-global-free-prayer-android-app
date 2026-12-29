@@ -3,7 +3,7 @@ report path taken from gradle output: /tmp/src/app/build/reports/lint-results-de
 report files: 1
 fatal:     0
 error:     118
-warning:   1354
+warning:   1355
 information: 0
 gradle exit code: 0
 
@@ -1019,6 +1019,7 @@ Warning | UnusedResources | /tmp/src/app/src/main/res/values/strings.xml:1360 | 
 Warning | UnusedResources | /tmp/src/app/src/main/res/values/strings.xml:1361 | The resource `R.string.balloon_title_tafsir` appears to be unused | source: <string name="balloon_title_tafsir">التفسير · الآية %s</string>
 Warning | UnusedResources | /tmp/src/app/src/main/res/values/strings.xml:1362 | The resource `R.string.balloon_title_translation` appears to be unused | source: <string name="balloon_title_translation">الترجمة · الآية %s</string>
 Warning | UnusedResources | /tmp/src/app/src/main/res/values/strings.xml:1363 | The resource `R.string.balloon_title_words` appears to be unused | source: <string name="balloon_title_words">معاني الكلمات · الآية %s</string>
+Warning | UnusedResources | /tmp/src/app/src/main/res/values/strings.xml:1366 | The resource `R.string.balloon_more` appears to be unused | source: <string name="balloon_more">المزيد</string>
 Warning | UnusedResources | /tmp/src/app/src/main/res/values/strings.xml:1367 | The resource `R.string.balloon_translation` appears to be unused | source: <string name="balloon_translation">ترجمة</string>
 Warning | UnusedResources | /tmp/src/app/src/main/res/values/strings.xml:1369 | The resource `R.string.balloon_tajweed` appears to be unused | source: <string name="balloon_tajweed">تجويد</string>
 Warning | UnusedResources | /tmp/src/app/src/main/res/values/strings.xml:1375 | The resource `R.string.balloon_title_asbab` appears to be unused | source: <string name="balloon_title_asbab">سبب النزول · الآية %s</string>
@@ -1128,8 +1129,8 @@ Warning | SmallSp | /tmp/src/app/src/main/res/layout/player_variants.xml:312 | A
 Warning | SmallSp | /tmp/src/app/src/main/res/layout/reader_mocks.xml:54 | Avoid using sizes smaller than `11sp`: `10sp` | source: android:layout_marginStart="8dp" android:text="١:٠٤ / ١١١:٤٤" android:textColor="#C79A3A" android:textSize="10sp" />
 Warning | SmallSp | /tmp/src/app/src/main/res/layout/reader_mocks.xml:114 | Avoid using sizes smaller than `11sp`: `10sp` | source: android:gravity="end" android:text="١:٠٤ / ١١١:٤٤" android:textColor="#C79A3A" android:textSize="10sp" />
 Warning | Autofill | /tmp/src/app/src/main/res/layout/activity_search.xml:38 | Missing `autofillHints` attribute | source: <EditText
-Warning | ClickableViewAccessibility | /tmp/src/app/src/main/java/com/gprayer/app/ui/AyahBalloon.kt:236 | Custom view ``LinearLayout`` has `setOnTouchListener` called on it but does not override `performClick` | source: hide.setOnTouchListener(object : android.view.View.OnTouchListener {
-Warning | ClickableViewAccessibility | /tmp/src/app/src/main/java/com/gprayer/app/ui/AyahBalloon.kt:238 | `onTouch` should call `View#performClick` when a click is detected | source: override fun onTouch(v: android.view.View, e: android.view.MotionEvent): Boolean {
+Warning | ClickableViewAccessibility | /tmp/src/app/src/main/java/com/gprayer/app/ui/AyahBalloon.kt:232 | Custom view ``LinearLayout`` has `setOnTouchListener` called on it but does not override `performClick` | source: hide.setOnTouchListener(object : android.view.View.OnTouchListener {
+Warning | ClickableViewAccessibility | /tmp/src/app/src/main/java/com/gprayer/app/ui/AyahBalloon.kt:234 | `onTouch` should call `View#performClick` when a click is detected | source: override fun onTouch(v: android.view.View, e: android.view.MotionEvent): Boolean {
 Warning | ClickableViewAccessibility | /tmp/src/app/src/main/java/com/gprayer/app/ui/views/MushafPageImageView.kt:337 | Custom view `MushafPageImageView` overrides `onTouchEvent` but not `performClick` | source: override fun onTouchEvent(event: MotionEvent): Boolean {
 Warning | ClickableViewAccessibility | /tmp/src/app/src/main/java/com/gprayer/app/ui/QuranReaderActivity.kt:163 | Custom view ``NestedScrollView`` has `setOnTouchListener` called on it but does not override `performClick` | source: pageList.setOnTouchListener { _, _ -> stopAutoScroll(); false }
 Warning | ClickableViewAccessibility | /tmp/src/app/src/main/java/com/gprayer/app/ui/QuranReaderActivity.kt:163 | `onTouch` lambda should call `View#performClick` when a click is detected | source: pageList.setOnTouchListener { _, _ -> stopAutoScroll(); false }
@@ -1218,7 +1219,7 @@ Warning | LabelFor | /tmp/src/app/src/main/res/layout/activity_search.xml:38 | M
 Warning | SetTextI18n | /tmp/src/app/src/main/java/com/gprayer/app/ui/AdhkarChapterActivity.kt:71 | Do not concatenate text displayed with `setText`. Use resource string with placeholders. | source: sub.text = getString(R.string.adhkar_source) + " · " + getString(R.string.tools_tasbih)
 Warning | SetTextI18n | /tmp/src/app/src/main/java/com/gprayer/app/ui/AdhkarChapterActivity.kt:71 | Do not concatenate text displayed with `setText`. Use resource string with placeholders. | source: sub.text = getString(R.string.adhkar_source) + " · " + getString(R.string.tools_tasbih)
 Warning | SetTextI18n | /tmp/src/app/src/main/java/com/gprayer/app/ui/AlarmsActivity.kt:262 | Do not concatenate text displayed with `setText`. Use resource string with placeholders. | source: name.text = " " + title
-Warning | SetTextI18n | /tmp/src/app/src/main/java/com/gprayer/app/ui/AyahBalloon.kt:777 | Do not concatenate text displayed with `setText`. Use resource string with placeholders. | source: text = entry.bookTitle + if (entry.author.isNotBlank()) " · " + entry.author else ""
+Warning | SetTextI18n | /tmp/src/app/src/main/java/com/gprayer/app/ui/AyahBalloon.kt:737 | Do not concatenate text displayed with `setText`. Use resource string with placeholders. | source: text = entry.bookTitle + if (entry.author.isNotBlank()) " · " + entry.author else ""
 Warning | SetTextI18n | /tmp/src/app/src/main/java/com/gprayer/app/ui/AyahSheet.kt:189 | Do not concatenate text displayed with `setText`. Use resource string with placeholders. | source: text = entry.bookTitle + if (entry.author.isNotBlank()) " · " + entry.author else ""
 Warning | SetTextI18n | /tmp/src/app/src/main/java/com/gprayer/app/ui/DuasActivity.kt:68 | Do not concatenate text displayed with `setText`. Use resource string with placeholders. | source: hint.text = getString(R.string.duas_hint) +
 Warning | SetTextI18n | /tmp/src/app/src/main/java/com/gprayer/app/ui/HadithChapterActivity.kt:71 | Do not concatenate text displayed with `setText`. Use resource string with placeholders. | source: sub.text = "$collectionName (" + getString(R.string.hadith_count, loaded.size) + ")"
