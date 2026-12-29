@@ -15,7 +15,7 @@ on:
     branches: [ qa/emulator ]
 
 env:
-  SRC_SHA256: ef66df5831d1e0d491dc25a9b11b1ff1b0bb9ad285792a5ecce9cd12cc9f1555
+  SRC_SHA256: 238c60d4c9fd02093ff5cd838ad99fde4b7485854e6cc4f6e0c3bb5ec8c1a0a1
 
 jobs:
   test-and-lint:
