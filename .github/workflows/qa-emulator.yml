@@ -42,8 +42,9 @@ jobs:
           cat /tmp/src.p0 /tmp/src.p1 /tmp/src.p2 > /tmp/src.zip
           echo "$SRC_SHA256  /tmp/src.zip" | sha256sum -c -
           mkdir -p /tmp/src && unzip -q /tmp/src.zip -d /tmp/src
-          root=/tmp/src/$(ls /tmp/src | head -1)
-          test -d "$root/app" || { echo "unexpected zip layout:"; ls -la /tmp/src; exit 1; }
+          # the zip has no wrapper directory: settings.gradle sits at its root, so the project root is /tmp/src itself
+          root=/tmp/src
+          test -f "$root/settings.gradle" || { echo "unexpected zip layout:"; ls -la /tmp/src | head -20; exit 1; }
           echo "QA_ROOT=$root" >> "$GITHUB_ENV"
           echo "tree under test: $root"
 
@@ -190,8 +191,9 @@ jobs:
           cat /tmp/src.p0 /tmp/src.p1 /tmp/src.p2 > /tmp/src.zip
           echo "$SRC_SHA256  /tmp/src.zip" | sha256sum -c -
           mkdir -p /tmp/src && unzip -q /tmp/src.zip -d /tmp/src
-          root=/tmp/src/$(ls /tmp/src | head -1)
-          test -d "$root/app" || { echo "unexpected zip layout:"; ls -la /tmp/src; exit 1; }
+          # the zip has no wrapper directory: settings.gradle sits at its root, so the project root is /tmp/src itself
+          root=/tmp/src
+          test -f "$root/settings.gradle" || { echo "unexpected zip layout:"; ls -la /tmp/src | head -20; exit 1; }
           echo "QA_ROOT=$root" >> "$GITHUB_ENV"
           echo "tree under test: $root"
 
@@ -389,8 +391,9 @@ jobs:
           cat /tmp/src.p0 /tmp/src.p1 /tmp/src.p2 > /tmp/src.zip
           echo "$SRC_SHA256  /tmp/src.zip" | sha256sum -c -
           mkdir -p /tmp/src && unzip -q /tmp/src.zip -d /tmp/src
-          root=/tmp/src/$(ls /tmp/src | head -1)
-          test -d "$root/app" || { echo "unexpected zip layout:"; ls -la /tmp/src; exit 1; }
+          # the zip has no wrapper directory: settings.gradle sits at its root, so the project root is /tmp/src itself
+          root=/tmp/src
+          test -f "$root/settings.gradle" || { echo "unexpected zip layout:"; ls -la /tmp/src | head -20; exit 1; }
           echo "QA_ROOT=$root" >> "$GITHUB_ENV"
           echo "tree under test: $root"
 
