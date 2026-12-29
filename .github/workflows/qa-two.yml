@@ -1,8 +1,9 @@
 name: qa-two
 
-# QA only: re-runs two named test classes, twice each, on one pinned source tree,
-# to tell a real failure from a flaky one. Result goes to qa-out/rerun-two.txt on this branch.
-# Nothing here touches main, and no release or tag is made.
+# QA only: re-runs named test classes a few times each on one pinned source tree, and dumps
+# the JUnit XML failure message for every failing test (expected/actual plus the first stack
+# frames), so a flaky test can be read from its own assertion instead of guessed at.
+# Result goes to qa-out/rerun-two.txt on this branch. Nothing here touches main.
 
 permissions:
   contents: write
@@ -15,13 +16,15 @@ on:
       - '.github/workflows/qa-two.yml'
 
 env:
+  # 893987a
   SRC_SHA256: 76923ebd1af838a2e71a6ff96e0dc1126a0d3e242ea35adafa7683018bffecda
-  CLASSES: CityZoneTest TajweedColorTest
+  CLASSES: CalcMethodCountryTest CityZoneTest
+  ATTEMPTS: '3'
 
 jobs:
   two:
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
 
@@ -51,25 +54,49 @@ jobs:
             "platforms;android-35" "build-tools;35.0.0" >/dev/null
           echo "AAPT2_OVERRIDE=$ANDROID_HOME/build-tools/35.0.0/aapt2" >> "$GITHUB_ENV"
 
-      - name: Each class twice
+      - name: Each class, several times, with the XML failure text
         run: |
           set +e
           mkdir -p /tmp/out
           : > /tmp/out/rerun-two.txt
           echo "source sha256 $SRC_SHA256" >> /tmp/out/rerun-two.txt
           cd /tmp/src
-          for attempt in 1 2; do
+          for attempt in $(seq 1 "$ATTEMPTS"); do
             for C in $CLASSES; do
               echo "===== attempt $attempt : $C =====" >> /tmp/out/rerun-two.txt
+              rm -rf app/build/test-results/testDebugUnitTest
               timeout 900 ./gradlew --no-daemon -Dorg.gradle.jvmargs="-Xmx5g -XX:MaxMetaspaceSize=1024m" \
                 -Drobolectric.dependency.repo.url=https://repo.maven.apache.org/maven2 \
                 -Pandroid.aapt2FromMavenOverride="$AAPT2_OVERRIDE" \
                 :app:testDebugUnitTest --tests "com.gprayer.app.$C" > /tmp/g.log 2>&1
               echo "gradle exit: $?" >> /tmp/out/rerun-two.txt
               grep -E 'tests completed|BUILD (SUCCESSFUL|FAILED)|MavenArtifactFetcher|heap space' /tmp/g.log | tail -3 >> /tmp/out/rerun-two.txt
-              grep -A3 -E ' FAILED$' /tmp/g.log | head -30 >> /tmp/out/rerun-two.txt
+              python3 - "$C" >> /tmp/out/rerun-two.txt <<'PY'
+          import glob, sys, xml.etree.ElementTree as ET
+          cls = sys.argv[1]
+          files = sorted(glob.glob('/tmp/src/app/build/test-results/testDebugUnitTest/*.xml'))
+          found = 0
+          for f in files:
+              try:
+                  root = ET.parse(f).getroot()
+              except Exception:
+                  continue
+              for tc in root.iter('testcase'):
+                  for fail in list(tc.findall('failure')) + list(tc.findall('error')):
+                      found += 1
+                      print(f'FAILED {tc.get("classname")}.{tc.get("name")} ({tc.get("time")}s)')
+                      msg = (fail.get('message') or '').strip().replace('\r', '')
+                      for line in msg.splitlines()[:12]:
+                          print('   msg: ' + line[:300])
+                      body = (fail.text or '').strip().splitlines()
+                      for line in body[:6]:
+                          print('   at : ' + line[:200])
+          if found == 0:
+              print('no failing testcase in the XML for ' + cls)
+          PY
             done
           done
+          echo "----- summary -----" >> /tmp/out/rerun-two.txt
           cat /tmp/out/rerun-two.txt
           exit 0
 
@@ -82,9 +109,17 @@ jobs:
           git config user.name  "qa-ci"
           git config user.email "qa-ci@users.noreply.github.com"
           git add -f qa-out/rerun-two.txt
-          git commit -m "qa: two-class rerun [skip ci]" || echo "nothing to commit"
-          for i in 1 2 3 4; do
-            git push origin HEAD:${GITHUB_REF_NAME} && break
-            git pull --rebase origin ${GITHUB_REF_NAME} || true
+          git commit -m "qa: flaky rerun with XML messages [skip ci]" || echo "nothing to commit"
+          pushed=no
+          for i in 1 2 3 4 5; do
+            if git push origin HEAD:${GITHUB_REF_NAME}; then pushed=yes; break; fi
+            git rebase --abort || true
+            if ! git -c rebase.autoStash=true pull --rebase origin ${GITHUB_REF_NAME}; then
+              git checkout --theirs -- qa-out || true
+              git add -A qa-out
+              git -c core.editor=true rebase --continue || { git rebase --abort || true; }
+            fi
             sleep 5
           done
+          echo "pushed: $pushed"
+          [ "$pushed" = yes ] || { echo "::error::could not push"; exit 1; }
