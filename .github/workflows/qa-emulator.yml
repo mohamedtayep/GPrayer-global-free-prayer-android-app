@@ -99,7 +99,7 @@ jobs:
                   if loc is not None:
                       where = f"{loc.get('file','')}:{loc.get('line','')}"
                   src = (iss.get('errorLine1') or '').strip().replace('\n', ' ')
-          issues.append(f"{sev} | {iss.get('id')} | {where} | {(iss.get('message') or '')[:400]} | source: {src[:300]}")
+                  issues.append(f"{sev} | {iss.get('id')} | {where} | {(iss.get('message') or '')[:400]} | source: {src[:300]}")
           exit_code = 'unknown'
           try:
               exit_code = open('/tmp/lint-exit.txt').read().strip()
