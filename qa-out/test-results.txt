@@ -5,7 +5,7 @@ passed:   0
 failed:   0
 errors:   0
 skipped:  0
-gradle exit code: unknown
+gradle exit code: 1
 
 == failures ==
 none

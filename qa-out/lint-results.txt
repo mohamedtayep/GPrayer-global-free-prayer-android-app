@@ -1,0 +1,10 @@
+== GPrayer Android lint (lintDebug) ==
+report files: 1
+fatal:     0
+error:     282
+warning:   1355
+information: 0
+gradle exit code: 0
+
+== issues ==
+Warning | RtlHardcoded | /tmp/src/gprayer-2.0.102/app/src/main/java/com/gprayer/app/ui/ReaderPanel.kt:256 | Use "`Gravity.END`" instead of "`Gravity.RIGHT`" to ensure correct behavior in right-to-left locales | source: ).apply { gravity = Gravity.RIGHT }

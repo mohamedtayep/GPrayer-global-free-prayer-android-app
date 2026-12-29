@@ -37,7 +37,7 @@ w: file:///tmp/src/gprayer-2.0.102/app/src/main/java/com/gprayer/app/core/Locati
 w: file:///tmp/src/gprayer-2.0.102/app/src/main/java/com/gprayer/app/core/LocationHelper.kt:100:26 This declaration overrides deprecated member but not marked as deprecated itself. This deprecation won't be inherited in future releases. Please add @Deprecated annotation or suppress. See https://youtrack.jetbrains.com/issue/KT-47902 for details
 w: file:///tmp/src/gprayer-2.0.102/app/src/main/java/com/gprayer/app/core/LocationHelper.kt:121:25 'requestSingleUpdate(String, LocationListener, Looper?): Unit' is deprecated. Deprecated in Java
 w: file:///tmp/src/gprayer-2.0.102/app/src/main/java/com/gprayer/app/core/LocationHelper.kt:142:26 This declaration overrides deprecated member but not marked as deprecated itself. This deprecation won't be inherited in future releases. Please add @Deprecated annotation or suppress. See https://youtrack.jetbrains.com/issue/KT-47902 for details
-w: file:///tmp/src/gprayer-2.0.102/app/src/main/java/com/gprayer/app/core/QuranAudio.kt:272:21 Parameter 'context' is never used
+w: file:///tmp/src/gprayer-2.0.102/app/src/main/java/com/gprayer/app/core/QuranAudio.kt:309:21 Parameter 'context' is never used
 w: file:///tmp/src/gprayer-2.0.102/app/src/main/java/com/gprayer/app/core/QuranDisplay.kt:23:26 Parameter 'riwaya' is never used
 w: file:///tmp/src/gprayer-2.0.102/app/src/main/java/com/gprayer/app/core/RadioPlayer.kt:20:16 Parameter 'context' is never used
 w: file:///tmp/src/gprayer-2.0.102/app/src/main/java/com/gprayer/app/core/Readiness.kt:120:92 'versionCode: Int' is deprecated. Deprecated in Java
@@ -60,11 +60,11 @@ w: file:///tmp/src/gprayer-2.0.102/app/src/main/java/com/gprayer/app/ui/MainActi
 w: file:///tmp/src/gprayer-2.0.102/app/src/main/java/com/gprayer/app/ui/MushafReaderActivity.kt:493:55 'scaledDensity: Float' is deprecated. Deprecated in Java
 w: file:///tmp/src/gprayer-2.0.102/app/src/main/java/com/gprayer/app/ui/MushafReaderActivity.kt:1297:13 Variable 'resumeAyah' is never used
 w: file:///tmp/src/gprayer-2.0.102/app/src/main/java/com/gprayer/app/ui/MushafReaderActivity.kt:2013:100 'scaledDensity: Float' is deprecated. Deprecated in Java
-w: file:///tmp/src/gprayer-2.0.102/app/src/main/java/com/gprayer/app/ui/QuranReaderActivity.kt:589:13 Variable 'ayah' is never used
-w: file:///tmp/src/gprayer-2.0.102/app/src/main/java/com/gprayer/app/ui/QuranReaderActivity.kt:1113:21 Elvis operator (?:) always returns the left operand of non-nullable type String
-w: file:///tmp/src/gprayer-2.0.102/app/src/main/java/com/gprayer/app/ui/QuranReaderActivity.kt:1297:13 Variable 'surah' is never used
-w: file:///tmp/src/gprayer-2.0.102/app/src/main/java/com/gprayer/app/ui/QuranReaderActivity.kt:1298:13 Variable 'ayah' is never used
-w: file:///tmp/src/gprayer-2.0.102/app/src/main/java/com/gprayer/app/ui/QuranReaderActivity.kt:1583:13 Variable 'names' is never used
+w: file:///tmp/src/gprayer-2.0.102/app/src/main/java/com/gprayer/app/ui/QuranReaderActivity.kt:588:13 Variable 'ayah' is never used
+w: file:///tmp/src/gprayer-2.0.102/app/src/main/java/com/gprayer/app/ui/QuranReaderActivity.kt:1112:21 Elvis operator (?:) always returns the left operand of non-nullable type String
+w: file:///tmp/src/gprayer-2.0.102/app/src/main/java/com/gprayer/app/ui/QuranReaderActivity.kt:1296:13 Variable 'surah' is never used
+w: file:///tmp/src/gprayer-2.0.102/app/src/main/java/com/gprayer/app/ui/QuranReaderActivity.kt:1297:13 Variable 'ayah' is never used
+w: file:///tmp/src/gprayer-2.0.102/app/src/main/java/com/gprayer/app/ui/QuranReaderActivity.kt:1590:13 Variable 'names' is never used
 w: file:///tmp/src/gprayer-2.0.102/app/src/main/java/com/gprayer/app/ui/SettingsActivity.kt:125:18 'getFromLocation(Double, Double, Int): (Mutable)List<Address!>?' is deprecated. Deprecated in Java
 w: file:///tmp/src/gprayer-2.0.102/app/src/main/java/com/gprayer/app/ui/SettingsActivity.kt:419:85 This cast can never succeed
 w: file:///tmp/src/gprayer-2.0.102/app/src/main/java/com/gprayer/app/ui/SettingsActivity.kt:443:13 Variable 'colW' is never used
@@ -82,28 +82,28 @@ w: file:///tmp/src/gprayer-2.0.102/app/src/main/java/com/gprayer/app/ui/views/Ne
 w: file:///tmp/src/gprayer-2.0.102/app/src/main/java/com/gprayer/app/ui/views/PrayerTrackView.kt:45:53 'scaledDensity: Float' is deprecated. Deprecated in Java
 w: file:///tmp/src/gprayer-2.0.102/app/src/main/java/com/gprayer/app/ui/views/PrayerTrackView.kt:104:65 'scaledDensity: Float' is deprecated. Deprecated in Java
 w: file:///tmp/src/gprayer-2.0.102/app/src/main/java/com/gprayer/app/ui/views/QiblaCompassView.kt:175:76 'scaledDensity: Float' is deprecated. Deprecated in Java
-w: file:///tmp/src/gprayer-2.0.102/app/src/main/java/com/gprayer/app/ui/views/WrittenPageView.kt:734:29 Parameter 'canvas' is never used
-w: file:///tmp/src/gprayer-2.0.102/app/src/main/java/com/gprayer/app/ui/views/WrittenPageView.kt:741:9 Unreachable code
-w: file:///tmp/src/gprayer-2.0.102/app/src/main/java/com/gprayer/app/ui/views/WrittenPageView.kt:742:9 Unreachable code
-w: file:///tmp/src/gprayer-2.0.102/app/src/main/java/com/gprayer/app/ui/views/WrittenPageView.kt:743:9 Unreachable code
-w: file:///tmp/src/gprayer-2.0.102/app/src/main/java/com/gprayer/app/ui/views/WrittenPageView.kt:744:9 Unreachable code
-w: file:///tmp/src/gprayer-2.0.102/app/src/main/java/com/gprayer/app/ui/views/WrittenPageView.kt:745:9 Unreachable code
-w: file:///tmp/src/gprayer-2.0.102/app/src/main/java/com/gprayer/app/ui/views/WrittenPageView.kt:746:9 Unreachable code
-w: file:///tmp/src/gprayer-2.0.102/app/src/main/java/com/gprayer/app/ui/views/WrittenPageView.kt:747:9 Unreachable code
-w: file:///tmp/src/gprayer-2.0.102/app/src/main/java/com/gprayer/app/ui/views/WrittenPageView.kt:748:9 Unreachable code
-w: file:///tmp/src/gprayer-2.0.102/app/src/main/java/com/gprayer/app/ui/views/WrittenPageView.kt:1019:13 Variable 'juz' is never used
-w: file:///tmp/src/gprayer-2.0.102/app/src/main/java/com/gprayer/app/ui/views/WrittenPageView.kt:1154:77 'scaledDensity: Float' is deprecated. Deprecated in Java
-w: file:///tmp/src/gprayer-2.0.102/app/src/main/java/com/gprayer/app/ui/views/WrittenPageView.kt:1234:47 'scaledDensity: Float' is deprecated. Deprecated in Java
-w: file:///tmp/src/gprayer-2.0.102/app/src/main/java/com/gprayer/app/ui/views/WrittenPageView.kt:1271:47 'scaledDensity: Float' is deprecated. Deprecated in Java
-w: file:///tmp/src/gprayer-2.0.102/app/src/main/java/com/gprayer/app/ui/views/WrittenPageView.kt:1331:62 'scaledDensity: Float' is deprecated. Deprecated in Java
-w: file:///tmp/src/gprayer-2.0.102/app/src/main/java/com/gprayer/app/ui/views/WrittenPageView.kt:1363:58 'scaledDensity: Float' is deprecated. Deprecated in Java
-w: file:///tmp/src/gprayer-2.0.102/app/src/main/java/com/gprayer/app/ui/views/WrittenPageView.kt:1386:13 Variable 'stretchable' is never used
-w: file:///tmp/src/gprayer-2.0.102/app/src/main/java/com/gprayer/app/ui/views/WrittenPageView.kt:1433:58 'scaledDensity: Float' is deprecated. Deprecated in Java
-w: file:///tmp/src/gprayer-2.0.102/app/src/main/java/com/gprayer/app/ui/views/WrittenPageView.kt:1558:47 'scaledDensity: Float' is deprecated. Deprecated in Java
-w: file:///tmp/src/gprayer-2.0.102/app/src/main/java/com/gprayer/app/ui/views/WrittenPageView.kt:1639:60 Name shadowed: s
-w: file:///tmp/src/gprayer-2.0.102/app/src/main/java/com/gprayer/app/ui/views/WrittenPageView.kt:1714:17 Variable 'paragraph' is never used
-w: file:///tmp/src/gprayer-2.0.102/app/src/main/java/com/gprayer/app/ui/views/WrittenPageView.kt:2152:13 Variable 'text' is never used
-w: file:///tmp/src/gprayer-2.0.102/app/src/main/java/com/gprayer/app/ui/views/WrittenPageView.kt:2153:25 No cast needed
+w: file:///tmp/src/gprayer-2.0.102/app/src/main/java/com/gprayer/app/ui/views/WrittenPageView.kt:742:29 Parameter 'canvas' is never used
+w: file:///tmp/src/gprayer-2.0.102/app/src/main/java/com/gprayer/app/ui/views/WrittenPageView.kt:749:9 Unreachable code
+w: file:///tmp/src/gprayer-2.0.102/app/src/main/java/com/gprayer/app/ui/views/WrittenPageView.kt:750:9 Unreachable code
+w: file:///tmp/src/gprayer-2.0.102/app/src/main/java/com/gprayer/app/ui/views/WrittenPageView.kt:751:9 Unreachable code
+w: file:///tmp/src/gprayer-2.0.102/app/src/main/java/com/gprayer/app/ui/views/WrittenPageView.kt:752:9 Unreachable code
+w: file:///tmp/src/gprayer-2.0.102/app/src/main/java/com/gprayer/app/ui/views/WrittenPageView.kt:753:9 Unreachable code
+w: file:///tmp/src/gprayer-2.0.102/app/src/main/java/com/gprayer/app/ui/views/WrittenPageView.kt:754:9 Unreachable code
+w: file:///tmp/src/gprayer-2.0.102/app/src/main/java/com/gprayer/app/ui/views/WrittenPageView.kt:755:9 Unreachable code
+w: file:///tmp/src/gprayer-2.0.102/app/src/main/java/com/gprayer/app/ui/views/WrittenPageView.kt:756:9 Unreachable code
+w: file:///tmp/src/gprayer-2.0.102/app/src/main/java/com/gprayer/app/ui/views/WrittenPageView.kt:1027:13 Variable 'juz' is never used
+w: file:///tmp/src/gprayer-2.0.102/app/src/main/java/com/gprayer/app/ui/views/WrittenPageView.kt:1162:77 'scaledDensity: Float' is deprecated. Deprecated in Java
+w: file:///tmp/src/gprayer-2.0.102/app/src/main/java/com/gprayer/app/ui/views/WrittenPageView.kt:1242:47 'scaledDensity: Float' is deprecated. Deprecated in Java
+w: file:///tmp/src/gprayer-2.0.102/app/src/main/java/com/gprayer/app/ui/views/WrittenPageView.kt:1279:47 'scaledDensity: Float' is deprecated. Deprecated in Java
+w: file:///tmp/src/gprayer-2.0.102/app/src/main/java/com/gprayer/app/ui/views/WrittenPageView.kt:1339:62 'scaledDensity: Float' is deprecated. Deprecated in Java
+w: file:///tmp/src/gprayer-2.0.102/app/src/main/java/com/gprayer/app/ui/views/WrittenPageView.kt:1371:58 'scaledDensity: Float' is deprecated. Deprecated in Java
+w: file:///tmp/src/gprayer-2.0.102/app/src/main/java/com/gprayer/app/ui/views/WrittenPageView.kt:1394:13 Variable 'stretchable' is never used
+w: file:///tmp/src/gprayer-2.0.102/app/src/main/java/com/gprayer/app/ui/views/WrittenPageView.kt:1441:58 'scaledDensity: Float' is deprecated. Deprecated in Java
+w: file:///tmp/src/gprayer-2.0.102/app/src/main/java/com/gprayer/app/ui/views/WrittenPageView.kt:1566:47 'scaledDensity: Float' is deprecated. Deprecated in Java
+w: file:///tmp/src/gprayer-2.0.102/app/src/main/java/com/gprayer/app/ui/views/WrittenPageView.kt:1647:60 Name shadowed: s
+w: file:///tmp/src/gprayer-2.0.102/app/src/main/java/com/gprayer/app/ui/views/WrittenPageView.kt:1722:17 Variable 'paragraph' is never used
+w: file:///tmp/src/gprayer-2.0.102/app/src/main/java/com/gprayer/app/ui/views/WrittenPageView.kt:2160:13 Variable 'text' is never used
+w: file:///tmp/src/gprayer-2.0.102/app/src/main/java/com/gprayer/app/ui/views/WrittenPageView.kt:2161:25 No cast needed
 w: file:///tmp/src/gprayer-2.0.102/app/src/main/java/com/gprayer/app/widget/WidgetRenderer.kt:65:29 'scaledDensity: Float' is deprecated. Deprecated in Java
 w: file:///tmp/src/gprayer-2.0.102/app/src/main/java/com/gprayer/app/widget/WidgetRenderer.kt:65:52 'scaledDensity: Float' is deprecated. Deprecated in Java
 w: file:///tmp/src/gprayer-2.0.102/app/src/main/java/com/gprayer/app/widget/WidgetRenderer.kt:114:65 Parameter 'remaining' is never used
@@ -115,7 +115,7 @@ w: file:///tmp/src/gprayer-2.0.102/app/src/main/java/com/gprayer/app/widget/Widg
 w: file:///tmp/src/gprayer-2.0.102/app/src/main/java/com/gprayer/app/widget/WidgetRenderer.kt:297:38 Parameter 'remaining' is never used
 w: file:///tmp/src/gprayer-2.0.102/app/src/main/java/com/gprayer/app/widget/WidgetRenderer.kt:385:76 Parameter 'typeface' is never used
 w: file:///tmp/src/gprayer-2.0.102/app/src/main/java/com/gprayer/app/widget/WidgetRenderer.kt:466:17 Variable 'suffixWidth' is never used
-w: file:///tmp/src/gprayer-2.0.102/app/src/main/java/com/gprayer/app/widget/Widgets.kt:135:9 Parameter 'heightDp' is never used
+w: file:///tmp/src/gprayer-2.0.102/app/src/main/java/com/gprayer/app/widget/Widgets.kt:162:9 Parameter 'heightDp' is never used
 
 > Task :app:javaPreCompileDebug UP-TO-DATE
 > Task :app:compileDebugJavaWithJavac
@@ -132,5 +132,5 @@ Wrote HTML report to file:///tmp/src/gprayer-2.0.102/app/build/reports/lint-resu
 
 > Task :app:lintDebug
 
-BUILD SUCCESSFUL in 2m 24s
+BUILD SUCCESSFUL in 2m 15s
 23 actionable tasks: 9 executed, 1 from cache, 13 up-to-date
