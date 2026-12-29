@@ -1,0 +1,54 @@
+name: qa-fetch
+
+# QA only: pulls the qa-tests artifact of one finished run back into qa-out on this branch.
+# Needed because a run whose "Commit the results" step lost its rebase finished green but
+# left nothing on the branch. Nothing here touches main, no release, no tag.
+
+permissions:
+  contents: write
+  actions: read
+
+on:
+  push:
+    branches: [ qa/emulator ]
+    paths:
+      - '.github/workflows/qa-fetch.yml'
+
+env:
+  SOURCE_RUN: '52535708848'
+
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: qa-tests
+          run-id: ${{ env.SOURCE_RUN }}
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          path: /tmp/art
+
+      - name: Put the results into qa-out
+        run: |
+          set -euo pipefail
+          ls -la /tmp/art
+          mkdir -p qa-out
+          for f in /tmp/art/*; do
+            [ -f "$f" ] && cp -f "$f" qa-out/ && echo "copied $(basename "$f")"
+          done
+          git config user.name  "qa-ci"
+          git config user.email "qa-ci@users.noreply.github.com"
+          git add -f qa-out
+          git commit -m "qa: results of run $SOURCE_RUN [skip ci]" || echo "nothing to commit"
+          pushed=no
+          for i in 1 2 3 4 5; do
+            if git push origin HEAD:${GITHUB_REF_NAME}; then pushed=yes; break; fi
+            git rebase --abort || true
+            git -c rebase.autoStash=true pull --rebase -X theirs origin ${GITHUB_REF_NAME} || { git rebase --abort || true; }
+            sleep 5
+          done
+          echo "pushed: $pushed"
+          [ "$pushed" = yes ] || { echo "::error::could not push"; exit 1; }
