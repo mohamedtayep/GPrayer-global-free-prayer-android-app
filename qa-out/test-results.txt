@@ -1,1 +1,755 @@
-no JUnit XML was written - falling back to the Gradle console log
+== GPrayer unit tests (testDebugUnitTest) ==
+result files: 205
+total:    557
+passed:   19
+failed:   538
+errors:   0
+skipped:  0
+gradle exit code: 1
+
+== failures ==
+com.gprayer.app.AccordionShotsTest.textReaderAccordion  ::  java.lang.AssertionError: Failed to fetch maven artifact org.robolectric:android-all-instrumented:13-robolectric-9030017-i4
+com.gprayer.app.AccordionShotsTest.textReaderDrawerClosed  ::  java.lang.AssertionError: Failed to fetch maven artifact org.robolectric:android-all-instrumented:13-robolectric-9030017-i4
+com.gprayer.app.AccordionShotsTest.imageReaderAccordion  ::  java.lang.AssertionError: Failed to fetch maven artifact org.robolectric:android-all-instrumented:13-robolectric-9030017-i4
+com.gprayer.app.AdhanNameTest.settingsShowsThePickedAdhanFileName  ::  java.lang.AssertionError: Failed to fetch maven artifact org.robolectric:android-all-instrumented:13-robolectric-9030017-i4
+com.gprayer.app.AdhkarCounterShotTest.morningAdhkar  ::  java.lang.AssertionError: Failed to fetch maven artifact org.robolectric:android-all-instrumented:13-robolectric-9030017-i4
+com.gprayer.app.AdhkarCountsTest.aCountIsStillThereAfterTheScreenIsGone  ::  java.lang.AssertionError: Failed to fetch maven artifact org.robolectric:android-all-instrumented:13-robolectric-9030017-i4
+com.gprayer.app.AdhkarReferenceTest.anUnmatchedTextGetsNothing  ::  java.lang.AssertionError: Failed to fetch maven artifact org.robolectric:android-all-instrumented:13-robolectric-9030017-i4
+com.gprayer.app.AdhkarReferenceTest.aPrefixSharedByTwoEntriesNeverPicksOne  ::  java.lang.AssertionError: Failed to fetch maven artifact org.robolectric:android-all-instrumented:13-robolectric-9030017-i4
+com.gprayer.app.AdhkarReferenceTest.theFirstMorningRemembranceCarriesItsEntryNumber  ::  java.lang.AssertionError: Failed to fetch maven artifact org.robolectric:android-all-instrumented:13-robolectric-9030017-i4
+com.gprayer.app.AdhkarReferenceTest.theKeyIsTheTextSoReorderingCannotChangeIt  ::  java.lang.AssertionError: Failed to fetch maven artifact org.robolectric:android-all-instrumented:13-robolectric-9030017-i4
+com.gprayer.app.AdhkarReferenceTest.theChipAndCounterAreReachableAfterScrolling  ::  java.lang.AssertionError: Failed to fetch maven artifact org.robolectric:android-all-instrumented:13-robolectric-9030017-i4
+com.gprayer.app.AdhkarScreenCounterTest.threeTapsSurviveRecreatingTheScreen  ::  java.lang.AssertionError: Failed to fetch maven artifact org.robolectric:android-all-instrumented:13-robolectric-9030017-i4
+com.gprayer.app.AdhkarShotTest.chapterRendersWithReferencesWhereTheyMatched  ::  java.lang.AssertionError: Failed to fetch maven artifact org.robolectric:android-all-instrumented:13-robolectric-9030017-i4
+com.gprayer.app.AlertSoundTest.alarmsAndChannels  ::  java.lang.AssertionError: Failed to fetch maven artifact org.robolectric:android-all-instrumented:13-robolectric-9030017-i4
+com.gprayer.app.AllScreensBootTest.everyScreenStarts  ::  java.lang.AssertionError: Failed to fetch maven artifact org.robolectric:android-all-instrumented:13-robolectric-9030017-i4
+com.gprayer.app.AllScreensShotTest.everyScreen  ::  java.lang.AssertionError: Failed to fetch maven artifact org.robolectric:android-all-instrumented:13-robolectric-9030017-i4
+com.gprayer.app.AudioAvailabilityTest.theThreeFormerlyBlockedRecitersPlay  ::  java.lang.AssertionError: Failed to fetch maven artifact org.robolectric:android-all-instrumented:13-robolectric-9030017-i4
+com.gprayer.app.AudioAvailabilityTest.everyReciterOffersEverySurah  ::  java.lang.AssertionError: Failed to fetch maven artifact org.robolectric:android-all-instrumented:13-robolectric-9030017-i4
+com.gprayer.app.AudioAvailabilityTest.everyReciterHasAUrlForEverySurah  ::  java.lang.AssertionError: Failed to fetch maven artifact org.robolectric:android-all-instrumented:13-robolectric-9030017-i4
+com.gprayer.app.AudioDownloadLiveTest.oneSurahDownloadsAndLandsOnDisk  ::  java.lang.AssertionError: Failed to fetch maven artifact org.robolectric:android-all-instrumented:13-robolectric-9030017-i4
+com.gprayer.app.AudioDownloadLiveTest.theColouredPageRendersInBothThemes  ::  java.lang.AssertionError: Failed to fetch maven artifact org.robolectric:android-all-instrumented:13-robolectric-9030017-i4
+com.gprayer.app.AudioDownloadTest.aSurahDownloadsWholeAndResumesWhenCut  ::  java.lang.AssertionError: Failed to fetch maven artifact org.robolectric:android-all-instrumented:13-robolectric-9030017-i4
+com.gprayer.app.AudioDownloadTest.theLibraryKnowsWhatIsOnTheDevice  ::  java.lang.AssertionError: Failed to fetch maven artifact org.robolectric:android-all-instrumented:13-robolectric-9030017-i4
+com.gprayer.app.AutoScrollLargeTest.theLargeSheetMovesByItself  ::  java.lang.AssertionError: Failed to fetch maven artifact org.robolectric:android-all-instrumented:13-robolectric-9030017-i4
+com.gprayer.app.AutoScrollTest.verticalAutoScrollMovesAndCrossesToTheNextPage  ::  java.lang.AssertionError: Failed to fetch maven artifact org.robolectric:android-all-instrumented:13-robolectric-9030017-i4
+com.gprayer.app.AyahBalloonShotTest.balloonDay  ::  java.lang.AssertionError: Failed to fetch maven artifact org.robolectric:android-all-instrumented:13-robolectric-9030017-i4
+com.gprayer.app.AyahBalloonShotTest.balloonAnotherSurah  ::  java.lang.AssertionError: Failed to fetch maven artifact org.robolectric:android-all-instrumented:13-robolectric-9030017-i4
+com.gprayer.app.AyahBalloonShotTest.balloonNight  ::  java.lang.AssertionError: Failed to fetch maven artifact org.robolectric:android-all-instrumented:13-robolectric-9030017-i4
+com.gprayer.app.AyahMarkerShotTest.theMarkerShowsOnAPageThatHasOccasions  ::  java.lang.AssertionError: Failed to fetch maven artifact org.robolectric:android-all-instrumented:13-robolectric-9030017-i4
+com.gprayer.app.AyahPanelMenuTest.thePanelOpensAsSectionsAndEveryRowOpensItsOwn  ::  java.lang.AssertionError: Failed to fetch maven artifact org.robolectric:android-all-instrumented:13-robolectric-9030017-i4
+com.gprayer.app.AyahShareTest.englishUsesLatinDigits  ::  java.lang.AssertionError: Failed to fetch maven artifact org.robolectric:android-all-instrumented:13-robolectric-9030017-i4
+com.gprayer.app.AyahShareTest.anInvalidSpanProducesNothing  ::  java.lang.AssertionError: Failed to fetch maven artifact org.robolectric:android-all-instrumented:13-robolectric-9030017-i4
+com.gprayer.app.AyahShareTest.oneAyahCarriesItsTextNameAndNumber  ::  java.lang.AssertionError: Failed to fetch maven artifact org.robolectric:android-all-instrumented:13-robolectric-9030017-i4
+com.gprayer.app.AyahShareTest.aRangeListsEveryAyahAndOneFooter  ::  java.lang.AssertionError: Failed to fetch maven artifact org.robolectric:android-all-instrumented:13-robolectric-9030017-i4
+com.gprayer.app.AyahTapTest.tappingAVerseOpensThatVerse  ::  java.lang.AssertionError: Failed to fetch maven artifact org.robolectric:android-all-instrumented:13-robolectric-9030017-i4
+com.gprayer.app.AyahTapTest.tappingAVerseWorksInTheTwoPageSpread  ::  java.lang.AssertionError: Failed to fetch maven artifact org.robolectric:android-all-instrumented:13-robolectric-9030017-i4
+com.gprayer.app.AyahTimingsTest.theBasmalaRowIsNeverAVerse  ::  java.lang.AssertionError: Failed to fetch maven artifact org.robolectric:android-all-instrumented:13-robolectric-9030017-i4
+com.gprayer.app.AyahTimingsTest.everySurahOfTheDefaultReciterHasSlices  ::  java.lang.AssertionError: Failed to fetch maven artifact org.robolectric:android-all-instrumented:13-robolectric-9030017-i4
+com.gprayer.app.AyahTimingsTest.theManifestCarriesSixteenRecitersAndTheirGaps  ::  java.lang.AssertionError: Failed to fetch maven artifact org.robolectric:android-all-instrumented:13-robolectric-9030017-i4
+com.gprayer.app.AyahTimingsTest.alBaqarah255IsTheThroneVerseWithNoOffset  ::  java.lang.AssertionError: Failed to fetch maven artifact org.robolectric:android-all-instrumented:13-robolectric-9030017-i4
+com.gprayer.app.BackNavigationTest.quranScreenIsTopLevelWithAWayHome  ::  java.lang.AssertionError: Failed to fetch maven artifact org.robolectric:android-all-instrumented:13-robolectric-9030017-i4
+com.gprayer.app.BackNavigationTest.settingsScreenIsTopLevelWithAWayHome  ::  java.lang.AssertionError: Failed to fetch maven artifact org.robolectric:android-all-instrumented:13-robolectric-9030017-i4
+com.gprayer.app.BackNavigationTest.everyScreenGoesBackWithItsOwnArrow  ::  java.lang.AssertionError: Failed to fetch maven artifact org.robolectric:android-all-instrumented:13-robolectric-9030017-i4
+com.gprayer.app.BackNavigationTest.libraryScreenIsTopLevelWithAWayHome  ::  java.lang.AssertionError: Failed to fetch maven artifact org.robolectric:android-all-instrumented:13-robolectric-9030017-i4
+com.gprayer.app.BackupRoundTripTest.theBackupCarriesMarksNotesKhatmaAndPosition  ::  java.lang.AssertionError: Failed to fetch maven artifact org.robolectric:android-all-instrumented:13-robolectric-9030017-i4
+com.gprayer.app.BalloonActionsTest.markCallsHandler  ::  java.lang.AssertionError: Failed to fetch maven artifact org.robolectric:android-all-instrumented:13-robolectric-9030017-i4
+com.gprayer.app.BalloonActionsTest.tafsirOpensTafsirTab  ::  java.lang.AssertionError: Failed to fetch maven artifact org.robolectric:android-all-instrumented:13-robolectric-9030017-i4
+com.gprayer.app.BalloonActionsTest.asbabOpensAsbabTab  ::  java.lang.AssertionError: Failed to fetch maven artifact org.robolectric:android-all-instrumented:13-robolectric-9030017-i4
+com.gprayer.app.BalloonActionsTest.listenCallsHandler  ::  java.lang.AssertionError: Failed to fetch maven artifact org.robolectric:android-all-instrumented:13-robolectric-9030017-i4
+com.gprayer.app.BalloonActionsTest.tajweedCallsHandler  ::  java.lang.AssertionError: Failed to fetch maven artifact org.robolectric:android-all-instrumented:13-robolectric-9030017-i4
+com.gprayer.app.BalloonActionsTest.balaghaShowsDialog  ::  java.lang.AssertionError: Failed to fetch maven artifact org.robolectric:android-all-instrumented:13-robolectric-9030017-i4
+com.gprayer.app.BalloonActionsTest.meaningsOpensMeaningsTab  ::  java.lang.AssertionError: Failed to fetch maven artifact org.robolectric:android-all-instrumented:13-robolectric-9030017-i4
+com.gprayer.app.BalloonActionsTest.copyPutsAyahOnClipboard  ::  java.lang.AssertionError: Failed to fetch maven artifact org.robolectric:android-all-instrumented:13-robolectric-9030017-i4
+com.gprayer.app.BalloonActionsTest.irabShowsDialog  ::  java.lang.AssertionError: Failed to fetch maven artifact org.robolectric:android-all-instrumented:13-robolectric-9030017-i4
+com.gprayer.app.BalloonActionsTest.shareStartsChooser  ::  java.lang.AssertionError: Failed to fetch maven artifact org.robolectric:android-all-instrumented:13-robolectric-9030017-i4
+com.gprayer.app.BalloonDrawerShotTest.textReader  ::  java.lang.AssertionError: Failed to fetch maven artifact org.robolectric:android-all-instrumented:13-robolectric-9030017-i4
+com.gprayer.app.BalloonDrawerShotTest.imageReader  ::  java.lang.AssertionError: Failed to fetch maven artifact org.robolectric:android-all-instrumented:13-robolectric-9030017-i4
+com.gprayer.app.BalloonIconsTest.everyIcon  ::  java.lang.AssertionError: Failed to fetch maven artifact org.robolectric:android-all-instrumented:13-robolectric-9030017-i4
+com.gprayer.app.BalloonShot2Test.threeSections  ::  java.lang.AssertionError: Failed to fetch maven artifact org.robolectric:android-all-instrumented:13-robolectric-9030017-i4
+com.gprayer.app.BalloonShotTest.balloonWithWords  ::  java.lang.AssertionError: Failed to fetch maven artifact org.robolectric:android-all-instrumented:13-robolectric-9030017-i4
+com.gprayer.app.BalloonShotTest.balloonWithTafsir  ::  java.lang.AssertionError: Failed to fetch maven artifact org.robolectric:android-all-instrumented:13-robolectric-9030017-i4
+com.gprayer.app.BalloonThreeTest.copyListenMark  ::  java.lang.AssertionError: Failed to fetch maven artifact org.robolectric:android-all-instrumented:13-robolectric-9030017-i4
+com.gprayer.app.BalloonTreeTest.tafsirWordsAsbab  ::  java.lang.AssertionError: Failed to fetch maven artifact org.robolectric:android-all-instrumented:13-robolectric-9030017-i4
+com.gprayer.app.BookActivityTest.indexOpensAtCurrentChapter  ::  java.lang.AssertionError: Failed to fetch maven artifact org.robolectric:android-all-instrumented:13-robolectric-9030017-i4
+com.gprayer.app.BookActivityTest.secondOpenComesFromCache  ::  java.lang.AssertionError: Failed to fetch maven artifact org.robolectric:android-all-instrumented:13-robolectric-9030017-i4
+com.gprayer.app.BookActivityTest.missingAssetOpensWithoutCrash  ::  java.lang.AssertionError: Failed to fetch maven artifact org.robolectric:android-all-instrumented:13-robolectric-9030017-i4
+com.gprayer.app.BookActivityTest.tibbOpensNextToSeerahWithoutInterference  ::  java.lang.AssertionError: Failed to fetch maven artifact org.robolectric:android-all-instrumented:13-robolectric-9030017-i4
+com.gprayer.app.BookActivityTest.destroyWhileLoadingDoesNotCrash  ::  java.lang.AssertionError: Failed to fetch maven artifact org.robolectric:android-all-instrumented:13-robolectric-9030017-i4
+com.gprayer.app.BookActivityTest.seerahOpensWithFullIndex  ::  java.lang.AssertionError: Failed to fetch maven artifact org.robolectric:android-all-instrumented:13-robolectric-9030017-i4
+com.gprayer.app.BookBarTest.theBarCarriesAWordForEveryButtonAndTheSizeButtonsWork  ::  java.lang.AssertionError: Failed to fetch maven artifact org.robolectric:android-all-instrumented:13-robolectric-9030017-i4
+com.gprayer.app.BookDataTest.everyBookCarriesARealIndex  ::  java.lang.AssertionError: Failed to fetch maven artifact org.robolectric:android-all-instrumented:13-robolectric-9030017-i4
+com.gprayer.app.BookIndexTest.everyChapterOfEveryBookOpensText  ::  java.lang.AssertionError: Failed to fetch maven artifact org.robolectric:android-all-instrumented:13-robolectric-9030017-i4
+com.gprayer.app.BookIndexTreeTest.anOffsetLandsOnThePageThatHoldsIt  ::  java.lang.AssertionError: Failed to fetch maven artifact org.robolectric:android-all-instrumented:13-robolectric-9030017-i4
+com.gprayer.app.BookIndexTreeTest.closingARowHidesWhatIsUnderIt  ::  java.lang.AssertionError: Failed to fetch maven artifact org.robolectric:android-all-instrumented:13-robolectric-9030017-i4
+com.gprayer.app.BookIndexTreeTest.theReaderRowIsTheLastOneThatStartsBeforeThePage  ::  java.lang.AssertionError: Failed to fetch maven artifact org.robolectric:android-all-instrumented:13-robolectric-9030017-i4
+com.gprayer.app.BookIndexTreeTest.rowsNestByLevel  ::  java.lang.AssertionError: Failed to fetch maven artifact org.robolectric:android-all-instrumented:13-robolectric-9030017-i4
+com.gprayer.app.BookMigrationTest.theOldPlaceMovesWithTheTextItBelongsTo  ::  java.lang.AssertionError: Failed to fetch maven artifact org.robolectric:android-all-instrumented:13-robolectric-9030017-i4
+com.gprayer.app.BookMigrationTest.itRunsOnlyOnce  ::  java.lang.AssertionError: Failed to fetch maven artifact org.robolectric:android-all-instrumented:13-robolectric-9030017-i4
+com.gprayer.app.BookPageTurnTest.theTwoButtonsTurnThePage  ::  java.lang.AssertionError: Failed to fetch maven artifact org.robolectric:android-all-instrumented:13-robolectric-9030017-i4
+com.gprayer.app.BookPageTurnTest.thePageIsTypesetNotRaw  ::  java.lang.AssertionError: Failed to fetch maven artifact org.robolectric:android-all-instrumented:13-robolectric-9030017-i4
+com.gprayer.app.BookShotTest.theBookPage  ::  java.lang.AssertionError: Failed to fetch maven artifact org.robolectric:android-all-instrumented:13-robolectric-9030017-i4
+com.gprayer.app.BookStoreTest.seerahLoadsWholeAndStaysCached  ::  java.lang.AssertionError: Failed to fetch maven artifact org.robolectric:android-all-instrumented:13-robolectric-9030017-i4
+com.gprayer.app.BooksTest.everyNewBookOpens  ::  java.lang.AssertionError: Failed to fetch maven artifact org.robolectric:android-all-instrumented:13-robolectric-9030017-i4
+com.gprayer.app.BootSmokeTest.settingsScreenStarts  ::  java.lang.AssertionError: Failed to fetch maven artifact org.robolectric:android-all-instrumented:13-robolectric-9030017-i4
+com.gprayer.app.BootSmokeTest.libraryScreenStarts  ::  java.lang.AssertionError: Failed to fetch maven artifact org.robolectric:android-all-instrumented:13-robolectric-9030017-i4
+com.gprayer.app.BootSmokeTest.mainScreenStarts  ::  java.lang.AssertionError: Failed to fetch maven artifact org.robolectric:android-all-instrumented:13-robolectric-9030017-i4
+com.gprayer.app.BootSmokeTest.downloadScreenStarts  ::  java.lang.AssertionError: Failed to fetch maven artifact org.robolectric:android-all-instrumented:13-robolectric-9030017-i4
+com.gprayer.app.BootSmokeTest.quranScreenStarts  ::  java.lang.AssertionError: Failed to fetch maven artifact org.robolectric:android-all-instrumented:13-robolectric-9030017-i4
+com.gprayer.app.BottomNavInsetsTest.systemBarSpaceGoesOnTheBarNotTheContent  ::  java.lang.AssertionError: Failed to fetch maven artifact org.robolectric:android-all-instrumented:13-robolectric-9030017-i4
+com.gprayer.app.ButtonSweepTest.everyButton  ::  java.lang.AssertionError: Failed to fetch maven artifact org.robolectric:android-all-instrumented:13-robolectric-9030017-i4
+com.gprayer.app.CalcMethodCountryTest.cairoIsEgyptian  ::  java.lang.AssertionError: Failed to fetch maven artifact org.robolectric:android-all-instrumented:13-robolectric-9030017-i4
+com.gprayer.app.CalcMethodCountryTest.londonIsTheLeague  ::  java.lang.AssertionError: Failed to fetch maven artifact org.robolectric:android-all-instrumented:13-robolectric-9030017-i4
+com.gprayer.app.CalcMethodCountryTest.jerusalemIsTheLeague  ::  java.lang.AssertionError: Failed to fetch maven artifact org.robolectric:android-all-instrumented:13-robolectric-9030017-i4
+com.gprayer.app.CalcMethodCountryTest.aMethodChosenByHandSurvivesAMoveToAnotherCountry  ::  java.lang.AssertionError: Failed to fetch maven artifact org.robolectric:android-all-instrumented:13-robolectric-9030017-i4
+com.gprayer.app.CalcMethodCountryTest.gulfAndAsiaFollowTheirOwnCalendars  ::  java.lang.AssertionError: Failed to fetch maven artifact org.robolectric:android-all-instrumented:13-robolectric-9030017-i4
+com.gprayer.app.CalcMethodCountryTest.riyadhIsUmmAlQura  ::  java.lang.AssertionError: Failed to fetch maven artifact org.robolectric:android-all-instrumented:13-robolectric-9030017-i4
+com.gprayer.app.CardsRenderTest.settingsCards  ::  java.lang.AssertionError: Failed to fetch maven artifact org.robolectric:android-all-instrumented:13-robolectric-9030017-i4
+com.gprayer.app.CardsRenderTest.readerSheetList  ::  java.lang.AssertionError: Failed to fetch maven artifact org.robolectric:android-all-instrumented:13-robolectric-9030017-i4
+com.gprayer.app.CardsRenderTest.indexCards  ::  java.lang.AssertionError: Failed to fetch maven artifact org.robolectric:android-all-instrumented:13-robolectric-9030017-i4
+com.gprayer.app.CardsRenderTest.logCards  ::  java.lang.AssertionError: Failed to fetch maven artifact org.robolectric:android-all-instrumented:13-robolectric-9030017-i4
+com.gprayer.app.ChannelImportanceTest.everyVisibleChannelIsAtLeastDefault  ::  java.lang.AssertionError: Failed to fetch maven artifact org.robolectric:android-all-instrumented:13-robolectric-9030017-i4
+com.gprayer.app.ChannelImportanceTest.theAdhanChannelStaysAtMaximumAndTheReminderIsSilent  ::  java.lang.AssertionError: Failed to fetch maven artifact org.robolectric:android-all-instrumented:13-robolectric-9030017-i4
+com.gprayer.app.CityLookupTest.aDesertPointStillFindsAPlace  ::  java.lang.AssertionError: Failed to fetch maven artifact org.robolectric:android-all-instrumented:13-robolectric-9030017-i4
+com.gprayer.app.CityLookupTest.theGovernorateTravelsWithTheHit  ::  java.lang.AssertionError: Failed to fetch maven artifact org.robolectric:android-all-instrumented:13-robolectric-9030017-i4
+com.gprayer.app.CityLookupTest.aTinyVillageIsInTheTable  ::  java.lang.AssertionError: Failed to fetch maven artifact org.robolectric:android-all-instrumented:13-robolectric-9030017-i4
+com.gprayer.app.CityLookupTest.aCountryAlwaysHasADefault  ::  java.lang.AssertionError: Failed to fetch maven artifact org.robolectric:android-all-instrumented:13-robolectric-9030017-i4
+com.gprayer.app.CityLookupTest.countryAtFollowsTheNearestPlace  ::  java.lang.AssertionError: Failed to fetch maven artifact org.robolectric:android-all-instrumented:13-robolectric-9030017-i4
+com.gprayer.app.CityLookupTest.openOceanStillFindsAPlace  ::  java.lang.AssertionError: Failed to fetch maven artifact org.robolectric:android-all-instrumented:13-robolectric-9030017-i4
+com.gprayer.app.CityLookupTest.theTableLoadsWholeAndWithGovernorates  ::  java.lang.AssertionError: Failed to fetch maven artifact org.robolectric:android-all-instrumented:13-robolectric-9030017-i4
+com.gprayer.app.CityZoneTest.countryMapCoversTheGulfAndEgypt  ::  java.lang.AssertionError: Failed to fetch maven artifact org.robolectric:android-all-instrumented:13-robolectric-9030017-i4
+com.gprayer.app.CityZoneTest.aMethodPickedByHandStands  ::  java.lang.AssertionError: Failed to fetch maven artifact org.robolectric:android-all-instrumented:13-robolectric-9030017-i4
+com.gprayer.app.CityZoneTest.theDeviceZoneChangingDoesNotTouchTheCityZone  ::  java.lang.AssertionError: Failed to fetch maven artifact org.robolectric:android-all-instrumented:13-robolectric-9030017-i4
+com.gprayer.app.CityZoneTest.aZoneTheUserSetsAfterUpgradeWins  ::  java.lang.AssertionError: Failed to fetch maven artifact org.robolectric:android-all-instrumented:13-robolectric-9030017-i4
+com.gprayer.app.CityZoneTest.mountainViewIsPacificNotNewYork  ::  java.lang.AssertionError: Failed to fetch maven artifact org.robolectric:android-all-instrumented:13-robolectric-9030017-i4
+com.gprayer.app.CityZoneTest.cairoOnANewYorkDeviceUsesTheEgyptianMethod  ::  java.lang.AssertionError: Failed to fetch maven artifact org.robolectric:android-all-instrumented:13-robolectric-9030017-i4
+com.gprayer.app.CityZoneTest.riyadhUsesRiyadh  ::  java.lang.AssertionError: Failed to fetch maven artifact org.robolectric:android-all-instrumented:13-robolectric-9030017-i4
+com.gprayer.app.CityZoneTest.theZoneFollowsDaylightSaving  ::  java.lang.AssertionError: Failed to fetch maven artifact org.robolectric:android-all-instrumented:13-robolectric-9030017-i4
+com.gprayer.app.CityZoneTest.anUnknownCountryFallsBackToItsLongitude  ::  java.lang.AssertionError: Failed to fetch maven artifact org.robolectric:android-all-instrumented:13-robolectric-9030017-i4
+com.gprayer.app.CityZoneTest.aNewCityOnTheSameInstallChangesTheZone  ::  java.lang.AssertionError: Failed to fetch maven artifact org.robolectric:android-all-instrumented:13-robolectric-9030017-i4
+com.gprayer.app.CityZoneTest.withNothingKnownTheDeviceZoneIsTheLastResort  ::  java.lang.AssertionError: Failed to fetch maven artifact org.robolectric:android-all-instrumented:13-robolectric-9030017-i4
+com.gprayer.app.CityZoneTest.cairoUsesCairoNotTheDevice  ::  java.lang.AssertionError: Failed to fetch maven artifact org.robolectric:android-all-instrumented:13-robolectric-9030017-i4
+com.gprayer.app.ContinuousScrollTest.turningItOffPutsThePagerBack  ::  java.lang.AssertionError: Failed to fetch maven artifact org.robolectric:android-all-instrumented:13-robolectric-9030017-i4
+com.gprayer.app.ContinuousScrollTest.continuousModeShowsTheListAndTheListScrolls  ::  java.lang.AssertionError: Failed to fetch maven artifact org.robolectric:android-all-instrumented:13-robolectric-9030017-i4
+com.gprayer.app.Day1AlarmPathTest.theFivePrayersRideOnAlarmClockAlarms  ::  java.lang.AssertionError: Failed to fetch maven artifact org.robolectric:android-all-instrumented:13-robolectric-9030017-i4
+com.gprayer.app.Day1AlarmPathTest.reschedulingTwiceDoesNotGrowTheTable  ::  java.lang.AssertionError: Failed to fetch maven artifact org.robolectric:android-all-instrumented:13-robolectric-9030017-i4
+com.gprayer.app.Day1AlarmPathTest.theRollingWeekStaysUnderFortyAlarms  ::  java.lang.AssertionError: Failed to fetch maven artifact org.robolectric:android-all-instrumented:13-robolectric-9030017-i4
+com.gprayer.app.Day1AlarmPathTest.theNightlyRenewalIsArmedAndPointsAtTheRenewReceiver  ::  java.lang.AssertionError: Failed to fetch maven artifact org.robolectric:android-all-instrumented:13-robolectric-9030017-i4
+com.gprayer.app.Day1AlarmPathTest.earlyRemindersDoNotStackUpForEveryDay  ::  java.lang.AssertionError: Failed to fetch maven artifact org.robolectric:android-all-instrumented:13-robolectric-9030017-i4
+com.gprayer.app.Day1AlarmPathTest.onlyThePlatformRefusalIsTreatedAsARefusal  ::  java.lang.AssertionError: Failed to fetch maven artifact org.robolectric:android-all-instrumented:13-robolectric-9030017-i4
+com.gprayer.app.Day1WidgetShotTest.geometricCompact  ::  java.lang.AssertionError: Failed to fetch maven artifact org.robolectric:android-all-instrumented:13-robolectric-9030017-i4
+com.gprayer.app.Day1WidgetShotTest.minimalSquare  ::  java.lang.AssertionError: Failed to fetch maven artifact org.robolectric:android-all-instrumented:13-robolectric-9030017-i4
+com.gprayer.app.Day1WidgetShotTest.geometricFull  ::  java.lang.AssertionError: Failed to fetch maven artifact org.robolectric:android-all-instrumented:13-robolectric-9030017-i4
+com.gprayer.app.Day1WidgetShotTest.geometricWide  ::  java.lang.AssertionError: Failed to fetch maven artifact org.robolectric:android-all-instrumented:13-robolectric-9030017-i4
+com.gprayer.app.Day2ChannelTest.theAlertChannelIsHighImportanceAndFollowsDoNotDisturbAccess  ::  java.lang.AssertionError: Failed to fetch maven artifact org.robolectric:android-all-instrumented:13-robolectric-9030017-i4
+com.gprayer.app.DesignMockTest.readingSettings  ::  java.lang.AssertionError: Failed to fetch maven artifact org.robolectric:android-all-instrumented:13-robolectric-9030017-i4
+com.gprayer.app.DesignMockTest.tajweed  ::  java.lang.AssertionError: Failed to fetch maven artifact org.robolectric:android-all-instrumented:13-robolectric-9030017-i4
+com.gprayer.app.DesignMockTest.listening  ::  java.lang.AssertionError: Failed to fetch maven artifact org.robolectric:android-all-instrumented:13-robolectric-9030017-i4
+com.gprayer.app.DesignMockTest.panelOverPage  ::  java.lang.AssertionError: Failed to fetch maven artifact org.robolectric:android-all-instrumented:13-robolectric-9030017-i4
+com.gprayer.app.DesignMockTest.readingScreen  ::  java.lang.AssertionError: Failed to fetch maven artifact org.robolectric:android-all-instrumented:13-robolectric-9030017-i4
+com.gprayer.app.DesignMockTest.panelSections  ::  java.lang.AssertionError: Failed to fetch maven artifact org.robolectric:android-all-instrumented:13-robolectric-9030017-i4
+com.gprayer.app.DigitsTest.arabicScreensWriteArabicIndicDigits  ::  java.lang.AssertionError: Failed to fetch maven artifact org.robolectric:android-all-instrumented:13-robolectric-9030017-i4
+com.gprayer.app.DigitsTest.englishScreensWriteLatinDigits  ::  java.lang.AssertionError: Failed to fetch maven artifact org.robolectric:android-all-instrumented:13-robolectric-9030017-i4
+com.gprayer.app.DownloadsHubTest.theHubAndItsConfirmation  ::  java.lang.AssertionError: Failed to fetch maven artifact org.robolectric:android-all-instrumented:13-robolectric-9030017-i4
+com.gprayer.app.DrawerIrabTest.drawer411Night  ::  java.lang.AssertionError: Failed to fetch maven artifact org.robolectric:android-all-instrumented:13-robolectric-9030017-i4
+com.gprayer.app.DrawerIrabTest.theSheetHasSixTilesInOrder  ::  java.lang.AssertionError: Failed to fetch maven artifact org.robolectric:android-all-instrumented:13-robolectric-9030017-i4
+com.gprayer.app.DrawerIrabTest.drawer360Day  ::  java.lang.AssertionError: Failed to fetch maven artifact org.robolectric:android-all-instrumented:13-robolectric-9030017-i4
+com.gprayer.app.DrawerIrabTest.drawer411Day  ::  java.lang.AssertionError: Failed to fetch maven artifact org.robolectric:android-all-instrumented:13-robolectric-9030017-i4
+com.gprayer.app.DrawerIrabTest.irabOpensRealTextForTheVerseTheReaderStandsOn  ::  java.lang.AssertionError: Failed to fetch maven artifact org.robolectric:android-all-instrumented:13-robolectric-9030017-i4
+com.gprayer.app.DrawerIrabTest.drawer360Night  ::  java.lang.AssertionError: Failed to fetch maven artifact org.robolectric:android-all-instrumented:13-robolectric-9030017-i4
+com.gprayer.app.DrawerIrabTest.theBalloonIsElevenIcons  ::  java.lang.AssertionError: Failed to fetch maven artifact org.robolectric:android-all-instrumented:13-robolectric-9030017-i4
+com.gprayer.app.DrawerScrollTest.closingTheDrawerKeepsItRunning  ::  java.lang.AssertionError: Failed to fetch maven artifact org.robolectric:android-all-instrumented:13-robolectric-9030017-i4
+com.gprayer.app.DrawerSectionsShotTest.drawerDay  ::  java.lang.AssertionError: Failed to fetch maven artifact org.robolectric:android-all-instrumented:13-robolectric-9030017-i4
+com.gprayer.app.DrawerSectionsShotTest.drawerNight  ::  java.lang.AssertionError: Failed to fetch maven artifact org.robolectric:android-all-instrumented:13-robolectric-9030017-i4
+com.gprayer.app.FinalShotsTest.a4_textBalloon  ::  java.lang.AssertionError: Failed to fetch maven artifact org.robolectric:android-all-instrumented:13-robolectric-9030017-i4
+com.gprayer.app.FinalShotsTest.a6_scrollNumbers  ::  java.lang.AssertionError: Failed to fetch maven artifact org.robolectric:android-all-instrumented:13-robolectric-9030017-i4
+com.gprayer.app.FinalShotsTest.a5_imageHighlight  ::  java.lang.AssertionError: Failed to fetch maven artifact org.robolectric:android-all-instrumented:13-robolectric-9030017-i4
+com.gprayer.app.FinalShotsTest.a3_speedPicker  ::  java.lang.AssertionError: Failed to fetch maven artifact org.robolectric:android-all-instrumented:13-robolectric-9030017-i4
+com.gprayer.app.FinalShotsTest.a2_textDrawer  ::  java.lang.AssertionError: Failed to fetch maven artifact org.robolectric:android-all-instrumented:13-robolectric-9030017-i4
+com.gprayer.app.FinalShotsTest.a1_imageDrawer  ::  java.lang.AssertionError: Failed to fetch maven artifact org.robolectric:android-all-instrumented:13-robolectric-9030017-i4
+com.gprayer.app.FirstRunColdStartTest.restoredSettingsFromAnOlderVersionStillOpen  ::  java.lang.AssertionError: Failed to fetch maven artifact org.robolectric:android-all-instrumented:13-robolectric-9030017-i4
+com.gprayer.app.FirstRunColdStartTest.aFreshInstallReachesTheFirstScreen  ::  java.lang.AssertionError: Failed to fetch maven artifact org.robolectric:android-all-instrumented:13-robolectric-9030017-i4
+com.gprayer.app.FirstRunColdStartTest.theSixFirstRunStepsAllRender  ::  java.lang.AssertionError: Failed to fetch maven artifact org.robolectric:android-all-instrumented:13-robolectric-9030017-i4
+com.gprayer.app.FirstRunColdStartTest.theBackgroundWarmupSurvivesAMissingContentFile  ::  java.lang.AssertionError: Failed to fetch maven artifact org.robolectric:android-all-instrumented:13-robolectric-9030017-i4
+com.gprayer.app.FirstRunFlowTest.everyStepAdvancesWithThePermissionAlreadyGranted  ::  java.lang.AssertionError: Failed to fetch maven artifact org.robolectric:android-all-instrumented:13-robolectric-9030017-i4
+com.gprayer.app.FirstRunFlowTest.everyStepAdvances  ::  java.lang.AssertionError: Failed to fetch maven artifact org.robolectric:android-all-instrumented:13-robolectric-9030017-i4
+com.gprayer.app.Fixes1024Test.anOldChoiceWithoutANameStillShowsOne  ::  java.lang.AssertionError: Failed to fetch maven artifact org.robolectric:android-all-instrumented:13-robolectric-9030017-i4
+com.gprayer.app.Fixes1024Test.theReaderMarksItsOwnPlace  ::  java.lang.AssertionError: Failed to fetch maven artifact org.robolectric:android-all-instrumented:13-robolectric-9030017-i4
+com.gprayer.app.Fixes1024Test.theBooksAreSmallSquaresInAGrid  ::  java.lang.AssertionError: Failed to fetch maven artifact org.robolectric:android-all-instrumented:13-robolectric-9030017-i4
+com.gprayer.app.Fixes1024Test.theAdhanRowShowsTheChosenFileName  ::  java.lang.AssertionError: Failed to fetch maven artifact org.robolectric:android-all-instrumented:13-robolectric-9030017-i4
+com.gprayer.app.Fixes1024Test.everySectionIsTheSameGrid  ::  java.lang.AssertionError: Failed to fetch maven artifact org.robolectric:android-all-instrumented:13-robolectric-9030017-i4
+com.gprayer.app.FontSizePagesTest.threeSizesOnPrintedPages  ::  java.lang.AssertionError: Failed to fetch maven artifact org.robolectric:android-all-instrumented:13-robolectric-9030017-i4
+com.gprayer.app.FontSizeTest.theSizeRowReallyChangesThePage  ::  java.lang.AssertionError: Failed to fetch maven artifact org.robolectric:android-all-instrumented:13-robolectric-9030017-i4
+com.gprayer.app.FontSizeTest.aWiderSheetSetsABiggerPage  ::  java.lang.AssertionError: Failed to fetch maven artifact org.robolectric:android-all-instrumented:13-robolectric-9030017-i4
+com.gprayer.app.FontSizeTest.theChoiceIsKept  ::  java.lang.AssertionError: Failed to fetch maven artifact org.robolectric:android-all-instrumented:13-robolectric-9030017-i4
+com.gprayer.app.FrameShotsTest.theFrameInBothThemes  ::  java.lang.AssertionError: Failed to fetch maven artifact org.robolectric:android-all-instrumented:13-robolectric-9030017-i4
+com.gprayer.app.GestureMapTest.twoFingersSelectNothingAndMarkNothing  ::  java.lang.AssertionError: Failed to fetch maven artifact org.robolectric:android-all-instrumented:13-robolectric-9030017-i4
+com.gprayer.app.GestureMapTest.aTapOpensTheVerse  ::  java.lang.AssertionError: Failed to fetch maven artifact org.robolectric:android-all-instrumented:13-robolectric-9030017-i4
+com.gprayer.app.GestureMapTest.aDoubleTapMarksThePageAndOpensNoSheet  ::  java.lang.AssertionError: Failed to fetch maven artifact org.robolectric:android-all-instrumented:13-robolectric-9030017-i4
+com.gprayer.app.GestureMapTest.aHoldSelectsAWordAndTheTapAfterItOpensNothing  ::  java.lang.AssertionError: Failed to fetch maven artifact org.robolectric:android-all-instrumented:13-robolectric-9030017-i4
+com.gprayer.app.HadithSearchTest.countsAndTiming  ::  java.lang.AssertionError: Failed to fetch maven artifact org.robolectric:android-all-instrumented:13-robolectric-9030017-i4
+com.gprayer.app.HifzTrackTest.controller_selectionIsPublishedBeforePlaying  ::  java.lang.AssertionError: Failed to fetch maven artifact org.robolectric:android-all-instrumented:13-robolectric-9030017-i4
+com.gprayer.app.HifzTrackTest.hiding_renderRevealsOnlyWhatWasAsked  ::  java.lang.AssertionError: Failed to fetch maven artifact org.robolectric:android-all-instrumented:13-robolectric-9030017-i4
+com.gprayer.app.HifzTrackTest.khatma_portionLabelNamesTheRunThatIsLeft  ::  java.lang.AssertionError: Failed to fetch maven artifact org.robolectric:android-all-instrumented:13-robolectric-9030017-i4
+com.gprayer.app.HifzTrackTest.sequence_singleAyahSingleRound_finishesImmediately  ::  java.lang.AssertionError: Failed to fetch maven artifact org.robolectric:android-all-instrumented:13-robolectric-9030017-i4
+com.gprayer.app.HifzTrackTest.khatma_endDateSetsTheDays  ::  java.lang.AssertionError: Failed to fetch maven artifact org.robolectric:android-all-instrumented:13-robolectric-9030017-i4
+com.gprayer.app.HifzTrackTest.khatma_statusFollowsTheStraightLine  ::  java.lang.AssertionError: Failed to fetch maven artifact org.robolectric:android-all-instrumented:13-robolectric-9030017-i4
+com.gprayer.app.HifzTrackTest.draw_spreadsOverSurahs  ::  java.lang.AssertionError: Failed to fetch maven artifact org.robolectric:android-all-instrumented:13-robolectric-9030017-i4
+com.gprayer.app.HifzTrackTest.hiding_keepsTheLengthOfTheWord  ::  java.lang.AssertionError: Failed to fetch maven artifact org.robolectric:android-all-instrumented:13-robolectric-9030017-i4
+com.gprayer.app.HifzTrackTest.planDays_roundTripIncludesSunday  ::  java.lang.AssertionError: Failed to fetch maven artifact org.robolectric:android-all-instrumented:13-robolectric-9030017-i4
+com.gprayer.app.HifzTrackTest.scheduler_neverRunsOffTheLadder  ::  java.lang.AssertionError: Failed to fetch maven artifact org.robolectric:android-all-instrumented:13-robolectric-9030017-i4
+com.gprayer.app.HifzTrackTest.plan_progressSurvivesBackupRoundTrip  ::  java.lang.AssertionError: Failed to fetch maven artifact org.robolectric:android-all-instrumented:13-robolectric-9030017-i4
+com.gprayer.app.HifzTrackTest.draw_sameSeedGivesTheSameAyahs  ::  java.lang.AssertionError: Failed to fetch maven artifact org.robolectric:android-all-instrumented:13-robolectric-9030017-i4
+com.gprayer.app.HifzTrackTest.hiding_realAyahSplitsIntoWords  ::  java.lang.AssertionError: Failed to fetch maven artifact org.robolectric:android-all-instrumented:13-robolectric-9030017-i4
+com.gprayer.app.HifzTrackTest.hifzReminder_saysHowMuchIsDueAndOffersAWayIn  ::  java.lang.AssertionError: Failed to fetch maven artifact org.robolectric:android-all-instrumented:13-robolectric-9030017-i4
+com.gprayer.app.HifzTrackTest.due_isOldestFirstAndCapped  ::  java.lang.AssertionError: Failed to fetch maven artifact org.robolectric:android-all-instrumented:13-robolectric-9030017-i4
+com.gprayer.app.HifzTrackTest.position_countsAndListsARange  ::  java.lang.AssertionError: Failed to fetch maven artifact org.robolectric:android-all-instrumented:13-robolectric-9030017-i4
+com.gprayer.app.HifzTrackTest.khatma_missedDaySpreadsOverWhatIsLeft  ::  java.lang.AssertionError: Failed to fetch maven artifact org.robolectric:android-all-instrumented:13-robolectric-9030017-i4
+com.gprayer.app.HifzTrackTest.sequence_repeatsEachAyahThenTheRange  ::  java.lang.AssertionError: Failed to fetch maven artifact org.robolectric:android-all-instrumented:13-robolectric-9030017-i4
+com.gprayer.app.HifzTrackTest.khatma_pagesMigrateToAyahsOnce  ::  java.lang.AssertionError: Failed to fetch maven artifact org.robolectric:android-all-instrumented:13-robolectric-9030017-i4
+com.gprayer.app.HifzTrackTest.khatma_portionComesFromWhatIsLeft  ::  java.lang.AssertionError: Failed to fetch maven artifact org.robolectric:android-all-instrumented:13-robolectric-9030017-i4
+com.gprayer.app.HifzTrackTest.streak_countsConsecutiveDaysOnly  ::  java.lang.AssertionError: Failed to fetch maven artifact org.robolectric:android-all-instrumented:13-robolectric-9030017-i4
+com.gprayer.app.HifzTrackTest.arabic_ignoresDiacriticsAndAlefShapes  ::  java.lang.AssertionError: Failed to fetch maven artifact org.robolectric:android-all-instrumented:13-robolectric-9030017-i4
+com.gprayer.app.HifzTrackTest.plan_seedsEveryAyahOnce  ::  java.lang.AssertionError: Failed to fetch maven artifact org.robolectric:android-all-instrumented:13-robolectric-9030017-i4
+com.gprayer.app.HifzTrackTest.hifzReminder_staysQuietWhenNothingIsDue  ::  java.lang.AssertionError: Failed to fetch maven artifact org.robolectric:android-all-instrumented:13-robolectric-9030017-i4
+com.gprayer.app.HifzTrackTest.scheduler_againBringsItBackTomorrowAndUncovers  ::  java.lang.AssertionError: Failed to fetch maven artifact org.robolectric:android-all-instrumented:13-robolectric-9030017-i4
+com.gprayer.app.HifzTrackTest.hiding_coversRoughlyTheAskedShare  ::  java.lang.AssertionError: Failed to fetch maven artifact org.robolectric:android-all-instrumented:13-robolectric-9030017-i4
+com.gprayer.app.HifzTrackTest.position_roundTripsAndCrossesSurahs  ::  java.lang.AssertionError: Failed to fetch maven artifact org.robolectric:android-all-instrumented:13-robolectric-9030017-i4
+com.gprayer.app.HifzTrackTest.scheduler_goodMovesUpTheLadder  ::  java.lang.AssertionError: Failed to fetch maven artifact org.robolectric:android-all-instrumented:13-robolectric-9030017-i4
+com.gprayer.app.HifzTrackTest.reminder_pastTheHourMovesToTomorrow  ::  java.lang.AssertionError: Failed to fetch maven artifact org.robolectric:android-all-instrumented:13-robolectric-9030017-i4
+com.gprayer.app.HifzTrackTest.khatmaNotification_carriesThePortionAndBothActions  ::  java.lang.AssertionError: Failed to fetch maven artifact org.robolectric:android-all-instrumented:13-robolectric-9030017-i4
+com.gprayer.app.HifzTrackTest.draw_reachesEveryPartOfTheMushaf  ::  java.lang.AssertionError: Failed to fetch maven artifact org.robolectric:android-all-instrumented:13-robolectric-9030017-i4
+com.gprayer.app.HifzTrackTest.draw_isDistinctAndInsideTheMushaf  ::  java.lang.AssertionError: Failed to fetch maven artifact org.robolectric:android-all-instrumented:13-robolectric-9030017-i4
+com.gprayer.app.HifzTrackTest.reminder_nextFireLandsOnAPlanDayAtTheHour  ::  java.lang.AssertionError: Failed to fetch maven artifact org.robolectric:android-all-instrumented:13-robolectric-9030017-i4
+com.gprayer.app.HifzTrackTest.draw_skipsWhatWasAlreadyAnswered  ::  java.lang.AssertionError: Failed to fetch maven artifact org.robolectric:android-all-instrumented:13-robolectric-9030017-i4
+com.gprayer.app.HifzTrackTest.solidPercent_countsStrengthFourAndAbove  ::  java.lang.AssertionError: Failed to fetch maven artifact org.robolectric:android-all-instrumented:13-robolectric-9030017-i4
+com.gprayer.app.HifzTrackTest.position_indexAndSpotAreInverses  ::  java.lang.AssertionError: Failed to fetch maven artifact org.robolectric:android-all-instrumented:13-robolectric-9030017-i4
+com.gprayer.app.HifzTrackTest.scheduler_easyJumpsTwoRungs  ::  java.lang.AssertionError: Failed to fetch maven artifact org.robolectric:android-all-instrumented:13-robolectric-9030017-i4
+com.gprayer.app.HifzTrackTest.hiding_neverCoversTheFirstWord  ::  java.lang.AssertionError: Failed to fetch maven artifact org.robolectric:android-all-instrumented:13-robolectric-9030017-i4
+com.gprayer.app.HighlightBoundsTest.spanBounds  ::  java.lang.AssertionError: Failed to fetch maven artifact org.robolectric:android-all-instrumented:13-robolectric-9030017-i4
+com.gprayer.app.HijriCheckTest.matchesTheJdkUmmAlQuraForTheTestedDates  ::  java.lang.AssertionError: Failed to fetch maven artifact org.robolectric:android-all-instrumented:13-robolectric-9030017-i4
+com.gprayer.app.HomeDailyCardsTest.theAyahCardShowsUnderTheTimesAndOpensTheVerse  ::  java.lang.AssertionError: Failed to fetch maven artifact org.robolectric:android-all-instrumented:13-robolectric-9030017-i4
+com.gprayer.app.HomeDailyCardsTest.theReaderOpensOnTheVerseWithoutDying  ::  java.lang.AssertionError: Failed to fetch maven artifact org.robolectric:android-all-instrumented:13-robolectric-9030017-i4
+com.gprayer.app.HomeDailyCardsTest.theWirdCardShowsOnlyWithAPageAndOpensIt  ::  java.lang.AssertionError: Failed to fetch maven artifact org.robolectric:android-all-instrumented:13-robolectric-9030017-i4
+com.gprayer.app.HubAudioShotTest.theRecitationsSection  ::  java.lang.AssertionError: Failed to fetch maven artifact org.robolectric:android-all-instrumented:13-robolectric-9030017-i4
+com.gprayer.app.IrabSourcesTest.baqaraLongAyahHasText  ::  java.lang.AssertionError: Failed to fetch maven artifact org.robolectric:android-all-instrumented:13-robolectric-9030017-i4
+com.gprayer.app.IrabSourcesTest.allSurahsLoadForEveryAyah  ::  java.lang.AssertionError: Failed to fetch maven artifact org.robolectric:android-all-instrumented:13-robolectric-9030017-i4
+com.gprayer.app.IrabSourcesTest.fatihaEachAyahHasItsOwnText  ::  java.lang.AssertionError: Failed to fetch maven artifact org.robolectric:android-all-instrumented:13-robolectric-9030017-i4
+com.gprayer.app.IrabSourcesTest.ikhlasHasIrab  ::  java.lang.AssertionError: Failed to fetch maven artifact org.robolectric:android-all-instrumented:13-robolectric-9030017-i4
+com.gprayer.app.IrabSourcesTest.fatihaAyahOneHasText  ::  java.lang.AssertionError: Failed to fetch maven artifact org.robolectric:android-all-instrumented:13-robolectric-9030017-i4
+com.gprayer.app.JourneyTest.theWholeJourney  ::  java.lang.AssertionError: Failed to fetch maven artifact org.robolectric:android-all-instrumented:13-robolectric-9030017-i4
+com.gprayer.app.KashidaRuleTest.theSurahBandAndTheBasmalaCarryNoStretchAtAll  ::  java.lang.AssertionError: Failed to fetch maven artifact org.robolectric:android-all-instrumented:13-robolectric-9030017-i4
+com.gprayer.app.KashidaRuleTest.noStretchInsideADoubledLetter  ::  java.lang.AssertionError: Failed to fetch maven artifact org.robolectric:android-all-instrumented:13-robolectric-9030017-i4
+com.gprayer.app.KashidaRuleTest.noStretchFollowsALetterThatDoesNotJoin  ::  java.lang.AssertionError: Failed to fetch maven artifact org.robolectric:android-all-instrumented:13-robolectric-9030017-i4
+com.gprayer.app.LanguageScopeTest.onlyArabicAndEnglishAreOffered  ::  java.lang.AssertionError: Failed to fetch maven artifact org.robolectric:android-all-instrumented:13-robolectric-9030017-i4
+com.gprayer.app.LanguageScopeTest.surahNamesFollowTheInterfaceLanguage  ::  java.lang.AssertionError: Failed to fetch maven artifact org.robolectric:android-all-instrumented:13-robolectric-9030017-i4
+com.gprayer.app.LanguageScopeTest.aStoredLanguageOutsideTheScopeFallsBackToArabic  ::  java.lang.AssertionError: Failed to fetch maven artifact org.robolectric:android-all-instrumented:13-robolectric-9030017-i4
+com.gprayer.app.LanguageScopeTest.everySurahHasALatinNameWithoutArabicLetters  ::  java.lang.AssertionError: Failed to fetch maven artifact org.robolectric:android-all-instrumented:13-robolectric-9030017-i4
+com.gprayer.app.LanguageShotTest.pickingGermanResolvesGermanStrings  ::  java.lang.AssertionError: Failed to fetch maven artifact org.robolectric:android-all-instrumented:13-robolectric-9030017-i4
+com.gprayer.app.LanguageShotTest.theScreenInChinese  ::  java.lang.AssertionError: Failed to fetch maven artifact org.robolectric:android-all-instrumented:13-robolectric-9030017-i4
+com.gprayer.app.LanguageShotTest.theScreenInGerman  ::  java.lang.AssertionError: Failed to fetch maven artifact org.robolectric:android-all-instrumented:13-robolectric-9030017-i4
+com.gprayer.app.LargeReadingShotTest.largeReadingDay  ::  java.lang.AssertionError: Failed to fetch maven artifact org.robolectric:android-all-instrumented:13-robolectric-9030017-i4
+com.gprayer.app.LargeReadingShotTest.largeReadingNight  ::  java.lang.AssertionError: Failed to fetch maven artifact org.robolectric:android-all-instrumented:13-robolectric-9030017-i4
+com.gprayer.app.LargeReadingTest.thePageIsStillThePageWhenLargeIsOff  ::  java.lang.AssertionError: Failed to fetch maven artifact org.robolectric:android-all-instrumented:13-robolectric-9030017-i4
+com.gprayer.app.LargeReadingTest.largeShowsTheVersesInOneBigScrollAndATapOpensTheVerse  ::  java.lang.AssertionError: Failed to fetch maven artifact org.robolectric:android-all-instrumented:13-robolectric-9030017-i4
+com.gprayer.app.LaunchSmokeTest.opensOnTopOfTheOldVersionData  ::  java.lang.AssertionError: Failed to fetch maven artifact org.robolectric:android-all-instrumented:13-robolectric-9030017-i4
+com.gprayer.app.LayoutMetricsTest.radioCardsShareHeight  ::  java.lang.AssertionError: Failed to fetch maven artifact org.robolectric:android-all-instrumented:13-robolectric-9030017-i4
+com.gprayer.app.LayoutMetricsTest.libraryCardsAreEqualColumns  ::  java.lang.AssertionError: Failed to fetch maven artifact org.robolectric:android-all-instrumented:13-robolectric-9030017-i4
+com.gprayer.app.LibraryShotTest.libraryAfterTheCardWasRemoved  ::  java.lang.AssertionError: Failed to fetch maven artifact org.robolectric:android-all-instrumented:13-robolectric-9030017-i4
+com.gprayer.app.ListenFromAyahTest.aVerseInTheMiddleOfASurah  ::  java.lang.AssertionError: Failed to fetch maven artifact org.robolectric:android-all-instrumented:13-robolectric-9030017-i4
+com.gprayer.app.ListenFromAyahTest.theFirstVerseOfASurahWithBasmala  ::  java.lang.AssertionError: Failed to fetch maven artifact org.robolectric:android-all-instrumented:13-robolectric-9030017-i4
+com.gprayer.app.ListenFromAyahTest.aVerseOnAnotherPage  ::  java.lang.AssertionError: Failed to fetch maven artifact org.robolectric:android-all-instrumented:13-robolectric-9030017-i4
+com.gprayer.app.ListeningTest.carryOnFromWhereTheListenerStopped  ::  java.lang.AssertionError: Failed to fetch maven artifact org.robolectric:android-all-instrumented:13-robolectric-9030017-i4
+com.gprayer.app.ListeningTest.aSurahWithTooMuchMissingIsNotCutAtAll  ::  java.lang.AssertionError: Failed to fetch maven artifact org.robolectric:android-all-instrumented:13-robolectric-9030017-i4
+com.gprayer.app.ListeningTest.theBarPlaysOneAyahOrTheRestOfTheSurahOrAPassage  ::  java.lang.AssertionError: Failed to fetch maven artifact org.robolectric:android-all-instrumented:13-robolectric-9030017-i4
+com.gprayer.app.ListeningTest.aHeardVerseIsMarkedOnThePageAndThePlayingOneIsHeld  ::  java.lang.AssertionError: Failed to fetch maven artifact org.robolectric:android-all-instrumented:13-robolectric-9030017-i4
+com.gprayer.app.ListeningTest.aTruncatedOrForeignFileIsNotADownload  ::  java.lang.AssertionError: Failed to fetch maven artifact org.robolectric:android-all-instrumented:13-robolectric-9030017-i4
+com.gprayer.app.ListeningTest.aVerseIsMarkedOnceAndStaysMarked  ::  java.lang.AssertionError: Failed to fetch maven artifact org.robolectric:android-all-instrumented:13-robolectric-9030017-i4
+com.gprayer.app.ListeningTest.everyVerseOfATimedSurahHasItsOwnSlice  ::  java.lang.AssertionError: Failed to fetch maven artifact org.robolectric:android-all-instrumented:13-robolectric-9030017-i4
+com.gprayer.app.ListeningTest.aPassageIsMarkedInOneGo  ::  java.lang.AssertionError: Failed to fetch maven artifact org.robolectric:android-all-instrumented:13-robolectric-9030017-i4
+com.gprayer.app.ListeningTest.whereTheListenerStoppedIsRemembered  ::  java.lang.AssertionError: Failed to fetch maven artifact org.robolectric:android-all-instrumented:13-robolectric-9030017-i4
+com.gprayer.app.ListeningTest.thePassageModeSurvivesARestart  ::  java.lang.AssertionError: Failed to fetch maven artifact org.robolectric:android-all-instrumented:13-robolectric-9030017-i4
+com.gprayer.app.LocaleCoverageTest.everyLanguageCarriesEveryString  ::  java.lang.AssertionError: Failed to fetch maven artifact org.robolectric:android-all-instrumented:13-robolectric-9030017-i4
+com.gprayer.app.LocaleFormatProbeTest.probe  ::  java.lang.AssertionError: Failed to fetch maven artifact org.robolectric:android-all-instrumented:13-robolectric-9030017-i4
+com.gprayer.app.LocationPromptShotTest.theTwoLocationPromptsAreDifferentAndVisible  ::  java.lang.AssertionError: Failed to fetch maven artifact org.robolectric:android-all-instrumented:13-robolectric-9030017-i4
+com.gprayer.app.LocationStateTest.locationSwitchOffIsItsOwnAnswer  ::  java.lang.AssertionError: Failed to fetch maven artifact org.robolectric:android-all-instrumented:13-robolectric-9030017-i4
+com.gprayer.app.LocationStateTest.permissionRefusedIsItsOwnAnswer  ::  java.lang.AssertionError: Failed to fetch maven artifact org.robolectric:android-all-instrumented:13-robolectric-9030017-i4
+com.gprayer.app.LocationStateTest.aLookupWithNoFixTimesOutAndInventsNoCity  ::  java.lang.AssertionError: Failed to fetch maven artifact org.robolectric:android-all-instrumented:13-robolectric-9030017-i4
+com.gprayer.app.LookShotTest.timesAndTasbih  ::  java.lang.AssertionError: Failed to fetch maven artifact org.robolectric:android-all-instrumented:13-robolectric-9030017-i4
+com.gprayer.app.MakkahPublishedCompareTest.everyPublishedCalendarAgainstTheApp  ::  java.lang.AssertionError: Failed to fetch maven artifact org.robolectric:android-all-instrumented:13-robolectric-9030017-i4
+com.gprayer.app.MarkFlowTest.doubleTapSavesThePage  ::  java.lang.AssertionError: Failed to fetch maven artifact org.robolectric:android-all-instrumented:13-robolectric-9030017-i4
+com.gprayer.app.MarkFlowTest.noFloatingIcons  ::  java.lang.AssertionError: Failed to fetch maven artifact org.robolectric:android-all-instrumented:13-robolectric-9030017-i4
+com.gprayer.app.MarkFlowTest.mainScreenOpensTheSavedPage  ::  java.lang.AssertionError: Failed to fetch maven artifact org.robolectric:android-all-instrumented:13-robolectric-9030017-i4
+com.gprayer.app.MarkListTest.theMarkShowsInTheList  ::  java.lang.AssertionError: Failed to fetch maven artifact org.robolectric:android-all-instrumented:13-robolectric-9030017-i4
+com.gprayer.app.MarkTest.doubleTapMarksAndUnmarks  ::  java.lang.AssertionError: Failed to fetch maven artifact org.robolectric:android-all-instrumented:13-robolectric-9030017-i4
+com.gprayer.app.MarksTest.updateMarkChangesOnlyWhatWasAsked  ::  java.lang.AssertionError: Failed to fetch maven artifact org.robolectric:android-all-instrumented:13-robolectric-9030017-i4
+com.gprayer.app.MarksTest.plainMarkGetsBrassAndNoLabel  ::  java.lang.AssertionError: Failed to fetch maven artifact org.robolectric:android-all-instrumented:13-robolectric-9030017-i4
+com.gprayer.app.MarksTest.markingTheSameVerseTwiceKeepsOneEntryAndMovesItToTheTop  ::  java.lang.AssertionError: Failed to fetch maven artifact org.robolectric:android-all-instrumented:13-robolectric-9030017-i4
+com.gprayer.app.MarksTest.unknownColourOrLabelFallsBackInsteadOfStoringJunk  ::  java.lang.AssertionError: Failed to fetch maven artifact org.robolectric:android-all-instrumented:13-robolectric-9030017-i4
+com.gprayer.app.MarksTest.allFourColoursAndThreeLabelsRoundTrip  ::  java.lang.AssertionError: Failed to fetch maven artifact org.robolectric:android-all-instrumented:13-robolectric-9030017-i4
+com.gprayer.app.MarksTest.removingAMarkLeavesNothingBehind  ::  java.lang.AssertionError: Failed to fetch maven artifact org.robolectric:android-all-instrumented:13-robolectric-9030017-i4
+com.gprayer.app.MushafEntryTest.theQuranTabOpensThePrintedPage  ::  java.lang.AssertionError: Failed to fetch maven artifact org.robolectric:android-all-instrumented:13-robolectric-9030017-i4
+com.gprayer.app.MushafFixShotsTest.theFiveFixes  ::  java.lang.AssertionError: Failed to fetch maven artifact org.robolectric:android-all-instrumented:13-robolectric-9030017-i4
+com.gprayer.app.MushafFixShotsTest.theJuzOfEveryPageFollowsTheRealBoundaries  ::  java.lang.AssertionError: Failed to fetch maven artifact org.robolectric:android-all-instrumented:13-robolectric-9030017-i4
+com.gprayer.app.MushafIconsTest.everyIconInImageReader  ::  java.lang.AssertionError: Failed to fetch maven artifact org.robolectric:android-all-instrumented:13-robolectric-9030017-i4
+com.gprayer.app.MushafPageShotTest.pageFiftyNight  ::  java.lang.AssertionError: Failed to fetch maven artifact org.robolectric:android-all-instrumented:13-robolectric-9030017-i4
+com.gprayer.app.MushafPageShotTest.pageFiftyDay  ::  java.lang.AssertionError: Failed to fetch maven artifact org.robolectric:android-all-instrumented:13-robolectric-9030017-i4
+com.gprayer.app.MushafReaderShotTest.theReader  ::  java.lang.AssertionError: Failed to fetch maven artifact org.robolectric:android-all-instrumented:13-robolectric-9030017-i4
+com.gprayer.app.MushafRound4Test.thePageTurnsWithAFling  ::  java.lang.AssertionError: Failed to fetch maven artifact org.robolectric:android-all-instrumented:13-robolectric-9030017-i4
+com.gprayer.app.MushafRound4Test.thePartsScreenAlwaysOpens  ::  java.lang.AssertionError: Failed to fetch maven artifact org.robolectric:android-all-instrumented:13-robolectric-9030017-i4
+com.gprayer.app.MushafRound4Test.theReciterIsChosenInsideTheReader  ::  java.lang.AssertionError: Failed to fetch maven artifact org.robolectric:android-all-instrumented:13-robolectric-9030017-i4
+com.gprayer.app.MushafRound4Test.theRecitationWalksTheVerses  ::  java.lang.AssertionError: Failed to fetch maven artifact org.robolectric:android-all-instrumented:13-robolectric-9030017-i4
+com.gprayer.app.NavigationAuditTest.theLibraryFrontPageIsWalkable  ::  java.lang.AssertionError: Failed to fetch maven artifact org.robolectric:android-all-instrumented:13-robolectric-9030017-i4
+com.gprayer.app.NetworkDownloadCheck.everyReaderInTheManifestIsCheckedEndToEnd  ::  java.lang.AssertionError: Failed to fetch maven artifact org.robolectric:android-all-instrumented:13-robolectric-9030017-i4
+com.gprayer.app.NetworkDownloadCheck.theReadersInTheManifestAreTheOnesTheSourceHas  ::  java.lang.AssertionError: Failed to fetch maven artifact org.robolectric:android-all-instrumented:13-robolectric-9030017-i4
+com.gprayer.app.NetworkDownloadCheck.theUnavailableReaderIsRefusedNotSilentlyBroken  ::  java.lang.AssertionError: Failed to fetch maven artifact org.robolectric:android-all-instrumented:13-robolectric-9030017-i4
+com.gprayer.app.NetworkDownloadCheck.theBiggestSurahArrivesWhole  ::  java.lang.AssertionError: Failed to fetch maven artifact org.robolectric:android-all-instrumented:13-robolectric-9030017-i4
+com.gprayer.app.NewItemsShotsTest.libraryScreen  ::  java.lang.AssertionError: Failed to fetch maven artifact org.robolectric:android-all-instrumented:13-robolectric-9030017-i4
+com.gprayer.app.NewItemsShotsTest.downloadsScreen  ::  java.lang.AssertionError: Failed to fetch maven artifact org.robolectric:android-all-instrumented:13-robolectric-9030017-i4
+com.gprayer.app.NewItemsShotsTest.tasbihScreen  ::  java.lang.AssertionError: Failed to fetch maven artifact org.robolectric:android-all-instrumented:13-robolectric-9030017-i4
+com.gprayer.app.NewItemsShotsTest.mainScreen  ::  java.lang.AssertionError: Failed to fetch maven artifact org.robolectric:android-all-instrumented:13-robolectric-9030017-i4
+com.gprayer.app.NewRemindersTest.theSettingsShowTheNewSwitches  ::  java.lang.AssertionError: Failed to fetch maven artifact org.robolectric:android-all-instrumented:13-robolectric-9030017-i4
+com.gprayer.app.NewRemindersTest.theNewRemindersAreOnTheCalendar  ::  java.lang.AssertionError: Failed to fetch maven artifact org.robolectric:android-all-instrumented:13-robolectric-9030017-i4
+com.gprayer.app.OccasionTest.everyOccasionMatchesItsOwnHijriDay  ::  java.lang.AssertionError: Failed to fetch maven artifact org.robolectric:android-all-instrumented:13-robolectric-9030017-i4
+com.gprayer.app.OccasionTest.anOrdinaryDayIsNoOccasion  ::  java.lang.AssertionError: Failed to fetch maven artifact org.robolectric:android-all-instrumented:13-robolectric-9030017-i4
+com.gprayer.app.OnboardingTest.everyStepAdvancesWithTheTick  ::  java.lang.AssertionError: Failed to fetch maven artifact org.robolectric:android-all-instrumented:13-robolectric-9030017-i4
+com.gprayer.app.OnboardingTest.tickAdvancesFromTheMethodStep  ::  java.lang.AssertionError: Failed to fetch maven artifact org.robolectric:android-all-instrumented:13-robolectric-9030017-i4
+com.gprayer.app.PageBugsTest.everyVerseHasExactlyOneRosette  ::  java.lang.AssertionError: Failed to fetch maven artifact org.robolectric:android-all-instrumented:13-robolectric-9030017-i4
+com.gprayer.app.PageBugsTest.aHoldPicksOneWordAndDraggingExtendsIt  ::  java.lang.AssertionError: Failed to fetch maven artifact org.robolectric:android-all-instrumented:13-robolectric-9030017-i4
+com.gprayer.app.PageBugsTest.switchingTheTranslationOffTakesItOffThePage  ::  java.lang.AssertionError: Failed to fetch maven artifact org.robolectric:android-all-instrumented:13-robolectric-9030017-i4
+com.gprayer.app.PageFitsTest.everyPageDrawsItsLastVerseWithAndWithoutTheTranslation  ::  java.lang.AssertionError: Failed to fetch maven artifact org.robolectric:android-all-instrumented:13-robolectric-9030017-i4
+com.gprayer.app.PageRenderCostTest.aPageIsBuiltOnceAndThenCached  ::  java.lang.AssertionError: Failed to fetch maven artifact org.robolectric:android-all-instrumented:13-robolectric-9030017-i4
+com.gprayer.app.PageScaleShotTest.thePages  ::  java.lang.AssertionError: Failed to fetch maven artifact org.robolectric:android-all-instrumented:13-robolectric-9030017-i4
+com.gprayer.app.PageWidthTest.aNarrowPhoneGetsAFullPage  ::  java.lang.AssertionError: Failed to fetch maven artifact org.robolectric:android-all-instrumented:13-robolectric-9030017-i4
+com.gprayer.app.PageWidthTest.aWideScreenGetsAFullPageToo  ::  java.lang.AssertionError: Failed to fetch maven artifact org.robolectric:android-all-instrumented:13-robolectric-9030017-i4
+com.gprayer.app.PageWidthTest.anOrdinaryPhoneGetsAFullPage  ::  java.lang.AssertionError: Failed to fetch maven artifact org.robolectric:android-all-instrumented:13-robolectric-9030017-i4
+com.gprayer.app.PageZoomTest.theChipPutsThePageBackToItsOwnSize  ::  java.lang.AssertionError: Failed to fetch maven artifact org.robolectric:android-all-instrumented:13-robolectric-9030017-i4
+com.gprayer.app.PageZoomTest.twoFingersPinchThePageAndOneFingerPansIt  ::  java.lang.AssertionError: Failed to fetch maven artifact org.robolectric:android-all-instrumented:13-robolectric-9030017-i4
+com.gprayer.app.PageZoomTest.thePageNeverTurnsWhileItIsEnlarged  ::  java.lang.AssertionError: Failed to fetch maven artifact org.robolectric:android-all-instrumented:13-robolectric-9030017-i4
+com.gprayer.app.PageZoomTest.aVerseIsStillFoundAfterThePageIsEnlarged  ::  java.lang.AssertionError: Failed to fetch maven artifact org.robolectric:android-all-instrumented:13-robolectric-9030017-i4
+com.gprayer.app.PageZoomTest.theEnlargedPageIsDrawnWithItsChip  ::  java.lang.AssertionError: Failed to fetch maven artifact org.robolectric:android-all-instrumented:13-robolectric-9030017-i4
+com.gprayer.app.PanelRenderTest.panelOverPage  ::  java.lang.AssertionError: Failed to fetch maven artifact org.robolectric:android-all-instrumented:13-robolectric-9030017-i4
+com.gprayer.app.PlaceStepShotTest.placeStep  ::  java.lang.AssertionError: Failed to fetch maven artifact org.robolectric:android-all-instrumented:13-robolectric-9030017-i4
+com.gprayer.app.PlaceholderLeakTest.noScreenShowsARawPlaceholder  ::  java.lang.AssertionError: Failed to fetch maven artifact org.robolectric:android-all-instrumented:13-robolectric-9030017-i4
+com.gprayer.app.PostShotsBTest.mushafDark  ::  java.lang.AssertionError: Failed to fetch maven artifact org.robolectric:android-all-instrumented:13-robolectric-9030017-i4
+com.gprayer.app.PostShotsBTest.adhkarHeaderOneLine  ::  java.lang.AssertionError: Failed to fetch maven artifact org.robolectric:android-all-instrumented:13-robolectric-9030017-i4
+com.gprayer.app.PostShotsTest.shot10TimesDark  ::  java.lang.AssertionError: Failed to fetch maven artifact org.robolectric:android-all-instrumented:13-robolectric-9030017-i4
+com.gprayer.app.PostShotsTest.shot9Settings  ::  java.lang.AssertionError: Failed to fetch maven artifact org.robolectric:android-all-instrumented:13-robolectric-9030017-i4
+com.gprayer.app.PostShotsTest.shot8Library  ::  java.lang.AssertionError: Failed to fetch maven artifact org.robolectric:android-all-instrumented:13-robolectric-9030017-i4
+com.gprayer.app.PostShotsTest.shot7Adhkar  ::  java.lang.AssertionError: Failed to fetch maven artifact org.robolectric:android-all-instrumented:13-robolectric-9030017-i4
+com.gprayer.app.PrayerYearTest.theWholeYearComputesForEveryReferenceCity  ::  java.lang.AssertionError: Failed to fetch maven artifact org.robolectric:android-all-instrumented:13-robolectric-9030017-i4
+com.gprayer.app.PrayerYearTest.theCountryTableCoversTheReferenceCountries  ::  java.lang.AssertionError: Failed to fetch maven artifact org.robolectric:android-all-instrumented:13-robolectric-9030017-i4
+com.gprayer.app.PreAlertTest.theEarlyReminderIsPlannedForEveryPrayerOfTheDay  ::  java.lang.AssertionError: Failed to fetch maven artifact org.robolectric:android-all-instrumented:13-robolectric-9030017-i4
+com.gprayer.app.PreAlertTest.theEarlyReminderNamesTheAdhanTimeNotTheMinuteItFires  ::  java.lang.AssertionError: Failed to fetch maven artifact org.robolectric:android-all-instrumented:13-robolectric-9030017-i4
+com.gprayer.app.PreAlertTest.firingTheEarlyReminderPostsANotificationOnABannerChannel  ::  java.lang.AssertionError: Failed to fetch maven artifact org.robolectric:android-all-instrumented:13-robolectric-9030017-i4
+com.gprayer.app.PreAlertTest.aMissingNotificationPermissionStopsItQuietlyInsteadOfCrashing  ::  java.lang.AssertionError: Failed to fetch maven artifact org.robolectric:android-all-instrumented:13-robolectric-9030017-i4
+com.gprayer.app.PreAlertTest.everyAlarmHasItsOwnRequestCode  ::  java.lang.AssertionError: Failed to fetch maven artifact org.robolectric:android-all-instrumented:13-robolectric-9030017-i4
+com.gprayer.app.PrintedPageShotTest.thePrintedPagesKeepTheirOwnLines  ::  java.lang.AssertionError: Failed to fetch maven artifact org.robolectric:android-all-instrumented:13-robolectric-9030017-i4
+com.gprayer.app.QaShotsB40Test.homeEnglish  ::  java.lang.AssertionError: Failed to fetch maven artifact org.robolectric:android-all-instrumented:13-robolectric-9030017-i4
+com.gprayer.app.QaShotsB40Test.bookIndexArabic  ::  java.lang.AssertionError: Failed to fetch maven artifact org.robolectric:android-all-instrumented:13-robolectric-9030017-i4
+com.gprayer.app.QaShotsB40Test.occasionsArabic  ::  java.lang.AssertionError: Failed to fetch maven artifact org.robolectric:android-all-instrumented:13-robolectric-9030017-i4
+com.gprayer.app.QaShotsB40Test.bookPageEnglish  ::  java.lang.AssertionError: Failed to fetch maven artifact org.robolectric:android-all-instrumented:13-robolectric-9030017-i4
+com.gprayer.app.QaShotsB40Test.bookIndexEnglish  ::  java.lang.AssertionError: Failed to fetch maven artifact org.robolectric:android-all-instrumented:13-robolectric-9030017-i4
+com.gprayer.app.QaShotsB40Test.ruqyaEnglish  ::  java.lang.AssertionError: Failed to fetch maven artifact org.robolectric:android-all-instrumented:13-robolectric-9030017-i4
+com.gprayer.app.QaShotsB40Test.adhanPickerEnglish  ::  java.lang.AssertionError: Failed to fetch maven artifact org.robolectric:android-all-instrumented:13-robolectric-9030017-i4
+com.gprayer.app.QaShotsB40Test.qiblaEnglish  ::  java.lang.AssertionError: Failed to fetch maven artifact org.robolectric:android-all-instrumented:13-robolectric-9030017-i4
+com.gprayer.app.QaShotsB40Test.ruqyaArabic  ::  java.lang.AssertionError: Failed to fetch maven artifact org.robolectric:android-all-instrumented:13-robolectric-9030017-i4
+com.gprayer.app.QaShotsB40Test.qiblaArabic  ::  java.lang.AssertionError: Failed to fetch maven artifact org.robolectric:android-all-instrumented:13-robolectric-9030017-i4
+com.gprayer.app.QaShotsB40Test.libraryEnglish  ::  java.lang.AssertionError: Failed to fetch maven artifact org.robolectric:android-all-instrumented:13-robolectric-9030017-i4
+com.gprayer.app.QaShotsB40Test.homeArabic  ::  java.lang.AssertionError: Failed to fetch maven artifact org.robolectric:android-all-instrumented:13-robolectric-9030017-i4
+com.gprayer.app.QaShotsB40Test.bookPageArabic  ::  java.lang.AssertionError: Failed to fetch maven artifact org.robolectric:android-all-instrumented:13-robolectric-9030017-i4
+com.gprayer.app.QaShotsB40Test.occasionsEnglish  ::  java.lang.AssertionError: Failed to fetch maven artifact org.robolectric:android-all-instrumented:13-robolectric-9030017-i4
+com.gprayer.app.QaShotsB40Test.preAlertArabic  ::  java.lang.AssertionError: Failed to fetch maven artifact org.robolectric:android-all-instrumented:13-robolectric-9030017-i4
+com.gprayer.app.QaShotsB40Test.adhanPickerArabic  ::  java.lang.AssertionError: Failed to fetch maven artifact org.robolectric:android-all-instrumented:13-robolectric-9030017-i4
+com.gprayer.app.QaShotsB40Test.preAlertEnglish  ::  java.lang.AssertionError: Failed to fetch maven artifact org.robolectric:android-all-instrumented:13-robolectric-9030017-i4
+com.gprayer.app.QaShotsB40Test.libraryArabic  ::  java.lang.AssertionError: Failed to fetch maven artifact org.robolectric:android-all-instrumented:13-robolectric-9030017-i4
+com.gprayer.app.QuranIndexShotTest.theTabIsOneEntryWithThreeModes  ::  java.lang.AssertionError: Failed to fetch maven artifact org.robolectric:android-all-instrumented:13-robolectric-9030017-i4
+com.gprayer.app.QuranPagesTest.loadsAndMapsPages  ::  java.lang.AssertionError: Failed to fetch maven artifact org.robolectric:android-all-instrumented:13-robolectric-9030017-i4
+com.gprayer.app.RadioCardsShotTest.everyStationIsACardOnOneScreen  ::  java.lang.AssertionError: Failed to fetch maven artifact org.robolectric:android-all-instrumented:13-robolectric-9030017-i4
+com.gprayer.app.ReaderDrawerTest.textReaderDrawerTiles  ::  java.lang.AssertionError: Failed to fetch maven artifact org.robolectric:android-all-instrumented:13-robolectric-9030017-i4
+com.gprayer.app.ReaderDrawerTest.imageReaderDrawerTiles  ::  java.lang.AssertionError: Failed to fetch maven artifact org.robolectric:android-all-instrumented:13-robolectric-9030017-i4
+com.gprayer.app.ReaderDrawerTest.bothDrawersCarryTheSameTilesInTheSameOrder  ::  java.lang.AssertionError: Failed to fetch maven artifact org.robolectric:android-all-instrumented:13-robolectric-9030017-i4
+com.gprayer.app.ReaderHandleTest.theHandleIsThereWhenTheToolsAreHidden  ::  java.lang.AssertionError: Failed to fetch maven artifact org.robolectric:android-all-instrumented:13-robolectric-9030017-i4
+com.gprayer.app.ReaderScreenShotTest.theReaderScreen  ::  java.lang.AssertionError: Failed to fetch maven artifact org.robolectric:android-all-instrumented:13-robolectric-9030017-i4
+com.gprayer.app.ReaderShotsTest.balloon  ::  java.lang.AssertionError: Failed to fetch maven artifact org.robolectric:android-all-instrumented:13-robolectric-9030017-i4
+com.gprayer.app.ReaderShotsTest.playerStates  ::  java.lang.AssertionError: Failed to fetch maven artifact org.robolectric:android-all-instrumented:13-robolectric-9030017-i4
+com.gprayer.app.ReaderShotsTest.drawerOpen  ::  java.lang.AssertionError: Failed to fetch maven artifact org.robolectric:android-all-instrumented:13-robolectric-9030017-i4
+com.gprayer.app.ReaderShotsTest.reciterSheet  ::  java.lang.AssertionError: Failed to fetch maven artifact org.robolectric:android-all-instrumented:13-robolectric-9030017-i4
+com.gprayer.app.ReaderTextShotsTest.drawer  ::  java.lang.AssertionError: Failed to fetch maven artifact org.robolectric:android-all-instrumented:13-robolectric-9030017-i4
+com.gprayer.app.ReaderTextShotsTest.cleanPage  ::  java.lang.AssertionError: Failed to fetch maven artifact org.robolectric:android-all-instrumented:13-robolectric-9030017-i4
+com.gprayer.app.ReaderTextShotsTest.listenBar  ::  java.lang.AssertionError: Failed to fetch maven artifact org.robolectric:android-all-instrumented:13-robolectric-9030017-i4
+com.gprayer.app.ReaderTextShotsTest.balloon  ::  java.lang.AssertionError: Failed to fetch maven artifact org.robolectric:android-all-instrumented:13-robolectric-9030017-i4
+com.gprayer.app.ReaderTextShotsTest.reciterSheet  ::  java.lang.AssertionError: Failed to fetch maven artifact org.robolectric:android-all-instrumented:13-robolectric-9030017-i4
+com.gprayer.app.ReaderTextShotsTest.cleanPageRealFont  ::  java.lang.AssertionError: Failed to fetch maven artifact org.robolectric:android-all-instrumented:13-robolectric-9030017-i4
+com.gprayer.app.ReadingLogSectionsTest.theThreeSectionsAreThereAndTheFirstIsThePosition  ::  java.lang.AssertionError: Failed to fetch maven artifact org.robolectric:android-all-instrumented:13-robolectric-9030017-i4
+com.gprayer.app.RecitationFollowTest.thePageFollowsTheRecitationAndTurnsByItself  ::  java.lang.AssertionError: Failed to fetch maven artifact org.robolectric:android-all-instrumented:13-robolectric-9030017-i4
+com.gprayer.app.RecitationRangeTest.playingFromAnAyahCoversTheRestOfTheSurah  ::  java.lang.AssertionError: Failed to fetch maven artifact org.robolectric:android-all-instrumented:13-robolectric-9030017-i4
+com.gprayer.app.RecitationRealPathTest.theWashMovesOnThePlayersOwnClock  ::  java.lang.AssertionError: Failed to fetch maven artifact org.robolectric:android-all-instrumented:13-robolectric-9030017-i4
+com.gprayer.app.RecitationSyncTest.theWashFollowsTheSoundVerseByVerse  ::  java.lang.AssertionError: Failed to fetch maven artifact org.robolectric:android-all-instrumented:13-robolectric-9030017-i4
+com.gprayer.app.RecitationSyncTest.theTimingPackCoversEverySurahNotJustTheOpening  ::  java.lang.AssertionError: Failed to fetch maven artifact org.robolectric:android-all-instrumented:13-robolectric-9030017-i4
+com.gprayer.app.RecitationSyncTest.thePlayersOwnClockDecidesWhichVerseIsPlaying  ::  java.lang.AssertionError: Failed to fetch maven artifact org.robolectric:android-all-instrumented:13-robolectric-9030017-i4
+com.gprayer.app.RecitationSyncTest.anUntimedSurahIsNotWashedOnTheWrongVerse  ::  java.lang.AssertionError: Failed to fetch maven artifact org.robolectric:android-all-instrumented:13-robolectric-9030017-i4
+com.gprayer.app.RecitationTurnTest.theRecitationTurnsThePageEvenWhenTheNextPageIsAlreadyLaidOut  ::  java.lang.AssertionError: Failed to fetch maven artifact org.robolectric:android-all-instrumented:13-robolectric-9030017-i4
+com.gprayer.app.ReciterChoiceTest.choosingAReciterStaysInTheReader  ::  java.lang.AssertionError: Failed to fetch maven artifact org.robolectric:android-all-instrumented:13-robolectric-9030017-i4
+com.gprayer.app.ReminderTimingTest.theMorningReminderFollowsFajrAndTheEveningFollowsAsr  ::  java.lang.AssertionError: Failed to fetch maven artifact org.robolectric:android-all-instrumented:13-robolectric-9030017-i4
+com.gprayer.app.ReminderTimingTest.theMorningReminderOpensTheMorningSet  ::  java.lang.AssertionError: Failed to fetch maven artifact org.robolectric:android-all-instrumented:13-robolectric-9030017-i4
+com.gprayer.app.ResponsiveShotsTest.library360  ::  java.lang.AssertionError: Failed to fetch maven artifact org.robolectric:android-all-instrumented:13-robolectric-9030017-i4
+com.gprayer.app.ResponsiveShotsTest.library411  ::  java.lang.AssertionError: Failed to fetch maven artifact org.robolectric:android-all-instrumented:13-robolectric-9030017-i4
+com.gprayer.app.ResponsiveShotsTest.library480  ::  java.lang.AssertionError: Failed to fetch maven artifact org.robolectric:android-all-instrumented:13-robolectric-9030017-i4
+com.gprayer.app.ResponsiveShotsTest.index360  ::  java.lang.AssertionError: Failed to fetch maven artifact org.robolectric:android-all-instrumented:13-robolectric-9030017-i4
+com.gprayer.app.ResponsiveShotsTest.index411  ::  java.lang.AssertionError: Failed to fetch maven artifact org.robolectric:android-all-instrumented:13-robolectric-9030017-i4
+com.gprayer.app.ResponsiveShotsTest.index480  ::  java.lang.AssertionError: Failed to fetch maven artifact org.robolectric:android-all-instrumented:13-robolectric-9030017-i4
+com.gprayer.app.RiwayaTest.hafsIsCompleteAndInOrder  ::  java.lang.AssertionError: Failed to fetch maven artifact org.robolectric:android-all-instrumented:13-robolectric-9030017-i4
+com.gprayer.app.RiwayaTest.theIndexOffersNoRiwayaItCannotShow  ::  java.lang.AssertionError: Failed to fetch maven artifact org.robolectric:android-all-instrumented:13-robolectric-9030017-i4
+com.gprayer.app.RosetteTest.bothModes  ::  java.lang.AssertionError: Failed to fetch maven artifact org.robolectric:android-all-instrumented:13-robolectric-9030017-i4
+com.gprayer.app.ScreenReachTest.duasAndSunnahOpenFromTheLibrary  ::  java.lang.AssertionError: Failed to fetch maven artifact org.robolectric:android-all-instrumented:13-robolectric-9030017-i4
+com.gprayer.app.ScreenReachTest.theNotificationsScreenOpensFromSettings  ::  java.lang.AssertionError: Failed to fetch maven artifact org.robolectric:android-all-instrumented:13-robolectric-9030017-i4
+com.gprayer.app.ScreenReachTest.theSearchOpensFromTheQuranTab  ::  java.lang.AssertionError: Failed to fetch maven artifact org.robolectric:android-all-instrumented:13-robolectric-9030017-i4
+com.gprayer.app.ScreenReachTest.theReadingLogOpensFromTheQuranTab  ::  java.lang.AssertionError: Failed to fetch maven artifact org.robolectric:android-all-instrumented:13-robolectric-9030017-i4
+com.gprayer.app.ScreenShotsTest.settingsScreen  ::  java.lang.AssertionError: Failed to fetch maven artifact org.robolectric:android-all-instrumented:13-robolectric-9030017-i4
+com.gprayer.app.ScreenShotsTest.libraryScreen  ::  java.lang.AssertionError: Failed to fetch maven artifact org.robolectric:android-all-instrumented:13-robolectric-9030017-i4
+com.gprayer.app.ScreenShotsTest.readerScreen  ::  java.lang.AssertionError: Failed to fetch maven artifact org.robolectric:android-all-instrumented:13-robolectric-9030017-i4
+com.gprayer.app.ScreenShotsTest.readerWithChrome  ::  java.lang.AssertionError: Failed to fetch maven artifact org.robolectric:android-all-instrumented:13-robolectric-9030017-i4
+com.gprayer.app.ScreenShotsTest.mainScreen  ::  java.lang.AssertionError: Failed to fetch maven artifact org.robolectric:android-all-instrumented:13-robolectric-9030017-i4
+com.gprayer.app.ScreenShotsTest.cityPickerEmpty  ::  java.lang.AssertionError: Failed to fetch maven artifact org.robolectric:android-all-instrumented:13-robolectric-9030017-i4
+com.gprayer.app.ScreenShotsTest.cityPickerTyped  ::  java.lang.AssertionError: Failed to fetch maven artifact org.robolectric:android-all-instrumented:13-robolectric-9030017-i4
+com.gprayer.app.ScrollChainTest.oneContinuousScrollThroughThreePages  ::  java.lang.AssertionError: Failed to fetch maven artifact org.robolectric:android-all-instrumented:13-robolectric-9030017-i4
+com.gprayer.app.ScrollStripTest.thePageMovesUpAtItsOwnSize  ::  java.lang.AssertionError: Failed to fetch maven artifact org.robolectric:android-all-instrumented:13-robolectric-9030017-i4
+com.gprayer.app.ScrollVideoTest.theScrollAsItHappens  ::  java.lang.AssertionError: Failed to fetch maven artifact org.robolectric:android-all-instrumented:13-robolectric-9030017-i4
+com.gprayer.app.SelectionBarTest.aLongPressSelectsTheVerseAndATapClearsIt  ::  java.lang.AssertionError: Failed to fetch maven artifact org.robolectric:android-all-instrumented:13-robolectric-9030017-i4
+com.gprayer.app.SettingsBottomTest.theLastSettingIsNotBuried  ::  java.lang.AssertionError: Failed to fetch maven artifact org.robolectric:android-all-instrumented:13-robolectric-9030017-i4
+com.gprayer.app.SettingsHubShotTest.theListOfSix  ::  java.lang.AssertionError: Failed to fetch maven artifact org.robolectric:android-all-instrumented:13-robolectric-9030017-i4
+com.gprayer.app.SettingsHubShotTest.theNotificationsPart  ::  java.lang.AssertionError: Failed to fetch maven artifact org.robolectric:android-all-instrumented:13-robolectric-9030017-i4
+com.gprayer.app.SettingsSectionsShotTest.sections  ::  java.lang.AssertionError: Failed to fetch maven artifact org.robolectric:android-all-instrumented:13-robolectric-9030017-i4
+com.gprayer.app.SettingsSectionsShotTest.notificationsDay  ::  java.lang.AssertionError: Failed to fetch maven artifact org.robolectric:android-all-instrumented:13-robolectric-9030017-i4
+com.gprayer.app.SettingsShotTest.theSettingsScreen  ::  java.lang.AssertionError: Failed to fetch maven artifact org.robolectric:android-all-instrumented:13-robolectric-9030017-i4
+com.gprayer.app.SettingsShotsTest.day  ::  java.lang.AssertionError: Failed to fetch maven artifact org.robolectric:android-all-instrumented:13-robolectric-9030017-i4
+com.gprayer.app.SettingsShotsTest.night  ::  java.lang.AssertionError: Failed to fetch maven artifact org.robolectric:android-all-instrumented:13-robolectric-9030017-i4
+com.gprayer.app.SettingsSwitchTest.everySwitchFlipsAndSticks  ::  java.lang.AssertionError: Failed to fetch maven artifact org.robolectric:android-all-instrumented:13-robolectric-9030017-i4
+com.gprayer.app.ShareTasbihTest.pageShareImageIsRendered  ::  java.lang.AssertionError: Failed to fetch maven artifact org.robolectric:android-all-instrumented:13-robolectric-9030017-i4
+com.gprayer.app.ShareTasbihTest.theLongestDhikrIsShownWholeInTheCard  ::  java.lang.AssertionError: Failed to fetch maven artifact org.robolectric:android-all-instrumented:13-robolectric-9030017-i4
+com.gprayer.app.ShareTasbihTest.quranScreenAt360  ::  java.lang.AssertionError: Failed to fetch maven artifact org.robolectric:android-all-instrumented:13-robolectric-9030017-i4
+com.gprayer.app.SheetDesignTest.theScreensSideBySide  ::  java.lang.AssertionError: Failed to fetch maven artifact org.robolectric:android-all-instrumented:13-robolectric-9030017-i4
+com.gprayer.app.SourcesLicencesTest.thereIsATranslationsGroup  ::  java.lang.AssertionError: Failed to fetch maven artifact org.robolectric:android-all-instrumented:13-robolectric-9030017-i4
+com.gprayer.app.SourcesLicencesTest.noTranslationIsCalledPublicDomain  ::  java.lang.AssertionError: Failed to fetch maven artifact org.robolectric:android-all-instrumented:13-robolectric-9030017-i4
+com.gprayer.app.SourcesLicencesTest.everyTranslationRowNamesItsTranslatorAndLicence  ::  java.lang.AssertionError: Failed to fetch maven artifact org.robolectric:android-all-instrumented:13-robolectric-9030017-i4
+com.gprayer.app.SourcesLicencesTest.theOldPickthallLineIsGone  ::  java.lang.AssertionError: Failed to fetch maven artifact org.robolectric:android-all-instrumented:13-robolectric-9030017-i4
+com.gprayer.app.StartupCostTest.whatTheLaunchActuallyPaysFor  ::  java.lang.AssertionError: Failed to fetch maven artifact org.robolectric:android-all-instrumented:13-robolectric-9030017-i4
+com.gprayer.app.StartupCostTest.theMainScreenIsUpBeforeAnythingElseIsDone  ::  java.lang.AssertionError: Failed to fetch maven artifact org.robolectric:android-all-instrumented:13-robolectric-9030017-i4
+com.gprayer.app.StoreShotsTest.shot04Adhkar  ::  java.lang.AssertionError: Failed to fetch maven artifact org.robolectric:android-all-instrumented:13-robolectric-9030017-i4
+com.gprayer.app.StoreShotsTest.shot02Times  ::  java.lang.AssertionError: Failed to fetch maven artifact org.robolectric:android-all-instrumented:13-robolectric-9030017-i4
+com.gprayer.app.StoreShotsTest.shot05Settings  ::  java.lang.AssertionError: Failed to fetch maven artifact org.robolectric:android-all-instrumented:13-robolectric-9030017-i4
+com.gprayer.app.StoreShotsTest.shot01Home  ::  java.lang.AssertionError: Failed to fetch maven artifact org.robolectric:android-all-instrumented:13-robolectric-9030017-i4
+com.gprayer.app.StoreShotsTest.shot03ReaderWithTranslation  ::  java.lang.AssertionError: Failed to fetch maven artifact org.robolectric:android-all-instrumented:13-robolectric-9030017-i4
+com.gprayer.app.StoreSixShotsATest.shot2Reading  ::  java.lang.AssertionError: Failed to fetch maven artifact org.robolectric:android-all-instrumented:13-robolectric-9030017-i4
+com.gprayer.app.StoreSixShotsATest.shot3RadioPlaying  ::  java.lang.AssertionError: Failed to fetch maven artifact org.robolectric:android-all-instrumented:13-robolectric-9030017-i4
+com.gprayer.app.StoreSixShotsATest.shot1Times  ::  java.lang.AssertionError: Failed to fetch maven artifact org.robolectric:android-all-instrumented:13-robolectric-9030017-i4
+com.gprayer.app.StoreSixShotsATest.shot4Panel  ::  java.lang.AssertionError: Failed to fetch maven artifact org.robolectric:android-all-instrumented:13-robolectric-9030017-i4
+com.gprayer.app.StoreSixShotsBTest.shot4Adhkar  ::  java.lang.AssertionError: Failed to fetch maven artifact org.robolectric:android-all-instrumented:13-robolectric-9030017-i4
+com.gprayer.app.StoreSixShotsBTest.shot5TajweedSheet  ::  java.lang.AssertionError: Failed to fetch maven artifact org.robolectric:android-all-instrumented:13-robolectric-9030017-i4
+com.gprayer.app.StoreSixShotsBTest.shot7ReadingSettings  ::  java.lang.AssertionError: Failed to fetch maven artifact org.robolectric:android-all-instrumented:13-robolectric-9030017-i4
+com.gprayer.app.StoreSixShotsBTest.shot6Qibla  ::  java.lang.AssertionError: Failed to fetch maven artifact org.robolectric:android-all-instrumented:13-robolectric-9030017-i4
+com.gprayer.app.Sweep2Test.batch  ::  java.lang.AssertionError: Failed to fetch maven artifact org.robolectric:android-all-instrumented:13-robolectric-9030017-i4
+com.gprayer.app.SymbolIconsTest.everySymbolHasAGlyphInTheBundledFace  ::  java.lang.AssertionError: Failed to fetch maven artifact org.robolectric:android-all-instrumented:13-robolectric-9030017-i4
+com.gprayer.app.TafsirPathTest.theCommentaryOfTheVerseIsOnScreen  ::  java.lang.AssertionError: Failed to fetch maven artifact org.robolectric:android-all-instrumented:13-robolectric-9030017-i4
+com.gprayer.app.TafsirPathTest.theOccasionAppearsOnlyWhereThePackHasOne  ::  java.lang.AssertionError: Failed to fetch maven artifact org.robolectric:android-all-instrumented:13-robolectric-9030017-i4
+com.gprayer.app.TafsirPickerTest.onlyBundledSourcesAreOffered  ::  java.lang.AssertionError: Failed to fetch maven artifact org.robolectric:android-all-instrumented:13-robolectric-9030017-i4
+com.gprayer.app.TafsirPickerTest.aChoiceSticksAndTheCommentaryStillOpens  ::  java.lang.AssertionError: Failed to fetch maven artifact org.robolectric:android-all-instrumented:13-robolectric-9030017-i4
+com.gprayer.app.TafsirSheetTest.thePacksAreWhole  ::  java.lang.AssertionError: Failed to fetch maven artifact org.robolectric:android-all-instrumented:13-robolectric-9030017-i4
+com.gprayer.app.TafsirSheetTest.aVerseWithoutAnOccasionHasOnlyOneTab  ::  java.lang.AssertionError: Failed to fetch maven artifact org.robolectric:android-all-instrumented:13-robolectric-9030017-i4
+com.gprayer.app.TafsirSheetTest.theOccasionAppearsAsASectionOnlyWhenTheVerseHasOne  ::  java.lang.AssertionError: Failed to fetch maven artifact org.robolectric:android-all-instrumented:13-robolectric-9030017-i4
+com.gprayer.app.TajweedColorTest.theTextIsIdenticalWithTheColouringOnAndOff  ::  java.lang.AssertionError: Failed to fetch maven artifact org.robolectric:android-all-instrumented:13-robolectric-9030017-i4
+com.gprayer.app.TajweedColorTest.everyColourReadsOnBothPapers  ::  java.lang.AssertionError: Failed to fetch maven artifact org.robolectric:android-all-instrumented:13-robolectric-9030017-i4
+com.gprayer.app.TajweedColorTest.aVerseWithAnnotationsGetsColourAndTheBareOneDoesNot  ::  java.lang.AssertionError: Failed to fetch maven artifact org.robolectric:android-all-instrumented:13-robolectric-9030017-i4
+com.gprayer.app.TajweedColorTest.everyRuleInThePackHasACategory  ::  java.lang.AssertionError: Failed to fetch maven artifact org.robolectric:android-all-instrumented:13-robolectric-9030017-i4
+com.gprayer.app.TajweedDiagnoseTest.dump  ::  java.lang.AssertionError: Failed to fetch maven artifact org.robolectric:android-all-instrumented:13-robolectric-9030017-i4
+com.gprayer.app.TajweedPackTest.theRulesCarryArabicExplanations  ::  java.lang.AssertionError: Failed to fetch maven artifact org.robolectric:android-all-instrumented:13-robolectric-9030017-i4
+com.gprayer.app.TajweedPackTest.everySpanLandsInsideItsVerse  ::  java.lang.AssertionError: Failed to fetch maven artifact org.robolectric:android-all-instrumented:13-robolectric-9030017-i4
+com.gprayer.app.TajweedPackTest.theOneAyahWithoutRulingsIsDeclaredEmpty  ::  java.lang.AssertionError: Failed to fetch maven artifact org.robolectric:android-all-instrumented:13-robolectric-9030017-i4
+com.gprayer.app.TajweedPackTest.thePackOpensWithTheDeclaredCounts  ::  java.lang.AssertionError: Failed to fetch maven artifact org.robolectric:android-all-instrumented:13-robolectric-9030017-i4
+com.gprayer.app.TajweedPixelTest.theSixColoursReachThePixels  ::  java.lang.AssertionError: Failed to fetch maven artifact org.robolectric:android-all-instrumented:13-robolectric-9030017-i4
+com.gprayer.app.TajweedPixelTest.withTheSwitchOffNoRuleColourAppears  ::  java.lang.AssertionError: Failed to fetch maven artifact org.robolectric:android-all-instrumented:13-robolectric-9030017-i4
+com.gprayer.app.TajweedShippedTest.everySpanOfASampleSitsInsideItsVerse  ::  java.lang.AssertionError: Failed to fetch maven artifact org.robolectric:android-all-instrumented:13-robolectric-9030017-i4
+com.gprayer.app.TajweedShippedTest.thePackShipsAndOpens  ::  java.lang.AssertionError: Failed to fetch maven artifact org.robolectric:android-all-instrumented:13-robolectric-9030017-i4
+com.gprayer.app.TajweedShippedTest.aVerseWithoutRulesIsNotAnError  ::  java.lang.AssertionError: Failed to fetch maven artifact org.robolectric:android-all-instrumented:13-robolectric-9030017-i4
+com.gprayer.app.TajweedShotTest.nightPage  ::  java.lang.AssertionError: Failed to fetch maven artifact org.robolectric:android-all-instrumented:13-robolectric-9030017-i4
+com.gprayer.app.TajweedShotTest.dayPage  ::  java.lang.AssertionError: Failed to fetch maven artifact org.robolectric:android-all-instrumented:13-robolectric-9030017-i4
+com.gprayer.app.TapSelectTest.tapOnAnotherVerseMovesBalloon  ::  java.lang.AssertionError: Failed to fetch maven artifact org.robolectric:android-all-instrumented:13-robolectric-9030017-i4
+com.gprayer.app.TapSelectTest.fullPlayerClosesDrawerAndUsesSharedPlayer  ::  java.lang.AssertionError: Failed to fetch maven artifact org.robolectric:android-all-instrumented:13-robolectric-9030017-i4
+com.gprayer.app.TapSelectTest.tapOpensBalloonOnTappedVerse  ::  java.lang.AssertionError: Failed to fetch maven artifact org.robolectric:android-all-instrumented:13-robolectric-9030017-i4
+com.gprayer.app.TapTest.theRecitationNeverStopsOnItsOwn  ::  java.lang.AssertionError: Failed to fetch maven artifact org.robolectric:android-all-instrumented:13-robolectric-9030017-i4
+com.gprayer.app.TapTest.itWalksForwardOneSurahAtATime  ::  java.lang.AssertionError: Failed to fetch maven artifact org.robolectric:android-all-instrumented:13-robolectric-9030017-i4
+com.gprayer.app.TapTest.theNextSurahStartsOnItsOwn  ::  java.lang.AssertionError: Failed to fetch maven artifact org.robolectric:android-all-instrumented:13-robolectric-9030017-i4
+com.gprayer.app.TapTest.aSingleTapOpensTheSheetAndTheHighlightDraws  ::  java.lang.AssertionError: Failed to fetch maven artifact org.robolectric:android-all-instrumented:13-robolectric-9030017-i4
+com.gprayer.app.TapTest.aDoubleTapStillMarks  ::  java.lang.AssertionError: Failed to fetch maven artifact org.robolectric:android-all-instrumented:13-robolectric-9030017-i4
+com.gprayer.app.TasbihChipsFitTest.threeTwentyLight  ::  java.lang.AssertionError: Failed to fetch maven artifact org.robolectric:android-all-instrumented:13-robolectric-9030017-i4
+com.gprayer.app.TasbihChipsFitTest.threeSixtyLight  ::  java.lang.AssertionError: Failed to fetch maven artifact org.robolectric:android-all-instrumented:13-robolectric-9030017-i4
+com.gprayer.app.TasbihChipsFitTest.largestSystemFont  ::  java.lang.AssertionError: Failed to fetch maven artifact org.robolectric:android-all-instrumented:13-robolectric-9030017-i4
+com.gprayer.app.TasbihChipsFitTest.threeTwentyBigFont  ::  java.lang.AssertionError: Failed to fetch maven artifact org.robolectric:android-all-instrumented:13-robolectric-9030017-i4
+com.gprayer.app.TasbihChipsFitTest.threeSixtyDark  ::  java.lang.AssertionError: Failed to fetch maven artifact org.robolectric:android-all-instrumented:13-robolectric-9030017-i4
+com.gprayer.app.TasbihChipsFitTest.threeSixtyBigFont  ::  java.lang.AssertionError: Failed to fetch maven artifact org.robolectric:android-all-instrumented:13-robolectric-9030017-i4
+com.gprayer.app.TasbihGroupsShotTest.sleepInTheDark  ::  java.lang.AssertionError: Failed to fetch maven artifact org.robolectric:android-all-instrumented:13-robolectric-9030017-i4
+com.gprayer.app.TasbihGroupsShotTest.morningInTheLight  ::  java.lang.AssertionError: Failed to fetch maven artifact org.robolectric:android-all-instrumented:13-robolectric-9030017-i4
+com.gprayer.app.TasbihGroupsShotTest.theSetsHoldTheRightCounts  ::  java.lang.AssertionError: Failed to fetch maven artifact org.robolectric:android-all-instrumented:13-robolectric-9030017-i4
+com.gprayer.app.TasbihShotTest.aTapTurnsTheChainOneBeadAndRemembersIt  ::  java.lang.AssertionError: Failed to fetch maven artifact org.robolectric:android-all-instrumented:13-robolectric-9030017-i4
+com.gprayer.app.TasbihShotTest.drawsTheChainInBothThemes  ::  java.lang.AssertionError: Failed to fetch maven artifact org.robolectric:android-all-instrumented:13-robolectric-9030017-i4
+com.gprayer.app.TasbihTapTest.theWholeTargetWalksThroughItsCounts  ::  java.lang.AssertionError: Failed to fetch maven artifact org.robolectric:android-all-instrumented:13-robolectric-9030017-i4
+com.gprayer.app.TasbihTapTest.theResetChipClearsTheCounter  ::  java.lang.AssertionError: Failed to fetch maven artifact org.robolectric:android-all-instrumented:13-robolectric-9030017-i4
+com.gprayer.app.TasbihTapTest.theCountSurvivesLeavingTheScreen  ::  java.lang.AssertionError: Failed to fetch maven artifact org.robolectric:android-all-instrumented:13-robolectric-9030017-i4
+com.gprayer.app.TasbihTapTest.aSidewaysDragChangesTheRemembrance  ::  java.lang.AssertionError: Failed to fetch maven artifact org.robolectric:android-all-instrumented:13-robolectric-9030017-i4
+com.gprayer.app.TasbihTapTest.aTapCountsAndTheCounterShowsIt  ::  java.lang.AssertionError: Failed to fetch maven artifact org.robolectric:android-all-instrumented:13-robolectric-9030017-i4
+com.gprayer.app.TimeFixTest.theMorningAndEveningMarkersAreRight  ::  java.lang.AssertionError: Failed to fetch maven artifact org.robolectric:android-all-instrumented:13-robolectric-9030017-i4
+com.gprayer.app.TimeFixTest.theZoneFollowsTheCity  ::  java.lang.AssertionError: Failed to fetch maven artifact org.robolectric:android-all-instrumented:13-robolectric-9030017-i4
+com.gprayer.app.TimeFormatTest.fajrMarker  ::  java.lang.AssertionError: Failed to fetch maven artifact org.robolectric:android-all-instrumented:13-robolectric-9030017-i4
+com.gprayer.app.TrackBScreensTest.randomSelfTest_rendersInArabic  ::  java.lang.AssertionError: Failed to fetch maven artifact org.robolectric:android-all-instrumented:13-robolectric-9030017-i4
+com.gprayer.app.TrackBScreensTest.memorizeScreen_rendersThePlanAndItsReminder  ::  java.lang.AssertionError: Failed to fetch maven artifact org.robolectric:android-all-instrumented:13-robolectric-9030017-i4
+com.gprayer.app.TrackBScreensTest.recitationBar_rendersInArabic  ::  java.lang.AssertionError: Failed to fetch maven artifact org.robolectric:android-all-instrumented:13-robolectric-9030017-i4
+com.gprayer.app.TranslationDisplayTest.theEnglishTextIsOnThePageWhenTheOptionIsOn  ::  java.lang.AssertionError: Failed to fetch maven artifact org.robolectric:android-all-instrumented:13-robolectric-9030017-i4
+com.gprayer.app.TranslationDisplayTest.theLastAyahOfThePageIsThereToo  ::  java.lang.AssertionError: Failed to fetch maven artifact org.robolectric:android-all-instrumented:13-robolectric-9030017-i4
+com.gprayer.app.TranslationDisplayTest.nothingIsShownWhenTheOptionIsOff  ::  java.lang.AssertionError: Failed to fetch maven artifact org.robolectric:android-all-instrumented:13-robolectric-9030017-i4
+com.gprayer.app.TranslationPackTest.theIndexCarriesEveryLanguageWithItsDirectionAndLicence  ::  java.lang.AssertionError: Failed to fetch maven artifact org.robolectric:android-all-instrumented:13-robolectric-9030017-i4
+com.gprayer.app.TranslationPackTest.aLanguageThatIsNotOnTheDeviceReturnsNothing  ::  java.lang.AssertionError: Failed to fetch maven artifact org.robolectric:android-all-instrumented:13-robolectric-9030017-i4
+com.gprayer.app.TranslationPackTest.aBundledLanguageActuallyReturnsVerses  ::  java.lang.AssertionError: Failed to fetch maven artifact org.robolectric:android-all-instrumented:13-robolectric-9030017-i4
+com.gprayer.app.TranslationScrollTest.theStripNeverSitsUnderTheRecitationBar  ::  java.lang.AssertionError: Failed to fetch maven artifact org.robolectric:android-all-instrumented:13-robolectric-9030017-i4
+com.gprayer.app.TranslationScrollTest.scrollingReachesTheLastWordOfThePage  ::  java.lang.AssertionError: Failed to fetch maven artifact org.robolectric:android-all-instrumented:13-robolectric-9030017-i4
+com.gprayer.app.TranslationScrollTest.aLongPageOnASmallScreenKeepsTheLastLineAboveTheBar  ::  java.lang.AssertionError: Failed to fetch maven artifact org.robolectric:android-all-instrumented:13-robolectric-9030017-i4
+com.gprayer.app.TranslationSwitchTest.switchingLanguageKeepsTheReaderOpen  ::  java.lang.AssertionError: Failed to fetch maven artifact org.robolectric:android-all-instrumented:13-robolectric-9030017-i4
+com.gprayer.app.UpdateManifestTest.theManifestCarriesNoSecretAndParses  ::  java.lang.AssertionError: Failed to fetch maven artifact org.robolectric:android-all-instrumented:13-robolectric-9030017-i4
+com.gprayer.app.UpdateManifestTest.theManifestIsReadFromDriveFirstAndTheRepoSecond  ::  java.lang.AssertionError: Failed to fetch maven artifact org.robolectric:android-all-instrumented:13-robolectric-9030017-i4
+com.gprayer.app.UpdatePolicyTest.theAppNeverAsksToInstallPackages  ::  java.lang.AssertionError: Failed to fetch maven artifact org.robolectric:android-all-instrumented:13-robolectric-9030017-i4
+com.gprayer.app.UpdatePolicyTest.theVersionTheUpdateCheckComparesIsTheInstalledOne  ::  java.lang.AssertionError: Failed to fetch maven artifact org.robolectric:android-all-instrumented:13-robolectric-9030017-i4
+com.gprayer.app.UpgradeKeepsDataTest.aFreshInstallOnTopOfOldDataKeepsEverything  ::  java.lang.AssertionError: Failed to fetch maven artifact org.robolectric:android-all-instrumented:13-robolectric-9030017-i4
+com.gprayer.app.UsagePassTest.textPass  ::  java.lang.AssertionError: Failed to fetch maven artifact org.robolectric:android-all-instrumented:13-robolectric-9030017-i4
+com.gprayer.app.UsagePassTest.imagePass  ::  java.lang.AssertionError: Failed to fetch maven artifact org.robolectric:android-all-instrumented:13-robolectric-9030017-i4
+com.gprayer.app.VerseSheetTest.theSheetIsDrawnInBothThemes  ::  java.lang.AssertionError: Failed to fetch maven artifact org.robolectric:android-all-instrumented:13-robolectric-9030017-i4
+com.gprayer.app.VerseSheetTest.sixActionsWithAnIconAndANameEach  ::  java.lang.AssertionError: Failed to fetch maven artifact org.robolectric:android-all-instrumented:13-robolectric-9030017-i4
+com.gprayer.app.VisualSweepTest.theQuranIndexBefore  ::  java.lang.AssertionError: Failed to fetch maven artifact org.robolectric:android-all-instrumented:13-robolectric-9030017-i4
+com.gprayer.app.WardReminderTest.theWardIsScheduledAtTheChosenHour  ::  java.lang.AssertionError: Failed to fetch maven artifact org.robolectric:android-all-instrumented:13-robolectric-9030017-i4
+com.gprayer.app.WidgetPlaceGateTest.restoredPlaceWithoutZoneRendersNothing  ::  java.lang.AssertionError: Failed to fetch maven artifact org.robolectric:android-all-instrumented:13-robolectric-9030017-i4
+com.gprayer.app.WidgetPlaceGateTest.placeWithZoneRenders  ::  java.lang.AssertionError: Failed to fetch maven artifact org.robolectric:android-all-instrumented:13-robolectric-9030017-i4
+com.gprayer.app.WidgetPlaceGateTest.zoneThatDisagreesWithPlaceRendersNothing  ::  java.lang.AssertionError: Failed to fetch maven artifact org.robolectric:android-all-instrumented:13-robolectric-9030017-i4
+com.gprayer.app.WidgetPlaceGateTest.freshInstallRendersNothing  ::  java.lang.AssertionError: Failed to fetch maven artifact org.robolectric:android-all-instrumented:13-robolectric-9030017-i4
+com.gprayer.app.WidgetRenderTest.everyProviderIsDeclared  ::  java.lang.AssertionError: Failed to fetch maven artifact org.robolectric:android-all-instrumented:13-robolectric-9030017-i4
+com.gprayer.app.WidgetRenderTest.widgetRendersWithNoCity  ::  java.lang.AssertionError: Failed to fetch maven artifact org.robolectric:android-all-instrumented:13-robolectric-9030017-i4
+com.gprayer.app.WidgetRenderTest.widgetRendersWithoutThrowing  ::  java.lang.AssertionError: Failed to fetch maven artifact org.robolectric:android-all-instrumented:13-robolectric-9030017-i4
+com.gprayer.app.WidgetTimeTest.maghribIsAfternoonInCairo  ::  java.lang.AssertionError: Failed to fetch maven artifact org.robolectric:android-all-instrumented:13-robolectric-9030017-i4
+com.gprayer.app.WidgetTimeTest.noonAndMidnightMarkers  ::  java.lang.AssertionError: Failed to fetch maven artifact org.robolectric:android-all-instrumented:13-robolectric-9030017-i4
+com.gprayer.app.WordMeaningsCostTest.thePanelReadsOneSurahNotTheWholeBook  ::  java.lang.AssertionError: Failed to fetch maven artifact org.robolectric:android-all-instrumented:13-robolectric-9030017-i4
+com.gprayer.app.WordMeaningsTest.aVerseWithMeaningsReturnsThemWithTheirBooks  ::  java.lang.AssertionError: Failed to fetch maven artifact org.robolectric:android-all-instrumented:13-robolectric-9030017-i4
+com.gprayer.app.WordMeaningsTest.theSectionCarriesItsTitleAndItsNotice  ::  java.lang.AssertionError: Failed to fetch maven artifact org.robolectric:android-all-instrumented:13-robolectric-9030017-i4
+com.gprayer.app.WordMeaningsTest.theQuranIsCoveredFarBeyondOneVerse  ::  java.lang.AssertionError: Failed to fetch maven artifact org.robolectric:android-all-instrumented:13-robolectric-9030017-i4
+com.gprayer.app.WordPickDiagTest.diagnose  ::  java.lang.AssertionError: Failed to fetch maven artifact org.robolectric:android-all-instrumented:13-robolectric-9030017-i4
+com.gprayer.app.WordPickTest.aHoldPicksAWordAndTheBarActsOnIt  ::  java.lang.AssertionError: Failed to fetch maven artifact org.robolectric:android-all-instrumented:13-robolectric-9030017-i4
+com.gprayer.app.WrittenPageTest.thePageHoldsExactlyItsOwnVerses  ::  java.lang.AssertionError: Failed to fetch maven artifact org.robolectric:android-all-instrumented:13-robolectric-9030017-i4
+com.gprayer.app.WrittenPageTest.theSamePageInBothSettings  ::  java.lang.AssertionError: Failed to fetch maven artifact org.robolectric:android-all-instrumented:13-robolectric-9030017-i4
+com.gprayer.app.WrittenPageTest.pagesOfDifferentLengths  ::  java.lang.AssertionError: Failed to fetch maven artifact org.robolectric:android-all-instrumented:13-robolectric-9030017-i4
+com.gprayer.app.WrittenPageTest.thePageOnTheLightTheme  ::  java.lang.AssertionError: Failed to fetch maven artifact org.robolectric:android-all-instrumented:13-robolectric-9030017-i4
+com.gprayer.app.WrittenPageTest.theSettingHasNaturalSpacingAndNoAddedGaps  ::  java.lang.AssertionError: Failed to fetch maven artifact org.robolectric:android-all-instrumented:13-robolectric-9030017-i4
+com.gprayer.app.ZoomRenderTest.thePageIsDrawnAtEveryZoom  ::  java.lang.AssertionError: Failed to fetch maven artifact org.robolectric:android-all-instrumented:13-robolectric-9030017-i4
+
+== tests per class ==
+  38  com.gprayer.app.HifzTrackTest
+  18  com.gprayer.app.QaShotsB40Test
+  12  com.gprayer.app.CityZoneTest
+  10  com.gprayer.app.BalloonActionsTest
+  10  com.gprayer.app.ListeningTest
+   7  com.gprayer.app.CityLookupTest
+   7  com.gprayer.app.DrawerIrabTest
+   7  com.gprayer.app.QiblaReferenceTest
+   7  com.gprayer.app.ScreenShotsTest
+   6  com.gprayer.app.BookActivityTest
+   6  com.gprayer.app.CalcMethodCountryTest
+   6  com.gprayer.app.Day1AlarmPathTest
+   6  com.gprayer.app.DesignMockTest
+   6  com.gprayer.app.FinalShotsTest
+   6  com.gprayer.app.MarksTest
+   6  com.gprayer.app.ReaderTextShotsTest
+   6  com.gprayer.app.ResponsiveShotsTest
+   6  com.gprayer.app.TasbihChipsFitTest
+   5  com.gprayer.app.AdhkarReferenceTest
+   5  com.gprayer.app.BootSmokeTest
+   5  com.gprayer.app.Fixes1024Test
+   5  com.gprayer.app.IrabSourcesTest
+   5  com.gprayer.app.PageZoomTest
+   5  com.gprayer.app.PreAlertTest
+   5  com.gprayer.app.StoreShotsTest
+   5  com.gprayer.app.TapTest
+   5  com.gprayer.app.TasbihTapTest
+   5  com.gprayer.app.WrittenPageTest
+   4  com.gprayer.app.AyahShareTest
+   4  com.gprayer.app.AyahTimingsTest
+   4  com.gprayer.app.BackNavigationTest
+   4  com.gprayer.app.BookIndexTreeTest
+   4  com.gprayer.app.CardsRenderTest
+   4  com.gprayer.app.Day1WidgetShotTest
+   4  com.gprayer.app.FirstRunColdStartTest
+   4  com.gprayer.app.GestureMapTest
+   4  com.gprayer.app.LanguageScopeTest
+   4  com.gprayer.app.MushafRound4Test
+   4  com.gprayer.app.NetworkDownloadCheck
+   4  com.gprayer.app.NewItemsShotsTest
+   4  com.gprayer.app.PostShotsTest
+   4  com.gprayer.app.ReaderShotsTest
+   4  com.gprayer.app.RecitationSyncTest
+   4  com.gprayer.app.ScreenReachTest
+   4  com.gprayer.app.SourcesLicencesTest
+   4  com.gprayer.app.StoreSixShotsATest
+   4  com.gprayer.app.StoreSixShotsBTest
+   4  com.gprayer.app.TajweedColorTest
+   4  com.gprayer.app.TajweedPackTest
+   4  com.gprayer.app.UpdateNoticeTest
+   4  com.gprayer.app.WidgetPlaceGateTest
+   3  com.gprayer.app.AccordionShotsTest
+   3  com.gprayer.app.AudioAvailabilityTest
+   3  com.gprayer.app.AyahBalloonShotTest
+   3  com.gprayer.app.FontSizeTest
+   3  com.gprayer.app.HomeDailyCardsTest
+   3  com.gprayer.app.KashidaRuleTest
+   3  com.gprayer.app.LanguageShotTest
+   3  com.gprayer.app.ListenFromAyahTest
+   3  com.gprayer.app.LocationStateTest
+   3  com.gprayer.app.MarkFlowTest
+   3  com.gprayer.app.PageBugsTest
+   3  com.gprayer.app.PageWidthTest
+   3  com.gprayer.app.ReaderDrawerTest
+   3  com.gprayer.app.ReaderSpreadTest
+   3  com.gprayer.app.ShareTasbihTest
+   3  com.gprayer.app.TafsirSheetTest
+   3  com.gprayer.app.TajweedShippedTest
+   3  com.gprayer.app.TapSelectTest
+   3  com.gprayer.app.TasbihGroupsShotTest
+   3  com.gprayer.app.TrackBScreensTest
+   3  com.gprayer.app.TranslationDisplayTest
+   3  com.gprayer.app.TranslationPackTest
+   3  com.gprayer.app.TranslationScrollTest
+   3  com.gprayer.app.WidgetRenderTest
+   3  com.gprayer.app.WordMeaningsTest
+   2  com.gprayer.app.AudioDownloadLiveTest
+   2  com.gprayer.app.AudioDownloadTest
+   2  com.gprayer.app.AyahTapTest
+   2  com.gprayer.app.BalloonDrawerShotTest
+   2  com.gprayer.app.BalloonShotTest
+   2  com.gprayer.app.BookMigrationTest
+   2  com.gprayer.app.BookPageTurnTest
+   2  com.gprayer.app.ChannelImportanceTest
+   2  com.gprayer.app.ContinuousScrollTest
+   2  com.gprayer.app.DigitsTest
+   2  com.gprayer.app.DrawerSectionsShotTest
+   2  com.gprayer.app.FirstRunFlowTest
+   2  com.gprayer.app.HadithExplainTest
+   2  com.gprayer.app.LargeReadingShotTest
+   2  com.gprayer.app.LargeReadingTest
+   2  com.gprayer.app.LayoutMetricsTest
+   2  com.gprayer.app.MushafFixShotsTest
+   2  com.gprayer.app.MushafPageShotTest
+   2  com.gprayer.app.NewRemindersTest
+   2  com.gprayer.app.OccasionTest
+   2  com.gprayer.app.OnboardingTest
+   2  com.gprayer.app.PageTypeTest
+   2  com.gprayer.app.PostShotsBTest
+   2  com.gprayer.app.PrayerYearTest
+   2  com.gprayer.app.ReminderTimingTest
+   2  com.gprayer.app.RiwayaTest
+   2  com.gprayer.app.SettingsHubShotTest
+   2  com.gprayer.app.SettingsSectionsShotTest
+   2  com.gprayer.app.SettingsShotsTest
+   2  com.gprayer.app.StartupCostTest
+   2  com.gprayer.app.TafsirPathTest
+   2  com.gprayer.app.TafsirPickerTest
+   2  com.gprayer.app.TajweedPixelTest
+   2  com.gprayer.app.TajweedShotTest
+   2  com.gprayer.app.TasbihShotTest
+   2  com.gprayer.app.TimeFixTest
+   2  com.gprayer.app.UpdateManifestTest
+   2  com.gprayer.app.UpdatePolicyTest
+   2  com.gprayer.app.UsagePassTest
+   2  com.gprayer.app.VerseSheetTest
+   2  com.gprayer.app.WidgetTimeTest
+   1  com.gprayer.app.AdhanNameTest
+   1  com.gprayer.app.AdhkarCounterShotTest
+   1  com.gprayer.app.AdhkarCountsTest
+   1  com.gprayer.app.AdhkarScreenCounterTest
+   1  com.gprayer.app.AdhkarShotTest
+   1  com.gprayer.app.AlertSoundTest
+   1  com.gprayer.app.AllScreensBootTest
+   1  com.gprayer.app.AllScreensShotTest
+   1  com.gprayer.app.AutoScrollLargeTest
+   1  com.gprayer.app.AutoScrollTest
+   1  com.gprayer.app.AyahMarkerShotTest
+   1  com.gprayer.app.AyahPanelMenuTest
+   1  com.gprayer.app.BackupRoundTripTest
+   1  com.gprayer.app.BalloonIconsTest
+   1  com.gprayer.app.BalloonShot2Test
+   1  com.gprayer.app.BalloonThreeTest
+   1  com.gprayer.app.BalloonTreeTest
+   1  com.gprayer.app.BookBarTest
+   1  com.gprayer.app.BookDataTest
+   1  com.gprayer.app.BookIndexTest
+   1  com.gprayer.app.BookShotTest
+   1  com.gprayer.app.BookStoreTest
+   1  com.gprayer.app.BooksTest
+   1  com.gprayer.app.BottomNavInsetsTest
+   1  com.gprayer.app.ButtonSweepTest
+   1  com.gprayer.app.Day2ChannelTest
+   1  com.gprayer.app.DownloadsHubTest
+   1  com.gprayer.app.DrawerScrollTest
+   1  com.gprayer.app.FontSizePagesTest
+   1  com.gprayer.app.FrameShotsTest
+   1  com.gprayer.app.HadithSearchTest
+   1  com.gprayer.app.HighlightBoundsTest
+   1  com.gprayer.app.HijriCheckTest
+   1  com.gprayer.app.HubAudioShotTest
+   1  com.gprayer.app.JourneyTest
+   1  com.gprayer.app.LaunchSmokeTest
+   1  com.gprayer.app.LibraryShotTest
+   1  com.gprayer.app.LocaleCoverageTest
+   1  com.gprayer.app.LocaleFormatProbeTest
+   1  com.gprayer.app.LocationPromptShotTest
+   1  com.gprayer.app.LookShotTest
+   1  com.gprayer.app.MakkahPublishedCompareTest
+   1  com.gprayer.app.MarkListTest
+   1  com.gprayer.app.MarkTest
+   1  com.gprayer.app.MushafEntryTest
+   1  com.gprayer.app.MushafIconsTest
+   1  com.gprayer.app.MushafReaderShotTest
+   1  com.gprayer.app.NavigationAuditTest
+   1  com.gprayer.app.PageFitsTest
+   1  com.gprayer.app.PageRenderCostTest
+   1  com.gprayer.app.PageScaleShotTest
+   1  com.gprayer.app.PanelRenderTest
+   1  com.gprayer.app.PlaceStepShotTest
+   1  com.gprayer.app.PlaceholderLeakTest
+   1  com.gprayer.app.PrintedPageShotTest
+   1  com.gprayer.app.QuranIndexShotTest
+   1  com.gprayer.app.QuranPagesTest
+   1  com.gprayer.app.RadioCardsShotTest
+   1  com.gprayer.app.RatingLinkTest
+   1  com.gprayer.app.ReaderHandleTest
+   1  com.gprayer.app.ReaderScreenShotTest
+   1  com.gprayer.app.ReadingLogSectionsTest
+   1  com.gprayer.app.RecitationFollowTest
+   1  com.gprayer.app.RecitationRangeTest
+   1  com.gprayer.app.RecitationRealPathTest
+   1  com.gprayer.app.RecitationTurnTest
+   1  com.gprayer.app.ReciterChoiceTest
+   1  com.gprayer.app.RosetteTest
+   1  com.gprayer.app.ScrollChainTest
+   1  com.gprayer.app.ScrollStripTest
+   1  com.gprayer.app.ScrollVideoTest
+   1  com.gprayer.app.SelectionBarTest
+   1  com.gprayer.app.SettingsBottomTest
+   1  com.gprayer.app.SettingsShotTest
+   1  com.gprayer.app.SettingsSwitchTest
+   1  com.gprayer.app.SheetDesignTest
+   1  com.gprayer.app.Sweep2Test
+   1  com.gprayer.app.SymbolIconsTest
+   1  com.gprayer.app.TajweedDiagnoseTest
+   1  com.gprayer.app.TimeFormatTest
+   1  com.gprayer.app.TranslationSwitchTest
+   1  com.gprayer.app.UpgradeKeepsDataTest
+   1  com.gprayer.app.VisualSweepTest
+   1  com.gprayer.app.WardReminderTest
+   1  com.gprayer.app.WordMeaningsCostTest
+   1  com.gprayer.app.WordPickDiagTest
+   1  com.gprayer.app.WordPickTest
+   1  com.gprayer.app.ZoomRenderTest
