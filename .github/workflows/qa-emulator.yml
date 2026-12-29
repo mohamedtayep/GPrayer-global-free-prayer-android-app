@@ -17,7 +17,7 @@ on:
     branches: [ qa/emulator ]
 
 env:
-  SRC_SHA256: 538a94f1f77edb0b61f46e23b17b3d6e77c030b10e3050ef535924bc4344fa1a
+  SRC_SHA256: e10060fce63d7ef6c6fb0caaefe8be9f6738018bc3f48de31a1184209ba67a7a
 
 jobs:
   lint:
@@ -196,19 +196,27 @@ jobs:
           echo "${PIPESTATUS[0]}" > /tmp/test-exit.txt
           exit 0
 
-      - name: The one test class the builder doubts, on its own
+      # the classes the builder names by hand: each gets its own run and its own result line,
+      # so "did it pass" never has to be inferred from an absence in the full run.
+      - name: The named test classes, one by one
         if: always()
         run: |
           set +e
           cd "$QA_ROOT"
-          # keep the full run's JUnit XML before this single-class run overwrites the folder
+          # keep the full run's JUnit XML before these single-class runs overwrite the folder
           rm -rf /tmp/full-xml && mkdir -p /tmp/full-xml
           cp app/build/test-results/testDebugUnitTest/*.xml /tmp/full-xml/ 2>/dev/null || echo "no XML from the full run"
-          ls /tmp/full-xml | wc -l
-          timeout 900 ./gradlew --no-daemon -Pandroid.aapt2FromMavenOverride="$AAPT2_OVERRIDE" \
-            :app:testDebugUnitTest --tests 'com.gprayer.app.AudioManifestConsistencyTest' 2>&1 | tee /tmp/audio-test.log
-          echo "AUDIO_TEST_EXIT=${PIPESTATUS[0]}" >> "$GITHUB_ENV"
-          grep -E 'AudioManifestConsistencyTest|tests completed|BUILD (SUCCESSFUL|FAILED)' /tmp/audio-test.log | tail -20
+          echo "full-run XML files kept: $(ls /tmp/full-xml 2>/dev/null | wc -l)"
+          : > /tmp/named-tests.txt
+          for C in AudioManifestConsistencyTest WrittenPageTest CalcMethodCountryTest AudioOverrideGuardTest StringFormatCallTest; do
+            echo "===== $C =====" >> /tmp/named-tests.txt
+            timeout 900 ./gradlew --no-daemon -Pandroid.aapt2FromMavenOverride="$AAPT2_OVERRIDE" \
+              :app:testDebugUnitTest --tests "com.gprayer.app.$C" 2>&1 | tee -a /tmp/named-tests.log \
+              | grep -E "tests completed|BUILD (SUCCESSFUL|FAILED)|FAILED$" | tee -a /tmp/named-tests.txt
+            echo "exit=${PIPESTATUS[0]}" >> /tmp/named-tests.txt
+            echo >> /tmp/named-tests.txt
+          done
+          cat /tmp/named-tests.txt
           exit 0
 
       - name: Collect the test numbers
@@ -282,9 +290,8 @@ jobs:
           PY
 
           cp /tmp/test.log qa-out/test-gradle.log 2>/dev/null || true
-          { echo "AudioManifestConsistencyTest exit code: ${AUDIO_TEST_EXIT:-unknown}"
-            grep -E 'AudioManifestConsistencyTest|tests completed|BUILD (SUCCESSFUL|FAILED)' /tmp/audio-test.log 2>/dev/null | tail -20; } > qa-out/audio-test-result.txt
-          cat qa-out/audio-test-result.txt
+          cp /tmp/named-tests.txt qa-out/named-tests.txt 2>/dev/null || echo "no named-tests.txt" > qa-out/named-tests.txt
+          cat qa-out/named-tests.txt
           { echo "run $GITHUB_RUN_ID  commit $GITHUB_SHA  $(date -u)"
             echo "source sha256 $SRC_SHA256"; } > qa-out/test-build-info.txt
           cat qa-out/test-results.txt
