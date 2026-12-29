@@ -113,9 +113,15 @@ clear_dialogs() {
   for i in 1 2 3; do
     dump || { CLEARING=0; return 0; }
     if has "isn't responding" || has "لم يستجب"; then
-      c=$(center "Wait"); [ -z "$c" ] && c=$(center "انتظار")
-      [ -n "$c" ] && adb shell input tap $c >/dev/null 2>&1
-      sleep 2
+      # a stuck Pixel Launcher never clears on "Wait" and its dialog swallows every tap the
+      # walk makes; closing that app ends the dialog for good. The app under test keeps "Wait".
+      if grep -q "$PKG" "$UI" 2>/dev/null; then
+        c=$(center "Wait"); [ -z "$c" ] && c=$(center "انتظار")
+      else
+        c=$(center "Close app"); [ -z "$c" ] && c=$(center "إغلاق التطبيق")
+      fi
+      [ -n "$c" ] && { adb shell input tap $c >/dev/null 2>&1; log "cleared an ANR dialog at $c"; }
+      sleep 3
       continue
     fi
     grep -q 'permissioncontroller' "$UI" 2>/dev/null || { CLEARING=0; return 0; }
@@ -314,8 +320,33 @@ LOGPID=$!
 adb shell monkey -p $PKG -c android.intent.category.LAUNCHER 1 >/dev/null 2>&1
 sleep 8
 clear_dialogs || true
+# the emulator is still busy right after boot: give the first frame time to settle and clear
+# any startup dialog before the walk starts, or every later tap lands on that dialog instead.
+for i in $(seq 1 10); do
+  dump || { sleep 5; continue; }
+  if has "isn't responding" || has "لم يستجب"; then
+    if grep -q "$PKG" "$UI" 2>/dev/null; then
+      c=$(center "Wait"); [ -z "$c" ] && c=$(center "انتظار")
+    else
+      c=$(center "Close app"); [ -z "$c" ] && c=$(center "إغلاق التطبيق")
+    fi
+    [ -n "$c" ] && { adb shell input tap $c >/dev/null 2>&1; log "startup: cleared an ANR dialog at $c"; }
+    sleep 4
+    continue
+  fi
+  break
+done
+sleep 2
 shot "01-first-launch"
 dump && texts
+if ! has "اللغة" && ! has "التالي" && ! has "الصلاة"; then
+  log "the app is not on an Arabic screen at launch - restarting it"
+  adb shell am force-stop $PKG >/dev/null 2>&1
+  sleep 2
+  adb shell monkey -p $PKG -c android.intent.category.LAUNCHER 1 >/dev/null 2>&1
+  sleep 6
+  dump && texts
+fi
 
 # ---------------------------------------------------------------- onboarding
 onb=0
