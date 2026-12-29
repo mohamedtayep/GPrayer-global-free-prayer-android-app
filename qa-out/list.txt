@@ -1,20 +1,31 @@
 qa-out:
-total 5828
-drwxr-xr-x  3 runner runner    4096 Dec 29 07:35 .
-drwxr-xr-x 17 runner runner    4096 Dec 29 07:30 ..
--rw-r--r--  1 runner runner     187 Dec 29 08:05 build-info.txt
--rw-r--r--  1 runner runner   17352 Dec 29 08:05 build-tail.log
--rw-r--r--  1 runner runner   16009 Dec 29 07:30 lint-gradle.log
--rw-r--r--  1 runner runner       0 Dec 29 07:30 lint-results.txt
--rw-r--r--  1 runner runner       0 Dec 29 08:05 list.txt
--rw-r--r--  1 runner runner 5876854 Dec 29 07:36 logcat.txt
-drwxr-xr-x  2 runner runner    4096 Dec 29 07:35 shots
--rw-r--r--  1 runner runner   17246 Dec 29 07:30 test-gradle.log
--rw-r--r--  1 runner runner     191 Dec 29 07:30 test-results.txt
--rw-r--r--  1 runner runner     192 Dec 29 07:30 tests-build-info.txt
--rw-r--r--  1 runner runner    4975 Dec 29 08:05 walk.log
+total 4756
+drwxr-xr-x  3 runner runner    4096 Dec 29 15:50 .
+drwxr-xr-x 17 runner runner    4096 Dec 29 15:46 ..
+-rw-r--r--  1 runner runner      69 Dec 29 15:46 audio-test-result.txt
+-rw-r--r--  1 runner runner     174 Dec 29 16:40 build-info.txt
+-rw-r--r--  1 runner runner   15601 Dec 29 16:40 build-tail.log
+-rw-r--r--  1 runner runner     174 Dec 29 15:46 lint-build-info.txt
+-rw-r--r--  1 runner runner   15171 Dec 29 15:46 lint-gradle.log
+-rw-r--r--  1 runner runner  359938 Dec 29 15:46 lint-results.txt
+-rw-r--r--  1 runner runner       0 Dec 29 16:40 list.txt
+-rw-r--r--  1 runner runner 4276978 Dec 29 15:52 logcat.txt
+-rw-r--r--  1 runner runner    1327 Dec 29 15:46 named-tests.txt
+-rw-r--r--  1 runner runner    1559 Dec 29 15:46 rerun-two.txt
+drwxr-xr-x  2 runner runner    4096 Dec 29 15:51 shots
+-rw-r--r--  1 runner runner     174 Dec 29 15:46 test-build-info.txt
+-rw-r--r--  1 runner runner   37320 Dec 29 15:46 test-gradle.log
+-rw-r--r--  1 runner runner   41442 Dec 29 15:46 test-results.txt
+-rw-r--r--  1 runner runner     192 Dec 29 15:46 tests-build-info.txt
+-rw-r--r--  1 runner runner   63084 Dec 29 16:40 walk.log
 
 qa-out/shots:
-total 8
-drwxr-xr-x 2 runner runner 4096 Dec 29 07:35 .
-drwxr-xr-x 3 runner runner 4096 Dec 29 07:35 ..
+total 460
+drwxr-xr-x 2 runner runner   4096 Dec 29 15:51 .
+drwxr-xr-x 3 runner runner   4096 Dec 29 15:50 ..
+-rw-r--r-- 1 runner runner  82612 Dec 29 16:30 00-permission-dialog.png
+-rw-r--r-- 1 runner runner  56804 Dec 29 15:50 01-first-launch.png
+-rw-r--r-- 1 runner runner  56804 Dec 29 15:50 01-onboarding-1.png
+-rw-r--r-- 1 runner runner  65269 Dec 29 15:51 01-onboarding-2.png
+-rw-r--r-- 1 runner runner 109571 Dec 29 15:51 01-onboarding-3.png
+-rw-r--r-- 1 runner runner  82341 Dec 29 15:51 01-onboarding-4.png

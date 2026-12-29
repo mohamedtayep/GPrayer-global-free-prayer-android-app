@@ -1,263 +1,1960 @@
 boot=1
 model=sdk_gphone64_x86_64 sdk=34
-apk under test: /tmp/src/gprayer-2.0.102/app/build/outputs/apk/debug/app-debug.apk
+apk under test: /tmp/src/app/build/outputs/apk/debug/app-debug.apk
 Performing Streamed Install
 Success
+shot 01-first-launch (56804 bytes)
+SCREEN: السلام عليكم ورحمة الله وبركاته | أهلاً وسهلاً | اللغة | اللغة: العربية | ✓ | التالي
+shot 01-onboarding-1 (56804 bytes)
+SCREEN: السلام عليكم ورحمة الله وبركاته | أهلاً وسهلاً | اللغة | اللغة: العربية | ✓ | التالي
+tap 'التالي' @ 540 2118
+shot 01-onboarding-2 (65269 bytes)
+SCREEN: مكانك | المواقيت بتتحسب على مكانك. تحب نجيبه تلقائي؟ | المدينة الحالية: Cairo | حدّد مكاني تلقائيًا | ابحث عن مدينتك | أكمل بالمدينة الحالية | ✓ | التالي
+tap 'التالي' @ 540 2118
+shot 01-onboarding-3 (109571 bytes)
+SCREEN: طريقة الحساب | اختار الطريقة اللي بلدك بتعتمدها. | الهيئة المصرية العامة للمساحة | أم القرى — مكة المكرمة | رابطة العالم الإسلامي | جامعة العلوم الإسلامية — كراتشي | الجمعية الإسلامية لأمريكا الشمالية (ISNA) | رئاسة الشؤون الدينية — تركيا (Diyanet) | دائرة الشؤون الإسلامية — دبي | وزارة الأوقاف — الكويت | ✓ | التالي
+tap 'التالي' @ 540 2118
+shot 01-onboarding-4 (82341 bytes)
+SCREEN: Allow GPrayer to send you notifications? | Allow | Don’t allow
+shot 00-permission-dialog (82341 bytes)
+shot 00-permission-dialog (82341 bytes)
+shot 00-permission-dialog (82341 bytes)
+shot 00-permission-dialog (82341 bytes)
+shot 00-permission-dialog (82341 bytes)
+shot 00-permission-dialog (82274 bytes)
+shot 00-permission-dialog (82274 bytes)
+shot 00-permission-dialog (82274 bytes)
+shot 00-permission-dialog (82274 bytes)
+shot 00-permission-dialog (82274 bytes)
+shot 00-permission-dialog (82789 bytes)
+shot 00-permission-dialog (82789 bytes)
+shot 00-permission-dialog (82789 bytes)
+shot 00-permission-dialog (82789 bytes)
+shot 00-permission-dialog (82789 bytes)
+shot 00-permission-dialog (82789 bytes)
+shot 00-permission-dialog (82789 bytes)
+shot 00-permission-dialog (82789 bytes)
+shot 00-permission-dialog (82789 bytes)
+shot 00-permission-dialog (82789 bytes)
+shot 00-permission-dialog (82789 bytes)
+shot 00-permission-dialog (82789 bytes)
+shot 00-permission-dialog (82789 bytes)
+shot 00-permission-dialog (82789 bytes)
+shot 00-permission-dialog (82789 bytes)
+shot 00-permission-dialog (82789 bytes)
+shot 00-permission-dialog (82789 bytes)
+shot 00-permission-dialog (82789 bytes)
+shot 00-permission-dialog (82789 bytes)
+shot 00-permission-dialog (82789 bytes)
+shot 00-permission-dialog (82789 bytes)
+shot 00-permission-dialog (82789 bytes)
+shot 00-permission-dialog (82789 bytes)
+shot 00-permission-dialog (82789 bytes)
+shot 00-permission-dialog (82073 bytes)
+shot 00-permission-dialog (82073 bytes)
+shot 00-permission-dialog (82073 bytes)
+shot 00-permission-dialog (82073 bytes)
+shot 00-permission-dialog (82073 bytes)
+shot 00-permission-dialog (82073 bytes)
+shot 00-permission-dialog (82073 bytes)
+shot 00-permission-dialog (82073 bytes)
+shot 00-permission-dialog (82073 bytes)
+shot 00-permission-dialog (82073 bytes)
+shot 00-permission-dialog (82073 bytes)
+shot 00-permission-dialog (82140 bytes)
+shot 00-permission-dialog (82140 bytes)
+shot 00-permission-dialog (82140 bytes)
+shot 00-permission-dialog (82140 bytes)
+shot 00-permission-dialog (82140 bytes)
+shot 00-permission-dialog (82140 bytes)
+shot 00-permission-dialog (82140 bytes)
+shot 00-permission-dialog (82140 bytes)
+shot 00-permission-dialog (82140 bytes)
+shot 00-permission-dialog (82140 bytes)
+shot 00-permission-dialog (82140 bytes)
+shot 00-permission-dialog (82140 bytes)
+shot 00-permission-dialog (82073 bytes)
+shot 00-permission-dialog (82073 bytes)
+shot 00-permission-dialog (82567 bytes)
+shot 00-permission-dialog (82567 bytes)
+shot 00-permission-dialog (82567 bytes)
+shot 00-permission-dialog (82567 bytes)
+shot 00-permission-dialog (82567 bytes)
+shot 00-permission-dialog (82567 bytes)
+shot 00-permission-dialog (82567 bytes)
+shot 00-permission-dialog (82567 bytes)
+shot 00-permission-dialog (82567 bytes)
+shot 00-permission-dialog (82567 bytes)
+shot 00-permission-dialog (82567 bytes)
+shot 00-permission-dialog (82567 bytes)
+shot 00-permission-dialog (82567 bytes)
+shot 00-permission-dialog (82567 bytes)
+shot 00-permission-dialog (82567 bytes)
+shot 00-permission-dialog (82567 bytes)
+shot 00-permission-dialog (82567 bytes)
+shot 00-permission-dialog (82567 bytes)
+shot 00-permission-dialog (82567 bytes)
+shot 00-permission-dialog (82567 bytes)
+shot 00-permission-dialog (82567 bytes)
+shot 00-permission-dialog (82567 bytes)
+shot 00-permission-dialog (82567 bytes)
+shot 00-permission-dialog (82567 bytes)
+shot 00-permission-dialog (82567 bytes)
+shot 00-permission-dialog (82567 bytes)
+shot 00-permission-dialog (82053 bytes)
+shot 00-permission-dialog (82053 bytes)
+shot 00-permission-dialog (82053 bytes)
+shot 00-permission-dialog (82053 bytes)
+shot 00-permission-dialog (82053 bytes)
+shot 00-permission-dialog (82053 bytes)
+shot 00-permission-dialog (82053 bytes)
+shot 00-permission-dialog (82053 bytes)
+shot 00-permission-dialog (82053 bytes)
+shot 00-permission-dialog (82053 bytes)
+shot 00-permission-dialog (82053 bytes)
+shot 00-permission-dialog (82053 bytes)
+shot 00-permission-dialog (82053 bytes)
+shot 00-permission-dialog (82053 bytes)
+shot 00-permission-dialog (82053 bytes)
+shot 00-permission-dialog (82111 bytes)
+shot 00-permission-dialog (82111 bytes)
+shot 00-permission-dialog (82111 bytes)
+shot 00-permission-dialog (82111 bytes)
+shot 00-permission-dialog (82111 bytes)
+shot 00-permission-dialog (82111 bytes)
+shot 00-permission-dialog (82111 bytes)
+shot 00-permission-dialog (82111 bytes)
+shot 00-permission-dialog (82111 bytes)
+shot 00-permission-dialog (82111 bytes)
+shot 00-permission-dialog (82959 bytes)
+shot 00-permission-dialog (82959 bytes)
+shot 00-permission-dialog (82959 bytes)
+shot 00-permission-dialog (82911 bytes)
+shot 00-permission-dialog (82911 bytes)
+shot 00-permission-dialog (82911 bytes)
+shot 00-permission-dialog (82911 bytes)
+shot 00-permission-dialog (82911 bytes)
+shot 00-permission-dialog (82911 bytes)
+shot 00-permission-dialog (82911 bytes)
+shot 00-permission-dialog (82911 bytes)
+shot 00-permission-dialog (82911 bytes)
+shot 00-permission-dialog (82911 bytes)
+shot 00-permission-dialog (82911 bytes)
+shot 00-permission-dialog (82911 bytes)
+shot 00-permission-dialog (82911 bytes)
+shot 00-permission-dialog (82911 bytes)
+shot 00-permission-dialog (82911 bytes)
+shot 00-permission-dialog (82911 bytes)
+shot 00-permission-dialog (82911 bytes)
+shot 00-permission-dialog (82911 bytes)
+shot 00-permission-dialog (82911 bytes)
+shot 00-permission-dialog (82911 bytes)
+shot 00-permission-dialog (82911 bytes)
+shot 00-permission-dialog (82911 bytes)
+shot 00-permission-dialog (82911 bytes)
+shot 00-permission-dialog (82541 bytes)
+shot 00-permission-dialog (82541 bytes)
+shot 00-permission-dialog (82541 bytes)
+shot 00-permission-dialog (82541 bytes)
+shot 00-permission-dialog (82541 bytes)
+shot 00-permission-dialog (82541 bytes)
+shot 00-permission-dialog (82541 bytes)
+shot 00-permission-dialog (82541 bytes)
+shot 00-permission-dialog (82541 bytes)
+shot 00-permission-dialog (82541 bytes)
+shot 00-permission-dialog (82541 bytes)
+shot 00-permission-dialog (82541 bytes)
+shot 00-permission-dialog (82541 bytes)
+shot 00-permission-dialog (82541 bytes)
+shot 00-permission-dialog (82541 bytes)
+shot 00-permission-dialog (82541 bytes)
+shot 00-permission-dialog (82541 bytes)
+shot 00-permission-dialog (82541 bytes)
+shot 00-permission-dialog (82541 bytes)
+shot 00-permission-dialog (82583 bytes)
+shot 00-permission-dialog (82583 bytes)
+shot 00-permission-dialog (82583 bytes)
+shot 00-permission-dialog (82583 bytes)
+shot 00-permission-dialog (82583 bytes)
+shot 00-permission-dialog (82583 bytes)
+shot 00-permission-dialog (83028 bytes)
+shot 00-permission-dialog (83028 bytes)
+shot 00-permission-dialog (83028 bytes)
+shot 00-permission-dialog (83028 bytes)
+shot 00-permission-dialog (83028 bytes)
+shot 00-permission-dialog (83028 bytes)
+shot 00-permission-dialog (83028 bytes)
+shot 00-permission-dialog (82986 bytes)
+shot 00-permission-dialog (82986 bytes)
+shot 00-permission-dialog (82986 bytes)
+shot 00-permission-dialog (82986 bytes)
+shot 00-permission-dialog (82986 bytes)
+shot 00-permission-dialog (82986 bytes)
+shot 00-permission-dialog (82986 bytes)
+shot 00-permission-dialog (82986 bytes)
+shot 00-permission-dialog (82986 bytes)
+shot 00-permission-dialog (82986 bytes)
+shot 00-permission-dialog (82986 bytes)
+shot 00-permission-dialog (82986 bytes)
+shot 00-permission-dialog (82986 bytes)
+shot 00-permission-dialog (82986 bytes)
+shot 00-permission-dialog (82986 bytes)
+shot 00-permission-dialog (82986 bytes)
+shot 00-permission-dialog (82986 bytes)
+shot 00-permission-dialog (82986 bytes)
+shot 00-permission-dialog (82986 bytes)
+shot 00-permission-dialog (82949 bytes)
+shot 00-permission-dialog (82949 bytes)
+shot 00-permission-dialog (82949 bytes)
+shot 00-permission-dialog (82949 bytes)
+shot 00-permission-dialog (82949 bytes)
+shot 00-permission-dialog (82949 bytes)
+shot 00-permission-dialog (82949 bytes)
+shot 00-permission-dialog (82949 bytes)
+shot 00-permission-dialog (82949 bytes)
+shot 00-permission-dialog (82949 bytes)
+shot 00-permission-dialog (82949 bytes)
+shot 00-permission-dialog (82949 bytes)
+shot 00-permission-dialog (82949 bytes)
+shot 00-permission-dialog (82949 bytes)
+shot 00-permission-dialog (82949 bytes)
+shot 00-permission-dialog (82949 bytes)
+shot 00-permission-dialog (82949 bytes)
+shot 00-permission-dialog (82949 bytes)
+shot 00-permission-dialog (82949 bytes)
+shot 00-permission-dialog (82949 bytes)
+shot 00-permission-dialog (82949 bytes)
+shot 00-permission-dialog (82949 bytes)
+shot 00-permission-dialog (82949 bytes)
+shot 00-permission-dialog (82998 bytes)
+shot 00-permission-dialog (82998 bytes)
+shot 00-permission-dialog (81716 bytes)
+shot 00-permission-dialog (81716 bytes)
+shot 00-permission-dialog (81716 bytes)
+shot 00-permission-dialog (81716 bytes)
+shot 00-permission-dialog (81716 bytes)
+shot 00-permission-dialog (81716 bytes)
+shot 00-permission-dialog (81716 bytes)
+shot 00-permission-dialog (81716 bytes)
+shot 00-permission-dialog (81716 bytes)
+shot 00-permission-dialog (81716 bytes)
+shot 00-permission-dialog (81716 bytes)
+shot 00-permission-dialog (81657 bytes)
+shot 00-permission-dialog (81657 bytes)
+shot 00-permission-dialog (81657 bytes)
+shot 00-permission-dialog (81657 bytes)
+shot 00-permission-dialog (81657 bytes)
+shot 00-permission-dialog (81657 bytes)
+shot 00-permission-dialog (81657 bytes)
+shot 00-permission-dialog (81657 bytes)
+shot 00-permission-dialog (81657 bytes)
+shot 00-permission-dialog (81657 bytes)
+shot 00-permission-dialog (81657 bytes)
+shot 00-permission-dialog (81657 bytes)
+shot 00-permission-dialog (81657 bytes)
+shot 00-permission-dialog (81657 bytes)
+shot 00-permission-dialog (81657 bytes)
+shot 00-permission-dialog (81801 bytes)
+shot 00-permission-dialog (81801 bytes)
+shot 00-permission-dialog (81801 bytes)
+shot 00-permission-dialog (81801 bytes)
+shot 00-permission-dialog (81801 bytes)
+shot 00-permission-dialog (81801 bytes)
+shot 00-permission-dialog (81801 bytes)
+shot 00-permission-dialog (81801 bytes)
+shot 00-permission-dialog (81801 bytes)
+shot 00-permission-dialog (81801 bytes)
+shot 00-permission-dialog (81801 bytes)
+shot 00-permission-dialog (81801 bytes)
+shot 00-permission-dialog (81801 bytes)
+shot 00-permission-dialog (81801 bytes)
+shot 00-permission-dialog (81801 bytes)
+shot 00-permission-dialog (81801 bytes)
+shot 00-permission-dialog (81801 bytes)
+shot 00-permission-dialog (81801 bytes)
+shot 00-permission-dialog (81801 bytes)
+shot 00-permission-dialog (81801 bytes)
+shot 00-permission-dialog (81801 bytes)
+shot 00-permission-dialog (81801 bytes)
+shot 00-permission-dialog (81801 bytes)
+shot 00-permission-dialog (81801 bytes)
+shot 00-permission-dialog (81801 bytes)
+shot 00-permission-dialog (82353 bytes)
+shot 00-permission-dialog (82353 bytes)
+shot 00-permission-dialog (82353 bytes)
+shot 00-permission-dialog (82413 bytes)
+shot 00-permission-dialog (82413 bytes)
+shot 00-permission-dialog (82413 bytes)
+shot 00-permission-dialog (82413 bytes)
+shot 00-permission-dialog (82413 bytes)
+shot 00-permission-dialog (82413 bytes)
+shot 00-permission-dialog (82413 bytes)
+shot 00-permission-dialog (82413 bytes)
+shot 00-permission-dialog (82413 bytes)
+shot 00-permission-dialog (82413 bytes)
+shot 00-permission-dialog (82413 bytes)
+shot 00-permission-dialog (82413 bytes)
+shot 00-permission-dialog (82413 bytes)
+shot 00-permission-dialog (82353 bytes)
+shot 00-permission-dialog (82353 bytes)
+shot 00-permission-dialog (82353 bytes)
+shot 00-permission-dialog (82353 bytes)
+shot 00-permission-dialog (82353 bytes)
+shot 00-permission-dialog (82353 bytes)
+shot 00-permission-dialog (82353 bytes)
+shot 00-permission-dialog (82353 bytes)
+shot 00-permission-dialog (82353 bytes)
+shot 00-permission-dialog (82353 bytes)
+shot 00-permission-dialog (82553 bytes)
+shot 00-permission-dialog (82553 bytes)
+shot 00-permission-dialog (82553 bytes)
+shot 00-permission-dialog (82553 bytes)
+shot 00-permission-dialog (82553 bytes)
+shot 00-permission-dialog (82553 bytes)
+shot 00-permission-dialog (82553 bytes)
+shot 00-permission-dialog (82553 bytes)
+shot 00-permission-dialog (82553 bytes)
+shot 00-permission-dialog (82553 bytes)
+shot 00-permission-dialog (82553 bytes)
+shot 00-permission-dialog (82553 bytes)
+shot 00-permission-dialog (82553 bytes)
+shot 00-permission-dialog (82553 bytes)
+shot 00-permission-dialog (82553 bytes)
+shot 00-permission-dialog (82553 bytes)
+shot 00-permission-dialog (82553 bytes)
+shot 00-permission-dialog (82553 bytes)
+shot 00-permission-dialog (82553 bytes)
+shot 00-permission-dialog (82553 bytes)
+shot 00-permission-dialog (82553 bytes)
+shot 00-permission-dialog (82553 bytes)
+shot 00-permission-dialog (82553 bytes)
+shot 00-permission-dialog (82553 bytes)
+shot 00-permission-dialog (82553 bytes)
+shot 00-permission-dialog (82553 bytes)
+shot 00-permission-dialog (81696 bytes)
+shot 00-permission-dialog (81696 bytes)
+shot 00-permission-dialog (81696 bytes)
+shot 00-permission-dialog (81696 bytes)
+shot 00-permission-dialog (81696 bytes)
+shot 00-permission-dialog (81696 bytes)
+shot 00-permission-dialog (81696 bytes)
+shot 00-permission-dialog (81754 bytes)
+shot 00-permission-dialog (81754 bytes)
+shot 00-permission-dialog (81754 bytes)
+shot 00-permission-dialog (81754 bytes)
+shot 00-permission-dialog (81754 bytes)
+shot 00-permission-dialog (81754 bytes)
+shot 00-permission-dialog (81754 bytes)
+shot 00-permission-dialog (81754 bytes)
+shot 00-permission-dialog (81754 bytes)
+shot 00-permission-dialog (81754 bytes)
+shot 00-permission-dialog (81754 bytes)
+shot 00-permission-dialog (81754 bytes)
+shot 00-permission-dialog (81696 bytes)
+shot 00-permission-dialog (81696 bytes)
+shot 00-permission-dialog (81696 bytes)
+shot 00-permission-dialog (81696 bytes)
+shot 00-permission-dialog (81696 bytes)
+shot 00-permission-dialog (81696 bytes)
+shot 00-permission-dialog (81696 bytes)
+shot 00-permission-dialog (82465 bytes)
+shot 00-permission-dialog (82465 bytes)
+shot 00-permission-dialog (82465 bytes)
+shot 00-permission-dialog (82465 bytes)
+shot 00-permission-dialog (82465 bytes)
+shot 00-permission-dialog (82465 bytes)
+shot 00-permission-dialog (82465 bytes)
+shot 00-permission-dialog (82465 bytes)
+shot 00-permission-dialog (82465 bytes)
+shot 00-permission-dialog (82465 bytes)
+shot 00-permission-dialog (82465 bytes)
+shot 00-permission-dialog (82465 bytes)
+shot 00-permission-dialog (82465 bytes)
+shot 00-permission-dialog (82465 bytes)
+shot 00-permission-dialog (82465 bytes)
+shot 00-permission-dialog (82465 bytes)
+shot 00-permission-dialog (82465 bytes)
+shot 00-permission-dialog (82465 bytes)
+shot 00-permission-dialog (82465 bytes)
+shot 00-permission-dialog (82465 bytes)
+shot 00-permission-dialog (82465 bytes)
+shot 00-permission-dialog (82465 bytes)
+shot 00-permission-dialog (82465 bytes)
+shot 00-permission-dialog (82465 bytes)
+shot 00-permission-dialog (82465 bytes)
+shot 00-permission-dialog (82630 bytes)
+shot 00-permission-dialog (82630 bytes)
+shot 00-permission-dialog (82630 bytes)
+shot 00-permission-dialog (82630 bytes)
+shot 00-permission-dialog (82630 bytes)
+shot 00-permission-dialog (82630 bytes)
+shot 00-permission-dialog (82630 bytes)
+shot 00-permission-dialog (82630 bytes)
+shot 00-permission-dialog (82630 bytes)
+shot 00-permission-dialog (82630 bytes)
+shot 00-permission-dialog (82630 bytes)
+shot 00-permission-dialog (82681 bytes)
+shot 00-permission-dialog (82681 bytes)
+shot 00-permission-dialog (82681 bytes)
+shot 00-permission-dialog (82681 bytes)
+shot 00-permission-dialog (82681 bytes)
+shot 00-permission-dialog (82681 bytes)
+shot 00-permission-dialog (82681 bytes)
+shot 00-permission-dialog (82681 bytes)
+shot 00-permission-dialog (82681 bytes)
+shot 00-permission-dialog (82681 bytes)
+shot 00-permission-dialog (82681 bytes)
+shot 00-permission-dialog (82681 bytes)
+shot 00-permission-dialog (82681 bytes)
+shot 00-permission-dialog (82630 bytes)
+shot 00-permission-dialog (82630 bytes)
+shot 00-permission-dialog (82155 bytes)
+shot 00-permission-dialog (82155 bytes)
+shot 00-permission-dialog (82155 bytes)
+shot 00-permission-dialog (82155 bytes)
+shot 00-permission-dialog (82155 bytes)
+shot 00-permission-dialog (82155 bytes)
+shot 00-permission-dialog (82155 bytes)
+shot 00-permission-dialog (82155 bytes)
+shot 00-permission-dialog (82155 bytes)
+shot 00-permission-dialog (82155 bytes)
+shot 00-permission-dialog (82155 bytes)
+shot 00-permission-dialog (82155 bytes)
+shot 00-permission-dialog (82155 bytes)
+shot 00-permission-dialog (82155 bytes)
+shot 00-permission-dialog (82155 bytes)
+shot 00-permission-dialog (82155 bytes)
+shot 00-permission-dialog (82155 bytes)
+shot 00-permission-dialog (82155 bytes)
+shot 00-permission-dialog (82155 bytes)
+shot 00-permission-dialog (82155 bytes)
+shot 00-permission-dialog (82155 bytes)
+shot 00-permission-dialog (82155 bytes)
+shot 00-permission-dialog (82155 bytes)
+shot 00-permission-dialog (82155 bytes)
+shot 00-permission-dialog (82155 bytes)
+shot 00-permission-dialog (82155 bytes)
+shot 00-permission-dialog (82680 bytes)
+shot 00-permission-dialog (82680 bytes)
+shot 00-permission-dialog (82680 bytes)
+shot 00-permission-dialog (82680 bytes)
+shot 00-permission-dialog (82680 bytes)
+shot 00-permission-dialog (82680 bytes)
+shot 00-permission-dialog (82680 bytes)
+shot 00-permission-dialog (82680 bytes)
+shot 00-permission-dialog (82680 bytes)
+shot 00-permission-dialog (82680 bytes)
+shot 00-permission-dialog (82680 bytes)
+shot 00-permission-dialog (82680 bytes)
+shot 00-permission-dialog (82680 bytes)
+shot 00-permission-dialog (82680 bytes)
+shot 00-permission-dialog (82680 bytes)
+shot 00-permission-dialog (82726 bytes)
+shot 00-permission-dialog (82726 bytes)
+shot 00-permission-dialog (82726 bytes)
+shot 00-permission-dialog (82726 bytes)
+shot 00-permission-dialog (82726 bytes)
+shot 00-permission-dialog (82726 bytes)
+shot 00-permission-dialog (82726 bytes)
+shot 00-permission-dialog (82726 bytes)
+shot 00-permission-dialog (82726 bytes)
+shot 00-permission-dialog (82726 bytes)
+shot 00-permission-dialog (82590 bytes)
+shot 00-permission-dialog (82590 bytes)
+shot 00-permission-dialog (82590 bytes)
+shot 00-permission-dialog (82539 bytes)
+shot 00-permission-dialog (82539 bytes)
+shot 00-permission-dialog (82539 bytes)
+shot 00-permission-dialog (82539 bytes)
+shot 00-permission-dialog (82539 bytes)
+shot 00-permission-dialog (82539 bytes)
+shot 00-permission-dialog (82539 bytes)
+shot 00-permission-dialog (82539 bytes)
+shot 00-permission-dialog (82539 bytes)
+shot 00-permission-dialog (82539 bytes)
+shot 00-permission-dialog (82539 bytes)
+shot 00-permission-dialog (82539 bytes)
+shot 00-permission-dialog (82539 bytes)
+shot 00-permission-dialog (82539 bytes)
+shot 00-permission-dialog (82539 bytes)
+shot 00-permission-dialog (82539 bytes)
+shot 00-permission-dialog (82539 bytes)
+shot 00-permission-dialog (82539 bytes)
+shot 00-permission-dialog (82539 bytes)
+shot 00-permission-dialog (82539 bytes)
+shot 00-permission-dialog (82539 bytes)
+shot 00-permission-dialog (82539 bytes)
+shot 00-permission-dialog (82539 bytes)
+shot 00-permission-dialog (81824 bytes)
+shot 00-permission-dialog (81824 bytes)
+shot 00-permission-dialog (81824 bytes)
+shot 00-permission-dialog (81824 bytes)
+shot 00-permission-dialog (81824 bytes)
+shot 00-permission-dialog (81824 bytes)
+shot 00-permission-dialog (81824 bytes)
+shot 00-permission-dialog (81824 bytes)
+shot 00-permission-dialog (81824 bytes)
+shot 00-permission-dialog (81824 bytes)
+shot 00-permission-dialog (81824 bytes)
+shot 00-permission-dialog (81824 bytes)
+shot 00-permission-dialog (81824 bytes)
+shot 00-permission-dialog (81824 bytes)
+shot 00-permission-dialog (81824 bytes)
+shot 00-permission-dialog (81824 bytes)
+shot 00-permission-dialog (81824 bytes)
+shot 00-permission-dialog (81824 bytes)
+shot 00-permission-dialog (81824 bytes)
+shot 00-permission-dialog (81877 bytes)
+shot 00-permission-dialog (81877 bytes)
+shot 00-permission-dialog (81877 bytes)
+shot 00-permission-dialog (81877 bytes)
+shot 00-permission-dialog (81877 bytes)
+shot 00-permission-dialog (81877 bytes)
+shot 00-permission-dialog (81159 bytes)
+shot 00-permission-dialog (81159 bytes)
+shot 00-permission-dialog (81159 bytes)
+shot 00-permission-dialog (81159 bytes)
+shot 00-permission-dialog (81159 bytes)
+shot 00-permission-dialog (81159 bytes)
+shot 00-permission-dialog (81159 bytes)
+shot 00-permission-dialog (81106 bytes)
+shot 00-permission-dialog (81106 bytes)
+shot 00-permission-dialog (81106 bytes)
+shot 00-permission-dialog (81106 bytes)
+shot 00-permission-dialog (81106 bytes)
+shot 00-permission-dialog (81106 bytes)
+shot 00-permission-dialog (81106 bytes)
+shot 00-permission-dialog (81106 bytes)
+shot 00-permission-dialog (81106 bytes)
+shot 00-permission-dialog (81106 bytes)
+shot 00-permission-dialog (81106 bytes)
+shot 00-permission-dialog (81106 bytes)
+shot 00-permission-dialog (81106 bytes)
+shot 00-permission-dialog (81106 bytes)
+shot 00-permission-dialog (81106 bytes)
+shot 00-permission-dialog (81106 bytes)
+shot 00-permission-dialog (81106 bytes)
+shot 00-permission-dialog (81106 bytes)
+shot 00-permission-dialog (81106 bytes)
+shot 00-permission-dialog (81784 bytes)
+shot 00-permission-dialog (81784 bytes)
+shot 00-permission-dialog (81784 bytes)
+shot 00-permission-dialog (81784 bytes)
+shot 00-permission-dialog (81784 bytes)
+shot 00-permission-dialog (81784 bytes)
+shot 00-permission-dialog (81784 bytes)
+shot 00-permission-dialog (81784 bytes)
+shot 00-permission-dialog (81784 bytes)
+shot 00-permission-dialog (81784 bytes)
+shot 00-permission-dialog (81784 bytes)
+shot 00-permission-dialog (81784 bytes)
+shot 00-permission-dialog (81784 bytes)
+shot 00-permission-dialog (81784 bytes)
+shot 00-permission-dialog (81784 bytes)
+shot 00-permission-dialog (81784 bytes)
+shot 00-permission-dialog (81784 bytes)
+shot 00-permission-dialog (81784 bytes)
+shot 00-permission-dialog (81784 bytes)
+shot 00-permission-dialog (81784 bytes)
+shot 00-permission-dialog (81784 bytes)
+shot 00-permission-dialog (81784 bytes)
+shot 00-permission-dialog (81784 bytes)
+shot 00-permission-dialog (81784 bytes)
+shot 00-permission-dialog (81843 bytes)
+shot 00-permission-dialog (81843 bytes)
+shot 00-permission-dialog (81995 bytes)
+shot 00-permission-dialog (81995 bytes)
+shot 00-permission-dialog (81995 bytes)
+shot 00-permission-dialog (81995 bytes)
+shot 00-permission-dialog (81995 bytes)
+shot 00-permission-dialog (81995 bytes)
+shot 00-permission-dialog (81995 bytes)
+shot 00-permission-dialog (81995 bytes)
+shot 00-permission-dialog (81995 bytes)
+shot 00-permission-dialog (81995 bytes)
+shot 00-permission-dialog (81927 bytes)
+shot 00-permission-dialog (81927 bytes)
+shot 00-permission-dialog (81927 bytes)
+shot 00-permission-dialog (81927 bytes)
+shot 00-permission-dialog (81927 bytes)
+shot 00-permission-dialog (81927 bytes)
+shot 00-permission-dialog (81927 bytes)
+shot 00-permission-dialog (81927 bytes)
+shot 00-permission-dialog (81927 bytes)
+shot 00-permission-dialog (81927 bytes)
+shot 00-permission-dialog (81927 bytes)
+shot 00-permission-dialog (81927 bytes)
+shot 00-permission-dialog (81927 bytes)
+shot 00-permission-dialog (81927 bytes)
+shot 00-permission-dialog (81927 bytes)
+shot 00-permission-dialog (81150 bytes)
+shot 00-permission-dialog (81150 bytes)
+shot 00-permission-dialog (81150 bytes)
+shot 00-permission-dialog (81150 bytes)
+shot 00-permission-dialog (81150 bytes)
+shot 00-permission-dialog (81150 bytes)
+shot 00-permission-dialog (81150 bytes)
+shot 00-permission-dialog (81150 bytes)
+shot 00-permission-dialog (81150 bytes)
+shot 00-permission-dialog (81150 bytes)
+shot 00-permission-dialog (81150 bytes)
+shot 00-permission-dialog (81150 bytes)
+shot 00-permission-dialog (81150 bytes)
+shot 00-permission-dialog (81150 bytes)
+shot 00-permission-dialog (81150 bytes)
+shot 00-permission-dialog (81150 bytes)
+shot 00-permission-dialog (81150 bytes)
+shot 00-permission-dialog (81150 bytes)
+shot 00-permission-dialog (81150 bytes)
+shot 00-permission-dialog (81150 bytes)
+shot 00-permission-dialog (81150 bytes)
+shot 00-permission-dialog (81150 bytes)
+shot 00-permission-dialog (81150 bytes)
+shot 00-permission-dialog (81150 bytes)
+shot 00-permission-dialog (81150 bytes)
+shot 00-permission-dialog (81833 bytes)
+shot 00-permission-dialog (81833 bytes)
+shot 00-permission-dialog (81833 bytes)
+shot 00-permission-dialog (81897 bytes)
+shot 00-permission-dialog (81897 bytes)
+shot 00-permission-dialog (81897 bytes)
+shot 00-permission-dialog (81897 bytes)
+shot 00-permission-dialog (81897 bytes)
+shot 00-permission-dialog (81897 bytes)
+shot 00-permission-dialog (81897 bytes)
+shot 00-permission-dialog (81897 bytes)
+shot 00-permission-dialog (81897 bytes)
+shot 00-permission-dialog (81897 bytes)
+shot 00-permission-dialog (81897 bytes)
+shot 00-permission-dialog (81897 bytes)
+shot 00-permission-dialog (81897 bytes)
+shot 00-permission-dialog (81833 bytes)
+shot 00-permission-dialog (81833 bytes)
+shot 00-permission-dialog (81833 bytes)
+shot 00-permission-dialog (81833 bytes)
+shot 00-permission-dialog (81833 bytes)
+shot 00-permission-dialog (81833 bytes)
+shot 00-permission-dialog (81833 bytes)
+shot 00-permission-dialog (81833 bytes)
+shot 00-permission-dialog (81833 bytes)
+shot 00-permission-dialog (81833 bytes)
+shot 00-permission-dialog (82031 bytes)
+shot 00-permission-dialog (82031 bytes)
+shot 00-permission-dialog (82031 bytes)
+shot 00-permission-dialog (82031 bytes)
+shot 00-permission-dialog (82031 bytes)
+shot 00-permission-dialog (82031 bytes)
+shot 00-permission-dialog (82031 bytes)
+shot 00-permission-dialog (82031 bytes)
+shot 00-permission-dialog (82031 bytes)
+shot 00-permission-dialog (82031 bytes)
+shot 00-permission-dialog (82031 bytes)
+shot 00-permission-dialog (82031 bytes)
+shot 00-permission-dialog (82031 bytes)
+shot 00-permission-dialog (82031 bytes)
+shot 00-permission-dialog (82031 bytes)
+shot 00-permission-dialog (82031 bytes)
+shot 00-permission-dialog (82031 bytes)
+shot 00-permission-dialog (82031 bytes)
+shot 00-permission-dialog (82031 bytes)
+shot 00-permission-dialog (82031 bytes)
+shot 00-permission-dialog (82031 bytes)
+shot 00-permission-dialog (82031 bytes)
+shot 00-permission-dialog (82031 bytes)
+shot 00-permission-dialog (82031 bytes)
+shot 00-permission-dialog (82031 bytes)
+shot 00-permission-dialog (82031 bytes)
+shot 00-permission-dialog (81556 bytes)
+shot 00-permission-dialog (81556 bytes)
+shot 00-permission-dialog (81556 bytes)
+shot 00-permission-dialog (81556 bytes)
+shot 00-permission-dialog (81556 bytes)
+shot 00-permission-dialog (81556 bytes)
+shot 00-permission-dialog (81616 bytes)
+shot 00-permission-dialog (81616 bytes)
+shot 00-permission-dialog (81616 bytes)
+shot 00-permission-dialog (81616 bytes)
+shot 00-permission-dialog (81616 bytes)
+shot 00-permission-dialog (81616 bytes)
+shot 00-permission-dialog (81616 bytes)
+shot 00-permission-dialog (81616 bytes)
+shot 00-permission-dialog (81616 bytes)
+shot 00-permission-dialog (81616 bytes)
+shot 00-permission-dialog (81616 bytes)
+shot 00-permission-dialog (81616 bytes)
+shot 00-permission-dialog (81616 bytes)
+shot 00-permission-dialog (81556 bytes)
+shot 00-permission-dialog (81556 bytes)
+shot 00-permission-dialog (81556 bytes)
+shot 00-permission-dialog (81556 bytes)
+shot 00-permission-dialog (81556 bytes)
+shot 00-permission-dialog (81556 bytes)
+shot 00-permission-dialog (82163 bytes)
+shot 00-permission-dialog (82163 bytes)
+shot 00-permission-dialog (82163 bytes)
+shot 00-permission-dialog (82163 bytes)
+shot 00-permission-dialog (82163 bytes)
+shot 00-permission-dialog (82163 bytes)
+shot 00-permission-dialog (82163 bytes)
+shot 00-permission-dialog (82163 bytes)
+shot 00-permission-dialog (82163 bytes)
+shot 00-permission-dialog (82163 bytes)
+shot 00-permission-dialog (82163 bytes)
+shot 00-permission-dialog (82163 bytes)
+shot 00-permission-dialog (82163 bytes)
+shot 00-permission-dialog (82163 bytes)
+shot 00-permission-dialog (82163 bytes)
+shot 00-permission-dialog (82163 bytes)
+shot 00-permission-dialog (82163 bytes)
+shot 00-permission-dialog (82163 bytes)
+shot 00-permission-dialog (82163 bytes)
+shot 00-permission-dialog (82163 bytes)
+shot 00-permission-dialog (82163 bytes)
+shot 00-permission-dialog (82163 bytes)
+shot 00-permission-dialog (82163 bytes)
+shot 00-permission-dialog (82163 bytes)
+shot 00-permission-dialog (82163 bytes)
+shot 00-permission-dialog (81977 bytes)
+shot 00-permission-dialog (81977 bytes)
+shot 00-permission-dialog (81977 bytes)
+shot 00-permission-dialog (81977 bytes)
+shot 00-permission-dialog (81977 bytes)
+shot 00-permission-dialog (81977 bytes)
+shot 00-permission-dialog (81977 bytes)
+shot 00-permission-dialog (81977 bytes)
+shot 00-permission-dialog (81977 bytes)
+shot 00-permission-dialog (81977 bytes)
+shot 00-permission-dialog (81977 bytes)
+shot 00-permission-dialog (82039 bytes)
+shot 00-permission-dialog (82039 bytes)
+shot 00-permission-dialog (82039 bytes)
+shot 00-permission-dialog (82039 bytes)
+shot 00-permission-dialog (82039 bytes)
+shot 00-permission-dialog (82039 bytes)
+shot 00-permission-dialog (82039 bytes)
+shot 00-permission-dialog (82039 bytes)
+shot 00-permission-dialog (82039 bytes)
+shot 00-permission-dialog (82039 bytes)
+shot 00-permission-dialog (82039 bytes)
+shot 00-permission-dialog (82039 bytes)
+shot 00-permission-dialog (82039 bytes)
+shot 00-permission-dialog (81977 bytes)
+shot 00-permission-dialog (81977 bytes)
+shot 00-permission-dialog (82345 bytes)
+shot 00-permission-dialog (82345 bytes)
+shot 00-permission-dialog (82345 bytes)
+shot 00-permission-dialog (82345 bytes)
+shot 00-permission-dialog (82345 bytes)
+shot 00-permission-dialog (82345 bytes)
+shot 00-permission-dialog (82345 bytes)
+shot 00-permission-dialog (82345 bytes)
+shot 00-permission-dialog (82345 bytes)
+shot 00-permission-dialog (82345 bytes)
+shot 00-permission-dialog (82345 bytes)
+shot 00-permission-dialog (82345 bytes)
+shot 00-permission-dialog (82345 bytes)
+shot 00-permission-dialog (82345 bytes)
+shot 00-permission-dialog (82345 bytes)
+shot 00-permission-dialog (82345 bytes)
+shot 00-permission-dialog (82345 bytes)
+shot 00-permission-dialog (82345 bytes)
+shot 00-permission-dialog (82345 bytes)
+shot 00-permission-dialog (82345 bytes)
+shot 00-permission-dialog (82345 bytes)
+shot 00-permission-dialog (82345 bytes)
+shot 00-permission-dialog (82345 bytes)
+shot 00-permission-dialog (82345 bytes)
+shot 00-permission-dialog (82345 bytes)
+shot 00-permission-dialog (81776 bytes)
+shot 00-permission-dialog (81776 bytes)
+shot 00-permission-dialog (81776 bytes)
+shot 00-permission-dialog (81776 bytes)
+shot 00-permission-dialog (81776 bytes)
+shot 00-permission-dialog (81776 bytes)
+shot 00-permission-dialog (81776 bytes)
+shot 00-permission-dialog (81776 bytes)
+shot 00-permission-dialog (81776 bytes)
+shot 00-permission-dialog (81776 bytes)
+shot 00-permission-dialog (81776 bytes)
+shot 00-permission-dialog (81776 bytes)
+shot 00-permission-dialog (81776 bytes)
+shot 00-permission-dialog (81776 bytes)
+shot 00-permission-dialog (81776 bytes)
+shot 00-permission-dialog (81835 bytes)
+shot 00-permission-dialog (81835 bytes)
+shot 00-permission-dialog (81835 bytes)
+shot 00-permission-dialog (81835 bytes)
+shot 00-permission-dialog (81835 bytes)
+shot 00-permission-dialog (81835 bytes)
+shot 00-permission-dialog (81835 bytes)
+shot 00-permission-dialog (81835 bytes)
+shot 00-permission-dialog (81835 bytes)
+shot 00-permission-dialog (81835 bytes)
+shot 00-permission-dialog (81835 bytes)
+shot 00-permission-dialog (81647 bytes)
+shot 00-permission-dialog (81647 bytes)
+shot 00-permission-dialog (81618 bytes)
+shot 00-permission-dialog (81618 bytes)
+shot 00-permission-dialog (81618 bytes)
+shot 00-permission-dialog (81618 bytes)
+shot 00-permission-dialog (81618 bytes)
+shot 00-permission-dialog (81618 bytes)
+shot 00-permission-dialog (81618 bytes)
+shot 00-permission-dialog (81618 bytes)
+shot 00-permission-dialog (81618 bytes)
+shot 00-permission-dialog (81618 bytes)
+shot 00-permission-dialog (81618 bytes)
+shot 00-permission-dialog (81618 bytes)
+shot 00-permission-dialog (81618 bytes)
+shot 00-permission-dialog (81618 bytes)
+shot 00-permission-dialog (81618 bytes)
+shot 00-permission-dialog (81618 bytes)
+shot 00-permission-dialog (81618 bytes)
+shot 00-permission-dialog (81618 bytes)
+shot 00-permission-dialog (81618 bytes)
+shot 00-permission-dialog (81618 bytes)
+shot 00-permission-dialog (81618 bytes)
+shot 00-permission-dialog (81618 bytes)
+shot 00-permission-dialog (81618 bytes)
+shot 00-permission-dialog (82523 bytes)
+shot 00-permission-dialog (82523 bytes)
+shot 00-permission-dialog (82523 bytes)
+shot 00-permission-dialog (82523 bytes)
+shot 00-permission-dialog (82523 bytes)
+shot 00-permission-dialog (82523 bytes)
+shot 00-permission-dialog (82523 bytes)
+shot 00-permission-dialog (82523 bytes)
+shot 00-permission-dialog (82523 bytes)
+shot 00-permission-dialog (82523 bytes)
+shot 00-permission-dialog (82523 bytes)
+shot 00-permission-dialog (82523 bytes)
+shot 00-permission-dialog (82523 bytes)
+shot 00-permission-dialog (82523 bytes)
+shot 00-permission-dialog (82523 bytes)
+shot 00-permission-dialog (82523 bytes)
+shot 00-permission-dialog (82523 bytes)
+shot 00-permission-dialog (82523 bytes)
+shot 00-permission-dialog (82523 bytes)
+shot 00-permission-dialog (82542 bytes)
+shot 00-permission-dialog (82542 bytes)
+shot 00-permission-dialog (82542 bytes)
+shot 00-permission-dialog (82542 bytes)
+shot 00-permission-dialog (82542 bytes)
+shot 00-permission-dialog (82542 bytes)
+shot 00-permission-dialog (81687 bytes)
+shot 00-permission-dialog (81687 bytes)
+shot 00-permission-dialog (81687 bytes)
+shot 00-permission-dialog (81687 bytes)
+shot 00-permission-dialog (81687 bytes)
+shot 00-permission-dialog (81687 bytes)
+shot 00-permission-dialog (81687 bytes)
+shot 00-permission-dialog (81635 bytes)
+shot 00-permission-dialog (81635 bytes)
+shot 00-permission-dialog (81635 bytes)
+shot 00-permission-dialog (81635 bytes)
+shot 00-permission-dialog (81635 bytes)
+shot 00-permission-dialog (81635 bytes)
+shot 00-permission-dialog (81635 bytes)
+shot 00-permission-dialog (81635 bytes)
+shot 00-permission-dialog (81635 bytes)
+shot 00-permission-dialog (81635 bytes)
+shot 00-permission-dialog (81635 bytes)
+shot 00-permission-dialog (81635 bytes)
+shot 00-permission-dialog (81635 bytes)
+shot 00-permission-dialog (81635 bytes)
+shot 00-permission-dialog (81635 bytes)
+shot 00-permission-dialog (81635 bytes)
+shot 00-permission-dialog (81635 bytes)
+shot 00-permission-dialog (81635 bytes)
+shot 00-permission-dialog (81635 bytes)
+shot 00-permission-dialog (82407 bytes)
+shot 00-permission-dialog (82407 bytes)
+shot 00-permission-dialog (82407 bytes)
+shot 00-permission-dialog (82407 bytes)
+shot 00-permission-dialog (82407 bytes)
+shot 00-permission-dialog (82407 bytes)
+shot 00-permission-dialog (82407 bytes)
+shot 00-permission-dialog (82407 bytes)
+shot 00-permission-dialog (82407 bytes)
+shot 00-permission-dialog (82407 bytes)
+shot 00-permission-dialog (82407 bytes)
+shot 00-permission-dialog (82407 bytes)
+shot 00-permission-dialog (82407 bytes)
+shot 00-permission-dialog (82407 bytes)
+shot 00-permission-dialog (82407 bytes)
+shot 00-permission-dialog (82407 bytes)
+shot 00-permission-dialog (82407 bytes)
+shot 00-permission-dialog (82407 bytes)
+shot 00-permission-dialog (82407 bytes)
+shot 00-permission-dialog (82407 bytes)
+shot 00-permission-dialog (82407 bytes)
+shot 00-permission-dialog (82407 bytes)
+shot 00-permission-dialog (82407 bytes)
+shot 00-permission-dialog (82466 bytes)
+shot 00-permission-dialog (82466 bytes)
+shot 00-permission-dialog (82624 bytes)
+shot 00-permission-dialog (82624 bytes)
+shot 00-permission-dialog (82624 bytes)
+shot 00-permission-dialog (82624 bytes)
+shot 00-permission-dialog (82624 bytes)
+shot 00-permission-dialog (82624 bytes)
+shot 00-permission-dialog (82624 bytes)
+shot 00-permission-dialog (82624 bytes)
+shot 00-permission-dialog (82624 bytes)
+shot 00-permission-dialog (82624 bytes)
+shot 00-permission-dialog (82624 bytes)
+shot 00-permission-dialog (82572 bytes)
+shot 00-permission-dialog (82572 bytes)
+shot 00-permission-dialog (82572 bytes)
+shot 00-permission-dialog (82572 bytes)
+shot 00-permission-dialog (82572 bytes)
+shot 00-permission-dialog (82572 bytes)
+shot 00-permission-dialog (82572 bytes)
+shot 00-permission-dialog (82572 bytes)
+shot 00-permission-dialog (82572 bytes)
+shot 00-permission-dialog (82572 bytes)
+shot 00-permission-dialog (82572 bytes)
+shot 00-permission-dialog (82572 bytes)
+shot 00-permission-dialog (82572 bytes)
+shot 00-permission-dialog (82572 bytes)
+shot 00-permission-dialog (82131 bytes)
+shot 00-permission-dialog (82131 bytes)
+shot 00-permission-dialog (82131 bytes)
+shot 00-permission-dialog (82131 bytes)
+shot 00-permission-dialog (82131 bytes)
+shot 00-permission-dialog (82131 bytes)
+shot 00-permission-dialog (82131 bytes)
+shot 00-permission-dialog (82131 bytes)
+shot 00-permission-dialog (82131 bytes)
+shot 00-permission-dialog (82131 bytes)
+shot 00-permission-dialog (82131 bytes)
+shot 00-permission-dialog (82131 bytes)
+shot 00-permission-dialog (82131 bytes)
+shot 00-permission-dialog (82131 bytes)
+shot 00-permission-dialog (82131 bytes)
+shot 00-permission-dialog (82131 bytes)
+shot 00-permission-dialog (82131 bytes)
+shot 00-permission-dialog (82131 bytes)
+shot 00-permission-dialog (82131 bytes)
+shot 00-permission-dialog (82131 bytes)
+shot 00-permission-dialog (82131 bytes)
+shot 00-permission-dialog (82131 bytes)
+shot 00-permission-dialog (82131 bytes)
+shot 00-permission-dialog (82131 bytes)
+shot 00-permission-dialog (82131 bytes)
+shot 00-permission-dialog (82654 bytes)
+shot 00-permission-dialog (82654 bytes)
+shot 00-permission-dialog (82654 bytes)
+shot 00-permission-dialog (82701 bytes)
+shot 00-permission-dialog (82701 bytes)
+shot 00-permission-dialog (82701 bytes)
+shot 00-permission-dialog (82701 bytes)
+shot 00-permission-dialog (82701 bytes)
+shot 00-permission-dialog (82701 bytes)
+shot 00-permission-dialog (82701 bytes)
+shot 00-permission-dialog (82701 bytes)
+shot 00-permission-dialog (82701 bytes)
+shot 00-permission-dialog (82701 bytes)
+shot 00-permission-dialog (82701 bytes)
+shot 00-permission-dialog (82701 bytes)
+shot 00-permission-dialog (82654 bytes)
+shot 00-permission-dialog (82654 bytes)
+shot 00-permission-dialog (82654 bytes)
+shot 00-permission-dialog (82654 bytes)
+shot 00-permission-dialog (82654 bytes)
+shot 00-permission-dialog (82654 bytes)
+shot 00-permission-dialog (82654 bytes)
+shot 00-permission-dialog (82654 bytes)
+shot 00-permission-dialog (82654 bytes)
+shot 00-permission-dialog (82654 bytes)
+shot 00-permission-dialog (82654 bytes)
+shot 00-permission-dialog (82535 bytes)
+shot 00-permission-dialog (82535 bytes)
+shot 00-permission-dialog (82535 bytes)
+shot 00-permission-dialog (82535 bytes)
+shot 00-permission-dialog (82535 bytes)
+shot 00-permission-dialog (82535 bytes)
+shot 00-permission-dialog (82535 bytes)
+shot 00-permission-dialog (82535 bytes)
+shot 00-permission-dialog (82535 bytes)
+shot 00-permission-dialog (82535 bytes)
+shot 00-permission-dialog (82535 bytes)
+shot 00-permission-dialog (82535 bytes)
+shot 00-permission-dialog (82535 bytes)
+shot 00-permission-dialog (82535 bytes)
+shot 00-permission-dialog (82535 bytes)
+shot 00-permission-dialog (82535 bytes)
+shot 00-permission-dialog (82535 bytes)
+shot 00-permission-dialog (82535 bytes)
+shot 00-permission-dialog (82535 bytes)
+shot 00-permission-dialog (82535 bytes)
+shot 00-permission-dialog (82535 bytes)
+shot 00-permission-dialog (82535 bytes)
+shot 00-permission-dialog (82535 bytes)
+shot 00-permission-dialog (82535 bytes)
+shot 00-permission-dialog (82535 bytes)
+shot 00-permission-dialog (82553 bytes)
+shot 00-permission-dialog (82553 bytes)
+shot 00-permission-dialog (82553 bytes)
+shot 00-permission-dialog (82553 bytes)
+shot 00-permission-dialog (82553 bytes)
+shot 00-permission-dialog (82553 bytes)
+shot 00-permission-dialog (82553 bytes)
+shot 00-permission-dialog (82612 bytes)
+shot 00-permission-dialog (82612 bytes)
+shot 00-permission-dialog (82612 bytes)
+shot 00-permission-dialog (82612 bytes)
+deadline reached
+deadline reached
+tap 'Allow' @ 540 1308
+granted a system permission dialog
+deadline reached
+deadline reached
+tap 'Allow' @ 540 1308
+granted a system permission dialog
+deadline reached
+deadline reached
+tap 'Allow' @ 540 1308
+granted a system permission dialog
+deadline reached
+deadline reached
+tap 'Allow' @ 540 1308
+granted a system permission dialog
+deadline reached
+deadline reached
+tap 'Allow' @ 540 1308
+granted a system permission dialog
+deadline reached
+deadline reached
+tap 'Allow' @ 540 1308
+granted a system permission dialog
+deadline reached
+deadline reached
+tap 'Allow' @ 540 1308
+granted a system permission dialog
+deadline reached
+deadline reached
+tap 'Allow' @ 540 1308
+granted a system permission dialog
+deadline reached
+deadline reached
+tap 'Allow' @ 540 1308
+granted a system permission dialog
+deadline reached
+deadline reached
+tap 'Allow' @ 540 1308
+granted a system permission dialog
+deadline reached
+deadline reached
+tap 'Allow' @ 540 1308
+granted a system permission dialog
+deadline reached
+deadline reached
+tap 'Allow' @ 540 1308
+granted a system permission dialog
+deadline reached
+deadline reached
+tap 'Allow' @ 540 1308
+granted a system permission dialog
+deadline reached
+deadline reached
+tap 'Allow' @ 540 1308
+granted a system permission dialog
+deadline reached
+deadline reached
+tap 'Allow' @ 540 1308
+granted a system permission dialog
+deadline reached
+deadline reached
+tap 'Allow' @ 540 1308
+granted a system permission dialog
+deadline reached
+deadline reached
+tap 'Allow' @ 540 1308
+granted a system permission dialog
+deadline reached
+deadline reached
+tap 'Allow' @ 540 1308
+granted a system permission dialog
+deadline reached
+deadline reached
+tap 'Allow' @ 540 1308
+granted a system permission dialog
+deadline reached
+deadline reached
+tap 'Allow' @ 540 1308
+granted a system permission dialog
+deadline reached
+deadline reached
+tap 'Allow' @ 540 1308
+granted a system permission dialog
+deadline reached
+deadline reached
+tap 'Allow' @ 540 1308
+granted a system permission dialog
+deadline reached
+deadline reached
+tap 'Allow' @ 540 1308
+granted a system permission dialog
+deadline reached
+deadline reached
+tap 'Allow' @ 540 1308
+granted a system permission dialog
+deadline reached
+deadline reached
+tap 'Allow' @ 540 1308
+granted a system permission dialog
+deadline reached
+deadline reached
+tap 'Allow' @ 540 1308
+granted a system permission dialog
+deadline reached
+deadline reached
+tap 'Allow' @ 540 1308
+granted a system permission dialog
+deadline reached
+deadline reached
+tap 'Allow' @ 540 1308
+granted a system permission dialog
+deadline reached
+deadline reached
+tap 'Allow' @ 540 1308
+granted a system permission dialog
+deadline reached
+deadline reached
+tap 'Allow' @ 540 1308
+granted a system permission dialog
+deadline reached
+deadline reached
+tap 'Allow' @ 540 1308
+granted a system permission dialog
+deadline reached
+deadline reached
+tap 'Allow' @ 540 1308
+granted a system permission dialog
+deadline reached
+deadline reached
+tap 'Allow' @ 540 1308
+granted a system permission dialog
+deadline reached
+deadline reached
+tap 'Allow' @ 540 1308
+granted a system permission dialog
+deadline reached
+deadline reached
+tap 'Allow' @ 540 1308
+granted a system permission dialog
+deadline reached
+deadline reached
+tap 'Allow' @ 540 1308
+granted a system permission dialog
+deadline reached
+deadline reached
+tap 'Allow' @ 540 1308
+granted a system permission dialog
+deadline reached
+deadline reached
+tap 'Allow' @ 540 1308
+granted a system permission dialog
+deadline reached
+deadline reached
+tap 'Allow' @ 540 1308
+granted a system permission dialog
+deadline reached
+deadline reached
+tap 'Allow' @ 540 1308
+granted a system permission dialog
+deadline reached
+deadline reached
+tap 'Allow' @ 540 1308
+granted a system permission dialog
+deadline reached
+deadline reached
+tap 'Allow' @ 540 1308
+granted a system permission dialog
+deadline reached
+deadline reached
+tap 'Allow' @ 540 1308
+granted a system permission dialog
+deadline reached
+deadline reached
+tap 'Allow' @ 540 1308
+granted a system permission dialog
+deadline reached
+deadline reached
+tap 'Allow' @ 540 1308
+granted a system permission dialog
+deadline reached
+deadline reached
+tap 'Allow' @ 540 1308
+granted a system permission dialog
+deadline reached
+deadline reached
+tap 'Allow' @ 540 1308
+granted a system permission dialog
+deadline reached
+deadline reached
+tap 'Allow' @ 540 1308
+granted a system permission dialog
+deadline reached
+deadline reached
+tap 'Allow' @ 540 1308
+granted a system permission dialog
+deadline reached
+deadline reached
+tap 'Allow' @ 540 1308
+granted a system permission dialog
+deadline reached
+deadline reached
+tap 'Allow' @ 540 1308
+granted a system permission dialog
+deadline reached
+deadline reached
+tap 'Allow' @ 540 1308
+granted a system permission dialog
+deadline reached
+deadline reached
+tap 'Allow' @ 540 1308
+granted a system permission dialog
+deadline reached
+deadline reached
+tap 'Allow' @ 540 1308
+granted a system permission dialog
+deadline reached
+deadline reached
+tap 'Allow' @ 540 1308
+granted a system permission dialog
+deadline reached
+deadline reached
+tap 'Allow' @ 540 1308
+granted a system permission dialog
+deadline reached
+deadline reached
+tap 'Allow' @ 540 1308
+granted a system permission dialog
+deadline reached
+deadline reached
+tap 'Allow' @ 540 1308
+granted a system permission dialog
+deadline reached
+deadline reached
+tap 'Allow' @ 540 1308
+granted a system permission dialog
+deadline reached
+deadline reached
+tap 'Allow' @ 540 1308
+granted a system permission dialog
+deadline reached
+deadline reached
+tap 'Allow' @ 540 1308
+granted a system permission dialog
+deadline reached
+deadline reached
+tap 'Allow' @ 540 1308
+granted a system permission dialog
+deadline reached
+deadline reached
+tap 'Allow' @ 540 1308
+granted a system permission dialog
+deadline reached
+deadline reached
+tap 'Allow' @ 540 1308
+granted a system permission dialog
+deadline reached
+deadline reached
+tap 'Allow' @ 540 1308
+granted a system permission dialog
+deadline reached
+deadline reached
+tap 'Allow' @ 540 1308
+granted a system permission dialog
+deadline reached
+deadline reached
+tap 'Allow' @ 540 1308
+granted a system permission dialog
+deadline reached
+deadline reached
+tap 'Allow' @ 540 1308
+granted a system permission dialog
+deadline reached
+deadline reached
+tap 'Allow' @ 540 1308
+granted a system permission dialog
+deadline reached
+deadline reached
+tap 'Allow' @ 540 1308
+granted a system permission dialog
+deadline reached
+deadline reached
+tap 'Allow' @ 540 1308
+granted a system permission dialog
+deadline reached
+deadline reached
+tap 'Allow' @ 540 1308
+granted a system permission dialog
+deadline reached
+deadline reached
+tap 'Allow' @ 540 1308
+granted a system permission dialog
+deadline reached
+deadline reached
+tap 'Allow' @ 540 1308
+granted a system permission dialog
+deadline reached
+deadline reached
+tap 'Allow' @ 540 1308
+granted a system permission dialog
+deadline reached
+deadline reached
+tap 'Allow' @ 540 1308
+granted a system permission dialog
+deadline reached
+deadline reached
+tap 'Allow' @ 540 1308
+granted a system permission dialog
+deadline reached
+deadline reached
+tap 'Allow' @ 540 1308
+granted a system permission dialog
+deadline reached
+deadline reached
+tap 'Allow' @ 540 1308
+granted a system permission dialog
+deadline reached
+deadline reached
+tap 'Allow' @ 540 1308
+granted a system permission dialog
+deadline reached
+deadline reached
+tap 'Allow' @ 540 1308
+granted a system permission dialog
+deadline reached
+deadline reached
+tap 'Allow' @ 540 1308
+granted a system permission dialog
+deadline reached
+deadline reached
+tap 'Allow' @ 540 1308
+granted a system permission dialog
+deadline reached
+deadline reached
+tap 'Allow' @ 540 1308
+granted a system permission dialog
+deadline reached
+deadline reached
+tap 'Allow' @ 540 1308
+granted a system permission dialog
+deadline reached
+deadline reached
+tap 'Allow' @ 540 1308
+granted a system permission dialog
+deadline reached
+deadline reached
+tap 'Allow' @ 540 1308
+granted a system permission dialog
+deadline reached
+deadline reached
+tap 'Allow' @ 540 1308
+granted a system permission dialog
+deadline reached
+deadline reached
+tap 'Allow' @ 540 1308
+granted a system permission dialog
+deadline reached
+deadline reached
+tap 'Allow' @ 540 1308
+granted a system permission dialog
+deadline reached
+deadline reached
+tap 'Allow' @ 540 1308
+granted a system permission dialog
+deadline reached
+deadline reached
+tap 'Allow' @ 540 1308
+granted a system permission dialog
+deadline reached
+deadline reached
+tap 'Allow' @ 540 1308
+granted a system permission dialog
+deadline reached
+deadline reached
+tap 'Allow' @ 540 1308
+granted a system permission dialog
+deadline reached
+deadline reached
+tap 'Allow' @ 540 1308
+granted a system permission dialog
+deadline reached
+deadline reached
+tap 'Allow' @ 540 1308
+granted a system permission dialog
+deadline reached
+deadline reached
+tap 'Allow' @ 540 1308
+granted a system permission dialog
+deadline reached
+deadline reached
+tap 'Allow' @ 540 1308
+granted a system permission dialog
+deadline reached
+deadline reached
+tap 'Allow' @ 540 1308
+granted a system permission dialog
+deadline reached
+deadline reached
+tap 'Allow' @ 540 1308
+granted a system permission dialog
+deadline reached
+deadline reached
+tap 'Allow' @ 540 1308
+granted a system permission dialog
+deadline reached
+deadline reached
+tap 'Allow' @ 540 1308
+granted a system permission dialog
+deadline reached
+deadline reached
+tap 'Allow' @ 540 1308
+granted a system permission dialog
+deadline reached
+deadline reached
+tap 'Allow' @ 540 1308
+granted a system permission dialog
+deadline reached
+deadline reached
+tap 'Allow' @ 540 1308
+granted a system permission dialog
+deadline reached
+deadline reached
+tap 'Allow' @ 540 1308
+granted a system permission dialog
+deadline reached
+deadline reached
+tap 'Allow' @ 540 1308
+granted a system permission dialog
+deadline reached
+deadline reached
+tap 'Allow' @ 540 1308
+granted a system permission dialog
+deadline reached
+deadline reached
+tap 'Allow' @ 540 1308
+granted a system permission dialog
+deadline reached
+deadline reached
+tap 'Allow' @ 540 1308
+granted a system permission dialog
+deadline reached
+deadline reached
+tap 'Allow' @ 540 1308
+granted a system permission dialog
+deadline reached
+deadline reached
+tap 'Allow' @ 540 1308
+granted a system permission dialog
+deadline reached
+deadline reached
+tap 'Allow' @ 540 1308
+granted a system permission dialog
+deadline reached
+deadline reached
+tap 'Allow' @ 540 1308
+granted a system permission dialog
+deadline reached
+deadline reached
+tap 'Allow' @ 540 1308
+granted a system permission dialog
+deadline reached
+deadline reached
+tap 'Allow' @ 540 1308
+granted a system permission dialog
+deadline reached
+deadline reached
+tap 'Allow' @ 540 1308
+granted a system permission dialog
+deadline reached
+deadline reached
+tap 'Allow' @ 540 1308
+granted a system permission dialog
+deadline reached
+deadline reached
+tap 'Allow' @ 540 1308
+granted a system permission dialog
+deadline reached
+deadline reached
+tap 'Allow' @ 540 1308
+granted a system permission dialog
+deadline reached
+deadline reached
+tap 'Allow' @ 540 1308
+granted a system permission dialog
+deadline reached
+deadline reached
+tap 'Allow' @ 540 1308
+granted a system permission dialog
+deadline reached
+deadline reached
+tap 'Allow' @ 540 1308
+granted a system permission dialog
+deadline reached
+deadline reached
+tap 'Allow' @ 540 1308
+granted a system permission dialog
+deadline reached
+deadline reached
+tap 'Allow' @ 540 1308
+granted a system permission dialog
+deadline reached
+deadline reached
+tap 'Allow' @ 540 1308
+granted a system permission dialog
+deadline reached
+deadline reached
+tap 'Allow' @ 540 1308
+granted a system permission dialog
+deadline reached
+deadline reached
+tap 'Allow' @ 540 1308
+granted a system permission dialog
+deadline reached
+deadline reached
+tap 'Allow' @ 540 1308
+granted a system permission dialog
+deadline reached
+deadline reached
+tap 'Allow' @ 540 1308
+granted a system permission dialog
+deadline reached
+deadline reached
+tap 'Allow' @ 540 1308
+granted a system permission dialog
+deadline reached
+deadline reached
+tap 'Allow' @ 540 1308
+granted a system permission dialog
+deadline reached
+deadline reached
+tap 'Allow' @ 540 1308
+granted a system permission dialog
+deadline reached
+deadline reached
+tap 'Allow' @ 540 1308
+granted a system permission dialog
+deadline reached
+deadline reached
+tap 'Allow' @ 540 1308
+granted a system permission dialog
+deadline reached
+deadline reached
+tap 'Allow' @ 540 1308
+granted a system permission dialog
+deadline reached
+deadline reached
+tap 'Allow' @ 540 1308
+granted a system permission dialog
+deadline reached
+deadline reached
+tap 'Allow' @ 540 1308
+granted a system permission dialog
+deadline reached
+deadline reached
+tap 'Allow' @ 540 1308
+granted a system permission dialog
+deadline reached
+deadline reached
+tap 'Allow' @ 540 1308
+granted a system permission dialog
+deadline reached
+deadline reached
+tap 'Allow' @ 540 1308
+granted a system permission dialog
+deadline reached
+deadline reached
+tap 'Allow' @ 540 1308
+granted a system permission dialog
+deadline reached
+deadline reached
+tap 'Allow' @ 540 1308
+granted a system permission dialog
+deadline reached
+deadline reached
+tap 'Allow' @ 540 1308
+granted a system permission dialog
+deadline reached
+deadline reached
+tap 'Allow' @ 540 1308
+granted a system permission dialog
+deadline reached
+deadline reached
+tap 'Allow' @ 540 1308
+granted a system permission dialog
+deadline reached
+deadline reached
+tap 'Allow' @ 540 1308
+granted a system permission dialog
+deadline reached
+deadline reached
+tap 'Allow' @ 540 1308
+granted a system permission dialog
+deadline reached
+deadline reached
+tap 'Allow' @ 540 1308
+granted a system permission dialog
+deadline reached
+deadline reached
+tap 'Allow' @ 540 1308
+granted a system permission dialog
+deadline reached
+deadline reached
+tap 'Allow' @ 540 1308
+granted a system permission dialog
+deadline reached
+deadline reached
+tap 'Allow' @ 540 1308
+granted a system permission dialog
+deadline reached
+deadline reached
+tap 'Allow' @ 540 1308
+granted a system permission dialog
+deadline reached
+deadline reached
+tap 'Allow' @ 540 1308
+granted a system permission dialog
+deadline reached
+deadline reached
+tap 'Allow' @ 540 1308
+granted a system permission dialog
+deadline reached
+deadline reached
+tap 'Allow' @ 540 1308
+granted a system permission dialog
+deadline reached
+deadline reached
+tap 'Allow' @ 540 1308
+granted a system permission dialog
+deadline reached
+deadline reached
+tap 'Allow' @ 540 1308
+granted a system permission dialog
+deadline reached
+deadline reached
+tap 'Allow' @ 540 1308
+granted a system permission dialog
+deadline reached
+deadline reached
+tap 'Allow' @ 540 1308
+granted a system permission dialog
+deadline reached
+deadline reached
+tap 'Allow' @ 540 1308
+granted a system permission dialog
+deadline reached
+deadline reached
+tap 'Allow' @ 540 1308
+granted a system permission dialog
+deadline reached
+deadline reached
+tap 'Allow' @ 540 1308
+granted a system permission dialog
+deadline reached
+deadline reached
+tap 'Allow' @ 540 1308
+granted a system permission dialog
+deadline reached
+deadline reached
+tap 'Allow' @ 540 1308
+granted a system permission dialog
+deadline reached
+deadline reached
+tap 'Allow' @ 540 1308
+granted a system permission dialog
+deadline reached
+deadline reached
+tap 'Allow' @ 540 1308
+granted a system permission dialog
+deadline reached
+deadline reached
+tap 'Allow' @ 540 1308
+granted a system permission dialog
+deadline reached
+deadline reached
+tap 'Allow' @ 540 1308
+granted a system permission dialog
+deadline reached
+deadline reached
+tap 'Allow' @ 540 1308
+granted a system permission dialog
+deadline reached
+deadline reached
+tap 'Allow' @ 540 1308
+granted a system permission dialog
+deadline reached
+deadline reached
+tap 'Allow' @ 540 1308
+granted a system permission dialog
+deadline reached
+deadline reached
+tap 'Allow' @ 540 1308
+granted a system permission dialog
+deadline reached
+deadline reached
+tap 'Allow' @ 540 1308
+granted a system permission dialog
+deadline reached
+deadline reached
+tap 'Allow' @ 540 1308
+granted a system permission dialog
+deadline reached
+deadline reached
+tap 'Allow' @ 540 1308
+granted a system permission dialog
+deadline reached
+deadline reached
+tap 'Allow' @ 540 1308
+granted a system permission dialog
+deadline reached
+deadline reached
+tap 'Allow' @ 540 1308
+granted a system permission dialog
+deadline reached
+deadline reached
+tap 'Allow' @ 540 1308
+granted a system permission dialog
+deadline reached
+deadline reached
+tap 'Allow' @ 540 1308
+granted a system permission dialog
+deadline reached
+deadline reached
+tap 'Allow' @ 540 1308
+granted a system permission dialog
+deadline reached
+deadline reached
+tap 'Allow' @ 540 1308
+granted a system permission dialog
+deadline reached
+deadline reached
+tap 'Allow' @ 540 1308
+granted a system permission dialog
+deadline reached
+deadline reached
+tap 'Allow' @ 540 1308
+granted a system permission dialog
+deadline reached
+deadline reached
+tap 'Allow' @ 540 1308
+granted a system permission dialog
+deadline reached
+deadline reached
+tap 'Allow' @ 540 1308
+granted a system permission dialog
+deadline reached
+deadline reached
+tap 'Allow' @ 540 1308
+granted a system permission dialog
+deadline reached
+deadline reached
+tap 'Allow' @ 540 1308
+granted a system permission dialog
+deadline reached
+deadline reached
+tap 'Allow' @ 540 1308
+granted a system permission dialog
+deadline reached
+deadline reached
+tap 'Allow' @ 540 1308
+granted a system permission dialog
+deadline reached
+deadline reached
+tap 'Allow' @ 540 1308
+granted a system permission dialog
+deadline reached
+deadline reached
+tap 'Allow' @ 540 1308
+granted a system permission dialog
+deadline reached
+deadline reached
+tap 'Allow' @ 540 1308
+granted a system permission dialog
+deadline reached
+deadline reached
+tap 'Allow' @ 540 1308
+granted a system permission dialog
+deadline reached
+deadline reached
+tap 'Allow' @ 540 1308
+granted a system permission dialog
+deadline reached
+deadline reached
+tap 'Allow' @ 540 1308
+granted a system permission dialog
+deadline reached
+deadline reached
+tap 'Allow' @ 540 1308
+granted a system permission dialog
+deadline reached
+deadline reached
+tap 'Allow' @ 540 1308
+granted a system permission dialog
+deadline reached
+deadline reached
+tap 'Allow' @ 540 1308
+granted a system permission dialog
+deadline reached
+deadline reached
+tap 'Allow' @ 540 1308
+granted a system permission dialog
+deadline reached
 deadline reached
+tap 'Allow' @ 540 1308
+granted a system permission dialog
 deadline reached
-tap 'Wait' @ 540 1363
 deadline reached
+tap 'Allow' @ 540 1308
+granted a system permission dialog
 deadline reached
-tap 'Wait' @ 540 1363
 deadline reached
+tap 'Allow' @ 540 1308
+granted a system permission dialog
 deadline reached
-tap 'Wait' @ 540 1363
 deadline reached
+tap 'Allow' @ 540 1308
+granted a system permission dialog
 deadline reached
-tap 'Wait' @ 540 1363
 deadline reached
+tap 'Allow' @ 540 1308
+granted a system permission dialog
 deadline reached
-tap 'Wait' @ 540 1363
 deadline reached
+tap 'Allow' @ 540 1308
+granted a system permission dialog
 deadline reached
-tap 'Wait' @ 540 1363
 deadline reached
+tap 'Allow' @ 540 1308
+granted a system permission dialog
 deadline reached
-tap 'Wait' @ 540 1363
 deadline reached
+tap 'Allow' @ 540 1308
+granted a system permission dialog
 deadline reached
-tap 'Wait' @ 540 1363
 deadline reached
+tap 'Allow' @ 540 1308
+granted a system permission dialog
 deadline reached
-tap 'Wait' @ 540 1363
 deadline reached
+tap 'Allow' @ 540 1308
+granted a system permission dialog
 deadline reached
-tap 'Wait' @ 540 1363
 deadline reached
+tap 'Allow' @ 540 1308
+granted a system permission dialog
 deadline reached
-tap 'Wait' @ 540 1363
 deadline reached
+tap 'Allow' @ 540 1308
+granted a system permission dialog
 deadline reached
-tap 'Wait' @ 540 1363
 deadline reached
+tap 'Allow' @ 540 1308
+granted a system permission dialog
 deadline reached
-tap 'Wait' @ 540 1363
 deadline reached
+tap 'Allow' @ 540 1308
+granted a system permission dialog
 deadline reached
-tap 'Wait' @ 540 1363
 deadline reached
+tap 'Allow' @ 540 1308
+granted a system permission dialog
 deadline reached
-tap 'Wait' @ 540 1363
 deadline reached
+tap 'Allow' @ 540 1308
+granted a system permission dialog
 deadline reached
-tap 'Wait' @ 540 1363
 deadline reached
+tap 'Allow' @ 540 1308
+granted a system permission dialog
 deadline reached
-tap 'Wait' @ 540 1363
 deadline reached
+tap 'Allow' @ 540 1308
+granted a system permission dialog
 deadline reached
-tap 'Wait' @ 540 1363
 deadline reached
+tap 'Allow' @ 540 1308
+granted a system permission dialog
 deadline reached
-tap 'Wait' @ 540 1363
 deadline reached
+tap 'Allow' @ 540 1308
+granted a system permission dialog
 deadline reached
-tap 'Wait' @ 540 1363
 deadline reached
+tap 'Allow' @ 540 1308
+granted a system permission dialog
 deadline reached
-tap 'Wait' @ 540 1363
 deadline reached
+tap 'Allow' @ 540 1308
+granted a system permission dialog
 deadline reached
-tap 'Wait' @ 540 1363
 deadline reached
+tap 'Allow' @ 540 1308
+granted a system permission dialog
 deadline reached
-tap 'Wait' @ 540 1363
 deadline reached
+tap 'Allow' @ 540 1308
+granted a system permission dialog
 deadline reached
-tap 'Wait' @ 540 1363
 deadline reached
+tap 'Allow' @ 540 1308
+granted a system permission dialog
 deadline reached
-tap 'Wait' @ 540 1363
 deadline reached
+tap 'Allow' @ 540 1308
+granted a system permission dialog
 deadline reached
-tap 'Wait' @ 540 1363
 deadline reached
+tap 'Allow' @ 540 1308
+granted a system permission dialog
 deadline reached
-tap 'Wait' @ 540 1363
 deadline reached
+tap 'Allow' @ 540 1308
+granted a system permission dialog
 deadline reached
-tap 'Wait' @ 540 1363
 deadline reached
+tap 'Allow' @ 540 1308
+granted a system permission dialog
 deadline reached
-tap 'Wait' @ 540 1363
 deadline reached
+tap 'Allow' @ 540 1308
+granted a system permission dialog
 deadline reached
-tap 'Wait' @ 540 1363
 deadline reached
+tap 'Allow' @ 540 1308
+granted a system permission dialog
 deadline reached
-tap 'Wait' @ 540 1363
 deadline reached
+tap 'Allow' @ 540 1308
+granted a system permission dialog
 deadline reached
-tap 'Wait' @ 540 1363
 deadline reached
+tap 'Allow' @ 540 1308
+granted a system permission dialog
 deadline reached
-tap 'Wait' @ 540 1363
 deadline reached
+tap 'Allow' @ 540 1308
+granted a system permission dialog
 deadline reached
-tap 'Wait' @ 540 1363
 deadline reached
+tap 'Allow' @ 540 1308
+granted a system permission dialog
 deadline reached
-tap 'Wait' @ 540 1363
 deadline reached
+tap 'Allow' @ 540 1308
+granted a system permission dialog
 deadline reached
-tap 'Wait' @ 540 1363
 deadline reached
+tap 'Allow' @ 540 1308
+granted a system permission dialog
 deadline reached
-tap 'Wait' @ 540 1363
 deadline reached
+tap 'Allow' @ 540 1308
+granted a system permission dialog
 deadline reached
-tap 'Wait' @ 540 1363
 deadline reached
-deadline reached
-tap 'Wait' @ 540 1363
-deadline reached
-deadline reached
-tap 'Wait' @ 540 1363
-deadline reached
-deadline reached
-tap 'Wait' @ 540 1363
-deadline reached
-deadline reached
-tap 'Wait' @ 540 1363
-deadline reached
-deadline reached
-tap 'Wait' @ 540 1363
-deadline reached
-deadline reached
-tap 'Wait' @ 540 1363
-deadline reached
-deadline reached
-tap 'Wait' @ 540 1363
-deadline reached
-deadline reached
-tap 'Wait' @ 540 1363
-deadline reached
-deadline reached
-tap 'Wait' @ 540 1363
-deadline reached
-deadline reached
-tap 'Wait' @ 540 1363
-deadline reached
-deadline reached
-tap 'Wait' @ 540 1363
-deadline reached
-deadline reached
-tap 'Wait' @ 540 1363
-deadline reached
-deadline reached
-tap 'Wait' @ 540 1363
-deadline reached
-deadline reached
-tap 'Wait' @ 540 1363
-deadline reached
-deadline reached
-tap 'Wait' @ 540 1363
-deadline reached
-deadline reached
-tap 'Wait' @ 540 1363
-deadline reached
-deadline reached
-tap 'Wait' @ 540 1363
-deadline reached
-deadline reached
-tap 'Wait' @ 540 1363
-deadline reached
-deadline reached
-tap 'Wait' @ 540 1363
-deadline reached
-deadline reached
-tap 'Wait' @ 540 1363
-deadline reached
-deadline reached
-tap 'Wait' @ 540 1363
-deadline reached
-deadline reached
-tap 'Wait' @ 540 1363
-deadline reached
-deadline reached
-tap 'Wait' @ 540 1363
-deadline reached
-deadline reached
-tap 'Wait' @ 540 1363
-deadline reached
-deadline reached
-tap 'Wait' @ 540 1363
-deadline reached
-deadline reached
-tap 'Wait' @ 540 1363
-deadline reached
-deadline reached
-tap 'Wait' @ 540 1363
-deadline reached
-deadline reached
-tap 'Wait' @ 540 1363
-deadline reached
-deadline reached
-tap 'Wait' @ 540 1363
-deadline reached
-deadline reached
-tap 'Wait' @ 540 1363
-deadline reached
-deadline reached
-tap 'Wait' @ 540 1363
-deadline reached
-deadline reached
-tap 'Wait' @ 540 1363
-deadline reached
-deadline reached
-tap 'Wait' @ 540 1363
-deadline reached
-deadline reached
-tap 'Wait' @ 540 1363
-deadline reached
-deadline reached
-tap 'Wait' @ 540 1363
-deadline reached
-deadline reached
-tap 'Wait' @ 540 1363
-deadline reached
-deadline reached
-tap 'Wait' @ 540 1363
-deadline reached
-deadline reached
-tap 'Wait' @ 540 1363
-deadline reached
-deadline reached
-tap 'Wait' @ 540 1363
-deadline reached
-deadline reached
-tap 'Wait' @ 540 1363
-deadline reached
-deadline reached
-tap 'Wait' @ 540 1363
-deadline reached
-deadline reached
-tap 'Wait' @ 540 1363
-deadline reached
-deadline reached
-tap 'Wait' @ 540 1363
-deadline reached
-deadline reached
-tap 'Wait' @ 540 1363
-deadline reached
-deadline reached
-tap 'Wait' @ 540 1363
-deadline reached
-deadline reached
-tap 'Wait' @ 540 1363
-deadline reached
-deadline reached
-tap 'Wait' @ 540 1363
-deadline reached
-deadline reached
-tap 'Wait' @ 540 1363
