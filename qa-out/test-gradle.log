@@ -1,3 +1,5 @@
+Downloading https://services.gradle.org/distributions/gradle-7.6.4-bin.zip
+...........10%............20%............30%...........40%............50%............60%...........70%............80%............90%............100%
 
 Welcome to Gradle 7.6.4!
 
@@ -29,146 +31,136 @@ Installing Android SDK Build-Tools 30.0.3 in /usr/local/lib/android/sdk/build-to
 > Task :app:compileDebugRenderscript NO-SOURCE
 > Task :app:generateDebugBuildConfig
 > Task :app:checkDebugAarMetadata
-> Task :app:generateDebugResValues FROM-CACHE
+> Task :app:generateDebugResValues
 > Task :app:mapDebugSourceSetPaths
-> Task :app:generateDebugResources UP-TO-DATE
-> Task :app:mergeDebugResources FROM-CACHE
-> Task :app:packageDebugResources FROM-CACHE
-> Task :app:parseDebugLocalResources FROM-CACHE
+> Task :app:generateDebugResources
+> Task :app:mergeDebugResources
+> Task :app:packageDebugResources
+> Task :app:parseDebugLocalResources
 > Task :app:createDebugCompatibleScreenManifests
-> Task :app:extractDeepLinksDebug FROM-CACHE
-> Task :app:processDebugMainManifest FROM-CACHE
-> Task :app:processDebugManifest FROM-CACHE
-> Task :app:processDebugManifestForPackage FROM-CACHE
-> Task :app:processDebugResources FROM-CACHE
-> Task :app:compileDebugKotlin
-w: file:///tmp/src/gprayer-2.0.102/app/src/main/java/com/gprayer/app/core/AdhkarReminder.kt:52:22 Parameter 'context' is never used
-w: file:///tmp/src/gprayer-2.0.102/app/src/main/java/com/gprayer/app/core/AdhkarSets.kt:36:78 Elvis operator (?:) always returns the left operand of non-nullable type String
-w: file:///tmp/src/gprayer-2.0.102/app/src/main/java/com/gprayer/app/core/CountdownNotification.kt:127:23 Parameter 'context' is never used
-w: file:///tmp/src/gprayer-2.0.102/app/src/main/java/com/gprayer/app/core/Fonts.kt:29:26 Parameter 'context' is never used
-w: file:///tmp/src/gprayer-2.0.102/app/src/main/java/com/gprayer/app/core/HadithRepository.kt:78:21 Parameter 'context' is never used
-w: file:///tmp/src/gprayer-2.0.102/app/src/main/java/com/gprayer/app/core/KhatmaScheduler.kt:183:25 Parameter 'context' is never used
-w: file:///tmp/src/gprayer-2.0.102/app/src/main/java/com/gprayer/app/core/KhatmaScheduler.kt:229:44 Parameter 'today' is never used
-w: file:///tmp/src/gprayer-2.0.102/app/src/main/java/com/gprayer/app/core/LocaleHelper.kt:52:16 Parameter 'context' is never used
-w: file:///tmp/src/gprayer-2.0.102/app/src/main/java/com/gprayer/app/core/LocaleHelper.kt:59:22 Parameter 'context' is never used
-w: file:///tmp/src/gprayer-2.0.102/app/src/main/java/com/gprayer/app/core/LocationHelper.kt:59:57 Unnecessary non-null assertion (!!) on a non-null receiver of type Location
-w: file:///tmp/src/gprayer-2.0.102/app/src/main/java/com/gprayer/app/core/LocationHelper.kt:100:26 This declaration overrides deprecated member but not marked as deprecated itself. This deprecation won't be inherited in future releases. Please add @Deprecated annotation or suppress. See https://youtrack.jetbrains.com/issue/KT-47902 for details
-w: file:///tmp/src/gprayer-2.0.102/app/src/main/java/com/gprayer/app/core/LocationHelper.kt:121:25 'requestSingleUpdate(String, LocationListener, Looper?): Unit' is deprecated. Deprecated in Java
-w: file:///tmp/src/gprayer-2.0.102/app/src/main/java/com/gprayer/app/core/LocationHelper.kt:142:26 This declaration overrides deprecated member but not marked as deprecated itself. This deprecation won't be inherited in future releases. Please add @Deprecated annotation or suppress. See https://youtrack.jetbrains.com/issue/KT-47902 for details
-w: file:///tmp/src/gprayer-2.0.102/app/src/main/java/com/gprayer/app/core/QuranAudio.kt:309:21 Parameter 'context' is never used
-w: file:///tmp/src/gprayer-2.0.102/app/src/main/java/com/gprayer/app/core/QuranDisplay.kt:23:26 Parameter 'riwaya' is never used
-w: file:///tmp/src/gprayer-2.0.102/app/src/main/java/com/gprayer/app/core/RadioPlayer.kt:20:16 Parameter 'context' is never used
-w: file:///tmp/src/gprayer-2.0.102/app/src/main/java/com/gprayer/app/core/Readiness.kt:120:92 'versionCode: Int' is deprecated. Deprecated in Java
-w: file:///tmp/src/gprayer-2.0.102/app/src/main/java/com/gprayer/app/core/TranslationRepository.kt:40:83 Elvis operator (?:) always returns the left operand of non-nullable type String
-w: file:///tmp/src/gprayer-2.0.102/app/src/main/java/com/gprayer/app/core/UpdateChecker.kt:46:71 'versionCode: Int' is deprecated. Deprecated in Java
-w: file:///tmp/src/gprayer-2.0.102/app/src/main/java/com/gprayer/app/notify/PrayerAlarmScheduler.kt:129:24 Parameter 'context' is never used
-w: file:///tmp/src/gprayer-2.0.102/app/src/main/java/com/gprayer/app/notify/PrayerAlarmScheduler.kt:202:31 Parameter 'context' is never used
-w: file:///tmp/src/gprayer-2.0.102/app/src/main/java/com/gprayer/app/radio/RadioService.kt:233:9 'stopForeground(Boolean): Unit' is deprecated. Deprecated in Java
-w: file:///tmp/src/gprayer-2.0.102/app/src/main/java/com/gprayer/app/ui/AyahBalloon.kt:458:30 Parameter 'tab' is never used
-w: file:///tmp/src/gprayer-2.0.102/app/src/main/java/com/gprayer/app/ui/AyahBalloon.kt:628:45 No cast needed
-w: file:///tmp/src/gprayer-2.0.102/app/src/main/java/com/gprayer/app/ui/BaseActivity.kt:284:16 'setter for statusBarColor: Int' is deprecated. Deprecated in Java
-w: file:///tmp/src/gprayer-2.0.102/app/src/main/java/com/gprayer/app/ui/BaseActivity.kt:285:16 'setter for navigationBarColor: Int' is deprecated. Deprecated in Java
-w: file:///tmp/src/gprayer-2.0.102/app/src/main/java/com/gprayer/app/ui/FirstRunActivity.kt:390:13 'startActivityForResult(Intent, Int): Unit' is deprecated. Deprecated in Java
-w: file:///tmp/src/gprayer-2.0.102/app/src/main/java/com/gprayer/app/ui/FirstRunActivity.kt:398:15 'onActivityResult(Int, Int, Intent?): Unit' is deprecated. Overrides deprecated member in 'androidx.activity.ComponentActivity'. Deprecated in Java
-w: file:///tmp/src/gprayer-2.0.102/app/src/main/java/com/gprayer/app/ui/FirstRunActivity.kt:400:28 'getParcelableExtra(String!): T?' is deprecated. Deprecated in Java
-w: file:///tmp/src/gprayer-2.0.102/app/src/main/java/com/gprayer/app/ui/FirstRunActivity.kt:447:25 Variable 'built' initializer is redundant
-w: file:///tmp/src/gprayer-2.0.102/app/src/main/java/com/gprayer/app/ui/ImsakiyyaActivity.kt:124:18 Variable 'hijriYear' is never used
-w: file:///tmp/src/gprayer-2.0.102/app/src/main/java/com/gprayer/app/ui/MainActivity.kt:178:31 Parameter 'zone' is never used
-w: file:///tmp/src/gprayer-2.0.102/app/src/main/java/com/gprayer/app/ui/MainActivity.kt:406:45 Parameter 'current' is never used
-w: file:///tmp/src/gprayer-2.0.102/app/src/main/java/com/gprayer/app/ui/MushafReaderActivity.kt:493:55 'scaledDensity: Float' is deprecated. Deprecated in Java
-w: file:///tmp/src/gprayer-2.0.102/app/src/main/java/com/gprayer/app/ui/MushafReaderActivity.kt:1297:13 Variable 'resumeAyah' is never used
-w: file:///tmp/src/gprayer-2.0.102/app/src/main/java/com/gprayer/app/ui/MushafReaderActivity.kt:2013:100 'scaledDensity: Float' is deprecated. Deprecated in Java
-w: file:///tmp/src/gprayer-2.0.102/app/src/main/java/com/gprayer/app/ui/QuranReaderActivity.kt:588:13 Variable 'ayah' is never used
-w: file:///tmp/src/gprayer-2.0.102/app/src/main/java/com/gprayer/app/ui/QuranReaderActivity.kt:1112:21 Elvis operator (?:) always returns the left operand of non-nullable type String
-w: file:///tmp/src/gprayer-2.0.102/app/src/main/java/com/gprayer/app/ui/QuranReaderActivity.kt:1296:13 Variable 'surah' is never used
-w: file:///tmp/src/gprayer-2.0.102/app/src/main/java/com/gprayer/app/ui/QuranReaderActivity.kt:1297:13 Variable 'ayah' is never used
-w: file:///tmp/src/gprayer-2.0.102/app/src/main/java/com/gprayer/app/ui/QuranReaderActivity.kt:1590:13 Variable 'names' is never used
-w: file:///tmp/src/gprayer-2.0.102/app/src/main/java/com/gprayer/app/ui/SettingsActivity.kt:125:18 'getFromLocation(Double, Double, Int): (Mutable)List<Address!>?' is deprecated. Deprecated in Java
-w: file:///tmp/src/gprayer-2.0.102/app/src/main/java/com/gprayer/app/ui/SettingsActivity.kt:419:85 This cast can never succeed
-w: file:///tmp/src/gprayer-2.0.102/app/src/main/java/com/gprayer/app/ui/SettingsActivity.kt:443:13 Variable 'colW' is never used
-w: file:///tmp/src/gprayer-2.0.102/app/src/main/java/com/gprayer/app/ui/SettingsActivity.kt:1165:13 'startActivityForResult(Intent, Int): Unit' is deprecated. Deprecated in Java
-w: file:///tmp/src/gprayer-2.0.102/app/src/main/java/com/gprayer/app/ui/SettingsActivity.kt:1174:13 'startActivityForResult(Intent, Int): Unit' is deprecated. Deprecated in Java
-w: file:///tmp/src/gprayer-2.0.102/app/src/main/java/com/gprayer/app/ui/SettingsActivity.kt:1637:85 Parameter 'mark' is never used
-w: file:///tmp/src/gprayer-2.0.102/app/src/main/java/com/gprayer/app/ui/SettingsActivity.kt:2344:17 'overridePendingTransition(Int, Int): Unit' is deprecated. Deprecated in Java
-w: file:///tmp/src/gprayer-2.0.102/app/src/main/java/com/gprayer/app/ui/SettingsActivity.kt:2362:13 'startActivityForResult(Intent, Int): Unit' is deprecated. Deprecated in Java
-w: file:///tmp/src/gprayer-2.0.102/app/src/main/java/com/gprayer/app/ui/SettingsActivity.kt:2370:15 'onActivityResult(Int, Int, Intent?): Unit' is deprecated. Overrides deprecated member in 'androidx.activity.ComponentActivity'. Deprecated in Java
-w: file:///tmp/src/gprayer-2.0.102/app/src/main/java/com/gprayer/app/ui/SettingsActivity.kt:2405:35 'getParcelableExtra(String!): T?' is deprecated. Deprecated in Java
-w: file:///tmp/src/gprayer-2.0.102/app/src/main/java/com/gprayer/app/ui/views/IconFlowLayout.kt:57:13 Variable 'rowStart' is never used
-w: file:///tmp/src/gprayer-2.0.102/app/src/main/java/com/gprayer/app/ui/views/MushafPageImageView.kt:99:13 Variable 'b' is never used
-w: file:///tmp/src/gprayer-2.0.102/app/src/main/java/com/gprayer/app/ui/views/MushafPageImageView.kt:308:18 Name shadowed: b
-w: file:///tmp/src/gprayer-2.0.102/app/src/main/java/com/gprayer/app/ui/views/NextPrayerView.kt:79:76 'scaledDensity: Float' is deprecated. Deprecated in Java
-w: file:///tmp/src/gprayer-2.0.102/app/src/main/java/com/gprayer/app/ui/views/PrayerTrackView.kt:45:53 'scaledDensity: Float' is deprecated. Deprecated in Java
-w: file:///tmp/src/gprayer-2.0.102/app/src/main/java/com/gprayer/app/ui/views/PrayerTrackView.kt:104:65 'scaledDensity: Float' is deprecated. Deprecated in Java
-w: file:///tmp/src/gprayer-2.0.102/app/src/main/java/com/gprayer/app/ui/views/QiblaCompassView.kt:175:76 'scaledDensity: Float' is deprecated. Deprecated in Java
-w: file:///tmp/src/gprayer-2.0.102/app/src/main/java/com/gprayer/app/ui/views/WrittenPageView.kt:742:29 Parameter 'canvas' is never used
-w: file:///tmp/src/gprayer-2.0.102/app/src/main/java/com/gprayer/app/ui/views/WrittenPageView.kt:749:9 Unreachable code
-w: file:///tmp/src/gprayer-2.0.102/app/src/main/java/com/gprayer/app/ui/views/WrittenPageView.kt:750:9 Unreachable code
-w: file:///tmp/src/gprayer-2.0.102/app/src/main/java/com/gprayer/app/ui/views/WrittenPageView.kt:751:9 Unreachable code
-w: file:///tmp/src/gprayer-2.0.102/app/src/main/java/com/gprayer/app/ui/views/WrittenPageView.kt:752:9 Unreachable code
-w: file:///tmp/src/gprayer-2.0.102/app/src/main/java/com/gprayer/app/ui/views/WrittenPageView.kt:753:9 Unreachable code
-w: file:///tmp/src/gprayer-2.0.102/app/src/main/java/com/gprayer/app/ui/views/WrittenPageView.kt:754:9 Unreachable code
-w: file:///tmp/src/gprayer-2.0.102/app/src/main/java/com/gprayer/app/ui/views/WrittenPageView.kt:755:9 Unreachable code
-w: file:///tmp/src/gprayer-2.0.102/app/src/main/java/com/gprayer/app/ui/views/WrittenPageView.kt:756:9 Unreachable code
-w: file:///tmp/src/gprayer-2.0.102/app/src/main/java/com/gprayer/app/ui/views/WrittenPageView.kt:1027:13 Variable 'juz' is never used
-w: file:///tmp/src/gprayer-2.0.102/app/src/main/java/com/gprayer/app/ui/views/WrittenPageView.kt:1162:77 'scaledDensity: Float' is deprecated. Deprecated in Java
-w: file:///tmp/src/gprayer-2.0.102/app/src/main/java/com/gprayer/app/ui/views/WrittenPageView.kt:1242:47 'scaledDensity: Float' is deprecated. Deprecated in Java
-w: file:///tmp/src/gprayer-2.0.102/app/src/main/java/com/gprayer/app/ui/views/WrittenPageView.kt:1279:47 'scaledDensity: Float' is deprecated. Deprecated in Java
-w: file:///tmp/src/gprayer-2.0.102/app/src/main/java/com/gprayer/app/ui/views/WrittenPageView.kt:1339:62 'scaledDensity: Float' is deprecated. Deprecated in Java
-w: file:///tmp/src/gprayer-2.0.102/app/src/main/java/com/gprayer/app/ui/views/WrittenPageView.kt:1371:58 'scaledDensity: Float' is deprecated. Deprecated in Java
-w: file:///tmp/src/gprayer-2.0.102/app/src/main/java/com/gprayer/app/ui/views/WrittenPageView.kt:1394:13 Variable 'stretchable' is never used
-w: file:///tmp/src/gprayer-2.0.102/app/src/main/java/com/gprayer/app/ui/views/WrittenPageView.kt:1441:58 'scaledDensity: Float' is deprecated. Deprecated in Java
-w: file:///tmp/src/gprayer-2.0.102/app/src/main/java/com/gprayer/app/ui/views/WrittenPageView.kt:1566:47 'scaledDensity: Float' is deprecated. Deprecated in Java
-w: file:///tmp/src/gprayer-2.0.102/app/src/main/java/com/gprayer/app/ui/views/WrittenPageView.kt:1647:60 Name shadowed: s
-w: file:///tmp/src/gprayer-2.0.102/app/src/main/java/com/gprayer/app/ui/views/WrittenPageView.kt:1722:17 Variable 'paragraph' is never used
-w: file:///tmp/src/gprayer-2.0.102/app/src/main/java/com/gprayer/app/ui/views/WrittenPageView.kt:2160:13 Variable 'text' is never used
-w: file:///tmp/src/gprayer-2.0.102/app/src/main/java/com/gprayer/app/ui/views/WrittenPageView.kt:2161:25 No cast needed
-w: file:///tmp/src/gprayer-2.0.102/app/src/main/java/com/gprayer/app/widget/WidgetRenderer.kt:65:29 'scaledDensity: Float' is deprecated. Deprecated in Java
-w: file:///tmp/src/gprayer-2.0.102/app/src/main/java/com/gprayer/app/widget/WidgetRenderer.kt:65:52 'scaledDensity: Float' is deprecated. Deprecated in Java
-w: file:///tmp/src/gprayer-2.0.102/app/src/main/java/com/gprayer/app/widget/WidgetRenderer.kt:114:65 Parameter 'remaining' is never used
-w: file:///tmp/src/gprayer-2.0.102/app/src/main/java/com/gprayer/app/widget/WidgetRenderer.kt:131:38 Parameter 'remaining' is never used
-w: file:///tmp/src/gprayer-2.0.102/app/src/main/java/com/gprayer/app/widget/WidgetRenderer.kt:166:38 Parameter 'remaining' is never used
-w: file:///tmp/src/gprayer-2.0.102/app/src/main/java/com/gprayer/app/widget/WidgetRenderer.kt:215:65 Parameter 'remaining' is never used
-w: file:///tmp/src/gprayer-2.0.102/app/src/main/java/com/gprayer/app/widget/WidgetRenderer.kt:256:84 Parameter 'remaining' is never used
-w: file:///tmp/src/gprayer-2.0.102/app/src/main/java/com/gprayer/app/widget/WidgetRenderer.kt:268:38 Parameter 'remaining' is never used
-w: file:///tmp/src/gprayer-2.0.102/app/src/main/java/com/gprayer/app/widget/WidgetRenderer.kt:297:38 Parameter 'remaining' is never used
-w: file:///tmp/src/gprayer-2.0.102/app/src/main/java/com/gprayer/app/widget/WidgetRenderer.kt:385:76 Parameter 'typeface' is never used
-w: file:///tmp/src/gprayer-2.0.102/app/src/main/java/com/gprayer/app/widget/WidgetRenderer.kt:466:17 Variable 'suffixWidth' is never used
-w: file:///tmp/src/gprayer-2.0.102/app/src/main/java/com/gprayer/app/widget/Widgets.kt:162:9 Parameter 'heightDp' is never used
+> Task :app:extractDeepLinksDebug
+> Task :app:processDebugMainManifest
+> Task :app:processDebugManifest
+> Task :app:processDebugManifestForPackage
+warn: removing resource com.gprayer.app:string/index_screen_iqama without required default value.
+warn: removing resource com.gprayer.app:string/index_screen_iqama_sub without required default value.
+warn: removing resource com.gprayer.app:string/iqama_hint without required default value.
+warn: removing resource com.gprayer.app:string/iqama_start without required default value.
+warn: removing resource com.gprayer.app:string/iqama_stop without required default value.
+warn: removing resource com.gprayer.app:string/lic_adhan1 without required default value.
+warn: removing resource com.gprayer.app:string/lic_translation without required default value.
 
-> Task :app:javaPreCompileDebug FROM-CACHE
+> Task :app:processDebugResources
+> Task :app:compileDebugKotlin
+w: file:///home/runner/work/GPrayer-global-free-prayer-android-app/GPrayer-global-free-prayer-android-app/app/src/main/java/com/gprayer/app/core/AdhkarReminder.kt:52:22 Parameter 'context' is never used
+w: file:///home/runner/work/GPrayer-global-free-prayer-android-app/GPrayer-global-free-prayer-android-app/app/src/main/java/com/gprayer/app/core/AdhkarSets.kt:36:78 Elvis operator (?:) always returns the left operand of non-nullable type String
+w: file:///home/runner/work/GPrayer-global-free-prayer-android-app/GPrayer-global-free-prayer-android-app/app/src/main/java/com/gprayer/app/core/CountdownNotification.kt:87:23 Parameter 'context' is never used
+w: file:///home/runner/work/GPrayer-global-free-prayer-android-app/GPrayer-global-free-prayer-android-app/app/src/main/java/com/gprayer/app/core/Fonts.kt:29:26 Parameter 'context' is never used
+w: file:///home/runner/work/GPrayer-global-free-prayer-android-app/GPrayer-global-free-prayer-android-app/app/src/main/java/com/gprayer/app/core/HadithRepository.kt:78:21 Parameter 'context' is never used
+w: file:///home/runner/work/GPrayer-global-free-prayer-android-app/GPrayer-global-free-prayer-android-app/app/src/main/java/com/gprayer/app/core/KhatmaScheduler.kt:177:25 Parameter 'context' is never used
+w: file:///home/runner/work/GPrayer-global-free-prayer-android-app/GPrayer-global-free-prayer-android-app/app/src/main/java/com/gprayer/app/core/KhatmaScheduler.kt:223:44 Parameter 'today' is never used
+w: file:///home/runner/work/GPrayer-global-free-prayer-android-app/GPrayer-global-free-prayer-android-app/app/src/main/java/com/gprayer/app/core/LocaleHelper.kt:52:16 Parameter 'context' is never used
+w: file:///home/runner/work/GPrayer-global-free-prayer-android-app/GPrayer-global-free-prayer-android-app/app/src/main/java/com/gprayer/app/core/LocaleHelper.kt:59:22 Parameter 'context' is never used
+w: file:///home/runner/work/GPrayer-global-free-prayer-android-app/GPrayer-global-free-prayer-android-app/app/src/main/java/com/gprayer/app/core/LocationHelper.kt:59:57 Unnecessary non-null assertion (!!) on a non-null receiver of type Location
+w: file:///home/runner/work/GPrayer-global-free-prayer-android-app/GPrayer-global-free-prayer-android-app/app/src/main/java/com/gprayer/app/core/LocationHelper.kt:100:26 This declaration overrides deprecated member but not marked as deprecated itself. This deprecation won't be inherited in future releases. Please add @Deprecated annotation or suppress. See https://youtrack.jetbrains.com/issue/KT-47902 for details
+w: file:///home/runner/work/GPrayer-global-free-prayer-android-app/GPrayer-global-free-prayer-android-app/app/src/main/java/com/gprayer/app/core/LocationHelper.kt:121:25 'requestSingleUpdate(String, LocationListener, Looper?): Unit' is deprecated. Deprecated in Java
+w: file:///home/runner/work/GPrayer-global-free-prayer-android-app/GPrayer-global-free-prayer-android-app/app/src/main/java/com/gprayer/app/core/LocationHelper.kt:142:26 This declaration overrides deprecated member but not marked as deprecated itself. This deprecation won't be inherited in future releases. Please add @Deprecated annotation or suppress. See https://youtrack.jetbrains.com/issue/KT-47902 for details
+w: file:///home/runner/work/GPrayer-global-free-prayer-android-app/GPrayer-global-free-prayer-android-app/app/src/main/java/com/gprayer/app/core/QuranDisplay.kt:23:26 Parameter 'riwaya' is never used
+w: file:///home/runner/work/GPrayer-global-free-prayer-android-app/GPrayer-global-free-prayer-android-app/app/src/main/java/com/gprayer/app/core/RadioPlayer.kt:20:16 Parameter 'context' is never used
+w: file:///home/runner/work/GPrayer-global-free-prayer-android-app/GPrayer-global-free-prayer-android-app/app/src/main/java/com/gprayer/app/core/Readiness.kt:120:92 'versionCode: Int' is deprecated. Deprecated in Java
+w: file:///home/runner/work/GPrayer-global-free-prayer-android-app/GPrayer-global-free-prayer-android-app/app/src/main/java/com/gprayer/app/core/TranslationRepository.kt:40:83 Elvis operator (?:) always returns the left operand of non-nullable type String
+w: file:///home/runner/work/GPrayer-global-free-prayer-android-app/GPrayer-global-free-prayer-android-app/app/src/main/java/com/gprayer/app/core/UpdateChecker.kt:46:71 'versionCode: Int' is deprecated. Deprecated in Java
+w: file:///home/runner/work/GPrayer-global-free-prayer-android-app/GPrayer-global-free-prayer-android-app/app/src/main/java/com/gprayer/app/notify/PrayerAlarmScheduler.kt:129:24 Parameter 'context' is never used
+w: file:///home/runner/work/GPrayer-global-free-prayer-android-app/GPrayer-global-free-prayer-android-app/app/src/main/java/com/gprayer/app/notify/PrayerAlarmScheduler.kt:202:31 Parameter 'context' is never used
+w: file:///home/runner/work/GPrayer-global-free-prayer-android-app/GPrayer-global-free-prayer-android-app/app/src/main/java/com/gprayer/app/radio/RadioService.kt:233:9 'stopForeground(Boolean): Unit' is deprecated. Deprecated in Java
+w: file:///home/runner/work/GPrayer-global-free-prayer-android-app/GPrayer-global-free-prayer-android-app/app/src/main/java/com/gprayer/app/ui/AyahBalloon.kt:436:30 Parameter 'tab' is never used
+w: file:///home/runner/work/GPrayer-global-free-prayer-android-app/GPrayer-global-free-prayer-android-app/app/src/main/java/com/gprayer/app/ui/BaseActivity.kt:267:16 'setter for statusBarColor: Int' is deprecated. Deprecated in Java
+w: file:///home/runner/work/GPrayer-global-free-prayer-android-app/GPrayer-global-free-prayer-android-app/app/src/main/java/com/gprayer/app/ui/BaseActivity.kt:268:16 'setter for navigationBarColor: Int' is deprecated. Deprecated in Java
+w: file:///home/runner/work/GPrayer-global-free-prayer-android-app/GPrayer-global-free-prayer-android-app/app/src/main/java/com/gprayer/app/ui/FirstRunActivity.kt:385:13 'startActivityForResult(Intent, Int): Unit' is deprecated. Deprecated in Java
+w: file:///home/runner/work/GPrayer-global-free-prayer-android-app/GPrayer-global-free-prayer-android-app/app/src/main/java/com/gprayer/app/ui/FirstRunActivity.kt:393:15 'onActivityResult(Int, Int, Intent?): Unit' is deprecated. Overrides deprecated member in 'androidx.activity.ComponentActivity'. Deprecated in Java
+w: file:///home/runner/work/GPrayer-global-free-prayer-android-app/GPrayer-global-free-prayer-android-app/app/src/main/java/com/gprayer/app/ui/FirstRunActivity.kt:395:28 'getParcelableExtra(String!): T?' is deprecated. Deprecated in Java
+w: file:///home/runner/work/GPrayer-global-free-prayer-android-app/GPrayer-global-free-prayer-android-app/app/src/main/java/com/gprayer/app/ui/FirstRunActivity.kt:442:25 Variable 'built' initializer is redundant
+w: file:///home/runner/work/GPrayer-global-free-prayer-android-app/GPrayer-global-free-prayer-android-app/app/src/main/java/com/gprayer/app/ui/ImsakiyyaActivity.kt:124:18 Variable 'hijriYear' is never used
+w: file:///home/runner/work/GPrayer-global-free-prayer-android-app/GPrayer-global-free-prayer-android-app/app/src/main/java/com/gprayer/app/ui/LibraryActivity.kt:76:34 Parameter 'en' is never used
+w: file:///home/runner/work/GPrayer-global-free-prayer-android-app/GPrayer-global-free-prayer-android-app/app/src/main/java/com/gprayer/app/ui/MainActivity.kt:178:31 Parameter 'zone' is never used
+w: file:///home/runner/work/GPrayer-global-free-prayer-android-app/GPrayer-global-free-prayer-android-app/app/src/main/java/com/gprayer/app/ui/MainActivity.kt:382:45 Parameter 'current' is never used
+w: file:///home/runner/work/GPrayer-global-free-prayer-android-app/GPrayer-global-free-prayer-android-app/app/src/main/java/com/gprayer/app/ui/MushafReaderActivity.kt:363:55 'scaledDensity: Float' is deprecated. Deprecated in Java
+w: file:///home/runner/work/GPrayer-global-free-prayer-android-app/GPrayer-global-free-prayer-android-app/app/src/main/java/com/gprayer/app/ui/MushafReaderActivity.kt:924:13 Variable 'resumeAyah' is never used
+w: file:///home/runner/work/GPrayer-global-free-prayer-android-app/GPrayer-global-free-prayer-android-app/app/src/main/java/com/gprayer/app/ui/MushafReaderActivity.kt:1636:100 'scaledDensity: Float' is deprecated. Deprecated in Java
+w: file:///home/runner/work/GPrayer-global-free-prayer-android-app/GPrayer-global-free-prayer-android-app/app/src/main/java/com/gprayer/app/ui/QuranReaderActivity.kt:546:13 Variable 'ayah' is never used
+w: file:///home/runner/work/GPrayer-global-free-prayer-android-app/GPrayer-global-free-prayer-android-app/app/src/main/java/com/gprayer/app/ui/QuranReaderActivity.kt:1224:13 Variable 'surah' is never used
+w: file:///home/runner/work/GPrayer-global-free-prayer-android-app/GPrayer-global-free-prayer-android-app/app/src/main/java/com/gprayer/app/ui/QuranReaderActivity.kt:1225:13 Variable 'ayah' is never used
+w: file:///home/runner/work/GPrayer-global-free-prayer-android-app/GPrayer-global-free-prayer-android-app/app/src/main/java/com/gprayer/app/ui/QuranReaderActivity.kt:1485:13 Variable 'names' is never used
+w: file:///home/runner/work/GPrayer-global-free-prayer-android-app/GPrayer-global-free-prayer-android-app/app/src/main/java/com/gprayer/app/ui/SettingsActivity.kt:125:18 'getFromLocation(Double, Double, Int): (Mutable)List<Address!>?' is deprecated. Deprecated in Java
+w: file:///home/runner/work/GPrayer-global-free-prayer-android-app/GPrayer-global-free-prayer-android-app/app/src/main/java/com/gprayer/app/ui/SettingsActivity.kt:420:85 This cast can never succeed
+w: file:///home/runner/work/GPrayer-global-free-prayer-android-app/GPrayer-global-free-prayer-android-app/app/src/main/java/com/gprayer/app/ui/SettingsActivity.kt:444:13 Variable 'colW' is never used
+w: file:///home/runner/work/GPrayer-global-free-prayer-android-app/GPrayer-global-free-prayer-android-app/app/src/main/java/com/gprayer/app/ui/SettingsActivity.kt:1158:13 'startActivityForResult(Intent, Int): Unit' is deprecated. Deprecated in Java
+w: file:///home/runner/work/GPrayer-global-free-prayer-android-app/GPrayer-global-free-prayer-android-app/app/src/main/java/com/gprayer/app/ui/SettingsActivity.kt:1167:13 'startActivityForResult(Intent, Int): Unit' is deprecated. Deprecated in Java
+w: file:///home/runner/work/GPrayer-global-free-prayer-android-app/GPrayer-global-free-prayer-android-app/app/src/main/java/com/gprayer/app/ui/SettingsActivity.kt:1630:85 Parameter 'mark' is never used
+w: file:///home/runner/work/GPrayer-global-free-prayer-android-app/GPrayer-global-free-prayer-android-app/app/src/main/java/com/gprayer/app/ui/SettingsActivity.kt:2337:17 'overridePendingTransition(Int, Int): Unit' is deprecated. Deprecated in Java
+w: file:///home/runner/work/GPrayer-global-free-prayer-android-app/GPrayer-global-free-prayer-android-app/app/src/main/java/com/gprayer/app/ui/SettingsActivity.kt:2355:13 'startActivityForResult(Intent, Int): Unit' is deprecated. Deprecated in Java
+w: file:///home/runner/work/GPrayer-global-free-prayer-android-app/GPrayer-global-free-prayer-android-app/app/src/main/java/com/gprayer/app/ui/SettingsActivity.kt:2363:15 'onActivityResult(Int, Int, Intent?): Unit' is deprecated. Overrides deprecated member in 'androidx.activity.ComponentActivity'. Deprecated in Java
+w: file:///home/runner/work/GPrayer-global-free-prayer-android-app/GPrayer-global-free-prayer-android-app/app/src/main/java/com/gprayer/app/ui/SettingsActivity.kt:2398:35 'getParcelableExtra(String!): T?' is deprecated. Deprecated in Java
+w: file:///home/runner/work/GPrayer-global-free-prayer-android-app/GPrayer-global-free-prayer-android-app/app/src/main/java/com/gprayer/app/ui/views/IconFlowLayout.kt:57:13 Variable 'rowStart' is never used
+w: file:///home/runner/work/GPrayer-global-free-prayer-android-app/GPrayer-global-free-prayer-android-app/app/src/main/java/com/gprayer/app/ui/views/MushafPageImageView.kt:89:13 Variable 'b' is never used
+w: file:///home/runner/work/GPrayer-global-free-prayer-android-app/GPrayer-global-free-prayer-android-app/app/src/main/java/com/gprayer/app/ui/views/MushafPageImageView.kt:276:18 Name shadowed: b
+w: file:///home/runner/work/GPrayer-global-free-prayer-android-app/GPrayer-global-free-prayer-android-app/app/src/main/java/com/gprayer/app/ui/views/NextPrayerView.kt:79:76 'scaledDensity: Float' is deprecated. Deprecated in Java
+w: file:///home/runner/work/GPrayer-global-free-prayer-android-app/GPrayer-global-free-prayer-android-app/app/src/main/java/com/gprayer/app/ui/views/PrayerTrackView.kt:45:53 'scaledDensity: Float' is deprecated. Deprecated in Java
+w: file:///home/runner/work/GPrayer-global-free-prayer-android-app/GPrayer-global-free-prayer-android-app/app/src/main/java/com/gprayer/app/ui/views/PrayerTrackView.kt:104:65 'scaledDensity: Float' is deprecated. Deprecated in Java
+w: file:///home/runner/work/GPrayer-global-free-prayer-android-app/GPrayer-global-free-prayer-android-app/app/src/main/java/com/gprayer/app/ui/views/QiblaCompassView.kt:175:76 'scaledDensity: Float' is deprecated. Deprecated in Java
+w: file:///home/runner/work/GPrayer-global-free-prayer-android-app/GPrayer-global-free-prayer-android-app/app/src/main/java/com/gprayer/app/ui/views/WrittenPageView.kt:732:13 Variable 'juz' is never used
+w: file:///home/runner/work/GPrayer-global-free-prayer-android-app/GPrayer-global-free-prayer-android-app/app/src/main/java/com/gprayer/app/ui/views/WrittenPageView.kt:876:77 'scaledDensity: Float' is deprecated. Deprecated in Java
+w: file:///home/runner/work/GPrayer-global-free-prayer-android-app/GPrayer-global-free-prayer-android-app/app/src/main/java/com/gprayer/app/ui/views/WrittenPageView.kt:954:47 'scaledDensity: Float' is deprecated. Deprecated in Java
+w: file:///home/runner/work/GPrayer-global-free-prayer-android-app/GPrayer-global-free-prayer-android-app/app/src/main/java/com/gprayer/app/ui/views/WrittenPageView.kt:991:47 'scaledDensity: Float' is deprecated. Deprecated in Java
+w: file:///home/runner/work/GPrayer-global-free-prayer-android-app/GPrayer-global-free-prayer-android-app/app/src/main/java/com/gprayer/app/ui/views/WrittenPageView.kt:1051:62 'scaledDensity: Float' is deprecated. Deprecated in Java
+w: file:///home/runner/work/GPrayer-global-free-prayer-android-app/GPrayer-global-free-prayer-android-app/app/src/main/java/com/gprayer/app/ui/views/WrittenPageView.kt:1083:58 'scaledDensity: Float' is deprecated. Deprecated in Java
+w: file:///home/runner/work/GPrayer-global-free-prayer-android-app/GPrayer-global-free-prayer-android-app/app/src/main/java/com/gprayer/app/ui/views/WrittenPageView.kt:1106:13 Variable 'stretchable' is never used
+w: file:///home/runner/work/GPrayer-global-free-prayer-android-app/GPrayer-global-free-prayer-android-app/app/src/main/java/com/gprayer/app/ui/views/WrittenPageView.kt:1152:58 'scaledDensity: Float' is deprecated. Deprecated in Java
+w: file:///home/runner/work/GPrayer-global-free-prayer-android-app/GPrayer-global-free-prayer-android-app/app/src/main/java/com/gprayer/app/ui/views/WrittenPageView.kt:1255:47 'scaledDensity: Float' is deprecated. Deprecated in Java
+w: file:///home/runner/work/GPrayer-global-free-prayer-android-app/GPrayer-global-free-prayer-android-app/app/src/main/java/com/gprayer/app/ui/views/WrittenPageView.kt:1324:60 Name shadowed: s
+w: file:///home/runner/work/GPrayer-global-free-prayer-android-app/GPrayer-global-free-prayer-android-app/app/src/main/java/com/gprayer/app/ui/views/WrittenPageView.kt:1394:17 Variable 'paragraph' is never used
+w: file:///home/runner/work/GPrayer-global-free-prayer-android-app/GPrayer-global-free-prayer-android-app/app/src/main/java/com/gprayer/app/widget/WidgetRenderer.kt:65:29 'scaledDensity: Float' is deprecated. Deprecated in Java
+w: file:///home/runner/work/GPrayer-global-free-prayer-android-app/GPrayer-global-free-prayer-android-app/app/src/main/java/com/gprayer/app/widget/WidgetRenderer.kt:65:52 'scaledDensity: Float' is deprecated. Deprecated in Java
+w: file:///home/runner/work/GPrayer-global-free-prayer-android-app/GPrayer-global-free-prayer-android-app/app/src/main/java/com/gprayer/app/widget/WidgetRenderer.kt:114:65 Parameter 'remaining' is never used
+w: file:///home/runner/work/GPrayer-global-free-prayer-android-app/GPrayer-global-free-prayer-android-app/app/src/main/java/com/gprayer/app/widget/WidgetRenderer.kt:131:38 Parameter 'remaining' is never used
+w: file:///home/runner/work/GPrayer-global-free-prayer-android-app/GPrayer-global-free-prayer-android-app/app/src/main/java/com/gprayer/app/widget/WidgetRenderer.kt:166:38 Parameter 'remaining' is never used
+w: file:///home/runner/work/GPrayer-global-free-prayer-android-app/GPrayer-global-free-prayer-android-app/app/src/main/java/com/gprayer/app/widget/WidgetRenderer.kt:215:65 Parameter 'remaining' is never used
+w: file:///home/runner/work/GPrayer-global-free-prayer-android-app/GPrayer-global-free-prayer-android-app/app/src/main/java/com/gprayer/app/widget/WidgetRenderer.kt:256:84 Parameter 'remaining' is never used
+w: file:///home/runner/work/GPrayer-global-free-prayer-android-app/GPrayer-global-free-prayer-android-app/app/src/main/java/com/gprayer/app/widget/WidgetRenderer.kt:268:38 Parameter 'remaining' is never used
+w: file:///home/runner/work/GPrayer-global-free-prayer-android-app/GPrayer-global-free-prayer-android-app/app/src/main/java/com/gprayer/app/widget/WidgetRenderer.kt:297:38 Parameter 'remaining' is never used
+w: file:///home/runner/work/GPrayer-global-free-prayer-android-app/GPrayer-global-free-prayer-android-app/app/src/main/java/com/gprayer/app/widget/WidgetRenderer.kt:385:76 Parameter 'typeface' is never used
+w: file:///home/runner/work/GPrayer-global-free-prayer-android-app/GPrayer-global-free-prayer-android-app/app/src/main/java/com/gprayer/app/widget/WidgetRenderer.kt:466:17 Variable 'suffixWidth' is never used
+w: file:///home/runner/work/GPrayer-global-free-prayer-android-app/GPrayer-global-free-prayer-android-app/app/src/main/java/com/gprayer/app/widget/Widgets.kt:121:9 Parameter 'heightDp' is never used
+
+> Task :app:javaPreCompileDebug
 > Task :app:compileDebugJavaWithJavac
 > Task :app:bundleDebugClassesToRuntimeJar
 > Task :app:bundleDebugClassesToCompileJar
 > Task :app:compileDebugUnitTestKotlin
-w: file:///tmp/src/gprayer-2.0.102/app/src/test/java/com/gprayer/app/AyahBalloonShotTest.kt:37:22 Parameter 'seed' is never used
-w: file:///tmp/src/gprayer-2.0.102/app/src/test/java/com/gprayer/app/CardsRenderTest.kt:44:58 Unchecked cast: Class<*> to Class<Activity>
-w: file:///tmp/src/gprayer-2.0.102/app/src/test/java/com/gprayer/app/Day1AlarmPathTest.kt:51:15 'operation: PendingIntent?' is deprecated. Deprecated in Java
-w: file:///tmp/src/gprayer-2.0.102/app/src/test/java/com/gprayer/app/Day1AlarmPathTest.kt:52:28 'operation: PendingIntent?' is deprecated. Deprecated in Java
-w: file:///tmp/src/gprayer-2.0.102/app/src/test/java/com/gprayer/app/Day1AlarmPathTest.kt:84:19 'operation: PendingIntent?' is deprecated. Deprecated in Java
-w: file:///tmp/src/gprayer-2.0.102/app/src/test/java/com/gprayer/app/Day1AlarmPathTest.kt:85:32 'operation: PendingIntent?' is deprecated. Deprecated in Java
-w: file:///tmp/src/gprayer-2.0.102/app/src/test/java/com/gprayer/app/DownloadsHubTest.kt:51:13 Variable 'root' is never used
-w: file:///tmp/src/gprayer-2.0.102/app/src/test/java/com/gprayer/app/MakkahPublishedCompareTest.kt:86:13 Variable 'head' is never used
-w: file:///tmp/src/gprayer-2.0.102/app/src/test/java/com/gprayer/app/MushafLinesMatchRectMapTest.kt:51:20 Variable 'page' initializer is redundant
-w: file:///tmp/src/gprayer-2.0.102/app/src/test/java/com/gprayer/app/MushafLinesMatchRectMapTest.kt:57:13 Variable 'depth' is never used
-w: file:///tmp/src/gprayer-2.0.102/app/src/test/java/com/gprayer/app/PageWidthTest.kt:47:45 Parameter 'widthPx' is never used
-w: file:///tmp/src/gprayer-2.0.102/app/src/test/java/com/gprayer/app/ReciterChoiceTest.kt:55:13 Variable 'context' is never used
-w: file:///tmp/src/gprayer-2.0.102/app/src/test/java/com/gprayer/app/RectMapSizeTest.kt:54:60 'toInt(): Int' is deprecated. Conversion of Char to Number is deprecated. Use Char.code property instead.
-w: file:///tmp/src/gprayer-2.0.102/app/src/test/java/com/gprayer/app/ScrollChainTest.kt:67:22 Parameter 'step' is never used, could be renamed to _
-w: file:///tmp/src/gprayer-2.0.102/app/src/test/java/com/gprayer/app/ShareTasbihTest.kt:83:68 'scaledDensity: Float' is deprecated. Deprecated in Java
-w: file:///tmp/src/gprayer-2.0.102/app/src/test/java/com/gprayer/app/StoreShotsTest.kt:67:25 'setLocationProviderEnabled(ContentResolver!, String!, Boolean): Unit' is deprecated. Deprecated in Java
-w: file:///tmp/src/gprayer-2.0.102/app/src/test/java/com/gprayer/app/StoreSixShotsATest.kt:55:25 'setLocationProviderEnabled(ContentResolver!, String!, Boolean): Unit' is deprecated. Deprecated in Java
-w: file:///tmp/src/gprayer-2.0.102/app/src/test/java/com/gprayer/app/StoreSixShotsBTest.kt:79:25 'setLocationProviderEnabled(ContentResolver!, String!, Boolean): Unit' is deprecated. Deprecated in Java
-w: file:///tmp/src/gprayer-2.0.102/app/src/test/java/com/gprayer/app/StringKeysTest.kt:76:43 There is more than one label with such a name in this scope
-w: file:///tmp/src/gprayer-2.0.102/app/src/test/java/com/gprayer/app/StringKeysTest.kt:80:59 There is more than one label with such a name in this scope
-w: file:///tmp/src/gprayer-2.0.102/app/src/test/java/com/gprayer/app/Sweep2Test.kt:40:51 Unchecked cast: Class<*> to Class<Activity>
-w: file:///tmp/src/gprayer-2.0.102/app/src/test/java/com/gprayer/app/TajweedDiagnoseTest.kt:49:77 Destructured parameter 'c' is never used
-w: file:///tmp/src/gprayer-2.0.102/app/src/test/java/com/gprayer/app/TajweedDiagnoseTest.kt:50:75 No cast needed
-w: file:///tmp/src/gprayer-2.0.102/app/src/test/java/com/gprayer/app/TasbihChipsFitTest.kt:54:13 'updateConfiguration(Configuration!, DisplayMetrics!): Unit' is deprecated. Deprecated in Java
-w: file:///tmp/src/gprayer-2.0.102/app/src/test/java/com/gprayer/app/TranslationScrollTest.kt:41:22 Parameter 'page' is never used
-w: file:///tmp/src/gprayer-2.0.102/app/src/test/java/com/gprayer/app/UpdatePolicyTest.kt:53:18 'versionCode: Int' is deprecated. Deprecated in Java
-w: file:///tmp/src/gprayer-2.0.102/app/src/test/java/com/gprayer/app/VisualSweepTest.kt:39:47 Unchecked cast: Class<*> to Class<Activity>
-w: file:///tmp/src/gprayer-2.0.102/app/src/test/java/com/gprayer/app/WordPickTest.kt:106:14 Variable 'x' is never used
-w: file:///tmp/src/gprayer-2.0.102/app/src/test/java/com/gprayer/app/WordPickTest.kt:106:17 Variable 'y' is never used
+w: file:///home/runner/work/GPrayer-global-free-prayer-android-app/GPrayer-global-free-prayer-android-app/app/src/test/java/com/gprayer/app/AyahBalloonShotTest.kt:37:22 Parameter 'seed' is never used
+w: file:///home/runner/work/GPrayer-global-free-prayer-android-app/GPrayer-global-free-prayer-android-app/app/src/test/java/com/gprayer/app/CardsRenderTest.kt:44:58 Unchecked cast: Class<*> to Class<Activity>
+w: file:///home/runner/work/GPrayer-global-free-prayer-android-app/GPrayer-global-free-prayer-android-app/app/src/test/java/com/gprayer/app/Day1AlarmPathTest.kt:51:15 'operation: PendingIntent?' is deprecated. Deprecated in Java
+w: file:///home/runner/work/GPrayer-global-free-prayer-android-app/GPrayer-global-free-prayer-android-app/app/src/test/java/com/gprayer/app/Day1AlarmPathTest.kt:52:28 'operation: PendingIntent?' is deprecated. Deprecated in Java
+w: file:///home/runner/work/GPrayer-global-free-prayer-android-app/GPrayer-global-free-prayer-android-app/app/src/test/java/com/gprayer/app/Day1AlarmPathTest.kt:84:19 'operation: PendingIntent?' is deprecated. Deprecated in Java
+w: file:///home/runner/work/GPrayer-global-free-prayer-android-app/GPrayer-global-free-prayer-android-app/app/src/test/java/com/gprayer/app/Day1AlarmPathTest.kt:85:32 'operation: PendingIntent?' is deprecated. Deprecated in Java
+w: file:///home/runner/work/GPrayer-global-free-prayer-android-app/GPrayer-global-free-prayer-android-app/app/src/test/java/com/gprayer/app/DownloadsHubTest.kt:51:13 Variable 'root' is never used
+w: file:///home/runner/work/GPrayer-global-free-prayer-android-app/GPrayer-global-free-prayer-android-app/app/src/test/java/com/gprayer/app/MakkahPublishedCompareTest.kt:86:13 Variable 'head' is never used
+w: file:///home/runner/work/GPrayer-global-free-prayer-android-app/GPrayer-global-free-prayer-android-app/app/src/test/java/com/gprayer/app/PageWidthTest.kt:47:45 Parameter 'widthPx' is never used
+w: file:///home/runner/work/GPrayer-global-free-prayer-android-app/GPrayer-global-free-prayer-android-app/app/src/test/java/com/gprayer/app/ReciterChoiceTest.kt:55:13 Variable 'context' is never used
+w: file:///home/runner/work/GPrayer-global-free-prayer-android-app/GPrayer-global-free-prayer-android-app/app/src/test/java/com/gprayer/app/ScrollChainTest.kt:67:22 Parameter 'step' is never used, could be renamed to _
+w: file:///home/runner/work/GPrayer-global-free-prayer-android-app/GPrayer-global-free-prayer-android-app/app/src/test/java/com/gprayer/app/ShareTasbihTest.kt:83:68 'scaledDensity: Float' is deprecated. Deprecated in Java
+w: file:///home/runner/work/GPrayer-global-free-prayer-android-app/GPrayer-global-free-prayer-android-app/app/src/test/java/com/gprayer/app/StoreShotsTest.kt:67:25 'setLocationProviderEnabled(ContentResolver!, String!, Boolean): Unit' is deprecated. Deprecated in Java
+w: file:///home/runner/work/GPrayer-global-free-prayer-android-app/GPrayer-global-free-prayer-android-app/app/src/test/java/com/gprayer/app/StoreSixShotsATest.kt:55:25 'setLocationProviderEnabled(ContentResolver!, String!, Boolean): Unit' is deprecated. Deprecated in Java
+w: file:///home/runner/work/GPrayer-global-free-prayer-android-app/GPrayer-global-free-prayer-android-app/app/src/test/java/com/gprayer/app/StoreSixShotsBTest.kt:79:25 'setLocationProviderEnabled(ContentResolver!, String!, Boolean): Unit' is deprecated. Deprecated in Java
+w: file:///home/runner/work/GPrayer-global-free-prayer-android-app/GPrayer-global-free-prayer-android-app/app/src/test/java/com/gprayer/app/Sweep2Test.kt:40:51 Unchecked cast: Class<*> to Class<Activity>
+w: file:///home/runner/work/GPrayer-global-free-prayer-android-app/GPrayer-global-free-prayer-android-app/app/src/test/java/com/gprayer/app/TajweedDiagnoseTest.kt:49:77 Destructured parameter 'c' is never used
+w: file:///home/runner/work/GPrayer-global-free-prayer-android-app/GPrayer-global-free-prayer-android-app/app/src/test/java/com/gprayer/app/TajweedDiagnoseTest.kt:50:75 No cast needed
+w: file:///home/runner/work/GPrayer-global-free-prayer-android-app/GPrayer-global-free-prayer-android-app/app/src/test/java/com/gprayer/app/TasbihChipsFitTest.kt:54:13 'updateConfiguration(Configuration!, DisplayMetrics!): Unit' is deprecated. Deprecated in Java
+w: file:///home/runner/work/GPrayer-global-free-prayer-android-app/GPrayer-global-free-prayer-android-app/app/src/test/java/com/gprayer/app/TranslationScrollTest.kt:41:22 Parameter 'page' is never used
+w: file:///home/runner/work/GPrayer-global-free-prayer-android-app/GPrayer-global-free-prayer-android-app/app/src/test/java/com/gprayer/app/UpdatePolicyTest.kt:53:18 'versionCode: Int' is deprecated. Deprecated in Java
+w: file:///home/runner/work/GPrayer-global-free-prayer-android-app/GPrayer-global-free-prayer-android-app/app/src/test/java/com/gprayer/app/VisualSweepTest.kt:39:47 Unchecked cast: Class<*> to Class<Activity>
+w: file:///home/runner/work/GPrayer-global-free-prayer-android-app/GPrayer-global-free-prayer-android-app/app/src/test/java/com/gprayer/app/WordPickTest.kt:106:14 Variable 'x' is never used
+w: file:///home/runner/work/GPrayer-global-free-prayer-android-app/GPrayer-global-free-prayer-android-app/app/src/test/java/com/gprayer/app/WordPickTest.kt:106:17 Variable 'y' is never used
 
 > Task :app:preDebugUnitTestBuild UP-TO-DATE
 > Task :app:javaPreCompileDebugUnitTest FROM-CACHE
@@ -192,6 +184,9 @@ com.gprayer.app.AudioAvailabilityTest > theThreeFormerlyBlockedRecitersPlay FAIL
 
 com.gprayer.app.AudioAvailabilityTest > everyReciterOffersEverySurah FAILED
     java.lang.AssertionError at AudioAvailabilityTest.kt:38
+
+com.gprayer.app.AutoScrollLargeTest > theLargeSheetMovesByItself FAILED
+    java.lang.AssertionError at AutoScrollLargeTest.kt:59
 
 com.gprayer.app.AyahBalloonShotTest > balloonDay FAILED
     java.lang.AssertionError at AyahBalloonShotTest.kt:92
@@ -229,17 +224,11 @@ com.gprayer.app.BalloonActionsTest > meaningsOpensMeaningsTab FAILED
 com.gprayer.app.BalloonActionsTest > irabShowsDialog FAILED
     java.lang.AssertionError at BalloonActionsTest.kt:137
 
-com.gprayer.app.BookBarTest > theBarCarriesAWordForEveryButtonAndTheSizeButtonsWork FAILED
-    java.lang.AssertionError at BookBarTest.kt:44
-
 com.gprayer.app.BookIndexTest > everyChapterOfEveryBookOpensText FAILED
     java.lang.AssertionError at BookIndexTest.kt:104
 
 com.gprayer.app.BooksTest > everyNewBookOpens FAILED
     java.io.FileNotFoundException at BooksTest.kt:57
-
-com.gprayer.app.BottomNavInsetsTest > systemBarSpaceGoesOnTheBarNotTheContent FAILED
-    java.lang.AssertionError at BottomNavInsetsTest.kt:60
 
 Exception: java.lang.OutOfMemoryError thrown from the UncaughtExceptionHandler in thread "SDK 33 Main Thread"
 
@@ -320,6 +309,12 @@ com.gprayer.app.HomeDailyCardsTest > theWirdCardShowsOnlyWithAPageAndOpensIt FAI
 com.gprayer.app.HubAudioShotTest > theRecitationsSection FAILED
     java.io.FileNotFoundException at HubAudioShotTest.kt:56
 
+com.gprayer.app.IrabSourcesTest > allSurahsLoadForEveryAyah FAILED
+    java.lang.AssertionError at IrabSourcesTest.kt:65
+
+com.gprayer.app.IrabSourcesTest > ikhlasHasIrab FAILED
+    java.lang.AssertionError at IrabSourcesTest.kt:41
+
 com.gprayer.app.LanguageScopeTest > onlyArabicAndEnglishAreOffered FAILED
     java.lang.AssertionError at LanguageScopeTest.kt:28
 
@@ -365,17 +360,14 @@ com.gprayer.app.MushafRound4Test > thePartsScreenAlwaysOpens FAILED
 com.gprayer.app.MushafRound4Test > theReciterIsChosenInsideTheReader FAILED
     java.io.FileNotFoundException at MushafRound4Test.kt:46
 
-com.gprayer.app.NetworkDownloadCheck > everyReaderInTheManifestIsCheckedEndToEnd FAILED
-    java.lang.AssertionError at NetworkDownloadCheck.kt:60
-
-com.gprayer.app.NetworkDownloadCheck > theUnavailableReaderIsRefusedNotSilentlyBroken FAILED
-    java.lang.AssertionError at NetworkDownloadCheck.kt:67
-
 com.gprayer.app.NewRemindersTest > theSettingsShowTheNewSwitches FAILED
     java.io.FileNotFoundException at NewRemindersTest.kt:33
 
 com.gprayer.app.PageBugsTest > everyVerseHasExactlyOneRosette FAILED
     java.lang.AssertionError at PageBugsTest.kt:86
+
+com.gprayer.app.PageBugsTest > switchingTheTranslationOffTakesItOffThePage FAILED
+    java.lang.AssertionError at PageBugsTest.kt:56
 
 com.gprayer.app.PageFitsTest > everyPageDrawsItsLastVerseWithAndWithoutTheTranslation FAILED
     java.lang.AssertionError at PageFitsTest.kt:66
@@ -405,16 +397,10 @@ com.gprayer.app.ReadingLogSectionsTest > theThreeSectionsAreThereAndTheFirstIsTh
     java.lang.AssertionError at ReadingLogSectionsTest.kt:52
 
 com.gprayer.app.RecitationFollowTest > thePageFollowsTheRecitationAndTurnsByItself FAILED
-    java.lang.AssertionError at RecitationFollowTest.kt:100
+    java.lang.AssertionError at RecitationFollowTest.kt:104
 
 com.gprayer.app.RecitationSyncTest > theWashFollowsTheSoundVerseByVerse FAILED
     java.lang.AssertionError at RecitationSyncTest.kt:111
-
-com.gprayer.app.RecitationTurnTest > theRecitationTurnsThePageEvenWhenTheNextPageIsAlreadyLaidOut FAILED
-    java.lang.AssertionError at RecitationTurnTest.kt:114
-
-com.gprayer.app.ReciterChoiceTest > choosingAReciterStaysInTheReader FAILED
-    java.lang.AssertionError at ReciterChoiceTest.kt:76
 
 com.gprayer.app.ReminderTimingTest > theMorningReminderFollowsFajrAndTheEveningFollowsAsr FAILED
     java.lang.AssertionError at ReminderTimingTest.kt:51
@@ -429,16 +415,13 @@ com.gprayer.app.ScreenReachTest > theNotificationsScreenOpensFromSettings FAILED
     java.lang.AssertionError at ScreenReachTest.kt:95
 
 com.gprayer.app.ScrollChainTest > oneContinuousScrollThroughThreePages FAILED
-    java.io.FileNotFoundException at ScrollChainTest.kt:40
+    java.lang.AssertionError at ScrollChainTest.kt:62
 
 com.gprayer.app.ScrollStripTest > thePageMovesUpAtItsOwnSize FAILED
     java.io.FileNotFoundException at ScrollStripTest.kt:36
 
 com.gprayer.app.ScrollVideoTest > theScrollAsItHappens FAILED
     java.io.FileNotFoundException at ScrollVideoTest.kt:40
-
-com.gprayer.app.SelectionBarTest > aLongPressSelectsTheVerseAndATapClearsIt FAILED
-    java.lang.AssertionError at SelectionBarTest.kt:45
 
 com.gprayer.app.SettingsShotsTest > day FAILED
     java.io.FileNotFoundException at SettingsShotsTest.kt:44
@@ -467,14 +450,14 @@ com.gprayer.app.TafsirPathTest > theOccasionAppearsOnlyWhereThePackHasOne FAILED
 com.gprayer.app.TafsirSheetTest > aVerseWithoutAnOccasionHasOnlyOneTab FAILED
     java.lang.AssertionError at TafsirSheetTest.kt:106
 
+com.gprayer.app.TajweedColorTest > aVerseWithAnnotationsGetsColourAndTheBareOneDoesNot FAILED
+    java.lang.AssertionError at TajweedColorTest.kt:98
+
+com.gprayer.app.TajweedPixelTest > theSixColoursReachThePixels FAILED
+    java.lang.AssertionError at TajweedPixelTest.kt:90
+
 com.gprayer.app.TajweedPixelTest > withTheSwitchOffNoRuleColourAppears FAILED
     java.lang.AssertionError at TajweedPixelTest.kt:102
-
-com.gprayer.app.TapTest > itWalksForwardOneSurahAtATime FAILED
-    java.lang.AssertionError at TapTest.kt:163
-
-com.gprayer.app.TapTest > theNextSurahStartsOnItsOwn FAILED
-    java.lang.AssertionError at TapTest.kt:146
 
 com.gprayer.app.TapTest > aSingleTapOpensTheSheetAndTheHighlightDraws FAILED
     java.io.FileNotFoundException at TapTest.kt:36
@@ -506,20 +489,8 @@ com.gprayer.app.TasbihGroupsShotTest > theSetsHoldTheRightCounts FAILED
 com.gprayer.app.TasbihShotTest > aTapTurnsTheChainOneBeadAndRemembersIt FAILED
     java.lang.AssertionError at TasbihShotTest.kt:94
 
-com.gprayer.app.TasbihTapTest > theWholeTargetWalksThroughItsCounts FAILED
-    java.lang.AssertionError at TasbihTapTest.kt:105
-
-com.gprayer.app.TasbihTapTest > theResetChipClearsTheCounter FAILED
-    java.lang.AssertionError at TasbihTapTest.kt:86
-
-com.gprayer.app.TasbihTapTest > theCountSurvivesLeavingTheScreen FAILED
-    java.lang.AssertionError at TasbihTapTest.kt:63
-
 com.gprayer.app.TasbihTapTest > aTapCountsAndTheCounterShowsIt FAILED
     org.junit.ComparisonFailure at TasbihTapTest.kt:52
-
-com.gprayer.app.TimingsCoverageTest > everyReciterHasItsSurahsTimed FAILED
-    java.lang.AssertionError at TimingsCoverageTest.kt:39
 
 com.gprayer.app.TranslationDisplayTest > theEnglishTextIsOnThePageWhenTheOptionIsOn FAILED
     java.lang.AssertionError at TranslationDisplayTest.kt:68
@@ -554,16 +525,16 @@ com.gprayer.app.VerseSheetTest > sixActionsWithAnIconAndANameEach FAILED
 com.gprayer.app.VisualSweepTest > theQuranIndexBefore FAILED
     java.io.FileNotFoundException at VisualSweepTest.kt:32
 
-com.gprayer.app.WashCoversTheVerseTest > washOnPage14Verse18CoversTheWholeVerse FAILED
-    java.lang.AssertionError at WashCoversTheVerseTest.kt:46
-
 com.gprayer.app.WordPickTest > aHoldPicksAWordAndTheBarActsOnIt FAILED
     java.lang.AssertionError at WordPickTest.kt:111
+
+com.gprayer.app.WrittenPageTest > thePageHoldsExactlyItsOwnVerses FAILED
+    java.lang.AssertionError at WrittenPageTest.kt:103
 
 com.gprayer.app.WrittenPageTest > theSettingHasNaturalSpacingAndNoAddedGaps FAILED
     java.lang.AssertionError at WrittenPageTest.kt:126
 
-582 tests completed, 125 failed, 1 skipped
+557 tests completed, 118 failed, 1 skipped
 
 > Task :app:testDebugUnitTest FAILED
 
@@ -571,7 +542,7 @@ FAILURE: Build failed with an exception.
 
 * What went wrong:
 Execution failed for task ':app:testDebugUnitTest'.
-> Process 'Gradle Test Executor 45' finished with non-zero exit value 1
+> Process 'Gradle Test Executor 43' finished with non-zero exit value 1
   This problem might be caused by incorrect test process configuration.
   Please refer to the test execution section in the User Manual at https://docs.gradle.org/7.6.4/userguide/java_testing.html#sec:test_execution
 
@@ -582,5 +553,5 @@ Execution failed for task ':app:testDebugUnitTest'.
 
 * Get more help at https://help.gradle.org
 
-BUILD FAILED in 26m 10s
-26 actionable tasks: 15 executed, 11 from cache
+BUILD FAILED in 23m 14s
+26 actionable tasks: 25 executed, 1 from cache

@@ -1,20 +1,27 @@
 ===== AudioManifestConsistencyTest =====
-BUILD FAILED in 7s
+> Task :app:testDebugUnitTest FAILED
+BUILD FAILED in 1m 35s
 exit=1
 
 ===== WrittenPageTest =====
-BUILD FAILED in 3s
+com.gprayer.app.WrittenPageTest > thePageHoldsExactlyItsOwnVerses FAILED
+com.gprayer.app.WrittenPageTest > theSettingHasNaturalSpacingAndNoAddedGaps FAILED
+5 tests completed, 2 failed
+> Task :app:testDebugUnitTest FAILED
+BUILD FAILED in 1m 45s
 exit=1
 
 ===== CalcMethodCountryTest =====
-BUILD FAILED in 3s
-exit=1
+BUILD SUCCESSFUL in 1m 37s
+exit=0
 
 ===== AudioOverrideGuardTest =====
-BUILD FAILED in 3s
+> Task :app:testDebugUnitTest FAILED
+BUILD FAILED in 1m 35s
 exit=1
 
 ===== StringFormatCallTest =====
-BUILD FAILED in 3s
+> Task :app:testDebugUnitTest FAILED
+BUILD FAILED in 1m 33s
 exit=1
 
