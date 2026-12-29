@@ -43,6 +43,7 @@ jobs:
           echo "$SRC_SHA256  /tmp/src.zip" | sha256sum -c -
           mkdir -p /tmp/src && unzip -q /tmp/src.zip -d /tmp/src
           root=/tmp/src/$(ls /tmp/src | head -1)
+          test -d "$root/app" || { echo "unexpected zip layout:"; ls -la /tmp/src; exit 1; }
           echo "QA_ROOT=$root" >> "$GITHUB_ENV"
           echo "tree under test: $root"
 
@@ -59,8 +60,7 @@ jobs:
           path: |
             ~/.gradle/caches
             ~/.gradle/wrapper
-            ~/.m2
-          key: gradle-robolectric-v1
+          key: gradle-robolectric-v2
           restore-keys: |
             gradle-robolectric-
 
@@ -91,7 +91,21 @@ jobs:
           import sys
           sys.stdout.reconfigure(errors='replace')
           import glob, xml.etree.ElementTree as ET
-          xs = sorted(glob.glob('/tmp/src/*/app/build/reports/lint-results-debug.xml'))
+          import os, re
+          hint = ''
+          for cand in ('qa-out/lint-gradle.log', '/tmp/lint.log'):
+              try:
+                  txt = open(cand, encoding='utf-8', errors='replace').read()
+              except Exception:
+                  continue
+              m = re.findall(r'file://(\S*lint-results-debug)\.html', txt)
+              if m:
+                  hint = m[-1] + '.xml'
+                  print('report path taken from gradle output: ' + hint)
+                  break
+          xs = [hint] if hint and os.path.exists(hint) else []
+          if not xs:
+              xs = sorted(glob.glob('/tmp/src/*/app/build/reports/lint-results-debug.xml'))
           if not xs:
               xs = sorted(glob.glob('/home/runner/work/**/app/build/reports/lint-results-debug.xml', recursive=True))
               if xs:
@@ -177,6 +191,7 @@ jobs:
           echo "$SRC_SHA256  /tmp/src.zip" | sha256sum -c -
           mkdir -p /tmp/src && unzip -q /tmp/src.zip -d /tmp/src
           root=/tmp/src/$(ls /tmp/src | head -1)
+          test -d "$root/app" || { echo "unexpected zip layout:"; ls -la /tmp/src; exit 1; }
           echo "QA_ROOT=$root" >> "$GITHUB_ENV"
           echo "tree under test: $root"
 
@@ -193,8 +208,7 @@ jobs:
           path: |
             ~/.gradle/caches
             ~/.gradle/wrapper
-            ~/.m2
-          key: gradle-robolectric-v1
+          key: gradle-robolectric-v2
           restore-keys: |
             gradle-robolectric-
 
@@ -210,10 +224,20 @@ jobs:
           set +e
           cd "$QA_ROOT" || { echo "FATAL: cannot cd into QA_ROOT='$QA_ROOT'"; exit 0; }
           echo "tests run in: $(pwd)"; ls -d app/src/main 2>/dev/null
-          timeout 2400 ./gradlew --no-daemon -Dorg.gradle.jvmargs="-Xmx5g -XX:MaxMetaspaceSize=1024m" \
-            -Pandroid.aapt2FromMavenOverride="$AAPT2_OVERRIDE" \
-            :app:testDebugUnitTest -x lint 2>&1 | tee /tmp/test.log
-          echo "${PIPESTATUS[0]}" > /tmp/test-exit.txt
+          run_tests() {
+            timeout 2400 ./gradlew --no-daemon -Dorg.gradle.jvmargs="-Xmx5g -XX:MaxMetaspaceSize=1024m" \
+              -Drobolectric.dependency.repo.url=https://repo.maven.apache.org/maven2 \
+              -Pandroid.aapt2FromMavenOverride="$AAPT2_OVERRIDE" \
+              :app:testDebugUnitTest -x lint 2>&1 | tee /tmp/test.log
+            echo "${PIPESTATUS[0]}" > /tmp/test-exit.txt
+          }
+          run_tests
+          if grep -q 'MavenArtifactFetcher' /tmp/test.log; then
+            echo "attempt 1 could not download Robolectric android-all - retrying once"
+            sleep 20
+            run_tests
+          fi
+          grep -c 'MavenArtifactFetcher' /tmp/test.log | sed 's/^/MavenArtifactFetcher lines after retry: /'
           exit 0
 
       # the classes the builder names by hand: each gets its own run and its own result line,
@@ -231,6 +255,7 @@ jobs:
           for C in AudioManifestConsistencyTest WrittenPageTest CalcMethodCountryTest AudioOverrideGuardTest StringFormatCallTest; do
             echo "===== $C =====" >> /tmp/named-tests.txt
             timeout 900 ./gradlew --no-daemon -Dorg.gradle.jvmargs="-Xmx5g -XX:MaxMetaspaceSize=1024m" \
+            -Drobolectric.dependency.repo.url=https://repo.maven.apache.org/maven2 \
             -Pandroid.aapt2FromMavenOverride="$AAPT2_OVERRIDE" \
               :app:testDebugUnitTest --tests "com.gprayer.app.$C" 2>&1 | tee -a /tmp/named-tests.log \
               > /dev/null
@@ -365,6 +390,7 @@ jobs:
           echo "$SRC_SHA256  /tmp/src.zip" | sha256sum -c -
           mkdir -p /tmp/src && unzip -q /tmp/src.zip -d /tmp/src
           root=/tmp/src/$(ls /tmp/src | head -1)
+          test -d "$root/app" || { echo "unexpected zip layout:"; ls -la /tmp/src; exit 1; }
           echo "QA_ROOT=$root" >> "$GITHUB_ENV"
           echo "tree under test: $root"
 
@@ -381,8 +407,7 @@ jobs:
           path: |
             ~/.gradle/caches
             ~/.gradle/wrapper
-            ~/.m2
-          key: gradle-robolectric-v1
+          key: gradle-robolectric-v2
           restore-keys: |
             gradle-robolectric-
 
