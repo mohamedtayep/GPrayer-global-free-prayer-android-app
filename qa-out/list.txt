@@ -1,31 +1,49 @@
 qa-out:
-total 4756
-drwxr-xr-x  3 runner runner    4096 Dec 29 15:50 .
-drwxr-xr-x 17 runner runner    4096 Dec 29 15:46 ..
--rw-r--r--  1 runner runner      69 Dec 29 15:46 audio-test-result.txt
--rw-r--r--  1 runner runner     174 Dec 29 16:40 build-info.txt
--rw-r--r--  1 runner runner   15601 Dec 29 16:40 build-tail.log
--rw-r--r--  1 runner runner     174 Dec 29 15:46 lint-build-info.txt
--rw-r--r--  1 runner runner   15171 Dec 29 15:46 lint-gradle.log
--rw-r--r--  1 runner runner  359938 Dec 29 15:46 lint-results.txt
--rw-r--r--  1 runner runner       0 Dec 29 16:40 list.txt
--rw-r--r--  1 runner runner 4276978 Dec 29 15:52 logcat.txt
--rw-r--r--  1 runner runner    1327 Dec 29 15:46 named-tests.txt
--rw-r--r--  1 runner runner    1559 Dec 29 15:46 rerun-two.txt
-drwxr-xr-x  2 runner runner    4096 Dec 29 15:51 shots
--rw-r--r--  1 runner runner     174 Dec 29 15:46 test-build-info.txt
--rw-r--r--  1 runner runner   37320 Dec 29 15:46 test-gradle.log
--rw-r--r--  1 runner runner   41442 Dec 29 15:46 test-results.txt
--rw-r--r--  1 runner runner     192 Dec 29 15:46 tests-build-info.txt
--rw-r--r--  1 runner runner   63084 Dec 29 16:40 walk.log
+total 6408
+drwxr-xr-x  3 runner runner    4096 Dec 29 17:08 .
+drwxr-xr-x 17 runner runner    4096 Dec 29 16:44 ..
+-rw-r--r--  1 runner runner      69 Dec 29 16:44 audio-test-result.txt
+-rw-r--r--  1 runner runner     174 Dec 29 17:08 build-info.txt
+-rw-r--r--  1 runner runner   15601 Dec 29 17:08 build-tail.log
+-rw-r--r--  1 runner runner      53 Dec 29 17:08 crashes.txt
+-rw-r--r--  1 runner runner    3004 Dec 29 17:02 gfxinfo-home-before.txt
+-rw-r--r--  1 runner runner     174 Dec 29 16:44 lint-build-info.txt
+-rw-r--r--  1 runner runner   15172 Dec 29 16:44 lint-gradle.log
+-rw-r--r--  1 runner runner  359938 Dec 29 16:44 lint-results.txt
+-rw-r--r--  1 runner runner       0 Dec 29 17:08 list.txt
+-rw-r--r--  1 runner runner 6046415 Dec 29 16:49 logcat.txt
+-rw-r--r--  1 runner runner    1370 Dec 29 16:44 named-tests.txt
+-rw-r--r--  1 runner runner    1559 Dec 29 16:44 rerun-two.txt
+drwxr-xr-x  2 runner runner    4096 Dec 29 17:08 shots
+-rw-r--r--  1 runner runner     174 Dec 29 16:44 test-build-info.txt
+-rw-r--r--  1 runner runner   36248 Dec 29 16:44 test-gradle.log
+-rw-r--r--  1 runner runner   14382 Dec 29 16:44 test-results.txt
+-rw-r--r--  1 runner runner     192 Dec 29 16:44 tests-build-info.txt
+-rw-r--r--  1 runner runner     277 Dec 29 17:04 touch-targets.txt
+-rw-r--r--  1 runner runner    9905 Dec 29 17:08 walk.log
 
 qa-out/shots:
-total 460
-drwxr-xr-x 2 runner runner   4096 Dec 29 15:51 .
-drwxr-xr-x 3 runner runner   4096 Dec 29 15:50 ..
--rw-r--r-- 1 runner runner  82612 Dec 29 16:30 00-permission-dialog.png
--rw-r--r-- 1 runner runner  56804 Dec 29 15:50 01-first-launch.png
--rw-r--r-- 1 runner runner  56804 Dec 29 15:50 01-onboarding-1.png
--rw-r--r-- 1 runner runner  65269 Dec 29 15:51 01-onboarding-2.png
--rw-r--r-- 1 runner runner 109571 Dec 29 15:51 01-onboarding-3.png
--rw-r--r-- 1 runner runner  82341 Dec 29 15:51 01-onboarding-4.png
+total 5980
+drwxr-xr-x 2 runner runner    4096 Dec 29 17:08 .
+drwxr-xr-x 3 runner runner    4096 Dec 29 17:08 ..
+-rw-r--r-- 1 runner runner   82612 Dec 29 16:44 00-permission-dialog.png
+-rw-r--r-- 1 runner runner   56185 Dec 29 16:48 01-first-launch.png
+-rw-r--r-- 1 runner runner   81393 Dec 29 16:48 01-onboarding-1.png
+-rw-r--r-- 1 runner runner   65269 Dec 29 16:44 01-onboarding-2.png
+-rw-r--r-- 1 runner runner  109571 Dec 29 16:44 01-onboarding-3.png
+-rw-r--r-- 1 runner runner   82341 Dec 29 16:44 01-onboarding-4.png
+-rw-r--r-- 1 runner runner   81175 Dec 29 16:55 02-prayer-times.png
+-rw-r--r-- 1 runner runner   81965 Dec 29 16:56 04-quran.png
+-rw-r--r-- 1 runner runner   81918 Dec 29 16:59 08-reading-drawer.png
+-rw-r--r-- 1 runner runner   65925 Dec 29 16:59 14-library.png
+-rw-r--r-- 1 runner runner   65332 Dec 29 17:00 17-settings.png
+-rw-r--r-- 1 runner runner 1295752 Dec 29 17:01 19-home-longpress.png
+-rw-r--r-- 1 runner runner  247504 Dec 29 17:01 19b-widget-picker.png
+-rw-r--r-- 1 runner runner  266766 Dec 29 17:01 19c-widget-list.png
+-rw-r--r-- 1 runner runner  266790 Dec 29 17:01 19d-widget-preview.png
+-rw-r--r-- 1 runner runner 1371706 Dec 29 17:02 20-widget.png
+-rw-r--r-- 1 runner runner 1371571 Dec 29 17:02 23-widget-after-city.png
+-rw-r--r-- 1 runner runner   79656 Dec 29 17:03 24-quran-ux.png
+-rw-r--r-- 1 runner runner  128793 Dec 29 17:03 25-library-ux.png
+-rw-r--r-- 1 runner runner  182796 Dec 29 17:04 26-settings-ux.png
+-rw-r--r-- 1 runner runner   11425 Dec 29 17:08 qa-report.txt

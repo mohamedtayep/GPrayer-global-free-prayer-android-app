@@ -1,0 +1,6 @@
+---- prayer-times (density 420 dpi, 1dp = 2.625px)
+  352.0x 23.6dp  Tue, Dec 29
+---- quran (density 420 dpi, 1dp = 2.625px)
+---- library (density 420 dpi, 1dp = 2.625px)
+---- settings (density 420 dpi, 1dp = 2.625px)
+  342.1x 44.6dp  Help improve Chrome’s features and perfo
