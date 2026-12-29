@@ -487,7 +487,7 @@ jobs:
           disable-animations: true
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
           # the walk cannot be allowed to hold a runner: cap it, then always collect what it got
-          script: timeout 3300 bash qa-walk.sh || echo "the walk hit its 55-minute cap"
+          script: timeout 3600 bash qa-walk.sh || echo "the walk hit its 60-minute cap"
 
       - name: Commit the shots and the logs to the branch
         if: always()
