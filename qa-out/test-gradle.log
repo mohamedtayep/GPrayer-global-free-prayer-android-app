@@ -215,6 +215,20 @@ com.gprayer.app.AyahTapTest > tappingAVerseWorksInTheTwoPageSpread FAILED
 
 com.gprayer.app.AyahTimingsTest > theManifestCarriesSixteenRecitersAndTheirGaps FAILED
     java.lang.AssertionError at AyahTimingsTest.kt:63
+ERROR: Failed to destroy temp directory
+java.nio.file.DirectoryNotEmptyException: /tmp/robolectric-AyahTimingsTest_alBaqarah255IsTheThroneVerseWithNoOffset14701044696073236499/com.gprayer.app-dataDir
+	at java.base/sun.nio.fs.UnixFileSystemProvider.implDelete(UnixFileSystemProvider.java:246)
+	at java.base/sun.nio.fs.AbstractFileSystemProvider.delete(AbstractFileSystemProvider.java:105)
+	at java.base/java.nio.file.Files.delete(Files.java:1152)
+	at org.robolectric.util.TempDirectory$1.postVisitDirectory(TempDirectory.java:129)
+	at org.robolectric.util.TempDirectory$1.postVisitDirectory(TempDirectory.java:119)
+	at java.base/java.nio.file.Files.walkFileTree(Files.java:2828)
+	at java.base/java.nio.file.Files.walkFileTree(Files.java:2882)
+	at org.robolectric.util.TempDirectory.clearDirectory(TempDirectory.java:119)
+	at org.robolectric.util.TempDirectory.destroy(TempDirectory.java:111)
+	at java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1136)
+	at java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:635)
+	at java.base/java.lang.Thread.run(Thread.java:840)
 
 com.gprayer.app.BackupRoundTripTest > theBackupCarriesMarksNotesKhatmaAndPosition FAILED
     java.lang.AssertionError at BackupRoundTripTest.kt:49
@@ -246,6 +260,9 @@ com.gprayer.app.BottomNavInsetsTest > systemBarSpaceGoesOnTheBarNotTheContent FA
 Exception: java.lang.OutOfMemoryError thrown from the UncaughtExceptionHandler in thread "SDK 33 Main Thread"
 
 Exception: java.lang.OutOfMemoryError thrown from the UncaughtExceptionHandler in thread "Test worker"
+
+com.gprayer.app.CalcMethodCountryTest > gulfAndAsiaFollowTheirOwnCalendars FAILED
+    java.lang.AssertionError at CalcMethodCountryTest.kt:67
 
 com.gprayer.app.CityZoneTest > withNothingKnownTheDeviceZoneIsTheLastResort FAILED
     org.junit.ComparisonFailure at CityZoneTest.kt:139
@@ -322,12 +339,6 @@ com.gprayer.app.HomeDailyCardsTest > theWirdCardShowsOnlyWithAPageAndOpensIt FAI
 com.gprayer.app.HubAudioShotTest > theRecitationsSection FAILED
     java.io.FileNotFoundException at HubAudioShotTest.kt:56
 
-com.gprayer.app.IrabSourcesTest > allSurahsLoadForEveryAyah FAILED
-    java.lang.AssertionError at IrabSourcesTest.kt:65
-
-com.gprayer.app.IrabSourcesTest > ikhlasHasIrab FAILED
-    java.lang.AssertionError at IrabSourcesTest.kt:41
-
 com.gprayer.app.LanguageScopeTest > onlyArabicAndEnglishAreOffered FAILED
     java.lang.AssertionError at LanguageScopeTest.kt:28
 
@@ -372,9 +383,6 @@ com.gprayer.app.MushafRound4Test > thePartsScreenAlwaysOpens FAILED
 
 com.gprayer.app.MushafRound4Test > theReciterIsChosenInsideTheReader FAILED
     java.io.FileNotFoundException at MushafRound4Test.kt:46
-
-com.gprayer.app.MushafRound4Test > theRecitationWalksTheVerses FAILED
-    java.lang.AssertionError at MushafRound4Test.kt:74
 
 com.gprayer.app.NetworkDownloadCheck > everyReaderInTheManifestIsCheckedEndToEnd FAILED
     java.lang.AssertionError at NetworkDownloadCheck.kt:60
@@ -477,20 +485,6 @@ com.gprayer.app.TafsirPathTest > theOccasionAppearsOnlyWhereThePackHasOne FAILED
 
 com.gprayer.app.TafsirSheetTest > aVerseWithoutAnOccasionHasOnlyOneTab FAILED
     java.lang.AssertionError at TafsirSheetTest.kt:106
-ERROR: Failed to destroy temp directory
-java.nio.file.DirectoryNotEmptyException: /tmp/robolectric-TajweedColorTest_everyRuleInThePackHasACategory10841463921613719559/com.gprayer.app-dataDir/shared_prefs
-	at java.base/sun.nio.fs.UnixFileSystemProvider.implDelete(UnixFileSystemProvider.java:246)
-	at java.base/sun.nio.fs.AbstractFileSystemProvider.delete(AbstractFileSystemProvider.java:105)
-	at java.base/java.nio.file.Files.delete(Files.java:1152)
-	at org.robolectric.util.TempDirectory$1.postVisitDirectory(TempDirectory.java:129)
-	at org.robolectric.util.TempDirectory$1.postVisitDirectory(TempDirectory.java:119)
-	at java.base/java.nio.file.Files.walkFileTree(Files.java:2828)
-	at java.base/java.nio.file.Files.walkFileTree(Files.java:2882)
-	at org.robolectric.util.TempDirectory.clearDirectory(TempDirectory.java:119)
-	at org.robolectric.util.TempDirectory.destroy(TempDirectory.java:111)
-	at java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1136)
-	at java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:635)
-	at java.base/java.lang.Thread.run(Thread.java:840)
 
 com.gprayer.app.TajweedPixelTest > withTheSwitchOffNoRuleColourAppears FAILED
     java.lang.AssertionError at TajweedPixelTest.kt:102
@@ -588,7 +582,7 @@ com.gprayer.app.WordPickTest > aHoldPicksAWordAndTheBarActsOnIt FAILED
 com.gprayer.app.WrittenPageTest > theSettingHasNaturalSpacingAndNoAddedGaps FAILED
     java.lang.AssertionError at WrittenPageTest.kt:126
 
-581 tests completed, 128 failed, 1 skipped
+582 tests completed, 126 failed, 1 skipped
 
 > Task :app:testDebugUnitTest FAILED
 
@@ -596,7 +590,7 @@ FAILURE: Build failed with an exception.
 
 * What went wrong:
 Execution failed for task ':app:testDebugUnitTest'.
-> Process 'Gradle Test Executor 44' finished with non-zero exit value 1
+> Process 'Gradle Test Executor 45' finished with non-zero exit value 1
   This problem might be caused by incorrect test process configuration.
   Please refer to the test execution section in the User Manual at https://docs.gradle.org/7.6.4/userguide/java_testing.html#sec:test_execution
 
@@ -607,5 +601,5 @@ Execution failed for task ':app:testDebugUnitTest'.
 
 * Get more help at https://help.gradle.org
 
-BUILD FAILED in 23m 38s
+BUILD FAILED in 20m 22s
 26 actionable tasks: 25 executed, 1 from cache
