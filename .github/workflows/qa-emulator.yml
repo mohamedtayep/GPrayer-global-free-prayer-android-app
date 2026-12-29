@@ -159,7 +159,7 @@ jobs:
           print(f'gradle exit code: {exit_code}')
           print()
           print('== issues ==')
-          for line in issues[:400]:
+          for line in issues[:2000]:
               print(line)
           if not issues:
               print('none reported')
@@ -260,7 +260,8 @@ jobs:
           profile: pixel_7
           disable-animations: true
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
-          script: bash qa-walk.sh
+          # the walk cannot be allowed to hold a runner: cap it, then always collect what it got
+          script: timeout 1200 bash qa-walk.sh || echo "the walk hit its 20-minute cap"
 
       # the answer is committed to the branch itself, so it is readable without downloading an
       # artifact; [skip ci] keeps this push from starting another run.
