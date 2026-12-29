@@ -105,28 +105,40 @@ PY
 }
 
 clear_dialogs() {
-  local i
+  # a raw coordinate tap here, never tap(): tap() calls clear_dialogs, and the two calling each
+  # other shot the same permission dialog hundreds of times until the walk's deadline ran out.
+  [ "${CLEARING:-0}" = 1 ] && return 0
+  CLEARING=1
+  local i c
   for i in 1 2 3; do
-    dump || return 0
+    dump || { CLEARING=0; return 0; }
     if has "isn't responding" || has "لم يستجب"; then
-      tap "Wait" 2 || tap "انتظار" 2 || true
+      c=$(center "Wait"); [ -z "$c" ] && c=$(center "انتظار")
+      [ -n "$c" ] && adb shell input tap $c >/dev/null 2>&1
       sleep 2
       continue
     fi
-    grep -q 'permissioncontroller' "$UI" 2>/dev/null || return 0
+    grep -q 'permissioncontroller' "$UI" 2>/dev/null || { CLEARING=0; return 0; }
     if has "Allow" exact; then
       shot "00-permission-dialog" || true
-      tap "Allow" 2 && log "granted a system permission dialog"
+      c=$(center "Allow")
+      [ -n "$c" ] && { adb shell input tap $c >/dev/null 2>&1; log "granted a system permission dialog"; }
     elif has "While using the app" exact; then
-      tap "While using the app" 2 && log "granted location while using the app"
+      shot "00-permission-dialog" || true
+      c=$(center "While using the app")
+      [ -n "$c" ] && { adb shell input tap $c >/dev/null 2>&1; log "granted location while using the app"; }
     elif has "OK" exact; then
-      tap "OK" 2 && log "dismissed a system dialog with OK"
+      shot "00-permission-dialog" || true
+      c=$(center "OK")
+      [ -n "$c" ] && { adb shell input tap $c >/dev/null 2>&1; log "dismissed a system dialog with OK"; }
     else
       log "a system dialog is up but has no Allow/OK on it"
+      CLEARING=0
       return 1
     fi
     sleep 1
   done
+  CLEARING=0
   return 0
 }
 
