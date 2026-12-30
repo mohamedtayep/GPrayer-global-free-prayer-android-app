@@ -1,0 +1,67 @@
+apk under test: /tmp/src/app/build/outputs/apk/debug/app-debug.apk
+Performing Streamed Install
+Success
+dump produced no file
+MISS 'الإعدادات'
+MISS 'Settings'
+MISS 'Paramètres'
+MISS 'ترتیبات'
+MISS 'Pengaturan'
+MISS 'Ayarlar'
+FAIL: settings tab not reachable
+MISS 'القرآن'
+MISS 'Quran'
+MISS 'Coran'
+MISS 'قرآن'
+MISS 'Al-Quran'
+MISS 'Kur'an'
+MISS 'المكتبة'
+MISS 'Library'
+MISS 'Bibliothèque'
+MISS 'کتب'
+MISS 'خانہ'
+MISS 'Perpustakaan'
+MISS 'Kütüphane'
+MISS 'الإعدادات'
+MISS 'Settings'
+MISS 'Paramètres'
+MISS 'ترتیبات'
+MISS 'Pengaturan'
+MISS 'Ayarlar'
+MISS 'الإعدادات'
+MISS 'Settings'
+MISS 'Paramètres'
+MISS 'ترتیبات'
+MISS 'Pengaturan'
+MISS 'Ayarlar'
+FAIL: settings tab not reachable
+MISS 'الإعدادات'
+MISS 'Settings'
+MISS 'Paramètres'
+MISS 'ترتیبات'
+MISS 'Pengaturan'
+MISS 'Ayarlar'
+FAIL: settings tab not reachable
+MISS 'الإعدادات'
+MISS 'Settings'
+MISS 'Paramètres'
+MISS 'ترتیبات'
+MISS 'Pengaturan'
+MISS 'Ayarlar'
+FAIL: settings tab not reachable
+MISS 'الإعدادات'
+MISS 'Settings'
+MISS 'Paramètres'
+MISS 'ترتیبات'
+MISS 'Pengaturan'
+MISS 'Ayarlar'
+FAIL: settings tab not reachable
+MISS 'الإعدادات'
+MISS 'Settings'
+MISS 'Paramètres'
+MISS 'ترتیبات'
+MISS 'Pengaturan'
+MISS 'Ayarlar'
+FAIL: settings tab not reachable
+could not switch back to English
+done
