@@ -88,6 +88,14 @@ jobs:
           ./gradlew --no-daemon -Dorg.gradle.jvmargs="-Xmx5g -XX:MaxMetaspaceSize=1024m" \
             :app:assembleDebug -x lint -x test 2>&1 | tee /tmp/build.log
 
+      - name: Upload the debug APK
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: gprayer-debug-apk-${{ github.run_id }}
+          path: /tmp/src/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: warn
+
       - name: Run :app:testDebugUnitTest
         continue-on-error: true
         run: |
