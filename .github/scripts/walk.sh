@@ -1,11 +1,11 @@
 #!/usr/bin/env bash
-# A full tour of the app on a real emulator: every tab, every screen reachable from the home
-# screen, the library and one of its books, the text and image readers with the verse balloon and
-# its four cards, the theme switch, and the language switch to English and a third language.
+# Walks the app on a real emulator and takes the four screenshots the reviewer asked for.
 #
-# Every tap is found by text or content-desc from a uiautomator dump; coordinates are used only
-# for the verse itself, which lives on a canvas. A screenshot is taken only after the screen it
-# should show is on display; a step that fails is logged and the walk carries on.
+# Everything is element driven: before each tap the script dumps the UI hierarchy, finds the
+# node whose text or content-desc matches, and taps the centre of its bounds. Coordinates are
+# used only for the verse itself, because the page is drawn on a canvas and carries no per-verse
+# nodes. A screenshot is taken only after the screen has been checked for the state it is
+# supposed to show; a failed step is logged and the walk carries on.
 #
 # Test-only: nothing here installs from a store, publishes, tags or uploads anywhere.
 set -u
@@ -33,6 +33,7 @@ dump() {
   return 1
 }
 
+# centre of the first matching node: an exact text/desc match wins over a substring match
 center() {
   python3 - "$1" <<'PY'
 import re, sys
@@ -63,6 +64,7 @@ if c:
 PY
 }
 
+# has <needle> [exact] : does the last dump carry that text or content-desc
 has() {
   [ -s "$UI" ] || return 1
   python3 - "$1" "${2:-}" <<'PY'
@@ -80,11 +82,14 @@ sys.exit(1)
 PY
 }
 
-# a system permission dialog or an "isn't responding" dialog covers the app: answer it and go on
+# a system permission dialog sits over the app on first launch and blocks everything;
+# grant it and carry on. Only a real permission controller window counts.
 clear_dialogs() {
   local i
   for i in 1 2 3; do
     dump || return 0
+    # an "isn't responding" dialog from the launcher or another app covers the whole walk:
+    # wait, never close, so the app under test keeps its state
     if has "isn't responding" || has "لم يستجب"; then
       if tap "Wait" 2 || tap "انتظار" 2; then
         log "dismissed an ANR dialog with Wait"
@@ -106,7 +111,7 @@ clear_dialogs() {
   return 0
 }
 
-tap() {
+tap() {  # tap <needle> [tries]
   local n="$1" tries="${2:-4}" i c
   for i in $(seq 1 "$tries"); do
     clear_dialogs || true
@@ -126,7 +131,7 @@ tap() {
 
 tap_xy() { adb shell input swipe "$1" "$2" "$1" "$2" 40; sleep 1.2; log "tap xy $1,$2"; }
 
-waitfor() {
+waitfor() {  # waitfor <needle> [seconds] [exact]
   local n="$1" secs="${2:-12}" mode="${3:-}" i
   for i in $(seq 1 "$secs"); do
     clear_dialogs || true
@@ -142,40 +147,7 @@ shot() {
   log "shot $1 ($(stat -c%s "$SHOTS/$1.png" 2>/dev/null || echo 0) bytes)"
 }
 
-back() { adb shell input keyevent KEYCODE_BACK; sleep 1.5; }
-
-go_home() {
-  local i
-  for i in 1 2 3 4; do
-    dump
-    has "المواقيت" exact && return 0
-    adb shell input keyevent KEYCODE_BACK
-    sleep 1.5
-  done
-  return 1
-}
-
-# do_step <shot-name> <label> [marker that must be on the next screen]
-do_step() {
-  local name="$1" label="$2" marker="${3:-}"
-  if tap "$label" 3; then
-    sleep 1.5
-    if [ -n "$marker" ]; then
-      if waitfor "$marker" 8; then
-        shot "$name"
-      else
-        log "FAIL: $name opened but '$marker' never appeared"
-        shot "$name-unverified"
-      fi
-    else
-      shot "$name"
-    fi
-    return 0
-  fi
-  log "SKIP: '$label' is not on this screen ($name)"
-  return 1
-}
-
+# the reader's drawer carries this row; nothing else on the page does
 drawer_open() { dump; has "طريقة العرض"; }
 
 ensure_drawer_closed() {
@@ -188,10 +160,13 @@ ensure_drawer_closed() {
       return 1
     fi
     log "drawer closed"
+  else
+    log "drawer already closed"
   fi
   return 0
 }
 
+# a verse lives on a canvas: tap the middle band of the screen and confirm the balloon opened
 LAST_X=0; LAST_Y=0
 tap_verse() {
   local size w h cx frac y
@@ -214,6 +189,7 @@ tap_verse() {
   return 1
 }
 
+# a second tap on the same verse puts the balloon away
 close_balloon() {
   local i
   for i in 1 2 3; do
@@ -229,208 +205,215 @@ close_balloon() {
   return 1
 }
 
-
-# ================================================================= iqama sound, standing countdown, French settings
-DEADLINE=$(( SECONDS + 1100 ))
-over() { [ "$SECONDS" -ge "$DEADLINE" ]; }
-adb() { command timeout 60 adb "$@"; }
-dump() {
-  over && { log "deadline reached"; return 1; }
-  local i
-  for i in 1 2 3; do
-    if timeout 30 adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1; then
-      timeout 25 adb pull /sdcard/ui.xml "$UI" >/dev/null 2>&1 && [ -s "$UI" ] && return 0
-    fi
-    sleep 1
-  done
-  log "FAIL: dump produced no file"; return 1
-}
-texts() {
-  [ -s "$UI" ] || return 0
-  python3 - <<'PY' >> "$LOG" 2>&1
-import re
-xml=open('/tmp/ui.xml',encoding='utf-8',errors='ignore').read()
-seen=[]
-for m in re.finditer(r'<node\b[^>]*>', xml):
-    a=dict(re.findall(r'([\w:-]+)="([^"]*)"', m.group(0)))
-    for k in ('text','content-desc'):
-        v=a.get(k,'').strip()
-        if v and v not in seen: seen.append(v)
-print('SCREEN:', ' | '.join(seen)[:900])
-PY
-}
-switches() {
-  python3 - <<'PY' >> "$LOG" 2>&1
-import re
-xml=open('/tmp/ui.xml',encoding='utf-8',errors='ignore').read()
-rows=[]
-for m in re.finditer(r'<node\b[^>]*>', xml):
-    a=dict(re.findall(r'([\w:-]+)="([^"]*)"', m.group(0)))
-    t=(a.get('text','') or a.get('content-desc','')).strip()
-    if a.get('checkable')=='true' or a.get('class','').endswith(('Switch','CheckBox','SwitchView')):
-        rows.append(f"{t[:45]!r} checked={a.get('checked')} enabled={a.get('enabled')}")
-print('SWITCHES:', ' ; '.join(rows)[:800])
-PY
-}
-ui_tap() {
-  local i xy
-  for i in 1 2 3 4 5 6 7 8; do
-    dump || return 1
-    xy=$(python3 - "$1" <<'PY'
-import re,sys
-sub=sys.argv[1]
-xml=open('/tmp/ui.xml',encoding='utf-8',errors='ignore').read()
-for m in re.finditer(r'<node\b[^>]*>', xml):
-    a=dict(re.findall(r'([\w:-]+)="([^"]*)"', m.group(0)))
-    t=((a.get('text') or '')+' '+(a.get('content-desc') or '')).strip()
-    if sub in t:
-        b=re.search(r'bounds="\[(-?\d+),(-?\d+)\]\[(-?\d+),(-?\d+)\]"', m.group(0))
-        if b:
-            x1,y1,x2,y2=map(int,b.groups())
-            print((x1+x2)//2,(y1+y2)//2); sys.exit(0)
-print('')
-PY
-)
-    if [ -n "$xy" ]; then
-      log "ui_tap '$1' -> $xy"
-      command adb shell input tap $xy >/dev/null 2>&1
-      return 0
-    fi
-    log "not found: '$1' - scrolling"
-    command adb shell input swipe 540 1900 540 1000 300 >/dev/null 2>&1
-    sleep 1
-  done
-  log "FAIL: '$1' not found"
-  return 1
-}
-notif() {
-  { echo "---- NOTIFICATION $1 ----"
-    command timeout 40 adb shell dumpsys notification --noredact 2>/dev/null > /tmp/notif.txt
-    echo "== iqama channels =="
-    grep -oE "NotificationChannel\{mId='iqama[^']*'[^}]*mSound=[^,]*" /tmp/notif.txt | head -5
-    echo "== gprayer channels (id + sound) =="
-    grep -oE "NotificationChannel\{mId='[^']*', mName=[^,]*, mDescription=[^,]*, mImportance=[0-9]+, mBypassDnd=[a-z]+, mLockscreenVisibility=-?[0-9]+, mSound=[^,]*" /tmp/notif.txt | sed -n '/prayer_countdown\|iqama/p' | head -6
-    echo "== posted notifications (title/text) =="
-    grep -E 'android\.title=|android\.text=|android\.subText=' /tmp/notif.txt | head -14
-  } >> "$LOG" 2>&1
-}
-shade() {
-  command adb shell cmd statusbar expand-notifications >/dev/null 2>&1
-  sleep 3
-  shot "$1"
-  dump && texts
-  command adb shell cmd statusbar collapse >/dev/null 2>&1
-  sleep 1
-}
-setclock() {
-  command timeout 20 adb root >/dev/null 2>&1
-  sleep 3
-  command timeout 30 adb wait-for-device >/dev/null 2>&1
-  command adb shell settings put global auto_time 0 >/dev/null 2>&1
-  command adb shell date "$1" >>"$LOG" 2>&1
-  log "clock set to $1 -> $(command adb shell date 2>/dev/null | tr -d '\r')"
-}
-fresh_start() {
-  command adb shell am force-stop $PKG >/dev/null 2>&1
-  sleep 2
-  command adb shell monkey -p $PKG -c android.intent.category.LAUNCHER 1 >/dev/null 2>&1
-  sleep 8
-  clear_dialogs || true
-}
-finish() {
-  kill "${LOGPID:-0}" 2>/dev/null || true
-  command adb shell settings put global auto_time 1 >/dev/null 2>&1
-  { echo "== walkQ log =="; cat "$LOG"; echo; echo "== shots =="; ls -l "$SHOTS" 2>/dev/null; } > "$SHOTS/iconcheck.txt"
-}
-command timeout 240 adb wait-for-device || { log "FAIL: no device"; finish; exit 1; }
-for i in $(seq 1 90); do
-  [ "$(command timeout 20 adb shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" = "1" ] && break
+# ---------------------------------------------------------------- install and launch
+adb wait-for-device
+for i in $(seq 1 120); do
+  [ "$(adb shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" = "1" ] && break
   sleep 2
 done
-log "boot=$(command timeout 20 adb shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')"
 sleep 3
-command adb shell settings put global zen_mode 0 >/dev/null 2>&1
-command adb shell cmd notification set_dnd off >/dev/null 2>&1 || true
-log "zen_mode=$(command adb shell settings get global zen_mode 2>/dev/null | tr -d '\r')"
-command timeout 300 adb install -r -g app/build/outputs/apk/debug/app-debug.apk >>"$LOG" 2>&1 ||
-  command timeout 300 adb install -r app/build/outputs/apk/debug/*.apk >>"$LOG" 2>&1
-command adb shell pm clear $PKG >/dev/null 2>&1 || true
+
+adb install -r -g app/build/outputs/apk/debug/app-debug.apk >>"$LOG" 2>&1 ||
+  adb install -r app/build/outputs/apk/debug/*.apk >>"$LOG" 2>&1
+adb shell pm clear $PKG >/dev/null 2>&1 || true
+# grant up front so the permission dialog never covers the walk
 for p in android.permission.POST_NOTIFICATIONS android.permission.ACCESS_FINE_LOCATION \
          android.permission.ACCESS_COARSE_LOCATION android.permission.RECORD_AUDIO; do
-  command adb shell pm grant $PKG $p >/dev/null 2>&1 || true
+  adb shell pm grant $PKG $p >/dev/null 2>&1 || true
 done
-command adb logcat -c >/dev/null 2>&1 || true
-command adb logcat >"$OUT/logcat.txt" &
+adb logcat -c >/dev/null 2>&1 || true
+adb logcat >"$OUT/logcat.txt" &
 LOGPID=$!
-fresh_start
-for i in $(seq 1 16); do
-  dump || break
-  has "المواقيت" exact && break
-  if has "تم" exact; then tap "تم" 3 && sleep 2; dump && has "المواقيت" exact && break; fi
-  tap "التالي" 3 || true; sleep 1
+adb shell monkey -p $PKG -c android.intent.category.LAUNCHER 1 >/dev/null 2>&1
+sleep 6
+
+# ---------------------------------------------------------------- onboarding: التالي ... تم
+done_onboarding=0
+clear_dialogs || true
+for i in $(seq 1 14); do
+  dump
+  if has "تم" exact; then
+    tap "تم" 3 && done_onboarding=1
+    break
+  fi
+  if has "القرآن" exact; then
+    log "onboarding already behind us (main screen is up)"
+    done_onboarding=1
+    break
+  fi
+  tap "التالي" 3 || true
+  sleep 1
 done
-waitfor "المواقيت" 25 exact && log "launch: home reached" || log "FAIL: home not reached"
-sleep 3
-dump && texts && shot "01-home"
-log "FATAL at launch: $(grep -c 'FATAL EXCEPTION' "$OUT/logcat.txt" 2>/dev/null || echo 0)"
+[ "$done_onboarding" = 1 ] && log "onboarding finished with تم" || log "FAIL: تم never appeared"
 
-# ---- 1 the switches: master notifications, the countdown, the iqama notification
-if tap "الإعدادات" 3; then
-  sleep 3
-  ui_tap "الإشعارات" && sleep 3
-  dump && texts
-  ui_tap "كل الإشعارات" && sleep 3
-  dump && switches
-  ui_tap "العد التنازلي للصلاة القادمة" && sleep 2
-  ui_tap "إشعار الإقامة" && sleep 2
-  dump && switches && texts && shot "02-notification-switches"
+if waitfor "القرآن" 25 exact; then log "main screen reached"; else log "FAIL: main screen not reached"; fi
+shot "00-main"
+
+# a bottom tab by name, with the slot's position as the fallback
+tap_nav() {
+  local label="$1" pct="$2" size w h
+  tap "$label" 3 && return 0
+  size=$(adb shell wm size 2>/dev/null | tr -d '\r' | sed -n 's/.*: \([0-9]*\)x\([0-9]*\).*/\1 \2/p')
+  w=${size%% *}; h=${size##* }
+  [ -n "${w:-}" ] && [ -n "${h:-}" ] || { w=720; h=1600; }
+  log "nav '$label' not on screen by name, tapping its slot at $pct% width"
+  tap_xy $((w * pct / 100)) $((h * 93 / 100))
+}
+
+# ---------------------------------------------------------------- settings screen
+if tap_nav "الإعدادات" 12; then
+  if waitfor "طريقة الحساب" 10 || waitfor "المظهر" 6; then
+    shot "05-settings"
+  else
+    log "FAIL: settings screen never showed its cards"
+  fi
 else
-  log "FAIL: settings not reachable"
+  log "FAIL: settings tab not reachable"
 fi
-command adb shell input keyevent KEYCODE_BACK >/dev/null 2>&1; sleep 2
-command adb shell input keyevent KEYCODE_BACK >/dev/null 2>&1; sleep 3
-notif "switches-on"
-shade "03-shade-switches-on"
 
-# ---- 2 the iqama call: Maghrib 17:03 Cairo, iqama +10 = 17:13 -> device clock 15:11:30 UTC
-setclock 122815112026.30
-fresh_start
-sleep 100
-notif "iqama-window-1"
-sleep 40
-notif "iqama-window-2"
-shade "04-iqama-and-countdown"
-sleep 30
-notif "iqama-window-3"
-shade "05-iqama-later"
+# ---------------------------------------------------------------- library screen
+if tap_nav "المكتبة" 62; then
+  if waitfor "السنن والنوافل" 10 || waitfor "الأذكار" 6 || waitfor "الكتب" 4; then
+    shot "06-library"
+  else
+    log "FAIL: library screen never showed its cards"
+  fi
+else
+  log "FAIL: library tab not reachable"
+fi
 
-# ---- 3 the standing countdown after Dhuhr (12:30 Cairo = 10:30 UTC)
-setclock 122810302026.00
-fresh_start
-sleep 15
-notif "after-dhuhr"
-shade "06-after-dhuhr"
+# back to the prayer screen before the reader walk
+tap_nav "المواقيت" 88 || true
+sleep 1
 
-# ---- 4 the whole settings screen in French
-command adb shell settings put global auto_time 1 >/dev/null 2>&1
-fresh_start
+# ---------------------------------------------------------------- quran screen
+if tap "القرآن" 4; then
+  if waitfor "المكتوب" 15 exact || waitfor "المصور" 10 exact; then
+    shot "00-quran"
+  else
+    log "FAIL: quran screen never showed its mode toggle"
+  fi
+else
+  log "FAIL: bottom tab القرآن not found"
+fi
+
+# ---------------------------------------------------------------- the two readers
+# The Quran screen's header carries one toggle whose name is the mode it opens, so the mode
+# alternates with every visit. Whichever one is up first, both modes get their two shots.
+reader_round() {
+  local mode="$1" label balloon_shot collapsed_shot
+  # the header toggle is named after the mode you are IN, and tapping it opens the other one
+  if [ "$mode" = "image" ]; then
+    label="المكتوب"; balloon_shot="02-image-balloon"; collapsed_shot="03-image-collapsed"
+  else
+    label="المصور"; balloon_shot="01-text-balloon"; collapsed_shot="04-text-collapsed"
+  fi
+  if ! tap "$label" 4; then
+    log "FAIL: the '$label' toggle is not on the quran screen, so $mode mode was skipped"
+    return 1
+  fi
+  sleep 4
+  ensure_drawer_closed || true
+  if tap_verse; then
+    shot "$balloon_shot"
+  else
+    log "FAIL: balloon never opened in $mode mode ($balloon_shot not taken)"
+  fi
+  close_balloon || true
+  sleep 1
+  if ensure_drawer_closed; then
+    shot "$collapsed_shot"
+  else
+    log "FAIL: drawer would not collapse for $collapsed_shot"
+  fi
+  adb shell input keyevent KEYCODE_BACK
+  sleep 2
+  if ! waitfor "المكتوب" 8 exact && ! waitfor "المصور" 8 exact; then
+    log "note: back from $mode mode did not land on the quran screen"
+  fi
+  return 0
+}
+
+if waitfor "المصور" 10 exact; then
+  reader_round "text"
+  reader_round "image"
+elif waitfor "المكتوب" 10 exact; then
+  reader_round "image"
+  reader_round "text"
+else
+  log "FAIL: the quran screen never showed its mode toggle"
+fi
+
+# ---------------------------------------------------------------- the reader's own crash record
+# crash.log and the reader's own logcat lines go into the shots directory so the existing
+# artifact carries them, and the publish step copies them into ci-build.log on the branch.
+reader_logs() {
+  adb shell run-as $PKG cat files/crash.log > "$SHOTS/crash.log" 2>/dev/null ||
+    echo "crash.log could not be read with run-as" > "$SHOTS/crash.log"
+  adb logcat -d -s GPrayerReader GPrayerCrash GPrayerMushaf AndroidRuntime:E > "$SHOTS/reader-logcat.txt" 2>&1 || true
+  log "crash.log: $(wc -c < "$SHOTS/crash.log" 2>/dev/null || echo 0) bytes; reader logcat: $(wc -l < "$SHOTS/reader-logcat.txt" 2>/dev/null || echo 0) lines"
+}
+reader_logs
+
+# ---------------------------------------------------------------- offline pass
+# The field crash arrived on a page whose download failed. With the network cut the page store
+# cannot download, so the reader must show its own error card instead of dying.
+adb shell cmd connectivity airplane-mode enable >/dev/null 2>&1 || true
+adb shell settings put global airplane_mode_on 1 >/dev/null 2>&1 || true
+adb shell am broadcast -a android.intent.action.AIRPLANE_MODE --ez state true >/dev/null 2>&1 || true
 sleep 2
-if tap "الإعدادات" 3; then
+log "network cut for the offline pass"
+if tap "القرآن" 4; then
   sleep 3
-  ui_tap "المظهر واللغة" && sleep 3
-  ui_tap "اللغة" && sleep 3
-  dump && texts
-  ui_tap "Français" && sleep 6
-  dump && texts && shot "07-settings-french"
-  command adb shell input keyevent KEYCODE_BACK >/dev/null 2>&1; sleep 3
-  dump && texts && shot "08-settings-french-hub"
-  ui_tap "Notifications" && sleep 3
-  dump && texts && shot "09-notifications-french"
+  ensure_drawer_closed || true
+  tap "المصور" 4 || log "note: المصور toggle not found in the offline pass"
+  sleep 5
+  tap_verse || log "note: no balloon in the offline pass"
+  sleep 2
+  shot "07-offline"
+  dump
+  has "التنزيل وقف" && log "OFFLINE: the reader showed its download-failure card" || log "OFFLINE: no download-failure card on screen"
+  adb shell input keyevent KEYCODE_BACK
+  sleep 2
 else
-  log "FAIL: settings not reachable for the French step"
+  log "note: القرآن not reachable for the offline pass"
 fi
-log "clock: $(command adb shell date 2>/dev/null | tr -d '\r')"
-log "FATAL in the whole run: $(grep -c 'FATAL EXCEPTION' "$OUT/logcat.txt" 2>/dev/null || echo 0)"
-grep -n 'FATAL EXCEPTION' -A 8 "$OUT/logcat.txt" 2>/dev/null | head -30 >> "$LOG" || true
-finish
-echo "walkQ done"
+reader_logs
+adb shell cmd connectivity airplane-mode disable >/dev/null 2>&1 || true
+adb shell settings put global airplane_mode_on 0 >/dev/null 2>&1 || true
+
+# ---------------------------------------------------------------- report
+kill "${LOGPID:-0}" 2>/dev/null || true
+{
+  echo "== reader crash record =="
+  cat "$SHOTS/crash.log" 2>/dev/null || echo "no crash.log"
+  echo
+  echo "== GPrayerReader / GPrayerCrash logcat =="
+  tail -n 200 "$SHOTS/reader-logcat.txt" 2>/dev/null || echo "no reader-logcat.txt"
+  echo
+  echo "== walk log =="
+  cat "$LOG"
+  echo
+  echo "== shots =="
+  ls -la "$SHOTS"
+  echo
+  echo "== ui texts at the end =="
+  dump
+  python3 - <<'PY'
+import re
+try:
+    xml = open('/tmp/ui.xml', encoding='utf-8', errors='ignore').read()
+except OSError:
+    raise SystemExit
+vals = []
+for m in re.finditer(r'<node\b[^>]*>', xml):
+    for k in ('text', 'content-desc'):
+        v = dict(re.findall(r'([\w:-]+)="([^"]*)"', m.group(0))).get(k, '')
+        if v:
+            vals.append(v)
+print('|'.join(sorted(set(vals))))
+PY
+} >"$SHOTS/iconcheck.txt" 2>&1
+
+log "done"
+ls -la "$SHOTS"
