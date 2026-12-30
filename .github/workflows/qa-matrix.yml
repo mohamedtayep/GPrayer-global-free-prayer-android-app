@@ -223,3 +223,5 @@ jobs:
           name: langs-out
           path: qa-out
           if-no-files-found: warn
+
+# last touch: 2026-12-30T05:39Z - rerun with the onboarding fix (checkmark confirm)
