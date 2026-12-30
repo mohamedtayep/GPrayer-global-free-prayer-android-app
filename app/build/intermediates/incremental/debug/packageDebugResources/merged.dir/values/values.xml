@@ -1709,6 +1709,12 @@
     <string name="zakat_other">أصول أخرى للتجارة</string>
     <string name="zakat_silver">قيمة الفضة</string>
     <string name="zakat_title">حاسبة الزكاة</string>
+    <style name="Anim.App" parent="@android:style/Animation.Activity">
+        <item name="android:activityOpenEnterAnimation">@anim/slide_in_right</item>
+        <item name="android:activityOpenExitAnimation">@anim/fade_out</item>
+        <item name="android:activityCloseEnterAnimation">@anim/fade_in</item>
+        <item name="android:activityCloseExitAnimation">@anim/slide_out_left</item>
+    </style>
     <style name="MwDialog.Dark" parent="Theme.AppCompat.Dialog.Alert">
         <item name="android:windowBackground">@drawable/dialog_bg_dark</item>
         <item name="android:textColorPrimary">@color/sand_100</item>
@@ -1778,6 +1784,7 @@
         <item name="android:scaleType">fitCenter</item>
     </style>
     <style name="Theme.Mawaqiti" parent="Theme.AppCompat.NoActionBar">
+        <item name="android:windowAnimationStyle">@style/Anim.App</item>
         <item name="android:windowBackground">@color/night_900</item>
         <item name="android:statusBarColor">@color/night_900</item>
         <item name="android:navigationBarColor">@color/night_900</item>
@@ -1802,6 +1809,7 @@
         <item name="alertDialogTheme">@style/MwDialog.Dark</item>
     </style>
     <style name="Theme.Mawaqiti.White" parent="Theme.AppCompat.Light.NoActionBar">
+        <item name="android:windowAnimationStyle">@style/Anim.App</item>
         <item name="android:windowBackground">@color/paper_100</item>
         <item name="android:statusBarColor">@color/paper_100</item>
         <item name="android:navigationBarColor">@color/paper_100</item>

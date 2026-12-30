@@ -12,6 +12,7 @@ import android.widget.ListView
 import android.widget.TextView
 import com.gprayer.app.R
 import com.gprayer.app.core.AdhkarRepository
+import com.gprayer.app.core.Digits
 import com.gprayer.app.core.Fonts
 import com.gprayer.app.core.Palette
 
@@ -111,7 +112,7 @@ class DuasActivity : BaseActivity(), BottomNav.Tabbed {
             row.addView(text, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
 
             val count = TextView(this@DuasActivity)
-            count.text = chapters[position].items.size.toString()
+            count.text = Digits.of(chapters[position].items.size)
             count.setTextColor(palette.gold)
             count.textSize = 12f
             Fonts.body(count, this@DuasActivity, isBold = true)

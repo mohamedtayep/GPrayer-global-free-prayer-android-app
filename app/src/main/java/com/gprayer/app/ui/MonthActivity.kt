@@ -8,6 +8,7 @@ import android.widget.LinearLayout
 import android.widget.TextView
 import com.gprayer.app.R
 import com.gprayer.app.core.DayTimes
+import com.gprayer.app.core.Digits
 import com.gprayer.app.core.Fonts
 import com.gprayer.app.core.Formats
 import com.gprayer.app.core.Palette
@@ -113,7 +114,7 @@ class MonthActivity : BaseActivity(), BottomNav.Tabbed {
     private fun render() {
         val months = resources.getStringArray(R.array.gregorian_months)
         title.text = months[month.monthValue - 1]
-        yearLabel.text = String.format(java.util.Locale.US, "%d", month.year)
+        yearLabel.text = Digits.of(String.format(java.util.Locale.US, "%d", month.year))
         container.removeAllViews()
 
         // بند ٣٠: حساب السنة كلها (٣٦٦ يوم) كان على المين ثريد، فالشاشة تتجمّد أول ما تفتح.

@@ -10,13 +10,13 @@ public final class BuildConfig {
   public static final int VERSION_CODE = 218;
   public static final String VERSION_NAME = "2.0.107";
   // Field from default config.
-  public static final String BUILD_STAMP = "2.0.107 · 064603b · 30-12 21:31";
+  public static final String BUILD_STAMP = "2.0.107 · 0715425 · 30-12 21:35";
   // Field from default config.
-  public static final String BUILD_TIME = "2026-12-30 21:06";
+  public static final String BUILD_TIME = "2026-12-30 21:32";
   // Field from default config.
   public static final String GIT_BRANCH = "v3";
   // Field from default config.
-  public static final String GIT_COMMIT = "064603b";
+  public static final String GIT_COMMIT = "0715425";
   // Field from default config.
   public static final boolean MINIFIED = true;
 }

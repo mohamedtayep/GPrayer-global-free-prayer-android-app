@@ -1,5 +1,9 @@
 R_DEF: Internal format may change without notice
 local
+anim fade_in
+anim fade_out
+anim slide_in_right
+anim slide_out_left
 array gregorian_months
 array hijri_months
 array weekdays_short
@@ -2049,6 +2053,7 @@ string zakat_need_price
 string zakat_other
 string zakat_silver
 string zakat_title
+style Anim.App
 style MwDialog.Dark
 style MwDialog.Light
 style MwText.App

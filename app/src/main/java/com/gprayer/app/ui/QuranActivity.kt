@@ -318,7 +318,7 @@ class QuranActivity : BaseActivity(), BottomNav.Tabbed {
             }
             row.addView(title, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
             val meta = TextView(this@QuranActivity).apply {
-                text = QuranMeta.name(surah) + " · " + ayah
+                text = QuranMeta.name(surah) + " · " + Digits.of(ayah)
                 textSize = 12f
                 setTextColor(palette.muted)
                 Fonts.body(this, this@QuranActivity)

@@ -14,6 +14,7 @@ import android.widget.ListView
 import android.widget.TextView
 import android.widget.Toast
 import com.gprayer.app.R
+import com.gprayer.app.core.Digits
 import com.gprayer.app.core.Fonts
 import com.gprayer.app.core.HadithRepository
 import com.gprayer.app.core.Palette
@@ -68,7 +69,7 @@ class HadithChapterActivity : BaseActivity(), BottomNav.Tabbed {
             }
             runOnUiThread {
                 items = loaded
-                sub.text = "$collectionName (" + getString(R.string.hadith_count, loaded.size) + ")"
+                sub.text = "$collectionName (" + Digits.of(getString(R.string.hadith_count, loaded.size)) + ")"
                 (list.adapter as Adapter).notifyDataSetChanged()
             }
         }.start()

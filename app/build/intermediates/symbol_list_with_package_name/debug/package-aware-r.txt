@@ -23,7 +23,11 @@ anim btn_radio_to_off_mtrl_ring_outer_path_animation
 anim btn_radio_to_on_mtrl_dot_group_animation
 anim btn_radio_to_on_mtrl_ring_outer_animation
 anim btn_radio_to_on_mtrl_ring_outer_path_animation
+anim fade_in
+anim fade_out
 anim fragment_fast_out_extra_slow_in
+anim slide_in_right
+anim slide_out_left
 animator fragment_close_enter
 animator fragment_close_exit
 animator fragment_fade_enter
@@ -2956,6 +2960,7 @@ string zakat_silver
 string zakat_title
 style AlertDialog_AppCompat
 style AlertDialog_AppCompat_Light
+style Anim_App
 style Animation_AppCompat_Dialog
 style Animation_AppCompat_DropDownUp
 style Animation_AppCompat_Tooltip

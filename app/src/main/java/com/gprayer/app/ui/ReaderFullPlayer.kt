@@ -8,6 +8,7 @@ import android.widget.FrameLayout
 import android.widget.LinearLayout
 import android.widget.SeekBar
 import android.widget.TextView
+import com.gprayer.app.core.Digits
 import com.gprayer.app.core.Fonts
 import com.gprayer.app.core.Palette
 
@@ -43,9 +44,9 @@ class ReaderFullPlayer(
     private var speedShown = 1f
 
     private fun speedLabel(value: Float): String {
-        val text = if (value == value.toInt().toFloat()) value.toInt().toString()
-        else value.toString()
-        return com.gprayer.app.core.Digits.of(text) + "×"
+        // بند ١ (3.0.0): نفس شكل الأرقام — الرقم بيعدي من Digits مرة واحدة
+        val text = if (value == value.toInt().toFloat()) value.toInt().toString() else value.toString()
+        return Digits.of(text) + "×"
     }
 
     val isOpen: Boolean get() = scrim != null
@@ -280,7 +281,7 @@ class ReaderFullPlayer(
         }
         title?.text = titleText
         play?.text = if (playing) "⏸" else "▶"
-        times?.text = clockOf(positionMs) + " / " + clockOf(durationMs)
+        times?.text = Digits.of(clockOf(positionMs) + " / " + clockOf(durationMs))
         if (durationMs > 0) seek?.progress = ((positionMs * 1000) / durationMs).toInt().coerceIn(0, 1000)
         val name = com.gprayer.app.core.QuranAudio.reciter(activity, com.gprayer.app.core.Prefs.quranReciter)?.arabic
             ?: com.gprayer.app.core.QuranAudio.DEFAULT

@@ -24,6 +24,13 @@ object Space {
     fun snap(value: Float): Float = all.minByOrNull { abs(it - value) } ?: m
 }
 
+object Elevation {
+    /** ظل خفيف جدًا للكروت — يبان بس كفاصل عن الأرضية */
+    const val card = 2f
+    /** شيت/ديالوج */
+    const val sheet = 8f
+}
+
 object Radius {
     /** صف جوه كارت */
     const val row = 14f
