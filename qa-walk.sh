@@ -168,6 +168,31 @@ tap() {  # tap <needle> [tries]
 
 tap_xy() { adb shell input swipe "$1" "$2" "$1" "$2" 40 >/dev/null 2>&1; sleep 1.2; log "tap xy $1,$2"; }
 
+# tap the node carrying this resource id: the header's mode toggle is an icon with no label to match
+tap_id() {  # tap_id <resource-id suffix>
+  dump || return 1
+  local c
+  c=$(python3 - "$1" <<'IDPY'
+import re, sys
+want = sys.argv[1]
+try:
+    xml = open('/tmp/ui.xml', encoding='utf-8', errors='ignore').read()
+except OSError:
+    sys.exit(0)
+for m in re.finditer(r'<node\b[^>]*>', xml):
+    a = dict(re.findall(r'([\w:-]+)="([^"]*)"', m.group(0)))
+    if a.get('resource-id', '').endswith(want):
+        b = re.match(r'\[(-?\d+),(-?\d+)\]\[(-?\d+),(-?\d+)\]', a.get('bounds', '') or '')
+        if b:
+            x1, y1, x2, y2 = map(int, b.groups())
+            print((x1 + x2) // 2, (y1 + y2) // 2)
+            break
+IDPY
+)
+  [ -n "$c" ] || { log "MISS id '$1'"; return 1; }
+  adb shell input tap $c >/dev/null 2>&1; sleep 1.8; log "tap_id '$1' @ $c"
+}
+
 waitfor() {  # waitfor <needle> [seconds] [exact]
   local n="$1" secs="${2:-12}" mode="${3:-}" i
   for i in $(seq 1 "$secs"); do
@@ -190,7 +215,9 @@ back() { adb shell input keyevent KEYCODE_BACK >/dev/null 2>&1; sleep 1.8; }
 # tap a label, scrolling the page down once or twice if it is not on screen yet
 ui_tap() {
   local n="$1" i c
-  for i in 1 2 3 4; do
+  # eight swipes, not four: the library keeps its tools rows (القبلة, جدول الشهر) below several
+  # screens of cards, and four swipes stopped short of them on every walk.
+  for i in 1 2 3 4 5 6 7 8; do
     dump
     c=$(center "$n")
     if [ -n "$c" ]; then adb shell input tap $c >/dev/null 2>&1; sleep 1.4; log "ui_tap '$n' @ $c"; return 0; fi
@@ -480,7 +507,7 @@ else
 fi
 
 # ---------------------------------------------------------------- text reader
-if tap "المكتوب" 3 || tap "المصحف المكتوب" 3; then
+if tap "المكتوب" 3 || tap "المصحف المكتوب" 3 || tap_id "btnReaderMode"; then
   sleep 4
   shot_and_log "07-text-reader"
   # page 2 of the written reader (Al-Baqarah): one page turn, and if that lands elsewhere the
@@ -614,6 +641,17 @@ if tap_nav "المكتبة" 62; then
     sleep 3; shot_and_log "43-names"; back; sleep 2
   else
     log "no 'الأسماء الحسنى' entry on the library screen"
+  fi
+  # القبلة and المسبحة live on this same library screen (a tools row and a card), not in the bottom bar
+  if ui_tap "القبلة"; then
+    sleep 3; shot_and_log "03-qibla"; back; sleep 2
+  else
+    log "no 'القبلة' entry on the library screen"
+  fi
+  if ui_tap "المسبحة"; then
+    sleep 3; shot_and_log "16-tasbih"; back; sleep 2
+  else
+    log "no 'المسبحة' entry on the library screen"
   fi
 fi
 if tap_nav "الإعدادات" 88; then
@@ -816,7 +854,7 @@ fi
 #    and the tasbih groups. Every step is guarded: a miss is logged and the walk carries on.
 log "---- extra pass: zoom, verse card tabs, image verse, tasbih groups"
 if tap_nav "القرآن" 50; then sleep 2; fi
-if tap "المكتوب" 3 || tap "المصحف المكتوب" 3; then
+if tap "المكتوب" 3 || tap "المصحف المكتوب" 3 || tap_id "btnReaderMode"; then
   sleep 3
   shot "35-text-before-zoom"
   # a pinch needs two fingers at once, which `adb shell input` cannot do: two opposite swipes
