@@ -305,6 +305,16 @@ if [ "$MODE" = screens ]; then
   tap "المكتبة" 4 || true
   sleep 2
   shot "fast-04-library"
+  # بند ٧: شاشة داخلية كانت من غير سهم رجوع خالص — نتأكد إن السهم بقى ظاهر
+  for i in 1 2 3; do
+    tap "الزكاة" 2 && break
+    adb shell input swipe 540 1700 540 800 250; sleep 1
+  done
+  sleep 2
+  shot "fast-07-zakat"
+  adb shell input keyevent KEYCODE_BACK; sleep 1
+  tap "المكتبة" 3 || true
+  sleep 1
   tap "الإعدادات" 4 || true
   sleep 2
   shot "fast-05-settings"

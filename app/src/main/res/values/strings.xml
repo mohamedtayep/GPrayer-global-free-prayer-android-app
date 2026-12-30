@@ -1319,7 +1319,7 @@
     <string name="tasbih_minus">إنقاص العدّاد</string>
     <string name="tasbih_plus">زيادة العدّاد</string>
     <string name="home_zone_line">توقيت المدينة: %1$s · %2$s</string>
-    <string name="home_zone_warning">توقيت المدينة: %1$s · %2$s (توقيت جهازك %3$s — المواقيت بتوقيت المدينة)</string>
+    <string name="home_zone_warning">توقيت جهازك مختلف عن %1$s — المواقيت بتوقيت المدينة</string>
     <string name="tasbih_of">من %1$s</string>
     <string name="tasbih_wird_done">خلصت الذكر ده ✓</string>
     <string name="hub_prayer">الصلاة والأذان</string>

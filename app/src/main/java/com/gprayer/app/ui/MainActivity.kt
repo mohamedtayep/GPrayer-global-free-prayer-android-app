@@ -193,7 +193,7 @@ class MainActivity : BaseActivity(), BottomNav.Tabbed {
             view.visibility = View.GONE
             return
         }
-        view.text = getString(R.string.home_zone_warning, city, offsetText(citySeconds), offsetText(deviceSeconds))
+        view.text = getString(R.string.home_zone_warning, city)
         view.visibility = View.VISIBLE
     }
 
