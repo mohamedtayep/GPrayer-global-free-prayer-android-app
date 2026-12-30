@@ -23,8 +23,11 @@ Installing Android SDK Build-Tools 30.0.3 in /usr/local/lib/android/sdk/build-to
 "Install Android SDK Build-Tools 30.0.3 (revision: 30.0.3)" complete.
 "Install Android SDK Build-Tools 30.0.3 (revision: 30.0.3)" finished.
 
-> Task :app:preBuild UP-TO-DATE
-> Task :app:preDebugBuild UP-TO-DATE
+> Task :app:verifyAyahRects
+ayah-rects: 6236 آية · 13410 مستطيل · صفحة واحدة لكل آية
+
+> Task :app:preBuild
+> Task :app:preDebugBuild
 > Task :app:mergeDebugNativeDebugMetadata NO-SOURCE
 > Task :app:compileDebugAidl NO-SOURCE
 > Task :app:compileDebugRenderscript NO-SOURCE
@@ -38,102 +41,85 @@ Installing Android SDK Build-Tools 30.0.3 in /usr/local/lib/android/sdk/build-to
 > Task :app:parseDebugLocalResources
 > Task :app:createDebugCompatibleScreenManifests
 > Task :app:extractDeepLinksDebug FROM-CACHE
-> Task :app:processDebugMainManifest FROM-CACHE
-> Task :app:processDebugManifest FROM-CACHE
-> Task :app:processDebugManifestForPackage FROM-CACHE
+> Task :app:processDebugMainManifest
+> Task :app:processDebugManifest
+> Task :app:processDebugManifestForPackage
 > Task :app:processDebugResources
 > Task :app:compileDebugKotlin
-w: file:///tmp/src/app/src/main/java/com/gprayer/app/core/AdhkarReminder.kt:52:22 Parameter 'context' is never used
-w: file:///tmp/src/app/src/main/java/com/gprayer/app/core/AdhkarSets.kt:36:78 Elvis operator (?:) always returns the left operand of non-nullable type String
-w: file:///tmp/src/app/src/main/java/com/gprayer/app/core/CountdownNotification.kt:127:23 Parameter 'context' is never used
+w: file:///tmp/src/app/src/main/java/com/gprayer/app/core/AdhkarReminder.kt:57:22 Parameter 'context' is never used
+w: file:///tmp/src/app/src/main/java/com/gprayer/app/core/CountdownNotification.kt:128:23 Parameter 'context' is never used
 w: file:///tmp/src/app/src/main/java/com/gprayer/app/core/Fonts.kt:29:26 Parameter 'context' is never used
 w: file:///tmp/src/app/src/main/java/com/gprayer/app/core/HadithRepository.kt:78:21 Parameter 'context' is never used
 w: file:///tmp/src/app/src/main/java/com/gprayer/app/core/KhatmaScheduler.kt:183:25 Parameter 'context' is never used
 w: file:///tmp/src/app/src/main/java/com/gprayer/app/core/KhatmaScheduler.kt:229:44 Parameter 'today' is never used
 w: file:///tmp/src/app/src/main/java/com/gprayer/app/core/LocaleHelper.kt:52:16 Parameter 'context' is never used
 w: file:///tmp/src/app/src/main/java/com/gprayer/app/core/LocaleHelper.kt:59:22 Parameter 'context' is never used
-w: file:///tmp/src/app/src/main/java/com/gprayer/app/core/LocationHelper.kt:59:57 Unnecessary non-null assertion (!!) on a non-null receiver of type Location
-w: file:///tmp/src/app/src/main/java/com/gprayer/app/core/LocationHelper.kt:100:26 This declaration overrides deprecated member but not marked as deprecated itself. This deprecation won't be inherited in future releases. Please add @Deprecated annotation or suppress. See https://youtrack.jetbrains.com/issue/KT-47902 for details
-w: file:///tmp/src/app/src/main/java/com/gprayer/app/core/LocationHelper.kt:121:25 'requestSingleUpdate(String, LocationListener, Looper?): Unit' is deprecated. Deprecated in Java
-w: file:///tmp/src/app/src/main/java/com/gprayer/app/core/LocationHelper.kt:142:26 This declaration overrides deprecated member but not marked as deprecated itself. This deprecation won't be inherited in future releases. Please add @Deprecated annotation or suppress. See https://youtrack.jetbrains.com/issue/KT-47902 for details
-w: file:///tmp/src/app/src/main/java/com/gprayer/app/core/QuranAudio.kt:337:21 Parameter 'context' is never used
+w: file:///tmp/src/app/src/main/java/com/gprayer/app/core/LocationHelper.kt:61:57 Unnecessary non-null assertion (!!) on a non-null receiver of type Location
+w: file:///tmp/src/app/src/main/java/com/gprayer/app/core/LocationHelper.kt:103:26 This declaration overrides deprecated member but not marked as deprecated itself. This deprecation won't be inherited in future releases. Please add @Deprecated annotation or suppress. See https://youtrack.jetbrains.com/issue/KT-47902 for details
+w: file:///tmp/src/app/src/main/java/com/gprayer/app/core/LocationHelper.kt:124:25 'requestSingleUpdate(String, LocationListener, Looper?): Unit' is deprecated. Deprecated in Java
+w: file:///tmp/src/app/src/main/java/com/gprayer/app/core/LocationHelper.kt:148:26 This declaration overrides deprecated member but not marked as deprecated itself. This deprecation won't be inherited in future releases. Please add @Deprecated annotation or suppress. See https://youtrack.jetbrains.com/issue/KT-47902 for details
+w: file:///tmp/src/app/src/main/java/com/gprayer/app/core/QuranAudio.kt:342:21 Parameter 'context' is never used
 w: file:///tmp/src/app/src/main/java/com/gprayer/app/core/QuranDisplay.kt:23:26 Parameter 'riwaya' is never used
 w: file:///tmp/src/app/src/main/java/com/gprayer/app/core/RadioPlayer.kt:20:16 Parameter 'context' is never used
-w: file:///tmp/src/app/src/main/java/com/gprayer/app/core/Readiness.kt:120:92 'versionCode: Int' is deprecated. Deprecated in Java
+w: file:///tmp/src/app/src/main/java/com/gprayer/app/core/Readiness.kt:118:92 'versionCode: Int' is deprecated. Deprecated in Java
 w: file:///tmp/src/app/src/main/java/com/gprayer/app/core/TranslationRepository.kt:40:83 Elvis operator (?:) always returns the left operand of non-nullable type String
 w: file:///tmp/src/app/src/main/java/com/gprayer/app/core/UpdateChecker.kt:46:71 'versionCode: Int' is deprecated. Deprecated in Java
 w: file:///tmp/src/app/src/main/java/com/gprayer/app/notify/PrayerAlarmScheduler.kt:129:24 Parameter 'context' is never used
 w: file:///tmp/src/app/src/main/java/com/gprayer/app/notify/PrayerAlarmScheduler.kt:202:31 Parameter 'context' is never used
-w: file:///tmp/src/app/src/main/java/com/gprayer/app/radio/RadioService.kt:233:9 'stopForeground(Boolean): Unit' is deprecated. Deprecated in Java
+w: file:///tmp/src/app/src/main/java/com/gprayer/app/radio/RadioService.kt:230:9 'stopForeground(Boolean): Unit' is deprecated. Deprecated in Java
 w: file:///tmp/src/app/src/main/java/com/gprayer/app/ui/AyahBalloon.kt:387:30 Parameter 'tab' is never used
-w: file:///tmp/src/app/src/main/java/com/gprayer/app/ui/AyahBalloon.kt:560:45 No cast needed
-w: file:///tmp/src/app/src/main/java/com/gprayer/app/ui/BaseActivity.kt:284:16 'setter for statusBarColor: Int' is deprecated. Deprecated in Java
-w: file:///tmp/src/app/src/main/java/com/gprayer/app/ui/BaseActivity.kt:285:16 'setter for navigationBarColor: Int' is deprecated. Deprecated in Java
-w: file:///tmp/src/app/src/main/java/com/gprayer/app/ui/FirstRunActivity.kt:390:13 'startActivityForResult(Intent, Int): Unit' is deprecated. Deprecated in Java
-w: file:///tmp/src/app/src/main/java/com/gprayer/app/ui/FirstRunActivity.kt:398:15 'onActivityResult(Int, Int, Intent?): Unit' is deprecated. Overrides deprecated member in 'androidx.activity.ComponentActivity'. Deprecated in Java
-w: file:///tmp/src/app/src/main/java/com/gprayer/app/ui/FirstRunActivity.kt:400:28 'getParcelableExtra(String!): T?' is deprecated. Deprecated in Java
-w: file:///tmp/src/app/src/main/java/com/gprayer/app/ui/FirstRunActivity.kt:447:25 Variable 'built' initializer is redundant
+w: file:///tmp/src/app/src/main/java/com/gprayer/app/ui/AyahBalloon.kt:563:45 No cast needed
+w: file:///tmp/src/app/src/main/java/com/gprayer/app/ui/BaseActivity.kt:287:16 'setter for statusBarColor: Int' is deprecated. Deprecated in Java
+w: file:///tmp/src/app/src/main/java/com/gprayer/app/ui/BaseActivity.kt:288:16 'setter for navigationBarColor: Int' is deprecated. Deprecated in Java
+w: file:///tmp/src/app/src/main/java/com/gprayer/app/ui/FirstRunActivity.kt:407:13 'startActivityForResult(Intent, Int): Unit' is deprecated. Deprecated in Java
+w: file:///tmp/src/app/src/main/java/com/gprayer/app/ui/FirstRunActivity.kt:415:15 'onActivityResult(Int, Int, Intent?): Unit' is deprecated. Overrides deprecated member in 'androidx.activity.ComponentActivity'. Deprecated in Java
+w: file:///tmp/src/app/src/main/java/com/gprayer/app/ui/FirstRunActivity.kt:417:28 'getParcelableExtra(String!): T?' is deprecated. Deprecated in Java
+w: file:///tmp/src/app/src/main/java/com/gprayer/app/ui/FirstRunActivity.kt:464:25 Variable 'built' initializer is redundant
 w: file:///tmp/src/app/src/main/java/com/gprayer/app/ui/ImsakiyyaActivity.kt:124:18 Variable 'hijriYear' is never used
-w: file:///tmp/src/app/src/main/java/com/gprayer/app/ui/MainActivity.kt:178:31 Parameter 'zone' is never used
-w: file:///tmp/src/app/src/main/java/com/gprayer/app/ui/MainActivity.kt:406:45 Parameter 'current' is never used
-w: file:///tmp/src/app/src/main/java/com/gprayer/app/ui/MushafReaderActivity.kt:493:55 'scaledDensity: Float' is deprecated. Deprecated in Java
-w: file:///tmp/src/app/src/main/java/com/gprayer/app/ui/MushafReaderActivity.kt:1297:13 Variable 'resumeAyah' is never used
+w: file:///tmp/src/app/src/main/java/com/gprayer/app/ui/MainActivity.kt:182:31 Parameter 'zone' is never used
+w: file:///tmp/src/app/src/main/java/com/gprayer/app/ui/MainActivity.kt:413:45 Parameter 'current' is never used
+w: file:///tmp/src/app/src/main/java/com/gprayer/app/ui/MushafReaderActivity.kt:495:55 'scaledDensity: Float' is deprecated. Deprecated in Java
 w: file:///tmp/src/app/src/main/java/com/gprayer/app/ui/QuranReaderActivity.kt:588:13 Variable 'ayah' is never used
-w: file:///tmp/src/app/src/main/java/com/gprayer/app/ui/QuranReaderActivity.kt:1112:21 Elvis operator (?:) always returns the left operand of non-nullable type String
-w: file:///tmp/src/app/src/main/java/com/gprayer/app/ui/QuranReaderActivity.kt:1296:13 Variable 'surah' is never used
-w: file:///tmp/src/app/src/main/java/com/gprayer/app/ui/QuranReaderActivity.kt:1297:13 Variable 'ayah' is never used
-w: file:///tmp/src/app/src/main/java/com/gprayer/app/ui/QuranReaderActivity.kt:1590:13 Variable 'names' is never used
-w: file:///tmp/src/app/src/main/java/com/gprayer/app/ui/SettingsActivity.kt:125:18 'getFromLocation(Double, Double, Int): (Mutable)List<Address!>?' is deprecated. Deprecated in Java
-w: file:///tmp/src/app/src/main/java/com/gprayer/app/ui/SettingsActivity.kt:419:85 This cast can never succeed
-w: file:///tmp/src/app/src/main/java/com/gprayer/app/ui/SettingsActivity.kt:443:13 Variable 'colW' is never used
-w: file:///tmp/src/app/src/main/java/com/gprayer/app/ui/SettingsActivity.kt:1165:13 'startActivityForResult(Intent, Int): Unit' is deprecated. Deprecated in Java
-w: file:///tmp/src/app/src/main/java/com/gprayer/app/ui/SettingsActivity.kt:1174:13 'startActivityForResult(Intent, Int): Unit' is deprecated. Deprecated in Java
-w: file:///tmp/src/app/src/main/java/com/gprayer/app/ui/SettingsActivity.kt:1637:85 Parameter 'mark' is never used
-w: file:///tmp/src/app/src/main/java/com/gprayer/app/ui/SettingsActivity.kt:2344:17 'overridePendingTransition(Int, Int): Unit' is deprecated. Deprecated in Java
-w: file:///tmp/src/app/src/main/java/com/gprayer/app/ui/SettingsActivity.kt:2362:13 'startActivityForResult(Intent, Int): Unit' is deprecated. Deprecated in Java
-w: file:///tmp/src/app/src/main/java/com/gprayer/app/ui/SettingsActivity.kt:2370:15 'onActivityResult(Int, Int, Intent?): Unit' is deprecated. Overrides deprecated member in 'androidx.activity.ComponentActivity'. Deprecated in Java
-w: file:///tmp/src/app/src/main/java/com/gprayer/app/ui/SettingsActivity.kt:2405:35 'getParcelableExtra(String!): T?' is deprecated. Deprecated in Java
-w: file:///tmp/src/app/src/main/java/com/gprayer/app/ui/views/IconFlowLayout.kt:57:13 Variable 'rowStart' is never used
-w: file:///tmp/src/app/src/main/java/com/gprayer/app/ui/views/MushafPageImageView.kt:99:13 Variable 'b' is never used
-w: file:///tmp/src/app/src/main/java/com/gprayer/app/ui/views/MushafPageImageView.kt:308:18 Name shadowed: b
-w: file:///tmp/src/app/src/main/java/com/gprayer/app/ui/views/NextPrayerView.kt:79:76 'scaledDensity: Float' is deprecated. Deprecated in Java
-w: file:///tmp/src/app/src/main/java/com/gprayer/app/ui/views/PrayerTrackView.kt:45:53 'scaledDensity: Float' is deprecated. Deprecated in Java
-w: file:///tmp/src/app/src/main/java/com/gprayer/app/ui/views/PrayerTrackView.kt:104:65 'scaledDensity: Float' is deprecated. Deprecated in Java
+w: file:///tmp/src/app/src/main/java/com/gprayer/app/ui/QuranReaderActivity.kt:1093:21 Elvis operator (?:) always returns the left operand of non-nullable type String
+w: file:///tmp/src/app/src/main/java/com/gprayer/app/ui/QuranReaderActivity.kt:1258:13 Variable 'surah' is never used
+w: file:///tmp/src/app/src/main/java/com/gprayer/app/ui/QuranReaderActivity.kt:1259:13 Variable 'ayah' is never used
+w: file:///tmp/src/app/src/main/java/com/gprayer/app/ui/QuranReaderActivity.kt:1564:13 Variable 'names' is never used
+w: file:///tmp/src/app/src/main/java/com/gprayer/app/ui/SettingsActivity.kt:129:26 'getFromLocation(Double, Double, Int): (Mutable)List<Address!>?' is deprecated. Deprecated in Java
+w: file:///tmp/src/app/src/main/java/com/gprayer/app/ui/SettingsActivity.kt:273:85 This cast can never succeed
+w: file:///tmp/src/app/src/main/java/com/gprayer/app/ui/SettingsActivity.kt:297:13 Variable 'colW' is never used
+w: file:///tmp/src/app/src/main/java/com/gprayer/app/ui/SettingsActivity.kt:1075:13 'startActivityForResult(Intent, Int): Unit' is deprecated. Deprecated in Java
+w: file:///tmp/src/app/src/main/java/com/gprayer/app/ui/SettingsActivity.kt:1084:13 'startActivityForResult(Intent, Int): Unit' is deprecated. Deprecated in Java
+w: file:///tmp/src/app/src/main/java/com/gprayer/app/ui/SettingsActivity.kt:1381:85 Parameter 'mark' is never used
+w: file:///tmp/src/app/src/main/java/com/gprayer/app/ui/SettingsActivity.kt:2008:17 'overridePendingTransition(Int, Int): Unit' is deprecated. Deprecated in Java
+w: file:///tmp/src/app/src/main/java/com/gprayer/app/ui/SettingsActivity.kt:2026:13 'startActivityForResult(Intent, Int): Unit' is deprecated. Deprecated in Java
+w: file:///tmp/src/app/src/main/java/com/gprayer/app/ui/SettingsActivity.kt:2034:15 'onActivityResult(Int, Int, Intent?): Unit' is deprecated. Overrides deprecated member in 'androidx.activity.ComponentActivity'. Deprecated in Java
+w: file:///tmp/src/app/src/main/java/com/gprayer/app/ui/SettingsActivity.kt:2074:35 'getParcelableExtra(String!): T?' is deprecated. Deprecated in Java
+w: file:///tmp/src/app/src/main/java/com/gprayer/app/ui/views/MushafPageImageView.kt:112:13 Variable 'b' is never used
+w: file:///tmp/src/app/src/main/java/com/gprayer/app/ui/views/MushafPageImageView.kt:231:43 Parameter 'nightPage' is never used
+w: file:///tmp/src/app/src/main/java/com/gprayer/app/ui/views/MushafPageImageView.kt:381:18 Name shadowed: b
+w: file:///tmp/src/app/src/main/java/com/gprayer/app/ui/views/PrayerTrackView.kt:45:27 Parameter 'left' is never used
+w: file:///tmp/src/app/src/main/java/com/gprayer/app/ui/views/PrayerTrackView.kt:45:40 Parameter 'right' is never used
+w: file:///tmp/src/app/src/main/java/com/gprayer/app/ui/views/PrayerTrackView.kt:47:52 'scaledDensity: Float' is deprecated. Deprecated in Java
+w: file:///tmp/src/app/src/main/java/com/gprayer/app/ui/views/PrayerTrackView.kt:48:53 'scaledDensity: Float' is deprecated. Deprecated in Java
+w: file:///tmp/src/app/src/main/java/com/gprayer/app/ui/views/PrayerTrackView.kt:52:54 'scaledDensity: Float' is deprecated. Deprecated in Java
+w: file:///tmp/src/app/src/main/java/com/gprayer/app/ui/views/PrayerTrackView.kt:58:53 'scaledDensity: Float' is deprecated. Deprecated in Java
 w: file:///tmp/src/app/src/main/java/com/gprayer/app/ui/views/QiblaCompassView.kt:175:76 'scaledDensity: Float' is deprecated. Deprecated in Java
-w: file:///tmp/src/app/src/main/java/com/gprayer/app/ui/views/WrittenPageView.kt:742:29 Parameter 'canvas' is never used
-w: file:///tmp/src/app/src/main/java/com/gprayer/app/ui/views/WrittenPageView.kt:749:9 Unreachable code
-w: file:///tmp/src/app/src/main/java/com/gprayer/app/ui/views/WrittenPageView.kt:750:9 Unreachable code
-w: file:///tmp/src/app/src/main/java/com/gprayer/app/ui/views/WrittenPageView.kt:751:9 Unreachable code
-w: file:///tmp/src/app/src/main/java/com/gprayer/app/ui/views/WrittenPageView.kt:752:9 Unreachable code
-w: file:///tmp/src/app/src/main/java/com/gprayer/app/ui/views/WrittenPageView.kt:753:9 Unreachable code
-w: file:///tmp/src/app/src/main/java/com/gprayer/app/ui/views/WrittenPageView.kt:754:9 Unreachable code
-w: file:///tmp/src/app/src/main/java/com/gprayer/app/ui/views/WrittenPageView.kt:755:9 Unreachable code
-w: file:///tmp/src/app/src/main/java/com/gprayer/app/ui/views/WrittenPageView.kt:756:9 Unreachable code
-w: file:///tmp/src/app/src/main/java/com/gprayer/app/ui/views/WrittenPageView.kt:1027:13 Variable 'juz' is never used
-w: file:///tmp/src/app/src/main/java/com/gprayer/app/ui/views/WrittenPageView.kt:1162:77 'scaledDensity: Float' is deprecated. Deprecated in Java
-w: file:///tmp/src/app/src/main/java/com/gprayer/app/ui/views/WrittenPageView.kt:1242:47 'scaledDensity: Float' is deprecated. Deprecated in Java
-w: file:///tmp/src/app/src/main/java/com/gprayer/app/ui/views/WrittenPageView.kt:1279:47 'scaledDensity: Float' is deprecated. Deprecated in Java
-w: file:///tmp/src/app/src/main/java/com/gprayer/app/ui/views/WrittenPageView.kt:1342:65 'scaledDensity: Float' is deprecated. Deprecated in Java
-w: file:///tmp/src/app/src/main/java/com/gprayer/app/ui/views/WrittenPageView.kt:1376:58 'scaledDensity: Float' is deprecated. Deprecated in Java
-w: file:///tmp/src/app/src/main/java/com/gprayer/app/ui/views/WrittenPageView.kt:1399:13 Variable 'stretchable' is never used
-w: file:///tmp/src/app/src/main/java/com/gprayer/app/ui/views/WrittenPageView.kt:1434:58 'scaledDensity: Float' is deprecated. Deprecated in Java
-w: file:///tmp/src/app/src/main/java/com/gprayer/app/ui/views/WrittenPageView.kt:1559:47 'scaledDensity: Float' is deprecated. Deprecated in Java
-w: file:///tmp/src/app/src/main/java/com/gprayer/app/ui/views/WrittenPageView.kt:1640:60 Name shadowed: s
-w: file:///tmp/src/app/src/main/java/com/gprayer/app/ui/views/WrittenPageView.kt:1715:17 Variable 'paragraph' is never used
-w: file:///tmp/src/app/src/main/java/com/gprayer/app/ui/views/WrittenPageView.kt:2153:13 Variable 'text' is never used
-w: file:///tmp/src/app/src/main/java/com/gprayer/app/ui/views/WrittenPageView.kt:2154:25 No cast needed
-w: file:///tmp/src/app/src/main/java/com/gprayer/app/widget/WidgetRenderer.kt:65:29 'scaledDensity: Float' is deprecated. Deprecated in Java
-w: file:///tmp/src/app/src/main/java/com/gprayer/app/widget/WidgetRenderer.kt:65:52 'scaledDensity: Float' is deprecated. Deprecated in Java
-w: file:///tmp/src/app/src/main/java/com/gprayer/app/widget/WidgetRenderer.kt:114:65 Parameter 'remaining' is never used
-w: file:///tmp/src/app/src/main/java/com/gprayer/app/widget/WidgetRenderer.kt:131:38 Parameter 'remaining' is never used
-w: file:///tmp/src/app/src/main/java/com/gprayer/app/widget/WidgetRenderer.kt:166:38 Parameter 'remaining' is never used
-w: file:///tmp/src/app/src/main/java/com/gprayer/app/widget/WidgetRenderer.kt:215:65 Parameter 'remaining' is never used
-w: file:///tmp/src/app/src/main/java/com/gprayer/app/widget/WidgetRenderer.kt:256:84 Parameter 'remaining' is never used
-w: file:///tmp/src/app/src/main/java/com/gprayer/app/widget/WidgetRenderer.kt:268:38 Parameter 'remaining' is never used
-w: file:///tmp/src/app/src/main/java/com/gprayer/app/widget/WidgetRenderer.kt:297:38 Parameter 'remaining' is never used
-w: file:///tmp/src/app/src/main/java/com/gprayer/app/widget/WidgetRenderer.kt:385:76 Parameter 'typeface' is never used
-w: file:///tmp/src/app/src/main/java/com/gprayer/app/widget/WidgetRenderer.kt:466:17 Variable 'suffixWidth' is never used
-w: file:///tmp/src/app/src/main/java/com/gprayer/app/widget/Widgets.kt:162:9 Parameter 'heightDp' is never used
+w: file:///tmp/src/app/src/main/java/com/gprayer/app/ui/views/WrittenPageView.kt:977:13 Variable 'juz' is never used
+w: file:///tmp/src/app/src/main/java/com/gprayer/app/ui/views/WrittenPageView.kt:1020:30 Parameter 'canvas' is never used
+w: file:///tmp/src/app/src/main/java/com/gprayer/app/ui/views/WrittenPageView.kt:1020:46 Parameter 'left' is never used
+w: file:///tmp/src/app/src/main/java/com/gprayer/app/ui/views/WrittenPageView.kt:1020:59 Parameter 'right' is never used
+w: file:///tmp/src/app/src/main/java/com/gprayer/app/ui/views/WrittenPageView.kt:1020:73 Parameter 'bottom' is never used
+w: file:///tmp/src/app/src/main/java/com/gprayer/app/ui/views/WrittenPageView.kt:1102:77 'scaledDensity: Float' is deprecated. Deprecated in Java
+w: file:///tmp/src/app/src/main/java/com/gprayer/app/ui/views/WrittenPageView.kt:1180:47 'scaledDensity: Float' is deprecated. Deprecated in Java
+w: file:///tmp/src/app/src/main/java/com/gprayer/app/ui/views/WrittenPageView.kt:1217:47 'scaledDensity: Float' is deprecated. Deprecated in Java
+w: file:///tmp/src/app/src/main/java/com/gprayer/app/ui/views/WrittenPageView.kt:1280:65 'scaledDensity: Float' is deprecated. Deprecated in Java
+w: file:///tmp/src/app/src/main/java/com/gprayer/app/ui/views/WrittenPageView.kt:1314:58 'scaledDensity: Float' is deprecated. Deprecated in Java
+w: file:///tmp/src/app/src/main/java/com/gprayer/app/ui/views/WrittenPageView.kt:1337:13 Variable 'stretchable' is never used
+w: file:///tmp/src/app/src/main/java/com/gprayer/app/ui/views/WrittenPageView.kt:1414:47 'scaledDensity: Float' is deprecated. Deprecated in Java
+w: file:///tmp/src/app/src/main/java/com/gprayer/app/ui/views/WrittenPageView.kt:1495:60 Name shadowed: s
+w: file:///tmp/src/app/src/main/java/com/gprayer/app/ui/views/WrittenPageView.kt:1570:17 Variable 'paragraph' is never used
+w: file:///tmp/src/app/src/main/java/com/gprayer/app/ui/views/WrittenPageView.kt:1985:13 Variable 'text' is never used
+w: file:///tmp/src/app/src/main/java/com/gprayer/app/ui/views/WrittenPageView.kt:1986:25 No cast needed
 
 > Task :app:javaPreCompileDebug FROM-CACHE
 > Task :app:compileDebugJavaWithJavac
@@ -161,5 +147,5 @@ w: file:///tmp/src/app/src/main/java/com/gprayer/app/widget/Widgets.kt:162:9 Par
 > Task :app:createDebugApkListingFileRedirect
 > Task :app:assembleDebug
 
-BUILD SUCCESSFUL in 1m 35s
-33 actionable tasks: 27 executed, 6 from cache
+BUILD SUCCESSFUL in 2m 12s
+34 actionable tasks: 31 executed, 3 from cache
