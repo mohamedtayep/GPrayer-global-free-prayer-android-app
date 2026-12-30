@@ -14,7 +14,7 @@
         android:orientation="vertical"
         android:paddingStart="16dp"
         android:paddingEnd="16dp"
-        android:paddingTop="4dp">
+        android:paddingTop="0dp">
 
         <!-- بند ١٣ و١٤ (3.0.0): الراديو والقبلة زرارين صغيرين في الهيدر — الراديو كان مش
              ظاهر خالص في الشاشة، والقبلة كانت جوه المكتبة في خطوتين زيادة. -->
@@ -29,7 +29,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 style="@style/MwText.Display"
-                android:textSize="24sp"
+                android:textSize="22sp"
                 android:textColor="?attr/mwText"
                 android:text="@string/home_title" />
 
@@ -64,9 +64,9 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             style="@style/MwText.Body"
-            android:layout_marginTop="2dp"
+            android:layout_marginTop="0dp"
             android:textSize="12sp"
-            android:lineSpacingMultiplier="1.6"
+            android:lineSpacingMultiplier="1.3"
             android:textColor="?attr/mwTextMuted"
             android:maxLines="2"
             android:ellipsize="end" />
@@ -140,7 +140,7 @@
             android:orientation="vertical"
             android:paddingStart="16dp"
             android:paddingEnd="16dp"
-            android:paddingBottom="24dp">
+            android:paddingBottom="10dp">
 
             <!-- The next prayer: label, big time, name, countdown, and the period bar. -->
             <LinearLayout
@@ -150,8 +150,8 @@
                 android:orientation="vertical"
                 android:gravity="center_horizontal"
                 android:background="@drawable/bg_hero"
-                android:paddingTop="10dp"
-                android:paddingBottom="10dp"
+                android:paddingTop="8dp"
+                android:paddingBottom="8dp"
                 android:paddingStart="12dp"
                 android:paddingEnd="12dp">
 
@@ -178,8 +178,8 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     style="@style/MwText.Display"
-                    android:layout_marginTop="2dp"
-                    android:textSize="36sp"
+                    android:layout_marginTop="0dp"
+                    android:textSize="34sp"
                     android:lineSpacingMultiplier="0.85"
                     android:includeFontPadding="false"
                     android:textColor="?attr/mwGold" />
@@ -189,8 +189,8 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     style="@style/MwText.Value"
-                    android:layout_marginTop="2dp"
-                    android:textSize="17sp"
+                    android:layout_marginTop="0dp"
+                    android:textSize="16sp"
                     android:textColor="?attr/mwTextMuted" />
 
                 <ProgressBar
@@ -198,7 +198,7 @@
                     style="?android:attr/progressBarStyleHorizontal"
                     android:layout_width="match_parent"
                     android:layout_height="2dp"
-                    android:layout_marginTop="6dp"
+                    android:layout_marginTop="4dp"
                     android:max="1000"
                     android:progressDrawable="@drawable/period_progress" />
             </LinearLayout>
@@ -222,7 +222,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:orientation="vertical"
-                android:layout_marginTop="2dp" />
+                android:layout_marginTop="0dp" />
 
             <!-- SPEC: the user asked (19 Dec) for «آية اليوم» and «وردك النهاردة» under the
                  times. Each card hides itself when it has nothing to say. -->
@@ -231,8 +231,8 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:orientation="vertical"
-                android:layout_marginTop="14dp"
-                android:padding="16dp"
+                android:layout_marginTop="8dp"
+                android:padding="12dp"
                 android:background="@drawable/card_hairline"
                 android:visibility="gone">
 
@@ -263,17 +263,17 @@
                     android:id="@+id/ayahCardText"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="8dp"
+                    android:layout_marginTop="6dp"
                     android:gravity="center"
-                    android:lineSpacingMultiplier="1.5"
-                    android:textSize="18sp"
+                    android:lineSpacingMultiplier="1.3"
+                    android:textSize="17sp"
                     android:textColor="?attr/mwText" />
 
                 <TextView
                     android:id="@+id/ayahCardRef"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="8dp"
+                    android:layout_marginTop="4dp"
                     android:gravity="center"
                     android:textSize="12sp"
                     android:textColor="?attr/mwTextMuted" />
@@ -285,8 +285,8 @@
                 android:layout_height="wrap_content"
                 android:orientation="horizontal"
                 android:gravity="center_vertical"
-                android:layout_marginTop="10dp"
-                android:padding="16dp"
+                android:layout_marginTop="8dp"
+                android:padding="12dp"
                 android:background="@drawable/card_hairline"
                 android:visibility="gone">
 

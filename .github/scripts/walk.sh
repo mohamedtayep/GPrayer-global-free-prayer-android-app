@@ -293,6 +293,14 @@ shot "00-main"
 if [ "$MODE" = screens ]; then
   log "== screens-only pass =="
   shot "fast-01-main"
+  # «الرئيسية في صفحة واحدة» (محمد، ٣١ ديسمبر): نفس الشاشة على مقاس ٣٦٠×٨٠٠dp
+  adb shell wm size 720x1600 >/dev/null 2>&1
+  adb shell wm density 320 >/dev/null 2>&1
+  sleep 4
+  shot "fast-08-main-small"
+  adb shell wm size reset >/dev/null 2>&1
+  adb shell wm density reset >/dev/null 2>&1
+  sleep 3
   tap "القرآن" 4 || true
   waitfor "المكتوب" 12 exact || waitfor "المصور" 12 exact || true
   shot "fast-02-quran"

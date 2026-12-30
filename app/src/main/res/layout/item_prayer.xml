@@ -5,7 +5,7 @@
     android:id="@+id/rowRoot"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:minHeight="40dp"
+    android:minHeight="34dp"
     android:orientation="horizontal"
     android:gravity="center_vertical"
     android:background="@drawable/row_bottom_border">
@@ -17,7 +17,7 @@
         android:layout_weight="1"
         style="@style/MwText.Body"
         android:textSize="16sp"
-        android:lineSpacingMultiplier="1.7" />
+        android:lineSpacingMultiplier="1.2" />
 
     <TextView
         android:id="@+id/rowStatus"
