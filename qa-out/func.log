@@ -1,32 +1,100 @@
 apk: /tmp/src/app/build/outputs/apk/debug/app-debug.apk
 Performing Streamed Install
 Success
-RESULT 00-launch-home FAIL expected one of [المواقيت الصلاة القادمة] · screen had: Pixel Launcher isn't responding/Close app/Wait/
-RESULT 1.1-countdown FAIL no countdown on home
-RESULT 1.2-five-prayers FAIL no prayer rows
-MISS 'الإعدادات'
-RESULT 1.3-change-city FAIL settings tab unreachable
-RESULT 1.4-calc-method FAIL settings tab unreachable
-RESULT 1.5-home-after-city FAIL expected one of [الإسكندرية Alexandria] · screen had: Pixel Launcher isn't responding/Close app/Wait/
-MISS 'المكتبة'
-MISS 'Library'
-RESULT 3-month-table FAIL library unreachable
-MISS 'الإعدادات'
-RESULT 5-adhan-section FAIL settings unreachable
-MISS 'المكتبة'
-MISS 'Library'
-RESULT 7-qibla FAIL library unreachable
-RESULT 8-tasbih FAIL library unreachable
-RESULT 9-adhkar-groups FAIL library unreachable
-MISS 'القرآن'
-MISS 'Quran'
-RESULT 10-quran-screen FAIL quran tab unreachable
-MISS 'المكتبة'
-MISS 'Library'
-RESULT 11-khatma FAIL library unreachable
-RESULT 12-book-open FAIL library unreachable
-MISS 'الإعدادات'
-RESULT 13-settings-hub FAIL settings unreachable
+tap '✓' @ 540 2044
+tap '✓' @ 540 2044
+tap '✓' @ 540 2044
+tap 'Allow' @ 540 1308
+tap '✓' @ 540 2044
+tap '✓' @ 540 2044
+onboarding behind us
+RESULT 00-launch-home PASS screen shows: المواقيت
+RESULT 1.1-countdown PASS home shows the countdown (باقي)
+RESULT 1.2-five-prayers PASS prayer rows on home
+ui_tap 'الإعدادات' @ 134 2257
+ui_tap 'المدينة وطريقة الحساب' @ 884 861
+ui_tap 'المدينة' @ 717 640
+RESULT 1.3-change-city FAIL no search field on the city screen
+ui_tap 'طريقة الحساب' @ 766 1033
+ui_tap 'أم القرى' @ 540 784
+RESULT 1.4-calc-method PASS picked Umm al-Qura
+tap 'المواقيت' @ 944 2257
+RESULT 1.5-home-after-city FAIL expected one of [الإسكندرية Alexandria] · screen had: المواقيت/القاهرة · ٢١ رجب ١٤٤٨ · أم القرى — مكة المكرمة/توقيت المدينة: القاهرة · +2:00 (توقيت جهازك +0:00 — المواقيت بتوقيت المدينة)/الصلاة القادمة/الظهر/١١:٥٨ ص/باقي ٣:٠٣/الفجر/
+ui_tap 'المكتبة' @ 405 2257
+ui_tap 'جدول مواقيت الشهر' @ 541 1767
+RESULT 3-month-table PASS screen shows: التقويم الشهري
+shot month-table
+ui_tap 'الإعدادات' @ 134 2257
+ui_tap 'الأذان والتنبيهات والورد' @ 540 861
+RESULT 5-adhan-section PASS screen shows: الأذان
+shot adhan-section
+ui_tap 'الأذان' @ 540 764
+RESULT 5.1-adhan-file PASS screen shows: الأذان
+shot adhan-file
+MISS 'الإقامة'
+RESULT 5.2-iqama FAIL no iqama row
+RESULT 6-reminders FAIL no reminder rows
+ui_tap 'المكتبة' @ 959 382
+ui_tap 'القبلة' @ 957 1767
+RESULT 7-qibla PASS screen shows: القبلة
+shot qibla
+ui_tap 'المسبحة' @ 956 838
+RESULT 8-tasbih PASS screen shows: المسبحة
+shot tasbih
+ui_tap 'أذكار الصباح' @ 942 572
+shot tasbih-9.2-morning
+RESULT 9.2-morning PASS screen traversal: 24 distinct nonempty texts, then returned to first; no set total shown
+ui_tap 'أذكار المساء' @ 741 572
+shot tasbih-9.3-evening
+RESULT 9.3-evening PASS screen traversal: 21 distinct nonempty texts, then returned to first; no set total shown
+ui_tap 'أذكار النوم' @ 540 572
+shot tasbih-9.4-sleep
+RESULT 9.4-sleep PASS screen traversal: 13 distinct nonempty texts, then returned to first; no set total shown
+ui_tap 'أذكار بعد الصلاة' @ 339 572
+shot tasbih-9.5-after-prayer
+RESULT 9.5-after-prayer PASS screen traversal: 8 distinct nonempty texts, then returned to first; no set total shown
+ui_tap 'ذكر عشوائي' @ 138 572
+shot tasbih-random
+RESULT 9.6-random-adhkar PASS random chip selected; visible text stayed nonempty across swipe (set total is not displayed)
+RESULT 8.1-tasbih-tap PASS tap sent on the counter; screen after: رجوع/المسبحة/تصفير/أذكار الصباح/
+ui_tap 'الأذكار' @ 745 838
+RESULT 9-adhkar-groups FAIL no adhkar groups
+shot adhkar
+ui_tap 'القرآن' @ 674 2257
+RESULT 10-quran-screen PASS screen shows: السور
+tap_id 'btnReaderMode' @ 205 369
+RESULT 10.1-text-reader PASS screen shows: سُورَةُ
+shot text-reader
+tap_id 'btnReaderMode' @ 205 369
+RESULT 10.2-image-reader PASS screen shows: تشغيل
+shot image-reader
+ui_tap 'ابحث في المصحف' @ 540 542
+RESULT 10.3-search PASS screen shows: ابحث
+shot quran-search
+ui_tap 'سجل القراءة' @ 84 369
+RESULT 10.4-reading-log PASS screen shows: سجل
+ui_tap 'المكتبة' @ 405 2257
+ui_tap 'خطة الختمة' @ 745 988
+RESULT 11-khatma PASS screen shows: الختمة
+shot khatma
+ui_tap 'البخاري' @ 957 1332
+RESULT 12-book-open PASS screen shows: البخاري
+shot book-bukhari
+ui_tap 'الإعدادات' @ 134 2257
+RESULT 13-settings-hub PASS screen shows: الموقع والمواقيت
+ui_tap 'البيانات والمساحة' @ 798 1147
+RESULT 14-backup FAIL expected one of [نسخ استرجاع احتياطي] · screen had: البيانات والمساحة/المصحف/٦٠٤ صفحة/التلاوة/أحمد بن علي العجمي/الصوتيات/كتب المكتبة/المساحة المستخدمة/
+shot backup
+ui_tap 'الإصدار والمصادر والتواصل' @ 281 1333
+RESULT 15-update PASS screen shows: الإصدار
+shot about-version
+ui_tap 'المظهر واللغة' @ 195 675
+ui_tap 'الوضع الليلي' @ 605 771
+RESULT 16-dark-mode PASS dark option tapped
+shot dark-mode
+ui_tap 'اللغة' @ 605 902
+RESULT 17-languages PASS language list opened (18 labels)
+shot languages
 RESULT 18-widget PASS home long-press opened the widget picker
 shot widget-picker
 functional walk done

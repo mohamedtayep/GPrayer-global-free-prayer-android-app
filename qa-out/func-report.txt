@@ -1,24 +1,41 @@
 == functional coverage ==
-run 52689450363  source a679efeee4e88ed91ebcbd69e9441d9204236e4e418da508818738961041e096  Wed Dec 30 06:06:29 UTC 2026
+run 52697585763  source a679efeee4e88ed91ebcbd69e9441d9204236e4e418da508818738961041e096  Wed Dec 30 07:03:24 UTC 2026
 
 ITEM                   RESULT EVIDENCE
-00-launch-home         FAIL   expected one of [المواقيت الصلاة القادمة] · screen had: Pixel Launcher isn't responding/Close app/Wait/
-1.1-countdown          FAIL   no countdown on home
-1.2-five-prayers       FAIL   no prayer rows
-1.3-change-city        FAIL   settings tab unreachable
-1.4-calc-method        FAIL   settings tab unreachable
-1.5-home-after-city    FAIL   expected one of [الإسكندرية Alexandria] · screen had: Pixel Launcher isn't responding/Close app/Wait/
-3-month-table          FAIL   library unreachable
-5-adhan-section        FAIL   settings unreachable
-7-qibla                FAIL   library unreachable
-8-tasbih               FAIL   library unreachable
-9-adhkar-groups        FAIL   library unreachable
-10-quran-screen        FAIL   quran tab unreachable
-11-khatma              FAIL   library unreachable
-12-book-open           FAIL   library unreachable
-13-settings-hub        FAIL   settings unreachable
+00-launch-home         PASS   screen shows: المواقيت
+1.1-countdown          PASS   home shows the countdown (باقي)
+1.2-five-prayers       PASS   prayer rows on home
+1.3-change-city        FAIL   no search field on the city screen
+1.4-calc-method        PASS   picked Umm al-Qura
+1.5-home-after-city    FAIL   expected one of [الإسكندرية Alexandria] · screen had: المواقيت/القاهرة · ٢١ رجب ١٤٤٨ · أم القرى — مكة المكرمة/توقيت المدينة: القاهرة · +2:00 (توقيت جهازك +0:00 — المواقيت بتوقيت المدينة)/الصلاة القادمة/الظهر/١١:٥٨ ص/باقي ٣:٠٣/الفجر/
+3-month-table          PASS   screen shows: التقويم الشهري
+5-adhan-section        PASS   screen shows: الأذان
+5.1-adhan-file         PASS   screen shows: الأذان
+5.2-iqama              FAIL   no iqama row
+6-reminders            FAIL   no reminder rows
+7-qibla                PASS   screen shows: القبلة
+8-tasbih               PASS   screen shows: المسبحة
+9.2-morning            PASS   screen traversal: 24 distinct nonempty texts, then returned to first; no set total shown
+9.3-evening            PASS   screen traversal: 21 distinct nonempty texts, then returned to first; no set total shown
+9.4-sleep              PASS   screen traversal: 13 distinct nonempty texts, then returned to first; no set total shown
+9.5-after-prayer       PASS   screen traversal: 8 distinct nonempty texts, then returned to first; no set total shown
+9.6-random-adhkar      PASS   random chip selected; visible text stayed nonempty across swipe (set total is not displayed)
+8.1-tasbih-tap         PASS   tap sent on the counter; screen after: رجوع/المسبحة/تصفير/أذكار الصباح/
+9-adhkar-groups        FAIL   no adhkar groups
+10-quran-screen        PASS   screen shows: السور
+10.1-text-reader       PASS   screen shows: سُورَةُ
+10.2-image-reader      PASS   screen shows: تشغيل
+10.3-search            PASS   screen shows: ابحث
+10.4-reading-log       PASS   screen shows: سجل
+11-khatma              PASS   screen shows: الختمة
+12-book-open           PASS   screen shows: البخاري
+13-settings-hub        PASS   screen shows: الموقع والمواقيت
+14-backup              FAIL   expected one of [نسخ استرجاع احتياطي] · screen had: البيانات والمساحة/المصحف/٦٠٤ صفحة/التلاوة/أحمد بن علي العجمي/الصوتيات/كتب المكتبة/المساحة المستخدمة/
+15-update              PASS   screen shows: الإصدار
+16-dark-mode           PASS   dark option tapped
+17-languages           PASS   language list opened (18 labels)
 18-widget              PASS   home long-press opened the widget picker
 
 == counts ==
-pass: 1
-fail: 15
+pass: 27
+fail: 6
