@@ -14,7 +14,7 @@
 19-home-longpress: ok (3 visible labels)
 19b-widget-picker: ok (25 visible labels)
 19c-widget-list: ok (21 visible labels)
-19d-widget-preview: ok (20 visible labels)
+19d-widget-preview: ok (18 visible labels)
 20-widget: ok (13 visible labels)
 21-widget-after-clock: ok (13 visible labels)
 23-widget-after-city: ok (13 visible labels)

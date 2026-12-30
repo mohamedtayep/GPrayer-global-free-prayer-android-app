@@ -78,7 +78,7 @@ w: file:///tmp/src/app/src/main/java/com/gprayer/app/ui/FirstRunActivity.kt:464:
 w: file:///tmp/src/app/src/main/java/com/gprayer/app/ui/ImsakiyyaActivity.kt:124:18 Variable 'hijriYear' is never used
 w: file:///tmp/src/app/src/main/java/com/gprayer/app/ui/MainActivity.kt:182:31 Parameter 'zone' is never used
 w: file:///tmp/src/app/src/main/java/com/gprayer/app/ui/MainActivity.kt:413:45 Parameter 'current' is never used
-w: file:///tmp/src/app/src/main/java/com/gprayer/app/ui/MushafReaderActivity.kt:495:55 'scaledDensity: Float' is deprecated. Deprecated in Java
+w: file:///tmp/src/app/src/main/java/com/gprayer/app/ui/MushafReaderActivity.kt:511:55 'scaledDensity: Float' is deprecated. Deprecated in Java
 w: file:///tmp/src/app/src/main/java/com/gprayer/app/ui/QuranReaderActivity.kt:588:13 Variable 'ayah' is never used
 w: file:///tmp/src/app/src/main/java/com/gprayer/app/ui/QuranReaderActivity.kt:1093:21 Elvis operator (?:) always returns the left operand of non-nullable type String
 w: file:///tmp/src/app/src/main/java/com/gprayer/app/ui/QuranReaderActivity.kt:1258:13 Variable 'surah' is never used
@@ -147,5 +147,5 @@ w: file:///tmp/src/app/src/main/java/com/gprayer/app/ui/views/WrittenPageView.kt
 > Task :app:createDebugApkListingFileRedirect
 > Task :app:assembleDebug
 
-BUILD SUCCESSFUL in 2m 12s
+BUILD SUCCESSFUL in 1m 41s
 34 actionable tasks: 31 executed, 3 from cache
