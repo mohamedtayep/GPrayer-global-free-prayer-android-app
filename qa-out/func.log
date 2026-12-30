@@ -1,0 +1,32 @@
+apk: /tmp/src/app/build/outputs/apk/debug/app-debug.apk
+Performing Streamed Install
+Success
+RESULT 00-launch-home FAIL expected one of [المواقيت الصلاة القادمة] · screen had: السلام عليكم ورحمة الله وبركاته/أهلاً وسهلاً/اللغة/اللغة: العربية/✓/التالي/
+RESULT 1.1-countdown FAIL no countdown on home
+RESULT 1.2-five-prayers FAIL no prayer rows
+MISS 'الإعدادات'
+RESULT 1.3-change-city FAIL settings tab unreachable
+RESULT 1.4-calc-method FAIL settings tab unreachable
+RESULT 1.5-home-after-city FAIL expected one of [الإسكندرية Alexandria] · screen had: السلام عليكم ورحمة الله وبركاته/أهلاً وسهلاً/اللغة/اللغة: العربية/✓/التالي/
+MISS 'المكتبة'
+MISS 'Library'
+RESULT 3-month-table FAIL library unreachable
+MISS 'الإعدادات'
+RESULT 5-adhan-section FAIL settings unreachable
+MISS 'المكتبة'
+MISS 'Library'
+RESULT 7-qibla FAIL library unreachable
+RESULT 8-tasbih FAIL library unreachable
+RESULT 9-adhkar-groups FAIL library unreachable
+MISS 'القرآن'
+MISS 'Quran'
+RESULT 10-quran-screen FAIL quran tab unreachable
+MISS 'المكتبة'
+MISS 'Library'
+RESULT 11-khatma FAIL library unreachable
+RESULT 12-book-open FAIL library unreachable
+MISS 'الإعدادات'
+RESULT 13-settings-hub FAIL settings unreachable
+RESULT 18-widget PASS home long-press opened the widget picker
+shot widget-picker
+functional walk done
