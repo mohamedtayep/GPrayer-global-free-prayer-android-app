@@ -169,12 +169,8 @@
                     android:progressDrawable="@drawable/period_progress" />
             </LinearLayout>
 
-            <!-- SPEC: v20 — the six prayers as one track with a marker on the next one. -->
-            <com.gprayer.app.ui.views.PrayerTrackView
-                android:id="@+id/prayerTrack"
-                android:layout_width="match_parent"
-                android:layout_height="56dp" />
-
+            <!-- بند ٩ (3.0.0): شريط النقاط الست اتشال — المواقيت كانت مكتوبة تلات مرات
+                 (كارت الصلاة القادمة + الشريط + القايمة)، والقايمة هي الأصل. -->
             <!-- SPEC: a polar day has no such time at all; the screen says so once. -->
             <TextView
                 android:id="@+id/polarNote"

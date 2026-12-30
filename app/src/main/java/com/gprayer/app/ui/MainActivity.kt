@@ -60,7 +60,7 @@ class MainActivity : BaseActivity(), BottomNav.Tabbed {
     private lateinit var nextName: TextView
     private lateinit var nextCountdown: TextView
     private lateinit var periodProgress: android.widget.ProgressBar
-    private lateinit var prayerTrack: com.gprayer.app.ui.views.PrayerTrackView
+    private var prayerTrack: com.gprayer.app.ui.views.PrayerTrackView? = null
     private lateinit var metaText: TextView
     private lateinit var prayerList: LinearLayout
     private val rows = LinkedHashMap<Prayer, View>()
@@ -91,7 +91,6 @@ class MainActivity : BaseActivity(), BottomNav.Tabbed {
         nextName = findViewById(R.id.nextName)
         nextCountdown = findViewById(R.id.nextCountdown)
         periodProgress = findViewById(R.id.periodProgress)
-        prayerTrack = findViewById(R.id.prayerTrack)
         metaText = findViewById(R.id.metaText)
         prayerList = findViewById(R.id.prayerList)
 
@@ -408,7 +407,7 @@ class MainActivity : BaseActivity(), BottomNav.Tabbed {
         val total = Duration.between(next.previousAt, next.at).seconds.coerceAtLeast(1)
         val done = total - remaining.seconds
         periodProgress.progress = ((done * 1000) / total).coerceIn(0, 1000).toInt()
-        prayerTrack.set(current, next.prayer, done.toFloat() / total.toFloat())
+        prayerTrack?.set(current, next.prayer, done.toFloat() / total.toFloat())
         updateRows(today, current, next.prayer)
     }
 
@@ -443,14 +442,22 @@ class MainActivity : BaseActivity(), BottomNav.Tabbed {
             // SPEC: design v19 — the middle column says what this prayer will actually do.
             // Sunrise has no adhan, and a prayer the user switched off (or every prayer while
             // notifications are off) says so instead of claiming an adhan it will not give.
+            // بند ١١ (3.0.0): «أذان» كانت مكتوبة ست مرات في عمود واحد من غير أي معلومة جديدة.
+            // العمود بقى يقول وقت الإقامة (أذان + دقايق الإقامة المختارة)، ولو الصلاة مقفولة
+            // أو على الاهتزاز/الصامت بيقول الحالة بدل ما يدّعي أذان مش هيحصل.
+            val iqamaAt = at?.plusMinutes(Prefs.iqamaMinutes.toLong())
             status.text = when {
                 prayer == Prayer.SUNRISE -> getString(R.string.prayer_status_none)
                 !Prefs.notificationsEnabled || !Prefs.notifyFor(prayer) -> getString(R.string.prayer_status_none)
-                else -> when (Prefs.prayerMode(prayer)) {
-                    PrayerMode.ADHAN -> getString(R.string.prayer_status_adhan)
-                    PrayerMode.VIBRATE -> getString(R.string.prayer_status_vibrate)
-                    PrayerMode.SILENT -> getString(R.string.prayer_status_silent)
-                }
+                Prefs.prayerMode(prayer) == PrayerMode.VIBRATE -> getString(R.string.prayer_status_vibrate)
+                Prefs.prayerMode(prayer) == PrayerMode.SILENT -> getString(R.string.prayer_status_silent)
+                iqamaAt == null -> getString(R.string.prayer_status_adhan)
+                else -> getString(
+                    R.string.prayer_iqama_at,
+                    Formats.timeParts(this, iqamaAt).let { (digits, suffix) ->
+                        if (suffix.isBlank()) digits else "$digits $suffix"
+                    }
+                )
             }
             when {
                 isNext -> {
