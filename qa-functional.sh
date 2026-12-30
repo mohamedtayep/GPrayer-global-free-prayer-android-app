@@ -194,14 +194,15 @@ adb shell pm clear $PKG >/dev/null 2>&1 || true
 adb shell monkey -p $PKG -c android.intent.category.LAUNCHER 1 >/dev/null 2>&1
 sleep 8
 
-for i in $(seq 1 14); do
-  dump || break
-  if has "تم"; then tap_any "تم" || true; sleep 2; break; fi
-  if has "المواقيت"; then break; fi
-  tap_any "السماح" "Allow" "أثناء استخدام التطبيق" "While using the app" || true
-  tap_any "التالي" "✓" || true
-  sleep 2
+# the wizard's confirm button is the checkmark; التالي does nothing until the step is confirmed,
+# which is why an earlier run sat on the language screen and reported every later step as unreachable.
+for i in $(seq 1 20); do
+  dump || { sleep 3; continue; }
+  if has "المواقيت" && ! has "التالي"; then log "onboarding behind us"; break; fi
+  tap_any "✓" "تم" "Done" "التالي" "Next" "السماح" "Allow" "أثناء استخدام التطبيق" "While using the app" || true
+  sleep 3
 done
+sleep 2
 dump
 expect "00-launch-home" "المواقيت" "الصلاة القادمة"
 
