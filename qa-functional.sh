@@ -19,12 +19,32 @@ DEADLINE=$(( SECONDS + 2400 ))
 over() { [ "$SECONDS" -ge "$DEADLINE" ]; }
 adb() { command timeout 90 adb "$@"; }
 
+# Dismiss emulator ANR dialogs before treating their text as app content. Close a stuck
+# launcher, but leave the app under test running and choose Wait if it is the one stalled.
+recover_anr() {
+  if ! has "isn't responding" && ! has "لم يستجب"; then return 1; fi
+  local c
+  if grep -Fq "$PKG" "$UI" 2>/dev/null; then
+    c=$(center "Wait"); [ -z "$c" ] && c=$(center "انتظار")
+  else
+    c=$(center "Close app"); [ -z "$c" ] && c=$(center "إغلاق التطبيق")
+  fi
+  [ -n "$c" ] || return 1
+  adb shell input tap $c >/dev/null 2>&1
+  log "cleared emulator ANR dialog at $c"
+  sleep 3
+  return 0
+}
+
 dump() {
   over && return 1
   local i
   for i in 1 2 3; do
     if adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1; then
-      adb pull /sdcard/ui.xml "$UI" >/dev/null 2>&1 && [ -s "$UI" ] && return 0
+      if adb pull /sdcard/ui.xml "$UI" >/dev/null 2>&1 && [ -s "$UI" ]; then
+        if recover_anr; then continue; fi
+        return 0
+      fi
     fi
     sleep 1
   done
@@ -110,8 +130,8 @@ tap() {
 }
 
 ui_tap() {
-  local n="$1" i c
-  for i in 1 2 3 4 5 6; do
+  local n="$1" tries="${2:-6}" i c
+  for i in $(seq 1 "$tries"); do
     dump
     c=$(center "$n")
     if [ -n "$c" ]; then adb shell input tap $c >/dev/null 2>&1; sleep 1.4; log "ui_tap '$n' @ $c"; return 0; fi
@@ -153,6 +173,91 @@ back() { adb shell input keyevent KEYCODE_BACK >/dev/null 2>&1; sleep 1.5; }
 home_tab() { tap_any "المواقيت" "Prayer times" || true; sleep 2; }
 
 shot() { adb exec-out screencap -p > "$SHOTS/$1.png" 2>/dev/null; log "shot $1"; }
+
+# The Tasbih has no visible position/total counter for the set. Walk each ordered group by
+# swiping the remembrance card and count unique, nonempty on-screen texts until it returns to
+# the first item. This checks every item as rendered without reading the app's data files.
+dhikr_state() {
+  python3 - <<'PY'
+import hashlib, html, re
+try:
+    xml = open('/tmp/ui-fn.xml', encoding='utf-8', errors='ignore').read()
+except OSError:
+    raise SystemExit(1)
+for m in re.finditer(r'<node\b[^>]*>', xml):
+    a = dict(re.findall(r'([\w:-]+)="([^"]*)"', m.group(0)))
+    if a.get('resource-id', '').endswith('/dhikrText'):
+        text = ' '.join(html.unescape(a.get('text', '')).split())
+        if text:
+            print(hashlib.sha256(text.encode('utf-8')).hexdigest(), len(text))
+            raise SystemExit(0)
+raise SystemExit(1)
+PY
+}
+
+dhikr_swipe_next() {
+  local c
+  c=$(python3 - <<'PY'
+import re
+try:
+    xml = open('/tmp/ui-fn.xml', encoding='utf-8', errors='ignore').read()
+except OSError:
+    raise SystemExit(1)
+for m in re.finditer(r'<node\b[^>]*>', xml):
+    a = dict(re.findall(r'([\w:-]+)="([^"]*)"', m.group(0)))
+    if a.get('resource-id', '').endswith('/dhikrText'):
+        b = re.match(r'\[(-?\d+),(-?\d+)\]\[(-?\d+),(-?\d+)\]', a.get('bounds', ''))
+        if b:
+            x1, y1, x2, y2 = map(int, b.groups())
+            print(x2 - 8, (y1 + y2) // 2, x1 + 8, (y1 + y2) // 2)
+            raise SystemExit(0)
+raise SystemExit(1)
+PY
+) || return 1
+  adb shell input swipe $c 450 >/dev/null 2>&1
+  sleep 0.8
+}
+
+walk_tasbih_group() { # walk_tasbih_group <chip label> <expected unique entries> <report id>
+  local label="$1" expected="$2" id="$3" state first key length unique=0 cycled=0 step
+  local seen="|"
+  if ! ui_tap "$label"; then mark "$id" FAIL "group chip not found: $label"; return 1; fi
+  dump || { mark "$id" FAIL "no UI dump after selecting $label"; return 1; }
+  state=$(dhikr_state) || { mark "$id" FAIL "empty/unavailable dhikr text on $label"; return 1; }
+  first=${state%% *}
+  shot "tasbih-${id}"
+  for step in $(seq 1 $((expected + 1))); do
+    dump || break
+    state=$(dhikr_state) || break
+    key=${state%% *}; length=${state#* }
+    [ -n "$key" ] && [ "$length" -gt 0 ] || break
+    if [ "$step" -gt 1 ] && [ "$key" = "$first" ]; then cycled=1; break; fi
+    case "$seen" in *"|$key|"*) break ;; esac
+    seen="${seen}${key}|"
+    unique=$((unique + 1))
+    [ "$step" -le "$expected" ] || break
+    dhikr_swipe_next || break
+  done
+  if [ "$unique" -eq "$expected" ] && [ "$cycled" -eq 1 ]; then
+    mark "$id" PASS "screen traversal: $unique distinct nonempty texts, then returned to first; no set total shown"
+    return 0
+  fi
+  mark "$id" FAIL "screen traversal found $unique distinct nonempty texts (expected $expected), returned-to-first=$cycled"
+  return 1
+}
+
+walk_tasbih_random() {
+  local state
+  if ! ui_tap "ذكر عشوائي"; then mark "9.6-random-adhkar" FAIL "random-group chip not found"; return 1; fi
+  sleep 1.2
+  dump || { mark "9.6-random-adhkar" FAIL "no UI dump after selecting random"; return 1; }
+  state=$(dhikr_state) || { mark "9.6-random-adhkar" FAIL "no visible dhikr in random group"; return 1; }
+  shot "tasbih-random"
+  dhikr_swipe_next || { mark "9.6-random-adhkar" FAIL "could not swipe random group"; return 1; }
+  dump || { mark "9.6-random-adhkar" FAIL "no UI dump after random swipe"; return 1; }
+  dhikr_state >/dev/null || { mark "9.6-random-adhkar" FAIL "random group showed empty text after swipe"; return 1; }
+  mark "9.6-random-adhkar" PASS "random chip selected; visible text stayed nonempty across swipe (set total is not displayed)"
+}
 
 # mark <id> <PASS|FAIL> <evidence...>
 mark() {
@@ -273,7 +378,7 @@ expect "1.5-home-after-city" "الإسكندرية" "Alexandria"
 # ================================================================ جدول الشهر
 if ui_tap_any "المكتبة" "Library"; then
   sleep 2
-  if ui_tap_any "جدول مواقيت الشهر" "جدول الشهر" "Month table"; then
+  if ui_tap "جدول مواقيت الشهر" 20; then
     sleep 3
     expect "3-month-table" "التقويم الشهري" "Monthly calendar"
     shot "month-table"
@@ -326,6 +431,11 @@ if ui_tap_any "المكتبة" "Library"; then
     sleep 3
     expect "8-tasbih" "المسبحة" "تسبيح" "٠" "0"
     shot "tasbih"
+    walk_tasbih_group "أذكار الصباح" 24 "9.2-morning"
+    walk_tasbih_group "أذكار المساء" 21 "9.3-evening"
+    walk_tasbih_group "أذكار النوم" 13 "9.4-sleep"
+    walk_tasbih_group "أذكار بعد الصلاة" 8 "9.5-after-prayer"
+    walk_tasbih_random
     adb shell input swipe 540 1200 540 1200 60 >/dev/null 2>&1
     sleep 2
     dump
@@ -450,3 +560,9 @@ adb shell input keyevent KEYCODE_BACK >/dev/null 2>&1; sleep 2
 } > "$REPORT.tmp" && mv "$REPORT.tmp" "$REPORT"
 log "functional walk done"
 cat "$REPORT"
+FAILS=$(grep -c 'FAIL' "$REPORT" 2>/dev/null || true)
+MISSING_ROWS=0
+for id in 00-launch-home 1.1-countdown 1.2-five-prayers 1.3-change-city 1.4-calc-method 1.5-home-after-city 3-month-table 8-tasbih 9.2-morning 9.3-evening 9.4-sleep 9.5-after-prayer 9.6-random-adhkar 10.1-text-reader 10.2-image-reader; do
+  if ! grep -Fq "$id" "$REPORT"; then log "FAIL missing coverage row $id"; MISSING_ROWS=$((MISSING_ROWS+1)); fi
+done
+[ "$FAILS" -eq 0 ] && [ "$MISSING_ROWS" -eq 0 ]

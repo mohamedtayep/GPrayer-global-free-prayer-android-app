@@ -18,12 +18,32 @@ DEADLINE=$(( SECONDS + 2400 ))
 over() { [ "$SECONDS" -ge "$DEADLINE" ]; }
 adb() { command timeout 90 adb "$@"; }
 
+# Dismiss emulator ANR dialogs before treating their text as app content. Close a stuck
+# launcher, but leave the app under test running and choose Wait if it is the one stalled.
+recover_anr() {
+  if ! has "isn't responding" && ! has "لم يستجب"; then return 1; fi
+  local c
+  if grep -Fq "$PKG" "$UI" 2>/dev/null; then
+    c=$(center "Wait"); [ -z "$c" ] && c=$(center "انتظار")
+  else
+    c=$(center "Close app"); [ -z "$c" ] && c=$(center "إغلاق التطبيق")
+  fi
+  [ -n "$c" ] || return 1
+  adb shell input tap $c >/dev/null 2>&1
+  log "cleared emulator ANR dialog at $c"
+  sleep 3
+  return 0
+}
+
 dump() {
   over && { log "deadline reached"; return 1; }
   local i
   for i in 1 2 3; do
     if adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1; then
-      adb pull /sdcard/ui.xml "$UI" >/dev/null 2>&1 && [ -s "$UI" ] && return 0
+      if adb pull /sdcard/ui.xml "$UI" >/dev/null 2>&1 && [ -s "$UI" ]; then
+        if recover_anr; then continue; fi
+        return 0
+      fi
     fi
     sleep 1
   done
@@ -109,8 +129,8 @@ tap() {
 }
 
 ui_tap() {
-  local n="$1" i c
-  for i in 1 2 3 4 5 6 7 8; do
+  local n="$1" tries="${2:-8}" i c
+  for i in $(seq 1 "$tries"); do
     dump
     c=$(center "$n")
     if [ -n "$c" ]; then adb shell input tap $c >/dev/null 2>&1; sleep 1.4; log "ui_tap '$n' @ $c"; return 0; fi
@@ -168,7 +188,7 @@ shot() {  # shot <dir> <name>
 audit() {  # audit <lang> <shot-name>
   python3 - "$1" "$2" "$REPORT" <<'ARPY'
 import re, sys
-lang, name, report = sys.argv[1], sys.argv[2], sys.argv[3]
+lang = lang.replace('shots-', '', 1)
 try:
     xml = open('/tmp/ui-lang.xml', encoding='utf-8', errors='ignore').read()
 except OSError:
@@ -194,12 +214,12 @@ ARPY
 shot_audit() { dump && texts; shot "$1" "$2"; audit "$1" "$2"; }
 
 # labels, each in the five languages plus Arabic, so navigation never depends on the current one
-L_TIMES="المواقيت Prayer times Horaires اوقات Waktu salat Vakitler"
-L_QURAN="القرآن Quran Coran قرآن Al-Quran Kur'an"
-L_LIBRARY="المكتبة Library Bibliothèque کتب خانہ Perpustakaan Kütüphane"
-L_SETTINGS="الإعدادات Settings Paramètres ترتیبات Pengaturan Ayarlar"
-L_LOOK="المظهر واللغة Look and language Apparence et langue ظاہری شکل اور زبان Tampilan dan bahasa Görünüm ve dil"
-L_LANG="اللغة Language Langue زبان Bahasa Dil"
+L_TIMES=("المواقيت" "Prayer times" "Horaires" "اوقات" "Waktu salat" "Vakitler")
+L_QURAN=("القرآن" "Quran" "Coran" "قرآن" "Al-Quran" "Kur'an")
+L_LIBRARY=("المكتبة" "Library" "Bibliothèque" "کتب خانہ" "Perpustakaan" "Kütüphane")
+L_SETTINGS=("الإعدادات" "Settings" "Paramètres" "ترتیبات" "Pengaturan" "Ayarlar")
+L_LOOK=("المظهر واللغة" "Look and language" "Apparence et langue" "ظاہری شکل اور زبان" "Tampilan dan bahasa" "Görünüm ve dil")
+L_LANG=("اللغة" "Language" "Langue" "زبان" "Bahasa" "Dil")
 
 # ================================================================ install and launch
 adb wait-for-device
@@ -225,11 +245,11 @@ done
 sleep 2
 
 switch_to() {  # switch_to <native label>
-  ui_tap_any $L_SETTINGS || { log "FAIL: settings tab not reachable"; return 1; }
+  ui_tap_any "${L_SETTINGS[@]}" || { log "FAIL: settings tab not reachable"; return 1; }
   sleep 2
-  ui_tap_any $L_LOOK || { log "FAIL: no look-and-language row"; return 1; }
+  ui_tap_any "${L_LOOK[@]}" || { log "FAIL: no look-and-language row"; return 1; }
   sleep 2
-  ui_tap_any $L_LANG || { log "FAIL: no language row"; return 1; }
+  ui_tap_any "${L_LANG[@]}" || { log "FAIL: no language row"; return 1; }
   sleep 2
   ui_tap "$1" || { log "FAIL: no '$1' entry in the language list"; return 1; }
   sleep 4
@@ -240,10 +260,10 @@ switch_to() {  # switch_to <native label>
 
 four_screens() {  # four_screens <code>
   local c="$1"
-  if ui_tap_any $L_TIMES; then sleep 2; shot_audit "shots-$c" "$c-01-home"; else log "MISS $c home"; fi
-  if ui_tap_any $L_QURAN; then sleep 2; shot_audit "shots-$c" "$c-02-quran"; else log "MISS $c quran"; fi
-  if ui_tap_any $L_LIBRARY; then sleep 2; shot_audit "shots-$c" "$c-03-library"; else log "MISS $c library"; fi
-  if ui_tap_any $L_SETTINGS; then sleep 2; shot_audit "shots-$c" "$c-04-settings"; else log "MISS $c settings"; fi
+  if ui_tap_any "${L_TIMES[@]}"; then sleep 2; shot_audit "shots-$c" "$c-01-home"; else log "MISS $c home"; fi
+  if ui_tap_any "${L_QURAN[@]}"; then sleep 2; shot_audit "shots-$c" "$c-02-quran"; else log "MISS $c quran"; fi
+  if ui_tap_any "${L_LIBRARY[@]}"; then sleep 2; shot_audit "shots-$c" "$c-03-library"; else log "MISS $c library"; fi
+  if ui_tap_any "${L_SETTINGS[@]}"; then sleep 2; shot_audit "shots-$c" "$c-04-settings"; else log "MISS $c settings"; fi
 }
 
 # ================================================================ the five languages
@@ -260,7 +280,7 @@ if ui_tap_any $L_LIBRARY; then
   ui_tap_any "الأذكار" "Adhkar" "Remembrances" && { sleep 3; shot_audit shots-en en-07-adhkar; back; sleep 2; } || log "MISS en adhkar"
   ui_tap_any "المسبحة" "Tasbih counter" "Tasbih" && { sleep 3; shot_audit shots-en en-08-tasbih; back; sleep 2; } || log "MISS en tasbih"
   ui_tap_any "القبلة" "Qibla" && { sleep 3; shot_audit shots-en en-09-qibla; back; sleep 2; } || log "MISS en qibla"
-  ui_tap_any "جدول مواقيت الشهر" "جدول الشهر" "Month table" && { sleep 3; shot_audit shots-en en-10-month-table; back; sleep 2; } || log "MISS en month table"
+  ui_tap "جدول مواقيت الشهر" 20 && { sleep 3; shot_audit shots-en en-10-month-table; back; sleep 2; } || log "MISS en month table"
   ui_tap_any "الأسماء الحسنى" "The Names" && { sleep 3; shot_audit shots-en en-11-names; back; sleep 2; } || log "MISS en names"
 fi
 if ui_tap_any $L_SETTINGS; then
@@ -287,3 +307,16 @@ switch_to "English"   || log "could not switch back to English"
 } > "$REPORT.tmp" && mv "$REPORT.tmp" "$REPORT"
 log "done"
 ls -la "$OUT"/shots-* 2>/dev/null
+MISSING=0
+for code in en fr ur id tr; do
+  for view in 01-home 02-quran 03-library 04-settings; do
+    file="$OUT/shots-$code/$code-$view.png"
+    if [ ! -s "$file" ]; then log "FAIL missing screenshot $file"; MISSING=$((MISSING+1)); fi
+  done
+done
+for name in en-05-text-reader en-06-image-reader en-10-month-table; do
+  file="$OUT/shots-en/$name.png"
+  if [ ! -s "$file" ]; then log "FAIL missing screenshot $file"; MISSING=$((MISSING+1)); fi
+done
+if [ "$MISSING" -eq 0 ]; then log "all required language screenshots are present"; fi
+[ "$MISSING" -eq 0 ]
