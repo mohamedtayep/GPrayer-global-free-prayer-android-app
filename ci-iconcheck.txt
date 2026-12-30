@@ -1,15 +1,16 @@
 == screens-only ==
 no crash.log
 
-total 992
-drwxr-xr-x 2 runner runner   4096 Dec 30 22:12 .
-drwxr-xr-x 3 runner runner   4096 Dec 30 22:03 ..
--rw-r--r-- 1 runner runner 156099 Dec 30 22:11 00-main.png
--rw-r--r-- 1 runner runner 156099 Dec 30 22:11 fast-01-main.png
--rw-r--r-- 1 runner runner 150163 Dec 30 22:12 fast-02-quran.png
--rw-r--r-- 1 runner runner 214322 Dec 30 22:12 fast-03-reader-image.png
--rw-r--r-- 1 runner runner 100489 Dec 30 22:12 fast-04-library.png
--rw-r--r-- 1 runner runner  98616 Dec 30 22:12 fast-05-settings.png
--rw-r--r-- 1 runner runner  98616 Dec 30 22:12 fast-06-settings-lower.png
--rw-r--r-- 1 runner runner     33 Dec 30 22:12 iconcheck.txt
--rw-r--r-- 1 runner runner   5277 Dec 30 22:10 junit-guard.txt
+total 1080
+drwxr-xr-x 2 runner runner   4096 Dec 30 22:35 .
+drwxr-xr-x 3 runner runner   4096 Dec 30 22:22 ..
+-rw-r--r-- 1 runner runner 154844 Dec 30 22:33 00-main.png
+-rw-r--r-- 1 runner runner 154844 Dec 30 22:33 fast-01-main.png
+-rw-r--r-- 1 runner runner 150775 Dec 30 22:34 fast-02-quran.png
+-rw-r--r-- 1 runner runner 214877 Dec 30 22:34 fast-03-reader-image.png
+-rw-r--r-- 1 runner runner 101062 Dec 30 22:34 fast-04-library.png
+-rw-r--r-- 1 runner runner  99501 Dec 30 22:35 fast-05-settings.png
+-rw-r--r-- 1 runner runner  99501 Dec 30 22:35 fast-06-settings-lower.png
+-rw-r--r-- 1 runner runner  95106 Dec 30 22:35 fast-07-zakat.png
+-rw-r--r-- 1 runner runner     33 Dec 30 22:35 iconcheck.txt
+-rw-r--r-- 1 runner runner   5278 Dec 30 22:32 junit-guard.txt
