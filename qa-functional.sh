@@ -273,9 +273,9 @@ expect "1.5-home-after-city" "الإسكندرية" "Alexandria"
 # ================================================================ جدول الشهر
 if ui_tap_any "المكتبة" "Library"; then
   sleep 2
-  if ui_tap_any "جدول الشهر" "Month table"; then
+  if ui_tap_any "جدول مواقيت الشهر" "جدول الشهر" "Month table"; then
     sleep 3
-    expect "3-month-table" "التقويم الشهري" "Monthly calendar" "١" "1"
+    expect "3-month-table" "التقويم الشهري" "Monthly calendar"
     shot "month-table"
     back; sleep 1
   else
@@ -366,13 +366,14 @@ if ui_tap_any "القرآن" "Quran"; then
   else
     mark "10.1-text-reader" FAIL "no reader toggle"
   fi
-  if ui_tap_any "المصور" "Pages"; then
+  # Back returns to the Quran list. The same header button now switches from text to page images.
+  if tap_id "btnReaderMode"; then
     sleep 3
     expect "10.2-image-reader" "تشغيل" "تصفح" "الجزء"
     shot "image-reader"
     back; sleep 1
   else
-    mark "10.2-image-reader" FAIL "no image reader card"
+    mark "10.2-image-reader" FAIL "btnReaderMode not reachable from Quran list after text reader"
   fi
   if ui_tap_any "ابحث في المصحف" "Search the Quran"; then
     sleep 2
