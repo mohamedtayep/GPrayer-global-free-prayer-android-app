@@ -275,13 +275,15 @@ open class BaseActivity : AppCompatActivity() {
         row.gravity = android.view.Gravity.CENTER_VERTICAL
         row.setBackgroundColor(palette.bg)
         val back = android.widget.ImageButton(this)
-        val size = (38 * density).toInt()
+        // بند ٧ (3.0.0): نفس مقاس السهم اللي في اللِيّاوتس (44dp صندوق و10dp حشو) —
+        // السهم كان 38dp هنا و44dp في الشاشات التانية، فالمكان والحجم كانوا بيختلفوا.
+        val size = (44 * density).toInt()
         back.layoutParams = android.widget.LinearLayout.LayoutParams(size, size)
         back.setImageResource(R.drawable.ic_arrow_back)
         back.setBackgroundResource(0)
         back.setColorFilter(palette.text)
         back.contentDescription = getString(R.string.back)
-        back.setPadding((8 * density).toInt(), (8 * density).toInt(), (8 * density).toInt(), (8 * density).toInt())
+        back.setPadding((10 * density).toInt(), (10 * density).toInt(), (10 * density).toInt(), (10 * density).toInt())
         back.setOnClickListener { onBackPressedDispatcher.onBackPressed() }
         row.addView(back)
         row.layoutParams = android.widget.LinearLayout.LayoutParams(

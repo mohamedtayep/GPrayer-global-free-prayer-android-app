@@ -70,19 +70,6 @@ class LibraryActivity : BaseActivity(), BottomNav.Tabbed {
     /** بند ٢٥ (3.0.0): شبكة واحدة — ٣ في السطر على التليفون و٤ على التابلت، في كل قسم */
     private fun columns(): Int = if (resources.configuration.screenWidthDp >= 600) 4 else 3
 
-    /** عدد الصفوف وأحجامها: توزيع متساوٍ على أقل عدد صفوف ممكن، فمفيش صف بكارت واحد. */
-    private fun balancedRows(count: Int, cols: Int): IntArray {
-        if (count <= 0) return IntArray(0)
-        val rows = (count + cols - 1) / cols
-        val base = count / rows
-        val extra = count % rows
-        return IntArray(rows) { index -> if (index < extra) base + 1 else base }
-    }
-
-    private fun <T> splitBalanced(list: List<T>, sizes: IntArray): List<List<T>> {
-        var at = 0
-        return sizes.map { size -> list.subList(at, at + size).also { at += size } }
-    }
 
     // ------------------------------------------------------------------ the library grid
 
@@ -134,10 +121,11 @@ class LibraryActivity : BaseActivity(), BottomNav.Tabbed {
             Fonts.body(this, this@LibraryActivity, isBold = true)
         }
         container.addView(head)
-        // بند ٢٥ (3.0.0): الصفوف بتتقسم بالتساوي — قسم فيه ٤ كروت بيتقسم ٢+٢ مش ٣+١،
-        // فمفيش كارت سايب لوحده في صف (كان بيطلع في النص لوحده ويبان كأن القسم مقطوع).
-        val perRow = balancedRows(cards.size, columns())
-        for (chunk in cards.toList().let { list -> splitBalanced(list, perRow) }) {
+        // بند ٢٥ (3.0.0): شبكة واحدة لكل الأقسام. قسم مابيكمّلش السطر الأخير بيتوسّط،
+        // فمفيش صف بيطلع فيه كارت واحد على الحافة. (جرّبت تقسيم ٢+٢: بيسيب فراغ كبير
+        // على جنب الصف وبيخلّي مقاسات الكروت مختلفة، فالمتوسّط أنضف.)
+        val chunks = cards.toList().chunked(columns())
+        for (chunk in chunks) {
             val row = LinearLayout(this).apply {
                 orientation = LinearLayout.HORIZONTAL
                 setPadding(dp(10f), 0, dp(10f), dp(10f))

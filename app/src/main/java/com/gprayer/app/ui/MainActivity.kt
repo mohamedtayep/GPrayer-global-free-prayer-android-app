@@ -186,11 +186,14 @@ class MainActivity : BaseActivity(), BottomNav.Tabbed {
             .getOffset(java.time.Instant.now()).totalSeconds
         val city = com.gprayer.app.core.CityLookup.displayName(this, Prefs.city)
             .ifBlank { getString(R.string.city_unknown) }
-        view.text = if (citySeconds == deviceSeconds) {
-            getString(R.string.home_zone_line, city, offsetText(citySeconds))
-        } else {
-            getString(R.string.home_zone_warning, city, offsetText(citySeconds), offsetText(deviceSeconds))
+        // بند ٨ (3.0.0): السطر الحسابي «توقيت المدينة: القاهرة +2:00» كان بيقعد تحت العنوان
+        // دايمًا وهو كلام للمطوّر مش للمستخدم. بقى مخفي، وبيظهر بس لما يكون فيه فرق حقيقي
+        // بين توقيت المدينة وتوقيت الجهاز — ساعتها تنبيه قصير واحد.
+        if (citySeconds == deviceSeconds) {
+            view.visibility = View.GONE
+            return
         }
+        view.text = getString(R.string.home_zone_warning, city, offsetText(citySeconds), offsetText(deviceSeconds))
         view.visibility = View.VISIBLE
     }
 
