@@ -1,9 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- بطاقة الصلاة القادمة: النبيتي هو لون الأسطح المهمة في الهوية، والذهبي للمصحف بس -->
+<!--
+  بند ١٠ و٤ (3.0.0): كارت الصلاة القادمة بقى سطح هادي مش نبيتي مشبع.
+  اللون الحقيقي بيتحط من الكود من Palette (surface3 + حد رفيع)، وده احتياطي لو الشاشة اتفتحت
+  قبل ما الكود يشتغل.
+-->
 <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
     <corners android:radius="20dp" />
-    <gradient
-        android:startColor="@color/primary"
-        android:endColor="@color/primary_gradient_end"
-        android:angle="270" />
+    <solid android:color="@color/highlight_night" />
 </shape>

@@ -1110,6 +1110,7 @@ id monthYear
 id multiply
 id mushafRoot
 id never
+id nextCard
 id nextCountdown
 id nextLabel
 id nextName

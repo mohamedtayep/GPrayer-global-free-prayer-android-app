@@ -213,6 +213,16 @@ class MainActivity : BaseActivity(), BottomNav.Tabbed {
 
     private fun styleHeader() {
         // SPEC: design v19 — the screen title is Amiri 400, not the interface face.
+        // بند ١٠ (3.0.0): كارت الصلاة القادمة سطح هادي + حد رفيع + ظل خفيف، مش نبيتي مشبع.
+        findViewById<android.view.View>(R.id.nextCard)?.let { card ->
+            val palette = com.gprayer.app.core.Palette.of(this)
+            card.background = android.graphics.drawable.GradientDrawable().apply {
+                cornerRadius = (com.gprayer.app.core.Radius.card * resources.displayMetrics.density)
+                setColor(palette.surface3)
+                setStroke((1f * resources.displayMetrics.density).toInt(), palette.stroke)
+            }
+            card.elevation = com.gprayer.app.core.Elevation.card * resources.displayMetrics.density
+        }
         findViewById<TextView>(R.id.appTitle).let { it.typeface = Fonts.displayLight(this) }
         Fonts.body(metaText, this)
         Fonts.body(findViewById(R.id.nextLabel), this)
