@@ -1,0 +1,225 @@
+name: qa-matrix
+
+# QA only. Two emulator jobs on the same source: the functional coverage matrix (every row driven by
+# taps, PASS only with on-screen evidence) and the multi-language screenshots with the Arabic-left scan.
+# Nothing is published: the shots and the reports are committed to this branch and kept as artifacts.
+
+permissions:
+  contents: write
+
+on:
+  push:
+    branches: [ qa/emulator ]
+    paths:
+      - '.github/workflows/qa-matrix.yml'
+  workflow_dispatch:
+
+env:
+  SRC_SHA256: a679efeee4e88ed91ebcbd69e9441d9204236e4e418da508818738961041e096
+
+jobs:
+  functional:
+    runs-on: ubuntu-latest
+    timeout-minutes: 75
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Fetch the source under test
+        run: |
+          set -euo pipefail
+          BASE="https://github.com/${{ github.repository }}/releases/download/qa-src"
+          SHORT="${SRC_SHA256:0:12}"
+          for n in 0 1 2; do
+            curl -fsSL --retry 3 -o "/tmp/src.p$n" "$BASE/src-${SHORT}-p$n.zip" \
+              || { echo "asset src-${SHORT}-p$n.zip is missing from the qa-src release"; exit 1; }
+          done
+          cat /tmp/src.p0 /tmp/src.p1 /tmp/src.p2 > /tmp/src.zip
+          echo "$SRC_SHA256  /tmp/src.zip" | sha256sum -c -
+          mkdir -p /tmp/src && unzip -q /tmp/src.zip -d /tmp/src
+          test -f /tmp/src/settings.gradle || { echo "unexpected zip layout:"; ls -la /tmp/src | head -20; exit 1; }
+          echo "QA_ROOT=/tmp/src" >> "$GITHUB_ENV"
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Gradle cache
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+          key: gradle-robolectric-v2
+          restore-keys: |
+            gradle-robolectric-
+
+      - name: Pin the build tools the project is built with
+        run: |
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses >/dev/null 2>&1 || true
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" \
+            "platforms;android-35" "build-tools;35.0.0" >/dev/null
+          echo "AAPT2_OVERRIDE=$ANDROID_HOME/build-tools/35.0.0/aapt2" >> "$GITHUB_ENV"
+
+      - name: Build the debug APK
+        run: |
+          set -o pipefail
+          cd "$QA_ROOT"
+          ./gradlew --no-daemon -Dorg.gradle.jvmargs="-Xmx5g -XX:MaxMetaspaceSize=1024m" \
+            -Pandroid.aapt2FromMavenOverride="$AAPT2_OVERRIDE" \
+            :app:assembleDebug -x lint -x test 2>&1 | tee /tmp/build.log
+
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' \
+            | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+
+      - name: Run qa-functional.sh
+        uses: reactivecircus/android-emulator-runner@v2
+        env:
+          QA_APK: /tmp/src/app/build/outputs/apk/debug/app-debug.apk
+          QA_OUT: ${{ github.workspace }}/qa-out
+        with:
+          api-level: 34
+          target: google_apis
+          arch: x86_64
+          profile: pixel_7
+          disable-animations: true
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
+          script: timeout 2400 bash qa-functional.sh || echo "qa-functional.sh hit its 40-minute cap"
+
+      - name: Commit the shots and the report to the branch
+        if: always()
+        run: |
+          set +e
+          mkdir -p qa-out
+          tail -n 120 /tmp/build.log > qa-out/langs-build-tail.log 2>/dev/null || true
+          git config user.name  "qa-ci"
+          git config user.email "qa-ci@users.noreply.github.com"
+          git add -f qa-out
+          git commit -m "qa: run $GITHUB_RUN_ID functional results [skip ci]" || echo "nothing to commit"
+          pushed=no
+          for i in 1 2 3 4 5; do
+            if git push origin HEAD:${GITHUB_REF_NAME}; then pushed=yes; break; fi
+            git rebase --abort || true
+            if ! git -c rebase.autoStash=true pull --rebase origin ${GITHUB_REF_NAME}; then
+              git checkout --theirs -- qa-out || true
+              git add -A qa-out
+              git -c core.editor=true rebase --continue || { git rebase --abort || true; }
+            fi
+            sleep 5
+          done
+          echo "shots pushed: $pushed"
+
+      - name: Keep the shots as an artifact too
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: functional-out
+          path: qa-out
+          if-no-files-found: warn
+
+  langs:
+    runs-on: ubuntu-latest
+    timeout-minutes: 75
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Fetch the source under test
+        run: |
+          set -euo pipefail
+          BASE="https://github.com/${{ github.repository }}/releases/download/qa-src"
+          SHORT="${SRC_SHA256:0:12}"
+          for n in 0 1 2; do
+            curl -fsSL --retry 3 -o "/tmp/src.p$n" "$BASE/src-${SHORT}-p$n.zip" \
+              || { echo "asset src-${SHORT}-p$n.zip is missing from the qa-src release"; exit 1; }
+          done
+          cat /tmp/src.p0 /tmp/src.p1 /tmp/src.p2 > /tmp/src.zip
+          echo "$SRC_SHA256  /tmp/src.zip" | sha256sum -c -
+          mkdir -p /tmp/src && unzip -q /tmp/src.zip -d /tmp/src
+          test -f /tmp/src/settings.gradle || { echo "unexpected zip layout:"; ls -la /tmp/src | head -20; exit 1; }
+          echo "QA_ROOT=/tmp/src" >> "$GITHUB_ENV"
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Gradle cache
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+          key: gradle-robolectric-v2
+          restore-keys: |
+            gradle-robolectric-
+
+      - name: Pin the build tools the project is built with
+        run: |
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses >/dev/null 2>&1 || true
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" \
+            "platforms;android-35" "build-tools;35.0.0" >/dev/null
+          echo "AAPT2_OVERRIDE=$ANDROID_HOME/build-tools/35.0.0/aapt2" >> "$GITHUB_ENV"
+
+      - name: Build the debug APK
+        run: |
+          set -o pipefail
+          cd "$QA_ROOT"
+          ./gradlew --no-daemon -Dorg.gradle.jvmargs="-Xmx5g -XX:MaxMetaspaceSize=1024m" \
+            -Pandroid.aapt2FromMavenOverride="$AAPT2_OVERRIDE" \
+            :app:assembleDebug -x lint -x test 2>&1 | tee /tmp/build.log
+
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' \
+            | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+
+      - name: Run qa-walk-langs.sh
+        uses: reactivecircus/android-emulator-runner@v2
+        env:
+          QA_APK: /tmp/src/app/build/outputs/apk/debug/app-debug.apk
+          QA_OUT: ${{ github.workspace }}/qa-out
+        with:
+          api-level: 34
+          target: google_apis
+          arch: x86_64
+          profile: pixel_7
+          disable-animations: true
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
+          script: timeout 2400 bash qa-walk-langs.sh || echo "qa-walk-langs.sh hit its 40-minute cap"
+
+      - name: Commit the shots and the report to the branch
+        if: always()
+        run: |
+          set +e
+          mkdir -p qa-out
+          tail -n 120 /tmp/build.log > qa-out/langs-build-tail.log 2>/dev/null || true
+          git config user.name  "qa-ci"
+          git config user.email "qa-ci@users.noreply.github.com"
+          git add -f qa-out
+          git commit -m "qa: run $GITHUB_RUN_ID langs results [skip ci]" || echo "nothing to commit"
+          pushed=no
+          for i in 1 2 3 4 5; do
+            if git push origin HEAD:${GITHUB_REF_NAME}; then pushed=yes; break; fi
+            git rebase --abort || true
+            if ! git -c rebase.autoStash=true pull --rebase origin ${GITHUB_REF_NAME}; then
+              git checkout --theirs -- qa-out || true
+              git add -A qa-out
+              git -c core.editor=true rebase --continue || { git rebase --abort || true; }
+            fi
+            sleep 5
+          done
+          echo "shots pushed: $pushed"
+
+      - name: Keep the shots as an artifact too
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: langs-out
+          path: qa-out
+          if-no-files-found: warn
