@@ -4,61 +4,61 @@ screen=1080x2400
 apk under test: /tmp/src/app/build/outputs/apk/debug/app-debug.apk
 Performing Streamed Install
 Success
-cleared an ANR dialog at 540 1237
-cleared an ANR dialog at 540 1237
-cleared an ANR dialog at 540 1237
-shot 01-first-launch (57113 bytes)
+dump produced no file
+dump produced no file
+shot 01-first-launch (57080 bytes)
 SCREEN: السلام عليكم ورحمة الله وبركاته | أهلاً وسهلاً | اللغة | اللغة: العربية | ✓ | التالي
-shot 01-onboarding-1 (57113 bytes)
+shot 01-onboarding-1 (57032 bytes)
 SCREEN: السلام عليكم ورحمة الله وبركاته | أهلاً وسهلاً | اللغة | اللغة: العربية | ✓ | التالي
 tap 'التالي' @ 540 2044
-shot 01-onboarding-2 (66843 bytes)
+shot 01-onboarding-2 (66703 bytes)
 SCREEN: مكانك | المواقيت بتتحسب على مكانك. تحب نجيبه تلقائي؟ | المدينة الحالية: Cairo | حدّد مكاني تلقائيًا | ابحث عن مدينتك | أكمل بالمدينة الحالية | ✓ | التالي
 tap 'التالي' @ 540 2044
-shot 01-onboarding-3 (109122 bytes)
+shot 01-onboarding-3 (108911 bytes)
 SCREEN: طريقة الحساب | اختار الطريقة اللي بلدك بتعتمدها. | الهيئة المصرية العامة للمساحة | أم القرى — مكة المكرمة | رابطة العالم الإسلامي | جامعة العلوم الإسلامية — كراتشي | الجمعية الإسلامية لأمريكا الشمالية (ISNA) | رئاسة الشؤون الدينية — تركيا (Diyanet) | دائرة الشؤون الإسلامية — دبي | وزارة الأوقاف — الكويت | ✓ | التالي
 tap 'التالي' @ 540 2044
-shot 01-onboarding-4 (82653 bytes)
+shot 01-onboarding-4 (82509 bytes)
 SCREEN: Allow GPrayer to send you notifications? | Allow | Don’t allow
-shot 00-permission-dialog (82653 bytes)
+shot 00-permission-dialog (82509 bytes)
 granted a system permission dialog
 tap 'التالي' @ 540 2044
-shot 01b-onboarding-last (51314 bytes)
+shot 01b-onboarding-last (50998 bytes)
 SCREEN: المظهر | نهاري، ليلي، أو حسب التلفون. | حسب النظام | نهاري | ليلي | ✓ | تم
 tap 'تم' @ 540 2044
 onboarding finished
 home reached
-SCREEN: المواقيت | القاهرة · ٢١ رجب ١٤٤٨ · الهيئة المصرية العامة للمساحة | توقيت المدينة: القاهرة · +2:00 (توقيت جهازك +0:00 — المواقيت بتوقيت المدينة) | الصلاة القادمة | الظهر | ١١:٥٩ ص | باقي ٥:٤٠ | الفجر | أذان | ٥:١٨ ص | الشروق | — | ٦:٥٠ ص | العصر | ٢:٤٦ م | المغرب | ٥:٠٥ م | العشاء | ٦:٢٨ م | آية اليوم | وَقُلْ جَاءَ الْحَقُّ وَزَهَقَ الْبَاطِلُ إِنَّ الْبَاطِلَ كَانَ زَهُوقًا | القرآن | المكتبة | الإعدادات
-shot 02-prayer-times (161897 bytes)
+SCREEN: المواقيت | القاهرة · ٢١ رجب ١٤٤٨ · الهيئة المصرية العامة للمساحة | توقيت المدينة: القاهرة · +2:00 (توقيت جهازك +0:00 — المواقيت بتوقيت المدينة) | الصلاة القادمة | الظهر | ١١:٥٩ ص | باقي ٥:٠١ | الفجر | أذان | ٥:١٨ ص | الشروق | — | ٦:٥٠ ص | العصر | ٢:٤٦ م | المغرب | ٥:٠٥ م | العشاء | ٦:٢٨ م | آية اليوم | وَقُلْ جَاءَ الْحَقُّ وَزَهَقَ الْبَاطِلُ إِنَّ الْبَاطِلَ كَانَ زَهُوقًا | القرآن | المكتبة | الإعدادات
+shot 02-prayer-times (161687 bytes)
 MISS 'القبلة' (not on screen)
 MISS 'اتجاه القبلة' (not on screen)
 MISS 'بوصلة' (not on screen)
 qibla entry not on the home screen
 tap 'القرآن' @ 674 2257
 SCREEN: القرآن | المصور | سجل القراءة | ابحث في المصحف | السور | الأجزاء | الصفحات | ١ | سورة الفاتحة | مكية · ٧ آية | ٢ | سورة البقرة | مدنية · ٢٨٦ آية | ٣ | سورة آل عمران | مدنية · ٢٠٠ آية | ٤ | سورة النساء | مدنية · ١٧٦ آية | ٥ | سورة المائدة | مدنية · ١٢٠ آية | ٦ | سورة الأنعام | مكية · ١٦٥ آية | ٧ | سورة الأعراف | مكية · ٢٠٦ آية | المواقيت | المكتبة | الإعدادات
-shot 04-quran (157274 bytes)
+shot 04-quran (157966 bytes)
 MISS 'صفحات المصحف' (not on screen)
 tap 'المصور' @ 205 369
 SCREEN: سُورَةُ الفاتحة&#10;بِسْمِ ٱللَّهِ ٱلرَّحْمَـٰنِ ٱلرَّحِيمِ ⁠۝١  &#10;ٱلْحَمْدُ لِلَّهِ رَبِّ ٱلْعَـٰلَمِينَ ⁠۝٢  &#10;ٱلرَّحْمَـٰنِ ٱلرَّحِيمِ ⁠۝٣  مَـٰلِكِ يَوْمِ ٱلدِّينِ ⁠۝٤  &#10;إِيَّاكَ نَعْبُدُ وَإِيَّاكَ نَسْتَعِينُ ⁠۝٥  ٱهْدِنَا &#10;ٱلصِّرَٰطَ &#10;صِرَٰطَ ٱلَّذِينَ &#10;ٱلْمُسْتَقِيمَ ⁠۝٦  أَنْعَمْتَ عَلَيْهِمْ &#10;غَيْرِ ٱلْمَغْضُوبِ عَلَيْهِمْ &#10;وَلَا ٱلضَّآلِّينَ ⁠۝٧ | تشغيل | الفاتحة · الآية ١ | القارئ: أحمد بن علي العجمي | ⁦١×⁩ | تصفح | الجزء ١ | الفاتحة | ١ | أدوات القراءة | المواقيت | القرآن | المكتبة | الإعدادات
-shot 05-mushaf-image (214264 bytes)
+shot 05-mushaf-image (214849 bytes)
 SCREEN: سُورَةُ الفاتحة&#10;بِسْمِ ٱللَّهِ ٱلرَّحْمَـٰنِ ٱلرَّحِيمِ ⁠۝١  &#10;ٱلْحَمْدُ لِلَّهِ رَبِّ ٱلْعَـٰلَمِينَ ⁠۝٢  &#10;ٱلرَّحْمَـٰنِ ٱلرَّحِيمِ ⁠۝٣  مَـٰلِكِ يَوْمِ ٱلدِّينِ ⁠۝٤  &#10;إِيَّاكَ نَعْبُدُ وَإِيَّاكَ نَسْتَعِينُ ⁠۝٥  ٱهْدِنَا &#10;ٱلصِّرَٰطَ &#10;صِرَٰطَ ٱلَّذِينَ &#10;ٱلْمُسْتَقِيمَ ⁠۝٦  أَنْعَمْتَ عَلَيْهِمْ &#10;غَيْرِ ٱلْمَغْضُوبِ عَلَيْهِمْ &#10;وَلَا ٱلضَّآلِّينَ ⁠۝٧ | تشغيل | الفاتحة · الآية ١ | القارئ: أحمد بن علي العجمي | ⁦١×⁩ | تصفح | الجزء ١ | الفاتحة | ١ | أدوات القراءة | المواقيت | القرآن | المكتبة | الإعدادات
-shot 06-mushaf-page-next (192928 bytes)
+shot 06-mushaf-page-next (193494 bytes)
 SCREEN: سُورَةُ البقرة&#10;بِسْمِ ٱللَّهِ ٱلرَّحْمَـٰنِ ٱلرَّحِيمِ&#10;ذَٰلِكَ ٱلْكِتَـٰبُ لَا رَيْبَ الٓمٓ ⁠۝١  &#10;ٱلَّذِينَ يُؤْمِنُونَ بِٱلْغَيْبِ وَيُقِيمُونَ ۛ فِيهِ ۛ هُدًۭى لِّلْمُتَّقِينَ ⁠۝٢  &#10;وَٱلَّذِينَ يُؤْمِنُونَ بِمَآ أُنزِلَ إِلَيْكَ وَمَآ ٱلصَّلَوٰةَ وَمِمَّا رَزَقْنَـٰهُمْ يُنفِقُونَ ⁠۝٣  &#10;أُنزِلَ مِن قَبْلِكَ وَبِٱلْـَٔاخِرَةِ هُمْ يُوقِنُونَ ⁠۝٤  &#10;أُو۟لَـٰٓئِكَ عَلَىٰ هُدًۭى مِّن &#10;رَّبِّهِمْ ۖ وَأُو۟لَـٰٓئِكَ هُمُ ٱلْمُفْلِحُونَ ⁠۝٥ | تشغيل | البقرة · الآية ١ | القارئ: أحمد بن علي العجمي | ⁦١×⁩ | تصفح | الجزء ١ | البقرة | ٢ | أدوات القراءة | المواقيت | القرآن | المكتبة | الإعدادات
-shot 06b-mushaf-page-back (172100 bytes)
+shot 06b-mushaf-page-back (172757 bytes)
 MISS 'المكتوب' (not on screen)
 MISS 'المصحف المكتوب' (not on screen)
+MISS id 'btnReaderMode'
 FAIL: the text mode is not reachable from here
 MISS 'مقبض اللوحة' (not on screen)
 drawer handle not found - swiping up from the bottom instead
 SCREEN: سُورَةُ البقرة&#10;بِسْمِ ٱللَّهِ ٱلرَّحْمَـٰنِ ٱلرَّحِيمِ&#10;ذَٰلِكَ ٱلْكِتَـٰبُ لَا رَيْبَ الٓمٓ ⁠۝١  &#10;ٱلَّذِينَ يُؤْمِنُونَ بِٱلْغَيْبِ وَيُقِيمُونَ ۛ فِيهِ ۛ هُدًۭى لِّلْمُتَّقِينَ ⁠۝٢  &#10;وَٱلَّذِينَ يُؤْمِنُونَ بِمَآ أُنزِلَ إِلَيْكَ وَمَآ ٱلصَّلَوٰةَ وَمِمَّا رَزَقْنَـٰهُمْ يُنفِقُونَ ⁠۝٣  &#10;أُنزِلَ مِن قَبْلِكَ وَبِٱلْـَٔاخِرَةِ هُمْ يُوقِنُونَ ⁠۝٤  &#10;أُو۟لَـٰٓئِكَ عَلَىٰ هُدًۭى مِّن &#10;رَّبِّهِمْ ۖ وَأُو۟لَـٰٓئِكَ هُمُ ٱلْمُفْلِحُونَ ⁠۝٥ | تشغيل | البقرة · الآية ١ | القارئ: أحمد بن علي العجمي | ⁦١×⁩ | تصفح | الجزء ١ | البقرة | ٢ | أدوات القراءة | المواقيت | القرآن | المكتبة | الإعدادات
-shot 08-reading-drawer (172456 bytes)
+shot 08-reading-drawer (172005 bytes)
 tap xy 540,1200
 no verse panel at 540,1200
 tap xy 540,1392
 no verse panel at 540,1392
 tap xy 540,1008
 verse panel opened after tapping 540,1008
-shot 10-verse-panel (200831 bytes)
+shot 10-verse-panel (200311 bytes)
 SCREEN: سُورَةُ البقرة&#10;بِسْمِ ٱللَّهِ ٱلرَّحْمَـٰنِ ٱلرَّحِيمِ&#10;ذَٰلِكَ ٱلْكِتَـٰبُ لَا رَيْبَ الٓمٓ ⁠۝١  &#10;ٱلَّذِينَ يُؤْمِنُونَ بِٱلْغَيْبِ وَيُقِيمُونَ ۛ فِيهِ ۛ هُدًۭى لِّلْمُتَّقِينَ ⁠۝٢  &#10;وَٱلَّذِينَ يُؤْمِنُونَ بِمَآ أُنزِلَ إِلَيْكَ وَمَآ ٱلصَّلَوٰةَ وَمِمَّا رَزَقْنَـٰهُمْ يُنفِقُونَ ⁠۝٣  &#10;أُنزِلَ مِن قَبْلِكَ وَبِٱلْـَٔاخِرَةِ هُمْ يُوقِنُونَ ⁠۝٤  &#10;أُو۟لَـٰٓئِكَ عَلَىٰ هُدًۭى مِّن &#10;رَّبِّهِمْ ۖ وَأُو۟لَـٰٓئِكَ هُمُ ٱلْمُفْلِحُونَ ⁠۝٥ | تشغيل | البقرة · الآية ١ | القارئ: أحمد بن علي العجمي | ⁦١×⁩ | تصفح | الجزء ١ | البقرة | ٢ | أدوات القراءة | المواقيت | القرآن | المكتبة | الإعدادات | معاني الكلمات | التجويد | نسخ | سماع | تفسير | علامة | مشاركة الصفحة كصورة | بلاغة | إعراب | سبب النزول | ملاحظة | تحفيظ
 panel has: تفسير
 panel has: معاني الكلمات
@@ -72,14 +72,22 @@ panel has: مشاركة
 'السماع' not on screen - scrolling
 'السماع' not on screen - scrolling
 'السماع' not on screen - scrolling
+'السماع' not on screen - scrolling
+'السماع' not on screen - scrolling
+'السماع' not on screen - scrolling
+'السماع' not on screen - scrolling
 MISS 'السماع' (after scrolling)
 the verse panel has no السماع entry
 tap 'المكتبة' @ 405 2252
 SCREEN: المكتبة | الرئيسية | كله على الجهاز · بلا نت | ابحث في المكتبة | القرآن | فهرس القرآن | خطة الختمة | تحفيظ | التنزيلات | الحديث | البخاري | مسلم | أبو داود | الترمذي | النسائي | ابن ماجه | الأربعين النووية | الذكر والحديث | المسبحة | الأذكار | الأسماء الحسنى | سنن مهجورة | كتب | المواقيت | الإعدادات
-shot 14-library (123821 bytes)
+shot 14-library (124289 bytes)
 ui_tap 'الأذكار' @ 745 1917
 SCREEN: الأذكار | الرئيسية | ٤١ ذكر بإسناد | رجوع للمكتبة | الأدعية | أدعية مختارة من الكتاب والسنة | الرقية الشرعية | الرقية الشرعية كاملة | المسبحة | عدّاد تسبيح | أذكار الصباح والمساء | ٢٤ ذكر | أذكار النوم | ١٣ ذكر | أذكار الاستيقاظ من النوم | ٤ ذكر | دعاء دخول الخلاء | ١ ذكر | دعاء الخروج من الخلاء | الذكر قبل الوضوء | المواقيت | القرآن | المكتبة | الإعدادات
-shot 15-adhkar (103435 bytes)
+shot 15-adhkar (103746 bytes)
+'المسبحة' not on screen - scrolling
+'المسبحة' not on screen - scrolling
+'المسبحة' not on screen - scrolling
+'المسبحة' not on screen - scrolling
 'المسبحة' not on screen - scrolling
 'المسبحة' not on screen - scrolling
 'المسبحة' not on screen - scrolling
@@ -88,11 +96,15 @@ MISS 'المسبحة' (after scrolling)
 no tasbih card in the library
 tap 'الإعدادات' @ 134 2252
 SCREEN: الإعدادات | الموقع والمواقيت | المدينة وطريقة الحساب | الإشعارات | الأذان والتنبيهات والورد | المظهر واللغة | الوضع الغامق وحجم الخط واللغة | البيانات والمساحة | التنزيلات والنسخ الاحتياطي | عن التطبيق | الإصدار والمصادر والتواصل | المواقيت | القرآن | المكتبة
-shot 17-settings (98654 bytes)
+shot 17-settings (99562 bytes)
 ui_tap 'المظهر واللغة' @ 195 675
 SCREEN: المظهر واللغة | المظهر | ليلي | الوضع الليلي | تلقائي | اللغة | العربية | المواقيت | القرآن | المكتبة | الإعدادات
-shot 18-appearance (58961 bytes)
+shot 18-appearance (59961 bytes)
 tap 'المكتبة' @ 405 2257
+'جدول الشهر' not on screen - scrolling
+'جدول الشهر' not on screen - scrolling
+'جدول الشهر' not on screen - scrolling
+'جدول الشهر' not on screen - scrolling
 'جدول الشهر' not on screen - scrolling
 'جدول الشهر' not on screen - scrolling
 'جدول الشهر' not on screen - scrolling
@@ -101,8 +113,18 @@ MISS 'جدول الشهر' (after scrolling)
 no 'جدول الشهر' entry on the library screen
 ui_tap 'الأسماء الحسنى' @ 533 838
 SCREEN: رجوع | أسماء الله الحسنى | ٩٩ اسمًا كما وردت في جامع الترمذي ٣٥٠٧ — المتن المروي، والأسماء نفسها ثابتة في القرآن والسنة. | الرحمن | الرحيم | الملك | القدوس | السلام | المؤمن | المهيمن | العزيز | الجبار | المتكبر | الخالق | البارئ | المصور | الغفار | القهار | الوهاب | الرزاق | الفتاح | العليم | القابض | الباسط | الخافض | الرافع | المعز | المذل | السميع | البصير | الحكم | العدل | اللطيف | الخبير | الحليم | العظيم | المواقيت | القرآن | المكتبة | الإعدادات
-shot 43-names (104781 bytes)
+shot 43-names (105735 bytes)
+ui_tap 'القبلة' @ 957 1767
+SCREEN: رجوع | اتجاه القبلة | لم يُحدَّد الموقع | من الشمال الحقيقي | دقة البوصلة: عالية | موقعك مش متحدّد — الاتجاه محسوب على نقطة افتراضية مش مكانك. اضغط لاختيار مدينتك. | المواقيت | القرآن | المكتبة | الإعدادات
+shot 03-qibla (121761 bytes)
+ui_tap 'المسبحة' @ 956 838
+SCREEN: رجوع | المسبحة | تصفير | أذكار الصباح | أذكار المساء | أذكار النوم | أذكار بعد الصلاة | ذكر عشوائي | أَعُوذُ بِاللَّهِ مِنَ الشَّيطَانِ الرَّجِيمِ ﴿اللَّهُ لاَ إِلَهَ إِلاَّ هُوَ الْحَيُّ الْقَيُّومُ لاَ تَأْخُذُهُ سِنَةٌ وَلاَ نَوْمٌ لَّهُ مَا فِي السَّمَوَاتِ وَمَا فِي الأَرْضِ مَن ذَا الَّذِي يَشْفَعُ عِنْدَهُ إِلاَّ بِإِذْنِهِ يَعْلَمُ مَا بَيْنَ أَيْدِيهِمْ وَمَا خَلْفَهُمْ وَلاَ يُحِيطُونَ بِشَيْءٍ مِّنْ عِلْمِهِ إِلاَّ بِمَا شَاء وَسِعَ كُرْسِيُّهُ السَّمَوَاتِ وَالْأَرْضَ وَلاَ يَؤُودُهُ حِفْظُهُمَا وَهُوَ الْعَلِيُّ الْعَظِيمُ﴾. | حصن المسلم · تُقال مرة واحدة | المواقيت | القرآن | المكتبة | الإعدادات
+shot 16-tasbih (164134 bytes)
 tap 'الإعدادات' @ 134 2257
+'الأذان والإشعارات' not on screen - scrolling
+'الأذان والإشعارات' not on screen - scrolling
+'الأذان والإشعارات' not on screen - scrolling
+'الأذان والإشعارات' not on screen - scrolling
 'الأذان والإشعارات' not on screen - scrolling
 'الأذان والإشعارات' not on screen - scrolling
 'الأذان والإشعارات' not on screen - scrolling
@@ -110,33 +132,33 @@ tap 'الإعدادات' @ 134 2257
 MISS 'الأذان والإشعارات' (after scrolling)
 ui_tap 'الأذان والتنبيهات والورد' @ 540 861
 SCREEN: الإشعارات | كل الإشعارات | مفعّلة | on | الأذان والإقامة | التنبيه قبل الأذان | ١٠ دقيقة | صوت الأذان | أذان كامل — إسلام صبحي | الأذان — الفجر | الأذان — الظهر | الأذان — العصر | الأذان — المغرب | الأذان — العشاء | إشعار الإقامة (قد قامت الصلاة) | قد قامت الصلاة | مؤقت الإقامة | ٢٠ · ١٥ · ١٥ · ١٠ · ١٥ | كل صلاة ليها مقطعها: اقتربت صلاة الفجر · الظهر · العصر · المغرب · العشاء | المواقيت | القرآن | المكتبة | الإعدادات
-shot 44-alerts (127428 bytes)
+shot 44-alerts (127426 bytes)
 ui_tap 'عن التطبيق' @ 281 1147
-SCREEN: عن التطبيق | الإصدار المثبّت: 2.0.102 (213) | بصمة البيلد: 2.0.102 ·  · 30-12 04:11 · الإصدار  · | تحديث التطبيق متاح | قيّم التطبيق على Uptodown | شارك التطبيق | المصادر والتراخيص | الخصوصية | المواقيت | القرآن | المكتبة | الإعدادات
-shot 45-about (86259 bytes)
+SCREEN: عن التطبيق | الإصدار المثبّت: 2.0.102 (213) | بصمة البيلد: 2.0.102 ·  · 30-12 04:50 · الإصدار  · | تحديث التطبيق متاح | قيّم التطبيق على Uptodown | شارك التطبيق | المصادر والتراخيص | الخصوصية | المواقيت | القرآن | المكتبة | الإعدادات
+shot 45-about (86973 bytes)
 SCREEN: Wallpaper &amp; style | Widgets | Home settings
-shot 19-home-longpress (1318169 bytes)
+shot 19-home-longpress (1318017 bytes)
 tap 'Widgets' @ 755 803
 SCREEN: Android System Intelligence | 1 shortcut | Battery | 1 widget | Calendar | 2 widgets | Chrome | 4 widgets | Widgets | Search | Gmail | Inbox | Compose | Jenna Tan | 2:17 PM | Photography classes | I would really love to get some photography courses. | Bo, Nikolus | 11:19 AM | Amazing Books | I know you have been looking for books lately. I found some new books that I think you will like. | Paul, Andy, Greg, Aruna | 7:13 AM | Gmail widget | 3 × 2 | 3 wide by 2 high
-shot 19b-widget-picker (247443 bytes)
+shot 19b-widget-picker (261322 bytes)
 the widget list shows the app (scroll 4)
-SCREEN: Contacts | 3 shortcuts | Conversations | 1 widget | Digital Wellbeing | Drive | 2 widgets, 2 shortcuts | Gmail | 1 widget, 1 shortcut | Google | 2 widgets, 1 shortcut | GPrayer | Maps | 2 widgets, 5 shortcuts | Photos | 2 widgets | Search | Gmail widget | 3 × 2 | 3 wide by 2 high
-shot 19c-widget-list (267639 bytes)
-tap 'GPrayer' @ 326 1776
-SCREEN: Contacts | 3 shortcuts | Conversations | 1 widget | Digital Wellbeing | Drive | 2 widgets, 2 shortcuts | Gmail | 1 widget, 1 shortcut | Google | 2 widgets, 1 shortcut | GPrayer | Next prayer | 00:00 | 0 seconds | Search
-shot 19d-widget-preview (239269 bytes)
+SCREEN: 3 shortcuts | Conversations | 1 widget | Digital Wellbeing | Drive | 2 widgets, 2 shortcuts | Gmail | 1 widget, 1 shortcut | Google | 2 widgets, 1 shortcut | GPrayer | Maps | 2 widgets, 5 shortcuts | Photos | 2 widgets | Settings | 1 shortcut | Search
+shot 19c-widget-list (277223 bytes)
+tap 'GPrayer' @ 326 1581
+SCREEN: 3 shortcuts | Conversations | 1 widget | Digital Wellbeing | Drive | 2 widgets, 2 shortcuts | Gmail | 1 widget, 1 shortcut | Google | 2 widgets, 1 shortcut | GPrayer | Next prayer | 00:00 | 0 seconds | GPrayer widget | Search
+shot 19d-widget-preview (231512 bytes)
 a widget is on the home screen (try 1)
 SCREEN: Wed, Dec 30 | Gmail | Photos | YouTube | Home | Phone | Messages | Chrome | GPrayer | Predicted app: GPrayer | Search | Google app | Voice search | Google Lens
-shot 20-widget (1393078 bytes)
+shot 20-widget (1393461 bytes)
 widget texts before the clock moves:
 SCREEN: Wed, Dec 30 | Gmail | Photos | YouTube | Home | Phone | Messages | Chrome | GPrayer | Predicted app: GPrayer | Search | Google app | Voice search | Google Lens
-date: cannot set date: Invalid argument
 Mon Dec 28 18:45:00 UTC 0026
-clock set to 122818450026.00 -> Wed Dec 30 04:24:48 UTC 2026
+date: cannot set date: Invalid argument
+clock set to 122818450026.00 -> Wed Dec 30 05:06:06 UTC 2026
 widget texts after the clock moved:
 SCREEN: Wed, Dec 30 | Gmail | Photos | YouTube | Home | Phone | Messages | Chrome | GPrayer | Predicted app: GPrayer | Search | Google app | Voice search | Google Lens
 SCREEN: Wed, Dec 30 | Gmail | Photos | YouTube | Home | Phone | Messages | Chrome | GPrayer | Predicted app: GPrayer | Search | Google app | Voice search | Google Lens
-shot 21-widget-after-clock (1393641 bytes)
+shot 21-widget-after-clock (1393387 bytes)
 == city change from settings ==
 MISS 'الإعدادات' (not on screen)
 nav 'الإعدادات' not on screen by name, tapping its slot at 88% width
@@ -145,24 +167,28 @@ tap xy 950,2256
 'الموقع' not on screen - scrolling
 'الموقع' not on screen - scrolling
 'الموقع' not on screen - scrolling
+'الموقع' not on screen - scrolling
+'الموقع' not on screen - scrolling
+'الموقع' not on screen - scrolling
+'الموقع' not on screen - scrolling
 MISS 'الموقع' (after scrolling)
 no الموقع row in settings
 SCREEN: Wed, Dec 30 | Gmail | Photos | YouTube | Home | Phone | Messages | Chrome | GPrayer | Predicted app: GPrayer | Search | Google app | Voice search | Google Lens
-shot 23-widget-after-city (1393526 bytes)
+shot 23-widget-after-city (1393768 bytes)
 widget texts after the city change:
 SCREEN: Wed, Dec 30 | Gmail | Photos | YouTube | Home | Phone | Messages | Chrome | GPrayer | Predicted app: GPrayer | Search | Google app | Voice search | Google Lens
 first run: 5 taps from launch to the prayer screen
 -- gfx: home-before
-Total frames rendered: 153
-Janky frames: 115 (75.16%)
-Janky frames (legacy): 143 (93.46%)
-50th percentile: 57ms
-90th percentile: 133ms
+Total frames rendered: 305
+Janky frames: 266 (87.21%)
+Janky frames (legacy): 173 (56.72%)
+50th percentile: 36ms
+90th percentile: 150ms
 95th percentile: 200ms
-99th percentile: 1200ms
-Number Missed Vsync: 46
-Number Slow UI thread: 68
-Number Slow issue draw commands: 111
+99th percentile: 900ms
+Number Missed Vsync: 65
+Number Slow UI thread: 95
+Number Slow issue draw commands: 264
 gfxinfo captured for home-before
 touch targets under 48dp logged for prayer-times
 MISS 'القرآن' (not on screen)
@@ -170,19 +196,19 @@ nav 'القرآن' not on screen by name, tapping its slot at 12% width
 tap xy 129,2256
 touch targets under 48dp logged for quran
 SCREEN: Open account menu | Search… | Voice search | Camera search | Discover | Snapshot | Search | Collections Button | Collections | More
-shot 24-quran-ux (78940 bytes)
+shot 24-quran-ux (79751 bytes)
 MISS 'المكتبة' (not on screen)
 nav 'المكتبة' not on screen by name, tapping its slot at 62% width
 tap xy 669,2256
 touch targets under 48dp logged for library
 SCREEN: Welcome to Chrome | Add account to device | Use without an account | By continuing, you agree to the Terms of Service. To help improve the app, Chrome sends usage and crash data to Google. Manage
-shot 25-library-ux (128063 bytes)
+shot 25-library-ux (128865 bytes)
 MISS 'الإعدادات' (not on screen)
 nav 'الإعدادات' not on screen by name, tapping its slot at 88% width
 tap xy 950,2256
 touch targets under 48dp logged for settings
 SCREEN: Make Chrome better | Help improve Chrome’s features and performance | When on | Help make Chrome better for people who use it the way you do | Things to consider | Info is sent to Google about your Chrome usage, but it isn’t tied to you&#10;&#10;If Chrome crashes, details about the crash may include some personal info&#10;&#10;If you turn on sync, metrics may also include info about URLs you visit | Done
-shot 26-settings-ux (182476 bytes)
+shot 26-settings-ux (182965 bytes)
 MISS 'القرآن' (not on screen)
 nav 'القرآن' not on screen by name, tapping its slot at 12% width
 tap xy 129,2256
@@ -192,56 +218,57 @@ MISS 'القرآن' (not on screen)
 nav 'القرآن' not on screen by name, tapping its slot at 12% width
 tap xy 129,2256
 SCREEN: Welcome to Chrome | Add account to device | Use without an account | By continuing, you agree to the Terms of Service. To help improve the app, Chrome sends usage and crash data to Google. Manage
-back from quran tab: app still running (pid 3713)
+back from quran tab: app still running (pid 3284)
 MISS 'المكتبة' (not on screen)
 nav 'المكتبة' not on screen by name, tapping its slot at 62% width
 tap xy 669,2256
 SCREEN: Welcome to Chrome | Add account to device | Use without an account | By continuing, you agree to the Terms of Service. To help improve the app, Chrome sends usage and crash data to Google. Manage
-back from library tab: app still running (pid 3713)
+back from library tab: app still running (pid 3284)
 MISS 'الإعدادات' (not on screen)
 nav 'الإعدادات' not on screen by name, tapping its slot at 88% width
 tap xy 950,2256
 SCREEN: Welcome to Chrome | Add account to device | Use without an account | By continuing, you agree to the Terms of Service. To help improve the app, Chrome sends usage and crash data to Google. Manage
-back from settings tab: app still running (pid 3713)
+back from settings tab: app still running (pid 3284)
 tap 'الإعدادات' @ 947 395
 ui_tap 'المظهر واللغة' @ 195 675
 SCREEN: المظهر واللغة | المظهر | ليلي | الوضع الليلي | تلقائي | اللغة | العربية | المواقيت | القرآن | المكتبة | الإعدادات
-shot 28-look-hub (59780 bytes)
+shot 28-look-hub (58758 bytes)
 ui_tap 'المظهر' @ 589 640
 SCREEN: معاينة الثيم | أبيض | بِسْمِ اللَّهِ الرَّحْمَنِ الرَّحِيمِ | ده شكل الألوان والخط. التابات والويدجت بيتبعوا نفس الثيم. | ليلي  ✓ | إغلاق
-shot 29-theme-options (107224 bytes)
+shot 29-theme-options (106783 bytes)
 MISS 'داكن' (not on screen)
 MISS 'غامق' (not on screen)
 tap 'المواقيت' @ 944 2257
-SCREEN: المواقيت | القاهرة · ٢١ رجب ١٤٤٨ · الهيئة المصرية العامة للمساحة | توقيت المدينة: القاهرة · +2:00 (توقيت جهازك +0:00 — المواقيت بتوقيت المدينة) | الصلاة القادمة | الظهر | ١١:٥٩ ص | باقي ٥:٢٨ | الفجر | أذان | ٥:١٨ ص | الشروق | — | ٦:٥٠ ص | العصر | ٢:٤٦ م | المغرب | ٥:٠٥ م | العشاء | ٦:٢٨ م | آية اليوم | وَقُلْ جَاءَ الْحَقُّ وَزَهَقَ الْبَاطِلُ إِنَّ الْبَاطِلَ كَانَ زَهُوقًا | القرآن | المكتبة | الإعدادات
-shot 30-home-dark (162597 bytes)
-SCREEN: المواقيت | القاهرة · ٢١ رجب ١٤٤٨ · الهيئة المصرية العامة للمساحة | توقيت المدينة: القاهرة · +2:00 (توقيت جهازك +0:00 — المواقيت بتوقيت المدينة) | الصلاة القادمة | الظهر | ١١:٥٩ ص | باقي ٥:٢٨ | الفجر | أذان | ٥:١٨ ص | الشروق | — | ٦:٥٠ ص | العصر | ٢:٤٦ م | المغرب | ٥:٠٥ م | العشاء | ٦:٢٨ م | آية اليوم | وَقُلْ جَاءَ الْحَقُّ وَزَهَقَ الْبَاطِلُ إِنَّ الْبَاطِلَ كَانَ زَهُوقًا | القرآن | المكتبة | الإعدادات
-back from home in dark theme: app still running (pid 3713)
+SCREEN: المواقيت | القاهرة · ٢١ رجب ١٤٤٨ · الهيئة المصرية العامة للمساحة | توقيت المدينة: القاهرة · +2:00 (توقيت جهازك +0:00 — المواقيت بتوقيت المدينة) | الصلاة القادمة | الظهر | ١١:٥٩ ص | باقي ٤:٤٦ | الفجر | أذان | ٥:١٨ ص | الشروق | — | ٦:٥٠ ص | العصر | ٢:٤٦ م | المغرب | ٥:٠٥ م | العشاء | ٦:٢٨ م | آية اليوم | وَقُلْ جَاءَ الْحَقُّ وَزَهَقَ الْبَاطِلُ إِنَّ الْبَاطِلَ كَانَ زَهُوقًا | القرآن | المكتبة | الإعدادات
+shot 30-home-dark (161104 bytes)
+SCREEN: المواقيت | القاهرة · ٢١ رجب ١٤٤٨ · الهيئة المصرية العامة للمساحة | توقيت المدينة: القاهرة · +2:00 (توقيت جهازك +0:00 — المواقيت بتوقيت المدينة) | الصلاة القادمة | الظهر | ١١:٥٩ ص | باقي ٤:٤٦ | الفجر | أذان | ٥:١٨ ص | الشروق | — | ٦:٥٠ ص | العصر | ٢:٤٦ م | المغرب | ٥:٠٥ م | العشاء | ٦:٢٨ م | آية اليوم | وَقُلْ جَاءَ الْحَقُّ وَزَهَقَ الْبَاطِلُ إِنَّ الْبَاطِلَ كَانَ زَهُوقًا | القرآن | المكتبة | الإعدادات
+back from home in dark theme: app still running (pid 3284)
 tap 'الإعدادات' @ 134 2257
 ui_tap 'المظهر واللغة' @ 195 675
 ui_tap 'اللغة' @ 605 902
 SCREEN: اللغة | العربية | English | Français | Español | Türkçe | Русский | Bahasa Indonesia | اردو | Deutsch | Italiano | Português | Nederlands | Polski | 中文 | 日本語 | 한국어 | إلغاء
-shot 31-language-options (125179 bytes)
+shot 31-language-options (125499 bytes)
 tap 'English' @ 540 466
 SCREEN: Look and theme | Appearance | Night | Night mode | Auto | Language | English | Prayer times | Quran | Library | Settings
-shot 32-home-english (68657 bytes)
+shot 32-home-english (68921 bytes)
 tap 'Quran' @ 404 2257
 SCREEN: The Quran | Written | Reading log | Continue reading | Al-Baqara · verse 1 · page 2 | Continue | Search the Quran | Surahs | Juz | Pages | 1 | Surah Al-Faatiha | Meccan · 7 verses | 2 | Surah Al-Baqara | Medinan · 286 verses | 3 | Surah Aal-i-Imraan | Medinan · 200 verses | 4 | Surah An-Nisaa | Medinan · 176 verses | 5 | Surah Al-Maaida | Medinan · 120 verses | Prayer times | Quran | Library | Settings
-shot 33-quran-english (187941 bytes)
+shot 33-quran-english (188203 bytes)
 SCREEN: Look and theme | Appearance | Night | Night mode | Auto | Language | English | Prayer times | Quran | Library | Settings
-back from quran in English: app still running (pid 3713)
+back from quran in English: app still running (pid 3284)
 tap 'Settings' @ 945 2257
 ui_tap 'Language' @ 468 902
 MISS 'العربية' (not on screen)
 MISS 'Arabic' (not on screen)
 SCREEN: Language | English | Français | Español | Türkçe | Русский | Bahasa Indonesia | اردو | Deutsch | Italiano | Português | Nederlands | Polski | 中文 | 日本語 | 한국어 | فارسی | CANCEL
-shot 34-back-to-arabic (126613 bytes)
+shot 34-back-to-arabic (126030 bytes)
 ---- extra pass: zoom, verse card tabs, image verse, tasbih groups
 MISS 'القرآن' (not on screen)
 nav 'القرآن' not on screen by name, tapping its slot at 50% width
 tap xy 540,2256
 MISS 'المكتوب' (not on screen)
 MISS 'المصحف المكتوب' (not on screen)
+MISS id 'btnReaderMode'
 the written reader did not open for the zoom step
 MISS 'المصحف' (not on screen)
 MISS 'وضع الصور' (not on screen)
@@ -252,9 +279,13 @@ tap xy 669,2256
 'التسبيح' not on screen - scrolling
 'التسبيح' not on screen - scrolling
 'التسبيح' not on screen - scrolling
+'التسبيح' not on screen - scrolling
+'التسبيح' not on screen - scrolling
+'التسبيح' not on screen - scrolling
+'التسبيح' not on screen - scrolling
 MISS 'التسبيح' (after scrolling)
 no التسبيح entry in the library
-audit: 29 screens clean, 1 flagged
+audit: 31 screens clean, 1 flagged
 FATAL EXCEPTION lines: 0
 0
 done
