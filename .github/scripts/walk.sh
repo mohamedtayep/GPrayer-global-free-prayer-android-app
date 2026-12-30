@@ -205,6 +205,39 @@ close_balloon() {
   return 1
 }
 
+# ---------------------------------------------------------------- the unit-test guard
+# tests.yml cannot run in this repository: its "warm the Robolectric SDK jar" step fetches a URL
+# that answers 404 and then 429, so the job waits hours and is cancelled. The guard test is plain
+# JVM (no Android, no Robolectric), so it runs here instead - twice: on the fixed source and on the
+# pre-fix source taken from git, so the run itself shows it fails before and passes after.
+GUARD=$SHOTS/junit-guard.txt
+: > "$GUARD"
+AAPT2_ARG=""
+if [ -n "${ANDROID_HOME:-}" ] && [ -x "$ANDROID_HOME/build-tools/35.0.0/aapt2" ]; then
+  AAPT2_ARG="-Pandroid.aapt2FromMavenOverride=$ANDROID_HOME/build-tools/35.0.0/aapt2"
+fi
+run_guard() {  # run_guard <label> [source path]
+  local label="$1" src="${2:-}"
+  {
+    echo "===== $label ====="
+    if [ -n "$src" ]; then echo "source under test: $src"; else echo "source under test: the tree as checked out"; fi
+    if [ -n "$src" ]; then
+      ./gradlew --no-daemon :app:testDebugUnitTest --tests '*AyahBalloonInitOrderTest*' \
+        $AAPT2_ARG -DayahBalloonSource="$src" --console=plain 2>&1 | tail -25
+    else
+      ./gradlew --no-daemon :app:testDebugUnitTest --tests '*AyahBalloonInitOrderTest*' \
+        $AAPT2_ARG --console=plain 2>&1 | tail -25
+    fi
+    echo "gradle exit: $?"
+  } >> "$GUARD" 2>&1
+}
+mkdir -p /tmp/prefix
+git show 2889de8:app/src/main/java/com/gprayer/app/ui/AyahBalloon.kt > /tmp/prefix/AyahBalloon.kt 2>/dev/null \
+  || echo "the pre-fix file could not be read from git" > /tmp/prefix/AyahBalloon.kt
+run_guard "the fix in place (this must pass)"
+run_guard "the source before the fix (this must fail)" /tmp/prefix/AyahBalloon.kt
+log "unit-test guard finished; see shots/junit-guard.txt"
+
 # ---------------------------------------------------------------- install and launch
 adb wait-for-device
 for i in $(seq 1 120); do
@@ -393,6 +426,9 @@ cp "$SHOTS/sweep-report.txt" "$OUT/sweep-report.txt" 2>/dev/null || true
 # ---------------------------------------------------------------- report
 kill "${LOGPID:-0}" 2>/dev/null || true
 {
+  echo "== unit-test guard =="
+  cat "$SHOTS/junit-guard.txt" 2>/dev/null || echo "no junit-guard.txt"
+  echo
   echo "== full-app walk report =="
   cat "$SHOTS/sweep-report.txt" 2>/dev/null || echo "no sweep-report.txt"
   echo
