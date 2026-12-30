@@ -293,14 +293,6 @@ shot "00-main"
 if [ "$MODE" = screens ]; then
   log "== screens-only pass =="
   shot "fast-01-main"
-  # «الرئيسية في صفحة واحدة» (محمد، ٣١ ديسمبر): نفس الشاشة على مقاس ٣٦٠×٨٠٠dp
-  adb shell wm size 720x1600 >/dev/null 2>&1
-  adb shell wm density 320 >/dev/null 2>&1
-  sleep 4
-  shot "fast-08-main-small"
-  adb shell wm size reset >/dev/null 2>&1
-  adb shell wm density reset >/dev/null 2>&1
-  sleep 3
   tap "القرآن" 4 || true
   waitfor "المكتوب" 12 exact || waitfor "المصور" 12 exact || true
   shot "fast-02-quran"
@@ -333,6 +325,22 @@ if [ "$MODE" = screens ]; then
   shot "fast-05-settings"
   adb shell input swipe 540 1900 540 700 300; sleep 1
   shot "fast-06-settings-lower"
+  # «الرئيسية في صفحة واحدة» (محمد، ٣١ ديسمبر): آخر خطوة، وبعد كل الصور التانية، عشان لو
+  # تغيير مقاس الشاشة علّق الإيمولاتير تبقى الصور الباقية اتاخدت خلاص.
+  log "== small-size pass: 360x800dp =="
+  if timeout 20 adb shell wm size 720x1600 >/dev/null 2>&1 \
+     && timeout 20 adb shell wm density 320 >/dev/null 2>&1; then
+    sleep 5
+    adb shell input keyevent KEYCODE_BACK >/dev/null 2>&1 || true
+    sleep 2
+    tap "المواقيت" 3 || true
+    sleep 3
+    shot "fast-08-main-small"
+    timeout 20 adb shell wm size reset >/dev/null 2>&1 || true
+    timeout 20 adb shell wm density reset >/dev/null 2>&1 || true
+  else
+    log "FAIL: the emulator would not take the small size"
+  fi
   reader_logs
   log "screens-only pass done"
   kill "${LOGPID:-0}" 2>/dev/null || true
