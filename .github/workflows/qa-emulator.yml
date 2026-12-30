@@ -34,7 +34,7 @@ on:
 env:
   # lint and 376 Kotlin sources together exhaust the default Gradle heap on a 7 GB runner:
   # the daemon was killed with "JVM garbage collector thrashing" and wrote no report at all.
-  SRC_SHA256: 8235fdec364be533d7fbfe5b7550d112728810f2d910227d5adeaabc9d430ed2
+  SRC_SHA256: 7db546d7c17a95fd4b7fa32cb3e8762528d5cfb8450de170956d610fe1a32304
 
 jobs:
   lint:
@@ -369,6 +369,66 @@ jobs:
           cp "/tmp/shard-$SHARD-numbers.txt" "/tmp/out-shard-$SHARD/numbers.txt"
           cat "/tmp/shard-$SHARD-numbers.txt"
 
+      # the summary above keeps one line per failure, which is what a quick read needs. The builder
+      # needs the cause, not the line: this writes the whole assertion message, the stack and the
+      # class's stdout (the LISTEN/PRAYER-YEAR println lines) into qa-out/failures-detail.txt, so
+      # nobody has to re-run the job to see why a test failed.
+      - name: Write the failure detail
+        if: always()
+        env:
+          SHARD: ${{ matrix.shard }}
+        run: |
+          set +e
+          cd "$QA_ROOT"
+          mkdir -p "/tmp/out-shard-$SHARD"
+          python3 - "/tmp/out-shard-$SHARD/detail.txt" <<'PY'
+          import sys, glob, os, xml.etree.ElementTree as ET
+          out = open(sys.argv[1], 'w', encoding='utf-8', errors='replace')
+          def w(s=''):
+              out.write(str(s).rstrip('\n') + '\n')
+          files = sorted(glob.glob('app/build/test-results/testDebugUnitTest/*.xml'))
+          w('shard ' + str(os.environ.get('SHARD')) + ': ' + str(len(files)) + ' test report files')
+          for f in files:
+              try:
+                  root = ET.parse(f).getroot()
+              except Exception as e:
+                  w('unreadable: ' + f + ': ' + str(e))
+                  continue
+              if not (list(root.iter('failure')) or list(root.iter('error'))):
+                  continue
+              w('')
+              w('===== ' + str(root.get('name') or f) + ' =====')
+              w('  tests=' + str(root.get('tests')) + ' failures=' + str(root.get('failures'))
+                + ' errors=' + str(root.get('errors')) + ' skipped=' + str(root.get('skipped')))
+              for tc in root.iter('testcase'):
+                  bad = list(tc.findall('failure')) + list(tc.findall('error'))
+                  if not bad:
+                      continue
+                  w('')
+                  w('  --- ' + str(tc.get('classname')) + '.' + str(tc.get('name')) + ' ---')
+                  for b in bad:
+                      msg = (b.get('message') or '').strip()
+                      if msg:
+                          w('  message: ' + msg)
+                      body = (b.text or '').strip().splitlines()
+                      for line in body[:30]:
+                          w('    ' + line)
+                      if len(body) > 30:
+                          w('    ... ' + str(len(body) - 30) + ' more stack lines')
+                  so = tc.find('system-out')
+                  if so is None:
+                      so = root.find('system-out')
+                  if so is not None and (so.text or '').strip():
+                      lines = (so.text or '').strip().splitlines()
+                      w('  -- stdout --')
+                      for line in lines[:60]:
+                          w('    ' + line)
+                      if len(lines) > 60:
+                          w('    ... ' + str(len(lines) - 60) + ' more stdout lines')
+          out.close()
+          PY
+          wc -l "/tmp/out-shard-$SHARD/detail.txt"
+
       - name: Upload this shard's numbers
         if: always()
         uses: actions/upload-artifact@v4
@@ -437,11 +497,26 @@ jobs:
           mkdir -p /tmp/named
           OUT=/tmp/named/named-$C.txt
           echo "===== $C =====" > "$OUT"
-          timeout 900 ./gradlew --no-daemon -Dorg.gradle.jvmargs="-Xmx5g -XX:MaxMetaspaceSize=1024m" \
-            -Drobolectric.dependency.repo.url=https://repo.maven.apache.org/maven2 \
-            -Pandroid.aapt2FromMavenOverride="$AAPT2_OVERRIDE" \
-            :app:testDebugUnitTest --tests "com.gprayer.app.$C" > "/tmp/named-$C.log" 2>&1
-          echo "gradle exit: $?" >> "$OUT"
+          # robolectric downloads its android-all jar on first use, and one failed download fails every
+          # test in the class with MavenArtifactFetcher/IOException even though nothing in the app is
+          # wrong: CalcMethodCountryTest failed 6/6 that way while the same class passed in the shard
+          # suite, which already retries. Retry here too, once, so a download glitch is never reported
+          # as a test result.
+          run_class() {
+            timeout 900 ./gradlew --no-daemon -Dorg.gradle.jvmargs="-Xmx5g -XX:MaxMetaspaceSize=1024m" \
+              -Drobolectric.dependency.repo.url=https://repo.maven.apache.org/maven2 \
+              -Pandroid.aapt2FromMavenOverride="$AAPT2_OVERRIDE" \
+              :app:testDebugUnitTest --tests "com.gprayer.app.$C" > "/tmp/named-$C.log" 2>&1
+            echo "$?" > /tmp/named-exit.txt
+          }
+          run_class
+          if grep -q 'MavenArtifactFetcher' "/tmp/named-$C.log"; then
+            echo "attempt 1 could not download Robolectric android-all - retrying once"
+            sleep 20
+            run_class
+          fi
+          echo "gradle exit: $(cat /tmp/named-exit.txt)" >> "$OUT"
+          grep -c 'MavenArtifactFetcher' "/tmp/named-$C.log" | sed 's/^/MavenArtifactFetcher lines: /' >> "$OUT"
           grep -E 'tests completed|BUILD (SUCCESSFUL|FAILED)|JVM garbage|out of JVM memory' "/tmp/named-$C.log" | tail -3 >> "$OUT"
           grep -E '^e: |compileDebugUnitTestKotlin FAILED' "/tmp/named-$C.log" | head -20 >> "$OUT"
           grep -A3 -E ' FAILED$' "/tmp/named-$C.log" | head -40 >> "$OUT"
@@ -462,6 +537,10 @@ jobs:
     if: always()
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    outputs:
+      # the number the visual walk is gated on: "tests pass" is not a job status here, because a
+      # shard that reports 40 failures still exits 0 and its numbers are the real answer.
+      failed: ${{ steps.merge.outputs.failed }}
     steps:
       - uses: actions/checkout@v4
 
@@ -471,6 +550,7 @@ jobs:
           path: /tmp/parts
 
       - name: Merge the shards into qa-out
+        id: merge
         run: |
           set +e
           ls -R /tmp/parts | head -40
@@ -518,8 +598,17 @@ jobs:
                   print('no result: the job did not run')
               print()
           PY
+          python3 - > qa-out/failures-detail.txt <<'PY'
+          import glob
+          out = []
+          for p in sorted(glob.glob('/tmp/parts/**/detail.txt', recursive=True)):
+              out.append(open(p, encoding='utf-8', errors='replace').read().rstrip())
+              out.append('')
+          print('\n'.join(out) if out else 'no failure detail was produced by the shards')
+          PY
           { echo "run $GITHUB_RUN_ID  commit $GITHUB_SHA  $(date -u)"
             echo "source sha256 $SRC_SHA256"; } > qa-out/test-build-info.txt
+          echo "failed=$(sed -n 's/^failed:[[:space:]]*//p' qa-out/test-results.txt | head -1)" >> "$GITHUB_OUTPUT"
           head -20 qa-out/test-results.txt
           cat qa-out/named-tests.txt
 
@@ -545,9 +634,16 @@ jobs:
           [ "$pushed" = yes ] || { echo "::error::the results could not be pushed"; exit 1; }
 
   emulator:
-    # the full walk costs half an hour: it runs on demand, or on a commit marked [walk],
-    # never on every source push. lint and test still run on every push.
-    if: contains(github.event.head_commit.message, '[walk]') || (github.event_name == 'workflow_dispatch' && inputs.walk)
+    # the checklist's visual walk: the debug APK is built from the same source, installed on a real
+    # emulator, and every main screen is photographed and audited. It runs once the unit tests are
+    # green; [walk] in the commit message (or the walk input on a dispatch) runs it anyway.
+    needs: [ merge ]
+    if: |
+      always() && (
+        needs.merge.outputs.failed == '0'
+        || contains(github.event.head_commit.message, '[walk]')
+        || (github.event_name == 'workflow_dispatch' && inputs.walk)
+      )
     runs-on: ubuntu-latest
     timeout-minutes: 75
     steps:
@@ -606,6 +702,18 @@ jobs:
           ./gradlew --no-daemon -Dorg.gradle.jvmargs="-Xmx5g -XX:MaxMetaspaceSize=1024m" \
             -Pandroid.aapt2FromMavenOverride="$AAPT2_OVERRIDE" \
             :app:assembleDebug -x lint -x test 2>&1 | tee /tmp/build.log
+
+      # the APK is a debug build of the same source: it is kept as a run artifact, never published
+      # to a release, so the screenshots can be checked against the exact build that produced them
+      # without putting an unreleased build anywhere the public can download it.
+      - name: Keep the debug APK for the report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: qa-debug-apk
+          path: /tmp/src/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: warn
+          retention-days: 14
 
       - name: Enable KVM
         run: |
