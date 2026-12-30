@@ -1,0 +1,1806 @@
+shard 1: 54 test report files
+
+===== com.gprayer.app.AyahPanelMenuTest =====
+  tests=1 failures=1 errors=0 skipped=0
+
+  --- com.gprayer.app.AyahPanelMenuTest.thePanelOpensAsSectionsAndEveryRowOpensItsOwn ---
+  message: java.lang.AssertionError: no translation row
+    java.lang.AssertionError: no translation row
+    	at org.junit.Assert.fail(Assert.java:89)
+    	at org.junit.Assert.assertTrue(Assert.java:42)
+    	at com.gprayer.app.AyahPanelMenuTest.thePanelOpensAsSectionsAndEveryRowOpensItsOwn(AyahPanelMenuTest.kt:73)
+    	at java.base/jdk.internal.reflect.NativeMethodAccessorImpl.invoke0(Native Method)
+    	at java.base/jdk.internal.reflect.NativeMethodAccessorImpl.invoke(NativeMethodAccessorImpl.java:77)
+    	at java.base/jdk.internal.reflect.DelegatingMethodAccessorImpl.invoke(DelegatingMethodAccessorImpl.java:43)
+    	at java.base/java.lang.reflect.Method.invoke(Method.java:569)
+    	at org.junit.runners.model.FrameworkMethod$1.runReflectiveCall(FrameworkMethod.java:59)
+    	at org.junit.internal.runners.model.ReflectiveCallable.run(ReflectiveCallable.java:12)
+    	at org.junit.runners.model.FrameworkMethod.invokeExplosively(FrameworkMethod.java:56)
+    	at org.junit.internal.runners.statements.InvokeMethod.evaluate(InvokeMethod.java:17)
+    	at org.junit.runners.ParentRunner$3.evaluate(ParentRunner.java:306)
+    	at org.robolectric.RobolectricTestRunner$HelperTestRunner$1.evaluate(RobolectricTestRunner.java:589)
+    	at org.robolectric.internal.SandboxTestRunner$2.lambda$evaluate$2(SandboxTestRunner.java:290)
+    	at org.robolectric.internal.bytecode.Sandbox.lambda$runOnMainThread$0(Sandbox.java:99)
+    	at java.base/java.util.concurrent.FutureTask.run(FutureTask.java:264)
+    	at java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1136)
+    	at java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:635)
+    	at java.base/java.lang.Thread.run(Thread.java:840)
+
+===== com.gprayer.app.AyahTimingsTest =====
+  tests=4 failures=1 errors=0 skipped=0
+
+  --- com.gprayer.app.AyahTimingsTest.theManifestCarriesSixteenRecitersAndTheirGaps ---
+  message: java.lang.AssertionError: expected:<16> but was:<154>
+    java.lang.AssertionError: expected:<16> but was:<154>
+    	at org.junit.Assert.fail(Assert.java:89)
+    	at org.junit.Assert.failNotEquals(Assert.java:835)
+    	at org.junit.Assert.assertEquals(Assert.java:120)
+    	at org.junit.Assert.assertEquals(Assert.java:146)
+    	at com.gprayer.app.AyahTimingsTest.theManifestCarriesSixteenRecitersAndTheirGaps(AyahTimingsTest.kt:63)
+    	at java.base/jdk.internal.reflect.NativeMethodAccessorImpl.invoke0(Native Method)
+    	at java.base/jdk.internal.reflect.NativeMethodAccessorImpl.invoke(NativeMethodAccessorImpl.java:77)
+    	at java.base/jdk.internal.reflect.DelegatingMethodAccessorImpl.invoke(DelegatingMethodAccessorImpl.java:43)
+    	at java.base/java.lang.reflect.Method.invoke(Method.java:569)
+    	at org.junit.runners.model.FrameworkMethod$1.runReflectiveCall(FrameworkMethod.java:59)
+    	at org.junit.internal.runners.model.ReflectiveCallable.run(ReflectiveCallable.java:12)
+    	at org.junit.runners.model.FrameworkMethod.invokeExplosively(FrameworkMethod.java:56)
+    	at org.junit.internal.runners.statements.InvokeMethod.evaluate(InvokeMethod.java:17)
+    	at org.junit.runners.ParentRunner$3.evaluate(ParentRunner.java:306)
+    	at org.robolectric.RobolectricTestRunner$HelperTestRunner$1.evaluate(RobolectricTestRunner.java:589)
+    	at org.robolectric.internal.SandboxTestRunner$2.lambda$evaluate$2(SandboxTestRunner.java:290)
+    	at org.robolectric.internal.bytecode.Sandbox.lambda$runOnMainThread$0(Sandbox.java:99)
+    	at java.base/java.util.concurrent.FutureTask.run(FutureTask.java:264)
+    	at java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1136)
+    	at java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:635)
+    	at java.base/java.lang.Thread.run(Thread.java:840)
+
+===== com.gprayer.app.Fixes1024Test =====
+  tests=5 failures=4 errors=0 skipped=0
+
+  --- com.gprayer.app.Fixes1024Test.anOldChoiceWithoutANameStillShowsOne ---
+  message: org.junit.ComparisonFailure: the name was not recovered from the stored uri expected:<[fajr_adhan.mp3]> but was:<[]>
+    org.junit.ComparisonFailure: the name was not recovered from the stored uri expected:<[fajr_adhan.mp3]> but was:<[]>
+    	at org.junit.Assert.assertEquals(Assert.java:117)
+    	at com.gprayer.app.Fixes1024Test.anOldChoiceWithoutANameStillShowsOne(Fixes1024Test.kt:158)
+    	at java.base/jdk.internal.reflect.NativeMethodAccessorImpl.invoke0(Native Method)
+    	at java.base/jdk.internal.reflect.NativeMethodAccessorImpl.invoke(NativeMethodAccessorImpl.java:77)
+    	at java.base/jdk.internal.reflect.DelegatingMethodAccessorImpl.invoke(DelegatingMethodAccessorImpl.java:43)
+    	at java.base/java.lang.reflect.Method.invoke(Method.java:569)
+    	at org.junit.runners.model.FrameworkMethod$1.runReflectiveCall(FrameworkMethod.java:59)
+    	at org.junit.internal.runners.model.ReflectiveCallable.run(ReflectiveCallable.java:12)
+    	at org.junit.runners.model.FrameworkMethod.invokeExplosively(FrameworkMethod.java:56)
+    	at org.junit.internal.runners.statements.InvokeMethod.evaluate(InvokeMethod.java:17)
+    	at org.junit.runners.ParentRunner$3.evaluate(ParentRunner.java:306)
+    	at org.robolectric.RobolectricTestRunner$HelperTestRunner$1.evaluate(RobolectricTestRunner.java:589)
+    	at org.robolectric.internal.SandboxTestRunner$2.lambda$evaluate$2(SandboxTestRunner.java:290)
+    	at org.robolectric.internal.bytecode.Sandbox.lambda$runOnMainThread$0(Sandbox.java:99)
+    	at java.base/java.util.concurrent.FutureTask.run(FutureTask.java:264)
+    	at java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1136)
+    	at java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:635)
+    	at java.base/java.lang.Thread.run(Thread.java:840)
+
+  --- com.gprayer.app.Fixes1024Test.theBooksAreSmallSquaresInAGrid ---
+  message: java.lang.AssertionError: the books are not on the screen: [المكتبة, كله على الجهاز · بلا نت, ابحث في المكتبة, القرآن, فهرس القرآن, خطة الختمة, تحفيظ, التنزيلات, الحديث, البخاري, مسلم, أبو داود, الترمذي, النسائي, ابن ماجه, الأربعين النووية, الذكر والحديث, المسبحة, الأذكار, الأسماء الحسنى, سنن مهجورة, كتب, السيرة النبوية, الطب النبوي, رياض الصالحين, قصص الأنبياء, سير الصحابة, أمهات المؤمنين, حكايات للصغار, الأدوات, القبلة, التقويم, جدول مواقيت الشهر, الإمساكية, الزكاة, الراديو, المواقيت, القرآن, المكتبة, الإعدادات]
+    java.lang.AssertionError: the books are not on the screen: [المكتبة, كله على الجهاز · بلا نت, ابحث في المكتبة, القرآن, فهرس القرآن, خطة الختمة, تحفيظ, التنزيلات, الحديث, البخاري, مسلم, أبو داود, الترمذي, النسائي, ابن ماجه, الأربعين النووية, الذكر والحديث, المسبحة, الأذكار, الأسماء الحسنى, سنن مهجورة, كتب, السيرة النبوية, الطب النبوي, رياض الصالحين, قصص الأنبياء, سير الصحابة, أمهات المؤمنين, حكايات للصغار, الأدوات, القبلة, التقويم, جدول مواقيت الشهر, الإمساكية, الزكاة, الراديو, المواقيت, القرآن, المكتبة, الإعدادات]
+    	at org.junit.Assert.fail(Assert.java:89)
+    	at org.junit.Assert.assertTrue(Assert.java:42)
+    	at com.gprayer.app.Fixes1024Test.theBooksAreSmallSquaresInAGrid(Fixes1024Test.kt:66)
+    	at java.base/jdk.internal.reflect.NativeMethodAccessorImpl.invoke0(Native Method)
+    	at java.base/jdk.internal.reflect.NativeMethodAccessorImpl.invoke(NativeMethodAccessorImpl.java:77)
+    	at java.base/jdk.internal.reflect.DelegatingMethodAccessorImpl.invoke(DelegatingMethodAccessorImpl.java:43)
+    	at java.base/java.lang.reflect.Method.invoke(Method.java:569)
+    	at org.junit.runners.model.FrameworkMethod$1.runReflectiveCall(FrameworkMethod.java:59)
+    	at org.junit.internal.runners.model.ReflectiveCallable.run(ReflectiveCallable.java:12)
+    	at org.junit.runners.model.FrameworkMethod.invokeExplosively(FrameworkMethod.java:56)
+    	at org.junit.internal.runners.statements.InvokeMethod.evaluate(InvokeMethod.java:17)
+    	at org.junit.runners.ParentRunner$3.evaluate(ParentRunner.java:306)
+    	at org.robolectric.RobolectricTestRunner$HelperTestRunner$1.evaluate(RobolectricTestRunner.java:589)
+    	at org.robolectric.internal.SandboxTestRunner$2.lambda$evaluate$2(SandboxTestRunner.java:290)
+    	at org.robolectric.internal.bytecode.Sandbox.lambda$runOnMainThread$0(Sandbox.java:99)
+    	at java.base/java.util.concurrent.FutureTask.run(FutureTask.java:264)
+    	at java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1136)
+    	at java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:635)
+    	at java.base/java.lang.Thread.run(Thread.java:840)
+    	Suppressed: org.robolectric.android.internal.AndroidTestEnvironment$UnExecutedRunnablesException: Main looper has queued unexecuted runnables. This might be the cause of the test failure. You might need a shadowOf(Looper.getMainLooper()).idle() call.
+
+  --- com.gprayer.app.Fixes1024Test.theAdhanRowShowsTheChosenFileName ---
+  message: java.lang.AssertionError: the row does not show the file name: [الإعدادات, الموقع والمواقيت, المدينة وطريقة الحساب, الإشعارات, الأذان والتنبيهات والورد, المظهر واللغة, الوضع الغامق وحجم الخط واللغة, البيانات والمساحة, التنزيلات والنسخ الاحتياطي, عن التطبيق, الإصدار والمصادر والتواصل, المواقيت, القرآن, المكتبة, الإعدادات]
+    java.lang.AssertionError: the row does not show the file name: [الإعدادات, الموقع والمواقيت, المدينة وطريقة الحساب, الإشعارات, الأذان والتنبيهات والورد, المظهر واللغة, الوضع الغامق وحجم الخط واللغة, البيانات والمساحة, التنزيلات والنسخ الاحتياطي, عن التطبيق, الإصدار والمصادر والتواصل, المواقيت, القرآن, المكتبة, الإعدادات]
+    	at org.junit.Assert.fail(Assert.java:89)
+    	at org.junit.Assert.assertTrue(Assert.java:42)
+    	at com.gprayer.app.Fixes1024Test.theAdhanRowShowsTheChosenFileName(Fixes1024Test.kt:145)
+    	at java.base/jdk.internal.reflect.NativeMethodAccessorImpl.invoke0(Native Method)
+    	at java.base/jdk.internal.reflect.NativeMethodAccessorImpl.invoke(NativeMethodAccessorImpl.java:77)
+    	at java.base/jdk.internal.reflect.DelegatingMethodAccessorImpl.invoke(DelegatingMethodAccessorImpl.java:43)
+    	at java.base/java.lang.reflect.Method.invoke(Method.java:569)
+    	at org.junit.runners.model.FrameworkMethod$1.runReflectiveCall(FrameworkMethod.java:59)
+    	at org.junit.internal.runners.model.ReflectiveCallable.run(ReflectiveCallable.java:12)
+    	at org.junit.runners.model.FrameworkMethod.invokeExplosively(FrameworkMethod.java:56)
+    	at org.junit.internal.runners.statements.InvokeMethod.evaluate(InvokeMethod.java:17)
+    	at org.junit.runners.ParentRunner$3.evaluate(ParentRunner.java:306)
+    	at org.robolectric.RobolectricTestRunner$HelperTestRunner$1.evaluate(RobolectricTestRunner.java:589)
+    	at org.robolectric.internal.SandboxTestRunner$2.lambda$evaluate$2(SandboxTestRunner.java:290)
+    	at org.robolectric.internal.bytecode.Sandbox.lambda$runOnMainThread$0(Sandbox.java:99)
+    	at java.base/java.util.concurrent.FutureTask.run(FutureTask.java:264)
+    	at java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1136)
+    	at java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:635)
+    	at java.base/java.lang.Thread.run(Thread.java:840)
+    	Suppressed: org.robolectric.android.internal.AndroidTestEnvironment$UnExecutedRunnablesException: Main looper has queued unexecuted runnables. This might be the cause of the test failure. You might need a shadowOf(Looper.getMainLooper()).idle() call.
+
+  --- com.gprayer.app.Fixes1024Test.everySectionIsTheSameGrid ---
+  message: java.lang.AssertionError: the adhkar section is not a grid: [المكتبة, كله على الجهاز · بلا نت, ابحث في المكتبة, القرآن, فهرس القرآن, خطة الختمة, تحفيظ, التنزيلات, الحديث, البخاري, مسلم, أبو داود, الترمذي, النسائي, ابن ماجه, الأربعين النووية, الذكر والحديث, المسبحة, الأذكار, الأسماء الحسنى, سنن مهجورة, كتب, السيرة النبوية, الطب النبوي, رياض الصالحين, قصص الأنبياء, سير الصحابة, أمهات المؤمنين, حكايات للصغار, الأدوات, القبلة, التقويم, جدول مواقيت الشهر, الإمساكية, الزكاة, الراديو, المواقيت, القرآن, المكتبة, الإعدادات] expected:<2> but was:<0>
+    java.lang.AssertionError: the adhkar section is not a grid: [المكتبة, كله على الجهاز · بلا نت, ابحث في المكتبة, القرآن, فهرس القرآن, خطة الختمة, تحفيظ, التنزيلات, الحديث, البخاري, مسلم, أبو داود, الترمذي, النسائي, ابن ماجه, الأربعين النووية, الذكر والحديث, المسبحة, الأذكار, الأسماء الحسنى, سنن مهجورة, كتب, السيرة النبوية, الطب النبوي, رياض الصالحين, قصص الأنبياء, سير الصحابة, أمهات المؤمنين, حكايات للصغار, الأدوات, القبلة, التقويم, جدول مواقيت الشهر, الإمساكية, الزكاة, الراديو, المواقيت, القرآن, المكتبة, الإعدادات] expected:<2> but was:<0>
+    	at org.junit.Assert.fail(Assert.java:89)
+    	at org.junit.Assert.failNotEquals(Assert.java:835)
+    	at org.junit.Assert.assertEquals(Assert.java:120)
+    	at com.gprayer.app.Fixes1024Test.everySectionIsTheSameGrid(Fixes1024Test.kt:98)
+    	at java.base/jdk.internal.reflect.NativeMethodAccessorImpl.invoke0(Native Method)
+    	at java.base/jdk.internal.reflect.NativeMethodAccessorImpl.invoke(NativeMethodAccessorImpl.java:77)
+    	at java.base/jdk.internal.reflect.DelegatingMethodAccessorImpl.invoke(DelegatingMethodAccessorImpl.java:43)
+    	at java.base/java.lang.reflect.Method.invoke(Method.java:569)
+    	at org.junit.runners.model.FrameworkMethod$1.runReflectiveCall(FrameworkMethod.java:59)
+    	at org.junit.internal.runners.model.ReflectiveCallable.run(ReflectiveCallable.java:12)
+    	at org.junit.runners.model.FrameworkMethod.invokeExplosively(FrameworkMethod.java:56)
+    	at org.junit.internal.runners.statements.InvokeMethod.evaluate(InvokeMethod.java:17)
+    	at org.junit.runners.ParentRunner$3.evaluate(ParentRunner.java:306)
+    	at org.robolectric.RobolectricTestRunner$HelperTestRunner$1.evaluate(RobolectricTestRunner.java:589)
+    	at org.robolectric.internal.SandboxTestRunner$2.lambda$evaluate$2(SandboxTestRunner.java:290)
+    	at org.robolectric.internal.bytecode.Sandbox.lambda$runOnMainThread$0(Sandbox.java:99)
+    	at java.base/java.util.concurrent.FutureTask.run(FutureTask.java:264)
+    	at java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1136)
+    	at java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:635)
+    	at java.base/java.lang.Thread.run(Thread.java:840)
+    	Suppressed: org.robolectric.android.internal.AndroidTestEnvironment$UnExecutedRunnablesException: Main looper has queued unexecuted runnables. This might be the cause of the test failure. You might need a shadowOf(Looper.getMainLooper()).idle() call.
+
+===== com.gprayer.app.GestureMapTest =====
+  tests=4 failures=2 errors=0 skipped=0
+
+  --- com.gprayer.app.GestureMapTest.aTapOpensTheVerse ---
+  message: java.lang.AssertionError: a tap on a verse opens its sheet
+    java.lang.AssertionError: a tap on a verse opens its sheet
+    	at org.junit.Assert.fail(Assert.java:89)
+    	at org.junit.Assert.assertTrue(Assert.java:42)
+    	at com.gprayer.app.GestureMapTest.aTapOpensTheVerse(GestureMapTest.kt:112)
+    	at java.base/jdk.internal.reflect.NativeMethodAccessorImpl.invoke0(Native Method)
+    	at java.base/jdk.internal.reflect.NativeMethodAccessorImpl.invoke(NativeMethodAccessorImpl.java:77)
+    	at java.base/jdk.internal.reflect.DelegatingMethodAccessorImpl.invoke(DelegatingMethodAccessorImpl.java:43)
+    	at java.base/java.lang.reflect.Method.invoke(Method.java:569)
+    	at org.junit.runners.model.FrameworkMethod$1.runReflectiveCall(FrameworkMethod.java:59)
+    	at org.junit.internal.runners.model.ReflectiveCallable.run(ReflectiveCallable.java:12)
+    	at org.junit.runners.model.FrameworkMethod.invokeExplosively(FrameworkMethod.java:56)
+    	at org.junit.internal.runners.statements.InvokeMethod.evaluate(InvokeMethod.java:17)
+    	at org.junit.runners.ParentRunner$3.evaluate(ParentRunner.java:306)
+    	at org.robolectric.RobolectricTestRunner$HelperTestRunner$1.evaluate(RobolectricTestRunner.java:589)
+    	at org.robolectric.internal.SandboxTestRunner$2.lambda$evaluate$2(SandboxTestRunner.java:290)
+    	at org.robolectric.internal.bytecode.Sandbox.lambda$runOnMainThread$0(Sandbox.java:99)
+    	at java.base/java.util.concurrent.FutureTask.run(FutureTask.java:264)
+    	at java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1136)
+    	at java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:635)
+    	at java.base/java.lang.Thread.run(Thread.java:840)
+
+  --- com.gprayer.app.GestureMapTest.aDoubleTapMarksThePageAndOpensNoSheet ---
+  message: java.lang.AssertionError: a double tap marks the page expected:<تم حفظ العلامة> but was:<null>
+    java.lang.AssertionError: a double tap marks the page expected:<تم حفظ العلامة> but was:<null>
+    	at org.junit.Assert.fail(Assert.java:89)
+    	at org.junit.Assert.failNotEquals(Assert.java:835)
+    	at org.junit.Assert.assertEquals(Assert.java:120)
+    	at com.gprayer.app.GestureMapTest.aDoubleTapMarksThePageAndOpensNoSheet(GestureMapTest.kt:125)
+    	at java.base/jdk.internal.reflect.NativeMethodAccessorImpl.invoke0(Native Method)
+    	at java.base/jdk.internal.reflect.NativeMethodAccessorImpl.invoke(NativeMethodAccessorImpl.java:77)
+    	at java.base/jdk.internal.reflect.DelegatingMethodAccessorImpl.invoke(DelegatingMethodAccessorImpl.java:43)
+    	at java.base/java.lang.reflect.Method.invoke(Method.java:569)
+    	at org.junit.runners.model.FrameworkMethod$1.runReflectiveCall(FrameworkMethod.java:59)
+    	at org.junit.internal.runners.model.ReflectiveCallable.run(ReflectiveCallable.java:12)
+    	at org.junit.runners.model.FrameworkMethod.invokeExplosively(FrameworkMethod.java:56)
+    	at org.junit.internal.runners.statements.InvokeMethod.evaluate(InvokeMethod.java:17)
+    	at org.junit.runners.ParentRunner$3.evaluate(ParentRunner.java:306)
+    	at org.robolectric.RobolectricTestRunner$HelperTestRunner$1.evaluate(RobolectricTestRunner.java:589)
+    	at org.robolectric.internal.SandboxTestRunner$2.lambda$evaluate$2(SandboxTestRunner.java:290)
+    	at org.robolectric.internal.bytecode.Sandbox.lambda$runOnMainThread$0(Sandbox.java:99)
+    	at java.base/java.util.concurrent.FutureTask.run(FutureTask.java:264)
+    	at java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1136)
+    	at java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:635)
+    	at java.base/java.lang.Thread.run(Thread.java:840)
+
+===== com.gprayer.app.LanguageScopeTest =====
+  tests=4 failures=2 errors=0 skipped=0
+
+  --- com.gprayer.app.LanguageScopeTest.onlyArabicAndEnglishAreOffered ---
+  message: java.lang.AssertionError: expected:<[ar, en]> but was:<[ar, en, fr, es, tr, ru, in, ur, de, it, pt, nl, pl, zh, ja, ko, fa, bn, ms, hi, sw, ha]>
+    java.lang.AssertionError: expected:<[ar, en]> but was:<[ar, en, fr, es, tr, ru, in, ur, de, it, pt, nl, pl, zh, ja, ko, fa, bn, ms, hi, sw, ha]>
+    	at org.junit.Assert.fail(Assert.java:89)
+    	at org.junit.Assert.failNotEquals(Assert.java:835)
+    	at org.junit.Assert.assertEquals(Assert.java:120)
+    	at org.junit.Assert.assertEquals(Assert.java:146)
+    	at com.gprayer.app.LanguageScopeTest.onlyArabicAndEnglishAreOffered(LanguageScopeTest.kt:28)
+    	at java.base/jdk.internal.reflect.NativeMethodAccessorImpl.invoke0(Native Method)
+    	at java.base/jdk.internal.reflect.NativeMethodAccessorImpl.invoke(NativeMethodAccessorImpl.java:77)
+    	at java.base/jdk.internal.reflect.DelegatingMethodAccessorImpl.invoke(DelegatingMethodAccessorImpl.java:43)
+    	at java.base/java.lang.reflect.Method.invoke(Method.java:569)
+    	at org.junit.runners.model.FrameworkMethod$1.runReflectiveCall(FrameworkMethod.java:59)
+    	at org.junit.internal.runners.model.ReflectiveCallable.run(ReflectiveCallable.java:12)
+    	at org.junit.runners.model.FrameworkMethod.invokeExplosively(FrameworkMethod.java:56)
+    	at org.junit.internal.runners.statements.InvokeMethod.evaluate(InvokeMethod.java:17)
+    	at org.junit.runners.ParentRunner$3.evaluate(ParentRunner.java:306)
+    	at org.robolectric.RobolectricTestRunner$HelperTestRunner$1.evaluate(RobolectricTestRunner.java:589)
+    	at org.robolectric.internal.SandboxTestRunner$2.lambda$evaluate$2(SandboxTestRunner.java:290)
+    	at org.robolectric.internal.bytecode.Sandbox.lambda$runOnMainThread$0(Sandbox.java:99)
+    	at java.base/java.util.concurrent.FutureTask.run(FutureTask.java:264)
+    	at java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1136)
+    	at java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:635)
+    	at java.base/java.lang.Thread.run(Thread.java:840)
+
+  --- com.gprayer.app.LanguageScopeTest.aStoredLanguageOutsideTheScopeFallsBackToArabic ---
+  message: org.junit.ComparisonFailure: stored 'fr' must fall back to Arabic expected:<[a]r> but was:<[f]r>
+    org.junit.ComparisonFailure: stored 'fr' must fall back to Arabic expected:<[a]r> but was:<[f]r>
+    	at org.junit.Assert.assertEquals(Assert.java:117)
+    	at com.gprayer.app.LanguageScopeTest.aStoredLanguageOutsideTheScopeFallsBackToArabic(LanguageScopeTest.kt:36)
+    	at java.base/jdk.internal.reflect.NativeMethodAccessorImpl.invoke0(Native Method)
+    	at java.base/jdk.internal.reflect.NativeMethodAccessorImpl.invoke(NativeMethodAccessorImpl.java:77)
+    	at java.base/jdk.internal.reflect.DelegatingMethodAccessorImpl.invoke(DelegatingMethodAccessorImpl.java:43)
+    	at java.base/java.lang.reflect.Method.invoke(Method.java:569)
+    	at org.junit.runners.model.FrameworkMethod$1.runReflectiveCall(FrameworkMethod.java:59)
+    	at org.junit.internal.runners.model.ReflectiveCallable.run(ReflectiveCallable.java:12)
+    	at org.junit.runners.model.FrameworkMethod.invokeExplosively(FrameworkMethod.java:56)
+    	at org.junit.internal.runners.statements.InvokeMethod.evaluate(InvokeMethod.java:17)
+    	at org.junit.runners.ParentRunner$3.evaluate(ParentRunner.java:306)
+    	at org.robolectric.RobolectricTestRunner$HelperTestRunner$1.evaluate(RobolectricTestRunner.java:589)
+    	at org.robolectric.internal.SandboxTestRunner$2.lambda$evaluate$2(SandboxTestRunner.java:290)
+    	at org.robolectric.internal.bytecode.Sandbox.lambda$runOnMainThread$0(Sandbox.java:99)
+    	at java.base/java.util.concurrent.FutureTask.run(FutureTask.java:264)
+    	at java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1136)
+    	at java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:635)
+    	at java.base/java.lang.Thread.run(Thread.java:840)
+
+===== com.gprayer.app.PageFitsTest =====
+  tests=1 failures=1 errors=0 skipped=0
+
+  --- com.gprayer.app.PageFitsTest.everyPageDrawsItsLastVerseWithAndWithoutTheTranslation ---
+  message: java.lang.AssertionError: page 1 (translation=true): room 1732, last line ends at 1768
+    java.lang.AssertionError: page 1 (translation=true): room 1732, last line ends at 1768
+    	at org.junit.Assert.fail(Assert.java:89)
+    	at org.junit.Assert.assertTrue(Assert.java:42)
+    	at com.gprayer.app.PageFitsTest.everyPageDrawsItsLastVerseWithAndWithoutTheTranslation(PageFitsTest.kt:66)
+    	at java.base/jdk.internal.reflect.NativeMethodAccessorImpl.invoke0(Native Method)
+    	at java.base/jdk.internal.reflect.NativeMethodAccessorImpl.invoke(NativeMethodAccessorImpl.java:77)
+    	at java.base/jdk.internal.reflect.DelegatingMethodAccessorImpl.invoke(DelegatingMethodAccessorImpl.java:43)
+    	at java.base/java.lang.reflect.Method.invoke(Method.java:569)
+    	at org.junit.runners.model.FrameworkMethod$1.runReflectiveCall(FrameworkMethod.java:59)
+    	at org.junit.internal.runners.model.ReflectiveCallable.run(ReflectiveCallable.java:12)
+    	at org.junit.runners.model.FrameworkMethod.invokeExplosively(FrameworkMethod.java:56)
+    	at org.junit.internal.runners.statements.InvokeMethod.evaluate(InvokeMethod.java:17)
+    	at org.junit.runners.ParentRunner$3.evaluate(ParentRunner.java:306)
+    	at org.robolectric.RobolectricTestRunner$HelperTestRunner$1.evaluate(RobolectricTestRunner.java:589)
+    	at org.robolectric.internal.SandboxTestRunner$2.lambda$evaluate$2(SandboxTestRunner.java:290)
+    	at org.robolectric.internal.bytecode.Sandbox.lambda$runOnMainThread$0(Sandbox.java:99)
+    	at java.base/java.util.concurrent.FutureTask.run(FutureTask.java:264)
+    	at java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1136)
+    	at java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:635)
+    	at java.base/java.lang.Thread.run(Thread.java:840)
+
+===== com.gprayer.app.ReadingLogSectionsTest =====
+  tests=1 failures=1 errors=0 skipped=0
+
+  --- com.gprayer.app.ReadingLogSectionsTest.theThreeSectionsAreThereAndTheFirstIsThePosition ---
+  message: java.lang.AssertionError: the position section does not open first expected:<1> but was:<0>
+    java.lang.AssertionError: the position section does not open first expected:<1> but was:<0>
+    	at org.junit.Assert.fail(Assert.java:89)
+    	at org.junit.Assert.failNotEquals(Assert.java:835)
+    	at org.junit.Assert.assertEquals(Assert.java:120)
+    	at com.gprayer.app.ReadingLogSectionsTest.theThreeSectionsAreThereAndTheFirstIsThePosition(ReadingLogSectionsTest.kt:52)
+    	at java.base/jdk.internal.reflect.NativeMethodAccessorImpl.invoke0(Native Method)
+    	at java.base/jdk.internal.reflect.NativeMethodAccessorImpl.invoke(NativeMethodAccessorImpl.java:77)
+    	at java.base/jdk.internal.reflect.DelegatingMethodAccessorImpl.invoke(DelegatingMethodAccessorImpl.java:43)
+    	at java.base/java.lang.reflect.Method.invoke(Method.java:569)
+    	at org.junit.runners.model.FrameworkMethod$1.runReflectiveCall(FrameworkMethod.java:59)
+    	at org.junit.internal.runners.model.ReflectiveCallable.run(ReflectiveCallable.java:12)
+    	at org.junit.runners.model.FrameworkMethod.invokeExplosively(FrameworkMethod.java:56)
+    	at org.junit.internal.runners.statements.InvokeMethod.evaluate(InvokeMethod.java:17)
+    	at org.junit.runners.ParentRunner$3.evaluate(ParentRunner.java:306)
+    	at org.robolectric.RobolectricTestRunner$HelperTestRunner$1.evaluate(RobolectricTestRunner.java:589)
+    	at org.robolectric.internal.SandboxTestRunner$2.lambda$evaluate$2(SandboxTestRunner.java:290)
+    	at org.robolectric.internal.bytecode.Sandbox.lambda$runOnMainThread$0(Sandbox.java:99)
+    	at java.base/java.util.concurrent.FutureTask.run(FutureTask.java:264)
+    	at java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1136)
+    	at java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:635)
+    	at java.base/java.lang.Thread.run(Thread.java:840)
+
+===== com.gprayer.app.RecitationSyncTest =====
+  tests=4 failures=2 errors=0 skipped=0
+
+  --- com.gprayer.app.RecitationSyncTest.theWashFollowsTheSoundVerseByVerse ---
+  message: java.lang.AssertionError: the sound is running
+    java.lang.AssertionError: the sound is running
+    	at org.junit.Assert.fail(Assert.java:89)
+    	at org.junit.Assert.assertTrue(Assert.java:42)
+    	at com.gprayer.app.RecitationSyncTest.theWashFollowsTheSoundVerseByVerse(RecitationSyncTest.kt:110)
+    	at java.base/jdk.internal.reflect.NativeMethodAccessorImpl.invoke0(Native Method)
+    	at java.base/jdk.internal.reflect.NativeMethodAccessorImpl.invoke(NativeMethodAccessorImpl.java:77)
+    	at java.base/jdk.internal.reflect.DelegatingMethodAccessorImpl.invoke(DelegatingMethodAccessorImpl.java:43)
+    	at java.base/java.lang.reflect.Method.invoke(Method.java:569)
+    	at org.junit.runners.model.FrameworkMethod$1.runReflectiveCall(FrameworkMethod.java:59)
+    	at org.junit.internal.runners.model.ReflectiveCallable.run(ReflectiveCallable.java:12)
+    	at org.junit.runners.model.FrameworkMethod.invokeExplosively(FrameworkMethod.java:56)
+    	at org.junit.internal.runners.statements.InvokeMethod.evaluate(InvokeMethod.java:17)
+    	at org.junit.internal.runners.statements.RunBefores.evaluate(RunBefores.java:26)
+    	at org.junit.runners.ParentRunner$3.evaluate(ParentRunner.java:306)
+    	at org.robolectric.RobolectricTestRunner$HelperTestRunner$1.evaluate(RobolectricTestRunner.java:589)
+    	at org.robolectric.internal.SandboxTestRunner$2.lambda$evaluate$2(SandboxTestRunner.java:290)
+    	at org.robolectric.internal.bytecode.Sandbox.lambda$runOnMainThread$0(Sandbox.java:99)
+    	at java.base/java.util.concurrent.FutureTask.run(FutureTask.java:264)
+    	at java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1136)
+    	at java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:635)
+    	at java.base/java.lang.Thread.run(Thread.java:840)
+
+  --- com.gprayer.app.RecitationSyncTest.thePlayersOwnClockDecidesWhichVerseIsPlaying ---
+  message: java.lang.AssertionError: the wash follows the player, not a timer expected:<2> but was:<1>
+    java.lang.AssertionError: the wash follows the player, not a timer expected:<2> but was:<1>
+    	at org.junit.Assert.fail(Assert.java:89)
+    	at org.junit.Assert.failNotEquals(Assert.java:835)
+    	at org.junit.Assert.assertEquals(Assert.java:120)
+    	at com.gprayer.app.RecitationSyncTest.thePlayersOwnClockDecidesWhichVerseIsPlaying(RecitationSyncTest.kt:172)
+    	at java.base/jdk.internal.reflect.NativeMethodAccessorImpl.invoke0(Native Method)
+    	at java.base/jdk.internal.reflect.NativeMethodAccessorImpl.invoke(NativeMethodAccessorImpl.java:77)
+    	at java.base/jdk.internal.reflect.DelegatingMethodAccessorImpl.invoke(DelegatingMethodAccessorImpl.java:43)
+    	at java.base/java.lang.reflect.Method.invoke(Method.java:569)
+    	at org.junit.runners.model.FrameworkMethod$1.runReflectiveCall(FrameworkMethod.java:59)
+    	at org.junit.internal.runners.model.ReflectiveCallable.run(ReflectiveCallable.java:12)
+    	at org.junit.runners.model.FrameworkMethod.invokeExplosively(FrameworkMethod.java:56)
+    	at org.junit.internal.runners.statements.InvokeMethod.evaluate(InvokeMethod.java:17)
+    	at org.junit.internal.runners.statements.RunBefores.evaluate(RunBefores.java:26)
+    	at org.junit.runners.ParentRunner$3.evaluate(ParentRunner.java:306)
+    	at org.robolectric.RobolectricTestRunner$HelperTestRunner$1.evaluate(RobolectricTestRunner.java:589)
+    	at org.robolectric.internal.SandboxTestRunner$2.lambda$evaluate$2(SandboxTestRunner.java:290)
+    	at org.robolectric.internal.bytecode.Sandbox.lambda$runOnMainThread$0(Sandbox.java:99)
+    	at java.base/java.util.concurrent.FutureTask.run(FutureTask.java:264)
+    	at java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1136)
+    	at java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:635)
+    	at java.base/java.lang.Thread.run(Thread.java:840)
+
+===== com.gprayer.app.ReminderTimingTest =====
+  tests=2 failures=2 errors=0 skipped=0
+
+  --- com.gprayer.app.ReminderTimingTest.theMorningReminderFollowsFajrAndTheEveningFollowsAsr ---
+  message: java.lang.AssertionError: expected:<2026-12-30T03:38:00.913Z> but was:<2026-12-30T04:00:00Z>
+    java.lang.AssertionError: expected:<2026-12-30T03:38:00.913Z> but was:<2026-12-30T04:00:00Z>
+    	at org.junit.Assert.fail(Assert.java:89)
+    	at org.junit.Assert.failNotEquals(Assert.java:835)
+    	at org.junit.Assert.assertEquals(Assert.java:120)
+    	at org.junit.Assert.assertEquals(Assert.java:146)
+    	at com.gprayer.app.ReminderTimingTest.theMorningReminderFollowsFajrAndTheEveningFollowsAsr(ReminderTimingTest.kt:51)
+    	at java.base/jdk.internal.reflect.NativeMethodAccessorImpl.invoke0(Native Method)
+    	at java.base/jdk.internal.reflect.NativeMethodAccessorImpl.invoke(NativeMethodAccessorImpl.java:77)
+    	at java.base/jdk.internal.reflect.DelegatingMethodAccessorImpl.invoke(DelegatingMethodAccessorImpl.java:43)
+    	at java.base/java.lang.reflect.Method.invoke(Method.java:569)
+    	at org.junit.runners.model.FrameworkMethod$1.runReflectiveCall(FrameworkMethod.java:59)
+    	at org.junit.internal.runners.model.ReflectiveCallable.run(ReflectiveCallable.java:12)
+    	at org.junit.runners.model.FrameworkMethod.invokeExplosively(FrameworkMethod.java:56)
+    	at org.junit.internal.runners.statements.InvokeMethod.evaluate(InvokeMethod.java:17)
+    	at org.junit.runners.ParentRunner$3.evaluate(ParentRunner.java:306)
+    	at org.robolectric.RobolectricTestRunner$HelperTestRunner$1.evaluate(RobolectricTestRunner.java:589)
+    	at org.robolectric.internal.SandboxTestRunner$2.lambda$evaluate$2(SandboxTestRunner.java:290)
+    	at org.robolectric.internal.bytecode.Sandbox.lambda$runOnMainThread$0(Sandbox.java:99)
+    	at java.base/java.util.concurrent.FutureTask.run(FutureTask.java:264)
+    	at java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1136)
+    	at java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:635)
+    	at java.base/java.lang.Thread.run(Thread.java:840)
+
+  --- com.gprayer.app.ReminderTimingTest.theMorningReminderOpensTheMorningSet ---
+  message: java.lang.AssertionError: expected:<1> but was:<0>
+    java.lang.AssertionError: expected:<1> but was:<0>
+    	at org.junit.Assert.fail(Assert.java:89)
+    	at org.junit.Assert.failNotEquals(Assert.java:835)
+    	at org.junit.Assert.assertEquals(Assert.java:120)
+    	at org.junit.Assert.assertEquals(Assert.java:146)
+    	at com.gprayer.app.ReminderTimingTest.theMorningReminderOpensTheMorningSet(ReminderTimingTest.kt:66)
+    	at java.base/jdk.internal.reflect.NativeMethodAccessorImpl.invoke0(Native Method)
+    	at java.base/jdk.internal.reflect.NativeMethodAccessorImpl.invoke(NativeMethodAccessorImpl.java:77)
+    	at java.base/jdk.internal.reflect.DelegatingMethodAccessorImpl.invoke(DelegatingMethodAccessorImpl.java:43)
+    	at java.base/java.lang.reflect.Method.invoke(Method.java:569)
+    	at org.junit.runners.model.FrameworkMethod$1.runReflectiveCall(FrameworkMethod.java:59)
+    	at org.junit.internal.runners.model.ReflectiveCallable.run(ReflectiveCallable.java:12)
+    	at org.junit.runners.model.FrameworkMethod.invokeExplosively(FrameworkMethod.java:56)
+    	at org.junit.internal.runners.statements.InvokeMethod.evaluate(InvokeMethod.java:17)
+    	at org.junit.runners.ParentRunner$3.evaluate(ParentRunner.java:306)
+    	at org.robolectric.RobolectricTestRunner$HelperTestRunner$1.evaluate(RobolectricTestRunner.java:589)
+    	at org.robolectric.internal.SandboxTestRunner$2.lambda$evaluate$2(SandboxTestRunner.java:290)
+    	at org.robolectric.internal.bytecode.Sandbox.lambda$runOnMainThread$0(Sandbox.java:99)
+    	at java.base/java.util.concurrent.FutureTask.run(FutureTask.java:264)
+    	at java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1136)
+    	at java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:635)
+    	at java.base/java.lang.Thread.run(Thread.java:840)
+
+===== com.gprayer.app.ScreenReachTest =====
+  tests=3 failures=1 errors=0 skipped=0
+
+  --- com.gprayer.app.ScreenReachTest.duasAndSunnahOpenFromTheLibrary ---
+  message: java.lang.AssertionError: no duas row on the library home
+    java.lang.AssertionError: no duas row on the library home
+    	at com.gprayer.app.ScreenReachTest.duasAndSunnahOpenFromTheLibrary(ScreenReachTest.kt:76)
+    	at java.base/jdk.internal.reflect.NativeMethodAccessorImpl.invoke0(Native Method)
+    	at java.base/jdk.internal.reflect.NativeMethodAccessorImpl.invoke(NativeMethodAccessorImpl.java:77)
+    	at java.base/jdk.internal.reflect.DelegatingMethodAccessorImpl.invoke(DelegatingMethodAccessorImpl.java:43)
+    	at java.base/java.lang.reflect.Method.invoke(Method.java:569)
+    	at org.junit.runners.model.FrameworkMethod$1.runReflectiveCall(FrameworkMethod.java:59)
+    	at org.junit.internal.runners.model.ReflectiveCallable.run(ReflectiveCallable.java:12)
+    	at org.junit.runners.model.FrameworkMethod.invokeExplosively(FrameworkMethod.java:56)
+    	at org.junit.internal.runners.statements.InvokeMethod.evaluate(InvokeMethod.java:17)
+    	at org.junit.runners.ParentRunner$3.evaluate(ParentRunner.java:306)
+    	at org.robolectric.RobolectricTestRunner$HelperTestRunner$1.evaluate(RobolectricTestRunner.java:589)
+    	at org.robolectric.internal.SandboxTestRunner$2.lambda$evaluate$2(SandboxTestRunner.java:290)
+    	at org.robolectric.internal.bytecode.Sandbox.lambda$runOnMainThread$0(Sandbox.java:99)
+    	at java.base/java.util.concurrent.FutureTask.run(FutureTask.java:264)
+    	at java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1136)
+    	at java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:635)
+    	at java.base/java.lang.Thread.run(Thread.java:840)
+
+===== com.gprayer.app.StoreShotsTest =====
+  tests=5 failures=1 errors=0 skipped=0
+
+  --- com.gprayer.app.StoreShotsTest.shot05Settings ---
+  message: java.lang.AssertionError: the settings screen does not carry all six sections expected:<6> but was:<4>
+    java.lang.AssertionError: the settings screen does not carry all six sections expected:<6> but was:<4>
+    	at org.junit.Assert.fail(Assert.java:89)
+    	at org.junit.Assert.failNotEquals(Assert.java:835)
+    	at org.junit.Assert.assertEquals(Assert.java:120)
+    	at com.gprayer.app.StoreShotsTest.shot05Settings(StoreShotsTest.kt:170)
+    	at java.base/jdk.internal.reflect.NativeMethodAccessorImpl.invoke0(Native Method)
+    	at java.base/jdk.internal.reflect.NativeMethodAccessorImpl.invoke(NativeMethodAccessorImpl.java:77)
+    	at java.base/jdk.internal.reflect.DelegatingMethodAccessorImpl.invoke(DelegatingMethodAccessorImpl.java:43)
+    	at java.base/java.lang.reflect.Method.invoke(Method.java:569)
+    	at org.junit.runners.model.FrameworkMethod$1.runReflectiveCall(FrameworkMethod.java:59)
+    	at org.junit.internal.runners.model.ReflectiveCallable.run(ReflectiveCallable.java:12)
+    	at org.junit.runners.model.FrameworkMethod.invokeExplosively(FrameworkMethod.java:56)
+    	at org.junit.internal.runners.statements.InvokeMethod.evaluate(InvokeMethod.java:17)
+    	at org.junit.runners.ParentRunner$3.evaluate(ParentRunner.java:306)
+    	at org.robolectric.RobolectricTestRunner$HelperTestRunner$1.evaluate(RobolectricTestRunner.java:589)
+    	at org.robolectric.internal.SandboxTestRunner$2.lambda$evaluate$2(SandboxTestRunner.java:290)
+    	at org.robolectric.internal.bytecode.Sandbox.lambda$runOnMainThread$0(Sandbox.java:99)
+    	at java.base/java.util.concurrent.FutureTask.run(FutureTask.java:264)
+    	at java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1136)
+    	at java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:635)
+    	at java.base/java.lang.Thread.run(Thread.java:840)
+    	Suppressed: org.robolectric.android.internal.AndroidTestEnvironment$UnExecutedRunnablesException: Main looper has queued unexecuted runnables. This might be the cause of the test failure. You might need a shadowOf(Looper.getMainLooper()).idle() call.
+  -- stdout --
+    MISSING_SECTION=الأذان والإشعارات
+    MISSING_SECTION=القرآن والقراءة
+
+===== com.gprayer.app.TafsirPathTest =====
+  tests=2 failures=2 errors=0 skipped=0
+
+  --- com.gprayer.app.TafsirPathTest.theCommentaryOfTheVerseIsOnScreen ---
+  message: java.lang.AssertionError: commentary not shown; first lines: [سُورَةُ الفاتحة
+بِسْمِ ٱللَّهِ ٱلرَّحْمَـٰنِ ٱلرَّحِيمِ ⁠۝١  
+ٱلْحَمْدُ لِلَّهِ رَبِّ ٱلْعَـٰلَمِينَ ⁠۝٢  
+ٱلرَّحْمَـٰنِ ٱلرَّحِيمِ ⁠۝٣  مَـٰلِكِ يَوْمِ ٱلدِّينِ ⁠۝٤  
+إِيَّاكَ نَعْبُدُ وَإِيَّاكَ نَسْتَعِينُ ⁠۝٥  ٱهْدِنَا 
+ٱلصِّرَٰطَ 
+صِرَٰطَ ٱلَّذِينَ 
+ٱلْمُسْتَقِيمَ ⁠۝٦  أَنْعَمْتَ عَلَيْهِمْ 
+غَيْرِ ٱلْمَغْضُوبِ عَلَيْهِمْ 
+وَلَا ٱلضَّآلِّينَ ⁠۝٧  , ١, سُورَةُ البقرة
+بِسْمِ ٱللَّهِ ٱلرَّحْمَـٰنِ ٱلرَّحِيمِ
+ذَٰلِكَ ٱلْكِتَـٰبُ لَا رَيْبَ الٓمٓ ⁠۝١  
+ٱلَّذِينَ يُؤْمِنُونَ بِٱلْغَيْبِ وَيُقِيمُونَ ۛ فِيهِ ۛ هُدًۭى لِّلْمُتَّقِينَ ⁠۝٢  
+وَٱلَّذِينَ يُؤْمِنُونَ بِمَآ أُنزِلَ إِلَيْكَ وَمَآ ٱلصَّلَوٰةَ وَمِمَّا رَزَقْنَـٰهُمْ يُنفِقُونَ ⁠۝٣  
+أُنزِلَ مِن قَبْلِكَ وَبِٱلْـَٔاخِرَةِ هُمْ يُوقِنُونَ ⁠۝٤  
+أُو۟لَـٰٓئِكَ عَلَىٰ هُدًۭى مِّن 
+رَّبِّهِمْ ۖ وَأُو۟لَـٰٓئِكَ هُمُ ٱلْمُفْلِحُونَ ⁠۝٥  , ٢, الفاتحة, الفاتحة · الآية ١, القارئ: أحمد بن علي العجمي, ⁦١×⁩]
+    java.lang.AssertionError: commentary not shown; first lines: [سُورَةُ الفاتحة
+    بِسْمِ ٱللَّهِ ٱلرَّحْمَـٰنِ ٱلرَّحِيمِ ⁠۝١  
+    ٱلْحَمْدُ لِلَّهِ رَبِّ ٱلْعَـٰلَمِينَ ⁠۝٢  
+    ٱلرَّحْمَـٰنِ ٱلرَّحِيمِ ⁠۝٣  مَـٰلِكِ يَوْمِ ٱلدِّينِ ⁠۝٤  
+    إِيَّاكَ نَعْبُدُ وَإِيَّاكَ نَسْتَعِينُ ⁠۝٥  ٱهْدِنَا 
+    ٱلصِّرَٰطَ 
+    صِرَٰطَ ٱلَّذِينَ 
+    ٱلْمُسْتَقِيمَ ⁠۝٦  أَنْعَمْتَ عَلَيْهِمْ 
+    غَيْرِ ٱلْمَغْضُوبِ عَلَيْهِمْ 
+    وَلَا ٱلضَّآلِّينَ ⁠۝٧  , ١, سُورَةُ البقرة
+    بِسْمِ ٱللَّهِ ٱلرَّحْمَـٰنِ ٱلرَّحِيمِ
+    ذَٰلِكَ ٱلْكِتَـٰبُ لَا رَيْبَ الٓمٓ ⁠۝١  
+    ٱلَّذِينَ يُؤْمِنُونَ بِٱلْغَيْبِ وَيُقِيمُونَ ۛ فِيهِ ۛ هُدًۭى لِّلْمُتَّقِينَ ⁠۝٢  
+    وَٱلَّذِينَ يُؤْمِنُونَ بِمَآ أُنزِلَ إِلَيْكَ وَمَآ ٱلصَّلَوٰةَ وَمِمَّا رَزَقْنَـٰهُمْ يُنفِقُونَ ⁠۝٣  
+    أُنزِلَ مِن قَبْلِكَ وَبِٱلْـَٔاخِرَةِ هُمْ يُوقِنُونَ ⁠۝٤  
+    أُو۟لَـٰٓئِكَ عَلَىٰ هُدًۭى مِّن 
+    رَّبِّهِمْ ۖ وَأُو۟لَـٰٓئِكَ هُمُ ٱلْمُفْلِحُونَ ⁠۝٥  , ٢, الفاتحة, الفاتحة · الآية ١, القارئ: أحمد بن علي العجمي, ⁦١×⁩]
+    	at org.junit.Assert.fail(Assert.java:89)
+    	at org.junit.Assert.assertTrue(Assert.java:42)
+    	at com.gprayer.app.TafsirPathTest.theCommentaryOfTheVerseIsOnScreen(TafsirPathTest.kt:53)
+    	at java.base/jdk.internal.reflect.NativeMethodAccessorImpl.invoke0(Native Method)
+    	at java.base/jdk.internal.reflect.NativeMethodAccessorImpl.invoke(NativeMethodAccessorImpl.java:77)
+    	at java.base/jdk.internal.reflect.DelegatingMethodAccessorImpl.invoke(DelegatingMethodAccessorImpl.java:43)
+    	at java.base/java.lang.reflect.Method.invoke(Method.java:569)
+    	at org.junit.runners.model.FrameworkMethod$1.runReflectiveCall(FrameworkMethod.java:59)
+    	at org.junit.internal.runners.model.ReflectiveCallable.run(ReflectiveCallable.java:12)
+    	at org.junit.runners.model.FrameworkMethod.invokeExplosively(FrameworkMethod.java:56)
+    	at org.junit.internal.runners.statements.InvokeMethod.evaluate(InvokeMethod.java:17)
+    	at org.junit.runners.ParentRunner$3.evaluate(ParentRunner.java:306)
+    	at org.robolectric.RobolectricTestRunner$HelperTestRunner$1.evaluate(RobolectricTestRunner.java:589)
+    ... 6 more stack lines
+
+  --- com.gprayer.app.TafsirPathTest.theOccasionAppearsOnlyWhereThePackHasOne ---
+  message: java.lang.AssertionError: occasion of 1:1 not shown
+    java.lang.AssertionError: occasion of 1:1 not shown
+    	at org.junit.Assert.fail(Assert.java:89)
+    	at org.junit.Assert.assertTrue(Assert.java:42)
+    	at com.gprayer.app.TafsirPathTest.theOccasionAppearsOnlyWhereThePackHasOne(TafsirPathTest.kt:68)
+    	at java.base/jdk.internal.reflect.NativeMethodAccessorImpl.invoke0(Native Method)
+    	at java.base/jdk.internal.reflect.NativeMethodAccessorImpl.invoke(NativeMethodAccessorImpl.java:77)
+    	at java.base/jdk.internal.reflect.DelegatingMethodAccessorImpl.invoke(DelegatingMethodAccessorImpl.java:43)
+    	at java.base/java.lang.reflect.Method.invoke(Method.java:569)
+    	at org.junit.runners.model.FrameworkMethod$1.runReflectiveCall(FrameworkMethod.java:59)
+    	at org.junit.internal.runners.model.ReflectiveCallable.run(ReflectiveCallable.java:12)
+    	at org.junit.runners.model.FrameworkMethod.invokeExplosively(FrameworkMethod.java:56)
+    	at org.junit.internal.runners.statements.InvokeMethod.evaluate(InvokeMethod.java:17)
+    	at org.junit.runners.ParentRunner$3.evaluate(ParentRunner.java:306)
+    	at org.robolectric.RobolectricTestRunner$HelperTestRunner$1.evaluate(RobolectricTestRunner.java:589)
+    	at org.robolectric.internal.SandboxTestRunner$2.lambda$evaluate$2(SandboxTestRunner.java:290)
+    	at org.robolectric.internal.bytecode.Sandbox.lambda$runOnMainThread$0(Sandbox.java:99)
+    	at java.base/java.util.concurrent.FutureTask.run(FutureTask.java:264)
+    	at java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1136)
+    	at java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:635)
+    	at java.base/java.lang.Thread.run(Thread.java:840)
+
+===== com.gprayer.app.TasbihGroupsShotTest =====
+  tests=3 failures=1 errors=0 skipped=0
+
+  --- com.gprayer.app.TasbihGroupsShotTest.theSetsHoldTheRightCounts ---
+  message: java.lang.AssertionError: expected:<18> but was:<24>
+    java.lang.AssertionError: expected:<18> but was:<24>
+    	at org.junit.Assert.fail(Assert.java:89)
+    	at org.junit.Assert.failNotEquals(Assert.java:835)
+    	at org.junit.Assert.assertEquals(Assert.java:120)
+    	at org.junit.Assert.assertEquals(Assert.java:146)
+    	at com.gprayer.app.TasbihGroupsShotTest.theSetsHoldTheRightCounts(TasbihGroupsShotTest.kt:66)
+    	at java.base/jdk.internal.reflect.NativeMethodAccessorImpl.invoke0(Native Method)
+    	at java.base/jdk.internal.reflect.NativeMethodAccessorImpl.invoke(NativeMethodAccessorImpl.java:77)
+    	at java.base/jdk.internal.reflect.DelegatingMethodAccessorImpl.invoke(DelegatingMethodAccessorImpl.java:43)
+    	at java.base/java.lang.reflect.Method.invoke(Method.java:569)
+    	at org.junit.runners.model.FrameworkMethod$1.runReflectiveCall(FrameworkMethod.java:59)
+    	at org.junit.internal.runners.model.ReflectiveCallable.run(ReflectiveCallable.java:12)
+    	at org.junit.runners.model.FrameworkMethod.invokeExplosively(FrameworkMethod.java:56)
+    	at org.junit.internal.runners.statements.InvokeMethod.evaluate(InvokeMethod.java:17)
+    	at org.junit.runners.ParentRunner$3.evaluate(ParentRunner.java:306)
+    	at org.robolectric.RobolectricTestRunner$HelperTestRunner$1.evaluate(RobolectricTestRunner.java:589)
+    	at org.robolectric.internal.SandboxTestRunner$2.lambda$evaluate$2(SandboxTestRunner.java:290)
+    	at org.robolectric.internal.bytecode.Sandbox.lambda$runOnMainThread$0(Sandbox.java:99)
+    	at java.base/java.util.concurrent.FutureTask.run(FutureTask.java:264)
+    	at java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1136)
+    	at java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:635)
+    	at java.base/java.lang.Thread.run(Thread.java:840)
+
+===== com.gprayer.app.TranslationPackTest =====
+  tests=3 failures=1 errors=0 skipped=0
+
+  --- com.gprayer.app.TranslationPackTest.theIndexCarriesEveryLanguageWithItsDirectionAndLicence ---
+  message: java.lang.AssertionError: the index must carry 22 languages expected:<22> but was:<27>
+    java.lang.AssertionError: the index must carry 22 languages expected:<22> but was:<27>
+    	at org.junit.Assert.fail(Assert.java:89)
+    	at org.junit.Assert.failNotEquals(Assert.java:835)
+    	at org.junit.Assert.assertEquals(Assert.java:120)
+    	at com.gprayer.app.TranslationPackTest.theIndexCarriesEveryLanguageWithItsDirectionAndLicence(TranslationPackTest.kt:34)
+    	at java.base/jdk.internal.reflect.NativeMethodAccessorImpl.invoke0(Native Method)
+    	at java.base/jdk.internal.reflect.NativeMethodAccessorImpl.invoke(NativeMethodAccessorImpl.java:77)
+    	at java.base/jdk.internal.reflect.DelegatingMethodAccessorImpl.invoke(DelegatingMethodAccessorImpl.java:43)
+    	at java.base/java.lang.reflect.Method.invoke(Method.java:569)
+    	at org.junit.runners.model.FrameworkMethod$1.runReflectiveCall(FrameworkMethod.java:59)
+    	at org.junit.internal.runners.model.ReflectiveCallable.run(ReflectiveCallable.java:12)
+    	at org.junit.runners.model.FrameworkMethod.invokeExplosively(FrameworkMethod.java:56)
+    	at org.junit.internal.runners.statements.InvokeMethod.evaluate(InvokeMethod.java:17)
+    	at org.junit.runners.ParentRunner$3.evaluate(ParentRunner.java:306)
+    	at org.robolectric.RobolectricTestRunner$HelperTestRunner$1.evaluate(RobolectricTestRunner.java:589)
+    	at org.robolectric.internal.SandboxTestRunner$2.lambda$evaluate$2(SandboxTestRunner.java:290)
+    	at org.robolectric.internal.bytecode.Sandbox.lambda$runOnMainThread$0(Sandbox.java:99)
+    	at java.base/java.util.concurrent.FutureTask.run(FutureTask.java:264)
+    	at java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1136)
+    	at java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:635)
+    	at java.base/java.lang.Thread.run(Thread.java:840)
+
+===== com.gprayer.app.VerseSheetTest =====
+  tests=2 failures=2 errors=0 skipped=0
+
+  --- com.gprayer.app.VerseSheetTest.theSheetIsDrawnInBothThemes ---
+  message: java.lang.AssertionError: expected:<6> but was:<2>
+    java.lang.AssertionError: expected:<6> but was:<2>
+    	at org.junit.Assert.fail(Assert.java:89)
+    	at org.junit.Assert.failNotEquals(Assert.java:835)
+    	at org.junit.Assert.assertEquals(Assert.java:120)
+    	at org.junit.Assert.assertEquals(Assert.java:146)
+    	at com.gprayer.app.VerseSheetTest.theSheetIsDrawnInBothThemes(VerseSheetTest.kt:129)
+    	at java.base/jdk.internal.reflect.NativeMethodAccessorImpl.invoke0(Native Method)
+    	at java.base/jdk.internal.reflect.NativeMethodAccessorImpl.invoke(NativeMethodAccessorImpl.java:77)
+    	at java.base/jdk.internal.reflect.DelegatingMethodAccessorImpl.invoke(DelegatingMethodAccessorImpl.java:43)
+    	at java.base/java.lang.reflect.Method.invoke(Method.java:569)
+    	at org.junit.runners.model.FrameworkMethod$1.runReflectiveCall(FrameworkMethod.java:59)
+    	at org.junit.internal.runners.model.ReflectiveCallable.run(ReflectiveCallable.java:12)
+    	at org.junit.runners.model.FrameworkMethod.invokeExplosively(FrameworkMethod.java:56)
+    	at org.junit.internal.runners.statements.InvokeMethod.evaluate(InvokeMethod.java:17)
+    	at org.junit.runners.ParentRunner$3.evaluate(ParentRunner.java:306)
+    	at org.robolectric.RobolectricTestRunner$HelperTestRunner$1.evaluate(RobolectricTestRunner.java:589)
+    	at org.robolectric.internal.SandboxTestRunner$2.lambda$evaluate$2(SandboxTestRunner.java:290)
+    	at org.robolectric.internal.bytecode.Sandbox.lambda$runOnMainThread$0(Sandbox.java:99)
+    	at java.base/java.util.concurrent.FutureTask.run(FutureTask.java:264)
+    	at java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1136)
+    	at java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:635)
+    	at java.base/java.lang.Thread.run(Thread.java:840)
+
+  --- com.gprayer.app.VerseSheetTest.sixActionsWithAnIconAndANameEach ---
+  message: java.lang.AssertionError: six actions expected:<6> but was:<2>
+    java.lang.AssertionError: six actions expected:<6> but was:<2>
+    	at org.junit.Assert.fail(Assert.java:89)
+    	at org.junit.Assert.failNotEquals(Assert.java:835)
+    	at org.junit.Assert.assertEquals(Assert.java:120)
+    	at com.gprayer.app.VerseSheetTest.sixActionsWithAnIconAndANameEach(VerseSheetTest.kt:91)
+    	at java.base/jdk.internal.reflect.NativeMethodAccessorImpl.invoke0(Native Method)
+    	at java.base/jdk.internal.reflect.NativeMethodAccessorImpl.invoke(NativeMethodAccessorImpl.java:77)
+    	at java.base/jdk.internal.reflect.DelegatingMethodAccessorImpl.invoke(DelegatingMethodAccessorImpl.java:43)
+    	at java.base/java.lang.reflect.Method.invoke(Method.java:569)
+    	at org.junit.runners.model.FrameworkMethod$1.runReflectiveCall(FrameworkMethod.java:59)
+    	at org.junit.internal.runners.model.ReflectiveCallable.run(ReflectiveCallable.java:12)
+    	at org.junit.runners.model.FrameworkMethod.invokeExplosively(FrameworkMethod.java:56)
+    	at org.junit.internal.runners.statements.InvokeMethod.evaluate(InvokeMethod.java:17)
+    	at org.junit.runners.ParentRunner$3.evaluate(ParentRunner.java:306)
+    	at org.robolectric.RobolectricTestRunner$HelperTestRunner$1.evaluate(RobolectricTestRunner.java:589)
+    	at org.robolectric.internal.SandboxTestRunner$2.lambda$evaluate$2(SandboxTestRunner.java:290)
+    	at org.robolectric.internal.bytecode.Sandbox.lambda$runOnMainThread$0(Sandbox.java:99)
+    	at java.base/java.util.concurrent.FutureTask.run(FutureTask.java:264)
+    	at java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1136)
+    	at java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:635)
+    	at java.base/java.lang.Thread.run(Thread.java:840)
+
+shard 2: 55 test report files
+
+===== com.gprayer.app.BookIndexTest =====
+  tests=1 failures=1 errors=0 skipped=0
+
+  --- com.gprayer.app.BookIndexTest.everyChapterOfEveryBookOpensText ---
+  message: java.lang.AssertionError: blank pages: tibb row [مقدمة المحقق] is not on the index; tibb row فصل: وأما طب الأبدان is not on the index; tibb row فصل في هديه صلى الله عليه وسلم في الاحتماء من التخم is not on the index; tibb row فصل في هديه في علاج الحمى is not on the index; tibb row فصل في هديه في الطاعون، وعلاجه، والاحتراز منه is not on the index; tibb row فصل في هديه في علاج الجرح is not on the index; tibb row فصل في منافع الحجامة is not on the index; tibb row فصل في هديه في أوقات الحجامة is not on the index; tibb row فصل في هديه صلى الله عليه وسلم في قطع العروق والكي is not on the index; tibb row فصل في هديه صلى الله عليه وسلم في علاج عرق النسا is not on the index; tibb row فصل: في الحرير وأحكامه الطبية is not on the index; tibb row فصل في سبب صداع الشقيقة is not on the index; tibb row فصل في هديه صلى الله عليه وسلم في معالجة المرضى بترك إعطائهم ما يكرهونه من الطعام والشراب، وأنهم لا يكرهون على تناولها is not on the index; tibb row فصل: في نفع التمر من السموم is not on the index; tibb row فصل: في الحمية إذا اشتدت الشهوة is not on the index; tibb row فصل في هديه صلى الله عليه وسلم في إصلاح الطعام الذي يقع فيه الذباب، وارشاده إلى دفع مضرات السموم بأضدادها is not on the index; tibb row فصل في هديه صلى الله عليه وسلم في علاج المرضى بتطييب نفوسهم وتقوية قلوبهم is not on the index; tibb row فصل في هديه صلى الله عليه وسلم في علاج السم الذي أصابه بخيبر من اليهود is not on the index; tibb row فصل في هديه صلى الله عليه وسلم في الاستفراغ بالقيء is not on the index; tibb row فصل في هديه صلى الله عليه وسلم في الارشاد إلى معالجة أحذق الطبيبين is not on the index; tibb row فصل: القسم الثالث - طبيب حاذق أخطأت يده is not on the index; tibb row فصل: في الطبيب الذي يتناوله الحديث is not on the index; tibb row فصل: في التدبير بالأسهل والتدرج من الأضعف إلى الأقوى is not on the index; tibb row فصل في هديه صلى الله عليه وسلم في علاج القمل الذي في الرأس وإزالته is not on the index; tibb row فصل: في أنواع العلاج النبوي للعين is not on the index; tibb row فصل: في ستر محاسن من يخاف عليه العين is not on the index; tibb row فصل في هديه صلى الله عليه وسلم في رقية اللديغ بالفاتحة is not on the index; tibb row فصل في هديه صلى الله عليه وسلم في رقية النملة is not on the index; tibb row فصل في هديه صلى الله عليه وسلم في علاج الوجع بالرقية is not on the index; tibb row فصل في بيان جهة تأثير هذه الأدوية في هذه الأمراض is not on the index; tibb row فصل في هديه صلى الله عليه وسلم في حفظ الصحة is not on the index; tibb row فصل: في الأكل بأصابعه الثلاث is not on the index; tibb row فصل: في الشرب قاعدا is not on the index; tibb row فصل: في الشرب من ثلمة القدح والنفخ في الشراب is not on the index; tibb row فصل في تدبيره لأمر الملبس is not on the index; tibb row فصل: في هديه في يقظته is not on the index; tibb row فصل: في أنفع الجماع is not on the index; tibb row فصل: في عشق الصور is not on the index; tibb row فصل في هديه صلى الله عليه وسلم في حفظ الصحة بالطيب is not on the index; tibb row حرف الهمزة is not on the index; tibb row حرف الثاء is not on the index; tibb row حرف الخاء is not on the index; tibb row حرف الذال is not on the index; tibb row حرف السين is not on the index; tibb row حرف الضاد is not on the index; tibb row حرف الغين is not on the index; tibb row حرف الكاف is not on the index; tibb row فصل: في ترك المداومة على أكل اللحم is not on the index; tibb row حرف الهاء is not on the index; tibb row فصل في المحاذير is not on the index; tibb row فصل في الحمية المفرطة is not on the index; riyad row باب الإخلاص وإحضارالنية is not on the index; riyad row باب المجاهدة is not on the index; riyad row باب الدلالة على خير والدعاء إلى هدى أو ضلالة is not on the index; riyad row باب قضاء حوائج المسلمين is not on the index; riyad row باب وجوب أمر أهله وأولاده المميزين وسائر من في رعيته بطاعة الله تعالى، ونهيهم عن المخالفة وتأديبهم، ومنعهم من ارتكاب منهي عنه is not on the index; riyad row باب علامات حب الله تعالى للعبد والحث على التخلق بها والسعي في تحصيلها is not on the index; riyad row باب فضل الجوع وخشونة العيش والإقتصار على القليل من المأكول والمشروب والملبوس وغيرها من حظوظ النفس وترك الشهوات is not on the index; riyad row باب ذكر الموت وقصر الأمل is not on the index; riyad row باب العفو والإعراض عن الجاهلين is not on the index; riyad row باب الحياء وفضله والحث على التخلق به is not on the index; riyad row باب الندب إلى إتيان الصلاة والعلم ونحوهما من العبادات بالسكينة والوقار is not on the index; riyad row باب ما يقوله من حضر الطعام وهو صائم إذا لم يفطر is not on the index; riyad row باب أدب الشرب واستحباب التنفس ثلاثاً خارج الإناء وكراهة التنفس في الإناء واستحباب إدارة الإناء على الأيمن فالأيمن بعد المبتدئ is not on the index; riyad row باب استحباب ترك الترفع في اللباس تواضعاً is not on the index; riyad row باب الرؤيا وما يتعلق بها is not on the index; riyad row باب استحباب السلام إذا قام من المجلس وفارق جلساءه أو جليسه is not on the index; riyad row باب استحباب وصية أهل المريض ومن يخدمه بالإحسان إليه والصبر على من يشق من أمره is not on the index; riyad row باب ما يقرأ في صلاة الجنازة is not on the index; riyad row باب استحباب الخروج يوم الخميس واستحبابه أول النهار is not on the index; riyad row باب استحباب تعجيل المسافر الرجوع إلى أهله إذا قضي حاجته is not on the index; riyad row باب استحباب الاجتماع على القراءة is not on the index; riyad row باب الأمر بالمحافظة على الصلوات المكتوبات والنهي الأكيد والوعيد الشديد في تركهن is not on the index; riyad row باب سنة الجمعة is not on the index; riyad row باب فضل قيام الليل is not on the index; riyad row باب فضل السحور وتأخيره ما لم يخشَ طلوع الفجر is not on the index; riyad row باب استحباب صوم ثلاثة أيام من كل شهر is not on the index; riyad row باب فضل العبادة في الهرج وهو الاختلاط والفتن ونحوها is not on the index; riyad row باب الذكر عند الصباح والمساء is not on the index; riyad row باب تحريم النميمة وهي نقل الكلام بين الناس على جهة الإفساد is not on the index; riyad row باب النهي عن الإيذاء is not on the index; riyad row باب تحريم الغدر is not on the index; riyad row باب تأكيد تحريم مال اليتيم is not on the index; riyad row باب النهي عن القزع وهو حلق بعض الرأس دون بعض وإباحة حلقه كله للرجل دون المرأة is not on the index; riyad row باب النهي عن التطير is not on the index; riyad row باب نهي من دخل عليه عشر ذي الحجة وأراد أن يضحي عن أخذ شيء من شعره أو أظفاره حتى يضحي is not on the index; riyad row باب كراهة سب الحمى is not on the index; riyad row باب النهي عن وصف محاسن المرأة لرجل إلا أن يحتاج إلى ذلك لغرض شرعي كنكاحها ونحوه is not on the index; riyad row باب النهي عن رفع البَصَر إِلَى السماء في الصلاة is not on the index; riyad row باب تغليظ تحريم إباق العبد من سيده is not on the index; riyad row باب كراهة الخروج من المسجد بعد الأذان إلا لعذر حتى يصلي المكتوبة is not on the index; riyad row باب تحريم انتساب الإنسان إلى غير أبيه وتوليه إلى غير مواليه is not on the index; nawawi row الحديث ١ is not on the index; nawawi row الحديث ٢ is not on the index; nawawi row الحديث ٣ is not on the index; nawawi row الحديث ٤ is not on the index; nawawi row الحديث ٥ is not on the index; nawawi row الحديث ٦ is not on the index; nawawi row الحديث ٧ is not on the index; nawawi row الحديث ٨ is not on the index; nawawi row الحديث ٩ is not on the index; nawawi row الحديث ١٠ is not on the index; nawawi row الحديث ١١ is not on the index; nawawi row الحديث ١٢ is not on the index; nawawi row الحديث ١٣ is not on the index; nawawi row الحديث ١٤ is not on the index; nawawi row الحديث ١٥ is not on the index; nawawi row الحديث ١٦ is not on the index; nawawi row الحديث ١٧ is not on the index; nawawi row الحديث ١٨ is not on the index; nawawi row الحديث ١٩ is not on the index; nawawi row الحديث ٢٠ is not on the index; nawawi row الحديث ٢١ is not on the index; nawawi row الحديث ٢٢ is not on the index; nawawi row الحديث ٢٣ is not on the index; nawawi row الحديث ٢٤ is not on the index; nawawi row الحديث ٢٥ is not on the index; nawawi row الحديث ٢٦ is not on the index; nawawi row الحديث ٢٧ is not on the index; nawawi row الحديث ٢٨ is not on the index; nawawi row الحديث ٢٩ is not on the index; nawawi row الحديث ٣٠ is not on the index; nawawi row الحديث ٣١ is not on the index; nawawi row الحديث ٣٢ is not on the index; nawawi row الحديث ٣٣ is not on the index; nawawi row الحديث ٣٤ is not on the index; nawawi row الحديث ٣٥ is not on the index; nawawi row الحديث ٣٦ is not on the index; nawawi row الحديث ٣٧ is not on the index; nawawi row الحديث ٣٨ is not on the index; nawawi row الحديث ٣٩ is not on the index; nawawi row الحديث ٤٠ is not on the index; nawawi row الحديث ٤١ is not on the index; nawawi row الحديث ٤٢ is not on the index
+    java.lang.AssertionError: blank pages: tibb row [مقدمة المحقق] is not on the index; tibb row فصل: وأما طب الأبدان is not on the index; tibb row فصل في هديه صلى الله عليه وسلم في الاحتماء من التخم is not on the index; tibb row فصل في هديه في علاج الحمى is not on the index; tibb row فصل في هديه في الطاعون، وعلاجه، والاحتراز منه is not on the index; tibb row فصل في هديه في علاج الجرح is not on the index; tibb row فصل في منافع الحجامة is not on the index; tibb row فصل في هديه في أوقات الحجامة is not on the index; tibb row فصل في هديه صلى الله عليه وسلم في قطع العروق والكي is not on the index; tibb row فصل في هديه صلى الله عليه وسلم في علاج عرق النسا is not on the index; tibb row فصل: في الحرير وأحكامه الطبية is not on the index; tibb row فصل في سبب صداع الشقيقة is not on the index; tibb row فصل في هديه صلى الله عليه وسلم في معالجة المرضى بترك إعطائهم ما يكرهونه من الطعام والشراب، وأنهم لا يكرهون على تناولها is not on the index; tibb row فصل: في نفع التمر من السموم is not on the index; tibb row فصل: في الحمية إذا اشتدت الشهوة is not on the index; tibb row فصل في هديه صلى الله عليه وسلم في إصلاح الطعام الذي يقع فيه الذباب، وارشاده إلى دفع مضرات السموم بأضدادها is not on the index; tibb row فصل في هديه صلى الله عليه وسلم في علاج المرضى بتطييب نفوسهم وتقوية قلوبهم is not on the index; tibb row فصل في هديه صلى الله عليه وسلم في علاج السم الذي أصابه بخيبر من اليهود is not on the index; tibb row فصل في هديه صلى الله عليه وسلم في الاستفراغ بالقيء is not on the index; tibb row فصل في هديه صلى الله عليه وسلم في الارشاد إلى معالجة أحذق الطبيبين is not on the index; tibb row فصل: القسم الثالث - طبيب حاذق أخطأت يده is not on the index; tibb row فصل: في الطبيب الذي يتناوله الحديث is not on the index; tibb row فصل: في التدبير بالأسهل والتدرج من الأضعف إلى الأقوى is not on the index; tibb row فصل في هديه صلى الله عليه وسلم في علاج القمل الذي في الرأس وإزالته is not on the index; tibb row فصل: في أنواع العلاج النبوي للعين is not on the index; tibb row فصل: في ستر محاسن من يخاف عليه العين is not on the index; tibb row فصل في هديه صلى الله عليه وسلم في رقية اللديغ بالفاتحة is not on the index; tibb row فصل في هديه صلى الله عليه وسلم في رقية النملة is not on the index; tibb row فصل في هديه صلى الله عليه وسلم في علاج الوجع بالرقية is not on the index; tibb row فصل في بيان جهة تأثير هذه الأدوية في هذه الأمراض is not on the index; tibb row فصل في هديه صلى الله عليه وسلم في حفظ الصحة is not on the index; tibb row فصل: في الأكل بأصابعه الثلاث is not on the index; tibb row فصل: في الشرب قاعدا is not on the index; tibb row فصل: في الشرب من ثلمة القدح والنفخ في الشراب is not on the index; tibb row فصل في تدبيره لأمر الملبس is not on the index; tibb row فصل: في هديه في يقظته is not on the index; tibb row فصل: في أنفع الجماع is not on the index; tibb row فصل: في عشق الصور is not on the index; tibb row فصل في هديه صلى الله عليه وسلم في حفظ الصحة بالطيب is not on the index; tibb row حرف الهمزة is not on the index; tibb row حرف الثاء is not on the index; tibb row حرف الخاء is not on the index; tibb row حرف الذال is not on the index; tibb row حرف السين is not on the index; tibb row حرف الضاد is not on the index; tibb row حرف الغين is not on the index; tibb row حرف الكاف is not on the index; tibb row فصل: في ترك المداومة على أكل اللحم is not on the index; tibb row حرف الهاء is not on the index; tibb row فصل في المحاذير is not on the index; tibb row فصل في الحمية المفرطة is not on the index; riyad row باب الإخلاص وإحضارالنية is not on the index; riyad row باب المجاهدة is not on the index; riyad row باب الدلالة على خير والدعاء إلى هدى أو ضلالة is not on the index; riyad row باب قضاء حوائج المسلمين is not on the index; riyad row باب وجوب أمر أهله وأولاده المميزين وسائر من في رعيته بطاعة الله تعالى، ونهيهم عن المخالفة وتأديبهم، ومنعهم من ارتكاب منهي عنه is not on the index; riyad row باب علامات حب الله تعالى للعبد والحث على التخلق بها والسعي في تحصيلها is not on the index; riyad row باب فضل الجوع وخشونة العيش والإقتصار على القليل من المأكول والمشروب والملبوس وغيرها من حظوظ النفس وترك الشهوات is not on the index; riyad row باب ذكر الموت وقصر الأمل is not on the index; riyad row باب العفو والإعراض عن الجاهلين is not on the index; riyad row باب الحياء وفضله والحث على التخلق به is not on the index; riyad row باب الندب إلى إتيان الصلاة والعلم ونحوهما من العبادات بالسكينة والوقار is not on the index; riyad row باب ما يقوله من حضر الطعام وهو صائم إذا لم يفطر is not on the index; riyad row باب أدب الشرب واستحباب التنفس ثلاثاً خارج الإناء وكراهة التنفس في الإناء واستحباب إدارة الإناء على الأيمن فالأيمن بعد المبتدئ is not on the index; riyad row باب استحباب ترك الترفع في اللباس تواضعاً is not on the index; riyad row باب الرؤيا وما يتعلق بها is not on the index; riyad row باب استحباب السلام إذا قام من المجلس وفارق جلساءه أو جليسه is not on the index; riyad row باب استحباب وصية أهل المريض ومن يخدمه بالإحسان إليه والصبر على من يشق من أمره is not on the index; riyad row باب ما يقرأ في صلاة الجنازة is not on the index; riyad row باب استحباب الخروج يوم الخميس واستحبابه أول النهار is not on the index; riyad row باب استحباب تعجيل المسافر الرجوع إلى أهله إذا قضي حاجته is not on the index; riyad row باب استحباب الاجتماع على القراءة is not on the index; riyad row باب الأمر بالمحافظة على الصلوات المكتوبات والنهي الأكيد والوعيد الشديد في تركهن is not on the index; riyad row باب سنة الجمعة is not on the index; riyad row باب فضل قيام الليل is not on the index; riyad row باب فضل السحور وتأخيره ما لم يخشَ طلوع الفجر is not on the index; riyad row باب استحباب صوم ثلاثة أيام من كل شهر is not on the index; riyad row باب فضل العبادة في الهرج وهو الاختلاط والفتن ونحوها is not on the index; riyad row باب الذكر عند الصباح والمساء is not on the index; riyad row باب تحريم النميمة وهي نقل الكلام بين الناس على جهة الإفساد is not on the index; riyad row باب النهي عن الإيذاء is not on the index; riyad row باب تحريم الغدر is not on the index; riyad row باب تأكيد تحريم مال اليتيم is not on the index; riyad row باب النهي عن القزع وهو حلق بعض الرأس دون بعض وإباحة حلقه كله للرجل دون المرأة is not on the index; riyad row باب النهي عن التطير is not on the index; riyad row باب نهي من دخل عليه عشر ذي الحجة وأراد أن يضحي عن أخذ شيء من شعره أو أظفاره حتى يضحي is not on the index; riyad row باب كراهة سب الحمى is not on the index; riyad row باب النهي عن وصف محاسن المرأة لرجل إلا أن يحتاج إلى ذلك لغرض شرعي كنكاحها ونحوه is not on the index; riyad row باب النهي عن رفع البَصَر إِلَى السماء في الصلاة is not on the index; riyad row باب تغليظ تحريم إباق العبد من سيده is not on the index; riyad row باب كراهة الخروج من المسجد بعد الأذان إلا لعذر حتى يصلي المكتوبة is not on the index; riyad row باب تحريم انتساب الإنسان إلى غير أبيه وتوليه إلى غير مواليه is not on the index; nawawi row الحديث ١ is not on the index; nawawi row الحديث ٢ is not on the index; nawawi row الحديث ٣ is not on the index; nawawi row الحديث ٤ is not on the index; nawawi row الحديث ٥ is not on the index; nawawi row الحديث ٦ is not on the index; nawawi row الحديث ٧ is not on the index; nawawi row الحديث ٨ is not on the index; nawawi row الحديث ٩ is not on the index; nawawi row الحديث ١٠ is not on the index; nawawi row الحديث ١١ is not on the index; nawawi row الحديث ١٢ is not on the index; nawawi row الحديث ١٣ is not on the index; nawawi row الحديث ١٤ is not on the index; nawawi row الحديث ١٥ is not on the index; nawawi row الحديث ١٦ is not on the index; nawawi row الحديث ١٧ is not on the index; nawawi row الحديث ١٨ is not on the index; nawawi row الحديث ١٩ is not on the index; nawawi row الحديث ٢٠ is not on the index; nawawi row الحديث ٢١ is not on the index; nawawi row الحديث ٢٢ is not on the index; nawawi row الحديث ٢٣ is not on the index; nawawi row الحديث ٢٤ is not on the index; nawawi row الحديث ٢٥ is not on the index; nawawi row الحديث ٢٦ is not on the index; nawawi row الحديث ٢٧ is not on the index; nawawi row الحديث ٢٨ is not on the index; nawawi row الحديث ٢٩ is not on the index; nawawi row الحديث ٣٠ is not on the index; nawawi row الحديث ٣١ is not on the index; nawawi row الحديث ٣٢ is not on the index; nawawi row الحديث ٣٣ is not on the index; nawawi row الحديث ٣٤ is not on the index; nawawi row الحديث ٣٥ is not on the index; nawawi row الحديث ٣٦ is not on the index; nawawi row الحديث ٣٧ is not on the index; nawawi row الحديث ٣٨ is not on the index; nawawi row الحديث ٣٩ is not on the index; nawawi row الحديث ٤٠ is not on the index; nawawi row الحديث ٤١ is not on the index; nawawi row الحديث ٤٢ is not on the index
+    	at com.gprayer.app.BookIndexTest.assertTrue(BookIndexTest.kt:104)
+    	at com.gprayer.app.BookIndexTest.everyChapterOfEveryBookOpensText(BookIndexTest.kt:87)
+    	at java.base/jdk.internal.reflect.NativeMethodAccessorImpl.invoke0(Native Method)
+    	at java.base/jdk.internal.reflect.NativeMethodAccessorImpl.invoke(NativeMethodAccessorImpl.java:77)
+    	at java.base/jdk.internal.reflect.DelegatingMethodAccessorImpl.invoke(DelegatingMethodAccessorImpl.java:43)
+    	at java.base/java.lang.reflect.Method.invoke(Method.java:569)
+    	at org.junit.runners.model.FrameworkMethod$1.runReflectiveCall(FrameworkMethod.java:59)
+    	at org.junit.internal.runners.model.ReflectiveCallable.run(ReflectiveCallable.java:12)
+    	at org.junit.runners.model.FrameworkMethod.invokeExplosively(FrameworkMethod.java:56)
+    	at org.junit.internal.runners.statements.InvokeMethod.evaluate(InvokeMethod.java:17)
+    	at org.junit.runners.ParentRunner$3.evaluate(ParentRunner.java:306)
+    	at org.robolectric.RobolectricTestRunner$HelperTestRunner$1.evaluate(RobolectricTestRunner.java:589)
+    	at org.robolectric.internal.SandboxTestRunner$2.lambda$evaluate$2(SandboxTestRunner.java:290)
+    	at org.robolectric.internal.bytecode.Sandbox.lambda$runOnMainThread$0(Sandbox.java:99)
+    	at java.base/java.util.concurrent.FutureTask.run(FutureTask.java:264)
+    	at java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1136)
+    	at java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:635)
+    	at java.base/java.lang.Thread.run(Thread.java:840)
+    	Suppressed: org.robolectric.android.internal.AndroidTestEnvironment$UnExecutedRunnablesException: Main looper has queued unexecuted runnables. This might be the cause of the test failure. You might need a shadowOf(Looper.getMainLooper()).idle() call.
+  -- stdout --
+    book	chapters	pages	opened	blank	titles
+    tibb	51	315	0	0	
+    riyad	41	1896	0	0	
+    nawawi	42	42	0	0
+
+===== com.gprayer.app.BottomNavInsetsTest =====
+  tests=1 failures=1 errors=0 skipped=0
+
+  --- com.gprayer.app.BottomNavInsetsTest.systemBarSpaceGoesOnTheBarNotTheContent ---
+  message: java.lang.AssertionError: MainActivity: AssertionError: MainActivity: ارتفاع الشريط expected:<192> but was:<-2>
+QuranActivity: AssertionError: QuranActivity: ارتفاع الشريط expected:<192> but was:<-2>
+LibraryActivity: AssertionError: LibraryActivity: ارتفاع الشريط expected:<192> but was:<-2>
+SettingsActivity: AssertionError: SettingsActivity: ارتفاع الشريط expected:<192> but was:<-2>
+    java.lang.AssertionError: MainActivity: AssertionError: MainActivity: ارتفاع الشريط expected:<192> but was:<-2>
+    QuranActivity: AssertionError: QuranActivity: ارتفاع الشريط expected:<192> but was:<-2>
+    LibraryActivity: AssertionError: LibraryActivity: ارتفاع الشريط expected:<192> but was:<-2>
+    SettingsActivity: AssertionError: SettingsActivity: ارتفاع الشريط expected:<192> but was:<-2>
+    	at com.gprayer.app.BottomNavInsetsTest.systemBarSpaceGoesOnTheBarNotTheContent(BottomNavInsetsTest.kt:60)
+    	at java.base/jdk.internal.reflect.NativeMethodAccessorImpl.invoke0(Native Method)
+    	at java.base/jdk.internal.reflect.NativeMethodAccessorImpl.invoke(NativeMethodAccessorImpl.java:77)
+    	at java.base/jdk.internal.reflect.DelegatingMethodAccessorImpl.invoke(DelegatingMethodAccessorImpl.java:43)
+    	at java.base/java.lang.reflect.Method.invoke(Method.java:569)
+    	at org.junit.runners.model.FrameworkMethod$1.runReflectiveCall(FrameworkMethod.java:59)
+    	at org.junit.internal.runners.model.ReflectiveCallable.run(ReflectiveCallable.java:12)
+    	at org.junit.runners.model.FrameworkMethod.invokeExplosively(FrameworkMethod.java:56)
+    	at org.junit.internal.runners.statements.InvokeMethod.evaluate(InvokeMethod.java:17)
+    	at org.junit.runners.ParentRunner$3.evaluate(ParentRunner.java:306)
+    	at org.robolectric.RobolectricTestRunner$HelperTestRunner$1.evaluate(RobolectricTestRunner.java:589)
+    	at org.robolectric.internal.SandboxTestRunner$2.lambda$evaluate$2(SandboxTestRunner.java:290)
+    	at org.robolectric.internal.bytecode.Sandbox.lambda$runOnMainThread$0(Sandbox.java:99)
+    	at java.base/java.util.concurrent.FutureTask.run(FutureTask.java:264)
+    	at java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1136)
+    	at java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:635)
+    	at java.base/java.lang.Thread.run(Thread.java:840)
+
+===== com.gprayer.app.FontSizePagesTest =====
+  tests=1 failures=1 errors=0 skipped=0
+
+  --- com.gprayer.app.FontSizePagesTest.threeSizesOnPrintedPages ---
+  message: java.lang.AssertionError: page 49 large really grows
+    java.lang.AssertionError: page 49 large really grows
+    	at org.junit.Assert.fail(Assert.java:89)
+    	at org.junit.Assert.assertTrue(Assert.java:42)
+    	at com.gprayer.app.FontSizePagesTest.threeSizesOnPrintedPages(FontSizePagesTest.kt:59)
+    	at java.base/jdk.internal.reflect.NativeMethodAccessorImpl.invoke0(Native Method)
+    	at java.base/jdk.internal.reflect.NativeMethodAccessorImpl.invoke(NativeMethodAccessorImpl.java:77)
+    	at java.base/jdk.internal.reflect.DelegatingMethodAccessorImpl.invoke(DelegatingMethodAccessorImpl.java:43)
+    	at java.base/java.lang.reflect.Method.invoke(Method.java:569)
+    	at org.junit.runners.model.FrameworkMethod$1.runReflectiveCall(FrameworkMethod.java:59)
+    	at org.junit.internal.runners.model.ReflectiveCallable.run(ReflectiveCallable.java:12)
+    	at org.junit.runners.model.FrameworkMethod.invokeExplosively(FrameworkMethod.java:56)
+    	at org.junit.internal.runners.statements.InvokeMethod.evaluate(InvokeMethod.java:17)
+    	at org.junit.runners.ParentRunner$3.evaluate(ParentRunner.java:306)
+    	at org.robolectric.RobolectricTestRunner$HelperTestRunner$1.evaluate(RobolectricTestRunner.java:589)
+    	at org.robolectric.internal.SandboxTestRunner$2.lambda$evaluate$2(SandboxTestRunner.java:290)
+    	at org.robolectric.internal.bytecode.Sandbox.lambda$runOnMainThread$0(Sandbox.java:99)
+    	at java.base/java.util.concurrent.FutureTask.run(FutureTask.java:264)
+    	at java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1136)
+    	at java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:635)
+    	at java.base/java.lang.Thread.run(Thread.java:840)
+  -- stdout --
+    page 49 printed=15 sizes={small=11.803711, medium=13.886719, large=13.886719}
+
+===== com.gprayer.app.LocaleCoverageTest =====
+  tests=1 failures=1 errors=0 skipped=0
+
+  --- com.gprayer.app.LocaleCoverageTest.everyLanguageCarriesEveryString ---
+  message: java.lang.AssertionError: ha still Arabic 1: [app_name_full]
+    java.lang.AssertionError: ha still Arabic 1: [app_name_full]
+    	at org.junit.Assert.fail(Assert.java:89)
+    	at org.junit.Assert.assertTrue(Assert.java:42)
+    	at com.gprayer.app.LocaleCoverageTest.everyLanguageCarriesEveryString(LocaleCoverageTest.kt:67)
+    	at java.base/jdk.internal.reflect.NativeMethodAccessorImpl.invoke0(Native Method)
+    	at java.base/jdk.internal.reflect.NativeMethodAccessorImpl.invoke(NativeMethodAccessorImpl.java:77)
+    	at java.base/jdk.internal.reflect.DelegatingMethodAccessorImpl.invoke(DelegatingMethodAccessorImpl.java:43)
+    	at java.base/java.lang.reflect.Method.invoke(Method.java:569)
+    	at org.junit.runners.model.FrameworkMethod$1.runReflectiveCall(FrameworkMethod.java:59)
+    	at org.junit.internal.runners.model.ReflectiveCallable.run(ReflectiveCallable.java:12)
+    	at org.junit.runners.model.FrameworkMethod.invokeExplosively(FrameworkMethod.java:56)
+    	at org.junit.internal.runners.statements.InvokeMethod.evaluate(InvokeMethod.java:17)
+    	at org.junit.runners.ParentRunner$3.evaluate(ParentRunner.java:306)
+    	at org.robolectric.RobolectricTestRunner$HelperTestRunner$1.evaluate(RobolectricTestRunner.java:589)
+    	at org.robolectric.internal.SandboxTestRunner$2.lambda$evaluate$2(SandboxTestRunner.java:290)
+    	at org.robolectric.internal.bytecode.Sandbox.lambda$runOnMainThread$0(Sandbox.java:99)
+    	at java.base/java.util.concurrent.FutureTask.run(FutureTask.java:264)
+    	at java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1136)
+    	at java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:635)
+    	at java.base/java.lang.Thread.run(Thread.java:840)
+
+===== com.gprayer.app.MarkTest =====
+  tests=1 failures=1 errors=0 skipped=0
+
+  --- com.gprayer.app.MarkTest.doubleTapMarksAndUnmarks ---
+  message: java.lang.AssertionError: the double tap put a mark on the page
+    java.lang.AssertionError: the double tap put a mark on the page
+    	at org.junit.Assert.fail(Assert.java:89)
+    	at org.junit.Assert.assertTrue(Assert.java:42)
+    	at com.gprayer.app.MarkTest.doubleTapMarksAndUnmarks(MarkTest.kt:87)
+    	at java.base/jdk.internal.reflect.NativeMethodAccessorImpl.invoke0(Native Method)
+    	at java.base/jdk.internal.reflect.NativeMethodAccessorImpl.invoke(NativeMethodAccessorImpl.java:77)
+    	at java.base/jdk.internal.reflect.DelegatingMethodAccessorImpl.invoke(DelegatingMethodAccessorImpl.java:43)
+    	at java.base/java.lang.reflect.Method.invoke(Method.java:569)
+    	at org.junit.runners.model.FrameworkMethod$1.runReflectiveCall(FrameworkMethod.java:59)
+    	at org.junit.internal.runners.model.ReflectiveCallable.run(ReflectiveCallable.java:12)
+    	at org.junit.runners.model.FrameworkMethod.invokeExplosively(FrameworkMethod.java:56)
+    	at org.junit.internal.runners.statements.InvokeMethod.evaluate(InvokeMethod.java:17)
+    	at org.junit.runners.ParentRunner$3.evaluate(ParentRunner.java:306)
+    	at org.robolectric.RobolectricTestRunner$HelperTestRunner$1.evaluate(RobolectricTestRunner.java:589)
+    	at org.robolectric.internal.SandboxTestRunner$2.lambda$evaluate$2(SandboxTestRunner.java:290)
+    	at org.robolectric.internal.bytecode.Sandbox.lambda$runOnMainThread$0(Sandbox.java:99)
+    	at java.base/java.util.concurrent.FutureTask.run(FutureTask.java:264)
+    	at java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1136)
+    	at java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:635)
+    	at java.base/java.lang.Thread.run(Thread.java:840)
+  -- stdout --
+    PROBE verse under the finger: null
+    PROBE after double tap marks=0 verse=null
+
+===== com.gprayer.app.MushafRound4Test =====
+  tests=4 failures=1 errors=0 skipped=0
+
+  --- com.gprayer.app.MushafRound4Test.thePageTurnsWithAFling ---
+  message: java.lang.AssertionError: a left fling turns to the next page expected:<3> but was:<1>
+    java.lang.AssertionError: a left fling turns to the next page expected:<3> but was:<1>
+    	at org.junit.Assert.fail(Assert.java:89)
+    	at org.junit.Assert.failNotEquals(Assert.java:835)
+    	at org.junit.Assert.assertEquals(Assert.java:120)
+    	at com.gprayer.app.MushafRound4Test.thePageTurnsWithAFling(MushafRound4Test.kt:87)
+    	at java.base/jdk.internal.reflect.NativeMethodAccessorImpl.invoke0(Native Method)
+    	at java.base/jdk.internal.reflect.NativeMethodAccessorImpl.invoke(NativeMethodAccessorImpl.java:77)
+    	at java.base/jdk.internal.reflect.DelegatingMethodAccessorImpl.invoke(DelegatingMethodAccessorImpl.java:43)
+    	at java.base/java.lang.reflect.Method.invoke(Method.java:569)
+    	at org.junit.runners.model.FrameworkMethod$1.runReflectiveCall(FrameworkMethod.java:59)
+    	at org.junit.internal.runners.model.ReflectiveCallable.run(ReflectiveCallable.java:12)
+    	at org.junit.runners.model.FrameworkMethod.invokeExplosively(FrameworkMethod.java:56)
+    	at org.junit.internal.runners.statements.InvokeMethod.evaluate(InvokeMethod.java:17)
+    	at org.junit.runners.ParentRunner$3.evaluate(ParentRunner.java:306)
+    	at org.robolectric.RobolectricTestRunner$HelperTestRunner$1.evaluate(RobolectricTestRunner.java:589)
+    	at org.robolectric.internal.SandboxTestRunner$2.lambda$evaluate$2(SandboxTestRunner.java:290)
+    	at org.robolectric.internal.bytecode.Sandbox.lambda$runOnMainThread$0(Sandbox.java:99)
+    	at java.base/java.util.concurrent.FutureTask.run(FutureTask.java:264)
+    	at java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1136)
+    	at java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:635)
+    	at java.base/java.lang.Thread.run(Thread.java:840)
+
+===== com.gprayer.app.PreAlertTest =====
+  tests=5 failures=1 errors=0 skipped=0
+
+  --- com.gprayer.app.PreAlertTest.theEarlyReminderIsPlannedForEveryPrayerOfTheDay ---
+  message: java.lang.AssertionError: one reminder per prayer of the day expected:<5> but was:<35>
+    java.lang.AssertionError: one reminder per prayer of the day expected:<5> but was:<35>
+    	at org.junit.Assert.fail(Assert.java:89)
+    	at org.junit.Assert.failNotEquals(Assert.java:835)
+    	at org.junit.Assert.assertEquals(Assert.java:120)
+    	at com.gprayer.app.PreAlertTest.theEarlyReminderIsPlannedForEveryPrayerOfTheDay(PreAlertTest.kt:63)
+    	at java.base/jdk.internal.reflect.NativeMethodAccessorImpl.invoke0(Native Method)
+    	at java.base/jdk.internal.reflect.NativeMethodAccessorImpl.invoke(NativeMethodAccessorImpl.java:77)
+    	at java.base/jdk.internal.reflect.DelegatingMethodAccessorImpl.invoke(DelegatingMethodAccessorImpl.java:43)
+    	at java.base/java.lang.reflect.Method.invoke(Method.java:569)
+    	at org.junit.runners.model.FrameworkMethod$1.runReflectiveCall(FrameworkMethod.java:59)
+    	at org.junit.internal.runners.model.ReflectiveCallable.run(ReflectiveCallable.java:12)
+    	at org.junit.runners.model.FrameworkMethod.invokeExplosively(FrameworkMethod.java:56)
+    	at org.junit.internal.runners.statements.InvokeMethod.evaluate(InvokeMethod.java:17)
+    	at org.junit.runners.ParentRunner$3.evaluate(ParentRunner.java:306)
+    	at org.robolectric.RobolectricTestRunner$HelperTestRunner$1.evaluate(RobolectricTestRunner.java:589)
+    	at org.robolectric.internal.SandboxTestRunner$2.lambda$evaluate$2(SandboxTestRunner.java:290)
+    	at org.robolectric.internal.bytecode.Sandbox.lambda$runOnMainThread$0(Sandbox.java:99)
+    	at java.base/java.util.concurrent.FutureTask.run(FutureTask.java:264)
+    	at java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1136)
+    	at java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:635)
+    	at java.base/java.lang.Thread.run(Thread.java:840)
+
+===== com.gprayer.app.RecitationFollowTest =====
+  tests=1 failures=1 errors=0 skipped=0
+
+  --- com.gprayer.app.RecitationFollowTest.thePageFollowsTheRecitationAndTurnsByItself ---
+  message: java.lang.AssertionError: a timed surah plays verse by verse
+    java.lang.AssertionError: a timed surah plays verse by verse
+    	at org.junit.Assert.fail(Assert.java:89)
+    	at org.junit.Assert.assertTrue(Assert.java:42)
+    	at com.gprayer.app.RecitationFollowTest.thePageFollowsTheRecitationAndTurnsByItself(RecitationFollowTest.kt:100)
+    	at java.base/jdk.internal.reflect.NativeMethodAccessorImpl.invoke0(Native Method)
+    	at java.base/jdk.internal.reflect.NativeMethodAccessorImpl.invoke(NativeMethodAccessorImpl.java:77)
+    	at java.base/jdk.internal.reflect.DelegatingMethodAccessorImpl.invoke(DelegatingMethodAccessorImpl.java:43)
+    	at java.base/java.lang.reflect.Method.invoke(Method.java:569)
+    	at org.junit.runners.model.FrameworkMethod$1.runReflectiveCall(FrameworkMethod.java:59)
+    	at org.junit.internal.runners.model.ReflectiveCallable.run(ReflectiveCallable.java:12)
+    	at org.junit.runners.model.FrameworkMethod.invokeExplosively(FrameworkMethod.java:56)
+    	at org.junit.internal.runners.statements.InvokeMethod.evaluate(InvokeMethod.java:17)
+    	at org.junit.runners.ParentRunner$3.evaluate(ParentRunner.java:306)
+    	at org.robolectric.RobolectricTestRunner$HelperTestRunner$1.evaluate(RobolectricTestRunner.java:589)
+    	at org.robolectric.internal.SandboxTestRunner$2.lambda$evaluate$2(SandboxTestRunner.java:290)
+    	at org.robolectric.internal.bytecode.Sandbox.lambda$runOnMainThread$0(Sandbox.java:99)
+    	at java.base/java.util.concurrent.FutureTask.run(FutureTask.java:264)
+    	at java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1136)
+    	at java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:635)
+    	at java.base/java.lang.Thread.run(Thread.java:840)
+
+===== com.gprayer.app.RecitationTurnTest =====
+  tests=1 failures=1 errors=0 skipped=0
+
+  --- com.gprayer.app.RecitationTurnTest.theRecitationTurnsThePageEvenWhenTheNextPageIsAlreadyLaidOut ---
+  message: java.lang.AssertionError: expected:<5> but was:<1>
+    java.lang.AssertionError: expected:<5> but was:<1>
+    	at org.junit.Assert.fail(Assert.java:89)
+    	at org.junit.Assert.failNotEquals(Assert.java:835)
+    	at org.junit.Assert.assertEquals(Assert.java:120)
+    	at org.junit.Assert.assertEquals(Assert.java:146)
+    	at com.gprayer.app.RecitationTurnTest.theRecitationTurnsThePageEvenWhenTheNextPageIsAlreadyLaidOut(RecitationTurnTest.kt:114)
+    	at java.base/jdk.internal.reflect.NativeMethodAccessorImpl.invoke0(Native Method)
+    	at java.base/jdk.internal.reflect.NativeMethodAccessorImpl.invoke(NativeMethodAccessorImpl.java:77)
+    	at java.base/jdk.internal.reflect.DelegatingMethodAccessorImpl.invoke(DelegatingMethodAccessorImpl.java:43)
+    	at java.base/java.lang.reflect.Method.invoke(Method.java:569)
+    	at org.junit.runners.model.FrameworkMethod$1.runReflectiveCall(FrameworkMethod.java:59)
+    	at org.junit.internal.runners.model.ReflectiveCallable.run(ReflectiveCallable.java:12)
+    	at org.junit.runners.model.FrameworkMethod.invokeExplosively(FrameworkMethod.java:56)
+    	at org.junit.internal.runners.statements.InvokeMethod.evaluate(InvokeMethod.java:17)
+    	at org.junit.internal.runners.statements.RunBefores.evaluate(RunBefores.java:26)
+    	at org.junit.runners.ParentRunner$3.evaluate(ParentRunner.java:306)
+    	at org.robolectric.RobolectricTestRunner$HelperTestRunner$1.evaluate(RobolectricTestRunner.java:589)
+    	at org.robolectric.internal.SandboxTestRunner$2.lambda$evaluate$2(SandboxTestRunner.java:290)
+    	at org.robolectric.internal.bytecode.Sandbox.lambda$runOnMainThread$0(Sandbox.java:99)
+    	at java.base/java.util.concurrent.FutureTask.run(FutureTask.java:264)
+    	at java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1136)
+    	at java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:635)
+    	at java.base/java.lang.Thread.run(Thread.java:840)
+
+===== com.gprayer.app.SelectionBarTest =====
+  tests=1 failures=1 errors=0 skipped=0
+
+  --- com.gprayer.app.SelectionBarTest.aLongPressSelectsTheVerseAndATapClearsIt ---
+  message: java.lang.AssertionError: no selection bar appeared
+    java.lang.AssertionError: no selection bar appeared
+    	at org.junit.Assert.fail(Assert.java:89)
+    	at org.junit.Assert.assertTrue(Assert.java:42)
+    	at org.junit.Assert.assertNotNull(Assert.java:713)
+    	at com.gprayer.app.SelectionBarTest.aLongPressSelectsTheVerseAndATapClearsIt(SelectionBarTest.kt:45)
+    	at java.base/jdk.internal.reflect.NativeMethodAccessorImpl.invoke0(Native Method)
+    	at java.base/jdk.internal.reflect.NativeMethodAccessorImpl.invoke(NativeMethodAccessorImpl.java:77)
+    	at java.base/jdk.internal.reflect.DelegatingMethodAccessorImpl.invoke(DelegatingMethodAccessorImpl.java:43)
+    	at java.base/java.lang.reflect.Method.invoke(Method.java:569)
+    	at org.junit.runners.model.FrameworkMethod$1.runReflectiveCall(FrameworkMethod.java:59)
+    	at org.junit.internal.runners.model.ReflectiveCallable.run(ReflectiveCallable.java:12)
+    	at org.junit.runners.model.FrameworkMethod.invokeExplosively(FrameworkMethod.java:56)
+    	at org.junit.internal.runners.statements.InvokeMethod.evaluate(InvokeMethod.java:17)
+    	at org.junit.runners.ParentRunner$3.evaluate(ParentRunner.java:306)
+    	at org.robolectric.RobolectricTestRunner$HelperTestRunner$1.evaluate(RobolectricTestRunner.java:589)
+    	at org.robolectric.internal.SandboxTestRunner$2.lambda$evaluate$2(SandboxTestRunner.java:290)
+    	at org.robolectric.internal.bytecode.Sandbox.lambda$runOnMainThread$0(Sandbox.java:99)
+    	at java.base/java.util.concurrent.FutureTask.run(FutureTask.java:264)
+    	at java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1136)
+    	at java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:635)
+    	at java.base/java.lang.Thread.run(Thread.java:840)
+
+===== com.gprayer.app.TasbihShotTest =====
+  tests=2 failures=1 errors=0 skipped=0
+
+  --- com.gprayer.app.TasbihShotTest.aTapTurnsTheChainOneBeadAndRemembersIt ---
+  message: java.lang.AssertionError: expected:<5> but was:<4>
+    java.lang.AssertionError: expected:<5> but was:<4>
+    	at org.junit.Assert.fail(Assert.java:89)
+    	at org.junit.Assert.failNotEquals(Assert.java:835)
+    	at org.junit.Assert.assertEquals(Assert.java:120)
+    	at org.junit.Assert.assertEquals(Assert.java:146)
+    	at com.gprayer.app.TasbihShotTest.aTapTurnsTheChainOneBeadAndRemembersIt(TasbihShotTest.kt:94)
+    	at java.base/jdk.internal.reflect.NativeMethodAccessorImpl.invoke0(Native Method)
+    	at java.base/jdk.internal.reflect.NativeMethodAccessorImpl.invoke(NativeMethodAccessorImpl.java:77)
+    	at java.base/jdk.internal.reflect.DelegatingMethodAccessorImpl.invoke(DelegatingMethodAccessorImpl.java:43)
+    	at java.base/java.lang.reflect.Method.invoke(Method.java:569)
+    	at org.junit.runners.model.FrameworkMethod$1.runReflectiveCall(FrameworkMethod.java:59)
+    	at org.junit.internal.runners.model.ReflectiveCallable.run(ReflectiveCallable.java:12)
+    	at org.junit.runners.model.FrameworkMethod.invokeExplosively(FrameworkMethod.java:56)
+    	at org.junit.internal.runners.statements.InvokeMethod.evaluate(InvokeMethod.java:17)
+    	at org.junit.runners.ParentRunner$3.evaluate(ParentRunner.java:306)
+    	at org.robolectric.RobolectricTestRunner$HelperTestRunner$1.evaluate(RobolectricTestRunner.java:589)
+    	at org.robolectric.internal.SandboxTestRunner$2.lambda$evaluate$2(SandboxTestRunner.java:290)
+    	at org.robolectric.internal.bytecode.Sandbox.lambda$runOnMainThread$0(Sandbox.java:99)
+    	at java.base/java.util.concurrent.FutureTask.run(FutureTask.java:264)
+    	at java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1136)
+    	at java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:635)
+    	at java.base/java.lang.Thread.run(Thread.java:840)
+    	Suppressed: org.robolectric.android.internal.AndroidTestEnvironment$UnExecutedRunnablesException: Main looper has queued unexecuted runnables. This might be the cause of the test failure. You might need a shadowOf(Looper.getMainLooper()).idle() call.
+
+===== com.gprayer.app.TimingsCoverageTest =====
+  tests=1 failures=1 errors=0 skipped=0
+
+  --- com.gprayer.app.TimingsCoverageTest.everyReciterHasItsSurahsTimed ---
+  message: java.lang.AssertionError: قراء بلا تغطية كاملة: [ibrahim-akhdar: 0/114, ibrahim-asiri: 0/114, abubakr-shatri: 0/114, ahmad-ajmi: 0/114, ahmad-hawashi: 0/114, ahmad-saber: 0/114, ahmad-naina: 0/114, akram-alaqmi: 0/114, idrees-abkar: 0/114, zain-ahmad: 0/114, tawfeeq-sayegh: 0/114, jamal-abdullah: 0/114, khalid-jalil: 0/114, khalid-qahtani: 0/114, khalid-abdulkafi: 0/114, khalifa-tunaiji: 0/114, dawood-hamza: 0/114, saad-ghamdi: 0/114, saud-shuraim: 0/114, sahl-yassin: 0/114, zaki-daghistani: 0/114, sayed-ramadan: 0/114, shirzad-taher: 0/114, saber-abdulhakam: 0/114, saleh-sahood: 0/114, saleh-habdan: 0/114, salah-budair: 0/114, salah-hashim: 0/114, salah-bukhatir: 0/114, adel-rayyan: 0/114, abdulbari-thubaiti: 0/114, abdulbari-muhammad: 0/114, abdulbasit-abdulsamad: 0/114, abdulrahman-sudais: 0/114, abdulaziz-ahmad: 0/114, abdulaziz-zahrani: 0/114, abdullah-buaijan: 0/114, abdullah-matrood: 0/114, abdullah-basfar: 0/114, abdullah-khayyat: 0/114, abdullah-juhani: 0/114, abdullah-ghailan: 0/114, abdulmohsen-harthi: 0/114, abdulmohsen-qasim: 0/114, abdulmohsen-obaikan: 0/114, abdulhadi-kanakeri: 0/114, abdulwadood-haneef: 0/114, abdulwali-arkani: 0/114, ali-hudhaifi: 0/114, ali-jaber: 0/114, ali-souissi: 0/114, imad-hafez: 0/114, fares-abbad: 0/114, nasser-qatami: 0/114, nabil-rifai: 0/114, neama-hassan: 0/114, hani-rifai: 0/114, yasser-dosari: 0/114, yasser-qurashi: 0/114, yahya-hawwa: 0/114, yousef-shoaey: 0/114, maher-muaiqly: 0/114, muhammad-tablawi: 0/114, muhammad-luhaidan: 0 < 113, muhammad-muhaisni: 0/114, muhammad-ayyub: 0/114, muhammad-shah: 0/114, muhammad-jibreel: 0/114, muhammad-minshawi: 0/114, muhammad-abdulkareem: 0/114, mahmoud-husary: 0/114, mahmoud-banna: 0/114, mishary-alafasy: 0/114, mustafa-ismail: 0/114, mustafa-lahouni: 0/114, mustafa-azzawi: 0/114, abdulelah-aoun: 0/114, majed-zamil: 0/114, maher-shakhashiro: 0/114, yasser-salama: 0/114, khalid-mohanna: 0/114, adel-kalbani: 0/114, musa-bilal: 0/114, hatem-waer: 0/114, ibrahim-jormy: 0/114, mahmoud-rifai: 0/114, jamaan-osaimi: 0/114, muftah-saltani: 0/114, yousef-ahmad: 0/114, moeedh-harthi: 0/114, muhammad-shareef: 0/114, ahmad-tarabulsi: 0/114, abdullah-kandari: 0/114, ahmad-amer: 0/114, muhammad-khan: 0/114, bandar-baleela: 0/114, wadee-yamani: 0/114, raad-kurdi: 0/114, abdulrahman-oosi: 0/114, muhammad-khalil: 0/114, rami-duais: 0/114, ibrahim-dosari: 0/114, abdulrahman-majed: 0/114, abdullah-mousa: 0/114, abdullah-khalaf: 0/114, mansour-salimi: 0/114, nasser-asfour: 0/114, muhammad-bukhait: 0/114, nasser-majed: 0/114, ahmad-suwailem: 0/114, badr-turki: 0/114, ahmad-shaheen: 0/114, saad-muqrin: 0/114, abdulrasheed-sufi: 0/114, ahmad-nufais: 0/114, omar-duraiwiz: 0/114, ahmad-deeban: 0/114, abdullah-kamel: 0/114, peshawa-kurdi: 0/114, nadhir-maliki: 0/114, mahmoud-abdulhakam: 0/114, abdulaziz-turki: 0/114, mukhtar-haj: 0/114, abdullah-abdal: 0/114, ahmad-masarawi: 0/114, hashim-abudalal: 0/114, fouad-khamiri: 0/114, sayed-hashemi: 0/114, khalid-mohammadi: 0/114, malallah-jaber: 0/114, hassan-saleh: 0/114, abdulrahman-shahat: 0/114, issa-sanankoua: 0/114, saleh-quraishi: 0/114, faisal-hajri: 0/114, anas-emadi: 0/114, abdulkareem-hazmi: 0/114, saber-abdulhakam-r2: 0/114, muhammad-burhaji: 0/114, hassan-daghriri: 0/114, muhammad-faqih: 0/114, junaid-abdullah: 0/114, khalid-ziyadi: 0/114, ibrahim-shahri: 0/114, abdulrahman-badr: 0/114, abdullah-qarafi: 0/114, abdulbadi-ghailan: 0/114, alijon-hamdan: 0/114, muhammad-zubaidi: 0/114, asim-luhaidan: 0/114, mahmoud-harfoush: 0/114, ahmad-hudhaifi: 0 < 110, khalid-shuraimi: 0 < 73, khalid-ghamdi: 0 < 102] expected:<[]> but was:<[ibrahim-akhdar: 0/114, ibrahim-asiri: 0/114, abubakr-shatri: 0/114, ahmad-ajmi: 0/114, ahmad-hawashi: 0/114, ahmad-saber: 0/114, ahmad-naina: 0/114, akram-alaqmi: 0/114, idrees-abkar: 0/114, zain-ahmad: 0/114, tawfeeq-sayegh: 0/114, jamal-abdullah: 0/114, khalid-jalil: 0/114, khalid-qahtani: 0/114, khalid-abdulkafi: 0/114, khalifa-tunaiji: 0/114, dawood-hamza: 0/114, saad-ghamdi: 0/114, saud-shuraim: 0/114, sahl-yassin: 0/114, zaki-daghistani: 0/114, sayed-ramadan: 0/114, shirzad-taher: 0/114, saber-abdulhakam: 0/114, saleh-sahood: 0/114, saleh-habdan: 0/114, salah-budair: 0/114, salah-hashim: 0/114, salah-bukhatir: 0/114, adel-rayyan: 0/114, abdulbari-thubaiti: 0/114, abdulbari-muhammad: 0/114, abdulbasit-abdulsamad: 0/114, abdulrahman-sudais: 0/114, abdulaziz-ahmad: 0/114, abdulaziz-zahrani: 0/114, abdullah-buaijan: 0/114, abdullah-matrood: 0/114, abdullah-basfar: 0/114, abdullah-khayyat: 0/114, abdullah-juhani: 0/114, abdullah-ghailan: 0/114, abdulmohsen-harthi: 0/114, abdulmohsen-qasim: 0/114, abdulmohsen-obaikan: 0/114, abdulhadi-kanakeri: 0/114, abdulwadood-haneef: 0/114, abdulwali-arkani: 0/114, ali-hudhaifi: 0/114, ali-jaber: 0/114, ali-souissi: 0/114, imad-hafez: 0/114, fares-abbad: 0/114, nasser-qatami: 0/114, nabil-rifai: 0/114, neama-hassan: 0/114, hani-rifai: 0/114, yasser-dosari: 0/114, yasser-qurashi: 0/114, yahya-hawwa: 0/114, yousef-shoaey: 0/114, maher-muaiqly: 0/114, muhammad-tablawi: 0/114, muhammad-luhaidan: 0 < 113, muhammad-muhaisni: 0/114, muhammad-ayyub: 0/114, muhammad-shah: 0/114, muhammad-jibreel: 0/114, muhammad-minshawi: 0/114, muhammad-abdulkareem: 0/114, mahmoud-husary: 0/114, mahmoud-banna: 0/114, mishary-alafasy: 0/114, mustafa-ismail: 0/114, mustafa-lahouni: 0/114, mustafa-azzawi: 0/114, abdulelah-aoun: 0/114, majed-zamil: 0/114, maher-shakhashiro: 0/114, yasser-salama: 0/114, khalid-mohanna: 0/114, adel-kalbani: 0/114, musa-bilal: 0/114, hatem-waer: 0/114, ibrahim-jormy: 0/114, mahmoud-rifai: 0/114, jamaan-osaimi: 0/114, muftah-saltani: 0/114, yousef-ahmad: 0/114, moeedh-harthi: 0/114, muhammad-shareef: 0/114, ahmad-tarabulsi: 0/114, abdullah-kandari: 0/114, ahmad-amer: 0/114, muhammad-khan: 0/114, bandar-baleela: 0/114, wadee-yamani: 0/114, raad-kurdi: 0/114, abdulrahman-oosi: 0/114, muhammad-khalil: 0/114, rami-duais: 0/114, ibrahim-dosari: 0/114, abdulrahman-majed: 0/114, abdullah-mousa: 0/114, abdullah-khalaf: 0/114, mansour-salimi: 0/114, nasser-asfour: 0/114, muhammad-bukhait: 0/114, nasser-majed: 0/114, ahmad-suwailem: 0/114, badr-turki: 0/114, ahmad-shaheen: 0/114, saad-muqrin: 0/114, abdulrasheed-sufi: 0/114, ahmad-nufais: 0/114, omar-duraiwiz: 0/114, ahmad-deeban: 0/114, abdullah-kamel: 0/114, peshawa-kurdi: 0/114, nadhir-maliki: 0/114, mahmoud-abdulhakam: 0/114, abdulaziz-turki: 0/114, mukhtar-haj: 0/114, abdullah-abdal: 0/114, ahmad-masarawi: 0/114, hashim-abudalal: 0/114, fouad-khamiri: 0/114, sayed-hashemi: 0/114, khalid-mohammadi: 0/114, malallah-jaber: 0/114, hassan-saleh: 0/114, abdulrahman-shahat: 0/114, issa-sanankoua: 0/114, saleh-quraishi: 0/114, faisal-hajri: 0/114, anas-emadi: 0/114, abdulkareem-hazmi: 0/114, saber-abdulhakam-r2: 0/114, muhammad-burhaji: 0/114, hassan-daghriri: 0/114, muhammad-faqih: 0/114, junaid-abdullah: 0/114, khalid-ziyadi: 0/114, ibrahim-shahri: 0/114, abdulrahman-badr: 0/114, abdullah-qarafi: 0/114, abdulbadi-ghailan: 0/114, alijon-hamdan: 0/114, muhammad-zubaidi: 0/114, asim-luhaidan: 0/114, mahmoud-harfoush: 0/114, ahmad-hudhaifi: 0 < 110, khalid-shuraimi: 0 < 73, khalid-ghamdi: 0 < 102]>
+    java.lang.AssertionError: قراء بلا تغطية كاملة: [ibrahim-akhdar: 0/114, ibrahim-asiri: 0/114, abubakr-shatri: 0/114, ahmad-ajmi: 0/114, ahmad-hawashi: 0/114, ahmad-saber: 0/114, ahmad-naina: 0/114, akram-alaqmi: 0/114, idrees-abkar: 0/114, zain-ahmad: 0/114, tawfeeq-sayegh: 0/114, jamal-abdullah: 0/114, khalid-jalil: 0/114, khalid-qahtani: 0/114, khalid-abdulkafi: 0/114, khalifa-tunaiji: 0/114, dawood-hamza: 0/114, saad-ghamdi: 0/114, saud-shuraim: 0/114, sahl-yassin: 0/114, zaki-daghistani: 0/114, sayed-ramadan: 0/114, shirzad-taher: 0/114, saber-abdulhakam: 0/114, saleh-sahood: 0/114, saleh-habdan: 0/114, salah-budair: 0/114, salah-hashim: 0/114, salah-bukhatir: 0/114, adel-rayyan: 0/114, abdulbari-thubaiti: 0/114, abdulbari-muhammad: 0/114, abdulbasit-abdulsamad: 0/114, abdulrahman-sudais: 0/114, abdulaziz-ahmad: 0/114, abdulaziz-zahrani: 0/114, abdullah-buaijan: 0/114, abdullah-matrood: 0/114, abdullah-basfar: 0/114, abdullah-khayyat: 0/114, abdullah-juhani: 0/114, abdullah-ghailan: 0/114, abdulmohsen-harthi: 0/114, abdulmohsen-qasim: 0/114, abdulmohsen-obaikan: 0/114, abdulhadi-kanakeri: 0/114, abdulwadood-haneef: 0/114, abdulwali-arkani: 0/114, ali-hudhaifi: 0/114, ali-jaber: 0/114, ali-souissi: 0/114, imad-hafez: 0/114, fares-abbad: 0/114, nasser-qatami: 0/114, nabil-rifai: 0/114, neama-hassan: 0/114, hani-rifai: 0/114, yasser-dosari: 0/114, yasser-qurashi: 0/114, yahya-hawwa: 0/114, yousef-shoaey: 0/114, maher-muaiqly: 0/114, muhammad-tablawi: 0/114, muhammad-luhaidan: 0 < 113, muhammad-muhaisni: 0/114, muhammad-ayyub: 0/114, muhammad-shah: 0/114, muhammad-jibreel: 0/114, muhammad-minshawi: 0/114, muhammad-abdulkareem: 0/114, mahmoud-husary: 0/114, mahmoud-banna: 0/114, mishary-alafasy: 0/114, mustafa-ismail: 0/114, mustafa-lahouni: 0/114, mustafa-azzawi: 0/114, abdulelah-aoun: 0/114, majed-zamil: 0/114, maher-shakhashiro: 0/114, yasser-salama: 0/114, khalid-mohanna: 0/114, adel-kalbani: 0/114, musa-bilal: 0/114, hatem-waer: 0/114, ibrahim-jormy: 0/114, mahmoud-rifai: 0/114, jamaan-osaimi: 0/114, muftah-saltani: 0/114, yousef-ahmad: 0/114, moeedh-harthi: 0/114, muhammad-shareef: 0/114, ahmad-tarabulsi: 0/114, abdullah-kandari: 0/114, ahmad-amer: 0/114, muhammad-khan: 0/114, bandar-baleela: 0/114, wadee-yamani: 0/114, raad-kurdi: 0/114, abdulrahman-oosi: 0/114, muhammad-khalil: 0/114, rami-duais: 0/114, ibrahim-dosari: 0/114, abdulrahman-majed: 0/114, abdullah-mousa: 0/114, abdullah-khalaf: 0/114, mansour-salimi: 0/114, nasser-asfour: 0/114, muhammad-bukhait: 0/114, nasser-majed: 0/114, ahmad-suwailem: 0/114, badr-turki: 0/114, ahmad-shaheen: 0/114, saad-muqrin: 0/114, abdulrasheed-sufi: 0/114, ahmad-nufais: 0/114, omar-duraiwiz: 0/114, ahmad-deeban: 0/114, abdullah-kamel: 0/114, peshawa-kurdi: 0/114, nadhir-maliki: 0/114, mahmoud-abdulhakam: 0/114, abdulaziz-turki: 0/114, mukhtar-haj: 0/114, abdullah-abdal: 0/114, ahmad-masarawi: 0/114, hashim-abudalal: 0/114, fouad-khamiri: 0/114, sayed-hashemi: 0/114, khalid-mohammadi: 0/114, malallah-jaber: 0/114, hassan-saleh: 0/114, abdulrahman-shahat: 0/114, issa-sanankoua: 0/114, saleh-quraishi: 0/114, faisal-hajri: 0/114, anas-emadi: 0/114, abdulkareem-hazmi: 0/114, saber-abdulhakam-r2: 0/114, muhammad-burhaji: 0/114, hassan-daghriri: 0/114, muhammad-faqih: 0/114, junaid-abdullah: 0/114, khalid-ziyadi: 0/114, ibrahim-shahri: 0/114, abdulrahman-badr: 0/114, abdullah-qarafi: 0/114, abdulbadi-ghailan: 0/114, alijon-hamdan: 0/114, muhammad-zubaidi: 0/114, asim-luhaidan: 0/114, mahmoud-harfoush: 0/114, ahmad-hudhaifi: 0 < 110, khalid-shuraimi: 0 < 73, khalid-ghamdi: 0 < 102] expected:<[]> but was:<[ibrahim-akhdar: 0/114, ibrahim-asiri: 0/114, abubakr-shatri: 0/114, ahmad-ajmi: 0/114, ahmad-hawashi: 0/114, ahmad-saber: 0/114, ahmad-naina: 0/114, akram-alaqmi: 0/114, idrees-abkar: 0/114, zain-ahmad: 0/114, tawfeeq-sayegh: 0/114, jamal-abdullah: 0/114, khalid-jalil: 0/114, khalid-qahtani: 0/114, khalid-abdulkafi: 0/114, khalifa-tunaiji: 0/114, dawood-hamza: 0/114, saad-ghamdi: 0/114, saud-shuraim: 0/114, sahl-yassin: 0/114, zaki-daghistani: 0/114, sayed-ramadan: 0/114, shirzad-taher: 0/114, saber-abdulhakam: 0/114, saleh-sahood: 0/114, saleh-habdan: 0/114, salah-budair: 0/114, salah-hashim: 0/114, salah-bukhatir: 0/114, adel-rayyan: 0/114, abdulbari-thubaiti: 0/114, abdulbari-muhammad: 0/114, abdulbasit-abdulsamad: 0/114, abdulrahman-sudais: 0/114, abdulaziz-ahmad: 0/114, abdulaziz-zahrani: 0/114, abdullah-buaijan: 0/114, abdullah-matrood: 0/114, abdullah-basfar: 0/114, abdullah-khayyat: 0/114, abdullah-juhani: 0/114, abdullah-ghailan: 0/114, abdulmohsen-harthi: 0/114, abdulmohsen-qasim: 0/114, abdulmohsen-obaikan: 0/114, abdulhadi-kanakeri: 0/114, abdulwadood-haneef: 0/114, abdulwali-arkani: 0/114, ali-hudhaifi: 0/114, ali-jaber: 0/114, ali-souissi: 0/114, imad-hafez: 0/114, fares-abbad: 0/114, nasser-qatami: 0/114, nabil-rifai: 0/114, neama-hassan: 0/114, hani-rifai: 0/114, yasser-dosari: 0/114, yasser-qurashi: 0/114, yahya-hawwa: 0/114, yousef-shoaey: 0/114, maher-muaiqly: 0/114, muhammad-tablawi: 0/114, muhammad-luhaidan: 0 < 113, muhammad-muhaisni: 0/114, muhammad-ayyub: 0/114, muhammad-shah: 0/114, muhammad-jibreel: 0/114, muhammad-minshawi: 0/114, muhammad-abdulkareem: 0/114, mahmoud-husary: 0/114, mahmoud-banna: 0/114, mishary-alafasy: 0/114, mustafa-ismail: 0/114, mustafa-lahouni: 0/114, mustafa-azzawi: 0/114, abdulelah-aoun: 0/114, majed-zamil: 0/114, maher-shakhashiro: 0/114, yasser-salama: 0/114, khalid-mohanna: 0/114, adel-kalbani: 0/114, musa-bilal: 0/114, hatem-waer: 0/114, ibrahim-jormy: 0/114, mahmoud-rifai: 0/114, jamaan-osaimi: 0/114, muftah-saltani: 0/114, yousef-ahmad: 0/114, moeedh-harthi: 0/114, muhammad-shareef: 0/114, ahmad-tarabulsi: 0/114, abdullah-kandari: 0/114, ahmad-amer: 0/114, muhammad-khan: 0/114, bandar-baleela: 0/114, wadee-yamani: 0/114, raad-kurdi: 0/114, abdulrahman-oosi: 0/114, muhammad-khalil: 0/114, rami-duais: 0/114, ibrahim-dosari: 0/114, abdulrahman-majed: 0/114, abdullah-mousa: 0/114, abdullah-khalaf: 0/114, mansour-salimi: 0/114, nasser-asfour: 0/114, muhammad-bukhait: 0/114, nasser-majed: 0/114, ahmad-suwailem: 0/114, badr-turki: 0/114, ahmad-shaheen: 0/114, saad-muqrin: 0/114, abdulrasheed-sufi: 0/114, ahmad-nufais: 0/114, omar-duraiwiz: 0/114, ahmad-deeban: 0/114, abdullah-kamel: 0/114, peshawa-kurdi: 0/114, nadhir-maliki: 0/114, mahmoud-abdulhakam: 0/114, abdulaziz-turki: 0/114, mukhtar-haj: 0/114, abdullah-abdal: 0/114, ahmad-masarawi: 0/114, hashim-abudalal: 0/114, fouad-khamiri: 0/114, sayed-hashemi: 0/114, khalid-mohammadi: 0/114, malallah-jaber: 0/114, hassan-saleh: 0/114, abdulrahman-shahat: 0/114, issa-sanankoua: 0/114, saleh-quraishi: 0/114, faisal-hajri: 0/114, anas-emadi: 0/114, abdulkareem-hazmi: 0/114, saber-abdulhakam-r2: 0/114, muhammad-burhaji: 0/114, hassan-daghriri: 0/114, muhammad-faqih: 0/114, junaid-abdullah: 0/114, khalid-ziyadi: 0/114, ibrahim-shahri: 0/114, abdulrahman-badr: 0/114, abdullah-qarafi: 0/114, abdulbadi-ghailan: 0/114, alijon-hamdan: 0/114, muhammad-zubaidi: 0/114, asim-luhaidan: 0/114, mahmoud-harfoush: 0/114, ahmad-hudhaifi: 0 < 110, khalid-shuraimi: 0 < 73, khalid-ghamdi: 0 < 102]>
+    	at org.junit.Assert.fail(Assert.java:89)
+    	at org.junit.Assert.failNotEquals(Assert.java:835)
+    	at org.junit.Assert.assertEquals(Assert.java:120)
+    	at com.gprayer.app.TimingsCoverageTest.everyReciterHasItsSurahsTimed(TimingsCoverageTest.kt:39)
+    	at java.base/jdk.internal.reflect.NativeMethodAccessorImpl.invoke0(Native Method)
+    	at java.base/jdk.internal.reflect.NativeMethodAccessorImpl.invoke(NativeMethodAccessorImpl.java:77)
+    	at java.base/jdk.internal.reflect.DelegatingMethodAccessorImpl.invoke(DelegatingMethodAccessorImpl.java:43)
+    	at java.base/java.lang.reflect.Method.invoke(Method.java:569)
+    	at org.junit.runners.model.FrameworkMethod$1.runReflectiveCall(FrameworkMethod.java:59)
+    	at org.junit.internal.runners.model.ReflectiveCallable.run(ReflectiveCallable.java:12)
+    	at org.junit.runners.model.FrameworkMethod.invokeExplosively(FrameworkMethod.java:56)
+    	at org.junit.internal.runners.statements.InvokeMethod.evaluate(InvokeMethod.java:17)
+    	at org.junit.runners.ParentRunner$3.evaluate(ParentRunner.java:306)
+    	at org.junit.runners.BlockJUnit4ClassRunner$1.evaluate(BlockJUnit4ClassRunner.java:100)
+    	at org.junit.runners.ParentRunner.runLeaf(ParentRunner.java:366)
+    	at org.junit.runners.BlockJUnit4ClassRunner.runChild(BlockJUnit4ClassRunner.java:103)
+    	at org.junit.runners.BlockJUnit4ClassRunner.runChild(BlockJUnit4ClassRunner.java:63)
+    	at org.junit.runners.ParentRunner$4.run(ParentRunner.java:331)
+    	at org.junit.runners.ParentRunner$1.schedule(ParentRunner.java:79)
+    	at org.junit.runners.ParentRunner.runChildren(ParentRunner.java:329)
+    	at org.junit.runners.ParentRunner.access$100(ParentRunner.java:66)
+    	at org.junit.runners.ParentRunner$2.evaluate(ParentRunner.java:293)
+    	at org.junit.runners.ParentRunner$3.evaluate(ParentRunner.java:306)
+    	at org.junit.runners.ParentRunner.run(ParentRunner.java:413)
+    	at org.gradle.api.internal.tasks.testing.junit.JUnitTestClassExecutor.runTestClass(JUnitTestClassExecutor.java:108)
+    	at org.gradle.api.internal.tasks.testing.junit.JUnitTestClassExecutor.execute(JUnitTestClassExecutor.java:57)
+    	at org.gradle.api.internal.tasks.testing.junit.JUnitTestClassExecutor.execute(JUnitTestClassExecutor.java:39)
+    	at org.gradle.api.internal.tasks.testing.junit.AbstractJUnitTestClassProcessor.processTestClass(AbstractJUnitTestClassProcessor.java:62)
+    	at org.gradle.api.internal.tasks.testing.SuiteTestClassProcessor.processTestClass(SuiteTestClassProcessor.java:52)
+    ... 18 more stack lines
+  -- stdout --
+    تغطية التوقيتات لكل قارئ:
+      ibrahim-akhdar             0/114
+      ibrahim-asiri              0/114
+      abubakr-shatri             0/114
+      ahmad-ajmi                 0/114
+      ahmad-hawashi              0/114
+      ahmad-saber                0/114
+      ahmad-naina                0/114
+      akram-alaqmi               0/114
+      idrees-abkar               0/114
+      zain-ahmad                 0/114
+      tawfeeq-sayegh             0/114
+      jamal-abdullah             0/114
+      khalid-jalil               0/114
+      khalid-qahtani             0/114
+      khalid-abdulkafi           0/114
+      khalifa-tunaiji            0/114
+      dawood-hamza               0/114
+      saad-ghamdi                0/114
+      saud-shuraim               0/114
+      sahl-yassin                0/114
+      zaki-daghistani            0/114
+      sayed-ramadan              0/114
+      shirzad-taher              0/114
+      saber-abdulhakam           0/114
+      saleh-sahood               0/114
+      saleh-habdan               0/114
+      salah-budair               0/114
+      salah-hashim               0/114
+      salah-bukhatir             0/114
+      adel-rayyan                0/114
+      abdulbari-thubaiti         0/114
+      abdulbari-muhammad         0/114
+      abdulbasit-abdulsamad      0/114
+      abdulrahman-sudais         0/114
+      abdulaziz-ahmad            0/114
+      abdulaziz-zahrani          0/114
+      abdullah-buaijan           0/114
+      abdullah-matrood           0/114
+      abdullah-basfar            0/114
+      abdullah-khayyat           0/114
+      abdullah-juhani            0/114
+      abdullah-ghailan           0/114
+      abdulmohsen-harthi         0/114
+      abdulmohsen-qasim          0/114
+      abdulmohsen-obaikan        0/114
+      abdulhadi-kanakeri         0/114
+      abdulwadood-haneef         0/114
+      abdulwali-arkani           0/114
+      ali-hudhaifi               0/114
+      ali-jaber                  0/114
+      ali-souissi                0/114
+      imad-hafez                 0/114
+      fares-abbad                0/114
+      nasser-qatami              0/114
+      nabil-rifai                0/114
+      neama-hassan               0/114
+      hani-rifai                 0/114
+      yasser-dosari              0/114
+      yasser-qurashi             0/114
+    ... 95 more stdout lines
+
+===== com.gprayer.app.TranslationScrollTest =====
+  tests=3 failures=3 errors=0 skipped=0
+
+  --- com.gprayer.app.TranslationScrollTest.theStripNeverSitsUnderTheRecitationBar ---
+  message: java.lang.AssertionError: no translation strip on the page
+    java.lang.AssertionError: no translation strip on the page
+    	at org.junit.Assert.fail(Assert.java:89)
+    	at org.junit.Assert.assertTrue(Assert.java:42)
+    	at com.gprayer.app.TranslationScrollTest.theStripNeverSitsUnderTheRecitationBar(TranslationScrollTest.kt:71)
+    	at java.base/jdk.internal.reflect.NativeMethodAccessorImpl.invoke0(Native Method)
+    	at java.base/jdk.internal.reflect.NativeMethodAccessorImpl.invoke(NativeMethodAccessorImpl.java:77)
+    	at java.base/jdk.internal.reflect.DelegatingMethodAccessorImpl.invoke(DelegatingMethodAccessorImpl.java:43)
+    	at java.base/java.lang.reflect.Method.invoke(Method.java:569)
+    	at org.junit.runners.model.FrameworkMethod$1.runReflectiveCall(FrameworkMethod.java:59)
+    	at org.junit.internal.runners.model.ReflectiveCallable.run(ReflectiveCallable.java:12)
+    	at org.junit.runners.model.FrameworkMethod.invokeExplosively(FrameworkMethod.java:56)
+    	at org.junit.internal.runners.statements.InvokeMethod.evaluate(InvokeMethod.java:17)
+    	at org.junit.runners.ParentRunner$3.evaluate(ParentRunner.java:306)
+    	at org.robolectric.RobolectricTestRunner$HelperTestRunner$1.evaluate(RobolectricTestRunner.java:589)
+    	at org.robolectric.internal.SandboxTestRunner$2.lambda$evaluate$2(SandboxTestRunner.java:290)
+    	at org.robolectric.internal.bytecode.Sandbox.lambda$runOnMainThread$0(Sandbox.java:99)
+    	at java.base/java.util.concurrent.FutureTask.run(FutureTask.java:264)
+    	at java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1136)
+    	at java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:635)
+    	at java.base/java.lang.Thread.run(Thread.java:840)
+    	Suppressed: org.robolectric.android.internal.AndroidTestEnvironment$UnExecutedRunnablesException: Main looper has queued unexecuted runnables. This might be the cause of the test failure. You might need a shadowOf(Looper.getMainLooper()).idle() call.
+
+  --- com.gprayer.app.TranslationScrollTest.scrollingReachesTheLastWordOfThePage ---
+  message: java.lang.AssertionError: no translation strip
+    java.lang.AssertionError: no translation strip
+    	at org.junit.Assert.fail(Assert.java:89)
+    	at org.junit.Assert.assertTrue(Assert.java:42)
+    	at com.gprayer.app.TranslationScrollTest.scrollingReachesTheLastWordOfThePage(TranslationScrollTest.kt:84)
+    	at java.base/jdk.internal.reflect.NativeMethodAccessorImpl.invoke0(Native Method)
+    	at java.base/jdk.internal.reflect.NativeMethodAccessorImpl.invoke(NativeMethodAccessorImpl.java:77)
+    	at java.base/jdk.internal.reflect.DelegatingMethodAccessorImpl.invoke(DelegatingMethodAccessorImpl.java:43)
+    	at java.base/java.lang.reflect.Method.invoke(Method.java:569)
+    	at org.junit.runners.model.FrameworkMethod$1.runReflectiveCall(FrameworkMethod.java:59)
+    	at org.junit.internal.runners.model.ReflectiveCallable.run(ReflectiveCallable.java:12)
+    	at org.junit.runners.model.FrameworkMethod.invokeExplosively(FrameworkMethod.java:56)
+    	at org.junit.internal.runners.statements.InvokeMethod.evaluate(InvokeMethod.java:17)
+    	at org.junit.runners.ParentRunner$3.evaluate(ParentRunner.java:306)
+    	at org.robolectric.RobolectricTestRunner$HelperTestRunner$1.evaluate(RobolectricTestRunner.java:589)
+    	at org.robolectric.internal.SandboxTestRunner$2.lambda$evaluate$2(SandboxTestRunner.java:290)
+    	at org.robolectric.internal.bytecode.Sandbox.lambda$runOnMainThread$0(Sandbox.java:99)
+    	at java.base/java.util.concurrent.FutureTask.run(FutureTask.java:264)
+    	at java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1136)
+    	at java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:635)
+    	at java.base/java.lang.Thread.run(Thread.java:840)
+    	Suppressed: org.robolectric.android.internal.AndroidTestEnvironment$UnExecutedRunnablesException: Main looper has queued unexecuted runnables. This might be the cause of the test failure. You might need a shadowOf(Looper.getMainLooper()).idle() call.
+
+  --- com.gprayer.app.TranslationScrollTest.aLongPageOnASmallScreenKeepsTheLastLineAboveTheBar ---
+  message: java.lang.AssertionError: no strip on a small screen
+    java.lang.AssertionError: no strip on a small screen
+    	at org.junit.Assert.fail(Assert.java:89)
+    	at org.junit.Assert.assertTrue(Assert.java:42)
+    	at com.gprayer.app.TranslationScrollTest.aLongPageOnASmallScreenKeepsTheLastLineAboveTheBar(TranslationScrollTest.kt:107)
+    	at java.base/jdk.internal.reflect.NativeMethodAccessorImpl.invoke0(Native Method)
+    	at java.base/jdk.internal.reflect.NativeMethodAccessorImpl.invoke(NativeMethodAccessorImpl.java:77)
+    	at java.base/jdk.internal.reflect.DelegatingMethodAccessorImpl.invoke(DelegatingMethodAccessorImpl.java:43)
+    	at java.base/java.lang.reflect.Method.invoke(Method.java:569)
+    	at org.junit.runners.model.FrameworkMethod$1.runReflectiveCall(FrameworkMethod.java:59)
+    	at org.junit.internal.runners.model.ReflectiveCallable.run(ReflectiveCallable.java:12)
+    	at org.junit.runners.model.FrameworkMethod.invokeExplosively(FrameworkMethod.java:56)
+    	at org.junit.internal.runners.statements.InvokeMethod.evaluate(InvokeMethod.java:17)
+    	at org.junit.runners.ParentRunner$3.evaluate(ParentRunner.java:306)
+    	at org.robolectric.RobolectricTestRunner$HelperTestRunner$1.evaluate(RobolectricTestRunner.java:589)
+    	at org.robolectric.internal.SandboxTestRunner$2.lambda$evaluate$2(SandboxTestRunner.java:290)
+    	at org.robolectric.internal.bytecode.Sandbox.lambda$runOnMainThread$0(Sandbox.java:99)
+    	at java.base/java.util.concurrent.FutureTask.run(FutureTask.java:264)
+    	at java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1136)
+    	at java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:635)
+    	at java.base/java.lang.Thread.run(Thread.java:840)
+
+shard 3: 0 test report files
+
+shard 4: 54 test report files
+
+===== com.gprayer.app.BookBarTest =====
+  tests=1 failures=1 errors=0 skipped=0
+
+  --- com.gprayer.app.BookBarTest.theBarCarriesAWordForEveryButtonAndTheSizeButtonsWork ---
+  message: java.lang.AssertionError: tibb has an index button
+    java.lang.AssertionError: tibb has an index button
+    	at org.junit.Assert.fail(Assert.java:89)
+    	at org.junit.Assert.assertTrue(Assert.java:42)
+    	at com.gprayer.app.BookBarTest.theBarCarriesAWordForEveryButtonAndTheSizeButtonsWork(BookBarTest.kt:44)
+    	at java.base/jdk.internal.reflect.NativeMethodAccessorImpl.invoke0(Native Method)
+    	at java.base/jdk.internal.reflect.NativeMethodAccessorImpl.invoke(NativeMethodAccessorImpl.java:77)
+    	at java.base/jdk.internal.reflect.DelegatingMethodAccessorImpl.invoke(DelegatingMethodAccessorImpl.java:43)
+    	at java.base/java.lang.reflect.Method.invoke(Method.java:569)
+    	at org.junit.runners.model.FrameworkMethod$1.runReflectiveCall(FrameworkMethod.java:59)
+    	at org.junit.internal.runners.model.ReflectiveCallable.run(ReflectiveCallable.java:12)
+    	at org.junit.runners.model.FrameworkMethod.invokeExplosively(FrameworkMethod.java:56)
+    	at org.junit.internal.runners.statements.InvokeMethod.evaluate(InvokeMethod.java:17)
+    	at org.junit.runners.ParentRunner$3.evaluate(ParentRunner.java:306)
+    	at org.robolectric.RobolectricTestRunner$HelperTestRunner$1.evaluate(RobolectricTestRunner.java:589)
+    	at org.robolectric.internal.SandboxTestRunner$2.lambda$evaluate$2(SandboxTestRunner.java:290)
+    	at org.robolectric.internal.bytecode.Sandbox.lambda$runOnMainThread$0(Sandbox.java:99)
+    	at java.base/java.util.concurrent.FutureTask.run(FutureTask.java:264)
+    	at java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1136)
+    	at java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:635)
+    	at java.base/java.lang.Thread.run(Thread.java:840)
+  -- stdout --
+    tibb bar: [الفهرس, الطب النبوي, أ−, أ+, [مقدمة المحقق]
+    بِسْمِ اللَّهِ الرَّحْمنِ الرَّحِيمِ
+    الحمد لله الذي فتح أبواب الخير بما فتح على العالمين من أبواب السنة، وهدى الناس إلى الصراط المستقيم بكلام نبيه محمد سيد الأولين والآخرين. اللهم صل على سيدنا محمد وعلى آله وعلى من سار على هديه وأخذ نفسه بسنته والتزم طريقته وعلى أصحابه الأجلة ومن تبعهم بإحسان أما بعد فهذه تعليقات مختصرة تتعلق بتخريج أحاديث شريفة استشهد بها شمس الدين محمد بن أبي بكر أيوب الزرعي الدمشقي ابن قيم الجوزية في كتابه الطب النبوي الذي لا تخفى قيمته، ولا يخفت نوره، ولا تبيده فوائده.
+    والمؤلف يعرفه القاصي والداني، ولا تغيب شمسه عن كل من أخذ قلما وطرسا.
+    ولد رحمه الله بدمشق سنة إحدى وتسعين وستمائة (691 هـ) ونشأ على العلم والفهم والصلاح والتقوى والجد والدأب والبحث.
+    وكتابه الطب النبوي جزء من كتابه «زاد المعاد بهدى خير العباد» غير أن الطب النبوي فيه ذو قيمة مستقلة، وبحوث قيمة، في علم مستقل يتخصص الباحثون فيه اليوم، بل يتخصصون في كل جزء من أجزائه، ففي طب القلب مختصون، وفي جهاز الهضم مختصون وهكذا.
+    فرأى الكثير من الباحثين إفراد هذا الجزء المتعلق بالطب عن بقية أجزاء الكتاب، وأن يطبع مستقلا فكان في ذلك النفع العظيم، والفوائد الجمة، فطبع طبعات مختلفة كثيرة وكلها راجت وفقدت، مما يدل على أن المسلمين يحبون الاستشفاء بشفاء رسول الله صلى الله عليه وسلم، ويحبون أن يقرؤا وأن يطلبوا على هذا النموذج العظيم سواء تعلقه بطب علاجي حسي، أو تعلقه بطب معنوي من آيات أو أحاديث أو تعوذات أو تعويذات أو أدعية., ‹, صفحة ١ من ٣١٥, ›, المواقيت, القرآن, المكتبة, الإعدادات]
+
+===== com.gprayer.app.CalcMethodCountryTest =====
+  tests=6 failures=1 errors=0 skipped=0
+
+  --- com.gprayer.app.CalcMethodCountryTest.gulfAndAsiaFollowTheirOwnCalendars ---
+  message: java.lang.AssertionError: الحالة الابتدائية مااتكتبتش (cache قديم) expected:<EGYPTIAN> but was:<MWL>
+    java.lang.AssertionError: الحالة الابتدائية مااتكتبتش (cache قديم) expected:<EGYPTIAN> but was:<MWL>
+    	at org.junit.Assert.fail(Assert.java:89)
+    	at org.junit.Assert.failNotEquals(Assert.java:835)
+    	at org.junit.Assert.assertEquals(Assert.java:120)
+    	at com.gprayer.app.CalcMethodCountryTest.reset(CalcMethodCountryTest.kt:44)
+    	at java.base/jdk.internal.reflect.NativeMethodAccessorImpl.invoke0(Native Method)
+    	at java.base/jdk.internal.reflect.NativeMethodAccessorImpl.invoke(NativeMethodAccessorImpl.java:77)
+    	at java.base/jdk.internal.reflect.DelegatingMethodAccessorImpl.invoke(DelegatingMethodAccessorImpl.java:43)
+    	at java.base/java.lang.reflect.Method.invoke(Method.java:569)
+    	at org.junit.runners.model.FrameworkMethod$1.runReflectiveCall(FrameworkMethod.java:59)
+    	at org.junit.internal.runners.model.ReflectiveCallable.run(ReflectiveCallable.java:12)
+    	at org.junit.runners.model.FrameworkMethod.invokeExplosively(FrameworkMethod.java:56)
+    	at org.junit.internal.runners.statements.RunBefores.invokeMethod(RunBefores.java:33)
+    	at org.junit.internal.runners.statements.RunBefores.evaluate(RunBefores.java:24)
+    	at org.junit.internal.runners.statements.RunAfters.evaluate(RunAfters.java:27)
+    	at org.junit.runners.ParentRunner$3.evaluate(ParentRunner.java:306)
+    	at org.robolectric.RobolectricTestRunner$HelperTestRunner$1.evaluate(RobolectricTestRunner.java:589)
+    	at org.robolectric.internal.SandboxTestRunner$2.lambda$evaluate$2(SandboxTestRunner.java:290)
+    	at org.robolectric.internal.bytecode.Sandbox.lambda$runOnMainThread$0(Sandbox.java:99)
+    	at java.base/java.util.concurrent.FutureTask.run(FutureTask.java:264)
+    	at java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1136)
+    	at java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:635)
+    	at java.base/java.lang.Thread.run(Thread.java:840)
+
+===== com.gprayer.app.CityZoneTest =====
+  tests=13 failures=1 errors=0 skipped=0
+
+  --- com.gprayer.app.CityZoneTest.aZoneTheUserSetsAfterUpgradeWins ---
+  message: org.junit.ComparisonFailure: expected:<[Europe/Istanbul]> but was:<[Africa/Cairo]>
+    org.junit.ComparisonFailure: expected:<[Europe/Istanbul]> but was:<[Africa/Cairo]>
+    	at org.junit.Assert.assertEquals(Assert.java:117)
+    	at org.junit.Assert.assertEquals(Assert.java:146)
+    	at com.gprayer.app.CityZoneTest.aZoneTheUserSetsAfterUpgradeWins(CityZoneTest.kt:83)
+    	at java.base/jdk.internal.reflect.NativeMethodAccessorImpl.invoke0(Native Method)
+    	at java.base/jdk.internal.reflect.NativeMethodAccessorImpl.invoke(NativeMethodAccessorImpl.java:77)
+    	at java.base/jdk.internal.reflect.DelegatingMethodAccessorImpl.invoke(DelegatingMethodAccessorImpl.java:43)
+    	at java.base/java.lang.reflect.Method.invoke(Method.java:569)
+    	at org.junit.runners.model.FrameworkMethod$1.runReflectiveCall(FrameworkMethod.java:59)
+    	at org.junit.internal.runners.model.ReflectiveCallable.run(ReflectiveCallable.java:12)
+    	at org.junit.runners.model.FrameworkMethod.invokeExplosively(FrameworkMethod.java:56)
+    	at org.junit.internal.runners.statements.InvokeMethod.evaluate(InvokeMethod.java:17)
+    	at org.junit.internal.runners.statements.RunBefores.evaluate(RunBefores.java:26)
+    	at org.junit.internal.runners.statements.RunAfters.evaluate(RunAfters.java:27)
+    	at org.junit.runners.ParentRunner$3.evaluate(ParentRunner.java:306)
+    	at org.robolectric.RobolectricTestRunner$HelperTestRunner$1.evaluate(RobolectricTestRunner.java:589)
+    	at org.robolectric.internal.SandboxTestRunner$2.lambda$evaluate$2(SandboxTestRunner.java:290)
+    	at org.robolectric.internal.bytecode.Sandbox.lambda$runOnMainThread$0(Sandbox.java:99)
+    	at java.base/java.util.concurrent.FutureTask.run(FutureTask.java:264)
+    	at java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1136)
+    	at java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:635)
+    	at java.base/java.lang.Thread.run(Thread.java:840)
+
+===== com.gprayer.app.DrawerScrollTest =====
+  tests=1 failures=1 errors=0 skipped=0
+
+  --- com.gprayer.app.DrawerScrollTest.closingTheDrawerKeepsItRunning ---
+  message: org.junit.ComparisonFailure: the button starts as play expected:<[▶]> but was:<[]>
+    org.junit.ComparisonFailure: the button starts as play expected:<[▶]> but was:<[]>
+    	at org.junit.Assert.assertEquals(Assert.java:117)
+    	at com.gprayer.app.DrawerScrollTest.closingTheDrawerKeepsItRunning(DrawerScrollTest.kt:70)
+    	at java.base/jdk.internal.reflect.NativeMethodAccessorImpl.invoke0(Native Method)
+    	at java.base/jdk.internal.reflect.NativeMethodAccessorImpl.invoke(NativeMethodAccessorImpl.java:77)
+    	at java.base/jdk.internal.reflect.DelegatingMethodAccessorImpl.invoke(DelegatingMethodAccessorImpl.java:43)
+    	at java.base/java.lang.reflect.Method.invoke(Method.java:569)
+    	at org.junit.runners.model.FrameworkMethod$1.runReflectiveCall(FrameworkMethod.java:59)
+    	at org.junit.internal.runners.model.ReflectiveCallable.run(ReflectiveCallable.java:12)
+    	at org.junit.runners.model.FrameworkMethod.invokeExplosively(FrameworkMethod.java:56)
+    	at org.junit.internal.runners.statements.InvokeMethod.evaluate(InvokeMethod.java:17)
+    	at org.junit.runners.ParentRunner$3.evaluate(ParentRunner.java:306)
+    	at org.robolectric.RobolectricTestRunner$HelperTestRunner$1.evaluate(RobolectricTestRunner.java:589)
+    	at org.robolectric.internal.SandboxTestRunner$2.lambda$evaluate$2(SandboxTestRunner.java:290)
+    	at org.robolectric.internal.bytecode.Sandbox.lambda$runOnMainThread$0(Sandbox.java:99)
+    	at java.base/java.util.concurrent.FutureTask.run(FutureTask.java:264)
+    	at java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1136)
+    	at java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:635)
+    	at java.base/java.lang.Thread.run(Thread.java:840)
+
+===== com.gprayer.app.HomeDailyCardsTest =====
+  tests=3 failures=2 errors=0 skipped=0
+
+  --- com.gprayer.app.HomeDailyCardsTest.theAyahCardShowsUnderTheTimesAndOpensTheVerse ---
+  message: org.junit.ComparisonFailure: expected:<com.gprayer.app.ui.[Quran]ReaderActivity> but was:<com.gprayer.app.ui.[Mushaf]ReaderActivity>
+    org.junit.ComparisonFailure: expected:<com.gprayer.app.ui.[Quran]ReaderActivity> but was:<com.gprayer.app.ui.[Mushaf]ReaderActivity>
+    	at org.junit.Assert.assertEquals(Assert.java:117)
+    	at org.junit.Assert.assertEquals(Assert.java:146)
+    	at com.gprayer.app.HomeDailyCardsTest.theAyahCardShowsUnderTheTimesAndOpensTheVerse(HomeDailyCardsTest.kt:42)
+    	at java.base/jdk.internal.reflect.NativeMethodAccessorImpl.invoke0(Native Method)
+    	at java.base/jdk.internal.reflect.NativeMethodAccessorImpl.invoke(NativeMethodAccessorImpl.java:77)
+    	at java.base/jdk.internal.reflect.DelegatingMethodAccessorImpl.invoke(DelegatingMethodAccessorImpl.java:43)
+    	at java.base/java.lang.reflect.Method.invoke(Method.java:569)
+    	at org.junit.runners.model.FrameworkMethod$1.runReflectiveCall(FrameworkMethod.java:59)
+    	at org.junit.internal.runners.model.ReflectiveCallable.run(ReflectiveCallable.java:12)
+    	at org.junit.runners.model.FrameworkMethod.invokeExplosively(FrameworkMethod.java:56)
+    	at org.junit.internal.runners.statements.InvokeMethod.evaluate(InvokeMethod.java:17)
+    	at org.junit.runners.ParentRunner$3.evaluate(ParentRunner.java:306)
+    	at org.robolectric.RobolectricTestRunner$HelperTestRunner$1.evaluate(RobolectricTestRunner.java:589)
+    	at org.robolectric.internal.SandboxTestRunner$2.lambda$evaluate$2(SandboxTestRunner.java:290)
+    	at org.robolectric.internal.bytecode.Sandbox.lambda$runOnMainThread$0(Sandbox.java:99)
+    	at java.base/java.util.concurrent.FutureTask.run(FutureTask.java:264)
+    	at java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1136)
+    	at java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:635)
+    	at java.base/java.lang.Thread.run(Thread.java:840)
+
+  --- com.gprayer.app.HomeDailyCardsTest.theWirdCardShowsOnlyWithAPageAndOpensIt ---
+  message: java.lang.AssertionError: no page, no card expected:<8> but was:<0>
+    java.lang.AssertionError: no page, no card expected:<8> but was:<0>
+    	at org.junit.Assert.fail(Assert.java:89)
+    	at org.junit.Assert.failNotEquals(Assert.java:835)
+    	at org.junit.Assert.assertEquals(Assert.java:120)
+    	at com.gprayer.app.HomeDailyCardsTest.theWirdCardShowsOnlyWithAPageAndOpensIt(HomeDailyCardsTest.kt:51)
+    	at java.base/jdk.internal.reflect.NativeMethodAccessorImpl.invoke0(Native Method)
+    	at java.base/jdk.internal.reflect.NativeMethodAccessorImpl.invoke(NativeMethodAccessorImpl.java:77)
+    	at java.base/jdk.internal.reflect.DelegatingMethodAccessorImpl.invoke(DelegatingMethodAccessorImpl.java:43)
+    	at java.base/java.lang.reflect.Method.invoke(Method.java:569)
+    	at org.junit.runners.model.FrameworkMethod$1.runReflectiveCall(FrameworkMethod.java:59)
+    	at org.junit.internal.runners.model.ReflectiveCallable.run(ReflectiveCallable.java:12)
+    	at org.junit.runners.model.FrameworkMethod.invokeExplosively(FrameworkMethod.java:56)
+    	at org.junit.internal.runners.statements.InvokeMethod.evaluate(InvokeMethod.java:17)
+    	at org.junit.runners.ParentRunner$3.evaluate(ParentRunner.java:306)
+    	at org.robolectric.RobolectricTestRunner$HelperTestRunner$1.evaluate(RobolectricTestRunner.java:589)
+    	at org.robolectric.internal.SandboxTestRunner$2.lambda$evaluate$2(SandboxTestRunner.java:290)
+    	at org.robolectric.internal.bytecode.Sandbox.lambda$runOnMainThread$0(Sandbox.java:99)
+    	at java.base/java.util.concurrent.FutureTask.run(FutureTask.java:264)
+    	at java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1136)
+    	at java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:635)
+    	at java.base/java.lang.Thread.run(Thread.java:840)
+
+===== com.gprayer.app.LargeReadingTest =====
+  tests=2 failures=1 errors=0 skipped=0
+
+  --- com.gprayer.app.LargeReadingTest.largeShowsTheVersesInOneBigScrollAndATapOpensTheVerse ---
+  message: java.lang.AssertionError: a tap on a verse opens its actions
+    java.lang.AssertionError: a tap on a verse opens its actions
+    	at org.junit.Assert.fail(Assert.java:89)
+    	at org.junit.Assert.assertTrue(Assert.java:42)
+    	at com.gprayer.app.LargeReadingTest.largeShowsTheVersesInOneBigScrollAndATapOpensTheVerse(LargeReadingTest.kt:72)
+    	at java.base/jdk.internal.reflect.NativeMethodAccessorImpl.invoke0(Native Method)
+    	at java.base/jdk.internal.reflect.NativeMethodAccessorImpl.invoke(NativeMethodAccessorImpl.java:77)
+    	at java.base/jdk.internal.reflect.DelegatingMethodAccessorImpl.invoke(DelegatingMethodAccessorImpl.java:43)
+    	at java.base/java.lang.reflect.Method.invoke(Method.java:569)
+    	at org.junit.runners.model.FrameworkMethod$1.runReflectiveCall(FrameworkMethod.java:59)
+    	at org.junit.internal.runners.model.ReflectiveCallable.run(ReflectiveCallable.java:12)
+    	at org.junit.runners.model.FrameworkMethod.invokeExplosively(FrameworkMethod.java:56)
+    	at org.junit.internal.runners.statements.InvokeMethod.evaluate(InvokeMethod.java:17)
+    	at org.junit.runners.ParentRunner$3.evaluate(ParentRunner.java:306)
+    	at org.robolectric.RobolectricTestRunner$HelperTestRunner$1.evaluate(RobolectricTestRunner.java:589)
+    	at org.robolectric.internal.SandboxTestRunner$2.lambda$evaluate$2(SandboxTestRunner.java:290)
+    	at org.robolectric.internal.bytecode.Sandbox.lambda$runOnMainThread$0(Sandbox.java:99)
+    	at java.base/java.util.concurrent.FutureTask.run(FutureTask.java:264)
+    	at java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1136)
+    	at java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:635)
+    	at java.base/java.lang.Thread.run(Thread.java:840)
+  -- stdout --
+    large reading verses: 9 size 75.0
+
+===== com.gprayer.app.ListenFromAyahTest =====
+  tests=3 failures=2 errors=0 skipped=0
+
+  --- com.gprayer.app.ListenFromAyahTest.theFirstVerseOfASurahWithBasmala ---
+  message: java.lang.AssertionError: السورة اللي المشغّل هيشغّلها expected:<3> but was:<2>
+    java.lang.AssertionError: السورة اللي المشغّل هيشغّلها expected:<3> but was:<2>
+    	at org.junit.Assert.fail(Assert.java:89)
+    	at org.junit.Assert.failNotEquals(Assert.java:835)
+    	at org.junit.Assert.assertEquals(Assert.java:120)
+    	at com.gprayer.app.ListenFromAyahTest.run(ListenFromAyahTest.kt:85)
+    	at com.gprayer.app.ListenFromAyahTest.theFirstVerseOfASurahWithBasmala(ListenFromAyahTest.kt:93)
+    	at java.base/jdk.internal.reflect.NativeMethodAccessorImpl.invoke0(Native Method)
+    	at java.base/jdk.internal.reflect.NativeMethodAccessorImpl.invoke(NativeMethodAccessorImpl.java:77)
+    	at java.base/jdk.internal.reflect.DelegatingMethodAccessorImpl.invoke(DelegatingMethodAccessorImpl.java:43)
+    	at java.base/java.lang.reflect.Method.invoke(Method.java:569)
+    	at org.junit.runners.model.FrameworkMethod$1.runReflectiveCall(FrameworkMethod.java:59)
+    	at org.junit.internal.runners.model.ReflectiveCallable.run(ReflectiveCallable.java:12)
+    	at org.junit.runners.model.FrameworkMethod.invokeExplosively(FrameworkMethod.java:56)
+    	at org.junit.internal.runners.statements.InvokeMethod.evaluate(InvokeMethod.java:17)
+    	at org.junit.runners.ParentRunner$3.evaluate(ParentRunner.java:306)
+    	at org.robolectric.RobolectricTestRunner$HelperTestRunner$1.evaluate(RobolectricTestRunner.java:589)
+    	at org.robolectric.internal.SandboxTestRunner$2.lambda$evaluate$2(SandboxTestRunner.java:290)
+    	at org.robolectric.internal.bytecode.Sandbox.lambda$runOnMainThread$0(Sandbox.java:99)
+    	at java.base/java.util.concurrent.FutureTask.run(FutureTask.java:264)
+    	at java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1136)
+    	at java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:635)
+    	at java.base/java.lang.Thread.run(Thread.java:840)
+  -- stdout --
+    LISTEN tapped verse=2:255 stale=1:1 -> player=(2, 255)
+    LISTEN tapped verse=3:1 stale=2:200 -> player=(2, 1)
+    LISTEN tapped verse=18:10 stale=2:5 -> player=(2, 1)
+
+  --- com.gprayer.app.ListenFromAyahTest.aVerseOnAnotherPage ---
+  message: java.lang.AssertionError: السورة اللي المشغّل هيشغّلها expected:<18> but was:<2>
+    java.lang.AssertionError: السورة اللي المشغّل هيشغّلها expected:<18> but was:<2>
+    	at org.junit.Assert.fail(Assert.java:89)
+    	at org.junit.Assert.failNotEquals(Assert.java:835)
+    	at org.junit.Assert.assertEquals(Assert.java:120)
+    	at com.gprayer.app.ListenFromAyahTest.run(ListenFromAyahTest.kt:85)
+    	at com.gprayer.app.ListenFromAyahTest.aVerseOnAnotherPage(ListenFromAyahTest.kt:96)
+    	at java.base/jdk.internal.reflect.NativeMethodAccessorImpl.invoke0(Native Method)
+    	at java.base/jdk.internal.reflect.NativeMethodAccessorImpl.invoke(NativeMethodAccessorImpl.java:77)
+    	at java.base/jdk.internal.reflect.DelegatingMethodAccessorImpl.invoke(DelegatingMethodAccessorImpl.java:43)
+    	at java.base/java.lang.reflect.Method.invoke(Method.java:569)
+    	at org.junit.runners.model.FrameworkMethod$1.runReflectiveCall(FrameworkMethod.java:59)
+    	at org.junit.internal.runners.model.ReflectiveCallable.run(ReflectiveCallable.java:12)
+    	at org.junit.runners.model.FrameworkMethod.invokeExplosively(FrameworkMethod.java:56)
+    	at org.junit.internal.runners.statements.InvokeMethod.evaluate(InvokeMethod.java:17)
+    	at org.junit.runners.ParentRunner$3.evaluate(ParentRunner.java:306)
+    	at org.robolectric.RobolectricTestRunner$HelperTestRunner$1.evaluate(RobolectricTestRunner.java:589)
+    	at org.robolectric.internal.SandboxTestRunner$2.lambda$evaluate$2(SandboxTestRunner.java:290)
+    	at org.robolectric.internal.bytecode.Sandbox.lambda$runOnMainThread$0(Sandbox.java:99)
+    	at java.base/java.util.concurrent.FutureTask.run(FutureTask.java:264)
+    	at java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1136)
+    	at java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:635)
+    	at java.base/java.lang.Thread.run(Thread.java:840)
+  -- stdout --
+    LISTEN tapped verse=2:255 stale=1:1 -> player=(2, 255)
+    LISTEN tapped verse=3:1 stale=2:200 -> player=(2, 1)
+    LISTEN tapped verse=18:10 stale=2:5 -> player=(2, 1)
+
+===== com.gprayer.app.MarkFlowTest =====
+  tests=3 failures=2 errors=0 skipped=0
+
+  --- com.gprayer.app.MarkFlowTest.doubleTapSavesThePage ---
+  message: java.lang.AssertionError: no save button
+    java.lang.AssertionError: no save button
+    	at org.junit.Assert.fail(Assert.java:89)
+    	at org.junit.Assert.assertTrue(Assert.java:42)
+    	at com.gprayer.app.MarkFlowTest.doubleTapSavesThePage(MarkFlowTest.kt:70)
+    	at java.base/jdk.internal.reflect.NativeMethodAccessorImpl.invoke0(Native Method)
+    	at java.base/jdk.internal.reflect.NativeMethodAccessorImpl.invoke(NativeMethodAccessorImpl.java:77)
+    	at java.base/jdk.internal.reflect.DelegatingMethodAccessorImpl.invoke(DelegatingMethodAccessorImpl.java:43)
+    	at java.base/java.lang.reflect.Method.invoke(Method.java:569)
+    	at org.junit.runners.model.FrameworkMethod$1.runReflectiveCall(FrameworkMethod.java:59)
+    	at org.junit.internal.runners.model.ReflectiveCallable.run(ReflectiveCallable.java:12)
+    	at org.junit.runners.model.FrameworkMethod.invokeExplosively(FrameworkMethod.java:56)
+    	at org.junit.internal.runners.statements.InvokeMethod.evaluate(InvokeMethod.java:17)
+    	at org.junit.runners.ParentRunner$3.evaluate(ParentRunner.java:306)
+    	at org.robolectric.RobolectricTestRunner$HelperTestRunner$1.evaluate(RobolectricTestRunner.java:589)
+    	at org.robolectric.internal.SandboxTestRunner$2.lambda$evaluate$2(SandboxTestRunner.java:290)
+    	at org.robolectric.internal.bytecode.Sandbox.lambda$runOnMainThread$0(Sandbox.java:99)
+    	at java.base/java.util.concurrent.FutureTask.run(FutureTask.java:264)
+    	at java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1136)
+    	at java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:635)
+    	at java.base/java.lang.Thread.run(Thread.java:840)
+
+  --- com.gprayer.app.MarkFlowTest.noFloatingIcons ---
+  message: java.lang.AssertionError: floating icons are still there: [رجوع, تشغيل] expected:<1> but was:<2>
+    java.lang.AssertionError: floating icons are still there: [رجوع, تشغيل] expected:<1> but was:<2>
+    	at org.junit.Assert.fail(Assert.java:89)
+    	at org.junit.Assert.failNotEquals(Assert.java:835)
+    	at org.junit.Assert.assertEquals(Assert.java:120)
+    	at com.gprayer.app.MarkFlowTest.noFloatingIcons(MarkFlowTest.kt:94)
+    	at java.base/jdk.internal.reflect.NativeMethodAccessorImpl.invoke0(Native Method)
+    	at java.base/jdk.internal.reflect.NativeMethodAccessorImpl.invoke(NativeMethodAccessorImpl.java:77)
+    	at java.base/jdk.internal.reflect.DelegatingMethodAccessorImpl.invoke(DelegatingMethodAccessorImpl.java:43)
+    	at java.base/java.lang.reflect.Method.invoke(Method.java:569)
+    	at org.junit.runners.model.FrameworkMethod$1.runReflectiveCall(FrameworkMethod.java:59)
+    	at org.junit.internal.runners.model.ReflectiveCallable.run(ReflectiveCallable.java:12)
+    	at org.junit.runners.model.FrameworkMethod.invokeExplosively(FrameworkMethod.java:56)
+    	at org.junit.internal.runners.statements.InvokeMethod.evaluate(InvokeMethod.java:17)
+    	at org.junit.runners.ParentRunner$3.evaluate(ParentRunner.java:306)
+    	at org.robolectric.RobolectricTestRunner$HelperTestRunner$1.evaluate(RobolectricTestRunner.java:589)
+    	at org.robolectric.internal.SandboxTestRunner$2.lambda$evaluate$2(SandboxTestRunner.java:290)
+    	at org.robolectric.internal.bytecode.Sandbox.lambda$runOnMainThread$0(Sandbox.java:99)
+    	at java.base/java.util.concurrent.FutureTask.run(FutureTask.java:264)
+    	at java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1136)
+    	at java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:635)
+    	at java.base/java.lang.Thread.run(Thread.java:840)
+
+===== com.gprayer.app.PageBugsTest =====
+  tests=3 failures=1 errors=0 skipped=0
+
+  --- com.gprayer.app.PageBugsTest.everyVerseHasExactlyOneRosette ---
+  message: java.lang.AssertionError: page 1: 7 verses, 0 rosettes expected:<7> but was:<0>
+    java.lang.AssertionError: page 1: 7 verses, 0 rosettes expected:<7> but was:<0>
+    	at org.junit.Assert.fail(Assert.java:89)
+    	at org.junit.Assert.failNotEquals(Assert.java:835)
+    	at org.junit.Assert.assertEquals(Assert.java:120)
+    	at com.gprayer.app.PageBugsTest.everyVerseHasExactlyOneRosette(PageBugsTest.kt:86)
+    	at java.base/jdk.internal.reflect.NativeMethodAccessorImpl.invoke0(Native Method)
+    	at java.base/jdk.internal.reflect.NativeMethodAccessorImpl.invoke(NativeMethodAccessorImpl.java:77)
+    	at java.base/jdk.internal.reflect.DelegatingMethodAccessorImpl.invoke(DelegatingMethodAccessorImpl.java:43)
+    	at java.base/java.lang.reflect.Method.invoke(Method.java:569)
+    	at org.junit.runners.model.FrameworkMethod$1.runReflectiveCall(FrameworkMethod.java:59)
+    	at org.junit.internal.runners.model.ReflectiveCallable.run(ReflectiveCallable.java:12)
+    	at org.junit.runners.model.FrameworkMethod.invokeExplosively(FrameworkMethod.java:56)
+    	at org.junit.internal.runners.statements.InvokeMethod.evaluate(InvokeMethod.java:17)
+    	at org.junit.runners.ParentRunner$3.evaluate(ParentRunner.java:306)
+    	at org.robolectric.RobolectricTestRunner$HelperTestRunner$1.evaluate(RobolectricTestRunner.java:589)
+    	at org.robolectric.internal.SandboxTestRunner$2.lambda$evaluate$2(SandboxTestRunner.java:290)
+    	at org.robolectric.internal.bytecode.Sandbox.lambda$runOnMainThread$0(Sandbox.java:99)
+    	at java.base/java.util.concurrent.FutureTask.run(FutureTask.java:264)
+    	at java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1136)
+    	at java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:635)
+    	at java.base/java.lang.Thread.run(Thread.java:840)
+
+===== com.gprayer.app.QaShotsB40Test =====
+  tests=18 failures=2 errors=0 skipped=0
+
+  --- com.gprayer.app.QaShotsB40Test.bookIndexArabic ---
+  message: java.lang.IllegalArgumentException: the book index dialog never opened
+    java.lang.IllegalArgumentException: the book index dialog never opened
+    	at com.gprayer.app.QaShotsB40Test.bookIndex(QaShotsB40Test.kt:183)
+    	at com.gprayer.app.QaShotsB40Test.access$bookIndex(QaShotsB40Test.kt:45)
+    	at com.gprayer.app.QaShotsB40Test$bookIndexArabic$1.invoke(QaShotsB40Test.kt:162)
+    	at com.gprayer.app.QaShotsB40Test$bookIndexArabic$1.invoke(QaShotsB40Test.kt:162)
+    	at com.gprayer.app.QaShotsB40Test.activityShot(QaShotsB40Test.kt:117)
+    	at com.gprayer.app.QaShotsB40Test.bookIndexArabic(QaShotsB40Test.kt:162)
+    	at java.base/jdk.internal.reflect.NativeMethodAccessorImpl.invoke0(Native Method)
+    	at java.base/jdk.internal.reflect.NativeMethodAccessorImpl.invoke(NativeMethodAccessorImpl.java:77)
+    	at java.base/jdk.internal.reflect.DelegatingMethodAccessorImpl.invoke(DelegatingMethodAccessorImpl.java:43)
+    	at java.base/java.lang.reflect.Method.invoke(Method.java:569)
+    	at org.junit.runners.model.FrameworkMethod$1.runReflectiveCall(FrameworkMethod.java:59)
+    	at org.junit.internal.runners.model.ReflectiveCallable.run(ReflectiveCallable.java:12)
+    	at org.junit.runners.model.FrameworkMethod.invokeExplosively(FrameworkMethod.java:56)
+    	at org.junit.internal.runners.statements.InvokeMethod.evaluate(InvokeMethod.java:17)
+    	at org.junit.runners.ParentRunner$3.evaluate(ParentRunner.java:306)
+    	at org.robolectric.RobolectricTestRunner$HelperTestRunner$1.evaluate(RobolectricTestRunner.java:589)
+    	at org.robolectric.internal.SandboxTestRunner$2.lambda$evaluate$2(SandboxTestRunner.java:290)
+    	at org.robolectric.internal.bytecode.Sandbox.lambda$runOnMainThread$0(Sandbox.java:99)
+    	at java.base/java.util.concurrent.FutureTask.run(FutureTask.java:264)
+    	at java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1136)
+    	at java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:635)
+    	at java.base/java.lang.Thread.run(Thread.java:840)
+
+  --- com.gprayer.app.QaShotsB40Test.bookIndexEnglish ---
+  message: java.lang.IllegalArgumentException: the book index dialog never opened
+    java.lang.IllegalArgumentException: the book index dialog never opened
+    	at com.gprayer.app.QaShotsB40Test.bookIndex(QaShotsB40Test.kt:183)
+    	at com.gprayer.app.QaShotsB40Test.access$bookIndex(QaShotsB40Test.kt:45)
+    	at com.gprayer.app.QaShotsB40Test$bookIndexEnglish$1.invoke(QaShotsB40Test.kt:165)
+    	at com.gprayer.app.QaShotsB40Test$bookIndexEnglish$1.invoke(QaShotsB40Test.kt:165)
+    	at com.gprayer.app.QaShotsB40Test.activityShot(QaShotsB40Test.kt:117)
+    	at com.gprayer.app.QaShotsB40Test.bookIndexEnglish(QaShotsB40Test.kt:165)
+    	at java.base/jdk.internal.reflect.NativeMethodAccessorImpl.invoke0(Native Method)
+    	at java.base/jdk.internal.reflect.NativeMethodAccessorImpl.invoke(NativeMethodAccessorImpl.java:77)
+    	at java.base/jdk.internal.reflect.DelegatingMethodAccessorImpl.invoke(DelegatingMethodAccessorImpl.java:43)
+    	at java.base/java.lang.reflect.Method.invoke(Method.java:569)
+    	at org.junit.runners.model.FrameworkMethod$1.runReflectiveCall(FrameworkMethod.java:59)
+    	at org.junit.internal.runners.model.ReflectiveCallable.run(ReflectiveCallable.java:12)
+    	at org.junit.runners.model.FrameworkMethod.invokeExplosively(FrameworkMethod.java:56)
+    	at org.junit.internal.runners.statements.InvokeMethod.evaluate(InvokeMethod.java:17)
+    	at org.junit.runners.ParentRunner$3.evaluate(ParentRunner.java:306)
+    	at org.robolectric.RobolectricTestRunner$HelperTestRunner$1.evaluate(RobolectricTestRunner.java:589)
+    	at org.robolectric.internal.SandboxTestRunner$2.lambda$evaluate$2(SandboxTestRunner.java:290)
+    	at org.robolectric.internal.bytecode.Sandbox.lambda$runOnMainThread$0(Sandbox.java:99)
+    	at java.base/java.util.concurrent.FutureTask.run(FutureTask.java:264)
+    	at java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1136)
+    	at java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:635)
+    	at java.base/java.lang.Thread.run(Thread.java:840)
+
+===== com.gprayer.app.ReaderHandleTest =====
+  tests=1 failures=1 errors=0 skipped=0
+
+  --- com.gprayer.app.ReaderHandleTest.theHandleIsThereWhenTheToolsAreHidden ---
+  message: java.lang.ClassCastException: class android.widget.LinearLayout cannot be cast to class android.widget.ImageButton (android.widget.LinearLayout and android.widget.ImageButton are in unnamed module of loader org.robolectric.internal.AndroidSandbox$SdkSandboxClassLoader @2235eaab)
+    java.lang.ClassCastException: class android.widget.LinearLayout cannot be cast to class android.widget.ImageButton (android.widget.LinearLayout and android.widget.ImageButton are in unnamed module of loader org.robolectric.internal.AndroidSandbox$SdkSandboxClassLoader @2235eaab)
+    	at com.gprayer.app.ReaderHandleTest.theHandleIsThereWhenTheToolsAreHidden(ReaderHandleTest.kt:40)
+    	at java.base/jdk.internal.reflect.NativeMethodAccessorImpl.invoke0(Native Method)
+    	at java.base/jdk.internal.reflect.NativeMethodAccessorImpl.invoke(NativeMethodAccessorImpl.java:77)
+    	at java.base/jdk.internal.reflect.DelegatingMethodAccessorImpl.invoke(DelegatingMethodAccessorImpl.java:43)
+    	at java.base/java.lang.reflect.Method.invoke(Method.java:569)
+    	at org.junit.runners.model.FrameworkMethod$1.runReflectiveCall(FrameworkMethod.java:59)
+    	at org.junit.internal.runners.model.ReflectiveCallable.run(ReflectiveCallable.java:12)
+    	at org.junit.runners.model.FrameworkMethod.invokeExplosively(FrameworkMethod.java:56)
+    	at org.junit.internal.runners.statements.InvokeMethod.evaluate(InvokeMethod.java:17)
+    	at org.junit.runners.ParentRunner$3.evaluate(ParentRunner.java:306)
+    	at org.robolectric.RobolectricTestRunner$HelperTestRunner$1.evaluate(RobolectricTestRunner.java:589)
+    	at org.robolectric.internal.SandboxTestRunner$2.lambda$evaluate$2(SandboxTestRunner.java:290)
+    	at org.robolectric.internal.bytecode.Sandbox.lambda$runOnMainThread$0(Sandbox.java:99)
+    	at java.base/java.util.concurrent.FutureTask.run(FutureTask.java:264)
+    	at java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1136)
+    	at java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:635)
+    	at java.base/java.lang.Thread.run(Thread.java:840)
+
+===== com.gprayer.app.ScrollStripTest =====
+  tests=1 failures=1 errors=0 skipped=0
+
+  --- com.gprayer.app.ScrollStripTest.thePageMovesUpAtItsOwnSize ---
+  message: java.lang.AssertionError: it moves at 5s: 43
+    java.lang.AssertionError: it moves at 5s: 43
+    	at org.junit.Assert.fail(Assert.java:89)
+    	at org.junit.Assert.assertTrue(Assert.java:42)
+    	at com.gprayer.app.ScrollStripTest.thePageMovesUpAtItsOwnSize(ScrollStripTest.kt:72)
+    	at java.base/jdk.internal.reflect.NativeMethodAccessorImpl.invoke0(Native Method)
+    	at java.base/jdk.internal.reflect.NativeMethodAccessorImpl.invoke(NativeMethodAccessorImpl.java:77)
+    	at java.base/jdk.internal.reflect.DelegatingMethodAccessorImpl.invoke(DelegatingMethodAccessorImpl.java:43)
+    	at java.base/java.lang.reflect.Method.invoke(Method.java:569)
+    	at org.junit.runners.model.FrameworkMethod$1.runReflectiveCall(FrameworkMethod.java:59)
+    	at org.junit.internal.runners.model.ReflectiveCallable.run(ReflectiveCallable.java:12)
+    	at org.junit.runners.model.FrameworkMethod.invokeExplosively(FrameworkMethod.java:56)
+    	at org.junit.internal.runners.statements.InvokeMethod.evaluate(InvokeMethod.java:17)
+    	at org.junit.runners.ParentRunner$3.evaluate(ParentRunner.java:306)
+    	at org.robolectric.RobolectricTestRunner$HelperTestRunner$1.evaluate(RobolectricTestRunner.java:589)
+    	at org.robolectric.internal.SandboxTestRunner$2.lambda$evaluate$2(SandboxTestRunner.java:290)
+    	at org.robolectric.internal.bytecode.Sandbox.lambda$runOnMainThread$0(Sandbox.java:99)
+    	at java.base/java.util.concurrent.FutureTask.run(FutureTask.java:264)
+    	at java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1136)
+    	at java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:635)
+    	at java.base/java.lang.Thread.run(Thread.java:840)
+  -- stdout --
+    PROBE page w=540 h=1080 window=941 next=8
+    PROBE offsets 0 43 87 132
+
+===== com.gprayer.app.TasbihChipsFitTest =====
+  tests=6 failures=4 errors=0 skipped=0
+
+  --- com.gprayer.app.TasbihChipsFitTest.threeTwentyLight ---
+  message: java.lang.AssertionError: 320dp light: chip 3 wraps past two lines: 'أذكار بعد الصلاة'
+    java.lang.AssertionError: 320dp light: chip 3 wraps past two lines: 'أذكار بعد الصلاة'
+    	at org.junit.Assert.fail(Assert.java:89)
+    	at org.junit.Assert.assertTrue(Assert.java:42)
+    	at com.gprayer.app.TasbihChipsFitTest.checkRow(TasbihChipsFitTest.kt:102)
+    	at com.gprayer.app.TasbihChipsFitTest.threeTwentyLight(TasbihChipsFitTest.kt:153)
+    	at java.base/jdk.internal.reflect.NativeMethodAccessorImpl.invoke0(Native Method)
+    	at java.base/jdk.internal.reflect.NativeMethodAccessorImpl.invoke(NativeMethodAccessorImpl.java:77)
+    	at java.base/jdk.internal.reflect.DelegatingMethodAccessorImpl.invoke(DelegatingMethodAccessorImpl.java:43)
+    	at java.base/java.lang.reflect.Method.invoke(Method.java:569)
+    	at org.junit.runners.model.FrameworkMethod$1.runReflectiveCall(FrameworkMethod.java:59)
+    	at org.junit.internal.runners.model.ReflectiveCallable.run(ReflectiveCallable.java:12)
+    	at org.junit.runners.model.FrameworkMethod.invokeExplosively(FrameworkMethod.java:56)
+    	at org.junit.internal.runners.statements.InvokeMethod.evaluate(InvokeMethod.java:17)
+    	at org.junit.runners.ParentRunner$3.evaluate(ParentRunner.java:306)
+    	at org.robolectric.RobolectricTestRunner$HelperTestRunner$1.evaluate(RobolectricTestRunner.java:589)
+    	at org.robolectric.internal.SandboxTestRunner$2.lambda$evaluate$2(SandboxTestRunner.java:290)
+    	at org.robolectric.internal.bytecode.Sandbox.lambda$runOnMainThread$0(Sandbox.java:99)
+    	at java.base/java.util.concurrent.FutureTask.run(FutureTask.java:264)
+    	at java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1136)
+    	at java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:635)
+    	at java.base/java.lang.Thread.run(Thread.java:840)
+
+  --- com.gprayer.app.TasbihChipsFitTest.largestSystemFont ---
+  message: java.lang.AssertionError: 320dp largest font: chip 3 wraps past two lines: 'أذكار بعد الصلاة'
+    java.lang.AssertionError: 320dp largest font: chip 3 wraps past two lines: 'أذكار بعد الصلاة'
+    	at org.junit.Assert.fail(Assert.java:89)
+    	at org.junit.Assert.assertTrue(Assert.java:42)
+    	at com.gprayer.app.TasbihChipsFitTest.checkRow(TasbihChipsFitTest.kt:102)
+    	at com.gprayer.app.TasbihChipsFitTest.largestSystemFont(TasbihChipsFitTest.kt:196)
+    	at java.base/jdk.internal.reflect.NativeMethodAccessorImpl.invoke0(Native Method)
+    	at java.base/jdk.internal.reflect.NativeMethodAccessorImpl.invoke(NativeMethodAccessorImpl.java:77)
+    	at java.base/jdk.internal.reflect.DelegatingMethodAccessorImpl.invoke(DelegatingMethodAccessorImpl.java:43)
+    	at java.base/java.lang.reflect.Method.invoke(Method.java:569)
+    	at org.junit.runners.model.FrameworkMethod$1.runReflectiveCall(FrameworkMethod.java:59)
+    	at org.junit.internal.runners.model.ReflectiveCallable.run(ReflectiveCallable.java:12)
+    	at org.junit.runners.model.FrameworkMethod.invokeExplosively(FrameworkMethod.java:56)
+    	at org.junit.internal.runners.statements.InvokeMethod.evaluate(InvokeMethod.java:17)
+    	at org.junit.runners.ParentRunner$3.evaluate(ParentRunner.java:306)
+    	at org.robolectric.RobolectricTestRunner$HelperTestRunner$1.evaluate(RobolectricTestRunner.java:589)
+    	at org.robolectric.internal.SandboxTestRunner$2.lambda$evaluate$2(SandboxTestRunner.java:290)
+    	at org.robolectric.internal.bytecode.Sandbox.lambda$runOnMainThread$0(Sandbox.java:99)
+    	at java.base/java.util.concurrent.FutureTask.run(FutureTask.java:264)
+    	at java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1136)
+    	at java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:635)
+    	at java.base/java.lang.Thread.run(Thread.java:840)
+
+  --- com.gprayer.app.TasbihChipsFitTest.threeTwentyBigFont ---
+  message: java.lang.AssertionError: 320dp font 2.0: chip 3 wraps past two lines: 'أذكار بعد الصلاة'
+    java.lang.AssertionError: 320dp font 2.0: chip 3 wraps past two lines: 'أذكار بعد الصلاة'
+    	at org.junit.Assert.fail(Assert.java:89)
+    	at org.junit.Assert.assertTrue(Assert.java:42)
+    	at com.gprayer.app.TasbihChipsFitTest.checkRow(TasbihChipsFitTest.kt:102)
+    	at com.gprayer.app.TasbihChipsFitTest.threeTwentyBigFont(TasbihChipsFitTest.kt:164)
+    	at java.base/jdk.internal.reflect.NativeMethodAccessorImpl.invoke0(Native Method)
+    	at java.base/jdk.internal.reflect.NativeMethodAccessorImpl.invoke(NativeMethodAccessorImpl.java:77)
+    	at java.base/jdk.internal.reflect.DelegatingMethodAccessorImpl.invoke(DelegatingMethodAccessorImpl.java:43)
+    	at java.base/java.lang.reflect.Method.invoke(Method.java:569)
+    	at org.junit.runners.model.FrameworkMethod$1.runReflectiveCall(FrameworkMethod.java:59)
+    	at org.junit.internal.runners.model.ReflectiveCallable.run(ReflectiveCallable.java:12)
+    	at org.junit.runners.model.FrameworkMethod.invokeExplosively(FrameworkMethod.java:56)
+    	at org.junit.internal.runners.statements.InvokeMethod.evaluate(InvokeMethod.java:17)
+    	at org.junit.runners.ParentRunner$3.evaluate(ParentRunner.java:306)
+    	at org.robolectric.RobolectricTestRunner$HelperTestRunner$1.evaluate(RobolectricTestRunner.java:589)
+    	at org.robolectric.internal.SandboxTestRunner$2.lambda$evaluate$2(SandboxTestRunner.java:290)
+    	at org.robolectric.internal.bytecode.Sandbox.lambda$runOnMainThread$0(Sandbox.java:99)
+    	at java.base/java.util.concurrent.FutureTask.run(FutureTask.java:264)
+    	at java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1136)
+    	at java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:635)
+    	at java.base/java.lang.Thread.run(Thread.java:840)
+
+  --- com.gprayer.app.TasbihChipsFitTest.threeSixtyBigFont ---
+  message: java.lang.AssertionError: 360dp font 2.0: chip 3 wraps past two lines: 'أذكار بعد الصلاة'
+    java.lang.AssertionError: 360dp font 2.0: chip 3 wraps past two lines: 'أذكار بعد الصلاة'
+    	at org.junit.Assert.fail(Assert.java:89)
+    	at org.junit.Assert.assertTrue(Assert.java:42)
+    	at com.gprayer.app.TasbihChipsFitTest.checkRow(TasbihChipsFitTest.kt:102)
+    	at com.gprayer.app.TasbihChipsFitTest.threeSixtyBigFont(TasbihChipsFitTest.kt:175)
+    	at java.base/jdk.internal.reflect.NativeMethodAccessorImpl.invoke0(Native Method)
+    	at java.base/jdk.internal.reflect.NativeMethodAccessorImpl.invoke(NativeMethodAccessorImpl.java:77)
+    	at java.base/jdk.internal.reflect.DelegatingMethodAccessorImpl.invoke(DelegatingMethodAccessorImpl.java:43)
+    	at java.base/java.lang.reflect.Method.invoke(Method.java:569)
+    	at org.junit.runners.model.FrameworkMethod$1.runReflectiveCall(FrameworkMethod.java:59)
+    	at org.junit.internal.runners.model.ReflectiveCallable.run(ReflectiveCallable.java:12)
+    	at org.junit.runners.model.FrameworkMethod.invokeExplosively(FrameworkMethod.java:56)
+    	at org.junit.internal.runners.statements.InvokeMethod.evaluate(InvokeMethod.java:17)
+    	at org.junit.runners.ParentRunner$3.evaluate(ParentRunner.java:306)
+    	at org.robolectric.RobolectricTestRunner$HelperTestRunner$1.evaluate(RobolectricTestRunner.java:589)
+    	at org.robolectric.internal.SandboxTestRunner$2.lambda$evaluate$2(SandboxTestRunner.java:290)
+    	at org.robolectric.internal.bytecode.Sandbox.lambda$runOnMainThread$0(Sandbox.java:99)
+    	at java.base/java.util.concurrent.FutureTask.run(FutureTask.java:264)
+    	at java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1136)
+    	at java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:635)
+    	at java.base/java.lang.Thread.run(Thread.java:840)
+
+===== com.gprayer.app.TranslationDisplayTest =====
+  tests=3 failures=2 errors=0 skipped=0
+
+  --- com.gprayer.app.TranslationDisplayTest.theEnglishTextIsOnThePageWhenTheOptionIsOn ---
+  message: java.lang.AssertionError: the page never shows the translation of 1:1; texts were: [سُورَةُ الفاتحة
+بِسْمِ ٱللَّهِ ٱلرَّحْمَـٰنِ ٱلرَّحِيمِ ⁠۝١  
+ٱلْحَمْدُ لِلَّهِ رَبِّ ٱلْعَـٰلَمِينَ ⁠۝٢  
+ٱلرَّحْمَـٰنِ ٱلرَّحِيمِ ⁠۝٣  مَـٰلِكِ يَوْمِ ٱلدِّينِ ⁠۝٤  
+إِيَّاكَ نَعْبُدُ وَإِيَّاكَ نَسْتَعِينُ ⁠۝٥  ٱهْدِنَا 
+ٱلصِّرَٰطَ 
+صِرَٰطَ ٱلَّذِينَ 
+ٱلْمُسْتَقِيمَ ⁠۝٦  أَنْعَمْتَ عَلَيْهِمْ 
+غَيْرِ ٱلْمَغْضُوبِ عَلَيْهِمْ 
+وَلَا ٱلضَّآلِّينَ ⁠۝٧  , ١, سُورَةُ البقرة
+بِسْمِ ٱللَّهِ ٱلرَّحْمَـٰنِ ٱلرَّحِيمِ
+ذَٰلِكَ ٱلْكِتَـٰبُ لَا رَيْبَ الٓمٓ ⁠۝١  
+ٱلَّذِينَ يُؤْمِنُونَ بِٱلْغَيْبِ وَيُقِيمُونَ ۛ فِيهِ ۛ هُدًۭى لِّلْمُتَّقِينَ ⁠۝٢  
+وَٱلَّذِينَ يُؤْمِنُونَ بِمَآ أُنزِلَ إِلَيْكَ وَمَآ ٱلصَّلَوٰةَ وَمِمَّا رَزَقْنَـٰهُمْ يُنفِقُونَ ⁠۝٣  
+أُنزِلَ مِن قَبْلِكَ وَبِٱلْـَٔاخِرَةِ هُمْ يُوقِنُونَ ⁠۝٤  
+أُو۟لَـٰٓئِكَ عَلَىٰ هُدًۭى مِّن 
+رَّبِّهِمْ ۖ وَأُو۟لَـٰٓئِكَ هُمُ ٱلْمُفْلِحُونَ ⁠۝٥  , ٢, الفاتحة, الفاتحة · الآية ١, القارئ: أحمد بن علي العجمي, ⁦١×⁩, علامة, فهرس, صوت, مشاركة]
+    java.lang.AssertionError: the page never shows the translation of 1:1; texts were: [سُورَةُ الفاتحة
+    بِسْمِ ٱللَّهِ ٱلرَّحْمَـٰنِ ٱلرَّحِيمِ ⁠۝١  
+    ٱلْحَمْدُ لِلَّهِ رَبِّ ٱلْعَـٰلَمِينَ ⁠۝٢  
+    ٱلرَّحْمَـٰنِ ٱلرَّحِيمِ ⁠۝٣  مَـٰلِكِ يَوْمِ ٱلدِّينِ ⁠۝٤  
+    إِيَّاكَ نَعْبُدُ وَإِيَّاكَ نَسْتَعِينُ ⁠۝٥  ٱهْدِنَا 
+    ٱلصِّرَٰطَ 
+    صِرَٰطَ ٱلَّذِينَ 
+    ٱلْمُسْتَقِيمَ ⁠۝٦  أَنْعَمْتَ عَلَيْهِمْ 
+    غَيْرِ ٱلْمَغْضُوبِ عَلَيْهِمْ 
+    وَلَا ٱلضَّآلِّينَ ⁠۝٧  , ١, سُورَةُ البقرة
+    بِسْمِ ٱللَّهِ ٱلرَّحْمَـٰنِ ٱلرَّحِيمِ
+    ذَٰلِكَ ٱلْكِتَـٰبُ لَا رَيْبَ الٓمٓ ⁠۝١  
+    ٱلَّذِينَ يُؤْمِنُونَ بِٱلْغَيْبِ وَيُقِيمُونَ ۛ فِيهِ ۛ هُدًۭى لِّلْمُتَّقِينَ ⁠۝٢  
+    وَٱلَّذِينَ يُؤْمِنُونَ بِمَآ أُنزِلَ إِلَيْكَ وَمَآ ٱلصَّلَوٰةَ وَمِمَّا رَزَقْنَـٰهُمْ يُنفِقُونَ ⁠۝٣  
+    أُنزِلَ مِن قَبْلِكَ وَبِٱلْـَٔاخِرَةِ هُمْ يُوقِنُونَ ⁠۝٤  
+    أُو۟لَـٰٓئِكَ عَلَىٰ هُدًۭى مِّن 
+    رَّبِّهِمْ ۖ وَأُو۟لَـٰٓئِكَ هُمُ ٱلْمُفْلِحُونَ ⁠۝٥  , ٢, الفاتحة, الفاتحة · الآية ١, القارئ: أحمد بن علي العجمي, ⁦١×⁩, علامة, فهرس, صوت, مشاركة]
+    	at org.junit.Assert.fail(Assert.java:89)
+    	at org.junit.Assert.assertTrue(Assert.java:42)
+    	at com.gprayer.app.TranslationDisplayTest.theEnglishTextIsOnThePageWhenTheOptionIsOn(TranslationDisplayTest.kt:68)
+    	at java.base/jdk.internal.reflect.NativeMethodAccessorImpl.invoke0(Native Method)
+    	at java.base/jdk.internal.reflect.NativeMethodAccessorImpl.invoke(NativeMethodAccessorImpl.java:77)
+    	at java.base/jdk.internal.reflect.DelegatingMethodAccessorImpl.invoke(DelegatingMethodAccessorImpl.java:43)
+    	at java.base/java.lang.reflect.Method.invoke(Method.java:569)
+    	at org.junit.runners.model.FrameworkMethod$1.runReflectiveCall(FrameworkMethod.java:59)
+    	at org.junit.internal.runners.model.ReflectiveCallable.run(ReflectiveCallable.java:12)
+    	at org.junit.runners.model.FrameworkMethod.invokeExplosively(FrameworkMethod.java:56)
+    	at org.junit.internal.runners.statements.InvokeMethod.evaluate(InvokeMethod.java:17)
+    	at org.junit.runners.ParentRunner$3.evaluate(ParentRunner.java:306)
+    	at org.robolectric.RobolectricTestRunner$HelperTestRunner$1.evaluate(RobolectricTestRunner.java:589)
+    ... 7 more stack lines
+
+  --- com.gprayer.app.TranslationDisplayTest.theLastAyahOfThePageIsThereToo ---
+  message: java.lang.AssertionError: last ayah of the page missing
+    java.lang.AssertionError: last ayah of the page missing
+    	at org.junit.Assert.fail(Assert.java:89)
+    	at org.junit.Assert.assertTrue(Assert.java:42)
+    	at com.gprayer.app.TranslationDisplayTest.theLastAyahOfThePageIsThereToo(TranslationDisplayTest.kt:85)
+    	at java.base/jdk.internal.reflect.NativeMethodAccessorImpl.invoke0(Native Method)
+    	at java.base/jdk.internal.reflect.NativeMethodAccessorImpl.invoke(NativeMethodAccessorImpl.java:77)
+    	at java.base/jdk.internal.reflect.DelegatingMethodAccessorImpl.invoke(DelegatingMethodAccessorImpl.java:43)
+    	at java.base/java.lang.reflect.Method.invoke(Method.java:569)
+    	at org.junit.runners.model.FrameworkMethod$1.runReflectiveCall(FrameworkMethod.java:59)
+    	at org.junit.internal.runners.model.ReflectiveCallable.run(ReflectiveCallable.java:12)
+    	at org.junit.runners.model.FrameworkMethod.invokeExplosively(FrameworkMethod.java:56)
+    	at org.junit.internal.runners.statements.InvokeMethod.evaluate(InvokeMethod.java:17)
+    	at org.junit.runners.ParentRunner$3.evaluate(ParentRunner.java:306)
+    	at org.robolectric.RobolectricTestRunner$HelperTestRunner$1.evaluate(RobolectricTestRunner.java:589)
+    	at org.robolectric.internal.SandboxTestRunner$2.lambda$evaluate$2(SandboxTestRunner.java:290)
+    	at org.robolectric.internal.bytecode.Sandbox.lambda$runOnMainThread$0(Sandbox.java:99)
+    	at java.base/java.util.concurrent.FutureTask.run(FutureTask.java:264)
+    	at java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1136)
+    	at java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:635)
+    	at java.base/java.lang.Thread.run(Thread.java:840)
+
+===== com.gprayer.app.UpdateManifestTest =====
+  tests=2 failures=1 errors=0 skipped=0
+
+  --- com.gprayer.app.UpdateManifestTest.theManifestIsReadFromDriveFirstAndTheRepoSecond ---
+  message: org.junit.ComparisonFailure: expected:<https://[drive.google.com/uc?export=download&id=19PhxI7tYJ0IQMFSVZGA5uTCk8zXME0Ff]> but was:<https://[raw.githubusercontent.com/mohamedtayep/GPrayer-global-free-prayer-android-app/main/version.json]>
+    org.junit.ComparisonFailure: expected:<https://[drive.google.com/uc?export=download&id=19PhxI7tYJ0IQMFSVZGA5uTCk8zXME0Ff]> but was:<https://[raw.githubusercontent.com/mohamedtayep/GPrayer-global-free-prayer-android-app/main/version.json]>
+    	at org.junit.Assert.assertEquals(Assert.java:117)
+    	at org.junit.Assert.assertEquals(Assert.java:146)
+    	at com.gprayer.app.UpdateManifestTest.theManifestIsReadFromDriveFirstAndTheRepoSecond(UpdateManifestTest.kt:37)
+    	at java.base/jdk.internal.reflect.NativeMethodAccessorImpl.invoke0(Native Method)
+    	at java.base/jdk.internal.reflect.NativeMethodAccessorImpl.invoke(NativeMethodAccessorImpl.java:77)
+    	at java.base/jdk.internal.reflect.DelegatingMethodAccessorImpl.invoke(DelegatingMethodAccessorImpl.java:43)
+    	at java.base/java.lang.reflect.Method.invoke(Method.java:569)
+    	at org.junit.runners.model.FrameworkMethod$1.runReflectiveCall(FrameworkMethod.java:59)
+    	at org.junit.internal.runners.model.ReflectiveCallable.run(ReflectiveCallable.java:12)
+    	at org.junit.runners.model.FrameworkMethod.invokeExplosively(FrameworkMethod.java:56)
+    	at org.junit.internal.runners.statements.InvokeMethod.evaluate(InvokeMethod.java:17)
+    	at org.junit.runners.ParentRunner$3.evaluate(ParentRunner.java:306)
+    	at org.robolectric.RobolectricTestRunner$HelperTestRunner$1.evaluate(RobolectricTestRunner.java:589)
+    	at org.robolectric.internal.SandboxTestRunner$2.lambda$evaluate$2(SandboxTestRunner.java:290)
+    	at org.robolectric.internal.bytecode.Sandbox.lambda$runOnMainThread$0(Sandbox.java:99)
+    	at java.base/java.util.concurrent.FutureTask.run(FutureTask.java:264)
+    	at java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1136)
+    	at java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:635)
+    	at java.base/java.lang.Thread.run(Thread.java:840)
+
+===== com.gprayer.app.WashCoversTheVerseTest =====
+  tests=2 failures=1 errors=0 skipped=0
+
+  --- com.gprayer.app.WashCoversTheVerseTest.washOnPage14Verse18CoversTheWholeVerse ---
+  message: java.lang.AssertionError: الصفحة 14 مش فيها الآية 2:18
+    java.lang.AssertionError: الصفحة 14 مش فيها الآية 2:18
+    	at org.junit.Assert.fail(Assert.java:89)
+    	at org.junit.Assert.assertTrue(Assert.java:42)
+    	at com.gprayer.app.WashCoversTheVerseTest.check(WashCoversTheVerseTest.kt:46)
+    	at com.gprayer.app.WashCoversTheVerseTest.washOnPage14Verse18CoversTheWholeVerse(WashCoversTheVerseTest.kt:32)
+    	at java.base/jdk.internal.reflect.NativeMethodAccessorImpl.invoke0(Native Method)
+    	at java.base/jdk.internal.reflect.NativeMethodAccessorImpl.invoke(NativeMethodAccessorImpl.java:77)
+    	at java.base/jdk.internal.reflect.DelegatingMethodAccessorImpl.invoke(DelegatingMethodAccessorImpl.java:43)
+    	at java.base/java.lang.reflect.Method.invoke(Method.java:569)
+    	at org.junit.runners.model.FrameworkMethod$1.runReflectiveCall(FrameworkMethod.java:59)
+    	at org.junit.internal.runners.model.ReflectiveCallable.run(ReflectiveCallable.java:12)
+    	at org.junit.runners.model.FrameworkMethod.invokeExplosively(FrameworkMethod.java:56)
+    	at org.junit.internal.runners.statements.InvokeMethod.evaluate(InvokeMethod.java:17)
+    	at org.junit.runners.ParentRunner$3.evaluate(ParentRunner.java:306)
+    	at org.robolectric.RobolectricTestRunner$HelperTestRunner$1.evaluate(RobolectricTestRunner.java:589)
+    	at org.robolectric.internal.SandboxTestRunner$2.lambda$evaluate$2(SandboxTestRunner.java:290)
+    	at org.robolectric.internal.bytecode.Sandbox.lambda$runOnMainThread$0(Sandbox.java:99)
+    	at java.base/java.util.concurrent.FutureTask.run(FutureTask.java:264)
+    	at java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1136)
+    	at java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:635)
+    	at java.base/java.lang.Thread.run(Thread.java:840)
+

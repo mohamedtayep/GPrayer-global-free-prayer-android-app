@@ -1,23 +1,19 @@
 == GPrayer unit tests (testDebugUnitTest), four parallel shards ==
 shards merged: 4
 total:    462
-passed:   393
-failed:   69
+passed:   399
+failed:   63
 errors:   0
 skipped:  0
 
 == failures ==
-com.gprayer.app.AudioAvailabilityTest.everyReciterHasAUrlForEverySurah  ::  java.lang.AssertionError: no url for ahmad-hudhaifi#114
-com.gprayer.app.AudioAvailabilityTest.everyReciterOffersEverySurah  ::  java.lang.AssertionError: surahs refused by the blocklist: [ahmad-hudhaifi#37, ahmad-hudhaifi#114, khalid-shuraimi#2, khalid-shuraimi#3, khalid-shuraimi#4, khalid-shuraimi#5, khalid-shuraimi#6, khalid-shuraimi#7, khalid-
-com.gprayer.app.AudioAvailabilityTest.theThreeFormerlyBlockedRecitersPlay  ::  java.lang.AssertionError: ahmad-hudhaifi refused surah 114
 com.gprayer.app.AyahPanelMenuTest.thePanelOpensAsSectionsAndEveryRowOpensItsOwn  ::  java.lang.AssertionError: no translation row
 com.gprayer.app.AyahTimingsTest.theManifestCarriesSixteenRecitersAndTheirGaps  ::  java.lang.AssertionError: expected:<16> but was:<154>
 com.gprayer.app.BookBarTest.theBarCarriesAWordForEveryButtonAndTheSizeButtonsWork  ::  java.lang.AssertionError: tibb has an index button
 com.gprayer.app.BookIndexTest.everyChapterOfEveryBookOpensText  ::  java.lang.AssertionError: blank pages: tibb row [مقدمة المحقق] is not on the index; tibb row فصل: وأما طب الأبدان is not on the index; tibb row فصل في هديه صلى الله عليه وسلم في الاحتماء من التخم is not on the index; tib
 com.gprayer.app.BottomNavInsetsTest.systemBarSpaceGoesOnTheBarNotTheContent  ::  java.lang.AssertionError: MainActivity: AssertionError: MainActivity: ارتفاع الشريط expected:<192> but was:<-2>
-com.gprayer.app.ChannelImportanceTest.theAdhanChannelStaysAtMaximumAndTheReminderIsSilent  ::  java.lang.AssertionError: expected:<5> but was:<4>
-com.gprayer.app.Day1AlarmPathTest.earlyRemindersDoNotStackUpForEveryDay  ::  java.lang.AssertionError: early reminders were scheduled for the whole week: 68
-com.gprayer.app.Day1AlarmPathTest.theRollingWeekStaysUnderFortyAlarms  ::  java.lang.AssertionError: the alarm table grew past a week: 102 alarms
+com.gprayer.app.CalcMethodCountryTest.gulfAndAsiaFollowTheirOwnCalendars  ::  java.lang.AssertionError: الحالة الابتدائية مااتكتبتش (cache قديم) expected:<EGYPTIAN> but was:<MWL>
+com.gprayer.app.CityZoneTest.aZoneTheUserSetsAfterUpgradeWins  ::  org.junit.ComparisonFailure: expected:<[Europe/Istanbul]> but was:<[Africa/Cairo]>
 com.gprayer.app.DrawerScrollTest.closingTheDrawerKeepsItRunning  ::  org.junit.ComparisonFailure: the button starts as play expected:<[▶]> but was:<[]>
 com.gprayer.app.Fixes1024Test.anOldChoiceWithoutANameStillShowsOne  ::  org.junit.ComparisonFailure: the name was not recovered from the stored uri expected:<[fajr_adhan.mp3]> but was:<[]>
 com.gprayer.app.Fixes1024Test.everySectionIsTheSameGrid  ::  java.lang.AssertionError: the adhkar section is not a grid: [المكتبة, كله على الجهاز · بلا نت, ابحث في المكتبة, القرآن, فهرس القرآن, خطة الختمة, تحفيظ, التنزيلات, الحديث, البخاري, مسلم, أبو داود, الترمذي, النسائي, ابن ما
@@ -33,15 +29,13 @@ com.gprayer.app.LanguageScopeTest.onlyArabicAndEnglishAreOffered  ::  java.lang.
 com.gprayer.app.LargeReadingTest.largeShowsTheVersesInOneBigScrollAndATapOpensTheVerse  ::  java.lang.AssertionError: a tap on a verse opens its actions
 com.gprayer.app.ListenFromAyahTest.aVerseOnAnotherPage  ::  java.lang.AssertionError: السورة اللي المشغّل هيشغّلها expected:<18> but was:<2>
 com.gprayer.app.ListenFromAyahTest.theFirstVerseOfASurahWithBasmala  ::  java.lang.AssertionError: السورة اللي المشغّل هيشغّلها expected:<3> but was:<2>
-com.gprayer.app.LocaleCoverageTest.everyLanguageCarriesEveryString  ::  java.lang.AssertionError: fa still Arabic 10: [delete, imsakiyya_ramadan_day, mushaf_auto_medium, mushaf_section_hifz, occasion_ramadan, qibla_place, riwaya_hafs, scroll_speed_3, size_medium, state_stopped]
+com.gprayer.app.LocaleCoverageTest.everyLanguageCarriesEveryString  ::  java.lang.AssertionError: ha still Arabic 1: [app_name_full]
 com.gprayer.app.MarkFlowTest.doubleTapSavesThePage  ::  java.lang.AssertionError: no save button
 com.gprayer.app.MarkFlowTest.noFloatingIcons  ::  java.lang.AssertionError: floating icons are still there: [رجوع, تشغيل] expected:<1> but was:<2>
 com.gprayer.app.MarkTest.doubleTapMarksAndUnmarks  ::  java.lang.AssertionError: the double tap put a mark on the page
 com.gprayer.app.MushafRound4Test.thePageTurnsWithAFling  ::  java.lang.AssertionError: a left fling turns to the next page expected:<3> but was:<1>
 com.gprayer.app.PageBugsTest.everyVerseHasExactlyOneRosette  ::  java.lang.AssertionError: page 1: 7 verses, 0 rosettes expected:<7> but was:<0>
 com.gprayer.app.PageFitsTest.everyPageDrawsItsLastVerseWithAndWithoutTheTranslation  ::  java.lang.AssertionError: page 1 (translation=true): room 1732, last line ends at 1768
-com.gprayer.app.PrayerYearTest.theCountryTableCoversTheReferenceCountries  ::  java.lang.AssertionError: expected:<244> but was:<243>
-com.gprayer.app.PreAlertTest.firingTheEarlyReminderPostsANotificationOnABannerChannel  ::  org.junit.ComparisonFailure: expected:<prayer_pre_alert[]> but was:<prayer_pre_alert[_v2_fajr]>
 com.gprayer.app.PreAlertTest.theEarlyReminderIsPlannedForEveryPrayerOfTheDay  ::  java.lang.AssertionError: one reminder per prayer of the day expected:<5> but was:<35>
 com.gprayer.app.QaShotsB40Test.bookIndexArabic  ::  java.lang.IllegalArgumentException: the book index dialog never opened
 com.gprayer.app.QaShotsB40Test.bookIndexEnglish  ::  java.lang.IllegalArgumentException: the book index dialog never opened
@@ -51,7 +45,7 @@ com.gprayer.app.RecitationFollowTest.thePageFollowsTheRecitationAndTurnsByItself
 com.gprayer.app.RecitationSyncTest.thePlayersOwnClockDecidesWhichVerseIsPlaying  ::  java.lang.AssertionError: the wash follows the player, not a timer expected:<2> but was:<1>
 com.gprayer.app.RecitationSyncTest.theWashFollowsTheSoundVerseByVerse  ::  java.lang.AssertionError: the sound is running
 com.gprayer.app.RecitationTurnTest.theRecitationTurnsThePageEvenWhenTheNextPageIsAlreadyLaidOut  ::  java.lang.AssertionError: expected:<5> but was:<1>
-com.gprayer.app.ReminderTimingTest.theMorningReminderFollowsFajrAndTheEveningFollowsAsr  ::  java.lang.AssertionError: expected:<2026-12-30T03:38:00.142Z> but was:<2026-12-30T04:00:00Z>
+com.gprayer.app.ReminderTimingTest.theMorningReminderFollowsFajrAndTheEveningFollowsAsr  ::  java.lang.AssertionError: expected:<2026-12-30T03:38:00.913Z> but was:<2026-12-30T04:00:00Z>
 com.gprayer.app.ReminderTimingTest.theMorningReminderOpensTheMorningSet  ::  java.lang.AssertionError: expected:<1> but was:<0>
 com.gprayer.app.ScreenReachTest.duasAndSunnahOpenFromTheLibrary  ::  java.lang.AssertionError: no duas row on the library home
 com.gprayer.app.ScrollStripTest.thePageMovesUpAtItsOwnSize  ::  java.lang.AssertionError: it moves at 5s: 43
