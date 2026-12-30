@@ -101,8 +101,13 @@ def swipe_up():
 
 
 def fg():
-    out = sh("adb shell dumpsys activity activities 2>/dev/null | grep -m1 mResumedActivity")
-    return PKG in out
+    out = sh("adb shell dumpsys activity activities 2>/dev/null | grep -E 'mResumedActivity|topResumedActivity' | head -2")
+    if PKG in out:
+        return True
+    if out.strip():
+        return False
+    focus = sh("adb shell dumpsys window 2>/dev/null | grep -m1 mCurrentFocus")
+    return PKG in focus if focus.strip() else True
 
 
 def launch():
@@ -161,69 +166,84 @@ def waitfor(label, secs=10, exact=False):
     return False
 
 
+def stable(t):
+    """A token that does not change while the screen sits still: no digits, no clock."""
+    return re.sub(r"[\d\u0660-\u0669:.,%\u066a/\u2044-]", "", t or "").strip()
+
+
 def signature(xml):
-    return "|".join(sorted(set(texts(xml)))[:14])
+    toks = {stable(t) for t in texts(xml)}
+    return "|".join(sorted(t for t in toks if len(t) >= 3)[:16])
+
+
+TABS = ("\u0627\u0644\u0645\u0648\u0627\u0642\u064a\u062a", "\u0627\u0644\u0642\u0631\u0622\u0646", "\u0627\u0644\u0645\u0643\u062a\u0628\u0629", "\u0627\u0644\u0625\u0639\u062f\u0627\u062f\u0627\u062a")
+DIALOG_BUTTONS = ("\u0625\u0644\u063a\u0627\u0621", "\u062d\u0633\u0646\u0627\u064b", "\u0645\u0648\u0627\u0641\u0642", "\u0631\u062c\u0648\u0639", "\u062a\u0645", "OK", "Cancel", "Close")
+
+
+def has_tabs(xml):
+    return any(t in (xml or "") for t in TABS)
+
+
+def close_dialog():
+    xml = dump()
+    for b in DIALOG_BUTTONS:
+        for n in nodes(xml):
+            if n["text"] == b:
+                tap(n["x"], n["y"], 1.2)
+                return True
+    return False
+
+
+def leave_sub(screen_sig):
+    """Get back to the tab this sweep is walking, closing dialogs first and backing out after."""
+    for _ in range(3):
+        xml = dump()
+        if has_tabs(xml) and signature(xml) == screen_sig:
+            return True
+        if close_dialog():
+            continue
+        back()
+        if not fg():
+            launch()
+    return False
 
 
 def sweep(tag, max_taps=26):
     """Tap every clickable, labelled thing on this screen, scrolling for more."""
-    seen_texts = set()
-    seen_sig = set()
+    seen = set()
     taps_here = 0
-    for cycle in range(6):
+    for _ in range(6):
         if time.time() > DEADLINE:
             log("deadline reached during " + tag)
             return
         xml = dump()
         if not xml:
             return
-        home_sig = signature(xml)
+        screen_sig = signature(xml)
         cand = [n for n in nodes(xml) if n["clickable"] and n["text"]
-                and n["text"] not in seen_texts
-                and not any(s in n["text"] for s in SKIP)]
+                and n["text"] not in seen and not any(s in n["text"] for s in SKIP)]
         if not cand:
             swipe_up()
-            xml2 = dump()
-            if signature(xml2) == home_sig:
+            if signature(dump()) == screen_sig:
                 break
             continue
         for n in cand:
             if taps_here >= max_taps or time.time() > DEADLINE:
                 break
             label = n["text"]
-            seen_texts.add(label)
+            seen.add(label)
             taps_here += 1
-            tap(n["x"], n["y"], 1.6)
+            tap(n["x"], n["y"], 1.7)
             opened = dump()
-            sig = signature(opened)
-            if sig != home_sig and sig not in seen_sig:
-                seen_sig.add(sig)
+            if signature(opened) != screen_sig:
                 shot("%s-%s" % (tag, label[:28]))
                 log("opened '%s' from %s" % (label, tag))
-                crash_scan("%s/%s" % (tag, label[:28]))
-                # close a dialog if one came up, otherwise come back to this screen
-                if any(t in ("إلغاء", "رجوع", "Cancel", "موافق", "حسناً", "OK") for t in texts(opened)):
-                    for t in ("إلغاء", "رجوع", "Cancel", "موافق", "حسناً", "OK"):
-                        if tap_label(t, exact=True, wait=1.2):
-                            break
-                else:
-                    for _ in range(2):
-                        if signature(dump()) == home_sig:
-                            break
-                        back()
-                if not fg():
-                    launch()
-            else:
-                # nothing changed: a switch or a row that stayed put
-                if tap_label("رجوع", exact=True, wait=1.0) is False:
-                    pass
-            if signature(dump()) != home_sig:
-                back()
-                if signature(dump()) != home_sig:
-                    back()
+            crash_scan("%s/%s" % (tag, label[:28]))
+            leave_sub(screen_sig)
             if not fg():
                 launch()
         swipe_up()
+    log("sweep %s: %d taps" % (tag, taps_here))
 
 
 def main():
