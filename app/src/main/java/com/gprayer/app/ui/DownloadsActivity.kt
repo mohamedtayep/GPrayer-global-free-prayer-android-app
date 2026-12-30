@@ -29,6 +29,10 @@ import com.gprayer.app.core.TafsirPack
  */
 class DownloadsActivity : BaseActivity() {
 
+    // بند ٧ (3.0.0): الشاشة دي مش بترسم سهم بنفسها، وكانت من غير أي طريق رجوع على تليفون
+    // مافيهوش زرار رجوع. السهم الموحّد بييجي من BaseActivity.
+    override val showsBackArrow: Boolean = true
+
     private lateinit var palette: Palette
     private lateinit var column: LinearLayout
     private lateinit var status: TextView

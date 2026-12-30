@@ -29,6 +29,10 @@ import java.io.ByteArrayInputStream
  */
 class BookActivity : BaseActivity() {
 
+    // بند ٧ (3.0.0): الشاشة دي مش بترسم سهم بنفسها، وكانت من غير أي طريق رجوع على تليفون
+    // مافيهوش زرار رجوع. السهم الموحّد بييجي من BaseActivity.
+    override val showsBackArrow: Boolean = true
+
     companion object {
         const val EXTRA_BOOK = "book"
         const val TIBB = "tibb"
