@@ -17,7 +17,7 @@ on:
   workflow_dispatch:
 
 env:
-  SRC_SHA256: e82ad219d4120996e4a387ea4e8b0808d2a10c33dd29f2fde1a7858db3a2fc52
+  SRC_SHA256: bf30d951459bcf3917897317fd799de4a6c7d3d0333a1327eedec58e29b70bf6
 
 jobs:
   functional:
@@ -30,39 +30,33 @@ jobs:
         run: |
           set -euo pipefail
           BASE="https://github.com/${{ github.repository }}/releases/download/qa-src"
-          API="https://api.github.com/repos/${GITHUB_REPOSITORY}/releases/tags/qa-src"
           SHORT="${SRC_SHA256:0:12}"
-          : > /tmp/src-parts.txt
-          page=1
-          while true; do
-            curl -fsSL --retry 3 -H 'Accept: application/vnd.github+json' \
+          PARTS=()
+          found_end=no
+          for ((n=0; n<100; n++)); do
+            asset="src-${SHORT}-p${n}.zip"
+            code=""
+            curl_rc=0
+            code=$(curl -fLsS --retry 3 --write-out '%{http_code}' \
               -H "Authorization: Bearer ${{ secrets.GITHUB_TOKEN }}" \
-              "$API?per_page=100&page=$page" -o "/tmp/qa-src-assets-$page.json"
-            count=$(jq '.assets | length' "/tmp/qa-src-assets-$page.json")
-            [ "$count" -gt 0 ] || break
-            jq -r --arg prefix "src-${SHORT}-p" \
-              '.assets[].name | select(test("^" + $prefix + "[0-9]+\\.zip$"))' \
-              "/tmp/qa-src-assets-$page.json" >> /tmp/src-parts.txt
-            page=$((page + 1))
-          done
-          mapfile -t PARTS < <(LC_ALL=C sort -V /tmp/src-parts.txt)
-          [ "${#PARTS[@]}" -gt 0 ] || { echo "no source assets for SHA ${SHORT}"; exit 1; }
-          for i in "${!PARTS[@]}"; do
-            expected="src-${SHORT}-p${i}.zip"
-            [ "${PARTS[$i]}" = "$expected" ] || {
-              echo "source parts are missing or not contiguous: expected $expected, got ${PARTS[$i]}"; exit 1;
+              -o "/tmp/$asset" "$BASE/$asset") || curl_rc=$?
+            if [ "$code" = "404" ]; then
+              rm -f "/tmp/$asset"
+              found_end=yes
+              break
+            fi
+            [ "$curl_rc" -eq 0 ] && [ "$code" = "200" ] || {
+              echo "failed to fetch $asset: curl exit $curl_rc, HTTP ${code:-unknown}"; exit 1;
             }
+            PARTS+=("/tmp/$asset")
           done
-          FILES=()
-          for asset in "${PARTS[@]}"; do
-            curl -fsSL --retry 3 -o "/tmp/$asset" "$BASE/$asset" \
-              || { echo "asset $asset is missing from the qa-src release"; exit 1; }
-            FILES+=("/tmp/$asset")
-          done
-          cat "${FILES[@]}" > /tmp/src.zip
+          [ "$found_end" = "yes" ] || { echo "did not reach 404 while looking for source part $((n+1))"; exit 1; }
+          [ "${#PARTS[@]}" -gt 0 ] || { echo "no source assets for SHA ${SHORT}"; exit 1; }
+          cat "${PARTS[@]}" > /tmp/src.zip
           echo "$SRC_SHA256  /tmp/src.zip" | sha256sum -c -
           mkdir -p /tmp/src && unzip -q /tmp/src.zip -d /tmp/src
           test -f /tmp/src/settings.gradle || { echo "unexpected zip layout:"; ls -la /tmp/src | head -20; exit 1; }
+          sed -i '/^[[:space:]]*android\.aapt2FromMavenOverride[[:space:]]*=/d' /tmp/src/gradle.properties
           echo "QA_ROOT=/tmp/src" >> "$GITHUB_ENV"
 
       - uses: actions/setup-java@v4
@@ -85,15 +79,55 @@ jobs:
           yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses >/dev/null 2>&1 || true
           "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" \
             "platforms;android-35" "build-tools;35.0.0" >/dev/null
-          echo "AAPT2_OVERRIDE=$ANDROID_HOME/build-tools/35.0.0/aapt2" >> "$GITHUB_ENV"
 
       - name: Build the debug APK
         run: |
           set -o pipefail
           cd "$QA_ROOT"
           ./gradlew --no-daemon -Dorg.gradle.jvmargs="-Xmx5g -XX:MaxMetaspaceSize=1024m" \
-            -Pandroid.aapt2FromMavenOverride="$AAPT2_OVERRIDE" \
             :app:assembleDebug -x lint -x test 2>&1 | tee /tmp/build.log
+
+      - name: Run :app:testDebugUnitTest
+        continue-on-error: true
+        run: |
+          set +e
+          cd "$QA_ROOT"
+          ./gradlew --no-daemon -Dorg.gradle.jvmargs="-Xmx5g -XX:MaxMetaspaceSize=1024m" \
+            :app:testDebugUnitTest 2>&1 | tee /tmp/unit-tests.log
+          gradle_rc=${PIPESTATUS[0]}
+          mkdir -p "$GITHUB_WORKSPACE/qa-out"
+          python3 - "$GITHUB_WORKSPACE/qa-out/unit-tests-summary.txt" <<'PYTEST'
+          import glob, sys, xml.etree.ElementTree as ET
+          files = sorted(glob.glob('/tmp/src/app/build/test-results/testDebugUnitTest/**/*.xml', recursive=True))
+          tests = failures = errors = skipped = 0
+          failed_names = []
+          for path in files:
+              try:
+                  root = ET.parse(path).getroot()
+              except Exception as exc:
+                  print(f'Could not parse {path}: {exc}')
+                  continue
+              for case in root.iter('testcase'):
+                  tests += 1
+                  name = '.'.join(part for part in (case.get('classname', ''), case.get('name', '')) if part)
+                  if case.find('skipped') is not None:
+                      skipped += 1
+                  if case.find('failure') is not None:
+                      failures += 1
+                      failed_names.append('FAIL ' + name)
+                  if case.find('error') is not None:
+                      errors += 1
+                      failed_names.append('ERROR ' + name)
+          lines = [f'JUnit XML files: {len(files)}', f'Tests: {tests}, failures: {failures}, errors: {errors}, skipped: {skipped}']
+          lines.extend(failed_names)
+          if not files:
+              lines.append('No JUnit XML found; see /tmp/unit-tests.log')
+          with open(sys.argv[1], 'w', encoding='utf-8') as out:
+              out.write('\n'.join(lines) + '\n')
+          print('\n'.join(lines))
+          PYTEST
+          echo "Gradle testDebugUnitTest exit: $gradle_rc"
+          exit "$gradle_rc"
 
       - name: Enable KVM
         run: |
@@ -157,39 +191,33 @@ jobs:
         run: |
           set -euo pipefail
           BASE="https://github.com/${{ github.repository }}/releases/download/qa-src"
-          API="https://api.github.com/repos/${GITHUB_REPOSITORY}/releases/tags/qa-src"
           SHORT="${SRC_SHA256:0:12}"
-          : > /tmp/src-parts.txt
-          page=1
-          while true; do
-            curl -fsSL --retry 3 -H 'Accept: application/vnd.github+json' \
+          PARTS=()
+          found_end=no
+          for ((n=0; n<100; n++)); do
+            asset="src-${SHORT}-p${n}.zip"
+            code=""
+            curl_rc=0
+            code=$(curl -fLsS --retry 3 --write-out '%{http_code}' \
               -H "Authorization: Bearer ${{ secrets.GITHUB_TOKEN }}" \
-              "$API?per_page=100&page=$page" -o "/tmp/qa-src-assets-$page.json"
-            count=$(jq '.assets | length' "/tmp/qa-src-assets-$page.json")
-            [ "$count" -gt 0 ] || break
-            jq -r --arg prefix "src-${SHORT}-p" \
-              '.assets[].name | select(test("^" + $prefix + "[0-9]+\\.zip$"))' \
-              "/tmp/qa-src-assets-$page.json" >> /tmp/src-parts.txt
-            page=$((page + 1))
-          done
-          mapfile -t PARTS < <(LC_ALL=C sort -V /tmp/src-parts.txt)
-          [ "${#PARTS[@]}" -gt 0 ] || { echo "no source assets for SHA ${SHORT}"; exit 1; }
-          for i in "${!PARTS[@]}"; do
-            expected="src-${SHORT}-p${i}.zip"
-            [ "${PARTS[$i]}" = "$expected" ] || {
-              echo "source parts are missing or not contiguous: expected $expected, got ${PARTS[$i]}"; exit 1;
+              -o "/tmp/$asset" "$BASE/$asset") || curl_rc=$?
+            if [ "$code" = "404" ]; then
+              rm -f "/tmp/$asset"
+              found_end=yes
+              break
+            fi
+            [ "$curl_rc" -eq 0 ] && [ "$code" = "200" ] || {
+              echo "failed to fetch $asset: curl exit $curl_rc, HTTP ${code:-unknown}"; exit 1;
             }
+            PARTS+=("/tmp/$asset")
           done
-          FILES=()
-          for asset in "${PARTS[@]}"; do
-            curl -fsSL --retry 3 -o "/tmp/$asset" "$BASE/$asset" \
-              || { echo "asset $asset is missing from the qa-src release"; exit 1; }
-            FILES+=("/tmp/$asset")
-          done
-          cat "${FILES[@]}" > /tmp/src.zip
+          [ "$found_end" = "yes" ] || { echo "did not reach 404 while looking for source part $((n+1))"; exit 1; }
+          [ "${#PARTS[@]}" -gt 0 ] || { echo "no source assets for SHA ${SHORT}"; exit 1; }
+          cat "${PARTS[@]}" > /tmp/src.zip
           echo "$SRC_SHA256  /tmp/src.zip" | sha256sum -c -
           mkdir -p /tmp/src && unzip -q /tmp/src.zip -d /tmp/src
           test -f /tmp/src/settings.gradle || { echo "unexpected zip layout:"; ls -la /tmp/src | head -20; exit 1; }
+          sed -i '/^[[:space:]]*android\.aapt2FromMavenOverride[[:space:]]*=/d' /tmp/src/gradle.properties
           echo "QA_ROOT=/tmp/src" >> "$GITHUB_ENV"
 
       - uses: actions/setup-java@v4
@@ -212,14 +240,12 @@ jobs:
           yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses >/dev/null 2>&1 || true
           "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" \
             "platforms;android-35" "build-tools;35.0.0" >/dev/null
-          echo "AAPT2_OVERRIDE=$ANDROID_HOME/build-tools/35.0.0/aapt2" >> "$GITHUB_ENV"
 
       - name: Build the debug APK
         run: |
           set -o pipefail
           cd "$QA_ROOT"
           ./gradlew --no-daemon -Dorg.gradle.jvmargs="-Xmx5g -XX:MaxMetaspaceSize=1024m" \
-            -Pandroid.aapt2FromMavenOverride="$AAPT2_OVERRIDE" \
             :app:assembleDebug -x lint -x test 2>&1 | tee /tmp/build.log
 
       - name: Enable KVM
