@@ -1,0 +1,106 @@
+shots-en/en-01-home: 23 labels, 1 Arabic left
+    AR: Cairo · القاهرة · 21 Rajab 1448 · Egyptian General Authority of Survey
+shots-en/en-02-quran: 31 labels, 0 Arabic left
+shots-en/en-03-library: 25 labels, 0 Arabic left
+shots-en/en-04-settings: 14 labels, 0 Arabic left
+shots-en/en-05-text-reader: 14 labels, 1 Arabic left
+    AR: Surah Al-Faatiha&#10;بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ&#10;(2) [All] praise is [due] to Allāh, Lord[4] of
+shots-en/en-06-image-reader: 9 labels, 0 Arabic left
+shots-en/en-07-adhkar: 21 labels, 10 Arabic left
+    AR: أذكار الاستيقاظ من النوم
+    AR: دعاء دخول الخلاء
+    AR: دعاء الخروج من الخلاء
+    AR: الذكر قبل الوضوء
+    AR: الذكر بعد الفراغ من الوضوء
+    AR: الذكر عند الخروج من المنزل
+    AR: الذكر عند دخول المنزل
+    AR: دعاء الذهاب إلى المسجد
+    AR: دعاء دخول المسجد
+    AR: دعاء الخروج من المسجد
+shots-en/en-13-about: 12 labels, 0 Arabic left
+shots-fr/fr-01-home: 23 labels, 1 Arabic left
+    AR: Cairo · القاهرة · 21 Rajab 1448 · Autorité générale égyptienne de topographie
+shots-fr/fr-02-quran: 28 labels, 6 Arabic left
+    AR: الفاتحة · verset 1 · page 1
+    AR: Sourate الفاتحة
+    AR: Sourate البقرة
+    AR: Sourate آل عمران
+    AR: Sourate النساء
+    AR: Sourate المائدة
+shots-fr/fr-03-library: 25 labels, 0 Arabic left
+shots-fr/fr-04-settings: 14 labels, 0 Arabic left
+shots-ur/ur-01-home: 24 labels, 17 Arabic left
+    AR: اوقات
+    AR: قاہرہ · 21 رجب 1448 · مصری عمومی مساحیاتی ادارہ
+    AR: شہر کا وقت: قاہرہ · +2:00 (آپ کے فون کا وقت +0:00 — اوقات شہر کے مطابق)
+    AR: اگلی نماز
+    AR: ظہر
+    AR: 3:40 باقی
+    AR: فجر
+    AR: اذان
+    AR: طلوعِ آفتاب
+    AR: عصر
+    AR: مغرب
+    AR: عشاء
+    AR: آج کی آیت
+    AR: اور اعلان کردے کہ حق آچکا اور ناحق نابود ہوگیا۔ یقیناً باطل تھا بھی نابود ہونے واﻻ.[1]
+    AR: قرآن
+    AR: کتب خانہ
+    AR: ترتیبات
+shots-ur/ur-02-quran: 27 labels, 22 Arabic left
+    AR: قرآن
+    AR: صفحات
+    AR: پڑھائی کا ریکارڈ
+    AR: جہاں سے رکے تھے وہیں سے جاری رکھیں
+    AR: الفاتحة · آیت 1 · صفحہ 1
+    AR: جاری رکھیں
+    AR: مصحف میں تلاش کریں
+    AR: سورتیں
+    AR: پارے
+    AR: سورۃ الفاتحة
+    AR: مکی · 7 آیات
+    AR: سورۃ البقرة
+    AR: مدنی · 286 آیات
+    AR: سورۃ آل عمران
+    AR: مدنی · 200 آیات
+    AR: سورۃ النساء
+    AR: مدنی · 176 آیات
+    AR: سورۃ المائدة
+    AR: مدنی · 120 آیات
+    AR: اوقات
+shots-ur/ur-03-library: 25 labels, 21 Arabic left
+    AR: کتب خانہ
+    AR: ہوم
+    AR: سب کچھ فون میں · بغیر نیٹ
+    AR: کتب خانے میں تلاش
+    AR: قرآن
+    AR: قرآن کی فہرست
+    AR: ختمہ کا منصوبہ
+    AR: حفظ
+    AR: ڈاؤن لوڈز
+    AR: حدیث
+    AR: ترمذی
+    AR: نسائی
+    AR: چالیس نووی احادیث
+    AR: ذکر
+    AR: تسبیح
+    AR: اذکار
+    AR: نام
+    AR: بھولی ہوئی سنتیں
+    AR: کتابیں
+    AR: اوقات
+shots-ur/ur-04-settings: 14 labels, 14 Arabic left
+    AR: ترتیبات
+    AR: مقام اور اوقات
+    AR: شہر اور حساب کا طریقہ
+    AR: اطلاعات
+    AR: اذان، اطلاعات اور ورد
+    AR: ظاہری شکل اور زبان
+    AR: ڈارک موڈ، فونٹ سائز اور زبان
+    AR: ڈیٹا اور جگہ
+    AR: ڈاؤن لوڈز اور بیک اپ
+    AR: ایپ کے بارے میں
+    AR: ورژن، مصادر اور رابطہ
+    AR: اوقات
+    AR: قرآن
+    AR: کتب خانہ
