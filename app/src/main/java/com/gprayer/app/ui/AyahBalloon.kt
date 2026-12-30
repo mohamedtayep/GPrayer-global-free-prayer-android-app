@@ -90,6 +90,18 @@ class AyahBalloon(
 
     /** كل أيقونة بمفتاح فهرسها في [items] — البالونة بتبني أربعة بس، والباقي في «المزيد». */
     private val iconByIndex = HashMap<Int, ImageView>()
+
+    /**
+     * عيب محمد (٣٠ ديسمبر): الـ`init` اللي تحت بينادي `buildBalloon()` و`buildCard()`، ودول بيكتبوا
+     * في الخرائط دي. Kotlin بينفّذ الـinit بترتيب الكتابة في الملف، فأي خريطة معرّفة **بعد** الـinit
+     * بتفضل null وقت البناء. ده بالحرف اللي رمى
+     * `NullPointerException: Attempt to invoke interface method 'java.util.Map.put(...)' on a null object reference`
+     * على `AyahBalloon.kt:325` (cellByIndex) أول ما القارئ المصور يفتح. الخرائط التلاتة اتقدّمت هنا
+     * قبل الـinit، والترتيب محروس بتست `AyahBalloonInitOrderTest`.
+     */
+    private val cellByIndex = HashMap<Int, View>()
+    private val sectionBody = HashMap<Int, LinearLayout>()
+    private val sectionChevron = HashMap<Int, ImageView>()
     private var markActive = false
 
     /**
@@ -265,7 +277,6 @@ class AyahBalloon(
     private lateinit var iconsBox: LinearLayout
 
     /** خلايا الأيقونات بفهرسها — عشان نقدر نخفي «معاني الكلمات» لما الآية مالهاش معاني. */
-    private val cellByIndex = HashMap<Int, View>()
 
     /**
      * قرار محمد (٣٠ ديسمبر): «معاني الكلمات» تختفي لما الآية مالهاش معاني، مش تعرض فراغ.
@@ -619,8 +630,6 @@ class AyahBalloon(
     /** للاختبارات ومفتاح الرجوع: الكارت مفتوح ولا لأ. */
     fun isCardOpen(): Boolean = card.visibility == View.VISIBLE
 
-    private val sectionBody = HashMap<Int, LinearLayout>()
-    private val sectionChevron = HashMap<Int, ImageView>()
 
     private fun buildSections() {
         body.removeAllViews()
