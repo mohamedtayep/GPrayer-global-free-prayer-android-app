@@ -57,6 +57,7 @@ jobs:
           mkdir -p /tmp/src && unzip -q /tmp/src.zip -d /tmp/src
           test -f /tmp/src/settings.gradle || { echo "unexpected zip layout:"; ls -la /tmp/src | head -20; exit 1; }
           sed -i '/^[[:space:]]*android\.aapt2FromMavenOverride[[:space:]]*=/d' /tmp/src/gradle.properties
+          printf '%s\n' 'android.aapt2FromMavenOverride=/usr/local/lib/android/sdk/build-tools/35.0.0/aapt2' >> /tmp/src/gradle.properties
           echo "QA_ROOT=/tmp/src" >> "$GITHUB_ENV"
 
       - uses: actions/setup-java@v4
@@ -218,6 +219,7 @@ jobs:
           mkdir -p /tmp/src && unzip -q /tmp/src.zip -d /tmp/src
           test -f /tmp/src/settings.gradle || { echo "unexpected zip layout:"; ls -la /tmp/src | head -20; exit 1; }
           sed -i '/^[[:space:]]*android\.aapt2FromMavenOverride[[:space:]]*=/d' /tmp/src/gradle.properties
+          printf '%s\n' 'android.aapt2FromMavenOverride=/usr/local/lib/android/sdk/build-tools/35.0.0/aapt2' >> /tmp/src/gradle.properties
           echo "QA_ROOT=/tmp/src" >> "$GITHUB_ENV"
 
       - uses: actions/setup-java@v4
