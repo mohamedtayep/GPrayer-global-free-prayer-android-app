@@ -382,9 +382,20 @@ reader_logs
 adb shell cmd connectivity airplane-mode disable >/dev/null 2>&1 || true
 adb shell settings put global airplane_mode_on 0 >/dev/null 2>&1 || true
 
+# ---------------------------------------------------------------- the whole app, by real taps
+# محمد طلب مشي كامل للتطبيق مش للقارئ بس: كل تاب وكل كارت وكل صف في الضبط، بسكرين شوت ولوج لكل
+# خطوة، وأي crash أو ANR بيتسجل بالحرف. السكربت بيمشي على العناصر نفسها (uiautomator) مش بالأنشطة.
+log "== full-app walk =="
+python3 .github/scripts/walk_all.py >> "$LOG" 2>&1 || log "the full walk stopped early"
+reader_logs
+cp "$SHOTS/sweep-report.txt" "$OUT/sweep-report.txt" 2>/dev/null || true
+
 # ---------------------------------------------------------------- report
 kill "${LOGPID:-0}" 2>/dev/null || true
 {
+  echo "== full-app walk report =="
+  cat "$SHOTS/sweep-report.txt" 2>/dev/null || echo "no sweep-report.txt"
+  echo
   echo "== reader crash record =="
   cat "$SHOTS/crash.log" 2>/dev/null || echo "no crash.log"
   echo
