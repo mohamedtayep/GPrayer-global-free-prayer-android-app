@@ -106,7 +106,7 @@
             android:orientation="vertical"
             android:paddingStart="16dp"
             android:paddingEnd="16dp"
-            android:paddingBottom="8dp">
+            android:paddingBottom="24dp">
 
             <!-- The next prayer: label, big time, name, countdown, and the period bar. -->
             <LinearLayout

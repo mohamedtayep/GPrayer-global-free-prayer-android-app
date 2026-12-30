@@ -67,10 +67,10 @@ class LibraryActivity : BaseActivity(), BottomNav.Tabbed {
 
     private fun dp(value: Float): Int = (value * resources.displayMetrics.density).toInt()
 
-    // ------------------------------------------------------------------ the library grid
+    /** بند ٢٥ (3.0.0): شبكة واحدة — ٣ في السطر على التليفون و٤ على التابلت، في كل قسم */
+    private fun columns(): Int = if (resources.configuration.screenWidthDp >= 600) 4 else 3
 
-    /** The colour of the group being drawn: its title, its icons and their circles. */
-    private var groupAccent: Int = 0xFF8A6321.toInt()
+    // ------------------------------------------------------------------ the library grid
 
     // المكتبة عربية بالكامل بقرار محمد: العناوين وأسماء الكتب عربية مهما كانت لغة الجهاز
     // عيب محمد (٢٨ ديسمبر): «اللغة بتتغير وفيه حاجات مش بتتغير» — الدالة دي كانت بترجّع
@@ -110,17 +110,17 @@ class LibraryActivity : BaseActivity(), BottomNav.Tabbed {
     }
 
     /** A group: its coloured title, then its cards three to a row. */
-    private fun group(accent: Int, titleAr: String, titleEn: String, vararg cards: Pair<Triple<Int, Int, () -> Unit>, String>) {
-        groupAccent = accent
+    private fun group(titleAr: String, titleEn: String, vararg cards: Pair<Triple<Int, Int, () -> Unit>, String>) {
         val head = TextView(this).apply {
             text = text(titleAr, titleEn)
             textSize = 12.5f
-            setTextColor(accent)
+            // بند ٤ و٢٤ (3.0.0): عنوان القسم بلون واحد هادي — مفيش لون لكل قسم
+            setTextColor(palette.muted)
             setPadding(dp(16f), dp(10f), dp(16f), dp(6f))
             Fonts.body(this, this@LibraryActivity, isBold = true)
         }
         container.addView(head)
-        val chunks = cards.toList().chunked(5)
+        val chunks = cards.toList().chunked(columns())
         for (chunk in chunks) {
             val row = LinearLayout(this).apply {
                 orientation = LinearLayout.HORIZONTAL
@@ -129,7 +129,7 @@ class LibraryActivity : BaseActivity(), BottomNav.Tabbed {
             val gap = dp(6f)
             // الصف الأخير الناقص بيتوسّط: فراغات متساوية قبله وبعده، فالكروت تحافظ على
             // نفس مقاس شبكة الخمسة ولا يوجد حافة مقطوعة على اليمين
-            val missing = 5 - chunk.size
+            val missing = columns() - chunk.size
             repeat(missing / 2) {
                 row.addView(View(this), LinearLayout.LayoutParams(0, 0).apply { weight = 1f })
             }
@@ -147,16 +147,16 @@ class LibraryActivity : BaseActivity(), BottomNav.Tabbed {
                     }
                     setOnClickListener { card.first.third() }
                 }
-                // الأيقونة على دايرة خفيفة من نفس لون المجموعة
+                // بند ٤ و٥ (3.0.0): دايرة السطح المرتفع، والأيقونة بالذهبي — لون واحد للقسم كله
                 val circle = FrameLayout(this).apply {
                     background = android.graphics.drawable.GradientDrawable().apply {
                         shape = android.graphics.drawable.GradientDrawable.OVAL
-                        setColor((accent and 0x00FFFFFF) or 0x22000000)
+                        setColor(palette.surface3)
                     }
                 }
                 circle.addView(android.widget.ImageView(this).apply {
                     setImageResource(card.first.first)
-                    setColorFilter(accent)
+                    setColorFilter(palette.gold)
                 }, FrameLayout.LayoutParams(dp(16f), dp(16f), Gravity.CENTER))
                 view.addView(circle, LinearLayout.LayoutParams(dp(30f), dp(30f)).apply { bottomMargin = dp(4f) })
                 val label = TextView(this).apply {
@@ -331,6 +331,7 @@ class LibraryActivity : BaseActivity(), BottomNav.Tabbed {
     private fun header(title: String, sub: String) {
         screenTitle.text = title
         screenSub.text = sub
+        screenSub.visibility = if (sub.isBlank()) View.GONE else View.VISIBLE
     }
 
     // ------------------------------------------------------------------ pages
@@ -387,16 +388,17 @@ class LibraryActivity : BaseActivity(), BottomNav.Tabbed {
         cardLabels.clear()
         when (mode) {
             Mode.HOME -> {
-                header(getString(R.string.library_title), getString(R.string.lib_sub_offline))
+                // بند ٢٣ (3.0.0): سطر «كله على الجهاز · بلا نت» اتشال — عنوان أنضف وشاشة أقصر
+                header(getString(R.string.library_title), "")
                 searchField()
                 // التصنيف المعتمد (محمد): ٥ مجموعات، ٣٠ كرت، ولون لكل مجموعة
-                group(0xFF2E7D5B.toInt(), getString(R.string.lib_group_quran), getString(R.string.lib_group_quran),
+                group(getString(R.string.lib_group_quran), getString(R.string.lib_group_quran),
                     Triple(R.drawable.ds_quran, 0) { startActivity(Intent(this, QuranActivity::class.java)) } to getString(R.string.quran_index_title),
                     Triple(R.drawable.ic_tool_calendar, 0) { startActivity(Intent(this, KhatmaActivity::class.java)) } to getString(R.string.log_khatma_row),
                     Triple(R.drawable.ds_bookmark, 0) { startActivity(Intent(this, HifzTestActivity::class.java)) } to getString(R.string.sel_hifz),
                     Triple(R.drawable.ds_download, 0) { startActivity(Intent(this, DownloadsActivity::class.java)) } to getString(R.string.downloads_title)
                 )
-                group(0xFFB07B3B.toInt(), getString(R.string.lib_group_hadith), getString(R.string.lib_group_hadith),
+                group(getString(R.string.lib_group_hadith), getString(R.string.lib_group_hadith),
                     hadithCard("bukhari", getString(R.string.lib_bukhari), getString(R.string.lib_bukhari)),
                     hadithCard("muslim", getString(R.string.lib_muslim), getString(R.string.lib_muslim)),
                     hadithCard("abudawud", getString(R.string.lib_abudawud), getString(R.string.lib_abudawud)),
@@ -405,13 +407,13 @@ class LibraryActivity : BaseActivity(), BottomNav.Tabbed {
                     hadithCard("ibnmajah", getString(R.string.lib_ibnmajah), getString(R.string.lib_ibnmajah)),
                     Triple(R.drawable.ds_hadith, 0) { openBook(BookActivity.NAWAWI) } to getString(R.string.lib_book_nawawi)
                 )
-                group(0xFF3F6FA8.toInt(), getString(R.string.lib_group_dhikr), getString(R.string.lib_group_dhikr),
+                group(getString(R.string.lib_group_dhikr), getString(R.string.lib_group_dhikr),
                     Triple(R.drawable.ds_adhkar, 0) { startActivity(Intent(this, TasbihActivity::class.java)) } to getString(R.string.tools_tasbih),
                     Triple(R.drawable.ds_adhkar, 0) { mode = Mode.ADHKAR; build() } to getString(R.string.lib_row_adhkar),
                     Triple(R.drawable.ds_asma_99, 0) { startActivity(Intent(this, NamesActivity::class.java)) } to getString(R.string.lib_book_names99),
                     Triple(R.drawable.ds_sunnah, 0) { mode = Mode.SUNNAH; build() } to getString(R.string.lib_sunnah_title)
                 )
-                group(0xFF6B4E9B.toInt(), getString(R.string.lib_group_books), getString(R.string.lib_group_books),
+                group(getString(R.string.lib_group_books), getString(R.string.lib_group_books),
                     Triple(R.drawable.ds_sira, 0) { openBook(BookActivity.SEERAH) } to getString(R.string.lib_book_seerah),
                     Triple(R.drawable.ds_quran, 0) { openBook(BookActivity.TIBB) } to getString(R.string.lib_book_tibb),
                     Triple(R.drawable.ds_hadith, 0) { openBook(BookActivity.RIYAD) } to getString(R.string.lib_book_riyad),
@@ -420,7 +422,7 @@ class LibraryActivity : BaseActivity(), BottomNav.Tabbed {
                     Triple(R.drawable.ds_mosque, 0) { openBook(BookActivity.UMMAHAT) } to getString(R.string.lib_book_ummahat),
                     Triple(R.drawable.ds_bookmark, 0) { openBook(BookActivity.KIDS) } to getString(R.string.lib_book_kids)
                 )
-                group(0xFF1F8A8A.toInt(), getString(R.string.lib_group_tools), getString(R.string.lib_group_tools),
+                group(getString(R.string.lib_group_tools), getString(R.string.lib_group_tools),
                     Triple(R.drawable.ic_tool_qibla, 0) { startActivity(Intent(this, QiblaActivity::class.java)) } to getString(R.string.tools_qibla),
                     Triple(R.drawable.ic_tool_calendar, 0) { startActivity(Intent(this, HijriActivity::class.java)) } to getString(R.string.lib_calendar),
                     Triple(R.drawable.ic_tool_calendar, 0) { startActivity(Intent(this, MonthActivity::class.java)) } to getString(R.string.lib_month_table),

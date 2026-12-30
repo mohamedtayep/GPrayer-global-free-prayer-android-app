@@ -28,8 +28,11 @@ class Palette(
     /** ١ الأرضية · ٢ الكارت · ٣ المرتفع (شيت/ديالوج) · ٤ أعمق (شريط سفلي) */
     val surface1: Int get() = bg
     val surface2: Int get() = card
-    val surface3: Int get() = if (night) mix(card, text, 0.07f) else highlight
-    val surface4: Int get() = if (night) mix(card, text, 0.12f) else divider
+    // بند ٥ (3.0.0): نفس القاعدة في الوضعين — السطح المرتفع درجة أغمق من الكارت، والأعمق
+    // درجتين. القاعدة واحدة، فالوضع الليلي والنهاري بيمشوا على نفس السلّم بدل ما كل واحد
+    // ياخد لون مختلف (النهاري كان بياخد «highlight» الوردي، وده كان بيكسر التدرّج).
+    val surface3: Int get() = if (night) mix(card, text, 0.07f) else mix(card, text, 0.045f)
+    val surface4: Int get() = if (night) mix(card, text, 0.12f) else mix(card, text, 0.085f)
 
     // ---- لون واحد لكل معنى (بند ٤) ----------------------------------------------
     /** الفعل المهم (زرار أساسي، اختيار حالي) */

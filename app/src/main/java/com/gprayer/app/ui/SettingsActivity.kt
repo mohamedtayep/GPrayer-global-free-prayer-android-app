@@ -254,7 +254,8 @@ class SettingsActivity : BaseActivity(), BottomNav.Tabbed {
 
     private fun plainRowRed(title: String, value: String, onTap: () -> Unit): LinearLayout {
         val row = plainRow(title, value, onTap)
-        (row.getChildAt(0) as? TextView)?.setTextColor(0xFFC0392B.toInt())
+        // بند ٤ (3.0.0): اللون من معجم المعنى الواحد، مش أحمر مكتوب في مكانه
+        (row.getChildAt(0) as? TextView)?.setTextColor(palette.meaningBad)
         return row
     }
 
