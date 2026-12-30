@@ -17,7 +17,7 @@ on:
   workflow_dispatch:
 
 env:
-  SRC_SHA256: a679efeee4e88ed91ebcbd69e9441d9204236e4e418da508818738961041e096
+  SRC_SHA256: e82ad219d4120996e4a387ea4e8b0808d2a10c33dd29f2fde1a7858db3a2fc52
 
 jobs:
   functional:
@@ -30,12 +30,35 @@ jobs:
         run: |
           set -euo pipefail
           BASE="https://github.com/${{ github.repository }}/releases/download/qa-src"
+          API="https://api.github.com/repos/${GITHUB_REPOSITORY}/releases/tags/qa-src"
           SHORT="${SRC_SHA256:0:12}"
-          for n in 0 1 2; do
-            curl -fsSL --retry 3 -o "/tmp/src.p$n" "$BASE/src-${SHORT}-p$n.zip" \
-              || { echo "asset src-${SHORT}-p$n.zip is missing from the qa-src release"; exit 1; }
+          : > /tmp/src-parts.txt
+          page=1
+          while true; do
+            curl -fsSL --retry 3 -H 'Accept: application/vnd.github+json' \
+              "$API?per_page=100&page=$page" -o "/tmp/qa-src-assets-$page.json"
+            count=$(jq '.assets | length' "/tmp/qa-src-assets-$page.json")
+            [ "$count" -gt 0 ] || break
+            jq -r --arg prefix "src-${SHORT}-p" \
+              '.assets[].name | select(test("^" + $prefix + "[0-9]+\\.zip$"))' \
+              "/tmp/qa-src-assets-$page.json" >> /tmp/src-parts.txt
+            page=$((page + 1))
           done
-          cat /tmp/src.p0 /tmp/src.p1 /tmp/src.p2 > /tmp/src.zip
+          mapfile -t PARTS < <(LC_ALL=C sort -V /tmp/src-parts.txt)
+          [ "${#PARTS[@]}" -gt 0 ] || { echo "no source assets for SHA ${SHORT}"; exit 1; }
+          for i in "${!PARTS[@]}"; do
+            expected="src-${SHORT}-p${i}.zip"
+            [ "${PARTS[$i]}" = "$expected" ] || {
+              echo "source parts are missing or not contiguous: expected $expected, got ${PARTS[$i]}"; exit 1;
+            }
+          done
+          FILES=()
+          for asset in "${PARTS[@]}"; do
+            curl -fsSL --retry 3 -o "/tmp/$asset" "$BASE/$asset" \
+              || { echo "asset $asset is missing from the qa-src release"; exit 1; }
+            FILES+=("/tmp/$asset")
+          done
+          cat "${FILES[@]}" > /tmp/src.zip
           echo "$SRC_SHA256  /tmp/src.zip" | sha256sum -c -
           mkdir -p /tmp/src && unzip -q /tmp/src.zip -d /tmp/src
           test -f /tmp/src/settings.gradle || { echo "unexpected zip layout:"; ls -la /tmp/src | head -20; exit 1; }
@@ -133,12 +156,35 @@ jobs:
         run: |
           set -euo pipefail
           BASE="https://github.com/${{ github.repository }}/releases/download/qa-src"
+          API="https://api.github.com/repos/${GITHUB_REPOSITORY}/releases/tags/qa-src"
           SHORT="${SRC_SHA256:0:12}"
-          for n in 0 1 2; do
-            curl -fsSL --retry 3 -o "/tmp/src.p$n" "$BASE/src-${SHORT}-p$n.zip" \
-              || { echo "asset src-${SHORT}-p$n.zip is missing from the qa-src release"; exit 1; }
+          : > /tmp/src-parts.txt
+          page=1
+          while true; do
+            curl -fsSL --retry 3 -H 'Accept: application/vnd.github+json' \
+              "$API?per_page=100&page=$page" -o "/tmp/qa-src-assets-$page.json"
+            count=$(jq '.assets | length' "/tmp/qa-src-assets-$page.json")
+            [ "$count" -gt 0 ] || break
+            jq -r --arg prefix "src-${SHORT}-p" \
+              '.assets[].name | select(test("^" + $prefix + "[0-9]+\\.zip$"))' \
+              "/tmp/qa-src-assets-$page.json" >> /tmp/src-parts.txt
+            page=$((page + 1))
           done
-          cat /tmp/src.p0 /tmp/src.p1 /tmp/src.p2 > /tmp/src.zip
+          mapfile -t PARTS < <(LC_ALL=C sort -V /tmp/src-parts.txt)
+          [ "${#PARTS[@]}" -gt 0 ] || { echo "no source assets for SHA ${SHORT}"; exit 1; }
+          for i in "${!PARTS[@]}"; do
+            expected="src-${SHORT}-p${i}.zip"
+            [ "${PARTS[$i]}" = "$expected" ] || {
+              echo "source parts are missing or not contiguous: expected $expected, got ${PARTS[$i]}"; exit 1;
+            }
+          done
+          FILES=()
+          for asset in "${PARTS[@]}"; do
+            curl -fsSL --retry 3 -o "/tmp/$asset" "$BASE/$asset" \
+              || { echo "asset $asset is missing from the qa-src release"; exit 1; }
+            FILES+=("/tmp/$asset")
+          done
+          cat "${FILES[@]}" > /tmp/src.zip
           echo "$SRC_SHA256  /tmp/src.zip" | sha256sum -c -
           mkdir -p /tmp/src && unzip -q /tmp/src.zip -d /tmp/src
           test -f /tmp/src/settings.gradle || { echo "unexpected zip layout:"; ls -la /tmp/src | head -20; exit 1; }
