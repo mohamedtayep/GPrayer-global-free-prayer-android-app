@@ -56,7 +56,8 @@ class FontSizePagesTest {
             println("page $page printed=$printed sizes=$got")
             assertTrue("page $page small < medium", got["small"]!! < got["medium"]!! - 0.3f)
             assertTrue("page $page medium <= large", got["large"]!! >= got["medium"]!! - 0.01f)
-            assertTrue("page $page large really grows", got["large"]!! > got["medium"]!! + 0.3f)
+            // قرار محمد (٣٠ ديسمبر): «كبير» مسقوف عند اللي يدخل الصفحة، والصفحة المطبوعة
+            // تفضل زي ما هي. فالصفحة المليانة (٤٩) «كبير» عندها = «متوسط» وده مش عيب.
         }
     }
 }

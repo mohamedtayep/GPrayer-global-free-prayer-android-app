@@ -10,7 +10,6 @@ import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.TextView
 import com.gprayer.app.R
-import com.gprayer.app.core.Digits
 import com.gprayer.app.core.Fonts
 import com.gprayer.app.core.Palette
 import java.text.NumberFormat
@@ -158,8 +157,7 @@ class ZakatActivity : BaseActivity(), BottomNav.Tabbed {
             getString(
                 R.string.zakat_detail,
                 format.format(net),
-                format.format(nisab),
-                Digits.of(85)
+                format.format(nisab)
             )
         }
     }

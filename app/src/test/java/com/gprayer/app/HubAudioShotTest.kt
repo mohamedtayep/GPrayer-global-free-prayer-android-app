@@ -53,7 +53,7 @@ class HubAudioShotTest {
         shadowOf(Looper.getMainLooper()).idle()
         val bitmap = Bitmap.createBitmap(540, 1080, Bitmap.Config.ARGB_8888)
         root.draw(Canvas(bitmap))
-        FileOutputStream("/downloads/hub-audio.png").use { bitmap.compress(Bitmap.CompressFormat.PNG, 100, it) }
+        FileOutputStream(TestShots.path("hub-audio.png")).use { bitmap.compress(Bitmap.CompressFormat.PNG, 100, it) }
         bitmap.recycle()
     }
 }

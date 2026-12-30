@@ -143,8 +143,8 @@ class BookActivity : BaseActivity() {
             Fonts.headline(this, this@BookActivity)
         }
         bar.addView(title, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
-        bar.addView(textButton("أ−", getString(R.string.book_smaller)) { stepSize(-1) })
-        bar.addView(textButton("أ+", getString(R.string.book_larger)) { stepSize(1) })
+        bar.addView(textButton(getString(R.string.font_minus), getString(R.string.book_smaller)) { stepSize(-1) })
+        bar.addView(textButton(getString(R.string.font_plus), getString(R.string.book_larger)) { stepSize(1) })
         root.addView(bar)
 
         scroller = ScrollView(this).apply {
@@ -157,7 +157,7 @@ class BookActivity : BaseActivity() {
             typeface = Fonts.script(this@BookActivity)
             // SPEC: the printed page is justified; a book that ragged-rights every line reads
             // like a web page, not like a book.
-            justificationMode = android.text.Layout.JUSTIFICATION_MODE_INTER_WORD
+            justificationMode = android.graphics.text.LineBreaker.JUSTIFICATION_MODE_INTER_WORD
             setLineSpacing(dp(8f).toFloat(), 1.5f)
             setPadding(dp(22f), dp(10f), dp(22f), dp(28f))
         }
@@ -232,17 +232,6 @@ class BookActivity : BaseActivity() {
                 marginEnd = dp(4f)
             }
             isClickable = true
-            setOnClickListener { action() }
-        }
-
-    private fun iconButton(iconRes: Int, label: String, action: () -> Unit): View =
-        android.widget.ImageButton(this).apply {
-            setImageResource(iconRes)
-            setColorFilter(palette.gold)
-            contentDescription = label
-            background = null
-            val side = dp(48f)
-            layoutParams = LinearLayout.LayoutParams(side, side)
             setOnClickListener { action() }
         }
 

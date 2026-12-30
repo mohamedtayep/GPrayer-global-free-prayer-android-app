@@ -41,9 +41,14 @@ object AyahTimeline {
 
         val total = QuranMeta.ayahCounts[surah - 1]
         val known = AyahTimings.segments(context, code, surah)
-        val built = build(known, total)
-
-        synchronized(cache) { cache[cacheKey] = built }
+        var built = build(known, total)
+        // مش مدمج؟ التوقيتات اللي اتنزّلت عند الطلب (ReciterTimings) هي المصدر.
+        if (built.isEmpty()) {
+            val disk = ReciterTimings.load(context, code, surah)
+                .map { AyahTimings.Segment(it.ayah, it.startMs, it.endMs) }
+            built = build(disk, total)
+        }
+        if (built.isNotEmpty()) synchronized(cache) { cache[cacheKey] = built }
         return built
     }
 

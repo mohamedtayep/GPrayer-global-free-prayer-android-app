@@ -33,7 +33,9 @@ object HifzReminder {
     const val ACTION_SNOOZE = "com.gprayer.app.hifz.SNOOZE"
 
     private const val CHANNEL = "hifz_reminder"
-    private const val ID = 3300
+    // عيب (٣٠ ديسمبر): كان ٣٣٠٠ — نفس معرّف تذكير الأذكار (AdhkarReminderReceiver)،
+    // فتنبيه الحفظ كان بيمسح تنبيه الأذكار والعكس. معرّف مستقل لكل نوع.
+    private const val ID = 3310
     private const val REQUEST_ALARM = 8300
     private const val REQUEST_OPEN = 8301
     private const val REQUEST_SNOOZE = 8302
@@ -120,6 +122,9 @@ object HifzReminder {
         Prefs.init(context)
         if (HifzPrefs.reminderHour(context) < 0) return
         if (!NotificationHelper.canNotify(context)) return
+        // `hasWorkToday` بيسأل السؤال الكامل: النهارده يوم خطة، وفيه ورد مستحق — مش بس
+        // إن الطابور مش فاضي. كانت معرّفة ومحدش بيستخدمها.
+        if (!hasWorkToday(context)) return
         val due = HifzPrefs.todayQueue(context)
         if (due.isEmpty()) return
         ensureChannel(context)

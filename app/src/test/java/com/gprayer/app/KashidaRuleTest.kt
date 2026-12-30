@@ -13,6 +13,10 @@ import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 
 /**
+ * SPEC (محمد، ٢٩ ديسمبر): الصفحة النصية **مش** بتستخدم كشيدة دلوقتي — الملء تكبير أفقي بحد
+ * أقصى ١٫٣ (WrittenPageTest). الاختبار ده فاضل كحارس: لو أي حد رجّع الكشيدة، مايحقنهاش بعد
+ * حرف مش موصول.
+ *
  * The user's bug: «الكشيدة بتتحقن بعد حروف مبتوصلش بما بعدها — الألف في الله والرحمن».
  *
  * The page's text carries the stretch as U+0640. After it is built, no stretch may follow a

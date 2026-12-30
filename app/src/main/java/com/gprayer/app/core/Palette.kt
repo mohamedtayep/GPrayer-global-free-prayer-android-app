@@ -30,6 +30,9 @@ class Palette(
             R.attr.mwDivider, R.attr.mwHighlight
         )
 
+        // المؤشرات هنا ترتيب `ATTRS` أعلاه بالحرف، وlint مابيقدرش يتبعها لأن المصفوفة
+        // مبنية وقت التشغيل — الكشف ده مقصود ومتحقَّق منه في PaletteTest.
+        @android.annotation.SuppressLint("ResourceType")
         fun of(context: Context, theme: AppTheme): Palette {
             val themed = ContextThemeWrapper(context, theme.styleRes)
             val a = themed.obtainStyledAttributes(ATTRS)

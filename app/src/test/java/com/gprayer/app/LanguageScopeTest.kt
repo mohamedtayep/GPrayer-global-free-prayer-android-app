@@ -12,10 +12,11 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
+import java.util.Locale
 
 /**
- * b40 ships Arabic and English only. A phone or a stored setting left over from the eight-language
- * build must land on Arabic, not on an interface whose strings are half translated.
+ * كل لغة في `SUPPORTED` لازم يكون ليها موارد فعلًا. لغة مخزّنة من بيلد أقدم ومش في القايمة
+ * لازم ترجع عربي، مش واجهة نصها مترجم ونصها عربي.
  */
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [33], qualifiers = "ar-rEG-w411dp-h891dp-xxhdpi")
@@ -24,8 +25,42 @@ class LanguageScopeTest {
     private fun context() = ApplicationProvider.getApplicationContext<android.content.Context>()
 
     @Test
-    fun onlyArabicAndEnglishAreOffered() {
-        assertEquals(listOf("ar", "en"), LocaleHelper.SUPPORTED)
+    fun everyOfferedLanguageIsAShippedOne() {
+        // قرار محمد (٣٠ ديسمبر): الست لغات (am · bs · sq · ta · th · tl) مسجّلة كـPLANNED
+        // لحد ما ترجمتها تنزل — مش بتتعرض في القوائم قبل كده.
+        assertEquals(LocaleHelper.SHIPPED, LocaleHelper.OFFERED.map { it.first })
+        assertTrue("ar لازم يفضل معروض", "ar" in LocaleHelper.OFFERED.map { it.first })
+        assertTrue("en لازم يفضل معروض", "en" in LocaleHelper.OFFERED.map { it.first })
+        assertTrue(
+            "كل لغة معروضة لازم تكون في SUPPORTED",
+            LocaleHelper.OFFERED.all { it.first in LocaleHelper.SUPPORTED }
+        )
+        assertEquals(
+            "اللغات المنتظرة لازم تكون في SUPPORTED كمان",
+            LocaleHelper.PLANNED.map { it.first },
+            LocaleHelper.PLANNED.filter { it.first in LocaleHelper.SUPPORTED }.map { it.first }
+        )
+        assertTrue("مفيش لغة في PLANNED وSHIPPED في نفس الوقت",
+            LocaleHelper.PLANNED.none { it.first in LocaleHelper.SHIPPED })
+    }
+
+    /** اتجاه الكتابة والأرقام: الستة الجداد LTR، والعربي وحده أرقام عربية-هندية. */
+    @Test
+    fun directionAndNumeralsFollowTheLanguage() {
+        val context = context()
+        Prefs.init(context)
+        val rtl = setOf("ar", "fa", "ur")
+        for (tag in LocaleHelper.SUPPORTED) {
+            Prefs.language = tag
+            assertEquals("اتجاه $tag", tag in rtl, LocaleHelper.isRtl(context))
+            val formatted = String.format(LocaleHelper.numberLocale(context), "%d", 1234)
+            if (tag == "ar") {
+                assertEquals("أرقام عربية-هندية في ar", "١٢٣٤", formatted)
+            } else {
+                assertEquals("أرقام لاتينية في $tag", "1234", formatted)
+            }
+        }
+        Prefs.language = "ar"
     }
 
     @Test

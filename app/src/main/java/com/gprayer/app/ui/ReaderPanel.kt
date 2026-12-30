@@ -142,6 +142,25 @@ internal class ReaderPanel(
             context.getString(R.string.panel_autoscroll),
             context.getString(R.string.panel_repeat_ayah)
         )
+        // توحيد الشكل (قرار محمد): كل صف — ما عدا صف القارئ اللي له قائمة منسدلة جوه الدرج —
+        // بيتبني من نفس المكوّن اللي درج قارئ الصور بيستخدمه، فالشكل واحد في الوضعين
+        // وأي تعديل بيتم في `ReaderMenu` مرة واحدة.
+        if (index != CELL_RECITER) {
+            val icons2 = intArrayOf(
+                R.drawable.ic_m_menu_book, R.drawable.ic_m_search, R.drawable.ic_nav_index,
+                R.drawable.ic_m_menu_book, R.drawable.ds_bookmark, R.drawable.ic_m_speed,
+                R.drawable.ic_m_repeat
+            )
+            return ReaderMenu.row(
+                context as android.app.Activity, palette,
+                ReaderMenu.Item(
+                    label = titles[index],
+                    iconRes = icons2[index],
+                    chevron = true,
+                    onTap = { onCell(index) }
+                )
+            )
+        }
         val wrap = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL }
         val line = LinearLayout(context).apply {
             orientation = LinearLayout.HORIZONTAL

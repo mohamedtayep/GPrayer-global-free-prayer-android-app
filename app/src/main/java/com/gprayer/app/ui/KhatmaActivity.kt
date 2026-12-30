@@ -129,6 +129,9 @@ class KhatmaActivity : BaseActivity(), BottomNav.Tabbed {
         if (done < KhatmaScheduler.TOTAL) {
             container.addView(cta(getString(R.string.khatma_read_today)) {
                 KhatmaScheduler.markRead(this)
+                // بعد ما جزء النهارده يتقرأ، التذكير لازم يتعاد جدولته على أساس التقدم الجديد
+                // — `afterPortionRead` كانت موجودة ومحدش بينادي عليها.
+                KhatmaScheduler.afterPortionRead(this)
                 build()
             })
         } else {

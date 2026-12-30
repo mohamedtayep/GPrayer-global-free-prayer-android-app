@@ -87,10 +87,6 @@
             android:exported="false"
             android:configChanges="orientation|screenSize|keyboardHidden" />
 
-        <activity
-            android:name=".ui.MushafDownloadActivity"
-            android:exported="false"
-            android:configChanges="orientation|screenSize|keyboardHidden" />
 
         <activity
             android:name=".ui.RadioActivity"
@@ -108,10 +104,6 @@
             android:exported="false"
             android:configChanges="orientation|screenSize|keyboardHidden" />
 
-        <activity
-            android:name=".ui.SunnahActivity"
-            android:exported="false"
-            android:configChanges="orientation|screenSize|keyboardHidden" />
 
 
         <activity
@@ -176,10 +168,6 @@
             android:exported="false"
             android:configChanges="orientation|screenSize|keyboardHidden" />
 
-        <activity
-            android:name=".ui.AlarmsActivity"
-            android:exported="false"
-            android:configChanges="orientation|screenSize|keyboardHidden" />
 
         <activity
             android:name=".ui.QiblaActivity"
@@ -188,21 +176,6 @@
             android:configChanges="orientation|screenSize|keyboardHidden" />
 
 
-        <receiver
-            android:name=".widget.GeometricWidgetProvider"
-            android:exported="true"
-            android:label="@string/widget_name_geometric">
-            <intent-filter>
-                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
-                <action android:name="android.intent.action.TIME_SET" />
-                <action android:name="android.intent.action.TIMEZONE_CHANGED" />
-                <action android:name="android.intent.action.DATE_CHANGED" />
-                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
-            </intent-filter>
-            <meta-data
-                android:name="android.appwidget.provider"
-                android:resource="@xml/widget_geometric_info" />
-        </receiver>
 
         <!-- مشغّل التحديث الدوري بيتبعت لـPrayerWidgetProvider، فلازم يكون معلن هنا:
              receiver غير معلن = مفيش تحديث تلقائي، والودجت المحطوط من نسخة قديمة يفضل فاضي -->
@@ -223,57 +196,7 @@
                 android:resource="@xml/prayer_widget_info" />
         </receiver>
 
-        <receiver
-            android:name=".widget.BarWidgetProvider"
-            android:exported="true"
-            android:label="@string/widget_name">
-            <intent-filter>
-                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
-            </intent-filter>
-            <meta-data
-                android:name="android.appwidget.provider"
-                android:resource="@xml/widget_bar_info" />
-        </receiver>
 
-        <receiver
-            android:name=".widget.TallWidgetProvider"
-            android:exported="true"
-            android:label="@string/widget_name_minimal">
-            <intent-filter>
-                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
-            </intent-filter>
-            <meta-data
-                android:name="android.appwidget.provider"
-                android:resource="@xml/widget_tall_info" />
-        </receiver>
-
-        <receiver
-            android:name=".widget.WideWidgetProvider"
-            android:exported="true"
-            android:label="@string/widget_name_geometric">
-            <intent-filter>
-                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
-            </intent-filter>
-            <meta-data
-                android:name="android.appwidget.provider"
-                android:resource="@xml/widget_wide_info" />
-        </receiver>
-
-        <receiver
-            android:name=".widget.MinimalWidgetProvider"
-            android:exported="true"
-            android:label="@string/widget_name_minimal">
-            <intent-filter>
-                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
-                <action android:name="android.intent.action.TIME_SET" />
-                <action android:name="android.intent.action.TIMEZONE_CHANGED" />
-                <action android:name="android.intent.action.DATE_CHANGED" />
-                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
-            </intent-filter>
-            <meta-data
-                android:name="android.appwidget.provider"
-                android:resource="@xml/widget_minimal_info" />
-        </receiver>
 
         <provider
             android:name="androidx.core.content.FileProvider"
@@ -301,8 +224,12 @@
 <receiver
             android:name=".notify.OccasionReceiver"
             android:exported="false" />
+        <!-- تذكير الورد بيتبعت لـReminderReceiver (نوع ٦) — مفيش كلاس اسمه WirdReceiver،
+             والسطر القديم كان بيشاور على كلاس مش موجود. -->
+        <!-- منبّه الحفظ: HifzReminder بيبعت له PendingIntent.getBroadcast، ولازم يكون
+             مسجّل هنا وإلا البث ما يوصلش والمنبّه يضيع. -->
         <receiver
-            android:name=".notify.WirdReceiver"
+            android:name=".core.HifzReminderReceiver"
             android:exported="false" />
         <receiver
             android:name=".notify.KhatmaReceiver"
@@ -335,6 +262,14 @@
         <service
             android:name=".notify.AdhanService"
             android:exported="false"
+            android:foregroundServiceType="mediaPlayback" />
+
+        <!-- قرار محمد (٢٩ ديسمبر): التلاوة تكمّل والتطبيق في الخلفية أو الشاشة مقفولة.
+             stopWithTask=false: إنهاء التطبيق من قائمة التشغيل ما يوقفش التلاوة. -->
+        <service
+            android:name=".core.RecitationService"
+            android:exported="false"
+            android:stopWithTask="false"
             android:foregroundServiceType="mediaPlayback" />
 
         <activity android:name=".ui.MemorizationActivity" android:exported="false"

@@ -39,11 +39,7 @@ class PageZoomTest {
         idle(50)
         val root = activity.window.decorView
         val metrics = activity.resources.displayMetrics
-        root.measure(
-            View.MeasureSpec.makeMeasureSpec(metrics.widthPixels, View.MeasureSpec.EXACTLY),
-            View.MeasureSpec.makeMeasureSpec(metrics.heightPixels, View.MeasureSpec.EXACTLY)
-        )
-        root.layout(0, 0, metrics.widthPixels, metrics.heightPixels)
+        settle(root, metrics.widthPixels, metrics.heightPixels)
         idle(50)
         val page = findPage(root) ?: throw AssertionError("no written page on the screen")
         return activity to page
@@ -135,18 +131,30 @@ class PageZoomTest {
     @Test
     fun aVerseIsStillFoundAfterThePageIsEnlarged() {
         val (_, page) = reader()
-        pinchOut(page)
-        // the page's own point under the finger: a verse found on the enlarged sheet is a verse
-        var found = false
-        for (row in 1..8) {
-            val y = page.height * row / 9f
+        // آية معروفة عند ١x، وبعد التكبير بنسأل عن **نفس النقطة بعد التحويل** (تكبير + إزاحة)
+        // بدل ما نرمي نقاط عشوائية على الصفحة المكبّرة: كده التست بيقيس إن التحويل العكسي
+        // صح، مش إن فيه آية في مكان ما.
+        var point: Triple<Float, Float, Pair<Int, Int>>? = null
+        loop@ for (row in 1..14) {
+            val y = page.height * row / 20f
             for (col in 1..5) {
                 val x = page.width * col / 6f
-                if (page.verseAtForTest(x, y) != null) { found = true; break }
+                val verse = page.verseAtForTest(x, y)
+                if (verse != null) { point = Triple(x, y, verse); break@loop }
             }
-            if (found) break
         }
-        assertTrue("a verse is still under the finger after zooming", found)
+        val (x, y, verse) = point ?: throw AssertionError("no verse found before zooming")
+        pinchOut(page)
+        val zoom = page.pageZoomForTest()
+        assertTrue("the page is enlarged", zoom > 1f)
+        val (panX, panY) = page.panForTest()
+        val onScreenX = x * zoom + panX
+        val onScreenY = y * zoom + panY
+        org.junit.Assert.assertEquals(
+            "the same verse is still under the same point after the page is enlarged",
+            verse,
+            page.verseAtForTest(onScreenX, onScreenY)
+        )
     }
 
     /** The enlarged page with its chip, drawn the way the reader sees it. */

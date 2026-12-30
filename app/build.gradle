@@ -26,17 +26,19 @@ android {
         targetSdk 35
         // SPEC: one higher than the build already on the phone (42), so the update installs over
         // it without an uninstall and keeps the reader's data.
-        versionCode 213
+        versionCode 217
         // SPEC: the build stamp is visible in the phone's app info, so the version on a device
         // can always be told apart from an older one with the same number.
-        versionName "2.0.102"
+        versionName "2.0.106"
         // SPEC: every build carries its own fingerprint, so anyone holding an APK can say
         // exactly which commit it came from.
         def gitCommit = 'git rev-parse --short HEAD'.execute([], rootProject.projectDir).text.trim()
         def gitBranch = 'git rev-parse --abbrev-ref HEAD'.execute([], rootProject.projectDir).text.trim()
         // ختم البناء الظاهر في «عن التطبيق»: نسخة + الكوميت + وقت البناء (يوم-شهر ساعة:دقيقة).
         // الكوميت مكتوب صريح (83bf7c6) لأنه كوميت الكود اللي البناء ده اتبني منه.
-        buildConfigField "String", "BUILD_STAMP", "\"2.0.8-5f \u00b7 83bf7c6 \u00b7 " + new Date().format('dd-MM HH:mm') + "\""
+        // الختم بيتولّد من النسخة والكوميت الفعليين — كان نص ثابت «2.0.8-5f · 83bf7c6»
+        // وده كان بيكدب على «عن التطبيق» في كل بناء بعده.
+        buildConfigField "String", "BUILD_STAMP", "\"" + versionName + " \u00b7 " + gitCommit + " \u00b7 " + new Date().format('dd-MM HH:mm') + "\""
         buildConfigField "String", "GIT_COMMIT", "\"${gitCommit}\""
         buildConfigField "String", "GIT_BRANCH", "\"${gitBranch}\""
         buildConfigField "boolean", "MINIFIED", "true"
@@ -49,7 +51,10 @@ android {
         // six of them never reached the APK.
         // SPEC: every interface LocaleHelper.SUPPORTED names is built into the APK.
         resConfigs "ar", "en", "fr", "es", "tr", "ru", "in", "ur",
-            "de", "it", "pt", "nl", "pl", "zh", "ja", "ko", "fa", "bn", "ms", "hi", "sw", "ha"
+            "de", "it", "pt", "nl", "pl", "zh", "ja", "ko", "fa", "bn", "ms", "hi", "sw", "ha",
+            // الست لغات المطلوبة (٣٠ ديسمبر): محجوزة هنا عشان أول ما ملف الترجمة ينزل
+            // يبقى الموارد جوّه الـAPK من غير ما حد يفتكر يعدّل الفلتر
+            "am", "bs", "sq", "ta", "th", "tl"
         vectorDrawables.useSupportLibrary = true
     }
 
@@ -175,3 +180,79 @@ tasks.register("verifyReleaseKey") {
 }
 
 tasks.matching { it.name in ["assembleRelease", "bundleRelease"] }.all { it.dependsOn("verifyReleaseKey") }
+
+/**
+ * version.json بيتولّد مع كل بناء من نفس النسخة والـAPK — كان ثابت على ٢٠١ / 2.0.1،
+ * فإشعار التحديث جوه التطبيق ماكانش هيظهر أبدًا.
+ */
+tasks.register("writeVersionJson") {
+    dependsOn("assembleRelease")
+    doLast {
+        def apk = file("${buildDir}/outputs/apk/release/app-release.apk")
+        if (!apk.exists()) {
+            logger.lifecycle("writeVersionJson: no release apk yet")
+            return
+        }
+        def digest = java.security.MessageDigest.getInstance("SHA-256")
+        apk.withInputStream { input ->
+            byte[] buffer = new byte[1 << 16]
+            int read
+            while ((read = input.read(buffer)) > 0) digest.update(buffer, 0, read)
+        }
+        def sha = digest.digest().collect { String.format("%02x", it) }.join()
+        def name = android.defaultConfig.versionName
+        def code = android.defaultConfig.versionCode
+        def out = new File(rootProject.projectDir, "version.json")
+        out.text = """{
+  "versionCode": ${code},
+  "versionName": "${name}",
+  "downloadUrl": "https://github.com/mohamedtayep/GPrayer-global-free-prayer-android-app/releases/download/v${name}/GPrayer-${name}-${code}.apk",
+  "sha256": "${sha}",
+  "size": ${apk.length()}
+}
+"""
+        logger.lifecycle("version.json: ${code} / ${name} / ${apk.length()} bytes / " + sha.take(12))
+    }
+}
+
+/**
+ * فحص خريطة مستطيلات الآيات قبل أي بناء (قرار محمد ٣٠ ديسمبر): الخريطة هي مصدر التظليل
+ * واللمس في وضع الصور، وأي آية ناقصة أو مستطيل ارتفاعه صفر أو آية على صفحتين معناه ظل
+ * غايب أو لمسة على الآية الغلط. الفحص بيفشّل البناء بدل ما العيب يوصل للمستخدم.
+ *
+ * الشروط التلاتة: ٦٢٣٦ آية · صفر مستطيل ارتفاعه صفر · صفر آية على أكتر من صفحة.
+ */
+tasks.register("verifyAyahRects") {
+    group = "verification"
+    description = "Checks that ayah-rects.json covers every ayah with real, single-page rectangles."
+    doLast {
+        def file = new File(project.projectDir, "src/main/assets/mushaf/ayah-rects.json")
+        if (!file.exists()) throw new GradleException("ayah-rects.json مش موجود: " + file)
+        def json = new groovy.json.JsonSlurper().parse(file)
+        def pages = json.pages
+        if (pages == null) throw new GradleException("ayah-rects.json مفيهوش pages")
+        def seen = [:]
+        int rects = 0
+        int flat = 0
+        pages.each { page, items ->
+            items.each { key, list ->
+                seen.compute(key) { k, v -> (v ?: []) + [page.toString()] }
+                list.each { r ->
+                    rects += 1
+                    if (Math.abs((r[3] as double) - (r[1] as double)) < 1e-6) flat += 1
+                }
+            }
+        }
+        def multi = seen.findAll { k, v -> v.size() > 1 }
+        def problems = []
+        if (seen.size() != 6236) problems << "الآيات في الخريطة " + seen.size() + " مش ٦٢٣٦"
+        if (flat != 0) problems << "مستطيلات ارتفاعها صفر: " + flat
+        if (!multi.isEmpty()) problems << "آيات على أكتر من صفحة: " + multi.size() + " (" + multi.keySet().take(5) + ")"
+        if (!problems.isEmpty()) {
+            throw new GradleException("خريطة المستطيلات بايظة:\n - " + problems.join("\n - "))
+        }
+        logger.lifecycle("ayah-rects: " + seen.size() + " آية · " + rects + " مستطيل · صفحة واحدة لكل آية")
+    }
+}
+
+tasks.named("preBuild").configure { dependsOn("verifyAyahRects") }

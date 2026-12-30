@@ -58,7 +58,7 @@ class ShareTasbihTest {
         assertNotNull("الصورة اترسمت", bmp)
         println("SHARE page image " + bmp!!.width + "x" + bmp.height)
         assertTrue("أطول من عريضة", bmp.height > bmp.width)
-        FileOutputStream("/downloads/page-share.png").use {
+        FileOutputStream(TestShots.path("page-share.png")).use {
             bmp.compress(Bitmap.CompressFormat.PNG, 100, it)
         }
     }
@@ -99,7 +99,7 @@ class ShareTasbihTest {
         root.layout(0, 0, 1080, 2160)
         shadowOf(Looper.getMainLooper()).idle()
         root.draw(Canvas(bmp))
-        FileOutputStream("/downloads/tasbih-360.png").use { bmp.compress(Bitmap.CompressFormat.PNG, 100, it) }
+        FileOutputStream(TestShots.path("tasbih-360.png")).use { bmp.compress(Bitmap.CompressFormat.PNG, 100, it) }
     }
 
     @Test
@@ -119,6 +119,6 @@ class ShareTasbihTest {
         root.layout(0, 0, 1080, 1920)
         shadowOf(Looper.getMainLooper()).idle()
         root.draw(Canvas(bmp))
-        FileOutputStream("/downloads/quran-360.png").use { bmp.compress(Bitmap.CompressFormat.PNG, 100, it) }
+        FileOutputStream(TestShots.path("quran-360.png")).use { bmp.compress(Bitmap.CompressFormat.PNG, 100, it) }
     }
 }

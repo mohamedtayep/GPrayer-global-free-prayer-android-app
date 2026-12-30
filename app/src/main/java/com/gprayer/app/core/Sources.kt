@@ -113,6 +113,27 @@ object Sources {
                     context.getString(R.string.lic_public_domain),
                     ""
                 ),
+                // تدقيق المحتوى (٣٠ ديسمبر): أربعة مصادر كانت مشحونة ومستخدمة ومش مكتوبة هنا
+                row(
+                    "التفسير الميسر — مجمع الملك فهد لطباعة المصحف الشريف",
+                    "quranpedia.net — نسخة 2026-08-10 · مجاني للاستخدام داخل التطبيقات",
+                    "https://quranpedia.net"
+                ),
+                row(
+                    "أسباب نزول القرآن — الواحدي",
+                    "quranpedia.net — نسخة 2026-08-10 · نص تراثي (ملك عام)",
+                    "https://quranpedia.net"
+                ),
+                row(
+                    "معاني الكلمات",
+                    "quranpedia.net 2026-12-16 · الجذور: qawlat.com — CC BY 4.0",
+                    "https://quranpedia.net"
+                ),
+                row(
+                    "تشكيل أحكام التجويد",
+                    "quran-tajweed corpus 0.5.0 — CC BY 4.0",
+                    "https://github.com/quran-ws/quran-tajweed"
+                ),
                 row(
                     context.getString(R.string.lic_names),
                     context.getString(R.string.lic_public_domain),

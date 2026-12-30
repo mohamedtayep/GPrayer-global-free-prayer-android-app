@@ -48,12 +48,6 @@ object UpdateChecker {
         1
     }
 
-    fun currentVersionName(context: Context): String = try {
-        context.packageManager.getPackageInfo(context.packageName, 0).versionName ?: "1.0.0"
-    } catch (e: Exception) {
-        "1.0.0"
-    }
-
     fun parse(body: String): Remote? = try {
         val json = JSONObject(body)
         val code = json.optInt("versionCode", 0)

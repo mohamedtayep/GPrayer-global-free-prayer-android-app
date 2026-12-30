@@ -41,6 +41,19 @@ class PrayerTrackView @JvmOverloads constructor(
         style = Paint.Style.STROKE
         strokeWidth = 1.5f * density
     }
+    /** أكبر حجم خط يخلي كل اسم داخل مساحته (المسافة بين نقطتين) من غير تداخل. */
+    private fun labelSize(left: Float, right: Float, step: Float): Float {
+        val prayers = Prayer.all
+        var size = 9.5f * resources.displayMetrics.scaledDensity
+        while (size > 6f * resources.displayMetrics.scaledDensity) {
+            labelPaint.textSize = size
+            val widest = prayers.maxOf { labelPaint.measureText(context.getString(it.labelRes)) }
+            if (widest <= step * 0.94f) break
+            size -= 0.25f * resources.displayMetrics.scaledDensity
+        }
+        return size
+    }
+
     private val labelPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         textSize = 10.5f * resources.displayMetrics.scaledDensity
         textAlign = Paint.Align.CENTER
@@ -99,20 +112,14 @@ class PrayerTrackView @JvmOverloads constructor(
             dotRing.color = if (isNext) palette.accent else palette.stroke
             canvas.drawCircle(cx, lineY, r, dot)
             labelPaint.color = if (isCurrent) palette.accent else palette.muted
-            // SPEC: six names on one line ran into each other ("الفجرالشروق"). They sit on two
-            // staggered rows instead, each still over its own dot.
-            labelPaint.textSize = 9f * resources.displayMetrics.scaledDensity
+            // قرار محمد (٢٩ ديسمبر): الأسماء كانت على صفّين متبادلين (الفجر فوق، الشروق تحت…)
+            // فترتيب القراءة مش واضح. صف واحد بترتيب زمني، والنص بيصغر لحد ما كل اسم يوسع
+            // فوق نقطته من غير ما يلمس اللي جنبه.
+            labelPaint.textSize = labelSize(left, right, step)
             val label = context.getString(prayer.labelRes)
-            // النص بيتوسّط على نقطته: drawText بيرسم من x لليمين، فكانت الأسماء بتزحلق
-            // على بعضها («المغرب» فوق «العشاء»)
             val labelWidth = labelPaint.measureText(label)
             val centerX = cx.coerceIn(left + labelWidth / 2f, right - labelWidth / 2f)
-            canvas.drawText(
-                label,
-                centerX - labelWidth / 2f,
-                if (index % 2 == 0) height * 0.74f else height * 0.93f,
-                labelPaint
-            )
+            canvas.drawText(label, centerX - labelWidth / 2f, height * 0.86f, labelPaint)
         }
     }
 }

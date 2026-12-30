@@ -49,6 +49,37 @@ object ListeningProgress {
     private fun prefs(context: Context): SharedPreferences =
         context.applicationContext.getSharedPreferences(FILE, Context.MODE_PRIVATE)
 
+    /** النسخة الاحتياطية الموسّعة: تقدّم السماع كله ككائن JSON (مفاتيح وقيم). */
+    fun dump(context: Context): org.json.JSONObject {
+        val out = org.json.JSONObject()
+        for ((key, value) in prefs(context).all) {
+            when (value) {
+                is String -> out.put(key, value)
+                is Int -> out.put(key, value)
+                is Long -> out.put(key, value)
+                is Boolean -> out.put(key, value)
+                is Float -> out.put(key, value.toDouble())
+                else -> continue
+            }
+        }
+        return out
+    }
+
+    fun restore(context: Context, body: org.json.JSONObject) {
+        val editor = prefs(context).edit()
+        for (key in body.keys()) {
+            when (val value = body.get(key)) {
+                is Boolean -> editor.putBoolean(key, value)
+                is Int -> editor.putInt(key, value)
+                is Long -> editor.putLong(key, value)
+                is Double -> editor.putFloat(key, value.toFloat())
+                is String -> editor.putString(key, value)
+                else -> continue
+            }
+        }
+        editor.apply()
+    }
+
     private fun key(code: String, surah: Int): String = "$K_DONE.$code.$surah"
 
     private fun totalOf(surah: Int): Int =

@@ -36,7 +36,7 @@ class MarkTest {
         val c = Canvas(b)
         c.scale(360f / view.width, 720f / view.height)
         view.draw(c)
-        val file = name ?: String.format(java.util.Locale.ROOT, "/downloads/frames/f%03d.png", n++)
+        val file = name ?: String.format(java.util.Locale.ROOT, TestShots.path("frames/f%03d.png"), n++)
         FileOutputStream(file).use { b.compress(Bitmap.CompressFormat.PNG, 100, it) }
         b.recycle()
     }
@@ -78,14 +78,14 @@ class MarkTest {
         val y = 520f
         val verse = image.verseAtScreenPoint(x, y)
         println("PROBE verse under the finger: " + verse)
-        frame(root, "/downloads/mark-before.png")
+        frame(root, TestShots.path("mark-before.png"))
 
         val before = ReadingHistory.marks(context).size
         doubleTap(a, x, y)
         val afterAdd = ReadingHistory.marks(context)
         println("PROBE after double tap marks=" + afterAdd.size + " verse=" + afterAdd.firstOrNull()?.let { it.surah.toString() + ":" + it.ayah })
         assertTrue("the double tap put a mark on the page", afterAdd.size == before + 1)
-        frame(root, "/downloads/mark-after.png")
+        frame(root, TestShots.path("mark-after.png"))
 
         // وضغطتين تانيين على نفس الموضع بيشيلوها
         doubleTap(a, x, y)

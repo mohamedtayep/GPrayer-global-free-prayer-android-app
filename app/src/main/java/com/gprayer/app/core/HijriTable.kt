@@ -44,8 +44,6 @@ object HijriTable {
     private fun inRange(epochDay: Long): Boolean =
         epochDay >= monthStarts[0] && epochDay < monthStarts[MONTH_COUNT]
 
-    fun isSupported(date: LocalDate): Boolean = inRange(date.toEpochDay())
-
     /** Returns (year, month 1..12, day) for a Gregorian date. */
     fun toHijri(date: LocalDate): Triple<Int, Int, Int> {
         val epoch = date.toEpochDay()

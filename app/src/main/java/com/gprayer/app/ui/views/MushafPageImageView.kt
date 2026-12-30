@@ -45,13 +45,48 @@ class MushafPageImageView @JvmOverloads constructor(
             }
         }
 
-    /** The verse to light up, as "surah:ayah"; null lights nothing. */
+    /**
+     * The verse to light up, as "surah:ayah"; null lights nothing.
+     *
+     * قرار محمد (٣٠ ديسمبر): التظليل لازم يمشي مع الآية المسموعة — الحقل كان بيتغيّر من غير
+     * ما الصورة تتعاد رسمها، فالتظليل بيفضل مكانه. الـsetter بيـinvalidate لو القيمة اتغيّرت.
+     */
     var highlight: String? = null
+        set(value) {
+            if (field == value) return
+            field = value
+            invalidate()
+        }
 
     companion object {
         // نفس حدود التقريب اللي في الوضع النصي، عشان الإحساس يبقى واحد
         private const val ZOOM_MIN = 1f
         private const val ZOOM_MAX = 4f
+
+        /**
+         * كاش مشترك بين كل نسخ الـview: ٧ صفحات × ١٠٨٠×٢١٦٠ ARGB_8888 ≈ ٦٤ ميجا،
+         * وهو نفس رينج «٣ قبل و٣ بعد» اللي طلبه محمد.
+         */
+        /**
+         * ميزانية الكاش بالبايت مش بعدد الصفحات: صفحة ١٠٨٠×٢١٦٠ = ~٩ ميجا، فـ«٥ صفحات»
+         * كانت تعني ٤٥ ميجا ثابتة على أي جهاز. دلوقتي السقف = سُدس أكبر heap متاح
+         * (١٢–٤٨ ميجا)، فأي جهاز صغير بياخد ١–٢ صفحات بس بدل ما يقع.
+         */
+        private val pageCache = object : android.util.LruCache<String, Bitmap>(
+            (Runtime.getRuntime().maxMemory() / 6)
+                .coerceIn(12L * 1024 * 1024, 48L * 1024 * 1024)
+                .toInt()
+        ) {
+            override fun sizeOf(key: String, value: Bitmap): Int = value.byteCount
+        }
+
+        /** مفاتيح بتتفك دلوقتي — عشان التقليب السريع ما يفكش نفس الصفحة مرتين. */
+        private val inFlight: MutableSet<String> = java.util.Collections.synchronizedSet(HashSet())
+
+        /** ثريد واحد: فك صفحتين في نفس الوقت بياخد ذاكرة أكتر من غير أي مكسب. */
+        private val decodeExecutor = java.util.concurrent.Executors.newSingleThreadExecutor { r ->
+            Thread(r, "mushaf-page-decode").apply { isDaemon = true; priority = Thread.NORM_PRIORITY - 1 }
+        }
     }
 
     // SPEC (محمد): التقريب بالصباعين في وضع الصور كمان، بنفس إحساس الوضع النصي — الصفحة
@@ -75,7 +110,30 @@ class MushafPageImageView @JvmOverloads constructor(
     var onVerseTapped: ((String?) -> Unit)? = null
 
     private var bitmap: Bitmap? = null
+    /** آخر صفحة اتسجل إنها اترسمت — عشان اللوج يبقى سطر لكل صفحة مش كل فريم. */
+    private var drawnLogged = -1
     private val paint = Paint(Paint.FILTER_BITMAP_FLAG or Paint.ANTI_ALIAS_FLAG)
+
+    /**
+     * قرار محمد (٣٠ ديسمبر): الليلي المدمج اتشال من الـAPK (٧ ميجا). الصفحة الليلي المدمجة
+     * بتتعرض من النهاري المدمج بفلتر عاكس — تفضل غامقة ومقروءة أوفلاين — والليلي الحقيقي
+     * بيتنزّل في الخلفية وأول ما يوصل الصفحة تتبدّل عليه.
+     */
+    private val nightPaint = Paint(Paint.FILTER_BITMAP_FLAG or Paint.ANTI_ALIAS_FLAG).apply {
+        colorFilter = android.graphics.ColorMatrixColorFilter(
+            android.graphics.ColorMatrix(
+                floatArrayOf(
+                    -1f, 0f, 0f, 0f, 255f,
+                    0f, -1f, 0f, 0f, 255f,
+                    0f, 0f, -1f, 0f, 255f,
+                    0f, 0f, 0f, 1f, 0f
+                )
+            )
+        )
+    }
+
+    /** الصورة المعروضة نهاري والمستخدم في الوضع الليلي → ترسم بالفلتر العاكس. */
+    private var lightFallbackAtNight = false
     private val hl = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.FILL }
     private val dest = RectF()
 
@@ -128,12 +186,146 @@ class MushafPageImageView @JvmOverloads constructor(
         gestures.setOnDoubleTapListener(gestureListener)
     }
 
+    /**
+     * بند ٤٥: فك ترميز الصفحة خرج من المين ثريد.
+     *
+     * القياس: فك صورة ١٠٨٠×٢١٦٠ على المين ثريد كان بيوقف الـframe اللي بيتقلب فيه
+     * الصفحة، فالتقليب كان بيتهنّج. دلوقتي: الكاش الأول (٣ قبل و٣ بعد)، وبعدين
+     * فك الترميز على ثريد واحد خلفي، وبعدين الصفحة اللي المستخدم واقف عليها هي اللي
+     * تتحط — لو اتقلب لوحدة تانية قبل ما الفك يخلص، النتيجة القديمة بتترمي.
+     */
     private fun load() {
-        val f: File? = MushafImages.file(context, page, night)
-        bitmap = if (f != null) BitmapFactory.decodeFile(f.absolutePath) else null
-        if (bitmap == null) bitmap = bundlePage()
-        requestLayout()
-        invalidate()
+        val wanted = page
+        val nightNow = night
+        val cached = cacheGet(wanted, nightNow)
+        if (cached != null) {
+            bitmap = cached
+            requestLayout()
+            invalidate()
+            prefetchAround(wanted, nightNow)
+            return
+        }
+        // مفيش كاش: بنسيب الصورة الحالية معروضة بدل شاشة فاضية، ونفك في الخلفية.
+        val key = cacheKey(wanted, nightNow)
+        if (!inFlight.add(key)) return
+        decodeExecutor.execute {
+            val b = decodePage(wanted, nightNow)
+            post {
+                if (b != null) cachePut(wanted, nightNow, b)
+                if (page == wanted && night == nightNow) {
+                    bitmap = b
+                    requestLayout()
+                    invalidate()
+                }
+                inFlight.remove(key)
+                prefetchAround(wanted, nightNow)
+            }
+        }
+    }
+
+    /** الصفحة كما تُقرأ من الملفات — من غير أي لمس للـview، عشان تشتغل على ثريد خلفي. */
+    private fun decodePage(target: Int, nightPage: Boolean): Bitmap? {
+        // عيب محمد (٢٩ ديسمبر): الصفحة المدمجة بتتاخد من الـasset الأول — الملف المحفوظ
+        // للصفحات اللي مش مدمجة بس. الخلط بينهم هو اللي خلّى صفحة ١ و٢ شكلهم مختلف.
+        val bundled = MushafImages.isBundled(target)
+        val f: File? = if (bundled) null else MushafImages.file(context, target, nightPage)
+        android.util.Log.i(
+            "GPrayerReader",
+            "decode page=" + target + " night=" + nightPage + " bundled=" + bundled +
+                " file=" + (f?.length() ?: -1)
+        )
+        if (bundled) {
+            if (nightPage) bundleAsset(target, dark = true)?.let {
+                lightFallbackAtNight = false
+                android.util.Log.i("GPrayerReader", "decoded page=" + target + " from=asset-dark bitmap=" + it.width + "x" + it.height)
+                return it
+            }
+            val light = bundleAsset(target, dark = false)
+            lightFallbackAtNight = nightPage && light != null
+            android.util.Log.i("GPrayerReader", "decoded page=" + target + " from=asset-light bitmap=" + (light?.width ?: 0) + "x" + (light?.height ?: 0) + " nightFallback=" + lightFallbackAtNight)
+            return light
+        }
+        val fromDisk = if (f != null) decodeFileSafe(f) else null
+        if (fromDisk != null) {
+            // ملف نهاري على الجهاز في الوضع الليلي → نفس فلتر الليلي
+            lightFallbackAtNight = nightPage && f != null && !f.name.contains("dark")
+            android.util.Log.i("GPrayerReader", "decoded page=" + target + " from=disk bitmap=" + fromDisk.width + "x" + fromDisk.height + " nightFallback=" + lightFallbackAtNight)
+            return fromDisk
+        }
+        val light = bundleAsset(target, dark = false)
+        lightFallbackAtNight = nightPage && light != null
+        android.util.Log.i("GPrayerReader", "decoded page=" + target + " from=asset-fallback bitmap=" + (light?.width ?: 0) + "x" + (light?.height ?: 0) + " nightFallback=" + lightFallbackAtNight)
+        return light
+    }
+
+    /** ملف الصفحة من الـasset — نهاري أو ليلي (الليلي بقى نادرًا ما يكون مدمجًا). */
+    private fun bundleAsset(target: Int, dark: Boolean): Bitmap? {
+        val names = if (dark) {
+            listOf("mushaf/p${target}_dark.png", "mushaf/p${target}_dark.webp")
+        } else {
+            listOf("mushaf/p$target.png", "mushaf/p$target.webp")
+        }
+        for (name in names) {
+            try {
+                val b = context.assets.open(name).use { BitmapFactory.decodeStream(it) }
+                if (b != null) return b
+            } catch (e: OutOfMemoryError) {
+                pageCache.evictAll()
+                try {
+                    val b = context.assets.open(name).use { BitmapFactory.decodeStream(it) }
+                    if (b != null) return b
+                } catch (e2: Throwable) {
+                    // try the next name
+                }
+            } catch (e: Exception) {
+                // try the next name
+            }
+        }
+        return null
+    }
+
+    /**
+     * عيب محمد (٣٠ ديسمبر): «الدوس على السورة مابيعملش حاجة». صفحة ١٠٨٠×٢١٦٠ ARGB = ~٩ ميجا
+     * للصفحة الواحدة، والكاش كان ٧ صفحات + ٦ بتتفك حوالينها = ~٦٥ ميجا؛ على جهاز بحصة ذاكرة
+     * صغيرة ده OutOfMemoryError جوه ثريد الفك، وبيطلع من غير أي معالج فيقفل التطبيق قبل ما
+     * الشاشة ترسم. الفك بقى محمي: أول OOM بيفضّي الكاش ويجرّب تاني، والتاني بيرجّع null
+     * (فتظهر رسالة الخطأ بدل ما التطبيق يقع).
+     */
+    private fun decodeFileSafe(f: File): Bitmap? {
+        return try {
+            BitmapFactory.decodeFile(f.absolutePath)
+        } catch (e: OutOfMemoryError) {
+            pageCache.evictAll()
+            try {
+                BitmapFactory.decodeFile(f.absolutePath)
+            } catch (e2: OutOfMemoryError) {
+                null
+            }
+        }
+    }
+
+    /** الصفحات المجاورة: تتفك في الخلفية قبل ما المستخدم يوصلها. */
+    private fun prefetchAround(center: Int, nightPage: Boolean) {
+        for (delta in intArrayOf(1, -1, 2, -2, 3, -3)) {
+            val target = center + delta
+            if (target < 1 || target > MushafImages.PAGE_COUNT) continue
+            if (cacheGet(target, nightPage) != null) continue
+            decodeExecutor.execute {
+                val b = decodePage(target, nightPage) ?: return@execute
+                cachePut(target, nightPage, b)
+            }
+        }
+    }
+
+    private fun cacheKey(target: Int, nightPage: Boolean): String = (if (nightPage) "n" else "d") + target
+
+    private fun cacheGet(target: Int, nightPage: Boolean): Bitmap? =
+        pageCache.get(cacheKey(target, nightPage))
+
+    private fun cachePut(target: Int, nightPage: Boolean, b: Bitmap) {
+        // الكاش ما ينفعش يوقع الشاشة: أي فشل في الـLruCache (حتى NPE داخلي) بيتجاهل والصفحة تتعرض.
+        runCatching { pageCache.put(cacheKey(target, nightPage), b) }
+            .onFailure { android.util.Log.w("GPrayerReader", "pageCache.put failed: " + it) }
     }
 
     /** A test or a freshly downloaded page can hand the bitmap in directly. */
@@ -144,21 +336,8 @@ class MushafPageImageView @JvmOverloads constructor(
         invalidate()
     }
 
-    /** The copy that ships with the app: its own dark file when the night reading is on. */
-    fun bundlePage(): Bitmap? {
-        // الصفحات المدمجة بقت نفس ملفات الحزمة الأصلية بايت ببايت (webp ١٠٨٠×٢٦١٢)،
-        // فالمدمج والمنزّل على نفس الهندسة — والحزمة ملهاش نسخة ليلية، فالوضعين نفس الملف.
-        val names = listOf("mushaf/p$page.webp")
-        for (name in names) {
-            try {
-                val b = context.assets.open(name).use { BitmapFactory.decodeStream(it) }
-                if (b != null) return b
-            } catch (e: Exception) {
-                // try the next name
-            }
-        }
-        return null
-    }
+    /** The copy that ships with the app (light only after 30 Dec). */
+    fun bundlePage(): Bitmap? = bundleAsset(page, dark = night)
 
     fun hasPage(): Boolean = bitmap != null
 
@@ -249,12 +428,40 @@ class MushafPageImageView @JvmOverloads constructor(
 
     override fun onDraw(canvas: Canvas) {
         val b = bitmap ?: return
+        if (drawnLogged != page) {
+            drawnLogged = page
+            android.util.Log.i(
+                "GPrayerReader",
+                "drawn page=" + page + " view=" + width + "x" + height +
+                    " dest=" + dest.left + "," + dest.top + "," + dest.right + "," + dest.bottom
+            )
+        }
         layoutImage()
         val zoomSave = canvas.save()
+        // بند ٤٦ (من المراجعة): بين `save` و`restoreToCount` فيه أكتر من `return` (مفيش آية
+        // مظللة، أو مقاس الصورة مش مطابق لخريطة المستطيلات) — وكل واحد فيهم كان بيسيب
+        // تحويل معلّق على الـcanvas بتاع الـview، فأي رسم بعده (الصفحة الجاية أو الظل)
+        // يطلع مزحلق أو مكبّر. try/finally بتضمن الرجوع في كل المسارات.
+        try {
         canvas.translate(panX, panY)
         canvas.scale(pageZoom, pageZoom)
-        canvas.drawBitmap(b, null, dest, paint)
+        canvas.drawBitmap(b, null, dest, if (night && lightFallbackAtNight) nightPaint else paint)
         val verse = highlight ?: return
+        // حرس المقاس: خريطة المستطيلات معلنة مقاسها (١٠٨٠×٢١٦٠). لو الصفحة اللي في اليد
+        // بنسبة مختلفة، المستطيلات مش بتاعتها — بنرفض الرسم ونسجّل بدل ما نرسم فوق السطر.
+        val declared = MushafRects.size(context)
+        if (declared != null && b.height > 0) {
+            val want = declared.first.toFloat() / declared.second
+            val got = b.width.toFloat() / b.height
+            if (Math.abs(want - got) / want > 0.02f) {
+                android.util.Log.e(
+                    "GPrayerRects",
+                    "page " + page + " is " + b.width + "x" + b.height + " but the map is " +
+                        declared.first + "x" + declared.second + " - wash skipped"
+                )
+                return
+            }
+        }
         val rects = MushafRects.of(context, page, verse)
         if (rects.isEmpty()) {
             android.util.Log.w("GPrayerReader", "no rects for page=" + page + " verse=" + verse)
@@ -299,7 +506,9 @@ class MushafPageImageView @JvmOverloads constructor(
                 dest.left + right * sx, dest.top + band[3] * sy, hl
             )
         }
-        canvas.restoreToCount(zoomSave)
+        } finally {
+            canvas.restoreToCount(zoomSave)
+        }
     }
 
     override fun onTouchEvent(event: MotionEvent): Boolean {

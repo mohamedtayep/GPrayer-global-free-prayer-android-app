@@ -27,7 +27,6 @@ data class DayTimes(
     /** Null instead of an exception where the day has no such time at all. */
     fun atOrNull(prayer: Prayer): ZonedDateTime? = times[prayer]
 
-    fun instantOf(prayer: Prayer): Instant = at(prayer).toInstant()
 }
 
 /** The next prayer and the one it follows, which is what the progress ring measures. */
@@ -113,10 +112,26 @@ object TimesRepository {
      * computation is pinned to the requested zone for the duration of the call.
      */
     @Synchronized
-    private fun compute(date: LocalDate, zone: ZoneId): DayTimes {
+    private fun compute(date: LocalDate, zone: ZoneId): DayTimes = computeMany(listOf(date), zone).first()
+
+    /**
+     * بند ٣٠ (من المراجعة): `TimeZone.setDefault` بيقلب توقيت العملية كلها، فتحويله لكل يوم
+     * على حدة معناه ٣٦٦ نافذة في السنة. هنا النافذة بتتفتح مرة واحدة لكل الأيام المطلوبة
+     * وبعدين بترجع زي ما كانت.
+     */
+    @Synchronized
+    private fun computeMany(dates: List<LocalDate>, zone: ZoneId): List<DayTimes> {
         val old = TimeZone.getDefault()
         try {
             TimeZone.setDefault(TimeZone.getTimeZone(zone))
+            return dates.map { computeLocked(it, zone) }
+        } finally {
+            TimeZone.setDefault(old)
+        }
+    }
+
+    private fun computeLocked(date: LocalDate, zone: ZoneId): DayTimes {
+        run {
             val coordinates = Coordinates(Prefs.lat, Prefs.lon)
             val components = DateComponents(date.year, date.monthValue, date.dayOfMonth)
             val times = PrayerTimes(coordinates, components, params())
@@ -156,8 +171,6 @@ object TimesRepository {
                 if (offset != 0) map[prayer] = base.plusMinutes(offset.toLong())
             }
             return DayTimes(date, map, missing)
-        } finally {
-            TimeZone.setDefault(old)
         }
     }
 
@@ -239,12 +252,13 @@ object TimesRepository {
             if (parsed != null) return parsed
         }
         val zone = Prefs.zone()
-        val days = ArrayList<DayTimes>(366)
+        val dates = ArrayList<LocalDate>(366)
         var date = LocalDate.of(year, 1, 1)
         while (date.year == year) {
-            days.add(compute(date, zone))
+            dates.add(date)
             date = date.plusDays(1)
         }
+        val days = computeMany(dates, zone)
         Prefs.cache().edit().putString(key, serializeYear(days)).apply()
         return days
     }

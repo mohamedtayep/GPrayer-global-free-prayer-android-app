@@ -48,13 +48,15 @@ object NotificationHelper {
     const val IQAMA_CALL = "call"
 
     /** The iqama tone the reader chose, as something the notification can play. */
+    /**
+     * نغمة الإقامة = «قد قامت الصلاة» دايمًا، إلا لو المستخدم اختار **ملف من جهازه**.
+     * أي قيمة تانية (أذان مدمج أو ترميز قديم زي "default") بتتعامل كـ"call" — مفيش إقامة
+     * بأذان تاني (قرار محمد ٢٨ ديسمبر بعد ما الإقامة طلعت بصوت الأذان).
+     */
     fun iqamaSoundUri(context: Context, tone: String): Uri? = when {
         tone == "none" -> null
-        // عيب محمد (٢٨ ديسمبر): القيمة الافتراضية لـPrefs.iqamaSound هي "default" و`decode`
-        // كان بيرجّعها «بدون صوت»، فقناة الإقامة كانت بتتعمل **صامتة** من أول لحظة.
-        tone.isEmpty() || tone == IQAMA_CALL || tone == "default" ->
-            Uri.parse("android.resource://" + context.packageName + "/" + R.raw.iqama_call)
-        else -> soundUri(context, AdhanSound.decode(tone))
+        tone.startsWith("uri:") -> soundUri(context, AdhanSound.decode(tone))
+        else -> Uri.parse("android.resource://" + context.packageName + "/" + R.raw.iqama_call)
     }
 
     /**
@@ -68,6 +70,13 @@ object NotificationHelper {
         val id = "iqama_v2_" + Integer.toHexString(tone.ifEmpty { IQAMA_CALL }.hashCode())
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             val manager = context.getSystemService(NotificationManager::class.java)
+            // قنوات الإقامة القديمة اللي اتعملت بصوت غلط (أذان) بتتشال، لأن صوت القناة
+            // بيتثبّت عند إنشائها وما بيتغيرش بعد كده.
+            manager?.notificationChannels?.forEach { existing ->
+                if (existing.id.startsWith("iqama_v2_") && existing.id != id) {
+                    runCatching { manager.deleteNotificationChannel(existing.id) }
+                }
+            }
             if (manager != null && manager.getNotificationChannel(id) == null) {
                 val localized = LocaleHelper.localized(context)
                 val channel = NotificationChannel(
@@ -177,6 +186,10 @@ object NotificationHelper {
         val channel = NotificationChannel(
             alertChannelId(sound),
             localized.getString(R.string.notify_channel_name),
+            // قناة الأذان بأقصى أهمية (MAX) زي ما كانت: ده إشعار منبّه، والتست بيثبت إنها
+            // بتفضل على ٥. lint بيشتكي (WrongConstant) لأن MAX مش من قيم NotificationChannel
+            // الرسمية، فبنكتم القاعدة هنا بالتعليق ده بدل ما ننزّل الأهمية ونغيّر السلوك.
+            @Suppress("WrongConstant")
             NotificationManager.IMPORTANCE_MAX
         )
         channel.description = localized.getString(R.string.notify_channel_desc)
@@ -366,35 +379,6 @@ object NotificationHelper {
         }
     }
 
-    /** After the prayer: a quiet line that opens the post-prayer adhkar. */
-    fun showAfterPrayerAdhkar(context: Context, prayer: Prayer) {
-        if (!canNotify(context)) return
-        val localized = LocaleHelper.localized(context)
-        val open = Intent(context, com.gprayer.app.ui.AdhkarChapterActivity::class.java).apply {
-            flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP
-            putExtra(com.gprayer.app.ui.AdhkarChapterActivity.EXTRA_ID, 25)
-            putExtra(
-                com.gprayer.app.ui.AdhkarChapterActivity.EXTRA_TITLE,
-                localized.getString(R.string.after_prayer_chapter)
-            )
-        }
-        var flags = PendingIntent.FLAG_UPDATE_CURRENT
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) flags = flags or PendingIntent.FLAG_IMMUTABLE
-        val pi = PendingIntent.getActivity(context, 2100 + prayer.ordinal, open, flags)
-        val builder = NotificationCompat.Builder(context, CHANNEL_REMINDER)
-            .setSmallIcon(R.drawable.ic_notification)
-            .setContentTitle(localized.getString(R.string.after_prayer_title, localized.getString(prayer.labelRes)))
-            .setContentText(localized.getString(R.string.after_prayer_text))
-            .setPriority(NotificationCompat.PRIORITY_DEFAULT)
-            .setCategory(NotificationCompat.CATEGORY_REMINDER)
-            .setAutoCancel(true)
-            .setContentIntent(pi)
-        try {
-            NotificationManagerCompat.from(context).notify(2200 + prayer.ordinal, builder.build())
-        } catch (e: SecurityException) {
-            // Permission revoked.
-        }
-    }
 
     /** The ongoing notification that owns the adhan playback service. */
     fun buildPlayback(context: Context, prayer: Prayer, atMillis: Long): Notification {
@@ -425,29 +409,6 @@ object NotificationHelper {
     }
 
     /** A quiet reminder that opens the reader: the daily portion, nothing more. */
-    fun showWirdReminder(context: Context, title: String, body: String) {
-        if (!canNotify(context)) return
-        val intent = android.app.PendingIntent.getActivity(
-            context,
-            7201,
-            android.content.Intent(context, com.gprayer.app.ui.MainActivity::class.java),
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M)
-                android.app.PendingIntent.FLAG_UPDATE_CURRENT or android.app.PendingIntent.FLAG_IMMUTABLE
-            else android.app.PendingIntent.FLAG_UPDATE_CURRENT
-        )
-        val notification = androidx.core.app.NotificationCompat.Builder(context, CHANNEL_REMINDER)
-            .setSmallIcon(com.gprayer.app.R.drawable.ic_notification)
-            .setContentTitle(title)
-            .setContentText(body)
-            .setAutoCancel(true)
-            .setContentIntent(intent)
-            .build()
-        try {
-            NotificationManagerCompat.from(context).notify(7301, notification)
-        } catch (e: SecurityException) {
-            // Permission revoked between the check and the call.
-        }
-    }
 
     /** SPEC: an Islamic occasion, announced once, in the reader's language. */
     fun postOccasion(context: Context, occasion: String, extraLine: String? = null) {

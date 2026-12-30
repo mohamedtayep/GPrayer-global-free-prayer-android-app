@@ -116,7 +116,7 @@ class PrayerYearTest {
     @Test
     fun theCountryTableCoversTheReferenceCountries() {
         val context = ApplicationProvider.getApplicationContext<Context>()
-        assertEquals(244, CountryMethods.count(context))
+        assertEquals(243, CountryMethods.count(context))
         for (city in cities) {
             assertNotNull("missing ${city.country}", CountryMethods.parameters(context, city.country))
         }

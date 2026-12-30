@@ -54,7 +54,7 @@ class BooksTest {
         val c = Canvas(b)
         c.scale(360f / root.width, 720f / root.height)
         root.draw(c)
-        FileOutputStream("/downloads/book-$name.png").use { b.compress(Bitmap.CompressFormat.PNG, 100, it) }
+        FileOutputStream(TestShots.path("book-$name.png")).use { b.compress(Bitmap.CompressFormat.PNG, 100, it) }
         b.recycle()
         a.finish()
         shadowOf(Looper.getMainLooper()).idle()

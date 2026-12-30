@@ -116,16 +116,9 @@ object Formats {
         return "$weekday ${date.dayOfMonth} $monthName ${date.year}"
     }
 
-    fun gregorianShort(context: Context, date: LocalDate): String {
-        val months = context.resources.getStringArray(R.array.gregorian_months)
-        val monthName = months.getOrElse(date.monthValue - 1) { "" }
-        return "${date.dayOfMonth} $monthName"
-    }
-
     fun hijriDay(date: LocalDate, offsetDays: Int): Int {
         val shifted = date.plusDays(offsetDays.toLong())
         return HijriTable.toHijri(shifted).third
     }
 
-    fun weekdayIndex(date: LocalDate): Int = date.dayOfWeek.value % 7
 }

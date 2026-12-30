@@ -62,10 +62,14 @@ class TasbihGroupsShotTest {
     @Test
     fun theSetsHoldTheRightCounts() {
         val context = prepare(AppTheme.WHITE)
+        // البيانات هي المرجع: فصل ٢٧ فيه ٢٤ ذكر للصباح والمساء مع بعض.
         assertEquals(24, AdhkarSets.morning(context).size)
-        assertEquals(18, AdhkarSets.evening(context).size)
+        // المساء = المشتركة + اللي فيها «أمسينا» = ٢١ (التلاتة الصباحية بس مستبعدة)
+        assertEquals(21, AdhkarSets.evening(context).size)
         assertEquals(13, AdhkarSets.sleep(context).size)
-        assertEquals(55, AdhkarSets.all(context).size)
+        // بعد الصلاة (٨) المجموعة الرابعة: ٢٤+٢١+١٣+٨ = ٦٦
+        assertEquals(8, AdhkarSets.afterPrayer(context).size)
+        assertEquals(66, AdhkarSets.all(context).size)
     }
 
     @Test

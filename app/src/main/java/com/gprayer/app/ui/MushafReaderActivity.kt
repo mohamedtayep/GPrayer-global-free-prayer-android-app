@@ -40,8 +40,10 @@ class MushafReaderActivity : BaseActivity() {
         const val EXTRA_AYAH = "ayah"
         private const val STEP_MS = 120L
         const val AUDIO_TAG = "GPrayerAudio"
-        /** عشر درجات للتمرير الرأسي: ثواني الصفحة الواحدة من الأبطأ للأسرع. */
-        val VERTICAL_SECONDS = longArrayOf(180, 150, 130, 110, 90, 75, 60, 48, 40, 35)
+        // بند ٦٣: درجات التمرير كانت مكتوبة في مكانين (هنا وفي Prefs.AUTO_SCROLL_SECONDS)
+        // بترتيب مختلف. مصدر واحد: Prefs.AUTO_SCROLL_SECONDS.
+        val VERTICAL_SECONDS: LongArray
+            get() = com.gprayer.app.core.Prefs.AUTO_SCROLL_SECONDS.map { it.toLong() }.toLongArray()
     }
 
     private lateinit var palette: Palette
@@ -55,6 +57,9 @@ class MushafReaderActivity : BaseActivity() {
     // SPEC (136): الآية اللي المستخدم طلب سماعها بالظبط — بتتغلب على «آخر موضع محفوظ»
     private var listenSurah = 0
     private var listenAyah = 0
+    // السورة المطلوبة صراحةً (زرار «سماع») ولسه مستنية حالة من المشغّل توافقها.
+    // أي حالة واصلة من طلب قديم لسورة تانية بتتطنّش، وإلا بترجّع الشاشة للموضع المحفوظ.
+    private var requestedSurah = 0
     private var surah = 1
     private var ayah = 1
     private lateinit var title: TextView
@@ -64,21 +69,145 @@ class MushafReaderActivity : BaseActivity() {
     // SPEC (136): الأقسام كلها مفتوحة على طول، فالمحتوى بيملأ الدرج ولا يوجد فراغ ميت في الآخر.
     private val collapsedSections = HashSet<Int>()
 
-    private var player: android.media.MediaPlayer? = null
+
+    /**
+     * قرار محمد (٢٩ ديسمبر): قارئ الصور بقى بيستخدم نفس مشغّل التلاوة المشترك
+     * (RecitationController.shared) اللي بيستخدمه القارئ النصي — فالصوت بيكمّل في الخلفية
+     * من خلال RecitationService، وما بيتقفلش لما الشاشة تتقفل.
+     */
+    private val recitationController by lazy {
+        com.gprayer.app.core.RecitationController.shared(this)
+    }
+
+    private val recitationListener = object : com.gprayer.app.core.RecitationController.Listener {
+        override fun onState(state: com.gprayer.app.core.RecitationState) {
+            // عيب محمد (٣٠ ديسمبر): بعد «سماع» على آية في سورة تانية، حالة قديمة من
+            // طلب سابق (٢:١) كانت بتخطف surah والصفحة وترجّع المشغّل للموضع المحفوظ.
+            if (requestedSurah > 0 && state.surah > 0 && state.surah != requestedSurah) {
+                android.util.Log.i(
+                    AUDIO_TAG,
+                    "stale state ignored: " + state.surah + ":" + state.ayah + " while " + requestedSurah + " was requested"
+                )
+                return
+            }
+            if (requestedSurah > 0 && state.surah == requestedSurah) requestedSurah = 0
+            if (state.surah > 0 && state.ayah > 0) {
+                surah = state.surah
+                ayah = state.ayah
+                recitationWanted = state.loaded || state.playing
+                val verse = state.surah.toString() + ":" + state.ayah
+                runCatching {
+                    val playingPage = com.gprayer.app.core.QuranPages.pageOf(
+                        this@MushafReaderActivity, state.surah, state.ayah
+                    )
+                    if (playingPage in 1..MushafImages.PAGE_COUNT && playingPage != page) show(playingPage)
+                }
+                // عيب محمد (٢٩ ديسمبر): الظل كان بيتحط **قبل** show()، وshow() بتمسحه
+                // (image.highlight = null) لأنها صفحة جديدة — فأول آية في الصفحة الجديدة
+                // كانت تعدّي من غير تظليل. الترتيب بقى: الصفحة الأول، وبعدها الظل.
+                // SPEC (محمد، ٢٩ ديسمبر): من غير توقيتات آيات مفيش ظل — الظل الغلط أسوأ من مفيش.
+                if (state.timed) {
+                    image.highlight = verse
+                    if (!state.idle) runCatching { revealVerse(verse) }
+                } else {
+                    image.highlight = null
+                    if (!state.idle && noTimingNoticed != Prefs.quranReciter) {
+                        noTimingNoticed = Prefs.quranReciter
+                        runCatching {
+                            android.widget.Toast.makeText(
+                                this@MushafReaderActivity,
+                                R.string.rec_wash_needs_timing,
+                                android.widget.Toast.LENGTH_LONG
+                            ).show()
+                        }
+                    }
+                }
+                runCatching {
+                    findViewById<TextView>(R.id.playerLabel).text = getString(
+                        R.string.mushaf_player_label_running,
+                        QuranAudio.displayName(this@MushafReaderActivity, QuranAudio.reciter(this@MushafReaderActivity, Prefs.quranReciter)),
+                        QuranMeta.name(state.surah)
+                    )
+                }
+            }
+            runCatching {
+                findViewById<View>(R.id.playerBar).visibility =
+                    if (state.loaded || state.playing) View.VISIBLE else View.GONE
+            }
+            paintPlayButton()
+        }
+
+        override fun onError(error: com.gprayer.app.core.RecitationError, surah: Int, ayah: Int) {
+            // الطلب الصريح خلص (نجح أو فشل): مفيش حالة مستنية تتحاكم عليه بعد كده
+            requestedSurah = 0
+            if (error == com.gprayer.app.core.RecitationError.NO_VERSE_TIMING) {
+                runCatching {
+                    android.widget.Toast.makeText(
+                        this@MushafReaderActivity,
+                        R.string.rec_no_verse_timing,
+                        android.widget.Toast.LENGTH_LONG
+                    ).show()
+                }
+                return
+            }
+            runCatching {
+                android.widget.Toast.makeText(
+                    this@MushafReaderActivity, R.string.mushaf_audio_failed, android.widget.Toast.LENGTH_SHORT
+                ).show()
+            }
+        }
+    }
+
+    /**
+     * SPEC (محمد، ٢٩ ديسمبر): «التمرير يتبع الآية لو كانت تحت الشاشة» — في وضع الصور الصفحة
+     * أطول من الشاشة، فلو الآية اللي بتتلا بره الجزء الظاهر، الصفحة بتزحلق لها. لو ظاهرة
+     * مفيش أي حركة، عشان الصفحة ما تترعش مع كل آية.
+     */
+    private fun revealVerse(verse: String) {
+        val scroll = findViewById<android.widget.ScrollView>(R.id.pageScroll) ?: return
+        if (image.height <= 0 || scroll.height <= 0) return
+        val rect = image.verseBounds(verse) ?: return
+        val top = image.top + rect.top
+        val bottom = image.top + rect.bottom
+        val viewTop = scroll.scrollY
+        // الشريط السفلي والمشغّل بيغطوا آخر الشاشة، فحد الرؤية بيتقصّر بمقدارهم
+        val viewBottom = scroll.scrollY + scroll.height - dp(96f)
+        if (top >= viewTop + dp(6f) && bottom <= viewBottom) return
+        val target = (top - scroll.height * 0.30f).toInt().coerceAtLeast(0)
+        scroll.smoothScrollTo(0, target)
+    }
 
     /** المستخدم طالب تشغيل؟ (التوقف بس بأمره) */
     private var recitationWanted = false
+
+    /** آخر قارئ اتقال للمستخدم إن تظليله مش متاح — الرسالة مرة واحدة لكل قارئ. */
+    private var noTimingNoticed: String? = null
 
     /** منع تكرار الانتقال لو الـonCompletion والـwatchdog اشتغلوا مع بعض. */
     private var advancing = false
 
 
     /** The reader is the page and nothing else: no app bar and no bottom bar. */
-    override val showsBottomNav: Boolean get() = false
+    // SPEC (محمد، ٢٩ ديسمبر): التبويبات الأربعة ظاهرة في القارئ — النصي والصور. الشريط بييجي
+    // من BaseActivity زي أي شاشة تانية، وpageScroll بياخد حشو سفلي بقدره من listClearOfBar
+    // فالصفحة ما تتغطاش، والمشغّل والبالونة فوقه مش تحته.
     override val showsBackArrow: Boolean get() = false
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        // عيب محمد (٣٠ ديسمبر): أي استثناء هنا كان بيقفل التطبيق قبل أول رسم، والمستخدم يشوف
+        // «مفيش حاجة حصلت» ومن غير أي أثر نقدر نقراه. بقى: الاستثناء بيتسجل في crash.log
+        // وبيتعرض على الشاشة بدل ما العملية تقع.
+        try {
+            buildReader()
+        } catch (t: Throwable) {
+            reportFailure("onCreate", t)
+            showFailureScreen(t)
+        }
+    }
+
+    /** جسم الشاشة — بيتنادى من onCreate جوه try/catch. */
+    private fun buildReader() {
         palette = Palette.of(this)
         applyPaletteToStatusBar()
         setContentView(R.layout.activity_mushaf_reader)
@@ -140,17 +269,20 @@ class MushafReaderActivity : BaseActivity() {
                 listenAyah = a
                 Prefs.continueSurah = s
                 Prefs.continueAyah = a
-                if (player == null) startRecitation() else {
-                    player?.release()
-                    player = null
-                    startRecitation()
-                }
+                // (السورة، الآية) بتوصل للمشغّل كبارامتر — المسار ده مش بيقرا موضع محفوظ
+                startRecitation(s, a)
             }
         ).also { b ->
             // SPEC (121): أيقونة «تجويد» في البالونة كانت مالهاش مستمع (no-op). دلوقتي بتقلب
             // تلوين الأحكام وتعيد رسم الصفحة برسالة تقول الحالة.
             // SPEC (136): المشاركة بقت صورة الصفحة كاملة، مش نص الآية (النص ليه زرار النسخ).
             b.onShareImage = { sharePageImage() }
+            // توحيد البالونة (قرار محمد): الملاحظة والحفظ/الاختبار كانوا موصولين في القارئ
+            // النصي بس، وأيقوناتهم في وضع الصور كانت ظاهرة وميتة. بقوا شغالين هنا كمان.
+            b.onNote = { s, a -> com.gprayer.app.core.AyahNotes.editDialog(this, s, a) }
+            b.onHifz = { _, _ ->
+                startActivity(Intent(this, com.gprayer.app.ui.HifzTestActivity::class.java))
+            }
             // عيب محمد (٢٨ ديسمبر): زرار «التجويد» في قارئ الصور كان بيقلب إعداد وبيعيد رسم
             // الصفحة — والألوان في مصحف الصور أصلًا جزء من الصورة نفسها، فالمستخدم مش شايف
             // أي تغيير غير إن البالون بيتقفل، ومعاه مستطيل أبيض على اسم السورة. دلوقتي
@@ -211,7 +343,14 @@ class MushafReaderActivity : BaseActivity() {
             android.widget.LinearLayout.LayoutParams((88 * k).toInt(), (56 * k).toInt())
                 .apply { gravity = android.view.Gravity.CENTER_VERTICAL }
 
-        findViewById<View>(R.id.btnAutoScroll).setOnClickListener { toggleAutoScroll() }
+        // SPEC (محمد، ٢٩ ديسمبر): «لا انقله فالدرج» — الزرار الخارجي بيتشال، والتحكم من الدرج.
+        findViewById<View>(R.id.btnAutoScroll)?.visibility = View.GONE
+        // عيب محمد (٢٩ ديسمبر): «مفيش مكان أعدّل منه سرعة التمرير» — ضغطة مطولة على نفس الزر
+        // بتفتح الخمس سرعات، والاختيار بيتحفظ.
+        findViewById<View>(R.id.btnAutoScroll).setOnLongClickListener {
+            showSpeedChooser()
+            true
+        }
         wireSeekBar()
         logFajrSeconds()
         findViewById<View>(R.id.btnDrawer).setOnClickListener {
@@ -222,6 +361,7 @@ class MushafReaderActivity : BaseActivity() {
         // شريط واحد للقارئين: نفس الأزرار ونفس الأسماء في وضع النص ووضع الصفحات
         findViewById<View>(R.id.barPlay).setOnClickListener { toggleRecitation() }
         // الشريط المقفول بيفتح المشغّل الكبير بنفس الهوية
+        recitationController.addListener(recitationListener)
         findViewById<View>(R.id.playerBar).setOnClickListener { showFullPlayer() }
         findViewById<View>(R.id.playerBar).bringToFront()
         findViewById<View>(R.id.playerExpand).setOnClickListener { showFullPlayer() }
@@ -545,11 +685,12 @@ class MushafReaderActivity : BaseActivity() {
         closeBalloon()
         val previous = page
         page = number.coerceIn(1, MushafImages.PAGE_COUNT)
+        android.util.Log.i("GPrayerReader", "show page=" + page + " from=" + number + " night=" + image.night)
         image.page = page
-        if (!image.hasPage()) {
-            loadFromBundle()
-            if (!image.hasPage()) fetchThisPage(page)
-        }
+        // فك الصفحة المدمجة بيحصل على ثريد الفك جوه decodePage؛ النداء المتزامن القديم
+        // (loadFromBundle) كان بيفك صورة ١٠٨٠×٢١٦٠ على الـmain thread في كل تقليبة → تقطيع
+        // وANR على الأجهزة البطيئة.
+        ensurePageBytes(page)
         surah = runCatching { QuranPages.surahOfPage(this, page) }.getOrDefault(1)
         ayah = 1
         // الموضع محفوظ كـ(سورة + آية) مع بعض: آية من سورة تانية ما تتقراش هنا
@@ -592,10 +733,7 @@ class MushafReaderActivity : BaseActivity() {
         lastTurnAt = System.currentTimeMillis()
         page += 1
         image.page = page
-        if (!image.hasPage()) {
-            loadFromBundle()
-            if (!image.hasPage()) fetchThisPage(page)
-        }
+        ensurePageBytes(page)
         if (page < MushafImages.PAGE_COUNT) {
             nextImage.page = page + 1
             if (!nextImage.hasPage()) nextImage.setBitmap(null)
@@ -687,29 +825,168 @@ class MushafReaderActivity : BaseActivity() {
             runOnUiThread {
                 banner.text = getString(R.string.mushaf_download_done)
                 banner.postDelayed({ banner.visibility = View.GONE }, 3000)
-                if (!image.hasPage()) { image.page = page; if (!image.hasPage()) loadFromBundle() }
+                // الفك بقى على ثريد الفك بس — إعادة الإسناد كفاية لتشغيل decodePage في الخلفية.
+                if (!image.hasPage()) image.page = page
             }
         }
     }
 
-    /** A page that is not on the device yet: shown from the copy that ships with the app. */
-    private fun loadFromBundle() {
-        image.bundlePage()?.let { image.setBitmap(it) }
-    }
+    // (قرار ٣٠ ديسمبر) `loadFromBundle` اتشالت: كانت بتفك صورة الصفحة على الـmain thread،
+    // والفك دلوقتي كله على decodeExecutor جوه decodePage (المدمج والمنزّل من نفس المكان).
 
     /**
      * A page the device does not hold yet: the part it belongs to is fetched in the background
      * and the page appears as soon as its own bytes match the published digest.
      */
+    /** سجل سبب وقوع الشاشة: crash.log + logcat تحت tag واحد. */
+    private fun reportFailure(where: String, t: Throwable) {
+        // الاستثناء كامل (١٢ فريم) مش أول فريم بس: الرسالة لوحدها مش كفاية نعرف مكان الـMap.
+        val frames = t.stackTrace.take(12).joinToString("\n    at ") { it.toString() }
+        val line = where + " · " + t.javaClass.name + " · " + (t.message ?: "") + "\n    at " + frames
+        android.util.Log.e("GPrayerReader", line, t)
+        runCatching {
+            java.io.File(filesDir, "crash.log").appendText(
+                java.text.SimpleDateFormat("dd-MM HH:mm:ss", java.util.Locale.US).format(java.util.Date()) +
+                    " · " + line + "\n"
+            )
+        }
+    }
+
+    /** أول ٣ فريمات كسطر واحد — تتعرض على شاشة الخطأ عشان السكرين يقول المكان بالظبط. */
+    private fun firstFrames(t: Throwable, count: Int = 3): String =
+        t.stackTrace.take(count).joinToString("\n") { "at " + it.toString() }
+
+    /** شاشة بديلة مقروءة بدل ما التطبيق يقفل من غير كلام. */
+    private fun showFailureScreen(t: Throwable) {
+        runCatching {
+            val box = android.widget.LinearLayout(this).apply {
+                orientation = android.widget.LinearLayout.VERTICAL
+                gravity = android.view.Gravity.CENTER
+                setPadding(dp(20f), dp(20f), dp(20f), dp(20f))
+                setBackgroundColor(0xFFFFFFFF.toInt())
+            }
+            box.addView(android.widget.TextView(this).apply {
+                text = getString(R.string.mushaf_download_failed) + "\n\n" +
+                    t.javaClass.simpleName + ": " + (t.message ?: "") + "\n\n" + firstFrames(t)
+                setTextColor(0xFF222222.toInt())
+                textSize = 12f
+                gravity = android.view.Gravity.CENTER
+                setTextIsSelectable(true)
+            })
+            setContentView(box)
+        }
+    }
+
+    /** كارت «الصفحة مش موجودة» — رسالة واضحة + زر إعادة المحاولة بدل شاشة فاضية. */
+    private var pageErrorCard: android.widget.LinearLayout? = null
+    private var pageErrorText: android.widget.TextView? = null
+    private var pageErrorReason: android.widget.TextView? = null
+
+    /**
+     * عيب محمد (٣٠ ديسمبر): لما الصفحة ما تنزّلش، الشاشة كانت تفضل فاضية من غير أي كلمة.
+     * الكارت ده بيقول السبب وبيحطّ زر إعادة محاولة، وفوق الصفحة مش بدالها.
+     */
+    private fun buildPageErrorCard() {
+        if (pageErrorCard != null) return
+        val card = android.widget.LinearLayout(this).apply {
+            orientation = android.widget.LinearLayout.VERTICAL
+            gravity = android.view.Gravity.CENTER
+            setPadding(dp(18f), dp(16f), dp(18f), dp(14f))
+            background = androidx.core.content.ContextCompat.getDrawable(this@MushafReaderActivity, R.drawable.card_bg)
+            visibility = View.GONE
+        }
+        val message = android.widget.TextView(this).apply {
+            text = getString(R.string.mushaf_download_failed)
+            gravity = android.view.Gravity.CENTER
+            setTextColor(palette.text)
+            textSize = 14f
+            com.gprayer.app.core.Fonts.body(this, this@MushafReaderActivity)
+        }
+        val reason = android.widget.TextView(this).apply {
+            text = ""
+            gravity = android.view.Gravity.CENTER
+            setTextColor(palette.muted)
+            textSize = 11f
+            setPadding(0, dp(6f), 0, 0)
+            com.gprayer.app.core.Fonts.body(this, this@MushafReaderActivity)
+        }
+        val retry = android.widget.TextView(this).apply {
+            text = getString(R.string.radio_retry)
+            gravity = android.view.Gravity.CENTER
+            setTextColor(palette.gold)
+            textSize = 14f
+            setPadding(dp(18f), dp(9f), dp(18f), dp(9f))
+            background = androidx.core.content.ContextCompat.getDrawable(this@MushafReaderActivity, R.drawable.chip_bg)
+            isClickable = true
+            setOnClickListener {
+                hidePageError()
+                ensurePageBytes(page)
+            }
+            com.gprayer.app.core.Fonts.body(this, this@MushafReaderActivity, true)
+        }
+        card.addView(message, android.widget.LinearLayout.LayoutParams(
+            android.view.ViewGroup.LayoutParams.MATCH_PARENT, android.view.ViewGroup.LayoutParams.WRAP_CONTENT
+        ))
+        card.addView(reason, android.widget.LinearLayout.LayoutParams(
+            android.view.ViewGroup.LayoutParams.MATCH_PARENT, android.view.ViewGroup.LayoutParams.WRAP_CONTENT
+        ))
+        card.addView(retry, android.widget.LinearLayout.LayoutParams(
+            android.view.ViewGroup.LayoutParams.WRAP_CONTENT, android.view.ViewGroup.LayoutParams.WRAP_CONTENT
+        ).apply { topMargin = dp(10f); gravity = android.view.Gravity.CENTER_HORIZONTAL })
+        (findViewById<View>(R.id.mushafRoot) as android.widget.FrameLayout).addView(
+            card,
+            android.widget.FrameLayout.LayoutParams(
+                android.view.ViewGroup.LayoutParams.WRAP_CONTENT,
+                android.view.ViewGroup.LayoutParams.WRAP_CONTENT
+            ).apply { gravity = android.view.Gravity.CENTER; marginStart = dp(24f); marginEnd = dp(24f) }
+        )
+        pageErrorCard = card
+        pageErrorText = message
+        pageErrorReason = reason
+    }
+
+    private fun showPageError(offline: Boolean) {
+        buildPageErrorCard()
+        pageErrorText?.text = getString(if (offline) R.string.mushaf_offline_banner else R.string.mushaf_download_failed)
+        pageErrorReason?.text = com.gprayer.app.core.MushafParts.MushafLog.last(this).orEmpty()
+        pageErrorCard?.visibility = View.VISIBLE
+    }
+
+    private fun hidePageError() {
+        pageErrorCard?.visibility = View.GONE
+    }
+
+    /** الصفحة على الجهاز؟ (مدمجة في الـAPK أو منزّلة بنفس بصمة المصدر) */
+    private fun pageAvailable(target: Int): Boolean {
+        val night = Prefs.theme != com.gprayer.app.core.AppTheme.WHITE
+        // المدمجة (١) بنسختيها، والباقي منزّل أو بيتنزّل.
+        return MushafImages.isBundled(target) ||
+            com.gprayer.app.core.MushafImages.isDownloaded(this, target, night)
+    }
+
+    /**
+     * عيب محمد (٣٠ ديسمبر): «مصحف الصور مش بيفتح». السبب إن قرار التنزيل كان معلّق على
+     * `image.hasPage()` — وده بيسأل عن الصورة اللي على الشاشة دلوقتي، مش عن الصفحة المطلوبة.
+     * أول ما الصفحة تتغيّر، الصورة القديمة لسه موجودة، فالقرار بيطلع «فيه صورة» والتنزيل
+     * مايتطلبش أبدًا؛ وبعدها الفك بيرجّع null فالشاشة تفضل فاضية. القرار بقى على **ملفات
+     * الصفحة نفسها**: مدمجة أو منزّلة، وإلا تتنزّل.
+     */
+    private fun ensurePageBytes(target: Int) {
+        if (pageAvailable(target)) return
+        fetchThisPage(target)
+    }
+
     private fun fetchThisPage(target: Int) {
         val night = Prefs.theme != com.gprayer.app.core.AppTheme.WHITE
         val banner = findViewById<TextView>(R.id.packStateBanner)
         // عيب محمد (٢٨ ديسمبر): من غير نت كانت الرسالة «التنزيل وقف» ومش بتقول السبب.
         // دلوقتي بنقولها صريح إن مفيش اتصال، والصفحة بتفضل من النسخة المدمجة.
+        hidePageError()
         if (!com.gprayer.app.core.Net.online(this)) {
             banner.visibility = View.VISIBLE
             banner.text = getString(R.string.mushaf_offline_banner)
             banner.postDelayed({ if (banner.text == getString(R.string.mushaf_offline_banner)) banner.visibility = View.GONE }, 5000)
+            showPageError(offline = true)
             return
         }
         banner.visibility = View.VISIBLE
@@ -720,15 +997,18 @@ class MushafReaderActivity : BaseActivity() {
                 banner.visibility = View.GONE
                 if (ok && page == target) {
                     image.page = target
-                    if (!image.hasPage()) loadFromBundle()
+                    if (!image.hasPage()) image.page = target
                 }
                 // اللي بعدها لو كانت لسه بتتنزّل: أول ما توصل تتحط تحت الصفحة والسلسلة تكمّل
                 if (ok && nextImage.page == target && !nextImage.hasPage()) {
                     nextImage.page = target
                     if (nextImage.hasPage()) nextImage.visibility = View.VISIBLE
                 }
-                if (!ok) {
+                if (ok) {
+                    hidePageError()
+                } else {
                     Toast.makeText(this, R.string.mushaf_download_failed, Toast.LENGTH_SHORT).show()
+                    showPageError(offline = !com.gprayer.app.core.Net.online(this))
                 }
             }
         }
@@ -750,6 +1030,71 @@ class MushafReaderActivity : BaseActivity() {
         else -> getString(R.string.mushaf_state_off)
     }
 
+    /** صف شرائح السرعات الخمسة (٩٠ / ٧٥ / ٦٠ / ٤٥ / ٣٠ ثانية للصفحة) تحت صف التمرير. */
+    private fun speedChipsRow(): View {
+        val row = android.widget.LinearLayout(this)
+        row.orientation = android.widget.LinearLayout.HORIZONTAL
+        row.gravity = android.view.Gravity.CENTER_VERTICAL
+        val pad = dp(12f)
+        row.setPadding(pad, dp(4f), pad, dp(10f))
+        val digits = com.gprayer.app.core.Digits
+        val accent = resolveThemeColor(R.attr.mwGold, android.graphics.Color.GRAY)
+        val muted = resolveThemeColor(R.attr.mwTextMuted, android.graphics.Color.GRAY)
+        // شريحة «إيقاف/تشغيل»: الشرائح كانت بتشغّل بس (mode = 1) ومفيش رجوع لـ0 من الدرج
+        val running = Prefs.mushafScrollMode != 0
+        val toggle = TextView(this).apply {
+            text = getString(if (running) R.string.scroll_off else R.string.reader_action_play)
+            textSize = 12f
+            setTextColor(if (running) accent else muted)
+            setBackgroundResource(R.drawable.chip_bg)
+            setPadding(dp(10f), dp(6f), dp(10f), dp(6f))
+            isClickable = true
+            alpha = 1f
+            setOnClickListener {
+                if (Prefs.mushafScrollMode != 0) {
+                    Prefs.mushafScrollMode = 0
+                    stopAutoScroll()
+                } else {
+                    Prefs.mushafScrollMode = 1
+                    scheduleAutoTurn()
+                }
+                paintAutoButton()
+                buildDrawer()
+            }
+        }
+        row.addView(toggle, android.widget.LinearLayout.LayoutParams(
+            android.view.ViewGroup.LayoutParams.WRAP_CONTENT,
+            android.view.ViewGroup.LayoutParams.WRAP_CONTENT
+        ).apply { marginEnd = dp(10f) })
+        for (index in VERTICAL_SECONDS.indices) {
+            val selected = Prefs.mushafScrollSpeed == index + 1
+            val chip = TextView(this).apply {
+                text = getString(
+                    R.string.auto_scroll_page_seconds,
+                    digits.of(VERTICAL_SECONDS[index].toString())
+                )
+                textSize = 12f
+                setTextColor(if (selected) accent else muted)
+                setBackgroundResource(R.drawable.chip_bg)
+                setPadding(dp(10f), dp(6f), dp(10f), dp(6f))
+                isClickable = true
+                alpha = if (selected) 1f else 0.75f
+                setOnClickListener {
+                    Prefs.mushafScrollSpeed = index + 1
+                    Prefs.mushafScrollMode = 1
+                    scheduleAutoTurn()
+                    buildDrawer()
+                }
+            }
+            val lp = android.widget.LinearLayout.LayoutParams(
+                android.view.ViewGroup.LayoutParams.WRAP_CONTENT,
+                android.view.ViewGroup.LayoutParams.WRAP_CONTENT
+            ).apply { marginEnd = dp(6f) }
+            row.addView(chip, lp)
+        }
+        return row
+    }
+
     /** عشر سرعات للتمرير الرأسي المتصل: ١ أبطأ، ١٠ أسرع. */
     private fun verticalSpeedName(level: Int): String = when (level) {
         1 -> getString(R.string.scroll_speed_1)
@@ -764,6 +1109,13 @@ class MushafReaderActivity : BaseActivity() {
     private fun scheduleAutoTurn() {
         turnHandler.removeCallbacks(turnTask)
         autoScrolling = Prefs.mushafScrollMode != 0
+        // الشاشة تفضل صاحية طول ما التمرير شغال (SPEC محمد)
+        if (autoScrolling) {
+            window.addFlags(android.view.WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+            hideResumeChip()
+        } else {
+            window.clearFlags(android.view.WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+        }
         paintAutoButton()
         pageStartedAt = android.os.SystemClock.elapsedRealtime()
         if (autoScrolling) turnHandler.postDelayed(turnTask, 400)
@@ -774,10 +1126,34 @@ class MushafReaderActivity : BaseActivity() {
      * وفي الأفقي مدة التقليب نفسها اللي المستخدم اختارها.
      */
     private fun autoSeconds(): Long = when (Prefs.mushafScrollMode) {
-        // عشر درجات (ثواني الصفحة): ١ = ١٨٠ ثانية أبطأ، ١٠ = ٣٥ ثانية أسرع
-        1 -> VERTICAL_SECONDS[Prefs.mushafScrollSpeed.coerceIn(1, 10) - 1]
-        2 -> Prefs.mushafFlipSeconds.toLong()
+        // خمس درجات (ثواني الصفحة): ١ = ٩٠ أبطأ، ٥ = ٣٠ أسرع، والافتراضي ٣ = ٦٠.
+        // أي قيمة برة المدى بتتقص لأقرب حد — والقسمة على صفر ممنوعة.
+        1 -> VERTICAL_SECONDS[Prefs.mushafScrollSpeed.coerceIn(1, 4) - 1].coerceIn(60L, 180L)
+        2 -> Prefs.mushafFlipSeconds.toLong().coerceIn(5L, 90L)
         else -> 0L
+    }
+
+    /** شريط السرعات الخمسة — من ضغطة مطولة على زر التمرير، والاختيار بيتحفظ للوضع الحالي. */
+    private fun showSpeedChooser() {
+        val speeds = VERTICAL_SECONDS.map { it to getString(
+            R.string.auto_scroll_page_seconds, com.gprayer.app.core.Digits.of(it.toString())
+        ) }
+        val labels = speeds.map { it.second }.toTypedArray()
+        val checked = (Prefs.mushafScrollSpeed.coerceIn(1, 4)) - 1
+        androidx.appcompat.app.AlertDialog.Builder(this)
+            .setTitle(R.string.auto_scroll_title)
+            .setSingleChoiceItems(labels, checked) { d, which ->
+                Prefs.mushafScrollSpeed = which + 1
+                if (autoScrolling) {
+                    turnHandler.removeCallbacks(turnTask)
+                    pageStartedAt = android.os.SystemClock.elapsedRealtime()
+                    turnHandler.postDelayed(turnTask, STEP_MS)
+                }
+                paintAutoButton()
+                d.dismiss()
+            }
+            .setNegativeButton(R.string.close, null)
+            .show()
     }
 
     /** «زرار واحد ظاهر يبدأ ويوقف التمرير»: من الشريط اللي تحت الصفحة، وحالته بتتفضل محفوظة. */
@@ -789,7 +1165,7 @@ class MushafReaderActivity : BaseActivity() {
             if (Prefs.mushafScrollMode == 0) {
                 // لا يوجد وضع محفوظ: الزر يبدأ التمرير الرأسي بالسرعة الوسطى
                 Prefs.mushafScrollMode = 1
-                Prefs.mushafScrollSpeed = 3
+                Prefs.mushafScrollSpeed = 1
             }
             scheduleAutoTurn()
         }
@@ -803,6 +1179,10 @@ class MushafReaderActivity : BaseActivity() {
         val idleColor = if (button.tag is Int) button.tag as Int else button.currentTextColor
         if (button.tag !is Int) button.tag = idleColor
         button.text = if (autoScrolling) "\u23F8" else "\u25B6"
+        if (!autoScrolling) {
+            // واقف: الزر بيقول السرعة الحالية بالثواني، مش رمز مبهم
+            button.text = "\u25B6 " + com.gprayer.app.core.Digits.of(autoSeconds().toString())
+        }
         button.alpha = 1f
         // الحالة لازم تبان من غير ما تقرا حاجة: دايرة مليانة = شغال، إطار فاضي = واقف
         val accent = resolveThemeColor(R.attr.mwAccent, idleColor)
@@ -827,7 +1207,46 @@ class MushafReaderActivity : BaseActivity() {
     private fun stopAutoScroll() {
         autoScrolling = false
         turnHandler.removeCallbacks(turnTask)
+        window.clearFlags(android.view.WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
         paintAutoButton()
+        showResumeChip()
+    }
+
+    /** زر «كمّل»: نفس الموضع بالظبط، الحركة بس اللي كانت وقفت. */
+    private var resumeChip: View? = null
+
+    private fun showResumeChip() {
+        if (Prefs.mushafScrollMode == 0) return
+        val chip = resumeChip ?: run {
+            val view = TextView(this).apply {
+                text = getString(R.string.continue_yes)
+                textSize = 13f
+                setTextColor(resolveThemeColor(R.attr.mwGold, android.graphics.Color.WHITE))
+                setBackgroundResource(R.drawable.chip_bg)
+                setPadding(dp(16f), dp(8f), dp(16f), dp(8f))
+                isClickable = true
+                setOnClickListener {
+                    scheduleAutoTurn()
+                    paintAutoButton()
+                    hideResumeChip()
+                }
+            }
+            val params = android.widget.FrameLayout.LayoutParams(
+                android.view.ViewGroup.LayoutParams.WRAP_CONTENT,
+                android.view.ViewGroup.LayoutParams.WRAP_CONTENT
+            ).apply {
+                gravity = android.view.Gravity.BOTTOM or android.view.Gravity.CENTER_HORIZONTAL
+                bottomMargin = dp(120f)
+            }
+            findViewById<android.view.ViewGroup>(R.id.mushafRoot).addView(view, params)
+            resumeChip = view
+            view
+        }
+        chip.visibility = View.VISIBLE
+    }
+
+    private fun hideResumeChip() {
+        resumeChip?.visibility = View.GONE
     }
 
     private val turnHandler = android.os.Handler(android.os.Looper.getMainLooper())
@@ -846,6 +1265,12 @@ class MushafReaderActivity : BaseActivity() {
             if (!autoScrolling) return
             val seconds = autoSeconds()
             if (seconds == 0L) { autoScrolling = false; return }
+            // التلاوة شغالة؟ الصوت هو اللي بيحرّك الصفحة (revealVerse)، مش السرعة الثابتة.
+            if (recitationController.state.playing) {
+                pageStartedAt = android.os.SystemClock.elapsedRealtime()
+                turnHandler.postDelayed(turnTask, STEP_MS)
+                return
+            }
             val scroll = findViewById<android.widget.ScrollView>(R.id.pageScroll)
             val pageHeight = image.height
             if (pageHeight <= 0) { turnHandler.postDelayed(turnTask, STEP_MS); return }
@@ -935,18 +1360,9 @@ class MushafReaderActivity : BaseActivity() {
     private var pageStartedAt = 0L
 
     override fun onDestroy() {
-        player?.release()
-        player = null
+        // التلاوة ملك الخدمة المشتركة، مش الشاشة: بنفصل المستمع بس.
+        runCatching { recitationController.removeListener(recitationListener) }
         super.onDestroy()
-    }
-
-    private fun toggleTheme() {
-        Prefs.theme = if (Prefs.theme == com.gprayer.app.core.AppTheme.WHITE) {
-            com.gprayer.app.core.AppTheme.DARK
-        } else {
-            com.gprayer.app.core.AppTheme.WHITE
-        }
-        recreate()
     }
 
     /** A compact player above the drawer band: it appears while the recitation runs. */
@@ -955,8 +1371,8 @@ class MushafReaderActivity : BaseActivity() {
         autoAdvancing = false
         // سطر تشخيصي مقصود: لو الضغطة وصلت، السطر ده لازم يظهر في اللوج. لو مش ظهر،
         // اللمسة مش واصلة للزر أصلاً — والمشكلة ساعتها مش في المشغّل.
-        android.util.Log.i(AUDIO_TAG, "play tapped: player=" + (player != null) + " wanted=" + recitationWanted)
-        if (player != null && recitationWanted) {
+        android.util.Log.i(AUDIO_TAG, "play tapped: playing=" + recitationController.state.playing + " wanted=" + recitationWanted)
+        if (recitationController.state.playing) {
             stopRecitation()
         } else {
             startRecitation()
@@ -966,7 +1382,7 @@ class MushafReaderActivity : BaseActivity() {
 
     private fun paintPlayButton() {
         val button = findViewById<android.widget.ImageView>(R.id.barPlay) ?: return
-        val running = player != null && recitationWanted
+        val running = recitationController.state.playing
         button.setImageResource(if (running) R.drawable.ds_pause else R.drawable.ds_play)
         button.contentDescription = getString(if (running) R.string.rec_pause_desc else R.string.rec_play_desc)
     }
@@ -1002,156 +1418,36 @@ class MushafReaderActivity : BaseActivity() {
         return surah
     }
 
-    private fun startRecitation() {
-        android.util.Log.i(AUDIO_TAG, "startRecitation entered")
-        val code = Prefs.quranReciter
-        // الهدف الصريح (زرار سماع على آية) بيغلب الموضع المحفوظ
-        surah = if (listenSurah in 1..QuranMeta.SURAH_COUNT) listenSurah else resumeSurah()
-        // «بيقرأ من الملف المنزّل الأول»: السورة اللي على الجهاز بتتشغّل من ملفها
-        val local = QuranAudio.surahFile(this, code, surah)
-        val fileSource = if (local.exists() && local.length() > 0) local.absolutePath else null
-        val source = fileSource ?: QuranAudio.url(this, code, surah)
-        if (source == null) {
-            android.util.Log.w(AUDIO_TAG, "no audio source for surah " + surah + " reciter " + code)
-            android.widget.Toast.makeText(this, R.string.mushaf_audio_failed, android.widget.Toast.LENGTH_SHORT).show()
-            return
-        }
-        android.util.Log.i(
-            AUDIO_TAG,
-            "play surah " + surah + " from " + (if (fileSource != null) "file " else "stream ") + source
-        )
-        recitationWanted = true
-        prepared = false
-        // نكمّل من آخر موضع: نفس السورة المحفوظة؟ نبدأ من آيتها مش من ٠:٠٠
-        val resumeAyah = targetAyah()
-        // العلم بيخص النداء ده بس: أي تشغيل جاي (زرار سماع على آية) بيرجع للهدف الحقيقي
-        autoAdvancing = false
-        // المشغّل القديم بيتفكّ من مستمعيه قبل release: من غير كده مستمع الخطأ بتاعه
-        // بيفضل شغال ويبلّغ عن -38 وهو ميت، والخطأ ده كان بيكمّل السورة اللي بعدها.
-        player?.let { old ->
-            runCatching { old.setOnErrorListener(null) }
-            runCatching { old.setOnCompletionListener(null) }
-            runCatching { old.setOnPreparedListener(null) }
-            runCatching { old.reset() }
-            runCatching { old.release() }
-        }
-        val mp = android.media.MediaPlayer()
-        try {
-            mp.setDataSource(source)
-        } catch (e: Exception) {
-            android.util.Log.e(AUDIO_TAG, "setDataSource failed for surah " + surah + ": " + e.message)
-            runCatching { mp.release() }
-            android.widget.Toast.makeText(this, R.string.mushaf_audio_failed, android.widget.Toast.LENGTH_SHORT).show()
-            return
-        }
-        wirePlayer(mp, code)
-        player = mp
-        try {
-            mp.prepareAsync()
-            android.util.Log.i(AUDIO_TAG, "prepareAsync called for surah " + surah)
-        } catch (e: Exception) {
-            android.util.Log.e(AUDIO_TAG, "prepareAsync failed for surah " + surah + ": " + e.message)
-            runCatching { mp.release() }
-            player = null
-            android.widget.Toast.makeText(this, R.string.mushaf_audio_failed, android.widget.Toast.LENGTH_SHORT).show()
-        }
-    }
-
-    /** المستمعين على أي مشغّل: الاستعداد، والنهاية اللي بتكمّل على السورة القادمة، والخطأ. */
-    private fun wirePlayer(mp: android.media.MediaPlayer, code: String) {
-        mp.setOnPreparedListener {
-            prepared = true
-            consecutiveFailures = 0
-            errorRetries = 0
-            errorRetriesForSurah = 0
-            android.util.Log.i(AUDIO_TAG, "prepared surah " + surah + " duration=" + it.duration + "ms, playing")
-            val resume = targetAyah()
-            if (resume >= 1) {
-                val seg = com.gprayer.app.core.AyahTimings.segment(this, code, surah, resume)
-                if (seg != null) {
-                    runCatching { it.seekTo(seg.startMs.toInt()) }
-                    ayah = resume
-                    image.highlight = "$surah:$resume"
-                    android.util.Log.i(AUDIO_TAG, "resume at ayah " + resume + " @" + seg.startMs + "ms")
-                }
+    /**
+     * التشغيل. [explicitSurah]/[explicitAyah] لما المستخدم يدوس «سماع» على آية بعينها:
+     * القيمتين بيوصلوا للمشغّل زي ما هم، ومفيش قراءة لأي موضع محفوظ في المسار ده (SPEC 137).
+     * النداء من غير بارامترات هو «شغّل من مكاني» وده الوحيد اللي بيقرا المحفوظ.
+     */
+    private fun startRecitation(explicitSurah: Int = 0, explicitAyah: Int = 0) {
+        // المسار الجديد: المشغّل المشترك (نفس اللي في القارئ النصي).
+        runCatching {
+            val explicit = explicitSurah in 1..QuranMeta.SURAH_COUNT
+            surah = when {
+                explicit -> explicitSurah
+                listenSurah in 1..QuranMeta.SURAH_COUNT -> listenSurah
+                else -> resumeSurah()
             }
-            // الهدف بيتستهلك دايمًا — كمان لما لا يوجد توقيتات. قبل كده كان بيتصفّر جوه
-            // `if (seg != null)`، فالقارئ اللي مالوش توقيتات كان يفضل «لابس» السورة
-            // المدوس عليها ويعيدها في كل تشغيل بعد كده.
+            val from = when {
+                explicit && explicitAyah >= 1 -> explicitAyah
+                else -> targetAyah().takeIf { it >= 1 } ?: 1
+            }
+            requestedSurah = if (explicit) explicitSurah else 0
+            val last = QuranMeta.ayahCounts[(surah - 1).coerceIn(0, QuranMeta.SURAH_COUNT - 1)]
+            recitationWanted = true
+            autoAdvancing = false
             listenSurah = 0
             listenAyah = 0
-            runCatching { it.start() }.onFailure { e ->
-                android.util.Log.e(AUDIO_TAG, "start failed for surah " + surah + ": " + e.message)
-                android.widget.Toast.makeText(this, R.string.mushaf_audio_failed, android.widget.Toast.LENGTH_SHORT).show()
-            }
+            applyRepeatToController()
+            recitationController.play(surah, from, last)
             findViewById<View>(R.id.playerBar).visibility = View.VISIBLE
-            // «المشغّل ميغطيش ولا سطر»: لما يبان، الصفحة بتاخد مساحته كزحلقة مش كتغطية
-            // الصفحة تنتهي فوق شريط المشغّل، مش تحته. الحساب بعد ما المشغّل ياخد مقاسه،
-            // وبعدين تاني عند أي تغيير في الـlayout (دوران الشاشة، شريط النظام).
             pageBottomSpace()
-            findViewById<View>(R.id.playerBar).post { pageBottomSpace() }
-            // مستمع واحد بس: كان بيتضاف مع كل prepare فيتراكم مع كل سورة
-            if (!bottomSpaceListenerAdded) {
-                bottomSpaceListenerAdded = true
-                findViewById<View>(R.id.mushafRoot).addOnLayoutChangeListener { _, _, _, _, _, _, _, _, _ ->
-                    pageBottomSpace()
-                }
-            }
             paintPlayButton()
-            // «التلاوة: القارئ · السورة» — الشريط بيتكلم عن الصوت، مش عن الصفحة اللي على الشاشة
-            findViewById<TextView>(R.id.playerSub).text = reciterName()
-        findViewById<TextView>(R.id.playerLabel).text = getString(
-                R.string.mushaf_player_label_running,
-                QuranAudio.displayName(this, QuranAudio.reciter(this, code)),
-                QuranMeta.name(surah)
-            )
-            paintPlayerLabel(it)
-            tick()
-        }
-        mp.setOnCompletionListener {
-            // «التلاوة ما تقفش غير باختيار المستخدم»: آخر آية في السورة → اللي بعدها.
-            // الريستارت مؤجّل خطوة: release() من جوه onCompletion بتقفل الصوت على أجهزة كتير.
-            // شرط prepared: مشغّل ما اشتغلش ولا مرة مش بيكمّل سورة — ده كان بيحرّك
-            // التلاوة على سور مش مسموعة.
-            android.util.Log.i(AUDIO_TAG, "onCompletion surah=" + surah + " -> next=" + nextSurahAfter(surah))
-            if (!prepared || !recitationWanted) return@setOnCompletionListener
-            if (!advancing) {
-                advancing = true
-                turnHandler.postDelayed({ advancing = false; onSurahFinished() }, 80)
-            }
-        }
-        mp.setOnErrorListener { _, what, extra ->
-            prepared = false
-            android.util.Log.w(AUDIO_TAG, "player error what=" + what + " extra=" + extra + " surah=" + surah)
-            consecutiveFailures++
-            if (consecutiveFailures >= 3) {
-                // «لا يوجد صوت» عمرها ما تبقى لوب على ١١٤ سورة: نقف ونقول للمستخدم
-                android.util.Log.e(AUDIO_TAG, "stopping after " + consecutiveFailures + " failures")
-                consecutiveFailures = 0
-                stopRecitation()
-                android.widget.Toast.makeText(this, R.string.mushaf_audio_failed, android.widget.Toast.LENGTH_LONG).show()
-                return@setOnErrorListener true
-            }
-            // «الخطأ ما يقدّمش سورة»: كان الخطأ بينادي onSurahFinished فالتلاوة بتلف على
-            // كل المصحف في ثواني (١ → ٢٧ في ٢٧ ثانية، وكل سورة ستريم جديد). دلوقتي:
-            // إعادة محاولة لنفس السورة مرتين، وبعدها وقوف — التقدّم من onCompletion بس.
-            if (recitationWanted) {
-                if (errorRetriesForSurah != surah) {
-                    errorRetriesForSurah = surah
-                    errorRetries = 0
-                }
-                errorRetries++
-                if (errorRetries <= 2) {
-                    android.util.Log.i(AUDIO_TAG, "retry " + errorRetries + " for surah " + surah)
-                    turnHandler.postDelayed({ if (recitationWanted) startRecitation() }, 600L * errorRetries)
-                } else {
-                    android.util.Log.e(AUDIO_TAG, "giving up on surah " + surah + " after " + errorRetries + " errors")
-                    errorRetries = 0
-                    stopRecitation()
-                    android.widget.Toast.makeText(this, R.string.mushaf_audio_failed, android.widget.Toast.LENGTH_LONG).show()
-                }
-            }
-            true
+            return
         }
     }
 
@@ -1159,10 +1455,6 @@ class MushafReaderActivity : BaseActivity() {
     internal fun onSurahFinished() {
         if (!recitationWanted) {
             android.util.Log.i(AUDIO_TAG, "advance ignored: recitation is off")
-            return
-        }
-        if (player == null && !recitationWanted) {
-            android.util.Log.i(AUDIO_TAG, "surah finished but the reader stopped it")
             return
         }
         // «لحد آخر المصحف وبعدها تقف»: آخر الناس لا يوجد بعدها حاجة
@@ -1194,51 +1486,59 @@ class MushafReaderActivity : BaseActivity() {
         if (current >= QuranMeta.SURAH_COUNT) 0 else current + 1
 
     private fun tick() {
-        val mp = player ?: return
-        // مش متجهز = لا يوجد قراءة للزمن خالص، بس نعيد الجدولة ونستنى onPrepared
-        if (!prepared) {
+        // المشغّل المشترك هو المصدر الوحيد: هو اللي بيعرف الموضع والمدة والآية الحالية،
+        // وهو اللي بيعمل التكرار والوقوف (setRepeatAyah/setWaitForGap). الشاشة بتعرض بس.
+        val state = recitationController.state
+        if (state.surah == 0) {
             scheduleTick()
             return
         }
-        paintPlayerLabel(mp)
-        runCatching {
-            if (mp.isPlaying && mp.duration > 0 && !seeking) {
+        val duration = recitationController.durationMs()
+        val position = recitationController.positionMs()
+        if (duration > 0) {
+            if (!seeking) {
                 findViewById<android.widget.SeekBar>(R.id.playerProgress).progress =
-                    (mp.currentPosition * 1000L / mp.duration).toInt()
-                // «الآية اللي بتتقرأ تتظلل وتتنقل لوحدها مع الصوت»: the timing file says which
-                val playing = com.gprayer.app.core.AyahTimings.at(this, Prefs.quranReciter, surah, mp.currentPosition.toLong())
-                // تكرار الآية والوقوف عليها: the player obeys what the drawer says
-                if (playing != null && playing.endMs > playing.startMs) {
-                    val past = mp.currentPosition >= playing.endMs - 150
-                    if (past) {
-                        val rounds = when (Prefs.mushafRepeat) { 1 -> 2; 2 -> 3; 3 -> 5; 4 -> 3; else -> 1 }
-                        if (Prefs.mushafRepeat > 0 && repeatsDone + 1 < rounds) {
-                            repeatsDone++
-                            mp.seekTo(playing.startMs.toInt())
-                        } else if (Prefs.mushafStopAtAyah) {
-                            repeatsDone = 0
-                            mp.pause()
-                        } else {
-                            repeatsDone = 0
-                        }
-                    }
-                }
-                // التظليل يتبع التلاوة حتى لو القارئ مالوش ملف توقيتات:
-                // الآية الحالية هي اللي تتظلل، مش آخر آية اتلمست
-                if (playing == null && recitationWanted) {
-                    image.highlight = "$surah:$ayah"
-                }
-                if (playing != null && playing.ayah != ayah) {
-                    ayah = playing.ayah
-                    Prefs.continueSurah = surah
-                    Prefs.continueAyah = ayah
-                    val targetPage = runCatching { QuranPages.pageOf(this, surah, ayah) }.getOrDefault(page)
-                    if (targetPage != page) show(targetPage)
-                    image.highlight = "$surah:$ayah"
-                }
+                    (position * 1000L / duration).toInt()
             }
+            paintPlayerLabelAt(position)
         }
+        logAudioDrift()
         scheduleTick()
+    }
+
+    /**
+     * قياس وقفة الصوت (قرار محمد ٣٠ ديسمبر): كل ١٠ ثواني بنسجّل في سجل الأخطاء الفرق بين
+     * موضع المشغّل الحقيقي (`currentPosition`) والفرق في ساعة الجهاز (`elapsedRealtime`).
+     * لو الرقمين متساويين، الصوت شغال والعدّاد صح. لو ساعة الجهاز سبقت الموضع، الصوت
+     * واقف فعلًا. التسجيل في السجل المحفوظ بس (٢٤ سطر)، مش على الشاشة.
+     */
+    private var driftWall = 0L
+    private var driftPos = 0L
+    private var driftSlot = 0
+
+    private fun logAudioDrift() {
+        val wall = android.os.SystemClock.elapsedRealtime()
+        val pos = recitationController.positionMs()
+        if (driftWall == 0L) {
+            driftWall = wall
+            driftPos = pos
+            return
+        }
+        val wallSeconds = (wall - driftWall) / 1000
+        if (wallSeconds < 10) return
+        val posSeconds = (pos - driftPos) / 1000
+        driftWall = wall
+        driftPos = pos
+        driftSlot = (driftSlot % 20) + 1
+        runCatching {
+            com.gprayer.app.core.RecentLog.push(this, com.gprayer.app.core.RecentLog.Entry(
+                com.gprayer.app.core.RecentLog.KIND_AUDIO,
+                "drift",
+                driftSlot,
+                "التلاوة: الموضع +" + posSeconds + "ث",
+                "ساعة الجهاز +" + wallSeconds + "ث · سورة " + surah + " · آية " + ayah
+            ))
+        }
     }
 
     /** نبضة واحدة كل نص ثانية، ومهما اتنادى الـtick تاني لا يوجد سلسلة تانية. */
@@ -1247,7 +1547,7 @@ class MushafReaderActivity : BaseActivity() {
         tickScheduled = true
         findViewById<View>(R.id.playerBar).postDelayed({
             tickScheduled = false
-            if (player != null) tick()
+            if (recitationController.state.playing || recitationController.state.waitingForGap) tick()
         }, 500)
     }
 
@@ -1268,33 +1568,30 @@ class MushafReaderActivity : BaseActivity() {
             }
 
             override fun onProgressChanged(sb: android.widget.SeekBar, progress: Int, fromUser: Boolean) {
-                if (!fromUser || !prepared) return
-                val mp = player ?: return
-                val duration = runCatching { mp.duration }.getOrDefault(0)
+                if (!fromUser) return
+                val duration = recitationController.durationMs()
                 if (duration <= 0) return
-                paintPlayerLabelAt(mp, (duration.toLong() * progress / 1000L).toInt())
+                paintPlayerLabelAt(duration * progress / 1000L)
             }
 
             override fun onStopTrackingTouch(sb: android.widget.SeekBar) {
-                val mp = player
-                if (!prepared) { seeking = false; return }
-                val duration = runCatching { mp?.duration ?: 0 }.getOrDefault(0)
-                if (mp != null && duration > 0) {
-                    val ms = (duration.toLong() * sb.progress / 1000L).toInt()
-                    runCatching { mp.seekTo(ms) }
-                    // الآية اللي اتنقل عليها بقت الحالية — العنوان بيتحدّث لها مش يفضل على القديمة
+                val duration = recitationController.durationMs()
+                if (duration > 0) {
+                    val ms = duration * sb.progress / 1000L
+                    // المشغّل المشترك بينتقل بالآية (jumpTo)، مش بالميلي ثانية: بنحوّل الزمن
+                    // لآية من ملف التوقيتات، والآية دي بتبقى هي الحالية في العنوان والظل.
                     val segment = com.gprayer.app.core.AyahTimings.at(
-                        this@MushafReaderActivity, Prefs.quranReciter, surah, ms.toLong()
+                        this@MushafReaderActivity, Prefs.quranReciter, surah, ms
                     )
                     if (segment != null) {
                         ayah = segment.ayah
                         Prefs.continueAyah = segment.ayah
                         repeatsDone = 0
-                        image.highlight = null
+                        image.highlight = "$surah:${segment.ayah}"
                         paintBar()
+                        runCatching { recitationController.jumpTo(segment.ayah) }
                     }
-                    if (recitationWanted && !mp.isPlaying) runCatching { mp.start() }
-                    paintPlayerLabelAt(mp, ms)
+                    paintPlayerLabelAt(ms)
                 }
                 seeking = false
             }
@@ -1302,24 +1599,9 @@ class MushafReaderActivity : BaseActivity() {
     }
 
     /** نفس سطر المشغّل، بس على زمن معيّن — عشان السحب يبان فورًا. */
-    private fun paintPlayerLabelAt(mp: android.media.MediaPlayer, position: Int) {
-        val duration = runCatching { mp.duration }.getOrDefault(0)
+    private fun paintPlayerLabelAt(position: Long) {
+        val duration = recitationController.durationMs()
         if (duration <= 0) return
-        val hasTimings = com.gprayer.app.core.AyahTimeline.isTimed(this, Prefs.quranReciter, surah)
-        findViewById<TextView>(R.id.playerSub).text = reciterName()
-        findViewById<TextView>(R.id.playerLabel).text = getString(
-            if (hasTimings) R.string.mushaf_player_label_time else R.string.mushaf_player_label_running,
-            QuranAudio.displayName(this, QuranAudio.reciter(this, Prefs.quranReciter)),
-            QuranMeta.name(surah),
-            clock(position),
-            clock(duration)
-        )
-    }
-
-    private fun paintPlayerLabel(mp: android.media.MediaPlayer) {
-        val duration = runCatching { mp.duration }.getOrDefault(0)
-        if (duration <= 0) return
-        val position = runCatching { mp.currentPosition }.getOrDefault(0)
         val hasTimings = com.gprayer.app.core.AyahTimeline.isTimed(this, Prefs.quranReciter, surah)
         findViewById<TextView>(R.id.playerSub).text = reciterName()
         findViewById<TextView>(R.id.playerLabel).text = getString(
@@ -1332,8 +1614,8 @@ class MushafReaderActivity : BaseActivity() {
     }
 
     /** ٣:٠٧ — زمن المشغّل نفسه، بيتحدّث مع كل نبضة من onPrepared/tick */
-    private fun clock(ms: Int): String =
-        com.gprayer.app.core.Digits.of(com.gprayer.app.core.Formats.clock(ms.toLong()))
+    private fun clock(ms: Long): String =
+        com.gprayer.app.core.Digits.of(com.gprayer.app.core.Formats.clock(ms))
 
     // ------------------------------------------------------------------ المشغّل المفتوح
     /**
@@ -1341,7 +1623,6 @@ class MushafReaderActivity : BaseActivity() {
      * ونفس الألوان — نفس العناصر في الحالتين (عنوان · تقدم · تحكم · قارئ).
      */
     private var readerPlayer: com.gprayer.app.ui.ReaderFullPlayer? = null
-    private var repeatAyah = false
     private var reciterAccordionOpen = false
     private var fullTick: Runnable? = null
 
@@ -1359,25 +1640,34 @@ class MushafReaderActivity : BaseActivity() {
             onPlayPause = { toggleRecitation(); showFullPlayer() },
             onPrev = { stepAyah(-1); showFullPlayer() },
             onNext = { stepAyah(1); showFullPlayer() },
-            onSeek = { },
+            // بند ٥٤: الشريط بقى بيسحب فعلًا (كان `onSeek = {}`) — بنسبة السحب جوه ملف الآية.
+            onSeek = { pct ->
+                val total = recitationController.durationMs()
+                if (total > 0L) recitationController.seekToMs(total * pct.toLong() / 1000L)
+            },
             onReciter = { showReciters() },
             onDownload = {
+                // بند ٥٧: `runCatching{}.isSuccess` بيبقى true لمجرد إن مفيش استثناء،
+                // فكانت رسالة «تم تنزيل السورة» تطلع حتى لما التنزيل يفشل. بنقرا النتيجة.
                 val done = runCatching {
-                    com.gprayer.app.core.QuranAudio.downloadResult(this, Prefs.quranReciter, surah)
-                }.isSuccess
+                    com.gprayer.app.core.QuranAudio.downloadResult(this, Prefs.quranReciter, surah).ok
+                }.getOrDefault(false)
                 android.widget.Toast.makeText(
                     this,
                     if (done) getString(R.string.mushaf_recitation_downloaded, QuranMeta.name(surah)) else getString(R.string.mushaf_download_failed_short),
                     android.widget.Toast.LENGTH_SHORT
                 ).show()
             },
-            onRepeatToggle = { on -> repeatAyah = on }
+            // تكرار الآية ملك المشغّل المشترك: setRepeatAyah(0) = مرة واحدة، و2 = تكرار
+            onRepeatToggle = { on -> runCatching { recitationController.setRepeatAyah(if (on) 2 else 0) } },
+            onSpeed = { v -> runCatching { recitationController.setSpeed(v) } }
         ).also { readerPlayer = it }
         p.show(
             getString(R.string.balloon_header, Digits.of(ayah.toString()), QuranMeta.name(surah)),
             0L,
             0L,
-            recitationWanted
+            recitationWanted,
+            recitationController.state.speed
         )
         startFullTick()
     }
@@ -1389,16 +1679,14 @@ class MushafReaderActivity : BaseActivity() {
             override fun run() {
                 val p = readerPlayer ?: return
                 if (!p.isOpen) return
-                val mp = player
-                val pos = if (mp != null && prepared) runCatching { mp.currentPosition.toLong() }.getOrDefault(0L) else 0L
-                val dur = if (mp != null && prepared) runCatching { mp.duration.toLong() }.getOrDefault(0L) else 0L
+                val state = recitationController.state
                 p.update(
                     getString(R.string.balloon_header, Digits.of(ayah.toString()), QuranMeta.name(surah)),
-                    pos,
-                    dur,
-                    recitationWanted
+                    recitationController.positionMs(),
+                    recitationController.durationMs(),
+                    state.playing || state.waitingForGap,
+                    state.speed
                 )
-                keepRepeat()
                 root?.postDelayed(this, 400)
             }
         }
@@ -1406,44 +1694,24 @@ class MushafReaderActivity : BaseActivity() {
         root?.postDelayed(tick, 300)
     }
 
-    private fun hideFullPlayer() {
-        readerPlayer?.hide()
-        val root = findViewById<View>(R.id.mushafRoot)
-        fullTick?.let { root?.removeCallbacks(it) }
-        fullTick = null
-    }
-
-    private fun keepRepeat() {
-        if (!repeatAyah) return
-        val mp = player ?: return
-        if (!prepared) return
-        runCatching {
-            val seg = com.gprayer.app.core.AyahTimings.segment(this, Prefs.quranReciter, surah, ayah)
-                ?: return@runCatching
-            if (mp.currentPosition >= seg.endMs.toInt()) mp.seekTo(seg.startMs.toInt())
-        }
-    }
-
     /** السابق/التالي: خطوة آية واحدة جوه نفس السورة، والتظليل يتبعها. */
     private fun stepAyah(delta: Int) {
-        val mp = player ?: return
-        if (!prepared) return
         val next = (ayah + delta).coerceIn(1, 286)
         if (next == ayah) return
-        val seg = runCatching {
-            com.gprayer.app.core.AyahTimings.segment(this, Prefs.quranReciter, surah, next)
-        }.getOrNull() ?: return
         ayah = next
-        runCatching { mp.seekTo(seg.startMs.toInt()) }
+        Prefs.continueSurah = surah
+        Prefs.continueAyah = next
         runCatching { image.highlight = "$surah:$next" }
+        // المشغّل المشترك بينتقل بالآية نفسها — مفيش حساب زمن ولا seekTo هنا.
+        runCatching { recitationController.jumpTo(next) }
     }
 
     private fun stopRecitation() {
+        runCatching { recitationController.stop() }
+        requestedSurah = 0
         recitationWanted = false
         prepared = false
         android.util.Log.i(AUDIO_TAG, "recitation stopped by the reader")
-        player?.release()
-        player = null
         findViewById<View>(R.id.playerBar).visibility = View.GONE
         pageBottomSpace()
         findViewById<android.widget.ScrollView>(R.id.pageScroll).apply {
@@ -1631,9 +1899,20 @@ class MushafReaderActivity : BaseActivity() {
             toggleAutoScroll()
             buildDrawer()
         })
+        // شرائح السرعة الأربعة + «إيقاف» تحت صف التمرير — كانت جوه دالة مش بتتنادى
+        rows.addView(speedChipsRow())
         rows.addView(drawerRow(getString(R.string.panel_repeat_ayah), repeatName(), R.drawable.ic_m_repeat, divider = false, chevron = true) {
             Prefs.mushafRepeat = (Prefs.mushafRepeat + 1) % 5
+            applyRepeatToController()
             buildDrawer()
+        })
+        // قرار محمد: التفسير ومعاني الكلمات وأسباب النزول موجودين في البالونة، والدرج ما
+        // يكررش اللي في البالونة. «تقليب تلقائي» موجود فوق في صف `panel_autoscroll` اللي
+        // بيدوّر على نفس الوضع (`toggleAutoScroll`). اللي مالوش مدخل تاني هو تنزيل المصحف
+        // كامل، فبيفضل صف واحد بس.
+        rows.addView(drawerRow(getString(R.string.mushaf_download_all), "", R.drawable.ic_m_download) {
+            closeDrawer()
+            downloadWholeMushaf()
         })
         column.addView(rows, LinearLayout.LayoutParams(
             ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT
@@ -1643,285 +1922,6 @@ class MushafReaderActivity : BaseActivity() {
     }
 
     /** عنوان مجموعة جوه الدرج — بيقول للمستخدم هو فين، بدل قايمة طويلة بلا تقسيم. */
-    private fun drawerGroup(label: Int): View = TextView(this).apply {
-        text = getString(label)
-        textSize = 12.5f
-        setTextColor(palette.gold)
-        setPadding(dp(4f), dp(10f), dp(4f), dp(4f))
-        Fonts.body(this, this@MushafReaderActivity, true)
-    }
-
-    /** فاصل رفيع بين الأساسي والثانوي. */
-    private fun drawerDivider(): View = View(this).apply {
-        setBackgroundColor(palette.stroke)
-        layoutParams = LinearLayout.LayoutParams(
-            ViewGroup.LayoutParams.MATCH_PARENT, Math.max(1, dp(1f))
-        ).apply { topMargin = dp(8f); bottomMargin = dp(2f) }
-    }
-
-    /** بند واحد في الشبكة: اسم + أيقونة + (اختياري) نقطة حالة */
-    private class Tile(val label: String, val icon: Int, val dot: Boolean = false, val onClick: () -> Unit)
-
-    private fun tiles(): List<Tile> = listOf(
-        Tile(getString(R.string.drawer_mushaf), R.drawable.ic_m_menu_book) {
-            // «المصحف» بيفتح الوضع النصي على نفس الموضع اللي القارئ واقف عليه
-            Prefs.continueSurah = surah
-            Prefs.continueAyah = ayah
-            startActivity(
-                Intent(this, QuranReaderActivity::class.java)
-                    .putExtra(QuranReaderActivity.EXTRA_SURAH, surah)
-                    .putExtra(QuranReaderActivity.EXTRA_AYAH, ayah)
-                    .putExtra(QuranReaderActivity.EXTRA_FROM_PAGE, true)
-            )
-        },
-        Tile(getString(R.string.mushaf_section_browse), R.drawable.ic_nav_index) {
-            startActivity(Intent(this, QuranActivity::class.java))
-        },
-        Tile(getString(R.string.drawer_reciter), R.drawable.ic_reader_listen) { showReciters() },
-        Tile(getString(R.string.mushaf_khatma), R.drawable.ic_tool_khatma) {
-            startActivity(Intent(this, KhatmaActivity::class.java))
-        },
-        Tile(getString(R.string.mushaf_hifz), R.drawable.ic_m_hifz) {
-            startActivity(Intent(this, HifzTestActivity::class.java))
-        },
-        Tile(getString(R.string.drawer_marks), R.drawable.ds_bookmark) {
-            startActivity(
-                Intent(this, ReadingLogActivity::class.java)
-                    .putExtra(ReadingLogActivity.EXTRA_MARKS_ONLY, true)
-            )
-        },
-        // الصف التاني: الحفظ · العلامات · التمرير
-        Tile(getString(R.string.drawer_scroll), R.drawable.ic_m_speed) { showScrollOptions() }
-    )
-
-    private fun tileGrid(): View {
-        val grid = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
-        val gap = resources.getDimensionPixelSize(R.dimen.sheet_gap)
-        val tileH = resources.getDimensionPixelSize(R.dimen.sheet_tile_height)
-        // التخطيط المعتمد: ٤ فوق و٣ تحت، والصف التاني بيتوزّع على نفس عرض الأول
-        val rows = listOf(tiles().take(4), tiles().drop(4))
-        rows.forEach { row ->
-            val line = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
-            row.forEach { tile ->
-                val lp = LinearLayout.LayoutParams(0, tileH, 1f)
-                lp.marginStart = gap / 2
-                lp.marginEnd = gap / 2
-                lp.topMargin = gap / 2
-                lp.bottomMargin = gap / 2
-                line.addView(tileView(tile), lp)
-            }
-            grid.addView(line)
-        }
-        return grid
-    }
-
-    private fun tileView(tile: Tile): View {
-        val box = android.widget.FrameLayout(this)
-        val cell = LinearLayout(this).apply {
-            orientation = LinearLayout.VERTICAL
-            gravity = Gravity.CENTER
-            background = roundedCard()
-            isClickable = true
-            isFocusable = true
-            setOnClickListener { tile.onClick() }
-        }
-        cell.addView(android.widget.ImageView(this).apply {
-            setImageResource(tile.icon)
-            setColorFilter(palette.gold)
-            contentDescription = tile.label
-        }, LinearLayout.LayoutParams(
-            resources.getDimensionPixelSize(R.dimen.sheet_tile_icon),
-            resources.getDimensionPixelSize(R.dimen.sheet_tile_icon)
-        ))
-        val name = TextView(this).apply {
-            text = tile.label
-            textSize = resources.getDimension(R.dimen.sheet_tile_label) / resources.displayMetrics.scaledDensity
-            setTextColor(palette.text)
-            gravity = Gravity.CENTER
-            maxLines = 1
-            Fonts.body(this, this@MushafReaderActivity)
-        }
-        cell.addView(name, LinearLayout.LayoutParams(
-            ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT
-        ).apply { topMargin = dp(6f) })
-        box.addView(cell, android.widget.FrameLayout.LayoutParams(
-            ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT
-        ))
-        if (tile.dot) {
-            // نقطة خضرا صغيرة في الركن لما التجويد مفعّل
-            val dot = View(this).apply {
-                background = android.graphics.drawable.GradientDrawable().apply {
-                    shape = android.graphics.drawable.GradientDrawable.OVAL
-                    setColor(0xFF34C759.toInt())
-                }
-            }
-            box.addView(dot, android.widget.FrameLayout.LayoutParams(dp(7f), dp(7f),
-                Gravity.TOP or Gravity.END).apply { topMargin = dp(8f); marginEnd = dp(8f) })
-        }
-        return box
-    }
-
-    private var displayOpen = false
-
-    /** «العرض» المطوي: خمسة صفوف تظهر لما تدوس على العنوان. */
-    private fun displayToggle(): View {
-        val wrap = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
-        val head = TextView(this).apply {
-            text = if (displayOpen) getString(R.string.mushaf_display_open) else getString(R.string.mushaf_display_closed)
-            textSize = 13f
-            setTextColor(palette.gold)
-            setPadding(dp(10f), dp(12f), dp(10f), dp(8f))
-            Fonts.body(this, this@MushafReaderActivity, true)
-            setOnClickListener { displayOpen = !displayOpen; buildDrawer() }
-        }
-        wrap.addView(head)
-        if (displayOpen) {
-            val box = LinearLayout(this).apply {
-                orientation = LinearLayout.VERTICAL
-                background = roundedCard()
-            }
-            box.addView(drawerRow(getString(R.string.mushaf_display_mode), if (Prefs.mushafTextMode) getString(R.string.mushaf_mode_text) else getString(R.string.mushaf_mode_image), 0) {
-                Prefs.mushafTextMode = !Prefs.mushafTextMode
-                buildDrawer()
-            })
-            box.addView(drawerRow(getString(R.string.mushaf_font_size), com.gprayer.app.core.Digits.of(Prefs.quranLargeSize.toString()), 0) {
-                Prefs.quranLargeSize = if (Prefs.quranLargeSize >= 40) 20 else Prefs.quranLargeSize + 2
-                buildDrawer()
-            })
-            box.addView(drawerRow(getString(R.string.mushaf_scroll_speed), com.gprayer.app.core.Digits.of(Prefs.mushafScrollSpeed.toString()), 0) {
-                Prefs.mushafScrollSpeed = if (Prefs.mushafScrollSpeed >= 10) 1 else Prefs.mushafScrollSpeed + 1
-                buildDrawer()
-            })
-            box.addView(drawerRow(getString(R.string.mushaf_page_direction), getString(R.string.mushaf_direction_horizontal), 0) {
-                toastShort(getString(R.string.mushaf_vertical_next))
-            })
-            box.addView(drawerRow(getString(R.string.mushaf_night_mode), if (Prefs.mushafDarkPage) getString(R.string.on) else getString(R.string.off), 0) {
-                Prefs.mushafDarkPage = !Prefs.mushafDarkPage
-                recreate()
-            })
-            wrap.addView(box)
-        }
-        return wrap
-    }
-
-    private fun toastShort(message: String) {
-        android.widget.Toast.makeText(this, message, android.widget.Toast.LENGTH_SHORT).show()
-    }
-
-    private fun moreSections(column: LinearLayout) {
-        val sections = ArrayList<Pair<Int, List<View>>>()
-        if (foreignReader()) {
-            sections.add(
-                R.string.mushaf_section_mode to listOf(
-                    drawerRow(
-                        getString(if (mineLanguage) R.string.mushaf_mode_mine else R.string.mushaf_mode_mushaf),
-                        getString(if (mineLanguage) R.string.mushaf_mode_on else R.string.mushaf_mode_off),
-                        R.drawable.ic_m_menu_book
-                    ) {
-                        mineLanguage = !mineLanguage
-                        Prefs.mushafMineLanguage = mineLanguage
-                        buildDrawer()
-                    }
-                )
-            )
-        }
-        sections.add(
-            R.string.mushaf_section_tafsir to listOf(
-                drawerRow(getString(R.string.mushaf_search), "", R.drawable.ic_m_search) {
-                    startActivity(Intent(this, QuranSearchActivity::class.java))
-                },
-                drawerRow(getString(R.string.mushaf_tafsir), "", R.drawable.ic_tool_book_leaf) { openSheet(1) },
-                drawerRow(getString(R.string.panel_words), "", R.drawable.ic_b_words) { openSheet(2) },
-                drawerRow(getString(R.string.panel_asbab), "", R.drawable.ic_tool_book) { openSheet(3) }
-            )
-        )
-        sections.add(
-            R.string.mushaf_section_recite to listOf(
-                drawerRow(getString(R.string.panel_listen), reciterName(), R.drawable.ic_reader_listen) {
-                    startRecitation()
-                    closeDrawer()
-                },
-                drawerRow(getString(R.string.mushaf_repeat), repeatName(), R.drawable.ic_m_repeat) {
-                    Prefs.mushafRepeat = (Prefs.mushafRepeat + 1) % 5
-                    buildDrawer()
-                },
-                drawerRow(
-                    getString(R.string.mushaf_stop_at_ayah),
-                    getString(if (Prefs.mushafStopAtAyah) R.string.mushaf_state_on else R.string.mushaf_state_off),
-                    R.drawable.ic_m_repeat
-                ) {
-                    Prefs.mushafStopAtAyah = !Prefs.mushafStopAtAyah
-                    buildDrawer()
-                },
-                drawerRow(getString(R.string.mushaf_auto_turn), autoTurnName(), R.drawable.ic_m_speed) {
-                    showScrollOptions()
-                }
-            )
-        )
-        val dark = Prefs.theme != com.gprayer.app.core.AppTheme.WHITE
-        sections.add(
-            R.string.mushaf_section_reading to listOf(
-                drawerRow(
-                    getString(R.string.mushaf_reading_mode),
-                    getString(if (Prefs.mushafTextMode) R.string.mushaf_mode_text else R.string.mushaf_mode_pages),
-                    R.drawable.ic_m_menu_book
-                ) {
-                    Prefs.mushafTextMode = true
-                    startActivity(
-                        Intent(this, QuranReaderActivity::class.java)
-                            .putExtra(QuranReaderActivity.EXTRA_SURAH, surah)
-                            .putExtra(QuranReaderActivity.EXTRA_AYAH, ayah)
-                            .putExtra(QuranReaderActivity.EXTRA_FROM_PAGE, true)
-                    )
-                    finish()
-                },
-                drawerRow(
-                    getString(R.string.mushaf_section_options_night),
-                    getString(if (dark) R.string.mushaf_state_on else R.string.mushaf_state_off),
-                    if (dark) R.drawable.ic_moon else R.drawable.ic_sun
-                ) {
-                    Prefs.theme = if (dark) com.gprayer.app.core.AppTheme.WHITE else com.gprayer.app.core.AppTheme.DARK
-                    recreate()
-                },
-                drawerRow(getString(R.string.mushaf_settings), "", R.drawable.ic_m_settings) {
-                    startActivity(Intent(this, SettingsActivity::class.java))
-                }
-            )
-        )
-        sections.add(
-            R.string.mushaf_section_downloads to listOf(
-                drawerRow(getString(R.string.mushaf_download_all), "", R.drawable.ic_m_download) {
-                    downloadWholeMushaf()
-                },
-                drawerRow(getString(R.string.downloads_title), "", R.drawable.ic_m_download) {
-                    startActivity(Intent(this, DownloadsActivity::class.java))
-                }
-            )
-        )
-
-        sections.forEachIndexed { index, (titleRes, rows) ->
-            val open = index !in collapsedSections
-            column.addView(drawerHeader(titleRes, open) {
-                if (open) collapsedSections.add(index) else collapsedSections.remove(index)
-                buildDrawer()
-            })
-            if (open) {
-                val card = LinearLayout(this).apply {
-                    orientation = LinearLayout.VERTICAL
-                    background = roundedCard()
-                    setPadding(0, dp(6f), 0, dp(6f))
-                }
-                rows.forEach { card.addView(it) }
-                column.addView(card, LinearLayout.LayoutParams(
-                    ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT
-                ).apply {
-                    marginStart = dp(6f)
-                    marginEnd = dp(6f)
-                    bottomMargin = dp(10f)
-                })
-            }
-        }
-    }
 
     private fun drawerHeader(titleRes: Int, open: Boolean, onClick: () -> Unit): View {
         val row = LinearLayout(this).apply {
@@ -2021,7 +2021,36 @@ class MushafReaderActivity : BaseActivity() {
             }
             row.setOnClickListener {
                 closeReciterSheet()
+                if (reciter.code == Prefs.quranReciter) return@setOnClickListener
+                // بند ٤٨ (من المراجعة): تغيير القارئ من درج الصور وسط التشغيل كان بيسيب
+                // التوقيتات القديمة في الكاش والتشغيل يبدأ على القارئ الجديد — الصوت يمشي
+                // على تايم لاين قارئ تاني. دلوقتي: نوقف الصوت، نثبّت الآية الشغالة، نصفّر
+                // كاش التوقيتات، ونبدأ من نفس الآية على القارئ الجديد. ولو القارئ الجديد
+                // مش متوقّت ولا سورته على الجهاز نبدأ من أول السورة ونقولها للمستخدم
+                // بدل ما رقم الآية يكدب على اللي بيتسمع.
+                val st = recitationController.state
+                val keepSurah = if (st.surah in 1..QuranMeta.SURAH_COUNT) st.surah else surah
+                val keepAyah = if (st.ayah > 0) st.ayah else ayah
+                recitationController.stop()
                 Prefs.quranReciter = reciter.code
+                com.gprayer.app.core.AyahTimeline.forget()
+                surah = keepSurah
+                val timed = com.gprayer.app.core.AyahTimeline.isTimed(this, reciter.code, keepSurah)
+                val downloaded =
+                    com.gprayer.app.core.AudioLibrary.isReady(this, reciter.code, keepSurah)
+                val startAyah = if (!timed && !downloaded && keepAyah > 1) {
+                    Toast.makeText(
+                        this,
+                        R.string.rec_switch_no_timings,
+                        Toast.LENGTH_LONG
+                    ).show()
+                    1
+                } else {
+                    keepAyah
+                }
+                ayah = startAyah
+                listenSurah = keepSurah
+                listenAyah = startAyah
                 buildDrawer()
                 startRecitation()
             }
@@ -2047,9 +2076,6 @@ class MushafReaderActivity : BaseActivity() {
     private fun reciterName(): String =
         QuranAudio.displayName(this, QuranAudio.reciter(this, Prefs.quranReciter))
 
-    /** A line that only says where the thing lives now; it opens nothing. */
-    private fun statusRow(label: String, value: String, iconRes: Int = 0): View =
-        drawerRow(label, value, iconRes, onClick = null)
 
     private fun drawerRow(
         label: String,
@@ -2059,77 +2085,18 @@ class MushafReaderActivity : BaseActivity() {
         chevron: Boolean = false,
         chevronGlyph: String? = null,
         onClick: (() -> Unit)? = null
-    ): View {
-        val wrap = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
-        val row = LinearLayout(this).apply {
-            orientation = LinearLayout.HORIZONTAL
-            gravity = Gravity.CENTER_VERTICAL
-            // SPEC (135): صف أوسع وأهدى — أيقونة ٢٠dp وعنوان ١٥sp ومسافة ١٨dp من الجنب،
-            // ومن غير خط فاصل تحت كل صف: الفصل بقى بين المجموعات بس.
-            setPadding(dp(15f), dp(16f), dp(15f), dp(16f))
-            isClickable = true
-            onClick?.let { action -> setOnClickListener { action() } }
-        }
-        if (iconRes != 0) {
-            // الموك: أيقونة في دايرة ملوّنة شفافة في أول الصف
-            val badge = android.widget.FrameLayout(this).apply {
-                background = android.graphics.drawable.GradientDrawable().apply {
-                    shape = android.graphics.drawable.GradientDrawable.OVAL
-                    setColor((palette.gold and 0x00FFFFFF) or 0x1F000000)
-                }
-            }
-            badge.addView(android.widget.ImageView(this).apply {
-                setImageResource(iconRes)
-                setColorFilter(if (onClick == null) palette.muted else palette.gold)
-            }, android.widget.FrameLayout.LayoutParams(dp(12f), dp(12f), Gravity.CENTER))
-            val lp = LinearLayout.LayoutParams(dp(20f), dp(20f))
-            lp.marginEnd = dp(10f)
-            row.addView(badge, lp)
-        }
-        val name = TextView(this).apply {
-            text = label
-            textSize = 15f
-            maxLines = 1
-            ellipsize = android.text.TextUtils.TruncateAt.END
-            setTextColor(palette.text)
-            Fonts.body(this, this@MushafReaderActivity)
-        }
-        row.addView(name, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
-        if (value.isNotEmpty()) {
-            val v = TextView(this).apply {
-                text = value
-                textSize = 12.5f
-                maxLines = 1
-                ellipsize = android.text.TextUtils.TruncateAt.END
-                setTextColor(palette.muted)
-                Fonts.body(this, this@MushafReaderActivity)
-            }
-            row.addView(v)
-        }
-        if (chevronGlyph != null) {
-            row.addView(TextView(this).apply {
-                text = chevronGlyph
-                textSize = 12f
-                setTextColor(palette.muted)
-            }, LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT,
-                ViewGroup.LayoutParams.WRAP_CONTENT).apply { marginStart = dp(6f) })
-        } else if (chevron) {
-            row.addView(android.widget.ImageView(this).apply {
-                setImageResource(R.drawable.ic_chevron_left)
-                setColorFilter(palette.muted)
-            }, LinearLayout.LayoutParams(dp(12f), dp(12f)).apply { marginStart = dp(6f) })
-        }
-        wrap.addView(row, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(52f)))
-        // فاصل رفيع 1dp بين الصفوف زي الموك (ما عدا آخر صف)
-        if (divider) {
-            wrap.addView(View(this).apply { setBackgroundColor(palette.stroke) },
-                LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, Math.max(1, dp(1f))).apply {
-                    marginStart = dp(15f)
-                    marginEnd = dp(15f)
-                })
-        }
-        return wrap
-    }
+    ): View = ReaderMenu.row(
+        this, palette,
+        ReaderMenu.Item(
+            label = label,
+            value = value,
+            iconRes = iconRes,
+            chevron = chevron,
+            chevronGlyph = chevronGlyph,
+            divider = divider,
+            onTap = onClick
+        )
+    )
 
     /** كارت بحواف مدوّرة — وحدة الشكل في الدرج كله */
     private fun roundedCard(): android.graphics.drawable.GradientDrawable =
@@ -2138,14 +2105,6 @@ class MushafReaderActivity : BaseActivity() {
             cornerRadius = dp(14f).toFloat()
             setColor(palette.card)
         }
-
-    private fun drawerSection(titleRes: Int): View = TextView(this).apply {
-        text = getString(titleRes)
-        textSize = 12.5f
-        setTextColor(palette.gold)
-        setPadding(dp(14f), dp(14f), dp(14f), dp(6f))
-        Fonts.body(this, this@MushafReaderActivity, isBold = true)
-    }
 
     /** The verse sheet on one of its tabs: 1 tafsir, 2 the words, 3 why it came down. */
     private fun openSheet(tab: Int) {
@@ -2199,9 +2158,18 @@ class MushafReaderActivity : BaseActivity() {
     }
 
     /** SPEC (135): الإعراب والبلاغة من الدرج — نفس نافذة البالونة على نفس الآية. */
-    private fun openSource(kind: String) {
-        closeDrawer()
-        AyahSourceDialog.show(this, palette, kind, surah, ayah.coerceAtLeast(1))
+
+    /**
+     * التكرار والوقوف بين الآيات ملك المشغّل المشترك (`RecitationController`): الشاشة بتنقل
+     * اللي في الدرج له، ومفيش منطق تكرار تاني في الشاشة.
+     */
+    private fun applyRepeatToController() {
+        // بند ٥٣ (من المراجعة): الوضع ٤ اسمه «السورة كاملة» وكان بيتبعت للـcontroller
+        // كـ٣ لفّات — يعني الاسم بيوعد بحاجة والكود بيعمل حاجة تانية. الوحدة في الوضع ده
+        // هي السورة نفسها (النطاق من أول السورة لآخرها)، مش عدد لفّات الآية، فبيتبعت ١.
+        val rounds = when (Prefs.mushafRepeat) { 1 -> 2; 2 -> 3; 3 -> 5; 4 -> 1; else -> 1 }
+        runCatching { recitationController.setRepeatRange(rounds) }
+        runCatching { recitationController.setWaitForGap(Prefs.mushafStopAtAyah) }
     }
 
     private fun repeatName(): String = when (Prefs.mushafRepeat) {

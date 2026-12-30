@@ -9,6 +9,20 @@ import java.util.TimeZone
  */
 object Prefs {
 
+    /** SPEC (محمد، ٢٩ ديسمبر): أربع سرعات للتمرير التلقائي — ثواني الصفحة. */
+    val AUTO_SCROLL_SECONDS = intArrayOf(60, 90, 120, 180)
+
+    /** أقرب درجة من الأربعة لثواني محفوظة قديمة. */
+    fun nearestAutoScrollLevel(seconds: Int): Int {
+        var best = 1
+        var bestDiff = Int.MAX_VALUE
+        AUTO_SCROLL_SECONDS.forEachIndexed { index, value ->
+            val diff = kotlin.math.abs(value - seconds)
+            if (diff < bestDiff) { bestDiff = diff; best = index + 1 }
+        }
+        return best
+    }
+
     /** الاختيارات المسموحة للتنبيه قبل الأذان: مقفول · ٥ · ١٠ دقايق. */
     val PRE_ALERT_OPTIONS = intArrayOf(0, 5, 10, 15)
     private const val FILE = "mawaqiti_prefs"
@@ -41,7 +55,7 @@ object Prefs {
     /** The country of the chosen place, which is what the calculation method follows. */
     var country: String
         get() = p().getString(K_COUNTRY, "EG").orEmpty()
-        set(value) = p().edit().putString(K_COUNTRY, value.uppercase()).apply()
+        set(value) { p().edit().putString(K_COUNTRY, value.uppercase()).commit() }
 
     fun countryCodeOrDefault(): String = country.ifBlank { "EG" }
 
@@ -64,6 +78,9 @@ object Prefs {
         if (sp == null || spOwner !== app) {
             sp = app.getSharedPreferences(FILE, Context.MODE_PRIVATE)
             spOwner = app
+            // الهجرة مرة واحدة عند الفتح، قبل أي اختيار من المستخدم — مش عند أول قراءة
+            // للتوقيت (كانت بتمسح التوقيت اللي المستخدم لسه مختاره).
+            clearLegacyZoneOnce()
         }
     }
 
@@ -74,16 +91,25 @@ object Prefs {
 
     var lat: Double
         get() = p().getString(K_LAT, null)?.toDoubleOrNull() ?: DEFAULT_LAT
-        set(value) = p().edit().putString(K_LAT, value.toString()).apply()
+        // commit: الموضع بيتكتب مرة عند اختيار المدينة/تحديث الموقع، ولازم يبقى مقروء
+        // فورًا في نفس العملية (حساب التوقيت والمنطقة بيقراه بعديه مباشرة).
+        set(value) { p().edit().putString(K_LAT, value.toString()).commit() }
 
     var lon: Double
         get() = p().getString(K_LON, null)?.toDoubleOrNull() ?: DEFAULT_LON
-        set(value) = p().edit().putString(K_LON, value.toString()).apply()
+        set(value) { p().edit().putString(K_LON, value.toString()).commit() }
+
+    /** دقة القراءة اللي المكان المحفوظ اتبنى عليها (بالمتر، ٠ = مش معروفة). */
+    var placeAccuracy: Float
+        get() = p().getFloat("place_accuracy_m", 0f)
+        set(value) = p().edit().putFloat("place_accuracy_m", value).apply()
 
     /** True once the reader chose a calculation method by hand: the country map stands back. */
     var methodPickedByHand: Boolean
         get() = p().getBoolean("method_by_hand", false)
-        set(value) = p().edit().putBoolean("method_by_hand", value).apply()
+        // commit مش apply: الاختيار اليدوي بيتكتب مرة واحدة، ولازم يتقرا في نفس اللحظة
+        // (اختبارات Robolectric وخدمة الخلفية بيفتحوا الملف في عملية/نسخة تانية).
+        set(value) { p().edit().putBoolean("method_by_hand", value).commit() }
 
     /** True once the reader picked a city by hand; auto-detection then leaves it alone. */
     var cityManual: Boolean
@@ -134,7 +160,9 @@ object Prefs {
     }
 
     var city: String
-        get() = p().getString(K_CITY, DEFAULT_CITY) ?: DEFAULT_CITY
+        get() = p().getString(K_CITY, null)
+            ?: spOwner?.getString(com.gprayer.app.R.string.city_cairo)
+            ?: DEFAULT_CITY
         set(value) = p().edit().putString(K_CITY, value).apply()
 
     var hasLocation: Boolean
@@ -151,7 +179,7 @@ object Prefs {
 
     var method: CalcMethod
         get() = CalcMethod.fromKey(p().getString(K_METHOD, null))
-        set(value) = p().edit().putString(K_METHOD, value.key).apply()
+        set(value) { p().edit().putString(K_METHOD, value.key).commit() }
 
     var madhab: AsrMadhab
         get() = AsrMadhab.fromKey(p().getString(K_MADHAB, null))
@@ -251,23 +279,12 @@ object Prefs {
         get() = p().getFloat("book_text_scale", 18f)
         set(value) = p().edit().putFloat("book_text_scale", value.coerceIn(14f, 30f)).apply()
 
-    var notifyDownload: Boolean
-        get() = p().getBoolean("notify_download", true)
-        set(value) = p().edit().putBoolean("notify_download", value).apply()
-
     var notifyUpdate: Boolean
         get() = p().getBoolean("notify_update", true)
         set(value) = p().edit().putBoolean("notify_update", value).apply()
 
-    var notifyBackup: Boolean
-        get() = p().getBoolean("notify_backup", true)
-        set(value) = p().edit().putBoolean("notify_backup", value).apply()
-
 
     /** إشعار تقدم المصحف: يخزّن اختيار المستخدم (التنبيه نفسه لسه مش مبني). */
-    var mushafNotifyProgress: Boolean
-        get() = p().getBoolean("mushaf_notify_progress", true)
-        set(value) = p().edit().putBoolean("mushaf_notify_progress", value).apply()
     var preAlertMinutes: Int
         // التنبيه قبل الأذان بيشتغل من الأول على ١٠ دقايق: مفتاح موجود ومقفول أسوأ من مفيش.
         // الاختيارات تلاتة بس (مقفول · ٥ · ١٠)؛ أي قيمة قديمة (١٥/٢٠/٣٠) بترجع لأقرب مسموح.
@@ -358,7 +375,7 @@ object Prefs {
     /** Optional manual time zone override (IANA id); empty means the device zone. */
     var timeZoneOverride: String
         get() = p().getString(K_TZ_OVERRIDE, "") ?: ""
-        set(value) = p().edit().putString(K_TZ_OVERRIDE, value).apply()
+        set(value) { p().edit().putString(K_TZ_OVERRIDE, value).commit() }
 
     /**
      * توقيت **المدينة**، مش توقيت الجهاز:
@@ -371,14 +388,43 @@ object Prefs {
      * فمدينة أمريكية على جهاز -8:00 كانت بتعرض -5:00. القيمة دي بتتشال مرة واحدة، وبعد كده
      * المنطقة بتتحسب من (البلد + خط الطول) كل مرة — فمفيش قيمة بتقدم بعد تغيير المدينة.
      */
-    private fun clearLegacyZoneOnce() {
-        val p = p()
-        if (p.getBoolean("tz_v2_migrated", false)) return
-        p.edit().putString(K_TZ_OVERRIDE, "").putBoolean("tz_v2_migrated", true).apply()
+    /** للاختبارات: بيمسح علم الهجرة عشان الهجرة تشتغل تاني في نفس العملية. */
+    internal fun resetZoneMigrationForTest() {
+        p().edit().remove("tz_v2_migrated").commit()
     }
 
+    internal fun clearLegacyZoneOnce() {
+        val p = p()
+        if (p.getBoolean("tz_v2_migrated", false)) return
+        val stored = p.getString(K_TZ_OVERRIDE, "").orEmpty()
+        // الهجرة بتشيل القيمة اللي النسخ القديمة كانت بتكتبها **أوتوماتيك** (توقيت الجهاز)،
+        // ومابتمسحش اختيار المستخدم: أي قيمة مختلفة عن توقيت الجهاز = اختيار يدوي وبتفضل.
+        // ده اللي كان بيخلّي التوقيت اليدوي يضيع لما الهجرة تشتغل تاني في عملية جديدة.
+        val auto = runCatching { java.time.ZoneId.systemDefault().id }.getOrNull().orEmpty()
+        val clear = stored.isEmpty() || stored == auto
+        val editor = p.edit()
+        if (clear) editor.putString(K_TZ_OVERRIDE, "")
+        editor.putBoolean("tz_v2_migrated", true).commit()
+    }
+
+    /**
+     * بند ٣٢ (من المراجعة): في آخر مسار (`countryAt`) `zone()` بتفكّ جدول ٤٨ ألف مدينة، وكانت
+     * بتتنادى من المين ثريد — يعني أول فتحة بعد الترقية تدفع التمن ده في وش المستخدم.
+     * النتيجة بقت محفوظة في الذاكرة بمفتاح من الإعدادات اللي بتغيّرها، فالفك بيحصل مرة.
+     */
+    @Volatile private var zoneKey: String? = null
+    @Volatile private var zoneValue: java.time.ZoneId? = null
+
     fun zone(): java.time.ZoneId {
-        clearLegacyZoneOnce()
+        val key = timeZoneOverride + "|" + storedCountry() + "|" + lon
+        zoneValue?.let { if (key == zoneKey) return it }
+        val resolved = resolveZone()
+        zoneKey = key
+        zoneValue = resolved
+        return resolved
+    }
+
+    private fun resolveZone(): java.time.ZoneId {
         val id = timeZoneOverride
         if (id.isNotEmpty()) {
             runCatching { return java.time.ZoneId.of(id) }
@@ -389,14 +435,24 @@ object Prefs {
         }
         // لسه مفيش بلد محفوظ (ودجت قبل أول فتح): الساعة تتبع إحداثيات المكان المحفوظة،
         // مش توقيت الجهاز — وإلا مواقيت القاهرة تتعرض بساعة كاليفورنيا (٧:٠١ ص بدل ٥:٠١ م)
+        // SPEC (محمد، ٢٩ ديسمبر): مفيش مكان محفوظ = توقيت الجهاز. قبل كده كان بيروح لأقرب
+        // مدينة لإحداثيات (٠٫٠) — اللي طلعت أكرا — فالتوقيت يبقى غلط على جهاز جديد.
         val app = spOwner
-        if (app != null) {
+        if (app != null && hasPlace()) {
             val found = runCatching { CityLookup.countryAt(app, lat, lon) }.getOrNull()
             if (!found.isNullOrBlank()) {
                 runCatching { return TimeZones.zone(found, lon) }
             }
         }
         return java.time.ZoneId.systemDefault()
+    }
+
+    /** هل المستخدم/الجهاز حفظ مكان فعلًا؟ (الإحداثيات الافتراضية مش مكان). */
+    fun hasPlace(): Boolean {
+        if (!p().contains(K_LAT) || !p().contains(K_LON)) return false
+        // (٠٫٠) مش مكان — دي القيمة الافتراضية لما مفيش مكان معروف، وأقرب مدينة ليها
+        // في الجدول أكرا، فكان التوقيت يطلع غلط على جهاز جديد.
+        return Math.abs(lat) > 0.0001 || Math.abs(lon) > 0.0001
     }
 
     /** Changes whenever anything that alters prayer times changes; used to invalidate the year cache. */
@@ -406,16 +462,16 @@ object Prefs {
      */
     var countryCode: String
         get() = p().getString("country_code", "").orEmpty()
-        set(value) = p().edit().putString("country_code", value).apply()
+        set(value) { p().edit().putString("country_code", value).commit() }
 
     /** The coordinates the stored country was resolved for; a move invalidates it. */
     var countryAtLat: Float
         get() = p().getFloat("country_at_lat", Float.NaN)
-        set(value) = p().edit().putFloat("country_at_lat", value).apply()
+        set(value) { p().edit().putFloat("country_at_lat", value).commit() }
 
     var countryAtLon: Float
         get() = p().getFloat("country_at_lon", Float.NaN)
-        set(value) = p().edit().putFloat("country_at_lon", value).apply()
+        set(value) { p().edit().putFloat("country_at_lon", value).commit() }
 
     /** The governorate of the chosen city, kept beside it so the home screen never opens the table. */
     var cityGovernorate: String
@@ -462,9 +518,6 @@ object Prefs {
     fun reminderOn(kind: Int, fallback: Boolean): Boolean =
         p().getBoolean("reminder_on_$kind", fallback)
 
-    fun setReminderOn(kind: Int, value: Boolean) {
-        p().edit().putBoolean("reminder_on_$kind", value).apply()
-    }
 
     /** الوقت اللي اختاره المستخدم (ساعة، دقيقة)، أو null لو لسه ما اختارش. */
     fun reminderTimeOrNull(kind: Int): Pair<Int, Int>? {
@@ -481,21 +534,10 @@ object Prefs {
     }
 
     /** الوقت المعروض: اختيار المستخدم، وإلا الافتراضي. */
-    fun reminderTime(kind: Int, defaultHour: Int): Pair<Int, Int> =
-        reminderTimeOrNull(kind) ?: (defaultHour to 0)
 
     var khatmaReminderOn: Boolean
         get() = p().getBoolean("khatma_reminder_on", true)
         set(value) = p().edit().putBoolean("khatma_reminder_on", value).apply()
-
-    /** The daily portion reminder: off until the reader sets one. */
-    var wirdReminderOn: Boolean
-        get() = p().getBoolean("wird_reminder_on", false)
-        set(value) = p().edit().putBoolean("wird_reminder_on", value).apply()
-
-    var wirdReminderHour: Int
-        get() = p().getInt("wird_reminder_hour", 20)
-        set(value) = p().edit().putInt("wird_reminder_hour", value.coerceIn(0, 23)).apply()
 
     /** True when the page itself reads in the chosen translation instead of the Arabic. */
     var translationPrimary: Boolean
@@ -526,18 +568,15 @@ object Prefs {
         get() = p().getInt("tasbih_target", 33)
         set(value) = p().edit().putInt("tasbih_target", value).apply()
 
-    var tasbihTotal: Int
-        get() = p().getInt("tasbih_total", 0)
-        set(value) = p().edit().putInt("tasbih_total", value).apply()
-
     /** The daily ward: one quiet reminder at the hour the reader picks, off until asked for. */
     /** «صليت؟» بعد كل فريضة، وبعد كام دقيقة. */
     var prayedReminderOn: Boolean
         get() = p().getBoolean("prayed_reminder_on", false)
         set(value) = p().edit().putBoolean("prayed_reminder_on", value).apply()
 
+    /** دقايق «صليت؟» بعد الأذان — نفس الرقم اللي في شاشة التنبيهات، والجدولة بتقراه. */
     var prayedMinutes: Int
-        get() = p().getInt("prayed_minutes", 30)
+        get() = p().getInt("prayed_minutes", 20)
         set(value) = p().edit().putInt("prayed_minutes", value.coerceIn(5, 180)).apply()
 
     /** تذكير الأيام البيض ١٣/١٤/١٥: ليلة اليوم وصباحه. */
@@ -596,9 +635,28 @@ object Prefs {
         set(value) = p().edit().putInt("tasbih_chapter", value).apply()
 
     /** Where in that chapter the tasbih stands: each dhikr is counted on its own turn. */
+    /**
+     * بند ٣٣ (من المراجعة): اسم المحافظة كان بيتجاب من `Geocoder` **على المين ثريد** في كل
+     * رسم لشاشة الإعدادات — نداء ممكن ياخد ثانية أو يرمي استثناء على أجهزة معطّلة. بنخزّن
+     * النتيجة مع الإحداثيات اللي اتحسبت عليها، فمفيش نداء إلا لما المكان يتغيّر.
+     */
+    var regionCache: String
+        get() = p().getString("region_cache", "").orEmpty()
+        set(value) = p().edit().putString("region_cache", value).apply()
+
     var tasbihIndex: Int
         get() = p().getInt("tasbih_index", 0)
         set(value) = p().edit().putInt("tasbih_index", value).apply()
+
+    /**
+     * بند ٣٨ (من المراجعة): الفهرس كان مشترك بين المجموعات، فلو المستخدم واقف على الذكر ٥ في
+     * الصباح وفتح المساء يبدأ من الذكر ٥ هناك كمان. لكل مجموعة فهرسها المستقل.
+     */
+    fun tasbihIndexIn(group: Int): Int = p().getInt("tasbih_index_$group", 0)
+
+    fun setTasbihIndexIn(group: Int, index: Int) {
+        p().edit().putInt("tasbih_index_$group", index).apply()
+    }
 
     /** The bead the chain stands on, 0..33: what the reader sees when they come back. */
     var tasbihBead: Int
@@ -721,10 +779,28 @@ object Prefs {
         get() = p().getBoolean("reduce_motion", false)
         set(value) = p().edit().putBoolean("reduce_motion", value).apply()
 
-    /** Auto-scroll speed, 1 (slowest) to 10 (fastest); 4 is the design's default. */
+    /**
+     * SPEC (محمد، ٢٩ ديسمبر): التمرير التلقائي ٥ سرعات بالثواني للصفحة: ٩٠ / ٧٥ / ٦٠ / ٤٥ / ٣٠،
+     * والافتراضي ٦٠ (الدرجة ٣). مخزّنة **لكل وضع لوحده**: النصي هنا، والصور في mushafScrollSpeed.
+     */
     var quranAutoScroll: Int
-        get() = p().getInt("quran_auto_scroll", 5).coerceIn(1, 10)
-        set(value) = p().edit().putInt("quran_auto_scroll", value.coerceIn(1, 10)).apply()
+        get() {
+            val prefs = p()
+            if (prefs.contains("quran_auto_scroll_v2")) {
+                return prefs.getInt("quran_auto_scroll_v2", 1).coerceIn(1, 4)
+            }
+            // هجرة من الخمس سرعات القديمة (٩٠/٧٥/٦٠/٤٥/٣٠) لأقرب واحدة من الأربعة الجديدة
+            val old = prefs.getInt("quran_auto_scroll_seconds", 3)
+            val oldSeconds = intArrayOf(90, 75, 60, 45, 30)[old.coerceIn(1, 5) - 1]
+            val level = nearestAutoScrollLevel(oldSeconds)
+            prefs.edit().putInt("quran_auto_scroll_v2", level).apply()
+            return level
+        }
+        set(value) = p().edit().putInt("quran_auto_scroll_v2", value.coerceIn(1, 4)).apply()
+
+    /** ثواني الصفحة الواحدة في الوضع النصي. */
+    val quranAutoScrollSeconds: Int
+        get() = AUTO_SCROLL_SECONDS[quranAutoScroll - 1]
 
     /** SPEC: reader v19 — continuous scroll instead of turning pages. */
     var quranContinuous: Boolean
@@ -735,11 +811,6 @@ object Prefs {
     var quranTwoPage: Boolean
         get() = p().getBoolean("quran_two_page", true)
         set(value) = p().edit().putBoolean("quran_two_page", value).apply()
-
-    /** A quiet nudge after each prayer that opens the post-prayer adhkar. */
-    var afterPrayerAdhkar: Boolean
-        get() = p().getBoolean("after_prayer_adhkar", true)
-        set(value) = p().edit().putBoolean("after_prayer_adhkar", value).apply()
 
     /** Minutes between the adhan and the iqama: the reader picks 10 to 25, fifteen by default. */
     var iqamaMinutes: Int
@@ -826,7 +897,12 @@ object Prefs {
             val saved = p().getInt("continue_page", 0)
             return if (saved in 1..604) saved else 0
         }
-        set(value) = p().edit().putInt("continue_page", value.coerceIn(0, 604)).apply()
+        // الكتابة بتقفل الهجرة كمان: من غير كده أي قيمة بتتكتب قبل أول قراءة كانت
+        // بتتمسح في القراءة اللي بعدها (الصفحة المحفوظة ترجع صفر — عيب ٣٠ ديسمبر)
+        set(value) = p().edit()
+            .putInt("continue_page", value.coerceIn(0, 604))
+            .putBoolean("reading_pos_v2", true)
+            .apply()
 
     /** الآية اللي وقف عندها المستخدم جوه [continueSurah] — عشان التشغيل يكمّل من مكانه. */
     var continueAyah: Int
@@ -859,8 +935,22 @@ object Prefs {
 
     /** سرعة التمرير الرأسي ١..٥ (١ أبطأ، ٥ أسرع) — الافتراضي ٣. */
     var mushafScrollSpeed: Int
-        get() = p().getInt("mushaf_scroll_speed", 3).coerceIn(1, 5)
-        set(value) = p().edit().putInt("mushaf_scroll_speed", value.coerceIn(1, 5)).apply()
+        get() {
+            val prefs = p()
+            if (prefs.contains("mushaf_scroll_speed_v2")) {
+                return prefs.getInt("mushaf_scroll_speed_v2", 1).coerceIn(1, 4)
+            }
+            val old = prefs.getInt("mushaf_scroll_speed", 3)
+            val oldSeconds = intArrayOf(90, 75, 60, 45, 30)[old.coerceIn(1, 5) - 1]
+            val level = nearestAutoScrollLevel(oldSeconds)
+            prefs.edit().putInt("mushaf_scroll_speed_v2", level).apply()
+            return level
+        }
+        set(value) = p().edit().putInt("mushaf_scroll_speed_v2", value.coerceIn(1, 4)).apply()
+
+    /** ثواني الصفحة في وضع الصور. */
+    val mushafScrollSeconds: Int
+        get() = AUTO_SCROLL_SECONDS[mushafScrollSpeed - 1]
 
     /** مدة تقليب الصفحة في الوضع الأفقي بالثواني: ٥ أو ١٠ أو ٢٠ أو ٣٠. */
     var mushafFlipSeconds: Int

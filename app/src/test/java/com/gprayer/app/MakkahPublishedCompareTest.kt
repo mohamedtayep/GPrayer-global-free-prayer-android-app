@@ -50,10 +50,12 @@ class MakkahPublishedCompareTest {
     )
 
     private val sources = listOf(
-        Source("makkah", "/downloads/published-makkah-1448-c8aff25d.csv", "SA", 21.42664, 39.82563, "Asia/Riyadh", 355, false),
-        Source("riyadh", "/downloads/published-riyadh-1448-29877868.csv", "SA", 24.68773, 46.72185, "Asia/Riyadh", 355, false),
-        Source("cairo", "/downloads/published-cairo-esa-2027-d2bd763f.csv", "EG", 30.06263, 31.24967, "Africa/Cairo", 365, true),
-        Source("alexandria", "/downloads/published-alexandria-esa-2027-916f542f.csv", "EG", 31.20176, 29.91582, "Africa/Cairo", 365, true)
+        // الملفات fixtures جوه الريبو (app/src/test/resources/published) — مش مجلد على
+        // جهاز واحد. التست بيتخطّى برسالة واضحة لو الـfixture مش موجود.
+        Source("makkah", "published/makkah-1448.csv", "SA", 21.42664, 39.82563, "Asia/Riyadh", 355, false),
+        Source("riyadh", "published/riyadh-1448.csv", "SA", 24.68773, 46.72185, "Asia/Riyadh", 355, false),
+        Source("cairo", "published/cairo-esa-2027.csv", "EG", 30.06263, 31.24967, "Africa/Cairo", 365, true),
+        Source("alexandria", "published/alexandria-esa-2027.csv", "EG", 31.20176, 29.91582, "Africa/Cairo", 365, true)
     )
 
     private val prayers = listOf("fajr", "sunrise", "dhuhr", "asr", "maghrib", "isha")
@@ -80,9 +82,13 @@ class MakkahPublishedCompareTest {
     }
 
     private fun compare(context: Context, source: Source, outDir: File): Pair<String, Map<String, Int>> {
-        val file = File(source.file)
-        assertTrue("${source.name}: published calendar missing", file.exists())
-        val lines = file.readLines().filter { it.isNotBlank() }
+        val stream = javaClass.getResourceAsStream("/" + source.file)
+        org.junit.Assume.assumeTrue(
+            "${source.name}: الـfixture مش موجود (app/src/test/resources/${source.file}) — " +
+                "حطّ ملف التقويم المنشور هناك وشغّل التست",
+            stream != null
+        )
+        val lines = stream!!.bufferedReader().readLines().filter { it.isNotBlank() }
         val head = lines.first()
         val rows = lines.drop(1).map { it.split(",") }
         assertEquals("${source.name}: day count", source.expectedDays, rows.size)

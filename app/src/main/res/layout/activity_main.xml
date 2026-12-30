@@ -97,7 +97,7 @@
         android:layout_weight="1"
         android:fillViewport="true"
         android:clipToPadding="false"
-        android:paddingBottom="88dp">
+        android:paddingBottom="8dp">
 
         <LinearLayout
             android:layout_width="match_parent"
@@ -114,8 +114,8 @@
                 android:orientation="vertical"
                 android:gravity="center_horizontal"
                 android:background="@drawable/bg_hero"
-                android:paddingTop="14dp"
-                android:paddingBottom="14dp"
+                android:paddingTop="10dp"
+                android:paddingBottom="10dp"
                 android:paddingStart="12dp"
                 android:paddingEnd="12dp">
 
@@ -124,7 +124,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     style="@style/MwText.Body"
-                    android:textSize="12sp"
+                    android:textSize="11sp"
                     android:textColor="?attr/mwTextMuted"
                     android:text="@string/next_prayer" />
 
@@ -134,7 +134,7 @@
                     android:layout_height="wrap_content"
                     style="@style/MwText.Body"
                     android:layout_marginTop="2dp"
-                    android:textSize="16sp"
+                    android:textSize="15sp"
                     android:textColor="?attr/mwText" />
 
                 <TextView
@@ -143,7 +143,7 @@
                     android:layout_height="wrap_content"
                     style="@style/MwText.Display"
                     android:layout_marginTop="2dp"
-                    android:textSize="44sp"
+                    android:textSize="36sp"
                     android:lineSpacingMultiplier="0.85"
                     android:includeFontPadding="false"
                     android:textColor="?attr/mwGold" />
@@ -153,8 +153,8 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     style="@style/MwText.Value"
-                    android:layout_marginTop="4dp"
-                    android:textSize="20sp"
+                    android:layout_marginTop="2dp"
+                    android:textSize="17sp"
                     android:textColor="?attr/mwTextMuted" />
 
                 <ProgressBar
@@ -162,7 +162,7 @@
                     style="?android:attr/progressBarStyleHorizontal"
                     android:layout_width="match_parent"
                     android:layout_height="2dp"
-                    android:layout_marginTop="10dp"
+                    android:layout_marginTop="6dp"
                     android:max="1000"
                     android:progressDrawable="@drawable/period_progress" />
             </LinearLayout>

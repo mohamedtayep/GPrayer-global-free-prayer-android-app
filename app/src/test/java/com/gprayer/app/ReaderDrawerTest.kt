@@ -22,16 +22,36 @@ class ReaderDrawerTest {
 
     private fun idle() = shadowOf(Looper.getMainLooper()).idle()
 
-    /** بينادي tiles() بالريفلكشن ويرجّع الأسماء بالترتيب من الحقل label. */
+    /**
+     * عناوين صفوف الدرج كما تُرسم فعلًا.
+     *
+     * قبل كده كانت بتنده `tiles()` بالريفلكشن، لكن `tiles()` كانت بيلدر قديم ميت واتشال
+     * (٢٩ ديسمبر) — الدرج الحقيقي بيتبني بـ`buildDrawer()` و`drawerRow(...)`. الصف =
+     * حاوية قابلة للضغط فيها أيقونة وعنوان، فبنقرا العنوان منها بالترتيب.
+     */
     private fun tileLabels(activity: Activity): List<String> {
-        val method = activity.javaClass.getDeclaredMethod("tiles")
-        method.isAccessible = true
-        val tiles = method.invoke(activity) as List<*>
-        return tiles.map { tile ->
-            val field = tile!!.javaClass.getDeclaredField("label")
-            field.isAccessible = true
-            field.get(tile) as String
+        val column = activity.findViewById<android.widget.LinearLayout>(R.id.drawerColumn)
+            ?: return emptyList()
+        val out = ArrayList<String>()
+        fun walk(view: android.view.View) {
+            if (view is android.view.ViewGroup && view.isClickable) {
+                val title = (0 until view.childCount)
+                    .map { view.getChildAt(it) }
+                    .filterIsInstance<TextView>()
+                    .firstOrNull { it.visibility == android.view.View.VISIBLE }
+                    ?.text?.toString()
+                if (!title.isNullOrBlank() && hasImageInside(view)) out.add(title)
+            }
+            if (view is android.view.ViewGroup) for (i in 0 until view.childCount) walk(view.getChildAt(i))
         }
+        walk(column)
+        return out
+    }
+
+    private fun hasImageInside(v: android.view.View): Boolean {
+        if (v is android.widget.ImageView) return true
+        if (v is android.view.ViewGroup) for (i in 0 until v.childCount) if (hasImageInside(v.getChildAt(i))) return true
+        return false
     }
 
     private fun buildDrawer(activity: Activity) {

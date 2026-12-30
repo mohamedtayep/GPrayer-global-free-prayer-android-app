@@ -3,7 +3,7 @@ Your companion for prayer, fully offline, no account needed.
 Prayer times
 • Accurate times for every city worldwide, computed on your device and working offline after the first setup.
 • Automatic GPS location, or manual city and coordinates.
-• Six calculation methods: Egyptian General Authority of Survey, Umm al-Qura, Muslim World League, Karachi, ISNA, Diyanet.
+• Ten calculation methods: Egyptian General Authority of Survey, Umm al-Qura, Muslim World League, Karachi, ISNA, Diyanet, Dubai, Kuwait, Qatar, Singapore.
 • Hanafi or Shafi'i Asr calculation.
 • Full timezone and daylight-saving support.
 • Countdown to the next prayer.
@@ -19,7 +19,6 @@ Widget and Qibla
 Mushaf
 • The complete 604-page Mushaf in Madinah Mushaf script, exactly like the printed page.
 • Tajweed and ayah highlighting, with one-tap zoom.
-• Thematic index with 64 topics.
 • Bookmarks and quick jump to any surah, page or ayah.
 
 Tools
@@ -29,7 +28,7 @@ Tools
 • Post-prayer adhkar.
 • Recitation downloads manager.
 
-Arabic and English interface, light on storage, and it never asks for an account or sign-in.
+A 22-language interface, light on storage, and it never asks for an account or sign-in.
 
 Mushaf pages: King Fahd Glorious Qur'an Printing Complex, Madinah.
 

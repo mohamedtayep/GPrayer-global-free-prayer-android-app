@@ -61,9 +61,6 @@ class SettingsActivity : BaseActivity(), BottomNav.Tabbed {
         const val EXTRA_SECTION = "settings_section"
         const val SECTION_PRAYER = 1
         const val SECTION_ADHAN = 2
-        const val SECTION_REMINDERS = 7
-        const val SECTION_IQAMA = 8
-        const val SECTION_OCCASIONS = 9
         const val SECTION_LOOK = 3
         const val SECTION_MUSHAF = 4
         const val SECTION_DATA = 5
@@ -104,11 +101,9 @@ class SettingsActivity : BaseActivity(), BottomNav.Tabbed {
         findViewById<com.gprayer.app.ui.views.BottomTabsView>(R.id.bottomTabs)?.show(BottomNav.SETTINGS)
         // السبب اللي كان بيخلي تبويب «الإعدادات» يفتح الصفحة الطويلة: buildHub() كان مكتوب
         // ومش بيتنادى من أي مكان. دلوقتي: من غير قسم محدد = شبكة الست كروت، وبقسم = شاشته.
-        if (section == 0) buildHub()
-        else if (section == SECTION_REMINDERS) buildReminders()
-        else if (section == SECTION_IQAMA) buildIqamaScreen()
-        else if (section == SECTION_OCCASIONS) buildOccasionsScreen()
-        else build()
+        // قرار محمد (٣٠ ديسمبر): شاشة تنبيهات واحدة. SECTION_REMINDERS / SECTION_IQAMA /
+        // SECTION_OCCASIONS بقوا أقسام جواها، فمفيش شاشة تانية بتتبني منهم.
+        if (section == 0) buildHub() else build()
     }
 
     /** «جرجا · سوهاج» — المدينة والمحافظة من المحفوظ. */
@@ -120,37 +115,79 @@ class SettingsActivity : BaseActivity(), BottomNav.Tabbed {
 
     private fun cityLabel(): String {
         val city = Prefs.city.ifBlank { return getString(R.string.city_unknown) }
-        val region = runCatching {
-            android.location.Geocoder(this, java.util.Locale("ar"))
-                .getFromLocation(Prefs.lat, Prefs.lon, 1)
-                ?.firstOrNull()?.adminArea
-        }.getOrNull()
+        val key = Prefs.lat.toString() + "," + Prefs.lon.toString()
+        val cached = Prefs.regionCache
+        val region = if (cached.startsWith(key + "|")) cached.removePrefix(key + "|") else null
+        if (region == null && !regionLoading) {
+            // مفيش نتيجة محفوظة للمكان الحالي: نجيبها مرة واحدة في الخلفية ونعيد الرسم.
+            regionLoading = true
+            val lat = Prefs.lat
+            val lon = Prefs.lon
+            Thread {
+                val found = runCatching {
+                    android.location.Geocoder(this, java.util.Locale("ar"))
+                        .getFromLocation(lat, lon, 1)?.firstOrNull()?.adminArea
+                }.getOrNull().orEmpty()
+                runOnUiThread {
+                    regionLoading = false
+                    if (found.isNotBlank()) {
+                        Prefs.regionCache = lat.toString() + "," + lon.toString() + "|" + found
+                        build()
+                    }
+                }
+            }.apply { isDaemon = true }.start()
+        }
         return if (region.isNullOrBlank() || region == city) city else city + " · " + region
     }
+
+    private var regionLoading = false
 
     private fun iqamaSummary(): String =
         (0..4).joinToString(" · ") { com.gprayer.app.core.Digits.of(Prefs.iqamaFor(it).toString()) }
 
-    /** لوحة الإقامة: المدد الخمس للقراءة فقط، وتحتها سطر رمضان. */
+    /**
+     * لوحة الإقامة: المدد الخمس قابلة للتعديل (بند ٢٣ من المراجعة) — كانت للقراءة فقط،
+     * والمستخدم كان لازم يدور على مكان تاني يعدّل منه مدد الإقامة. دوسة على الصلاة تفتح
+     * المدد، والاختيار بيتحفظ وبيتعاد جدولة الأذان على طول.
+     */
     private fun showIqamaPanel() {
         val names = listOf(
-            com.gprayer.app.core.Texts.t("الفجر", "Fajr"), com.gprayer.app.core.Texts.t("الظهر", "Dhuhr"), com.gprayer.app.core.Texts.t("العصر", "Asr"),
-            com.gprayer.app.core.Texts.t("المغرب", "Maghrib"), com.gprayer.app.core.Texts.t("العشاء", "Isha")
+            getString(R.string.prayer_fajr), getString(R.string.prayer_dhuhr), getString(R.string.prayer_asr),
+            getString(R.string.prayer_maghrib), getString(R.string.prayer_isha)
         )
-        val body = buildString {
-            for (i in names.indices) {
-                append(names[i]); append(" — ")
-                append(com.gprayer.app.core.Digits.of(Prefs.iqamaFor(i).toString()))
-                append(" "); append(com.gprayer.app.core.Texts.t("دقيقة", "min")); append("\n")
-            }
-            append("\n")
-            append(com.gprayer.app.core.Texts.t("في رمضان: المغرب ٥ دقائق بدل ١٠", "In Ramadan: Maghrib 5 minutes instead of 10"))
+        val minutes = { value: Int ->
+            com.gprayer.app.core.Digits.of(value.toString()) + " " +
+                getString(R.string.unit_minute_short)
         }
-        androidx.appcompat.app.AlertDialog.Builder(this)
-            .setTitle(R.string.iqama_title)
-            .setMessage(body)
-            .setPositiveButton(R.string.close, null)
-            .show()
+        val rows = names.mapIndexed { i, name -> i to (name + " — " + minutes(Prefs.iqamaFor(i))) }
+        chooseCompact(getString(R.string.iqama_title), rows, -1) { index ->
+            val options = listOf(5, 10, 15, 20, 25, 30).map { it to minutes(it) }
+            chooseCompact(names[index], options, Prefs.iqamaFor(index)) { picked ->
+                Prefs.setIqamaFor(index, picked)
+                com.gprayer.app.notify.PrayerAlarmScheduler.reschedule(this)
+                build()
+                showIqamaPanel()
+            }
+        }
+    }
+
+    /** مشاركة سجل أخطاء الأذان — الوظيفة اللي كانت في AlarmsActivity. */
+    private fun shareReadinessLog() {
+        try {
+            val file = com.gprayer.app.core.Readiness.exportLog(this)
+            val uri = androidx.core.content.FileProvider.getUriForFile(
+                this, "$packageName.files", file
+            )
+            val send = Intent(Intent.ACTION_SEND).apply {
+                type = "text/plain"
+                putExtra(Intent.EXTRA_STREAM, uri)
+                putExtra(Intent.EXTRA_SUBJECT, getString(R.string.readiness_export_subject))
+                addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+            }
+            startActivity(Intent.createChooser(send, getString(R.string.readiness_export)))
+        } catch (e: Exception) {
+            // مفيش ملف ولا تطبيق يشارك: مفيش حاجة تانية ممكن نعملها هنا.
+        }
     }
 
     private fun dp(value: Float): Int = (value * resources.displayMetrics.density).toInt()
@@ -168,9 +205,6 @@ class SettingsActivity : BaseActivity(), BottomNav.Tabbed {
     private fun partTitle(part: Int): String = when (part) {
         SECTION_PRAYER -> getString(R.string.sec_place_times)
         SECTION_ADHAN -> getString(R.string.settings_sec_notifications)
-        SECTION_REMINDERS -> getString(R.string.settings_sec_reminders)
-        SECTION_IQAMA -> getString(R.string.settings_sec_iqama)
-        SECTION_OCCASIONS -> getString(R.string.settings_sec_occasions)
         SECTION_LOOK -> getString(R.string.sec_theme)
         SECTION_MUSHAF -> getString(R.string.sec_quran)
         SECTION_DATA -> getString(R.string.sec_data)
@@ -183,71 +217,7 @@ class SettingsActivity : BaseActivity(), BottomNav.Tabbed {
     /** الضبط بقى شبكة ٦ كروت، ٣ في الصف، من غير تمرير — زي المعتمد. */
 
     /** شاشة المناسبات: ثمانية صفوف بتاريخ هجري ووقت ٨:٠٠ م ومفتاح لكل واحد. */
-    private fun buildOccasionsScreen() {
-        container.removeAllViews()
-        val card = LinearLayout(this).apply {
-            orientation = LinearLayout.VERTICAL
-            background = ContextCompat.getDrawable(this@SettingsActivity, R.drawable.card_bg)
-            clipToOutline = true
-            setShowDividers(LinearLayout.SHOW_DIVIDER_MIDDLE)
-            dividerDrawable = ContextCompat.getDrawable(this@SettingsActivity, R.drawable.card_divider)
-            dividerPadding = dp(14f)
-        }
-        for (occasion in com.gprayer.app.notify.OccasionScheduler.ALL) {
-            val label = getString(com.gprayer.app.notify.NotificationHelper.occasionLabel(occasion))
-            val on = Prefs.occasionOn(occasion)
-            val date = com.gprayer.app.notify.OccasionScheduler.dateOf(occasion)
-            val months = resources.getStringArray(R.array.hijri_months)
-            val hijri = if (date != null && date.first in 1..12) {
-                com.gprayer.app.core.Digits.of(date.second.toString()) + " " + months[date.first - 1]
-            } else ""
-            val value = (if (hijri.isNotBlank()) hijri + " · " else "") + getString(R.string.settings_eight_pm)
-            card.addView(plainRow(label, if (on) getString(R.string.on) + " · " + value else getString(R.string.off) + " · " + value) {
-                Prefs.setOccasion(occasion, !on)
-                com.gprayer.app.notify.OccasionScheduler.reschedule(this)
-                buildOccasionsScreen()
-            })
-        }
-        container.addView(card, LinearLayout.LayoutParams(
-            ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT
-        ))
-        container.addView(TextView(this).apply {
-            text = getString(R.string.settings_occasion_day_before)
-            textSize = 11.5f
-            setTextColor(palette.muted)
-            setPadding(dp(12f), dp(10f), dp(12f), dp(10f))
-            Fonts.body(this, this@SettingsActivity)
-        })
-    }
-
     /** شاشة الإقامة: خمسة صفوف ثابتة + سطر رمضان، للقراءة بس. */
-    private fun buildIqamaScreen() {
-        container.removeAllViews()
-        val card = LinearLayout(this).apply {
-            orientation = LinearLayout.VERTICAL
-            background = ContextCompat.getDrawable(this@SettingsActivity, R.drawable.card_bg)
-            clipToOutline = true
-            setShowDividers(LinearLayout.SHOW_DIVIDER_MIDDLE)
-            dividerDrawable = ContextCompat.getDrawable(this@SettingsActivity, R.drawable.card_divider)
-            dividerPadding = dp(14f)
-        }
-        val names = listOf(getString(R.string.prayer_fajr), getString(R.string.prayer_dhuhr), getString(R.string.prayer_asr), getString(R.string.prayer_maghrib), getString(R.string.prayer_isha))
-        for (i in 0..4) {
-            card.addView(readOnlyRow(names[i],
-                getString(R.string.settings_minutes_unit, com.gprayer.app.core.Digits.of(Prefs.iqamaFor(i).toString()))))
-        }
-        container.addView(card, LinearLayout.LayoutParams(
-            ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT
-        ))
-        container.addView(TextView(this).apply {
-            text = getString(R.string.settings_ramadan_maghrib)
-            textSize = 11.5f
-            setTextColor(palette.muted)
-            setPadding(dp(12f), dp(10f), dp(12f), dp(10f))
-            Fonts.body(this, this@SettingsActivity)
-        })
-    }
-
     /** صف بسيط مستقل عن `card`: عنوان + قيمة، والدوس بينفّذ. */
     private fun plainRow(title: String, value: String, onTap: () -> Unit): LinearLayout {
         val row = LinearLayout(this).apply {
@@ -281,28 +251,6 @@ class SettingsActivity : BaseActivity(), BottomNav.Tabbed {
      * قرار محمد (٢٨ ديسمبر): صفوف الإقامة الخمسة **نص عادي للقراءة** — من غير سهم ومن غير
      * شكل زرار، لأن الدقايق ثابتة ومش قابلة للتعديل. الشكل نفسه شكل plainRow بدون السهم.
      */
-    private fun readOnlyRow(title: String, value: String): LinearLayout {
-        val row = LinearLayout(this).apply {
-            orientation = LinearLayout.HORIZONTAL
-            gravity = Gravity.CENTER_VERTICAL
-            setPadding(dp(14f), dp(12f), dp(14f), dp(12f))
-            isClickable = false
-            isFocusable = false
-        }
-        row.addView(TextView(this).apply {
-            text = title
-            textSize = 13.5f
-            setTextColor(palette.text)
-            Fonts.body(this, this@SettingsActivity, true)
-        }, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
-        row.addView(TextView(this).apply {
-            text = value
-            textSize = 12.5f
-            setTextColor(palette.gold)
-            Fonts.body(this, this@SettingsActivity)
-        })
-        return row
-    }
 
     private fun plainRowRed(title: String, value: String, onTap: () -> Unit): LinearLayout {
         val row = plainRow(title, value, onTap)
@@ -315,120 +263,10 @@ class SettingsActivity : BaseActivity(), BottomNav.Tabbed {
     private fun clock(hour: Int, minute: Int): String = clockLabel(hour, minute)
 
     /**
-     * قسم «التذكيرات والمناسبات»: عشرة صفوف مكتوبة هنا صريح، كل واحد بوقته،
-     * ولا يوجد اعتماد على أي حاوية قديمة من شاشة الإشعارات.
+     * (قرار محمد ٣٠ ديسمبر) حوار «المناسبات» اتشال مع الصف اللي كان بيفتحه: مفاتيح المناسبات
+     * الثمانية ليها صفوفها في الكارت، والحوار كان بيرمي ClassCastException أصلًا
+     * (`occasionLabel` بيرجّع Int وبيتحوّل لـCharSequence) فماكانش بيفتح.
      */
-    private fun buildReminders(target: LinearLayout? = null) {
-        if (target == null) container.removeAllViews()
-        val card = target ?: LinearLayout(this).apply {
-            orientation = LinearLayout.VERTICAL
-            background = ContextCompat.getDrawable(this@SettingsActivity, R.drawable.card_bg)
-            clipToOutline = true
-            setShowDividers(LinearLayout.SHOW_DIVIDER_MIDDLE)
-            dividerDrawable = ContextCompat.getDrawable(this@SettingsActivity, R.drawable.card_divider)
-            dividerPadding = dp(14f)
-        }
-        fun reschedule() = com.gprayer.app.notify.ReminderScheduler.reschedule(this)
-
-        // 1) الختمة والورد اليومي
-        card.addView(plainRow(getString(R.string.settings_khatma_daily), onOff(Prefs.khatmaReminderOn) + " · " +
-            clock(Prefs.khatmaReminderHour, Prefs.khatmaReminderMinute)) {
-            Prefs.khatmaReminderOn = !Prefs.khatmaReminderOn
-            reschedule(); buildReminders()
-        })
-        // 2) أذكار الصباح
-        card.addView(plainRow(getString(R.string.settings_adhkar_morning), clock(Prefs.adhkarMorningHour, Prefs.adhkarMorningMinute)) {
-            chooseClock(Prefs.adhkarMorningHour, Prefs.adhkarMorningMinute) { h, m ->
-                Prefs.adhkarMorningHour = h; Prefs.adhkarMorningMinute = m
-                Prefs.adhkarRemindersOn = true
-                reschedule(); buildReminders()
-            }
-        })
-        // 3) أذكار المساء
-        card.addView(plainRow(getString(R.string.settings_adhkar_evening), clock(Prefs.adhkarEveningHour, Prefs.adhkarEveningMinute)) {
-            chooseClock(Prefs.adhkarEveningHour, Prefs.adhkarEveningMinute) { h, m ->
-                Prefs.adhkarEveningHour = h; Prefs.adhkarEveningMinute = m
-                Prefs.adhkarRemindersOn = true
-                reschedule(); buildReminders()
-            }
-        })
-        // 4) «صليت؟» — عشرين دقيقة بعد الأذان، ثابت
-        card.addView(plainRow(getString(R.string.settings_prayed_after_adhan), onOff(Prefs.prayedReminderOn) + " · ٢٠ دقيقة") {
-            Prefs.prayedReminderOn = !Prefs.prayedReminderOn
-            Prefs.prayedMinutes = 20
-            reschedule(); buildReminders()
-        })
-        // 5) الأيام البيض
-        card.addView(plainRow(getString(R.string.settings_white_days), onOff(Prefs.whiteDaysReminderOn) + " · تنبيه قبلها بيوم") {
-            Prefs.whiteDaysReminderOn = !Prefs.whiteDaysReminderOn
-            reschedule(); buildReminders()
-        })
-        // 6) وقت الجمعة
-        card.addView(plainRow(getString(R.string.settings_friday_time), onOff(Prefs.fridayReminderOn) + " · " +
-            clock(Prefs.fridayReminderHour, Prefs.fridayReminderMinute)) {
-            chooseClock(Prefs.fridayReminderHour, Prefs.fridayReminderMinute) { h, m ->
-                Prefs.fridayReminderHour = h; Prefs.fridayReminderMinute = m
-                Prefs.fridayReminderOn = true
-                reschedule(); buildReminders()
-            }
-        })
-        // 7) الاثنين والخميس
-        card.addView(plainRow(getString(R.string.settings_mon_thu), onOff(Prefs.mondayThursdayOn) + " · تنبيه قبلها بيوم") {
-            Prefs.mondayThursdayOn = !Prefs.mondayThursdayOn
-            reschedule(); buildReminders()
-        })
-        // 8) أذكار بعد الصلاة
-        card.addView(plainRow(getString(R.string.settings_adhkar_after_prayer), onOff(Prefs.adhkarAfterPrayer) + " · " + getString(R.string.settings_after_iqama, com.gprayer.app.core.Digits.of(Prefs.adhkarAfterMinutes.toString()) + " " + getString(R.string.settings_minutes_unit, ""))) {
-            chooseCompact(
-                getString(R.string.settings_adhkar_after_prayer),
-                listOf(5, 10, 15, 20, 25, 30, 35, 40, 45, 50, 55, 60).map {
-                    it to getString(R.string.settings_minutes_unit, com.gprayer.app.core.Digits.of(it.toString()))
-                },
-                Prefs.adhkarAfterMinutes
-            ) {
-                Prefs.adhkarAfterMinutes = it
-                Prefs.adhkarAfterPrayer = true
-                reschedule(); buildReminders()
-            }
-        })
-        // 9) المناسبات
-        card.addView(plainRow(getString(R.string.settings_occasions), "٨ مناسبات", {
-            startActivity(Intent(this@SettingsActivity, SettingsActivity::class.java)
-                .putExtra(EXTRA_SECTION, SECTION_OCCASIONS))
-        }))
-        // 10) الإقامة
-        card.addView(plainRow(getString(R.string.settings_iqama), iqamaSummary(), {
-            startActivity(Intent(this@SettingsActivity, SettingsActivity::class.java)
-                .putExtra(EXTRA_SECTION, SECTION_IQAMA))
-        }))
-
-        // عنوان الشاشة فوق بيقول نفس الاسم — مفيش عنوان مكرر فوق الكارت
-
-        if (target == null) {
-            container.addView(card, LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT
-            ))
-        }
-        android.util.Log.i("GpSettings", "reminders rows=" + card.childCount)
-    }
-
-    /** المناسبات: ثمانية مفاتيح في قايمة واحدة. */
-    private fun showOccasions() {
-        val names = com.gprayer.app.notify.OccasionScheduler.ALL
-        val labels: Array<CharSequence> =
-            names.map { com.gprayer.app.notify.NotificationHelper.occasionLabel(it) as CharSequence }.toTypedArray()
-        val checked = names.map { Prefs.occasionOn(it) }.toBooleanArray()
-        android.app.AlertDialog.Builder(this)
-            .setTitle(getString(R.string.settings_sec_occasions))
-            .setMultiChoiceItems(labels, checked,
-                android.content.DialogInterface.OnMultiChoiceClickListener { _, which, isChecked ->
-                    Prefs.setOccasion(names[which], isChecked)
-                    com.gprayer.app.notify.OccasionScheduler.reschedule(this)
-                })
-            .setPositiveButton(getString(R.string.settings_done)) { _, _ -> buildReminders() }
-            .show()
-    }
-
     private fun buildHub() {
         val cards = listOf(
             Hub(getString(R.string.settings_hub_place), getString(R.string.settings_hub_place_sub), SECTION_PRAYER, R.drawable.ds_prayer_times, 0xFF2E7D5B.toInt()),
@@ -475,10 +313,13 @@ class SettingsActivity : BaseActivity(), BottomNav.Tabbed {
                 box.addView(badge, LinearLayout.LayoutParams(dp(44f), dp(44f)))
                 box.addView(TextView(this).apply {
                     text = card.name
-                    textSize = 13f
                     setTextColor(palette.text)
                     gravity = Gravity.CENTER
-                    maxLines = 1
+                    // عيب جولة اللغات: «Apparence et langue» كانت بتتقص. سطرين + حجم بيدخل.
+                    androidx.core.widget.TextViewCompat.setAutoSizeTextTypeUniformWithConfiguration(
+                        this, 10, 13, 1, android.util.TypedValue.COMPLEX_UNIT_SP
+                    )
+                    maxLines = 2
                     setPadding(0, dp(8f), 0, 0)
                     Fonts.body(this, this@SettingsActivity, true)
                 }, LinearLayout.LayoutParams(
@@ -486,10 +327,13 @@ class SettingsActivity : BaseActivity(), BottomNav.Tabbed {
                 ))
                 val pill = TextView(this).apply {
                     text = card.sub
-                    textSize = 9f
                     setTextColor(card.accent)
                     gravity = Gravity.CENTER
-                    maxLines = 1
+                    // «Mode sombre, taille de» كانت ناقصة آخرها — سطرين بحجم بيدخل.
+                    androidx.core.widget.TextViewCompat.setAutoSizeTextTypeUniformWithConfiguration(
+                        this, 7, 9, 1, android.util.TypedValue.COMPLEX_UNIT_SP
+                    )
+                    maxLines = 2
                     setPadding(dp(6f), dp(3f), dp(6f), dp(3f))
                     background = android.graphics.drawable.GradientDrawable().apply {
                         cornerRadius = dp(10f).toFloat()
@@ -513,35 +357,6 @@ class SettingsActivity : BaseActivity(), BottomNav.Tabbed {
     }
 
     /** أقسام الضبط في كارت واحد مجمّع: عنوان + وصف صغير + أيقونة + سهم */
-    private fun hubRow(title: String, subtitle: String, part: Int, mark: Int) {
-        if (hubCard == null) {
-            val card = LinearLayout(this)
-            card.orientation = LinearLayout.VERTICAL
-            card.background = ContextCompat.getDrawable(this, R.drawable.card_bg)
-            card.clipToOutline = true
-            card.setShowDividers(LinearLayout.SHOW_DIVIDER_MIDDLE)
-            card.dividerDrawable = ContextCompat.getDrawable(this, R.drawable.card_divider)
-            card.dividerPadding = dp(14f)
-            val lp = LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT
-            )
-            lp.bottomMargin = dp(12f)
-            container.addView(card, lp)
-            hubCard = card
-        }
-        val row = baseRow()
-        // الصف جوه كارت الأقسام مالوش خلفية ولا زاوية: الكارت هو اللي بيرسم الشكل
-        row.background = null
-        rowTitle(row, title, subtitle = subtitle, mark = mark)
-        // سهم في آخر الصف: يقول إنه بيفتح شاشة
-        val chevron = android.widget.ImageView(this)
-        chevron.setImageResource(R.drawable.ic_chevron_left)
-        chevron.setColorFilter(palette.muted)
-        row.addView(chevron, LinearLayout.LayoutParams(dp(16f), dp(16f)))
-        row.setOnClickListener {
-            startActivity(Intent(this, SettingsActivity::class.java).putExtra(EXTRA_SECTION, part))
-        }
-    }
 
     /** مجموع حجم كل الحزم المنزّلة على الجهاز، مقروء بالميجا. */
     /** نسبة المساحة المستخدمة من مساحة التطبيق، ٠–١٠٠ للشريط. */
@@ -551,18 +366,16 @@ class SettingsActivity : BaseActivity(), BottomNav.Tabbed {
         else -> getString(R.string.settings_auto)
     }
 
-    private fun usedSpacePercent(): Int {
-        val packs = runCatching { com.gprayer.app.core.Storage.packs(this) }.getOrDefault(emptyList())
-        val used = packs.sumOf { it.bytes }
-        val stat = android.os.StatFs(filesDir.absolutePath)
-        val total = stat.totalBytes
-        return if (total <= 0) 0 else ((used * 100) / total).toInt().coerceIn(0, 100)
-    }
+    /**
+     * المساحة المستخدمة = اللي المستخدم نزّله + المحتوى المدمج في التطبيق (٢٣٫٧٧ ميجا).
+     * قبل كده كان بيعدّ التنزيلات بس، فالشاشة كانت بتقول ١٫٠٩ ميجا والتطبيق شايل ٢٤ (بند ١٠٠).
+     */
+    private fun usedSpaceBytes(): Long = runCatching {
+        val bundled = com.gprayer.app.core.Storage.bundled(this).sumOf { it.bytes }
+        bundled + com.gprayer.app.core.Storage.packsBytes(this)
+    }.getOrDefault(0L)
 
-    private fun usedSpaceLabel(): String {
-        val packs = runCatching { com.gprayer.app.core.Storage.packs(this) }.getOrDefault(emptyList())
-        return formatBytes(packs.sumOf { it.bytes })
-    }
+    private fun usedSpaceLabel(): String = formatBytes(usedSpaceBytes())
 
     private fun formatBytes(bytes: Long): String = when {
         bytes >= 1L shl 30 -> getString(R.string.settings_gb, String.format(java.util.Locale.US, "%.1f", bytes / (1L shl 30).toDouble()))
@@ -633,7 +446,27 @@ class SettingsActivity : BaseActivity(), BottomNav.Tabbed {
                 build()
             }
         })
-        placeCard.addView(plainRow(getString(R.string.settings_follow_city), if (Prefs.methodPickedByHand) "متوقف" else "مفعّل") {
+        // بند ٢١: نظام الوقت (١٢/٢٤) — كان بيُقرأ ومحدش بيكتبه، فمكانش ليه واجهة
+        placeCard.addView(plainRow(getString(R.string.time_format_title), timeFormatLabel()) {
+            choose(getString(R.string.time_format_title), listOf(
+                false to getString(R.string.time_format_12),
+                true to getString(R.string.time_format_24)
+            ), Prefs.use24Hour) { on ->
+                Prefs.use24Hour = on
+                refreshEverything()
+                build()
+            }
+        })
+        // بند ٢٢: تعديل التاريخ الهجري ±يومين — نفس الحكاية، الإعداد كان ميت
+        placeCard.addView(plainRow(getString(R.string.hijri_offset_title), hijriOffsetLabel()) {
+            choose(getString(R.string.hijri_offset_title), listOf(-2, -1, 0, 1, 2).map { it to hijriOffsetOption(it) },
+                Prefs.hijriOffset) { days ->
+                Prefs.hijriOffset = days
+                refreshEverything()
+                build()
+            }
+        })
+        placeCard.addView(plainRow(getString(R.string.settings_follow_city), if (Prefs.methodPickedByHand) getString(R.string.state_stopped) else getString(R.string.state_enabled)) {
             Prefs.methodPickedByHand = !Prefs.methodPickedByHand
             if (!Prefs.methodPickedByHand) {
                 com.gprayer.app.core.CalcMethod.applyForPlace(this, Prefs.lat, Prefs.lon)
@@ -674,7 +507,6 @@ class SettingsActivity : BaseActivity(), BottomNav.Tabbed {
         section(R.string.sec_adhan)
         val rescheduleAll = {
             com.gprayer.app.notify.ReminderScheduler.reschedule(this)
-            com.gprayer.app.notify.WirdScheduler.reschedule(this)
             com.gprayer.app.notify.PrayerAlarmScheduler.reschedule(this)
             com.gprayer.app.core.AdhkarReminder.schedule(this)
         }
@@ -706,6 +538,16 @@ class SettingsActivity : BaseActivity(), BottomNav.Tabbed {
             rowValue(row, value)
             addChevron(row)
             row.setOnClickListener { onClick() }
+        }
+        fun bodyNote(text: String) {
+            val holder = card ?: hubCard ?: container
+            holder.addView(TextView(this).apply {
+                this.text = text
+                textSize = 11.5f
+                setTextColor(palette.muted)
+                setPadding(dp(16f), dp(4f), dp(16f), dp(8f))
+                Fonts.body(this, this@SettingsActivity)
+            })
         }
         fun groupLabel(text: String) {
             val holder = card ?: hubCard ?: container
@@ -749,12 +591,6 @@ class SettingsActivity : BaseActivity(), BottomNav.Tabbed {
             for (occ in com.gprayer.app.notify.OccasionScheduler.ALL) Prefs.setOccasion(occ, false)
             com.gprayer.app.notify.OccasionScheduler.reschedule(this)
         }
-        fun everyNotificationOn(): Boolean =
-            Prefs.adhanEnabled && com.gprayer.app.core.Prayer.five.all { Prefs.notifyFor(it) } &&
-                Prefs.preAlertMinutes > 0 && Prefs.adhkarAfterPrayer && Prefs.khatmaReminderOn &&
-                Prefs.adhkarRemindersOn && Prefs.fridayReminderOn && Prefs.whiteDaysReminderOn &&
-                Prefs.mondayThursdayOn &&
-                com.gprayer.app.notify.OccasionScheduler.ALL.all { Prefs.occasionOn(it) }
 
         // المفتاح الرئيسي: بيقفل/بيفتح كل مفاتيح الكارت
         switchLine(
@@ -770,26 +606,9 @@ class SettingsActivity : BaseActivity(), BottomNav.Tabbed {
 
         // ---- مجموعة ١: الأذان والإقامة ----
         groupLabel(getString(R.string.settings_group_adhan_iqama))
-        // ١ صوت الأذان
-        actionLine(getString(R.string.settings_adhan_sound), soundLabel(Prefs.adhanSound)) { chooseSound() }
-        // ٢ الأذان لكل صلاة — خمس سويتشات
-        val prayerNames = listOf(getString(R.string.prayer_fajr), getString(R.string.prayer_dhuhr), getString(R.string.prayer_asr), getString(R.string.prayer_maghrib), getString(R.string.prayer_isha))
-        com.gprayer.app.core.Prayer.five.forEachIndexed { i, pr ->
-            switchLine(getString(R.string.settings_adhan_for, prayerNames[i]), Prefs.notifyFor(pr)) { on ->
-                Prefs.setNotifyFor(pr, on)
-                PrayerAlarmScheduler.reschedule(this)
-            }
-        }
-        // ٣ إشعار الإقامة — الصوت ثابت، والوقت محسوب تلقائي
-        switchLine(
-            getString(R.string.settings_iqama_notification),
-            Prefs.iqamaTone != "none",
-            getString(R.string.settings_iqama_call)
-        ) { on ->
-            Prefs.iqamaTone = if (on) com.gprayer.app.notify.NotificationHelper.IQAMA_CALL else "none"
-            PrayerAlarmScheduler.reschedule(this)
-        }
-        // ٤ التنبيه قبل الأذان — سويتش + ٥/١٠/١٥ (١٠ افتراضي) + صوت لكل صلاة
+        // قرار محمد (٢٩ ديسمبر): التلاتة الأساسية في مجموعة واحدة وبترتيب اليوم —
+        // قبل الأذان، الأذان، الإقامة — قبل أي حاجة تانية.
+        // ١ التنبيه قبل الأذان — سويتش + ٥/١٠/١٥ (١٠ افتراضي)
         switchLine(
             getString(R.string.settings_pre_adhan_alert),
             Prefs.preAlertMinutes > 0,
@@ -811,42 +630,117 @@ class SettingsActivity : BaseActivity(), BottomNav.Tabbed {
                 }
             }
         )
-        actionLine(getString(R.string.settings_alert_sound_per_prayer), getString(R.string.settings_clip_per_prayer)) {
-            infoRow(getString(R.string.settings_pre_alert_info))
+        // ١ صوت الأذان
+        actionLine(getString(R.string.settings_adhan_sound), soundLabel(Prefs.adhanSound)) { chooseSound() }
+        // ٢ الأذان لكل صلاة — خمس سويتشات
+        val prayerNames = listOf(getString(R.string.prayer_fajr), getString(R.string.prayer_dhuhr), getString(R.string.prayer_asr), getString(R.string.prayer_maghrib), getString(R.string.prayer_isha))
+        // بند واحد لكل صلاة (عيب محمد ٣٠ ديسمبر): كان في صفين بنفس الاسم «الأذان لصلاة X» —
+        // واحد للمفتاح وواحد لوضع الصلاة. بقوا صف واحد: المفتاح على الشمال، والدوسة على الصف
+        // بتفتح وضع الصلاة (أذان / تنبيه / صامت). مفيش وظيفة اتشالت، التكرار بس.
+        com.gprayer.app.core.Prayer.five.forEachIndexed { i, pr ->
+            switchLine(
+                getString(R.string.settings_adhan_for, prayerNames[i]),
+                Prefs.notifyFor(pr),
+                modeLabel(Prefs.prayerMode(pr)),
+                onToggle = { on ->
+                    Prefs.setNotifyFor(pr, on)
+                    PrayerAlarmScheduler.reschedule(this)
+                },
+                onRowTap = {
+                    choose(
+                        getString(R.string.prayer_mode_title) + " — " + prayerNames[i],
+                        PrayerMode.values().map { it to modeLabel(it) },
+                        Prefs.prayerMode(pr)
+                    ) { mode ->
+                        Prefs.setPrayerMode(pr, mode)
+                        build()
+                    }
+                }
+            )
         }
-
-        // ---- مجموعة ٢: تنبيهات الصلاة ----
-        groupLabel(getString(R.string.settings_group_prayer_alerts))
-        // ٥ «صليت؟ اقرا أذكار بعد الصلاة» — سويتش + ٢٠/٢٥/٣٠ (٢٥ افتراضي)
+        // ٣ إشعار الإقامة — الصوت ثابت، والوقت محسوب تلقائي
         switchLine(
-            getString(R.string.settings_prayed_read_adhkar),
-            Prefs.adhkarAfterPrayer,
-            minutesLabel(Prefs.adhkarAfterMinutes),
+            getString(R.string.settings_iqama_notification),
+            Prefs.iqamaTone != "none",
+            getString(R.string.settings_iqama_call)
+        ) { on ->
+            Prefs.iqamaTone = if (on) com.gprayer.app.notify.NotificationHelper.IQAMA_CALL else "none"
+            PrayerAlarmScheduler.reschedule(this)
+        }
+        // (عيب محمد ٣٠ ديسمبر) صف «مدد الإقامة» الملخّص اتشال: هو نفسه الخمس صفوف اللي تحت،
+        // كل صلاة بمدتها — كان تكرار لعرض واحد.
+        // الشرح بقى سطر ثابت في المجموعة، مش صف بيفتح سطر جديد كل دوسة (كان بيتراكم).
+        bodyNote(getString(R.string.settings_pre_alert_info))
+
+        // (عيب محمد ٣٠ ديسمبر) صف «صوت الإقامة» اتشال: هو نفس مفتاح «إشعار الإقامة» فوق
+        // (الاتنين بيكتبوا `iqamaTone` بنفس الاختيارين). وصفوف «وضع الصلاة» الخمسة اتدمجت
+        // في مفاتيح الأذان الخمسة، كل صلاة بصف واحد.
+        for (i in 0..4) {
+            val index = i
+            actionLine(prayerNames[i], getString(R.string.settings_minutes_unit, com.gprayer.app.core.Digits.of(Prefs.iqamaFor(index).toString()))) {
+                val options = (0..40).filter { it == 0 || it >= 5 }
+                choose(
+                    getString(R.string.settings_sec_iqama) + " — " + prayerNames[i],
+                    options.map {
+                        it to if (it == 0) getString(R.string.state_stopped)
+                        else getString(R.string.settings_minutes_unit, com.gprayer.app.core.Digits.of(it.toString()))
+                    },
+                    Prefs.iqamaFor(index)
+                ) { minutes ->
+                    Prefs.setIqamaFor(index, minutes)
+                    // المدة بتحكم وقت الإقامة، فالخطة تتعاد كتابتها فورًا.
+                    runCatching { com.gprayer.app.notify.PrayerAlarmScheduler.reschedule(this) }
+                    build()
+                }
+            }
+        }
+        // ---- مجموعة ٤: الأسبوع ----
+        groupLabel(getString(R.string.settings_group_week))
+        // ١١ تذكير الجمعة
+        val fridayTime = Prefs.reminderTimeOrNull(com.gprayer.app.notify.ReminderScheduler.FRIDAY) ?: (10 to 0)
+        switchLine(
+            getString(R.string.settings_friday_reminder),
+            Prefs.fridayReminderOn,
+            clock(fridayTime.first, fridayTime.second),
             onToggle = { on ->
-                Prefs.adhkarAfterPrayer = on
-                Prefs.afterPrayerAdhkar = on
+                Prefs.fridayReminderOn = on
+                // أول ما يتفتح، الوقت المعروض هو اللي بيتحفظ في المُجدول — الصف ما يكدبش
+                if (on && Prefs.reminderTimeOrNull(com.gprayer.app.notify.ReminderScheduler.FRIDAY) == null) {
+                    Prefs.setReminderTime(com.gprayer.app.notify.ReminderScheduler.FRIDAY, fridayTime.first, fridayTime.second)
+                }
                 rescheduleAll()
             },
             onRowTap = {
-                chooseCompact(
-                    getString(R.string.settings_prayed_read_adhkar),
-                    listOf(20, 25, 30).map { it to minutesLabel(it) },
-                    Prefs.adhkarAfterMinutes
-                ) {
-                    Prefs.adhkarAfterMinutes = it
-                    Prefs.adhkarAfterPrayer = true
-                    Prefs.afterPrayerAdhkar = true
+                chooseClock(fridayTime.first, fridayTime.second) { h, m ->
+                    Prefs.setReminderTime(com.gprayer.app.notify.ReminderScheduler.FRIDAY, h, m)
+                    Prefs.fridayReminderOn = true
                     rescheduleAll(); build()
                 }
             }
         )
-        // ٦ العد التنازلي
-        switchLine(
-            getString(R.string.settings_next_prayer_countdown),
-            com.gprayer.app.core.CountdownNotification.enabled(this)
-        ) { on -> com.gprayer.app.core.CountdownNotification.setEnabled(this, on) }
-        // ٧ تجاوز عدم الإزعاج
-        switchLine(getString(R.string.settings_dnd_bypass), dndAllowed()) { openDndSettings(); build() }
+        // ١٢ الأيام البيض
+        switchLine(getString(R.string.settings_white_days), Prefs.whiteDaysReminderOn, getString(R.string.settings_day_before_8pm)) { on ->
+            Prefs.whiteDaysReminderOn = on
+            rescheduleAll()
+        }
+        // ١٣ الاثنين والخميس
+        switchLine(getString(R.string.settings_mon_thu), Prefs.mondayThursdayOn, getString(R.string.settings_day_before_8pm)) { on ->
+            Prefs.mondayThursdayOn = on
+            rescheduleAll()
+        }
+        // قرار محمد (٣٠ ديسمبر): `AlarmsActivity` اتشالت كشاشة مستقلة. وظايفها بقت صفوف
+        // هنا: الجدولة الدقيقة واستثناء البطارية وتجربة الأذان وسجل الأخطاء في المجموعة
+        // الرابعة، ومفاتيح كل تنبيه في القايمة الواحدة.
+
+        // ---- مجموعة ٥: المناسبات (٨ سويتشات، تنبيه قبلها بيوم ٨ م) ----
+        groupLabel(getString(R.string.settings_sec_occasions))
+        for (occasion in com.gprayer.app.notify.OccasionScheduler.ALL) {
+            val label = getString(com.gprayer.app.notify.NotificationHelper.occasionLabel(occasion))
+            switchLine(label, Prefs.occasionOn(occasion), getString(R.string.settings_day_before_8pm)) { on ->
+                Prefs.setOccasion(occasion, on)
+                com.gprayer.app.notify.OccasionScheduler.reschedule(this)
+            }
+        }
 
         // ---- مجموعة ٣: الأذكار والورد ----
         groupLabel(getString(R.string.settings_group_adhkar))
@@ -917,75 +811,115 @@ class SettingsActivity : BaseActivity(), BottomNav.Tabbed {
             }
         )
 
-        // ---- مجموعة ٤: الأسبوع ----
-        groupLabel(getString(R.string.settings_group_week))
-        // ١١ تذكير الجمعة
-        val fridayTime = Prefs.reminderTimeOrNull(com.gprayer.app.notify.ReminderScheduler.FRIDAY) ?: (10 to 0)
+        // ---- مجموعة ٢: تنبيهات الصلاة ----
+        // (عيب محمد ٣٠ ديسمبر) كان عنوان المجموعة «كل الإشعارات» — نفس نص المفتاح الرئيسي
+        // اللي فوقه بالحرف، فالمستخدم يشوف بند مكرر. العنوان بقى «إشعارات عامة».
+        groupLabel(getString(R.string.notif_group_general))
+        // ٥ «صليت؟ اقرا أذكار بعد الصلاة» — سويتش + ٢٠/٢٥/٣٠ (٢٥ افتراضي)
         switchLine(
-            getString(R.string.settings_friday_reminder),
-            Prefs.fridayReminderOn,
-            clock(fridayTime.first, fridayTime.second),
+            getString(R.string.settings_prayed_read_adhkar),
+            Prefs.adhkarAfterPrayer,
+            minutesLabel(Prefs.adhkarAfterMinutes),
             onToggle = { on ->
-                Prefs.fridayReminderOn = on
-                // أول ما يتفتح، الوقت المعروض هو اللي بيتحفظ في المُجدول — الصف ما يكدبش
-                if (on && Prefs.reminderTimeOrNull(com.gprayer.app.notify.ReminderScheduler.FRIDAY) == null) {
-                    Prefs.setReminderTime(com.gprayer.app.notify.ReminderScheduler.FRIDAY, fridayTime.first, fridayTime.second)
-                }
+                // إعداد واحد = مفتاح واحد: الإشعار بيتبعت من AdhkarReminderReceiver وحده.
+                Prefs.adhkarAfterPrayer = on
                 rescheduleAll()
             },
             onRowTap = {
-                chooseClock(fridayTime.first, fridayTime.second) { h, m ->
-                    Prefs.setReminderTime(com.gprayer.app.notify.ReminderScheduler.FRIDAY, h, m)
-                    Prefs.fridayReminderOn = true
+                chooseCompact(
+                    getString(R.string.settings_prayed_read_adhkar),
+                    listOf(20, 25, 30).map { it to minutesLabel(it) },
+                    Prefs.adhkarAfterMinutes
+                ) {
+                    Prefs.adhkarAfterMinutes = it
+                    Prefs.adhkarAfterPrayer = true
                     rescheduleAll(); build()
                 }
             }
         )
-        // ١٢ الأيام البيض
-        switchLine(getString(R.string.settings_white_days), Prefs.whiteDaysReminderOn, getString(R.string.settings_day_before_8pm)) { on ->
-            Prefs.whiteDaysReminderOn = on
-            rescheduleAll()
-        }
-        // ١٣ الاثنين والخميس
-        switchLine(getString(R.string.settings_mon_thu), Prefs.mondayThursdayOn, getString(R.string.settings_day_before_8pm)) { on ->
-            Prefs.mondayThursdayOn = on
-            rescheduleAll()
-        }
-
-        // ---- مجموعة ٥: المناسبات (٨ سويتشات، تنبيه قبلها بيوم ٨ م) ----
-        groupLabel(getString(R.string.settings_sec_occasions))
-        for (occasion in com.gprayer.app.notify.OccasionScheduler.ALL) {
-            val label = getString(com.gprayer.app.notify.NotificationHelper.occasionLabel(occasion))
-            switchLine(label, Prefs.occasionOn(occasion), getString(R.string.settings_day_before_8pm)) { on ->
-                Prefs.setOccasion(occasion, on)
-                com.gprayer.app.notify.OccasionScheduler.reschedule(this)
+        // ٦ العد التنازلي
+        switchLine(
+            getString(R.string.settings_next_prayer_countdown),
+            com.gprayer.app.core.CountdownNotification.enabled(this)
+        ) { on -> com.gprayer.app.core.CountdownNotification.setEnabled(this, on) }
+        // (قرار محمد ٣٠ ديسمبر) صف «المناسبات» اتشال نهائيًا: مفاتيح المناسبات الثمانية
+        // موجودة فوق في مجموعتها، والصف كان بيفتح حوار `showOccasions` اللي كان بيرمي
+        // ClassCastException (occasionLabel بيرجّع Int وبيتحوّل لـCharSequence) فماكانش بيفتح.
+        // ٧ تجاوز عدم الإزعاج
+        switchLine(getString(R.string.settings_dnd_bypass), dndAllowed()) { openDndSettings(); build() }
+        // مدخل «إعدادات إشعارات النظام»: المكان اللي بيوقف كل إشعارات التطبيق أو يظبّط قنواتها،
+        // وكانت الدالة `openNotificationSettings` موجودة من غير أي زرار بيوصلها.
+        textActionRow(getString(R.string.settings_system_notifications)) { openNotificationSettings() }
+        // بند ٢٥ (من المراجعة): «آية/حديث اليوم» كان مبني بالكامل (DailyScheduler +
+        // DailyReceiver) بس مفيش أي مكان بيكتب `dailyEnabled` — فالتنبيه ماكانش بيطلع أبدًا.
+        // الصف ده هو المدخل، وهو الوحيد اللي بيكتب المفتاح.
+        switchLine(
+            getString(R.string.daily_ayah),
+            Prefs.dailyEnabled,
+            com.gprayer.app.core.Digits.of(Prefs.dailyHour.toString()) + ":00",
+            onRowTap = {
+                chooseClock(Prefs.dailyHour, 0) { h, _ ->
+                    Prefs.dailyHour = h
+                    Prefs.dailyEnabled = true
+                    com.gprayer.app.core.DailyScheduler.reschedule(this)
+                    build()
+                }
             }
+        ) { on ->
+            Prefs.dailyEnabled = on
+            com.gprayer.app.core.DailyScheduler.reschedule(this)
         }
 
         // ---- مجموعة ٦: جاهزية التنبيهات ----
         groupLabel(getString(R.string.settings_group_ready))
         // ٢٢ حالة الإشعارات
-        val notifAllowed = androidx.core.app.NotificationManagerCompat.from(this).areNotificationsEnabled()
-        actionLine(getString(R.string.settings_notif_state), if (notifAllowed) getString(R.string.settings_enabled) else getString(R.string.settings_denied)) {
-            if (notifAllowed) {
-                infoRow(getString(R.string.settings_notif_allowed))
-            } else {
-                try {
-                    startActivity(Intent(android.provider.Settings.ACTION_APP_NOTIFICATION_SETTINGS)
-                        .putExtra(android.provider.Settings.EXTRA_APP_PACKAGE, packageName))
-                } catch (e: Exception) {
-                    openAppSettings()
-                }
-            }
-        }
+        // قرار محمد (٢٩ ديسمبر): صف «حالة الإشعارات» اتشال خلاص — ملهاش لازمة، وكان بيطبع
+        // سطر جديد مع كل دوسة. لو الإذن مقفول، التطبيق بيطلبه عند أول تنبيه فعلي.
         // ٢٣ الجدولة الدقيقة
         switchLine(getString(R.string.settings_exact_scheduling), exactAlarmAllowed()) { openExactAlarmSettings(); build() }
         // ٢٤ استثناء البطارية
         actionLine(getString(R.string.settings_battery_exemption), if (ignoringBattery()) getString(R.string.settings_exempt) else getString(R.string.settings_not_exempt)) {
             openBatterySettings()
         }
+        // ٢٦ سجل أخطاء الأذان — كان في AlarmsActivity، ومكانه هنا بعد ما اتشالت
+        actionLine(getString(R.string.readiness_export), "") { shareReadinessLog() }
         // ٢٥ جرّب الأذان — ٥ ثواني من الصوت المختار
-        actionLine(getString(R.string.settings_try_adhan), getString(R.string.settings_five_seconds)) { playAdhanSample() }
+        actionLine(getString(R.string.settings_try_adhan), getString(R.string.settings_five_seconds).takeIf { false } ?: "") { playAdhanSample() }
+        }
+
+        // ---- قسم القرآن: كان عنوان من غير أي صف. وضع القراءة هنا صراحةً،
+        //      والافتراضي صفحة المطبوع؛ «تمرير مستمر» و«قراءة كبيرة» خيارين للمستخدم.
+        if (want(SECTION_MUSHAF)) run {
+            section(R.string.sec_quran)
+            val mode = when {
+                Prefs.quranLargeReading -> 2
+                Prefs.quranContinuous -> 1
+                else -> 0
+            }
+            plainRow(
+                getString(R.string.reading_mode_title),
+                getString(
+                    when (mode) {
+                        2 -> R.string.reading_mode_large
+                        1 -> R.string.reading_mode_continuous
+                        else -> R.string.reading_mode_page
+                    }
+                )
+            ) {
+                choose(
+                    getString(R.string.reading_mode_title),
+                    listOf(
+                        0 to getString(R.string.reading_mode_page),
+                        1 to getString(R.string.reading_mode_continuous),
+                        2 to getString(R.string.reading_mode_large)
+                    ),
+                    mode
+                ) { picked ->
+                    Prefs.quranLargeReading = picked == 2
+                    Prefs.quranContinuous = picked == 1
+                    build()
+                }
+            }
         }
 
         if (want(SECTION_LOOK)) run {
@@ -1006,18 +940,11 @@ class SettingsActivity : BaseActivity(), BottomNav.Tabbed {
                 recreate()
             }
         })
-        lookCard.addView(plainRow(getString(R.string.mushaf_font_size), quranSizeLabel()) {
-            choose(getString(R.string.quran_text_size), listOf(
-                0.85f to getString(R.string.size_small),
-                1f to getString(R.string.size_medium),
-                1.2f to getString(R.string.settings_large)
-            ), Prefs.quranTextScale) { picked ->
-                Prefs.quranTextScale = picked
-                build()
-            }
-        })
+        // قرار محمد (٢٩ ديسمبر): صف «حجم الخط» اتشال من «المظهر واللغة» — ملهوش لازمة.
+        // الحجم ليه مكانه الطبيعي في درج قارئ المصحف، والقيمة المحفوظة (`quranTextScale`)
+        // بتتقري منه زي ما هي.
         lookCard.addView(plainRow(getString(R.string.language_title), languageLabel()) {
-            choose(getString(R.string.language_title), com.gprayer.app.core.LocaleHelper.DISPLAY, Prefs.language) { lang ->
+            choose(getString(R.string.language_title), com.gprayer.app.core.LocaleHelper.OFFERED, Prefs.language) { lang ->
                 Prefs.language = lang
                 // قرار محمد (٢٨ ديسمبر): تغيير اللغة بيغيّر المصحف النصي كمان، مش الواجهة بس.
                 // قبل كده الشاشة كانت بتتعاد باللغة الجديدة والمصحف النصي يفضل بنسخة اللغة
@@ -1025,13 +952,9 @@ class SettingsActivity : BaseActivity(), BottomNav.Tabbed {
                 // الترحيب بس. الدالة دي بتربط نسخة المصحف المدمجة بلغة الواجهة.
                 com.gprayer.app.core.TranslationRepository.followLanguage(this@SettingsActivity)
                 // اللغة تتطبّق على نظام الـlocales كمان، وده بيعيد بناء الشاشة لوحده
-                runCatching {
-                    androidx.appcompat.app.AppCompatDelegate.setApplicationLocales(
-                        androidx.core.os.LocaleListCompat.forLanguageTags(
-                            com.gprayer.app.core.LocaleHelper.tag()
-                        )
-                    )
-                }
+                com.gprayer.app.core.LocaleHelper.applyToApp()
+                // الإشعار الدايم بيتعاد بناؤه باللغة الجديدة فورًا (مش مستني أول صلاة).
+                runCatching { com.gprayer.app.core.CountdownNotification.refresh(this@SettingsActivity) }
                 recreate()
             }
         })
@@ -1068,6 +991,17 @@ class SettingsActivity : BaseActivity(), BottomNav.Tabbed {
         // ---- 6) عن التطبيق — ستة صفوف زي set_about ----
         section(R.string.sec_about)
         infoRow(getString(R.string.about_installed_version, versionName(), versionCode().toString()))
+        // بند ٨٦ (من المراجعة): بصمة البيلد كانت بتتولّد في `build.gradle` (BUILD_STAMP)
+        // ومحدش بيعرضها، فـ«عن التطبيق» كان بيوري رقم النسخة بس — ومش ممكن تعرف أي كوميت
+        // اتبنى منه الـAPK اللي في إيدك. دلوقتي بتتعرض زي ما هي: نسخة · كوميت · وقت البناء.
+        infoRow(
+            getString(
+                R.string.about_build_fingerprint,
+                com.gprayer.app.BuildConfig.BUILD_STAMP,
+                com.gprayer.app.BuildConfig.GIT_COMMIT,
+                com.gprayer.app.BuildConfig.GIT_BRANCH
+            )
+        )
         actionRow(R.string.notif_general_update) { Prefs.notifyUpdate = true; runUpdateCheck() }
         actionRow(R.string.rate_title) {
             startActivity(Intent(Intent.ACTION_VIEW, android.net.Uri.parse(com.gprayer.app.core.UpdateLinks.ratingTarget())))
@@ -1146,21 +1080,6 @@ class SettingsActivity : BaseActivity(), BottomNav.Tabbed {
     }
 
     /** "صفحة ١٢٣" or "لا يوجد" - the place the reader asked to carry on from. */
-    private fun continueLabel(): String {
-        val page = Prefs.continuePage
-        return if (page <= 0) getString(R.string.continue_none) else getString(R.string.page_label, page)
-    }
-
-    private fun preAlertLabelFor(minutes: Int): String =
-        if (minutes <= 0) getString(R.string.pre_alert_off) else getString(R.string.pre_alert_minutes, minutes)
-
-
-    private fun fontScaleLabel(): String = when {
-        Prefs.fontScale <= 0.95f -> getString(R.string.font_small)
-        Prefs.fontScale <= 1.05f -> getString(R.string.font_normal)
-        Prefs.fontScale <= 1.2f -> getString(R.string.font_large)
-        else -> getString(R.string.font_xlarge)
-    }
 
     private fun createBackup() {
         try {
@@ -1244,25 +1163,6 @@ class SettingsActivity : BaseActivity(), BottomNav.Tabbed {
         dialog.window?.setBackgroundDrawable(bg)
     }
 
-    private fun preAlertLabel(): String {
-        val minutes = Prefs.preAlertMinutes
-        return if (minutes == 0) getString(R.string.pre_alert_off) else getString(R.string.pre_alert_minutes, minutes)
-    }
-
-    private fun preAlertOption(minutes: Int): String =
-        if (minutes == 0) getString(R.string.pre_alert_off) else getString(R.string.pre_alert_minutes, minutes)
-
-    private fun offsetSummary(): String {
-        val changed = Prayer.all.count { Prefs.minuteOffset(it) != 0 }
-        return if (changed == 0) getString(R.string.offset_none) else getString(R.string.offset_summary, changed)
-    }
-
-    private fun modeSummary(): String {
-        val modes = Prayer.five.map { Prefs.prayerMode(it) }
-        return if (modes.all { it == PrayerMode.ADHAN }) getString(R.string.mode_adhan)
-        else Prayer.five.count { Prefs.prayerMode(it) != PrayerMode.ADHAN }.toString() + " / " + Prayer.five.size
-    }
-
     /** ± minutes per prayer, applied on top of the calculation. */
     private fun editOffsets() {
         val density = resources.displayMetrics.density
@@ -1344,77 +1244,6 @@ class SettingsActivity : BaseActivity(), BottomNav.Tabbed {
     }
 
     /** Adhan / vibrate / silent, per prayer. */
-    private fun editModes() {
-        val density = resources.displayMetrics.density
-        val content = LinearLayout(this)
-        content.orientation = LinearLayout.VERTICAL
-        content.setPadding((18 * density).toInt(), (8 * density).toInt(), (18 * density).toInt(), (8 * density).toInt())
-
-        val dialog = AlertDialog.Builder(this)
-            .setTitle(R.string.prayer_mode_title)
-            .setView(content)
-            .setNegativeButton(R.string.close, null)
-            .create()
-
-        val chips = HashMap<Prayer, MutableMap<PrayerMode, TextView>>()
-
-        fun refreshChips() {
-            for ((prayer, map) in chips) {
-                val current = Prefs.prayerMode(prayer)
-                for ((mode, view) in map) {
-                    view.setTextColor(if (mode == current) palette.gold else palette.muted)
-                    view.typeface = if (mode == current) Fonts.bold(this) else Fonts.regular(this)
-                }
-            }
-        }
-
-        for (prayer in Prayer.five) {
-            val row = LinearLayout(this)
-            row.orientation = LinearLayout.HORIZONTAL
-            row.gravity = Gravity.CENTER_VERTICAL
-            row.setPadding(0, (10 * density).toInt(), 0, (10 * density).toInt())
-
-            val name = TextView(this)
-            name.text = getString(prayer.labelRes)
-            name.textSize = 15f
-            name.setTextColor(palette.text)
-            name.typeface = Fonts.bold(this)
-            name.layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
-            row.addView(name)
-
-            val map = HashMap<PrayerMode, TextView>()
-            for (mode in PrayerMode.values()) {
-                val chip = TextView(this)
-                chip.text = when (mode) {
-                    PrayerMode.ADHAN -> getString(R.string.mode_adhan)
-                    PrayerMode.VIBRATE -> getString(R.string.mode_vibrate)
-                    PrayerMode.SILENT -> getString(R.string.mode_silent)
-                }
-                chip.textSize = 12f
-                chip.gravity = Gravity.CENTER
-                chip.setBackgroundResource(R.drawable.chip_bg)
-                chip.setPadding((10 * density).toInt(), (6 * density).toInt(), (10 * density).toInt(), (6 * density).toInt())
-                chip.layoutParams = LinearLayout.LayoutParams(
-                    LinearLayout.LayoutParams.WRAP_CONTENT,
-                    LinearLayout.LayoutParams.WRAP_CONTENT
-                ).apply { marginStart = (6 * density).toInt() }
-                chip.setOnClickListener {
-                    Prefs.setPrayerMode(prayer, mode)
-                    PrayerAlarmScheduler.reschedule(this)
-                    refreshChips()
-                }
-                row.addView(chip)
-                map[mode] = chip
-            }
-            chips[prayer] = map
-            content.addView(row)
-        }
-        refreshChips()
-        dialog.setOnDismissListener { build() }
-        dialog.show()
-        tintDialog(dialog)
-    }
-
     /** A small caption inside a section, so one long section still reads as four groups. */
     private fun groupLabel(titleRes: Int) {
         // SPEC (2.0.0): العنوان الفرعي جوه الكارت سطر صغير بولد — مش عنوان قسم
@@ -1440,47 +1269,6 @@ class SettingsActivity : BaseActivity(), BottomNav.Tabbed {
     private var hubCard: LinearLayout? = null
 
     /** زي section(Int) بالظبط بس بعنوان نصّي: بتفتح كارت الصفوف، من غيرها الصفوف بتتوه. */
-    private fun sectionText(title: String) {
-        val head = LinearLayout(this)
-        head.orientation = LinearLayout.HORIZONTAL
-        head.gravity = Gravity.CENTER_VERTICAL
-        head.setPadding(dp(10f), dp(10f), dp(10f), dp(6f))
-        val label = TextView(this)
-        label.text = title
-        label.textSize = 12.5f
-        label.setTextColor(palette.gold)
-        Fonts.body(label, this, isBold = true)
-        head.addView(label, LinearLayout.LayoutParams(
-            ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT
-        ))
-        val mark = android.widget.ImageView(this)
-        mark.setImageResource(R.drawable.ic_tool_calendar)
-        mark.setColorFilter(palette.gold)
-        head.addView(mark, LinearLayout.LayoutParams(dp(15f), dp(15f)).apply { marginStart = dp(8f) })
-        val hair = View(this)
-        hair.setBackgroundColor(palette.divider)
-        head.addView(hair, LinearLayout.LayoutParams(0, Math.max(1, dp(0.6f)), 1f).apply { marginStart = dp(10f) })
-        container.addView(head, LinearLayout.LayoutParams(
-            ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT
-        ))
-        val group = LinearLayout(this)
-        group.orientation = LinearLayout.VERTICAL
-        group.background = ContextCompat.getDrawable(this, R.drawable.card_bg)
-        group.clipToOutline = true
-        val cardLp = LinearLayout.LayoutParams(
-            ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT
-        )
-        cardLp.bottomMargin = dp(12f)
-        cardLp.marginStart = dp(2f)
-        cardLp.marginEnd = dp(2f)
-        group.setShowDividers(LinearLayout.SHOW_DIVIDER_MIDDLE)
-        group.dividerDrawable = ContextCompat.getDrawable(this, R.drawable.card_divider)
-        group.dividerPadding = dp(14f)
-        container.addView(group, cardLp)
-        // الصفوف بتترمي في `card` — ولو كان فاضي/قديم بتختفي. بنسنده للكارت الجديد صريح.
-        card = group
-        hubCard = null
-    }
 
     private fun section(titleRes: Int) {
         // SPEC: inside a part the screen title already says the section's name, so the heading is
@@ -1559,41 +1347,6 @@ class SettingsActivity : BaseActivity(), BottomNav.Tabbed {
      * في التطبيق مكتوبة بالعامية وبال الفصحى مع بعض («تعديل الدقائق» · «طريقة الحساب»).
      * الترتيب مهم: الأخص قبل الأعم.
      */
-    private fun rowIconFor(title: String): Int {
-        val t = title.trim()
-        fun has(vararg words: String) = words.any { t.contains(it) }
-        return when {
-            has("مدينة", "البلد") -> R.drawable.ic_onb_city
-            has("الموقع", "موقع") -> R.drawable.ic_place_pin
-            has("القبلة", "قبلة") -> R.drawable.ds_qibla
-            has("خطوط العرض", "العرض العالية") -> R.drawable.ic_m_layers
-            has("طريقة الحساب", "الحساب") -> R.drawable.ic_onb_method
-            has("مذهب") -> R.drawable.ic_tool_book
-            has("دقائق", "دقائق", "تعديل") -> R.drawable.ic_m_settings
-            has("أذكار", "ذكر") -> R.drawable.ds_adhkar
-            has("الإقامة", "إقامة") -> R.drawable.ic_tab_clock
-            has("الأذان", "أذان") -> R.drawable.ds_bell
-            has("إشعارات", "إشعار", "تنبيهات", "تنبيه") -> R.drawable.ds_bell
-            has("ازعاج", "إزعاج") -> R.drawable.ds_moon
-            has("صليت", "فريضة") -> R.drawable.ds_prayer_times
-            has("البيض", "بيض") -> R.drawable.ds_calendar
-            has("الختمة", "ختمة") -> R.drawable.ic_tool_khatma
-            has("الورد", "ورد") -> R.drawable.ic_tool_calendar
-            has("تنازلي", "القادمة") -> R.drawable.ic_tab_clock
-            has("القارئ", "التلاوة", "قارئ") -> R.drawable.ic_reader_listen
-            has("اللغة", "لغة") -> R.drawable.ic_m_translate
-            has("المصحف", "القرآن", "حجم", "مقاس") -> R.drawable.ds_quran
-            has("القراءة", "قراءة", "أكمل") -> R.drawable.ds_bookmark
-            has("المظهر", "الليلي", "الثيم") -> R.drawable.ds_moon
-            has("الوقت", "وقت") -> R.drawable.ic_tab_clock
-            has("تصدير", "استيراد", "تنزيل") -> R.drawable.ds_download
-            has("تحديث", "تحديثات") -> R.drawable.ic_m_info
-            has("قيّم", "تقييم") -> R.drawable.ds_star
-            has("شارك", "مشاركة") -> R.drawable.ds_share
-            has("المصادر", "مصادر", "التراخيص", "تراخيص") -> R.drawable.ic_tool_book
-            else -> sectionIcon
-        }
-    }
 
     /** أيقونة القسم — واحدة للعنوان ولأيقونة الصفوف */
     private fun sectionIconFor(titleRes: Int): Int = when (titleRes) {
@@ -1682,9 +1435,6 @@ class SettingsActivity : BaseActivity(), BottomNav.Tabbed {
     }
 
     /** The hour the ward reminder comes at: a plain clock. */
-    private fun pickWardTime(hour: Int, minute: Int, onPicked: (Int, Int) -> Unit) {
-        android.app.TimePickerDialog(this, { _, h, m -> onPicked(h, m) }, hour, minute, true).show()
-    }
 
     private fun valueRow(titleRes: Int, valueRes: Int, onClick: () -> Unit) = valueRow(titleRes, getString(valueRes), onClick)
 
@@ -1725,28 +1475,8 @@ class SettingsActivity : BaseActivity(), BottomNav.Tabbed {
     }
 
     /** نفس سطر القيمة بس بعنوان نصّي جاهز — النصوص الجديدة بتتكتب في الكود مش في strings.xml. */
-    private fun textValueRow(title: String, value: String, onClick: () -> Unit) {
-        val row = baseRow()
-        val long = value.length > 18
-        rowTitle(row, title, subtitle = if (long) value else null)
-        if (!long) rowValue(row, value)
-        addChevron(row)
-        row.setOnClickListener { onClick() }
-    }
 
     /** نفس سطر الإجراء بس بلون تحذيري — زي «مسح التنزيلات» في الموك. */
-    private fun textActionRowRed(title: String, onClick: () -> Unit) {
-        val row = baseRow()
-        val label = TextView(this).apply {
-            text = title
-            textSize = 13.5f
-            setTextColor(0xFFC0392B.toInt())
-            Fonts.body(this, this@SettingsActivity, true)
-        }
-        row.addView(label, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
-        addChevron(row)
-        row.setOnClickListener { onClick() }
-    }
 
     private fun textActionRow(title: String, onClick: () -> Unit) {
         val row = baseRow()
@@ -1763,8 +1493,6 @@ class SettingsActivity : BaseActivity(), BottomNav.Tabbed {
     }
 
 
-    private fun adhkarDelayLabel(): String = adhkarDelayLabelFor(Prefs.adhkarAfterMinutes)
-
     private fun clockLabel(hour: Int, minute: Int): String =
         com.gprayer.app.core.Digits.of(String.format(java.util.Locale.US, "%02d:%02d", hour, minute))
 
@@ -1772,12 +1500,12 @@ class SettingsActivity : BaseActivity(), BottomNav.Tabbed {
     private fun chooseClock(hour: Int, minute: Int, onPick: (Int, Int) -> Unit) {
         val hours = (0..23).toList()
         chooseCompact(
-            com.gprayer.app.core.Texts.t("الساعة", "Hour"),
+            getString(R.string.unit_hour),
             hours.map { it to clockLabel(it, 0).substringBefore(':') },
             hour
         ) { pickedHour ->
             chooseCompact(
-                com.gprayer.app.core.Texts.t("الدقيقة", "Minute"),
+                getString(R.string.unit_minute),
                 listOf(0, 5, 10, 15, 20, 25, 30, 35, 40, 45, 50, 55).map { it to clockLabel(pickedHour, it) },
                 minute
             ) { pickedMinute -> onPick(pickedHour, pickedMinute) }
@@ -1785,7 +1513,7 @@ class SettingsActivity : BaseActivity(), BottomNav.Tabbed {
     }
 
     private fun adhkarDelayLabelFor(minutes: Int): String =
-        getString(R.string.pre_alert_minutes, minutes)
+        getString(R.string.pre_alert_minutes, Digits.of(minutes))
 
     private fun modeLabel(mode: PrayerMode): String = getString(
         when (mode) {
@@ -1795,47 +1523,9 @@ class SettingsActivity : BaseActivity(), BottomNav.Tabbed {
         }
     )
 
-    private fun switchRow(titleRes: Int, checked: Boolean, onChange: (Boolean) -> Unit) {
-        val row = baseRow()
-        rowTitle(row, getString(titleRes))
-        val toggle = com.gprayer.app.ui.views.LampSwitchView(this)
-        toggle.isChecked = checked
-        toggle.onToggle = { value -> onChange(value) }
-        row.addView(toggle)
-        row.setOnClickListener { toggle.performClick() }
-    }
-
     /** The address is tappable: one tap copies it, which is all a widget app needs. */
-    private fun emailRow(email: String) {
-        val row = baseRow()
-        val title = rowTitle(row, getString(R.string.contact_email_label))
-        title.setTextColor(palette.gold)
-        rowValue(row, email, ltr = true)
-        row.setOnClickListener {
-            val clipboard = getSystemService(android.content.ClipboardManager::class.java)
-            clipboard?.setPrimaryClip(android.content.ClipData.newPlainText("email", email))
-            Toast.makeText(this, R.string.email_copied, Toast.LENGTH_SHORT).show()
-        }
-    }
 
     /** Tapping the number opens the dialer; long press copies it. */
-    private fun phoneRow(phone: String) {
-        val row = baseRow()
-        val title = rowTitle(row, getString(R.string.contact_phone_label))
-        title.setTextColor(palette.gold)
-        rowValue(row, phone, ltr = true)
-        row.setOnClickListener {
-            try {
-                startActivity(Intent(Intent.ACTION_DIAL, android.net.Uri.parse("tel:$phone")))
-            } catch (e: Exception) {
-                copyToClipboard(phone)
-            }
-        }
-        row.setOnLongClickListener {
-            copyToClipboard(phone)
-            true
-        }
-    }
 
     private fun copyToClipboard(text: String) {
         val clipboard = getSystemService(android.content.ClipboardManager::class.java)
@@ -1913,21 +1603,6 @@ class SettingsActivity : BaseActivity(), BottomNav.Tabbed {
             .show()
     }
 
-    private fun textInput(title: String, initial: String, numeric: Boolean, onSave: (String) -> Unit) {
-        val input = EditText(this)
-        input.setText(initial)
-        if (numeric) input.inputType = InputType.TYPE_CLASS_NUMBER or InputType.TYPE_NUMBER_FLAG_DECIMAL or InputType.TYPE_NUMBER_FLAG_SIGNED
-        val wrapper = LinearLayout(this)
-        wrapper.setPadding(dp(20f), dp(8f), dp(20f), dp(0f))
-        wrapper.addView(input)
-        AlertDialog.Builder(this)
-            .setTitle(title)
-            .setView(wrapper)
-            .setPositiveButton(R.string.save) { _, _ -> onSave(input.text.toString().trim()) }
-            .setNegativeButton(R.string.cancel, null)
-            .show()
-    }
-
     private fun editCoordinates() {
         val wrapper = LinearLayout(this)
         wrapper.orientation = LinearLayout.VERTICAL
@@ -1982,11 +1657,6 @@ class SettingsActivity : BaseActivity(), BottomNav.Tabbed {
         days > 0 -> "+" + getString(R.string.hijri_offset_value, days)
         else -> getString(R.string.hijri_offset_value, days)
     }
-
-    private fun quranSizeLabel(): String =
-        if (Prefs.quranLargeReading) getString(R.string.size_large)
-        else if (Prefs.quranTextScale < 0.95f) getString(R.string.size_small)
-        else getString(R.string.size_medium)
 
     private fun reciterLabel(): String =
         com.gprayer.app.core.QuranAudio.reciter(this, Prefs.quranReciter)?.arabic
@@ -2178,8 +1848,6 @@ class SettingsActivity : BaseActivity(), BottomNav.Tabbed {
     }
 
     /** How many sources the licences screen lists; kept next to it so the row never lies. */
-    private fun licenseCount(): Int = com.gprayer.app.core.Sources.count(this)
-
     private fun dndAllowed(): Boolean {
         val manager = getSystemService(NotificationManager::class.java) ?: return false
         return manager.isNotificationPolicyAccessGranted
@@ -2344,7 +2012,12 @@ class SettingsActivity : BaseActivity(), BottomNav.Tabbed {
                 dialog.dismiss()
                 NotificationHelper.ensureChannels(this)
                 PrayerWidgetProvider.refreshAll(this)
-                startActivity(Intent(this, SettingsActivity::class.java))
+                // بند ٤٢: تغيير الثيم كان بيرجّع المستخدم لصفحة الضبط الرئيسية. الشاشة
+                // بتتعاد بنفس القسم اللي هو فيه.
+                startActivity(
+                    Intent(this, SettingsActivity::class.java)
+                        .putExtra(EXTRA_SECTION, intent.getIntExtra(EXTRA_SECTION, section))
+                )
                 finish()
                 overridePendingTransition(0, 0)
             }
@@ -2398,6 +2071,11 @@ class SettingsActivity : BaseActivity(), BottomNav.Tabbed {
                         PrayerAlarmScheduler.reschedule(this)
                         KhatmaScheduler.reschedule(this)
                         DailyScheduler.reschedule(this)
+                        // بند ١٨: الاستعادة كانت بترجّع الإعدادات وتسيب التذكيرات على جدولها
+                        // القديم — الأذكار والجمعة والورد والمناسبات ماكانوش بيتعاد جدولتهم.
+                        com.gprayer.app.notify.ReminderScheduler.reschedule(this)
+                        com.gprayer.app.core.AdhkarReminder.schedule(this)
+                        com.gprayer.app.notify.OccasionScheduler.reschedule(this)
                         recreate()
                     }
                 } catch (e: Exception) {
@@ -2456,7 +2134,7 @@ class SettingsActivity : BaseActivity(), BottomNav.Tabbed {
         if (Prefs.use24Hour) getString(R.string.time_format_24) else getString(R.string.time_format_12)
 
     private fun languageLabel(): String =
-        com.gprayer.app.core.LocaleHelper.DISPLAY.firstOrNull { it.first == Prefs.language }?.second
+        com.gprayer.app.core.LocaleHelper.OFFERED.firstOrNull { it.first == Prefs.language }?.second
             ?: getString(R.string.language_arabic)
 
     /** The public label the user sees: V001, from the build's version code. */
@@ -2492,31 +2170,6 @@ class SettingsActivity : BaseActivity(), BottomNav.Tabbed {
     }
 
     /** The full feature list, shipped as text so it can be long without XML escaping games. */
-    private fun aboutText(): String = try {
-        val english = resources.configuration.locales.get(0)?.language == "en"
-        assets.open(if (english) "about/about_en.txt" else "about/about_ar.txt")
-            .use { it.readBytes().toString(Charsets.UTF_8) }
-    } catch (e: Exception) {
-        getString(R.string.about_body)
-    }
-
-    private fun showAboutFeatures() {
-        val scroll = android.widget.ScrollView(this)
-        val text = TextView(this).apply {
-            this.text = aboutText()
-            textSize = 14f
-            setTextColor(palette.text)
-            setPadding(dp(20f), dp(12f), dp(20f), dp(12f))
-            setLineSpacing(dp(3f).toFloat(), 1.15f)
-        }
-        Fonts.body(text, this)
-        scroll.addView(text)
-        androidx.appcompat.app.AlertDialog.Builder(this)
-            .setTitle(R.string.about_features_title)
-            .setView(scroll)
-            .setPositiveButton(R.string.ok, null)
-            .show()
-    }
 
     /**
      * Only what the app actually ships: the libraries in the APK, the bundled fonts,

@@ -69,7 +69,7 @@ object WordMeanings {
     }
 
     fun title(context: Context): String =
-        readMeta(context)?.let { ui?.optString("title_ar") }?.takeIf { it.isNotBlank() } ?: "معاني الكلمات"
+        readMeta(context)?.let { ui?.optString("title_ar") }?.takeIf { it.isNotBlank() } ?: context.getString(com.gprayer.app.R.string.panel_words)
 
     fun notice(context: Context): String {
         readMeta(context)

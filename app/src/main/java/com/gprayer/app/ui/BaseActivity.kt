@@ -39,9 +39,13 @@ open class BaseActivity : AppCompatActivity() {
             }
         }
 
-    /** The mushaf reader stays page-fullscreen and onboarding has no chrome. */
+    /**
+     * SPEC (محمد، ٢٩ ديسمبر): «التبويبات الأربعة اللي تحت عايزها ظاهرة في القارئ» — القارئ بقى
+     * زي أي شاشة تانية، شريط التابات تحت المحتوى. الشاشة الوحيدة اللي من غير شريط هي
+     * الأونبوردنج، لأنها شاشة أول تشغيل مش وجهة.
+     */
     protected open val showsBottomNav: Boolean
-        get() = this !is QuranReaderActivity && this !is FirstRunActivity
+        get() = this !is FirstRunActivity
 
     /** Every screen except the main one gets its own way back, above the content. */
     protected open val showsBackArrow: Boolean
@@ -95,6 +99,10 @@ open class BaseActivity : AppCompatActivity() {
                 )
             )
             if (hasNav || showsBottomNav) BottomNav.attach(this, declaredTab())
+            // عيب محمد (٢٩ ديسمبر): الحشو كان بيتحسب قبل ما الشريط يتولد، فالشريط ياخد
+            // ارتفاعه القديم (46dp) والـinset يروح حشو على المحتوى = فراغ ميت تحته.
+            // إعادة التوزيع بعد إضافة الشريط بتخلي الارتفاع = الصف + inset بالظبط.
+            androidx.core.view.ViewCompat.requestApplyInsets(content)
         }
     }
 
@@ -157,19 +165,37 @@ open class BaseActivity : AppCompatActivity() {
             content.setPadding(content.paddingLeft, topPad, content.paddingRight, 0)
             if (navHost != null) {
                 val lp = navHost.layoutParams
-                val want = dp(46) + inset
-                if (lp.height != want) { lp.height = want; navHost.layoutParams = lp }
+                // SPEC (محمد، ٢٩ ديسمبر): الارتفاع = ارتفاع الصف الحقيقي + الـinset، مش رقم ثابت.
+                // قبل كده كان 46/56dp ثابت والصف بيتوسّط جوه، فباقي الارتفاع يبقى فراغ ميت بين
+                // آخر تسمية وأزرار النظام (قياس محمد: ١٥٣px ≈ ٥١dp على ١٠٨٠×٢٣٤٠).
+                // دلوقتي الشريط WRAP_CONTENT والـinset حشو تحته، فالصف بيلزق في الأزرار.
+                if (lp.height != android.view.ViewGroup.LayoutParams.WRAP_CONTENT) {
+                    lp.height = android.view.ViewGroup.LayoutParams.WRAP_CONTENT
+                    navHost.layoutParams = lp
+                }
                 navHost.setPadding(navHost.paddingLeft, navHost.paddingTop, navHost.paddingRight, inset)
             } else if (tabs != null) {
                 val lp = tabs.layoutParams
-                val want = dp(64) + inset
-                if (lp.height != want) { lp.height = want; tabs.layoutParams = lp }
+                // نفس القاعدة على الشاشات اللي بتحمل شريطها بنفسها.
+                if (lp.height != android.view.ViewGroup.LayoutParams.WRAP_CONTENT) {
+                    lp.height = android.view.ViewGroup.LayoutParams.WRAP_CONTENT
+                    tabs.layoutParams = lp
+                }
                 tabs.setPadding(tabs.paddingLeft, tabs.paddingTop, tabs.paddingRight, inset)
             } else {
                 content.setPadding(content.paddingLeft, content.paddingTop, content.paddingRight, inset + dp(8))
             }
             pinBarToBottom(bar)
             listClearOfBar(content, bar)
+            // ارتفاع الشريط مايبانش غير بعد التوزيع، وأول حساب بياخد ٠ فيسيب آخر صف
+            // في القايمة تحت الشريط (عيب المكتبة ٣٠ ديسمبر: قسم «كتب» بيتقطع).
+            // مرة واحدة لكل شريط: كل تغيّر في ارتفاعه بيعيد الحساب.
+            if (bar != null && bar.getTag(R.id.bottomTabs) == null) {
+                bar.setTag(R.id.bottomTabs, true)
+                bar.addOnLayoutChangeListener { _, _, _, _, _, _, _, _, _ ->
+                    listClearOfBar(content, bar)
+                }
+            }
         }
 
         androidx.core.view.ViewCompat.setOnApplyWindowInsetsListener(content) { _, insets ->
@@ -182,6 +208,9 @@ open class BaseActivity : AppCompatActivity() {
             val root = androidx.core.view.ViewCompat.getRootWindowInsets(content)
             val bars = root?.getInsets(androidx.core.view.WindowInsetsCompat.Type.systemBars())
             apply(bars?.top ?: 0, bars?.bottom ?: 0)
+            // الارتفاع الحقيقي للشريط مابيبانش غير بعد التوزيع: أول نداء لـlistClearOfBar
+            // بياخد bar.height = 0 فيحسب فراغ صغير، وآخر عنصر في القايمة يتقص تحت الشريط.
+            content.post { listClearOfBar(content, bar) }
         }
         androidx.core.view.ViewCompat.requestApplyInsets(content)
     }

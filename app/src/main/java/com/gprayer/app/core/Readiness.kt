@@ -37,8 +37,6 @@ object Readiness {
         Item(Check.DND, NotificationHelper.canBypassDnd(context))
     )
 
-    fun allOk(context: Context): Boolean = items(context).all { it.ok }
-
     fun notificationsOk(context: Context): Boolean = NotificationHelper.canNotify(context)
 
     fun exactAlarmsOk(context: Context): Boolean {

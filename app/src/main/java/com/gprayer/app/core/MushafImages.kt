@@ -22,6 +22,40 @@ object MushafImages {
     private const val DARK = "https://raw.githubusercontent.com/SakinaDevGroup/mushaf-tajweed-cdn/main/dark/p"
     private const val LIGHT_MIRROR = "https://cdn.jsdelivr.net/gh/SakinaDevGroup/mushaf-tajweed-cdn@main/light/p"
     private const val DARK_MIRROR = "https://cdn.jsdelivr.net/gh/SakinaDevGroup/mushaf-tajweed-cdn@main/dark/p"
+    // عيب محمد (٣٠ ديسمبر): مصحف الصور ماكانش بيفتح لما الاستضافة الأولى أو التانية تتحجب على
+    // شبكته. نفس الملفات من نفس المصدر عبر gcore كمان، بنفس البصمة والمقاس.
+    private const val LIGHT_GCORE = "https://gcore.jsdelivr.net/gh/SakinaDevGroup/mushaf-tajweed-cdn@main/light/p"
+    private const val DARK_GCORE = "https://gcore.jsdelivr.net/gh/SakinaDevGroup/mushaf-tajweed-cdn@main/dark/p"
+
+    /**
+     * الصفحات المدمجة في الـAPK: هي المصدر، ومفيش ملف محفوظ ينافسها.
+     *
+     * قرار محمد (٣٠ ديسمبر، النهائي): صفحة واحدة بس (١) بنسختيها النهاري والليلي جوه الـAPK —
+     * عشان المصحف يفتح على صفحة حقيقية من أول لحظة بدون شبكة، وحجم التطبيق يفضل ~٣٨ ميجا.
+     * الباقي كله (٢–٦٠٤) بيتنزّل عند الحاجة.
+     */
+    private val BUNDLED = setOf(1)
+
+    fun isBundled(page: Int): Boolean = page in BUNDLED
+
+    /**
+     * أول تشغيل بعد تحديث: أي ملف محفوظ مقاسه مش مطابق لـpages.json (نسخ ١٠٨٠×٢٦١٢ القديمة)
+     * بيتمسح، والصفحات المدمجة كمان، عشان ما يفضلش كاش قديم تحت الرسم.
+     */
+    fun migrateCache(context: Context) {
+        runCatching {
+            val dir = dir(context)
+            val files = dir.listFiles() ?: return@runCatching
+            for (f in files) {
+                val page = Regex("p(\\d+)(dark)?\\.png").find(f.name)?.groupValues?.get(1)?.toIntOrNull()
+                    ?: continue
+                val night = f.name.contains("dark")
+                if (isBundled(page)) { runCatching { f.delete() }; continue }
+                val fact = fact(context, page, night)
+                if (fact != null && f.length() != fact.size) runCatching { f.delete() }
+            }
+        }
+    }
 
     fun dir(context: Context): File =
         File(context.filesDir, "mushaf-pages").apply { mkdirs() }
@@ -33,7 +67,21 @@ object MushafImages {
         val names = if (night) listOf("p${page}dark.png", "p$page.png") else listOf("p$page.png")
         for (name in names) {
             val f = File(dir, name)
-            if (f.exists() && f.length() > 4096) return f
+            if (!f.exists() || f.length() <= 4096) continue
+            // عيب محمد (٢٩ ديسمبر): نسخة قديمة محفوظة على الجهاز من زمن ١٠٨٠×٢٦١٢ كانت بتتفضّل
+            // على الـasset، فالتظليل يزحلق على الصفحات المدمجة بس (١ و٢). أي ملف مقاسه مش
+            // مطابق للي في pages.json بيتمسح ويتبني من جديد (الـasset أو التحميل).
+            val fact = fact(context, page, name.contains("dark"))
+            if (fact != null && f.length() != fact.size) {
+                android.util.Log.w(
+                    "GPrayerRects",
+                    "cached page " + page + " (" + f.length() + " bytes) is not the manifest's " +
+                        fact.size + " - removed"
+                )
+                runCatching { f.delete() }
+                continue
+            }
+            return f
         }
         return null
     }
@@ -41,13 +89,10 @@ object MushafImages {
     fun isDownloaded(context: Context, page: Int, night: Boolean = false): Boolean =
         file(context, page, night) != null
 
-    fun downloadedCount(context: Context): Int =
-        (1..PAGE_COUNT).count { isDownloaded(context, it) }
-
     /** The hosts to try, in order. */
     fun urls(page: Int, night: Boolean): List<String> =
-        if (night) listOf(DARK + page + ".png", DARK_MIRROR + page + ".png")
-        else listOf(LIGHT + page + ".png", LIGHT_MIRROR + page + ".png")
+        if (night) listOf(DARK + page + ".png", DARK_MIRROR + page + ".png", DARK_GCORE + page + ".png")
+        else listOf(LIGHT + page + ".png", LIGHT_MIRROR + page + ".png", LIGHT_GCORE + page + ".png")
 
     fun url(page: Int, night: Boolean = false): String = urls(page, night).first()
 

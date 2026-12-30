@@ -46,7 +46,9 @@ class DailyReceiver : BroadcastReceiver() {
                     .setContentIntent(pi)
                     .build()
                 try {
-                    NotificationManagerCompat.from(context).notify(3200, notification)
+                    // عيب (٣٠ ديسمبر): كان ٣٢٠٠ — نفس معرّف الإشعار الدائم (CountdownNotification)،
+            // فإشعار آية اليوم كان بيمسح العدّاد الدائم ويحل محله. لكل نوع معرّف لوحده.
+            NotificationManagerCompat.from(context).notify(3210, notification)
                 } catch (e: SecurityException) {
                     // Permission revoked.
                 }

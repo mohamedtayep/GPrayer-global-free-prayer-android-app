@@ -25,7 +25,10 @@ class ReaderFullPlayer(
     private val onSeek: (Int) -> Unit,
     private val onReciter: () -> Unit,
     private val onDownload: () -> Unit,
-    private val onRepeatToggle: ((Boolean) -> Unit)? = null
+    private val onRepeatToggle: ((Boolean) -> Unit)? = null,
+    /** بند ٦: السرعة كانت في `RecitationBarView` اللي محدش بيعمله إنشاء، فمفيش مكان
+     *  في التطبيق بيغيّر سرعة التلاوة. الشيب تحت بيوصّلها. */
+    private val onSpeed: ((Float) -> Unit)? = null
 ) {
 
     private var scrim: View? = null
@@ -36,13 +39,27 @@ class ReaderFullPlayer(
     private var seek: SeekBar? = null
     private var repeatChip: TextView? = null
     private var repeatOn = false
+    private var speedChip: TextView? = null
+    private var speedShown = 1f
+
+    private fun speedLabel(value: Float): String {
+        val text = if (value == value.toInt().toFloat()) value.toInt().toString()
+        else value.toString()
+        return com.gprayer.app.core.Digits.of(text) + "×"
+    }
 
     val isOpen: Boolean get() = scrim != null
 
     private fun dp(v: Float): Int = (v * activity.resources.displayMetrics.density).toInt()
 
-    fun show(titleText: String, positionMs: Long, durationMs: Long, playing: Boolean) {
-        if (scrim != null) { update(titleText, positionMs, durationMs, playing); return }
+    fun show(
+        titleText: String,
+        positionMs: Long,
+        durationMs: Long,
+        playing: Boolean,
+        speed: Float = 1f
+    ) {
+        if (scrim != null) { update(titleText, positionMs, durationMs, playing, speed); return }
         val root = activity.findViewById<ViewGroup>(android.R.id.content) ?: return
         val scrimView = View(activity).apply {
             setBackgroundColor(0x99000000.toInt())
@@ -170,7 +187,37 @@ class ReaderFullPlayer(
                 onRepeatToggle?.invoke(repeatOn)
             }
         }
-        box.addView(chip, LinearLayout.LayoutParams(
+        val speedRow = LinearLayout(activity).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER
+        }
+        speedRow.addView(chip, LinearLayout.LayoutParams(
+            ViewGroup.LayoutParams.WRAP_CONTENT, dp(20f)
+        ))
+        val sp = TextView(activity).apply {
+            text = speedLabel(1f)
+            textSize = 10.5f
+            gravity = Gravity.CENTER
+            setTextColor(palette.text)
+            setPadding(dp(10f), dp(4f), dp(10f), dp(4f))
+            background = android.graphics.drawable.GradientDrawable().apply {
+                cornerRadius = dp(12f).toFloat()
+                setStroke(Math.max(1, dp(1f)), palette.stroke)
+            }
+            isClickable = true
+            setOnClickListener {
+                val speeds = com.gprayer.app.core.RecitationController.SPEEDS
+                val now = speedShown
+                val next = speeds[(speeds.indexOfFirst { it == now }.coerceAtLeast(0) + 1) % speeds.size]
+                speedShown = next
+                text = speedLabel(next)
+                onSpeed?.invoke(next)
+            }
+        }
+        speedRow.addView(sp, LinearLayout.LayoutParams(
+            ViewGroup.LayoutParams.WRAP_CONTENT, dp(20f)
+        ).apply { marginStart = dp(6f) })
+        box.addView(speedRow, LinearLayout.LayoutParams(
             ViewGroup.LayoutParams.WRAP_CONTENT, dp(20f)
         ).apply { gravity = Gravity.CENTER_HORIZONTAL })
 
@@ -216,10 +263,21 @@ class ReaderFullPlayer(
         play = playBtn
         seek = progress
         repeatChip = chip
-        update(titleText, positionMs, durationMs, playing)
+        speedChip = sp
+        update(titleText, positionMs, durationMs, playing, speed)
     }
 
-    fun update(titleText: String, positionMs: Long, durationMs: Long, playing: Boolean) {
+    fun update(
+        titleText: String,
+        positionMs: Long,
+        durationMs: Long,
+        playing: Boolean,
+        speed: Float = 1f
+    ) {
+        if (speed != speedShown) {
+            speedShown = speed
+            speedChip?.text = speedLabel(speed)
+        }
         title?.text = titleText
         play?.text = if (playing) "⏸" else "▶"
         times?.text = clockOf(positionMs) + " / " + clockOf(durationMs)

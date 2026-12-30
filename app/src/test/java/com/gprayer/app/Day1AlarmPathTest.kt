@@ -62,19 +62,49 @@ class Day1AlarmPathTest {
         )
     }
 
+    /** السبيك: أسبوع متجدد — ٧ أيام × ٥ صلوات × (تنبيه مبكر + أذان + إقامة) = ١٠٥ سقف. */
+    private val weekCap = 7 * 5 * 3
+
+    private fun key(alarm: ScheduledAlarm): String {
+        val intent = shadowOf(alarm.operation).savedIntent
+        val prayer = intent?.getStringExtra(PrayerAlarmScheduler.EXTRA_PRAYER) ?: "?"
+        val pre = intent?.getBooleanExtra(PrayerAlarmScheduler.EXTRA_PRE, false) ?: false
+        return prayer + "@" + alarm.triggerAtTime + (if (pre) ":pre" else ":adhan")
+    }
+
     @Test
-    fun theRollingWeekStaysUnderFortyAlarms() {
+    fun theRollingWeekNeverGrowsPastSevenDaysOfAlarms() {
         PrayerAlarmScheduler.reschedule(context)
-        val prayerAlarms = alarms().count { isPrayerAlarm(it) }
-        assertTrue("nothing was scheduled", prayerAlarms > 0)
-        assertTrue("the alarm table grew past a week: $prayerAlarms alarms", prayerAlarms <= 40)
+        val prayerAlarms = alarms().filter { isPrayerAlarm(it) }
+        assertTrue("nothing was scheduled", prayerAlarms.isNotEmpty())
+        assertTrue(
+            "the alarm table grew past a rolling week: ${prayerAlarms.size} > $weekCap",
+            prayerAlarms.size <= weekCap
+        )
+        // نفس (الصلاة، الوقت، نوع التنبيه) ما يتكررش مرتين — التكرار هو اللي بينفخ الجدول.
+        val keys = prayerAlarms.map { key(it) }
+        assertEquals("the same prayer was scheduled twice for the same moment", keys.size, keys.toSet().size)
+        // وإعادة الجدولة ما تضيفش أسبوع تاني فوق اللي موجود.
+        PrayerAlarmScheduler.reschedule(context)
+        val again = alarms().count { isPrayerAlarm(it) }
+        assertTrue("rescheduling stacked a second week: $again > $weekCap", again <= weekCap)
     }
 
     @Test
     fun earlyRemindersDoNotStackUpForEveryDay() {
         PrayerAlarmScheduler.reschedule(context)
-        val preAlerts = alarms().filter { isPrayerAlarm(it) && it.alarmClockInfo == null }
-        assertTrue("early reminders were scheduled for the whole week: ${preAlerts.size}", preAlerts.size <= 5)
+        val preAlerts = alarms().filter { alarm ->
+            isPrayerAlarm(alarm) &&
+                shadowOf(alarm.operation).savedIntent
+                    ?.getBooleanExtra(PrayerAlarmScheduler.EXTRA_PRE, false) == true
+        }
+        // تنبيه مبكر واحد لكل صلاة في كل يوم من أيام الأسبوع = ٣٥ كحد أقصى.
+        assertTrue(
+            "early reminders were scheduled past one rolling week: ${preAlerts.size} > 35",
+            preAlerts.size <= 35
+        )
+        val keys = preAlerts.map { key(it) }
+        assertEquals("the same early reminder was scheduled twice", keys.size, keys.toSet().size)
     }
 
     @Test

@@ -106,18 +106,6 @@ object CityLookup {
     }
 
     /** Every place in one country, so a country query always has something to pick from. */
-    fun citiesInCountry(context: Context, country: String, limit: Int = 40): List<Hit> {
-        val cc = country.trim().uppercase(Locale.ROOT)
-        if (cc.length != 2) return emptyList()
-        val out = ArrayList<Hit>()
-        for (c in load(context)) {
-            if (c.cc == cc) {
-                out.add(Hit(c.ar.ifBlank { c.en }, c.en, c.lat, c.lon, c.cc, c.gov))
-                if (out.size >= limit) break
-            }
-        }
-        return out
-    }
 
     /**
      * SPEC: a country with no pick yet gets a default — the place nearest the country's own
@@ -181,6 +169,21 @@ object CityLookup {
             gov = city.gov,
             distanceKm = Math.sqrt(bestD) * 6371.0
         )
+    }
+
+    /**
+     * اسم المدينة اللي يظهر في الواجهة: لو الواجهة عربية والاسم المحفوظ لاتيني («Cairo»)،
+     * بترجّع الاسم العربي من نفس جدول المدن.
+     */
+    fun displayName(context: Context, stored: String): String {
+        if (stored.isBlank()) return stored
+        if (!Texts.isArabic()) return stored
+        val key = normalize(stored)
+        for (c in load(context)) {
+            if (normalize(c.ar) == key || c.en.equals(stored, true)) return c.ar.ifBlank { stored }
+        }
+        // الاسم مش من الجدول (مكان من الـGPS): أقرب مدينة للنقطة المحفوظة
+        return nearestHit(context, Prefs.lat, Prefs.lon)?.name?.ifBlank { stored } ?: stored
     }
 
     /** The nearest place's display name, or null only when the table itself is empty. */

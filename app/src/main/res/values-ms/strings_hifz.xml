@@ -48,7 +48,7 @@
     <string name="test_back">Kembali menghafal</string>
     <string name="rec_play">Main</string>
     <string name="rec_pause">jeda</string>
-    <string name="rec_now">Ayah %1$s</string>
+    <string name="rec_now">Ayat %1$s</string>
     <string name="rec_waiting">Menunggu jurang — teruskan apabila anda berhenti</string>
     <string name="rec_speeds">Kelajuan</string>
     <string name="rec_repeat_range">Petikan ulang · %1$s×</string>
@@ -94,7 +94,7 @@
     <string name="test_mode_random">Rambang dari mushaf</string>
     <string name="test_mode_passage">Petikan</string>
     <string name="test_again">Ujian lain</string>
-    <string name="khatma_notice_text">%1$s ayahs · %2$s</string>
+    <string name="khatma_notice_text">%1$s ayat · %2$s</string>
     <string name="khatma_notice_done">Dikira hari ini · %1$s daripada %2$s ayah</string>
     <string name="khatma_action_read">Saya membacanya</string>
     <string name="khatma_action_snooze">Nanti</string>

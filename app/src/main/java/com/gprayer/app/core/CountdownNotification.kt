@@ -45,7 +45,8 @@ object CountdownNotification {
     fun refresh(context: Context) {
         Prefs.init(context)
         val manager = NotificationManagerCompat.from(context)
-        if (!enabled(context)) {
+        // بند ٣٦: الإشعار الدايم كان بيتجاهل المفتاح الرئيسي.
+        if (!enabled(context) || !Prefs.notificationsEnabled) {
             manager.cancel(ID)
             return
         }
@@ -66,14 +67,18 @@ object CountdownNotification {
                 upcoming
             }
         }
-        val name = context.getString(upcoming.prayer.labelRes)
+        // لغة التطبيق المختارة، مش لغة نظام الموبايل: كل نص في الإشعار الدايم بيتبني من
+        // context ملفوف بالـlocale بتاع التطبيق (زي باقي الـreceivers).
+        val loc = LocaleHelper.localized(context)
+        val name = loc.getString(upcoming.prayer.labelRes)
         val clock = Formats.time(upcoming.at, context)
-        val left = Formats.countdown(Duration.between(now, upcoming.at))
-        ensureChannel(context)
+        ensureChannel(loc)
         val notification = NotificationCompat.Builder(context, CHANNEL)
             .setSmallIcon(R.drawable.ic_notification)
-            .setContentTitle(context.getString(R.string.countdown_body, left, name, clock))
-            .setContentText(context.getString(R.string.countdown_text, clock))
+            // قرار المستخدم (٢٨ ديسمبر): عدّاد واحد بس — الـchronometer الحي هو اللي
+            // بيعرض الوقت المتبقي، والعنوان اسم الصلاة + وقت الأذان من غير نص متجمد.
+            .setContentTitle(loc.getString(R.string.countdown_title_prayer, name, clock))
+            .setContentText(loc.getString(R.string.countdown_text, clock))
             .setWhen(upcoming.at.toInstant().toEpochMilli())
             .setUsesChronometer(true)
             .setChronometerCountDown(true)
@@ -142,13 +147,24 @@ object CountdownNotification {
     private fun ensureChannel(context: Context) {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return
         val manager = context.getSystemService(Context.NOTIFICATION_SERVICE) as? NotificationManager ?: return
-        if (manager.getNotificationChannel(CHANNEL) != null) return
+        val wantedName = context.getString(R.string.countdown_channel)
+        val wantedDesc = context.getString(R.string.countdown_channel_desc)
+        val existing = manager.getNotificationChannel(CHANNEL)
+        if (existing != null) {
+            // القناة بتتحفظ بأول اسم اتcreateت بيه؛ لو لغة التطبيق اتغيرت بنعيد تسميتها.
+            if (existing.name?.toString() != wantedName) {
+                existing.name = wantedName
+                existing.description = wantedDesc
+                manager.createNotificationChannel(existing)
+            }
+            return
+        }
         val channel = NotificationChannel(
             CHANNEL,
-            context.getString(R.string.countdown_channel),
+            wantedName,
             NotificationManager.IMPORTANCE_LOW
         ).apply {
-            description = context.getString(R.string.countdown_channel_desc)
+            description = wantedDesc
             setShowBadge(false)
             enableVibration(false)
             setSound(null, null)

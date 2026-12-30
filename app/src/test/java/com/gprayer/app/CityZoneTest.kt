@@ -20,19 +20,26 @@ import java.util.TimeZone
 @Config(sdk = [33], qualifiers = "ar-rEG-w411dp-h891dp-xxhdpi")
 class CityZoneTest {
 
-    private val device = TimeZone.getDefault()
+    companion object {
+        /**
+         * المنطقة الزمنية الأصلية بتتقري **مرة واحدة لكل كلاس**. قبل كده كانت بتتقري في
+         * إنشاء كل تست، فلو تست فشل قبل ما يرجّعها كانت القيمة «الأصلية» نفسها بتتلوّث،
+         * وده اللي كان بيخلّي الفشل يتنقّل بين التستات (mountainView / aZoneTheUserSets).
+         */
+        private val ORIGINAL: TimeZone = TimeZone.getDefault()
+    }
 
     @Before
     fun setUp() {
+        TimeZone.setDefault(TimeZone.getTimeZone("America/New_York"))
         Prefs.init(RuntimeEnvironment.getApplication())
         com.gprayer.app.core.TimesRepository.attach(RuntimeEnvironment.getApplication())
         Prefs.timeZoneOverride = ""
-        TimeZone.setDefault(TimeZone.getTimeZone("America/New_York"))
     }
 
     @After
     fun tearDown() {
-        TimeZone.setDefault(device)
+        TimeZone.setDefault(ORIGINAL)
         Prefs.timeZoneOverride = ""
     }
 
@@ -53,6 +60,19 @@ class CityZoneTest {
     fun riyadhUsesRiyadh() {
         place(24.7136, 46.6753, "SA")
         assertEquals("Asia/Riyadh", Prefs.zone().id)
+    }
+
+    /**
+     * الحالة اللي الـCI وقع فيها: المستخدم اختار Europe/Istanbul، والهجرة اشتغلت تاني في عملية
+     * جديدة (العلم مش موجود) فمسحت الاختيار ورجّعت توقيت البلد — Africa/Cairo.
+     */
+    @Test
+    fun aHandPickedZoneSurvivesTheMigrationRunningAgain() {
+        place(30.0444, 31.2357, "EG")
+        Prefs.timeZoneOverride = "Europe/Istanbul"
+        Prefs.resetZoneMigrationForTest()
+        Prefs.clearLegacyZoneOnce()
+        assertEquals("the hand-picked zone must not be wiped", "Europe/Istanbul", Prefs.zone().id)
     }
 
     @Test

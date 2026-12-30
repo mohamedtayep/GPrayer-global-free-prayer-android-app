@@ -33,7 +33,7 @@ class DownloadsHubTest {
         shadowOf(Looper.getMainLooper()).idle()
         val bitmap = Bitmap.createBitmap(540, 1080, Bitmap.Config.ARGB_8888)
         view.draw(Canvas(bitmap))
-        FileOutputStream("/downloads/$name.png").use { bitmap.compress(Bitmap.CompressFormat.PNG, 100, it) }
+        FileOutputStream(TestShots.path("$name.png")).use { bitmap.compress(Bitmap.CompressFormat.PNG, 100, it) }
         bitmap.recycle()
     }
 

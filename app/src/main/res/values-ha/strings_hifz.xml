@@ -7,9 +7,9 @@
     <string name="hifz_title">haddace</string>
     <string name="hifz_sub">Tsarin yana tsayawa akan na\'urar · babu asusu · yana tafiya tare da madadin</string>
     <string name="hifz_section_range">Wucewa</string>
-    <string name="hifz_surah">Surah</string>
+    <string name="hifz_surah">Sura</string>
     <string name="hifz_from">Daga ayah</string>
-    <string name="hifz_to">To ayah</string>
+    <string name="hifz_to">Zuwa aya</string>
     <string name="hifz_section_plan">Tsari</string>
     <string name="hifz_each_day">Kowace rana</string>
     <string name="hifz_days">Kwanaki</string>
@@ -28,7 +28,7 @@
     <string name="hifz_practice_progress">Ayah %1$s na %2$s</string>
     <string name="hifz_reveal_word">Bayyana kalmar</string>
     <string name="hifz_reveal_all">Saukar da ayah</string>
-    <string name="hifz_next_ayah">Next ayah</string>
+    <string name="hifz_next_ayah">Aya ta gaba</string>
     <string name="hifz_session_done">Yau an gama rabo</string>
     <string name="hifz_self_test">Gwajin kai</string>
     <string name="hifz_hidden_hint">Matsa kalmar da aka rufe don bayyana ta</string>
@@ -48,7 +48,7 @@
     <string name="test_back">Komawa haddar</string>
     <string name="rec_play">Wasa</string>
     <string name="rec_pause">Dakata</string>
-    <string name="rec_now">Ayah %1$s</string>
+    <string name="rec_now">Aya %1$s</string>
     <string name="rec_waiting">Jiran tazarar - ci gaba lokacin da kuka tsaya</string>
     <string name="rec_speeds">Gudu</string>
     <string name="rec_repeat_range">Maimaita hanyar · %1$s×</string>
@@ -61,7 +61,7 @@
     <string name="rec_round">Zagaye %1$s na %2$s</string>
     <string name="rec_range_pick">Zaɓi hanyar</string>
     <string name="rec_range_from">Daga ayah</string>
-    <string name="rec_range_to">To ayah</string>
+    <string name="rec_range_to">Zuwa aya</string>
     <string name="rec_apply">Anyi</string>
     <string name="khatma_mode_days">Tsawon lokaci</string>
     <string name="khatma_mode_date">Ƙarshen kwanan wata</string>

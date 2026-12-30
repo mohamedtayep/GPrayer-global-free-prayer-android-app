@@ -8,6 +8,9 @@ object RecentLog {
     /** SPEC: day 1 — the alarm path writes its state here so the readiness screen can show it. */
     const val KIND_ALARM = 9
 
+    /** قياس التلاوة: موضع المشغّل الحقيقي مقابل ساعة الجهاز (قرار محمد ٣٠ ديسمبر). */
+    const val KIND_AUDIO = 10
+
     private const val KEY = "recent_entries"
     private const val MAX = 24
     private const val SEP = "\n"

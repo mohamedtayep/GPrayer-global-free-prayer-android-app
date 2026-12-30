@@ -35,6 +35,19 @@
             style="@style/MwText.Display"
             android:textSize="21sp"
             android:textColor="?attr/mwText" />
+
+        <!-- بند ٢٧: زرار تصفير عدّادات الفصل — كان `AdhkarCounts.clearChapter` موجود
+             ومحدش بيناديها، فالعدّاد ماكانش بيتصفّر أبدًا. -->
+        <TextView
+            android:id="@+id/btnReset"
+            android:layout_width="40dp"
+            android:layout_height="40dp"
+            android:gravity="center"
+            android:text="↺"
+            android:textSize="19sp"
+            android:textColor="?attr/mwTextMuted"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:contentDescription="@string/tasbih_reset" />
     </LinearLayout>
 
     <TextView

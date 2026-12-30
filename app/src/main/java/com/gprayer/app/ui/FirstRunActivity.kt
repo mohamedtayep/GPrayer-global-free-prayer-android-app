@@ -48,6 +48,7 @@ class FirstRunActivity : BaseActivity() {
     private lateinit var title: TextView
     private lateinit var sub: TextView
     private lateinit var next: TextView
+    private lateinit var nextHint: TextView
     private var isRendering = false
 
     private var step = STEP_LANGUAGE
@@ -97,11 +98,29 @@ class FirstRunActivity : BaseActivity() {
         }
         root.addView(title)
         root.addView(sub)
-        root.addView(ScrollView(this).apply { addView(body) },
-            LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f))
+        root.addView(ScrollView(this).apply {
+            // مساحة سفلية بقدر زر ✓ + هوامشه: آخر صف في القايمة (طريقة الحساب: «وزارة الأوقاف
+            // — الكويت») كان بيتقص تحت الزر الذهبي.
+            clipToPadding = false
+            setPadding(0, 0, 0, dp(72f))
+            addView(body)
+        }, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f))
         root.addView(next, LinearLayout.LayoutParams(
             ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT
         ).apply { topMargin = dp(12f) })
+        // قرار محمد (٣٠ ديسمبر): زر ✓ يفضل زي ما هو، وتحتيه كلمة صغيرة «التالي»
+        // (و«تم» في آخر خطوة). الكلمة إشارة، والزر هو اللي بيتداس.
+        nextHint = TextView(this).apply {
+            textSize = 12f
+            gravity = Gravity.CENTER
+            setTextColor(palette.muted)
+            setPadding(0, dp(6f), 0, 0)
+            Fonts.body(this, this@FirstRunActivity)
+            setOnClickListener { advance() }
+        }
+        root.addView(nextHint, LinearLayout.LayoutParams(
+            ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT
+        ))
         setContentView(root)
         // زر ✓ لازم يبقى فوق شريط التنقل بالنظام (إيماءة أو أزرار) — على أجهزة كتير
         // آخر ٤٨dp بتاعة النظام، والدوس فيها مابيوصلش للزرار.
@@ -161,11 +180,9 @@ class FirstRunActivity : BaseActivity() {
         // خطوة واحدة الشكل في كل الخطوات: ✓ مش كلمة — والقارئ لسه بيختار لغته
         next.text = "\u2713"
         next.textSize = 22f
-        next.contentDescription = if (step == STEP_COUNT - 1) {
-            getString(R.string.first_run_done)
-        } else {
-            getString(R.string.first_run_next)
-        }
+        val lastStep = step == STEP_COUNT - 1
+        next.contentDescription = getString(if (lastStep) R.string.first_run_done else R.string.first_run_next)
+        nextHint.text = getString(if (lastStep) R.string.first_run_done else R.string.first_run_next)
     }
 
     /**
@@ -211,7 +228,12 @@ class FirstRunActivity : BaseActivity() {
             .setItems(labels) { _, which ->
                 Prefs.language = tags[which]
                 com.gprayer.app.core.TranslationRepository.followLanguage(this)
+                // قرار محمد (٢٩ ديسمبر): اللغة تتطبّق على التطبيق كله قبل إعادة البناء،
+                // وإلا الشاشة بتتعاد بنفس الـlocale القديم (عربي) والاختيار يبان مش شغال.
+                LocaleHelper.applyToApp()
                 NotificationHelper.ensureChannels(this)
+                // الإشعار الدايم يتعاد بناؤه بلغة التطبيق المختارة.
+                runCatching { com.gprayer.app.core.CountdownNotification.refresh(this) }
                 recreate()
             }
             .create()
@@ -617,10 +639,9 @@ class FirstRunActivity : BaseActivity() {
             setTextColor(if (selected || primary) palette.card else palette.text)
             background = android.graphics.drawable.GradientDrawable().apply {
                 cornerRadius = dp(14f).toFloat()
-                // الخمري الأساسي للزرار الأساسي (mwAccent بيرجع الوردي الفاتح في بعض الثيمات)
-                val primaryColor = androidx.core.content.ContextCompat.getColor(
-                    this@FirstRunActivity, R.color.teal_500
-                )
+                // الزر الأساسي دهبي زي باقي أزرار التطبيق: كان خمري، فكان الزر الأحمر الوحيد
+                // في التطبيق وبيبان فعل خطر مش «كمّل» (ملاحظة محمد على شاشة المكان).
+                val primaryColor = palette.gold
                 setColor(when { primary -> primaryColor; selected -> palette.gold; else -> palette.card })
                 setStroke(dp(1f), if (primary) primaryColor else palette.stroke)
                 // SPEC: the gap between two cards lives on the card itself, so its caller adds
@@ -655,5 +676,5 @@ class FirstRunActivity : BaseActivity() {
     private fun dp(value: Float): Int = (value * resources.displayMetrics.density).toInt()
 
     /** The languages the app actually carries. Nothing is offered that is not there. */
-    private val LANGUAGES = LocaleHelper.DISPLAY
+    private val LANGUAGES = LocaleHelper.OFFERED
 }

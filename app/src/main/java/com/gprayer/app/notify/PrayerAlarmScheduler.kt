@@ -296,6 +296,10 @@ object PrayerAlarmScheduler {
                 val rc = REQUEST_BASE + day * 10 + prayer.ordinal
                 cancelIfPresent(context, manager, rc)
                 cancelIfPresent(context, manager, PRE_BASE + day * 10 + prayer.ordinal)
+                // عيب محمد (٢٩ ديسمبر): منبّهات الإقامة كانت بتفضل مجدولة للأبد — كل ما
+                // المستخدم يغيّر مدة الإقامة أو المواقيت، القديم يفضل في الجهاز ويضرب في
+                // وقت غلط (وأحيانًا مع صوت الأذان). لازم تتلغي مع باقي الخطة.
+                cancelIfPresent(context, manager, IQAMA_BASE + day * 10 + prayer.ordinal)
             }
         }
     }

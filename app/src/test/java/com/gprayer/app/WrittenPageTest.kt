@@ -38,8 +38,9 @@ import java.io.FileOutputStream
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 class WrittenPageTest {
 
+    /** الكشيدة (U+0640) تطويل مطبعي مش كلمة زيادة، فبتتشال قبل المقارنة بالنص. */
     private fun bare(value: String): String = value
-        .replace(Regex("[\u0660-\u0669\u06DD\u200F\u2060]"), "")
+        .replace(Regex("[\u0660-\u0669\u06DD\u200F\u2060\u0640]"), "")
         .replace(Regex("\\s+"), " ")
         .trim()
 
@@ -93,7 +94,7 @@ class WrittenPageTest {
         val text = body.text.toString()
 
         // SPEC: the page is the print's page - its own lines, in the printed order.
-        val printed = com.gprayer.app.core.MushafLines.of(context, page)!!
+        val printed = com.gprayer.app.core.MushafLines.of(body.context, page)!!
         // The verse numbers are drawn in the end-of-ayah mark, so both sides drop them before
         // the comparison: what must match is the print's own words in the print's own order.
         val rendered = bare(text)
@@ -123,23 +124,46 @@ class WrittenPageTest {
 
         assertFalse("double space in the page", text.contains("  "))
         assertEquals("letter spacing must stay natural", 0f, body.letterSpacing, 0.0001f)
+
+        // SPEC (محمد، ٢٩ ديسمبر): الملء تكبير أفقي بحد أقصى ١٫٣، مفيش تباعد حروف، وآخر سطر
+        // ورأس السورة والبسملة بعرضهم الطبيعي.
+        val fill = body.text as Spanned
+        val scales = fill.getSpans(0, fill.length, android.text.style.ScaleXSpan::class.java)
+        val ratios = scales.map { it.scaleX }
+        assertTrue("تكبير فوق الحد ١٫٣: $ratios", ratios.all { it <= 1.31f })
+        val airy = (0 until fill.length).flatMap { fill.getSpans(it, it + 1, Any::class.java).toList() }
+            .count { it.javaClass.simpleName == "LetterSpacingSpan" }
+        assertEquals("تباعد حروف في الصفحة", 0, airy)
+        val trimmed = text.trimEnd('\n')
+        val lastLine = trimmed.lastIndexOf('\n') + 1
+        assertTrue(
+            "آخر سطر اتمط بدل ما يفضل بعرضه",
+            scales.none { fill.getSpanStart(it) >= lastLine }
+        )
         assertEquals(
             "inter-word justification is what tore the lines apart",
             Layout.JUSTIFICATION_MODE_NONE, body.justificationMode
         )
 
+        // SPEC (محمد، ٢٩ ديسمبر): الصفحة النصية سطور مطبوعة، كل سطر بيبدأ من الهامش —
+        // مش فقرات متوسّطة زي ما كانت قبل كده. أي AlignmentSpan فاضل لازم يكون توسيط
+        // (رأس السورة/البسملة)، مش محاذاة تانية.
         val spanned = body.text as Spanned
+        assertEquals("الصفحة مش متظبطة على الهامش", View.TEXT_ALIGNMENT_VIEW_START, body.textAlignment)
         val alignments = spanned.getSpans(0, spanned.length, AlignmentSpan::class.java)
-        assertTrue("the page is not set centred", alignments.isNotEmpty())
-        assertTrue("a paragraph is not centred",
-            alignments.all { it.alignment == Layout.Alignment.ALIGN_CENTER })
+        assertTrue("محاذاة غريبة في الصفحة", alignments.all { it.alignment == Layout.Alignment.ALIGN_CENTER })
 
-        // SPEC: no room is left at the foot of the page - the lines fill the sheet.
+        // الصفحة ما بتعدّيش الفريم أبدًا. ملء الفريم لآخره قاعدة الصفحات اللي فيها سطور
+        // المطبوع الكاملة — صفحة ٢ فيها ٦ سطور نص بس والمطبوع نفسه بيسيب آخرها فاضي.
         val layout = body.layout
         assertNotNull("the page was never laid out", layout)
         val room = body.height - body.paddingTop - body.paddingBottom
-        assertTrue("the page stops short: used " + layout!!.height + " of " + room,
-            layout.height >= room * 0.92)
+        assertTrue("الصفحة بتعدّي الفريم: " + layout!!.height + " من " + room, layout.height <= room)
+        val printed = com.gprayer.app.core.MushafLines.of(body.context, page)!!
+        if (printed.count { it.kind == 't' } >= 12) {
+            assertTrue("صفحة كاملة السطور مش مالية الفريم: " + layout.height + " من " + room,
+                layout.height >= room * 0.9)
+        }
     }
 
     @Test

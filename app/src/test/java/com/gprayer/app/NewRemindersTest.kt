@@ -30,7 +30,7 @@ class NewRemindersTest {
         val c = Canvas(b)
         c.scale(360f / view.width, 720f / view.height)
         view.draw(c)
-        FileOutputStream("/downloads/$name.png").use { b.compress(Bitmap.CompressFormat.PNG, 100, it) }
+        FileOutputStream(TestShots.path("$name.png")).use { b.compress(Bitmap.CompressFormat.PNG, 100, it) }
         b.recycle()
     }
 

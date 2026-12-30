@@ -34,7 +34,6 @@ import com.gprayer.app.core.Prefs
 import com.gprayer.app.core.TimesRepository
 import com.gprayer.app.notify.NotificationHelper
 import com.gprayer.app.notify.PrayerAlarmScheduler
-import com.gprayer.app.ui.views.NextPrayerView
 import com.gprayer.app.widget.PrayerWidgetProvider
 import java.time.Duration
 import java.time.ZonedDateTime
@@ -82,6 +81,11 @@ class MainActivity : BaseActivity(), BottomNav.Tabbed {
         appliedTheme = Prefs.theme
         applyPaletteToStatusBar()
         com.gprayer.app.core.Storage.purgeLegacy(this)
+        // بند ٢٩ (من المراجعة): فك ملف الأذكار (‏55 كيلو xz) كان بيحصل على المين ثريد أول
+        // مرة حد يفتح شاشة الأذكار. بنسخّنه في الخلفية أول ما التطبيق يفتح، فالشاشة تلاقيه جاهز.
+        Thread {
+            runCatching { com.gprayer.app.core.AdhkarRepository.chapters(this) }
+        }.apply { isDaemon = true }.start()
 
         nextTime = findViewById(R.id.nextTime)
         nextName = findViewById(R.id.nextName)
@@ -180,7 +184,8 @@ class MainActivity : BaseActivity(), BottomNav.Tabbed {
         val citySeconds = now.offset.totalSeconds
         val deviceSeconds = java.time.ZoneId.systemDefault().rules
             .getOffset(java.time.Instant.now()).totalSeconds
-        val city = Prefs.city.ifBlank { getString(R.string.city_unknown) }
+        val city = com.gprayer.app.core.CityLookup.displayName(this, Prefs.city)
+            .ifBlank { getString(R.string.city_unknown) }
         view.text = if (citySeconds == deviceSeconds) {
             getString(R.string.home_zone_line, city, offsetText(citySeconds))
         } else {
@@ -196,7 +201,9 @@ class MainActivity : BaseActivity(), BottomNav.Tabbed {
         return String.format(java.util.Locale.US, "%s%d:%02d", sign, abs / 3600, (abs % 3600) / 60)
     }
 
-    private fun cityLabel(name: String): String {
+    private fun cityLabel(raw: String): String {
+        // الاسم المعروض بيتعرب لو الواجهة عربية — «Cairo» كانت بتطلع لاتيني في واجهة عربية
+        val name = com.gprayer.app.core.CityLookup.displayName(this, raw)
         if (name.isBlank()) return getString(R.string.city_unknown)
         // SPEC: the launch is instant — the governorate was resolved once and stored beside the
         // city, so drawing this line never opens the place table.
@@ -257,19 +264,37 @@ class MainActivity : BaseActivity(), BottomNav.Tabbed {
 
         // «وردك النهاردة»: where the reader stopped, and the way back there.
         val wirdCard = findViewById<View?>(R.id.wirdCard) ?: return
-        // كارت بيختفي من غير سبب بيبان كأنه باج: يظهر دايمًا، وصفحة ١ لو لا يوجد موضع محفوظ
-        val page = Prefs.continuePage.takeIf { it in 1..QuranPages.PAGE_COUNT } ?: 1
-        if (true) {
-            findViewById<TextView>(R.id.wirdCardPage).text =
-                getString(R.string.reader_page_word) + " " + Digits.of(page)
-            wirdCard.visibility = View.VISIBLE
+        val wirdTitle = findViewById<TextView>(R.id.wirdCardTitle)
+        val wirdDetail = findViewById<TextView>(R.id.wirdCardPage)
+        wirdCard.visibility = View.VISIBLE
+        // قرار محمد (٢٩ ديسمبر): الكارت بقى مربوط بخطة الختمة، مش بآخر صفحة محفوظة.
+        if (!com.gprayer.app.core.KhatmaScheduler.hasPlan(this)) {
+            wirdTitle.text = getString(R.string.khatma_title)
+            wirdDetail.text = getString(R.string.log_khatma_row)
             wirdCard.setOnClickListener {
-                val intent = Intent(this, MushafReaderActivity::class.java)
-                intent.putExtra(MushafReaderActivity.EXTRA_PAGE, page)
-                startActivity(intent)
+                startActivity(Intent(this, KhatmaActivity::class.java))
             }
         } else {
-            wirdCard.visibility = View.GONE
+            val today = java.time.LocalDate.now().toEpochDay()
+            val plan = com.gprayer.app.core.KhatmaScheduler.plan(this, today)
+            val daily = com.gprayer.app.core.KhatmaScheduler.dailyAyahs(this, today)
+            val done = if (plan.todayDay == today) plan.doneToday else 0
+            wirdTitle.text = getString(R.string.khatma_daily, daily)
+            val (status, amount) = com.gprayer.app.core.KhatmaScheduler.status(this, today)
+            wirdDetail.text = when {
+                daily > 0 && done >= daily -> getString(R.string.khatma_today_done)
+                status == com.gprayer.app.core.KhatmaScheduler.Status.BEHIND ->
+                    getString(R.string.khatma_behind, amount)
+                else -> getString(R.string.khatma_done_today, done)
+            }
+            // الضغط بيفتح بداية ورد اليوم اللي لسه ما اتقراش — مش آخر صفحة عشوائية.
+            val spot = com.gprayer.app.core.KhatmaScheduler.portionStart(this, today)
+            wirdCard.setOnClickListener {
+                val intent = Intent(this, MushafReaderActivity::class.java)
+                intent.putExtra(MushafReaderActivity.EXTRA_SURAH, spot.first)
+                intent.putExtra(MushafReaderActivity.EXTRA_AYAH, spot.second)
+                startActivity(intent)
+            }
         }
     }
 
@@ -315,6 +340,10 @@ class MainActivity : BaseActivity(), BottomNav.Tabbed {
         maybeAutoCity()
         refreshCountryInBackground()
         refresh()
+        // قرار محمد (٢٩ ديسمبر): كارت «وردك النهاردة» بيتزامن مع أي تغيير في خطة الختمة —
+        // المدة/تاريخ النهاية، إعادة التوزيع، تسجيل قراءة، أو الرجوع من شاشة الختمة/القارئ.
+        // الرسم بيقرا الخطة من جديد كل مرة، ومش متخزّن من onCreate.
+        runCatching { paintDailyCards() }
         // الودجت بيتعاد رسمه مع كل فتح للتطبيق: صورة قديمة محفوظة في المشغّل كانت بتفضل
         // تعرض أرقام قبل آخر تغيير في الطريقة أو التوقيت، فتختلف دقيقة عن الشاشة.
         // وقبل الرسم: لو المكان متحدد (يدوي أو GPS) والمنطقة لسه مش مختومة، بنختمها هنا.
@@ -554,12 +583,6 @@ class MainActivity : BaseActivity(), BottomNav.Tabbed {
         }.apply { isDaemon = true }.start()
     }
 
-    private fun distanceFromHome(lat: Double, lon: Double): Double {
-        val results = FloatArray(1)
-        android.location.Location.distanceBetween(lat, lon, Prefs.lat, Prefs.lon, results)
-        return results[0].toDouble()
-    }
-
     /**
      * SPEC: a phone whose location is off, or whose permission was refused, is told plainly and
      * given the one button that fixes it. The saved city keeps the times right meanwhile, and
@@ -599,6 +622,11 @@ class MainActivity : BaseActivity(), BottomNav.Tabbed {
                 Toast.makeText(this, R.string.location_failed, Toast.LENGTH_LONG).show()
                 return@requestOnce
             }
+            // نفس قاعدة القبلة: الوضع التلقائي يتبنّى أي قراءة دقيقة، واليدوي مايتلمسش.
+            if (!com.gprayer.app.core.PlaceUpdate.shouldAdopt(location.accuracy, Prefs.placeAccuracy)) {
+                return@requestOnce
+            }
+            Prefs.placeAccuracy = location.accuracy
             Prefs.lat = location.latitude
             Prefs.lon = location.longitude
             Prefs.hasLocation = true
@@ -619,20 +647,6 @@ class MainActivity : BaseActivity(), BottomNav.Tabbed {
         }
     }
 
-    private fun reverseGeocode(lat: Double, lon: Double): String {
-        return try {
-            @Suppress("DEPRECATION")
-            val geocoder = Geocoder(this, Locale.getDefault())
-            @Suppress("DEPRECATION")
-            val results = geocoder.getFromLocation(lat, lon, 1)
-            val address = results?.firstOrNull()
-            val city = address?.locality ?: address?.subAdminArea ?: address?.adminArea
-            city.orEmpty()
-        } catch (e: Exception) {
-            ""
-        }
-    }
-
     override fun onRequestPermissionsResult(requestCode: Int, permissions: Array<out String>, grantResults: IntArray) {
         super.onRequestPermissionsResult(requestCode, permissions, grantResults)
         if (requestCode == REQ_LOCATION) {
@@ -645,24 +659,5 @@ class MainActivity : BaseActivity(), BottomNav.Tabbed {
         }
     }
 
-    private fun askNotificationsOnce() {
-        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) return
-        val granted = ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS) ==
-            PackageManager.PERMISSION_GRANTED
-        if (!granted) {
-            ActivityCompat.requestPermissions(this, arrayOf(Manifest.permission.POST_NOTIFICATIONS), REQ_NOTIFICATIONS)
-        }
-    }
-
     /** Straight into the reader at the saved page: one bookmark, no list. */
-    private fun openMark() {
-        val page = com.gprayer.app.core.Prefs.continuePage
-        val intent = Intent(this, MushafReaderActivity::class.java)
-        if (page in 1..com.gprayer.app.core.QuranPages.PAGE_COUNT) {
-            intent.putExtra(MushafReaderActivity.EXTRA_PAGE, page)
-        } else {
-            Toast.makeText(this, R.string.no_mark_yet, Toast.LENGTH_SHORT).show()
-        }
-        startActivity(intent)
-    }
 }

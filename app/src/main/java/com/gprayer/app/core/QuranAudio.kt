@@ -28,7 +28,9 @@ object QuranAudio {
         val surahCount: Int,
         val hasTimings: Boolean,
         /** False when the source's own files for this reader are unusable, checked, not guessed. */
-        val downloadable: Boolean = true
+        val downloadable: Boolean = true,
+        /** مسار التوقيتات على الطلب: {recitation_code} في كتالوج mp3quran (زي muhammad-luhaidan/r1). */
+        val recitationCode: String = ""
     )
 
     private var loaded: List<Reciter>? = null
@@ -63,7 +65,8 @@ object QuranAudio {
                         complete = item.optBoolean("complete", false),
                         surahCount = item.optInt("surah_count", 114),
                         hasTimings = item.optBoolean("has_ayah_timings", false),
-                        downloadable = item.optBoolean("downloadable", true)
+                        downloadable = item.optBoolean("downloadable", true),
+                        recitationCode = item.optString("recitation_code", "")
                     )
                 )
             }
@@ -106,7 +109,68 @@ object QuranAudio {
         return reciter.complete || surah <= reciter.surahCount
     }
 
+    /**
+     * SPEC (محمد، ٢٩ ديسمبر): الرابط البديل مايتشغّلش غير لما يكون معاه سجل فحص ناجح.
+     *
+     * الحكاية: رابط tvquran لسورة ٥٦ عند الغامدي كان سورة الممتحنة، ورابط الحذيفي ٣٧ كان
+     * بيبدأ من آية ٧٥ — الاتنين كانوا بيشتغلوا عادي. المدة لوحدها مش بتمسك العيب (٧٩٣ ث =
+     * ٠٫٧٠ من وسيط سورة ٣٧، و٤٧٥ ث = ٠٫٨٧ من وسيط ٥٦)، فالسجل بيسجّل الفحصين: المدة،
+     * وتطابق أول/آخر آية مع النص العثماني. اللي مش متفحص = مش مستخدم.
+     */
+    data class Override(val url: String, val durationMs: Long)
+
+    /** السور اللي mp3quran ناقصها: رابط مخصص لكل سورة، من غير ما نلمس الـbase ولا التوقيتات. */
+    private var overrides: Map<String, Map<Int, Override>>? = null
+
+    private fun overrideMap(context: Context): Map<String, Map<Int, Override>> {
+        overrides?.let { return it }
+        val out = HashMap<String, Map<Int, Override>>()
+        try {
+            val root = JSONObject(Assets.text(context, "audio_overrides.json"))
+            val reciters = root.optJSONObject("reciters") ?: JSONObject()
+            for (code in reciters.keys()) {
+                val entry = reciters.optJSONObject(code) ?: continue
+                val map = HashMap<Int, Override>()
+                for (key in entry.keys()) {
+                    val surah = key.toIntOrNull() ?: continue
+                    val item = entry.optJSONObject(key) ?: continue
+                    // سجل الفحص هو الشرط: رابط من غير ok=true مايتستخدمش، ويرجع للـbase.
+                    if (!item.optBoolean("ok", false)) continue
+                    val link = item.optString("url", "")
+                    if (link.isBlank()) continue
+                    map[surah] = Override(link, item.optLong("duration_ms", 0L))
+                }
+                if (map.isNotEmpty()) out[code] = map
+            }
+        } catch (e: Exception) {
+            // مفيش خريطة = مفيش استثناءات، والـbase زي ما هو.
+        }
+        overrides = out
+        return out
+    }
+
+    /** المدة اللي الملف اتفحص عليها — 0 لو مفيش سجل (ملف من الـbase أو سورة مش متفحصة). */
+    fun overrideDurationMs(context: Context, code: String, surah: Int): Long =
+        overrideMap(context)[code]?.get(surah)?.durationMs ?: 0L
+
+    /**
+     * SPEC: الملف اللي مدته اتغيّرت عن اللي اتفحص عليها اتغيّر عند المصدر، فمايتشغّلش.
+     * السماحية ١٠٪ أو ١٥ ثانية (اللي أكبر) — الفروق الحقيقية بين ffprobe والمشغّل أجزاء من الثانية.
+     */
+    fun durationOff(verifiedMs: Long, actualMs: Long): Boolean {
+        if (verifiedMs <= 0L || actualMs <= 0L) return false
+        val diff = kotlin.math.abs(actualMs - verifiedMs)
+        return diff > maxOf(15_000L, verifiedMs / 10)
+    }
+
     fun url(context: Context, code: String, surah: Int): String? {
+        // الرابط المخصص الأول: السورة موجودة عند مصدر تاني، والتوقيتات بتفضل مربوطة بالقارئ
+        overrideMap(context)[code]?.get(surah)?.let { return it.url }
+        // بند ٧٩ (من المراجعة): السورة اللي مش عند القارئ كان الـCDN بيرد عليها ٣٠٢ ويوصّل
+        // لتسجيل قارئ تاني، والبث بيتابعه بصمت — يعني المستخدم يسمع قارئ مش اللي اختاره.
+        // التنزيل كان محمي (مفيش متابعة تحويل)، والبث لأ. دلوقتي الاتنين بيقفوا على نفس
+        // الفحص: سورة مش متاحة عند القارئ = مفيش رابط، والشاشة بتقول كده صراحةً.
+        if (!isAvailable(context, code, surah)) return null
         val reciter = reciter(context, code) ?: return null
         // The manifest writes its placeholder as {surah:03d}; the file name is always 3 digits.
         val name = reciter.pattern.replace("{surah:03d}", String.format(java.util.Locale.ROOT, "%03d", surah))
@@ -205,11 +269,20 @@ object QuranAudio {
             connection = (URL(address).openConnection() as HttpURLConnection).apply {
                 connectTimeout = 15000
                 readTimeout = 30000
-                instanceFollowRedirects = true
+                // عيب (٢٩ ديسمبر): الـCDN بيرد ٣٠٢ على السور الناقصة عند قارئ ويوصّل لتسجيل
+                // قارئ تاني — والتطبيق كان بيحفظه باسم القارئ المختار. مفيش متابعة تلقائية،
+                // وأي ٣xx يعتبر «السورة مش موجودة» مش ملف يتنزّل.
+                instanceFollowRedirects = false
             }
             val already = if (temp.exists()) temp.length() else 0L
             if (already > 0) connection.setRequestProperty("Range", "bytes=" + already + "-")
             val total = connection.contentLengthLong + already
+            if (connection.responseCode in 300..399) {
+                // تحويل = ملف مش بتاع القارئ ده؛ مننزّلوش ومنسيبش جزء محفوظ
+                temp.delete()
+                return Result(false, Failure.HTTP, "redirect " + connection.responseCode + " " +
+                    (connection.getHeaderField("Location") ?: ""))
+            }
             if (connection.responseCode !in 200..299) {
                 // 416 means the part file is longer than the file itself: it is unusable.
                 if (connection.responseCode == 416) temp.delete()

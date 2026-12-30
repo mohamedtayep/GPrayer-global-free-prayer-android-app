@@ -41,7 +41,7 @@ class SettingsShotsTest {
         shadowOf(Looper.getMainLooper()).idle()
         val bmp = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888)
         root.draw(Canvas(bmp))
-        FileOutputStream("/downloads/settings-$name.png").use { bmp.compress(Bitmap.CompressFormat.PNG, 100, it) }
+        FileOutputStream(TestShots.path("settings-$name.png")).use { bmp.compress(Bitmap.CompressFormat.PNG, 100, it) }
         bmp.recycle()
     }
 

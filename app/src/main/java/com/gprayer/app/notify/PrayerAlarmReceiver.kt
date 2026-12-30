@@ -38,6 +38,12 @@ class PrayerAlarmReceiver : BroadcastReceiver() {
 
         // الإقامة: «قد قامت الصلاة» بنغمة مختارة، بعد الأذان بالدقايق اللي المستخدم ظبطها.
         if (intent.getBooleanExtra(PrayerAlarmScheduler.EXTRA_IQAMA, false)) {
+            // «مرة شغّل صوت الأذان في وقت الإقامة» (عيب محمد ٢٩ ديسمبر): الأذان ملف طويل،
+            // ولو الإقامة بعد الأذان بدقايق قليلة الصوت لسه شغال فبيبان كأنه أذان في وقت
+            // الإقامة. الإقامة بتوقف الأذان الأول، وبعدها بتشمّل نغمتها هي بس.
+            // stopService مسموح من الخلفية على أندرويد ٨+، وstartService كان هيرمي
+            // IllegalStateException (الخدمة في المقدمة أصلاً، فالوقوف هو اللي مطلوب).
+            runCatching { context.stopService(android.content.Intent(context, AdhanService::class.java)) }
             // الإقامة ليها مفتاحها المستقل: تطلع لو الإشعارات مفعّلة والنغمة مش "none"،
             // حتى لو إشعار الأذان للصلاة دي مقفول (كانت بتتقفل معاه بالغلط).
             if (Prefs.notificationsEnabled && Prefs.iqamaTone != "none") {
@@ -63,7 +69,10 @@ class PrayerAlarmReceiver : BroadcastReceiver() {
                 PrayerMode.VIBRATE -> NotificationHelper.showAlert(context, prayer, atMillis, vibrateOnly = true)
                 PrayerMode.SILENT -> NotificationHelper.showAlert(context, prayer, atMillis, silent = true)
             }
-            if (Prefs.afterPrayerAdhkar) NotificationHelper.showAfterPrayerAdhkar(context, prayer)
+            // عيب محمد (٢٩ ديسمبر): كان هنا إشعار أذكار بعد الصلاة بيطلع **لحظة الأذان** ويفتح
+            // شاشة قراءة، وفوقه إشعار تاني من AdhkarReminderReceiver بعد الإقامة بالدقائق —
+            // يعني إعداد واحد بيطلّع إشعارين. الإشعار الوحيد بقى من AdhkarReminderReceiver
+            // (بيفتح المسبحة على مجموعة بعد الصلاة)، ومفيش أي إشعار أذكار في مسار الأذان.
             goQuietForPrayer(context)
         }
 

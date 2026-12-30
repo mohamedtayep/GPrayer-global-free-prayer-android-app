@@ -10,7 +10,13 @@ object Texts {
      * SPEC: العربية بس هي العربية. قبل كده كان أي لغة غير "en" بتتحسب عربي، فمستخدم فرنسي
      * أو تركي كان بياخد النص العربي بدل نص لغته.
      */
-    fun isArabic(): Boolean = Prefs.language.startsWith("ar")
+    fun isArabic(): Boolean {
+        // الإعداد الفاضي معناه «لغة الجهاز» — قبل كده كان بيرجع false فالنص يطلع إنجليزي
+        // («Juz 1») جوه واجهة عربية بالكامل.
+        val set = runCatching { Prefs.language }.getOrDefault("")
+        if (set.isNotBlank()) return set.startsWith("ar")
+        return java.util.Locale.getDefault().language == "ar"
+    }
 
     fun t(ar: String, en: String): String = if (isArabic()) ar else en
 

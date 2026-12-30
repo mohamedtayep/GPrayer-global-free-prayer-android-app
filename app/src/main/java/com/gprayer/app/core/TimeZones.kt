@@ -67,7 +67,10 @@ object TimeZones {
      */
     private val MULTI_ZONE: Map<String, List<Pair<Double, String>>> = mapOf(
         "US" to listOf(
-            -155.0 to "Pacific/Honolulu", -115.0 to "America/Los_Angeles",
+            // بند ٣١ (من المراجعة): ألاسكا كانت بتقع في شريحة لوس أنجلوس (فرق ساعة كامل).
+            // الشريحة دي بتاخد -١٥٥..-١٢٩ (ألاسكا) قبل شريحة الساحل الغربي.
+            -155.0 to "Pacific/Honolulu", -129.0 to "America/Anchorage",
+            -115.0 to "America/Los_Angeles",
             -100.0 to "America/Denver", -87.0 to "America/Chicago",
             -65.0 to "America/New_York", 999.0 to "America/Halifax"
         ),

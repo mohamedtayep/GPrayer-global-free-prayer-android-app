@@ -328,6 +328,4 @@ class QuranActivity : BaseActivity(), BottomNav.Tabbed {
         }
     }
 
-    private fun toArabicDigits(value: Int): String =
-        value.toString().map { if (it in '0'..'9') ('٠'.code + (it - '0')).toChar() else it }.joinToString("")
 }

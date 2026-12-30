@@ -3,7 +3,7 @@
     android:id="@+id/mushafRoot"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="?attr/mwBg">
+    android:background="?attr/mwBg" xmlns:app="http://schemas.android.com/apk/res-auto">
 
     <!-- the page edge to edge at the screen's width, taller than the screen: the finger scrolls it -->
     <ScrollView
@@ -84,7 +84,7 @@
                 android:padding="9dp"
                 android:background="@drawable/circle_gold"
                 android:src="@drawable/ds_pause"
-                android:tint="?attr/mwCard"
+                app:tint="?attr/mwCard"
                 android:contentDescription="@string/rec_pause_desc" />
 
             <LinearLayout
@@ -123,7 +123,7 @@
                 android:layout_height="20dp"
                 android:padding="3dp"
                 android:src="@drawable/ic_chevron_up"
-                android:tint="?attr/mwTextMuted"
+                app:tint="?attr/mwTextMuted"
                 android:contentDescription="@string/rec_play_desc" />
         </LinearLayout>
     </LinearLayout>
@@ -153,7 +153,7 @@
             android:layout_height="48dp"
             android:padding="12dp"
             android:src="@drawable/ds_play"
-            android:tint="?attr/mwGold"
+            app:tint="?attr/mwGold"
             android:focusable="true"
             android:importantForAccessibility="yes"
             android:contentDescription="@string/rec_play_desc" />
@@ -231,6 +231,7 @@
 
     <LinearLayout
         android:id="@+id/drawerScrim"
+        android:orientation="vertical"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
         android:background="#99000000"

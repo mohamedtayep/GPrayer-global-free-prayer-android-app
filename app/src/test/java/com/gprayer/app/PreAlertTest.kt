@@ -95,9 +95,14 @@ class PreAlertTest {
         assertTrue("the early reminder posted no notification", posted.isNotEmpty())
 
         val notification = posted.last()
-        assertEquals(NotificationHelper.CHANNEL_PRE_ALERT, notification.channelId)
+        // القناة بقت لكل صلاة على حدة (`prayer_pre_alert_v2_fajr` …) عشان كل صلاة تبقى
+        // قناة مستقلة يقدر المستخدم يظبطها. الاختبار بيتحقق بالبادئة مش بالاسم الكامل.
+        assertTrue(
+            "the early reminder did not use a pre-alert channel: ${notification.channelId}",
+            notification.channelId.startsWith(NotificationHelper.CHANNEL_PRE_ALERT)
+        )
 
-        val channel = manager.getNotificationChannel(NotificationHelper.CHANNEL_PRE_ALERT)
+        val channel = manager.getNotificationChannel(notification.channelId)
         assertNotNull("the early reminder's channel does not exist", channel)
         assertEquals(
             "the early reminder must slide in as a banner, silently",

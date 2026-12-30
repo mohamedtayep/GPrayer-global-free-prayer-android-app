@@ -15,6 +15,11 @@ object Backup {
         val settings = JSONObject()
         for ((key, value) in all) {
             if (key.startsWith("update_")) continue
+            // بند ١٩: النسخة الاحتياطية كانت بتصدّر أعلام الهجرة وكاشات داخلية، والاستعادة
+            // بترجّعها فتعيد تشغيل هجرات خلصت. اللي بيتصدّر هو إعدادات المستخدم بس.
+            if (key.startsWith("tz_v2_") || key.startsWith("migrat") || key.startsWith("cache") ||
+                key.startsWith("last_") || key.startsWith("readiness") || key == "alarm_signature"
+            ) continue
             settings.put(key, value)
         }
         root.put("settings", settings)
@@ -28,6 +33,15 @@ object Backup {
             })
         }
         root.put("notes", notes)
+        // قرار محمد (٣٠ ديسمبر): ملف واحد فيه الإعدادات + العلامات + الختمة + الورد +
+        // عدّادات الأذكار. الإعدادات والعلامات والختمة والورد كلهم في Prefs (فبقوا في
+        // "settings" فعلًا)؛ عدّادات الأذكار هي المخزن الوحيد في ملف تاني، فبتتضاف هنا.
+        val adhkar = JSONObject()
+        for ((name, value) in AdhkarCounts.dump(context)) adhkar.put(name, value)
+        root.put("adhkar", adhkar)
+        // النسخة الموسّعة: تقدّم السماع (اللي اتسمع من كل سورة وآخر موضع وقف عنده
+        // المستخدم) كان في ملف تفضيلات منفصل وبيضيع عند الاستعادة.
+        root.put("listening", ListeningProgress.dump(context))
         return root.toString(2)
     }
 
@@ -49,11 +63,18 @@ object Backup {
                 if (surah > 0 && ayah > 0 && text.isNotBlank()) AyahNotes.set(context, surah, ayah, text)
             }
         }
+        root.optJSONObject("adhkar")?.let { AdhkarCounts.restore(context, it) }
+        root.optJSONObject("listening")?.let { ListeningProgress.restore(context, it) }
         val settings = root.optJSONObject("settings") ?: return -1
         val editor = Prefs.cache().edit()
         var applied = 0
         for (key in settings.keys()) {
             if (key.startsWith("update_")) continue
+            // بند ١٩: قيم غير متحقَّقة. المفاتيح الداخلية (هجرة/كاش/توقيع) مش بتتستورد،
+            // والقيم الرقمية بتتقص لمداها المعروف بدل ما تتكتب زي ما هي.
+            if (key.startsWith("tz_v2_") || key.startsWith("migrat") || key.startsWith("cache") ||
+                key.startsWith("last_") || key.startsWith("readiness") || key == "alarm_signature"
+            ) continue
             when (val value = settings.get(key)) {
                 is Boolean -> editor.putBoolean(key, value)
                 is Int -> editor.putInt(key, value)

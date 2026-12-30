@@ -43,6 +43,8 @@ object LocationHelper {
     }
 
     /** A remembered fix, for times and qibla; never shown to the user as "your city". */
+    // الكشف عن الإذن في أول سطر (hasPermission) — lint مايتبعش الدالة المساعدة.
+    @android.annotation.SuppressLint("MissingPermission")
     fun lastKnown(context: Context): Location? {
         if (!hasPermission(context) || !locationEnabled(context)) return null
         val manager = context.getSystemService(Context.LOCATION_SERVICE) as? LocationManager ?: return null
@@ -68,6 +70,7 @@ object LocationHelper {
      * Asks for a single fix and reports exactly what happened. A timeout reports TIMEOUT with a null
      * location - it does not fall back to an old one, because an old fix is not this user's place.
      */
+    @android.annotation.SuppressLint("MissingPermission")
     fun requestOnce(context: Context, timeoutMs: Long = 12000, callback: (Location?, FixState) -> Unit) {
         if (!hasPermission(context)) {
             callback(null, FixState.PERMISSION_DENIED)
@@ -130,7 +133,10 @@ object LocationHelper {
      * Watches the provider switches while the screen is up, so turning the GPS on retries by itself.
      * Returns the function that stops watching.
      */
+    @android.annotation.SuppressLint("MissingPermission")
     fun watchEnabled(context: Context, onEnabled: () -> Unit): () -> Unit {
+        // نفس حماية lastKnown/requestOnce: من غير الإذن مفيش مراقبة لمزوّد الموقع.
+        if (!hasPermission(context)) return {}
         val manager = context.getSystemService(Context.LOCATION_SERVICE) as? LocationManager
             ?: return {}
         val listener = object : LocationListener {
@@ -141,6 +147,7 @@ object LocationHelper {
             override fun onLocationChanged(location: Location) {}
             override fun onStatusChanged(provider: String?, status: Int, extras: Bundle?) {}
         }
+        if (!hasPermission(context)) return {}
         return try {
             for (provider in listOf(LocationManager.GPS_PROVIDER, LocationManager.NETWORK_PROVIDER)) {
                 manager.requestLocationUpdates(provider, 0L, 0f, listener, Looper.getMainLooper())

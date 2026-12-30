@@ -27,6 +27,14 @@ object MushafRects {
 
     private var pages: Map<String, Map<String, List<RectF>>>? = null
 
+    /** المقاس اللي الخريطة اتعملت عليه (عرض، طول) — بتقرأه الشاشة عشان ترفض خريطة مش مطابقة. */
+    private var declaredSize: Pair<Int, Int>? = null
+
+    fun size(context: Context): Pair<Int, Int>? {
+        load(context)
+        return declaredSize
+    }
+
     /** Read the map ahead of the first page, behind the first screen instead of in a draw. */
     fun warm(context: Context) {
         load(context)
@@ -62,6 +70,10 @@ object MushafRects {
             // بدل ما نرسم على أرقام مش مفهومة — قبل كده كان أي ملف بيتقري كأنه نسبي.
             val version = root.optInt("version", 0)
             val space = root.optString("space", "")
+            val declared = root.optJSONArray("size")
+            if (declared != null && declared.length() >= 2) {
+                declaredSize = declared.getInt(0) to declared.getInt(1)
+            }
             if (version != 2 || space != "relative") {
                 android.util.Log.e("GPrayerRects", "ayah-rects.json rejected: version=" + version + " space=" + space)
                 pages = HashMap()
