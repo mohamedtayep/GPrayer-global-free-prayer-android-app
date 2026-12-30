@@ -208,7 +208,7 @@ def leave_sub(screen_sig):
     return False
 
 
-def sweep(tag, max_taps=26):
+def sweep(tag, max_taps=26, depth=1):
     """Tap every clickable, labelled thing on this screen, scrolling for more."""
     seen = set()
     taps_here = 0
@@ -221,7 +221,8 @@ def sweep(tag, max_taps=26):
             return
         screen_sig = signature(xml)
         cand = [n for n in nodes(xml) if n["clickable"] and n["text"]
-                and n["text"] not in seen and not any(s in n["text"] for s in SKIP)]
+                and n["text"] not in seen and n["text"] not in TABS
+                and not any(s in n["text"] for s in SKIP)]
         if not cand:
             swipe_up()
             if signature(dump()) == screen_sig:
@@ -239,6 +240,8 @@ def sweep(tag, max_taps=26):
                 shot("%s-%s" % (tag, label[:28]))
                 log("opened '%s' from %s" % (label, tag))
             crash_scan("%s/%s" % (tag, label[:28]))
+            if depth > 0 and signature(dump()) != screen_sig:
+                sweep("%s>%s" % (tag, label[:20]), max_taps=8, depth=depth - 1)
             leave_sub(screen_sig)
             if not fg():
                 launch()
@@ -262,7 +265,7 @@ def main():
         time.sleep(1.5)
         shot("tab-" + tab)
         log("sweeping tab " + tab)
-        sweep("tab-" + tab)
+        sweep("tab-" + tab, max_taps=30, depth=1)
 
     # ---- the reader, by name, both modes
     tap_label("القرآن", exact=True, wait=2.0)
@@ -287,13 +290,13 @@ def main():
     # ---- settings rows, one card at a time, with scrolling
     if tap_label("الإعدادات", exact=True, wait=2.0):
         shot("settings")
-        sweep("settings", max_taps=40)
+        sweep("settings", max_taps=45, depth=1)
     tap_label("المواقيت", exact=True, wait=2.0)
 
     # ---- library cards
     if tap_label("المكتبة", exact=True, wait=2.0):
         shot("library")
-        sweep("library", max_taps=30)
+        sweep("library", max_taps=35, depth=1)
     tap_label("المواقيت", exact=True, wait=2.0)
 
     # ---- adhkar, tasbih, reminders by name
@@ -302,7 +305,7 @@ def main():
             if tap_label(label, exact=False, wait=2.0):
                 shot("named-" + label)
                 crash_scan("named-" + label)
-                sweep("named-" + label, max_taps=12)
+                sweep("named-" + label, max_taps=14, depth=1)
             back()
     tap_label("المواقيت", exact=True, wait=2.0)
 
