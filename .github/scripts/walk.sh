@@ -205,6 +205,13 @@ close_balloon() {
   return 1
 }
 
+# ---------------------------------------------------------------- which walk is this run
+# الرن الكامل بياخد وقت أطول من مهلة الـjob. عشان كده في وضع سريع «صور بس» بيتفعّل من رسالة
+# الكوميت: لو فيها [screens-only] بنصور ست شاشات ونخرج، وده اللي بيتستخدم بعد كل مرحلة.
+MODE=full
+git log -1 --pretty=%B 2>/dev/null | grep -q '\[screens-only\]' && MODE=screens
+log "walk mode: $MODE"
+
 # ---------------------------------------------------------------- the unit-test guard
 # tests.yml cannot run in this repository: its "warm the Robolectric SDK jar" step fetches a URL
 # that answers 404 and then 429, so the job waits hours and is cancelled. The guard test is plain
@@ -281,6 +288,40 @@ done
 
 if waitfor "القرآن" 25 exact; then log "main screen reached"; else log "FAIL: main screen not reached"; fi
 shot "00-main"
+
+# ---------------------------------------------------------------- six screens, fast
+if [ "$MODE" = screens ]; then
+  log "== screens-only pass =="
+  shot "fast-01-main"
+  tap "القرآن" 4 || true
+  waitfor "المكتوب" 12 exact || waitfor "المصور" 12 exact || true
+  shot "fast-02-quran"
+  if tap "المصور" 4 || tap "المكتوب" 4; then
+    sleep 4
+    ensure_drawer_closed || true
+    shot "fast-03-reader-image"
+  fi
+  adb shell input keyevent KEYCODE_BACK; sleep 2
+  tap "المكتبة" 4 || true
+  sleep 2
+  shot "fast-04-library"
+  tap "الإعدادات" 4 || true
+  sleep 2
+  shot "fast-05-settings"
+  adb shell input swipe 540 1900 540 700 300; sleep 1
+  shot "fast-06-settings-lower"
+  reader_logs
+  log "screens-only pass done"
+  kill "${LOGPID:-0}" 2>/dev/null || true
+  {
+    echo "== screens-only =="
+    cat "$SHOTS/crash.log" 2>/dev/null || echo "no crash.log"
+    echo
+    ls -la "$SHOTS"
+  } > "$SHOTS/iconcheck.txt" 2>&1
+  exit 0
+fi
+
 
 # a bottom tab by name, with the slot's position as the fallback
 tap_nav() {
