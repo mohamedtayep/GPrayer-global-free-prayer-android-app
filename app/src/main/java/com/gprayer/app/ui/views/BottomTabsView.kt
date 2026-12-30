@@ -82,7 +82,7 @@ class BottomTabsView @JvmOverloads constructor(
                 text = context.getString(labels[i])
                 textSize = 10f
                 setTextColor(if (active) palette.gold else palette.muted)
-                typeface = ResourcesCompat.getFont(context, R.font.tajawal_regular) ?: Typeface.DEFAULT
+                typeface = com.gprayer.app.core.Fonts.regular(context)
                 layoutParams = LayoutParams(LayoutParams.WRAP_CONTENT, LayoutParams.WRAP_CONTENT).apply {
                     topMargin = (1 * density).toInt()
                 }

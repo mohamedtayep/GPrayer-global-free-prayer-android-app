@@ -290,8 +290,6 @@ font cairo_bold
 font cairo_regular
 font scheherazade_bold
 font scheherazade_regular
-font tajawal_bold
-font tajawal_regular
 id accuracyText
 id appTitle
 id ayahCard

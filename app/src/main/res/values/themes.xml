@@ -75,21 +75,21 @@
 
 
     <style name="MwText.App" parent="android:Widget.TextView">
-        <item name="android:fontFamily">@font/tajawal_regular</item>
+        <item name="android:fontFamily">@font/cairo_regular</item>
         <item name="android:textColor">?attr/mwText</item>
     </style>
     <style name="MwText.Section" parent="MwText.App">
         <item name="android:textSize">13sp</item>
         <item name="android:letterSpacing">0.08</item>
         <item name="android:textColor">?attr/mwTextMuted</item>
-        <item name="android:fontFamily">@font/tajawal_bold</item>
+        <item name="android:fontFamily">@font/cairo_bold</item>
     </style>
     <style name="MwText.Body" parent="MwText.App">
         <item name="android:textSize">15sp</item>
     </style>
     <style name="MwText.Value" parent="MwText.App">
         <item name="android:textSize">15sp</item>
-        <item name="android:fontFamily">@font/tajawal_bold</item>
+        <item name="android:fontFamily">@font/cairo_bold</item>
     </style>
     <!-- SPEC: reader v19 — toolbar icon: 22dp glyph, 44dp tap target, no chrome of its own. -->
     <style name="ReaderToolButton" parent="android:Widget.ImageButton">

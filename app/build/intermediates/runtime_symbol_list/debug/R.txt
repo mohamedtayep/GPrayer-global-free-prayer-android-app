@@ -935,8 +935,6 @@ int font cairo_bold 0x7f090002
 int font cairo_regular 0x7f090003
 int font scheherazade_bold 0x7f090004
 int font scheherazade_regular 0x7f090005
-int font tajawal_bold 0x7f090006
-int font tajawal_regular 0x7f090007
 int id ALT 0x7f0a0000
 int id CTRL 0x7f0a0001
 int id FUNCTION 0x7f0a0002

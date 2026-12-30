@@ -2017,7 +2017,7 @@ class SettingsActivity : BaseActivity(), BottomNav.Tabbed {
             sample.textSize = 16f
             sample.setTextColor(preview.text)
             sample.typeface = if (theme.amiriBody) ResourcesCompat.getFont(this, R.font.amiri_regular)
-            else ResourcesCompat.getFont(this, R.font.tajawal_regular)
+            else Fonts.regular(this)
             sample.setPadding(0, (8 * density).toInt(), 0, (4 * density).toInt())
             card.addView(sample)
 

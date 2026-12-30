@@ -24,24 +24,24 @@
         "source": "/tmp/gradle-home/daemon/7.6.4/com.gprayer.app-main-7:/drawable/ic_sun.xml"
     },
     {
-        "merged": "/tmp/gradle-home/daemon/7.6.4/com.gprayer.app-merged_res-5:/xml_backup_rules.xml.flat",
-        "source": "/tmp/gradle-home/daemon/7.6.4/com.gprayer.app-main-7:/xml/backup_rules.xml"
-    },
-    {
         "merged": "/tmp/gradle-home/daemon/7.6.4/com.gprayer.app-merged_res-5:/xml_prayer_widget_info.xml.flat",
         "source": "/tmp/gradle-home/daemon/7.6.4/com.gprayer.app-main-7:/xml/prayer_widget_info.xml"
+    },
+    {
+        "merged": "/tmp/gradle-home/daemon/7.6.4/com.gprayer.app-merged_res-5:/xml_backup_rules.xml.flat",
+        "source": "/tmp/gradle-home/daemon/7.6.4/com.gprayer.app-main-7:/xml/backup_rules.xml"
     },
     {
         "merged": "/tmp/gradle-home/daemon/7.6.4/com.gprayer.app-merged_res-5:/drawable_ic_chevron_right.xml.flat",
         "source": "/tmp/gradle-home/daemon/7.6.4/com.gprayer.app-main-7:/drawable/ic_chevron_right.xml"
     },
     {
-        "merged": "/tmp/gradle-home/daemon/7.6.4/com.gprayer.app-merged_res-5:/drawable_ic_m_palette.xml.flat",
-        "source": "/tmp/gradle-home/daemon/7.6.4/com.gprayer.app-main-7:/drawable/ic_m_palette.xml"
-    },
-    {
         "merged": "/tmp/gradle-home/daemon/7.6.4/com.gprayer.app-merged_res-5:/drawable_ic_m_dark_mode.xml.flat",
         "source": "/tmp/gradle-home/daemon/7.6.4/com.gprayer.app-main-7:/drawable/ic_m_dark_mode.xml"
+    },
+    {
+        "merged": "/tmp/gradle-home/daemon/7.6.4/com.gprayer.app-merged_res-5:/drawable_ic_m_palette.xml.flat",
+        "source": "/tmp/gradle-home/daemon/7.6.4/com.gprayer.app-main-7:/drawable/ic_m_palette.xml"
     },
     {
         "merged": "/tmp/gradle-home/daemon/7.6.4/com.gprayer.app-merged_res-5:/drawable_sheet_bg.xml.flat",
@@ -84,8 +84,16 @@
         "source": "/tmp/gradle-home/daemon/7.6.4/com.gprayer.app-main-7:/mipmap-hdpi/ic_launcher_round.png"
     },
     {
+        "merged": "/tmp/gradle-home/daemon/7.6.4/com.gprayer.app-merged_res-5:/anim_fade_in.xml.flat",
+        "source": "/tmp/gradle-home/daemon/7.6.4/com.gprayer.app-main-7:/anim/fade_in.xml"
+    },
+    {
         "merged": "/tmp/gradle-home/daemon/7.6.4/com.gprayer.app-merged_res-5:/drawable_period_progress.xml.flat",
         "source": "/tmp/gradle-home/daemon/7.6.4/com.gprayer.app-main-7:/drawable/period_progress.xml"
+    },
+    {
+        "merged": "/tmp/gradle-home/daemon/7.6.4/com.gprayer.app-merged_res-5:/anim_fade_out.xml.flat",
+        "source": "/tmp/gradle-home/daemon/7.6.4/com.gprayer.app-main-7:/anim/fade_out.xml"
     },
     {
         "merged": "/tmp/gradle-home/daemon/7.6.4/com.gprayer.app-merged_res-5:/drawable_ic_tool_adhkar.xml.flat",
@@ -108,12 +116,12 @@
         "source": "/tmp/gradle-home/daemon/7.6.4/com.gprayer.app-main-7:/drawable/ic_m_copy.xml"
     },
     {
-        "merged": "/tmp/gradle-home/daemon/7.6.4/com.gprayer.app-merged_res-5:/drawable_ic_tool_book.xml.flat",
-        "source": "/tmp/gradle-home/daemon/7.6.4/com.gprayer.app-main-7:/drawable/ic_tool_book.xml"
-    },
-    {
         "merged": "/tmp/gradle-home/daemon/7.6.4/com.gprayer.app-merged_res-5:/drawable_ic_tool_sunnah.xml.flat",
         "source": "/tmp/gradle-home/daemon/7.6.4/com.gprayer.app-main-7:/drawable/ic_tool_sunnah.xml"
+    },
+    {
+        "merged": "/tmp/gradle-home/daemon/7.6.4/com.gprayer.app-merged_res-5:/drawable_ic_tool_book.xml.flat",
+        "source": "/tmp/gradle-home/daemon/7.6.4/com.gprayer.app-main-7:/drawable/ic_tool_book.xml"
     },
     {
         "merged": "/tmp/gradle-home/daemon/7.6.4/com.gprayer.app-merged_res-5:/drawable_row_bottom_border.xml.flat",
@@ -128,12 +136,12 @@
         "source": "/tmp/gradle-home/daemon/7.6.4/com.gprayer.app-main-7:/raw/iqama_call.mp3"
     },
     {
-        "merged": "/tmp/gradle-home/daemon/7.6.4/com.gprayer.app-merged_res-5:/drawable_ds_back.xml.flat",
-        "source": "/tmp/gradle-home/daemon/7.6.4/com.gprayer.app-main-7:/drawable/ds_back.xml"
-    },
-    {
         "merged": "/tmp/gradle-home/daemon/7.6.4/com.gprayer.app-merged_res-5:/drawable_dot_missing.xml.flat",
         "source": "/tmp/gradle-home/daemon/7.6.4/com.gprayer.app-main-7:/drawable/dot_missing.xml"
+    },
+    {
+        "merged": "/tmp/gradle-home/daemon/7.6.4/com.gprayer.app-merged_res-5:/drawable_ds_back.xml.flat",
+        "source": "/tmp/gradle-home/daemon/7.6.4/com.gprayer.app-main-7:/drawable/ds_back.xml"
     },
     {
         "merged": "/tmp/gradle-home/daemon/7.6.4/com.gprayer.app-merged_res-5:/mipmap-xhdpi_ic_launcher.png.flat",
@@ -162,10 +170,6 @@
     {
         "merged": "/tmp/gradle-home/daemon/7.6.4/com.gprayer.app-merged_res-5:/xml_network_security_config.xml.flat",
         "source": "/tmp/gradle-home/daemon/7.6.4/com.gprayer.app-main-7:/xml/network_security_config.xml"
-    },
-    {
-        "merged": "com.gprayer.app-merged_res-5:/anim_slide_out_left.xml.flat",
-        "source": "com.gprayer.app-main-7:/anim/slide_out_left.xml"
     },
     {
         "merged": "/tmp/gradle-home/daemon/7.6.4/com.gprayer.app-merged_res-5:/drawable_ds_mosque.xml.flat",
@@ -260,12 +264,12 @@
         "source": "/tmp/gradle-home/daemon/7.6.4/com.gprayer.app-main-7:/layout/mocks_reader_v5_pushed.xml"
     },
     {
-        "merged": "/tmp/gradle-home/daemon/7.6.4/com.gprayer.app-merged_res-5:/drawable_tab_underline.xml.flat",
-        "source": "/tmp/gradle-home/daemon/7.6.4/com.gprayer.app-main-7:/drawable/tab_underline.xml"
-    },
-    {
         "merged": "/tmp/gradle-home/daemon/7.6.4/com.gprayer.app-merged_res-5:/drawable_page_paper_dark.xml.flat",
         "source": "/tmp/gradle-home/daemon/7.6.4/com.gprayer.app-main-7:/drawable/page_paper_dark.xml"
+    },
+    {
+        "merged": "/tmp/gradle-home/daemon/7.6.4/com.gprayer.app-merged_res-5:/drawable_tab_underline.xml.flat",
+        "source": "/tmp/gradle-home/daemon/7.6.4/com.gprayer.app-main-7:/drawable/tab_underline.xml"
     },
     {
         "merged": "/tmp/gradle-home/daemon/7.6.4/com.gprayer.app-merged_res-5:/drawable_ic_nav_index.xml.flat",
@@ -276,20 +280,20 @@
         "source": "/tmp/gradle-home/daemon/7.6.4/com.gprayer.app-main-7:/xml/data_extraction_rules.xml"
     },
     {
-        "merged": "/tmp/gradle-home/daemon/7.6.4/com.gprayer.app-merged_res-5:/mipmap-xhdpi_ic_launcher_round.png.flat",
-        "source": "/tmp/gradle-home/daemon/7.6.4/com.gprayer.app-main-7:/mipmap-xhdpi/ic_launcher_round.png"
-    },
-    {
         "merged": "/tmp/gradle-home/daemon/7.6.4/com.gprayer.app-merged_res-5:/drawable_ic_m_layers.xml.flat",
         "source": "/tmp/gradle-home/daemon/7.6.4/com.gprayer.app-main-7:/drawable/ic_m_layers.xml"
     },
     {
-        "merged": "/tmp/gradle-home/daemon/7.6.4/com.gprayer.app-merged_res-5:/drawable_widget_card_light.xml.flat",
-        "source": "/tmp/gradle-home/daemon/7.6.4/com.gprayer.app-main-7:/drawable/widget_card_light.xml"
+        "merged": "/tmp/gradle-home/daemon/7.6.4/com.gprayer.app-merged_res-5:/mipmap-xhdpi_ic_launcher_round.png.flat",
+        "source": "/tmp/gradle-home/daemon/7.6.4/com.gprayer.app-main-7:/mipmap-xhdpi/ic_launcher_round.png"
     },
     {
         "merged": "/tmp/gradle-home/daemon/7.6.4/com.gprayer.app-merged_res-5:/drawable_ic_reader_settings.xml.flat",
         "source": "/tmp/gradle-home/daemon/7.6.4/com.gprayer.app-main-7:/drawable/ic_reader_settings.xml"
+    },
+    {
+        "merged": "/tmp/gradle-home/daemon/7.6.4/com.gprayer.app-merged_res-5:/drawable_widget_card_light.xml.flat",
+        "source": "/tmp/gradle-home/daemon/7.6.4/com.gprayer.app-main-7:/drawable/widget_card_light.xml"
     },
     {
         "merged": "/tmp/gradle-home/daemon/7.6.4/com.gprayer.app-merged_res-5:/xml_file_paths.xml.flat",
@@ -304,12 +308,12 @@
         "source": "/tmp/gradle-home/daemon/7.6.4/com.gprayer.app-main-7:/drawable/ic_m_info.xml"
     },
     {
-        "merged": "/tmp/gradle-home/daemon/7.6.4/com.gprayer.app-merged_res-5:/layout_activity_library.xml.flat",
-        "source": "/tmp/gradle-home/daemon/7.6.4/com.gprayer.app-main-7:/layout/activity_library.xml"
-    },
-    {
         "merged": "/tmp/gradle-home/daemon/7.6.4/com.gprayer.app-merged_res-5:/mipmap-xxxhdpi_ic_launcher_foreground.png.flat",
         "source": "/tmp/gradle-home/daemon/7.6.4/com.gprayer.app-main-7:/mipmap-xxxhdpi/ic_launcher_foreground.png"
+    },
+    {
+        "merged": "/tmp/gradle-home/daemon/7.6.4/com.gprayer.app-merged_res-5:/layout_activity_library.xml.flat",
+        "source": "/tmp/gradle-home/daemon/7.6.4/com.gprayer.app-main-7:/layout/activity_library.xml"
     },
     {
         "merged": "/tmp/gradle-home/daemon/7.6.4/com.gprayer.app-merged_res-5:/drawable_ic_tool_zakat.xml.flat",
@@ -344,12 +348,12 @@
         "source": "/tmp/gradle-home/daemon/7.6.4/com.gprayer.app-main-7:/raw/pre_adhan_fajr.mp3"
     },
     {
-        "merged": "/tmp/gradle-home/daemon/7.6.4/com.gprayer.app-merged_res-5:/drawable_dialog_bg_dark.xml.flat",
-        "source": "/tmp/gradle-home/daemon/7.6.4/com.gprayer.app-main-7:/drawable/dialog_bg_dark.xml"
-    },
-    {
         "merged": "/tmp/gradle-home/daemon/7.6.4/com.gprayer.app-merged_res-5:/drawable_ic_tool_book_riyad.xml.flat",
         "source": "/tmp/gradle-home/daemon/7.6.4/com.gprayer.app-main-7:/drawable/ic_tool_book_riyad.xml"
+    },
+    {
+        "merged": "/tmp/gradle-home/daemon/7.6.4/com.gprayer.app-merged_res-5:/drawable_dialog_bg_dark.xml.flat",
+        "source": "/tmp/gradle-home/daemon/7.6.4/com.gprayer.app-main-7:/drawable/dialog_bg_dark.xml"
     },
     {
         "merged": "/tmp/gradle-home/daemon/7.6.4/com.gprayer.app-merged_res-5:/drawable_ic_onb_volume.xml.flat",
@@ -408,16 +412,8 @@
         "source": "/tmp/gradle-home/daemon/7.6.4/com.gprayer.app-main-7:/drawable/ds_refresh.xml"
     },
     {
-        "merged": "com.gprayer.app-merged_res-5:/anim_slide_in_right.xml.flat",
-        "source": "com.gprayer.app-main-7:/anim/slide_in_right.xml"
-    },
-    {
         "merged": "/tmp/gradle-home/daemon/7.6.4/com.gprayer.app-merged_res-5:/drawable_mock_paper_light.xml.flat",
         "source": "/tmp/gradle-home/daemon/7.6.4/com.gprayer.app-main-7:/drawable/mock_paper_light.xml"
-    },
-    {
-        "merged": "com.gprayer.app-merged_res-5:/anim_fade_out.xml.flat",
-        "source": "com.gprayer.app-main-7:/anim/fade_out.xml"
     },
     {
         "merged": "/tmp/gradle-home/daemon/7.6.4/com.gprayer.app-merged_res-5:/drawable_ic_b_translate.xml.flat",
@@ -560,10 +556,6 @@
         "source": "/tmp/gradle-home/daemon/7.6.4/com.gprayer.app-main-7:/drawable/ic_translate.xml"
     },
     {
-        "merged": "com.gprayer.app-merged_res-5:/anim_fade_in.xml.flat",
-        "source": "com.gprayer.app-main-7:/anim/fade_in.xml"
-    },
-    {
         "merged": "/tmp/gradle-home/daemon/7.6.4/com.gprayer.app-merged_res-5:/layout_activity_quran.xml.flat",
         "source": "/tmp/gradle-home/daemon/7.6.4/com.gprayer.app-main-7:/layout/activity_quran.xml"
     },
@@ -606,6 +598,10 @@
     {
         "merged": "/tmp/gradle-home/daemon/7.6.4/com.gprayer.app-merged_res-5:/drawable_ic_tool_radio.xml.flat",
         "source": "/tmp/gradle-home/daemon/7.6.4/com.gprayer.app-main-7:/drawable/ic_tool_radio.xml"
+    },
+    {
+        "merged": "/tmp/gradle-home/daemon/7.6.4/com.gprayer.app-merged_res-5:/anim_slide_in_right.xml.flat",
+        "source": "/tmp/gradle-home/daemon/7.6.4/com.gprayer.app-main-7:/anim/slide_in_right.xml"
     },
     {
         "merged": "/tmp/gradle-home/daemon/7.6.4/com.gprayer.app-merged_res-5:/drawable_page_paper.xml.flat",
@@ -782,6 +778,10 @@
     {
         "merged": "/tmp/gradle-home/daemon/7.6.4/com.gprayer.app-merged_res-5:/drawable_ic_reader_tajweed.xml.flat",
         "source": "/tmp/gradle-home/daemon/7.6.4/com.gprayer.app-main-7:/drawable/ic_reader_tajweed.xml"
+    },
+    {
+        "merged": "/tmp/gradle-home/daemon/7.6.4/com.gprayer.app-merged_res-5:/anim_slide_out_left.xml.flat",
+        "source": "/tmp/gradle-home/daemon/7.6.4/com.gprayer.app-main-7:/anim/slide_out_left.xml"
     },
     {
         "merged": "/tmp/gradle-home/daemon/7.6.4/com.gprayer.app-merged_res-5:/drawable_ds_calendar.xml.flat",

@@ -1730,7 +1730,7 @@
         <item name="android:backgroundDimAmount">0.4</item>
     </style>
     <style name="MwText.App" parent="android:Widget.TextView">
-        <item name="android:fontFamily">@font/tajawal_regular</item>
+        <item name="android:fontFamily">@font/cairo_regular</item>
         <item name="android:textColor">?attr/mwText</item>
     </style>
     <style name="MwText.Body" parent="MwText.App">
@@ -1743,11 +1743,11 @@
         <item name="android:textSize">13sp</item>
         <item name="android:letterSpacing">0.08</item>
         <item name="android:textColor">?attr/mwTextMuted</item>
-        <item name="android:fontFamily">@font/tajawal_bold</item>
+        <item name="android:fontFamily">@font/cairo_bold</item>
     </style>
     <style name="MwText.Value" parent="MwText.App">
         <item name="android:textSize">15sp</item>
-        <item name="android:fontFamily">@font/tajawal_bold</item>
+        <item name="android:fontFamily">@font/cairo_bold</item>
     </style>
     <style name="ReaderBarIcon" parent="android:Widget.ImageButton">
         <item name="android:layout_width">26dp</item>

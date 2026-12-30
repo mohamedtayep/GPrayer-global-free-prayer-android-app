@@ -66,7 +66,6 @@ object Sources {
         Group(
             context.getString(R.string.lic_fonts),
             listOf(
-                row("Tajawal (Boutros)", "SIL Open Font License 1.1", "https://github.com/google/fonts/tree/main/ofl/tajawal"),
                 row("Amiri (Khaled Hosny)", "SIL Open Font License 1.1", "https://github.com/google/fonts/tree/main/ofl/amiri"),
                 row("Scheherazade New (SIL)", "SIL Open Font License 1.1", "https://github.com/google/fonts/tree/main/ofl/scheherazadenew")
             )
