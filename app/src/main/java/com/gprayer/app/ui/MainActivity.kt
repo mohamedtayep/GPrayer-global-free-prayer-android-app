@@ -449,23 +449,19 @@ class MainActivity : BaseActivity(), BottomNav.Tabbed {
             // SPEC: design v19 — the middle column says what this prayer will actually do.
             // Sunrise has no adhan, and a prayer the user switched off (or every prayer while
             // notifications are off) says so instead of claiming an adhan it will not give.
-            // بند ١١ (3.0.0): «أذان» كانت مكتوبة ست مرات في عمود واحد من غير أي معلومة جديدة.
-            // العمود بقى يقول وقت الإقامة (أذان + دقايق الإقامة المختارة)، ولو الصلاة مقفولة
-            // أو على الاهتزاز/الصامت بيقول الحالة بدل ما يدّعي أذان مش هيحصل.
-            val iqamaAt = at?.plusMinutes(Prefs.iqamaMinutes.toLong())
-            status.text = when {
+            // بند ١١ (3.0.0) + قرار محمد (٣١ ديسمبر، ١:٠٥ ص): «مواقيت الإقامة مش لازم تظهر
+            // في الشاشة الرئيسية». العمود بيفضل فاضي للصلوات العادية (كان مكتوب فيه «أذان»
+            // ست مرات)، وبيظهر بس لما يكون فيه حاجة حقيقية تتقال: الشروق (مفيش أذان)، أو
+            // صلاة مقفولة/اهتزاز/صامت. الإقامة نفسها في الضبط والتنبيه بس.
+            val statusText = when {
                 prayer == Prayer.SUNRISE -> getString(R.string.prayer_status_none)
                 !Prefs.notificationsEnabled || !Prefs.notifyFor(prayer) -> getString(R.string.prayer_status_none)
                 Prefs.prayerMode(prayer) == PrayerMode.VIBRATE -> getString(R.string.prayer_status_vibrate)
                 Prefs.prayerMode(prayer) == PrayerMode.SILENT -> getString(R.string.prayer_status_silent)
-                iqamaAt == null -> getString(R.string.prayer_status_adhan)
-                else -> getString(
-                    R.string.prayer_iqama_at,
-                    Formats.timeParts(this, iqamaAt).let { (digits, suffix) ->
-                        if (suffix.isBlank()) digits else "$digits $suffix"
-                    }
-                )
+                else -> ""
             }
+            status.text = statusText
+            status.visibility = if (statusText.isBlank()) View.GONE else View.VISIBLE
             when {
                 isNext -> {
                     name.setTextColor(palette.gold)
