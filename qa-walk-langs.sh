@@ -215,14 +215,14 @@ adb shell pm clear $PKG >/dev/null 2>&1 || true
 adb shell monkey -p $PKG -c android.intent.category.LAUNCHER 1 >/dev/null 2>&1
 sleep 8
 
-for i in $(seq 1 14); do
-  dump || break
-  if has "تم" || has "Done"; then tap_any "تم" "Done" "Finish" || true; sleep 2; break; fi
-  if has "المواقيت" || has "Prayer times"; then log "onboarding behind us"; break; fi
-  tap_any "Allow" "السماح" "While using the app" "أثناء استخدام التطبيق" || true
-  tap_any "التالي" "Next" "✓" || true
-  sleep 2
+sleep 10
+for i in $(seq 1 20); do
+  dump || { sleep 3; continue; }
+  if has "المواقيت" && ! has "التالي"; then log "onboarding behind us"; break; fi
+  tap_any "✓" "تم" "Done" "التالي" "Next" "Allow" "السماح" "While using the app" "أثناء استخدام التطبيق" || true
+  sleep 3
 done
+sleep 2
 
 switch_to() {  # switch_to <native label>
   ui_tap_any $L_SETTINGS || { log "FAIL: settings tab not reachable"; return 1; }
