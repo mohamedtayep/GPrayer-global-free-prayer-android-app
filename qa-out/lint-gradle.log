@@ -56,7 +56,7 @@ w: file:///tmp/src/app/src/main/java/com/gprayer/app/core/LocaleHelper.kt:59:22 
 w: file:///tmp/src/app/src/main/java/com/gprayer/app/core/LocationHelper.kt:61:57 Unnecessary non-null assertion (!!) on a non-null receiver of type Location
 w: file:///tmp/src/app/src/main/java/com/gprayer/app/core/LocationHelper.kt:103:26 This declaration overrides deprecated member but not marked as deprecated itself. This deprecation won't be inherited in future releases. Please add @Deprecated annotation or suppress. See https://youtrack.jetbrains.com/issue/KT-47902 for details
 w: file:///tmp/src/app/src/main/java/com/gprayer/app/core/LocationHelper.kt:124:25 'requestSingleUpdate(String, LocationListener, Looper?): Unit' is deprecated. Deprecated in Java
-w: file:///tmp/src/app/src/main/java/com/gprayer/app/core/LocationHelper.kt:147:26 This declaration overrides deprecated member but not marked as deprecated itself. This deprecation won't be inherited in future releases. Please add @Deprecated annotation or suppress. See https://youtrack.jetbrains.com/issue/KT-47902 for details
+w: file:///tmp/src/app/src/main/java/com/gprayer/app/core/LocationHelper.kt:148:26 This declaration overrides deprecated member but not marked as deprecated itself. This deprecation won't be inherited in future releases. Please add @Deprecated annotation or suppress. See https://youtrack.jetbrains.com/issue/KT-47902 for details
 w: file:///tmp/src/app/src/main/java/com/gprayer/app/core/QuranAudio.kt:342:21 Parameter 'context' is never used
 w: file:///tmp/src/app/src/main/java/com/gprayer/app/core/QuranDisplay.kt:23:26 Parameter 'riwaya' is never used
 w: file:///tmp/src/app/src/main/java/com/gprayer/app/core/RadioPlayer.kt:20:16 Parameter 'context' is never used
@@ -77,12 +77,12 @@ w: file:///tmp/src/app/src/main/java/com/gprayer/app/ui/FirstRunActivity.kt:464:
 w: file:///tmp/src/app/src/main/java/com/gprayer/app/ui/ImsakiyyaActivity.kt:124:18 Variable 'hijriYear' is never used
 w: file:///tmp/src/app/src/main/java/com/gprayer/app/ui/MainActivity.kt:182:31 Parameter 'zone' is never used
 w: file:///tmp/src/app/src/main/java/com/gprayer/app/ui/MainActivity.kt:413:45 Parameter 'current' is never used
-w: file:///tmp/src/app/src/main/java/com/gprayer/app/ui/MushafReaderActivity.kt:489:55 'scaledDensity: Float' is deprecated. Deprecated in Java
+w: file:///tmp/src/app/src/main/java/com/gprayer/app/ui/MushafReaderActivity.kt:495:55 'scaledDensity: Float' is deprecated. Deprecated in Java
 w: file:///tmp/src/app/src/main/java/com/gprayer/app/ui/QuranReaderActivity.kt:588:13 Variable 'ayah' is never used
-w: file:///tmp/src/app/src/main/java/com/gprayer/app/ui/QuranReaderActivity.kt:1117:21 Elvis operator (?:) always returns the left operand of non-nullable type String
-w: file:///tmp/src/app/src/main/java/com/gprayer/app/ui/QuranReaderActivity.kt:1282:13 Variable 'surah' is never used
-w: file:///tmp/src/app/src/main/java/com/gprayer/app/ui/QuranReaderActivity.kt:1283:13 Variable 'ayah' is never used
-w: file:///tmp/src/app/src/main/java/com/gprayer/app/ui/QuranReaderActivity.kt:1588:13 Variable 'names' is never used
+w: file:///tmp/src/app/src/main/java/com/gprayer/app/ui/QuranReaderActivity.kt:1093:21 Elvis operator (?:) always returns the left operand of non-nullable type String
+w: file:///tmp/src/app/src/main/java/com/gprayer/app/ui/QuranReaderActivity.kt:1258:13 Variable 'surah' is never used
+w: file:///tmp/src/app/src/main/java/com/gprayer/app/ui/QuranReaderActivity.kt:1259:13 Variable 'ayah' is never used
+w: file:///tmp/src/app/src/main/java/com/gprayer/app/ui/QuranReaderActivity.kt:1564:13 Variable 'names' is never used
 w: file:///tmp/src/app/src/main/java/com/gprayer/app/ui/SettingsActivity.kt:129:26 'getFromLocation(Double, Double, Int): (Mutable)List<Address!>?' is deprecated. Deprecated in Java
 w: file:///tmp/src/app/src/main/java/com/gprayer/app/ui/SettingsActivity.kt:273:85 This cast can never succeed
 w: file:///tmp/src/app/src/main/java/com/gprayer/app/ui/SettingsActivity.kt:297:13 Variable 'colW' is never used
@@ -135,5 +135,5 @@ Wrote HTML report to file:///tmp/src/app/build/reports/lint-results-debug.html
 
 > Task :app:lintDebug
 
-BUILD SUCCESSFUL in 2m 57s
+BUILD SUCCESSFUL in 2m 2s
 24 actionable tasks: 20 executed, 4 from cache
