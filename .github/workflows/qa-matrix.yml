@@ -36,6 +36,7 @@ jobs:
           page=1
           while true; do
             curl -fsSL --retry 3 -H 'Accept: application/vnd.github+json' \
+              -H "Authorization: Bearer ${{ secrets.GITHUB_TOKEN }}" \
               "$API?per_page=100&page=$page" -o "/tmp/qa-src-assets-$page.json"
             count=$(jq '.assets | length' "/tmp/qa-src-assets-$page.json")
             [ "$count" -gt 0 ] || break
@@ -162,6 +163,7 @@ jobs:
           page=1
           while true; do
             curl -fsSL --retry 3 -H 'Accept: application/vnd.github+json' \
+              -H "Authorization: Bearer ${{ secrets.GITHUB_TOKEN }}" \
               "$API?per_page=100&page=$page" -o "/tmp/qa-src-assets-$page.json"
             count=$(jq '.assets | length' "/tmp/qa-src-assets-$page.json")
             [ "$count" -gt 0 ] || break
