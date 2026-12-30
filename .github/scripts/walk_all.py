@@ -14,7 +14,8 @@ SHOTS = os.path.join(OUT, "shots")
 UI = "/tmp/ui_walk.xml"
 LOG = os.path.join(OUT, "walk-all.log")
 REPORT = os.path.join(SHOTS, "sweep-report.txt")
-DEADLINE = time.time() + 2100          # the whole walk stops itself after 35 minutes
+DEADLINE = time.time() + 1500          # the whole walk stops itself after 25 minutes:
+                                       # the job has 60 and the reader walk comes first
 
 os.makedirs(SHOTS, exist_ok=True)
 open(LOG, "w").close()
@@ -265,7 +266,7 @@ def main():
         time.sleep(1.5)
         shot("tab-" + tab)
         log("sweeping tab " + tab)
-        sweep("tab-" + tab, max_taps=30, depth=1)
+        sweep("tab-" + tab, max_taps=22, depth=0)
 
     # ---- the reader, by name, both modes
     tap_label("القرآن", exact=True, wait=2.0)
