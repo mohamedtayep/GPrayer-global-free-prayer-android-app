@@ -1,0 +1,545 @@
+run 52805638052  commit ac95535b78c60c6127c1199d8dd71e4d6e472f08  Wed Dec 30 18:16:14 UTC 2026
+
+
+Welcome to Gradle 7.6.4!
+
+Here are the highlights of this release:
+ - Added support for Java 19.
+ - Introduced `--rerun` flag for individual task rerun.
+ - Improved dependency block for test suites to be strongly typed.
+ - Added a pluggable system for Java toolchains provisioning.
+
+For more details see https://docs.gradle.org/7.6.4/release-notes.html
+
+To honour the JVM settings for this build a single-use Daemon process will be forked. See https://docs.gradle.org/7.6.4/userguide/gradle_daemon.html#sec:disabling_the_daemon.
+Daemon will be stopped at the end of the build 
+
+> Configure project :app
+WARNING:The option setting 'android.aapt2FromMavenOverride=/usr/local/lib/android/sdk/build-tools/35.0.0/aapt2' is experimental.
+Warning: SDK processing. This version only understands SDK XML versions up to 3 but an SDK XML file of version 4 was encountered. This can happen if you use versions of Android Studio and the command-line tools that were released at different times.
+Checking the license for package Android SDK Build-Tools 30.0.3 in /usr/local/lib/android/sdk/licenses
+License for package Android SDK Build-Tools 30.0.3 accepted.
+Preparing "Install Android SDK Build-Tools 30.0.3 (revision: 30.0.3)".
+"Install Android SDK Build-Tools 30.0.3 (revision: 30.0.3)" ready.
+Installing Android SDK Build-Tools 30.0.3 in /usr/local/lib/android/sdk/build-tools/30.0.3
+"Install Android SDK Build-Tools 30.0.3 (revision: 30.0.3)" complete.
+"Install Android SDK Build-Tools 30.0.3 (revision: 30.0.3)" finished.
+
+> Task :app:verifyAyahRects
+ayah-rects: 6236 آية · 13410 مستطيل · صفحة واحدة لكل آية
+
+> Task :app:preBuild
+> Task :app:preDebugBuild
+> Task :app:mergeDebugNativeDebugMetadata NO-SOURCE
+> Task :app:compileDebugAidl NO-SOURCE
+> Task :app:compileDebugRenderscript NO-SOURCE
+> Task :app:generateDebugBuildConfig
+> Task :app:checkDebugAarMetadata
+> Task :app:generateDebugResValues FROM-CACHE
+> Task :app:mapDebugSourceSetPaths
+> Task :app:generateDebugResources UP-TO-DATE
+> Task :app:mergeDebugResources FROM-CACHE
+> Task :app:packageDebugResources FROM-CACHE
+> Task :app:parseDebugLocalResources FROM-CACHE
+> Task :app:createDebugCompatibleScreenManifests
+> Task :app:extractDeepLinksDebug FROM-CACHE
+> Task :app:processDebugMainManifest FROM-CACHE
+> Task :app:processDebugManifest FROM-CACHE
+> Task :app:processDebugManifestForPackage FROM-CACHE
+> Task :app:processDebugResources FROM-CACHE
+> Task :app:compileDebugKotlin
+w: file:///home/runner/work/GPrayer-global-free-prayer-android-app/GPrayer-global-free-prayer-android-app/app/src/main/java/com/gprayer/app/core/AdhkarReminder.kt:57:22 Parameter 'context' is never used
+w: file:///home/runner/work/GPrayer-global-free-prayer-android-app/GPrayer-global-free-prayer-android-app/app/src/main/java/com/gprayer/app/core/CountdownNotification.kt:128:23 Parameter 'context' is never used
+w: file:///home/runner/work/GPrayer-global-free-prayer-android-app/GPrayer-global-free-prayer-android-app/app/src/main/java/com/gprayer/app/core/Fonts.kt:29:26 Parameter 'context' is never used
+w: file:///home/runner/work/GPrayer-global-free-prayer-android-app/GPrayer-global-free-prayer-android-app/app/src/main/java/com/gprayer/app/core/HadithRepository.kt:78:21 Parameter 'context' is never used
+w: file:///home/runner/work/GPrayer-global-free-prayer-android-app/GPrayer-global-free-prayer-android-app/app/src/main/java/com/gprayer/app/core/KhatmaScheduler.kt:183:25 Parameter 'context' is never used
+w: file:///home/runner/work/GPrayer-global-free-prayer-android-app/GPrayer-global-free-prayer-android-app/app/src/main/java/com/gprayer/app/core/KhatmaScheduler.kt:229:44 Parameter 'today' is never used
+w: file:///home/runner/work/GPrayer-global-free-prayer-android-app/GPrayer-global-free-prayer-android-app/app/src/main/java/com/gprayer/app/core/LocaleHelper.kt:77:16 Parameter 'context' is never used
+w: file:///home/runner/work/GPrayer-global-free-prayer-android-app/GPrayer-global-free-prayer-android-app/app/src/main/java/com/gprayer/app/core/LocaleHelper.kt:84:22 Parameter 'context' is never used
+w: file:///home/runner/work/GPrayer-global-free-prayer-android-app/GPrayer-global-free-prayer-android-app/app/src/main/java/com/gprayer/app/core/LocationHelper.kt:61:57 Unnecessary non-null assertion (!!) on a non-null receiver of type Location
+w: file:///home/runner/work/GPrayer-global-free-prayer-android-app/GPrayer-global-free-prayer-android-app/app/src/main/java/com/gprayer/app/core/LocationHelper.kt:103:26 This declaration overrides deprecated member but not marked as deprecated itself. This deprecation won't be inherited in future releases. Please add @Deprecated annotation or suppress. See https://youtrack.jetbrains.com/issue/KT-47902 for details
+w: file:///home/runner/work/GPrayer-global-free-prayer-android-app/GPrayer-global-free-prayer-android-app/app/src/main/java/com/gprayer/app/core/LocationHelper.kt:124:25 'requestSingleUpdate(String, LocationListener, Looper?): Unit' is deprecated. Deprecated in Java
+w: file:///home/runner/work/GPrayer-global-free-prayer-android-app/GPrayer-global-free-prayer-android-app/app/src/main/java/com/gprayer/app/core/LocationHelper.kt:148:26 This declaration overrides deprecated member but not marked as deprecated itself. This deprecation won't be inherited in future releases. Please add @Deprecated annotation or suppress. See https://youtrack.jetbrains.com/issue/KT-47902 for details
+w: file:///home/runner/work/GPrayer-global-free-prayer-android-app/GPrayer-global-free-prayer-android-app/app/src/main/java/com/gprayer/app/core/QuranAudio.kt:342:21 Parameter 'context' is never used
+w: file:///home/runner/work/GPrayer-global-free-prayer-android-app/GPrayer-global-free-prayer-android-app/app/src/main/java/com/gprayer/app/core/QuranDisplay.kt:23:26 Parameter 'riwaya' is never used
+w: file:///home/runner/work/GPrayer-global-free-prayer-android-app/GPrayer-global-free-prayer-android-app/app/src/main/java/com/gprayer/app/core/RadioPlayer.kt:20:16 Parameter 'context' is never used
+w: file:///home/runner/work/GPrayer-global-free-prayer-android-app/GPrayer-global-free-prayer-android-app/app/src/main/java/com/gprayer/app/core/Readiness.kt:118:92 'versionCode: Int' is deprecated. Deprecated in Java
+w: file:///home/runner/work/GPrayer-global-free-prayer-android-app/GPrayer-global-free-prayer-android-app/app/src/main/java/com/gprayer/app/core/TranslationRepository.kt:40:83 Elvis operator (?:) always returns the left operand of non-nullable type String
+w: file:///home/runner/work/GPrayer-global-free-prayer-android-app/GPrayer-global-free-prayer-android-app/app/src/main/java/com/gprayer/app/core/UpdateChecker.kt:46:71 'versionCode: Int' is deprecated. Deprecated in Java
+w: file:///home/runner/work/GPrayer-global-free-prayer-android-app/GPrayer-global-free-prayer-android-app/app/src/main/java/com/gprayer/app/notify/PrayerAlarmScheduler.kt:129:24 Parameter 'context' is never used
+w: file:///home/runner/work/GPrayer-global-free-prayer-android-app/GPrayer-global-free-prayer-android-app/app/src/main/java/com/gprayer/app/notify/PrayerAlarmScheduler.kt:202:31 Parameter 'context' is never used
+w: file:///home/runner/work/GPrayer-global-free-prayer-android-app/GPrayer-global-free-prayer-android-app/app/src/main/java/com/gprayer/app/radio/RadioService.kt:230:9 'stopForeground(Boolean): Unit' is deprecated. Deprecated in Java
+w: file:///home/runner/work/GPrayer-global-free-prayer-android-app/GPrayer-global-free-prayer-android-app/app/src/main/java/com/gprayer/app/ui/AyahBalloon.kt:412:30 Parameter 'tab' is never used
+w: file:///home/runner/work/GPrayer-global-free-prayer-android-app/GPrayer-global-free-prayer-android-app/app/src/main/java/com/gprayer/app/ui/AyahBalloon.kt:589:45 No cast needed
+w: file:///home/runner/work/GPrayer-global-free-prayer-android-app/GPrayer-global-free-prayer-android-app/app/src/main/java/com/gprayer/app/ui/BaseActivity.kt:296:16 'setter for statusBarColor: Int' is deprecated. Deprecated in Java
+w: file:///home/runner/work/GPrayer-global-free-prayer-android-app/GPrayer-global-free-prayer-android-app/app/src/main/java/com/gprayer/app/ui/BaseActivity.kt:297:16 'setter for navigationBarColor: Int' is deprecated. Deprecated in Java
+w: file:///home/runner/work/GPrayer-global-free-prayer-android-app/GPrayer-global-free-prayer-android-app/app/src/main/java/com/gprayer/app/ui/FirstRunActivity.kt:407:13 'startActivityForResult(Intent, Int): Unit' is deprecated. Deprecated in Java
+w: file:///home/runner/work/GPrayer-global-free-prayer-android-app/GPrayer-global-free-prayer-android-app/app/src/main/java/com/gprayer/app/ui/FirstRunActivity.kt:415:15 'onActivityResult(Int, Int, Intent?): Unit' is deprecated. Overrides deprecated member in 'androidx.activity.ComponentActivity'. Deprecated in Java
+w: file:///home/runner/work/GPrayer-global-free-prayer-android-app/GPrayer-global-free-prayer-android-app/app/src/main/java/com/gprayer/app/ui/FirstRunActivity.kt:417:28 'getParcelableExtra(String!): T?' is deprecated. Deprecated in Java
+w: file:///home/runner/work/GPrayer-global-free-prayer-android-app/GPrayer-global-free-prayer-android-app/app/src/main/java/com/gprayer/app/ui/FirstRunActivity.kt:464:25 Variable 'built' initializer is redundant
+w: file:///home/runner/work/GPrayer-global-free-prayer-android-app/GPrayer-global-free-prayer-android-app/app/src/main/java/com/gprayer/app/ui/ImsakiyyaActivity.kt:124:18 Variable 'hijriYear' is never used
+w: file:///home/runner/work/GPrayer-global-free-prayer-android-app/GPrayer-global-free-prayer-android-app/app/src/main/java/com/gprayer/app/ui/LibraryActivity.kt:364:55 'scaledDensity: Float' is deprecated. Deprecated in Java
+w: file:///home/runner/work/GPrayer-global-free-prayer-android-app/GPrayer-global-free-prayer-android-app/app/src/main/java/com/gprayer/app/ui/MainActivity.kt:182:31 Parameter 'zone' is never used
+w: file:///home/runner/work/GPrayer-global-free-prayer-android-app/GPrayer-global-free-prayer-android-app/app/src/main/java/com/gprayer/app/ui/MainActivity.kt:413:45 Parameter 'current' is never used
+w: file:///home/runner/work/GPrayer-global-free-prayer-android-app/GPrayer-global-free-prayer-android-app/app/src/main/java/com/gprayer/app/ui/MushafReaderActivity.kt:524:55 'scaledDensity: Float' is deprecated. Deprecated in Java
+w: file:///home/runner/work/GPrayer-global-free-prayer-android-app/GPrayer-global-free-prayer-android-app/app/src/main/java/com/gprayer/app/ui/QuranReaderActivity.kt:588:13 Variable 'ayah' is never used
+w: file:///home/runner/work/GPrayer-global-free-prayer-android-app/GPrayer-global-free-prayer-android-app/app/src/main/java/com/gprayer/app/ui/QuranReaderActivity.kt:1093:21 Elvis operator (?:) always returns the left operand of non-nullable type String
+w: file:///home/runner/work/GPrayer-global-free-prayer-android-app/GPrayer-global-free-prayer-android-app/app/src/main/java/com/gprayer/app/ui/QuranReaderActivity.kt:1258:13 Variable 'surah' is never used
+w: file:///home/runner/work/GPrayer-global-free-prayer-android-app/GPrayer-global-free-prayer-android-app/app/src/main/java/com/gprayer/app/ui/QuranReaderActivity.kt:1259:13 Variable 'ayah' is never used
+w: file:///home/runner/work/GPrayer-global-free-prayer-android-app/GPrayer-global-free-prayer-android-app/app/src/main/java/com/gprayer/app/ui/QuranReaderActivity.kt:1564:13 Variable 'names' is never used
+w: file:///home/runner/work/GPrayer-global-free-prayer-android-app/GPrayer-global-free-prayer-android-app/app/src/main/java/com/gprayer/app/ui/SettingsActivity.kt:129:26 'getFromLocation(Double, Double, Int): (Mutable)List<Address!>?' is deprecated. Deprecated in Java
+w: file:///home/runner/work/GPrayer-global-free-prayer-android-app/GPrayer-global-free-prayer-android-app/app/src/main/java/com/gprayer/app/ui/SettingsActivity.kt:281:13 Variable 'colW' is never used
+w: file:///home/runner/work/GPrayer-global-free-prayer-android-app/GPrayer-global-free-prayer-android-app/app/src/main/java/com/gprayer/app/ui/SettingsActivity.kt:1089:13 'startActivityForResult(Intent, Int): Unit' is deprecated. Deprecated in Java
+w: file:///home/runner/work/GPrayer-global-free-prayer-android-app/GPrayer-global-free-prayer-android-app/app/src/main/java/com/gprayer/app/ui/SettingsActivity.kt:1098:13 'startActivityForResult(Intent, Int): Unit' is deprecated. Deprecated in Java
+w: file:///home/runner/work/GPrayer-global-free-prayer-android-app/GPrayer-global-free-prayer-android-app/app/src/main/java/com/gprayer/app/ui/SettingsActivity.kt:1395:85 Parameter 'mark' is never used
+w: file:///home/runner/work/GPrayer-global-free-prayer-android-app/GPrayer-global-free-prayer-android-app/app/src/main/java/com/gprayer/app/ui/SettingsActivity.kt:2022:17 'overridePendingTransition(Int, Int): Unit' is deprecated. Deprecated in Java
+w: file:///home/runner/work/GPrayer-global-free-prayer-android-app/GPrayer-global-free-prayer-android-app/app/src/main/java/com/gprayer/app/ui/SettingsActivity.kt:2040:13 'startActivityForResult(Intent, Int): Unit' is deprecated. Deprecated in Java
+w: file:///home/runner/work/GPrayer-global-free-prayer-android-app/GPrayer-global-free-prayer-android-app/app/src/main/java/com/gprayer/app/ui/SettingsActivity.kt:2048:15 'onActivityResult(Int, Int, Intent?): Unit' is deprecated. Overrides deprecated member in 'androidx.activity.ComponentActivity'. Deprecated in Java
+w: file:///home/runner/work/GPrayer-global-free-prayer-android-app/GPrayer-global-free-prayer-android-app/app/src/main/java/com/gprayer/app/ui/SettingsActivity.kt:2088:35 'getParcelableExtra(String!): T?' is deprecated. Deprecated in Java
+w: file:///home/runner/work/GPrayer-global-free-prayer-android-app/GPrayer-global-free-prayer-android-app/app/src/main/java/com/gprayer/app/ui/views/MushafPageImageView.kt:147:13 Variable 'b' is never used
+w: file:///home/runner/work/GPrayer-global-free-prayer-android-app/GPrayer-global-free-prayer-android-app/app/src/main/java/com/gprayer/app/ui/views/MushafPageImageView.kt:483:18 Name shadowed: b
+w: file:///home/runner/work/GPrayer-global-free-prayer-android-app/GPrayer-global-free-prayer-android-app/app/src/main/java/com/gprayer/app/ui/views/PrayerTrackView.kt:45:27 Parameter 'left' is never used
+w: file:///home/runner/work/GPrayer-global-free-prayer-android-app/GPrayer-global-free-prayer-android-app/app/src/main/java/com/gprayer/app/ui/views/PrayerTrackView.kt:45:40 Parameter 'right' is never used
+w: file:///home/runner/work/GPrayer-global-free-prayer-android-app/GPrayer-global-free-prayer-android-app/app/src/main/java/com/gprayer/app/ui/views/PrayerTrackView.kt:47:52 'scaledDensity: Float' is deprecated. Deprecated in Java
+w: file:///home/runner/work/GPrayer-global-free-prayer-android-app/GPrayer-global-free-prayer-android-app/app/src/main/java/com/gprayer/app/ui/views/PrayerTrackView.kt:48:53 'scaledDensity: Float' is deprecated. Deprecated in Java
+w: file:///home/runner/work/GPrayer-global-free-prayer-android-app/GPrayer-global-free-prayer-android-app/app/src/main/java/com/gprayer/app/ui/views/PrayerTrackView.kt:52:54 'scaledDensity: Float' is deprecated. Deprecated in Java
+w: file:///home/runner/work/GPrayer-global-free-prayer-android-app/GPrayer-global-free-prayer-android-app/app/src/main/java/com/gprayer/app/ui/views/PrayerTrackView.kt:58:53 'scaledDensity: Float' is deprecated. Deprecated in Java
+w: file:///home/runner/work/GPrayer-global-free-prayer-android-app/GPrayer-global-free-prayer-android-app/app/src/main/java/com/gprayer/app/ui/views/QiblaCompassView.kt:175:76 'scaledDensity: Float' is deprecated. Deprecated in Java
+w: file:///home/runner/work/GPrayer-global-free-prayer-android-app/GPrayer-global-free-prayer-android-app/app/src/main/java/com/gprayer/app/ui/views/WrittenPageView.kt:977:13 Variable 'juz' is never used
+w: file:///home/runner/work/GPrayer-global-free-prayer-android-app/GPrayer-global-free-prayer-android-app/app/src/main/java/com/gprayer/app/ui/views/WrittenPageView.kt:1020:30 Parameter 'canvas' is never used
+w: file:///home/runner/work/GPrayer-global-free-prayer-android-app/GPrayer-global-free-prayer-android-app/app/src/main/java/com/gprayer/app/ui/views/WrittenPageView.kt:1020:46 Parameter 'left' is never used
+w: file:///home/runner/work/GPrayer-global-free-prayer-android-app/GPrayer-global-free-prayer-android-app/app/src/main/java/com/gprayer/app/ui/views/WrittenPageView.kt:1020:59 Parameter 'right' is never used
+w: file:///home/runner/work/GPrayer-global-free-prayer-android-app/GPrayer-global-free-prayer-android-app/app/src/main/java/com/gprayer/app/ui/views/WrittenPageView.kt:1020:73 Parameter 'bottom' is never used
+w: file:///home/runner/work/GPrayer-global-free-prayer-android-app/GPrayer-global-free-prayer-android-app/app/src/main/java/com/gprayer/app/ui/views/WrittenPageView.kt:1102:77 'scaledDensity: Float' is deprecated. Deprecated in Java
+w: file:///home/runner/work/GPrayer-global-free-prayer-android-app/GPrayer-global-free-prayer-android-app/app/src/main/java/com/gprayer/app/ui/views/WrittenPageView.kt:1185:47 'scaledDensity: Float' is deprecated. Deprecated in Java
+w: file:///home/runner/work/GPrayer-global-free-prayer-android-app/GPrayer-global-free-prayer-android-app/app/src/main/java/com/gprayer/app/ui/views/WrittenPageView.kt:1222:47 'scaledDensity: Float' is deprecated. Deprecated in Java
+w: file:///home/runner/work/GPrayer-global-free-prayer-android-app/GPrayer-global-free-prayer-android-app/app/src/main/java/com/gprayer/app/ui/views/WrittenPageView.kt:1285:65 'scaledDensity: Float' is deprecated. Deprecated in Java
+w: file:///home/runner/work/GPrayer-global-free-prayer-android-app/GPrayer-global-free-prayer-android-app/app/src/main/java/com/gprayer/app/ui/views/WrittenPageView.kt:1319:58 'scaledDensity: Float' is deprecated. Deprecated in Java
+w: file:///home/runner/work/GPrayer-global-free-prayer-android-app/GPrayer-global-free-prayer-android-app/app/src/main/java/com/gprayer/app/ui/views/WrittenPageView.kt:1342:13 Variable 'stretchable' is never used
+w: file:///home/runner/work/GPrayer-global-free-prayer-android-app/GPrayer-global-free-prayer-android-app/app/src/main/java/com/gprayer/app/ui/views/WrittenPageView.kt:1419:47 'scaledDensity: Float' is deprecated. Deprecated in Java
+w: file:///home/runner/work/GPrayer-global-free-prayer-android-app/GPrayer-global-free-prayer-android-app/app/src/main/java/com/gprayer/app/ui/views/WrittenPageView.kt:1500:60 Name shadowed: s
+w: file:///home/runner/work/GPrayer-global-free-prayer-android-app/GPrayer-global-free-prayer-android-app/app/src/main/java/com/gprayer/app/ui/views/WrittenPageView.kt:1575:17 Variable 'paragraph' is never used
+w: file:///home/runner/work/GPrayer-global-free-prayer-android-app/GPrayer-global-free-prayer-android-app/app/src/main/java/com/gprayer/app/ui/views/WrittenPageView.kt:1990:13 Variable 'text' is never used
+w: file:///home/runner/work/GPrayer-global-free-prayer-android-app/GPrayer-global-free-prayer-android-app/app/src/main/java/com/gprayer/app/ui/views/WrittenPageView.kt:1991:25 No cast needed
+
+> Task :app:javaPreCompileDebug FROM-CACHE
+> Task :app:compileDebugJavaWithJavac
+> Task :app:mergeDebugShaders FROM-CACHE
+> Task :app:compileDebugShaders NO-SOURCE
+> Task :app:generateDebugAssets UP-TO-DATE
+> Task :app:mergeDebugAssets FROM-CACHE
+> Task :app:compressDebugAssets FROM-CACHE
+> Task :app:l8DexDesugarLibDebug FROM-CACHE
+> Task :app:processDebugJavaRes NO-SOURCE
+> Task :app:mergeDebugJavaResource
+> Task :app:checkDebugDuplicateClasses
+> Task :app:desugarDebugFileDependencies FROM-CACHE
+> Task :app:mergeExtDexDebug FROM-CACHE
+> Task :app:mergeLibDexDebug FROM-CACHE
+> Task :app:dexBuilderDebug
+> Task :app:mergeProjectDexDebug
+> Task :app:mergeDebugJniLibFolders FROM-CACHE
+> Task :app:mergeDebugNativeLibs NO-SOURCE
+> Task :app:stripDebugDebugSymbols NO-SOURCE
+> Task :app:validateSigningDebug
+> Task :app:writeDebugAppMetadata
+> Task :app:writeDebugSigningConfigVersions
+> Task :app:packageDebug
+> Task :app:createDebugApkListingFileRedirect
+> Task :app:assembleDebug
+
+BUILD SUCCESSFUL in 1m 12s
+34 actionable tasks: 16 executed, 18 from cache
+== full-app walk report ==
+screens walked: 48
+taps: 55
+crashes/ANR: 0
+failed steps: 0
+no crash and no ANR during the walk
+
+final screen texts: Chrome|Gmail|Google Lens|Google app|Home|Messages|Phone|Photos|Search|Voice search|Wed, Dec 30|YouTube
+
+== reader crash record ==
+30-12 17:53:05 · java.lang.NullPointerException · Attempt to invoke interface method 'java.lang.Object java.util.Map.put(java.lang.Object, java.lang.Object)' on a null object reference · com.gprayer.app.ui.AyahBalloon.cell(AyahBalloon.kt:325)
+30-12 17:53:16 · java.lang.NullPointerException · Attempt to invoke interface method 'java.lang.Object java.util.Map.put(java.lang.Object, java.lang.Object)' on a null object reference · com.gprayer.app.ui.AyahBalloon.cell(AyahBalloon.kt:325)
+30-12 18:07:07 · onCreate · java.lang.NullPointerException · Attempt to invoke interface method 'java.lang.Object java.util.Map.put(java.lang.Object, java.lang.Object)' on a null object reference
+    at com.gprayer.app.ui.AyahBalloon.cell(AyahBalloon.kt:325)
+    at com.gprayer.app.ui.AyahBalloon.buildBalloon(AyahBalloon.kt:253)
+    at com.gprayer.app.ui.AyahBalloon.<init>(AyahBalloon.kt:172)
+    at com.gprayer.app.ui.MushafReaderActivity.buildReader(MushafReaderActivity.kt:251)
+    at com.gprayer.app.ui.MushafReaderActivity.onCreate(MushafReaderActivity.kt:202)
+    at android.app.Activity.performCreate(Activity.java:8595)
+    at android.app.Activity.performCreate(Activity.java:8573)
+    at android.app.Instrumentation.callActivityOnCreate(Instrumentation.java:1456)
+    at android.app.ActivityThread.performLaunchActivity(ActivityThread.java:3764)
+    at android.app.ActivityThread.handleLaunchActivity(ActivityThread.java:3922)
+    at android.app.servertransaction.LaunchActivityItem.execute(LaunchActivityItem.java:103)
+    at android.app.servertransaction.TransactionExecutor.executeCallbacks(TransactionExecutor.java:139)
+
+== GPrayerReader / GPrayerCrash logcat ==
+12-30 17:53:05.810  3637  3637 E GPrayerCrash: 	at android.view.ViewGroup.dispatchTransformedTouchEvent(ViewGroup.java:3120)
+12-30 17:53:05.810  3637  3637 E GPrayerCrash: 	at android.view.ViewGroup.dispatchTouchEvent(ViewGroup.java:2801)
+12-30 17:53:05.810  3637  3637 E GPrayerCrash: 	at com.android.internal.policy.DecorView.superDispatchTouchEvent(DecorView.java:490)
+12-30 17:53:05.810  3637  3637 E GPrayerCrash: 	at com.android.internal.policy.PhoneWindow.superDispatchTouchEvent(PhoneWindow.java:1904)
+12-30 17:53:05.810  3637  3637 E GPrayerCrash: 	at android.app.Activity.dispatchTouchEvent(Activity.java:4377)
+12-30 17:53:05.810  3637  3637 E GPrayerCrash: 	at androidx.appcompat.view.WindowCallbackWrapper.dispatchTouchEvent(WindowCallbackWrapper.java:70)
+12-30 17:53:05.810  3637  3637 E GPrayerCrash: 	at com.android.internal.policy.DecorView.dispatchTouchEvent(DecorView.java:448)
+12-30 17:53:05.810  3637  3637 E GPrayerCrash: 	at android.view.View.dispatchPointerEvent(View.java:15919)
+12-30 17:53:05.810  3637  3637 E GPrayerCrash: 	at android.view.ViewRootImpl$ViewPostImeInputStage.processPointerEvent(ViewRootImpl.java:7021)
+12-30 17:53:05.810  3637  3637 E GPrayerCrash: 	at android.view.ViewRootImpl$ViewPostImeInputStage.onProcess(ViewRootImpl.java:6815)
+12-30 17:53:05.810  3637  3637 E GPrayerCrash: 	at android.view.ViewRootImpl$InputStage.deliver(ViewRootImpl.java:6229)
+12-30 17:53:05.810  3637  3637 E GPrayerCrash: 	at android.view.ViewRootImpl$InputStage.onDeliverToNext(ViewRootImpl.java:6286)
+12-30 17:53:05.810  3637  3637 E GPrayerCrash: 	at android.view.ViewRootImpl$InputStage.forward(ViewRootImpl.java:6252)
+12-30 17:53:05.810  3637  3637 E GPrayerCrash: 	at android.view.ViewRootImpl$AsyncInputStage.forward(ViewRootImpl.java:6417)
+12-30 17:53:05.810  3637  3637 E GPrayerCrash: 	at android.view.ViewRootImpl$InputStage.apply(ViewRootImpl.java:6260)
+12-30 17:53:05.810  3637  3637 E GPrayerCrash: 	at android.view.ViewRootImpl$AsyncInputStage.apply(ViewRootImpl.java:6474)
+12-30 17:53:05.810  3637  3637 E GPrayerCrash: 	at android.view.ViewRootImpl$InputStage.deliver(ViewRootImpl.java:6233)
+12-30 17:53:05.810  3637  3637 E GPrayerCrash: 	at android.view.ViewRootImpl$InputStage.onDeliverToNext(ViewRootImpl.java:6286)
+12-30 17:53:05.810  3637  3637 E GPrayerCrash: 	at android.view.ViewRootImpl$InputStage.forward(ViewRootImpl.java:6252)
+12-30 17:53:05.810  3637  3637 E GPrayerCrash: 	at android.view.ViewRootImpl$InputStage.apply(ViewRootImpl.java:6260)
+12-30 17:53:05.810  3637  3637 E GPrayerCrash: 	at android.view.ViewRootImpl$InputStage.deliver(ViewRootImpl.java:6233)
+12-30 17:53:05.810  3637  3637 E GPrayerCrash: 	at android.view.ViewRootImpl.deliverInputEvent(ViewRootImpl.java:9211)
+12-30 17:53:05.810  3637  3637 E GPrayerCrash: 	at android.view.ViewRootImpl.doProcessInputEvents(ViewRootImpl.java:9162)
+12-30 17:53:05.810  3637  3637 E GPrayerCrash: 	at android.view.ViewRootImpl.enqueueInputEvent(ViewRootImpl.java:9131)
+12-30 17:53:05.810  3637  3637 E GPrayerCrash: 	at android.view.ViewRootImpl$WindowInputEventReceiver.onInputEvent(ViewRootImpl.java:9337)
+12-30 17:53:05.810  3637  3637 E GPrayerCrash: 	at android.view.InputEventReceiver.dispatchInputEvent(InputEventReceiver.java:267)
+12-30 17:53:05.810  3637  3637 E GPrayerCrash: 	at android.os.MessageQueue.nativePollOnce(Native Method)
+12-30 17:53:05.810  3637  3637 E GPrayerCrash: 	at android.os.MessageQueue.next(MessageQueue.java:335)
+12-30 17:53:05.810  3637  3637 E GPrayerCrash: 	at android.os.Looper.loopOnce(Looper.java:162)
+12-30 17:53:05.810  3637  3637 E GPrayerCrash: 	at android.os.Looper.loop(Looper.java:294)
+12-30 17:53:05.810  3637  3637 E GPrayerCrash: 	at android.app.ActivityThread.main(ActivityThread.java:8177)
+12-30 17:53:05.810  3637  3637 E GPrayerCrash: 	at java.lang.reflect.Method.invoke(Native Method)
+12-30 17:53:05.810  3637  3637 E GPrayerCrash: 	at com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run(RuntimeInit.java:552)
+12-30 17:53:05.810  3637  3637 E GPrayerCrash: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-30 17:53:16.379  7793  7793 E AndroidRuntime: FATAL EXCEPTION: main
+12-30 17:53:16.379  7793  7793 E AndroidRuntime: Process: com.gprayer.app, PID: 7793
+12-30 17:53:16.379  7793  7793 E AndroidRuntime: java.lang.NullPointerException: Attempt to invoke interface method 'java.lang.Object java.util.Map.put(java.lang.Object, java.lang.Object)' on a null object reference
+12-30 17:53:16.379  7793  7793 E AndroidRuntime: 	at com.gprayer.app.ui.AyahBalloon.cell(AyahBalloon.kt:325)
+12-30 17:53:16.379  7793  7793 E AndroidRuntime: 	at com.gprayer.app.ui.AyahBalloon.buildBalloon(AyahBalloon.kt:253)
+12-30 17:53:16.379  7793  7793 E AndroidRuntime: 	at com.gprayer.app.ui.AyahBalloon.<init>(AyahBalloon.kt:172)
+12-30 17:53:16.379  7793  7793 E AndroidRuntime: 	at com.gprayer.app.ui.QuranReaderActivity.openVerse(QuranReaderActivity.kt:836)
+12-30 17:53:16.379  7793  7793 E AndroidRuntime: 	at com.gprayer.app.ui.QuranReaderActivity.access$openVerse(QuranReaderActivity.kt:37)
+12-30 17:53:16.379  7793  7793 E AndroidRuntime: 	at com.gprayer.app.ui.QuranReaderActivity$writtenPage$8.invoke(QuranReaderActivity.kt:506)
+12-30 17:53:16.379  7793  7793 E AndroidRuntime: 	at com.gprayer.app.ui.QuranReaderActivity$writtenPage$8.invoke(QuranReaderActivity.kt:500)
+12-30 17:53:16.379  7793  7793 E AndroidRuntime: 	at com.gprayer.app.ui.views.WrittenPageView.decideTap(WrittenPageView.kt:745)
+12-30 17:53:16.379  7793  7793 E AndroidRuntime: 	at com.gprayer.app.ui.views.WrittenPageView.handlePress(WrittenPageView.kt:709)
+12-30 17:53:16.379  7793  7793 E AndroidRuntime: 	at com.gprayer.app.ui.views.WrittenPageView.dispatchTouchEvent(WrittenPageView.kt:638)
+12-30 17:53:16.379  7793  7793 E AndroidRuntime: 	at android.view.ViewGroup.dispatchTransformedTouchEvent(ViewGroup.java:3120)
+12-30 17:53:16.379  7793  7793 E AndroidRuntime: 	at android.view.ViewGroup.dispatchTouchEvent(ViewGroup.java:2801)
+12-30 17:53:16.379  7793  7793 E AndroidRuntime: 	at android.view.ViewGroup.dispatchTransformedTouchEvent(ViewGroup.java:3120)
+12-30 17:53:16.379  7793  7793 E AndroidRuntime: 	at android.view.ViewGroup.dispatchTouchEvent(ViewGroup.java:2801)
+12-30 17:53:16.379  7793  7793 E AndroidRuntime: 	at android.view.ViewGroup.dispatchTransformedTouchEvent(ViewGroup.java:3120)
+12-30 17:53:16.379  7793  7793 E AndroidRuntime: 	at android.view.ViewGroup.dispatchTouchEvent(ViewGroup.java:2801)
+12-30 17:53:16.379  7793  7793 E AndroidRuntime: 	at android.view.ViewGroup.dispatchTransformedTouchEvent(ViewGroup.java:3120)
+12-30 17:53:16.379  7793  7793 E AndroidRuntime: 	at android.view.ViewGroup.dispatchTouchEvent(ViewGroup.java:2801)
+12-30 17:53:16.379  7793  7793 E AndroidRuntime: 	at android.view.ViewGroup.dispatchTransformedTouchEvent(ViewGroup.java:3120)
+12-30 17:53:16.379  7793  7793 E AndroidRuntime: 	at android.view.ViewGroup.dispatchTouchEvent(ViewGroup.java:2801)
+12-30 17:53:16.379  7793  7793 E AndroidRuntime: 	at android.view.ViewGroup.dispatchTransformedTouchEvent(ViewGroup.java:3120)
+12-30 17:53:16.379  7793  7793 E AndroidRuntime: 	at android.view.ViewGroup.dispatchTouchEvent(ViewGroup.java:2801)
+12-30 17:53:16.379  7793  7793 E AndroidRuntime: 	at android.view.ViewGroup.dispatchTransformedTouchEvent(ViewGroup.java:3120)
+12-30 17:53:16.379  7793  7793 E AndroidRuntime: 	at android.view.ViewGroup.dispatchTouchEvent(ViewGroup.java:2801)
+12-30 17:53:16.379  7793  7793 E AndroidRuntime: 	at android.view.ViewGroup.dispatchTransformedTouchEvent(ViewGroup.java:3120)
+12-30 17:53:16.379  7793  7793 E AndroidRuntime: 	at android.view.ViewGroup.dispatchTouchEvent(ViewGroup.java:2801)
+12-30 17:53:16.379  7793  7793 E AndroidRuntime: 	at android.view.ViewGroup.dispatchTransformedTouchEvent(ViewGroup.java:3120)
+12-30 17:53:16.379  7793  7793 E AndroidRuntime: 	at android.view.ViewGroup.dispatchTouchEvent(ViewGroup.java:2801)
+12-30 17:53:16.379  7793  7793 E AndroidRuntime: 	at android.view.ViewGroup.dispatchTransformedTouchEvent(ViewGroup.java:3120)
+12-30 17:53:16.379  7793  7793 E AndroidRuntime: 	at android.view.ViewGroup.dispatchTouchEvent(ViewGroup.java:2801)
+12-30 17:53:16.379  7793  7793 E AndroidRuntime: 	at com.android.internal.policy.DecorView.superDispatchTouchEvent(DecorView.java:490)
+12-30 17:53:16.379  7793  7793 E AndroidRuntime: 	at com.android.internal.policy.PhoneWindow.superDispatchTouchEvent(PhoneWindow.java:1904)
+12-30 17:53:16.379  7793  7793 E AndroidRuntime: 	at android.app.Activity.dispatchTouchEvent(Activity.java:4377)
+12-30 17:53:16.379  7793  7793 E AndroidRuntime: 	at androidx.appcompat.view.WindowCallbackWrapper.dispatchTouchEvent(WindowCallbackWrapper.java:70)
+12-30 17:53:16.379  7793  7793 E AndroidRuntime: 	at com.android.internal.policy.DecorView.dispatchTouchEvent(DecorView.java:448)
+12-30 17:53:16.379  7793  7793 E AndroidRuntime: 	at android.view.View.dispatchPointerEvent(View.java:15919)
+12-30 17:53:16.379  7793  7793 E AndroidRuntime: 	at android.view.ViewRootImpl$ViewPostImeInputStage.processPointerEvent(ViewRootImpl.java:7021)
+12-30 17:53:16.379  7793  7793 E AndroidRuntime: 	at android.view.ViewRootImpl$ViewPostImeInputStage.onProcess(ViewRootImpl.java:6815)
+12-30 17:53:16.379  7793  7793 E AndroidRuntime: 	at android.view.ViewRootImpl$InputStage.deliver(ViewRootImpl.java:6229)
+12-30 17:53:16.379  7793  7793 E AndroidRuntime: 	at android.view.ViewRootImpl$InputStage.onDeliverToNext(ViewRootImpl.java:6286)
+12-30 17:53:16.379  7793  7793 E AndroidRuntime: 	at android.view.ViewRootImpl$InputStage.forward(ViewRootImpl.java:6252)
+12-30 17:53:16.379  7793  7793 E AndroidRuntime: 	at android.view.ViewRootImpl$AsyncInputStage.forward(ViewRootImpl.java:6417)
+12-30 17:53:16.379  7793  7793 E AndroidRuntime: 	at android.view.ViewRootImpl$InputStage.apply(ViewRootImpl.java:6260)
+12-30 17:53:16.379  7793  7793 E AndroidRuntime: 	at android.view.ViewRootImpl$AsyncInputStage.apply(ViewRootImpl.java:6474)
+12-30 17:53:16.379  7793  7793 E AndroidRuntime: 	at android.view.ViewRootImpl$InputStage.deliver(ViewRootImpl.java:6233)
+12-30 17:53:16.379  7793  7793 E AndroidRuntime: 	at android.view.ViewRootImpl$InputStage.onDeliverToNext(ViewRootImpl.java:6286)
+12-30 17:53:16.379  7793  7793 E AndroidRuntime: 	at android.view.ViewRootImpl$InputStage.forward(ViewRootImpl.java:6252)
+12-30 17:53:16.379  7793  7793 E AndroidRuntime: 	at android.view.ViewRootImpl$InputStage.apply(ViewRootImpl.java:6260)
+12-30 17:53:16.379  7793  7793 E AndroidRuntime: 	at android.view.ViewRootImpl$InputStage.deliver(ViewRootImpl.java:6233)
+12-30 17:53:16.379  7793  7793 E AndroidRuntime: 	at android.view.ViewRootImpl.deliverInputEvent(ViewRootImpl.java:9211)
+12-30 17:53:16.379  7793  7793 E AndroidRuntime: 	at android.view.ViewRootImpl.doProcessInputEvents(ViewRootImpl.java:9162)
+12-30 17:53:16.379  7793  7793 E AndroidRuntime: 	at android.view.ViewRootImpl.enqueueInputEvent(ViewRootImpl.java:9131)
+12-30 17:53:16.379  7793  7793 E AndroidRuntime: 	at android.view.ViewRootImpl$WindowInputEventReceiver.onInputEvent(ViewRootImpl.java:9337)
+12-30 17:53:16.379  7793  7793 E AndroidRuntime: 	at android.view.InputEventReceiver.dispatchInputEvent(InputEventReceiver.java:267)
+12-30 17:53:16.379  7793  7793 E AndroidRuntime: 	at android.os.MessageQueue.nativePollOnce(Native Method)
+12-30 17:53:16.379  7793  7793 E AndroidRuntime: 	at android.os.MessageQueue.next(MessageQueue.java:335)
+12-30 17:53:16.379  7793  7793 E AndroidRuntime: 	at android.os.Looper.loopOnce(Looper.java:162)
+12-30 17:53:16.379  7793  7793 E AndroidRuntime: 	at android.os.Looper.loop(Looper.java:294)
+12-30 17:53:16.379  7793  7793 E AndroidRuntime: 	at android.app.ActivityThread.main(ActivityThread.java:8177)
+12-30 17:53:16.379  7793  7793 E AndroidRuntime: 	at java.lang.reflect.Method.invoke(Native Method)
+12-30 17:53:16.379  7793  7793 E AndroidRuntime: 	at com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run(RuntimeInit.java:552)
+12-30 17:53:16.379  7793  7793 E AndroidRuntime: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-30 17:53:16.382  7793  7793 E GPrayerCrash: 30-12 17:53:16 · java.lang.NullPointerException · Attempt to invoke interface method 'java.lang.Object java.util.Map.put(java.lang.Object, java.lang.Object)' on a null object reference · com.gprayer.app.ui.AyahBalloon.cell(AyahBalloon.kt:325)
+12-30 17:53:16.382  7793  7793 E GPrayerCrash: java.lang.NullPointerException: Attempt to invoke interface method 'java.lang.Object java.util.Map.put(java.lang.Object, java.lang.Object)' on a null object reference
+12-30 17:53:16.382  7793  7793 E GPrayerCrash: 	at com.gprayer.app.ui.AyahBalloon.cell(AyahBalloon.kt:325)
+12-30 17:53:16.382  7793  7793 E GPrayerCrash: 	at com.gprayer.app.ui.AyahBalloon.buildBalloon(AyahBalloon.kt:253)
+12-30 17:53:16.382  7793  7793 E GPrayerCrash: 	at com.gprayer.app.ui.AyahBalloon.<init>(AyahBalloon.kt:172)
+12-30 17:53:16.382  7793  7793 E GPrayerCrash: 	at com.gprayer.app.ui.QuranReaderActivity.openVerse(QuranReaderActivity.kt:836)
+12-30 17:53:16.382  7793  7793 E GPrayerCrash: 	at com.gprayer.app.ui.QuranReaderActivity.access$openVerse(QuranReaderActivity.kt:37)
+12-30 17:53:16.382  7793  7793 E GPrayerCrash: 	at com.gprayer.app.ui.QuranReaderActivity$writtenPage$8.invoke(QuranReaderActivity.kt:506)
+12-30 17:53:16.382  7793  7793 E GPrayerCrash: 	at com.gprayer.app.ui.QuranReaderActivity$writtenPage$8.invoke(QuranReaderActivity.kt:500)
+12-30 17:53:16.382  7793  7793 E GPrayerCrash: 	at com.gprayer.app.ui.views.WrittenPageView.decideTap(WrittenPageView.kt:745)
+12-30 17:53:16.382  7793  7793 E GPrayerCrash: 	at com.gprayer.app.ui.views.WrittenPageView.handlePress(WrittenPageView.kt:709)
+12-30 17:53:16.382  7793  7793 E GPrayerCrash: 	at com.gprayer.app.ui.views.WrittenPageView.dispatchTouchEvent(WrittenPageView.kt:638)
+12-30 17:53:16.382  7793  7793 E GPrayerCrash: 	at android.view.ViewGroup.dispatchTransformedTouchEvent(ViewGroup.java:3120)
+12-30 17:53:16.382  7793  7793 E GPrayerCrash: 	at android.view.ViewGroup.dispatchTouchEvent(ViewGroup.java:2801)
+12-30 17:53:16.382  7793  7793 E GPrayerCrash: 	at android.view.ViewGroup.dispatchTransformedTouchEvent(ViewGroup.java:3120)
+12-30 17:53:16.382  7793  7793 E GPrayerCrash: 	at android.view.ViewGroup.dispatchTouchEvent(ViewGroup.java:2801)
+12-30 17:53:16.382  7793  7793 E GPrayerCrash: 	at android.view.ViewGroup.dispatchTransformedTouchEvent(ViewGroup.java:3120)
+12-30 17:53:16.382  7793  7793 E GPrayerCrash: 	at android.view.ViewGroup.dispatchTouchEvent(ViewGroup.java:2801)
+12-30 17:53:16.382  7793  7793 E GPrayerCrash: 	at android.view.ViewGroup.dispatchTransformedTouchEvent(ViewGroup.java:3120)
+12-30 17:53:16.382  7793  7793 E GPrayerCrash: 	at android.view.ViewGroup.dispatchTouchEvent(ViewGroup.java:2801)
+12-30 17:53:16.382  7793  7793 E GPrayerCrash: 	at android.view.ViewGroup.dispatchTransformedTouchEvent(ViewGroup.java:3120)
+12-30 17:53:16.382  7793  7793 E GPrayerCrash: 	at android.view.ViewGroup.dispatchTouchEvent(ViewGroup.java:2801)
+12-30 17:53:16.382  7793  7793 E GPrayerCrash: 	at android.view.ViewGroup.dispatchTransformedTouchEvent(ViewGroup.java:3120)
+12-30 17:53:16.382  7793  7793 E GPrayerCrash: 	at android.view.ViewGroup.dispatchTouchEvent(ViewGroup.java:2801)
+12-30 17:53:16.382  7793  7793 E GPrayerCrash: 	at android.view.ViewGroup.dispatchTransformedTouchEvent(ViewGroup.java:3120)
+12-30 17:53:16.382  7793  7793 E GPrayerCrash: 	at android.view.ViewGroup.dispatchTouchEvent(ViewGroup.java:2801)
+12-30 17:53:16.382  7793  7793 E GPrayerCrash: 	at android.view.ViewGroup.dispatchTransformedTouchEvent(ViewGroup.java:3120)
+12-30 17:53:16.382  7793  7793 E GPrayerCrash: 	at android.view.ViewGroup.dispatchTouchEvent(ViewGroup.java:2801)
+12-30 17:53:16.382  7793  7793 E GPrayerCrash: 	at android.view.ViewGroup.dispatchTransformedTouchEvent(ViewGroup.java:3120)
+12-30 17:53:16.382  7793  7793 E GPrayerCrash: 	at android.view.ViewGroup.dispatchTouchEvent(ViewGroup.java:2801)
+12-30 17:53:16.382  7793  7793 E GPrayerCrash: 	at android.view.ViewGroup.dispatchTransformedTouchEvent(ViewGroup.java:3120)
+12-30 17:53:16.382  7793  7793 E GPrayerCrash: 	at android.view.ViewGroup.dispatchTouchEvent(ViewGroup.java:2801)
+12-30 17:53:16.382  7793  7793 E GPrayerCrash: 	at com.android.internal.policy.DecorView.superDispatchTouchEvent(DecorView.java:490)
+12-30 17:53:16.382  7793  7793 E GPrayerCrash: 	at com.android.internal.policy.PhoneWindow.superDispatchTouchEvent(PhoneWindow.java:1904)
+12-30 17:53:16.382  7793  7793 E GPrayerCrash: 	at android.app.Activity.dispatchTouchEvent(Activity.java:4377)
+12-30 17:53:16.382  7793  7793 E GPrayerCrash: 	at androidx.appcompat.view.WindowCallbackWrapper.dispatchTouchEvent(WindowCallbackWrapper.java:70)
+12-30 17:53:16.382  7793  7793 E GPrayerCrash: 	at com.android.internal.policy.DecorView.dispatchTouchEvent(DecorView.java:448)
+12-30 17:53:16.382  7793  7793 E GPrayerCrash: 	at android.view.View.dispatchPointerEvent(View.java:15919)
+12-30 17:53:16.382  7793  7793 E GPrayerCrash: 	at android.view.ViewRootImpl$ViewPostImeInputStage.processPointerEvent(ViewRootImpl.java:7021)
+12-30 17:53:16.382  7793  7793 E GPrayerCrash: 	at android.view.ViewRootImpl$ViewPostImeInputStage.onProcess(ViewRootImpl.java:6815)
+12-30 17:53:16.382  7793  7793 E GPrayerCrash: 	at android.view.ViewRootImpl$InputStage.deliver(ViewRootImpl.java:6229)
+12-30 17:53:16.382  7793  7793 E GPrayerCrash: 	at android.view.ViewRootImpl$InputStage.onDeliverToNext(ViewRootImpl.java:6286)
+12-30 17:53:16.382  7793  7793 E GPrayerCrash: 	at android.view.ViewRootImpl$InputStage.forward(ViewRootImpl.java:6252)
+12-30 17:53:16.382  7793  7793 E GPrayerCrash: 	at android.view.ViewRootImpl$AsyncInputStage.forward(ViewRootImpl.java:6417)
+12-30 17:53:16.382  7793  7793 E GPrayerCrash: 	at android.view.ViewRootImpl$InputStage.apply(ViewRootImpl.java:6260)
+12-30 17:53:16.382  7793  7793 E GPrayerCrash: 	at android.view.ViewRootImpl$AsyncInputStage.apply(ViewRootImpl.java:6474)
+12-30 17:53:16.382  7793  7793 E GPrayerCrash: 	at android.view.ViewRootImpl$InputStage.deliver(ViewRootImpl.java:6233)
+12-30 17:53:16.382  7793  7793 E GPrayerCrash: 	at android.view.ViewRootImpl$InputStage.onDeliverToNext(ViewRootImpl.java:6286)
+12-30 17:53:16.382  7793  7793 E GPrayerCrash: 	at android.view.ViewRootImpl$InputStage.forward(ViewRootImpl.java:6252)
+12-30 17:53:16.382  7793  7793 E GPrayerCrash: 	at android.view.ViewRootImpl$InputStage.apply(ViewRootImpl.java:6260)
+12-30 17:53:16.382  7793  7793 E GPrayerCrash: 	at android.view.ViewRootImpl$InputStage.deliver(ViewRootImpl.java:6233)
+12-30 17:53:16.382  7793  7793 E GPrayerCrash: 	at android.view.ViewRootImpl.deliverInputEvent(ViewRootImpl.java:9211)
+12-30 17:53:16.382  7793  7793 E GPrayerCrash: 	at android.view.ViewRootImpl.doProcessInputEvents(ViewRootImpl.java:9162)
+12-30 17:53:16.382  7793  7793 E GPrayerCrash: 	at android.view.ViewRootImpl.enqueueInputEvent(ViewRootImpl.java:9131)
+12-30 17:53:16.382  7793  7793 E GPrayerCrash: 	at android.view.ViewRootImpl$WindowInputEventReceiver.onInputEvent(ViewRootImpl.java:9337)
+12-30 17:53:16.382  7793  7793 E GPrayerCrash: 	at android.view.InputEventReceiver.dispatchInputEvent(InputEventReceiver.java:267)
+12-30 17:53:16.382  7793  7793 E GPrayerCrash: 	at android.os.MessageQueue.nativePollOnce(Native Method)
+12-30 17:53:16.382  7793  7793 E GPrayerCrash: 	at android.os.MessageQueue.next(MessageQueue.java:335)
+12-30 17:53:16.382  7793  7793 E GPrayerCrash: 	at android.os.Looper.loopOnce(Looper.java:162)
+12-30 17:53:16.382  7793  7793 E GPrayerCrash: 	at android.os.Looper.loop(Looper.java:294)
+12-30 17:53:16.382  7793  7793 E GPrayerCrash: 	at android.app.ActivityThread.main(ActivityThread.java:8177)
+12-30 17:53:16.382  7793  7793 E GPrayerCrash: 	at java.lang.reflect.Method.invoke(Native Method)
+12-30 17:53:16.382  7793  7793 E GPrayerCrash: 	at com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run(RuntimeInit.java:552)
+12-30 17:53:16.382  7793  7793 E GPrayerCrash: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-30 18:07:07.814  7981 14519 I GPrayerReader: decode page=1 night=true bundled=true file=-1
+12-30 18:07:07.817  7981  7981 E GPrayerReader: onCreate · java.lang.NullPointerException · Attempt to invoke interface method 'java.lang.Object java.util.Map.put(java.lang.Object, java.lang.Object)' on a null object reference
+12-30 18:07:07.817  7981  7981 E GPrayerReader:     at com.gprayer.app.ui.AyahBalloon.cell(AyahBalloon.kt:325)
+12-30 18:07:07.817  7981  7981 E GPrayerReader:     at com.gprayer.app.ui.AyahBalloon.buildBalloon(AyahBalloon.kt:253)
+12-30 18:07:07.817  7981  7981 E GPrayerReader:     at com.gprayer.app.ui.AyahBalloon.<init>(AyahBalloon.kt:172)
+12-30 18:07:07.817  7981  7981 E GPrayerReader:     at com.gprayer.app.ui.MushafReaderActivity.buildReader(MushafReaderActivity.kt:251)
+12-30 18:07:07.817  7981  7981 E GPrayerReader:     at com.gprayer.app.ui.MushafReaderActivity.onCreate(MushafReaderActivity.kt:202)
+12-30 18:07:07.817  7981  7981 E GPrayerReader:     at android.app.Activity.performCreate(Activity.java:8595)
+12-30 18:07:07.817  7981  7981 E GPrayerReader:     at android.app.Activity.performCreate(Activity.java:8573)
+12-30 18:07:07.817  7981  7981 E GPrayerReader:     at android.app.Instrumentation.callActivityOnCreate(Instrumentation.java:1456)
+12-30 18:07:07.817  7981  7981 E GPrayerReader:     at android.app.ActivityThread.performLaunchActivity(ActivityThread.java:3764)
+12-30 18:07:07.817  7981  7981 E GPrayerReader:     at android.app.ActivityThread.handleLaunchActivity(ActivityThread.java:3922)
+12-30 18:07:07.817  7981  7981 E GPrayerReader:     at android.app.servertransaction.LaunchActivityItem.execute(LaunchActivityItem.java:103)
+12-30 18:07:07.817  7981  7981 E GPrayerReader:     at android.app.servertransaction.TransactionExecutor.executeCallbacks(TransactionExecutor.java:139)
+12-30 18:07:07.817  7981  7981 E GPrayerReader: java.lang.NullPointerException: Attempt to invoke interface method 'java.lang.Object java.util.Map.put(java.lang.Object, java.lang.Object)' on a null object reference
+12-30 18:07:07.817  7981  7981 E GPrayerReader: 	at com.gprayer.app.ui.AyahBalloon.cell(AyahBalloon.kt:325)
+12-30 18:07:07.817  7981  7981 E GPrayerReader: 	at com.gprayer.app.ui.AyahBalloon.buildBalloon(AyahBalloon.kt:253)
+12-30 18:07:07.817  7981  7981 E GPrayerReader: 	at com.gprayer.app.ui.AyahBalloon.<init>(AyahBalloon.kt:172)
+12-30 18:07:07.817  7981  7981 E GPrayerReader: 	at com.gprayer.app.ui.MushafReaderActivity.buildReader(MushafReaderActivity.kt:251)
+12-30 18:07:07.817  7981  7981 E GPrayerReader: 	at com.gprayer.app.ui.MushafReaderActivity.onCreate(MushafReaderActivity.kt:202)
+12-30 18:07:07.817  7981  7981 E GPrayerReader: 	at android.app.Activity.performCreate(Activity.java:8595)
+12-30 18:07:07.817  7981  7981 E GPrayerReader: 	at android.app.Activity.performCreate(Activity.java:8573)
+12-30 18:07:07.817  7981  7981 E GPrayerReader: 	at android.app.Instrumentation.callActivityOnCreate(Instrumentation.java:1456)
+12-30 18:07:07.817  7981  7981 E GPrayerReader: 	at android.app.ActivityThread.performLaunchActivity(ActivityThread.java:3764)
+12-30 18:07:07.817  7981  7981 E GPrayerReader: 	at android.app.ActivityThread.handleLaunchActivity(ActivityThread.java:3922)
+12-30 18:07:07.817  7981  7981 E GPrayerReader: 	at android.app.servertransaction.LaunchActivityItem.execute(LaunchActivityItem.java:103)
+12-30 18:07:07.817  7981  7981 E GPrayerReader: 	at android.app.servertransaction.TransactionExecutor.executeCallbacks(TransactionExecutor.java:139)
+12-30 18:07:07.817  7981  7981 E GPrayerReader: 	at android.app.servertransaction.TransactionExecutor.execute(TransactionExecutor.java:96)
+12-30 18:07:07.817  7981  7981 E GPrayerReader: 	at android.app.ActivityThread$H.handleMessage(ActivityThread.java:2443)
+12-30 18:07:07.817  7981  7981 E GPrayerReader: 	at android.os.Handler.dispatchMessage(Handler.java:106)
+12-30 18:07:07.817  7981  7981 E GPrayerReader: 	at android.os.Looper.loopOnce(Looper.java:205)
+12-30 18:07:07.817  7981  7981 E GPrayerReader: 	at android.os.Looper.loop(Looper.java:294)
+12-30 18:07:07.817  7981  7981 E GPrayerReader: 	at android.app.ActivityThread.main(ActivityThread.java:8177)
+12-30 18:07:07.817  7981  7981 E GPrayerReader: 	at java.lang.reflect.Method.invoke(Native Method)
+12-30 18:07:07.817  7981  7981 E GPrayerReader: 	at com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run(RuntimeInit.java:552)
+12-30 18:07:07.817  7981  7981 E GPrayerReader: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-30 18:07:07.826  7981 14519 I GPrayerReader: decoded page=1 from=asset-dark bitmap=1080x2160
+
+== walk log ==
+Performing Streamed Install
+Success
+tap 'التالي' @ 540 2044
+tap 'التالي' @ 540 2044
+tap 'التالي' @ 540 2044
+tap 'التالي' @ 540 2044
+tap 'تم' @ 540 2044
+onboarding finished with تم
+main screen reached
+shot 00-main (161878 bytes)
+tap 'الإعدادات' @ 135 2255
+shot 05-settings (103003 bytes)
+tap 'المكتبة' @ 405 2255
+shot 06-library (122957 bytes)
+tap 'المواقيت' @ 944 2255
+tap 'القرآن' @ 675 2255
+shot 00-quran (158419 bytes)
+tap 'المصور' @ 205 369
+drawer already closed
+tap xy 540,1200
+no balloon at 540,1200
+tap xy 540,1392
+no balloon at 540,1392
+tap xy 540,1008
+no balloon at 540,1008
+tap xy 540,1584
+no balloon at 540,1584
+tap xy 540,816
+no balloon at 540,816
+FAIL: balloon never opened in text mode (01-text-balloon not taken)
+balloon closed
+drawer already closed
+shot 04-text-collapsed (161948 bytes)
+note: back from text mode did not land on the quran screen
+MISS 'المكتوب' (element not on screen)
+FAIL: the 'المكتوب' toggle is not on the quran screen, so image mode was skipped
+crash.log: 492 bytes; reader logcat: 260 lines
+network cut for the offline pass
+MISS 'القرآن' (element not on screen)
+note: القرآن not reachable for the offline pass
+crash.log: 492 bytes; reader logcat: 260 lines
+== full-app walk ==
+17:56:02 full walk start
+17:56:13 sweeping tab المواقيت
+17:56:19 opened 'القاهرة · ٢١ رجب ١٤٤٨ · الهيئة المصرية العامة للمساحة' from tab-المواقيت
+17:56:41 opened 'القرآن' from tab-المواقيت
+17:56:54 opened 'المكتبة' from tab-المواقيت
+17:57:08 opened 'الإعدادات' from tab-المواقيت
+17:57:24 sweep tab-المواقيت: 5 taps
+17:57:30 sweeping tab القرآن
+17:57:36 opened 'القرآن' from tab-القرآن
+17:58:06 opened 'المكتوب' from tab-القرآن
+17:58:36 opened 'سجل القراءة' from tab-القرآن
+17:59:06 opened 'كمّل' from tab-القرآن
+17:59:35 opened 'ابحث في المصحف' from tab-القرآن
+18:00:05 opened 'السور' from tab-القرآن
+18:00:35 opened 'الأجزاء' from tab-القرآن
+18:01:05 opened 'الصفحات' from tab-القرآن
+18:01:34 opened 'المواقيت' from tab-القرآن
+18:02:12 opened 'المكتبة' from tab-القرآن
+18:02:25 opened 'الإعدادات' from tab-القرآن
+18:03:03 sweep tab-القرآن: 12 taps
+18:03:09 sweeping tab المكتبة
+18:03:15 opened 'الرئيسية' from tab-المكتبة
+18:03:45 opened 'المواقيت' from tab-المكتبة
+18:04:14 opened 'القرآن' from tab-المكتبة
+18:04:50 opened 'الإعدادات' from tab-المكتبة
+18:05:06 sweep tab-المكتبة: 5 taps
+18:05:12 sweeping tab الإعدادات
+18:05:18 opened 'المواقيت' from tab-الإعدادات
+18:05:47 opened 'القرآن' from tab-الإعدادات
+18:06:15 opened 'المكتبة' from tab-الإعدادات
+18:06:52 sweep tab-الإعدادات: 4 taps
+18:08:35 opened 'المواقيت' from settings
+18:09:05 opened 'القرآن' from settings
+18:09:32 opened 'المكتبة' from settings
+18:10:10 sweep settings: 4 taps
+18:10:24 opened 'الرئيسية' from library
+18:10:54 opened 'المواقيت' from library
+18:11:24 opened 'القرآن' from library
+18:11:59 opened 'الإعدادات' from library
+18:12:15 sweep library: 5 taps
+18:12:36 opened 'الرئيسية' from named-الأذكار
+18:13:05 opened 'المواقيت' from named-الأذكار
+18:13:35 opened 'القرآن' from named-الأذكار
+18:14:02 opened 'المكتبة' from named-الأذكار
+18:14:29 opened 'الإعدادات' from named-الأذكار
+18:15:00 opened 'القاهرة · ٢١ رجب ١٤٤٨ · الهيئة المصرية العامة للمساحة' from named-الأذكار
+18:15:16 sweep named-الأذكار: 6 taps
+18:16:05 full walk done: screens=48 taps=55 crashes=0 fails=0
+screens walked: 48
+taps: 55
+crashes/ANR: 0
+failed steps: 0
+no crash and no ANR during the walk
+
+final screen texts: Chrome|Gmail|Google Lens|Google app|Home|Messages|Phone|Photos|Search|Voice search|Wed, Dec 30|YouTube
+
+crash.log: 1630 bytes; reader logcat: 297 lines
+
+== shots ==
+total 7464
+drwxr-xr-x 2 runner runner   4096 Dec 30 18:16 .
+drwxr-xr-x 3 runner runner   4096 Dec 30 18:16 ..
+-rw-r--r-- 1 runner runner 161878 Dec 30 17:50 00-main.png
+-rw-r--r-- 1 runner runner 158419 Dec 30 17:52 00-quran.png
+-rw-r--r-- 1 runner runner 161115 Dec 30 17:56 001-main.png
+-rw-r--r-- 1 runner runner 161172 Dec 30 17:56 002-tab-المواقيت.png
+-rw-r--r-- 1 runner runner 141532 Dec 30 17:56 003-tab-المواقيت-القاهرة-٢١-رجب-١٤٤٨-الهي.png
+-rw-r--r-- 1 runner runner 151160 Dec 30 17:56 004-tab-المواقيت-القرآن.png
+-rw-r--r-- 1 runner runner 123696 Dec 30 17:56 005-tab-المواقيت-المكتبة.png
+-rw-r--r-- 1 runner runner 102852 Dec 30 17:57 006-tab-المواقيت-الإعدادات.png
+-rw-r--r-- 1 runner runner 150808 Dec 30 17:57 007-tab-القرآن.png
+-rw-r--r-- 1 runner runner 161893 Dec 30 17:57 008-tab-القرآن-القرآن.png
+-rw-r--r-- 1 runner runner 161240 Dec 30 17:58 009-tab-القرآن-المكتوب.png
+-rw-r--r-- 1 runner runner 161624 Dec 30 17:58 010-tab-القرآن-سجل-القراءة.png
+-rw-r--r-- 1 runner runner 161488 Dec 30 17:59 011-tab-القرآن-كم-ل.png
+-rw-r--r-- 1 runner runner 162043 Dec 30 17:59 012-tab-القرآن-ابحث-في-المصحف.png
+-rw-r--r-- 1 runner runner 163974 Dec 30 18:00 013-tab-القرآن-السور.png
+-rw-r--r-- 1 runner runner 164010 Dec 30 18:00 014-tab-القرآن-الأجزاء.png
+-rw-r--r-- 1 runner runner 164168 Dec 30 18:01 015-tab-القرآن-الصفحات.png
+-rw-r--r-- 1 runner runner 163307 Dec 30 18:01 016-tab-القرآن-المواقيت.png
+-rw-r--r-- 1 runner runner 126254 Dec 30 18:02 017-tab-القرآن-المكتبة.png
+-rw-r--r-- 1 runner runner 105575 Dec 30 18:02 018-tab-القرآن-الإعدادات.png
+-rw-r--r-- 1 runner runner 126320 Dec 30 18:03 019-tab-المكتبة.png
+-rw-r--r-- 1 runner runner 164592 Dec 30 18:03 020-tab-المكتبة-الرئيسية.png
+-rw-r--r-- 1 runner runner 164592 Dec 30 18:03 021-tab-المكتبة-المواقيت.png
+-rw-r--r-- 1 runner runner 153308 Dec 30 18:04 022-tab-المكتبة-القرآن.png
+-rw-r--r-- 1 runner runner 105354 Dec 30 18:04 023-tab-المكتبة-الإعدادات.png
+-rw-r--r-- 1 runner runner 105604 Dec 30 18:05 024-tab-الإعدادات.png
+-rw-r--r-- 1 runner runner 163768 Dec 30 18:05 025-tab-الإعدادات-المواقيت.png
+-rw-r--r-- 1 runner runner 153594 Dec 30 18:05 026-tab-الإعدادات-القرآن.png
+-rw-r--r-- 1 runner runner 125629 Dec 30 18:06 027-tab-الإعدادات-المكتبة.png
+-rw-r--r-- 1 runner runner 111573 Dec 30 18:07 028-reader-المكتوب.png
+-rw-r--r-- 1 runner runner 111573 Dec 30 18:07 029-reader-المكتوب-turn-1.png
+-rw-r--r-- 1 runner runner 111573 Dec 30 18:07 030-reader-المكتوب-turn-2.png
+-rw-r--r-- 1 runner runner 111573 Dec 30 18:07 031-reader-المكتوب-turn-3.png
+-rw-r--r-- 1 runner runner 111573 Dec 30 18:07 032-reader-المكتوب-tap.png
+-rw-r--r-- 1 runner runner 105770 Dec 30 18:08 033-settings.png
+-rw-r--r-- 1 runner runner 164030 Dec 30 18:08 034-settings-المواقيت.png
+-rw-r--r-- 1 runner runner 153685 Dec 30 18:09 035-settings-القرآن.png
+-rw-r--r-- 1 runner runner 126474 Dec 30 18:09 036-settings-المكتبة.png
+-rw-r--r-- 1 runner runner 125831 Dec 30 18:10 037-library.png
+-rw-r--r-- 1 runner runner 164195 Dec 30 18:10 038-library-الرئيسية.png
+-rw-r--r-- 1 runner runner 164202 Dec 30 18:10 039-library-المواقيت.png
+-rw-r--r-- 1 runner runner 161948 Dec 30 17:53 04-text-collapsed.png
+-rw-r--r-- 1 runner runner 152455 Dec 30 18:11 040-library-القرآن.png
+-rw-r--r-- 1 runner runner 104143 Dec 30 18:11 041-library-الإعدادات.png
+-rw-r--r-- 1 runner runner 105356 Dec 30 18:12 042-named-الأذكار.png
+-rw-r--r-- 1 runner runner 164250 Dec 30 18:12 043-named-الأذكار-الرئيسية.png
+-rw-r--r-- 1 runner runner 164431 Dec 30 18:13 044-named-الأذكار-المواقيت.png
+-rw-r--r-- 1 runner runner 153214 Dec 30 18:13 045-named-الأذكار-القرآن.png
+-rw-r--r-- 1 runner runner 125502 Dec 30 18:14 046-named-الأذكار-المكتبة.png
+-rw-r--r-- 1 runner runner 104661 Dec 30 18:14 047-named-الأذكار-الإعدادات.png
+-rw-r--r-- 1 runner runner 140555 Dec 30 18:15 048-named-الأذكار-القاهرة-٢١-رجب-١٤٤٨-الهي.png
+-rw-r--r-- 1 runner runner 103003 Dec 30 17:50 05-settings.png
+-rw-r--r-- 1 runner runner 122957 Dec 30 17:51 06-library.png
+-rw-r--r-- 1 runner runner   1630 Dec 30 18:16 crash.log
+-rw-r--r-- 1 runner runner  30944 Dec 30 18:16 iconcheck.txt
+-rw-r--r-- 1 runner runner  36724 Dec 30 18:16 reader-logcat.txt
+-rw-r--r-- 1 runner runner    219 Dec 30 18:16 sweep-report.txt
+
+== ui texts at the end ==
+Chrome|Gmail|Google Lens|Google app|Home|Messages|Phone|Photos|Predicted app: Gmail|Search|Voice search|Wed, Dec 30|YouTube
