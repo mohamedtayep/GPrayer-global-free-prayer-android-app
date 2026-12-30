@@ -1,13 +1,13 @@
 == functional coverage ==
-run 52683132004  source a679efeee4e88ed91ebcbd69e9441d9204236e4e418da508818738961041e096  Wed Dec 30 05:08:51 UTC 2026
+run 52689450363  source a679efeee4e88ed91ebcbd69e9441d9204236e4e418da508818738961041e096  Wed Dec 30 06:06:29 UTC 2026
 
 ITEM                   RESULT EVIDENCE
-00-launch-home         FAIL   expected one of [المواقيت الصلاة القادمة] · screen had: السلام عليكم ورحمة الله وبركاته/أهلاً وسهلاً/اللغة/اللغة: العربية/✓/التالي/
+00-launch-home         FAIL   expected one of [المواقيت الصلاة القادمة] · screen had: Pixel Launcher isn't responding/Close app/Wait/
 1.1-countdown          FAIL   no countdown on home
 1.2-five-prayers       FAIL   no prayer rows
 1.3-change-city        FAIL   settings tab unreachable
 1.4-calc-method        FAIL   settings tab unreachable
-1.5-home-after-city    FAIL   expected one of [الإسكندرية Alexandria] · screen had: السلام عليكم ورحمة الله وبركاته/أهلاً وسهلاً/اللغة/اللغة: العربية/✓/التالي/
+1.5-home-after-city    FAIL   expected one of [الإسكندرية Alexandria] · screen had: Pixel Launcher isn't responding/Close app/Wait/
 3-month-table          FAIL   library unreachable
 5-adhan-section        FAIL   settings unreachable
 7-qibla                FAIL   library unreachable

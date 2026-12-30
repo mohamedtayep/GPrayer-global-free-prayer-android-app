@@ -1,13 +1,13 @@
 apk: /tmp/src/app/build/outputs/apk/debug/app-debug.apk
 Performing Streamed Install
 Success
-RESULT 00-launch-home FAIL expected one of [المواقيت الصلاة القادمة] · screen had: السلام عليكم ورحمة الله وبركاته/أهلاً وسهلاً/اللغة/اللغة: العربية/✓/التالي/
+RESULT 00-launch-home FAIL expected one of [المواقيت الصلاة القادمة] · screen had: Pixel Launcher isn't responding/Close app/Wait/
 RESULT 1.1-countdown FAIL no countdown on home
 RESULT 1.2-five-prayers FAIL no prayer rows
 MISS 'الإعدادات'
 RESULT 1.3-change-city FAIL settings tab unreachable
 RESULT 1.4-calc-method FAIL settings tab unreachable
-RESULT 1.5-home-after-city FAIL expected one of [الإسكندرية Alexandria] · screen had: السلام عليكم ورحمة الله وبركاته/أهلاً وسهلاً/اللغة/اللغة: العربية/✓/التالي/
+RESULT 1.5-home-after-city FAIL expected one of [الإسكندرية Alexandria] · screen had: Pixel Launcher isn't responding/Close app/Wait/
 MISS 'المكتبة'
 MISS 'Library'
 RESULT 3-month-table FAIL library unreachable
