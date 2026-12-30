@@ -1,32 +1,3 @@
-
-Welcome to Gradle 7.6.4!
-
-Here are the highlights of this release:
- - Added support for Java 19.
- - Introduced `--rerun` flag for individual task rerun.
- - Improved dependency block for test suites to be strongly typed.
- - Added a pluggable system for Java toolchains provisioning.
-
-For more details see https://docs.gradle.org/7.6.4/release-notes.html
-
-To honour the JVM settings for this build a single-use Daemon process will be forked. See https://docs.gradle.org/7.6.4/userguide/gradle_daemon.html#sec:disabling_the_daemon.
-Daemon will be stopped at the end of the build 
-Warning: SDK processing. This version only understands SDK XML versions up to 3 but an SDK XML file of version 4 was encountered. This can happen if you use versions of Android Studio and the command-line tools that were released at different times.
-Checking the license for package Android SDK Build-Tools 30.0.3 in /usr/local/lib/android/sdk/licenses
-License for package Android SDK Build-Tools 30.0.3 accepted.
-Preparing "Install Android SDK Build-Tools 30.0.3 (revision: 30.0.3)".
-"Install Android SDK Build-Tools 30.0.3 (revision: 30.0.3)" ready.
-Installing Android SDK Build-Tools 30.0.3 in /usr/local/lib/android/sdk/build-tools/30.0.3
-"Install Android SDK Build-Tools 30.0.3 (revision: 30.0.3)" complete.
-"Install Android SDK Build-Tools 30.0.3 (revision: 30.0.3)" finished.
-
-> Task :app:verifyAyahRects
-ayah-rects: 6236 آية · 13410 مستطيل · صفحة واحدة لكل آية
-
-> Task :app:preBuild
-> Task :app:preDebugBuild
-> Task :app:mergeDebugNativeDebugMetadata NO-SOURCE
-> Task :app:compileDebugAidl NO-SOURCE
 > Task :app:compileDebugRenderscript NO-SOURCE
 > Task :app:generateDebugBuildConfig
 > Task :app:checkDebugAarMetadata
@@ -41,25 +12,109 @@ ayah-rects: 6236 آية · 13410 مستطيل · صفحة واحدة لكل آي
 > Task :app:processDebugMainManifest
 > Task :app:processDebugManifest
 > Task :app:processDebugManifestForPackage
-> Task :app:processDebugResources FAILED
+> Task :app:processDebugResources
+> Task :app:compileDebugKotlin
+w: file:///tmp/src/app/src/main/java/com/gprayer/app/core/AdhkarReminder.kt:57:22 Parameter 'context' is never used
+w: file:///tmp/src/app/src/main/java/com/gprayer/app/core/CountdownNotification.kt:128:23 Parameter 'context' is never used
+w: file:///tmp/src/app/src/main/java/com/gprayer/app/core/Fonts.kt:29:26 Parameter 'context' is never used
+w: file:///tmp/src/app/src/main/java/com/gprayer/app/core/HadithRepository.kt:78:21 Parameter 'context' is never used
+w: file:///tmp/src/app/src/main/java/com/gprayer/app/core/KhatmaScheduler.kt:183:25 Parameter 'context' is never used
+w: file:///tmp/src/app/src/main/java/com/gprayer/app/core/KhatmaScheduler.kt:229:44 Parameter 'today' is never used
+w: file:///tmp/src/app/src/main/java/com/gprayer/app/core/LocaleHelper.kt:77:16 Parameter 'context' is never used
+w: file:///tmp/src/app/src/main/java/com/gprayer/app/core/LocaleHelper.kt:84:22 Parameter 'context' is never used
+w: file:///tmp/src/app/src/main/java/com/gprayer/app/core/LocationHelper.kt:61:57 Unnecessary non-null assertion (!!) on a non-null receiver of type Location
+w: file:///tmp/src/app/src/main/java/com/gprayer/app/core/LocationHelper.kt:103:26 This declaration overrides deprecated member but not marked as deprecated itself. This deprecation won't be inherited in future releases. Please add @Deprecated annotation or suppress. See https://youtrack.jetbrains.com/issue/KT-47902 for details
+w: file:///tmp/src/app/src/main/java/com/gprayer/app/core/LocationHelper.kt:124:25 'requestSingleUpdate(String, LocationListener, Looper?): Unit' is deprecated. Deprecated in Java
+w: file:///tmp/src/app/src/main/java/com/gprayer/app/core/LocationHelper.kt:148:26 This declaration overrides deprecated member but not marked as deprecated itself. This deprecation won't be inherited in future releases. Please add @Deprecated annotation or suppress. See https://youtrack.jetbrains.com/issue/KT-47902 for details
+w: file:///tmp/src/app/src/main/java/com/gprayer/app/core/QuranAudio.kt:342:21 Parameter 'context' is never used
+w: file:///tmp/src/app/src/main/java/com/gprayer/app/core/QuranDisplay.kt:23:26 Parameter 'riwaya' is never used
+w: file:///tmp/src/app/src/main/java/com/gprayer/app/core/RadioPlayer.kt:20:16 Parameter 'context' is never used
+w: file:///tmp/src/app/src/main/java/com/gprayer/app/core/Readiness.kt:118:92 'versionCode: Int' is deprecated. Deprecated in Java
+w: file:///tmp/src/app/src/main/java/com/gprayer/app/core/TranslationRepository.kt:40:83 Elvis operator (?:) always returns the left operand of non-nullable type String
+w: file:///tmp/src/app/src/main/java/com/gprayer/app/core/UpdateChecker.kt:46:71 'versionCode: Int' is deprecated. Deprecated in Java
+w: file:///tmp/src/app/src/main/java/com/gprayer/app/notify/PrayerAlarmScheduler.kt:129:24 Parameter 'context' is never used
+w: file:///tmp/src/app/src/main/java/com/gprayer/app/notify/PrayerAlarmScheduler.kt:202:31 Parameter 'context' is never used
+w: file:///tmp/src/app/src/main/java/com/gprayer/app/radio/RadioService.kt:230:9 'stopForeground(Boolean): Unit' is deprecated. Deprecated in Java
+w: file:///tmp/src/app/src/main/java/com/gprayer/app/ui/AyahBalloon.kt:412:30 Parameter 'tab' is never used
+w: file:///tmp/src/app/src/main/java/com/gprayer/app/ui/AyahBalloon.kt:589:45 No cast needed
+w: file:///tmp/src/app/src/main/java/com/gprayer/app/ui/BaseActivity.kt:296:16 'setter for statusBarColor: Int' is deprecated. Deprecated in Java
+w: file:///tmp/src/app/src/main/java/com/gprayer/app/ui/BaseActivity.kt:297:16 'setter for navigationBarColor: Int' is deprecated. Deprecated in Java
+w: file:///tmp/src/app/src/main/java/com/gprayer/app/ui/FirstRunActivity.kt:407:13 'startActivityForResult(Intent, Int): Unit' is deprecated. Deprecated in Java
+w: file:///tmp/src/app/src/main/java/com/gprayer/app/ui/FirstRunActivity.kt:415:15 'onActivityResult(Int, Int, Intent?): Unit' is deprecated. Overrides deprecated member in 'androidx.activity.ComponentActivity'. Deprecated in Java
+w: file:///tmp/src/app/src/main/java/com/gprayer/app/ui/FirstRunActivity.kt:417:28 'getParcelableExtra(String!): T?' is deprecated. Deprecated in Java
+w: file:///tmp/src/app/src/main/java/com/gprayer/app/ui/FirstRunActivity.kt:464:25 Variable 'built' initializer is redundant
+w: file:///tmp/src/app/src/main/java/com/gprayer/app/ui/ImsakiyyaActivity.kt:124:18 Variable 'hijriYear' is never used
+w: file:///tmp/src/app/src/main/java/com/gprayer/app/ui/LibraryActivity.kt:364:55 'scaledDensity: Float' is deprecated. Deprecated in Java
+w: file:///tmp/src/app/src/main/java/com/gprayer/app/ui/MainActivity.kt:182:31 Parameter 'zone' is never used
+w: file:///tmp/src/app/src/main/java/com/gprayer/app/ui/MainActivity.kt:413:45 Parameter 'current' is never used
+w: file:///tmp/src/app/src/main/java/com/gprayer/app/ui/MushafReaderActivity.kt:511:55 'scaledDensity: Float' is deprecated. Deprecated in Java
+w: file:///tmp/src/app/src/main/java/com/gprayer/app/ui/QuranReaderActivity.kt:588:13 Variable 'ayah' is never used
+w: file:///tmp/src/app/src/main/java/com/gprayer/app/ui/QuranReaderActivity.kt:1093:21 Elvis operator (?:) always returns the left operand of non-nullable type String
+w: file:///tmp/src/app/src/main/java/com/gprayer/app/ui/QuranReaderActivity.kt:1258:13 Variable 'surah' is never used
+w: file:///tmp/src/app/src/main/java/com/gprayer/app/ui/QuranReaderActivity.kt:1259:13 Variable 'ayah' is never used
+w: file:///tmp/src/app/src/main/java/com/gprayer/app/ui/QuranReaderActivity.kt:1564:13 Variable 'names' is never used
+w: file:///tmp/src/app/src/main/java/com/gprayer/app/ui/SettingsActivity.kt:129:26 'getFromLocation(Double, Double, Int): (Mutable)List<Address!>?' is deprecated. Deprecated in Java
+w: file:///tmp/src/app/src/main/java/com/gprayer/app/ui/SettingsActivity.kt:273:85 This cast can never succeed
+w: file:///tmp/src/app/src/main/java/com/gprayer/app/ui/SettingsActivity.kt:297:13 Variable 'colW' is never used
+w: file:///tmp/src/app/src/main/java/com/gprayer/app/ui/SettingsActivity.kt:1116:13 'startActivityForResult(Intent, Int): Unit' is deprecated. Deprecated in Java
+w: file:///tmp/src/app/src/main/java/com/gprayer/app/ui/SettingsActivity.kt:1125:13 'startActivityForResult(Intent, Int): Unit' is deprecated. Deprecated in Java
+w: file:///tmp/src/app/src/main/java/com/gprayer/app/ui/SettingsActivity.kt:1422:85 Parameter 'mark' is never used
+w: file:///tmp/src/app/src/main/java/com/gprayer/app/ui/SettingsActivity.kt:2049:17 'overridePendingTransition(Int, Int): Unit' is deprecated. Deprecated in Java
+w: file:///tmp/src/app/src/main/java/com/gprayer/app/ui/SettingsActivity.kt:2067:13 'startActivityForResult(Intent, Int): Unit' is deprecated. Deprecated in Java
+w: file:///tmp/src/app/src/main/java/com/gprayer/app/ui/SettingsActivity.kt:2075:15 'onActivityResult(Int, Int, Intent?): Unit' is deprecated. Overrides deprecated member in 'androidx.activity.ComponentActivity'. Deprecated in Java
+w: file:///tmp/src/app/src/main/java/com/gprayer/app/ui/SettingsActivity.kt:2115:35 'getParcelableExtra(String!): T?' is deprecated. Deprecated in Java
+w: file:///tmp/src/app/src/main/java/com/gprayer/app/ui/views/MushafPageImageView.kt:112:13 Variable 'b' is never used
+w: file:///tmp/src/app/src/main/java/com/gprayer/app/ui/views/MushafPageImageView.kt:231:43 Parameter 'nightPage' is never used
+w: file:///tmp/src/app/src/main/java/com/gprayer/app/ui/views/MushafPageImageView.kt:381:18 Name shadowed: b
+w: file:///tmp/src/app/src/main/java/com/gprayer/app/ui/views/PrayerTrackView.kt:45:27 Parameter 'left' is never used
+w: file:///tmp/src/app/src/main/java/com/gprayer/app/ui/views/PrayerTrackView.kt:45:40 Parameter 'right' is never used
+w: file:///tmp/src/app/src/main/java/com/gprayer/app/ui/views/PrayerTrackView.kt:47:52 'scaledDensity: Float' is deprecated. Deprecated in Java
+w: file:///tmp/src/app/src/main/java/com/gprayer/app/ui/views/PrayerTrackView.kt:48:53 'scaledDensity: Float' is deprecated. Deprecated in Java
+w: file:///tmp/src/app/src/main/java/com/gprayer/app/ui/views/PrayerTrackView.kt:52:54 'scaledDensity: Float' is deprecated. Deprecated in Java
+w: file:///tmp/src/app/src/main/java/com/gprayer/app/ui/views/PrayerTrackView.kt:58:53 'scaledDensity: Float' is deprecated. Deprecated in Java
+w: file:///tmp/src/app/src/main/java/com/gprayer/app/ui/views/QiblaCompassView.kt:175:76 'scaledDensity: Float' is deprecated. Deprecated in Java
+w: file:///tmp/src/app/src/main/java/com/gprayer/app/ui/views/WrittenPageView.kt:977:13 Variable 'juz' is never used
+w: file:///tmp/src/app/src/main/java/com/gprayer/app/ui/views/WrittenPageView.kt:1020:30 Parameter 'canvas' is never used
+w: file:///tmp/src/app/src/main/java/com/gprayer/app/ui/views/WrittenPageView.kt:1020:46 Parameter 'left' is never used
+w: file:///tmp/src/app/src/main/java/com/gprayer/app/ui/views/WrittenPageView.kt:1020:59 Parameter 'right' is never used
+w: file:///tmp/src/app/src/main/java/com/gprayer/app/ui/views/WrittenPageView.kt:1020:73 Parameter 'bottom' is never used
+w: file:///tmp/src/app/src/main/java/com/gprayer/app/ui/views/WrittenPageView.kt:1102:77 'scaledDensity: Float' is deprecated. Deprecated in Java
+w: file:///tmp/src/app/src/main/java/com/gprayer/app/ui/views/WrittenPageView.kt:1185:47 'scaledDensity: Float' is deprecated. Deprecated in Java
+w: file:///tmp/src/app/src/main/java/com/gprayer/app/ui/views/WrittenPageView.kt:1222:47 'scaledDensity: Float' is deprecated. Deprecated in Java
+w: file:///tmp/src/app/src/main/java/com/gprayer/app/ui/views/WrittenPageView.kt:1285:65 'scaledDensity: Float' is deprecated. Deprecated in Java
+w: file:///tmp/src/app/src/main/java/com/gprayer/app/ui/views/WrittenPageView.kt:1319:58 'scaledDensity: Float' is deprecated. Deprecated in Java
+w: file:///tmp/src/app/src/main/java/com/gprayer/app/ui/views/WrittenPageView.kt:1342:13 Variable 'stretchable' is never used
+w: file:///tmp/src/app/src/main/java/com/gprayer/app/ui/views/WrittenPageView.kt:1419:47 'scaledDensity: Float' is deprecated. Deprecated in Java
+w: file:///tmp/src/app/src/main/java/com/gprayer/app/ui/views/WrittenPageView.kt:1500:60 Name shadowed: s
+w: file:///tmp/src/app/src/main/java/com/gprayer/app/ui/views/WrittenPageView.kt:1575:17 Variable 'paragraph' is never used
+w: file:///tmp/src/app/src/main/java/com/gprayer/app/ui/views/WrittenPageView.kt:1990:13 Variable 'text' is never used
+w: file:///tmp/src/app/src/main/java/com/gprayer/app/ui/views/WrittenPageView.kt:1991:25 No cast needed
 
-FAILURE: Build failed with an exception.
+> Task :app:javaPreCompileDebug FROM-CACHE
+> Task :app:compileDebugJavaWithJavac
+> Task :app:mergeDebugShaders
+> Task :app:compileDebugShaders NO-SOURCE
+> Task :app:generateDebugAssets UP-TO-DATE
+> Task :app:mergeDebugAssets
+> Task :app:compressDebugAssets
+> Task :app:l8DexDesugarLibDebug
+> Task :app:processDebugJavaRes NO-SOURCE
+> Task :app:mergeDebugJavaResource
+> Task :app:checkDebugDuplicateClasses
+> Task :app:desugarDebugFileDependencies
+> Task :app:mergeExtDexDebug
+> Task :app:mergeLibDexDebug
+> Task :app:dexBuilderDebug
+> Task :app:mergeProjectDexDebug
+> Task :app:mergeDebugJniLibFolders
+> Task :app:mergeDebugNativeLibs NO-SOURCE
+> Task :app:stripDebugDebugSymbols NO-SOURCE
+> Task :app:validateSigningDebug
+> Task :app:writeDebugAppMetadata
+> Task :app:writeDebugSigningConfigVersions
+> Task :app:packageDebug
+> Task :app:createDebugApkListingFileRedirect
+> Task :app:assembleDebug
 
-* What went wrong:
-Execution failed for task ':app:processDebugResources'.
-> A failure occurred while executing com.android.build.gradle.internal.res.LinkApplicationAndroidResourcesTask$TaskAction
-   > Android resource linking failed
-     aapt2 E 12-30 10:16:36  2731  2731 LoadedArsc.cpp:94] RES_TABLE_TYPE_TYPE entry offsets overlap actual entry data.
-     aapt2 E 12-30 10:16:36  2731  2731 ApkAssets.cpp:149] Failed to load resources table in APK '/usr/local/lib/android/sdk/platforms/android-35/android.jar'.
-     error: failed to load include path /usr/local/lib/android/sdk/platforms/android-35/android.jar.
-
-
-* Try:
-> Run with --stacktrace option to get the stack trace.
-> Run with --info or --debug option to get more log output.
-> Run with --scan to get full insights.
-
-* Get more help at https://help.gradle.org
-
-BUILD FAILED in 24s
-14 actionable tasks: 12 executed, 2 from cache
+BUILD SUCCESSFUL in 2m 11s
+34 actionable tasks: 31 executed, 3 from cache

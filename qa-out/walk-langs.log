@@ -2,7 +2,6 @@ apk under test: /tmp/src/app/build/outputs/apk/debug/app-debug.apk
 Performing Streamed Install
 Success
 dump produced no file
-dump produced no file
 tap '✓' @ 540 2044
 tap '✓' @ 540 2044
 tap '✓' @ 540 2044
@@ -10,62 +9,62 @@ tap 'Allow' @ 540 1308
 tap '✓' @ 540 2044
 tap '✓' @ 540 2044
 onboarding behind us
-ui_tap 'الإعدادات' @ 134 2257
-ui_tap 'المظهر واللغة' @ 195 675
+ui_tap 'الإعدادات' @ 135 2255
+ui_tap 'المظهر واللغة' @ 195 625
 ui_tap 'اللغة' @ 605 902
 ui_tap 'English' @ 540 466
 MISS 'المواقيت'
-ui_tap 'Prayer times' @ 135 2257
-SCREEN: Prayer times | Cairo · القاهرة · 21 Rajab 1448 · Egyptian General Authority of Survey | City time: Cairo · +2:00 (your device is +0:00 — prayer times follow the city) | Next prayer | Dhuhr | 11:59 AM | 3:02 left | Fajr | Adhan | 5:18 AM | Sunrise | — | 6:50 AM | Asr | 2:46 PM | Maghrib | 5:05 PM | Isha | 6:28 PM | Ayah of the day | Quran | Library | Settings
-shot shots-en/en-01-home (193295 bytes)
+ui_tap 'Prayer times' @ 134 2255
+SCREEN: Prayer times | Cairo · القاهرة · 21 Rajab 1448 · Egyptian General Authority of Survey | City time: Cairo · +2:00 (your device is +0:00 — prayer times follow the city) | Next prayer | Asr | 2:46 PM | 2:01 left | Fajr | Adhan | 5:18 AM | Sunrise | — | 6:50 AM | Dhuhr | 11:59 AM | Maghrib | 5:05 PM | Isha | 6:28 PM | Ayah of the day | Quran | Library | Settings
+shot shots-en/en-01-home (195145 bytes)
 MISS 'القرآن'
-ui_tap 'Quran' @ 404 2257
+ui_tap 'Quran' @ 405 2255
 SCREEN: The Quran | Pages | Reading log | Search the Quran | Surahs | Juz | 1 | Surah Al-Faatiha | Meccan · 7 verses | 2 | Surah Al-Baqara | Medinan · 286 verses | 3 | Surah Aal-i-Imraan | Medinan · 200 verses | 4 | Surah An-Nisaa | Medinan · 176 verses | 5 | Surah Al-Maaida | Medinan · 120 verses | 6 | Surah Al-An'aam | Meccan · 165 verses | 7 | Surah Al-A'raaf | Meccan · 206 verses | Prayer times | Quran | Library | Settings
-shot shots-en/en-02-quran (197776 bytes)
+shot shots-en/en-02-quran (199463 bytes)
 MISS 'المكتبة'
-ui_tap 'Library' @ 675 2257
+ui_tap 'Library' @ 674 2255
 SCREEN: Library | Home | Everything on the phone · no internet | Search the library | Quran | Quran index | Khatma plan | Memorize | Downloads | Hadith | Bukhari | Muslim | Abu Dawud | Tirmidhi | Nasai | Ibn Majah | Forty Hadith of an-Nawawi | Remembrance | Tasbih | Adhkar | The Names | Forgotten Sunnahs | Books | Prayer times | Settings
-shot shots-en/en-03-library (144497 bytes)
+shot shots-en/en-03-library (143125 bytes)
 MISS 'الإعدادات'
-ui_tap 'Settings' @ 945 2257
+ui_tap 'Settings' @ 944 2255
 SCREEN: Settings | Place and prayer times | City and calculation method | Notifications | Adhan, alerts and wird | Look and language | Dark mode, font size and language | Data and space | Downloads and backup | About the app | Version, sources and contact | Prayer times | Quran | Library
-shot shots-en/en-04-settings (109938 bytes)
+shot shots-en/en-04-settings (118741 bytes)
 MISS 'القرآن'
 MISS 'المكتبة'
 MISS 'الإعدادات'
 MISS 'الإعدادات'
 ui_tap 'Settings' @ 127 395
 MISS 'المظهر واللغة'
-ui_tap 'Look and language' @ 883 674
+ui_tap 'Look and language' @ 883 624
 MISS 'اللغة'
 ui_tap 'Language' @ 468 902
 ui_tap 'Français' @ 540 464
 MISS 'المواقيت'
 MISS 'Prayer times'
-ui_tap 'Horaires' @ 134 2257
-SCREEN: Horaires | Le Caire · 21 Rajab 1448 · Autorité générale égyptienne de topographie | Heure de la ville : Le Caire · +2:00 (votre appareil est +0:00 — les horaires suivent la ville) | Prochaine prière | Dhuhr | 11:59 AM | 2:56 restant | Fajr | Adhan | 5:18 AM | Lever du soleil | — | 6:50 AM | Asr | 2:46 PM | Maghrib | 5:05 PM | Isha | 6:28 PM | Verset du jour | Dis : « La vérité a éclaté, faisant disparaître le faux. Car le faux est voué à disparaître. » | Coran | Bibliothèque | Paramètres
-shot shots-fr/fr-01-home (190247 bytes)
+ui_tap 'Horaires' @ 134 2255
+SCREEN: Horaires | Le Caire · 21 Rajab 1448 · Autorité générale égyptienne de topographie | Heure de la ville : Le Caire · +2:00 (votre appareil est +0:00 — les horaires suivent la ville) | Prochaine prière | Asr | 2:46 PM | 1:55 restant | Fajr | Adhan | 5:18 AM | Lever du soleil | — | 6:50 AM | Dhuhr | 11:59 AM | Maghrib | 5:05 PM | Isha | 6:28 PM | Verset du jour | Dis : « La vérité a éclaté, faisant disparaître le faux. Car le faux est voué à disparaître. » | Coran | Bibliothèque | Paramètres
+shot shots-fr/fr-01-home (186019 bytes)
 MISS 'القرآن'
 MISS 'Quran'
-ui_tap 'Coran' @ 405 2257
+ui_tap 'Coran' @ 405 2255
 SCREEN: Le Coran | Pages | Journal de lecture | Rechercher dans le mushaf | Sourates | Juz | 1 | Sourate الفاتحة | Mecquoise · 7 versets | 2 | Sourate البقرة | Médinoise · 286 versets | 3 | Sourate آل عمران | Médinoise · 200 versets | 4 | Sourate النساء | Médinoise · 176 versets | 5 | Sourate المائدة | Médinoise · 120 versets | 6 | Sourate الأنعام | Mecquoise · 165 versets | 7 | Sourate الأعراف | Mecquoise · 206 versets | Horaires | Coran | Bibliothèque | Paramètres
-shot shots-fr/fr-02-quran (208890 bytes)
+shot shots-fr/fr-02-quran (209825 bytes)
 MISS 'المكتبة'
 MISS 'Library'
-ui_tap 'Bibliothèque' @ 675 2257
+ui_tap 'Bibliothèque' @ 675 2255
 SCREEN: Bibliothèque | Accueil | Tout sur le téléphone · sans internet | Rechercher dans la bibliothèque | Coran | Index du Coran | Plan de khatma | Mémoriser | Téléchargements | Hadith | Bukhari | Muslim | Abu Dawud | Tirmidhi | Nasai | Ibn Majah | Les Quarante Hadiths de Nawawi | Rappel | Tasbih | Adhkar | Les noms | Sounnas oubliées | Livres | Horaires | Paramètres
-shot shots-fr/fr-03-library (149817 bytes)
+shot shots-fr/fr-03-library (149465 bytes)
 MISS 'الإعدادات'
 MISS 'Settings'
-ui_tap 'Paramètres' @ 944 2257
+ui_tap 'Paramètres' @ 944 2255
 SCREEN: Paramètres | Lieu et horaires | Ville et méthode de calcul | Notifications | Adhan, alertes et wird | Apparence et langue | Mode sombre, taille de police et langue | Données et espace | Téléchargements et sauvegarde | À propos | Version, sources et contact | Horaires | Coran | Bibliothèque
-shot shots-fr/fr-04-settings (109471 bytes)
+shot shots-fr/fr-04-settings (119809 bytes)
 MISS 'الإعدادات'
 MISS 'Settings'
 ui_tap 'Paramètres' @ 173 395
 MISS 'المظهر واللغة'
 MISS 'Look and language'
-ui_tap 'Apparence et langue' @ 883 674
+ui_tap 'Apparence et langue' @ 883 612
 MISS 'اللغة'
 MISS 'Language'
 ui_tap 'Langue' @ 460 902
@@ -73,27 +72,27 @@ ui_tap 'اردو' @ 540 968
 MISS 'المواقيت'
 MISS 'Prayer times'
 MISS 'Horaires'
-ui_tap 'اوقات' @ 945 2256
-SCREEN: اوقات | قاہرہ · 21 رجب 1448 · مصری عمومی مساحیاتی ادارہ | شہر کا وقت: قاہرہ · +2:00 (آپ کے فون کا وقت +0:00 — اوقات شہر کے مطابق) | اگلی نماز | ظہر | 11:59 AM | 2:48 باقی | فجر | اذان | 5:18 AM | طلوعِ آفتاب | — | 6:50 AM | عصر | 2:46 PM | مغرب | 5:05 PM | عشاء | 6:28 PM | آج کی آیت | اور اعلان کردے کہ حق آچکا اور ناحق نابود ہوگیا۔ یقیناً باطل تھا بھی نابود ہونے واﻻ.[1] | قرآن | کتب خانہ | ترتیبات
-shot shots-ur/ur-01-home (170448 bytes)
+ui_tap 'اوقات' @ 945 2254
+SCREEN: اوقات | قاہرہ · 21 رجب 1448 · مصری عمومی مساحیاتی ادارہ | شہر کا وقت: قاہرہ · +2:00 (آپ کے فون کا وقت +0:00 — اوقات شہر کے مطابق) | اگلی نماز | عصر | 2:46 PM | 1:47 باقی | فجر | اذان | 5:18 AM | طلوعِ آفتاب | — | 6:50 AM | ظہر | 11:59 AM | مغرب | 5:05 PM | عشاء | 6:28 PM | آج کی آیت | اور اعلان کردے کہ حق آچکا اور ناحق نابود ہوگیا۔ یقیناً باطل تھا بھی نابود ہونے واﻻ.[1] | قرآن | کتب خانہ | ترتیبات
+shot shots-ur/ur-01-home (172073 bytes)
 MISS 'القرآن'
 MISS 'Quran'
 MISS 'Coran'
-ui_tap 'قرآن' @ 674 2256
+ui_tap 'قرآن' @ 675 2254
 SCREEN: قرآن | صفحات | پڑھائی کا ریکارڈ | مصحف میں تلاش کریں | سورتیں | پارے | 1 | سورۃ الفاتحة | مکی · 7 آیات | 2 | سورۃ البقرة | مدنی · 286 آیات | 3 | سورۃ آل عمران | مدنی · 200 آیات | 4 | سورۃ النساء | مدنی · 176 آیات | 5 | سورۃ المائدة | مدنی · 120 آیات | 6 | سورۃ الأنعام | مکی · 165 آیات | 7 | سورۃ الأعراف | مکی · 206 آیات | اوقات | کتب خانہ | ترتیبات
-shot shots-ur/ur-02-quran (166146 bytes)
+shot shots-ur/ur-02-quran (167028 bytes)
 MISS 'المكتبة'
 MISS 'Library'
 MISS 'Bibliothèque'
-ui_tap 'کتب خانہ' @ 405 2257
+ui_tap 'کتب خانہ' @ 405 2255
 SCREEN: کتب خانہ | ہوم | سب کچھ فون میں · بغیر نیٹ | کتب خانے میں تلاش | قرآن | قرآن کی فہرست | ختمہ کا منصوبہ | حفظ | ڈاؤن لوڈز | حدیث | Bukhari | Muslim | Abu Dawud | ترمذی | نسائی | Ibn Majah | چالیس نووی احادیث | ذکر | تسبیح | اذکار | نام | بھولی ہوئی سنتیں | کتابیں | اوقات | ترتیبات
-shot shots-ur/ur-03-library (131023 bytes)
+shot shots-ur/ur-03-library (129895 bytes)
 MISS 'الإعدادات'
 MISS 'Settings'
 MISS 'Paramètres'
-ui_tap 'ترتیبات' @ 134 2257
+ui_tap 'ترتیبات' @ 135 2255
 SCREEN: ترتیبات | مقام اور اوقات | شہر اور حساب کا طریقہ | اطلاعات | اذان، اطلاعات اور ورد | ظاہری شکل اور زبان | ڈارک موڈ، فونٹ سائز اور زبان | ڈیٹا اور جگہ | ڈاؤن لوڈز اور بیک اپ | ایپ کے بارے میں | ورژن، مصادر اور رابطہ | اوقات | قرآن | کتب خانہ
-shot shots-ur/ur-04-settings (96299 bytes)
+shot shots-ur/ur-04-settings (99960 bytes)
 MISS 'الإعدادات'
 MISS 'Settings'
 MISS 'Paramètres'
@@ -101,7 +100,7 @@ ui_tap 'ترتیبات' @ 980 395
 MISS 'المظهر واللغة'
 MISS 'Look and language'
 MISS 'Apparence et langue'
-ui_tap 'ظاہری شکل اور زبان' @ 195 675
+ui_tap 'ظاہری شکل اور زبان' @ 195 612
 MISS 'اللغة'
 MISS 'Language'
 MISS 'Langue'
@@ -111,27 +110,27 @@ MISS 'المواقيت'
 MISS 'Prayer times'
 MISS 'Horaires'
 MISS 'اوقات'
-ui_tap 'Waktu salat' @ 135 2257
-SCREEN: Waktu salat | Kairo · 21 Rajab 1448 · Otoritas Survei Umum Mesir | Waktu kota: Kairo · +2:00 (perangkat Anda +0:00 — waktu salat mengikuti kota) | Salat berikutnya | Zuhur | 11:59 AM | 2:36 lagi | Subuh | Azan | 5:18 AM | Syuruq | — | 6:50 AM | Asar | 2:46 PM | Magrib | 5:05 PM | Isya | 6:28 PM | Ayat hari ini | Al-Quran | Perpustakaan | Pengaturan
-shot shots-id/id-01-home (188271 bytes)
+ui_tap 'Waktu salat' @ 134 2255
+SCREEN: Waktu salat | Kairo · 21 Rajab 1448 · Otoritas Survei Umum Mesir | Waktu kota: Kairo · +2:00 (perangkat Anda +0:00 — waktu salat mengikuti kota) | Salat berikutnya | Asar | 2:46 PM | 1:36 lagi | Subuh | Azan | 5:18 AM | Syuruq | — | 6:50 AM | Zuhur | 11:59 AM | Magrib | 5:05 PM | Isya | 6:28 PM | Ayat hari ini | Al-Quran | Perpustakaan | Pengaturan
+shot shots-id/id-01-home (190753 bytes)
 MISS 'القرآن'
-ui_tap 'Quran' @ 404 2257
+ui_tap 'Quran' @ 405 2255
 SCREEN: Al-Quran | Halaman | Catatan bacaan | Cari di mushaf | Surah | Juz | 1 | Surah الفاتحة | Makkiyah · 7 ayat | 2 | Surah البقرة | Madaniyah · 286 ayat | 3 | Surah آل عمران | Madaniyah · 200 ayat | 4 | Surah النساء | Madaniyah · 176 ayat | 5 | Surah المائدة | Madaniyah · 120 ayat | 6 | Surah الأنعام | Makkiyah · 165 ayat | 7 | Surah الأعراف | Makkiyah · 206 ayat | Waktu salat | Perpustakaan | Pengaturan
-shot shots-id/id-02-quran (190609 bytes)
+shot shots-id/id-02-quran (191278 bytes)
 MISS 'المكتبة'
 MISS 'Library'
 MISS 'Bibliothèque'
 MISS 'کتب خانہ'
-ui_tap 'Perpustakaan' @ 674 2257
+ui_tap 'Perpustakaan' @ 675 2255
 SCREEN: Pustaka | Beranda | Semua di ponsel · tanpa internet | Cari di perpustakaan | Al-Qur'an | Indeks Al-Qur'an | Rencana khatam | Hafalkan | Unduhan | Hadis | Bukhari | Muslim | Abu Dawud | Tirmidhi | Nasai | Ibn Majah | Empat Puluh Hadis Nawawi | Zikir | Tasbih | Nama | Sunnah yang terlupakan | Buku | Waktu salat | Al-Quran | Perpustakaan | Pengaturan
-shot shots-id/id-03-library (142871 bytes)
+shot shots-id/id-03-library (141853 bytes)
 MISS 'الإعدادات'
 MISS 'Settings'
 MISS 'Paramètres'
 MISS 'ترتیبات'
-ui_tap 'Pengaturan' @ 944 2257
+ui_tap 'Pengaturan' @ 944 2255
 SCREEN: Pengaturan | Tempat dan waktu salat | Kota dan metode perhitungan | Notifikasi | Azan, peringatan, dan wird | Tampilan dan bahasa | Mode gelap, ukuran font, dan bahasa | Data dan ruang | Unduhan dan cadangan | Tentang aplikasi | Versi, sumber, dan kontak | Waktu salat | Al-Quran | Perpustakaan
-shot shots-id/id-04-settings (106377 bytes)
+shot shots-id/id-04-settings (117351 bytes)
 MISS 'الإعدادات'
 MISS 'Settings'
 MISS 'Paramètres'
@@ -141,7 +140,12 @@ MISS 'المظهر واللغة'
 MISS 'Look and language'
 MISS 'Apparence et langue'
 MISS 'ظاہری شکل اور زبان'
-ui_tap 'Tampilan dan bahasa' @ 883 675
+ui_tap 'Tampilan dan bahasa' @ 883 612
 MISS 'اللغة'
 MISS 'Language'
 MISS 'Langue'
+MISS 'زبان'
+ui_tap 'Bahasa' @ 398 902
+MISS 'Türkçe'
+FAIL: no 'Türkçe' entry in the language list
+MISS 'الإعدادات'
