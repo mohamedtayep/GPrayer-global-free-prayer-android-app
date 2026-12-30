@@ -90,7 +90,7 @@ jobs:
           profile: pixel_7
           disable-animations: true
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
-          script: timeout 2400 bash qa-functional.sh || echo "qa-functional.sh hit its 40-minute cap"
+          script: timeout 2400 bash qa-functional.sh
 
       - name: Commit the shots and the report to the branch
         if: always()
@@ -193,7 +193,7 @@ jobs:
           profile: pixel_7
           disable-animations: true
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
-          script: timeout 2400 bash qa-walk-langs.sh || echo "qa-walk-langs.sh hit its 40-minute cap"
+          script: timeout 2400 bash qa-walk-langs.sh
 
       - name: Commit the shots and the report to the branch
         if: always()
