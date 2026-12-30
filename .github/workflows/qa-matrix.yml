@@ -12,6 +12,8 @@ on:
     branches: [ qa/emulator ]
     paths:
       - '.github/workflows/qa-matrix.yml'
+      - 'qa-functional.sh'
+      - 'qa-walk-langs.sh'
   workflow_dispatch:
 
 env:
