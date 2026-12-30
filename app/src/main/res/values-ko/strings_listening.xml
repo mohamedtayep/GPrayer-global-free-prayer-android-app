@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+    <!-- Listening tab: the passage, what has been heard, and where the listener stopped. -->
+    <string name="listen_mode_single">하나 아야</string>
+    <string name="listen_mode_to_end">수라 끝까지</string>
+    <string name="listen_mode_range">통로</string>
+    <string name="listen_resume_from">%1$s부터 계속하세요, 아아 %2$s</string>
+    <string name="listen_progress">%2$s 중 %1$s 들었음</string>
+    <string name="listen_no_timings">이 수라에서는 이 암송자에 대해 아야 타이밍을 사용할 수 없으므로 녹음은 아야 강조 표시로 아야 없이 전체를 재생합니다.</string>
+</resources>

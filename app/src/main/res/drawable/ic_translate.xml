@@ -1,0 +1,7 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp" android:height="24dp"
+    android:viewportWidth="24" android:viewportHeight="24">
+    <!-- The translate mark: two A's and the strokes between them. Any reader, any script. -->
+    <path android:fillColor="#FFFFFFFF"
+        android:pathData="M12.87,15.07h-2.09l-0.94,-2.65H5.72l-0.94,2.65H2.7l4.29,-11.4h2.14zM9.36,10.45l-1.33,-3.74 -1.33,3.74zM21.3,15.07h-2.14l-0.94,-2.65h-4.12l-0.94,2.65h-2.09l4.29,-11.4h2.14zM17.78,10.45l-1.33,-3.74 -1.33,3.74z" />
+</vector>

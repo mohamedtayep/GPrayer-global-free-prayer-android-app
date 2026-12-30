@@ -1,0 +1,118 @@
+package com.gprayer.app.notify
+
+import android.app.AlarmManager
+import android.app.NotificationManager
+import android.app.PendingIntent
+import android.content.BroadcastReceiver
+import android.content.Context
+import android.content.Intent
+import android.os.Build
+import com.gprayer.app.core.Prayer
+import com.gprayer.app.core.PrayerMode
+import com.gprayer.app.core.Prefs
+import com.gprayer.app.widget.PrayerWidgetProvider
+
+class PrayerAlarmReceiver : BroadcastReceiver() {
+
+    companion object {
+        const val ACTION_RESTORE_DND = "com.gprayer.app.action.RESTORE_DND"
+        private const val SILENT_MINUTES = 10L
+        private const val RESTORE_REQUEST = 7001
+    }
+
+    override fun onReceive(context: Context, intent: Intent) {
+        Prefs.init(context)
+        // كل ما صلاة تيجي، الإشعار الدائم ينتقل للصلاة اللي بعدها (عيب محمد ٢٨ ديسمبر:
+        // كان بيفضل على الظهر بعد ما يعدّي، والعداد يبقى سالب).
+        runCatching { com.gprayer.app.core.CountdownNotification.refresh(context) }
+        if (intent.action == ACTION_RESTORE_DND) {
+            restoreSound(context)
+            return
+        }
+        if (intent.action != PrayerAlarmScheduler.ACTION_PRAYER_ALARM) return
+
+        val prayer = Prayer.fromKey(intent.getStringExtra(PrayerAlarmScheduler.EXTRA_PRAYER)) ?: return
+        val atMillis = intent.getLongExtra(PrayerAlarmScheduler.EXTRA_TIME, System.currentTimeMillis())
+        // The reminder fires before the adhan: the notification names the adhan's own time.
+        val adhanMillis = intent.getLongExtra(PrayerAlarmScheduler.EXTRA_ADHAN, atMillis)
+
+        // الإقامة: «قد قامت الصلاة» بنغمة مختارة، بعد الأذان بالدقايق اللي المستخدم ظبطها.
+        if (intent.getBooleanExtra(PrayerAlarmScheduler.EXTRA_IQAMA, false)) {
+            // «مرة شغّل صوت الأذان في وقت الإقامة» (عيب محمد ٢٩ ديسمبر): الأذان ملف طويل،
+            // ولو الإقامة بعد الأذان بدقايق قليلة الصوت لسه شغال فبيبان كأنه أذان في وقت
+            // الإقامة. الإقامة بتوقف الأذان الأول، وبعدها بتشمّل نغمتها هي بس.
+            // stopService مسموح من الخلفية على أندرويد ٨+، وstartService كان هيرمي
+            // IllegalStateException (الخدمة في المقدمة أصلاً، فالوقوف هو اللي مطلوب).
+            runCatching { context.stopService(android.content.Intent(context, AdhanService::class.java)) }
+            // الإقامة ليها مفتاحها المستقل: تطلع لو الإشعارات مفعّلة والنغمة مش "none"،
+            // حتى لو إشعار الأذان للصلاة دي مقفول (كانت بتتقفل معاه بالغلط).
+            if (Prefs.notificationsEnabled && Prefs.iqamaTone != "none") {
+                NotificationHelper.showIqama(context, prayer, atMillis)
+            }
+            PrayerAlarmScheduler.reschedule(context)
+            return
+        }
+
+        if (intent.getBooleanExtra(PrayerAlarmScheduler.EXTRA_PRE, false)) {
+            if (Prefs.notificationsEnabled && Prefs.notifyFor(prayer) && Prefs.preAlertMinutes > 0) {
+                NotificationHelper.showPreAlert(context, prayer, adhanMillis, Prefs.preAlertMinutes)
+            }
+            PrayerAlarmScheduler.reschedule(context)
+            return
+        }
+
+        if (Prefs.notificationsEnabled && Prefs.notifyFor(prayer)) {
+            when (Prefs.prayerMode(prayer)) {
+                PrayerMode.ADHAN ->
+                    if (Prefs.adhanEnabled) AdhanService.start(context, prayer, atMillis)
+                    else NotificationHelper.showAlert(context, prayer, atMillis, silent = true)
+                PrayerMode.VIBRATE -> NotificationHelper.showAlert(context, prayer, atMillis, vibrateOnly = true)
+                PrayerMode.SILENT -> NotificationHelper.showAlert(context, prayer, atMillis, silent = true)
+            }
+            // عيب محمد (٢٩ ديسمبر): كان هنا إشعار أذكار بعد الصلاة بيطلع **لحظة الأذان** ويفتح
+            // شاشة قراءة، وفوقه إشعار تاني من AdhkarReminderReceiver بعد الإقامة بالدقائق —
+            // يعني إعداد واحد بيطلّع إشعارين. الإشعار الوحيد بقى من AdhkarReminderReceiver
+            // (بيفتح المسبحة على مجموعة بعد الصلاة)، ومفيش أي إشعار أذكار في مسار الأذان.
+            goQuietForPrayer(context)
+        }
+
+        PrayerAlarmScheduler.reschedule(context)
+        PrayerWidgetProvider.refreshAll(context)
+    }
+
+    /**
+     * Optional: hold the phone quiet for ten minutes when the prayer arrives.
+     * Priority mode still lets the adhan itself through, which is the point.
+     */
+    private fun goQuietForPrayer(context: Context) {
+        if (!Prefs.autoSilent) return
+        val manager = context.getSystemService(NotificationManager::class.java) ?: return
+        if (!manager.isNotificationPolicyAccessGranted) return
+        try {
+            manager.setInterruptionFilter(NotificationManager.INTERRUPTION_FILTER_PRIORITY)
+        } catch (e: Exception) {
+            return
+        }
+        val alarm = context.getSystemService(Context.ALARM_SERVICE) as? AlarmManager ?: return
+        val intent = Intent(context, PrayerAlarmReceiver::class.java).setAction(ACTION_RESTORE_DND)
+        var flags = PendingIntent.FLAG_UPDATE_CURRENT
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) flags = flags or PendingIntent.FLAG_IMMUTABLE
+        val pi = PendingIntent.getBroadcast(context, RESTORE_REQUEST, intent, flags)
+        try {
+            alarm.set(AlarmManager.RTC, System.currentTimeMillis() + SILENT_MINUTES * 60_000L, pi)
+        } catch (e: Exception) {
+            // Restore now if the alarm could not be set, so the phone is never left quiet.
+            restoreSound(context)
+        }
+    }
+
+    private fun restoreSound(context: Context) {
+        val manager = context.getSystemService(NotificationManager::class.java) ?: return
+        if (!manager.isNotificationPolicyAccessGranted) return
+        try {
+            manager.setInterruptionFilter(NotificationManager.INTERRUPTION_FILTER_ALL)
+        } catch (e: Exception) {
+            // Nothing to restore.
+        }
+    }
+}

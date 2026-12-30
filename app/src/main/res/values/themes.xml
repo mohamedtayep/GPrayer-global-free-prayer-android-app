@@ -1,0 +1,138 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="Theme.Mawaqiti" parent="Theme.AppCompat.NoActionBar">
+        <item name="android:windowBackground">@color/night_900</item>
+        <item name="android:statusBarColor">@color/night_900</item>
+        <item name="android:navigationBarColor">@color/night_900</item>
+        <item name="android:textColorPrimary">@color/sand_100</item>
+        <item name="android:textColorSecondary">@color/muted_night</item>
+        <item name="colorPrimary">@color/teal_500</item>
+        <item name="colorPrimaryDark">@color/night_900</item>
+        <item name="colorAccent">@color/gold_500</item>
+        <item name="android:windowLightStatusBar">false</item>
+        <item name="mwBg">@color/night_900</item>
+        <item name="mwBgDeep">@color/night_800</item>
+        <item name="mwCard">@color/night_800</item>
+        <item name="mwCardStroke">@color/divider_night</item>
+        <item name="mwText">@color/sand_100</item>
+        <item name="mwTextMuted">@color/muted_night</item>
+        <item name="mwAccent">@color/teal_300</item>
+        <item name="mwGold">@color/gold_400</item>
+        <item name="mwDivider">@color/divider_night</item>
+        <item name="mwHighlight">@color/highlight_night</item>
+        <item name="mwIsNight">true</item>
+        <item name="android:alertDialogTheme">@style/MwDialog.Dark</item>
+        <item name="alertDialogTheme">@style/MwDialog.Dark</item>
+    </style>
+
+    <style name="Theme.Mawaqiti.White" parent="Theme.AppCompat.Light.NoActionBar">
+        <item name="android:windowBackground">@color/paper_100</item>
+        <item name="android:statusBarColor">@color/paper_100</item>
+        <item name="android:navigationBarColor">@color/paper_100</item>
+        <!-- SPEC: على الخلفية الفاتحة أيقونات شريط الحالة لازم تبقى غامقة، وإلا بتبقى بيضا
+             على أبيض ومش مقروءة. -->
+        <item name="android:windowLightStatusBar">true</item>
+        <item name="android:textColorPrimary">@color/ink_900</item>
+        <item name="android:textColorSecondary">@color/muted_day</item>
+        <item name="colorPrimary">@color/teal_500</item>
+        <item name="colorPrimaryDark">@color/ink_900</item>
+        <item name="colorAccent">@color/gold_deep</item>
+        <item name="mwBg">@color/paper_100</item>
+        <item name="mwBgDeep">@color/paper_200</item>
+        <item name="mwCard">@color/paper_200</item>
+        <item name="mwCardStroke">@color/divider_day</item>
+        <item name="mwText">@color/ink_900</item>
+        <item name="mwTextMuted">@color/muted_day</item>
+        <item name="mwAccent">@color/teal_500</item>
+        <item name="mwGold">@color/gold_deep</item>
+        <item name="mwDivider">@color/divider_day</item>
+        <item name="mwHighlight">@color/highlight_day</item>
+        <item name="mwIsNight">false</item>
+        <item name="android:alertDialogTheme">@style/MwDialog.Light</item>
+        <item name="alertDialogTheme">@style/MwDialog.Light</item>
+    </style>
+
+
+
+
+    <style name="MwDialog.Dark" parent="Theme.AppCompat.Dialog.Alert">
+        <item name="android:windowBackground">@drawable/dialog_bg_dark</item>
+        <item name="android:textColorPrimary">@color/sand_100</item>
+        <item name="android:textColorSecondary">@color/muted_night</item>
+        <item name="colorAccent">@color/gold_400</item>
+        <item name="android:backgroundDimAmount">0.6</item>
+    </style>
+
+    <style name="MwDialog.Light" parent="Theme.AppCompat.Light.Dialog.Alert">
+        <item name="android:windowBackground">@drawable/dialog_bg_light</item>
+        <item name="android:textColorPrimary">@color/ink_900</item>
+        <item name="android:textColorSecondary">@color/muted_day</item>
+        <item name="colorAccent">@color/gold_deep</item>
+        <item name="android:backgroundDimAmount">0.4</item>
+    </style>
+
+
+    <style name="MwText.App" parent="android:Widget.TextView">
+        <item name="android:fontFamily">@font/tajawal_regular</item>
+        <item name="android:textColor">?attr/mwText</item>
+    </style>
+    <style name="MwText.Section" parent="MwText.App">
+        <item name="android:textSize">13sp</item>
+        <item name="android:letterSpacing">0.08</item>
+        <item name="android:textColor">?attr/mwTextMuted</item>
+        <item name="android:fontFamily">@font/tajawal_bold</item>
+    </style>
+    <style name="MwText.Body" parent="MwText.App">
+        <item name="android:textSize">15sp</item>
+    </style>
+    <style name="MwText.Value" parent="MwText.App">
+        <item name="android:textSize">15sp</item>
+        <item name="android:fontFamily">@font/tajawal_bold</item>
+    </style>
+    <!-- SPEC: reader v19 — toolbar icon: 22dp glyph, 44dp tap target, no chrome of its own. -->
+    <style name="ReaderToolButton" parent="android:Widget.ImageButton">
+        <item name="android:layout_width">0dp</item>
+        <item name="android:layout_height">44dp</item>
+        <item name="android:layout_weight">1</item>
+        <item name="android:padding">11dp</item>
+        <item name="android:background">@drawable/reader_press</item>
+        <item name="android:scaleType">fitCenter</item>
+    </style>
+
+    <!-- SPEC: a bottom bar item: the icon over its own word, one tap target for both. -->
+    <style name="ReaderBarItem">
+        <item name="android:layout_width">0dp</item>
+        <item name="android:layout_height">match_parent</item>
+        <item name="android:layout_weight">1</item>
+        <item name="android:orientation">vertical</item>
+        <item name="android:gravity">center</item>
+        <item name="android:background">@drawable/reader_press</item>
+        <item name="android:clickable">true</item>
+        <item name="android:focusable">true</item>
+    </style>
+
+    <style name="ReaderBarIcon" parent="android:Widget.ImageButton">
+        <item name="android:layout_width">26dp</item>
+        <item name="android:layout_height">26dp</item>
+        <item name="android:padding">2dp</item>
+        <item name="android:background">@null</item>
+        <item name="android:scaleType">fitCenter</item>
+        <item name="android:clickable">false</item>
+        <item name="android:focusable">false</item>
+    </style>
+
+    <style name="ReaderBarLabel">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_marginTop">1dp</item>
+        <item name="android:textSize">10sp</item>
+        <item name="android:maxLines">1</item>
+    </style>
+
+    <style name="MwText.Display" parent="MwText.App">
+        <item name="android:fontFamily">@font/amiri_bold</item>
+    </style>
+
+
+
+</resources>

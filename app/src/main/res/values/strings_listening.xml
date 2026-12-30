@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Listening tab: the passage, what has been heard, and where the listener stopped. -->
+    <string name="listen_mode_single">آية</string>
+    <string name="listen_mode_to_end">لآخر السورة</string>
+    <string name="listen_mode_range">مقطع</string>
+    <string name="listen_resume_from">كمّل من حيث وقفت: %1$s آية %2$s</string>
+    <string name="listen_progress">سمعت %1$s من %2$s آية</string>
+    <string name="listen_no_timings">توقيتات الآيات مش متاحة للقارئ ده في السورة دي، فالتلاوة هتشتغل كاملة من غير تظليل آية بآية.</string>
+</resources>

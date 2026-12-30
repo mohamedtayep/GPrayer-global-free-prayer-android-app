@@ -1,0 +1,117 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="hifz_title">Ezber</string>
+    <string name="hifz_sub">Plan cihazda kalır · hesap yok · yedekle birlikte taşınır</string>
+
+    <string name="hifz_section_range">Bölüm</string>
+    <string name="hifz_surah">Sure</string>
+    <string name="hifz_from">Başlangıç ayeti</string>
+    <string name="hifz_to">Bitiş ayeti</string>
+
+    <string name="hifz_section_plan">Plan</string>
+    <string name="hifz_each_day">Her gün</string>
+    <string name="hifz_days">Gün</string>
+    <string name="hifz_days_every">Her gün</string>
+    <string name="hifz_ayahs_count">%1$s ayet</string>
+
+    <string name="hifz_progress">Ezberlenen</string>
+    <string name="hifz_progress_value">%2$s ayetin %1$s\'i</string>
+    <string name="hifz_due_today">Bugün tekrar edilecek %1$s ayet</string>
+    <string name="hifz_due_none">Bugün tekrar yok</string>
+    <string name="hifz_streak">Üst üste gün: %1$s</string>
+
+    <string name="hifz_start">Ezbere başla</string>
+    <string name="hifz_review_due">Vadesi geleni tekrar et</string>
+    <string name="hifz_today_banner">Bugün: %1$s · okuyucuda aynı ayette açılır</string>
+    <string name="hifz_today_none">Bugün pay yok — plan günü değil</string>
+    <string name="hifz_open_reader">Okuyucuda aç</string>
+    <string name="hifz_practice_progress">%2$s ayetten %1$s.</string>
+    <string name="hifz_reveal_word">Kelimeyi göster</string>
+    <string name="hifz_reveal_all">Ayeti göster</string>
+    <string name="hifz_next_ayah">Sonraki ayet</string>
+    <string name="hifz_session_done">Bugünkü pay tamam</string>
+    <string name="hifz_self_test">Kendini sına</string>
+    <string name="hifz_hidden_hint">Örtülü bir kelimeyi göstermek için dokunun</string>
+
+    <string name="test_title">Sınav · %1$s</string>
+    <string name="test_sub">%2$s ayetten %1$s.</string>
+    <string name="test_reveal">Kelimeleri göster</string>
+    <string name="test_restart">Baştan başla</string>
+    <string name="test_grade_title">Kendini değerlendir</string>
+    <string name="test_grade_good">İyi</string>
+    <string name="test_grade_mid">Orta</string>
+    <string name="test_grade_bad">Zayıf</string>
+    <string name="test_grade_hint">Değerlendirme sonraki tekrarı belirler: iyi 7 gün · orta 3 gün · zayıf yarın</string>
+    <string name="test_finished">Sınav bitti · %1$s ayet tekrar edildi</string>
+    <string name="test_due_after">Sonraki tekrar: %1$s</string>
+    <string name="test_tomorrow">yarın</string>
+    <string name="test_in_days">%1$s gün sonra</string>
+    <string name="test_back">Ezbere dön</string>
+
+    <string name="rec_play">Çal</string>
+    <string name="rec_pause">Duraklat</string>
+    <string name="rec_now">%1$s. ayet</string>
+    <string name="rec_waiting">Ara bekleniyor — durduğunuzda devam edin</string>
+    <string name="rec_speeds">Hız</string>
+    <string name="rec_repeat_range">Bölümü tekrarla · %1$s×</string>
+    <string name="rec_repeat_ayah">Ayeti tekrarla · %1$s×</string>
+    <string name="rec_wait_gap">Ara bekle</string>
+    <string name="rec_range">Aralık</string>
+    <string name="rec_edit">Düzenle</string>
+    <string name="rec_range_value">%1$s – %2$s</string>
+    <string name="rec_not_downloaded">Bu dosya cihazda yok — önce mushafdan sureyi indirin</string>
+    <string name="rec_round">%2$s turdan %1$s.</string>
+    <string name="rec_range_pick">Bölümü seç</string>
+    <string name="rec_range_from">Başlangıç ayeti</string>
+    <string name="rec_range_to">Bitiş ayeti</string>
+    <string name="rec_apply">Tamam</string>
+
+    <string name="khatma_mode_days">Süre</string>
+    <string name="khatma_mode_date">Bitiş tarihi</string>
+    <string name="khatma_days_value">%1$s gün</string>
+    <string name="khatma_end_date">%1$s tarihinde biter</string>
+    <string name="khatma_remaining">%1$s gün kaldı</string>
+    <string name="khatma_daily_now">Günlük pay artık: %1$s ayet</string>
+    <string name="khatma_progress_value">%2$s ayetin %1$s\'i</string>
+    <string name="khatma_status_ahead">%1$s ayet ileride</string>
+    <string name="khatma_status_behind">%1$s ayet geride — kalan günlere yayıldı</string>
+    <string name="khatma_status_on_track">Plana uygun</string>
+    <string name="khatma_percent">%1$s tamamlandı</string>
+    <string name="khatma_read_today">Bugünkü payı okudum</string>
+    <string name="khatma_redistribute">Kalanı yeniden yay</string>
+    <string name="khatma_redistributed">Kalan %1$s güne yayıldı: günde %2$s ayet</string>
+    <string name="khatma_resume_from">Son konumdan aç: %1$s</string>
+    <string name="khatma_no_position">Mushaf henüz açılmadı</string>
+    <string name="khatma_restart">Yeni hatim başlat</string>
+    <string name="khatma_finished">Hatim tamamlandı</string>
+
+    <string name="countdown_channel">Sonraki vakte geri sayım</string>
+    <string name="countdown_channel_desc">Kilit ekranında sonraki vakte kadar sayan kalıcı bildirim</string>
+    <string name="countdown_title">%1$s sonra</string>
+    <string name="countdown_text">Ezan %1$s</string>
+    <string name="countdown_off">Geri sayım kapalı</string>
+    <string name="hifz_tile_label">Al-Aid</string>
+    <string name="hifz_tile_sub">%1$s · %2$s kaldı</string>
+    <string name="hifz_tile_adhan_on">Ezan uyarıları açık</string>
+    <string name="hifz_tile_adhan_off">Ezan uyarıları kapalı</string>
+    <string name="test_title_random">Rastgele sınav · mushafın tamamından</string>
+    <string name="test_mode_random">Mushaftan rastgele</string>
+    <string name="test_mode_passage">Bölüm</string>
+    <string name="test_again">Başka bir sınav</string>
+    <string name="khatma_notice_text">%1$s ayet · %2$s</string>
+    <string name="khatma_notice_done">Bugün sayıldı · %2$s ayetten %1$s</string>
+    <string name="khatma_action_read">Okudum</string>
+    <string name="khatma_action_snooze">Sonra</string>
+    <string name="hifz_reminder_title">Ezber payı</string>
+    <string name="hifz_reminder_text">%1$s ayet vadesi geldi · %2$s</string>
+    <string name="hifz_reminder_none">Bugün vadesi gelen yok</string>
+    <string name="hifz_reminder_open">Ezberi aç</string>
+    <string name="hifz_reminder_channel">Ezber hatırlatması</string>
+    <string name="hifz_reminder_channel_desc">Plan günlerinde pay için günlük hatırlatma</string>
+    <string name="hifz_reminder_row">Günlük hatırlatma</string>
+    <string name="hifz_days_count">Haftada %1$s gün</string>
+    <string name="khatma_remaining_label">Kalan</string>
+    <string name="khatma_daily_label">Günlük pay</string>
+    <string name="countdown_now">%1$s vakti geldi</string>
+    <string name="countdown_body">%1$s sonra · %2$s %3$s</string>
+</resources>

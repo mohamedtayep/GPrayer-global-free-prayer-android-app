@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  GPrayer — Design tokens v1.0 · 24 Dec 2026
+  الهوية: خمري غامق + ذهبي + ورق كريمي.
+  * أسماء الموارد snake_case لأن أندرويد لا يقبل حروفًا كبيرة في أسماء الموارد.
+  * النسخة الليلية في res/values-night/colors.xml بنفس الأسماء (ملف colors-night.xml هنا).
+  * الأسماء camelCase (colorPrimary، colorPrimaryContainer …) هي theme attributes في themes.xml.
+  * كل قيمة هنا مقاسة التباين: النص الأبيض على primary = 10.2:1.
+-->
+<resources>
+
+    <!-- ===== 1. Brand — الأسطح المهمة فقط ===== -->
+    <color name="primary">#7B1E28</color>
+    <color name="primary_gradient_end">#A62D3C</color>
+    <color name="primary_container">#F6DEE1</color>
+
+    <!-- البطاقة الخمرية الغامقة (بطاقة الصلاة القادمة + زر الفعل): نفس الدرجة في الثيمين -->
+
+    <!-- بدائل ليلية صريحة (مطابقة لقيم colors-night.xml) -->
+
+    <!-- ===== 2. Gold / Mushaf — الذهبي للمصحف والزخرفة فقط ===== -->
+    <color name="gold">#C79A3A</color>
+    <color name="paper">#FBF5E6</color>
+    <!-- تظليل الآية: ذهبي شفاف 20% — ممنوع الأحمر/الوردي هنا -->
+
+    <!-- ===== 3. Surfaces ===== -->
+    <color name="background">#F4F2EC</color>
+    <color name="surface">#FFFFFF</color>
+    <color name="on_surface">#12211D</color>
+    <color name="on_surface_variant">#5B6B65</color>
+    <color name="outline">#E3E0D6</color>
+
+    <!-- ===== 4. Semantic — الحذف والخطأ برتقالي محروق، مش أحمر ===== -->
+
+    <!-- ===== 5. Navigation ===== -->
+
+    <!-- ===== 6. System & overlays ===== -->
+
+    <!-- قيم نهارية للألوان اللي كانت معرّفة في الليل بس (١٦ لون · lint: MissingDefaultResource).
+         كل واحد بياخد الدرجة النهارية المنطقية من نفس الهوية: خمري + ذهبي + ورق كريمي. -->
+    <color name="on_primary">#FFFFFF</color>
+    <color name="on_primary_container">#3B1419</color>
+    <color name="hero_gradient_start">#7B1E28</color>
+    <color name="hero_gradient_end">#A62D3C</color>
+    <color name="on_hero">#FFFFFF</color>
+    <color name="hero_overlay">#1AFFFFFF</color>
+    <color name="gold_container">#F6E7C6</color>
+    <color name="mushaf_text">#12211D</color>
+    <color name="ayah_highlight">#33C79A3A</color>
+    <color name="mushaf_frame">#C79A3A</color>
+    <color name="surface_variant">#EFEDE6</color>
+    <color name="error">#A64B1E</color>
+    <color name="on_error">#FFFFFF</color>
+    <color name="ripple_primary">#337B1E28</color>
+    <color name="ripple_neutral">#1F12211D</color>
+    <color name="switch_off">#CFCBC0</color>
+
+</resources>

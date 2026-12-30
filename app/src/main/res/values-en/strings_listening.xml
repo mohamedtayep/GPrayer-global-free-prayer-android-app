@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Listening tab: the passage, what has been heard, and where the listener stopped. -->
+    <string name="listen_mode_single">One ayah</string>
+    <string name="listen_mode_to_end">To the end of the surah</string>
+    <string name="listen_mode_range">Passage</string>
+    <string name="listen_resume_from">Carry on from %1$s, ayah %2$s</string>
+    <string name="listen_progress">%1$s of %2$s ayahs heard</string>
+    <string name="listen_no_timings">Ayah timings are not available for this reciter in this surah, so the recording plays whole without ayah by ayah highlighting.</string>
+</resources>
