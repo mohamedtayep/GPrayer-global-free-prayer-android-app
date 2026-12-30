@@ -1,0 +1,882 @@
+[
+    {
+        "merged": "com.gprayer.app-merged_res-5:/drawable_ic_m_font_download.xml.flat",
+        "source": "com.gprayer.app-main-7:/drawable/ic_m_font_download.xml"
+    },
+    {
+        "merged": "com.gprayer.app-merged_res-5:/drawable_ic_nav_prayer.xml.flat",
+        "source": "com.gprayer.app-main-7:/drawable/ic_nav_prayer.xml"
+    },
+    {
+        "merged": "com.gprayer.app-merged_res-5:/layout_activity_search.xml.flat",
+        "source": "com.gprayer.app-main-7:/layout/activity_search.xml"
+    },
+    {
+        "merged": "com.gprayer.app-merged_res-5:/drawable_ds_search.xml.flat",
+        "source": "com.gprayer.app-main-7:/drawable/ds_search.xml"
+    },
+    {
+        "merged": "com.gprayer.app-merged_res-5:/drawable_ic_tool_book_riyad.xml.flat",
+        "source": "com.gprayer.app-main-7:/drawable/ic_tool_book_riyad.xml"
+    },
+    {
+        "merged": "com.gprayer.app-merged_res-5:/drawable_ic_tool_book_leaf.xml.flat",
+        "source": "com.gprayer.app-main-7:/drawable/ic_tool_book_leaf.xml"
+    },
+    {
+        "merged": "com.gprayer.app-merged_res-5:/drawable_ic_m_psychology.xml.flat",
+        "source": "com.gprayer.app-main-7:/drawable/ic_m_psychology.xml"
+    },
+    {
+        "merged": "com.gprayer.app-merged_res-5:/layout_activity_settings.xml.flat",
+        "source": "com.gprayer.app-main-7:/layout/activity_settings.xml"
+    },
+    {
+        "merged": "com.gprayer.app-merged_res-5:/drawable_dialog_bg_light.xml.flat",
+        "source": "com.gprayer.app-main-7:/drawable/dialog_bg_light.xml"
+    },
+    {
+        "merged": "com.gprayer.app-merged_res-5:/drawable_ds_star.xml.flat",
+        "source": "com.gprayer.app-main-7:/drawable/ds_star.xml"
+    },
+    {
+        "merged": "com.gprayer.app-merged_res-5:/mipmap-mdpi_ic_launcher.png.flat",
+        "source": "com.gprayer.app-main-7:/mipmap-mdpi/ic_launcher.png"
+    },
+    {
+        "merged": "com.gprayer.app-merged_res-5:/font_tajawal_regular.ttf.flat",
+        "source": "com.gprayer.app-main-7:/font/tajawal_regular.ttf"
+    },
+    {
+        "merged": "com.gprayer.app-merged_res-5:/drawable_ic_m_palette.xml.flat",
+        "source": "com.gprayer.app-main-7:/drawable/ic_m_palette.xml"
+    },
+    {
+        "merged": "com.gprayer.app-merged_res-5:/drawable_ds_calendar.xml.flat",
+        "source": "com.gprayer.app-main-7:/drawable/ds_calendar.xml"
+    },
+    {
+        "merged": "com.gprayer.app-merged_res-5:/drawable_dot_muted.xml.flat",
+        "source": "com.gprayer.app-main-7:/drawable/dot_muted.xml"
+    },
+    {
+        "merged": "com.gprayer.app-merged_res-5:/drawable_progress_line.xml.flat",
+        "source": "com.gprayer.app-main-7:/drawable/progress_line.xml"
+    },
+    {
+        "merged": "com.gprayer.app-merged_res-5:/drawable_ic_qs_adhan.xml.flat",
+        "source": "com.gprayer.app-main-7:/drawable/ic_qs_adhan.xml"
+    },
+    {
+        "merged": "com.gprayer.app-merged_res-5:/mipmap-xxhdpi_ic_launcher.png.flat",
+        "source": "com.gprayer.app-main-7:/mipmap-xxhdpi/ic_launcher.png"
+    },
+    {
+        "merged": "com.gprayer.app-merged_res-5:/drawable_ds_qibla.xml.flat",
+        "source": "com.gprayer.app-main-7:/drawable/ds_qibla.xml"
+    },
+    {
+        "merged": "com.gprayer.app-merged_res-5:/drawable_ic_nav_radio.xml.flat",
+        "source": "com.gprayer.app-main-7:/drawable/ic_nav_radio.xml"
+    },
+    {
+        "merged": "com.gprayer.app-merged_res-5:/drawable_ds_adhkar.xml.flat",
+        "source": "com.gprayer.app-main-7:/drawable/ds_adhkar.xml"
+    },
+    {
+        "merged": "com.gprayer.app-merged_res-5:/drawable_ds_copy.xml.flat",
+        "source": "com.gprayer.app-main-7:/drawable/ds_copy.xml"
+    },
+    {
+        "merged": "com.gprayer.app-merged_res-5:/drawable_ic_pill_times.xml.flat",
+        "source": "com.gprayer.app-main-7:/drawable/ic_pill_times.xml"
+    },
+    {
+        "merged": "com.gprayer.app-merged_res-5:/drawable_ic_mode_toggle.xml.flat",
+        "source": "com.gprayer.app-main-7:/drawable/ic_mode_toggle.xml"
+    },
+    {
+        "merged": "com.gprayer.app-merged_res-5:/drawable_ic_tool_ruqya.xml.flat",
+        "source": "com.gprayer.app-main-7:/drawable/ic_tool_ruqya.xml"
+    },
+    {
+        "merged": "com.gprayer.app-merged_res-5:/drawable_ds_lock.xml.flat",
+        "source": "com.gprayer.app-main-7:/drawable/ds_lock.xml"
+    },
+    {
+        "merged": "com.gprayer.app-merged_res-5:/drawable_ic_m_play_circle.xml.flat",
+        "source": "com.gprayer.app-main-7:/drawable/ic_m_play_circle.xml"
+    },
+    {
+        "merged": "com.gprayer.app-merged_res-5:/drawable_ds_play.xml.flat",
+        "source": "com.gprayer.app-main-7:/drawable/ds_play.xml"
+    },
+    {
+        "merged": "com.gprayer.app-merged_res-5:/drawable_ds_refresh.xml.flat",
+        "source": "com.gprayer.app-main-7:/drawable/ds_refresh.xml"
+    },
+    {
+        "merged": "com.gprayer.app-merged_res-5:/drawable_ic_reader_pause.xml.flat",
+        "source": "com.gprayer.app-main-7:/drawable/ic_reader_pause.xml"
+    },
+    {
+        "merged": "com.gprayer.app-merged_res-5:/drawable_ic_m_translate.xml.flat",
+        "source": "com.gprayer.app-main-7:/drawable/ic_m_translate.xml"
+    },
+    {
+        "merged": "com.gprayer.app-merged_res-5:/font_tajawal_bold.ttf.flat",
+        "source": "com.gprayer.app-main-7:/font/tajawal_bold.ttf"
+    },
+    {
+        "merged": "com.gprayer.app-merged_res-5:/drawable_card_bg.xml.flat",
+        "source": "com.gprayer.app-main-7:/drawable/card_bg.xml"
+    },
+    {
+        "merged": "com.gprayer.app-merged_res-5:/mipmap-xhdpi_ic_launcher.png.flat",
+        "source": "com.gprayer.app-main-7:/mipmap-xhdpi/ic_launcher.png"
+    },
+    {
+        "merged": "com.gprayer.app-merged_res-5:/drawable_ic_m_g_translate.xml.flat",
+        "source": "com.gprayer.app-main-7:/drawable/ic_m_g_translate.xml"
+    },
+    {
+        "merged": "com.gprayer.app-merged_res-5:/drawable_ic_tab_clock.xml.flat",
+        "source": "com.gprayer.app-main-7:/drawable/ic_tab_clock.xml"
+    },
+    {
+        "merged": "com.gprayer.app-merged_res-5:/raw_pre_adhan_maghrib.mp3.flat",
+        "source": "com.gprayer.app-main-7:/raw/pre_adhan_maghrib.mp3"
+    },
+    {
+        "merged": "com.gprayer.app-merged_res-5:/drawable_ic_sun.xml.flat",
+        "source": "com.gprayer.app-main-7:/drawable/ic_sun.xml"
+    },
+    {
+        "merged": "com.gprayer.app-merged_res-5:/xml_data_extraction_rules.xml.flat",
+        "source": "com.gprayer.app-main-7:/xml/data_extraction_rules.xml"
+    },
+    {
+        "merged": "com.gprayer.app-merged_res-5:/drawable_tab_underline.xml.flat",
+        "source": "com.gprayer.app-main-7:/drawable/tab_underline.xml"
+    },
+    {
+        "merged": "com.gprayer.app-merged_res-5:/drawable_dot_ok.xml.flat",
+        "source": "com.gprayer.app-main-7:/drawable/dot_ok.xml"
+    },
+    {
+        "merged": "com.gprayer.app-merged_res-5:/drawable_ic_m_settings.xml.flat",
+        "source": "com.gprayer.app-main-7:/drawable/ic_m_settings.xml"
+    },
+    {
+        "merged": "com.gprayer.app-merged_res-5:/drawable_ds_arrow_right.xml.flat",
+        "source": "com.gprayer.app-main-7:/drawable/ds_arrow_right.xml"
+    },
+    {
+        "merged": "com.gprayer.app-merged_res-5:/drawable_ic_onb_bell.xml.flat",
+        "source": "com.gprayer.app-main-7:/drawable/ic_onb_bell.xml"
+    },
+    {
+        "merged": "com.gprayer.app-merged_res-5:/drawable_ic_chevron_right.xml.flat",
+        "source": "com.gprayer.app-main-7:/drawable/ic_chevron_right.xml"
+    },
+    {
+        "merged": "com.gprayer.app-merged_res-5:/drawable_dialog_bg_dark.xml.flat",
+        "source": "com.gprayer.app-main-7:/drawable/dialog_bg_dark.xml"
+    },
+    {
+        "merged": "com.gprayer.app-merged_res-5:/drawable_ic_place_pin.xml.flat",
+        "source": "com.gprayer.app-main-7:/drawable/ic_place_pin.xml"
+    },
+    {
+        "merged": "com.gprayer.app-merged_res-5:/drawable_row_card_item.xml.flat",
+        "source": "com.gprayer.app-main-7:/drawable/row_card_item.xml"
+    },
+    {
+        "merged": "com.gprayer.app-merged_res-5:/font_scheherazade_regular.ttf.flat",
+        "source": "com.gprayer.app-main-7:/font/scheherazade_regular.ttf"
+    },
+    {
+        "merged": "com.gprayer.app-merged_res-5:/drawable_ic_onb_volume.xml.flat",
+        "source": "com.gprayer.app-main-7:/drawable/ic_onb_volume.xml"
+    },
+    {
+        "merged": "com.gprayer.app-merged_res-5:/drawable_ic_reader_khatma.xml.flat",
+        "source": "com.gprayer.app-main-7:/drawable/ic_reader_khatma.xml"
+    },
+    {
+        "merged": "com.gprayer.app-merged_res-5:/drawable_reader_tail_bg.xml.flat",
+        "source": "com.gprayer.app-main-7:/drawable/reader_tail_bg.xml"
+    },
+    {
+        "merged": "com.gprayer.app-merged_res-5:/drawable_mock_oval_stroke.xml.flat",
+        "source": "com.gprayer.app-main-7:/drawable/mock_oval_stroke.xml"
+    },
+    {
+        "merged": "com.gprayer.app-merged_res-5:/layout_activity_qibla.xml.flat",
+        "source": "com.gprayer.app-main-7:/layout/activity_qibla.xml"
+    },
+    {
+        "merged": "com.gprayer.app-merged_res-5:/drawable_ic_tool_log.xml.flat",
+        "source": "com.gprayer.app-main-7:/drawable/ic_tool_log.xml"
+    },
+    {
+        "merged": "com.gprayer.app-merged_res-5:/layout_activity_main.xml.flat",
+        "source": "com.gprayer.app-main-7:/layout/activity_main.xml"
+    },
+    {
+        "merged": "com.gprayer.app-merged_res-5:/drawable_ic_m_info.xml.flat",
+        "source": "com.gprayer.app-main-7:/drawable/ic_m_info.xml"
+    },
+    {
+        "merged": "com.gprayer.app-merged_res-5:/xml_network_security_config.xml.flat",
+        "source": "com.gprayer.app-main-7:/xml/network_security_config.xml"
+    },
+    {
+        "merged": "com.gprayer.app-merged_res-5:/drawable_ic_bookmark_home.xml.flat",
+        "source": "com.gprayer.app-main-7:/drawable/ic_bookmark_home.xml"
+    },
+    {
+        "merged": "com.gprayer.app-merged_res-5:/layout_mocks_reader_v3_expanded.xml.flat",
+        "source": "com.gprayer.app-main-7:/layout/mocks_reader_v3_expanded.xml"
+    },
+    {
+        "merged": "com.gprayer.app-merged_res-5:/drawable_ds_bell.xml.flat",
+        "source": "com.gprayer.app-main-7:/drawable/ds_bell.xml"
+    },
+    {
+        "merged": "com.gprayer.app-merged_res-5:/layout_activity_tasbih.xml.flat",
+        "source": "com.gprayer.app-main-7:/layout/activity_tasbih.xml"
+    },
+    {
+        "merged": "com.gprayer.app-merged_res-5:/font_cairo_bold.ttf.flat",
+        "source": "com.gprayer.app-main-7:/font/cairo_bold.ttf"
+    },
+    {
+        "merged": "com.gprayer.app-merged_res-5:/drawable_ic_m_bookmark.xml.flat",
+        "source": "com.gprayer.app-main-7:/drawable/ic_m_bookmark.xml"
+    },
+    {
+        "merged": "com.gprayer.app-merged_res-5:/drawable_ic_nav_index.xml.flat",
+        "source": "com.gprayer.app-main-7:/drawable/ic_nav_index.xml"
+    },
+    {
+        "merged": "com.gprayer.app-merged_res-5:/drawable_reader_handle_bg.xml.flat",
+        "source": "com.gprayer.app-main-7:/drawable/reader_handle_bg.xml"
+    },
+    {
+        "merged": "com.gprayer.app-merged_res-5:/drawable_ic_list.xml.flat",
+        "source": "com.gprayer.app-main-7:/drawable/ic_list.xml"
+    },
+    {
+        "merged": "com.gprayer.app-merged_res-5:/drawable_ic_tool_names.xml.flat",
+        "source": "com.gprayer.app-main-7:/drawable/ic_tool_names.xml"
+    },
+    {
+        "merged": "com.gprayer.app-merged_res-5:/layout_mocks_reader_v5_pushed.xml.flat",
+        "source": "com.gprayer.app-main-7:/layout/mocks_reader_v5_pushed.xml"
+    },
+    {
+        "merged": "com.gprayer.app-merged_res-5:/mipmap-xhdpi_ic_launcher_round.png.flat",
+        "source": "com.gprayer.app-main-7:/mipmap-xhdpi/ic_launcher_round.png"
+    },
+    {
+        "merged": "com.gprayer.app-merged_res-5:/raw_adhan_sobhi_full.mp3.flat",
+        "source": "com.gprayer.app-main-7:/raw/adhan_sobhi_full.mp3"
+    },
+    {
+        "merged": "com.gprayer.app-merged_res-5:/drawable_ds_asma_99.xml.flat",
+        "source": "com.gprayer.app-main-7:/drawable/ds_asma_99.xml"
+    },
+    {
+        "merged": "com.gprayer.app-merged_res-5:/drawable_ic_settings.xml.flat",
+        "source": "com.gprayer.app-main-7:/drawable/ic_settings.xml"
+    },
+    {
+        "merged": "com.gprayer.app-merged_res-5:/mipmap-xxxhdpi_ic_launcher_background.png.flat",
+        "source": "com.gprayer.app-main-7:/mipmap-xxxhdpi/ic_launcher_background.png"
+    },
+    {
+        "merged": "com.gprayer.app-merged_res-5:/drawable_ic_pill_mushaf.xml.flat",
+        "source": "com.gprayer.app-main-7:/drawable/ic_pill_mushaf.xml"
+    },
+    {
+        "merged": "com.gprayer.app-merged_res-5:/drawable_ds_mosque.xml.flat",
+        "source": "com.gprayer.app-main-7:/drawable/ds_mosque.xml"
+    },
+    {
+        "merged": "com.gprayer.app-merged_res-5:/drawable_ds_prophets.xml.flat",
+        "source": "com.gprayer.app-main-7:/drawable/ds_prophets.xml"
+    },
+    {
+        "merged": "com.gprayer.app-merged_res-5:/drawable_page_paper.xml.flat",
+        "source": "com.gprayer.app-main-7:/drawable/page_paper.xml"
+    },
+    {
+        "merged": "com.gprayer.app-merged_res-5:/drawable_period_progress.xml.flat",
+        "source": "com.gprayer.app-main-7:/drawable/period_progress.xml"
+    },
+    {
+        "merged": "com.gprayer.app-merged_res-5:/drawable_btn_primary_bg.xml.flat",
+        "source": "com.gprayer.app-main-7:/drawable/btn_primary_bg.xml"
+    },
+    {
+        "merged": "com.gprayer.app-merged_res-5:/raw_pre_adhan_asr.mp3.flat",
+        "source": "com.gprayer.app-main-7:/raw/pre_adhan_asr.mp3"
+    },
+    {
+        "merged": "com.gprayer.app-merged_res-5:/drawable_ic_m_copy.xml.flat",
+        "source": "com.gprayer.app-main-7:/drawable/ic_m_copy.xml"
+    },
+    {
+        "merged": "com.gprayer.app-merged_res-5:/drawable_ds_download.xml.flat",
+        "source": "com.gprayer.app-main-7:/drawable/ds_download.xml"
+    },
+    {
+        "merged": "com.gprayer.app-merged_res-5:/drawable_ic_m_repeat.xml.flat",
+        "source": "com.gprayer.app-main-7:/drawable/ic_m_repeat.xml"
+    },
+    {
+        "merged": "com.gprayer.app-merged_res-5:/xml_backup_rules.xml.flat",
+        "source": "com.gprayer.app-main-7:/xml/backup_rules.xml"
+    },
+    {
+        "merged": "com.gprayer.app-merged_res-5:/layout_activity_reading_log.xml.flat",
+        "source": "com.gprayer.app-main-7:/layout/activity_reading_log.xml"
+    },
+    {
+        "merged": "com.gprayer.app-merged_res-5:/drawable_radio_lamp_on.xml.flat",
+        "source": "com.gprayer.app-main-7:/drawable/radio_lamp_on.xml"
+    },
+    {
+        "merged": "com.gprayer.app-merged_res-5:/drawable_ds_settings.xml.flat",
+        "source": "com.gprayer.app-main-7:/drawable/ds_settings.xml"
+    },
+    {
+        "merged": "com.gprayer.app-merged_res-5:/font_scheherazade_bold.ttf.flat",
+        "source": "com.gprayer.app-main-7:/font/scheherazade_bold.ttf"
+    },
+    {
+        "merged": "com.gprayer.app-merged_res-5:/raw_pre_adhan_dhuhr.mp3.flat",
+        "source": "com.gprayer.app-main-7:/raw/pre_adhan_dhuhr.mp3"
+    },
+    {
+        "merged": "com.gprayer.app-merged_res-5:/drawable_ic_nav_library.xml.flat",
+        "source": "com.gprayer.app-main-7:/drawable/ic_nav_library.xml"
+    },
+    {
+        "merged": "com.gprayer.app-merged_res-5:/drawable_ic_tool_dua.xml.flat",
+        "source": "com.gprayer.app-main-7:/drawable/ic_tool_dua.xml"
+    },
+    {
+        "merged": "com.gprayer.app-merged_res-5:/drawable_ic_m_menu_book.xml.flat",
+        "source": "com.gprayer.app-main-7:/drawable/ic_m_menu_book.xml"
+    },
+    {
+        "merged": "com.gprayer.app-merged_res-5:/layout_activity_reader_list.xml.flat",
+        "source": "com.gprayer.app-main-7:/layout/activity_reader_list.xml"
+    },
+    {
+        "merged": "com.gprayer.app-merged_res-5:/drawable_card_divider.xml.flat",
+        "source": "com.gprayer.app-main-7:/drawable/card_divider.xml"
+    },
+    {
+        "merged": "com.gprayer.app-merged_res-5:/drawable_ic_tool_book.xml.flat",
+        "source": "com.gprayer.app-main-7:/drawable/ic_tool_book.xml"
+    },
+    {
+        "merged": "com.gprayer.app-merged_res-5:/drawable_ds_sunnah.xml.flat",
+        "source": "com.gprayer.app-main-7:/drawable/ds_sunnah.xml"
+    },
+    {
+        "merged": "com.gprayer.app-merged_res-5:/font_amiri_regular.ttf.flat",
+        "source": "com.gprayer.app-main-7:/font/amiri_regular.ttf"
+    },
+    {
+        "merged": "com.gprayer.app-merged_res-5:/drawable_ds_bookmark.xml.flat",
+        "source": "com.gprayer.app-main-7:/drawable/ds_bookmark.xml"
+    },
+    {
+        "merged": "com.gprayer.app-merged_res-5:/drawable_ic_m_hifz.xml.flat",
+        "source": "com.gprayer.app-main-7:/drawable/ic_m_hifz.xml"
+    },
+    {
+        "merged": "com.gprayer.app-merged_res-5:/drawable_ic_tool_khatma.xml.flat",
+        "source": "com.gprayer.app-main-7:/drawable/ic_tool_khatma.xml"
+    },
+    {
+        "merged": "com.gprayer.app-merged_res-5:/mipmap-xxhdpi_ic_launcher_round.png.flat",
+        "source": "com.gprayer.app-main-7:/mipmap-xxhdpi/ic_launcher_round.png"
+    },
+    {
+        "merged": "com.gprayer.app-merged_res-5:/mipmap-mdpi_ic_launcher_round.png.flat",
+        "source": "com.gprayer.app-main-7:/mipmap-mdpi/ic_launcher_round.png"
+    },
+    {
+        "merged": "com.gprayer.app-merged_res-5:/drawable_reader_bar_bg.xml.flat",
+        "source": "com.gprayer.app-main-7:/drawable/reader_bar_bg.xml"
+    },
+    {
+        "merged": "com.gprayer.app-merged_res-5:/drawable_ds_quran.xml.flat",
+        "source": "com.gprayer.app-main-7:/drawable/ds_quran.xml"
+    },
+    {
+        "merged": "com.gprayer.app-merged_res-5:/drawable_card_hairline.xml.flat",
+        "source": "com.gprayer.app-main-7:/drawable/card_hairline.xml"
+    },
+    {
+        "merged": "com.gprayer.app-merged_res-5:/drawable_ic_m_download.xml.flat",
+        "source": "com.gprayer.app-main-7:/drawable/ic_m_download.xml"
+    },
+    {
+        "merged": "com.gprayer.app-merged_res-5:/layout_activity_quran_reader.xml.flat",
+        "source": "com.gprayer.app-main-7:/layout/activity_quran_reader.xml"
+    },
+    {
+        "merged": "com.gprayer.app-merged_res-5:/drawable_banner_bg.xml.flat",
+        "source": "com.gprayer.app-main-7:/drawable/banner_bg.xml"
+    },
+    {
+        "merged": "com.gprayer.app-merged_res-5:/drawable_widget_card_light.xml.flat",
+        "source": "com.gprayer.app-main-7:/drawable/widget_card_light.xml"
+    },
+    {
+        "merged": "com.gprayer.app-merged_res-5:/drawable_ic_chevron_left.xml.flat",
+        "source": "com.gprayer.app-main-7:/drawable/ic_chevron_left.xml"
+    },
+    {
+        "merged": "com.gprayer.app-merged_res-5:/drawable_ic_translate.xml.flat",
+        "source": "com.gprayer.app-main-7:/drawable/ic_translate.xml"
+    },
+    {
+        "merged": "com.gprayer.app-merged_res-5:/mipmap-xxxhdpi_ic_launcher_foreground.png.flat",
+        "source": "com.gprayer.app-main-7:/mipmap-xxxhdpi/ic_launcher_foreground.png"
+    },
+    {
+        "merged": "com.gprayer.app-merged_res-5:/drawable_ds_hadith.xml.flat",
+        "source": "com.gprayer.app-main-7:/drawable/ds_hadith.xml"
+    },
+    {
+        "merged": "com.gprayer.app-merged_res-5:/drawable_ic_reader_globe.xml.flat",
+        "source": "com.gprayer.app-main-7:/drawable/ic_reader_globe.xml"
+    },
+    {
+        "merged": "com.gprayer.app-merged_res-5:/drawable_ds_asma_beads.xml.flat",
+        "source": "com.gprayer.app-main-7:/drawable/ds_asma_beads.xml"
+    },
+    {
+        "merged": "com.gprayer.app-merged_res-5:/drawable_ic_onb_city.xml.flat",
+        "source": "com.gprayer.app-main-7:/drawable/ic_onb_city.xml"
+    },
+    {
+        "merged": "com.gprayer.app-merged_res-5:/drawable_fade_bottom.xml.flat",
+        "source": "com.gprayer.app-main-7:/drawable/fade_bottom.xml"
+    },
+    {
+        "merged": "com.gprayer.app-merged_res-5:/drawable_widget_card_dark.xml.flat",
+        "source": "com.gprayer.app-main-7:/drawable/widget_card_dark.xml"
+    },
+    {
+        "merged": "com.gprayer.app-merged_res-5:/drawable_ic_reader_hifz.xml.flat",
+        "source": "com.gprayer.app-main-7:/drawable/ic_reader_hifz.xml"
+    },
+    {
+        "merged": "com.gprayer.app-merged_res-5:/drawable_ic_close.xml.flat",
+        "source": "com.gprayer.app-main-7:/drawable/ic_close.xml"
+    },
+    {
+        "merged": "com.gprayer.app-merged_res-5:/drawable_ic_b_copy.xml.flat",
+        "source": "com.gprayer.app-main-7:/drawable/ic_b_copy.xml"
+    },
+    {
+        "merged": "com.gprayer.app-merged_res-5:/drawable_ic_notification.xml.flat",
+        "source": "com.gprayer.app-main-7:/drawable/ic_notification.xml"
+    },
+    {
+        "merged": "com.gprayer.app-merged_res-5:/layout_activity_library.xml.flat",
+        "source": "com.gprayer.app-main-7:/layout/activity_library.xml"
+    },
+    {
+        "merged": "com.gprayer.app-merged_res-5:/raw_pre_adhan_isha.mp3.flat",
+        "source": "com.gprayer.app-main-7:/raw/pre_adhan_isha.mp3"
+    },
+    {
+        "merged": "com.gprayer.app-merged_res-5:/drawable_ic_tool_qibla.xml.flat",
+        "source": "com.gprayer.app-main-7:/drawable/ic_tool_qibla.xml"
+    },
+    {
+        "merged": "com.gprayer.app-merged_res-5:/drawable_btn_ghost_bg.xml.flat",
+        "source": "com.gprayer.app-main-7:/drawable/btn_ghost_bg.xml"
+    },
+    {
+        "merged": "com.gprayer.app-merged_res-5:/layout_player_variants.xml.flat",
+        "source": "com.gprayer.app-main-7:/layout/player_variants.xml"
+    },
+    {
+        "merged": "com.gprayer.app-merged_res-5:/raw_adhan_sobhi_short.mp3.flat",
+        "source": "com.gprayer.app-main-7:/raw/adhan_sobhi_short.mp3"
+    },
+    {
+        "merged": "com.gprayer.app-merged_res-5:/drawable_ic_m_page.xml.flat",
+        "source": "com.gprayer.app-main-7:/drawable/ic_m_page.xml"
+    },
+    {
+        "merged": "com.gprayer.app-merged_res-5:/drawable_ds_menu.xml.flat",
+        "source": "com.gprayer.app-main-7:/drawable/ds_menu.xml"
+    },
+    {
+        "merged": "com.gprayer.app-merged_res-5:/mipmap-hdpi_ic_launcher_round.png.flat",
+        "source": "com.gprayer.app-main-7:/mipmap-hdpi/ic_launcher_round.png"
+    },
+    {
+        "merged": "com.gprayer.app-merged_res-5:/font_cairo_regular.ttf.flat",
+        "source": "com.gprayer.app-main-7:/font/cairo_regular.ttf"
+    },
+    {
+        "merged": "com.gprayer.app-merged_res-5:/drawable_ic_m_dark_mode.xml.flat",
+        "source": "com.gprayer.app-main-7:/drawable/ic_m_dark_mode.xml"
+    },
+    {
+        "merged": "com.gprayer.app-merged_res-5:/mipmap-xxxhdpi_ic_launcher_round.png.flat",
+        "source": "com.gprayer.app-main-7:/mipmap-xxxhdpi/ic_launcher_round.png"
+    },
+    {
+        "merged": "com.gprayer.app-merged_res-5:/mipmap-anydpi-v26_ic_launcher.xml.flat",
+        "source": "com.gprayer.app-main-7:/mipmap-anydpi-v26/ic_launcher.xml"
+    },
+    {
+        "merged": "com.gprayer.app-merged_res-5:/drawable_ic_settings_line.xml.flat",
+        "source": "com.gprayer.app-main-7:/drawable/ic_settings_line.xml"
+    },
+    {
+        "merged": "com.gprayer.app-merged_res-5:/layout_activity_quran.xml.flat",
+        "source": "com.gprayer.app-main-7:/layout/activity_quran.xml"
+    },
+    {
+        "merged": "com.gprayer.app-merged_res-5:/font_amiri_bold.ttf.flat",
+        "source": "com.gprayer.app-main-7:/font/amiri_bold.ttf"
+    },
+    {
+        "merged": "com.gprayer.app-merged_res-5:/drawable_ic_reader_marks.xml.flat",
+        "source": "com.gprayer.app-main-7:/drawable/ic_reader_marks.xml"
+    },
+    {
+        "merged": "com.gprayer.app-merged_res-5:/raw_pre_adhan_fajr.mp3.flat",
+        "source": "com.gprayer.app-main-7:/raw/pre_adhan_fajr.mp3"
+    },
+    {
+        "merged": "com.gprayer.app-merged_res-5:/drawable_ic_b_asbab.xml.flat",
+        "source": "com.gprayer.app-main-7:/drawable/ic_b_asbab.xml"
+    },
+    {
+        "merged": "com.gprayer.app-merged_res-5:/layout_mocks_drawer.xml.flat",
+        "source": "com.gprayer.app-main-7:/layout/mocks_drawer.xml"
+    },
+    {
+        "merged": "com.gprayer.app-merged_res-5:/layout_item_prayer.xml.flat",
+        "source": "com.gprayer.app-main-7:/layout/item_prayer.xml"
+    },
+    {
+        "merged": "com.gprayer.app-merged_res-5:/drawable_ds_radio.xml.flat",
+        "source": "com.gprayer.app-main-7:/drawable/ds_radio.xml"
+    },
+    {
+        "merged": "com.gprayer.app-merged_res-5:/drawable_ds_prayer_times.xml.flat",
+        "source": "com.gprayer.app-main-7:/drawable/ds_prayer_times.xml"
+    },
+    {
+        "merged": "com.gprayer.app-merged_res-5:/drawable_ic_b_tafsir.xml.flat",
+        "source": "com.gprayer.app-main-7:/drawable/ic_b_tafsir.xml"
+    },
+    {
+        "merged": "com.gprayer.app-merged_res-5:/drawable_ic_m_format_size.xml.flat",
+        "source": "com.gprayer.app-main-7:/drawable/ic_m_format_size.xml"
+    },
+    {
+        "merged": "com.gprayer.app-merged_res-5:/mipmap-xxxhdpi_ic_launcher.png.flat",
+        "source": "com.gprayer.app-main-7:/mipmap-xxxhdpi/ic_launcher.png"
+    },
+    {
+        "merged": "com.gprayer.app-merged_res-5:/drawable_ic_share.xml.flat",
+        "source": "com.gprayer.app-main-7:/drawable/ic_share.xml"
+    },
+    {
+        "merged": "com.gprayer.app-merged_res-5:/drawable_ds_asma.xml.flat",
+        "source": "com.gprayer.app-main-7:/drawable/ds_asma.xml"
+    },
+    {
+        "merged": "com.gprayer.app-merged_res-5:/drawable_chip_bg.xml.flat",
+        "source": "com.gprayer.app-main-7:/drawable/chip_bg.xml"
+    },
+    {
+        "merged": "com.gprayer.app-merged_res-5:/drawable_ic_m_swap_vert.xml.flat",
+        "source": "com.gprayer.app-main-7:/drawable/ic_m_swap_vert.xml"
+    },
+    {
+        "merged": "com.gprayer.app-merged_res-5:/layout_activity_mushaf_reader.xml.flat",
+        "source": "com.gprayer.app-main-7:/layout/activity_mushaf_reader.xml"
+    },
+    {
+        "merged": "com.gprayer.app-merged_res-5:/drawable_bg_hero.xml.flat",
+        "source": "com.gprayer.app-main-7:/drawable/bg_hero.xml"
+    },
+    {
+        "merged": "com.gprayer.app-merged_res-5:/drawable_ic_tool_adhkar.xml.flat",
+        "source": "com.gprayer.app-main-7:/drawable/ic_tool_adhkar.xml"
+    },
+    {
+        "merged": "com.gprayer.app-merged_res-5:/drawable_ds_arrow_left.xml.flat",
+        "source": "com.gprayer.app-main-7:/drawable/ds_arrow_left.xml"
+    },
+    {
+        "merged": "com.gprayer.app-merged_res-5:/drawable_ds_sira.xml.flat",
+        "source": "com.gprayer.app-main-7:/drawable/ds_sira.xml"
+    },
+    {
+        "merged": "com.gprayer.app-merged_res-5:/drawable_bg_drawer_button.xml.flat",
+        "source": "com.gprayer.app-main-7:/drawable/bg_drawer_button.xml"
+    },
+    {
+        "merged": "com.gprayer.app-merged_res-5:/layout_view_bottom_nav.xml.flat",
+        "source": "com.gprayer.app-main-7:/layout/view_bottom_nav.xml"
+    },
+    {
+        "merged": "com.gprayer.app-merged_res-5:/drawable_ic_onb_method.xml.flat",
+        "source": "com.gprayer.app-main-7:/drawable/ic_onb_method.xml"
+    },
+    {
+        "merged": "com.gprayer.app-merged_res-5:/drawable_ds_pause.xml.flat",
+        "source": "com.gprayer.app-main-7:/drawable/ds_pause.xml"
+    },
+    {
+        "merged": "com.gprayer.app-merged_res-5:/drawable_ic_m_flag.xml.flat",
+        "source": "com.gprayer.app-main-7:/drawable/ic_m_flag.xml"
+    },
+    {
+        "merged": "com.gprayer.app-merged_res-5:/drawable_ic_arrow_back.xml.flat",
+        "source": "com.gprayer.app-main-7:/drawable/ic_arrow_back.xml"
+    },
+    {
+        "merged": "com.gprayer.app-merged_res-5:/drawable_ic_nav_quran.xml.flat",
+        "source": "com.gprayer.app-main-7:/drawable/ic_nav_quran.xml"
+    },
+    {
+        "merged": "com.gprayer.app-merged_res-5:/drawable_ds_share.xml.flat",
+        "source": "com.gprayer.app-main-7:/drawable/ds_share.xml"
+    },
+    {
+        "merged": "com.gprayer.app-merged_res-5:/drawable_ic_home.xml.flat",
+        "source": "com.gprayer.app-main-7:/drawable/ic_home.xml"
+    },
+    {
+        "merged": "com.gprayer.app-merged_res-5:/drawable_ds_moon.xml.flat",
+        "source": "com.gprayer.app-main-7:/drawable/ds_moon.xml"
+    },
+    {
+        "merged": "com.gprayer.app-merged_res-5:/drawable_ic_chevron_up.xml.flat",
+        "source": "com.gprayer.app-main-7:/drawable/ic_chevron_up.xml"
+    },
+    {
+        "merged": "com.gprayer.app-merged_res-5:/drawable_row_bottom_border.xml.flat",
+        "source": "com.gprayer.app-main-7:/drawable/row_bottom_border.xml"
+    },
+    {
+        "merged": "com.gprayer.app-merged_res-5:/drawable_radio_lamp_off.xml.flat",
+        "source": "com.gprayer.app-main-7:/drawable/radio_lamp_off.xml"
+    },
+    {
+        "merged": "com.gprayer.app-merged_res-5:/drawable_ic_tool_sunnah.xml.flat",
+        "source": "com.gprayer.app-main-7:/drawable/ic_tool_sunnah.xml"
+    },
+    {
+        "merged": "com.gprayer.app-merged_res-5:/drawable_reader_glass_bar.xml.flat",
+        "source": "com.gprayer.app-main-7:/drawable/reader_glass_bar.xml"
+    },
+    {
+        "merged": "com.gprayer.app-merged_res-5:/xml_file_paths.xml.flat",
+        "source": "com.gprayer.app-main-7:/xml/file_paths.xml"
+    },
+    {
+        "merged": "com.gprayer.app-merged_res-5:/drawable_ds_back.xml.flat",
+        "source": "com.gprayer.app-main-7:/drawable/ds_back.xml"
+    },
+    {
+        "merged": "com.gprayer.app-merged_res-5:/drawable_mock_paper_light.xml.flat",
+        "source": "com.gprayer.app-main-7:/drawable/mock_paper_light.xml"
+    },
+    {
+        "merged": "com.gprayer.app-merged_res-5:/raw_quran_simple.txt.flat",
+        "source": "com.gprayer.app-main-7:/raw/quran_simple.txt"
+    },
+    {
+        "merged": "com.gprayer.app-merged_res-5:/drawable_ds_tasbih.xml.flat",
+        "source": "com.gprayer.app-main-7:/drawable/ds_tasbih.xml"
+    },
+    {
+        "merged": "com.gprayer.app-merged_res-5:/drawable_ic_b_words.xml.flat",
+        "source": "com.gprayer.app-main-7:/drawable/ic_b_words.xml"
+    },
+    {
+        "merged": "com.gprayer.app-merged_res-5:/layout_mocks_reader.xml.flat",
+        "source": "com.gprayer.app-main-7:/layout/mocks_reader.xml"
+    },
+    {
+        "merged": "com.gprayer.app-merged_res-5:/mipmap-anydpi-v26_ic_launcher_round.xml.flat",
+        "source": "com.gprayer.app-main-7:/mipmap-anydpi-v26/ic_launcher_round.xml"
+    },
+    {
+        "merged": "com.gprayer.app-merged_res-5:/drawable_dot_missing.xml.flat",
+        "source": "com.gprayer.app-main-7:/drawable/dot_missing.xml"
+    },
+    {
+        "merged": "com.gprayer.app-merged_res-5:/layout_activity_month.xml.flat",
+        "source": "com.gprayer.app-main-7:/layout/activity_month.xml"
+    },
+    {
+        "merged": "com.gprayer.app-merged_res-5:/drawable_ic_m_record_voice_over.xml.flat",
+        "source": "com.gprayer.app-main-7:/drawable/ic_m_record_voice_over.xml"
+    },
+    {
+        "merged": "com.gprayer.app-merged_res-5:/layout_mocks_reader_v2_night.xml.flat",
+        "source": "com.gprayer.app-main-7:/layout/mocks_reader_v2_night.xml"
+    },
+    {
+        "merged": "com.gprayer.app-merged_res-5:/drawable_mock_card.xml.flat",
+        "source": "com.gprayer.app-main-7:/drawable/mock_card.xml"
+    },
+    {
+        "merged": "com.gprayer.app-merged_res-5:/drawable_ic_b_translate.xml.flat",
+        "source": "com.gprayer.app-main-7:/drawable/ic_b_translate.xml"
+    },
+    {
+        "merged": "com.gprayer.app-merged_res-5:/drawable_ic_tool_radio.xml.flat",
+        "source": "com.gprayer.app-main-7:/drawable/ic_tool_radio.xml"
+    },
+    {
+        "merged": "com.gprayer.app-merged_res-5:/drawable_ic_tool_calendar.xml.flat",
+        "source": "com.gprayer.app-main-7:/drawable/ic_tool_calendar.xml"
+    },
+    {
+        "merged": "com.gprayer.app-merged_res-5:/drawable_ds_occasions.xml.flat",
+        "source": "com.gprayer.app-main-7:/drawable/ds_occasions.xml"
+    },
+    {
+        "merged": "com.gprayer.app-merged_res-5:/xml_prayer_widget_info.xml.flat",
+        "source": "com.gprayer.app-main-7:/xml/prayer_widget_info.xml"
+    },
+    {
+        "merged": "com.gprayer.app-merged_res-5:/drawable_ic_reader_listen.xml.flat",
+        "source": "com.gprayer.app-main-7:/drawable/ic_reader_listen.xml"
+    },
+    {
+        "merged": "com.gprayer.app-merged_res-5:/drawable_ic_moon.xml.flat",
+        "source": "com.gprayer.app-main-7:/drawable/ic_moon.xml"
+    },
+    {
+        "merged": "com.gprayer.app-merged_res-5:/drawable_ic_reader_tajweed.xml.flat",
+        "source": "com.gprayer.app-main-7:/drawable/ic_reader_tajweed.xml"
+    },
+    {
+        "merged": "com.gprayer.app-merged_res-5:/drawable_ic_m_layers.xml.flat",
+        "source": "com.gprayer.app-main-7:/drawable/ic_m_layers.xml"
+    },
+    {
+        "merged": "com.gprayer.app-merged_res-5:/drawable_ic_tool_book_scroll.xml.flat",
+        "source": "com.gprayer.app-main-7:/drawable/ic_tool_book_scroll.xml"
+    },
+    {
+        "merged": "com.gprayer.app-merged_res-5:/drawable_ic_m_speed.xml.flat",
+        "source": "com.gprayer.app-main-7:/drawable/ic_m_speed.xml"
+    },
+    {
+        "merged": "com.gprayer.app-merged_res-5:/drawable_sheet_bg.xml.flat",
+        "source": "com.gprayer.app-main-7:/drawable/sheet_bg.xml"
+    },
+    {
+        "merged": "com.gprayer.app-merged_res-5:/drawable_dot_gold.xml.flat",
+        "source": "com.gprayer.app-main-7:/drawable/dot_gold.xml"
+    },
+    {
+        "merged": "com.gprayer.app-merged_res-5:/drawable_ds_library.xml.flat",
+        "source": "com.gprayer.app-main-7:/drawable/ds_library.xml"
+    },
+    {
+        "merged": "com.gprayer.app-merged_res-5:/layout_mocks_reader_v2_day.xml.flat",
+        "source": "com.gprayer.app-main-7:/layout/mocks_reader_v2_day.xml"
+    },
+    {
+        "merged": "com.gprayer.app-merged_res-5:/drawable_ic_reader_settings.xml.flat",
+        "source": "com.gprayer.app-main-7:/drawable/ic_reader_settings.xml"
+    },
+    {
+        "merged": "com.gprayer.app-merged_res-5:/drawable_page_paper_dark.xml.flat",
+        "source": "com.gprayer.app-main-7:/drawable/page_paper_dark.xml"
+    },
+    {
+        "merged": "com.gprayer.app-merged_res-5:/raw_iqama_call.mp3.flat",
+        "source": "com.gprayer.app-main-7:/raw/iqama_call.mp3"
+    },
+    {
+        "merged": "com.gprayer.app-merged_res-5:/drawable_circle_gold.xml.flat",
+        "source": "com.gprayer.app-main-7:/drawable/circle_gold.xml"
+    },
+    {
+        "merged": "com.gprayer.app-merged_res-5:/drawable_ic_b_tajweed.xml.flat",
+        "source": "com.gprayer.app-main-7:/drawable/ic_b_tajweed.xml"
+    },
+    {
+        "merged": "com.gprayer.app-merged_res-5:/drawable_mock_pill.xml.flat",
+        "source": "com.gprayer.app-main-7:/drawable/mock_pill.xml"
+    },
+    {
+        "merged": "com.gprayer.app-merged_res-5:/layout_mocks_sheet.xml.flat",
+        "source": "com.gprayer.app-main-7:/layout/mocks_sheet.xml"
+    },
+    {
+        "merged": "com.gprayer.app-merged_res-5:/mipmap-hdpi_ic_launcher.png.flat",
+        "source": "com.gprayer.app-main-7:/mipmap-hdpi/ic_launcher.png"
+    },
+    {
+        "merged": "com.gprayer.app-merged_res-5:/drawable_mock_paper_dark.xml.flat",
+        "source": "com.gprayer.app-main-7:/drawable/mock_paper_dark.xml"
+    },
+    {
+        "merged": "com.gprayer.app-merged_res-5:/drawable_ic_m_search.xml.flat",
+        "source": "com.gprayer.app-main-7:/drawable/ic_m_search.xml"
+    },
+    {
+        "merged": "com.gprayer.app-merged_res-5:/layout_mocks_reader_v4_overlay.xml.flat",
+        "source": "com.gprayer.app-main-7:/layout/mocks_reader_v4_overlay.xml"
+    },
+    {
+        "merged": "com.gprayer.app-merged_res-5:/drawable_mock_frame.xml.flat",
+        "source": "com.gprayer.app-main-7:/drawable/mock_frame.xml"
+    },
+    {
+        "merged": "com.gprayer.app-merged_res-5:/drawable_reader_toolbar_bg.xml.flat",
+        "source": "com.gprayer.app-main-7:/drawable/reader_toolbar_bg.xml"
+    },
+    {
+        "merged": "com.gprayer.app-merged_res-5:/drawable_ic_tool_zakat.xml.flat",
+        "source": "com.gprayer.app-main-7:/drawable/ic_tool_zakat.xml"
+    },
+    {
+        "merged": "com.gprayer.app-merged_res-5:/drawable_row_current_bg.xml.flat",
+        "source": "com.gprayer.app-main-7:/drawable/row_current_bg.xml"
+    },
+    {
+        "merged": "com.gprayer.app-merged_res-5:/drawable_mock_oval.xml.flat",
+        "source": "com.gprayer.app-main-7:/drawable/mock_oval.xml"
+    },
+    {
+        "merged": "com.gprayer.app-merged_res-5:/layout_widget_prayer.xml.flat",
+        "source": "com.gprayer.app-main-7:/layout/widget_prayer.xml"
+    },
+    {
+        "merged": "com.gprayer.app-merged_res-5:/drawable_reader_press.xml.flat",
+        "source": "com.gprayer.app-main-7:/drawable/reader_press.xml"
+    },
+    {
+        "merged": "com.gprayer.app-merged_res-5:/drawable_ic_m_screen_rotation.xml.flat",
+        "source": "com.gprayer.app-main-7:/drawable/ic_m_screen_rotation.xml"
+    }
+]

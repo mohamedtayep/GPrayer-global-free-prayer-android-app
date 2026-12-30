@@ -1083,10 +1083,13 @@ object Prefs {
         get() = p().getInt("daily_hour", 8)
         set(value) = p().edit().putInt("daily_hour", value).apply()
 
-    /** 1.0 = default text size; the user can scale reading text 0.85–1.4. */
+    /**
+     * حجم خط التطبيق — ثلاث درجات بس (بند ٦ في خطة 3.0.0): ٠٫٩ · ١ · ١٫١٥.
+     * أي قيمة قديمة (كانت ٠٫٨٥–١٫٤) بتتقرب لأقرب درجة عند القراءة والكتابة، فمفيش مقاس رابع.
+     */
     var fontScale: Float
-        get() = p().getFloat("font_scale", 1f)
-        set(value) = p().edit().putFloat("font_scale", value).apply()
+        get() = TextLevel.of(p().getFloat("font_scale", 1f)).scale
+        set(value) = p().edit().putFloat("font_scale", TextLevel.of(value).scale).apply()
 
     /** Follow the system's dark mode instead of the fixed theme. */
     var autoNight: Boolean

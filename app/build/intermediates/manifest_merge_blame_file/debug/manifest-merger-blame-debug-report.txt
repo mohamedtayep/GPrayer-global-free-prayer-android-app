@@ -1,0 +1,584 @@
+1<?xml version="1.0" encoding="utf-8"?>
+2<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+3    package="com.gprayer.app"
+4    android:versionCode="218"
+5    android:versionName="2.0.107" >
+6
+7    <uses-sdk
+8        android:minSdkVersion="26"
+8-->/tmp/gh/app/src/main/AndroidManifest.xml
+9        android:targetSdkVersion="35" />
+9-->/tmp/gh/app/src/main/AndroidManifest.xml
+10
+11    <!-- One GET for our own version file, nothing else. See PRIVACY.md. -->
+12    <uses-permission android:name="android.permission.INTERNET" />
+12-->/tmp/gh/app/src/main/AndroidManifest.xml:5:5-67
+12-->/tmp/gh/app/src/main/AndroidManifest.xml:5:22-64
+13    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+13-->/tmp/gh/app/src/main/AndroidManifest.xml:6:5-79
+13-->/tmp/gh/app/src/main/AndroidManifest.xml:6:22-76
+14    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
+14-->/tmp/gh/app/src/main/AndroidManifest.xml:8:5-81
+14-->/tmp/gh/app/src/main/AndroidManifest.xml:8:22-78
+15    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
+15-->/tmp/gh/app/src/main/AndroidManifest.xml:9:5-79
+15-->/tmp/gh/app/src/main/AndroidManifest.xml:9:22-76
+16    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+16-->/tmp/gh/app/src/main/AndroidManifest.xml:10:5-81
+16-->/tmp/gh/app/src/main/AndroidManifest.xml:10:22-78
+17    <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" />
+17-->/tmp/gh/app/src/main/AndroidManifest.xml:11:5-79
+17-->/tmp/gh/app/src/main/AndroidManifest.xml:11:22-76
+18    <uses-permission android:name="android.permission.USE_EXACT_ALARM" />
+18-->/tmp/gh/app/src/main/AndroidManifest.xml:12:5-74
+18-->/tmp/gh/app/src/main/AndroidManifest.xml:12:22-71
+19    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+19-->/tmp/gh/app/src/main/AndroidManifest.xml:13:5-77
+19-->/tmp/gh/app/src/main/AndroidManifest.xml:13:22-74
+20    <!--
+21         SPEC: day 2 — without this the app never appears in the Do Not Disturb access list,
+22         so the adhan can never ring through total silence.
+23    -->
+24    <uses-permission android:name="android.permission.ACCESS_NOTIFICATION_POLICY" />
+24-->/tmp/gh/app/src/main/AndroidManifest.xml:16:5-85
+24-->/tmp/gh/app/src/main/AndroidManifest.xml:16:22-82
+25    <uses-permission android:name="android.permission.VIBRATE" />
+25-->/tmp/gh/app/src/main/AndroidManifest.xml:17:5-66
+25-->/tmp/gh/app/src/main/AndroidManifest.xml:17:22-63
+26    <uses-permission android:name="android.permission.WAKE_LOCK" />
+26-->/tmp/gh/app/src/main/AndroidManifest.xml:18:5-68
+26-->/tmp/gh/app/src/main/AndroidManifest.xml:18:22-65
+27    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+27-->/tmp/gh/app/src/main/AndroidManifest.xml:19:5-77
+27-->/tmp/gh/app/src/main/AndroidManifest.xml:19:22-74
+28    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK" />
+28-->/tmp/gh/app/src/main/AndroidManifest.xml:20:5-92
+28-->/tmp/gh/app/src/main/AndroidManifest.xml:20:22-89
+29
+30    <permission
+30-->[androidx.core:core:1.9.0] /tmp/gradle-home/caches/transforms-3/6dde46649a9c9df32f9f2b67fbe5f530/transformed/core-1.9.0/AndroidManifest.xml:22:5-24:47
+31        android:name="com.gprayer.app.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION"
+31-->[androidx.core:core:1.9.0] /tmp/gradle-home/caches/transforms-3/6dde46649a9c9df32f9f2b67fbe5f530/transformed/core-1.9.0/AndroidManifest.xml:23:9-81
+32        android:protectionLevel="signature" />
+32-->[androidx.core:core:1.9.0] /tmp/gradle-home/caches/transforms-3/6dde46649a9c9df32f9f2b67fbe5f530/transformed/core-1.9.0/AndroidManifest.xml:24:9-44
+33
+34    <uses-permission android:name="com.gprayer.app.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION" />
+34-->[androidx.core:core:1.9.0] /tmp/gradle-home/caches/transforms-3/6dde46649a9c9df32f9f2b67fbe5f530/transformed/core-1.9.0/AndroidManifest.xml:26:5-97
+34-->[androidx.core:core:1.9.0] /tmp/gradle-home/caches/transforms-3/6dde46649a9c9df32f9f2b67fbe5f530/transformed/core-1.9.0/AndroidManifest.xml:26:22-94
+35
+36    <application
+36-->/tmp/gh/app/src/main/AndroidManifest.xml:22:5-299:19
+37        android:name="com.gprayer.app.MawaqitiApp"
+37-->/tmp/gh/app/src/main/AndroidManifest.xml:23:9-36
+38        android:allowBackup="true"
+38-->/tmp/gh/app/src/main/AndroidManifest.xml:24:9-35
+39        android:appComponentFactory="androidx.core.app.CoreComponentFactory"
+39-->[androidx.core:core:1.9.0] /tmp/gradle-home/caches/transforms-3/6dde46649a9c9df32f9f2b67fbe5f530/transformed/core-1.9.0/AndroidManifest.xml:28:18-86
+40        android:dataExtractionRules="@xml/data_extraction_rules"
+40-->/tmp/gh/app/src/main/AndroidManifest.xml:26:9-65
+41        android:debuggable="true"
+42        android:extractNativeLibs="false"
+43        android:fullBackupContent="@xml/backup_rules"
+43-->/tmp/gh/app/src/main/AndroidManifest.xml:27:9-54
+44        android:icon="@mipmap/ic_launcher"
+44-->/tmp/gh/app/src/main/AndroidManifest.xml:28:9-43
+45        android:label="@string/app_name"
+45-->/tmp/gh/app/src/main/AndroidManifest.xml:30:9-41
+46        android:networkSecurityConfig="@xml/network_security_config"
+46-->/tmp/gh/app/src/main/AndroidManifest.xml:25:9-69
+47        android:roundIcon="@mipmap/ic_launcher_round"
+47-->/tmp/gh/app/src/main/AndroidManifest.xml:29:9-54
+48        android:supportsRtl="true"
+48-->/tmp/gh/app/src/main/AndroidManifest.xml:31:9-35
+49        android:theme="@style/Theme.Mawaqiti" >
+49-->/tmp/gh/app/src/main/AndroidManifest.xml:32:9-46
+50        <activity
+50-->/tmp/gh/app/src/main/AndroidManifest.xml:33:1-36:77
+51            android:name="com.gprayer.app.ui.HijriActivity"
+51-->/tmp/gh/app/src/main/AndroidManifest.xml:34:13-45
+52            android:configChanges="orientation|screenSize|keyboardHidden"
+52-->/tmp/gh/app/src/main/AndroidManifest.xml:36:13-74
+53            android:exported="false" />
+53-->/tmp/gh/app/src/main/AndroidManifest.xml:35:13-37
+54        <activity
+54-->/tmp/gh/app/src/main/AndroidManifest.xml:39:9-42:77
+55            android:name="com.gprayer.app.ui.ZakatActivity"
+55-->/tmp/gh/app/src/main/AndroidManifest.xml:40:13-45
+56            android:configChanges="orientation|screenSize|keyboardHidden"
+56-->/tmp/gh/app/src/main/AndroidManifest.xml:42:13-74
+57            android:exported="false" />
+57-->/tmp/gh/app/src/main/AndroidManifest.xml:41:13-37
+58        <activity
+58-->/tmp/gh/app/src/main/AndroidManifest.xml:44:9-47:77
+59            android:name="com.gprayer.app.ui.CityPickerActivity"
+59-->/tmp/gh/app/src/main/AndroidManifest.xml:45:13-50
+60            android:configChanges="orientation|screenSize|keyboardHidden"
+60-->/tmp/gh/app/src/main/AndroidManifest.xml:47:13-74
+61            android:exported="false" />
+61-->/tmp/gh/app/src/main/AndroidManifest.xml:46:13-37
+62
+63        <!--
+64             SPEC: the launcher. It was lost with the iqama screen, and the app then installed
+65             with no way to open it at all - the entry point was gone from the manifest.
+66        -->
+67        <activity
+67-->/tmp/gh/app/src/main/AndroidManifest.xml:51:9-60:20
+68            android:name="com.gprayer.app.ui.MainActivity"
+68-->/tmp/gh/app/src/main/AndroidManifest.xml:52:13-44
+69            android:configChanges="orientation|screenSize|keyboardHidden"
+69-->/tmp/gh/app/src/main/AndroidManifest.xml:55:13-74
+70            android:exported="true"
+70-->/tmp/gh/app/src/main/AndroidManifest.xml:53:13-36
+71            android:launchMode="singleTop" >
+71-->/tmp/gh/app/src/main/AndroidManifest.xml:54:13-43
+72            <intent-filter>
+72-->/tmp/gh/app/src/main/AndroidManifest.xml:56:13-59:29
+73                <action android:name="android.intent.action.MAIN" />
+73-->/tmp/gh/app/src/main/AndroidManifest.xml:57:17-69
+73-->/tmp/gh/app/src/main/AndroidManifest.xml:57:25-66
+74
+75                <category android:name="android.intent.category.LAUNCHER" />
+75-->/tmp/gh/app/src/main/AndroidManifest.xml:58:17-77
+75-->/tmp/gh/app/src/main/AndroidManifest.xml:58:27-74
+76            </intent-filter>
+77        </activity>
+78        <activity
+78-->/tmp/gh/app/src/main/AndroidManifest.xml:62:9-64:40
+79            android:name="com.gprayer.app.ui.BookActivity"
+79-->/tmp/gh/app/src/main/AndroidManifest.xml:63:13-44
+80            android:exported="false" />
+80-->/tmp/gh/app/src/main/AndroidManifest.xml:64:13-37
+81        <activity
+81-->/tmp/gh/app/src/main/AndroidManifest.xml:65:9-68:77
+82            android:name="com.gprayer.app.ui.SettingsActivity"
+82-->/tmp/gh/app/src/main/AndroidManifest.xml:66:13-48
+83            android:configChanges="orientation|screenSize|keyboardHidden"
+83-->/tmp/gh/app/src/main/AndroidManifest.xml:68:13-74
+84            android:exported="false" />
+84-->/tmp/gh/app/src/main/AndroidManifest.xml:67:13-37
+85        <activity
+85-->/tmp/gh/app/src/main/AndroidManifest.xml:70:9-73:77
+86            android:name="com.gprayer.app.ui.MonthActivity"
+86-->/tmp/gh/app/src/main/AndroidManifest.xml:71:13-45
+87            android:configChanges="orientation|screenSize|keyboardHidden"
+87-->/tmp/gh/app/src/main/AndroidManifest.xml:73:13-74
+88            android:exported="false" />
+88-->/tmp/gh/app/src/main/AndroidManifest.xml:72:13-37
+89        <activity
+89-->/tmp/gh/app/src/main/AndroidManifest.xml:75:9-78:77
+90            android:name="com.gprayer.app.ui.QuranActivity"
+90-->/tmp/gh/app/src/main/AndroidManifest.xml:76:13-45
+91            android:configChanges="orientation|screenSize|keyboardHidden"
+91-->/tmp/gh/app/src/main/AndroidManifest.xml:78:13-74
+92            android:exported="false" />
+92-->/tmp/gh/app/src/main/AndroidManifest.xml:77:13-37
+93        <activity
+93-->/tmp/gh/app/src/main/AndroidManifest.xml:80:9-83:77
+94            android:name="com.gprayer.app.ui.QuranReaderActivity"
+94-->/tmp/gh/app/src/main/AndroidManifest.xml:81:13-51
+95            android:configChanges="orientation|screenSize|keyboardHidden"
+95-->/tmp/gh/app/src/main/AndroidManifest.xml:83:13-74
+96            android:exported="false" />
+96-->/tmp/gh/app/src/main/AndroidManifest.xml:82:13-37
+97        <activity
+97-->/tmp/gh/app/src/main/AndroidManifest.xml:85:9-88:77
+98            android:name="com.gprayer.app.ui.MushafReaderActivity"
+98-->/tmp/gh/app/src/main/AndroidManifest.xml:86:13-52
+99            android:configChanges="orientation|screenSize|keyboardHidden"
+99-->/tmp/gh/app/src/main/AndroidManifest.xml:88:13-74
+100            android:exported="false" />
+100-->/tmp/gh/app/src/main/AndroidManifest.xml:87:13-37
+101        <activity
+101-->/tmp/gh/app/src/main/AndroidManifest.xml:91:9-93:40
+102            android:name="com.gprayer.app.ui.RadioActivity"
+102-->/tmp/gh/app/src/main/AndroidManifest.xml:92:13-45
+103            android:exported="false" />
+103-->/tmp/gh/app/src/main/AndroidManifest.xml:93:13-37
+104
+105        <!--
+106             SPEC: day 1 — targetSdk 34+ requires a foreground-service type: the radio is
+107             media playback, and without the type the service would throw on Android 14+.
+108        -->
+109        <service
+109-->/tmp/gh/app/src/main/AndroidManifest.xml:97:9-100:61
+110            android:name="com.gprayer.app.radio.RadioService"
+110-->/tmp/gh/app/src/main/AndroidManifest.xml:98:13-47
+111            android:exported="false"
+111-->/tmp/gh/app/src/main/AndroidManifest.xml:99:13-37
+112            android:foregroundServiceType="mediaPlayback" />
+112-->/tmp/gh/app/src/main/AndroidManifest.xml:100:13-58
+113
+114        <activity
+114-->/tmp/gh/app/src/main/AndroidManifest.xml:102:9-105:77
+115            android:name="com.gprayer.app.ui.ReadingLogActivity"
+115-->/tmp/gh/app/src/main/AndroidManifest.xml:103:13-50
+116            android:configChanges="orientation|screenSize|keyboardHidden"
+116-->/tmp/gh/app/src/main/AndroidManifest.xml:105:13-74
+117            android:exported="false" />
+117-->/tmp/gh/app/src/main/AndroidManifest.xml:104:13-37
+118        <activity
+118-->/tmp/gh/app/src/main/AndroidManifest.xml:109:9-112:77
+119            android:name="com.gprayer.app.ui.LibraryActivity"
+119-->/tmp/gh/app/src/main/AndroidManifest.xml:110:13-47
+120            android:configChanges="orientation|screenSize|keyboardHidden"
+120-->/tmp/gh/app/src/main/AndroidManifest.xml:112:13-74
+121            android:exported="false" />
+121-->/tmp/gh/app/src/main/AndroidManifest.xml:111:13-37
+122        <activity
+122-->/tmp/gh/app/src/main/AndroidManifest.xml:114:9-117:77
+123            android:name="com.gprayer.app.ui.HadithChapterActivity"
+123-->/tmp/gh/app/src/main/AndroidManifest.xml:115:13-53
+124            android:configChanges="orientation|screenSize|keyboardHidden"
+124-->/tmp/gh/app/src/main/AndroidManifest.xml:117:13-74
+125            android:exported="false" />
+125-->/tmp/gh/app/src/main/AndroidManifest.xml:116:13-37
+126        <activity
+126-->/tmp/gh/app/src/main/AndroidManifest.xml:119:9-122:77
+127            android:name="com.gprayer.app.ui.AdhkarChapterActivity"
+127-->/tmp/gh/app/src/main/AndroidManifest.xml:120:13-53
+128            android:configChanges="orientation|screenSize|keyboardHidden"
+128-->/tmp/gh/app/src/main/AndroidManifest.xml:122:13-74
+129            android:exported="false" />
+129-->/tmp/gh/app/src/main/AndroidManifest.xml:121:13-37
+130        <activity
+130-->/tmp/gh/app/src/main/AndroidManifest.xml:124:9-127:77
+131            android:name="com.gprayer.app.ui.QuranSearchActivity"
+131-->/tmp/gh/app/src/main/AndroidManifest.xml:125:13-51
+132            android:configChanges="orientation|screenSize|keyboardHidden"
+132-->/tmp/gh/app/src/main/AndroidManifest.xml:127:13-74
+133            android:exported="false" />
+133-->/tmp/gh/app/src/main/AndroidManifest.xml:126:13-37
+134        <activity
+134-->/tmp/gh/app/src/main/AndroidManifest.xml:129:9-132:77
+135            android:name="com.gprayer.app.ui.NamesActivity"
+135-->/tmp/gh/app/src/main/AndroidManifest.xml:130:13-45
+136            android:configChanges="orientation|screenSize|keyboardHidden"
+136-->/tmp/gh/app/src/main/AndroidManifest.xml:132:13-74
+137            android:exported="false" />
+137-->/tmp/gh/app/src/main/AndroidManifest.xml:131:13-37
+138        <activity
+138-->/tmp/gh/app/src/main/AndroidManifest.xml:134:9-137:77
+139            android:name="com.gprayer.app.ui.DuasActivity"
+139-->/tmp/gh/app/src/main/AndroidManifest.xml:135:13-44
+140            android:configChanges="orientation|screenSize|keyboardHidden"
+140-->/tmp/gh/app/src/main/AndroidManifest.xml:137:13-74
+141            android:exported="false" />
+141-->/tmp/gh/app/src/main/AndroidManifest.xml:136:13-37
+142        <activity
+142-->/tmp/gh/app/src/main/AndroidManifest.xml:139:9-142:77
+143            android:name="com.gprayer.app.ui.ImsakiyyaActivity"
+143-->/tmp/gh/app/src/main/AndroidManifest.xml:140:13-49
+144            android:configChanges="orientation|screenSize|keyboardHidden"
+144-->/tmp/gh/app/src/main/AndroidManifest.xml:142:13-74
+145            android:exported="false" />
+145-->/tmp/gh/app/src/main/AndroidManifest.xml:141:13-37
+146        <activity
+146-->/tmp/gh/app/src/main/AndroidManifest.xml:144:9-147:77
+147            android:name="com.gprayer.app.ui.RuqyaActivity"
+147-->/tmp/gh/app/src/main/AndroidManifest.xml:145:13-45
+148            android:configChanges="orientation|screenSize|keyboardHidden"
+148-->/tmp/gh/app/src/main/AndroidManifest.xml:147:13-74
+149            android:exported="false" />
+149-->/tmp/gh/app/src/main/AndroidManifest.xml:146:13-37
+150        <activity
+150-->/tmp/gh/app/src/main/AndroidManifest.xml:149:9-151:40
+151            android:name="com.gprayer.app.ui.TasbihActivity"
+151-->/tmp/gh/app/src/main/AndroidManifest.xml:150:13-46
+152            android:exported="false" />
+152-->/tmp/gh/app/src/main/AndroidManifest.xml:151:13-37
+153        <activity
+153-->/tmp/gh/app/src/main/AndroidManifest.xml:152:9-155:77
+154            android:name="com.gprayer.app.ui.FirstRunActivity"
+154-->/tmp/gh/app/src/main/AndroidManifest.xml:153:13-48
+155            android:configChanges="orientation|screenSize|keyboardHidden"
+155-->/tmp/gh/app/src/main/AndroidManifest.xml:155:13-74
+156            android:exported="false" />
+156-->/tmp/gh/app/src/main/AndroidManifest.xml:154:13-37
+157        <activity
+157-->/tmp/gh/app/src/main/AndroidManifest.xml:156:9-159:77
+158            android:name="com.gprayer.app.ui.DownloadsActivity"
+158-->/tmp/gh/app/src/main/AndroidManifest.xml:157:13-49
+159            android:configChanges="orientation|screenSize|keyboardHidden"
+159-->/tmp/gh/app/src/main/AndroidManifest.xml:159:13-74
+160            android:exported="false" />
+160-->/tmp/gh/app/src/main/AndroidManifest.xml:158:13-37
+161        <activity
+161-->/tmp/gh/app/src/main/AndroidManifest.xml:161:9-164:77
+162            android:name="com.gprayer.app.ui.HadithSearchActivity"
+162-->/tmp/gh/app/src/main/AndroidManifest.xml:162:13-52
+163            android:configChanges="orientation|screenSize|keyboardHidden"
+163-->/tmp/gh/app/src/main/AndroidManifest.xml:164:13-74
+164            android:exported="false" />
+164-->/tmp/gh/app/src/main/AndroidManifest.xml:163:13-37
+165        <activity
+165-->/tmp/gh/app/src/main/AndroidManifest.xml:166:9-169:77
+166            android:name="com.gprayer.app.ui.KhatmaActivity"
+166-->/tmp/gh/app/src/main/AndroidManifest.xml:167:13-46
+167            android:configChanges="orientation|screenSize|keyboardHidden"
+167-->/tmp/gh/app/src/main/AndroidManifest.xml:169:13-74
+168            android:exported="false" />
+168-->/tmp/gh/app/src/main/AndroidManifest.xml:168:13-37
+169        <activity
+169-->/tmp/gh/app/src/main/AndroidManifest.xml:172:9-176:77
+170            android:name="com.gprayer.app.ui.QiblaActivity"
+170-->/tmp/gh/app/src/main/AndroidManifest.xml:173:13-45
+171            android:configChanges="orientation|screenSize|keyboardHidden"
+171-->/tmp/gh/app/src/main/AndroidManifest.xml:176:13-74
+172            android:exported="false"
+172-->/tmp/gh/app/src/main/AndroidManifest.xml:174:13-37
+173            android:screenOrientation="portrait" />
+173-->/tmp/gh/app/src/main/AndroidManifest.xml:175:13-49
+174
+175        <!--
+176             مشغّل التحديث الدوري بيتبعت لـPrayerWidgetProvider، فلازم يكون معلن هنا:
+177             receiver غير معلن = مفيش تحديث تلقائي، والودجت المحطوط من نسخة قديمة يفضل فاضي
+178        -->
+179        <receiver
+179-->/tmp/gh/app/src/main/AndroidManifest.xml:182:9-197:20
+180            android:name="com.gprayer.app.widget.PrayerWidgetProvider"
+180-->/tmp/gh/app/src/main/AndroidManifest.xml:183:13-56
+181            android:exported="true"
+181-->/tmp/gh/app/src/main/AndroidManifest.xml:184:13-36
+182            android:label="@string/widget_name" >
+182-->/tmp/gh/app/src/main/AndroidManifest.xml:185:13-48
+183            <intent-filter>
+183-->/tmp/gh/app/src/main/AndroidManifest.xml:186:13-193:29
+184                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+184-->/tmp/gh/app/src/main/AndroidManifest.xml:187:17-84
+184-->/tmp/gh/app/src/main/AndroidManifest.xml:187:25-81
+185                <action android:name="com.gprayer.app.action.WIDGET_TICK" />
+185-->/tmp/gh/app/src/main/AndroidManifest.xml:188:17-77
+185-->/tmp/gh/app/src/main/AndroidManifest.xml:188:25-74
+186                <action android:name="android.intent.action.TIME_SET" />
+186-->/tmp/gh/app/src/main/AndroidManifest.xml:189:17-73
+186-->/tmp/gh/app/src/main/AndroidManifest.xml:189:25-70
+187                <action android:name="android.intent.action.TIMEZONE_CHANGED" />
+187-->/tmp/gh/app/src/main/AndroidManifest.xml:190:17-81
+187-->/tmp/gh/app/src/main/AndroidManifest.xml:190:25-78
+188                <action android:name="android.intent.action.DATE_CHANGED" />
+188-->/tmp/gh/app/src/main/AndroidManifest.xml:191:17-77
+188-->/tmp/gh/app/src/main/AndroidManifest.xml:191:25-74
+189                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+189-->/tmp/gh/app/src/main/AndroidManifest.xml:192:17-84
+189-->/tmp/gh/app/src/main/AndroidManifest.xml:192:25-81
+190            </intent-filter>
+191
+192            <meta-data
+192-->/tmp/gh/app/src/main/AndroidManifest.xml:194:13-196:62
+193                android:name="android.appwidget.provider"
+193-->/tmp/gh/app/src/main/AndroidManifest.xml:195:17-58
+194                android:resource="@xml/prayer_widget_info" />
+194-->/tmp/gh/app/src/main/AndroidManifest.xml:196:17-59
+195        </receiver>
+196
+197        <provider
+198            android:name="androidx.core.content.FileProvider"
+198-->/tmp/gh/app/src/main/AndroidManifest.xml:202:13-62
+199            android:authorities="com.gprayer.app.files"
+199-->/tmp/gh/app/src/main/AndroidManifest.xml:203:13-57
+200            android:exported="false"
+200-->/tmp/gh/app/src/main/AndroidManifest.xml:204:13-37
+201            android:grantUriPermissions="true" >
+201-->/tmp/gh/app/src/main/AndroidManifest.xml:205:13-47
+202            <meta-data
+202-->/tmp/gh/app/src/main/AndroidManifest.xml:206:13-208:54
+203                android:name="android.support.FILE_PROVIDER_PATHS"
+203-->/tmp/gh/app/src/main/AndroidManifest.xml:207:17-67
+204                android:resource="@xml/file_paths" />
+204-->/tmp/gh/app/src/main/AndroidManifest.xml:208:17-51
+205        </provider>
+206
+207        <receiver
+207-->/tmp/gh/app/src/main/AndroidManifest.xml:212:9-214:40
+208            android:name="com.gprayer.app.notify.ReminderReceiver"
+208-->/tmp/gh/app/src/main/AndroidManifest.xml:213:13-52
+209            android:exported="false" />
+209-->/tmp/gh/app/src/main/AndroidManifest.xml:214:13-37
+210        <receiver
+210-->/tmp/gh/app/src/main/AndroidManifest.xml:216:9-218:40
+211            android:name="com.gprayer.app.notify.DailyReceiver"
+211-->/tmp/gh/app/src/main/AndroidManifest.xml:217:13-49
+212            android:exported="false" />
+212-->/tmp/gh/app/src/main/AndroidManifest.xml:218:13-37
+213
+214        <!-- SPEC: day 1 — the nightly 00:05 renewal that keeps the prayer-alarm window rolling. -->
+215        <receiver
+215-->/tmp/gh/app/src/main/AndroidManifest.xml:221:9-223:40
+216            android:name="com.gprayer.app.notify.RenewReceiver"
+216-->/tmp/gh/app/src/main/AndroidManifest.xml:222:13-49
+217            android:exported="false" />
+217-->/tmp/gh/app/src/main/AndroidManifest.xml:223:13-37
+218        <receiver
+218-->/tmp/gh/app/src/main/AndroidManifest.xml:224:1-226:40
+219            android:name="com.gprayer.app.notify.OccasionReceiver"
+219-->/tmp/gh/app/src/main/AndroidManifest.xml:225:13-52
+220            android:exported="false" />
+220-->/tmp/gh/app/src/main/AndroidManifest.xml:226:13-37
+221        <!--
+222             تذكير الورد بيتبعت لـReminderReceiver (نوع ٦) — مفيش كلاس اسمه WirdReceiver،
+223             والسطر القديم كان بيشاور على كلاس مش موجود.
+224        -->
+225        <!--
+226             منبّه الحفظ: HifzReminder بيبعت له PendingIntent.getBroadcast، ولازم يكون
+227             مسجّل هنا وإلا البث ما يوصلش والمنبّه يضيع.
+228        -->
+229        <receiver
+229-->/tmp/gh/app/src/main/AndroidManifest.xml:231:9-233:40
+230            android:name="com.gprayer.app.core.HifzReminderReceiver"
+230-->/tmp/gh/app/src/main/AndroidManifest.xml:232:13-54
+231            android:exported="false" />
+231-->/tmp/gh/app/src/main/AndroidManifest.xml:233:13-37
+232        <receiver
+232-->/tmp/gh/app/src/main/AndroidManifest.xml:234:9-236:40
+233            android:name="com.gprayer.app.notify.KhatmaReceiver"
+233-->/tmp/gh/app/src/main/AndroidManifest.xml:235:13-50
+234            android:exported="false" />
+234-->/tmp/gh/app/src/main/AndroidManifest.xml:236:13-37
+235        <receiver
+235-->/tmp/gh/app/src/main/AndroidManifest.xml:238:9-240:40
+236            android:name="com.gprayer.app.notify.PrayerAlarmReceiver"
+236-->/tmp/gh/app/src/main/AndroidManifest.xml:239:13-55
+237            android:exported="false" />
+237-->/tmp/gh/app/src/main/AndroidManifest.xml:240:13-37
+238        <receiver
+238-->/tmp/gh/app/src/main/AndroidManifest.xml:242:9-244:40
+239            android:name="com.gprayer.app.notify.AdhkarReminderReceiver"
+239-->/tmp/gh/app/src/main/AndroidManifest.xml:243:13-58
+240            android:exported="false" />
+240-->/tmp/gh/app/src/main/AndroidManifest.xml:244:13-37
+241        <receiver
+241-->/tmp/gh/app/src/main/AndroidManifest.xml:246:9-257:20
+242            android:name="com.gprayer.app.notify.BootReceiver"
+242-->/tmp/gh/app/src/main/AndroidManifest.xml:247:13-48
+243            android:exported="true" >
+243-->/tmp/gh/app/src/main/AndroidManifest.xml:248:13-36
+244            <intent-filter>
+244-->/tmp/gh/app/src/main/AndroidManifest.xml:249:13-256:29
+245                <action android:name="android.intent.action.BOOT_COMPLETED" />
+245-->/tmp/gh/app/src/main/AndroidManifest.xml:250:17-79
+245-->/tmp/gh/app/src/main/AndroidManifest.xml:250:25-76
+246                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+246-->/tmp/gh/app/src/main/AndroidManifest.xml:192:17-84
+246-->/tmp/gh/app/src/main/AndroidManifest.xml:192:25-81
+247                <action android:name="android.intent.action.TIME_SET" />
+247-->/tmp/gh/app/src/main/AndroidManifest.xml:189:17-73
+247-->/tmp/gh/app/src/main/AndroidManifest.xml:189:25-70
+248                <action android:name="android.intent.action.TIMEZONE_CHANGED" />
+248-->/tmp/gh/app/src/main/AndroidManifest.xml:190:17-81
+248-->/tmp/gh/app/src/main/AndroidManifest.xml:190:25-78
+249                <action android:name="android.intent.action.DATE_CHANGED" />
+249-->/tmp/gh/app/src/main/AndroidManifest.xml:191:17-77
+249-->/tmp/gh/app/src/main/AndroidManifest.xml:191:25-74
+250                <action android:name="android.intent.action.LOCALE_CHANGED" />
+250-->/tmp/gh/app/src/main/AndroidManifest.xml:255:17-79
+250-->/tmp/gh/app/src/main/AndroidManifest.xml:255:25-76
+251            </intent-filter>
+252        </receiver>
+253
+254        <!--
+255             SPEC: day 2 — the readiness screen: four checks, the exportable log and the
+256             first-week measurement steps. Reached from settings and from the home banner.
+257        -->
+258
+259        <service
+259-->/tmp/gh/app/src/main/AndroidManifest.xml:262:9-265:61
+260            android:name="com.gprayer.app.notify.AdhanService"
+260-->/tmp/gh/app/src/main/AndroidManifest.xml:263:13-48
+261            android:exported="false"
+261-->/tmp/gh/app/src/main/AndroidManifest.xml:264:13-37
+262            android:foregroundServiceType="mediaPlayback" />
+262-->/tmp/gh/app/src/main/AndroidManifest.xml:265:13-58
+263
+264        <!--
+265             قرار محمد (٢٩ ديسمبر): التلاوة تكمّل والتطبيق في الخلفية أو الشاشة مقفولة.
+266             stopWithTask=false: إنهاء التطبيق من قائمة التشغيل ما يوقفش التلاوة.
+267        -->
+268        <service
+268-->/tmp/gh/app/src/main/AndroidManifest.xml:269:9-273:61
+269            android:name="com.gprayer.app.core.RecitationService"
+269-->/tmp/gh/app/src/main/AndroidManifest.xml:270:13-51
+270            android:exported="false"
+270-->/tmp/gh/app/src/main/AndroidManifest.xml:271:13-37
+271            android:foregroundServiceType="mediaPlayback"
+271-->/tmp/gh/app/src/main/AndroidManifest.xml:273:13-58
+272            android:stopWithTask="false" />
+272-->/tmp/gh/app/src/main/AndroidManifest.xml:272:13-41
+273
+274        <activity
+274-->/tmp/gh/app/src/main/AndroidManifest.xml:275:9-276:77
+275            android:name="com.gprayer.app.ui.MemorizationActivity"
+275-->/tmp/gh/app/src/main/AndroidManifest.xml:275:19-58
+276            android:configChanges="orientation|screenSize|keyboardHidden"
+276-->/tmp/gh/app/src/main/AndroidManifest.xml:276:13-74
+277            android:exported="false" />
+277-->/tmp/gh/app/src/main/AndroidManifest.xml:275:59-83
+278        <activity
+278-->/tmp/gh/app/src/main/AndroidManifest.xml:278:9-279:77
+279            android:name="com.gprayer.app.ui.HifzTestActivity"
+279-->/tmp/gh/app/src/main/AndroidManifest.xml:278:19-54
+280            android:configChanges="orientation|screenSize|keyboardHidden"
+280-->/tmp/gh/app/src/main/AndroidManifest.xml:279:13-74
+281            android:exported="false" />
+281-->/tmp/gh/app/src/main/AndroidManifest.xml:278:55-79
+282
+283        <service
+283-->/tmp/gh/app/src/main/AndroidManifest.xml:281:9-288:19
+284            android:name="com.gprayer.app.ui.CountdownTileService"
+284-->/tmp/gh/app/src/main/AndroidManifest.xml:281:18-57
+285            android:exported="true"
+285-->/tmp/gh/app/src/main/AndroidManifest.xml:281:58-81
+286            android:icon="@drawable/ic_qs_adhan"
+286-->/tmp/gh/app/src/main/AndroidManifest.xml:283:13-49
+287            android:label="@string/hifz_tile_label"
+287-->/tmp/gh/app/src/main/AndroidManifest.xml:282:13-52
+288            android:permission="android.permission.BIND_QUICK_SETTINGS_TILE" >
+288-->/tmp/gh/app/src/main/AndroidManifest.xml:284:13-77
+289            <intent-filter>
+289-->/tmp/gh/app/src/main/AndroidManifest.xml:285:13-287:29
+290                <action android:name="android.service.quicksettings.action.QS_TILE" />
+290-->/tmp/gh/app/src/main/AndroidManifest.xml:286:17-87
+290-->/tmp/gh/app/src/main/AndroidManifest.xml:286:25-84
+291            </intent-filter>
+292        </service>
+293
+294        <!-- appcompat: بيخزّن لغة الواجهة المختارة ويطبّقها قبل أول شاشة -->
+295        <service
+295-->/tmp/gh/app/src/main/AndroidManifest.xml:291:9-298:19
+296            android:name="androidx.appcompat.app.AppLocalesMetadataHolderService"
+296-->/tmp/gh/app/src/main/AndroidManifest.xml:292:13-82
+297            android:enabled="false"
+297-->/tmp/gh/app/src/main/AndroidManifest.xml:293:13-36
+298            android:exported="false" >
+298-->/tmp/gh/app/src/main/AndroidManifest.xml:294:13-37
+299            <meta-data
+299-->/tmp/gh/app/src/main/AndroidManifest.xml:295:13-297:40
+300                android:name="autoStoreLocales"
+300-->/tmp/gh/app/src/main/AndroidManifest.xml:296:17-48
+301                android:value="true" />
+301-->/tmp/gh/app/src/main/AndroidManifest.xml:297:17-37
+302        </service>
+303
+304        <provider
+304-->[androidx.emoji2:emoji2:1.2.0] /tmp/gradle-home/caches/transforms-3/b6fdea6ea0baa84711c46d2dda39ff85/transformed/emoji2-1.2.0/AndroidManifest.xml:24:9-32:20
+305            android:name="androidx.startup.InitializationProvider"
+305-->[androidx.emoji2:emoji2:1.2.0] /tmp/gradle-home/caches/transforms-3/b6fdea6ea0baa84711c46d2dda39ff85/transformed/emoji2-1.2.0/AndroidManifest.xml:25:13-67
+306            android:authorities="com.gprayer.app.androidx-startup"
+306-->[androidx.emoji2:emoji2:1.2.0] /tmp/gradle-home/caches/transforms-3/b6fdea6ea0baa84711c46d2dda39ff85/transformed/emoji2-1.2.0/AndroidManifest.xml:26:13-68
+307            android:exported="false" >
+307-->[androidx.emoji2:emoji2:1.2.0] /tmp/gradle-home/caches/transforms-3/b6fdea6ea0baa84711c46d2dda39ff85/transformed/emoji2-1.2.0/AndroidManifest.xml:27:13-37
+308            <meta-data
+308-->[androidx.emoji2:emoji2:1.2.0] /tmp/gradle-home/caches/transforms-3/b6fdea6ea0baa84711c46d2dda39ff85/transformed/emoji2-1.2.0/AndroidManifest.xml:29:13-31:52
+309                android:name="androidx.emoji2.text.EmojiCompatInitializer"
+309-->[androidx.emoji2:emoji2:1.2.0] /tmp/gradle-home/caches/transforms-3/b6fdea6ea0baa84711c46d2dda39ff85/transformed/emoji2-1.2.0/AndroidManifest.xml:30:17-75
+310                android:value="androidx.startup" />
+310-->[androidx.emoji2:emoji2:1.2.0] /tmp/gradle-home/caches/transforms-3/b6fdea6ea0baa84711c46d2dda39ff85/transformed/emoji2-1.2.0/AndroidManifest.xml:31:17-49
+311            <meta-data
+311-->[androidx.lifecycle:lifecycle-process:2.4.1] /tmp/gradle-home/caches/transforms-3/e3f011a5317f81a80a861aff4f06be05/transformed/lifecycle-process-2.4.1/AndroidManifest.xml:31:13-33:52
+312                android:name="androidx.lifecycle.ProcessLifecycleInitializer"
+312-->[androidx.lifecycle:lifecycle-process:2.4.1] /tmp/gradle-home/caches/transforms-3/e3f011a5317f81a80a861aff4f06be05/transformed/lifecycle-process-2.4.1/AndroidManifest.xml:32:17-78
+313                android:value="androidx.startup" />
+313-->[androidx.lifecycle:lifecycle-process:2.4.1] /tmp/gradle-home/caches/transforms-3/e3f011a5317f81a80a861aff4f06be05/transformed/lifecycle-process-2.4.1/AndroidManifest.xml:33:17-49
+314        </provider>
+315    </application>
+316
+317</manifest>

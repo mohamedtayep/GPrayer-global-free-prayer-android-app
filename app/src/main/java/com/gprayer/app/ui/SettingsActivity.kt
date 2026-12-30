@@ -302,12 +302,13 @@ class SettingsActivity : BaseActivity(), BottomNav.Tabbed {
                 val badge = android.widget.FrameLayout(this).apply {
                     background = android.graphics.drawable.GradientDrawable().apply {
                         shape = android.graphics.drawable.GradientDrawable.OVAL
-                        setColor((card.accent and 0x00FFFFFF) or 0x26000000)
+                        // بند ٣١ (3.0.0): لون واحد لكل أيقونات الضبط بدل خمسة ألوان.
+                        setColor((palette.muted and 0x00FFFFFF) or 0x1F000000)
                     }
                 }
                 badge.addView(android.widget.ImageView(this).apply {
                     setImageResource(card.icon)
-                    setColorFilter(card.accent)
+                    setColorFilter(palette.muted)
                     contentDescription = card.name
                 }, android.widget.FrameLayout.LayoutParams(dp(22f), dp(22f), Gravity.CENTER))
                 box.addView(badge, LinearLayout.LayoutParams(dp(44f), dp(44f)))
@@ -327,7 +328,7 @@ class SettingsActivity : BaseActivity(), BottomNav.Tabbed {
                 ))
                 val pill = TextView(this).apply {
                     text = card.sub
-                    setTextColor(card.accent)
+                    setTextColor(palette.muted)
                     gravity = Gravity.CENTER
                     // «Mode sombre, taille de» كانت ناقصة آخرها — سطرين بحجم بيدخل.
                     androidx.core.widget.TextViewCompat.setAutoSizeTextTypeUniformWithConfiguration(
@@ -337,7 +338,7 @@ class SettingsActivity : BaseActivity(), BottomNav.Tabbed {
                     setPadding(dp(6f), dp(3f), dp(6f), dp(3f))
                     background = android.graphics.drawable.GradientDrawable().apply {
                         cornerRadius = dp(10f).toFloat()
-                        setColor((card.accent and 0x00FFFFFF) or 0x26000000)
+                        setColor((palette.muted and 0x00FFFFFF) or 0x1F000000)
                     }
                     Fonts.body(this, this@SettingsActivity)
                 }
@@ -940,9 +941,17 @@ class SettingsActivity : BaseActivity(), BottomNav.Tabbed {
                 recreate()
             }
         })
-        // قرار محمد (٢٩ ديسمبر): صف «حجم الخط» اتشال من «المظهر واللغة» — ملهوش لازمة.
-        // الحجم ليه مكانه الطبيعي في درج قارئ المصحف، والقيمة المحفوظة (`quranTextScale`)
-        // بتتقري منه زي ما هي.
+        // قرار محمد (٢٩ ديسمبر) شال صف «حجم الخط» من هنا؛ بند ٦ في خطة 3.0.0 رجّعه بثلاث
+        // درجات مسمّاة بس (صغير/عادي/كبير) بدل مقاس حر — فبقى صف واحد مضغوط، والقيمة المحفوظة
+        // القديمة بتتقرب لأقرب درجة عند القراءة (Prefs.fontScale).
+        lookCard.addView(plainRow(getString(R.string.settings_text_size), textSizeLabel()) {
+            choose(getString(R.string.settings_text_size), com.gprayer.app.core.TextLevel.values().map {
+                it.scale to textSizeName(it)
+            }, Prefs.fontScale) { scale ->
+                Prefs.fontScale = scale
+                recreate()
+            }
+        })
         lookCard.addView(plainRow(getString(R.string.language_title), languageLabel()) {
             choose(getString(R.string.language_title), com.gprayer.app.core.LocaleHelper.OFFERED, Prefs.language) { lang ->
                 Prefs.language = lang
@@ -1296,7 +1305,7 @@ class SettingsActivity : BaseActivity(), BottomNav.Tabbed {
         val mark = android.widget.ImageView(this)
         if (label.visibility == View.GONE) mark.visibility = View.GONE
         mark.setImageResource(sectionIconFor(titleRes))
-        mark.setColorFilter(palette.gold)
+        mark.setColorFilter(palette.muted)
         head.addView(mark, LinearLayout.LayoutParams(dp(15f), dp(15f)).apply { marginStart = dp(8f) })
         val hair = View(this)
         hair.setBackgroundColor(palette.divider)
@@ -1453,7 +1462,7 @@ class SettingsActivity : BaseActivity(), BottomNav.Tabbed {
     private fun addChevron(row: LinearLayout) {
         val chevron = android.widget.ImageView(this)
         chevron.setImageResource(R.drawable.ic_chevron_left)
-        chevron.setColorFilter(palette.gold)
+        chevron.setColorFilter(palette.muted)
         val lp = LinearLayout.LayoutParams(dp(14f), dp(14f))
         lp.marginStart = dp(6f)
         // السهم على شمال القيمة في نفس السطر الأخير (مش سطر لوحده تحت)
@@ -1514,6 +1523,17 @@ class SettingsActivity : BaseActivity(), BottomNav.Tabbed {
 
     private fun adhkarDelayLabelFor(minutes: Int): String =
         getString(R.string.pre_alert_minutes, Digits.of(minutes))
+
+    private fun textSizeName(level: com.gprayer.app.core.TextLevel): String = getString(
+        when (level) {
+            com.gprayer.app.core.TextLevel.SMALL -> R.string.text_size_small
+            com.gprayer.app.core.TextLevel.NORMAL -> R.string.text_size_normal
+            com.gprayer.app.core.TextLevel.LARGE -> R.string.text_size_large
+        }
+    )
+
+    private fun textSizeLabel(): String =
+        textSizeName(com.gprayer.app.core.TextLevel.of(Prefs.fontScale))
 
     private fun modeLabel(mode: PrayerMode): String = getString(
         when (mode) {

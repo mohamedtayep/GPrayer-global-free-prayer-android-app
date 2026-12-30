@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <dimen name="balloon_cell_height">54dp</dimen>
+    <dimen name="balloon_icon">24dp</dimen>
+    <dimen name="balloon_label">11sp</dimen>
+</resources>

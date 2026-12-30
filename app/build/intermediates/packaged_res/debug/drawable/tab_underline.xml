@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPEC: design v19 §4 — the active tab carries a 2dp copper rule under it. -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:gravity="bottom" android:height="2dp">
+        <shape android:shape="rectangle">
+            <solid android:color="?attr/mwGold" />
+            <corners android:radius="2dp" />
+        </shape>
+    </item>
+</layer-list>
