@@ -34,7 +34,7 @@ on:
 env:
   # lint and 376 Kotlin sources together exhaust the default Gradle heap on a 7 GB runner:
   # the daemon was killed with "JVM garbage collector thrashing" and wrote no report at all.
-  SRC_SHA256: a0786ecec0af6f0f8fd97f03fa54422f7b1a605a0bcd8e9e491abd11f543b91a
+  SRC_SHA256: 8235fdec364be533d7fbfe5b7550d112728810f2d910227d5adeaabc9d430ed2
 
 jobs:
   lint:
@@ -382,6 +382,12 @@ jobs:
   named:
     runs-on: ubuntu-latest
     timeout-minutes: 30
+    # one job per class: the five classes used to run one after another and took ~7.5 minutes,
+    # which made them the slowest part of the run. Five in parallel cost one class's time.
+    strategy:
+      fail-fast: false
+      matrix:
+        class: [ AudioManifestConsistencyTest, WrittenPageTest, CalcMethodCountryTest, AudioOverrideGuardTest, StringFormatCallTest ]
     steps:
       - uses: actions/checkout@v4
 
@@ -422,31 +428,31 @@ jobs:
             "platforms;android-35" "build-tools;35.0.0" >/dev/null
           echo "AAPT2_OVERRIDE=$ANDROID_HOME/build-tools/35.0.0/aapt2" >> "$GITHUB_ENV"
 
-      - name: The named classes, one by one
+      - name: Run the class
+        env:
+          C: ${{ matrix.class }}
         run: |
           set +e
           cd "$QA_ROOT"
           mkdir -p /tmp/named
-          : > /tmp/named/named-tests.txt
-          for C in AudioManifestConsistencyTest WrittenPageTest CalcMethodCountryTest AudioOverrideGuardTest StringFormatCallTest; do
-            echo "===== $C =====" >> /tmp/named/named-tests.txt
-            timeout 900 ./gradlew --no-daemon -Dorg.gradle.jvmargs="-Xmx5g -XX:MaxMetaspaceSize=1024m" \
-              -Drobolectric.dependency.repo.url=https://repo.maven.apache.org/maven2 \
-              -Pandroid.aapt2FromMavenOverride="$AAPT2_OVERRIDE" \
-              :app:testDebugUnitTest --tests "com.gprayer.app.$C" > /tmp/named-$C.log 2>&1
-            echo "gradle exit: $?" >> /tmp/named/named-tests.txt
-            grep -E 'tests completed|BUILD (SUCCESSFUL|FAILED)|JVM garbage|out of JVM memory' /tmp/named-$C.log | tail -3 >> /tmp/named/named-tests.txt
-            grep -A3 -E ' FAILED$' /tmp/named-$C.log | head -40 >> /tmp/named/named-tests.txt
-            echo >> /tmp/named/named-tests.txt
-          done
-          cat /tmp/named/named-tests.txt
+          OUT=/tmp/named/named-$C.txt
+          echo "===== $C =====" > "$OUT"
+          timeout 900 ./gradlew --no-daemon -Dorg.gradle.jvmargs="-Xmx5g -XX:MaxMetaspaceSize=1024m" \
+            -Drobolectric.dependency.repo.url=https://repo.maven.apache.org/maven2 \
+            -Pandroid.aapt2FromMavenOverride="$AAPT2_OVERRIDE" \
+            :app:testDebugUnitTest --tests "com.gprayer.app.$C" > "/tmp/named-$C.log" 2>&1
+          echo "gradle exit: $?" >> "$OUT"
+          grep -E 'tests completed|BUILD (SUCCESSFUL|FAILED)|JVM garbage|out of JVM memory' "/tmp/named-$C.log" | tail -3 >> "$OUT"
+          grep -E '^e: |compileDebugUnitTestKotlin FAILED' "/tmp/named-$C.log" | head -20 >> "$OUT"
+          grep -A3 -E ' FAILED$' "/tmp/named-$C.log" | head -40 >> "$OUT"
+          cat "$OUT"
           exit 0
 
-      - name: Upload the named results
+      - name: Upload the class result
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: qa-tests-named
+          name: qa-tests-named-${{ matrix.class }}
           path: /tmp/named
           if-no-files-found: warn
 
@@ -499,8 +505,19 @@ jobs:
           if not failures:
               print('none')
           PY
-          NAMED=$(ls /tmp/parts/qa-tests-named/named-tests.txt 2>/dev/null || true)
-          if [ -n "$NAMED" ]; then cp "$NAMED" qa-out/named-tests.txt; else echo "no named results" > qa-out/named-tests.txt; fi
+          python3 - > qa-out/named-tests.txt <<'PY'
+          import os
+          order = ['AudioManifestConsistencyTest', 'WrittenPageTest', 'CalcMethodCountryTest',
+                   'AudioOverrideGuardTest', 'StringFormatCallTest']
+          for c in order:
+              p = f'/tmp/parts/qa-tests-named-{c}/named-{c}.txt'
+              if os.path.exists(p):
+                  print(open(p, encoding='utf-8', errors='replace').read().rstrip())
+              else:
+                  print(f'===== {c} =====')
+                  print('no result: the job did not run')
+              print()
+          PY
           { echo "run $GITHUB_RUN_ID  commit $GITHUB_SHA  $(date -u)"
             echo "source sha256 $SRC_SHA256"; } > qa-out/test-build-info.txt
           head -20 qa-out/test-results.txt
