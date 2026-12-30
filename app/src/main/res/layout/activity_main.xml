@@ -16,14 +16,48 @@
         android:paddingEnd="16dp"
         android:paddingTop="4dp">
 
-        <TextView
-            android:id="@+id/appTitle"
-            android:layout_width="wrap_content"
+        <!-- بند ١٣ و١٤ (3.0.0): الراديو والقبلة زرارين صغيرين في الهيدر — الراديو كان مش
+             ظاهر خالص في الشاشة، والقبلة كانت جوه المكتبة في خطوتين زيادة. -->
+        <LinearLayout
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            style="@style/MwText.Display"
-            android:textSize="24sp"
-            android:textColor="?attr/mwText"
-            android:text="@string/home_title" />
+            android:orientation="horizontal"
+            android:gravity="center_vertical">
+
+            <TextView
+                android:id="@+id/appTitle"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                style="@style/MwText.Display"
+                android:textSize="24sp"
+                android:textColor="?attr/mwText"
+                android:text="@string/home_title" />
+
+            <View
+                android:layout_width="0dp"
+                android:layout_height="1dp"
+                android:layout_weight="1" />
+
+            <ImageButton
+                android:id="@+id/headerQibla"
+                android:layout_width="40dp"
+                android:layout_height="40dp"
+                android:padding="9dp"
+                android:background="?attr/selectableItemBackgroundBorderless"
+                android:src="@drawable/ic_tool_qibla"
+                android:tint="?attr/mwGold"
+                android:contentDescription="@string/tools_qibla" />
+
+            <ImageButton
+                android:id="@+id/headerRadio"
+                android:layout_width="40dp"
+                android:layout_height="40dp"
+                android:padding="9dp"
+                android:background="?attr/selectableItemBackgroundBorderless"
+                android:src="@drawable/ds_radio"
+                android:tint="?attr/mwGold"
+                android:contentDescription="@string/radio_title" />
+        </LinearLayout>
 
         <TextView
             android:id="@+id/metaText"

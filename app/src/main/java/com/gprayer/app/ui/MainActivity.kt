@@ -89,6 +89,13 @@ class MainActivity : BaseActivity(), BottomNav.Tabbed {
 
         nextTime = findViewById(R.id.nextTime)
         nextName = findViewById(R.id.nextName)
+        // بند ١٣ و١٤ (3.0.0): زرارين في الهيدر — الراديو والقبلة
+        findViewById<android.view.View?>(R.id.headerRadio)?.setOnClickListener {
+            startActivity(Intent(this, RadioActivity::class.java))
+        }
+        findViewById<android.view.View?>(R.id.headerQibla)?.setOnClickListener {
+            startActivity(Intent(this, QiblaActivity::class.java))
+        }
         nextCountdown = findViewById(R.id.nextCountdown)
         periodProgress = findViewById(R.id.periodProgress)
         metaText = findViewById(R.id.metaText)

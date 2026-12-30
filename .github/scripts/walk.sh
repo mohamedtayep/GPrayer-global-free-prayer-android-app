@@ -305,12 +305,17 @@ if [ "$MODE" = screens ]; then
   tap "المكتبة" 4 || true
   sleep 2
   shot "fast-04-library"
-  # بند ٧: شاشة داخلية كانت من غير سهم رجوع خالص — نتأكد إن السهم بقى ظاهر
-  for i in 1 2 3; do
-    tap "الزكاة" 2 && break
+  # بند ٧: شاشة داخلية كانت من غير سهم رجوع خالص — نتأكد إن السهم بقى ظاهر.
+  # بنستنى العنوان نفسه يظهر، مش بس الضغطة تنجح، عشان الصورة تبقى للشاشة الصح.
+  opened=0
+  for i in 1 2 3 4; do
+    if tap "الزكاة" 2; then
+      sleep 2
+      if waitfor "حاسبة الزكاة" 8; then opened=1; break; fi
+    fi
     adb shell input swipe 540 1700 540 800 250; sleep 1
   done
-  sleep 2
+  log "zakat screen opened: $opened"
   shot "fast-07-zakat"
   adb shell input keyevent KEYCODE_BACK; sleep 1
   tap "المكتبة" 3 || true
