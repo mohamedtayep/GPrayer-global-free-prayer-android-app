@@ -110,7 +110,7 @@ tap() {
 
 ui_tap() {
   local n="$1" i c
-  for i in 1 2 3 4 5 6; do
+  for i in 1 2 3 4 5 6 7 8; do
     dump
     c=$(center "$n")
     if [ -n "$c" ]; then adb shell input tap $c >/dev/null 2>&1; sleep 1.4; log "ui_tap '$n' @ $c"; return 0; fi
@@ -253,14 +253,14 @@ switch_to "English" && four_screens en
 if ui_tap_any $L_QURAN; then
   sleep 2
   tap_id "btnReaderMode" && { sleep 4; shot_audit shots-en en-05-text-reader; back; sleep 2; } || log "MISS en text reader"
-  ui_tap_any "المصور" "Pages" "Images" "Mushaf" && { sleep 3; shot_audit shots-en en-06-image-reader; back; sleep 2; } || log "MISS en image reader"
+  tap_id "btnReaderMode" && { sleep 3; shot_audit shots-en en-06-image-reader; back; sleep 2; } || log "MISS en image reader"
 fi
 if ui_tap_any $L_LIBRARY; then
   sleep 2
   ui_tap_any "الأذكار" "Adhkar" "Remembrances" && { sleep 3; shot_audit shots-en en-07-adhkar; back; sleep 2; } || log "MISS en adhkar"
   ui_tap_any "المسبحة" "Tasbih counter" "Tasbih" && { sleep 3; shot_audit shots-en en-08-tasbih; back; sleep 2; } || log "MISS en tasbih"
   ui_tap_any "القبلة" "Qibla" && { sleep 3; shot_audit shots-en en-09-qibla; back; sleep 2; } || log "MISS en qibla"
-  ui_tap_any "جدول الشهر" "Month table" && { sleep 3; shot_audit shots-en en-10-month-table; back; sleep 2; } || log "MISS en month table"
+  ui_tap_any "جدول مواقيت الشهر" "جدول الشهر" "Month table" && { sleep 3; shot_audit shots-en en-10-month-table; back; sleep 2; } || log "MISS en month table"
   ui_tap_any "الأسماء الحسنى" "The Names" && { sleep 3; shot_audit shots-en en-11-names; back; sleep 2; } || log "MISS en names"
 fi
 if ui_tap_any $L_SETTINGS; then
