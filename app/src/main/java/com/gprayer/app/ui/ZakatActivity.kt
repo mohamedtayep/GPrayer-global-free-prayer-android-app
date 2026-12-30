@@ -27,8 +27,9 @@ class ZakatActivity : BaseActivity(), BottomNav.Tabbed {
 
 
     /** This screen draws its own arrow in the header. */
-    // بند ٧ (3.0.0): سهم رجوع واحد في كل شاشة داخلية — مفيش شاشة طريقها مسدود
-    override val showsBackArrow: Boolean = true
+    // بند ٧ (3.0.0): الشاشة بترسم سهمها بنفسها (ic_arrow_back) — العلم ده للشاشات اللي
+    // مابترسمش سهم، وإلا الشاشة تطلع بسهمين. الشاشات دي مش محتاجاه.
+    override val showsBackArrow: Boolean = false
 
     private lateinit var palette: Palette
     private lateinit var result: TextView
