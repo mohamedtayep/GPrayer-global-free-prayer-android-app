@@ -361,8 +361,8 @@ shard 1: 54 test report files
   tests=2 failures=2 errors=0 skipped=0
 
   --- com.gprayer.app.ReminderTimingTest.theMorningReminderFollowsFajrAndTheEveningFollowsAsr ---
-  message: java.lang.AssertionError: expected:<2026-12-30T03:38:00.913Z> but was:<2026-12-30T04:00:00Z>
-    java.lang.AssertionError: expected:<2026-12-30T03:38:00.913Z> but was:<2026-12-30T04:00:00Z>
+  message: java.lang.AssertionError: expected:<2026-12-31T03:38:00.820Z> but was:<2026-12-31T04:00:00Z>
+    java.lang.AssertionError: expected:<2026-12-31T03:38:00.820Z> but was:<2026-12-31T04:00:00Z>
     	at org.junit.Assert.fail(Assert.java:89)
     	at org.junit.Assert.failNotEquals(Assert.java:835)
     	at org.junit.Assert.assertEquals(Assert.java:120)
@@ -524,34 +524,6 @@ shard 1: 54 test report files
     	at org.junit.Assert.fail(Assert.java:89)
     	at org.junit.Assert.assertTrue(Assert.java:42)
     	at com.gprayer.app.TafsirPathTest.theOccasionAppearsOnlyWhereThePackHasOne(TafsirPathTest.kt:68)
-    	at java.base/jdk.internal.reflect.NativeMethodAccessorImpl.invoke0(Native Method)
-    	at java.base/jdk.internal.reflect.NativeMethodAccessorImpl.invoke(NativeMethodAccessorImpl.java:77)
-    	at java.base/jdk.internal.reflect.DelegatingMethodAccessorImpl.invoke(DelegatingMethodAccessorImpl.java:43)
-    	at java.base/java.lang.reflect.Method.invoke(Method.java:569)
-    	at org.junit.runners.model.FrameworkMethod$1.runReflectiveCall(FrameworkMethod.java:59)
-    	at org.junit.internal.runners.model.ReflectiveCallable.run(ReflectiveCallable.java:12)
-    	at org.junit.runners.model.FrameworkMethod.invokeExplosively(FrameworkMethod.java:56)
-    	at org.junit.internal.runners.statements.InvokeMethod.evaluate(InvokeMethod.java:17)
-    	at org.junit.runners.ParentRunner$3.evaluate(ParentRunner.java:306)
-    	at org.robolectric.RobolectricTestRunner$HelperTestRunner$1.evaluate(RobolectricTestRunner.java:589)
-    	at org.robolectric.internal.SandboxTestRunner$2.lambda$evaluate$2(SandboxTestRunner.java:290)
-    	at org.robolectric.internal.bytecode.Sandbox.lambda$runOnMainThread$0(Sandbox.java:99)
-    	at java.base/java.util.concurrent.FutureTask.run(FutureTask.java:264)
-    	at java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1136)
-    	at java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:635)
-    	at java.base/java.lang.Thread.run(Thread.java:840)
-
-===== com.gprayer.app.TasbihGroupsShotTest =====
-  tests=3 failures=1 errors=0 skipped=0
-
-  --- com.gprayer.app.TasbihGroupsShotTest.theSetsHoldTheRightCounts ---
-  message: java.lang.AssertionError: expected:<18> but was:<24>
-    java.lang.AssertionError: expected:<18> but was:<24>
-    	at org.junit.Assert.fail(Assert.java:89)
-    	at org.junit.Assert.failNotEquals(Assert.java:835)
-    	at org.junit.Assert.assertEquals(Assert.java:120)
-    	at org.junit.Assert.assertEquals(Assert.java:146)
-    	at com.gprayer.app.TasbihGroupsShotTest.theSetsHoldTheRightCounts(TasbihGroupsShotTest.kt:66)
     	at java.base/jdk.internal.reflect.NativeMethodAccessorImpl.invoke0(Native Method)
     	at java.base/jdk.internal.reflect.NativeMethodAccessorImpl.invoke(NativeMethodAccessorImpl.java:77)
     	at java.base/jdk.internal.reflect.DelegatingMethodAccessorImpl.invoke(DelegatingMethodAccessorImpl.java:43)
@@ -1170,63 +1142,6 @@ shard 4: 54 test report files
     وكتابه الطب النبوي جزء من كتابه «زاد المعاد بهدى خير العباد» غير أن الطب النبوي فيه ذو قيمة مستقلة، وبحوث قيمة، في علم مستقل يتخصص الباحثون فيه اليوم، بل يتخصصون في كل جزء من أجزائه، ففي طب القلب مختصون، وفي جهاز الهضم مختصون وهكذا.
     فرأى الكثير من الباحثين إفراد هذا الجزء المتعلق بالطب عن بقية أجزاء الكتاب، وأن يطبع مستقلا فكان في ذلك النفع العظيم، والفوائد الجمة، فطبع طبعات مختلفة كثيرة وكلها راجت وفقدت، مما يدل على أن المسلمين يحبون الاستشفاء بشفاء رسول الله صلى الله عليه وسلم، ويحبون أن يقرؤا وأن يطلبوا على هذا النموذج العظيم سواء تعلقه بطب علاجي حسي، أو تعلقه بطب معنوي من آيات أو أحاديث أو تعوذات أو تعويذات أو أدعية., ‹, صفحة ١ من ٣١٥, ›, المواقيت, القرآن, المكتبة, الإعدادات]
 
-===== com.gprayer.app.CalcMethodCountryTest =====
-  tests=6 failures=1 errors=0 skipped=0
-
-  --- com.gprayer.app.CalcMethodCountryTest.gulfAndAsiaFollowTheirOwnCalendars ---
-  message: java.lang.AssertionError: الحالة الابتدائية مااتكتبتش (cache قديم) expected:<EGYPTIAN> but was:<MWL>
-    java.lang.AssertionError: الحالة الابتدائية مااتكتبتش (cache قديم) expected:<EGYPTIAN> but was:<MWL>
-    	at org.junit.Assert.fail(Assert.java:89)
-    	at org.junit.Assert.failNotEquals(Assert.java:835)
-    	at org.junit.Assert.assertEquals(Assert.java:120)
-    	at com.gprayer.app.CalcMethodCountryTest.reset(CalcMethodCountryTest.kt:44)
-    	at java.base/jdk.internal.reflect.NativeMethodAccessorImpl.invoke0(Native Method)
-    	at java.base/jdk.internal.reflect.NativeMethodAccessorImpl.invoke(NativeMethodAccessorImpl.java:77)
-    	at java.base/jdk.internal.reflect.DelegatingMethodAccessorImpl.invoke(DelegatingMethodAccessorImpl.java:43)
-    	at java.base/java.lang.reflect.Method.invoke(Method.java:569)
-    	at org.junit.runners.model.FrameworkMethod$1.runReflectiveCall(FrameworkMethod.java:59)
-    	at org.junit.internal.runners.model.ReflectiveCallable.run(ReflectiveCallable.java:12)
-    	at org.junit.runners.model.FrameworkMethod.invokeExplosively(FrameworkMethod.java:56)
-    	at org.junit.internal.runners.statements.RunBefores.invokeMethod(RunBefores.java:33)
-    	at org.junit.internal.runners.statements.RunBefores.evaluate(RunBefores.java:24)
-    	at org.junit.internal.runners.statements.RunAfters.evaluate(RunAfters.java:27)
-    	at org.junit.runners.ParentRunner$3.evaluate(ParentRunner.java:306)
-    	at org.robolectric.RobolectricTestRunner$HelperTestRunner$1.evaluate(RobolectricTestRunner.java:589)
-    	at org.robolectric.internal.SandboxTestRunner$2.lambda$evaluate$2(SandboxTestRunner.java:290)
-    	at org.robolectric.internal.bytecode.Sandbox.lambda$runOnMainThread$0(Sandbox.java:99)
-    	at java.base/java.util.concurrent.FutureTask.run(FutureTask.java:264)
-    	at java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1136)
-    	at java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:635)
-    	at java.base/java.lang.Thread.run(Thread.java:840)
-
-===== com.gprayer.app.CityZoneTest =====
-  tests=13 failures=1 errors=0 skipped=0
-
-  --- com.gprayer.app.CityZoneTest.aZoneTheUserSetsAfterUpgradeWins ---
-  message: org.junit.ComparisonFailure: expected:<[Europe/Istanbul]> but was:<[Africa/Cairo]>
-    org.junit.ComparisonFailure: expected:<[Europe/Istanbul]> but was:<[Africa/Cairo]>
-    	at org.junit.Assert.assertEquals(Assert.java:117)
-    	at org.junit.Assert.assertEquals(Assert.java:146)
-    	at com.gprayer.app.CityZoneTest.aZoneTheUserSetsAfterUpgradeWins(CityZoneTest.kt:83)
-    	at java.base/jdk.internal.reflect.NativeMethodAccessorImpl.invoke0(Native Method)
-    	at java.base/jdk.internal.reflect.NativeMethodAccessorImpl.invoke(NativeMethodAccessorImpl.java:77)
-    	at java.base/jdk.internal.reflect.DelegatingMethodAccessorImpl.invoke(DelegatingMethodAccessorImpl.java:43)
-    	at java.base/java.lang.reflect.Method.invoke(Method.java:569)
-    	at org.junit.runners.model.FrameworkMethod$1.runReflectiveCall(FrameworkMethod.java:59)
-    	at org.junit.internal.runners.model.ReflectiveCallable.run(ReflectiveCallable.java:12)
-    	at org.junit.runners.model.FrameworkMethod.invokeExplosively(FrameworkMethod.java:56)
-    	at org.junit.internal.runners.statements.InvokeMethod.evaluate(InvokeMethod.java:17)
-    	at org.junit.internal.runners.statements.RunBefores.evaluate(RunBefores.java:26)
-    	at org.junit.internal.runners.statements.RunAfters.evaluate(RunAfters.java:27)
-    	at org.junit.runners.ParentRunner$3.evaluate(ParentRunner.java:306)
-    	at org.robolectric.RobolectricTestRunner$HelperTestRunner$1.evaluate(RobolectricTestRunner.java:589)
-    	at org.robolectric.internal.SandboxTestRunner$2.lambda$evaluate$2(SandboxTestRunner.java:290)
-    	at org.robolectric.internal.bytecode.Sandbox.lambda$runOnMainThread$0(Sandbox.java:99)
-    	at java.base/java.util.concurrent.FutureTask.run(FutureTask.java:264)
-    	at java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1136)
-    	at java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:635)
-    	at java.base/java.lang.Thread.run(Thread.java:840)
-
 ===== com.gprayer.app.DrawerScrollTest =====
   tests=1 failures=1 errors=0 skipped=0
 
@@ -1329,67 +1244,6 @@ shard 4: 54 test report files
     	at java.base/java.lang.Thread.run(Thread.java:840)
   -- stdout --
     large reading verses: 9 size 75.0
-
-===== com.gprayer.app.ListenFromAyahTest =====
-  tests=3 failures=2 errors=0 skipped=0
-
-  --- com.gprayer.app.ListenFromAyahTest.theFirstVerseOfASurahWithBasmala ---
-  message: java.lang.AssertionError: السورة اللي المشغّل هيشغّلها expected:<3> but was:<2>
-    java.lang.AssertionError: السورة اللي المشغّل هيشغّلها expected:<3> but was:<2>
-    	at org.junit.Assert.fail(Assert.java:89)
-    	at org.junit.Assert.failNotEquals(Assert.java:835)
-    	at org.junit.Assert.assertEquals(Assert.java:120)
-    	at com.gprayer.app.ListenFromAyahTest.run(ListenFromAyahTest.kt:85)
-    	at com.gprayer.app.ListenFromAyahTest.theFirstVerseOfASurahWithBasmala(ListenFromAyahTest.kt:93)
-    	at java.base/jdk.internal.reflect.NativeMethodAccessorImpl.invoke0(Native Method)
-    	at java.base/jdk.internal.reflect.NativeMethodAccessorImpl.invoke(NativeMethodAccessorImpl.java:77)
-    	at java.base/jdk.internal.reflect.DelegatingMethodAccessorImpl.invoke(DelegatingMethodAccessorImpl.java:43)
-    	at java.base/java.lang.reflect.Method.invoke(Method.java:569)
-    	at org.junit.runners.model.FrameworkMethod$1.runReflectiveCall(FrameworkMethod.java:59)
-    	at org.junit.internal.runners.model.ReflectiveCallable.run(ReflectiveCallable.java:12)
-    	at org.junit.runners.model.FrameworkMethod.invokeExplosively(FrameworkMethod.java:56)
-    	at org.junit.internal.runners.statements.InvokeMethod.evaluate(InvokeMethod.java:17)
-    	at org.junit.runners.ParentRunner$3.evaluate(ParentRunner.java:306)
-    	at org.robolectric.RobolectricTestRunner$HelperTestRunner$1.evaluate(RobolectricTestRunner.java:589)
-    	at org.robolectric.internal.SandboxTestRunner$2.lambda$evaluate$2(SandboxTestRunner.java:290)
-    	at org.robolectric.internal.bytecode.Sandbox.lambda$runOnMainThread$0(Sandbox.java:99)
-    	at java.base/java.util.concurrent.FutureTask.run(FutureTask.java:264)
-    	at java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1136)
-    	at java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:635)
-    	at java.base/java.lang.Thread.run(Thread.java:840)
-  -- stdout --
-    LISTEN tapped verse=2:255 stale=1:1 -> player=(2, 255)
-    LISTEN tapped verse=3:1 stale=2:200 -> player=(2, 1)
-    LISTEN tapped verse=18:10 stale=2:5 -> player=(2, 1)
-
-  --- com.gprayer.app.ListenFromAyahTest.aVerseOnAnotherPage ---
-  message: java.lang.AssertionError: السورة اللي المشغّل هيشغّلها expected:<18> but was:<2>
-    java.lang.AssertionError: السورة اللي المشغّل هيشغّلها expected:<18> but was:<2>
-    	at org.junit.Assert.fail(Assert.java:89)
-    	at org.junit.Assert.failNotEquals(Assert.java:835)
-    	at org.junit.Assert.assertEquals(Assert.java:120)
-    	at com.gprayer.app.ListenFromAyahTest.run(ListenFromAyahTest.kt:85)
-    	at com.gprayer.app.ListenFromAyahTest.aVerseOnAnotherPage(ListenFromAyahTest.kt:96)
-    	at java.base/jdk.internal.reflect.NativeMethodAccessorImpl.invoke0(Native Method)
-    	at java.base/jdk.internal.reflect.NativeMethodAccessorImpl.invoke(NativeMethodAccessorImpl.java:77)
-    	at java.base/jdk.internal.reflect.DelegatingMethodAccessorImpl.invoke(DelegatingMethodAccessorImpl.java:43)
-    	at java.base/java.lang.reflect.Method.invoke(Method.java:569)
-    	at org.junit.runners.model.FrameworkMethod$1.runReflectiveCall(FrameworkMethod.java:59)
-    	at org.junit.internal.runners.model.ReflectiveCallable.run(ReflectiveCallable.java:12)
-    	at org.junit.runners.model.FrameworkMethod.invokeExplosively(FrameworkMethod.java:56)
-    	at org.junit.internal.runners.statements.InvokeMethod.evaluate(InvokeMethod.java:17)
-    	at org.junit.runners.ParentRunner$3.evaluate(ParentRunner.java:306)
-    	at org.robolectric.RobolectricTestRunner$HelperTestRunner$1.evaluate(RobolectricTestRunner.java:589)
-    	at org.robolectric.internal.SandboxTestRunner$2.lambda$evaluate$2(SandboxTestRunner.java:290)
-    	at org.robolectric.internal.bytecode.Sandbox.lambda$runOnMainThread$0(Sandbox.java:99)
-    	at java.base/java.util.concurrent.FutureTask.run(FutureTask.java:264)
-    	at java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1136)
-    	at java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:635)
-    	at java.base/java.lang.Thread.run(Thread.java:840)
-  -- stdout --
-    LISTEN tapped verse=2:255 stale=1:1 -> player=(2, 255)
-    LISTEN tapped verse=3:1 stale=2:200 -> player=(2, 1)
-    LISTEN tapped verse=18:10 stale=2:5 -> player=(2, 1)
 
 ===== com.gprayer.app.MarkFlowTest =====
   tests=3 failures=2 errors=0 skipped=0
