@@ -257,7 +257,66 @@ back_check() {
   if [ -n "$pid" ]; then log "back from $1: app still running (pid $pid)"; else log "FAIL: back from $1 closed the app"; fi
 }
 
-shot_and_log() { dump && texts; shot "$1"; }
+shot_and_log() { dump && texts; shot "$1"; audit "$1"; }
+
+# ---------------------------------------------------------------- per-screen audit
+# A screenshot shows what a screen looks like; it does not say that the screen was empty, that the
+# app had crashed behind it, that a label was cut with an ellipsis, or that a row runs past the
+# edge. Every shot is audited for those four, and the verdict goes to qa-out/walk-report.txt.
+AUDIT=$OUT/walk-report.txt
+: > "$AUDIT"
+FATALS_SEEN=0
+SCREEN_W=1080
+SCREEN_H=2400
+
+audit() {  # audit <shot-name>
+  local name="$1" fatals crash=no
+  fatals=$(grep -c 'FATAL EXCEPTION' "$OUT/logcat.txt" 2>/dev/null || true)
+  fatals=${fatals:-0}
+  case "$fatals" in ''|*[!0-9]*) fatals=0;; esac
+  if [ "$fatals" -gt "$FATALS_SEEN" ]; then crash=yes; FATALS_SEEN=$fatals; fi
+  python3 - "$name" "$SCREEN_W" "$SCREEN_H" "$crash" "$AUDIT" <<'PY'
+import re, sys
+name, w, h, crash, out = sys.argv[1], int(sys.argv[2]), int(sys.argv[3]), sys.argv[4], sys.argv[5]
+try:
+    xml = open('/tmp/ui.xml', encoding='utf-8', errors='ignore').read()
+except OSError:
+    xml = ''
+texts, cut, ell, stopped = [], [], [], False
+for m in re.finditer(r'<node\b[^>]*>', xml):
+    a = dict(re.findall(r'([\w:-]+)="([^"]*)"', m.group(0)))
+    t = (a.get('text') or '').strip() or (a.get('content-desc') or '').strip()
+    if t:
+        texts.append(t)
+        low = t.lower()
+        if 'stopped' in low or 'توقف' in t or 'لم يستجب' in t:
+            stopped = True
+        if t.endswith('\u2026'):
+            ell.append(t[:60])
+    b = re.match(r'\[(-?\d+),(-?\d+)\]\[(-?\d+),(-?\d+)\]', a.get('bounds', '') or '')
+    if b and t:
+        x1, y1, x2, y2 = map(int, b.groups())
+        if x2 > w + 2 or y2 > h + 2 or x1 < -2 or y1 < -2:
+            cut.append('%s [%d,%d][%d,%d]' % (t[:36], x1, y1, x2, y2))
+flags = []
+if not texts:
+    flags.append('EMPTY-SCREEN')
+if crash == 'yes' or stopped:
+    flags.append('CRASH')
+if cut:
+    flags.append('CUT-OFF x%d' % len(cut))
+if ell:
+    flags.append('ELLIPSIS x%d' % len(ell))
+line = '%s: %s (%d visible labels)' % (name, ', '.join(flags) if flags else 'ok', len(texts))
+with open(out, 'a', encoding='utf-8') as f:
+    f.write(line + '\n')
+    for c in cut[:8]:
+        f.write('    cut off: ' + c + '\n')
+    for e in ell[:8]:
+        f.write('    ellipsis: ' + e + '\n')
+print('AUDIT ' + line)
+PY
+}
 
 # a bottom tab by name, with its slot as the fallback
 tap_nav() {
@@ -302,6 +361,11 @@ done
 sleep 3
 log "boot=$(adb shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')"
 log "model=$(adb shell getprop ro.product.model 2>/dev/null | tr -d '\r') sdk=$(adb shell getprop ro.build.version.sdk 2>/dev/null | tr -d '\r')"
+size=$(adb shell wm size 2>/dev/null | tr -d '\r' | sed -n 's/.*: \([0-9]*\)x\([0-9]*\).*/\1 \2/p' | tail -1)
+SCREEN_W=${size%% *}; SCREEN_H=${size##* }
+case "${SCREEN_W:-}" in ''|*[!0-9]*) SCREEN_W=1080;; esac
+case "${SCREEN_H:-}" in ''|*[!0-9]*) SCREEN_H=2400;; esac
+log "screen=${SCREEN_W}x${SCREEN_H}"
 
 # the APK under test: the one the workflow names, else the one just built anywhere on the runner
 APK="${QA_APK:-}"
@@ -533,6 +597,37 @@ if tap_nav "الإعدادات" 88; then
   ui_tap "المظهر واللغة" && { sleep 2; shot_and_log "18-appearance"; back; }
 else
   log "FAIL: settings tab not reachable"
+fi
+
+# ---------------------------------------------------------------- the checklist screens
+# جدول الشهر · الأسماء الحسنى · التنبيهات · عن التطبيق. AlarmsActivity is gone as a separate
+# screen: its rows now sit under الأذان والإشعارات in the settings hub, so that section is what
+# the التنبيهات screen means now. Each one is opened by its own label and audited like every other.
+if tap_nav "المكتبة" 62; then
+  sleep 2
+  if ui_tap "جدول الشهر"; then
+    sleep 3; shot_and_log "42-month-table"; back; sleep 2
+  else
+    log "no 'جدول الشهر' entry on the library screen"
+  fi
+  if ui_tap "الأسماء الحسنى"; then
+    sleep 3; shot_and_log "43-names"; back; sleep 2
+  else
+    log "no 'الأسماء الحسنى' entry on the library screen"
+  fi
+fi
+if tap_nav "الإعدادات" 88; then
+  sleep 2
+  if ui_tap "الأذان والإشعارات" || ui_tap "الأذان والتنبيهات والورد" || ui_tap "التنبيهات"; then
+    sleep 3; shot_and_log "44-alerts"; back; sleep 2
+  else
+    log "no alerts section on the settings screen"
+  fi
+  if ui_tap "عن التطبيق"; then
+    sleep 3; shot_and_log "45-about"; back; sleep 2
+  else
+    log "no 'عن التطبيق' row on the settings screen"
+  fi
 fi
 
 # ---------------------------------------------------------------- the widget on the home screen
@@ -783,7 +878,9 @@ sleep 1
 {
   echo "== walk log =="; cat "$LOG"
   echo; echo "== shots =="; ls -la "$SHOTS" 2>/dev/null
+  echo; echo "== per-screen audit =="; cat "$AUDIT" 2>/dev/null
 } > "$SHOTS/qa-report.txt" 2>&1
+log "audit: $(grep -c ': ok ' "$AUDIT" 2>/dev/null || echo 0) screens clean, $(grep -E ': (EMPTY-SCREEN|CRASH|CUT-OFF|ELLIPSIS)' "$AUDIT" 2>/dev/null | wc -l) flagged"
 {
   echo "== FATAL count =="
   grep -c 'FATAL EXCEPTION' "$OUT/logcat.txt" 2>/dev/null || echo 0
