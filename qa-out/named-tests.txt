@@ -1,20 +1,40 @@
 ===== AudioManifestConsistencyTest =====
-gradle exit: 0
-BUILD SUCCESSFUL in 1m 41s
+gradle exit: 1
+BUILD FAILED in 1m 37s
+> Task :app:compileDebugUnitTestKotlin FAILED
+
+FAILURE: Build failed with an exception.
+
 
 ===== WrittenPageTest =====
-gradle exit: 0
-BUILD SUCCESSFUL in 1m 27s
+gradle exit: 1
+BUILD FAILED in 1m 21s
+> Task :app:compileDebugUnitTestKotlin FAILED
+e: file:///tmp/src/app/src/test/java/com/gprayer/app/AllScreensBootTest.kt:38:28 Unresolved reference: AlarmsActivity
+e: file:///tmp/src/app/src/test/java/com/gprayer/app/AllScreensShotTest.kt:18:27 Unresolved reference: AlarmsActivity
+e: file:///tmp/src/app/src/test/java/com/gprayer/app/AllScreensShotTest.kt:272:27 Unresolved reference: AlarmsActivity
 
 ===== CalcMethodCountryTest =====
-gradle exit: 0
-BUILD SUCCESSFUL in 1m 18s
+gradle exit: 1
+BUILD FAILED in 1m 20s
+> Task :app:compileDebugUnitTestKotlin FAILED
+e: file:///tmp/src/app/src/test/java/com/gprayer/app/AllScreensBootTest.kt:38:28 Unresolved reference: AlarmsActivity
+e: file:///tmp/src/app/src/test/java/com/gprayer/app/AllScreensShotTest.kt:18:27 Unresolved reference: AlarmsActivity
+e: file:///tmp/src/app/src/test/java/com/gprayer/app/AllScreensShotTest.kt:272:27 Unresolved reference: AlarmsActivity
 
 ===== AudioOverrideGuardTest =====
-gradle exit: 0
-BUILD SUCCESSFUL in 1m 14s
+gradle exit: 1
+BUILD FAILED in 1m 22s
+> Task :app:compileDebugUnitTestKotlin FAILED
+e: file:///tmp/src/app/src/test/java/com/gprayer/app/AllScreensBootTest.kt:38:28 Unresolved reference: AlarmsActivity
+e: file:///tmp/src/app/src/test/java/com/gprayer/app/AllScreensShotTest.kt:18:27 Unresolved reference: AlarmsActivity
+e: file:///tmp/src/app/src/test/java/com/gprayer/app/AllScreensShotTest.kt:272:27 Unresolved reference: AlarmsActivity
 
 ===== StringFormatCallTest =====
-gradle exit: 0
-BUILD SUCCESSFUL in 1m 14s
+gradle exit: 1
+BUILD FAILED in 1m 22s
+> Task :app:compileDebugUnitTestKotlin FAILED
+e: file:///tmp/src/app/src/test/java/com/gprayer/app/AllScreensBootTest.kt:38:28 Unresolved reference: AlarmsActivity
+e: file:///tmp/src/app/src/test/java/com/gprayer/app/AllScreensShotTest.kt:18:27 Unresolved reference: AlarmsActivity
+e: file:///tmp/src/app/src/test/java/com/gprayer/app/AllScreensShotTest.kt:272:27 Unresolved reference: AlarmsActivity
 
