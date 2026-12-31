@@ -914,7 +914,7 @@
     <string name="occasion_notice_title">Today: %1$s</string>
     <string name="occasion_notice_body">Open the app to see what this day holds.</string>
     <string name="notif_general_download">Download result</string>
-    <string name="notif_general_update">App update available</string>
+    <string name="notif_general_update">Check for update</string>
     <string name="notif_general_backup">Backup</string>
     <string name="lib_group_quran">Quran</string>
     <string name="lib_group_hadith">Hadith</string>

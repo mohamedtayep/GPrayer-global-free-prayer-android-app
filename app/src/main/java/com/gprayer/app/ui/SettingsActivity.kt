@@ -106,6 +106,93 @@ class SettingsActivity : BaseActivity(), BottomNav.Tabbed {
         if (section == 0) buildHub() else build()
     }
 
+    /** كارت بالإسلوب المعتمد: زوايا ٢٤، حد رفيع، ظل ناعم. */
+    private fun settingsCard(): LinearLayout = LinearLayout(this).apply {
+        orientation = LinearLayout.VERTICAL
+        background = android.graphics.drawable.GradientDrawable().apply {
+            cornerRadius = dp(24f).toFloat()
+            setColor(palette.card)
+            setStroke(Math.max(1, dp(1f)), palette.stroke)
+        }
+        clipToOutline = true
+        elevation = dp(3f).toFloat()
+    }
+
+    private fun cardParams(): LinearLayout.LayoutParams = LinearLayout.LayoutParams(
+        ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT
+    ).apply {
+        marginStart = dp(12f)
+        marginEnd = dp(12f)
+        bottomMargin = dp(8f)
+    }
+
+    /**
+     * صف بالإسلوب المعتمد: أيقونة دائرية ذهبية باهتة على اليمين، الاسم، القيمة على الشمال،
+     * ومفتاح لو الصف مفتاح. الفاصل رفيع ومزاح من ناحية الأيقونة.
+     */
+    private fun settingsRow(
+        iconRes: Int,
+        label: String,
+        value: String,
+        divider: Boolean = true,
+        valueIsSwitch: Boolean = false,
+        switchOn: Boolean = false,
+        onSwitch: ((Boolean) -> Unit)? = null,
+        onTap: (() -> Unit)? = null
+    ): View {
+        val wrap = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
+        val row = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+            setPadding(dp(14f), dp(13f), dp(14f), dp(13f))
+            isClickable = true
+            isFocusable = true
+            setOnClickListener { onTap?.invoke() }
+        }
+        val badge = android.widget.FrameLayout(this).apply {
+            background = android.graphics.drawable.GradientDrawable().apply {
+                shape = android.graphics.drawable.GradientDrawable.OVAL
+                setColor((0x1FFFFFFF and palette.gold) or 0x14000000)
+            }
+        }
+        badge.addView(android.widget.ImageView(this).apply {
+            setImageResource(iconRes)
+            setColorFilter(palette.gold)
+            contentDescription = label
+        }, android.widget.FrameLayout.LayoutParams(dp(18f), dp(18f), Gravity.CENTER))
+        row.addView(badge, LinearLayout.LayoutParams(dp(34f), dp(34f)).apply { marginStart = dp(4f) })
+        row.addView(TextView(this).apply {
+            text = label
+            textSize = 14.5f
+            setTextColor(palette.text)
+            gravity = Gravity.RIGHT or Gravity.CENTER_VERTICAL
+            setPadding(dp(10f), 0, dp(8f), 0)
+            Fonts.body(this, this@SettingsActivity)
+        }, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
+        if (value.isNotEmpty()) row.addView(TextView(this).apply {
+            text = value
+            textSize = 13f
+            setTextColor(palette.muted)
+            gravity = Gravity.LEFT or Gravity.CENTER_VERTICAL
+            Fonts.body(this, this@SettingsActivity)
+        })
+        if (valueIsSwitch && onSwitch != null) {
+            val toggle = android.widget.Switch(this).apply {
+                isChecked = switchOn
+                setOnCheckedChangeListener { _, checked -> onSwitch(checked) }
+            }
+            row.addView(toggle)
+        }
+        wrap.addView(row, LinearLayout.LayoutParams(
+            ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT
+        ))
+        if (divider) wrap.addView(View(this).apply { setBackgroundColor(palette.divider) },
+            LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, Math.max(1, dp(0.6f))).apply {
+                marginStart = dp(60f)
+            })
+        return wrap
+    }
+
     /** «جرجا · سوهاج» — المدينة والمحافظة من المحفوظ. */
     private fun iqamaSoundLabel(): String = when (Prefs.iqamaTone) {
         "none" -> getString(R.string.settings_silent)
@@ -691,43 +778,54 @@ class SettingsActivity : BaseActivity(), BottomNav.Tabbed {
                 }
             )
         }
-        // ٣ إشعار الإقامة — الصوت ثابت، والوقت محسوب تلقائي
-        // بند ٣٧ (3.0.0): العنوان بس، والشرح بقى **اسم الصوت المختار** مش نص ثابت مكرر.
-        switchLine(
-            getString(R.string.settings_iqama_notification),
-            Prefs.iqamaTone != "none",
-            iqamaSoundLabel()
-        ) { on ->
-            Prefs.iqamaTone = if (on) com.gprayer.app.notify.NotificationHelper.IQAMA_CALL else "none"
-            PrayerAlarmScheduler.reschedule(this)
-        }
-        // (عيب محمد ٣٠ ديسمبر) صف «مدد الإقامة» الملخّص اتشال: هو نفسه الخمس صفوف اللي تحت،
-        // كل صلاة بمدتها — كان تكرار لعرض واحد.
-        // الشرح بقى سطر ثابت في المجموعة، مش صف بيفتح سطر جديد كل دوسة (كان بيتراكم).
-        bodyNote(getString(R.string.settings_pre_alert_info))
-
-        // (عيب محمد ٣٠ ديسمبر) صف «صوت الإقامة» اتشال: هو نفس مفتاح «إشعار الإقامة» فوق
-        // (الاتنين بيكتبوا `iqamaTone` بنفس الاختيارين). وصفوف «وضع الصلاة» الخمسة اتدمجت
-        // في مفاتيح الأذان الخمسة، كل صلاة بصف واحد.
-        for (i in 0..4) {
-            val index = i
-            actionLine(prayerNames[i], getString(R.string.settings_minutes_unit, com.gprayer.app.core.Digits.of(Prefs.iqamaFor(index).toString()))) {
-                val options = (0..40).filter { it == 0 || it >= 5 }
-                choose(
-                    getString(R.string.settings_sec_iqama) + " — " + prayerNames[i],
-                    options.map {
-                        it to if (it == 0) getString(R.string.state_stopped)
-                        else getString(R.string.settings_minutes_unit, com.gprayer.app.core.Digits.of(it.toString()))
-                    },
-                    Prefs.iqamaFor(index)
-                ) { minutes ->
-                    Prefs.setIqamaFor(index, minutes)
-                    // المدة بتحكم وقت الإقامة، فالخطة تتعاد كتابتها فورًا.
-                    runCatching { com.gprayer.app.notify.PrayerAlarmScheduler.reschedule(this) }
+        // ٣ الإقامة — بلوك واحد بكارت واحد (قرار محمد ١٠:٠٠): مفتاح الإشعار وتحته
+        // دقائق الإقامة لكل صلاة، كلهم بنفس أسلوب الصف الجديد — مفيش عنصر بأسلوب قديم.
+        groupLabel(getString(R.string.settings_sec_iqama))
+        val iqamaCard = settingsCard()
+        iqamaCard.addView(
+            settingsRow(
+                R.drawable.ds_bell,
+                getString(R.string.settings_iqama_notification),
+                if (Prefs.iqamaTone != "none") iqamaSoundLabel() else getString(R.string.settings_silent),
+                valueIsSwitch = true,
+                switchOn = Prefs.iqamaTone != "none",
+                onSwitch = { on ->
+                    Prefs.iqamaTone = if (on) com.gprayer.app.notify.NotificationHelper.IQAMA_CALL else "none"
+                    com.gprayer.app.notify.PrayerAlarmScheduler.reschedule(this)
                     build()
                 }
-            }
+            )
+        )
+        for (i in 0..4) {
+            val index = i
+            iqamaCard.addView(
+                settingsRow(
+                    R.drawable.ic_tool_calendar,
+                    prayerNames[i],
+                    getString(
+                        R.string.settings_minutes_unit,
+                        com.gprayer.app.core.Digits.of(Prefs.iqamaFor(index).toString())
+                    ),
+                    divider = i < 4
+                ) {
+                    val options = (0..40).filter { it == 0 || it >= 5 }
+                    choose(
+                        getString(R.string.settings_sec_iqama) + " — " + prayerNames[i],
+                        options.map {
+                            it to if (it == 0) getString(R.string.state_stopped)
+                            else getString(R.string.settings_minutes_unit, com.gprayer.app.core.Digits.of(it.toString()))
+                        },
+                        Prefs.iqamaFor(index)
+                    ) { minutes ->
+                        Prefs.setIqamaFor(index, minutes)
+                        runCatching { com.gprayer.app.notify.PrayerAlarmScheduler.reschedule(this) }
+                        build()
+                    }
+                }
+            )
         }
+        container.addView(iqamaCard, cardParams())
+
         // ---- مجموعة ٤: الأسبوع ----
         groupLabel(getString(R.string.settings_group_week))
         // ١١ تذكير الجمعة
@@ -948,7 +1046,6 @@ class SettingsActivity : BaseActivity(), BottomNav.Tabbed {
             openBatterySettings()
         }
         // ٢٦ سجل أخطاء الأذان — كان في AlarmsActivity، ومكانه هنا بعد ما اتشالت
-        actionLine(getString(R.string.readiness_export), "") { shareReadinessLog() }
         // ٢٥ جرّب الأذان — ٥ ثواني من الصوت المختار
         actionLine(getString(R.string.settings_try_adhan), getString(R.string.settings_five_seconds).takeIf { false } ?: "") { playAdhanSample() }
         }
