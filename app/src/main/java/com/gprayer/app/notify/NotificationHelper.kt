@@ -291,7 +291,10 @@ object NotificationHelper {
         val res = preAlertSoundRes(prayer) ?: return CHANNEL_PRE_ALERT
         // v2 في المعرّف: أي نسخة قديمة كانت بتعمل القناة دي من غير صوت، والقناة بتقفل على
         // إعداداتها أول ما تتكريت — فالتحديث على قناة موجودة كان بيتبلع ويفضل صامت.
-        val id = CHANNEL_PRE_ALERT + "_v2_" + prayer.key
+        // v3: القناة القديمة كانت USAGE_NOTIFICATION — يعني بتسكت مع الوضع الصامت — ومن غير
+        // تجاوز عدم الإزعاج. بقت زي الأذان والإقامة بالظبط (١٠:١٥): USAGE_ALARM + تجاوز DND
+        // لو الإذن موجود. المعرّف اتغيّر لأن صوت/خصائص القناة بتتقفل بعد إنشائها.
+        val id = CHANNEL_PRE_ALERT + "_v3_" + prayer.key
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             val manager = context.getSystemService(android.app.NotificationManager::class.java)
             if (manager?.getNotificationChannel(id) == null) {
@@ -302,9 +305,13 @@ object NotificationHelper {
                 )
                 channel.description = localized.getString(R.string.notify_pre_alert_channel_desc)
                 channel.enableVibration(false)
+                // نفس قاعدة الأذان والإقامة: التنبيه يوصل حتى لو الجهاز صامت، لو المستخدم
+                // إدا إذن تجاوز عدم الإزعاج.
+                channel.setBypassDnd(canBypassDnd(context))
+                channel.lockscreenVisibility = android.app.Notification.VISIBILITY_PUBLIC
                 val attrs = android.media.AudioAttributes.Builder()
-                    .setUsage(android.media.AudioAttributes.USAGE_NOTIFICATION)
-                    .setContentType(android.media.AudioAttributes.CONTENT_TYPE_SPEECH)
+                    .setUsage(android.media.AudioAttributes.USAGE_ALARM)
+                    .setContentType(android.media.AudioAttributes.CONTENT_TYPE_SONIFICATION)
                     .build()
                 channel.setSound(
                     android.net.Uri.parse("android.resource://" + context.packageName + "/" + res),
