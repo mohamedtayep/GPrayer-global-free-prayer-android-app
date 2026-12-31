@@ -113,7 +113,9 @@ class LibraryActivity : BaseActivity(), BottomNav.Tabbed {
     /** A group: its coloured title, then its cards three to a row. */
     private fun group(titleAr: String, titleEn: String, vararg cards: Pair<Triple<Int, Int, () -> Unit>, String>) {
         val head = TextView(this).apply {
-            text = text(titleAr, titleEn)
+            // بند ٢٧ (3.0.0): سطر صغير جنب عنوان القسم — عدد العناصر
+            text = text(titleAr, titleEn) + "  ·  " +
+                com.gprayer.app.core.Digits.of(cards.size.toString()) + " " + getString(R.string.lib_items_count)
             textSize = 12.5f
             // بند ٤ و٢٤ (3.0.0): عنوان القسم بلون واحد هادي — مفيش لون لكل قسم
             setTextColor(palette.muted)

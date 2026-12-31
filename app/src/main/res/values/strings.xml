@@ -1556,4 +1556,6 @@
     <string name="drawer_group_content">المحتوى</string>
     <string name="drawer_listen">الاستماع</string>
     <string name="mushaf_juz_label">الجزء</string>
+    <!-- بند ٢٧ (3.0.0): عدّاد العناصر جنب عنوان القسم في المكتبة -->
+    <string name="lib_items_count">عناصر</string>
 </resources>
