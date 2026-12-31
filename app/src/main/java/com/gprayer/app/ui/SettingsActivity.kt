@@ -733,16 +733,48 @@ class SettingsActivity : BaseActivity(), BottomNav.Tabbed {
                 }
             }
         )
-        // ١٢ الأيام البيض
-        switchLine(getString(R.string.settings_white_days), Prefs.whiteDaysReminderOn, getString(R.string.settings_day_before_8pm)) { on ->
-            Prefs.whiteDaysReminderOn = on
-            rescheduleAll()
-        }
-        // ١٣ الاثنين والخميس
-        switchLine(getString(R.string.settings_mon_thu), Prefs.mondayThursdayOn, getString(R.string.settings_day_before_8pm)) { on ->
-            Prefs.mondayThursdayOn = on
-            rescheduleAll()
-        }
+        // ١٢ الأيام البيض — بند ٣٩: مفتاح + وقت يختاره المستخدم (كان ٨ م ثابت)
+        val whiteTime = Prefs.reminderTimeOrNull(com.gprayer.app.notify.ReminderScheduler.WHITE_EVE) ?: (20 to 0)
+        switchLine(
+            getString(R.string.settings_white_days),
+            Prefs.whiteDaysReminderOn,
+            clock(whiteTime.first, whiteTime.second),
+            onToggle = { on ->
+                Prefs.whiteDaysReminderOn = on
+                if (on && Prefs.reminderTimeOrNull(com.gprayer.app.notify.ReminderScheduler.WHITE_EVE) == null) {
+                    Prefs.setReminderTime(com.gprayer.app.notify.ReminderScheduler.WHITE_EVE, whiteTime.first, whiteTime.second)
+                }
+                rescheduleAll()
+            },
+            onRowTap = {
+                chooseClock(whiteTime.first, whiteTime.second) { h, m ->
+                    Prefs.setReminderTime(com.gprayer.app.notify.ReminderScheduler.WHITE_EVE, h, m)
+                    Prefs.whiteDaysReminderOn = true
+                    rescheduleAll(); build()
+                }
+            }
+        )
+        // ١٣ الاثنين والخميس — نفس القاعدة: مفتاح + وقت
+        val fastTime = Prefs.reminderTimeOrNull(com.gprayer.app.notify.ReminderScheduler.FAST_MONDAY) ?: (20 to 0)
+        switchLine(
+            getString(R.string.settings_mon_thu),
+            Prefs.mondayThursdayOn,
+            clock(fastTime.first, fastTime.second),
+            onToggle = { on ->
+                Prefs.mondayThursdayOn = on
+                if (on && Prefs.reminderTimeOrNull(com.gprayer.app.notify.ReminderScheduler.FAST_MONDAY) == null) {
+                    Prefs.setReminderTime(com.gprayer.app.notify.ReminderScheduler.FAST_MONDAY, fastTime.first, fastTime.second)
+                }
+                rescheduleAll()
+            },
+            onRowTap = {
+                chooseClock(fastTime.first, fastTime.second) { h, m ->
+                    Prefs.setReminderTime(com.gprayer.app.notify.ReminderScheduler.FAST_MONDAY, h, m)
+                    Prefs.mondayThursdayOn = true
+                    rescheduleAll(); build()
+                }
+            }
+        )
         // قرار محمد (٣٠ ديسمبر): `AlarmsActivity` اتشالت كشاشة مستقلة. وظايفها بقت صفوف
         // هنا: الجدولة الدقيقة واستثناء البطارية وتجربة الأذان وسجل الأخطاء في المجموعة
         // الرابعة، ومفاتيح كل تنبيه في القايمة الواحدة.

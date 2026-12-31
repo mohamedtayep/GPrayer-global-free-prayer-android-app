@@ -590,8 +590,9 @@ object Prefs {
         set(value) = p().edit().putString("iqama_sound", value).apply()
 
     /** تذكير وقت الجمعة والاثنين والخميس: مفتاح ووقت لكل واحد. */
+    /** بند ٣٩ (3.0.0): الافتراضي مقفول لكل التذكيرات ما عدا أذكار الصباح والمساء. */
     var fridayReminderOn: Boolean
-        get() = p().getBoolean("friday_reminder_on", true)
+        get() = p().getBoolean("friday_reminder_on", false)
         set(value) = p().edit().putBoolean("friday_reminder_on", value).apply()
 
     var fridayReminderHour: Int
