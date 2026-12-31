@@ -33,7 +33,15 @@ internal class ReaderPanel(
     // بند ١٨ (3.0.0): خيارات القراءة (صفحة/تمرير مستمر/قراءة كبيرة) مكانها الدرج بس —
     // الإعدادات مابقتش تعرضها، وبقى فيها سطر واحد بيفتح الدرج ده.
     private val onMode: (Int) -> Unit = {},
-    private val currentMode: () -> Int = { 0 }
+    private val currentMode: () -> Int = { 0 },
+    // بند ك (٣١ ديسمبر): الدرج بقى مكوّن واحد للوضعين — نفس المجموعات ونفس الترتيب
+    // (التنقل · القراءة · الصوت). الوضع اللي مش بيدعم صف بيخفيه: وضع الصور مالوش
+    // «وضع القراءة» النصي، فالسطر ده مبيتبنيش أصلاً بدل ما يبان وهو مش شغال.
+    private val imageMode: Boolean = false,
+    /** القيمة الحالية اللي بتظهر جنب اسم الصف (الجزء، الصفحة، التكرار…). */
+    private val cellValue: (Int) -> String = { "" },
+    /** صف زيادة في مجموعة القراءة — درج الصور بيحط فيه عدّاد السكرول التلقائي. */
+    private val extraReadingRow: (() -> View)? = null
 ) {
 
     /** يقفل قائمة القرّاء المنسدلة — بينده لما المستخدم يدوس برة سطر القرّاء. */
@@ -78,13 +86,42 @@ internal class ReaderPanel(
         }
         panel.addView(handle())
         panel.addView(header())
-        // الموك: سبعة صفوف كاملة العرض — نفس درج قارئ الصور بالحرف
-        for (i in 0..6) panel.addView(rowItem(i))
-        panel.addView(modeRow())
+        panel.addView(rows())
         // لمسة برة سطر القرّاء بتقفل القائمة المنسدلة (طلب محمد)
         panel.isClickable = true
         panel.setOnClickListener { collapseReciters?.invoke() }
         return panel
+    }
+
+    /**
+     * بند ك (٣١ ديسمبر): الصفوف بمجموعاتها — نفس الترتيب في الوضعين:
+     * التنقل · القراءة · الصوت. القارئ النصي بيضيف «وضع القراءة»، وقارئ الصور بيضيف
+     * عدّاد السكرول بدله. المكوّن واحد، فالفرق بين الوضعين بقى في البيانات مش في الكود.
+     */
+    fun rows(): View {
+        val column = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL }
+        column.addView(groupTitle(R.string.drawer_group_nav))
+        for (cell in intArrayOf(CELL_MUSHAF, CELL_INDEX, CELL_MARKS, CELL_SEARCH)) {
+            column.addView(rowItem(cell))
+        }
+        column.addView(groupTitle(R.string.drawer_group_reading))
+        if (!imageMode) column.addView(modeRow())
+        extraReadingRow?.let { column.addView(it()) }
+        column.addView(rowItem(CELL_AUTOSCROLL))
+        column.addView(rowItem(CELL_REPEAT))
+        column.addView(groupTitle(R.string.drawer_group_audio))
+        column.addView(rowItem(CELL_RECITER))
+        return column
+    }
+
+    /** عنوان مجموعة صغير — نفس شكل عنوان درج قارئ الصور بالحرف. */
+    private fun groupTitle(titleRes: Int): View = TextView(context).apply {
+        text = context.getString(titleRes)
+        textSize = 11.5f
+        setTextColor(palette.muted)
+        gravity = Gravity.RIGHT
+        setPadding(dp(8f), dp(10f), dp(8f), dp(6f))
+        Fonts.body(this, context, isBold = true)
     }
 
     /**
@@ -221,10 +258,14 @@ internal class ReaderPanel(
                 R.drawable.ic_m_menu_book, R.drawable.ds_bookmark, R.drawable.ic_m_speed,
                 R.drawable.ic_m_repeat
             )
+            // في وضع الصور الصف معناه «افتح المكتوب» — الاسم بيقول ده بدل «المصحف» المبهمة.
+            val label = if (index == CELL_MUSHAF && imageMode) context.getString(R.string.mushaf_mode_text)
+            else titles[index]
             return ReaderMenu.row(
                 context as android.app.Activity, palette,
                 ReaderMenu.Item(
-                    label = titles[index],
+                    label = label,
+                    value = cellValue(index),
                     iconRes = icons2[index],
                     chevron = true,
                     onTap = { onCell(index) }

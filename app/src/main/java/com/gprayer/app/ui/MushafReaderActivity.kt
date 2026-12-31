@@ -1854,86 +1854,102 @@ class MushafReaderActivity : BaseActivity() {
      * الاسم بخط عربي واحد، القيمة وسهم ‹ على الشمال، فواصل رفيعة بين الصفوف.
      * الـ١٣ خيار كلهم موجودين وموصولين؛ مفيش خيار اتشال ولا اتدمج.
      */
+    /**
+     * بند ك (٣١ ديسمبر): درج قارئ الصور بقى نفس مكوّن قارئ النص (ReaderPanel) — نفس
+     * المجموعات ونفس الترتيب (التنقل · القراءة · الصوت) ونفس شكل الصفوف. الصف اللي
+     * مالوش وجود في وضع الصور (وضع القراءة النصي) مبيتبنيش، وعدّاد السكرول التلقائي
+     * بيدخل مكانه في مجموعة القراءة.
+     */
     private fun buildDrawer() {
         val column = findViewById<LinearLayout>(R.id.drawerColumn)
         column.removeAllViews()
+        val panel = ReaderPanel(
+            this, palette,
+            onCell = { cell ->
+                when (cell) {
+                    ReaderPanel.CELL_MUSHAF -> switchToTextMushaf()
+                    ReaderPanel.CELL_INDEX -> {
+                        closeDrawer()
+                        startActivity(Intent(this, QuranActivity::class.java))
+                    }
+                    ReaderPanel.CELL_MARKS -> {
+                        closeDrawer()
+                        startActivity(
+                            Intent(this, ReadingLogActivity::class.java)
+                                .putExtra(ReadingLogActivity.EXTRA_MARKS_ONLY, true)
+                        )
+                    }
+                    ReaderPanel.CELL_SEARCH -> {
+                        closeDrawer()
+                        startActivity(Intent(this, QuranSearchActivity::class.java))
+                    }
+                    ReaderPanel.CELL_AUTOSCROLL -> toggleAutoScroll()
+                    ReaderPanel.CELL_REPEAT -> {
+                        Prefs.mushafRepeat = (Prefs.mushafRepeat + 1) % 5
+                        applyRepeatToController()
+                        buildDrawer()
+                    }
+                }
+            },
+            reciters = { QuranAudio.reciters(this).filter { it.complete } },
+            currentReciter = { Prefs.quranReciter },
+            onReciterPicked = { code -> pickReciter(code) },
+            imageMode = true,
+            cellValue = { cell ->
+                when (cell) {
+                    ReaderPanel.CELL_INDEX ->
+                        com.gprayer.app.core.Digits.of(
+                            com.gprayer.app.core.QuranPages.juzOfPage(this, page).toString()
+                        )
+                    ReaderPanel.CELL_REPEAT -> repeatName()
+                    ReaderPanel.CELL_AUTOSCROLL -> if (autoScrolling) getString(R.string.on) else getString(R.string.off)
+                    else -> ""
+                }
+            },
+            extraReadingRow = { autoScrollRow() }
+        )
+        column.addView(panel.rows())
+    }
 
-        // ---- التنقل
-        column.addView(drawerGroupTitle(R.string.drawer_group_nav))
-        val nav = drawerCard()
-        nav.addView(menuRow(R.drawable.ic_nav_index, getString(R.string.mushaf_juz_label), com.gprayer.app.core.Digits.of(com.gprayer.app.core.QuranPages.juzOfPage(this, page).toString())) {
-            closeDrawer()
-            startActivity(Intent(this, QuranActivity::class.java))
-        })
-        nav.addView(menuRow(R.drawable.ic_nav_index, getString(R.string.mushaf_page), com.gprayer.app.core.Digits.of(page.toString())) {
-            closeDrawer()
-            startActivity(Intent(this, QuranActivity::class.java))
-        })
-        nav.addView(menuRow(R.drawable.ic_nav_index, getString(R.string.panel_index), "") {
-            closeDrawer()
-            startActivity(Intent(this, QuranActivity::class.java))
-        })
-        nav.addView(menuRow(R.drawable.ds_bookmark, getString(R.string.panel_marks), "", divider = false) {
-            closeDrawer()
-            startActivity(
-                Intent(this, ReadingLogActivity::class.java)
-                    .putExtra(ReadingLogActivity.EXTRA_MARKS_ONLY, true)
-            )
-        })
-        column.addView(nav, drawerCardParams())
-
-        // ---- القراءة
-        column.addView(drawerGroupTitle(R.string.drawer_group_reading))
-        val reading = drawerCard()
-        reading.addView(menuRow(R.drawable.ic_m_menu_book, getString(R.string.reading_mode_title), readingModeName()) {
-            chooseReadingMode()
-        })
-        reading.addView(menuRow(R.drawable.ic_m_menu_book, getString(R.string.settings_text_size), textSizeName()) {
-            chooseTextSize()
-        })
-        reading.addView(autoScrollRow())
-        reading.addView(menuRow(R.drawable.ic_m_repeat, getString(R.string.panel_repeat_ayah), repeatName(), divider = false) {
-            Prefs.mushafRepeat = (Prefs.mushafRepeat + 1) % 5
-            applyRepeatToController()
-            buildDrawer()
-        })
-        column.addView(reading, drawerCardParams())
-
-        // ---- الصوت
-        column.addView(drawerGroupTitle(R.string.drawer_group_audio))
-        val audio = drawerCard()
-        audio.addView(menuRow(R.drawable.ic_reader_listen, getString(R.string.panel_choose_reciter), reciterName()) {
-            closeDrawer()
-            showReciters()
-        })
-        audio.addView(menuRow(R.drawable.ic_m_speed, getString(R.string.drawer_listen), if (recitationPlaying()) getString(R.string.on) else getString(R.string.off), divider = false) {
-            toggleRecitation()
-            buildDrawer()
-        })
-        column.addView(audio, drawerCardParams())
-
-        // ---- المحتوى
-        column.addView(drawerGroupTitle(R.string.drawer_group_content))
-        val content = drawerCard()
-        content.addView(menuRow(R.drawable.ic_m_search, getString(R.string.panel_search_verses), "") {
-            closeDrawer()
-            startActivity(Intent(this, QuranSearchActivity::class.java))
-        })
-        content.addView(menuRow(R.drawable.ic_m_menu_book, getString(R.string.panel_mushaf), getString(R.string.mushaf_mode_text)) {
-            // نفس السلوك القديم: التبديل بين المصحف بالصور والمصحف النصي على نفس الآية
-            Prefs.continueSurah = surah
-            Prefs.continueAyah = ayah
-            Prefs.mushafTextMode = true
-            startActivity(Intent(this, QuranReaderActivity::class.java)
+    /** «المكتوب» من درج الصور: يفتح المصحف النصي على نفس الآية اللي الواقف عليها. */
+    private fun switchToTextMushaf() {
+        Prefs.continueSurah = surah
+        Prefs.continueAyah = ayah
+        Prefs.mushafTextMode = true
+        startActivity(
+            Intent(this, QuranReaderActivity::class.java)
                 .putExtra(QuranReaderActivity.EXTRA_SURAH, surah)
-                .putExtra(QuranReaderActivity.EXTRA_AYAH, ayah))
-            finish()
-        })
-        content.addView(menuRow(R.drawable.ic_m_download, getString(R.string.mushaf_download_all), "", divider = false) {
-            closeDrawer()
-            downloadWholeMushaf()
-        })
-        column.addView(content, drawerCardParams())
+                .putExtra(QuranReaderActivity.EXTRA_AYAH, ayah)
+        )
+        finish()
+    }
+
+    /**
+     * تغيير القارئ من الدرج: يوقف الصوت، يثبّت الآية الشغالة، يصفّر توقيتات القارئ القديم،
+     * ويبدأ من نفس الآية على القارئ الجديد (نفس منطق لستة القرّاء، بقى في مكان واحد).
+     */
+    private fun pickReciter(code: String) {
+        if (code == Prefs.quranReciter) return
+        val st = recitationController.state
+        val keepSurah = if (st.surah in 1..QuranMeta.SURAH_COUNT) st.surah else surah
+        val keepAyah = if (st.ayah > 0) st.ayah else ayah
+        recitationController.stop()
+        Prefs.quranReciter = code
+        com.gprayer.app.core.AyahTimeline.forget()
+        surah = keepSurah
+        val timed = com.gprayer.app.core.AyahTimeline.isTimed(this, code, keepSurah)
+        val downloaded = com.gprayer.app.core.AudioLibrary.isReady(this, code, keepSurah)
+        val startAyah = if (!timed && !downloaded && keepAyah > 1) {
+            Toast.makeText(this, R.string.rec_switch_no_timings, Toast.LENGTH_LONG).show()
+            1
+        } else {
+            keepAyah
+        }
+        ayah = startAyah
+        listenSurah = keepSurah
+        listenAyah = startAyah
+        buildDrawer()
+        startRecitation()
     }
 
     /** عنوان مجموعة صغير رمادي فوق الكارت. */
