@@ -383,8 +383,11 @@ class SettingsActivity : BaseActivity(), BottomNav.Tabbed {
 
         container.addView(hubGroupTitle(R.string.settings_list_appearance))
         container.addView(hubCard(listOf(
-            row(R.drawable.ds_moon, getString(R.string.settings_appearance), themeLabel()) { open(SECTION_LOOK) },
-            row(R.drawable.ic_m_menu_book, getString(R.string.language_title), languageLabel()) { open(SECTION_LOOK) }
+            // توجيه محمد (٣١ ديسمبر): كل وظيفة ليها مدخل واحد. المظهر واللغة شاشة واحدة،
+            // فبقى صف واحد يعرض الاتنين بدل صفين بيفتحوا نفس المكان.
+            row(R.drawable.ds_moon, getString(R.string.sec_theme), themeLabel() + " · " + languageLabel()) {
+                open(SECTION_LOOK)
+            }
         )))
 
         container.addView(hubGroupTitle(R.string.settings_list_data))
@@ -399,11 +402,8 @@ class SettingsActivity : BaseActivity(), BottomNav.Tabbed {
 
         container.addView(hubGroupTitle(R.string.settings_list_about))
         container.addView(hubCard(listOf(
-            row(R.drawable.ic_m_info, getString(R.string.settings_hub_about), versionName()) { open(SECTION_ABOUT) },
-            row(R.drawable.ic_m_info, getString(R.string.about_sources),
-                com.gprayer.app.core.Digits.of(com.gprayer.app.core.Sources.count(this).toString())) {
-                showLicenses()
-            }
+            // «المصادر والتراخيص» موجودة جوه «عن التطبيق» — مدخل واحد بس (توجيه ٣١ ديسمبر).
+            row(R.drawable.ic_m_info, getString(R.string.settings_hub_about), versionName()) { open(SECTION_ABOUT) }
         )))
     }
 
@@ -612,8 +612,8 @@ class SettingsActivity : BaseActivity(), BottomNav.Tabbed {
             dividerDrawable = ContextCompat.getDrawable(this@SettingsActivity, R.drawable.card_divider)
             dividerPadding = dp(14f)
         }
-        placeCard.addView(plainRow(getString(R.string.settings_city_name), cityLabel()) { searchCity() })
-        placeCard.addView(plainRow(getString(R.string.settings_pick_city), "") {
+        // مدخل واحد لاختيار المدينة: الصف بيعرض الاسم الحالي وبيفتح شاشة اختيار المدينة.
+        placeCard.addView(plainRow(getString(R.string.settings_city_name), cityLabel()) {
             startActivity(Intent(this, CityPickerActivity::class.java))
         })
         placeCard.addView(plainRow(getString(R.string.settings_location_method),
@@ -1138,9 +1138,8 @@ class SettingsActivity : BaseActivity(), BottomNav.Tabbed {
         actionLine(getString(R.string.settings_battery_exemption), if (ignoringBattery()) getString(R.string.settings_exempt) else getString(R.string.settings_not_exempt)) {
             openBatterySettings()
         }
-        // ٢٦ سجل أخطاء الأذان — كان في AlarmsActivity، ومكانه هنا بعد ما اتشالت
-        // ٢٥ جرّب الأذان — ٥ ثواني من الصوت المختار
-        actionLine(getString(R.string.settings_try_adhan), getString(R.string.settings_five_seconds).takeIf { false } ?: "") { playAdhanSample() }
+        // ٢٦ سجل أخطاء الأذان — كان في AlarmsActivity، ومكانه هنا بعد ما اتشالت.
+        // زرار «جرّب الأذان» مكانه أول القسم بس — كان مكرر هنا كمان (توجيه ٣١ ديسمبر).
         }
 
         // ---- بند ١٨ (3.0.0): خيارات القراءة مكانها درج القارئ بس.
