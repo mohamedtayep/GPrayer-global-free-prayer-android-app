@@ -29,7 +29,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 style="@style/MwText.Display"
-                android:textSize="20sp"
+                android:textSize="19sp"
                 android:textColor="?attr/mwText"
                 android:text="@string/home_title" />
 
@@ -150,8 +150,8 @@
                 android:orientation="vertical"
                 android:gravity="center_horizontal"
                 android:background="@drawable/bg_hero"
-                android:paddingTop="6dp"
-                android:paddingBottom="6dp"
+                android:paddingTop="5dp"
+                android:paddingBottom="5dp"
                 android:paddingStart="12dp"
                 android:paddingEnd="12dp">
 
@@ -231,7 +231,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:orientation="vertical"
-                android:layout_marginTop="6dp"
+                android:layout_marginTop="4dp"
                 android:padding="10dp"
                 android:background="@drawable/card_hairline"
                 android:visibility="gone">
@@ -285,7 +285,7 @@
                 android:layout_height="wrap_content"
                 android:orientation="horizontal"
                 android:gravity="center_vertical"
-                android:layout_marginTop="6dp"
+                android:layout_marginTop="4dp"
                 android:padding="10dp"
                 android:background="@drawable/card_hairline"
                 android:visibility="gone">

@@ -209,8 +209,15 @@ close_balloon() {
 # الرن الكامل بياخد وقت أطول من مهلة الـjob. عشان كده في وضع سريع «صور بس» بيتفعّل من رسالة
 # الكوميت: لو فيها [screens-only] بنصور ست شاشات ونخرج، وده اللي بيتستخدم بعد كل مرحلة.
 MODE=full
-git log -1 --pretty=%B 2>/dev/null | grep -q '\[screens-only\]' && MODE=screens
-log "walk mode: $MODE"
+# وضعان: [screens-only] بيصوّر الست شاشات (آخر المرحلة أو قبل التسليم)، و[screens-only:main]
+# بيصوّر الشاشة اللي اتغيّرت بس — الجولة القصيرة دي بتوفّر ربع ساعة من كل دفعة.
+LITE=""
+git log -1 --pretty=%B 2>/dev/null | grep -q '\[screens-only:main\]' && LITE=main
+git log -1 --pretty=%B 2>/dev/null | grep -q '\[screens-only:library\]' && LITE=library
+if [ -n "$LITE" ]; then MODE=screens
+elif git log -1 --pretty=%B 2>/dev/null | grep -q '\[screens-only\]'; then MODE=screens
+fi
+log "walk mode: $MODE ${LITE:+(lite: $LITE)}"
 
 # ---------------------------------------------------------------- the unit-test guard
 # tests.yml cannot run in this repository: its "warm the Robolectric SDK jar" step fetches a URL
@@ -292,6 +299,23 @@ shot "00-main"
 # ---------------------------------------------------------------- six screens, fast
 if [ "$MODE" = screens ]; then
   log "== screens-only pass =="
+  # الجولة القصيرة: الشاشة اللي اتغيّرت بس، وبعدها خروج
+  if [ "$LITE" = main ]; then
+    shot "fast-01-main"
+    log "== small-size pass: 360x800dp =="
+    if timeout 20 adb shell wm size 720x1600 >/dev/null 2>&1 \
+       && timeout 20 adb shell wm density 320 >/dev/null 2>&1; then
+      sleep 5
+      shot "fast-08-main-small"
+      timeout 20 adb shell wm size reset >/dev/null 2>&1 || true
+      timeout 20 adb shell wm density reset >/dev/null 2>&1 || true
+    fi
+    reader_logs
+    log "lite pass done"
+    kill "${LOGPID:-0}" 2>/dev/null || true
+    { echo "== screens-only lite (main) =="; ls -la "$SHOTS"; } > "$SHOTS/iconcheck.txt" 2>&1
+    exit 0
+  fi
   shot "fast-01-main"
   tap "القرآن" 4 || true
   waitfor "المكتوب" 12 exact || waitfor "المصور" 12 exact || true
