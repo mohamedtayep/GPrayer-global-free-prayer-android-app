@@ -1469,6 +1469,7 @@
     <string name="settings_hub_notif_sub">الأذان والتنبيهات والورد</string>
     <string name="settings_hub_look">المظهر واللغة</string>
     <string name="settings_hub_look_sub">الوضع الغامق وحجم الخط واللغة</string>
+    <string name="settings_downloads_count">%1$s حزمة</string>
     <string name="settings_hub_data">البيانات والمساحة</string>
     <string name="settings_hub_data_sub">التنزيلات والنسخ الاحتياطي</string>
     <string name="settings_hub_about">عن التطبيق</string>

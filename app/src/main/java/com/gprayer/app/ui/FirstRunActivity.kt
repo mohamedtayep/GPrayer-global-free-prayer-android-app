@@ -48,7 +48,6 @@ class FirstRunActivity : BaseActivity() {
     private lateinit var title: TextView
     private lateinit var sub: TextView
     private lateinit var next: TextView
-    private lateinit var nextHint: TextView
     private var isRendering = false
 
     private var step = STEP_LANGUAGE
@@ -130,19 +129,6 @@ class FirstRunActivity : BaseActivity() {
         root.addView(next, LinearLayout.LayoutParams(
             ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT
         ).apply { topMargin = dp(12f) })
-        // قرار محمد (٣٠ ديسمبر): زر ✓ يفضل زي ما هو، وتحتيه كلمة صغيرة «التالي»
-        // (و«تم» في آخر خطوة). الكلمة إشارة، والزر هو اللي بيتداس.
-        nextHint = TextView(this).apply {
-            textSize = 12f
-            gravity = Gravity.CENTER
-            setTextColor(palette.muted)
-            setPadding(0, dp(6f), 0, 0)
-            Fonts.body(this, this@FirstRunActivity)
-            setOnClickListener { advance() }
-        }
-        root.addView(nextHint, LinearLayout.LayoutParams(
-            ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT
-        ))
         setContentView(root)
         // زر ✓ لازم يبقى فوق شريط التنقل بالنظام (إيماءة أو أزرار) — على أجهزة كتير
         // آخر ٤٨dp بتاعة النظام، والدوس فيها مابيوصلش للزرار.
@@ -207,7 +193,6 @@ class FirstRunActivity : BaseActivity() {
         next.text = "\u2713  " + label
         next.textSize = 17f
         next.contentDescription = label
-        nextHint.text = getString(if (lastStep) R.string.first_run_done else R.string.first_run_next)
     }
 
     /**

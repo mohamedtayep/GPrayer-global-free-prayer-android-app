@@ -389,10 +389,12 @@ class SettingsActivity : BaseActivity(), BottomNav.Tabbed {
 
         container.addView(hubGroupTitle(R.string.settings_list_data))
         container.addView(hubCard(listOf(
-            row(R.drawable.ds_download, getString(R.string.downloads_title), usedSpaceLabel()) {
+            // بلاغ محمد (٣١ ديسمبر): الصفين كانوا بنفس الأيقونة ونفس القيمة فكانوا تكرار.
+            // التنزيلات بقت تعرض عدد الحزم المحمّلة، والمساحة صف تاني بأيقونة قرص.
+            row(R.drawable.ds_download, getString(R.string.downloads_title), downloadsCountLabel()) {
                 startActivity(Intent(this@SettingsActivity, DownloadsActivity::class.java))
             },
-            row(R.drawable.ds_download, getString(R.string.settings_hub_data), usedSpaceLabel()) { open(SECTION_DATA) }
+            row(R.drawable.ds_storage, getString(R.string.settings_hub_data), usedSpaceLabel()) { open(SECTION_DATA) }
         )))
 
         container.addView(hubGroupTitle(R.string.settings_list_about))
@@ -518,6 +520,13 @@ class SettingsActivity : BaseActivity(), BottomNav.Tabbed {
     }.getOrDefault(0L)
 
     private fun usedSpaceLabel(): String = formatBytes(usedSpaceBytes())
+
+    /** عدد الحزم اللي المستخدم نزّلها — الرقم اللي بيفرّق صف «التنزيلات» عن صف المساحة. */
+    private fun downloadsCountLabel(): String = runCatching {
+        val count = com.gprayer.app.core.Storage.packs(this).count { it.deletable }
+        if (count == 0) getString(R.string.settings_no_downloads)
+        else getString(R.string.settings_downloads_count, com.gprayer.app.core.Digits.of(count))
+    }.getOrDefault(getString(R.string.settings_no_downloads))
 
     /**
      * بند د (٣١ ديسمبر): الأرقام بتتعرض عربي هندي في الواجهة العربية زي باقي الشاشات.
