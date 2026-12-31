@@ -389,8 +389,7 @@ class SettingsActivity : BaseActivity(), BottomNav.Tabbed {
             row(R.drawable.ds_download, getString(R.string.downloads_title), usedSpaceLabel()) {
                 startActivity(Intent(this@SettingsActivity, DownloadsActivity::class.java))
             },
-            row(R.drawable.ds_download, getString(R.string.settings_hub_data), usedSpaceLabel()) { open(SECTION_DATA) },
-            row(R.drawable.ic_m_download, getString(R.string.settings_export), "") { open(SECTION_DATA) }
+            row(R.drawable.ds_download, getString(R.string.settings_hub_data), usedSpaceLabel()) { open(SECTION_DATA) }
         )))
 
         container.addView(hubGroupTitle(R.string.settings_list_about))
