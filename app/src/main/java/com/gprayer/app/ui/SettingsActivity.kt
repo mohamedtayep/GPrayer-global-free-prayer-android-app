@@ -177,9 +177,10 @@ class SettingsActivity : BaseActivity(), BottomNav.Tabbed {
             Fonts.body(this, this@SettingsActivity)
         })
         if (valueIsSwitch && onSwitch != null) {
-            val toggle = android.widget.Switch(this).apply {
+            // سويتش واحد في التطبيق: نفس اللمبة المستخدمة في كل صفوف الضبط
+            val toggle = com.gprayer.app.ui.views.LampSwitchView(this).apply {
                 isChecked = switchOn
-                setOnCheckedChangeListener { _, checked -> onSwitch(checked) }
+                onToggle = { checked -> onSwitch(checked) }
             }
             row.addView(toggle)
         }
@@ -557,6 +558,7 @@ class SettingsActivity : BaseActivity(), BottomNav.Tabbed {
         val placeCard = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             background = ContextCompat.getDrawable(this@SettingsActivity, R.drawable.card_bg)
+            elevation = dp(3f).toFloat()
             clipToOutline = true
             setShowDividers(LinearLayout.SHOW_DIVIDER_MIDDLE)
             dividerDrawable = ContextCompat.getDrawable(this@SettingsActivity, R.drawable.card_divider)
@@ -1113,6 +1115,7 @@ class SettingsActivity : BaseActivity(), BottomNav.Tabbed {
         val lookCard = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             background = ContextCompat.getDrawable(this@SettingsActivity, R.drawable.card_bg)
+            elevation = dp(3f).toFloat()
             clipToOutline = true
             setShowDividers(LinearLayout.SHOW_DIVIDER_MIDDLE)
             dividerDrawable = ContextCompat.getDrawable(this@SettingsActivity, R.drawable.card_divider)
@@ -1162,6 +1165,7 @@ class SettingsActivity : BaseActivity(), BottomNav.Tabbed {
         val dataCard = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             background = ContextCompat.getDrawable(this@SettingsActivity, R.drawable.card_bg)
+            elevation = dp(3f).toFloat()
             clipToOutline = true
             setShowDividers(LinearLayout.SHOW_DIVIDER_MIDDLE)
             dividerDrawable = ContextCompat.getDrawable(this@SettingsActivity, R.drawable.card_divider)
@@ -1505,6 +1509,7 @@ class SettingsActivity : BaseActivity(), BottomNav.Tabbed {
         val group = LinearLayout(this)
         group.orientation = LinearLayout.VERTICAL
         group.background = ContextCompat.getDrawable(this, R.drawable.card_bg)
+        group.elevation = dp(3f).toFloat()
         group.clipToOutline = true
         val cardLp = LinearLayout.LayoutParams(
             ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT
