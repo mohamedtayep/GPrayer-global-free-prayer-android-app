@@ -126,20 +126,18 @@ object TimesRepository {
     private fun compute(date: LocalDate, zone: ZoneId): DayTimes = computeMany(listOf(date), zone).first()
 
     /**
-     * بند ٣٠ (من المراجعة): `TimeZone.setDefault` بيقلب توقيت العملية كلها، فتحويله لكل يوم
-     * على حدة معناه ٣٦٦ نافذة في السنة. هنا النافذة بتتفتح مرة واحدة لكل الأيام المطلوبة
-     * وبعدين بترجع زي ما كانت.
+     * بند ١٠ (مراجعة ٣١ ديسمبر): كان فيه `TimeZone.setDefault` حوالين الحساب كله — قلبة في
+     * توقيت العملية، وأي ثريد تاني بيقرا الوقت في النافذة دي يشوف توقيت غلط.
+     *
+     * اتأكدت من مكتبة adhan 1.2.1 (jar في كاش Gradle) إنها مش بتعتمد على التوقيت الافتراضي
+     * خالص: DateComponents(year, month, day) بيخزّن أرقام، وكل Calendar جوه PrayerTimes و
+     * CalendarUtil بيتعمل بـ`GregorianCalendar.getInstance(TimeZone.getTimeZone("UTC"))`،
+     * ومفيش أي `TimeZone.getDefault` في الـjar كله. التحويل لتوقيت المكان بيحصل عندنا في
+     * toZoned(at, zone) بتوقيت صريح. فالنافذة اتشالت والحساب بقى UTC نضيف.
      */
     @Synchronized
-    private fun computeMany(dates: List<LocalDate>, zone: ZoneId): List<DayTimes> {
-        val old = TimeZone.getDefault()
-        try {
-            TimeZone.setDefault(TimeZone.getTimeZone(zone))
-            return dates.map { computeLocked(it, zone) }
-        } finally {
-            TimeZone.setDefault(old)
-        }
-    }
+    private fun computeMany(dates: List<LocalDate>, zone: ZoneId): List<DayTimes> =
+        dates.map { computeLocked(it, zone) }
 
     private fun computeLocked(date: LocalDate, zone: ZoneId): DayTimes {
         run {
