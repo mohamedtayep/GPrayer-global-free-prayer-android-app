@@ -35,6 +35,9 @@ class LibraryActivity : BaseActivity(), BottomNav.Tabbed {
 
     private lateinit var palette: Palette
     private lateinit var container: LinearLayout
+    private lateinit var scroller: android.widget.ScrollView
+    // بند ٢٦ (3.0.0): عناوين الأقسام بتفضل ظاهرة أثناء التمرير
+    private val sectionHeads = mutableListOf<TextView>()
     private lateinit var screenTitle: TextView
     private lateinit var screenSub: TextView
     private var mode = Mode.HOME
@@ -48,6 +51,8 @@ class LibraryActivity : BaseActivity(), BottomNav.Tabbed {
         palette = Palette.of(this)
         applyPaletteToStatusBar()
         container = findViewById(R.id.libraryContainer)
+        scroller = findViewById(R.id.libraryScroll)
+        scroller.setOnScrollChangeListener { _, _, y, _, _ -> pinSections(y) }
         findViewById<android.widget.ImageButton>(R.id.libHome).apply {
             setColorFilter(palette.gold)
             setOnClickListener {
@@ -121,8 +126,11 @@ class LibraryActivity : BaseActivity(), BottomNav.Tabbed {
             setTextColor(palette.muted)
             setPadding(dp(16f), dp(10f), dp(16f), dp(6f))
             Fonts.body(this, this@LibraryActivity, isBold = true)
+            // خلفية بلون الشاشة: العنوان لما يثبت فوق المحتوى مايتشافش من وراه حاجة
+            setBackgroundColor(palette.bg)
         }
         container.addView(head)
+        sectionHeads.add(head)
         // بند ٢٥ (3.0.0): شبكة واحدة لكل الأقسام. قسم مابيكمّلش السطر الأخير بيتوسّط،
         // فمفيش صف بيطلع فيه كارت واحد على الحافة. (جرّبت تقسيم ٢+٢: بيسيب فراغ كبير
         // على جنب الصف وبيخلّي مقاسات الكروت مختلفة، فالمتوسّط أنضف.)
@@ -219,8 +227,36 @@ class LibraryActivity : BaseActivity(), BottomNav.Tabbed {
             // إيقاع رأسي واحد: ١٦ فوق العنوان و٨ تحته، فالمسافات بين الصفوف والأقسام متساوية
             setPadding(dp(16f), dp(10f), dp(16f), dp(6f))
             Fonts.body(this, this@LibraryActivity, isBold = true)
+            setBackgroundColor(palette.bg)
         }
         container.addView(title)
+        sectionHeads.add(title)
+    }
+
+    /**
+     * بند ٢٦ (3.0.0): عنوان القسم يفضل ظاهر أثناء التمرير.
+     * مفيش RecyclerView هنا — الشاشة LinearLayout جوه ScrollView، فالعنوان اللي عدّينا عليه
+     * بيتزح لقمة الشاشة بـ translationY، والعنوان اللي بعده بيدفعه لفوق بالتدريج.
+     */
+    private fun pinSections(y: Int) {
+        if (sectionHeads.isEmpty()) return
+        var active: TextView? = null
+        for (h in sectionHeads) {
+            if (h.top <= y) active = h else break
+        }
+        for ((i, h) in sectionHeads.withIndex()) {
+            var shift = 0
+            if (h === active) {
+                shift = y - h.top
+                val next = sectionHeads.getOrNull(i + 1)
+                if (next != null) {
+                    val room = next.top - h.height - h.top
+                    if (shift > room) shift = room.coerceAtLeast(0)
+                }
+            }
+            if (h.translationY != shift.toFloat()) h.translationY = shift.toFloat()
+            h.translationZ = if (h === active) dp(4f).toFloat() else 0f
+        }
     }
 
     /** Square cards, three to a row: the icon above, the name under it. */
@@ -452,6 +488,7 @@ class LibraryActivity : BaseActivity(), BottomNav.Tabbed {
 
     private fun build() {
         container.removeAllViews()
+        sectionHeads.clear()
         cardLabels.clear()
         when (mode) {
             Mode.HOME -> {
