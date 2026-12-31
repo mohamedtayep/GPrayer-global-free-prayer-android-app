@@ -280,11 +280,18 @@ open class BaseActivity : AppCompatActivity() {
         val size = (44 * density).toInt()
         back.layoutParams = android.widget.LinearLayout.LayoutParams(size, size)
         back.setImageResource(R.drawable.ic_arrow_back)
-        back.setBackgroundResource(0)
+        // قرار محمد (١٠:٤٣): زرار رجوع واحد في التطبيق كله — **دايرة** بأيقونة سهم بس،
+        // فوق على اليمين، نفس المقاس ونفس المسافة من الحافة في كل شاشة.
+        back.background = android.graphics.drawable.GradientDrawable().apply {
+            shape = android.graphics.drawable.GradientDrawable.OVAL
+            setColor(palette.card)
+            setStroke(Math.max(1, (density).toInt()), palette.stroke)
+        }
         back.setColorFilter(palette.text)
         back.contentDescription = getString(R.string.back)
         back.setPadding((10 * density).toInt(), (10 * density).toInt(), (10 * density).toInt(), (10 * density).toInt())
         back.setOnClickListener { onBackPressedDispatcher.onBackPressed() }
+        row.gravity = android.view.Gravity.END or android.view.Gravity.CENTER_VERTICAL
         row.addView(back)
         row.layoutParams = android.widget.LinearLayout.LayoutParams(
             android.widget.LinearLayout.LayoutParams.MATCH_PARENT,
