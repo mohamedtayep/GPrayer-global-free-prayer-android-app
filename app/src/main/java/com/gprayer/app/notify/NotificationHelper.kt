@@ -111,8 +111,13 @@ object NotificationHelper {
     }
 
     /** Channel ids carry the sound choice: Android freezes a channel's sound after creation. */
+    /**
+     * بند ن (٣١ ديسمبر): إصدار جديد لقناة الأذان. خصائص القناة (الصوت، تجاوز عدم الإزعاج،
+     * الأهمية) بتتقفل أول ما تتكريت، فأي إصلاح على قناة موجودة عند المستخدم كان بيتبلع.
+     * v2 = قناة جديدة بخصائص نضيفة، والمستخدم بيلاقيها في إعدادات النظام باسمها المعتاد.
+     */
     fun alertChannelId(sound: AdhanSound): String =
-        "prayer_alert_" + sound.encode().hashCode().toString().replace('-', 'n')
+        "prayer_alert_v2_" + sound.encode().hashCode().toString().replace('-', 'n')
 
     /** SPEC: day 2 — Do Not Disturb access is what lets the adhan ring through total silence. */
     fun canBypassDnd(context: Context): Boolean {

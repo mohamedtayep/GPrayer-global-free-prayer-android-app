@@ -49,13 +49,15 @@ class AdhanService : Service() {
             } catch (e: Exception) {
                 // Logging must never swallow the alert.
             }
-            // بلاغ ٣١ ديسمبر: لو الإشعارات مقفولة من النظام، الإشعار مش هيبان ولا هيسمع —
-            // فبنشغّل الصوت على مسار المنبّه مباشرة بدل ما نقع على إشعار صامت.
-            if (!NotificationHelper.canNotify(context)) {
-                playDirect(context)
-                return
+            // بند ن (٣١ ديسمبر): الصوت بيتشغّل **دائمًا** على STREAM_ALARM من هنا مباشرة،
+            // مش بس لما الإشعارات تكون مقفولة. قبل كده، لو النظام رفض تشغيل الخدمة
+            // (ForegroundServiceStartNotAllowed) كنا بنرمي الحكاية على إشعار، والإشعار
+            // بيسمع من قناته — ولو القناة قديمة/صامتة أو الإشعارات مقفولة، الأذان يضيع.
+            // دلوقتي: المشغّل المباشر هو الأساس، والإشعار (لو مسموح) زيادة عليه.
+            playDirect(context)
+            if (NotificationHelper.canNotify(context)) {
+                NotificationHelper.showAlert(context, prayer, atMillis)
             }
-            NotificationHelper.showAlert(context, prayer, atMillis)
         }
 
         /** آخر خط دفاع: صوت الأذان على STREAM_ALARM من غير أي إشعار. */
