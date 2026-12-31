@@ -195,7 +195,7 @@ class MushafReaderActivity : BaseActivity() {
 
     // بند ١٥ (3.0.0): شريط التنقل السفلي بيختفي في وضع القراءة — كان تالت طبقة أزرار تحت
     // الصفحة مع شريط القارئ وشريط الجزء/السورة، وكانوا بياخدوا ربع الشاشة. الخروج من
-    // البيت اللي فوق أو من الدُرج.
+    // البيت اللي فوق أو من الدُرج. (محمود طلب موك للشكل قبل أي تغيير — الشريط فاضل مخفي.)
     override val showsBottomNav: Boolean get() = false
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -1732,15 +1732,13 @@ class MushafReaderActivity : BaseActivity() {
         paintPlayButton()
     }
 
-    /** The bar under the page: the juz, the page number, and the surah's name. */
+    /** بند ١٦ (3.0.0): الشريط تحت الصفحة فيه الجزء ورقم الصفحة — اسم السورة مرة واحدة بس،
+     *  جوه شريط إطار الصفحة زي المرجع اللي اتفق عليه. */
     private fun paintBar() {
-        val surahView = findViewById<TextView>(R.id.barSurah)
         val juzView = findViewById<TextView>(R.id.barJuz)
         val pageView = findViewById<TextView>(R.id.barPage)
-        surahView.text = QuranMeta.name(surah)
         juzView.text = getString(R.string.mushaf_juz_value, Digits.of(QuranPages.juzOfPage(this, page).toString()))
         pageView.text = Digits.of(page.toString())
-        Fonts.body(surahView, this)
         Fonts.body(juzView, this)
         Fonts.body(pageView, this)
     }

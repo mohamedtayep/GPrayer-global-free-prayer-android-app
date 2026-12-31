@@ -203,14 +203,8 @@
             android:textSize="14sp"
             android:textColor="?attr/mwText" />
 
-        <TextView
-            android:id="@+id/barSurah"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginEnd="12dp"
-            android:textSize="14sp"
-            android:textColor="?attr/mwText" />
-
+        <!-- بند ١٦ (3.0.0): اسم السورة بقى مرة واحدة — جوه شريط إطار الصفحة زي المرجع.
+             الشريط السفلي بيفضل فيه الجزء ورقم الصفحة بس. -->
         <!-- بند ١٧ (3.0.0): الدُرج بقى ليه مقبض بتسمية — كان زرار خطوط تلاتة بدون كلمة،
              ومحدش يعرف إنه بيفتح الفهرس والتفسير والترجمة والعلامات وإعدادات القراءة. -->
         <FrameLayout
