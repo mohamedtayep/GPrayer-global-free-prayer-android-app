@@ -124,7 +124,7 @@ class DownloadsActivity : BaseActivity() {
                     Digits.of(TafsirPack.tafsirCount(this).toString()),
                     Digits.of(TafsirPack.asbabCount(this).toString())
                 )
-            ) { }
+            )
         )
 
         // ٤) الكتب والأذكار الصوتية
@@ -133,7 +133,7 @@ class DownloadsActivity : BaseActivity() {
             row(
                 getString(R.string.downloads_books_pack),
                 getString(R.string.downloads_books_state)
-            ) { }
+            )
         )
 
         // المساحة — بند ٣٣ (3.0.0): شريط مساحة بيبيّن المستخدم من إجمالي المساحة،
@@ -533,13 +533,15 @@ class DownloadsActivity : BaseActivity() {
             .show()
     }
 
-    private fun row(title: String, sub: String, onTap: () -> Unit): View {
+    private fun row(title: String, sub: String, onTap: (() -> Unit)? = null): View {
         val wrap = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
             minimumHeight = dp(52f)
-            isClickable = true
-            setOnClickListener { onTap() }
+            // «مش عايز مفاتيح/صفوف مش شغالة»: الصف اللي مالهوش أكشن مابيبقاش قابل للضغط،
+            // فمافيش إحساس كدب إن فيه حاجة هتحصل.
+            isClickable = onTap != null
+            onTap?.let { action -> setOnClickListener { action() } }
         }
         wrap.addView(TextView(this).apply {
             text = title
