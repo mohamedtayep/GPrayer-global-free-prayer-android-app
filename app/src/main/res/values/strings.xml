@@ -852,6 +852,25 @@
     <string name="reader_share_first">مشاركة أول آية</string>
     <string name="mark_verse">حفظ علامة الآية</string>
 
+    <!-- شاشة «ليه الأذان مش رنّ؟» (٣١ ديسمبر) -->
+    <string name="adhan_why_title">ليه الأذان مش رنّ؟</string>
+    <string name="adhan_why_sub">سبع حاجات لازم تبقى مظبوطة عشان الأذان يرنّ في معاده. اللي عليه ⚠️ بيتصلح بضغطة.</string>
+    <string name="adhan_why_next">الأذان الجاي: %1$s</string>
+    <string name="adhan_why_remaining">باقي %1$s ساعة:دقيقة</string>
+    <string name="adhan_why_channel">قناة الأذان</string>
+    <string name="adhan_why_ok">مظبوط</string>
+    <string name="adhan_why_missing">محتاج تدخّل — اضغط هنا</string>
+    <string name="adhan_why_optional">اختياري — بس بيخلي الأذان يعدّي الصامت</string>
+    <string name="adhan_why_volume_value">%1$s من %2$s</string>
+    <string name="adhan_why_autostart">التشغيل التلقائي (شاومي)</string>
+    <string name="adhan_why_autostart_hint">من إعدادات الجهاز: التطبيق لازم يشتغل تلقائي وبدون قيود</string>
+    <string name="adhan_why_log_title">آخر أذانات سجّلها التطبيق</string>
+    <string name="adhan_why_log_empty">مفيش أذان اتسجّل لحد دلوقتي — أول أذان هيظهر هنا.</string>
+    <string name="adhan_why_alarms_scheduled">منبّهات مجدولة دلوقتي: %1$s</string>
+    <string name="adhan_why_export_failed">مش قادر أجهّز الملف</string>
+    <string name="adhan_why_entry">ليه الأذان مش رنّ؟</string>
+    <string name="adhan_why_entry_sub">افحص الإذن والبطارية والتشغيل التلقائي</string>
+
     <!-- SPEC: day 2 — readiness screen -->
     <string name="readiness_title">جاهزية الأذان</string>
     <string name="readiness_subtitle">التلاتة الأولى لازم يبقوا أخضر. تجاوز عدم الإزعاج اختياري.</string>

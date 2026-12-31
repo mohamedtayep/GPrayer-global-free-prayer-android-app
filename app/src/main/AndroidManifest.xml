@@ -169,6 +169,11 @@
             android:configChanges="orientation|screenSize|keyboardHidden" />
 
         <activity
+            android:name=".ui.AdhanDiagnosticsActivity"
+            android:exported="false"
+            android:configChanges="orientation|screenSize|keyboardHidden" />
+
+        <activity
             android:name=".ui.KhatmaActivity"
             android:exported="false"
             android:configChanges="orientation|screenSize|keyboardHidden" />

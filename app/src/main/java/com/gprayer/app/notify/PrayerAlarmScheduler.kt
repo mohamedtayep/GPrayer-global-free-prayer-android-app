@@ -255,6 +255,9 @@ object PrayerAlarmScheduler {
             }
         }
         logState(context, if (fallbacks == 0) "alarmClock" else "fallback", plans.size)
+        // المسار الاحتياطي: شغل واحد لكل صلاة في أقرب يومين، بيشتغل بس لو الأذان الأساسي
+        // مااتسجلش (النظام أو MIUI قتل العملية في لحظة الرنّة).
+        runCatching { AdhanBackupWorker.schedule(context) }
     }
 
     /**

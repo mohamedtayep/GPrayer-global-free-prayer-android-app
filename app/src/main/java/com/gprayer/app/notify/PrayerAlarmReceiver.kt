@@ -64,7 +64,24 @@ class PrayerAlarmReceiver : BroadcastReceiver() {
         if (Prefs.notificationsEnabled && Prefs.notifyFor(prayer)) {
             when (Prefs.prayerMode(prayer)) {
                 PrayerMode.ADHAN ->
-                    if (Prefs.adhanEnabled) AdhanService.start(context, prayer, atMillis)
+                    if (Prefs.adhanEnabled) {
+                        // بلاغ ٣١ ديسمبر: بنسجّل إن الأذان اتنادى فعلاً. قبل كده مفيش أي أثر
+                        // للنجاح — فكان مستحيل نعرف أذان رنّ ولا لأ، والمسار الاحتياطي
+                        // (AdhanBackupWorker) كان هيعيد الأذان كل مرة.
+                        runCatching {
+                            com.gprayer.app.core.RecentLog.push(
+                                context,
+                                com.gprayer.app.core.RecentLog.Entry(
+                                    com.gprayer.app.core.RecentLog.KIND_ALARM,
+                                    prayer.key,
+                                    atMillis.toInt(),
+                                    prayer.key,
+                                    "adhan_fired"
+                                )
+                            )
+                        }
+                        AdhanService.start(context, prayer, atMillis)
+                    }
                     else NotificationHelper.showAlert(context, prayer, atMillis, silent = true)
                 PrayerMode.VIBRATE -> NotificationHelper.showAlert(context, prayer, atMillis, vibrateOnly = true)
                 PrayerMode.SILENT -> NotificationHelper.showAlert(context, prayer, atMillis, silent = true)

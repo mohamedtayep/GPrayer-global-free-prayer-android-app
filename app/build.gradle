@@ -127,6 +127,9 @@ dependencies {
     implementation 'com.batoulapps.adhan:adhan:1.2.1'
     // XZ for Java (public domain) — decodes the bundled hadith/adhkar/city tables at runtime.
     implementation 'org.tukaani:xz:1.9'
+    // WorkManager: المسار الاحتياطي للأذان (بلاغ ٣١ ديسمبر) — شغل مضمون بعد وقت الصلاة
+    // لو المنبّه الأساسي مات مع العملية.
+    implementation 'androidx.work:work-runtime-ktx:2.8.1'
 
     coreLibraryDesugaring 'com.android.tools:desugar_jdk_libs:2.0.3'
 

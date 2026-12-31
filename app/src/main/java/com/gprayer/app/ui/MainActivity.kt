@@ -272,17 +272,17 @@ class MainActivity : BaseActivity(), BottomNav.Tabbed {
         Fonts.body(metaText, this)
         Fonts.body(findViewById(R.id.nextLabel), this)
         Fonts.body(nextName, this)
-        // كل نص جوه البطاقة الخمرية أبيض — بما فيهم العدّاد اللي كان بيرجع للون النص العام
-        nextCountdown.setTextColor(android.graphics.Color.WHITE)
-        findViewById<TextView>(R.id.nextTime)?.setTextColor(android.graphics.Color.WHITE)
-        // البطاقة الخمرية: كل نص جواها أبيض، عشان التباين يفضل ١٠:١
+        // بند ب (٣١ ديسمبر): لون النص بياخده من كارت الصلاة القادمة نفسه (onSurface)،
+        // مش أبيض مثبّت. الكارت بقى سطح هادي (surface3) في الوضعين، والأبيض المثبّت
+        // كان بيخلي اسم الصلاة والوقت شبه مخفيين في الوضع النهاري.
+        val cardText = palette.text
         for (id in intArrayOf(R.id.nextLabel, R.id.nextName, R.id.nextTime, R.id.nextCountdown)) {
-            findViewById<TextView>(id)?.setTextColor(android.graphics.Color.WHITE)
+            findViewById<TextView>(id)?.setTextColor(cardText)
         }
         findViewById<TextView>(R.id.nextLabel)?.alpha = 0.85f
         Fonts.headline(nextTime, this)
         Fonts.body(nextCountdown, this, isBold = true)
-        nextCountdown.setTextColor(palette.text)
+        nextCountdown.setTextColor(cardText)
     }
 
     /**
@@ -340,8 +340,47 @@ class MainActivity : BaseActivity(), BottomNav.Tabbed {
         }
         text.text = message
         bar.visibility = View.VISIBLE
-        bar.setOnClickListener { open() }
-        action.setOnClickListener { open() }
+        // بلاغ ٣١ ديسمبر: الشريط بيفتح شاشة «ليه الأذان مش رنّ؟» — فيها الحالة كاملة
+        // وأزرار كل إعداد، بدل ما يدوّر المستخدم على الإعداد الصح لوحده.
+        val diagnose = {
+            startActivity(Intent(this, AdhanDiagnosticsActivity::class.java))
+        }
+        bar.setOnClickListener { diagnose() }
+        action.setOnClickListener { diagnose() }
+    }
+
+    /**
+     * فحص الصلوات الفايتة (بلاغ محمد ٣١ ديسمبر): لو صلاة عدّت النهاردة من غير ما الأذان
+     * يتسجّل، بنكتبها في سجل الأذان — فتظهر في «ليه الأذان مش رنّ؟» كدليل، ومحمد يقدر
+     * يبعتها مع السجل بدل ما يقول «مش بيرنّ» من غير تفاصيل.
+     */
+    private fun logMissedAdhans() {
+        runCatching {
+            val zone = Prefs.zone()
+            val now = java.time.ZonedDateTime.now(zone)
+            val today = TimesRepository.day(now.toLocalDate())
+            val fired = com.gprayer.app.core.RecentLog.all(this)
+                .filter { it.kind == com.gprayer.app.core.RecentLog.KIND_ALARM }
+            for (prayer in com.gprayer.app.core.Prayer.five) {
+                val at = today.atOrNull(prayer) ?: continue
+                // بنعدّها فايتة بعد ٥ دقايق من وقتها، عشان الأذان اللي لسه بيتشغّل ميتحسبش فايت.
+                if (now.isBefore(at.plusMinutes(5))) continue
+                val millis = at.toInstant().toEpochMilli()
+                val logged = fired.any { it.a == prayer.key && it.b == millis.toInt() }
+                if (!logged) {
+                    com.gprayer.app.core.RecentLog.push(
+                        this,
+                        com.gprayer.app.core.RecentLog.Entry(
+                            com.gprayer.app.core.RecentLog.KIND_ALARM,
+                            prayer.key,
+                            millis.toInt(),
+                            prayer.key,
+                            "missed"
+                        )
+                    )
+                }
+            }
+        }
     }
 
     private fun paintDailyCards() {
@@ -446,6 +485,7 @@ class MainActivity : BaseActivity(), BottomNav.Tabbed {
         // فتح التطبيق = تصحيح فوري للإشعار الدائم لو كان واقف على صلاة عدّت
         runCatching { com.gprayer.app.core.CountdownNotification.refresh(this) }
         runCatching { paintReadinessBar() }
+        runCatching { logMissedAdhans() }
         askNotificationPermissionOnce()
         // الثيم اتغيّر من الإعدادات والشاشة دي كانت مفتوحة؟ نعيد بناءها مرة واحدة بالثيم الجديد.
         // المقارنة بالقيمة المخزّنة، مش بكائن جديد: Palette.of() بترجّع كائن جديد كل مرة،
@@ -508,8 +548,8 @@ class MainActivity : BaseActivity(), BottomNav.Tabbed {
         nextName.text = getString(next.prayer.labelRes)
         val remaining = next.remainingAt(now)
         nextCountdown.text = getString(R.string.next_countdown, shortCountdown(remaining))
-        // العدّاد جوه البطاقة الخمرية: أبيض، وإلا يبان غامق على غامق
-        nextCountdown.setTextColor(android.graphics.Color.WHITE)
+        // بند ب: العدّاد بياخد لون الكارت (onSurface) زي باقي نصوصه، مش أبيض مثبّت.
+        nextCountdown.setTextColor(com.gprayer.app.core.Palette.of(this).text)
         // v20: the period bar shows how much of the wait between the two prayers has passed.
         val total = Duration.between(next.previousAt, next.at).seconds.coerceAtLeast(1)
         val done = total - remaining.seconds
