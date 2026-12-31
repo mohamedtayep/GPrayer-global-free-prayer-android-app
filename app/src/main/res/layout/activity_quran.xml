@@ -36,17 +36,40 @@
             android:textColor="?attr/mwText"
             android:text="@string/quran_title" />
 
-        <!-- SPEC 2.0.5: المكتوب/المصور زرار أيقونة صغير في الهيدر بدل كارتين كبار -->
-        <ImageButton
-            android:id="@+id/btnReaderMode"
-            android:layout_width="40dp"
+        <!-- بند ل (٣١ ديسمبر): شيبان مسمّيان «المكتوب» و«المصور» في الهيدر بدل أيقونة
+             غامضة محدش يعرف بتقلب على إيه. المكتوب على اليمين (الأول في RTL). -->
+        <LinearLayout
+            android:layout_width="wrap_content"
             android:layout_height="36dp"
             android:layout_marginEnd="6dp"
+            android:orientation="horizontal"
             android:background="@drawable/chip_bg"
-            android:padding="9dp"
-            android:scaleType="fitCenter"
-            android:src="@drawable/ic_m_menu_book"
-            android:contentDescription="@string/quran_mode_toggle" />
+            android:padding="2dp">
+
+            <TextView
+                android:id="@+id/btnModeText"
+                android:layout_width="wrap_content"
+                android:layout_height="match_parent"
+                android:gravity="center"
+                android:paddingStart="10dp"
+                android:paddingEnd="10dp"
+                android:textSize="12.5sp"
+                style="@style/MwText.Value"
+                android:textColor="?attr/mwGold"
+                android:text="@string/quran_mode_text_on" />
+
+            <TextView
+                android:id="@+id/btnModePages"
+                android:layout_width="wrap_content"
+                android:layout_height="match_parent"
+                android:gravity="center"
+                android:paddingStart="10dp"
+                android:paddingEnd="10dp"
+                android:textSize="12.5sp"
+                style="@style/MwText.Value"
+                android:textColor="?attr/mwTextMuted"
+                android:text="@string/quran_mode_pages_on" />
+        </LinearLayout>
 
         <ImageButton
             android:id="@+id/btnLog"
