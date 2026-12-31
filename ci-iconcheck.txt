@@ -1,9 +1,9 @@
 == screens-only lite (main) ==
 total 436
-drwxr-xr-x 2 runner runner   4096 Dec 31 02:18 .
-drwxr-xr-x 3 runner runner   4096 Dec 31 02:07 ..
--rw-r--r-- 1 runner runner 158458 Dec 31 02:18 00-main.png
--rw-r--r-- 1 runner runner 158458 Dec 31 02:18 fast-01-main.png
--rw-r--r-- 1 runner runner 103849 Dec 31 02:18 fast-08-main-small.png
--rw-r--r-- 1 runner runner     31 Dec 31 02:18 iconcheck.txt
--rw-r--r-- 1 runner runner   5278 Dec 31 02:17 junit-guard.txt
+drwxr-xr-x 2 runner runner   4096 Dec 31 02:32 .
+drwxr-xr-x 3 runner runner   4096 Dec 31 02:23 ..
+-rw-r--r-- 1 runner runner 157507 Dec 31 02:31 00-main.png
+-rw-r--r-- 1 runner runner 157507 Dec 31 02:31 fast-01-main.png
+-rw-r--r-- 1 runner runner 106048 Dec 31 02:32 fast-08-main-small.png
+-rw-r--r-- 1 runner runner     31 Dec 31 02:32 iconcheck.txt
+-rw-r--r-- 1 runner runner   5278 Dec 31 02:31 junit-guard.txt
