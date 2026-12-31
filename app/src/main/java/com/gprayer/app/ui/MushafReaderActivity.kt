@@ -257,6 +257,8 @@ class MushafReaderActivity : BaseActivity() {
             highlightCenterAyah()
         }
         dressPaper()
+        // بند ٢٢: ضغط مطوّل على آية = اختيارها، وشريط نسخ/مشاركة يظهر فوق شريط التنقل
+        image.onVerseLongPressed = { verse -> showSelectionBar(verse) }
 
         // قرار محمد (٢٨ ديسمبر): مفتاح الرجوع يقفل الكارت الأول، وبعده الدرج، وبعدها الشاشة —
         // قبل كده كان بيقفل الشاشة والكارت مفتوح، فالمستخدم يلاقي نفسه بره المصحف.
@@ -2179,6 +2181,80 @@ class MushafReaderActivity : BaseActivity() {
             image.highlight = verse
             image.invalidate()
         }
+    }
+
+    /**
+     * بند ٢٢ (قرار محمد): تحديد بالضغط المطوّل، وشريط نسخ/مشاركة بيظهر مع التحديد.
+     * التحديد هنا على مستوى الآية — الصفحة صورة، فمفيش تحديد حرف بحرف.
+     */
+    private fun showSelectionBar(verse: String) {
+        val parts = verse.split(":")
+        val s = parts.getOrNull(0)?.toIntOrNull() ?: return
+        val a = parts.getOrNull(1)?.toIntOrNull() ?: return
+        val ayahText = runCatching {
+            com.gprayer.app.core.QuranRepository.ayah(this, s, a)
+        }.getOrNull().orEmpty()
+        if (ayahText.isBlank()) return
+        val reference = QuranMeta.name(s) + " · " + getString(R.string.mushaf_page) + " " + com.gprayer.app.core.Digits.of(a.toString())
+        val quoted = "﴿" + ayahText + "﴾ (" + reference + ")"
+
+        selectionBar?.let { (it.parent as? android.view.ViewGroup)?.removeView(it) }
+        val root = findViewById<android.view.ViewGroup>(R.id.mushafRoot) ?: return
+        val bar = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+            background = android.graphics.drawable.GradientDrawable().apply {
+                cornerRadius = dp(18f).toFloat()
+                setColor(palette.card)
+                setStroke(Math.max(1, dp(1f)), palette.stroke)
+            }
+            setPadding(dp(10f), dp(6f), dp(10f), dp(6f))
+            elevation = dp(6f).toFloat()
+        }
+        fun action(labelRes: Int, onTap: () -> Unit): TextView = TextView(this).apply {
+            text = getString(labelRes)
+            textSize = 13.5f
+            setTextColor(palette.gold)
+            gravity = Gravity.CENTER
+            setPadding(dp(14f), dp(10f), dp(14f), dp(10f))
+            isClickable = true
+            isFocusable = true
+            Fonts.body(this, this@MushafReaderActivity, isBold = true)
+            setOnClickListener { onTap() }
+        }
+        bar.addView(action(R.string.reader_action_copy) {
+            val clip = getSystemService(android.content.Context.CLIPBOARD_SERVICE) as android.content.ClipboardManager
+            clip.setPrimaryClip(android.content.ClipData.newPlainText(getString(R.string.app_name), quoted))
+            android.widget.Toast.makeText(this, R.string.copied, android.widget.Toast.LENGTH_SHORT).show()
+            hideSelectionBar()
+        })
+        bar.addView(action(R.string.reader_action_share) {
+            val send = Intent(Intent.ACTION_SEND).apply {
+                type = "text/plain"
+                putExtra(Intent.EXTRA_TEXT, quoted)
+            }
+            runCatching { startActivity(Intent.createChooser(send, getString(R.string.reader_action_share))) }
+            hideSelectionBar()
+        })
+        val lp = android.widget.FrameLayout.LayoutParams(
+            android.view.ViewGroup.LayoutParams.WRAP_CONTENT,
+            android.view.ViewGroup.LayoutParams.WRAP_CONTENT
+        ).apply {
+            gravity = Gravity.BOTTOM or Gravity.CENTER_HORIZONTAL
+            bottomMargin = dp(96f)
+        }
+        root.addView(bar, lp)
+        selectionBar = bar
+        // الشريط بيختفي لوحده بعد ٦ ثواني لو المستخدم ما اختارش
+        bar.postDelayed({ hideSelectionBar() }, 6000)
+    }
+
+    private var selectionBar: View? = null
+
+    private fun hideSelectionBar() {
+        val bar = selectionBar ?: return
+        (bar.parent as? android.view.ViewGroup)?.removeView(bar)
+        selectionBar = null
     }
 
     /** بند ٢١: خط رفيع أعلى الشاشة بنسبة الورد/الختمة، ولمسة عليه تفتح ورد اليوم. */

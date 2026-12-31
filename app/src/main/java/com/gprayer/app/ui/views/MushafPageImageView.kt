@@ -173,11 +173,23 @@ class MushafPageImageView @JvmOverloads constructor(
             return true
         }
 
+        /**
+         * بند ٢٢: الضغط المطوّل على الآية — التطبيق بيختار الآية اللي تحت الصباع ويفتح
+         * شريط النسخ/المشاركة. السلوك القديم (لمسة واحدة = البالونة) زي ما هو.
+         */
+        override fun onLongPress(e: MotionEvent) {
+            val verse = verseAt(e.x, e.y) ?: return
+            onVerseLongPressed?.invoke(verse)
+        }
+
         // «ضغطتين على الصفحة تضيف علامة زي وضع النصي»
         // SPEC (محمد): الإيماءات: لمسة واحدة تختار الآية، صباعين تقريب، سحب تقليب.
         // الضغطتان (العلامة) اتشالت — مش في القائمة.
         override fun onDoubleTap(e: MotionEvent): Boolean = false
     }
+
+    /** بند ٢٢: بيتنادى لما المستخدم يضغط مطوّل على آية. */
+    var onVerseLongPressed: ((String) -> Unit)? = null
 
     private val gestures = GestureDetector(context, gestureListener)
 
