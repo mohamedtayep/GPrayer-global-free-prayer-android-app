@@ -238,6 +238,8 @@ class MushafReaderActivity : BaseActivity() {
         // السلسلة: أول ما الشاشة تعدّي آخر الصفحة، اللي بعدها بتبقى هي الصفحة، من غير قفزة
         findViewById<android.widget.ScrollView>(R.id.pageScroll).setOnScrollChangeListener { _, _, y, _, _ ->
             if (!shifting && y >= image.height && image.height > 0) advanceForward(y)
+            // بند ١٩: تظليل خفيف للآية اللي في نص الشاشة أثناء القراءة بدون صوت
+            highlightCenterAyah()
         }
         dressPaper()
 
@@ -2144,6 +2146,25 @@ class MushafReaderActivity : BaseActivity() {
         val st = recitationController.state
         st.playing || st.loaded
     }.getOrDefault(false)
+
+    /**
+     * بند ١٩ (قرار محمد ٨:١٦): تظليل ذهبي خفيف للآية اللي في نص الشاشة أثناء القراءة بدون
+     * صوت. أثناء التلاوة التظليل بتاعها هو اللي بيشتغل، فالدالة دي بتسكت لما الصوت شغال.
+     */
+    private fun highlightCenterAyah() {
+        if (runCatching { recitationController.state.playing }.getOrDefault(false)) return
+        val scroll = findViewById<android.widget.ScrollView>(R.id.pageScroll) ?: return
+        if (scroll.height <= 0) return
+        val loc = IntArray(2)
+        scroll.getLocationOnScreen(loc)
+        val x = loc[0] + scroll.width / 2f
+        val y = loc[1] + scroll.height / 2f
+        val verse = runCatching { image.verseAtScreenPoint(x, y) }.getOrNull() ?: return
+        if (verse != image.highlight) {
+            image.highlight = verse
+            image.invalidate()
+        }
+    }
 
     /** بند ٢١: خط رفيع أعلى الشاشة بنسبة الورد/الختمة، ولمسة عليه تفتح ورد اليوم. */
     private fun paintWirdHairline() {
