@@ -1550,4 +1550,10 @@
     <string name="reading_mode_page">صفحة المطبوع</string>
     <string name="reading_mode_continuous">تمرير مستمر</string>
     <string name="reading_mode_large">قراءة كبيرة</string>
+    <!-- بند ١٥ (3.0.0): عناوين مجموعات درج القارئ وصف الاستماع -->
+    <string name="drawer_group_nav">التنقل</string>
+    <string name="drawer_group_audio">الصوت</string>
+    <string name="drawer_group_content">المحتوى</string>
+    <string name="drawer_listen">الاستماع</string>
+    <string name="mushaf_juz_label">الجزء</string>
 </resources>

@@ -35,6 +35,40 @@
 
     <!-- بند ٧ (3.0.0): البيت في المصحف — نفس مكان وحجم بيت المكتبة، عشان التليفون اللي
          مافيهوش زرار رجوع مايتحبسش في القارئ. -->
+    <!-- بند ١٧ (3.0.0): زرار القائمة مكتوب عليه اسمه زي باقي الأزرار — مكان الدرج بقى هنا
+         بعد ما شريط الأدوات تحت الصفحة اتشال (بند ١٥). -->
+    <LinearLayout
+        android:id="@+id/btnMenu"
+        android:layout_width="wrap_content"
+        android:layout_height="34dp"
+        android:layout_gravity="top|end"
+        android:layout_marginTop="54dp"
+        android:layout_marginEnd="10dp"
+        android:orientation="horizontal"
+        android:gravity="center_vertical"
+        android:paddingStart="10dp"
+        android:paddingEnd="10dp"
+        android:background="?attr/selectableItemBackgroundBorderless"
+        android:clickable="true"
+        android:focusable="true">
+
+        <ImageView
+            android:layout_width="18dp"
+            android:layout_height="18dp"
+            android:layout_marginEnd="6dp"
+            android:src="@drawable/ic_m_menu_book"
+            android:tint="?attr/mwGold"
+            android:contentDescription="@string/panel_mushaf" />
+
+        <TextView
+            android:id="@+id/btnMenuLabel"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="@string/panel_mushaf"
+            android:textSize="13sp"
+            android:textColor="?attr/mwGold" />
+    </LinearLayout>
+
     <ImageButton
         android:id="@+id/btnHome"
         android:layout_width="44dp"
