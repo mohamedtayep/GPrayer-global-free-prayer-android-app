@@ -1,4 +1,4 @@
-run 52874992140  commit b1a786783c5cdc971fe7ef8bfe047052b6afe72a  Thu Dec 31 02:00:07 UTC 2026
+run 52883322705  commit 0de61e129e587884578f97a3f23285b0b1e1fa19  Thu Dec 31 02:18:27 UTC 2026
 
 
 Welcome to Gradle 7.6.4!
@@ -81,7 +81,7 @@ w: file:///home/runner/work/GPrayer-global-free-prayer-android-app/GPrayer-globa
 w: file:///home/runner/work/GPrayer-global-free-prayer-android-app/GPrayer-global-free-prayer-android-app/app/src/main/java/com/gprayer/app/ui/LibraryActivity.kt:369:55 'scaledDensity: Float' is deprecated. Deprecated in Java
 w: file:///home/runner/work/GPrayer-global-free-prayer-android-app/GPrayer-global-free-prayer-android-app/app/src/main/java/com/gprayer/app/ui/MainActivity.kt:188:31 Parameter 'zone' is never used
 w: file:///home/runner/work/GPrayer-global-free-prayer-android-app/GPrayer-global-free-prayer-android-app/app/src/main/java/com/gprayer/app/ui/MainActivity.kt:441:45 Parameter 'current' is never used
-w: file:///home/runner/work/GPrayer-global-free-prayer-android-app/GPrayer-global-free-prayer-android-app/app/src/main/java/com/gprayer/app/ui/MushafReaderActivity.kt:524:55 'scaledDensity: Float' is deprecated. Deprecated in Java
+w: file:///home/runner/work/GPrayer-global-free-prayer-android-app/GPrayer-global-free-prayer-android-app/app/src/main/java/com/gprayer/app/ui/MushafReaderActivity.kt:535:55 'scaledDensity: Float' is deprecated. Deprecated in Java
 w: file:///home/runner/work/GPrayer-global-free-prayer-android-app/GPrayer-global-free-prayer-android-app/app/src/main/java/com/gprayer/app/ui/QuranReaderActivity.kt:588:13 Variable 'ayah' is never used
 w: file:///home/runner/work/GPrayer-global-free-prayer-android-app/GPrayer-global-free-prayer-android-app/app/src/main/java/com/gprayer/app/ui/QuranReaderActivity.kt:1093:21 Elvis operator (?:) always returns the left operand of non-nullable type String
 w: file:///home/runner/work/GPrayer-global-free-prayer-android-app/GPrayer-global-free-prayer-android-app/app/src/main/java/com/gprayer/app/ui/QuranReaderActivity.kt:1258:13 Variable 'surah' is never used
@@ -148,6 +148,14 @@ w: file:///home/runner/work/GPrayer-global-free-prayer-android-app/GPrayer-globa
 > Task :app:createDebugApkListingFileRedirect
 > Task :app:assembleDebug
 
-BUILD SUCCESSFUL in 1m 38s
+BUILD SUCCESSFUL in 1m 44s
 34 actionable tasks: 20 executed, 14 from cache
-no iconcheck.txt
+== screens-only lite (main) ==
+total 436
+drwxr-xr-x 2 runner runner   4096 Dec 31 02:18 .
+drwxr-xr-x 3 runner runner   4096 Dec 31 02:07 ..
+-rw-r--r-- 1 runner runner 158458 Dec 31 02:18 00-main.png
+-rw-r--r-- 1 runner runner 158458 Dec 31 02:18 fast-01-main.png
+-rw-r--r-- 1 runner runner 103849 Dec 31 02:18 fast-08-main-small.png
+-rw-r--r-- 1 runner runner     31 Dec 31 02:18 iconcheck.txt
+-rw-r--r-- 1 runner runner   5278 Dec 31 02:17 junit-guard.txt
