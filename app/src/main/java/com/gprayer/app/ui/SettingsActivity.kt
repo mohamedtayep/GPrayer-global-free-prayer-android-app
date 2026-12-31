@@ -358,112 +358,141 @@ class SettingsActivity : BaseActivity(), BottomNav.Tabbed {
      * (`occasionLabel` بيرجّع Int وبيتحوّل لـCharSequence) فماكانش بيفتح.
      */
     private fun buildHub() {
-        // بند ٣٠ (3.0.0): الضبط بقى قائمة صفوف مجمّعة بأربع مجموعات — العبادة · المظهر ·
-        // البيانات · عن التطبيق — بدل شبكة كروت كبيرة بنص الشاشة فاضي.
-        // نفس هوية الدرج: أيقونة دائرية ذهبية باهتة، صف موحّد، فواصل رفيعة، ظل ناعم.
+        // قرار محمد (١١:٢٠): الضبط أربع مجموعات بعناوين صغيرة، وكل صف: أيقونة دائرية ذهبية
+        // باهتة + الاسم + سطر فرعي **بالقيمة الحالية** + سهم ‹، فواصل رفيعة، كروت زوايا ٢٤.
         fun open(part: Int) {
             startActivity(
                 Intent(this@SettingsActivity, SettingsActivity::class.java).putExtra(EXTRA_SECTION, part)
             )
         }
-        val groups = listOf(
-            R.string.settings_list_worship to listOf(
-                Hub(getString(R.string.settings_hub_place), getString(R.string.settings_hub_place_sub), SECTION_PRAYER, R.drawable.ds_prayer_times, 0),
-                Hub(getString(R.string.settings_hub_notif), getString(R.string.settings_hub_notif_sub), SECTION_ADHAN, R.drawable.ds_bell, 0),
-                Hub(getString(R.string.sec_quran), getString(R.string.settings_hub_mushaf_sub), SECTION_MUSHAF, R.drawable.ds_quran, 0)
-            ),
-            R.string.settings_list_appearance to listOf(
-                Hub(getString(R.string.settings_hub_look), getString(R.string.settings_hub_look_sub), SECTION_LOOK, R.drawable.ds_moon, 0)
-            ),
-            R.string.settings_list_data to listOf(
-                Hub(getString(R.string.settings_hub_data), getString(R.string.settings_hub_data_sub), SECTION_DATA, R.drawable.ds_download, 0)
-            ),
-            R.string.settings_list_about to listOf(
-                Hub(getString(R.string.settings_hub_about), getString(R.string.settings_hub_about_sub), SECTION_ABOUT, R.drawable.ic_m_info, 0)
-            )
-        )
-        for ((titleRes, hubs) in groups) {
-            container.addView(TextView(this).apply {
-                text = getString(titleRes)
-                textSize = 11.5f
-                setTextColor(palette.muted)
-                gravity = Gravity.RIGHT
-                setPadding(dp(18f), dp(12f), dp(18f), dp(6f))
-                Fonts.body(this, this@SettingsActivity, isBold = true)
-            })
-            val card = LinearLayout(this).apply {
-                orientation = LinearLayout.VERTICAL
-                background = android.graphics.drawable.GradientDrawable().apply {
-                    cornerRadius = dp(24f).toFloat()
-                    setColor(palette.card)
-                    setStroke(Math.max(1, dp(1f)), palette.stroke)
-                }
-                clipToOutline = true
-                elevation = dp(3f).toFloat()
+        fun row(icon: Int, name: String, value: String, onTap: () -> Unit): View =
+            hubRow(icon, name, value, onTap)
+
+        container.addView(hubGroupTitle(R.string.settings_list_worship))
+        container.addView(hubCard(listOf(
+            row(R.drawable.ds_prayer_times, getString(R.string.settings_hub_place), cityLabel()) { open(SECTION_PRAYER) },
+            row(R.drawable.ds_bell, getString(R.string.settings_hub_notif),
+                if (Prefs.notifMaster) getString(R.string.on) else getString(R.string.off)) { open(SECTION_ADHAN) },
+            row(R.drawable.ds_quran, getString(R.string.sec_quran),
+                if (Prefs.mushafTextMode) getString(R.string.mushaf_mode_text) else getString(R.string.mushaf_mode_image)) { open(SECTION_MUSHAF) }
+        )))
+
+        container.addView(hubGroupTitle(R.string.settings_list_appearance))
+        container.addView(hubCard(listOf(
+            row(R.drawable.ds_moon, getString(R.string.settings_appearance), themeLabel()) { open(SECTION_LOOK) },
+            row(R.drawable.ic_m_menu_book, getString(R.string.language_title), languageLabel()) { open(SECTION_LOOK) }
+        )))
+
+        container.addView(hubGroupTitle(R.string.settings_list_data))
+        container.addView(hubCard(listOf(
+            row(R.drawable.ds_download, getString(R.string.downloads_title), usedSpaceLabel()) {
+                startActivity(Intent(this@SettingsActivity, DownloadsActivity::class.java))
+            },
+            row(R.drawable.ds_download, getString(R.string.settings_hub_data), usedSpaceLabel()) { open(SECTION_DATA) },
+            row(R.drawable.ic_m_download, getString(R.string.settings_export), "") { open(SECTION_DATA) }
+        )))
+
+        container.addView(hubGroupTitle(R.string.settings_list_about))
+        container.addView(hubCard(listOf(
+            row(R.drawable.ic_m_info, getString(R.string.settings_hub_about), versionName()) { open(SECTION_ABOUT) },
+            row(R.drawable.ic_m_info, getString(R.string.about_sources),
+                com.gprayer.app.core.Digits.of(com.gprayer.app.core.Sources.count(this).toString())) {
+                showLicenses()
             }
-            hubs.forEachIndexed { index, hub ->
-                val row = LinearLayout(this).apply {
-                    orientation = LinearLayout.HORIZONTAL
-                    gravity = Gravity.CENTER_VERTICAL
-                    setPadding(dp(14f), dp(13f), dp(14f), dp(13f))
-                    isClickable = true
-                    isFocusable = true
-                    setOnClickListener { open(hub.part) }
-                }
-                val badge = android.widget.FrameLayout(this).apply {
-                    background = android.graphics.drawable.GradientDrawable().apply {
-                        shape = android.graphics.drawable.GradientDrawable.OVAL
-                        setColor((0x1FFFFFFF and palette.gold) or 0x14000000)
-                    }
-                }
-                badge.addView(android.widget.ImageView(this).apply {
-                    setImageResource(hub.icon)
-                    setColorFilter(palette.gold)
-                    contentDescription = hub.name
-                }, android.widget.FrameLayout.LayoutParams(dp(18f), dp(18f), Gravity.CENTER))
-                row.addView(badge, LinearLayout.LayoutParams(dp(34f), dp(34f)).apply { marginStart = dp(4f) })
-                val column = LinearLayout(this).apply {
-                    orientation = LinearLayout.VERTICAL
-                    setPadding(dp(10f), 0, dp(8f), 0)
-                }
-                column.addView(TextView(this).apply {
-                    text = hub.name
-                    textSize = 14.5f
-                    setTextColor(palette.text)
-                    gravity = Gravity.RIGHT
-                    Fonts.body(this, this@SettingsActivity, isBold = true)
-                })
-                if (hub.sub.isNotBlank()) column.addView(TextView(this).apply {
-                    text = hub.sub
-                    textSize = 11.5f
-                    setTextColor(palette.muted)
-                    gravity = Gravity.RIGHT
-                    setPadding(0, dp(2f), 0, 0)
-                    Fonts.body(this, this@SettingsActivity)
-                })
-                row.addView(column, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
-                row.addView(TextView(this).apply {
-                    text = "\u2039"
-                    textSize = 16f
-                    setTextColor(palette.muted)
-                })
-                card.addView(row, LinearLayout.LayoutParams(
-                    ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT
-                ))
-                if (index < hubs.size - 1) {
-                    card.addView(View(this).apply { setBackgroundColor(palette.divider) },
-                        LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, Math.max(1, dp(0.6f))).apply {
-                            marginStart = dp(60f)
-                        })
-                }
+        )))
+    }
+
+    /** عنوان مجموعة صغير رمادي فوق الكارت. */
+    private fun hubGroupTitle(titleRes: Int): TextView = TextView(this).apply {
+        text = getString(titleRes)
+        textSize = 11.5f
+        setTextColor(palette.muted)
+        gravity = Gravity.RIGHT
+        setPadding(dp(18f), dp(12f), dp(18f), dp(6f))
+        Fonts.body(this, this@SettingsActivity, isBold = true)
+    }
+
+    /** كارت المجموعة: زوايا ٢٤، حد رفيع، ظل ناعم. */
+    private fun hubCard(rows: List<View>): LinearLayout {
+        val card = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            background = android.graphics.drawable.GradientDrawable().apply {
+                cornerRadius = dp(24f).toFloat()
+                setColor(palette.card)
+                setStroke(Math.max(1, dp(1f)), palette.stroke)
             }
-            container.addView(card, LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT
-            ).apply {
-                marginStart = dp(12f)
-                marginEnd = dp(12f)
-            })
+            clipToOutline = true
+            elevation = dp(3f).toFloat()
         }
+        rows.forEachIndexed { index, view ->
+            card.addView(view, LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT
+            ))
+            if (index < rows.size - 1) {
+                card.addView(View(this).apply { setBackgroundColor(palette.divider) },
+                    LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, Math.max(1, dp(0.6f))).apply {
+                        marginStart = dp(60f)
+                    })
+            }
+        }
+        val wrap = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
+        wrap.addView(card, LinearLayout.LayoutParams(
+            ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT
+        ).apply {
+            marginStart = dp(12f)
+            marginEnd = dp(12f)
+        })
+        return wrap
+    }
+
+    /** صف بالإسلوب المعتمد: أيقونة دائرية ذهبية باهتة، الاسم، القيمة على الشمال، وسهم ‹. */
+    private fun hubRow(iconRes: Int, name: String, value: String, onTap: () -> Unit): View {
+        val row = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+            setPadding(dp(14f), dp(13f), dp(14f), dp(13f))
+            isClickable = true
+            isFocusable = true
+            setOnClickListener { onTap() }
+        }
+        val badge = android.widget.FrameLayout(this).apply {
+            background = android.graphics.drawable.GradientDrawable().apply {
+                shape = android.graphics.drawable.GradientDrawable.OVAL
+                setColor((0x1FFFFFFF and palette.gold) or 0x14000000)
+            }
+        }
+        badge.addView(android.widget.ImageView(this).apply {
+            setImageResource(iconRes)
+            setColorFilter(palette.gold)
+            contentDescription = name
+        }, android.widget.FrameLayout.LayoutParams(dp(18f), dp(18f), Gravity.CENTER))
+        row.addView(badge, LinearLayout.LayoutParams(dp(34f), dp(34f)).apply { marginStart = dp(4f) })
+        val column = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(dp(10f), 0, dp(8f), 0)
+        }
+        column.addView(TextView(this).apply {
+            text = name
+            textSize = 14.5f
+            setTextColor(palette.text)
+            gravity = Gravity.RIGHT
+            Fonts.body(this, this@SettingsActivity, isBold = true)
+        })
+        if (value.isNotBlank()) column.addView(TextView(this).apply {
+            text = value
+            textSize = 11.5f
+            setTextColor(palette.muted)
+            gravity = Gravity.RIGHT
+            setPadding(0, dp(2f), 0, 0)
+            Fonts.body(this, this@SettingsActivity)
+        })
+        row.addView(column, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
+        row.addView(TextView(this).apply {
+            text = "\u2039"
+            textSize = 16f
+            setTextColor(palette.muted)
+        })
+        return row
     }
 
     /** أقسام الضبط في كارت واحد مجمّع: عنوان + وصف صغير + أيقونة + سهم */
