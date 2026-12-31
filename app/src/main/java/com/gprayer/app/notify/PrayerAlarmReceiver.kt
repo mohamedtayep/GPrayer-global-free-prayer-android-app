@@ -39,10 +39,7 @@ class PrayerAlarmReceiver : BroadcastReceiver() {
         // منبّه الإنقاذ: لو الأذان الأساسي مااتسجلش (النظام قتله أو رفضه)، بنشغّل الصوت
         // هنا على نفس المسار اللي بيوصّل تنبيه الاقتراب — وبنسجّل إن الإنقاذ هو اللي أنقذ.
         if (intent.getBooleanExtra(PrayerAlarmScheduler.EXTRA_RESCUE, false)) {
-            val fired = com.gprayer.app.core.RecentLog.all(context).any {
-                it.kind == com.gprayer.app.core.RecentLog.KIND_ALARM &&
-                    it.a == prayer.key && it.b == atMillis.toInt()
-            }
+            val fired = com.gprayer.app.core.RecentLog.playedAdhan(context, prayer.key, atMillis)
             if (!fired) {
                 runCatching { AdhanService.playDirect(context) }
                 runCatching { NotificationHelper.showAlert(context, prayer, atMillis) }

@@ -375,7 +375,7 @@ class MainActivity : BaseActivity(), BottomNav.Tabbed {
                 // بنعدّ الصلاة فايتة بس لو كانت بعد آخر مرة المنبهات اتسلّحت.
                 val armedAt = Prefs.alarmsArmedAt
                 if (armedAt <= 0L || millis < armedAt) continue
-                val logged = fired.any { it.a == prayer.key && it.b == millis.toInt() }
+                val logged = com.gprayer.app.core.RecentLog.playedAdhan(this, prayer.key, millis)
                 if (!logged) {
                     com.gprayer.app.core.RecentLog.push(
                         this,

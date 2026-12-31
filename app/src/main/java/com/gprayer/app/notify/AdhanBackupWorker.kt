@@ -79,9 +79,7 @@ class AdhanBackupWorker(
         if (now - at > TimeUnit.MINUTES.toMillis(LATE_LIMIT_MINUTES)) return Result.success()
 
         // الأذان الأساسي اشتغل؟ يبقى مفيش حاجة نعملها.
-        val played = RecentLog.all(applicationContext).any {
-            it.kind == RecentLog.KIND_ALARM && it.a == prayer.key && it.b == at.toInt()
-        }
+        val played = RecentLog.playedAdhan(applicationContext, prayer.key, at)
         if (played) return Result.success()
 
         AdhanService.playDirect(applicationContext)
