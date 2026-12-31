@@ -115,11 +115,15 @@ class FirstRunActivity : BaseActivity() {
         root.addView(title)
         root.addView(sub)
         root.addView(ScrollView(this).apply {
-            // مساحة سفلية بقدر زر ✓ + هوامشه: آخر صف في القايمة (طريقة الحساب: «وزارة الأوقاف
-            // — الكويت») كان بيتقص تحت الزر الذهبي.
+            // بند و (٣١ ديسمبر): ١٢٠dp مساحة سفلية — شريحة «اختيار ملف صوت من الجهاز» في
+            // خطوة الأذان كانت بتعدّي على زر التأكيد. وقبل كده آخر صف في القايمة
+            // (طريقة الحساب: «وزارة الأوقاف — الكويت») كان بيتقص تحت الزر الذهبي.
             clipToPadding = false
-            setPadding(0, 0, 0, dp(72f))
-            addView(body)
+            isFillViewport = true
+            setPadding(0, 0, 0, dp(120f))
+            addView(body, android.widget.FrameLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT
+            ))
         }, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f))
         root.addView(next, LinearLayout.LayoutParams(
             ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT
@@ -194,10 +198,13 @@ class FirstRunActivity : BaseActivity() {
         // language and must not meet a button in a language they may not read. The very last
         // step says "تم" and opens the app.
         // خطوة واحدة الشكل في كل الخطوات: ✓ مش كلمة — والقارئ لسه بيختار لغته
-        next.text = "\u2713"
-        next.textSize = 22f
+        // بند و (٣١ ديسمبر): الزر عليه تسمية واضحة (✓ التالي / ✓ تم) بدل علامة ✓ لوحدها —
+        // العلامة لوحدها مكانتش بتقرا كزر. التسمية بتتغير مع اللغة المختارة زي باقي الشاشة.
         val lastStep = step == STEP_COUNT - 1
-        next.contentDescription = getString(if (lastStep) R.string.first_run_done else R.string.first_run_next)
+        val label = getString(if (lastStep) R.string.first_run_done else R.string.first_run_next)
+        next.text = "\u2713  " + label
+        next.textSize = 17f
+        next.contentDescription = label
         nextHint.text = getString(if (lastStep) R.string.first_run_done else R.string.first_run_next)
     }
 
