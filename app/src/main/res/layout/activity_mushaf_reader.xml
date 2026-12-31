@@ -211,17 +211,28 @@
             android:textSize="14sp"
             android:textColor="?attr/mwText" />
 
+        <!-- بند ١٧ (3.0.0): الدُرج بقى ليه مقبض بتسمية — كان زرار خطوط تلاتة بدون كلمة،
+             ومحدش يعرف إنه بيفتح الفهرس والتفسير والترجمة والعلامات وإعدادات القراءة. -->
         <FrameLayout
             android:id="@+id/btnDrawer"
-            android:layout_width="48dp"
-            android:layout_height="48dp"
+            android:layout_width="wrap_content"
+            android:layout_height="40dp"
+            android:minWidth="72dp"
+            android:paddingStart="10dp"
+            android:paddingEnd="12dp"
             android:background="@drawable/bg_drawer_button"
             android:contentDescription="@string/mushaf_browse">
 
             <LinearLayout
-                android:layout_width="24dp"
+                android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_gravity="center"
+                android:orientation="horizontal"
+                android:gravity="center_vertical">
+
+            <LinearLayout
+                android:layout_width="20dp"
+                android:layout_height="wrap_content"
                 android:orientation="vertical">
 
                 <View
@@ -240,6 +251,15 @@
                     android:layout_height="2.5dp"
                     android:layout_marginTop="4dp"
                     android:background="?attr/mwText" />
+            </LinearLayout>
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="6dp"
+                    android:textSize="11sp"
+                    android:textColor="?attr/mwText"
+                    android:text="@string/mushaf_browse" />
             </LinearLayout>
         </FrameLayout>
     </LinearLayout>

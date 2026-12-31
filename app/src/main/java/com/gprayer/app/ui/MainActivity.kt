@@ -203,6 +203,22 @@ class MainActivity : BaseActivity(), BottomNav.Tabbed {
         view.visibility = View.VISIBLE
     }
 
+    /**
+     * قرار محمد (٣١ ديسمبر، ٤:٥٥–٤:٥٦ ص): «ص/م» كانت بنفس حجم الرقم فبقت تقيلة. الرقم بيفضل
+     * بحجمه، واللاحقة بتتصغّر بنسبة، والاتنين على نفس خط الأساس فبيتقروا كوحدة واحدة.
+     */
+    private fun timeWithSuffix(digits: String, suffix: String, scale: Float): CharSequence {
+        if (suffix.isBlank()) return digits
+        val text = "$digits $suffix"
+        val span = android.text.SpannableString(text)
+        span.setSpan(
+            android.text.style.RelativeSizeSpan(scale),
+            digits.length + 1, text.length,
+            android.text.Spannable.SPAN_EXCLUSIVE_EXCLUSIVE
+        )
+        return span
+    }
+
     /** +2:00 / -08:00 — الساعات والدقائق، مش رقم دقائق مطبوع. */
     private fun offsetText(totalSeconds: Int): String {
         val sign = if (totalSeconds < 0) "-" else "+"
@@ -412,7 +428,7 @@ class MainActivity : BaseActivity(), BottomNav.Tabbed {
         // SPEC: the clock carries its own ص/م beside it, so 5:13 is never read as a 24-hour time.
         nextTime.text = nextAt?.let {
             val (digits, suffix) = Formats.timeParts(this, it)
-            if (suffix.isBlank()) digits else "$digits $suffix"
+            timeWithSuffix(digits, suffix, 0.55f)
         } ?: getString(R.string.time_unavailable)
         nextName.text = getString(next.prayer.labelRes)
         val remaining = next.remainingAt(now)
@@ -450,7 +466,7 @@ class MainActivity : BaseActivity(), BottomNav.Tabbed {
             val at = today.atOrNull(prayer)
             time.text = if (at != null) {
                 Formats.timeParts(this, at).let { (digits, suffix) ->
-                    if (suffix.isBlank()) digits else "$digits $suffix"
+                    timeWithSuffix(digits, suffix, 0.7f)
                 }
             } else {
                 getString(R.string.time_unavailable)
@@ -463,7 +479,8 @@ class MainActivity : BaseActivity(), BottomNav.Tabbed {
             // ست مرات)، وبيظهر بس لما يكون فيه حاجة حقيقية تتقال: الشروق (مفيش أذان)، أو
             // صلاة مقفولة/اهتزاز/صامت. الإقامة نفسها في الضبط والتنبيه بس.
             val statusText = when {
-                prayer == Prayer.SUNRISE -> getString(R.string.prayer_status_none)
+                // قرار محمد (٣١ ديسمبر، ٤:٥٧ ص): الشروق من غير شرطة — خانة فاضية
+                prayer == Prayer.SUNRISE -> ""
                 !Prefs.notificationsEnabled || !Prefs.notifyFor(prayer) -> getString(R.string.prayer_status_none)
                 Prefs.prayerMode(prayer) == PrayerMode.VIBRATE -> getString(R.string.prayer_status_vibrate)
                 Prefs.prayerMode(prayer) == PrayerMode.SILENT -> getString(R.string.prayer_status_silent)
