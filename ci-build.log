@@ -1,5 +1,7 @@
-run 52921918141  commit 734c84b2a71c0b1f511d3b1f8a3dfef70d42acb1  Thu Dec 31 07:32:34 UTC 2026
+run 52944611702  commit 6adf63d02f4a549705031aea8a3b5f12664515ca  Thu Dec 31 10:21:33 UTC 2026
 
+Downloading https://services.gradle.org/distributions/gradle-7.6.4-bin.zip
+...........10%............20%............30%...........40%............50%............60%...........70%............80%............90%............100%
 
 Welcome to Gradle 7.6.4!
 
@@ -35,17 +37,17 @@ ayah-rects: 6236 آية · 13410 مستطيل · صفحة واحدة لكل آي
 > Task :app:compileDebugRenderscript NO-SOURCE
 > Task :app:generateDebugBuildConfig
 > Task :app:checkDebugAarMetadata
-> Task :app:generateDebugResValues FROM-CACHE
+> Task :app:generateDebugResValues
 > Task :app:mapDebugSourceSetPaths
-> Task :app:generateDebugResources UP-TO-DATE
+> Task :app:generateDebugResources
 > Task :app:mergeDebugResources
 > Task :app:packageDebugResources
 > Task :app:parseDebugLocalResources
 > Task :app:createDebugCompatibleScreenManifests
-> Task :app:extractDeepLinksDebug FROM-CACHE
-> Task :app:processDebugMainManifest FROM-CACHE
-> Task :app:processDebugManifest FROM-CACHE
-> Task :app:processDebugManifestForPackage FROM-CACHE
+> Task :app:extractDeepLinksDebug
+> Task :app:processDebugMainManifest
+> Task :app:processDebugManifest
+> Task :app:processDebugManifestForPackage
 > Task :app:processDebugResources
 > Task :app:compileDebugKotlin
 w: file:///home/runner/work/GPrayer-global-free-prayer-android-app/GPrayer-global-free-prayer-android-app/app/src/main/java/com/gprayer/app/core/AdhkarReminder.kt:57:22 Parameter 'context' is never used
@@ -71,31 +73,30 @@ w: file:///home/runner/work/GPrayer-global-free-prayer-android-app/GPrayer-globa
 w: file:///home/runner/work/GPrayer-global-free-prayer-android-app/GPrayer-global-free-prayer-android-app/app/src/main/java/com/gprayer/app/radio/RadioService.kt:230:9 'stopForeground(Boolean): Unit' is deprecated. Deprecated in Java
 w: file:///home/runner/work/GPrayer-global-free-prayer-android-app/GPrayer-global-free-prayer-android-app/app/src/main/java/com/gprayer/app/ui/AyahBalloon.kt:427:30 Parameter 'tab' is never used
 w: file:///home/runner/work/GPrayer-global-free-prayer-android-app/GPrayer-global-free-prayer-android-app/app/src/main/java/com/gprayer/app/ui/AyahBalloon.kt:604:45 No cast needed
-w: file:///home/runner/work/GPrayer-global-free-prayer-android-app/GPrayer-global-free-prayer-android-app/app/src/main/java/com/gprayer/app/ui/BaseActivity.kt:298:16 'setter for statusBarColor: Int' is deprecated. Deprecated in Java
-w: file:///home/runner/work/GPrayer-global-free-prayer-android-app/GPrayer-global-free-prayer-android-app/app/src/main/java/com/gprayer/app/ui/BaseActivity.kt:299:16 'setter for navigationBarColor: Int' is deprecated. Deprecated in Java
-w: file:///home/runner/work/GPrayer-global-free-prayer-android-app/GPrayer-global-free-prayer-android-app/app/src/main/java/com/gprayer/app/ui/FirstRunActivity.kt:407:13 'startActivityForResult(Intent, Int): Unit' is deprecated. Deprecated in Java
-w: file:///home/runner/work/GPrayer-global-free-prayer-android-app/GPrayer-global-free-prayer-android-app/app/src/main/java/com/gprayer/app/ui/FirstRunActivity.kt:415:15 'onActivityResult(Int, Int, Intent?): Unit' is deprecated. Overrides deprecated member in 'androidx.activity.ComponentActivity'. Deprecated in Java
-w: file:///home/runner/work/GPrayer-global-free-prayer-android-app/GPrayer-global-free-prayer-android-app/app/src/main/java/com/gprayer/app/ui/FirstRunActivity.kt:417:28 'getParcelableExtra(String!): T?' is deprecated. Deprecated in Java
-w: file:///home/runner/work/GPrayer-global-free-prayer-android-app/GPrayer-global-free-prayer-android-app/app/src/main/java/com/gprayer/app/ui/FirstRunActivity.kt:464:25 Variable 'built' initializer is redundant
+w: file:///home/runner/work/GPrayer-global-free-prayer-android-app/GPrayer-global-free-prayer-android-app/app/src/main/java/com/gprayer/app/ui/BaseActivity.kt:316:16 'setter for statusBarColor: Int' is deprecated. Deprecated in Java
+w: file:///home/runner/work/GPrayer-global-free-prayer-android-app/GPrayer-global-free-prayer-android-app/app/src/main/java/com/gprayer/app/ui/BaseActivity.kt:317:16 'setter for navigationBarColor: Int' is deprecated. Deprecated in Java
+w: file:///home/runner/work/GPrayer-global-free-prayer-android-app/GPrayer-global-free-prayer-android-app/app/src/main/java/com/gprayer/app/ui/FirstRunActivity.kt:423:13 'startActivityForResult(Intent, Int): Unit' is deprecated. Deprecated in Java
+w: file:///home/runner/work/GPrayer-global-free-prayer-android-app/GPrayer-global-free-prayer-android-app/app/src/main/java/com/gprayer/app/ui/FirstRunActivity.kt:431:15 'onActivityResult(Int, Int, Intent?): Unit' is deprecated. Overrides deprecated member in 'androidx.activity.ComponentActivity'. Deprecated in Java
+w: file:///home/runner/work/GPrayer-global-free-prayer-android-app/GPrayer-global-free-prayer-android-app/app/src/main/java/com/gprayer/app/ui/FirstRunActivity.kt:433:28 'getParcelableExtra(String!): T?' is deprecated. Deprecated in Java
+w: file:///home/runner/work/GPrayer-global-free-prayer-android-app/GPrayer-global-free-prayer-android-app/app/src/main/java/com/gprayer/app/ui/FirstRunActivity.kt:480:25 Variable 'built' initializer is redundant
 w: file:///home/runner/work/GPrayer-global-free-prayer-android-app/GPrayer-global-free-prayer-android-app/app/src/main/java/com/gprayer/app/ui/ImsakiyyaActivity.kt:126:18 Variable 'hijriYear' is never used
-w: file:///home/runner/work/GPrayer-global-free-prayer-android-app/GPrayer-global-free-prayer-android-app/app/src/main/java/com/gprayer/app/ui/LibraryActivity.kt:371:55 'scaledDensity: Float' is deprecated. Deprecated in Java
+w: file:///home/runner/work/GPrayer-global-free-prayer-android-app/GPrayer-global-free-prayer-android-app/app/src/main/java/com/gprayer/app/ui/LibraryActivity.kt:432:55 'scaledDensity: Float' is deprecated. Deprecated in Java
 w: file:///home/runner/work/GPrayer-global-free-prayer-android-app/GPrayer-global-free-prayer-android-app/app/src/main/java/com/gprayer/app/ui/MainActivity.kt:188:31 Parameter 'zone' is never used
 w: file:///home/runner/work/GPrayer-global-free-prayer-android-app/GPrayer-global-free-prayer-android-app/app/src/main/java/com/gprayer/app/ui/MainActivity.kt:532:45 Parameter 'current' is never used
 w: file:///home/runner/work/GPrayer-global-free-prayer-android-app/GPrayer-global-free-prayer-android-app/app/src/main/java/com/gprayer/app/ui/MushafReaderActivity.kt:564:55 'scaledDensity: Float' is deprecated. Deprecated in Java
-w: file:///home/runner/work/GPrayer-global-free-prayer-android-app/GPrayer-global-free-prayer-android-app/app/src/main/java/com/gprayer/app/ui/QuranReaderActivity.kt:595:13 Variable 'ayah' is never used
-w: file:///home/runner/work/GPrayer-global-free-prayer-android-app/GPrayer-global-free-prayer-android-app/app/src/main/java/com/gprayer/app/ui/QuranReaderActivity.kt:1100:21 Elvis operator (?:) always returns the left operand of non-nullable type String
-w: file:///home/runner/work/GPrayer-global-free-prayer-android-app/GPrayer-global-free-prayer-android-app/app/src/main/java/com/gprayer/app/ui/QuranReaderActivity.kt:1284:13 Variable 'surah' is never used
-w: file:///home/runner/work/GPrayer-global-free-prayer-android-app/GPrayer-global-free-prayer-android-app/app/src/main/java/com/gprayer/app/ui/QuranReaderActivity.kt:1285:13 Variable 'ayah' is never used
-w: file:///home/runner/work/GPrayer-global-free-prayer-android-app/GPrayer-global-free-prayer-android-app/app/src/main/java/com/gprayer/app/ui/QuranReaderActivity.kt:1590:13 Variable 'names' is never used
-w: file:///home/runner/work/GPrayer-global-free-prayer-android-app/GPrayer-global-free-prayer-android-app/app/src/main/java/com/gprayer/app/ui/SettingsActivity.kt:129:26 'getFromLocation(Double, Double, Int): (Mutable)List<Address!>?' is deprecated. Deprecated in Java
-w: file:///home/runner/work/GPrayer-global-free-prayer-android-app/GPrayer-global-free-prayer-android-app/app/src/main/java/com/gprayer/app/ui/SettingsActivity.kt:282:13 Variable 'colW' is never used
-w: file:///home/runner/work/GPrayer-global-free-prayer-android-app/GPrayer-global-free-prayer-android-app/app/src/main/java/com/gprayer/app/ui/SettingsActivity.kt:1135:13 'startActivityForResult(Intent, Int): Unit' is deprecated. Deprecated in Java
-w: file:///home/runner/work/GPrayer-global-free-prayer-android-app/GPrayer-global-free-prayer-android-app/app/src/main/java/com/gprayer/app/ui/SettingsActivity.kt:1144:13 'startActivityForResult(Intent, Int): Unit' is deprecated. Deprecated in Java
-w: file:///home/runner/work/GPrayer-global-free-prayer-android-app/GPrayer-global-free-prayer-android-app/app/src/main/java/com/gprayer/app/ui/SettingsActivity.kt:1441:85 Parameter 'mark' is never used
-w: file:///home/runner/work/GPrayer-global-free-prayer-android-app/GPrayer-global-free-prayer-android-app/app/src/main/java/com/gprayer/app/ui/SettingsActivity.kt:2079:17 'overridePendingTransition(Int, Int): Unit' is deprecated. Deprecated in Java
-w: file:///home/runner/work/GPrayer-global-free-prayer-android-app/GPrayer-global-free-prayer-android-app/app/src/main/java/com/gprayer/app/ui/SettingsActivity.kt:2097:13 'startActivityForResult(Intent, Int): Unit' is deprecated. Deprecated in Java
-w: file:///home/runner/work/GPrayer-global-free-prayer-android-app/GPrayer-global-free-prayer-android-app/app/src/main/java/com/gprayer/app/ui/SettingsActivity.kt:2105:15 'onActivityResult(Int, Int, Intent?): Unit' is deprecated. Overrides deprecated member in 'androidx.activity.ComponentActivity'. Deprecated in Java
-w: file:///home/runner/work/GPrayer-global-free-prayer-android-app/GPrayer-global-free-prayer-android-app/app/src/main/java/com/gprayer/app/ui/SettingsActivity.kt:2145:35 'getParcelableExtra(String!): T?' is deprecated. Deprecated in Java
+w: file:///home/runner/work/GPrayer-global-free-prayer-android-app/GPrayer-global-free-prayer-android-app/app/src/main/java/com/gprayer/app/ui/QuranReaderActivity.kt:600:13 Variable 'ayah' is never used
+w: file:///home/runner/work/GPrayer-global-free-prayer-android-app/GPrayer-global-free-prayer-android-app/app/src/main/java/com/gprayer/app/ui/QuranReaderActivity.kt:1105:21 Elvis operator (?:) always returns the left operand of non-nullable type String
+w: file:///home/runner/work/GPrayer-global-free-prayer-android-app/GPrayer-global-free-prayer-android-app/app/src/main/java/com/gprayer/app/ui/QuranReaderActivity.kt:1289:13 Variable 'surah' is never used
+w: file:///home/runner/work/GPrayer-global-free-prayer-android-app/GPrayer-global-free-prayer-android-app/app/src/main/java/com/gprayer/app/ui/QuranReaderActivity.kt:1290:13 Variable 'ayah' is never used
+w: file:///home/runner/work/GPrayer-global-free-prayer-android-app/GPrayer-global-free-prayer-android-app/app/src/main/java/com/gprayer/app/ui/QuranReaderActivity.kt:1595:13 Variable 'names' is never used
+w: file:///home/runner/work/GPrayer-global-free-prayer-android-app/GPrayer-global-free-prayer-android-app/app/src/main/java/com/gprayer/app/ui/SettingsActivity.kt:216:26 'getFromLocation(Double, Double, Int): (Mutable)List<Address!>?' is deprecated. Deprecated in Java
+w: file:///home/runner/work/GPrayer-global-free-prayer-android-app/GPrayer-global-free-prayer-android-app/app/src/main/java/com/gprayer/app/ui/SettingsActivity.kt:1282:13 'startActivityForResult(Intent, Int): Unit' is deprecated. Deprecated in Java
+w: file:///home/runner/work/GPrayer-global-free-prayer-android-app/GPrayer-global-free-prayer-android-app/app/src/main/java/com/gprayer/app/ui/SettingsActivity.kt:1291:13 'startActivityForResult(Intent, Int): Unit' is deprecated. Deprecated in Java
+w: file:///home/runner/work/GPrayer-global-free-prayer-android-app/GPrayer-global-free-prayer-android-app/app/src/main/java/com/gprayer/app/ui/SettingsActivity.kt:1588:85 Parameter 'mark' is never used
+w: file:///home/runner/work/GPrayer-global-free-prayer-android-app/GPrayer-global-free-prayer-android-app/app/src/main/java/com/gprayer/app/ui/SettingsActivity.kt:2226:17 'overridePendingTransition(Int, Int): Unit' is deprecated. Deprecated in Java
+w: file:///home/runner/work/GPrayer-global-free-prayer-android-app/GPrayer-global-free-prayer-android-app/app/src/main/java/com/gprayer/app/ui/SettingsActivity.kt:2244:13 'startActivityForResult(Intent, Int): Unit' is deprecated. Deprecated in Java
+w: file:///home/runner/work/GPrayer-global-free-prayer-android-app/GPrayer-global-free-prayer-android-app/app/src/main/java/com/gprayer/app/ui/SettingsActivity.kt:2252:15 'onActivityResult(Int, Int, Intent?): Unit' is deprecated. Overrides deprecated member in 'androidx.activity.ComponentActivity'. Deprecated in Java
+w: file:///home/runner/work/GPrayer-global-free-prayer-android-app/GPrayer-global-free-prayer-android-app/app/src/main/java/com/gprayer/app/ui/SettingsActivity.kt:2292:35 'getParcelableExtra(String!): T?' is deprecated. Deprecated in Java
 w: file:///home/runner/work/GPrayer-global-free-prayer-android-app/GPrayer-global-free-prayer-android-app/app/src/main/java/com/gprayer/app/ui/views/MushafPageImageView.kt:147:13 Variable 'b' is never used
 w: file:///home/runner/work/GPrayer-global-free-prayer-android-app/GPrayer-global-free-prayer-android-app/app/src/main/java/com/gprayer/app/ui/views/MushafPageImageView.kt:495:18 Name shadowed: b
 w: file:///home/runner/work/GPrayer-global-free-prayer-android-app/GPrayer-global-free-prayer-android-app/app/src/main/java/com/gprayer/app/ui/views/PrayerTrackView.kt:45:27 Parameter 'left' is never used
@@ -122,23 +123,23 @@ w: file:///home/runner/work/GPrayer-global-free-prayer-android-app/GPrayer-globa
 w: file:///home/runner/work/GPrayer-global-free-prayer-android-app/GPrayer-global-free-prayer-android-app/app/src/main/java/com/gprayer/app/ui/views/WrittenPageView.kt:1990:13 Variable 'text' is never used
 w: file:///home/runner/work/GPrayer-global-free-prayer-android-app/GPrayer-global-free-prayer-android-app/app/src/main/java/com/gprayer/app/ui/views/WrittenPageView.kt:1991:25 No cast needed
 
-> Task :app:javaPreCompileDebug FROM-CACHE
+> Task :app:javaPreCompileDebug
 > Task :app:compileDebugJavaWithJavac
-> Task :app:mergeDebugShaders FROM-CACHE
+> Task :app:mergeDebugShaders
 > Task :app:compileDebugShaders NO-SOURCE
 > Task :app:generateDebugAssets UP-TO-DATE
 > Task :app:mergeDebugAssets
 > Task :app:compressDebugAssets
-> Task :app:l8DexDesugarLibDebug FROM-CACHE
+> Task :app:l8DexDesugarLibDebug
 > Task :app:processDebugJavaRes NO-SOURCE
 > Task :app:mergeDebugJavaResource
 > Task :app:checkDebugDuplicateClasses
-> Task :app:desugarDebugFileDependencies FROM-CACHE
-> Task :app:mergeExtDexDebug FROM-CACHE
-> Task :app:mergeLibDexDebug FROM-CACHE
+> Task :app:desugarDebugFileDependencies
+> Task :app:mergeExtDexDebug
+> Task :app:mergeLibDexDebug
 > Task :app:dexBuilderDebug
 > Task :app:mergeProjectDexDebug
-> Task :app:mergeDebugJniLibFolders FROM-CACHE
+> Task :app:mergeDebugJniLibFolders
 > Task :app:mergeDebugNativeLibs NO-SOURCE
 > Task :app:stripDebugDebugSymbols NO-SOURCE
 > Task :app:validateSigningDebug
@@ -148,6 +149,6 @@ w: file:///home/runner/work/GPrayer-global-free-prayer-android-app/GPrayer-globa
 > Task :app:createDebugApkListingFileRedirect
 > Task :app:assembleDebug
 
-BUILD SUCCESSFUL in 2m
-34 actionable tasks: 22 executed, 12 from cache
+BUILD SUCCESSFUL in 2m 38s
+34 actionable tasks: 34 executed
 no iconcheck.txt
