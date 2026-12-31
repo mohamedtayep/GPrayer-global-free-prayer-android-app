@@ -373,8 +373,26 @@ class LibraryActivity : BaseActivity(), BottomNav.Tabbed {
         container.addView(wrap, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
     }
 
+    /**
+     * قرار محمد (١٠:٤٣): مفيش نص رجوع مكتوب في أي مكان — زرار رجوع واحد موحّد (دايرة بسهم)
+     * فوق على اليمين، والرجوع في المكتبة بيرجع للصفحة الرئيسية للمكتبة مش بيقفل التطبيق.
+     */
     private fun back() {
-        row(getString(R.string.lib_back_library), "", accent = true) { goHome() }
+        // لا شيء: السهم الموحّد اللي بيحطه BaseActivity هو المدخل الوحيد للرجوع
+    }
+
+    override val showsBackArrow: Boolean
+        get() = mode != Mode.HOME
+
+    @Deprecated("Deprecated in Java")
+    override fun onBackPressed() {
+        if (mode != Mode.HOME) {
+            mode = Mode.HOME
+            build()
+            return
+        }
+        @Suppress("DEPRECATION")
+        super.onBackPressed()
     }
 
     private fun header(title: String, sub: String) {
