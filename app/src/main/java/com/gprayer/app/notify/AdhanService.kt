@@ -66,11 +66,27 @@ class AdhanService : Service() {
         internal fun playDirect(context: Context) {
             try {
                 directPlayer?.release()
+                // عيب ٣١ ديسمبر: else كانت بتلم None وDeviceFile، فبيشغّل «إسلام صبحي
+                // المختصر» حتى لو الأذان مقفول أو المستخدم مختار ملف من جهازه.
                 val sound = com.gprayer.app.core.Prefs.adhanSound
-                val resId = when (sound) {
+                val resId: Int = when (sound) {
+                    is com.gprayer.app.core.AdhanSound.None -> {
+                        runCatching {
+                            RecentLog.push(
+                                context,
+                                RecentLog.Entry(RecentLog.KIND_ALARM, "silent", 0, "adhan", "silent")
+                            )
+                        }
+                        return
+                    }
                     is com.gprayer.app.core.AdhanSound.Bundled ->
                         com.gprayer.app.core.AdhanSound.resId(sound.id)
-                    else -> R.raw.adhan_sobhi_short
+                    is com.gprayer.app.core.AdhanSound.DeviceFile -> 0
+                }
+                val source = if (resId != 0) {
+                    android.net.Uri.parse("android.resource://" + context.packageName + "/" + resId)
+                } else {
+                    android.net.Uri.parse((sound as com.gprayer.app.core.AdhanSound.DeviceFile).uri)
                 }
                 val player = MediaPlayer()
                 player.setAudioAttributes(
@@ -79,7 +95,7 @@ class AdhanService : Service() {
                         .setContentType(android.media.AudioAttributes.CONTENT_TYPE_SONIFICATION)
                         .build()
                 )
-                player.setDataSource(context, android.net.Uri.parse("android.resource://" + context.packageName + "/" + resId))
+                player.setDataSource(context, source)
                 player.setOnCompletionListener { it.release(); if (directPlayer === it) directPlayer = null }
                 player.prepare()
                 player.start()
