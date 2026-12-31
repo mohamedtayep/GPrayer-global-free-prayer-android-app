@@ -184,6 +184,12 @@ class BookActivity : BaseActivity() {
             setTextColor(palette.muted)
             Fonts.body(this, this@BookActivity)
             isClickable = true
+            // بند ي (٣١ ديسمبر): «صفحة ٥ من ٣٢» كانت بتظهر بترتيب مقلوب جوه صف محبوس
+            // على LTR (عشان الأسهم). الاتجاه هنا صريح على حسب لغة الواجهة.
+            val locale = com.gprayer.app.core.LocaleHelper.locale(this@BookActivity)
+            textDirection = if (android.text.TextUtils.getLayoutDirectionFromLocale(locale) == View.LAYOUT_DIRECTION_RTL)
+                View.TEXT_DIRECTION_RTL else View.TEXT_DIRECTION_LTR
+            textAlignment = View.TEXT_ALIGNMENT_CENTER
         }.apply { id = R.id.book_footer }
         nextButton = turnButton("\u2039", getString(R.string.book_next)) {
             if (page < pages.size) show(page + 1)
