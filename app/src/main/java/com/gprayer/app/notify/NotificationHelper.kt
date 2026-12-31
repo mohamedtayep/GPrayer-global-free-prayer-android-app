@@ -212,6 +212,13 @@ object NotificationHelper {
      * مش يقلب باقي المفاتيح وخلاص. الإشعار مش بيطلع إلا لو النظام سامح **و** المفتاح الرئيسي
      * مفتوح.
      */
+    /** الأيقونة الكبيرة في الإشعار: شعار التطبيق نفسه (مش مربع فاضي). */
+    fun largeIcon(context: Context): android.graphics.Bitmap? = try {
+        android.graphics.BitmapFactory.decodeResource(context.resources, R.mipmap.ic_launcher)
+    } catch (e: Throwable) {
+        null
+    }
+
     fun canNotify(context: Context): Boolean =
         com.gprayer.app.core.Prefs.notifMaster &&
             NotificationManagerCompat.from(context).areNotificationsEnabled()
@@ -237,18 +244,16 @@ object NotificationHelper {
         // SPEC: atMillis here is the adhan's own time, never the moment the reminder fires.
         val time = Instant.ofEpochMilli(atMillis).atZone(com.gprayer.app.core.Prefs.zone())
         val title = localized.getString(R.string.notify_prayer_title, localized.getString(prayer.labelRes))
-        val text = localized.getString(
-            R.string.notify_prayer_text,
-            localized.getString(prayer.labelRes),
-            Formats.time(time, localized)
-        )
+        // قرار محمد (١١:٢٤): العنوان فيه اسم الصلاة، والسطر التاني **الوقت بس** — مفيش تكرار
+        val text = Formats.time(time, localized)
         val channel = when {
             vibrateOnly -> CHANNEL_VIBRATE
             silent -> CHANNEL_REMINDER
             else -> alertChannelId(Prefs.adhanSound)
         }
         val builder = NotificationCompat.Builder(context, channel)
-            .setSmallIcon(R.drawable.ic_notification)
+            .setSmallIcon(R.drawable.ic_stat_gprayer)
+            .setLargeIcon(NotificationHelper.largeIcon(context))
             .setContentTitle(title)
             .setContentText(text)
             .setPriority(NotificationCompat.PRIORITY_MAX)
@@ -341,7 +346,8 @@ object NotificationHelper {
             Formats.time(time, localized)
         )
         val builder = NotificationCompat.Builder(context, channel)
-            .setSmallIcon(R.drawable.ic_notification)
+            .setSmallIcon(R.drawable.ic_stat_gprayer)
+            .setLargeIcon(NotificationHelper.largeIcon(context))
             .setContentTitle(title)
             .setContentText(text)
             .setPriority(NotificationCompat.PRIORITY_MAX)
@@ -377,7 +383,8 @@ object NotificationHelper {
         // القناة ثابت بعد إنشائها.
         val channel = preAlertChannel(context, prayer, localized)
         val builder = NotificationCompat.Builder(context, channel)
-            .setSmallIcon(R.drawable.ic_notification)
+            .setSmallIcon(R.drawable.ic_stat_gprayer)
+            .setLargeIcon(NotificationHelper.largeIcon(context))
             .setContentTitle(title)
             .setContentText(text)
             .setPriority(NotificationCompat.PRIORITY_DEFAULT)
@@ -399,17 +406,15 @@ object NotificationHelper {
         // SPEC: atMillis here is the adhan's own time, never the moment the reminder fires.
         val time = Instant.ofEpochMilli(atMillis).atZone(com.gprayer.app.core.Prefs.zone())
         val title = localized.getString(R.string.notify_prayer_title, localized.getString(prayer.labelRes))
-        val text = localized.getString(
-            R.string.notify_prayer_text,
-            localized.getString(prayer.labelRes),
-            Formats.time(time, localized)
-        )
+        // قرار محمد (١١:٢٤): العنوان فيه اسم الصلاة، والسطر التاني **الوقت بس** — مفيش تكرار
+        val text = Formats.time(time, localized)
         val stopIntent = Intent(context, AdhanService::class.java).setAction(AdhanService.ACTION_STOP)
         val flags = PendingIntent.FLAG_UPDATE_CURRENT or
             (if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) PendingIntent.FLAG_IMMUTABLE else 0)
         val stop = PendingIntent.getService(context, 1, stopIntent, flags)
         return NotificationCompat.Builder(context, CHANNEL_REMINDER)
-            .setSmallIcon(R.drawable.ic_notification)
+            .setSmallIcon(R.drawable.ic_stat_gprayer)
+            .setLargeIcon(NotificationHelper.largeIcon(context))
             .setContentTitle(title)
             .setContentText(text)
             .setPriority(NotificationCompat.PRIORITY_LOW)
@@ -437,7 +442,8 @@ object NotificationHelper {
             else android.app.PendingIntent.FLAG_UPDATE_CURRENT
         )
         val notification = androidx.core.app.NotificationCompat.Builder(context, CHANNEL_REMINDER)
-            .setSmallIcon(com.gprayer.app.R.drawable.ic_notification)
+            .setSmallIcon(com.gprayer.app.R.drawable.ic_stat_gprayer)
+            .setLargeIcon(NotificationHelper.largeIcon(context))
             .setContentTitle(localized.getString(R.string.occasion_notice_title, name))
             .setContentText(
                 if (extraLine.isNullOrBlank()) localized.getString(R.string.occasion_notice_body)

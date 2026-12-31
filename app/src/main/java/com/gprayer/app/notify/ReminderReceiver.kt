@@ -94,7 +94,8 @@ class ReminderReceiver : BroadcastReceiver() {
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) flags = flags or PendingIntent.FLAG_IMMUTABLE
             val pi = PendingIntent.getActivity(context, 8400 + kind, open, flags)
             val notification = NotificationCompat.Builder(context, NotificationHelper.CHANNEL_REMINDER)
-                .setSmallIcon(R.drawable.ic_notification)
+                .setSmallIcon(R.drawable.ic_stat_gprayer)
+                .setLargeIcon(NotificationHelper.largeIcon(context))
                 .setContentTitle(title)
                 .setContentText(body)
                 .setStyle(NotificationCompat.BigTextStyle().bigText(body))

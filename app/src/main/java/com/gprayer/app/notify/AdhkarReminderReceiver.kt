@@ -29,7 +29,8 @@ class AdhkarReminderReceiver : BroadcastReceiver() {
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) flags = flags or PendingIntent.FLAG_IMMUTABLE
             val pi = PendingIntent.getActivity(context, 8301, open, flags)
             val notification = NotificationCompat.Builder(context, NotificationHelper.CHANNEL_REMINDER)
-                .setSmallIcon(R.drawable.ic_notification)
+                .setSmallIcon(R.drawable.ic_stat_gprayer)
+                .setLargeIcon(NotificationHelper.largeIcon(context))
                 .setContentTitle(localized.getString(R.string.adhkar_after_title))
                 .setContentText(localized.getString(R.string.adhkar_after_body))
                 .setStyle(NotificationCompat.BigTextStyle().bigText(localized.getString(R.string.adhkar_after_body)))

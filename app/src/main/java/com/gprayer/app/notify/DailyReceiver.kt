@@ -37,7 +37,8 @@ class DailyReceiver : BroadcastReceiver() {
                     if (Prefs.dailyKind == 1) R.string.daily_hadith_title else R.string.daily_ayah_title
                 )
                 val notification = NotificationCompat.Builder(context, NotificationHelper.CHANNEL_REMINDER)
-                    .setSmallIcon(R.drawable.ic_notification)
+                    .setSmallIcon(R.drawable.ic_stat_gprayer)
+                    .setLargeIcon(NotificationHelper.largeIcon(context))
                     .setContentTitle(title)
                     .setContentText(body.take(300))
                     .setStyle(NotificationCompat.BigTextStyle().bigText(body))

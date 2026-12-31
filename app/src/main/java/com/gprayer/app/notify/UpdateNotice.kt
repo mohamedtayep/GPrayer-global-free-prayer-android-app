@@ -32,7 +32,8 @@ object UpdateNotice {
         }
         val pending = PendingIntent.getActivity(context, ID, open, flags)
         val notification = NotificationCompat.Builder(context, NotificationHelper.CHANNEL_REMINDER)
-            .setSmallIcon(R.drawable.ic_notification)
+            .setSmallIcon(R.drawable.ic_stat_gprayer)
+            .setLargeIcon(NotificationHelper.largeIcon(context))
             .setContentTitle(context.getString(R.string.update_available_title))
             .setContentText(context.getString(R.string.update_available_body, versionName))
             .setStyle(NotificationCompat.BigTextStyle().bigText(context.getString(R.string.update_available_body, versionName)))
