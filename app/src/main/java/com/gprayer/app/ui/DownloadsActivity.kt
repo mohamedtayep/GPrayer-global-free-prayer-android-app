@@ -83,13 +83,7 @@ class DownloadsActivity : BaseActivity() {
     private fun build() {
         column.removeAllViews()
 
-        // ١) صفحات المصحف
-        section(getString(R.string.downloads_section_pages))
-        pagesBlock = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
-        column.addView(pagesBlock)
-        paintPages()
-
-        // ٢) تلاوات القرآن
+        // ١) تلاوة القرآن (المجموعة الأولى)
         section(getString(R.string.downloads_section_audio))
         status = TextView(this).apply {
             textSize = 13.5f
@@ -114,8 +108,14 @@ class DownloadsActivity : BaseActivity() {
         column.addView(stopButton)
         column.addView(row(getString(R.string.downloads_delete), "") { confirmDelete() })
 
-        // ٣) التفاسير
-        section(getString(R.string.downloads_section_tafsir))
+        // ٢) صفحات المصحف
+        section(getString(R.string.downloads_section_pages))
+        pagesBlock = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
+        column.addView(pagesBlock)
+        paintPages()
+
+        // ٣) تنزيلات أخرى — التفاسير والكتب في مجموعة واحدة
+        section(getString(R.string.downloads_section_other))
         column.addView(
             row(
                 getString(R.string.downloads_tafsir_pack),
@@ -127,8 +127,6 @@ class DownloadsActivity : BaseActivity() {
             )
         )
 
-        // ٤) الكتب والأذكار الصوتية
-        section(getString(R.string.downloads_section_books))
         column.addView(
             row(
                 getString(R.string.downloads_books_pack),

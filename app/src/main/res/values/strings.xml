@@ -430,6 +430,7 @@
     <string name="downloads_surah_confirm">تنزيل سورة %1$s بصوت القارئ المختار؟</string>
     <string name="downloads_section_pages">صفحات المصحف</string>
     <string name="downloads_section_audio">تلاوات القرآن</string>
+    <string name="downloads_section_other">تنزيلات أخرى</string>
     <string name="downloads_section_tafsir">التفاسير ومعاني الكلمات</string>
     <string name="downloads_section_books">الكتب والأذكار الصوتية</string>
     <string name="downloads_tafsir_pack">حزمة التفسير وأسباب النزول</string>
