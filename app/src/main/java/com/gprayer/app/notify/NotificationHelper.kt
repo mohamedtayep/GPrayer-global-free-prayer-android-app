@@ -422,7 +422,7 @@ object NotificationHelper {
             .setOngoing(true)
             .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
             .setContentIntent(contentIntent(context))
-            .addAction(0, localized.getString(R.string.stop_adhan), stop)
+            .addAction(R.drawable.ic_action_stop, localized.getString(R.string.stop_adhan), stop)
             .build()
     }
 

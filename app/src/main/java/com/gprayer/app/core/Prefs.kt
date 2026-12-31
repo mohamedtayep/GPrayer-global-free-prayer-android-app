@@ -241,6 +241,15 @@ object Prefs {
      * default ("call"), one of the two bundled adhans, or "none". Stored in the same encoding
      * AdhanSound uses, so a file picked on the device keeps working too.
      */
+    /**
+     * مستوى صوت المنبّه اللي كان قبل الأذان — بيتحفظ هنا (مش في الذاكرة بس) عشان لو
+     * الخدمة اتقتلت من النظام، المستوى يرجع زي ما كان أول ما الخدمة تشتغل تاني.
+     * -1 يعني مفيش تغيير محتاج استرجاع.
+     */
+    var alarmVolumeBefore: Int
+        get() = p().getInt("alarm_volume_before", -1)
+        set(value) = p().edit().putInt("alarm_volume_before", value).apply()
+
     var iqamaTone: String
         get() = p().getString("iqama_tone", "call").orEmpty()
         set(value) = p().edit().putString("iqama_tone", value).apply()

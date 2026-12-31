@@ -171,12 +171,20 @@ class AdhanService : Service() {
             val audio = getSystemService(Context.AUDIO_SERVICE) as? AudioManager
             audio?.let {
                 try {
-                    // بنحفظ مستوى المنبّه قبل ما نرفعه، ونرجّعه زي ما كان في stopPlayback
-                    // وonDestroy — الأذان ما يسيبهوش على أقصى درجة للأبد.
+                    // بند «الأذان بأعلى صوت» (١١:٥٠): بنرفع لمستوى المنبّه الأقصى **بس** لو
+                    // المستوى الحالي أقل من ٧٠٪ منه. لو المستخدم واقف على مستوى أعلى،
+                    // مابنلمسوش. والمستوى الأصلي بيتحفظ في Prefs كمان، فلو الخدمة اتقتلت
+                    // من النظام بيرجع أول ما تشتغل تاني.
+                    val max = it.getStreamMaxVolume(AudioManager.STREAM_ALARM)
+                    val current = it.getStreamVolume(AudioManager.STREAM_ALARM)
                     if (savedAlarmVolume < 0) {
-                        savedAlarmVolume = it.getStreamVolume(AudioManager.STREAM_ALARM)
+                        savedAlarmVolume = com.gprayer.app.core.Prefs.alarmVolumeBefore
                     }
-                    it.setStreamVolume(AudioManager.STREAM_ALARM, it.getStreamMaxVolume(AudioManager.STREAM_ALARM), 0)
+                    if (savedAlarmVolume < 0 && current < (max * 0.7f).toInt()) {
+                        savedAlarmVolume = current
+                        com.gprayer.app.core.Prefs.alarmVolumeBefore = current
+                        it.setStreamVolume(AudioManager.STREAM_ALARM, max, 0)
+                    }
                 } catch (e: SecurityException) {
                     // Do Not Disturb can refuse the change; playback still starts.
                 }
@@ -306,9 +314,11 @@ class AdhanService : Service() {
     private var savedAlarmVolume = -1
 
     private fun restoreAlarmVolume() {
-        val level = savedAlarmVolume
+        var level = savedAlarmVolume
+        if (level < 0) level = com.gprayer.app.core.Prefs.alarmVolumeBefore
         if (level < 0) return
         savedAlarmVolume = -1
+        com.gprayer.app.core.Prefs.alarmVolumeBefore = -1
         val audio = getSystemService(Context.AUDIO_SERVICE) as? AudioManager ?: return
         try {
             audio.setStreamVolume(AudioManager.STREAM_ALARM, level, 0)
@@ -341,6 +351,12 @@ class AdhanService : Service() {
             stopForeground(true)
         }
         stopSelf()
+    }
+
+    override fun onTaskRemoved(rootIntent: Intent?) {
+        // لو المستخدم شال التطبيق من قائمة التشغيل والأذان شغال: نرجّع الصوت زي ما كان
+        restoreAlarmVolume()
+        super.onTaskRemoved(rootIntent)
     }
 
     override fun onDestroy() {
