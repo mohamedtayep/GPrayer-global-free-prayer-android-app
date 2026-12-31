@@ -1091,7 +1091,7 @@
     <string name="mushaf_display_closed">Display  ▾</string>
     <string name="mushaf_vertical_next">Vertical scrolling is coming in the next update</string>
     <string name="reader_recitation_downloaded">The recitation was downloaded</string>
-    <string name="lib_group_dhikr">Remembrance</string>
+    <string name="lib_group_dhikr">Adhkar</string>
     <string name="lib_bukhari">Bukhari</string>
     <string name="lib_muslim">Muslim</string>
     <string name="lib_abudawud">Abu Dawud</string>
