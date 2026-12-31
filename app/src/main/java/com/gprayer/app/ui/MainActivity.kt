@@ -75,6 +75,7 @@ class MainActivity : BaseActivity(), BottomNav.Tabbed {
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
+        com.gprayer.app.core.AyahTimings.preload(this)
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_main)
         palette = Palette.of(this)

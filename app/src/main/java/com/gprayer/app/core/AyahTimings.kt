@@ -18,6 +18,23 @@ object AyahTimings {
 
     private var reciters: JSONObject? = null
 
+    @Volatile private var loading = false
+
+    /**
+     * عيب ٣١ ديسمبر: فك ضغط الحزمة (٤٫٢ ميجا) وparse الـJSON كانوا بيحصلوا على المين ثريد
+     * أول ما التظليل يحتاجها — ثواني تجميد وخطر OOM. بنحمّلها في الخلفية مرة واحدة.
+     */
+    fun preload(context: Context) {
+        val app = context.applicationContext
+        if (reciters != null || loading) return
+        loading = true
+        Thread {
+            runCatching { root(app) }
+            loading = false
+        }.apply { name = "ayah-timings-preload"; isDaemon = true }.start()
+    }
+
+    @Synchronized
     private fun root(context: Context): JSONObject? {
         reciters?.let { return it }
         val loaded = try {
