@@ -516,12 +516,16 @@ class SettingsActivity : BaseActivity(), BottomNav.Tabbed {
 
     private fun usedSpaceLabel(): String = formatBytes(usedSpaceBytes())
 
-    private fun formatBytes(bytes: Long): String = when {
+    /**
+     * بند د (٣١ ديسمبر): الأرقام بتتعرض عربي هندي في الواجهة العربية زي باقي الشاشات.
+     * كان الحجم بيطلع «٢٣.٨ MB» باللاتيني جوه شاشة كل أرقامها عربية.
+     */
+    private fun formatBytes(bytes: Long): String = com.gprayer.app.core.Digits.of(when {
         bytes >= 1L shl 30 -> getString(R.string.settings_gb, String.format(java.util.Locale.US, "%.1f", bytes / (1L shl 30).toDouble()))
         bytes >= 1L shl 20 -> getString(R.string.settings_mb, String.format(java.util.Locale.US, "%.1f", bytes / (1L shl 20).toDouble()))
         bytes >= 1024 -> getString(R.string.settings_kb, (bytes / 1024).toString())
         else -> getString(R.string.settings_bytes_unit, bytes.toString())
-    }
+    })
 
     /** مسح التنزيلات: بيحذف الحزم القابلة للحذف بس، وبيسيب صفحات المصحف المدمجة. */
     private fun confirmClearDownloads() {
@@ -2371,11 +2375,12 @@ class SettingsActivity : BaseActivity(), BottomNav.Tabbed {
         startActivity(Intent.createChooser(send, getString(R.string.share_app_title)))
     }
 
-    private fun versionName(): String = try {
+    /** بند د: رقم النسخة بيتعرض بأرقام الواجهة (٣.٠.٠ في العربية، 3.0.0 في الإنجليزية). */
+    private fun versionName(): String = com.gprayer.app.core.Digits.of(try {
         packageManager.getPackageInfo(packageName, 0).versionName ?: "1.0.0"
     } catch (e: Exception) {
         "1.0.0"
-    }
+    })
 
     /** The full feature list, shipped as text so it can be long without XML escaping games. */
 
