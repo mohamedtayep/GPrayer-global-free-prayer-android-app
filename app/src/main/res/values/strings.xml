@@ -1562,4 +1562,10 @@
     <string name="translations_count">ترجمة</string>
     <string name="translations_bundled">مدمجة</string>
     <string name="translations_download">محتاجة تحميل</string>
+    <!-- بند ٣٠ (3.0.0): عناوين مجموعات قائمة الضبط -->
+    <string name="settings_list_worship">العبادة</string>
+    <string name="settings_list_appearance">المظهر</string>
+    <string name="settings_list_data">البيانات</string>
+    <string name="settings_list_about">عن التطبيق</string>
+    <string name="settings_hub_mushaf_sub">المصحف والقراءة</string>
 </resources>

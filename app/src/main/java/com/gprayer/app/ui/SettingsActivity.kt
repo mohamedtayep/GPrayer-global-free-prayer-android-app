@@ -269,92 +269,111 @@ class SettingsActivity : BaseActivity(), BottomNav.Tabbed {
      * (`occasionLabel` بيرجّع Int وبيتحوّل لـCharSequence) فماكانش بيفتح.
      */
     private fun buildHub() {
-        val cards = listOf(
-            Hub(getString(R.string.settings_hub_place), getString(R.string.settings_hub_place_sub), SECTION_PRAYER, R.drawable.ds_prayer_times, 0xFF2E7D5B.toInt()),
-            Hub(getString(R.string.settings_hub_notif), getString(R.string.settings_hub_notif_sub), SECTION_ADHAN, R.drawable.ds_bell, 0xFFB07B3B.toInt()),
-            Hub(getString(R.string.settings_hub_look), getString(R.string.settings_hub_look_sub), SECTION_LOOK, R.drawable.ds_moon, 0xFF6B4E9B.toInt()),
-            Hub(getString(R.string.settings_hub_data), getString(R.string.settings_hub_data_sub), SECTION_DATA, R.drawable.ds_download, 0xFF1F8A8A.toInt()),
-            Hub(getString(R.string.settings_hub_about), getString(R.string.settings_hub_about_sub), SECTION_ABOUT, R.drawable.ic_m_info, 0xFF8A6321.toInt())
+        // بند ٣٠ (3.0.0): الضبط بقى قائمة صفوف مجمّعة بأربع مجموعات — العبادة · المظهر ·
+        // البيانات · عن التطبيق — بدل شبكة كروت كبيرة بنص الشاشة فاضي.
+        // نفس هوية الدرج: أيقونة دائرية ذهبية باهتة، صف موحّد، فواصل رفيعة، ظل ناعم.
+        fun open(part: Int) {
+            startActivity(
+                Intent(this@SettingsActivity, SettingsActivity::class.java).putExtra(EXTRA_SECTION, part)
+            )
+        }
+        val groups = listOf(
+            R.string.settings_list_worship to listOf(
+                Hub(getString(R.string.settings_hub_place), getString(R.string.settings_hub_place_sub), SECTION_PRAYER, R.drawable.ds_prayer_times, 0),
+                Hub(getString(R.string.settings_hub_notif), getString(R.string.settings_hub_notif_sub), SECTION_ADHAN, R.drawable.ds_bell, 0),
+                Hub(getString(R.string.sec_quran), getString(R.string.settings_hub_mushaf_sub), SECTION_MUSHAF, R.drawable.ds_quran, 0)
+            ),
+            R.string.settings_list_appearance to listOf(
+                Hub(getString(R.string.settings_hub_look), getString(R.string.settings_hub_look_sub), SECTION_LOOK, R.drawable.ds_moon, 0)
+            ),
+            R.string.settings_list_data to listOf(
+                Hub(getString(R.string.settings_hub_data), getString(R.string.settings_hub_data_sub), SECTION_DATA, R.drawable.ds_download, 0)
+            ),
+            R.string.settings_list_about to listOf(
+                Hub(getString(R.string.settings_hub_about), getString(R.string.settings_hub_about_sub), SECTION_ABOUT, R.drawable.ic_m_info, 0)
+            )
         )
-        // مقاسات مقيسة من الموك set_cards_ar-6cc8f457.png (1080×2340 = 360×780dp، 3px = 1dp):
-        // الكارت 106.7dp عرض × 168dp ارتفاع، الفاصل الأفقي 7.4dp، الرأسي 12dp،
-        // هامش الجنب 12.7dp، والدايرة 44dp. سبعة كروت: ٣ + ٣ + ١ في آخر صف على ناحية البداية.
-        val colW = dp(106.7f)
-        val cardHeight = dp(168f)
-        val gapX = dp(7.4f)
-        val gapY = dp(12f)
-        cards.chunked(3).forEach { row ->
-            val line = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
-            // قرار محمد (٢٨ ديسمبر): الكروت تملأ الشاشة من غير فراغ في آخر صف. الصف اللي فيه
-            // ٣ كروت بيقسمهم تلت، واللي فيه ٢ بيقسمهم نص — نفس أسلوب المكتبة بالظبط.
-            row.forEach { card ->
-                val box = LinearLayout(this).apply {
-                    orientation = LinearLayout.VERTICAL
-                    gravity = Gravity.CENTER
-                    background = ContextCompat.getDrawable(this@SettingsActivity, R.drawable.card_bg)
+        for ((titleRes, hubs) in groups) {
+            container.addView(TextView(this).apply {
+                text = getString(titleRes)
+                textSize = 11.5f
+                setTextColor(palette.muted)
+                gravity = Gravity.RIGHT
+                setPadding(dp(18f), dp(12f), dp(18f), dp(6f))
+                Fonts.body(this, this@SettingsActivity, isBold = true)
+            })
+            val card = LinearLayout(this).apply {
+                orientation = LinearLayout.VERTICAL
+                background = android.graphics.drawable.GradientDrawable().apply {
+                    cornerRadius = dp(24f).toFloat()
+                    setColor(palette.card)
+                    setStroke(Math.max(1, dp(1f)), palette.stroke)
+                }
+                clipToOutline = true
+                elevation = dp(3f).toFloat()
+            }
+            hubs.forEachIndexed { index, hub ->
+                val row = LinearLayout(this).apply {
+                    orientation = LinearLayout.HORIZONTAL
+                    gravity = Gravity.CENTER_VERTICAL
+                    setPadding(dp(14f), dp(13f), dp(14f), dp(13f))
                     isClickable = true
                     isFocusable = true
-                    setPadding(dp(4f), dp(8f), dp(4f), dp(8f))
-                    setOnClickListener {
-                        startActivity(Intent(this@SettingsActivity, SettingsActivity::class.java)
-                            .putExtra(EXTRA_SECTION, card.part))
-                    }
+                    setOnClickListener { open(hub.part) }
                 }
                 val badge = android.widget.FrameLayout(this).apply {
                     background = android.graphics.drawable.GradientDrawable().apply {
                         shape = android.graphics.drawable.GradientDrawable.OVAL
-                        // بند ٣١ (3.0.0): لون واحد لكل أيقونات الضبط بدل خمسة ألوان.
-                        setColor((palette.muted and 0x00FFFFFF) or 0x1F000000)
+                        setColor((0x1FFFFFFF and palette.gold) or 0x14000000)
                     }
                 }
                 badge.addView(android.widget.ImageView(this).apply {
-                    setImageResource(card.icon)
-                    setColorFilter(palette.muted)
-                    contentDescription = card.name
-                }, android.widget.FrameLayout.LayoutParams(dp(22f), dp(22f), Gravity.CENTER))
-                box.addView(badge, LinearLayout.LayoutParams(dp(44f), dp(44f)))
-                box.addView(TextView(this).apply {
-                    text = card.name
+                    setImageResource(hub.icon)
+                    setColorFilter(palette.gold)
+                    contentDescription = hub.name
+                }, android.widget.FrameLayout.LayoutParams(dp(18f), dp(18f), Gravity.CENTER))
+                row.addView(badge, LinearLayout.LayoutParams(dp(34f), dp(34f)).apply { marginStart = dp(4f) })
+                val column = LinearLayout(this).apply {
+                    orientation = LinearLayout.VERTICAL
+                    setPadding(dp(10f), 0, dp(8f), 0)
+                }
+                column.addView(TextView(this).apply {
+                    text = hub.name
+                    textSize = 14.5f
                     setTextColor(palette.text)
-                    gravity = Gravity.CENTER
-                    // عيب جولة اللغات: «Apparence et langue» كانت بتتقص. سطرين + حجم بيدخل.
-                    androidx.core.widget.TextViewCompat.setAutoSizeTextTypeUniformWithConfiguration(
-                        this, 10, 13, 1, android.util.TypedValue.COMPLEX_UNIT_SP
-                    )
-                    maxLines = 2
-                    setPadding(0, dp(8f), 0, 0)
-                    Fonts.body(this, this@SettingsActivity, true)
-                }, LinearLayout.LayoutParams(
+                    gravity = Gravity.RIGHT
+                    Fonts.body(this, this@SettingsActivity, isBold = true)
+                })
+                if (hub.sub.isNotBlank()) column.addView(TextView(this).apply {
+                    text = hub.sub
+                    textSize = 11.5f
+                    setTextColor(palette.muted)
+                    gravity = Gravity.RIGHT
+                    setPadding(0, dp(2f), 0, 0)
+                    Fonts.body(this, this@SettingsActivity)
+                })
+                row.addView(column, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
+                row.addView(TextView(this).apply {
+                    text = "\u2039"
+                    textSize = 16f
+                    setTextColor(palette.muted)
+                })
+                card.addView(row, LinearLayout.LayoutParams(
                     ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT
                 ))
-                val pill = TextView(this).apply {
-                    text = card.sub
-                    setTextColor(palette.muted)
-                    gravity = Gravity.CENTER
-                    // «Mode sombre, taille de» كانت ناقصة آخرها — سطرين بحجم بيدخل.
-                    androidx.core.widget.TextViewCompat.setAutoSizeTextTypeUniformWithConfiguration(
-                        this, 7, 9, 1, android.util.TypedValue.COMPLEX_UNIT_SP
-                    )
-                    maxLines = 2
-                    setPadding(dp(6f), dp(3f), dp(6f), dp(3f))
-                    background = android.graphics.drawable.GradientDrawable().apply {
-                        cornerRadius = dp(10f).toFloat()
-                        setColor((palette.muted and 0x00FFFFFF) or 0x1F000000)
-                    }
-                    Fonts.body(this, this@SettingsActivity)
+                if (index < hubs.size - 1) {
+                    card.addView(View(this).apply { setBackgroundColor(palette.divider) },
+                        LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, Math.max(1, dp(0.6f))).apply {
+                            marginStart = dp(60f)
+                        })
                 }
-                box.addView(pill, LinearLayout.LayoutParams(
-                    ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT
-                ).apply { topMargin = dp(6f) })
-                val isLastInRow = card === row.last()
-                line.addView(box, LinearLayout.LayoutParams(0, cardHeight).apply {
-                    weight = 1f
-                    if (!isLastInRow) marginEnd = gapX
-                })
             }
-            container.addView(line, LinearLayout.LayoutParams(
+            container.addView(card, LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT
-            ).apply { topMargin = gapY })
+            ).apply {
+                marginStart = dp(12f)
+                marginEnd = dp(12f)
+            })
         }
     }
 
