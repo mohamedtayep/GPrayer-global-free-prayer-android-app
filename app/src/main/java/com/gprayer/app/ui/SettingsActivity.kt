@@ -306,14 +306,16 @@ class SettingsActivity : BaseActivity(), BottomNav.Tabbed {
     /** شاشة المناسبات: ثمانية صفوف بتاريخ هجري ووقت ٨:٠٠ م ومفتاح لكل واحد. */
     /** شاشة الإقامة: خمسة صفوف ثابتة + سطر رمضان، للقراءة بس. */
     /** صف بسيط مستقل عن `card`: عنوان + قيمة، والدوس بينفّذ. */
-    private fun plainRow(title: String, value: String, onTap: () -> Unit): LinearLayout {
+    private fun plainRow(title: String, value: String, onTap: (() -> Unit)? = null): LinearLayout {
         val row = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
             setPadding(dp(14f), dp(12f), dp(14f), dp(12f))
-            isClickable = true
-            isFocusable = true
-            setOnClickListener { onTap() }
+            // الصف اللي بيعرض قيمة بس (زي «المساحة المستخدمة») مابيبقاش زرار: مفيش ضغط
+            // ولا إحساس كدب إن فيه حاجة هتحصل.
+            isClickable = onTap != null
+            isFocusable = onTap != null
+            onTap?.let { action -> setOnClickListener { action() } }
         }
         row.addView(TextView(this).apply {
             text = title
@@ -1140,7 +1142,7 @@ class SettingsActivity : BaseActivity(), BottomNav.Tabbed {
         dataCard.addView(plainRow(getString(R.string.settings_recitation), reciterLabel()) { startActivity(Intent(this, DownloadsActivity::class.java)) })
         dataCard.addView(plainRow(getString(R.string.settings_audio), "") { startActivity(Intent(this, DownloadsActivity::class.java)) })
         dataCard.addView(plainRow(getString(R.string.settings_library_books), "") { startActivity(Intent(this, DownloadsActivity::class.java)) })
-        dataCard.addView(plainRow(getString(R.string.settings_space_used), usedSpaceLabel()) {})
+        dataCard.addView(plainRow(getString(R.string.settings_space_used), usedSpaceLabel()))
         dataCard.addView(plainRow(getString(R.string.settings_export), "") { createBackup() })
         dataCard.addView(plainRow(getString(R.string.settings_import), "") { restoreBackup() })
         dataCard.addView(plainRowRed(getString(R.string.settings_clear_downloads), "") { confirmClearDownloads() })
