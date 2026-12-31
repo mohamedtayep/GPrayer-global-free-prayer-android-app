@@ -1781,10 +1781,14 @@ class QuranReaderActivity : BaseActivity(), BottomNav.Tabbed {
             override fun onTextChanged(t: CharSequence?, a: Int, b: Int, c: Int) {}
         })
         render("")
-        card.addView(android.widget.ScrollView(this).apply { addView(list) },
-            LinearLayout.LayoutParams(
-                android.view.ViewGroup.LayoutParams.MATCH_PARENT, dp(340f)
-            ))
+        // بند ح (٣١ ديسمبر): مساحة سفلية للقايمة — آخر اسم قارئ كان بيتقص عند حد الكارت.
+        card.addView(android.widget.ScrollView(this).apply {
+            clipToPadding = false
+            setPadding(0, 0, 0, dp(18f))
+            addView(list)
+        }, LinearLayout.LayoutParams(
+            android.view.ViewGroup.LayoutParams.MATCH_PARENT, dp(340f)
+        ))
         scrim.addView(card, android.widget.FrameLayout.LayoutParams(
             android.view.ViewGroup.LayoutParams.MATCH_PARENT,
             android.view.ViewGroup.LayoutParams.WRAP_CONTENT

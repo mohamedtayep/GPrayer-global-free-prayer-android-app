@@ -2434,8 +2434,12 @@ class MushafReaderActivity : BaseActivity() {
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT
             ))
         }
-        card.addView(android.widget.ScrollView(this).apply { addView(list) },
-            LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(340f)))
+        // بند ح (٣١ ديسمبر): مساحة سفلية للقايمة — آخر اسم قارئ كان بيتقص عند حد الكارت.
+        card.addView(android.widget.ScrollView(this).apply {
+            clipToPadding = false
+            setPadding(0, 0, 0, dp(18f))
+            addView(list)
+        }, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(340f)))
         scrim.addView(card, android.widget.FrameLayout.LayoutParams(
             ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT
         ).apply {
