@@ -296,6 +296,49 @@ class LibraryActivity : BaseActivity(), BottomNav.Tabbed {
         container.addView(row)
     }
 
+    /**
+     * بند ٤٨ (3.0.0): مجموعة كتب بأغلفة جلد — كل كتاب غلاف بلونه والاسم محفور عليه بالذهبي،
+     * مرسوم بالكود (`BookCoverView`) مش صورة، فمفيش زيادة في الحجم.
+     */
+    private fun groupBooks(titleAr: String, titleEn: String, vararg books: Pair<String, () -> Unit>) {
+        val head = TextView(this).apply {
+            text = text(titleAr, titleEn) + "  ·  " +
+                com.gprayer.app.core.Digits.of(books.size.toString()) + " " + getString(R.string.lib_items_count)
+            textSize = 12.5f
+            setTextColor(palette.muted)
+            setPadding(dp(16f), dp(10f), dp(16f), dp(6f))
+            Fonts.body(this, this@LibraryActivity, isBold = true)
+        }
+        container.addView(head)
+        val gap = dp(8f).toInt()
+        books.toList().chunked(3).forEach { chunk ->
+            val row = LinearLayout(this).apply {
+                orientation = LinearLayout.HORIZONTAL
+                setPadding(dp(10f), 0, dp(10f), dp(10f))
+            }
+            chunk.forEachIndexed { index, book ->
+                val cover = com.gprayer.app.ui.views.BookCoverView(this, book.first, palette).apply {
+                    isClickable = true
+                    isFocusable = true
+                    contentDescription = book.first
+                    setOnClickListener { book.second() }
+                }
+                row.addView(cover, LinearLayout.LayoutParams(0, dp(96f).toInt()).apply {
+                    weight = 1f
+                    if (index < chunk.size - 1) marginEnd = gap
+                })
+            }
+            // الصف الأخير الناقص بيفضل بنفس مقاسات الكروت: خانة فاضية بوزن واحد
+            for (i in chunk.size until 3) {
+                row.addView(View(this), LinearLayout.LayoutParams(0, dp(96f).toInt()).apply {
+                    weight = 1f
+                    if (i < 2) marginEnd = gap
+                })
+            }
+            container.addView(row)
+        }
+    }
+
     private fun row(title: String, sub: String, accent: Boolean = false, open: () -> Unit) {
         // SPEC screen 04: the name sits on the right, the detail on the left of the same line.
         val wrap = LinearLayout(this)
@@ -404,14 +447,26 @@ class LibraryActivity : BaseActivity(), BottomNav.Tabbed {
                     Triple(R.drawable.ds_bookmark, 0) { startActivity(Intent(this, HifzTestActivity::class.java)) } to getString(R.string.sel_hifz),
                     Triple(R.drawable.ds_download, 0) { startActivity(Intent(this, DownloadsActivity::class.java)) } to getString(R.string.downloads_title)
                 )
-                group(getString(R.string.lib_group_hadith), getString(R.string.lib_group_hadith),
-                    hadithCard("bukhari", getString(R.string.lib_bukhari), getString(R.string.lib_bukhari)),
-                    hadithCard("muslim", getString(R.string.lib_muslim), getString(R.string.lib_muslim)),
-                    hadithCard("abudawud", getString(R.string.lib_abudawud), getString(R.string.lib_abudawud)),
-                    hadithCard("tirmidhi", getString(R.string.lib_tirmidhi), getString(R.string.lib_tirmidhi)),
-                    hadithCard("nasai", getString(R.string.lib_nasai), getString(R.string.lib_nasai)),
-                    hadithCard("ibnmajah", getString(R.string.lib_ibnmajah), getString(R.string.lib_ibnmajah)),
-                    Triple(R.drawable.ds_hadith, 0) { openBook(BookActivity.NAWAWI) } to getString(R.string.lib_book_nawawi)
+                groupBooks(getString(R.string.lib_group_hadith), getString(R.string.lib_group_hadith),
+                    getString(R.string.lib_bukhari) to {
+                        openCollection = "bukhari"; mode = Mode.CHAPTERS; build()
+                    },
+                    getString(R.string.lib_muslim) to {
+                        openCollection = "muslim"; mode = Mode.CHAPTERS; build()
+                    },
+                    getString(R.string.lib_abudawud) to {
+                        openCollection = "abudawud"; mode = Mode.CHAPTERS; build()
+                    },
+                    getString(R.string.lib_tirmidhi) to {
+                        openCollection = "tirmidhi"; mode = Mode.CHAPTERS; build()
+                    },
+                    getString(R.string.lib_nasai) to {
+                        openCollection = "nasai"; mode = Mode.CHAPTERS; build()
+                    },
+                    getString(R.string.lib_ibnmajah) to {
+                        openCollection = "ibnmajah"; mode = Mode.CHAPTERS; build()
+                    },
+                    getString(R.string.lib_book_nawawi) to { openBook(BookActivity.NAWAWI) }
                 )
                 group(getString(R.string.lib_group_dhikr), getString(R.string.lib_group_dhikr),
                     Triple(R.drawable.ds_adhkar, 0) { startActivity(Intent(this, TasbihActivity::class.java)) } to getString(R.string.tools_tasbih),
@@ -419,14 +474,14 @@ class LibraryActivity : BaseActivity(), BottomNav.Tabbed {
                     Triple(R.drawable.ds_asma_99, 0) { startActivity(Intent(this, NamesActivity::class.java)) } to getString(R.string.lib_book_names99),
                     Triple(R.drawable.ds_sunnah, 0) { mode = Mode.SUNNAH; build() } to getString(R.string.lib_sunnah_title)
                 )
-                group(getString(R.string.lib_group_books), getString(R.string.lib_group_books),
-                    Triple(R.drawable.ds_sira, 0) { openBook(BookActivity.SEERAH) } to getString(R.string.lib_book_seerah),
-                    Triple(R.drawable.ds_quran, 0) { openBook(BookActivity.TIBB) } to getString(R.string.lib_book_tibb),
-                    Triple(R.drawable.ds_hadith, 0) { openBook(BookActivity.RIYAD) } to getString(R.string.lib_book_riyad),
-                    Triple(R.drawable.ds_prophets, 0) { openBook(BookActivity.QISAS) } to getString(R.string.lib_book_qisas),
-                    Triple(R.drawable.ds_prophets, 0) { openBook(BookActivity.SAHABA) } to getString(R.string.lib_book_sahaba),
-                    Triple(R.drawable.ds_mosque, 0) { openBook(BookActivity.UMMAHAT) } to getString(R.string.lib_book_ummahat),
-                    Triple(R.drawable.ds_bookmark, 0) { openBook(BookActivity.KIDS) } to getString(R.string.lib_book_kids)
+                groupBooks(getString(R.string.lib_group_books), getString(R.string.lib_group_books),
+                    getString(R.string.lib_book_seerah) to { openBook(BookActivity.SEERAH) },
+                    getString(R.string.lib_book_tibb) to { openBook(BookActivity.TIBB) },
+                    getString(R.string.lib_book_riyad) to { openBook(BookActivity.RIYAD) },
+                    getString(R.string.lib_book_qisas) to { openBook(BookActivity.QISAS) },
+                    getString(R.string.lib_book_sahaba) to { openBook(BookActivity.SAHABA) },
+                    getString(R.string.lib_book_ummahat) to { openBook(BookActivity.UMMAHAT) },
+                    getString(R.string.lib_book_kids) to { openBook(BookActivity.KIDS) }
                 )
                 group(getString(R.string.lib_group_tools), getString(R.string.lib_group_tools),
                     Triple(R.drawable.ic_tool_qibla, 0) { startActivity(Intent(this, QiblaActivity::class.java)) } to getString(R.string.tools_qibla),
