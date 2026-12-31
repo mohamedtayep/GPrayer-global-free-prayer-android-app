@@ -144,7 +144,6 @@ class QiblaActivity : BaseActivity(), BottomNav.Tabbed {
     private fun applyPlace(lat: Double, lon: Double) {
         val qibla = Qibla(Coordinates(lat, lon))
         val bearing = qibla.direction.toFloat()
-        compass.qiblaBearing = bearing
         // SPEC: turn the sensor's magnetic north into true north before the needle turns.
         compass.magneticDeclination = try {
             val field = android.hardware.GeomagneticField(
@@ -162,6 +161,9 @@ class QiblaActivity : BaseActivity(), BottomNav.Tabbed {
             city.text = getString(R.string.city_unknown)
             return
         }
+        // بند ١٢ (مراجعة ٣١ ديسمبر): الزاوية كانت بتتحط على البوصلة قبل التأكد إن فيه
+        // مكان معروف، فالإبرة تدور على إحداثيات مش متأكد منها. بقت تتحط بعد التأكيد.
+        compass.qiblaBearing = bearing
         bearingText.visibility = View.VISIBLE
         // SPEC: the app writes Arabic-Indic digits everywhere outside phone numbers and links.
         bearingText.text = getString(
@@ -221,19 +223,27 @@ class QiblaActivity : BaseActivity(), BottomNav.Tabbed {
             Prefs.lat = location.latitude
             Prefs.lon = location.longitude
             Prefs.hasLocation = true
-            CityLookup.nearestHit(this, location.latitude, location.longitude)?.let {
-                Prefs.city = it.name
-                Prefs.country = it.country
-            }
             placeWarning = null
             hint.isClickable = false
             hint.setOnClickListener(null)
-            applyPlace(location.latitude, location.longitude)
-            TimesRepository.resetCache()
-            // المكان اتغيّر: الودجت والمنبّه لازم يعرفوا، وإلا المواقيت القديمة تفضل معروضة
-            com.gprayer.app.widget.Widgets.placeChanged(this)
-            com.gprayer.app.notify.PrayerAlarmScheduler.reschedule(this)
             showHint(if (compass.sensorAvailable) getString(R.string.qibla_hint) else getString(R.string.qibla_no_sensor))
+            // بند ١٢ (مراجعة ٣١ ديسمبر): أقرب مدينة + إعادة تسليح المنبهات + تحديث الودجت
+            // كانوا بيتنفّذوا على المين ثريد جوه كولباك الموقع، فالشاشة تتجمّد مع كل قراءة.
+            val fixLatNow = location.latitude
+            val fixLonNow = location.longitude
+            Thread {
+                runCatching {
+                    CityLookup.nearestHit(this, fixLatNow, fixLonNow)?.let {
+                        Prefs.city = it.name
+                        Prefs.country = it.country
+                    }
+                    TimesRepository.resetCache()
+                    // المكان اتغيّر: الودجت والمنبّه لازم يعرفوا، وإلا المواقيت القديمة تفضل معروضة
+                    com.gprayer.app.widget.Widgets.placeChanged(this)
+                    com.gprayer.app.notify.PrayerAlarmScheduler.reschedule(this)
+                }
+                runOnUiThread { runCatching { applyPlace(fixLatNow, fixLonNow) } }
+            }.apply { name = "place-update"; isDaemon = true }.start()
         }
     }
 }

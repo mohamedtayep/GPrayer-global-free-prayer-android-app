@@ -103,7 +103,7 @@ class AdhanService : Service() {
             } catch (e: Exception) {
                 // لو حتى الصوت المباشر فشل، مفيش حاجة تانية نعملها — بس نسجّل.
                 runCatching {
-                    RecentLog.push(context, RecentLog.Entry(RecentLog.KIND_ALARM, "direct_failed", 0, "adhan", e.toString()))
+                    RecentLog.push(context, RecentLog.Entry(RecentLog.KIND_ALARM, "play_failed", 0, "adhan", e.toString()))
                 }
             }
         }

@@ -2198,7 +2198,6 @@ class SettingsActivity : BaseActivity(), BottomNav.Tabbed {
         sendBroadcast(intent)
         toast(getString(R.string.settings_try_adhan))
     }
-    }
 
     private fun openNotificationSettings() {
         try {
