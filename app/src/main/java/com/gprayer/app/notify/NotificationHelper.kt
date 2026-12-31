@@ -293,13 +293,17 @@ object NotificationHelper {
         prayer: Prayer,
         localized: Context
     ): String {
-        val res = preAlertSoundRes(prayer) ?: return CHANNEL_PRE_ALERT
+        // الصلوات الخمس بس ليها تنبيه ما قبل الأذان؛ الشروق مالوش.
+        preAlertSoundRes(prayer) ?: return CHANNEL_PRE_ALERT
         // v2 في المعرّف: أي نسخة قديمة كانت بتعمل القناة دي من غير صوت، والقناة بتقفل على
         // إعداداتها أول ما تتكريت — فالتحديث على قناة موجودة كان بيتبلع ويفضل صامت.
         // v3: القناة القديمة كانت USAGE_NOTIFICATION — يعني بتسكت مع الوضع الصامت — ومن غير
         // تجاوز عدم الإزعاج. بقت زي الأذان والإقامة بالظبط (١٠:١٥): USAGE_ALARM + تجاوز DND
         // لو الإذن موجود. المعرّف اتغيّر لأن صوت/خصائص القناة بتتقفل بعد إنشائها.
-        val id = CHANNEL_PRE_ALERT + "_v3_" + prayer.key
+        // بند م (٣١ ديسمبر): v4 — صوت القناة بقى نغمة تنبيه قصيرة بدل كليب pre_adhan
+        // الطويل (الكليب كان بيتقرا كأنه أذان تاني قبل الأذان). المعرّف اتغيّر لأن صوت
+        // القناة بيتقفل بعد إنشائها، فالتعديل على قناة موجودة مش بيسمع.
+        val id = CHANNEL_PRE_ALERT + "_v4_" + prayer.key
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             val manager = context.getSystemService(android.app.NotificationManager::class.java)
             if (manager?.getNotificationChannel(id) == null) {
@@ -318,8 +322,9 @@ object NotificationHelper {
                     .setUsage(android.media.AudioAttributes.USAGE_ALARM)
                     .setContentType(android.media.AudioAttributes.CONTENT_TYPE_SONIFICATION)
                     .build()
+                // نغمة تنبيه قصيرة (نغمة إشعارات النظام) — تسمع وتخلص، ومش بتدّعي إنها أذان.
                 channel.setSound(
-                    android.net.Uri.parse("android.resource://" + context.packageName + "/" + res),
+                    android.media.RingtoneManager.getDefaultUri(android.media.RingtoneManager.TYPE_NOTIFICATION),
                     attrs
                 )
                 manager?.createNotificationChannel(channel)
