@@ -136,9 +136,22 @@ class DownloadsActivity : BaseActivity() {
             ) { }
         )
 
-        // المساحة
+        // المساحة — بند ٣٣ (3.0.0): شريط مساحة بيبيّن المستخدم من إجمالي المساحة،
+        // وتحته السطر اللي كان موجود بالحجم و-Free.
         val used = Storage.appBytes(this)
         val free = Storage.freeBytes(this)
+        val totalSpace = (used + free).coerceAtLeast(1L)
+        column.addView(
+            ProgressBar(this, null, android.R.attr.progressBarStyleHorizontal).apply {
+                max = 100
+                progress = ((used * 100L) / totalSpace).toInt().coerceIn(0, 100)
+                progressTintList = android.content.res.ColorStateList.valueOf(palette.gold)
+                progressBackgroundTintList = android.content.res.ColorStateList.valueOf(palette.divider)
+            },
+            LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(8f)).apply {
+                topMargin = dp(18f)
+            }
+        )
         column.addView(TextView(this).apply {
             text = getString(
                 R.string.downloads_space,
