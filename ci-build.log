@@ -1,4 +1,4 @@
-run 52871760491  commit 8f5fed600bdc2e2df20884efa8086f1271e3249b  Thu Dec 31 00:47:10 UTC 2026
+run 52874992140  commit b1a786783c5cdc971fe7ef8bfe047052b6afe72a  Thu Dec 31 02:00:07 UTC 2026
 
 
 Welcome to Gradle 7.6.4!
@@ -80,7 +80,7 @@ w: file:///home/runner/work/GPrayer-global-free-prayer-android-app/GPrayer-globa
 w: file:///home/runner/work/GPrayer-global-free-prayer-android-app/GPrayer-global-free-prayer-android-app/app/src/main/java/com/gprayer/app/ui/ImsakiyyaActivity.kt:126:18 Variable 'hijriYear' is never used
 w: file:///home/runner/work/GPrayer-global-free-prayer-android-app/GPrayer-global-free-prayer-android-app/app/src/main/java/com/gprayer/app/ui/LibraryActivity.kt:369:55 'scaledDensity: Float' is deprecated. Deprecated in Java
 w: file:///home/runner/work/GPrayer-global-free-prayer-android-app/GPrayer-global-free-prayer-android-app/app/src/main/java/com/gprayer/app/ui/MainActivity.kt:188:31 Parameter 'zone' is never used
-w: file:///home/runner/work/GPrayer-global-free-prayer-android-app/GPrayer-global-free-prayer-android-app/app/src/main/java/com/gprayer/app/ui/MainActivity.kt:432:45 Parameter 'current' is never used
+w: file:///home/runner/work/GPrayer-global-free-prayer-android-app/GPrayer-global-free-prayer-android-app/app/src/main/java/com/gprayer/app/ui/MainActivity.kt:441:45 Parameter 'current' is never used
 w: file:///home/runner/work/GPrayer-global-free-prayer-android-app/GPrayer-global-free-prayer-android-app/app/src/main/java/com/gprayer/app/ui/MushafReaderActivity.kt:524:55 'scaledDensity: Float' is deprecated. Deprecated in Java
 w: file:///home/runner/work/GPrayer-global-free-prayer-android-app/GPrayer-global-free-prayer-android-app/app/src/main/java/com/gprayer/app/ui/QuranReaderActivity.kt:588:13 Variable 'ayah' is never used
 w: file:///home/runner/work/GPrayer-global-free-prayer-android-app/GPrayer-global-free-prayer-android-app/app/src/main/java/com/gprayer/app/ui/QuranReaderActivity.kt:1093:21 Elvis operator (?:) always returns the left operand of non-nullable type String
@@ -148,14 +148,6 @@ w: file:///home/runner/work/GPrayer-global-free-prayer-android-app/GPrayer-globa
 > Task :app:createDebugApkListingFileRedirect
 > Task :app:assembleDebug
 
-BUILD SUCCESSFUL in 1m 13s
+BUILD SUCCESSFUL in 1m 38s
 34 actionable tasks: 20 executed, 14 from cache
-== screens-only lite (main) ==
-total 444
-drwxr-xr-x 2 runner runner   4096 Dec 31 00:47 .
-drwxr-xr-x 3 runner runner   4096 Dec 31 00:39 ..
--rw-r--r-- 1 runner runner 162064 Dec 31 00:47 00-main.png
--rw-r--r-- 1 runner runner 161670 Dec 31 00:47 fast-01-main.png
--rw-r--r-- 1 runner runner 105036 Dec 31 00:47 fast-08-main-small.png
--rw-r--r-- 1 runner runner     31 Dec 31 00:47 iconcheck.txt
--rw-r--r-- 1 runner runner   5277 Dec 31 00:46 junit-guard.txt
+no iconcheck.txt
