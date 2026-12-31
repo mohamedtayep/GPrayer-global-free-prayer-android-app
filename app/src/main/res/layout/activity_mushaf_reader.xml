@@ -33,6 +33,21 @@
         </LinearLayout>
     </ScrollView>
 
+    <!-- بند ٧ (3.0.0): البيت في المصحف — نفس مكان وحجم بيت المكتبة، عشان التليفون اللي
+         مافيهوش زرار رجوع مايتحبسش في القارئ. -->
+    <ImageButton
+        android:id="@+id/btnHome"
+        android:layout_width="44dp"
+        android:layout_height="44dp"
+        android:layout_gravity="top|end"
+        android:layout_marginTop="6dp"
+        android:layout_marginEnd="10dp"
+        android:padding="10dp"
+        android:background="?attr/selectableItemBackgroundBorderless"
+        android:src="@drawable/ic_home"
+        android:tint="?attr/mwGold"
+        android:contentDescription="@string/nav_home" />
+
     <TextView
         android:id="@+id/packStateBanner"
         android:layout_width="wrap_content"

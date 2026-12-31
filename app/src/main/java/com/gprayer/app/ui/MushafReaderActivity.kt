@@ -193,6 +193,11 @@ class MushafReaderActivity : BaseActivity() {
     // فالصفحة ما تتغطاش، والمشغّل والبالونة فوقه مش تحته.
     override val showsBackArrow: Boolean get() = false
 
+    // بند ١٥ (3.0.0): شريط التنقل السفلي بيختفي في وضع القراءة — كان تالت طبقة أزرار تحت
+    // الصفحة مع شريط القارئ وشريط الجزء/السورة، وكانوا بياخدوا ربع الشاشة. الخروج من
+    // البيت اللي فوق أو من الدُرج.
+    override val showsBottomNav: Boolean get() = false
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         // عيب محمد (٣٠ ديسمبر): أي استثناء هنا كان بيقفل التطبيق قبل أول رسم، والمستخدم يشوف
@@ -353,6 +358,12 @@ class MushafReaderActivity : BaseActivity() {
         }
         wireSeekBar()
         logFajrSeconds()
+        findViewById<android.view.View?>(R.id.btnHome)?.setOnClickListener {
+            startActivity(
+                android.content.Intent(this, MainActivity::class.java)
+                    .addFlags(android.content.Intent.FLAG_ACTIVITY_CLEAR_TOP or android.content.Intent.FLAG_ACTIVITY_SINGLE_TOP)
+            )
+        }
         findViewById<View>(R.id.btnDrawer).setOnClickListener {
             android.util.Log.d("GpDrawer", "btnDrawer tapped")
             openDrawer()
