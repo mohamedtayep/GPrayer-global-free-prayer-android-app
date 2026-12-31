@@ -95,9 +95,11 @@ class FirstRunActivity : BaseActivity() {
             Fonts.body(this, this@FirstRunActivity)
         }
         // SPEC: the content of every step sits in the middle of the screen, not against one edge.
+        // بند ز (٣١ ديسمبر): المحتوى بيتوسّط رأسيًا كمان، مش بس أفقيًا — الفراغ الكبير
+        // اللي كان تحت كل خطوة (fillViewport + gravity) اختفى.
         body = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
-            gravity = Gravity.CENTER_HORIZONTAL
+            gravity = Gravity.CENTER_HORIZONTAL or Gravity.CENTER_VERTICAL
         }
         next = TextView(this).apply {
             textSize = 16f
