@@ -208,7 +208,7 @@ class AdhanDiagnosticsActivity : BaseActivity() {
         })
 
         container.addView(TextView(this).apply {
-            text = getString(R.string.adhan_why_alarms_scheduled, Digits.of(PrayerAlarmScheduler.plannedCount(this).toString()))
+            text = getString(R.string.adhan_why_alarms_scheduled, Digits.of(PrayerAlarmScheduler.plannedCount(this@AdhanDiagnosticsActivity).toString()))
             textSize = 12f
             setTextColor(palette.muted)
             setPadding(0, dp(12f), 0, 0)
