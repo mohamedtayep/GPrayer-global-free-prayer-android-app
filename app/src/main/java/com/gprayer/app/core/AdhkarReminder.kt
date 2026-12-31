@@ -64,7 +64,7 @@ object AdhkarReminder {
             for (prayer in Prayer.five) {
                 // SPEC (محمد): تذكير أذكار بعد الصلاة بيعدّي بعد **الإقامة**، مش بعد الأذان:
                 // وقت الصلاة + مدة إقامتها + المدة اللي المستخدم اختارها (٥ إلى ٦٠، افتراضي ٢٥).
-                val iqama = Prefs.iqamaFor(prayer.ordinal)
+                val iqama = Prefs.iqamaFor(Prayer.five.indexOf(prayer).coerceAtLeast(0))
                 val at = times.at(prayer).plusMinutes((iqama + minutes).toLong())
                 if (at.isAfter(now)) return at
             }

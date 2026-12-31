@@ -187,7 +187,9 @@ object PrayerAlarmScheduler {
                     }
                 }
                 // الإقامة: الأذان + الدقايق اللي المستخدم اختارها، بنغمة «قد قامت الصلاة».
-                val iqamaMinutes = Prefs.iqamaFor(prayer.ordinal)
+                // بلاغ مراجعة (٣١ ديسمبر): prayer.ordinal فيه الصبح=٠ والظهر=٢ (بعد الشروق)،
+                // فـiqamaFor كانت بتقرا مدة صلاة تانية. المؤشر لازم يكون ترتيب الصلوات الخمس.
+                val iqamaMinutes = Prefs.iqamaFor(Prayer.five.indexOf(prayer).coerceAtLeast(0))
                 if (iqamaMinutes > 0) {
                     val iqamaAt = at.plusMinutes(iqamaMinutes.toLong())
                     if (iqamaAt.isAfter(now)) {
