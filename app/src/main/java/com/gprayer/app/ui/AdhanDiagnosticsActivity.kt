@@ -193,16 +193,18 @@ class AdhanDiagnosticsActivity : BaseActivity() {
         // ---- تصدير السجل (نفس ملف الجاهزية) — عشان محمد يبعته لو لسه مش راضي يرنّ
         container.addView(actionButton(getString(R.string.readiness_export)) {
             runCatching {
-                val file = Readiness.exportLog(this)
+                val file = Readiness.exportLog(this@AdhanDiagnosticsActivity)
                 val send = Intent(Intent.ACTION_SEND).apply {
                     type = "text/plain"
                     putExtra(Intent.EXTRA_STREAM, androidx.core.content.FileProvider.getUriForFile(
-                        this, "$packageName.files", file
+                        this@AdhanDiagnosticsActivity, "$packageName.files", file
                     ))
                     addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
                 }
                 startActivity(Intent.createChooser(send, getString(R.string.readiness_export)))
-            }.onFailure { Toast.makeText(this, R.string.adhan_why_export_failed, Toast.LENGTH_SHORT).show() }
+            }.onFailure {
+                Toast.makeText(this@AdhanDiagnosticsActivity, R.string.adhan_why_export_failed, Toast.LENGTH_SHORT).show()
+            }
         })
 
         container.addView(TextView(this).apply {
@@ -245,20 +247,20 @@ class AdhanDiagnosticsActivity : BaseActivity() {
             text = if (ok) "\u2705" else "\u26A0\uFE0F"
             textSize = 15f
         }, LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { marginEnd = dp(10f) })
-        val text = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
-        text.addView(TextView(this).apply {
+        val labels = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
+        labels.addView(TextView(this).apply {
             text = getString(labelRes)
             textSize = 14f
             setTextColor(palette.text)
             Fonts.body(this, this@AdhanDiagnosticsActivity)
         })
-        text.addView(TextView(this).apply {
+        labels.addView(TextView(this).apply {
             text = value
             textSize = 12f
             setTextColor(if (ok) palette.muted else palette.gold)
             Fonts.body(this, this@AdhanDiagnosticsActivity)
         })
-        row.addView(text, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
+        row.addView(labels, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
         row.addView(TextView(this).apply {
             text = "\u2039"
             textSize = 16f

@@ -36,6 +36,33 @@ class PrayerAlarmReceiver : BroadcastReceiver() {
         // The reminder fires before the adhan: the notification names the adhan's own time.
         val adhanMillis = intent.getLongExtra(PrayerAlarmScheduler.EXTRA_ADHAN, atMillis)
 
+        // منبّه الإنقاذ: لو الأذان الأساسي مااتسجلش (النظام قتله أو رفضه)، بنشغّل الصوت
+        // هنا على نفس المسار اللي بيوصّل تنبيه الاقتراب — وبنسجّل إن الإنقاذ هو اللي أنقذ.
+        if (intent.getBooleanExtra(PrayerAlarmScheduler.EXTRA_RESCUE, false)) {
+            val fired = com.gprayer.app.core.RecentLog.all(context).any {
+                it.kind == com.gprayer.app.core.RecentLog.KIND_ALARM &&
+                    it.a == prayer.key && it.b == atMillis.toInt()
+            }
+            if (!fired) {
+                runCatching { AdhanService.playDirect(context) }
+                runCatching { NotificationHelper.showAlert(context, prayer, atMillis) }
+                runCatching {
+                    com.gprayer.app.core.RecentLog.push(
+                        context,
+                        com.gprayer.app.core.RecentLog.Entry(
+                            com.gprayer.app.core.RecentLog.KIND_ALARM,
+                            prayer.key,
+                            atMillis.toInt(),
+                            prayer.key,
+                            "rescue_fired"
+                        )
+                    )
+                }
+            }
+            PrayerAlarmScheduler.reschedule(context)
+            return
+        }
+
         // الإقامة: «قد قامت الصلاة» بنغمة مختارة، بعد الأذان بالدقايق اللي المستخدم ظبطها.
         if (intent.getBooleanExtra(PrayerAlarmScheduler.EXTRA_IQAMA, false)) {
             // «مرة شغّل صوت الأذان في وقت الإقامة» (عيب محمد ٢٩ ديسمبر): الأذان ملف طويل،
@@ -80,6 +107,10 @@ class PrayerAlarmReceiver : BroadcastReceiver() {
                                 )
                             )
                         }
+                        // بند «إشعار الأذان مش ظاهر» (٣١ ديسمبر): الإشعار بقى يطلع دايمًا
+                        // مع بدء الخدمة، مش بديل عنها. لو الخدمة ماتت أو النظام رفضها،
+                        // المستخدم لسه شايف إشعار الأذان زي ما بيشوف تنبيه الاقتراب.
+                        runCatching { NotificationHelper.showAlert(context, prayer, atMillis) }
                         AdhanService.start(context, prayer, atMillis)
                     }
                     else NotificationHelper.showAlert(context, prayer, atMillis, silent = true)

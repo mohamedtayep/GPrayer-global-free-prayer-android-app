@@ -33,6 +33,15 @@ object PrayerAlarmScheduler {
     /** True when this alarm is the iqama call, not the adhan and not the early reminder. */
     const val EXTRA_IQAMA = "iqama"
 
+    /**
+     * منبّه الإنقاذ (بلاغ محمد ٣١ ديسمبر): نسخة تانية من أذان الصلاة بتتجدول على
+     * setExactAndAllowWhileIdle بعد الأذان بدقيقتين، برقم طلب مستقل. تنبيه «اقتربت الصلاة»
+     * بيوصل على جهاز محمد، والأذان مش بيوصل — يعني مسار setAlarmClock هو اللي بيضيع.
+     * المنبّه ده بيمشي على نفس المسار اللي أثبت إنه شغال، وبيشتغل بس لو الأذان الأساسي
+     * مااتسجلش.
+     */
+    const val EXTRA_RESCUE = "rescue"
+
     // SPEC: day 1 — a rolling week instead of a month: seven days of alarms, renewed
     // every night at 00:05 by DailyScheduler, keeps the system alarm table small.
     private const val DAYS_AHEAD = 7
@@ -57,6 +66,9 @@ object PrayerAlarmScheduler {
      */
     private const val IQAMA_BASE = 3000
 
+    /** كتلة أرقام مستقلة لمنبّه الإنقاذ — مستحيل تتصادم مع الأذان أو الإقامة أو التنبيه. */
+    private const val RESCUE_BASE = 4000
+
     private fun alarmManager(context: Context): AlarmManager? =
         context.getSystemService(Context.ALARM_SERVICE) as? AlarmManager
 
@@ -67,7 +79,8 @@ object PrayerAlarmScheduler {
         atMillis: Long,
         pre: Boolean = false,
         adhanMillis: Long = atMillis,
-        iqama: Boolean = false
+        iqama: Boolean = false,
+        rescue: Boolean = false
     ): PendingIntent {
         val intent = Intent(context, PrayerAlarmReceiver::class.java).apply {
             action = ACTION_PRAYER_ALARM
@@ -77,6 +90,7 @@ object PrayerAlarmScheduler {
                 putExtra(EXTRA_PRE, pre)
                 putExtra(EXTRA_ADHAN, adhanMillis)
                 putExtra(EXTRA_IQAMA, iqama)
+                putExtra(EXTRA_RESCUE, rescue)
             }
         }
         var flags = PendingIntent.FLAG_UPDATE_CURRENT
@@ -101,7 +115,8 @@ object PrayerAlarmScheduler {
         val atMillis: Long,
         val pre: Boolean,
         val adhanMillis: Long = atMillis,
-        val iqama: Boolean = false
+        val iqama: Boolean = false,
+        val rescue: Boolean = false
     )
 
     /** One alarm the window would hold, with the clock supplied — so a test is not time-of-day. */
@@ -143,6 +158,16 @@ object PrayerAlarmScheduler {
                 val millis = at.toInstant().toEpochMilli()
                 val rc = REQUEST_BASE + day * 10 + prayer.ordinal
                 out.add(Plan(rc, prayer, millis, pre = false))
+                // نسخة إنقاذ بعد دقيقتين على مسار exact — بتشتغل بس لو الأساسي مااتسجلش.
+                out.add(
+                    Plan(
+                        RESCUE_BASE + day * 10 + prayer.ordinal,
+                        prayer,
+                        millis + 120_000L,
+                        pre = false,
+                        rescue = true
+                    )
+                )
                 // The early reminder is only needed for the day in hand: the 00:05 renewal
                 // re-arms it for every new day, which keeps the alarm table under 40 entries.
                 // عيب محمد (٢٨ ديسمبر): تنبيه الفجر المجيء قبل الأذان ماكانش بييجي. السبب إن
@@ -242,9 +267,11 @@ object PrayerAlarmScheduler {
         for (item in plans) {
             val pi = pendingIntent(
                 context, item.requestCode, item.prayer, item.atMillis, item.pre, item.adhanMillis,
-                item.iqama
+                item.iqama, item.rescue
             )
             if (item.pre) {
+                scheduleExact(manager, item.atMillis, pi)
+            } else if (item.rescue) {
                 scheduleExact(manager, item.atMillis, pi)
             } else if (item.iqama) {
                 // الإقامة إشعار عادي مش منبّه كامل: Exact هو اللي يوصّلها في وقتها بدون ما
@@ -299,6 +326,7 @@ object PrayerAlarmScheduler {
                 val rc = REQUEST_BASE + day * 10 + prayer.ordinal
                 cancelIfPresent(context, manager, rc)
                 cancelIfPresent(context, manager, PRE_BASE + day * 10 + prayer.ordinal)
+                cancelIfPresent(context, manager, RESCUE_BASE + day * 10 + prayer.ordinal)
                 // عيب محمد (٢٩ ديسمبر): منبّهات الإقامة كانت بتفضل مجدولة للأبد — كل ما
                 // المستخدم يغيّر مدة الإقامة أو المواقيت، القديم يفضل في الجهاز ويضرب في
                 // وقت غلط (وأحيانًا مع صوت الأذان). لازم تتلغي مع باقي الخطة.
