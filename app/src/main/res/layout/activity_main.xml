@@ -232,7 +232,7 @@
                 android:layout_height="wrap_content"
                 android:orientation="vertical"
                 android:layout_marginTop="4dp"
-                android:padding="10dp"
+                android:padding="9dp"
                 android:background="@drawable/card_hairline"
                 android:visibility="gone">
 
@@ -283,7 +283,7 @@
                     android:id="@+id/wirdDivider"
                     android:layout_width="match_parent"
                     android:layout_height="1dp"
-                    android:layout_marginTop="6dp"
+                    android:layout_marginTop="4dp"
                     android:background="?attr/mwDivider" />
 
                 <LinearLayout
@@ -293,7 +293,7 @@
                     android:orientation="horizontal"
                     android:gravity="center_vertical"
                     android:layout_marginTop="0dp"
-                    android:paddingTop="6dp"
+                    android:paddingTop="4dp"
                     android:paddingBottom="0dp">
 
                 <View
