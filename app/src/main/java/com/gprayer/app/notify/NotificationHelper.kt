@@ -207,8 +207,14 @@ object NotificationHelper {
         manager.createNotificationChannel(channel)
     }
 
+    /**
+     * بند «المفاتيح المربوطة» (3.0.0): المفتاح الرئيسي في الضبط لازم يوقف الإشعارات فعلاً،
+     * مش يقلب باقي المفاتيح وخلاص. الإشعار مش بيطلع إلا لو النظام سامح **و** المفتاح الرئيسي
+     * مفتوح.
+     */
     fun canNotify(context: Context): Boolean =
-        NotificationManagerCompat.from(context).areNotificationsEnabled()
+        com.gprayer.app.core.Prefs.notifMaster &&
+            NotificationManagerCompat.from(context).areNotificationsEnabled()
 
     private fun contentIntent(context: Context): PendingIntent {
         val intent = Intent(context, MainActivity::class.java).apply {

@@ -301,9 +301,18 @@ object Prefs {
         get() = p().getBoolean("auto_silent", false)
         set(value) = p().edit().putBoolean("auto_silent", value).apply()
 
+    /**
+     * قرار محمد (١٠:٠٠): المفتاح الرئيسي في الضبط هو اللي بيوقف كل الإشعارات فعلاً.
+     * قبل كده كان فيه علمين منفصلين — `notifMaster` في الواجهة و`notificationsEnabled`
+     * في المُجدول — والمفتاح الرئيسي ماكانش بيوصل للمُجدول خالص.
+     * دلوقتي الاتنين واحد: القراءة بترجع المفتاح الرئيسي، والكتابة بتكتب الاتنين.
+     */
     var notificationsEnabled: Boolean
-        get() = p().getBoolean(K_NOTIFY_ENABLED, true)
-        set(value) = p().edit().putBoolean(K_NOTIFY_ENABLED, value).apply()
+        get() = notifMaster
+        set(value) {
+            p().edit().putBoolean(K_NOTIFY_ENABLED, value).apply()
+            notifMaster = value
+        }
 
     var vibrate: Boolean
         get() = p().getBoolean(K_VIBRATE, true)
