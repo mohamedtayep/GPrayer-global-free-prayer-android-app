@@ -2041,32 +2041,82 @@ class QuranReaderActivity : BaseActivity(), BottomNav.Tabbed {
      */
     internal fun showTranslationPicker() {
         val all = com.gprayer.app.core.TranslationRepository.index(this)
-        val labels = all.map { info ->
-            if (info.bundled) info.nameAr
-            else getString(R.string.translation_download_needed, info.nameAr, info.sizeBytes / 1024)
-        }.toTypedArray()
-        android.app.AlertDialog.Builder(this)
+        // بند ٤٣ (3.0.0): قائمة الترجمات بعددها وحجمها وحالة كل واحدة (مدمج/محتاج تحميل)،
+        // والمختارة عليها علامة. الحجم الكلي محسوب من الفهرس نفسه، مش رقم مكتوب في الكود.
+        val totalBytes = all.sumOf { it.sizeBytes }
+        val density = resources.displayMetrics.density
+        fun px(value: Float) = (value * density + 0.5f).toInt()
+
+        val column = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(px(14f), px(6f), px(14f), px(6f))
+        }
+        column.addView(TextView(this).apply {
+            text = com.gprayer.app.core.Digits.of(all.size.toString()) + " " +
+                getString(R.string.translations_count) + " · " +
+                com.gprayer.app.core.Storage.sizeText(this@QuranReaderActivity, totalBytes)
+            textSize = 12f
+            setTextColor(palette.muted)
+            gravity = Gravity.RIGHT
+            setPadding(0, 0, 0, px(6f))
+            Fonts.body(this, this@QuranReaderActivity, isBold = true)
+        })
+
+        val dialog = android.app.AlertDialog.Builder(this)
             .setTitle(R.string.sheet_setting_translation)
-            .setItems(labels) { _, which ->
-                val info = all[which]
-                if (info.bundled) {
-                    com.gprayer.app.core.TranslationRepository.select(this, info.code)
-                    Prefs.translationOn = true
-                    // SPEC: the chosen language is the page's own language.
-                    Prefs.translationPrimary = info.code == com.gprayer.app.core.LocaleHelper.tag()
-                    reloadPage()
-                } else {
-                    android.widget.Toast.makeText(
-                        this,
-                        getString(R.string.translation_not_bundled, info.nameAr),
-                        android.widget.Toast.LENGTH_LONG
-                    ).show()
+            .setView(android.widget.ScrollView(this).apply { addView(column) })
+            .setNegativeButton(R.string.close) { _, _ -> }
+            .create()
+
+        val current = Prefs.translationLanguage
+        all.forEach { info ->
+            val picked = info.code == current
+            val row = LinearLayout(this).apply {
+                orientation = LinearLayout.HORIZONTAL
+                gravity = Gravity.CENTER_VERTICAL
+                setPadding(px(4f), px(11f), px(4f), px(11f))
+                isClickable = true
+                setOnClickListener {
+                    if (info.bundled) {
+                        com.gprayer.app.core.TranslationRepository.select(this@QuranReaderActivity, info.code)
+                        Prefs.translationOn = true
+                        Prefs.translationPrimary = info.code == com.gprayer.app.core.LocaleHelper.tag()
+                        reloadPage()
+                        dialog.dismiss()
+                    } else {
+                        android.widget.Toast.makeText(
+                            this@QuranReaderActivity,
+                            getString(R.string.translation_not_bundled, info.nameAr),
+                            android.widget.Toast.LENGTH_LONG
+                        ).show()
+                    }
                 }
             }
-            .setNeutralButton(R.string.close) { _, _ ->
-                // Closing the list is not a choice: the translation stays as it was.
-            }
-            .show()
+            row.addView(TextView(this).apply {
+                text = (if (picked) "\u2713  " else "") + info.nameAr
+                textSize = 14.5f
+                setTextColor(if (picked) palette.gold else palette.text)
+                gravity = Gravity.RIGHT or Gravity.CENTER_VERTICAL
+                Fonts.body(this, this@QuranReaderActivity, isBold = picked)
+            }, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
+            row.addView(TextView(this).apply {
+                text = if (info.bundled) {
+                    getString(R.string.translations_bundled) + " · " +
+                        com.gprayer.app.core.Storage.sizeText(this@QuranReaderActivity, info.sizeBytes)
+                } else {
+                    getString(R.string.translations_download) + " · " +
+                        com.gprayer.app.core.Storage.sizeText(this@QuranReaderActivity, info.sizeBytes)
+                }
+                textSize = 11.5f
+                setTextColor(palette.muted)
+                gravity = Gravity.LEFT or Gravity.CENTER_VERTICAL
+                Fonts.body(this, this@QuranReaderActivity)
+            })
+            column.addView(row)
+            column.addView(View(this).apply { setBackgroundColor(palette.divider) },
+                LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, Math.max(1, px(0.6f))))
+        }
+        dialog.show()
     }
 
     /** How long between steps: level 10 is fast, level 1 is a slow read. */

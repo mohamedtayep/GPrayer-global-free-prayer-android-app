@@ -1558,4 +1558,8 @@
     <string name="mushaf_juz_label">الجزء</string>
     <!-- بند ٢٧ (3.0.0): عدّاد العناصر جنب عنوان القسم في المكتبة -->
     <string name="lib_items_count">عناصر</string>
+    <!-- بند ٤٣ (3.0.0): قائمة الترجمات — عدد وحجم وحالة -->
+    <string name="translations_count">ترجمة</string>
+    <string name="translations_bundled">مدمجة</string>
+    <string name="translations_download">محتاجة تحميل</string>
 </resources>
