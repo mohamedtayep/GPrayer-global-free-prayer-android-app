@@ -369,6 +369,9 @@ class SettingsActivity : BaseActivity(), BottomNav.Tabbed {
         fun row(icon: Int, name: String, value: String, onTap: () -> Unit): View =
             hubRow(icon, name, value, onTap)
 
+        // بند هـ (٣١ ديسمبر): ٨٨dp مساحة سفلية، فآخر كارت في الشاشة الرئيسية للضبط
+        // مبيتقطعش تحت شريط التنقل. باقي أقسام الضبط على نفس المقاس.
+        container.setPadding(container.paddingLeft, 0, container.paddingRight, dp(88f))
         container.addView(hubGroupTitle(R.string.settings_list_worship))
         container.addView(hubCard(listOf(
             row(R.drawable.ds_prayer_times, getString(R.string.settings_hub_place), cityLabel()) { open(SECTION_PRAYER) },
@@ -639,7 +642,7 @@ class SettingsActivity : BaseActivity(), BottomNav.Tabbed {
                 build()
             }
         })
-        container.setPadding(0, 0, 0, dp(96f))
+        container.setPadding(container.paddingLeft, 0, container.paddingRight, dp(88f))
         container.addView(placeCard, LinearLayout.LayoutParams(
             ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT
         ).apply { bottomMargin = dp(12f) })
@@ -647,7 +650,7 @@ class SettingsActivity : BaseActivity(), BottomNav.Tabbed {
         }
         if (want(SECTION_ADHAN)) run {
         // ---- الإشعارات: كارت واحد، ٢٥ سطر في ٦ مجموعات + مفتاح رئيسي، كله inline ----
-        container.setPadding(0, dp(8f), 0, dp(96f))
+        container.setPadding(container.paddingLeft, dp(8f), container.paddingRight, dp(88f))
         section(R.string.sec_adhan)
         // بلاغ ٣١ ديسمبر: «التنبيه والأذان والإقامة مشتغلوش». السطر ده بيشغّل الأذان فورًا
         // عشان المستخدم يتأكد من الصوت في ثانية بدل ما يستنى صلاة.
