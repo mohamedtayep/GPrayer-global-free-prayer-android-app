@@ -238,6 +238,11 @@ class QuranReaderActivity : BaseActivity(), BottomNav.Tabbed {
                     clearSelection()
                     return
                 }
+                // الدرج الأول: لو مفتوح، الرجوع بيقفله مش بيخرج من الشاشة
+                if (panelOpen) {
+                    closePanel()
+                    return
+                }
                 // the reader's back leaves the reading mode first, then the screen
                 if (Prefs.quranLargeReading) {
                     leaveLargeReading()

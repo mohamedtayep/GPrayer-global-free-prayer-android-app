@@ -54,7 +54,23 @@ class FirstRunActivity : BaseActivity() {
     private var step = STEP_LANGUAGE
     private var sample: android.media.MediaPlayer? = null
 
+    /**
+     * قرار محمد (١٠:٤٤): مفيش خروج مفاجئ من شاشة أول تشغيل — الرجوع بيسأل الأول.
+     */
+    private fun wireExitConfirm() {
+        onBackPressedDispatcher.addCallback(this, object : androidx.activity.OnBackPressedCallback(true) {
+            override fun handleOnBackPressed() {
+                androidx.appcompat.app.AlertDialog.Builder(this@FirstRunActivity)
+                    .setMessage(R.string.first_run_exit_confirm)
+                    .setPositiveButton(R.string.close) { _, _ -> finish() }
+                    .setNegativeButton(R.string.cancel, null)
+                    .show()
+            }
+        })
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
+        wireExitConfirm()
         super.onCreate(savedInstanceState)
         palette = Palette.of(this)
         applyPaletteToStatusBar()

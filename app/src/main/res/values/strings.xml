@@ -1575,4 +1575,6 @@
     <string name="search_section_hadith">الأحاديث</string>
     <string name="search_section_books">الكتب</string>
     <string name="search_surah_meta">سورة رقم %1$s</string>
+    <!-- خروج أول تشغيل بيسأل الأول -->
+    <string name="first_run_exit_confirm">تخرج من الإعداد من غير ما تخلصه؟</string>
 </resources>
