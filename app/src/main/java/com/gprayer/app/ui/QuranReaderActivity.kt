@@ -51,6 +51,9 @@ class QuranReaderActivity : BaseActivity(), BottomNav.Tabbed {
         const val EXTRA_AYAH = "ayah"
         const val EXTRA_PAGE = "page"
 
+        /** بند ١٨ (3.0.0): سطر الإعدادات بيفتح نفس درج القارئ. */
+        const val EXTRA_OPEN_PANEL = "open_panel"
+
         /** Opened as the app's home screen: the pill carries navigation. */
         const val EXTRA_HOME = "reader_home"
         const val EXTRA_FROM_PAGE = "from_page"
@@ -210,6 +213,10 @@ class QuranReaderActivity : BaseActivity(), BottomNav.Tabbed {
         setChrome(true)
         attachListening()
         paintBar()
+        // بند ١٨: الوصول من بره (سطر الإعدادات) بيفتح نفس الدرج على طول
+        if (intent.getBooleanExtra(EXTRA_OPEN_PANEL, false)) {
+            findViewById<View>(R.id.readerRoot)?.post { runCatching { openPanel() } }
+        }
         paintReadingProgress()
         offerContinue(intent.hasExtra(EXTRA_PAGE) || intent.hasExtra(EXTRA_AYAH))
         recordReading()
@@ -1098,7 +1105,9 @@ class QuranReaderActivity : BaseActivity(), BottomNav.Tabbed {
                     .getOrDefault(emptyList())
                 val which = all.indexOfFirst { it.code == code }
                 if (which >= 0) applyReciter(all, which)
-            }
+            },
+            { which -> pickReadingMode(which) },
+            { readingMode() }
         ).attach(root)
         view.visibility = View.GONE
         panel = view
@@ -1202,6 +1211,23 @@ class QuranReaderActivity : BaseActivity(), BottomNav.Tabbed {
             }
         }
         closePanel()
+    }
+
+    /**
+     * بند ١٨ (3.0.0): وضع القراءة بيتغيّر من الدرج. نفس السلوك اللي كان في الإعدادات:
+     * صفحة المطبوع، تمرير مستمر، أو قراءة كبيرة — والمكان بيتحفظ زي ما هو.
+     */
+    internal fun readingMode(): Int = when {
+        Prefs.quranLargeReading -> 2
+        Prefs.quranContinuous -> 1
+        else -> 0
+    }
+
+    internal fun pickReadingMode(which: Int) {
+        Prefs.quranLargeReading = which == 2
+        Prefs.quranContinuous = which == 1
+        runCatching { applyReadingMode() }
+        runCatching { reloadPage() }
     }
 
     /** Opens the panel from the foot of the page, over the page, without leaving it. */

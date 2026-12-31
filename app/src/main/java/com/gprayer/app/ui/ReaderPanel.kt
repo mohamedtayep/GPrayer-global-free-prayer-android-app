@@ -29,7 +29,11 @@ internal class ReaderPanel(
     private val onDisplay: (Int) -> Unit = {},
     private val reciters: () -> List<com.gprayer.app.core.QuranAudio.Reciter> = { emptyList() },
     private val currentReciter: () -> String = { "" },
-    private val onReciterPicked: (String) -> Unit = {}
+    private val onReciterPicked: (String) -> Unit = {},
+    // بند ١٨ (3.0.0): خيارات القراءة (صفحة/تمرير مستمر/قراءة كبيرة) مكانها الدرج بس —
+    // الإعدادات مابقتش تعرضها، وبقى فيها سطر واحد بيفتح الدرج ده.
+    private val onMode: (Int) -> Unit = {},
+    private val currentMode: () -> Int = { 0 }
 ) {
 
     /** يقفل قائمة القرّاء المنسدلة — بينده لما المستخدم يدوس برة سطر القرّاء. */
@@ -76,10 +80,76 @@ internal class ReaderPanel(
         panel.addView(header())
         // الموك: سبعة صفوف كاملة العرض — نفس درج قارئ الصور بالحرف
         for (i in 0..6) panel.addView(rowItem(i))
+        panel.addView(modeRow())
         // لمسة برة سطر القرّاء بتقفل القائمة المنسدلة (طلب محمد)
         panel.isClickable = true
         panel.setOnClickListener { collapseReciters?.invoke() }
         return panel
+    }
+
+    /**
+     * بند ١٨ (3.0.0): «وضع القراءة» جوه الدرج — تلات خيارات في سطر واحد، المختار بالذهبي.
+     * نفس الخيارات اللي كانت في كارت «القرآن والقراءة» في الإعدادات، واتشالت من هناك.
+     */
+    private fun modeRow(): View {
+        val wrap = LinearLayout(context).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(dp(6f), dp(10f), dp(6f), dp(4f))
+        }
+        wrap.addView(TextView(context).apply {
+            text = context.getString(R.string.reading_mode_title)
+            textSize = 12.5f
+            setTextColor(palette.muted)
+            gravity = Gravity.RIGHT or Gravity.CENTER_VERTICAL
+            Fonts.body(this, context, isBold = true)
+        }, LinearLayout.LayoutParams(
+            LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT
+        ).apply { bottomMargin = dp(6f) })
+        val chips = LinearLayout(context).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.RIGHT
+        }
+        val names = arrayOf(
+            context.getString(R.string.reading_mode_page),
+            context.getString(R.string.reading_mode_continuous),
+            context.getString(R.string.reading_mode_large)
+        )
+        val views = ArrayList<TextView>()
+        fun paint() {
+            val picked = currentMode()
+            views.forEachIndexed { i, v ->
+                v.setTextColor(if (i == picked) palette.gold else palette.text)
+                Fonts.body(v, context, isBold = i == picked)
+            }
+        }
+        names.forEachIndexed { i, name ->
+            val chip = TextView(context).apply {
+                text = name
+                textSize = 12.5f
+                gravity = Gravity.CENTER
+                setPadding(dp(10f), dp(8f), dp(10f), dp(8f))
+                isClickable = true
+                isFocusable = true
+                background = GradientDrawable().apply {
+                    cornerRadius = dp(10f).toFloat()
+                    setColor(palette.card)
+                    setStroke(Math.max(1, dp(1f)), palette.stroke)
+                }
+                setOnClickListener {
+                    onMode(i)
+                    paint()
+                }
+            }
+            views.add(chip)
+            chips.addView(chip, LinearLayout.LayoutParams(
+                0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f
+            ).apply { marginStart = if (i == 0) 0 else dp(6f) })
+        }
+        wrap.addView(chips, LinearLayout.LayoutParams(
+            LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT
+        ))
+        paint()
+        return wrap
     }
 
     /** The grip the reader drags, and the small translucent target that also opens the panel. */

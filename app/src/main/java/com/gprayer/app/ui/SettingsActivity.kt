@@ -901,8 +901,8 @@ class SettingsActivity : BaseActivity(), BottomNav.Tabbed {
         actionLine(getString(R.string.settings_try_adhan), getString(R.string.settings_five_seconds).takeIf { false } ?: "") { playAdhanSample() }
         }
 
-        // ---- قسم القرآن: كان عنوان من غير أي صف. وضع القراءة هنا صراحةً،
-        //      والافتراضي صفحة المطبوع؛ «تمرير مستمر» و«قراءة كبيرة» خيارين للمستخدم.
+        // ---- بند ١٨ (3.0.0): خيارات القراءة مكانها درج القارئ بس.
+        //      الإعدادات فيها سطر واحد بيفتح نفس الدرج — مفيش تكرار بين الشاشتين.
         if (want(SECTION_MUSHAF)) run {
             section(R.string.sec_quran)
             val mode = when {
@@ -920,19 +920,10 @@ class SettingsActivity : BaseActivity(), BottomNav.Tabbed {
                     }
                 )
             ) {
-                choose(
-                    getString(R.string.reading_mode_title),
-                    listOf(
-                        0 to getString(R.string.reading_mode_page),
-                        1 to getString(R.string.reading_mode_continuous),
-                        2 to getString(R.string.reading_mode_large)
-                    ),
-                    mode
-                ) { picked ->
-                    Prefs.quranLargeReading = picked == 2
-                    Prefs.quranContinuous = picked == 1
-                    build()
-                }
+                startActivity(
+                    Intent(this, QuranReaderActivity::class.java)
+                        .putExtra(QuranReaderActivity.EXTRA_OPEN_PANEL, true)
+                )
             }
         }
 
