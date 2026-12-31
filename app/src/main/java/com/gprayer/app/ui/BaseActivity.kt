@@ -71,8 +71,17 @@ open class BaseActivity : AppCompatActivity() {
             val hasNav = root.findViewById<android.view.View>(R.id.bottomNavHost) != null
             val ownBack = root.findViewById<android.view.View>(R.id.btnBack)
             if (ownBack != null) {
-                // The layout already carries its arrow; give it a proper description.
-                (ownBack as? android.widget.ImageButton)?.contentDescription = getString(R.string.back)
+                // The layout already carries its arrow; give it a proper description **and** the
+                // one look the whole app uses: a circle with the arrow inside it.
+                (ownBack as? android.widget.ImageButton)?.let { arrow ->
+                    arrow.contentDescription = getString(R.string.back)
+                    arrow.background = android.graphics.drawable.GradientDrawable().apply {
+                        shape = android.graphics.drawable.GradientDrawable.OVAL
+                        setColor(palette().card)
+                        setStroke(Math.max(1, resources.displayMetrics.density.toInt()), palette().stroke)
+                    }
+                    arrow.setColorFilter(palette().text)
+                }
             }
             if ((!showsBackArrow || ownBack != null) && (hasNav || !showsBottomNav)) {
                 if (hasNav) BottomNav.attach(this, declaredTab())
@@ -299,6 +308,8 @@ open class BaseActivity : AppCompatActivity() {
         )
         return row
     }
+
+    private fun palette(): com.gprayer.app.core.Palette = com.gprayer.app.core.Palette.of(this)
 
     protected fun applyPaletteToStatusBar() {
         val palette = com.gprayer.app.core.Palette.of(this)
