@@ -1230,11 +1230,12 @@ class SettingsActivity : BaseActivity(), BottomNav.Tabbed {
             dividerDrawable = ContextCompat.getDrawable(this@SettingsActivity, R.drawable.card_divider)
             dividerPadding = dp(14f)
         }
-        dataCard.addView(plainRow(getString(R.string.panel_mushaf), getString(R.string.settings_pages_count, com.gprayer.app.core.Digits.of("604"))) { startActivity(Intent(this, DownloadsActivity::class.java)) })
-        dataCard.addView(plainRow(getString(R.string.settings_recitation), reciterLabel()) { startActivity(Intent(this, DownloadsActivity::class.java)) })
-        dataCard.addView(plainRow(getString(R.string.settings_audio), "") { startActivity(Intent(this, DownloadsActivity::class.java)) })
-        dataCard.addView(plainRow(getString(R.string.settings_library_books), "") { startActivity(Intent(this, DownloadsActivity::class.java)) })
-        dataCard.addView(plainRow(getString(R.string.settings_space_used), usedSpaceLabel()))
+        // توجيه محمد (٣١ ديسمبر): أربع صفوف كانوا بيفتحوا نفس شاشة التنزيلات، و«المساحة
+        // المستخدمة» كانت بتعيد نفس الرقم اللي في الشاشة الرئيسية. بقى صف واحد للتنزيلات
+        // (بالمساحة الحالية)، والتفاصيل لكل نوع جوه شاشة التنزيلات نفسها.
+        dataCard.addView(plainRow(getString(R.string.downloads_title), usedSpaceLabel()) {
+            startActivity(Intent(this, DownloadsActivity::class.java))
+        })
         dataCard.addView(plainRow(getString(R.string.settings_export), "") { createBackup() })
         dataCard.addView(plainRow(getString(R.string.settings_import), "") { restoreBackup() })
         dataCard.addView(plainRowRed(getString(R.string.settings_clear_downloads), "") { confirmClearDownloads() })
