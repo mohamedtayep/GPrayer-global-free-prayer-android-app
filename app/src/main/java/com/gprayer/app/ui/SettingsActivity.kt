@@ -673,10 +673,11 @@ class SettingsActivity : BaseActivity(), BottomNav.Tabbed {
             )
         }
         // ٣ إشعار الإقامة — الصوت ثابت، والوقت محسوب تلقائي
+        // بند ٣٧ (3.0.0): العنوان بس، والشرح بقى **اسم الصوت المختار** مش نص ثابت مكرر.
         switchLine(
             getString(R.string.settings_iqama_notification),
             Prefs.iqamaTone != "none",
-            getString(R.string.settings_iqama_call)
+            iqamaSoundLabel()
         ) { on ->
             Prefs.iqamaTone = if (on) com.gprayer.app.notify.NotificationHelper.IQAMA_CALL else "none"
             PrayerAlarmScheduler.reschedule(this)
