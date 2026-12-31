@@ -519,7 +519,32 @@ class SettingsActivity : BaseActivity(), BottomNav.Tabbed {
         bundled + com.gprayer.app.core.Storage.packsBytes(this)
     }.getOrDefault(0L)
 
-    private fun usedSpaceLabel(): String = formatBytes(usedSpaceBytes())
+    /**
+     * بلاغ محمد (٣١ ديسمبر): «الضبط بتفتح متأخر». السبب: حساب المساحة بيعدّي على مجلدات
+     * التنزيلات ويجمع أحجامها **على الـmain thread** وقت بناء الشاشة — وبيتنادى أكتر من
+     * مرة. دلوقتي الشاشة بتعرض آخر قيمة محفوظة فورًا، والحساب بيمشي في الخلفية وبيحدّث
+     * الرقم لما يخلص (مرة واحدة بس في المرة).
+     */
+    private fun usedSpaceLabel(): String {
+        val cached = Prefs.usedSpaceBytes
+        refreshUsedSpaceAsync()
+        return if (cached > 0) formatBytes(cached) else getString(R.string.settings_calculating)
+    }
+
+    private var spaceJob: Thread? = null
+
+    private fun refreshUsedSpaceAsync() {
+        if (spaceJob != null) return
+        spaceJob = Thread {
+            val bytes = usedSpaceBytes()
+            if (bytes > 0 && bytes != Prefs.usedSpaceBytes) {
+                Prefs.usedSpaceBytes = bytes
+                runOnUiThread { if (!isFinishing) build() }
+            }
+            spaceJob = null
+        }.apply { isDaemon = true }
+        spaceJob?.start()
+    }
 
     /** عدد الحزم اللي المستخدم نزّلها — الرقم اللي بيفرّق صف «التنزيلات» عن صف المساحة. */
     private fun downloadsCountLabel(): String = runCatching {

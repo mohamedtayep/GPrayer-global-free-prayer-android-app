@@ -246,6 +246,11 @@ object Prefs {
      * الخدمة اتقتلت من النظام، المستوى يرجع زي ما كان أول ما الخدمة تشتغل تاني.
      * -1 يعني مفيش تغيير محتاج استرجاع.
      */
+    /** آخر مساحة محسوبة للتطبيق — بتتحسب في الخلفية وبتتعرض فورًا عند فتح الضبط. */
+    var usedSpaceBytes: Long
+        get() = p().getLong("used_space_bytes", 0L)
+        set(value) = p().edit().putLong("used_space_bytes", value).apply()
+
     var alarmVolumeBefore: Int
         get() = p().getInt("alarm_volume_before", -1)
         set(value) = p().edit().putInt("alarm_volume_before", value).apply()

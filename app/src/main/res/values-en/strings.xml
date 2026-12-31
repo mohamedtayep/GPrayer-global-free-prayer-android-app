@@ -205,6 +205,7 @@
     <string name="offset_summary">%1$d prayers adjusted</string>
     <string name="pre_alert_title">The %1$s prayer is near</string>
     <string name="pre_alert_text">Adhan at %1$s — in %2$s minutes</string>
+    <string name="qibla_accuracy_calibrate">%1$s — wave the phone in a figure 8 to calibrate the compass</string>
     <string name="qibla_accuracy">Compass accuracy: %1$s</string>
     <string name="accuracy_high">high</string>
     <string name="accuracy_medium">medium</string>
@@ -1075,6 +1076,7 @@
     <string name="settings_hub_look">Look and language</string>
     <string name="settings_hub_look_sub">Dark mode, font size and language</string>
     <string name="settings_downloads_count">%1$s packs</string>
+    <string name="settings_calculating">Calculating…</string>
     <string name="settings_hub_data">Data and space</string>
     <string name="settings_hub_data_sub">Downloads and backup</string>
     <string name="settings_hub_about">About the app</string>

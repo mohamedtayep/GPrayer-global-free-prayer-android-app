@@ -90,7 +90,13 @@ class QiblaActivity : BaseActivity(), BottomNav.Tabbed {
                 level == 1 -> getString(R.string.accuracy_low)
                 else -> getString(R.string.accuracy_unreliable)
             }
-            accuracyText.text = getString(R.string.qibla_accuracy, label)
+            // بلاغ محمد (٣١ ديسمبر): دقة الحساس لما تنزل، البوصلة بتدّي زاوية غلط ومحدش
+            // بيقول للمستخدم يعمل إيه. السطر بقى فيه خطوة المعايرة نفسها.
+            accuracyText.text = if (level <= 1) {
+                getString(R.string.qibla_accuracy_calibrate, label)
+            } else {
+                getString(R.string.qibla_accuracy, label)
+            }
             accuracyText.setTextColor(
                 when {
                     level >= 3 -> palette.accent

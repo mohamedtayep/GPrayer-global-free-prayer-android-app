@@ -48,6 +48,7 @@ class QiblaCompassView @JvmOverloads constructor(
     private val gravity = FloatArray(3)
     private val geomagnetic = FloatArray(3)
     private val rotationMatrix = FloatArray(9)
+    private val remappedMatrix = FloatArray(9)
     private val orientation = FloatArray(3)
 
     var qiblaBearing: Float = 136f
@@ -104,6 +105,11 @@ class QiblaCompassView @JvmOverloads constructor(
         when (event.sensor.type) {
             Sensor.TYPE_ROTATION_VECTOR -> {
                 SensorManager.getRotationMatrixFromVector(rotationMatrix, event.values)
+                // بلاغ محمد (٣١ ديسمبر): «البوصلة مش مظبوطة». السبب الكلاسيكي: الحساس بيحسب
+                // الاتجاه على أساس إن التليفون **مفرود** على الأرض. المستخدم بيشيله في إيده
+                // واقف (شبه رأسي)، فالمحور بيتقلب والقراءة تطلع غلط بعشرات الدرجات.
+                // الحل: لو التليفون قريب من الرأسي، بنعيد تعيين المحاور (X و Z) قبل حساب الزاوية.
+                remapIfUpright()
                 SensorManager.getOrientation(rotationMatrix, orientation)
                 updateAzimuth(Math.toDegrees(orientation[0].toDouble()).toFloat())
             }
@@ -120,8 +126,30 @@ class QiblaCompassView @JvmOverloads constructor(
 
     private fun computeFallback() {
         if (SensorManager.getRotationMatrix(rotationMatrix, null, gravity, geomagnetic)) {
+            remapIfUpright()
             SensorManager.getOrientation(rotationMatrix, orientation)
             updateAzimuth(Math.toDegrees(orientation[0].toDouble()).toFloat())
+        }
+    }
+
+    /**
+     * التليفون المرفوع في الإيد بيتعامل معاملة التليفون المفرود — والمحاور بتختلف. بنعيد
+     * تعيين المحاور (X و Z) لما زاوية الميل تبقى عدّت ٤٥°، فنفس القراءة تتقاس على الوضع
+     * اللي المستخدم ماسك بيه فعلًا.
+     */
+    private fun remapIfUpright() {
+        try {
+            val pitch = Math.toDegrees(
+                Math.atan2(-rotationMatrix[6].toDouble(), Math.hypot(rotationMatrix[7].toDouble(), rotationMatrix[8].toDouble()))
+            )
+            if (Math.abs(pitch) > 45.0) {
+                SensorManager.remapCoordinateSystem(
+                    rotationMatrix, SensorManager.AXIS_X, SensorManager.AXIS_Z, remappedMatrix
+                )
+                System.arraycopy(remappedMatrix, 0, rotationMatrix, 0, remappedMatrix.size)
+            }
+        } catch (e: Exception) {
+            // أي فشل في إعادة التعيين يرجّعنا للمسار القديم — مفيش قراءة تتوقف.
         }
     }
 
