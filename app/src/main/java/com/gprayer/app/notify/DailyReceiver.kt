@@ -55,6 +55,7 @@ class DailyReceiver : BroadcastReceiver() {
                 }
             }
         }
-        DailyScheduler.reschedule(context)
+        Thread { runCatching { DailyScheduler.reschedule(context) } }
+            .apply { name = "daily-reschedule"; isDaemon = true }.start()
     }
 }

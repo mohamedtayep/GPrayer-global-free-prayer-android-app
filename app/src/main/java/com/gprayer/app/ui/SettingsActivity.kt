@@ -627,7 +627,12 @@ class SettingsActivity : BaseActivity(), BottomNav.Tabbed {
                 build()
             }
         })
-        placeCard.addView(plainRow(getString(R.string.settings_calc_method), getString(Prefs.method.labelRes)) {
+        // بند ١١: اللي معروض هو الميثود اللي الحساب بيمشي بيها فعلًا (ميثود البلد لو
+        // المستخدم ماختارش بيده) — قبل كده كان بيعرض اختيار مخزّن مش مستخدم.
+        val shownMethod = runCatching {
+            com.gprayer.app.core.TimesRepository.effectiveMethod()
+        }.getOrDefault(Prefs.method)
+        placeCard.addView(plainRow(getString(R.string.settings_calc_method), getString(shownMethod.labelRes)) {
             choose(getString(R.string.method_title), CalcMethod.values().map { it to getString(it.labelRes) }, Prefs.method) {
                 Prefs.method = it
                 Prefs.methodPickedByHand = true
@@ -2173,34 +2178,26 @@ class SettingsActivity : BaseActivity(), BottomNav.Tabbed {
 
     /** عيّنة ٥ ثواني من صوت الأذان المختار. */
     private fun playAdhanSample() {
+        // بند ٩ (مراجعة ٣١ ديسمبر): الزرار كان بيعمل مشغّل خاص بيه في الواجهة، فكان
+        // بيقول «شغال» والمسار الحقيقي (ريسيفر → خدمة → قناة) ممكن يكون مقفول.
+        // دلوقتي بيرمي نفس الـbroadcast اللي المنبّه بيرميه.
         val player = adhanSample
         if (player != null && player.isPlaying) {
-            player.stop(); player.release(); adhanSample = null; return
+            player.stop(); player.release(); adhanSample = null
+            runCatching {
+                stopService(android.content.Intent(this, com.gprayer.app.notify.AdhanService::class.java))
+            }
+            return
         }
-        try {
-            val uri = com.gprayer.app.notify.NotificationHelper.adhanSoundUri(this, Prefs.adhanSound)
-                ?: return
-            val mp = android.media.MediaPlayer()
-            mp.setAudioAttributes(
-                android.media.AudioAttributes.Builder()
-                    .setUsage(android.media.AudioAttributes.USAGE_ALARM)
-                    .setContentType(android.media.AudioAttributes.CONTENT_TYPE_MUSIC)
-                    .build()
-            )
-            mp.setDataSource(this, uri)
-            mp.prepare()
-            mp.start()
-            adhanSample = mp
-            android.os.Handler(android.os.Looper.getMainLooper()).postDelayed({
-                try {
-                    if (adhanSample === mp) { mp.stop(); mp.release(); adhanSample = null }
-                } catch (e: Exception) {
-                    // اتقفل خلاص
-                }
-            }, 5000L)
-        } catch (e: Exception) {
-            android.widget.Toast.makeText(this, getString(R.string.settings_sample_failed), android.widget.Toast.LENGTH_SHORT).show()
+        val next = com.gprayer.app.core.Prayer.five.first()
+        val intent = android.content.Intent(this, com.gprayer.app.notify.PrayerAlarmReceiver::class.java).apply {
+            action = com.gprayer.app.notify.PrayerAlarmScheduler.ACTION_PRAYER_ALARM
+            putExtra(com.gprayer.app.notify.PrayerAlarmScheduler.EXTRA_PRAYER, next.key)
+            putExtra(com.gprayer.app.notify.PrayerAlarmScheduler.EXTRA_TIME, System.currentTimeMillis())
         }
+        sendBroadcast(intent)
+        toast(getString(R.string.settings_try_adhan))
+    }
     }
 
     private fun openNotificationSettings() {

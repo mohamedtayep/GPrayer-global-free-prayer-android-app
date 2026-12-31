@@ -368,6 +368,13 @@ class MainActivity : BaseActivity(), BottomNav.Tabbed {
                 .filter { it.kind == com.gprayer.app.core.RecentLog.KIND_ALARM }
             for (prayer in com.gprayer.app.core.Prayer.five) {
                 val at = today.atOrNull(prayer) ?: continue
+                // بند ١٣ (مراجعة ٣١ ديسمبر): الصلاة الصامتة أو المقفولة مش «فايتة» —
+                // مفيش أذان متوقع فيها أصلاً، وتسجيلها missed بيدّي إنذار كدّاب.
+                if (!com.gprayer.app.core.Prefs.notificationsEnabled) continue
+                if (!com.gprayer.app.core.Prefs.notifyFor(prayer)) continue
+                if (com.gprayer.app.core.Prefs.prayerMode(prayer) !=
+                    com.gprayer.app.core.PrayerMode.ADHAN
+                ) continue
                 // بنعدّها فايتة بعد ٥ دقايق من وقتها، عشان الأذان اللي لسه بيتشغّل ميتحسبش فايت.
                 if (now.isBefore(at.plusMinutes(5))) continue
                 val millis = at.toInstant().toEpochMilli()

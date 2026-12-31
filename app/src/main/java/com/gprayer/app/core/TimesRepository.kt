@@ -95,6 +95,17 @@ object TimesRepository {
         memorySignature = ""
     }
 
+    /**
+     * بند ١١ (مراجعة ٣١ ديسمبر): الشاشة كانت بتعرض Prefs.method بينما الحساب بيمشي
+     * بميثود البلد. دي الميثود الفعلية، وهي اللي الشاشة لازم تعرضها.
+     */
+    fun effectiveMethod(): CalcMethod {
+        val context = appContext ?: return Prefs.method
+        val country = if (Prefs.methodPickedByHand) null else countryCode()
+        val row = CountryMethods.row(context, country) ?: return Prefs.method
+        return CalcMethod.fromKey(row.method)
+    }
+
     fun params(): CalculationParameters {
         // SPEC: the country's own published method comes first; the user's choice stands
         // when they picked one by hand.

@@ -56,7 +56,7 @@ class PrayerAlarmReceiver : BroadcastReceiver() {
                     )
                 }
             }
-            PrayerAlarmScheduler.reschedule(context)
+            rescheduleOffMain(context)
             return
         }
 
@@ -73,7 +73,7 @@ class PrayerAlarmReceiver : BroadcastReceiver() {
             if (Prefs.notificationsEnabled && Prefs.iqamaTone != "none") {
                 NotificationHelper.showIqama(context, prayer, atMillis)
             }
-            PrayerAlarmScheduler.reschedule(context)
+            rescheduleOffMain(context)
             return
         }
 
@@ -81,7 +81,7 @@ class PrayerAlarmReceiver : BroadcastReceiver() {
             if (Prefs.notificationsEnabled && Prefs.notifyFor(prayer) && Prefs.preAlertMinutes > 0) {
                 NotificationHelper.showPreAlert(context, prayer, adhanMillis, Prefs.preAlertMinutes)
             }
-            PrayerAlarmScheduler.reschedule(context)
+            rescheduleOffMain(context)
             return
         }
 
@@ -121,7 +121,7 @@ class PrayerAlarmReceiver : BroadcastReceiver() {
             goQuietForPrayer(context)
         }
 
-        PrayerAlarmScheduler.reschedule(context)
+        rescheduleOffMain(context)
         PrayerWidgetProvider.refreshAll(context)
     }
 
@@ -159,5 +159,15 @@ class PrayerAlarmReceiver : BroadcastReceiver() {
         } catch (e: Exception) {
             // Nothing to restore.
         }
+    }
+
+    /**
+     * بند ٧ (مراجعة ٣١ ديسمبر): reschedule() بتبني ٧ أيام × ٥ صلوات منبهات — على المين
+     * ثريد جوه onReceive دي ANR. الريسيفر بيرجع على طول والشغل يكمّل في الخلفية.
+     */
+    private fun rescheduleOffMain(context: Context) {
+        Thread {
+            runCatching { PrayerAlarmScheduler.reschedule(context) }
+        }.apply { name = "prayer-reschedule"; isDaemon = true }.start()
     }
 }
