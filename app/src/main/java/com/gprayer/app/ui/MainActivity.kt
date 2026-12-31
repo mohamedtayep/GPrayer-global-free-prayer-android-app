@@ -265,20 +265,29 @@ class MainActivity : BaseActivity(), BottomNav.Tabbed {
         Fonts.body(ref, this)
         body.typeface = Fonts.script(this)
 
+        // الكارت بقى فيه سطرين: الآية، وتحته «خطة الختمة». الآية لو مالهاش نص بيتشال
+        // سطرها بس، والكارت يفضل ظاهر عشان سطر الختمة مايختفيش معاه.
         val verse = com.gprayer.app.core.DailyContent.ayahOfDay(this)
+        val titleRow = findViewById<TextView?>(R.id.ayahCardTitle)?.parent as? View
         if (verse == null || verse.text.isBlank()) {
-            ayahCard.visibility = View.GONE
+            titleRow?.visibility = View.GONE
+            body.visibility = View.GONE
+            ref.visibility = View.GONE
+            findViewById<View?>(R.id.wirdDivider)?.visibility = View.GONE
         } else {
+            titleRow?.visibility = View.VISIBLE
+            body.visibility = View.VISIBLE
+            ref.visibility = View.VISIBLE
             body.text = verse.text
             ref.text = QuranMeta.name(verse.surah) + " · " + Digits.of(verse.number)
-            ayahCard.visibility = View.VISIBLE
-            ayahCard.setOnClickListener {
+            body.setOnClickListener {
                 val intent = Intent(this, MushafReaderActivity::class.java)
                 intent.putExtra(MushafReaderActivity.EXTRA_SURAH, verse.surah)
                 intent.putExtra(MushafReaderActivity.EXTRA_AYAH, verse.number)
                 startActivity(intent)
             }
         }
+        ayahCard.visibility = View.VISIBLE
 
 
         // «وردك النهاردة»: where the reader stopped, and the way back there.

@@ -277,18 +277,24 @@
                     android:gravity="center"
                     android:textSize="12sp"
                     android:textColor="?attr/mwTextMuted" />
-            </LinearLayout>
+                <!-- قرار محمد (٣١ ديسمبر): «خطة الختمة» بقت سطر جوه كارت آية اليوم — نفس
+                     المعلومة ونفس الوظيفة، بكارت واحد بدل اتنين. -->
+                <View
+                    android:id="@+id/wirdDivider"
+                    android:layout_width="match_parent"
+                    android:layout_height="1dp"
+                    android:layout_marginTop="6dp"
+                    android:background="?attr/mwDivider" />
 
-            <LinearLayout
-                android:id="@+id/wirdCard"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:orientation="horizontal"
-                android:gravity="center_vertical"
-                android:layout_marginTop="4dp"
-                android:padding="10dp"
-                android:background="@drawable/card_hairline"
-                android:visibility="gone">
+                <LinearLayout
+                    android:id="@+id/wirdCard"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal"
+                    android:gravity="center_vertical"
+                    android:layout_marginTop="0dp"
+                    android:paddingTop="6dp"
+                    android:paddingBottom="0dp">
 
                 <View
                     android:layout_width="3dp"
@@ -316,8 +322,8 @@
                     android:background="@drawable/chip_bg"
                     android:textSize="14sp"
                     android:textColor="?attr/mwAccent" />
+                </LinearLayout>
             </LinearLayout>
-
 
         </LinearLayout>
     </ScrollView>
