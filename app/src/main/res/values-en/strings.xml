@@ -536,6 +536,7 @@
     <string name="adhan_why_remaining">%1$s h:m to go</string>
     <string name="adhan_why_channel">Adhan channel</string>
     <string name="adhan_why_ok">OK</string>
+    <string name="adhan_why_unknown_miui">Xiaomi does not report the battery exemption to Android — check “No restrictions” and Autostart in the phone settings</string>
     <string name="adhan_why_missing">Needs you — tap here</string>
     <string name="adhan_why_optional">Optional — lets the adhan pass silent mode</string>
     <string name="adhan_why_volume_value">%1$s of %2$s</string>
@@ -853,6 +854,7 @@
     <string name="readiness_row_missing">%1$d items missing</string>
     <string name="readiness_notifications_missing">Off — without it there is no adhan at all</string>
     <string name="readiness_exact_missing">Not allowed — the adhan may arrive late</string>
+    <string name="readiness_miui_missing">Xiaomi closes the app: turn on Autostart and No restrictions in the phone settings so the adhan rings</string>
     <string name="readiness_battery_missing">Not exempt — Xiaomi and others may stop the app</string>
     <string name="readiness_dnd_missing">Not allowed — the adhan will be muted in silent mode</string>
     <string name="readiness_optional_title">Optional</string>

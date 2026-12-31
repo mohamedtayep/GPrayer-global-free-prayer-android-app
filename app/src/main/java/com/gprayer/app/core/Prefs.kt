@@ -246,6 +246,11 @@ object Prefs {
      * الخدمة اتقتلت من النظام، المستوى يرجع زي ما كان أول ما الخدمة تشتغل تاني.
      * -1 يعني مفيش تغيير محتاج استرجاع.
      */
+    /** آخر مرة المنبهات اتسلّحت فعلاً — الأساس اللي بنحكم بيه إن صلاة «فاتت». */
+    var alarmsArmedAt: Long
+        get() = p().getLong("alarms_armed_at", 0L)
+        set(value) = p().edit().putLong("alarms_armed_at", value).apply()
+
     /** آخر مساحة محسوبة للتطبيق — بتتحسب في الخلفية وبتتعرض فورًا عند فتح الضبط. */
     var usedSpaceBytes: Long
         get() = p().getLong("used_space_bytes", 0L)

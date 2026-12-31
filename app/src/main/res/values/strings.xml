@@ -860,6 +860,7 @@
     <string name="adhan_why_remaining">باقي %1$s ساعة:دقيقة</string>
     <string name="adhan_why_channel">قناة الأذان</string>
     <string name="adhan_why_ok">مظبوط</string>
+    <string name="adhan_why_unknown_miui">شاومي مابتوريش استثناء البطارية لأندرويد — راجع «بدون قيود» و«تشغيل تلقائي» في إعدادات الجهاز</string>
     <string name="adhan_why_missing">محتاج تدخّل — اضغط هنا</string>
     <string name="adhan_why_optional">اختياري — بس بيخلي الأذان يعدّي الصامت</string>
     <string name="adhan_why_volume_value">%1$s من %2$s</string>
@@ -1086,6 +1087,7 @@
     <string name="readiness_row_missing">%1$d بنود ناقصة</string>
     <string name="readiness_notifications_missing">مغلقة — من غيرها لا يوجد أذان خالص</string>
     <string name="readiness_exact_missing">غير مسموحة — الأذان ممكن يتأخر</string>
+    <string name="readiness_miui_missing">شاومي بتقفل التطبيق: فعّل «تشغيل تلقائي» و«بدون قيود» من إعدادات الجهاز عشان الأذان يرنّ</string>
     <string name="readiness_battery_missing">مش مستثنى — شاومي وغيرها ممكن توقف التطبيق</string>
     <string name="readiness_dnd_missing">مش مسموح — الأذان هيتكتم في الوضع الصامت</string>
     <string name="readiness_optional_title">اختياري</string>

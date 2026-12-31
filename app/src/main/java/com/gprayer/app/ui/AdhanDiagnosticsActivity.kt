@@ -59,6 +59,13 @@ class AdhanDiagnosticsActivity : BaseActivity() {
         build()
     }
 
+    override fun onResume() {
+        super.onResume()
+        // رجع من إعدادات النظام؟ نعيد تسليح كل المنبهات ونثبّت وقت التسليح.
+        runCatching { PrayerAlarmScheduler.reschedule(this) }
+        if (::container.isInitialized) build()
+    }
+
     private fun dp(value: Float): Int = (value * resources.displayMetrics.density + 0.5f).toInt()
 
     private fun build() {
@@ -112,7 +119,6 @@ class AdhanDiagnosticsActivity : BaseActivity() {
         val checks = card()
         val notifications = Readiness.notificationsOk(this)
         val exact = Readiness.exactAlarmsOk(this)
-        val battery = Readiness.batteryOk(this)
         val dnd = NotificationHelper.canBypassDnd(this)
         val sound = Readiness.alarmSound(this)
         val channelOn = channelEnabled()
@@ -136,9 +142,18 @@ class AdhanDiagnosticsActivity : BaseActivity() {
                 )
             }
         }
-        checkRow(checks, R.string.readiness_battery, battery,
-            getString(if (battery) R.string.adhan_why_ok else R.string.adhan_why_missing)) {
-            runCatching { startActivity(Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS)) }
+        // بلاغ محمد (٣١ ديسمبر): «مستثني» والتطبيق بيقول محتاج تدخّل — إعداد أندرويد
+        // القياسي مابيقراش استثناء شاومي، فبنقول «غير معروف» بدل تحذير كدّاب.
+        when (Readiness.batteryState(this)) {
+            Readiness.BatteryState.OK -> checkRow(checks, R.string.readiness_battery, true, getString(R.string.adhan_why_ok)) {
+                runCatching { startActivity(Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS)) }
+            }
+            Readiness.BatteryState.UNKNOWN_MIUI -> checkRow(checks, R.string.readiness_battery, true, getString(R.string.adhan_why_unknown_miui)) {
+                runCatching { startActivity(Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS)) }
+            }
+            Readiness.BatteryState.RESTRICTED -> checkRow(checks, R.string.readiness_battery, false, getString(R.string.adhan_why_missing)) {
+                runCatching { startActivity(Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS)) }
+            }
         }
         if (miui) {
             // شاومي بتقتل التطبيق من نفسها لو «التشغيل التلقائي» مقفول — مش علاقة بالبطارية.

@@ -302,7 +302,6 @@ class MainActivity : BaseActivity(), BottomNav.Tabbed {
         val action = findViewById<TextView?>(R.id.readinessAction) ?: return
         val notificationsOk = com.gprayer.app.notify.NotificationHelper.canNotify(this)
         val exactOk = com.gprayer.app.core.Readiness.exactAlarmsOk(this)
-        val batteryOk = com.gprayer.app.core.Readiness.batteryOk(this)
 
         val message: String
         val open: () -> Unit
@@ -327,8 +326,13 @@ class MainActivity : BaseActivity(), BottomNav.Tabbed {
                     }
                 }
             }
-            !batteryOk -> {
-                message = getString(R.string.readiness_battery_missing)
+            // بلاغ محمد (٣١ ديسمبر): على شاومي استثناء البطارية ممكن يبان مقفول وهو ممنوح،
+            // والمشكلة الحقيقية هي «التشغيل التلقائي». السطر بيقول ده وبيودّي على شاشته.
+            com.gprayer.app.core.Readiness.batteryState(this) != com.gprayer.app.core.Readiness.BatteryState.OK -> {
+                message = getString(
+                    if (com.gprayer.app.core.Readiness.isMiui()) R.string.readiness_miui_missing
+                    else R.string.readiness_battery_missing
+                )
                 open = {
                     startActivity(Intent(android.provider.Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS))
                 }
@@ -366,6 +370,11 @@ class MainActivity : BaseActivity(), BottomNav.Tabbed {
                 // بنعدّها فايتة بعد ٥ دقايق من وقتها، عشان الأذان اللي لسه بيتشغّل ميتحسبش فايت.
                 if (now.isBefore(at.plusMinutes(5))) continue
                 val millis = at.toInstant().toEpochMilli()
+                // بلاغ ٣١ ديسمبر: أول تشغيل كان بيسجّل كل صلوات النهاردة «missed» وهي أصلاً
+                // عدّت قبل ما التطبيق يتسطّب — ده كان بيوهم إن الأذان فشل وهو ملوش علاقة.
+                // بنعدّ الصلاة فايتة بس لو كانت بعد آخر مرة المنبهات اتسلّحت.
+                val armedAt = Prefs.alarmsArmedAt
+                if (armedAt <= 0L || millis < armedAt) continue
                 val logged = fired.any { it.a == prayer.key && it.b == millis.toInt() }
                 if (!logged) {
                     com.gprayer.app.core.RecentLog.push(

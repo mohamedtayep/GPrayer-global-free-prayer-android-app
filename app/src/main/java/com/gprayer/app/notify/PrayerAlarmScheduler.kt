@@ -282,6 +282,8 @@ object PrayerAlarmScheduler {
             }
         }
         logState(context, if (fallbacks == 0) "alarmClock" else "fallback", plans.size)
+        // وقت التسليح: أي صلاة بعده ومالهاش أذان مسجّل تبقى «فاتت» بجد.
+        Prefs.alarmsArmedAt = System.currentTimeMillis()
         // المسار الاحتياطي: شغل واحد لكل صلاة في أقرب يومين، بيشتغل بس لو الأذان الأساسي
         // مااتسجلش (النظام أو MIUI قتل العملية في لحظة الرنّة).
         runCatching { AdhanBackupWorker.schedule(context) }

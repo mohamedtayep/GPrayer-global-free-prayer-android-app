@@ -51,6 +51,25 @@ object Readiness {
         return power.isIgnoringBatteryOptimizations(context.packageName)
     }
 
+    /** شاومي/ريدمي/بوكو: عندهم شاشة بطارية خاصة بيهم، وإعداد أندرويد القياسي بيقول «مقيد» حتى لو المستخدم مستثنى عندهم. */
+    fun isMiui(): Boolean {
+        val maker = (Build.MANUFACTURER + " " + Build.BRAND).lowercase()
+        return maker.contains("xiaomi") || maker.contains("redmi") || maker.contains("poco")
+    }
+
+    /**
+     * بلاغ محمد (٣١ ديسمبر): «مستثني» والتطبيق بيقول «محتاج تدخّل». إعداد أندرويد القياسي
+     * مابيقراش استثناء شاومي، فالحالة على MIUI بقت **غير معروفة** مش تحذير — بنعرض
+     * إيه اللي مطلوب عمله بدل ما نقول للمستخدم إنه مقفول وهو مش مقفول.
+     */
+    enum class BatteryState { OK, UNKNOWN_MIUI, RESTRICTED }
+
+    fun batteryState(context: Context): BatteryState = when {
+        batteryOk(context) -> BatteryState.OK
+        isMiui() -> BatteryState.UNKNOWN_MIUI
+        else -> BatteryState.RESTRICTED
+    }
+
     /** SPEC: day 2 — warn when the alarm stream is at zero or the phone is on silent. */
     fun alarmSound(context: Context): AlarmSound {
         val audio = context.getSystemService(Context.AUDIO_SERVICE) as? AudioManager
