@@ -1,0 +1,5 @@
+sha: 62a3ef23c7ffcf7ba1b37c4b09fdd81313ab67b0
+run: https://github.com/mohamedtayep/GPrayer-global-free-prayer-android-app/actions/runs/52868928592
+tests: 0  failed: 0  skipped: 0
+screens: 0 png
+
