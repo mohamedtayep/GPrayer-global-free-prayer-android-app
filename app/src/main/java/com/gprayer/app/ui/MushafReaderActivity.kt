@@ -2364,7 +2364,15 @@ class MushafReaderActivity : BaseActivity() {
             Fonts.body(this, this@MushafReaderActivity, isBold = true)
         })
         val list = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
-        reciters.forEachIndexed { i, reciter ->
+        // بند ٤٤ (3.0.0): الخمسة المشهورين الأول، وبعدهم باقي القرّاء — مفيش قارئ اتشال.
+        val famous = listOf(
+            "abdulbasit-abdulsamad", "mahmoud-husary", "muhammad-minshawi",
+            "maher-muaiqly", "abubakr-shatri"
+        )
+        val ordered = ArrayList<QuranAudio.Reciter>()
+        famous.forEach { code -> reciters.firstOrNull { it.code == code }?.let { ordered.add(it) } }
+        reciters.filter { it !in ordered }.forEach { ordered.add(it) }
+        ordered.forEachIndexed { i, reciter ->
             val row = LinearLayout(this).apply {
                 orientation = LinearLayout.HORIZONTAL
                 gravity = Gravity.CENTER_VERTICAL
