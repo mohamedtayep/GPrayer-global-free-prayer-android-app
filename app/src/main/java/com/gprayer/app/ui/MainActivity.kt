@@ -236,6 +236,26 @@ class MainActivity : BaseActivity(), BottomNav.Tabbed {
         return if (gov.isBlank() || gov == name) name else "$name · $gov"
     }
 
+    /**
+     * إشعارات أندرويد ١٣+ كانت بتتطلب في أول تشغيل بس، فلو الإذن ماتمنحش (أو التطبيق اتحدّث
+     * فوق نسخة قديمة) ماكانش بيطلبه تاني ولا بيقول للمستخدم. بنطلبه مرة كل تشغيل.
+     */
+    private fun askNotificationPermissionOnce() {
+        if (android.os.Build.VERSION.SDK_INT < 33) return
+        if (askedForNotifications) return
+        askedForNotifications = true
+        val granted = checkSelfPermission(android.Manifest.permission.POST_NOTIFICATIONS) ==
+            android.content.pm.PackageManager.PERMISSION_GRANTED
+        if (!granted) {
+            runCatching {
+                requestPermissions(arrayOf(android.Manifest.permission.POST_NOTIFICATIONS), REQ_NOTIFICATIONS)
+            }
+        }
+    }
+
+    private var askedForNotifications = false
+    private val REQ_NOTIFICATIONS = 4242
+
     private fun styleHeader() {
         // SPEC: design v19 — the screen title is Amiri 400, not the interface face.
         // بند ١٠ (3.0.0): كارت الصلاة القادمة سطح هادي + حد رفيع + ظل خفيف، مش نبيتي مشبع.
@@ -271,6 +291,59 @@ class MainActivity : BaseActivity(), BottomNav.Tabbed {
      * reader is handed a surah and an ayah and checks them itself, so a bad verse can only
      * land on the first page, never on a crash. Both cards hide themselves when empty.
      */
+    /**
+     * بند ٤٠ (3.0.0) + بلاغ ٣١ ديسمبر: الأذان مش بيوصل لو الإشعارات أو المنبّهات الدقيقة أو
+     * استثناء البطارية مقفولين — وكانت الحالة مقفولة ومحدش شايفها. سطر واحد على الشاشة،
+     * وزرار بيفتح شاشة النظام الصح للحالة الأولى اللي محتاجة تدخّل.
+     */
+    private fun paintReadinessBar() {
+        val bar = findViewById<View?>(R.id.readinessBar) ?: return
+        val text = findViewById<TextView?>(R.id.readinessText) ?: return
+        val action = findViewById<TextView?>(R.id.readinessAction) ?: return
+        val notificationsOk = com.gprayer.app.notify.NotificationHelper.canNotify(this)
+        val exactOk = com.gprayer.app.core.Readiness.exactAlarmsOk(this)
+        val batteryOk = com.gprayer.app.core.Readiness.batteryOk(this)
+
+        val message: String
+        val open: () -> Unit
+        when {
+            !notificationsOk -> {
+                message = getString(R.string.readiness_notifications_missing)
+                open = {
+                    startActivity(
+                        Intent(android.provider.Settings.ACTION_APP_NOTIFICATION_SETTINGS)
+                            .putExtra(android.provider.Settings.EXTRA_APP_PACKAGE, packageName)
+                    )
+                }
+            }
+            !exactOk -> {
+                message = getString(R.string.readiness_exact_missing)
+                open = {
+                    runCatching {
+                        startActivity(
+                            Intent(android.provider.Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM)
+                                .setData(android.net.Uri.parse("package:$packageName"))
+                        )
+                    }
+                }
+            }
+            !batteryOk -> {
+                message = getString(R.string.readiness_battery_missing)
+                open = {
+                    startActivity(Intent(android.provider.Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS))
+                }
+            }
+            else -> {
+                bar.visibility = View.GONE
+                return
+            }
+        }
+        text.text = message
+        bar.visibility = View.VISIBLE
+        bar.setOnClickListener { open() }
+        action.setOnClickListener { open() }
+    }
+
     private fun paintDailyCards() {
         val ayahCard = findViewById<View?>(R.id.ayahCard) ?: return
         val body = findViewById<TextView>(R.id.ayahCardText)
@@ -372,6 +445,8 @@ class MainActivity : BaseActivity(), BottomNav.Tabbed {
         super.onResume()
         // فتح التطبيق = تصحيح فوري للإشعار الدائم لو كان واقف على صلاة عدّت
         runCatching { com.gprayer.app.core.CountdownNotification.refresh(this) }
+        runCatching { paintReadinessBar() }
+        askNotificationPermissionOnce()
         // الثيم اتغيّر من الإعدادات والشاشة دي كانت مفتوحة؟ نعيد بناءها مرة واحدة بالثيم الجديد.
         // المقارنة بالقيمة المخزّنة، مش بكائن جديد: Palette.of() بترجّع كائن جديد كل مرة،
         // والمقارنة بالهوية كانت بتعمل recreate في كل onResume = شاشة سودا.

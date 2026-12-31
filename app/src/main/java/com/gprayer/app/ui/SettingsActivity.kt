@@ -507,6 +507,18 @@ class SettingsActivity : BaseActivity(), BottomNav.Tabbed {
         // ---- الإشعارات: كارت واحد، ٢٥ سطر في ٦ مجموعات + مفتاح رئيسي، كله inline ----
         container.setPadding(0, dp(8f), 0, dp(96f))
         section(R.string.sec_adhan)
+        // بلاغ ٣١ ديسمبر: «التنبيه والأذان والإقامة مشتغلوش». السطر ده بيشغّل الأذان فورًا
+        // عشان المستخدم يتأكد من الصوت في ثانية بدل ما يستنى صلاة.
+        container.addView(plainRow(
+            getString(R.string.settings_test_adhan),
+            getString(R.string.settings_test_adhan_sub)
+        ) {
+            runCatching {
+                com.gprayer.app.notify.AdhanService.start(
+                    this, com.gprayer.app.core.Prayer.FAJR, System.currentTimeMillis()
+                )
+            }
+        })
         val rescheduleAll = {
             com.gprayer.app.notify.ReminderScheduler.reschedule(this)
             com.gprayer.app.notify.PrayerAlarmScheduler.reschedule(this)

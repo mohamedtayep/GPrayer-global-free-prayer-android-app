@@ -214,6 +214,7 @@ MODE=full
 LITE=""
 git log -1 --pretty=%B 2>/dev/null | grep -q '\[screens-only:main\]' && LITE=main
 git log -1 --pretty=%B 2>/dev/null | grep -q '\[screens-only:library\]' && LITE=library
+git log -1 --pretty=%B 2>/dev/null | grep -q '\[screens-only:audio\]' && LITE=audio
 if [ -n "$LITE" ]; then MODE=screens
 elif git log -1 --pretty=%B 2>/dev/null | grep -q '\[screens-only\]'; then MODE=screens
 fi
@@ -299,6 +300,60 @@ shot "00-main"
 # ---------------------------------------------------------------- six screens, fast
 if [ "$MODE" = screens ]; then
   log "== screens-only pass =="
+  # سيناريو بلاغ الصوت (٣١ ديسمبر): نقفل إشعارات التطبيق من النظام، نتأكد إن البانر بيظهر،
+  # وبعدها نشغّل «جرّب الأذان دلوقتي» ونسجّل حالة الصوت من dumpsys.
+  if [ "$LITE" = audio ]; then
+    AUD=$SHOTS/audio.txt
+    : > "$AUD"
+    log "== audio scenario =="
+    # نفس الرن بياخد لقطة المواقيت على المقاسين قبل ما نقفل الإشعارات، فدليل الصوت
+    # ودليل الشكل يطلعوا من رن واحد.
+    shot "fast-01-main"
+    if timeout 20 adb shell wm size 720x1600 >/dev/null 2>&1 \
+       && timeout 20 adb shell wm density 320 >/dev/null 2>&1; then
+      sleep 5
+      shot "fast-08-main-small"
+      timeout 20 adb shell wm size reset >/dev/null 2>&1 || true
+      timeout 20 adb shell wm density reset >/dev/null 2>&1 || true
+      sleep 3
+    fi
+    adb shell pm revoke com.gprayer.app android.permission.POST_NOTIFICATIONS >/dev/null 2>&1 || true
+    adb shell cmd appops set com.gprayer.app POST_NOTIFICATION ignore >/dev/null 2>&1 || true
+    adb shell am force-stop com.gprayer.app >/dev/null 2>&1 || true
+    adb shell monkey -p com.gprayer.app 1 >/dev/null 2>&1 || true
+    sleep 7
+    shot "fast-09-notifications-blocked"
+    tap "الإعدادات" 4 || true
+    sleep 3
+    for i in 1 2 3; do
+      tap "الإشعارات" 3 && break
+      sleep 1
+    done
+    sleep 3
+    if tap "جرّب الأذان دلوقتي" 4; then
+      sleep 4
+      shot "fast-10-adhan-test"
+      log "adhan test row tapped"
+    else
+      log "FAIL: the adhan test row was not found"
+    fi
+    {
+      echo "== audio state =="
+      adb shell dumpsys audio 2>/dev/null | grep -iE 'player|USAGE_ALARM|Active' | head -30
+      echo
+      echo "== notification block state =="
+      adb shell cmd appops get com.gprayer.app POST_NOTIFICATION 2>/dev/null
+      echo
+      echo "== logcat (alarm/adhan/notification) =="
+      adb logcat -d -t 400 2>/dev/null | grep -iE 'AdhanService|AlarmManager|NotificationService|GpDrawer|FATAL|AndroidRuntime' | tail -60
+    } > "$AUD" 2>&1
+    cp "$AUD" "$SHOTS/iconcheck.txt" 2>/dev/null || true
+    reader_logs
+    log "audio scenario done"
+    kill "${LOGPID:-0}" 2>/dev/null || true
+    exit 0
+  fi
+
   # الجولة القصيرة: الشاشة اللي اتغيّرت بس، وبعدها خروج
   if [ "$LITE" = main ]; then
     shot "fast-01-main"

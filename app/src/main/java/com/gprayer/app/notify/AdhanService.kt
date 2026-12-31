@@ -49,7 +49,45 @@ class AdhanService : Service() {
             } catch (e: Exception) {
                 // Logging must never swallow the alert.
             }
+            // بلاغ ٣١ ديسمبر: لو الإشعارات مقفولة من النظام، الإشعار مش هيبان ولا هيسمع —
+            // فبنشغّل الصوت على مسار المنبّه مباشرة بدل ما نقع على إشعار صامت.
+            if (!NotificationHelper.canNotify(context)) {
+                playDirect(context)
+                return
+            }
             NotificationHelper.showAlert(context, prayer, atMillis)
+        }
+
+        /** آخر خط دفاع: صوت الأذان على STREAM_ALARM من غير أي إشعار. */
+        private var directPlayer: MediaPlayer? = null
+
+        internal fun playDirect(context: Context) {
+            try {
+                directPlayer?.release()
+                val sound = com.gprayer.app.core.Prefs.adhanSound
+                val resId = when (sound) {
+                    is com.gprayer.app.core.AdhanSound.Bundled ->
+                        com.gprayer.app.core.AdhanSound.resId(sound.id)
+                    else -> R.raw.adhan_sobhi_short
+                }
+                val player = MediaPlayer()
+                player.setAudioAttributes(
+                    android.media.AudioAttributes.Builder()
+                        .setUsage(android.media.AudioAttributes.USAGE_ALARM)
+                        .setContentType(android.media.AudioAttributes.CONTENT_TYPE_SONIFICATION)
+                        .build()
+                )
+                player.setDataSource(context, android.net.Uri.parse("android.resource://" + context.packageName + "/" + resId))
+                player.setOnCompletionListener { it.release(); if (directPlayer === it) directPlayer = null }
+                player.prepare()
+                player.start()
+                directPlayer = player
+            } catch (e: Exception) {
+                // لو حتى الصوت المباشر فشل، مفيش حاجة تانية نعملها — بس نسجّل.
+                runCatching {
+                    RecentLog.push(context, RecentLog.Entry(RecentLog.KIND_ALARM, "direct_failed", 0, "adhan", e.toString()))
+                }
+            }
         }
 
         fun start(context: Context, prayer: Prayer, atMillis: Long) {

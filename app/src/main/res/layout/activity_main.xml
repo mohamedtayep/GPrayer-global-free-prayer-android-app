@@ -84,6 +84,43 @@
             android:ellipsize="end" />
     </LinearLayout>
 
+    <!-- بند ٤٠ (3.0.0) + بلاغ ٣١ ديسمبر: لو الإشعارات أو المنبّهات الدقيقة أو استثناء البطارية
+         مقفولين، الأذان مش هيوصل ومحدش هيعرف ليه. سطر واحد وزرار بيفتح شاشة النظام الصح. -->
+    <LinearLayout
+        android:id="@+id/readinessBar"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:gravity="center_vertical"
+        android:visibility="gone"
+        android:layout_marginStart="16dp"
+        android:layout_marginEnd="16dp"
+        android:layout_marginTop="4dp"
+        android:paddingStart="12dp"
+        android:paddingEnd="8dp"
+        android:paddingTop="6dp"
+        android:paddingBottom="6dp"
+        android:background="@drawable/card_hairline">
+
+        <TextView
+            android:id="@+id/readinessText"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:textSize="12sp"
+            android:textColor="?attr/mwGold" />
+
+        <TextView
+            android:id="@+id/readinessAction"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:paddingStart="10dp"
+            android:paddingEnd="6dp"
+            android:textSize="12sp"
+            android:textColor="?attr/mwAccent"
+            android:text="@string/readiness_open_settings" />
+    </LinearLayout>
+
     <LinearLayout
         android:id="@+id/updateBar"
         android:layout_width="match_parent"
