@@ -35,6 +35,24 @@
 
     <!-- بند ٧ (3.0.0): البيت في المصحف — نفس مكان وحجم بيت المكتبة، عشان التليفون اللي
          مافيهوش زرار رجوع مايتحبسش في القارئ. -->
+    <!-- بند ٢١ (3.0.0): خط رفيع أعلى الشاشة بنسبة الورد/الختمة — لمسة عليه تفتح ورد اليوم -->
+    <LinearLayout
+        android:id="@+id/wirdHairline"
+        android:layout_width="match_parent"
+        android:layout_height="4dp"
+        android:layout_gravity="top"
+        android:orientation="horizontal"
+        android:background="?attr/mwDivider"
+        android:clickable="true"
+        android:focusable="true">
+
+        <View
+            android:id="@+id/wirdHairlineFill"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:background="?attr/mwGold" />
+    </LinearLayout>
+
     <!-- بند ١٧ (3.0.0): زرار القائمة مكتوب عليه اسمه زي باقي الأزرار — مكان الدرج بقى هنا
          بعد ما شريط الأدوات تحت الصفحة اتشال (بند ١٥). -->
     <LinearLayout

@@ -219,6 +219,8 @@ class MushafReaderActivity : BaseActivity() {
         // بند ١٧ (3.0.0): مدخل الدرج بقى زرار مكتوب عليه اسمه فوق يمين، ومدخله القديم
         // في الشريط السفلي بيتشال — وظيفة واحدة، مدخل واحد، والاسم ظاهر.
         findViewById<View>(R.id.btnMenu)?.setOnClickListener { openDrawer() }
+        // بند ٢١: خط الورد/الختمة أعلى الشاشة — الطول بنسبة ما اتقرا، واللمسة تفتح ورد اليوم
+        paintWirdHairline()
         // بند ١٥ (الموك المعتمد): تحت الصفحة شريط التنقل بس. أدوات الشريط القديم كلها بقت
         // صفوف في الدرج (الجزء · الصفحة · الفهرس · العلامات · وضع القراءة · حجم الخط ·
         // التمرير التلقائي بالسرعة · تكرار الآية · القارئ · الاستماع · البحث · المصحف · التنزيل)
@@ -2142,6 +2144,38 @@ class MushafReaderActivity : BaseActivity() {
         val st = recitationController.state
         st.playing || st.loaded
     }.getOrDefault(false)
+
+    /** بند ٢١: خط رفيع أعلى الشاشة بنسبة الورد/الختمة، ولمسة عليه تفتح ورد اليوم. */
+    private fun paintWirdHairline() {
+        val track = findViewById<View>(R.id.wirdHairline) ?: return
+        val fill = findViewById<View>(R.id.wirdHairlineFill) ?: return
+        val percent = runCatching {
+            com.gprayer.app.core.KhatmaScheduler.progressPercent(this)
+        }.getOrDefault(0).coerceIn(0, 100)
+        track.post {
+            val width = (track.width * percent / 100f).toInt()
+            val lp = fill.layoutParams
+            if (lp.width != width) {
+                lp.width = width
+                fill.layoutParams = lp
+            }
+            // مفيش خطة ختمة = الخط فاضي، واللمسة بتفتح شاشة الختمة
+            track.alpha = if (percent > 0) 1f else 0.35f
+        }
+        track.setOnClickListener {
+            if (!com.gprayer.app.core.KhatmaScheduler.hasPlan(this)) {
+                startActivity(Intent(this, KhatmaActivity::class.java))
+                return@setOnClickListener
+            }
+            val today = java.time.LocalDate.now().toEpochDay()
+            val spot = com.gprayer.app.core.KhatmaScheduler.portionStart(this, today)
+            val intent = Intent(this, MushafReaderActivity::class.java)
+                .putExtra(MushafReaderActivity.EXTRA_SURAH, spot.first)
+                .putExtra(MushafReaderActivity.EXTRA_AYAH, spot.second)
+                .addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP or Intent.FLAG_ACTIVITY_CLEAR_TOP)
+            startActivity(intent)
+        }
+    }
 
     /** عنوان مجموعة جوه الدرج — بيقول للمستخدم هو فين، بدل قايمة طويلة بلا تقسيم. */
 
