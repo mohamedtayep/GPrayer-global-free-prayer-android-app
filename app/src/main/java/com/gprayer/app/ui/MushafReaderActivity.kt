@@ -219,6 +219,21 @@ class MushafReaderActivity : BaseActivity() {
         // بند ١٧ (3.0.0): مدخل الدرج بقى زرار مكتوب عليه اسمه فوق يمين، ومدخله القديم
         // في الشريط السفلي بيتشال — وظيفة واحدة، مدخل واحد، والاسم ظاهر.
         findViewById<View>(R.id.btnMenu)?.setOnClickListener { openDrawer() }
+        // بند ٢٠: الصفحة بتاخد عرض الشاشة **ناقص الحواف الآمنة** (نتشة الشاشة/الكاميرا)،
+        // فمفيش سطر بيتقص تحت حافة النظام. التكبير بإصبعين موجود أصلاً في
+        // `MushafPageImageView` (pageZoom + pinch)، فالبند ده بيظبط العرض بس.
+        androidx.core.view.ViewCompat.setOnApplyWindowInsetsListener(
+            findViewById<View>(R.id.mushafRoot)
+        ) { v, insets ->
+            val bars = insets.getInsets(
+                androidx.core.view.WindowInsetsCompat.Type.systemBars() or
+                    androidx.core.view.WindowInsetsCompat.Type.displayCutout()
+            )
+            if (v.paddingLeft != bars.left || v.paddingRight != bars.right) {
+                v.setPadding(bars.left, v.paddingTop, bars.right, v.paddingBottom)
+            }
+            insets
+        }
         // بند ٢١: خط الورد/الختمة أعلى الشاشة — الطول بنسبة ما اتقرا، واللمسة تفتح ورد اليوم
         paintWirdHairline()
         // بند ١٥ (الموك المعتمد): تحت الصفحة شريط التنقل بس. أدوات الشريط القديم كلها بقت
