@@ -668,6 +668,9 @@ class MushafReaderActivity : BaseActivity() {
             else dp(104f) + dp(56f)
         } else 0
         scroll.setPadding(0, 0, 0, maxOf(extra, playerSpace))
+        // قرار محمد (٨:١٣): **الصفحة متتقلّصش** — نفس المقاس والعرض دايمًا. البالونة بتاخد
+        // المساحة الفاضية تحت، ولو مش كافية الصفحة بتزحلق لفوق بنفس مقاسها (الحشو السفلي
+        // اللي فوق هو اللي بيسمح بالزحلقة دي) — مفيش تصغير ومفيش تراكب على نص المصحف.
         val desired = cardTop - dp(12f)
         var target = (image.top + rect.bottom - desired).toInt().coerceAtLeast(0)
         // «النص مقصوص فوق»: بنقرّب الزحلقة لأقرب حد سطر كامل، والأولوية للآية —

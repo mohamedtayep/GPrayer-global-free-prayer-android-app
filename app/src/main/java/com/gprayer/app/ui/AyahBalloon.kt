@@ -218,10 +218,14 @@ class AyahBalloon(
     private fun buildBalloon() {
         balloonRow.isClickable = true
         balloonRow.orientation = LinearLayout.VERTICAL
+        // بند ١٥ (الموك المعتمد ٨:١٢): البالونة بنفس لغة الدرج — زوايا ٢٤، حد رفيع، وظل ناعم
         balloonRow.background = android.graphics.drawable.GradientDrawable().apply {
-            cornerRadii = floatArrayOf(dp(20f).toFloat(), dp(20f).toFloat(), dp(20f).toFloat(), dp(20f).toFloat(), 0f, 0f, 0f, 0f)
+            cornerRadii = floatArrayOf(dp(24f).toFloat(), dp(24f).toFloat(), dp(24f).toFloat(), dp(24f).toFloat(), 0f, 0f, 0f, 0f)
             setColor(palette.card)
+            setStroke(Math.max(1, dp(1f)), palette.stroke)
         }
+        balloonRow.elevation = dp(3f).toFloat()
+        balloonRow.clipToOutline = true
         balloonRow.setPadding(0, 0, 0, dp(6f))
 
         // شريط إخفاء ظاهر فوق الصفين — البالونة ما تختفيش لوحدها من غير علامة
@@ -409,9 +413,9 @@ class AyahBalloon(
     /** حد ذهبي رفيع حوالين الكارت — نفس إطار صفحة المصحف */
     private fun goldEdge(inner: Int): GradientDrawable = GradientDrawable().apply {
         shape = GradientDrawable.RECTANGLE
-        cornerRadius = dp(10f).toFloat()
+        cornerRadius = dp(20f).toFloat()
         setColor(inner)
-        setStroke(dp(1.5f).toInt().coerceAtLeast(1), palette.gold)
+        setStroke(Math.max(1, dp(1f)), palette.gold)
     }
 
     // ---------------------------------------------------------------- show
