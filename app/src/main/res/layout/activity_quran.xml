@@ -250,7 +250,7 @@
         android:divider="@null"
         android:dividerHeight="0dp"
         android:clipToPadding="false"
-        android:paddingBottom="32dp" />
+        android:paddingBottom="88dp" />
 
     <View
         android:layout_width="match_parent"
