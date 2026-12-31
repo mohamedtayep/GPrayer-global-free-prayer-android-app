@@ -159,6 +159,11 @@
             android:configChanges="orientation|screenSize|keyboardHidden" />
 
         <activity
+            android:name=".ui.UnifiedSearchActivity"
+            android:exported="false"
+            android:label="@string/lib_search_hint" />
+
+        <activity
             android:name=".ui.HadithSearchActivity"
             android:exported="false"
             android:configChanges="orientation|screenSize|keyboardHidden" />

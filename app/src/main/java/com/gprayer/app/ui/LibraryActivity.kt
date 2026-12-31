@@ -91,7 +91,7 @@ class LibraryActivity : BaseActivity(), BottomNav.Tabbed {
                 setStroke(Math.max(1, dp(1f)), palette.stroke)
             }
             isClickable = true
-            setOnClickListener { startActivity(Intent(this@LibraryActivity, HadithSearchActivity::class.java)) }
+            setOnClickListener { startActivity(Intent(this@LibraryActivity, UnifiedSearchActivity::class.java)) }
         }
         wrap.addView(android.widget.ImageView(this).apply {
             setImageResource(R.drawable.ds_search)

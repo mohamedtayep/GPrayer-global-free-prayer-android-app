@@ -1568,4 +1568,11 @@
     <string name="settings_list_data">البيانات</string>
     <string name="settings_list_about">عن التطبيق</string>
     <string name="settings_hub_mushaf_sub">المصحف والقراءة</string>
+    <!-- بند ٢٨ (3.0.0): البحث الواحد -->
+    <string name="search_unified_hint">اكتب حرفين على الأقل — بيبحث في السور والآيات والأحاديث والكتب</string>
+    <string name="search_section_surahs">السور</string>
+    <string name="search_section_verses">الآيات</string>
+    <string name="search_section_hadith">الأحاديث</string>
+    <string name="search_section_books">الكتب</string>
+    <string name="search_surah_meta">سورة رقم %1$s</string>
 </resources>
