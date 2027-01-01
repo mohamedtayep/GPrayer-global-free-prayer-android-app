@@ -390,8 +390,8 @@ class WrittenPageView @JvmOverloads constructor(
             val off = offset.coerceIn(0, text.length - 1)
             val line = layout.getLineForOffset(off)
             return android.graphics.PointF(
-                body.totalPaddingLeft + layout.getPrimaryHorizontal(off),
-                body.totalPaddingTop + layout.getLineBottom(line)
+                (body.totalPaddingLeft + layout.getPrimaryHorizontal(off)),
+                (body.totalPaddingTop + layout.getLineBottom(line)).toFloat()
             )
         }
         return point(wordStart) to point(wordEnd)
