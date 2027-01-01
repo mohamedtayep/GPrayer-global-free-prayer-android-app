@@ -81,11 +81,11 @@ dump() {
   # ٦ دقايق بعد التثبيت من غير أي سطر). لو النداء علّق، بنكمّل بدل ما الجولة تتجمّد.
   # /data/local/tmp + exec-out cat: مسار /sdcard + adb pull كان بيفشل على الإيمولاتور
   # (كل النداءات رجعت فاضية في 53108883725، فكل الفحوص طلعت FAIL وهي مش عيب تطبيق).
-  timeout 30 adb shell uiautomator dump /data/local/tmp/ui.xml >/dev/null 2>&1
+  timeout 30 adb shell uiautomator dump --compressed /data/local/tmp/ui.xml >/dev/null 2>&1
   timeout 20 adb exec-out cat /data/local/tmp/ui.xml > "$UI" 2>/dev/null && [ -s "$UI" ] && return 0
   log "dump: المحاولة الأولى فشلت"
   sleep 0.5
-  timeout 30 adb shell uiautomator dump /data/local/tmp/ui.xml >/dev/null 2>&1
+  timeout 30 adb shell uiautomator dump --compressed /data/local/tmp/ui.xml >/dev/null 2>&1
   timeout 20 adb exec-out cat /data/local/tmp/ui.xml > "$UI" 2>/dev/null && [ -s "$UI" ] && return 0
   log "dump: فشل مرتين"
   return 1
