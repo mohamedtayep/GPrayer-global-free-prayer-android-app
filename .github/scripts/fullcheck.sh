@@ -73,11 +73,15 @@ dump() {
   fi
   # محاولة واحدة + إعادة واحدة بس: كل نداء uiautomator بيكلف ١–٢ ثانية، والجولة كانت
   # بتضيع وقتها في إعادات على شاشات ثابتة.
-  adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1
-  adb pull /sdcard/ui.xml "$UI" >/dev/null 2>&1 && [ -s "$UI" ] && return 0
+  # مهلة لكل نداء: uiautomator بيسيب الشجرة معلّقة أحيانًا (التشغيل 53106225843 وقف
+  # ٦ دقايق بعد التثبيت من غير أي سطر). لو النداء علّق، بنكمّل بدل ما الجولة تتجمّد.
+  timeout 25 adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1
+  timeout 20 adb pull /sdcard/ui.xml "$UI" >/dev/null 2>&1 && [ -s "$UI" ] && return 0
+  log "dump: المحاولة الأولى فشلت/علّقت"
   sleep 0.4
-  adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1
-  adb pull /sdcard/ui.xml "$UI" >/dev/null 2>&1 && [ -s "$UI" ] && return 0
+  timeout 25 adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1
+  timeout 20 adb pull /sdcard/ui.xml "$UI" >/dev/null 2>&1 && [ -s "$UI" ] && return 0
+  log "dump: فشل مرتين"
   return 1
 }
 
@@ -231,12 +235,16 @@ for p in android.permission.ACCESS_FINE_LOCATION android.permission.ACCESS_COARS
 done
 # أول تشغيل: بنقفله من مدخل الـdebug. شاشات الترحيب كانت بتاكل مهلة الـ١٥ دقيقة كلها
 # (كل uiautomator dump بيستنى استقرار الواجهة ~١٠ ثواني والعدّاد بيرسم كل ثانية).
+log "بداية: منح الصلاحيات"
 adb shell am broadcast -a com.gprayer.app.action.SKIP_ONBOARDING -p $PKG >/dev/null 2>&1 || true
+log "بداية: اتخطى الترحيب"
 sleep 2
 adb logcat -c >/dev/null 2>&1 || true
 adb logcat >"$OUT/logcat.txt" &
 LOGPID=$!
-adb shell monkey -p $PKG -c android.intent.category.LAUNCHER 1 >/dev/null 2>&1
+log "بداية: فتح التطبيق"
+timeout 40 adb shell monkey -p $PKG -c android.intent.category.LAUNCHER 1 >/dev/null 2>&1
+log "بداية: التطبيق اتفتح — أول قراءة للشاشة"
 sleep 7
 
 # ---- أول تشغيل: بنعدّي شاشات الترحيب. أي جولة بتحتاج التطبيق على الشاشة الرئيسية،
