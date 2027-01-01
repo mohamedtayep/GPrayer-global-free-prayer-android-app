@@ -14,8 +14,37 @@ mkdir -p "$SHOTS"
 PASS=0; FAIL=0
 
 log() { echo "$*" | tee -a "$LOG"; }
-ok()   { PASS=$((PASS+1)); echo "PASS  $*" | tee -a "$RES"; }
-bad()  { FAIL=$((FAIL+1)); echo "FAIL  $*" | tee -a "$RES"; }
+ok()   { PASS=$((PASS+1)); echo "PASS  $*" | tee -a "$RES"; maybe_publish; }
+bad()  { FAIL=$((FAIL+1)); echo "FAIL  $*" | tee -a "$RES"; maybe_publish; }
+
+# ---------------------------------------------------------------- نشر تدريجي للنتيجة
+# مشكلة حقيقية (١ يناير): خطوة الإيمولاتور مهلتها ١٥ دقيقة. لو الجولة عدّت المهلة،
+# الكود اللي بينشر النتيجة في الآخر مابيوصلش، فالجولة كلها بتضيع بلا أي دليل.
+# الحل: بننشر النتيجة واللقطات كل ٢٥ فحص، وعند أي خروج (EXIT/TERM) كمان.
+PUBLISHED=0
+publish_now() {
+  [ -n "${GITHUB_ACTIONS:-}" ] || return 0
+  cp "$RES" ci-results.txt 2>/dev/null || true
+  rm -rf ci-shots; mkdir -p ci-shots
+  cp "$SHOTS"/*.png ci-shots/ 2>/dev/null || true
+  cp "$SHOTS"/channels.txt ci-shots/ 2>/dev/null || true
+  cp "$SHOTS"/alerts-table.txt ci-shots/ 2>/dev/null || true
+  cp "$SHOTS"/alarms-after-*.txt ci-shots/ 2>/dev/null || true
+  cp "$SHOTS"/notifications-final.txt ci-shots/ 2>/dev/null || true
+  cp "$OUT/logcat.txt" ci-logcat.txt 2>/dev/null || true
+  cp ci-results.txt "ci-results-${TOUR}.txt" 2>/dev/null || true
+  git add -f ci-shots ci-results.txt "ci-results-${TOUR}.txt" ci-logcat.txt 2>/dev/null || true
+  git commit -q -m "ci: results ($TOUR) pass=$PASS fail=$FAIL" >/dev/null 2>&1 || true
+  git push origin "HEAD:${GITHUB_REF_NAME}" >/dev/null 2>&1 || git push -f origin "HEAD:${GITHUB_REF_NAME}" >/dev/null 2>&1 || true
+  PUBLISHED=$((PUBLISHED+1))
+}
+maybe_publish() {
+  [ -n "${GITHUB_ACTIONS:-}" ] || return 0
+  [ $(( (PASS + FAIL) % 25 )) -eq 0 ] || return 0
+  [ "$PUBLISHED" -lt 12 ] || return 0
+  publish_now
+}
+trap 'publish_now' EXIT TERM INT
 
 dump() {
   # محاولة واحدة + إعادة واحدة بس: كل نداء uiautomator بيكلف ١–٢ ثانية، والجولة كانت
@@ -505,10 +534,17 @@ if want d; then
     adb shell input keyevent KEYCODE_HOME >/dev/null 2>&1; sleep 1
     adb shell am kill $PKG >/dev/null 2>&1 || true
     log "التنبيهات(د): قتلنا التطبيق في الخلفية، مستنيين التلاتة..."
-    sleep 100
-    shot "d2-after-pre"
-    sleep 130
-    shot "d3-after-iqama"
+    # بنستنى ظهور التلاتة في السجل بدل ساعات نوم ثابتة (الوقت محسوب على مهلة ١٥ دقيقة)
+    for i in $(seq 1 60); do
+      GOT=$(adb logcat -d -s GPrayerAlerts 2>/dev/null | grep -c "GPrayerAlerts" || true)
+      PRE=$(adb logcat -d -s GPrayerAlerts 2>/dev/null | grep -c " pre prayer=" || true)
+      ADH=$(adb logcat -d -s GPrayerAlerts 2>/dev/null | grep -c " adhan prayer=" || true)
+      IQA=$(adb logcat -d -s GPrayerAlerts 2>/dev/null | grep -c " iqama prayer=" || true)
+      [ "${PRE:-0}" -ge 1 ] && [ "${ADH:-0}" -ge 1 ] && [ "${IQA:-0}" -ge 1 ] && break
+      sleep 5
+    done
+    log "التنبيهات(د): مسبق=${PRE:-0} أذان=${ADH:-0} إقامة=${IQA:-0}"
+    shot "d2-after-alerts"
     adb shell dumpsys alarm 2>/dev/null | grep "com.gprayer.app" | head -40 > "$SHOTS/alarms-after-kill.txt" 2>/dev/null || true
   else bad "التنبيهات(د): تاب الإعدادات مش موجود"; fi
 
@@ -559,15 +595,5 @@ adb logcat -d > "$OUT/logcat.txt" 2>/dev/null || true
 if [ -n "${GITHUB_ACTIONS:-}" ]; then
   git config user.name  "ci"
   git config user.email "ci@users.noreply.github.com"
-  cp "$RES" ci-results.txt 2>/dev/null || true
-  rm -rf ci-shots && mkdir -p ci-shots
-  cp "$SHOTS"/*.png ci-shots/ 2>/dev/null || true
-  cp "$SHOTS"/channels.txt ci-shots/ 2>/dev/null || true
-  cp "$SHOTS"/alerts-table.txt ci-shots/ 2>/dev/null || true
-  cp "$SHOTS"/alarms-after-*.txt ci-shots/ 2>/dev/null || true
-  cp "$SHOTS"/notifications-final.txt ci-shots/ 2>/dev/null || true
-  cp ci-results.txt ci-results-${TOUR}.txt 2>/dev/null || true
-  git add -f ci-shots ci-results.txt "ci-results-${TOUR}.txt" 2>/dev/null || true
-  git commit -m "ci: full check results ($TOUR) pass=$PASS fail=$FAIL" >/dev/null 2>&1 || true
-  git push origin "HEAD:${GITHUB_REF_NAME}" >/dev/null 2>&1 || git push -f origin "HEAD:${GITHUB_REF_NAME}" >/dev/null 2>&1 || true
+  publish_now
 fi
