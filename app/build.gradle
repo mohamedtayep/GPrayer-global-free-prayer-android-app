@@ -89,7 +89,11 @@ android {
             shrinkResources false
             buildConfigField "boolean", "MINIFIED", "false"
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
-            signingConfig signingConfigs.release
+            // بلا keystore.properties (زي بيئة بناء من غير المفتاح) البناء بيطلع APK غير موقّع
+            // بدل ما يفشل. البناء الموقّع لسه محمي بـverifyReleaseKey قبل أي نشر.
+            if (keystoreProps.containsKey("storeFile")) {
+                signingConfig signingConfigs.release
+            }
         }
     }
 
