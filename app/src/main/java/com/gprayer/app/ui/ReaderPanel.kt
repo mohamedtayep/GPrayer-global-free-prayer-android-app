@@ -273,20 +273,28 @@ internal class ReaderPanel(
             )
         }
         val wrap = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL }
+        // توجيه محمد (١ يناير): نفس مقاسات ReaderMenu.row بالحرف (حشو ١٥/١٦، شارة أيقونة
+        // دائرية ٢٠dp، عنوان ١٤٫٥) عشان صف «اختيار القارئ» مايبانش مختلف عن باقي الصفوف
+        // في المكتوب والمصور.
         val line = LinearLayout(context).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
-            setPadding(dp(6f), dp(15f), dp(6f), dp(15f))
+            setPadding(dp(15f), dp(16f), dp(15f), dp(16f))
             isClickable = true
             isFocusable = true
             setOnClickListener { onCell(index) }
         }
-        line.addView(android.widget.TextView(context).apply {
-            text = String(Character.toChars(icons[index]))
-            typeface = com.gprayer.app.core.Fonts.symbols(context)
-            textSize = 18f
-            setTextColor(palette.gold)
-        }, LinearLayout.LayoutParams(dp(22f), dp(22f)).apply { marginEnd = dp(10f) })
+        val badge = android.widget.FrameLayout(context).apply {
+            background = GradientDrawable().apply {
+                shape = GradientDrawable.OVAL
+                setColor((palette.gold and 0x00FFFFFF) or 0x1F000000)
+            }
+        }
+        badge.addView(android.widget.ImageView(context).apply {
+            setImageResource(R.drawable.ic_reader_listen)
+            setColorFilter(palette.gold)
+        }, android.widget.FrameLayout.LayoutParams(dp(12f), dp(12f), Gravity.CENTER))
+        line.addView(badge, LinearLayout.LayoutParams(dp(20f), dp(20f)).apply { marginEnd = dp(10f) })
         val reciterRow = index == CELL_RECITER
         // «اختيار القارئ» بيعرض اسم القارئ الحالي، وسطرين لو الاسم طويل — ممنوع يتقصّ
         val titleView = android.widget.TextView(context).apply {
