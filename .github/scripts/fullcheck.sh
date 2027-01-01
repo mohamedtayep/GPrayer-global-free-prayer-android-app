@@ -214,6 +214,10 @@ adb shell pm clear $PKG >/dev/null 2>&1 || true
 for p in android.permission.ACCESS_FINE_LOCATION android.permission.ACCESS_COARSE_LOCATION; do
   adb shell pm grant $PKG $p >/dev/null 2>&1 || true
 done
+# أول تشغيل: بنقفله من مدخل الـdebug. شاشات الترحيب كانت بتاكل مهلة الـ١٥ دقيقة كلها
+# (كل uiautomator dump بيستنى استقرار الواجهة ~١٠ ثواني والعدّاد بيرسم كل ثانية).
+adb shell am broadcast -a com.gprayer.app.action.SKIP_ONBOARDING -p $PKG >/dev/null 2>&1 || true
+sleep 2
 adb logcat -c >/dev/null 2>&1 || true
 adb logcat >"$OUT/logcat.txt" &
 LOGPID=$!
@@ -366,6 +370,14 @@ for mode in "المصور:text" "المكتوب:image"; do
   if tap "$label" 4; then
     sleep 4
     shot "04a-reader-$name"
+    # عيب حقيقي (١ يناير، من جهاز محمد على 2.0.105): NPE في AyahBalloon.cell كان بيقفل
+    # القارئ المصور فورًا. الفحص: الشاشة استقرت على القارئ، ومفيش FATAL في السجل.
+    if adb shell dumpsys activity activities 2>/dev/null | grep -qi "MushafReaderActivity"; then
+      ok "القارئ($name): الشاشة فتحت واستقرت (مفيش crash عند الفتح)"
+    else bad "القارئ($name): القارئ ماستقرش — احتمال crash عند الفتح"; fi
+    if adb logcat -d 2>/dev/null | grep -B2 -A6 "FATAL EXCEPTION" | grep -qi "com.gprayer.app"; then
+      bad "القارئ($name): FATAL EXCEPTION في السجل"
+    else ok "القارئ($name): مفيش crash في السجل"; fi
     # شريط الأدوات ظاهر من غير لمس
     check_has "القارئ($name): شريط الأدوات ظاهر من غير لمس" "المصحف" "04b-reader-$name-toolbar"
     # الدرج: صف reduceMotion وصف شريط التلاوة (من غير ما نفتح شاشة تانية)
@@ -395,6 +407,30 @@ for mode in "المصور:text" "المكتوب:image"; do
   else bad "القارئ($name): مفيش زرار للمود"; fi
 done
 
+
+# عيب محمد (١ يناير): «افتح سورة في وضع الصور ليلي وأبيض». بنغيّر الثيم من الرئيسية
+# وبعدين نفتح المصور تاني ونتأكد إنه بيفتح في الوضعين.
+for th in "ليلي:dark" "أبيض:white"; do
+  label=${th%%:*}; tag=${th##*:}
+  adb shell input keyevent KEYCODE_BACK; sleep 1
+  tap_nav "الرئيسية" 12 || true
+  if tap "$label" 3; then
+    sleep 2
+    if tap_nav "القرآن" 20; then
+      if tap "المصور" 4; then
+        sleep 4
+        if adb shell dumpsys activity activities 2>/dev/null | grep -qi "MushafReaderActivity"; then
+          ok "القارئ المصور في الوضع ($tag): فتح واستقر"
+        else bad "القارئ المصور في الوضع ($tag): ماستقرش"; fi
+        if adb logcat -d 2>/dev/null | grep -B2 -A6 "FATAL EXCEPTION" | grep -qi "com.gprayer.app"; then
+          bad "القارئ المصور في الوضع ($tag): FATAL EXCEPTION"
+        else ok "القارئ المصور في الوضع ($tag): مفيش crash"; fi
+        shot "04f-reader-image-$tag"
+        adb shell input keyevent KEYCODE_BACK; sleep 2
+      else bad "القارئ المصور في الوضع ($tag): مفيش زرار المصور"; fi
+    else bad "القارئ المصور في الوضع ($tag): تاب القرآن مش موجود"; fi
+  else log "الوضع ($tag): مالقيتش مفتاح الثيم"; fi
+done
 
 fi
 # ================================================================ ٥) التنزيل في الخلفية

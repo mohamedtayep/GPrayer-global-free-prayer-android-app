@@ -8,6 +8,7 @@
             <intent-filter>
                 <action android:name="com.gprayer.app.action.SELF_TEST" />
                 <action android:name="com.gprayer.app.action.SET_ADHAN_SOUND" />
+                <action android:name="com.gprayer.app.action.SKIP_ONBOARDING" />
             </intent-filter>
         </receiver>
     </application>

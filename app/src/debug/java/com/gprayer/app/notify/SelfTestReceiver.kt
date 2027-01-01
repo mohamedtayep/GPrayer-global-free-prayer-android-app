@@ -25,6 +25,14 @@ class SelfTestReceiver : BroadcastReceiver() {
         Prefs.init(context)
         when (intent.action) {
             ACTION_SELF_TEST -> PrayerAlarmScheduler.scheduleSelfTest(context)
+            // الجولة على الإيمولاتور كانت بتاكل مهلة الـ١٥ دقيقة كاملة في شاشات الترحيب:
+            // كل uiautomator dump بيستنى «استقرار» الواجهة ~١٠ ثواني (والعدّاد بيرسم كل
+            // ثانية، فالواجهة مابتستقرش). المدخل ده بيخلّص أول تشغيل فورًا.
+            ACTION_SKIP_ONBOARDING -> {
+                Prefs.onboarded = true
+                Prefs.firstRunDone = true
+                Prefs.onboardingStep = 99
+            }
             ACTION_SET_ADHAN_SOUND -> {
                 val id = intent.getIntExtra("value", 1)
                 Prefs.adhanSound = AdhanSound.Bundled(id)
@@ -35,5 +43,6 @@ class SelfTestReceiver : BroadcastReceiver() {
     companion object {
         const val ACTION_SELF_TEST = "com.gprayer.app.action.SELF_TEST"
         const val ACTION_SET_ADHAN_SOUND = "com.gprayer.app.action.SET_ADHAN_SOUND"
+        const val ACTION_SKIP_ONBOARDING = "com.gprayer.app.action.SKIP_ONBOARDING"
     }
 }
