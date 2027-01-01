@@ -10,7 +10,10 @@ UI=/tmp/ui.xml
 LOG=$OUT/fullcheck.log
 RES=$OUT/results.txt
 mkdir -p "$SHOTS"
-: > "$LOG"; : > "$RES"; : > "$OUT/logcat.txt"
+: > "$LOG"; : > "$RES"; : > "$OUT/logcat.txt"; : > "$OUT/stderr.txt"
+# أي خطأ في السكربت (متغير غير معرّف، أمر مش موجود) بيتكتب في ملف بيتنشر مع النتيجة —
+# سجل الخطوة نفسه مش مقروء من بره، وكانت دي السبب إننا مش عارفين الجولة بتموت ليه.
+exec 2>>"$OUT/stderr.txt"
 PASS=0; FAIL=0
 
 log() { echo "$*" | tee -a "$LOG"; }
@@ -36,9 +39,10 @@ publish_now() {
   cp "$SHOTS"/alarms-after-*.txt ci-shots/ 2>/dev/null || true
   cp "$SHOTS"/notifications-final.txt ci-shots/ 2>/dev/null || true
   cp "$OUT/logcat.txt" ci-logcat.txt 2>/dev/null || true
+  cp "$OUT/stderr.txt" ci-stderr.txt 2>/dev/null || true
   cp "$LOG" ci-walk.log 2>/dev/null || true
   cp ci-results.txt "ci-results-${TOUR}.txt" 2>/dev/null || true
-  git add -f ci-shots ci-results.txt "ci-results-${TOUR}.txt" ci-logcat.txt ci-walk.log 2>/dev/null || true
+  git add -f ci-shots ci-results.txt "ci-results-${TOUR}.txt" ci-logcat.txt ci-walk.log ci-stderr.txt 2>/dev/null || true
   git commit -q -m "ci: results ($TOUR) pass=$PASS fail=$FAIL" >/dev/null 2>&1 || true
   git push origin "HEAD:${GITHUB_REF_NAME}" >/dev/null 2>&1 || git push -f origin "HEAD:${GITHUB_REF_NAME}" >/dev/null 2>&1 || true
   PUBLISHED=$((PUBLISHED+1))
