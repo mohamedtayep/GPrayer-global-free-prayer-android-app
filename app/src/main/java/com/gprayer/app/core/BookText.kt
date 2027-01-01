@@ -12,11 +12,15 @@ package com.gprayer.app.core
 object BookText {
 
     private val BR = Regex("""<\s*br\s*/?\s*>""", RegexOption.IGNORE_CASE)
-
+    private val REF = Regex("""\[\s*رقم\s*:\s*([0-9٠-٩]+)\s*]""")
 
     fun clean(raw: String): String {
         var text = raw.replace("\r", "")
         text = BR.replace(text, "\n")
+        // [رقم:13] ← (١٣) بأرقام عربية، من غير كلمة «رقم» ومكررة في كل سطر
+        text = REF.replace(text) { m ->
+            "(" + Digits.of(m.groupValues[1]) + ")"
+        }
         return text
     }
 }
