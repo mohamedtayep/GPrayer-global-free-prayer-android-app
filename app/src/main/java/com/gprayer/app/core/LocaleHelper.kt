@@ -13,10 +13,32 @@ object LocaleHelper {
      * read this one list, so a language can never be built in and missing from the picker, or
      * offered with no resources behind it.
      */
-    val SUPPORTED = listOf(
+    /**
+     * اللغات اللي ليها `values-XX/strings.xml` فعلًا — دي بس اللي بتتعرض في القوائم،
+     * عشان محدش يختار لغة ويلاقي الواجهة عربي (fallback).
+     */
+    val SHIPPED = listOf(
         "ar", "en", "fr", "es", "tr", "ru", "in", "ur",
         "de", "it", "pt", "nl", "pl", "zh", "ja", "ko", "fa", "bn", "ms", "hi", "sw", "ha"
     )
+
+    /**
+     * الست لغات اللي محمد طلبها (٣٠ ديسمبر) — مسجّلة هنا بالأسماء الأصلية، وبتنزل للقوائم
+     * أول ما ملف الترجمة يوصل. `LocaleCoverageTest` بيتأكد إن أي لغة هنا مالهاش مجلد موارد
+     * لسه، وإن أي مجلد موارد جديد لازم ينتقل من هنا لـ[SHIPPED] — فالواجهة مستحيل تعرض
+     * لغة فاضية.
+     */
+    val PLANNED: List<Pair<String, String>> = listOf(
+        "am" to "አማርኛ",
+        "bs" to "Bosanski",
+        "sq" to "Shqip",
+        "ta" to "தமிழ்",
+        "th" to "ไทย",
+        "tl" to "Filipino"
+    )
+
+    /** كل اللغات اللي المفروض تكون في الـAPK — المنزّلة والمنتظرة. */
+    val SUPPORTED = SHIPPED + PLANNED.map { it.first }
 
     /** Each language named in its own script, so a reader finds theirs whatever the screen says. */
     val DISPLAY: List<Pair<String, String>> = listOf(
@@ -42,7 +64,10 @@ object LocaleHelper {
         "hi" to "हिन्दी",
         "sw" to "Kiswahili",
         "ha" to "Hausa"
-    )
+    ) + PLANNED
+
+    /** اللي بيتعرض في قوايم اختيار اللغة: المنزّل بس. */
+    val OFFERED: List<Pair<String, String>> = DISPLAY.filter { it.first in SHIPPED }
 
     fun tag(): String {
         val picked = Prefs.language.lowercase(java.util.Locale.ROOT).take(2)
@@ -69,16 +94,6 @@ object LocaleHelper {
     // SPEC: Persian and Urdu read right to left too, not only Arabic.
     fun isRtl(context: Context): Boolean = locale(context).language in setOf("ar", "fa", "ur")
 
-    private fun systemLocale(context: Context): Locale {
-        val config = context.resources.configuration
-        return if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
-            config.locales[0]
-        } else {
-            @Suppress("DEPRECATION")
-            config.locale
-        }
-    }
-
     fun wrap(base: Context): Context {
         val tag = tag()
         // SPEC: the interface follows the language the reader picked. This used to be Arabic or
@@ -100,6 +115,20 @@ object LocaleHelper {
     }
 
     /** A context whose strings follow the in-app language, for widgets and notifications. */
+    /**
+     * قرار محمد (٢٩ ديسمبر): اللغة المختارة تتطبّق على التطبيق كله فورًا (AppCompat per-app
+     * locales)، فالشاشة اللي غيّرت اللغة بتتعاد بناؤها باللغة الجديدة — وكل الشاشات بعدها.
+     * قبل كده شاشة الترحيب كانت بتحفظ اللغة وتعمل recreate، لكن الـlocales بتاعة التطبيق
+     * كانت لسه عربي (بتتضبط في MawaqitiApp عند بدء التطبيق بس)، فالشاشة كانت تفضل عربي.
+     */
+    fun applyToApp() {
+        runCatching {
+            androidx.appcompat.app.AppCompatDelegate.setApplicationLocales(
+                androidx.core.os.LocaleListCompat.forLanguageTags(tag())
+            )
+        }
+    }
+
     fun localized(context: Context): Context {
         Prefs.init(context)
         return wrap(context)

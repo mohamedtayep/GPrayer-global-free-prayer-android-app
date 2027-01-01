@@ -45,7 +45,8 @@ object CountdownNotification {
     fun refresh(context: Context) {
         Prefs.init(context)
         val manager = NotificationManagerCompat.from(context)
-        if (!enabled(context)) {
+        // بند ٣٦: الإشعار الدايم كان بيتجاهل المفتاح الرئيسي.
+        if (!enabled(context) || !Prefs.notificationsEnabled) {
             manager.cancel(ID)
             return
         }
@@ -54,14 +55,31 @@ object CountdownNotification {
         } catch (e: Exception) {
             return
         }
-        val name = context.getString(next.prayer.labelRes)
-        val clock = Formats.time(next.at, context)
-        ensureChannel(context)
+        // قرار المستخدم (٢٨ ديسمبر): السطر الأساسي هو **الوقت المتبقي** للصلاة الجاية مع اسمها
+        // ووقتها، مش وقت الأذان بس. والعدّاد بيتجدد مع كل صلاة وعند فتح التطبيق، فمستحيل يبان
+        // سالب. لو الصلاة عدّت، بنحسب اللي بعدها فورًا — مفيش حالة «حان وقت» واقفة.
+        var upcoming = next
+        val now = ZonedDateTime.now(Prefs.zone())
+        if (!upcoming.at.isAfter(now)) {
+            upcoming = try {
+                TimesRepository.next(now.plusSeconds(90))
+            } catch (e: Exception) {
+                upcoming
+            }
+        }
+        // لغة التطبيق المختارة، مش لغة نظام الموبايل: كل نص في الإشعار الدايم بيتبني من
+        // context ملفوف بالـlocale بتاع التطبيق (زي باقي الـreceivers).
+        val loc = LocaleHelper.localized(context)
+        val name = loc.getString(upcoming.prayer.labelRes)
+        val clock = Formats.time(upcoming.at, context)
+        ensureChannel(loc)
         val notification = NotificationCompat.Builder(context, CHANNEL)
             .setSmallIcon(R.drawable.ic_notification)
-            .setContentTitle(context.getString(R.string.countdown_title, name))
-            .setContentText(context.getString(R.string.countdown_text, clock, context.getString(R.string.khatma_title)))
-            .setWhen(next.at.toInstant().toEpochMilli())
+            // قرار المستخدم (٢٨ ديسمبر): عدّاد واحد بس — الـchronometer الحي هو اللي
+            // بيعرض الوقت المتبقي، والعنوان اسم الصلاة + وقت الأذان من غير نص متجمد.
+            .setContentTitle(loc.getString(R.string.countdown_title_prayer, name, clock))
+            .setContentText(loc.getString(R.string.countdown_text, clock))
+            .setWhen(upcoming.at.toInstant().toEpochMilli())
             .setUsesChronometer(true)
             .setChronometerCountDown(true)
             .setShowWhen(true)
@@ -76,6 +94,29 @@ object CountdownNotification {
             manager.notify(ID, notification)
         } catch (e: SecurityException) {
             // Notification permission was taken away; nothing to show.
+        }
+        // تحديث عند وقت الصلاة الجاية نفسها: حتى لو إشعارات الأذان مقفولة، الإشعار الدائم
+        // بيتجدد لوحده من غير ما التطبيق يتفتح (طلب المستخدم ٢٨ ديسمبر).
+        scheduleNextRefresh(context, upcoming.at.toInstant().toEpochMilli() + 3_000L)
+    }
+
+    /** منبّه دقيق عند وقت الصلاة الجاية يعيد بناء الإشعار للصلاة اللي بعدها. */
+    private fun scheduleNextRefresh(context: Context, atMillis: Long) {
+        val manager = context.getSystemService(Context.ALARM_SERVICE) as? android.app.AlarmManager ?: return
+        val intent = Intent(context, com.gprayer.app.notify.BootReceiver::class.java).apply {
+            action = "com.gprayer.app.action.COUNTDOWN_REFRESH"
+        }
+        var flags = PendingIntent.FLAG_UPDATE_CURRENT
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) flags = flags or PendingIntent.FLAG_IMMUTABLE
+        val pending = PendingIntent.getBroadcast(context, 3202, intent, flags)
+        try {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && !manager.canScheduleExactAlarms()) {
+                manager.setAndAllowWhileIdle(android.app.AlarmManager.RTC_WAKEUP, atMillis, pending)
+            } else {
+                manager.setExactAndAllowWhileIdle(android.app.AlarmManager.RTC_WAKEUP, atMillis, pending)
+            }
+        } catch (e: Exception) {
+            // بلا صلاحية المنبهات الدقيقة: الإشعار هيتصلح عند أول فتح للتطبيق أو أول صلاة.
         }
     }
 
@@ -106,13 +147,24 @@ object CountdownNotification {
     private fun ensureChannel(context: Context) {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return
         val manager = context.getSystemService(Context.NOTIFICATION_SERVICE) as? NotificationManager ?: return
-        if (manager.getNotificationChannel(CHANNEL) != null) return
+        val wantedName = context.getString(R.string.countdown_channel)
+        val wantedDesc = context.getString(R.string.countdown_channel_desc)
+        val existing = manager.getNotificationChannel(CHANNEL)
+        if (existing != null) {
+            // القناة بتتحفظ بأول اسم اتcreateت بيه؛ لو لغة التطبيق اتغيرت بنعيد تسميتها.
+            if (existing.name?.toString() != wantedName) {
+                existing.name = wantedName
+                existing.description = wantedDesc
+                manager.createNotificationChannel(existing)
+            }
+            return
+        }
         val channel = NotificationChannel(
             CHANNEL,
-            context.getString(R.string.countdown_channel),
+            wantedName,
             NotificationManager.IMPORTANCE_LOW
         ).apply {
-            description = context.getString(R.string.countdown_channel_desc)
+            description = wantedDesc
             setShowBadge(false)
             enableVibration(false)
             setSound(null, null)

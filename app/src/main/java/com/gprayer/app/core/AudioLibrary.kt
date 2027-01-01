@@ -190,11 +190,11 @@ object AudioLibrary {
         return freed
     }
 
-    /** "٤٥٠ م.ب" — the size the screen shows before and after a download. */
-    fun sizeLabel(bytes: Long): String {
+    /** "٤٥٠ م.ب" / "450 MB" — the size the screen shows before and after a download. */
+    fun sizeLabel(context: Context, bytes: Long): String {
         val mb = bytes / (1024.0 * 1024.0)
         val text = if (mb >= 1) String.format(java.util.Locale.ROOT, "%.1f", mb)
         else String.format(java.util.Locale.ROOT, "%.0f", bytes / 1024.0)
-        return Digits.of(text) + if (mb >= 1) " م.ب" else " ك.ب"
+        return Digits.of(text) + " " + context.getString(if (mb >= 1) com.gprayer.app.R.string.unit_mb else com.gprayer.app.R.string.unit_kb)
     }
 }

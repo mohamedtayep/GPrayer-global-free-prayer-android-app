@@ -39,7 +39,8 @@ class BalloonActionsTest {
         val a = activity()
         val b = balloon(a)
         b.tapForTest(0)
-        assertEquals(3, b.lastTabForTest)
+        // ترتيب الأقسام في الكارت: ٠ تفسير · ١ معاني · ٢ سبب النزول · ٣ إعراب · ٤ بلاغة
+        assertEquals(1, b.lastTabForTest)
     }
 
     @Test
@@ -55,7 +56,7 @@ class BalloonActionsTest {
         val a = activity()
         val b = balloon(a)
         b.tapForTest(9)
-        assertEquals(1, b.lastTabForTest)
+        assertEquals(2, b.lastTabForTest)
     }
 
     @Test
@@ -118,23 +119,23 @@ class BalloonActionsTest {
         assertEquals(1, fired)
     }
 
+    // قرار محمد (٢٧ ديسمبر): إعراب وبلاغة بقوا **كارت جوه البالونة** بنفس شكل التفسير،
+    // مش AlertDialog بره. الاختبار بقى يقيس الكارت اللي بيفتح وقسمه.
     @Test
-    fun balaghaShowsDialog() {
+    fun balaghaOpensItsCard() {
         val a = activity()
         val b = balloon(a)
         b.tapForTest(7)
-        org.robolectric.shadows.ShadowDialog.getLatestDialog().let {
-            assertTrue("no dialog", it != null && it.isShowing)
-        }
+        assertEquals("بلاغة لازم تفتح قسمها", 4, b.lastTabForTest)
+        assertTrue("الكارت مش ظاهر", b.cardVisibleForTest())
     }
 
     @Test
-    fun irabShowsDialog() {
+    fun irabOpensItsCard() {
         val a = activity()
         val b = balloon(a)
         b.tapForTest(8)
-        org.robolectric.shadows.ShadowDialog.getLatestDialog().let {
-            assertTrue("no dialog", it != null && it.isShowing)
-        }
+        assertEquals("إعراب لازم يفتح قسمه", 3, b.lastTabForTest)
+        assertTrue("الكارت مش ظاهر", b.cardVisibleForTest())
     }
 }

@@ -84,7 +84,7 @@
     <string name="countdown_channel">次の祈りへのカウントダウン</string>
     <string name="countdown_channel_desc">次の祈りまでのカウントをロック画面に表示する通知</string>
     <string name="countdown_title">%1$s 内</string>
-    <string name="countdown_text">%1$s · %2$s</string>
+    <string name="countdown_text">Adhan %1$s</string>
     <string name="countdown_off">カウントダウンはオフです</string>
     <string name="hifz_tile_label">アルエイド</string>
     <string name="hifz_tile_sub">%1$s · %2$s 残り</string>
@@ -108,4 +108,6 @@
     <string name="hifz_days_count">週に %1$s 日</string>
     <string name="khatma_remaining_label">左</string>
     <string name="khatma_daily_label">一日分</string>
+    <string name="countdown_now">It is time for %1$s</string>
+    <string name="countdown_body">In %1$s · %2$s %3$s</string>
 </resources>

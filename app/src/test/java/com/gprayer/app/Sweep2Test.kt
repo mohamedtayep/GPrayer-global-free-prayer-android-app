@@ -30,7 +30,7 @@ class Sweep2Test {
         val c = Canvas(b)
         c.scale(360f / view.width, 720f / view.height)
         view.draw(c)
-        FileOutputStream("/downloads/s2-$name.png").use { b.compress(Bitmap.CompressFormat.PNG, 100, it) }
+        FileOutputStream(TestShots.path("s2-$name.png")).use { b.compress(Bitmap.CompressFormat.PNG, 100, it) }
         b.recycle()
     }
 

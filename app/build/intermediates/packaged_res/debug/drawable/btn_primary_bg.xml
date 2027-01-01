@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPEC: design v19 — the one primary button: copper fill, 12dp corners, no shadow. -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+    <solid android:color="?attr/mwGold" />
+    <corners android:radius="12dp" />
+</shape>

@@ -437,9 +437,9 @@
    "name_ar": "الكورية",
    "name_en": "Korean",
    "direction": "LTR",
-   "translator": "Rowwad Translation Center",
-   "publisher": "Translated by Rowwad Translation Center",
-   "version": "1.0.0",
+   "translator": "Hamid Choi",
+   "publisher": "Translated by Hamid Choi, developed under the supervision of Rowwad Translation Center",
+   "version": "1.0.5",
    "licence": {
     "name": "QuranEnc terms of use",
     "url": "https://quranenc.com/en/home/api/",
@@ -449,15 +449,16 @@
     "redistribution_allowed": true,
     "update_path_required": true
    },
-   "size_bytes": 167760,
-   "size_kb": 163.8,
+   "size_bytes": 241252,
+   "size_kb": 235.6,
    "path": "assets/content/translations/translation_ko_korean_rwwad.json.xz",
    "source_file": "translation_ko_korean_rwwad.json.xz",
    "has_footnotes": true,
    "footnote_count": 0,
    "ayah_count": 6236,
-   "sha256": "2a6910fe035cc5f9ddf21189ac1b1cb65adae76c45f67280b3c33f1c7104cb2f",
-   "download_url": "https://quranenc.com/downloads/sqlite/korean_rwwad.zip"
+   "sha256": "312ab42c7f4193c24b2c9b15332b37079e895718de9760e1b51d8e2609dba033",
+   "download_url": "https://quranenc.com/downloads/sqlite/korean_hamid.zip",
+   "replaced_ar": "٢٩ ديسمبر: استبدال كامل بالنسخة الكاملة (حامد تشوي ١.٠.٥) — القديمة كان فيها ١٩٥٥ آية فاضية من ١٤:١ لـ٣٥:٤٥."
   },
   {
    "code": "ms",

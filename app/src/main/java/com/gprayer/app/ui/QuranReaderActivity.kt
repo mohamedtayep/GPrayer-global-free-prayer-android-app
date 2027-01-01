@@ -51,6 +51,9 @@ class QuranReaderActivity : BaseActivity(), BottomNav.Tabbed {
         const val EXTRA_AYAH = "ayah"
         const val EXTRA_PAGE = "page"
 
+        /** بند ١٨ (3.0.0): سطر الإعدادات بيفتح نفس درج القارئ. */
+        const val EXTRA_OPEN_PANEL = "open_panel"
+
         /** Opened as the app's home screen: the pill carries navigation. */
         const val EXTRA_HOME = "reader_home"
         const val EXTRA_FROM_PAGE = "from_page"
@@ -92,11 +95,18 @@ class QuranReaderActivity : BaseActivity(), BottomNav.Tabbed {
     private lateinit var toolbar: View
     private lateinit var recitationBar: View
     private var recitation: com.gprayer.app.core.RecitationController? = null
-    private var listenPanel: com.gprayer.app.ui.RecitationBarView? = null
     private var tafsirOverlay: View? = null
     private var autoScrollOn = false
 
+    /** آخر قارئ اتقال للمستخدم إن تظليله مش متاح — الرسالة مرة واحدة لكل قارئ. */
+    private var noTimingNoticed: String? = null
+
     /** SPEC: reader v19 — auto-scroll, levels 1 (slowest) to 10 (fastest). */
+    private val TICK_MS = 50L
+
+    /** آخر مرة اتقلبت فيها صفحة في وضع الصفحات — التقليب بمدة الصفحة مش بكل نبضة. */
+    private var lastPageTurnAt = 0L
+
     private val autoTick = object : Runnable {
         override fun run() {
             if (!autoScrollOn) return
@@ -115,6 +125,16 @@ class QuranReaderActivity : BaseActivity(), BottomNav.Tabbed {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        // قرار محمد (٢٩ ديسمبر): ربط الترجمة بلغة الواجهة **قبل** رسم أي صفحة. قبل كده
+        // كان بيتنادى في MawaqitiApp على thread خلفي بعد warming كتير، فالصفحة كانت
+        // بتترسم عربي والفلاج يتظبط بعدين من غير أي إعادة رسم.
+        runCatching { com.gprayer.app.core.TranslationRepository.ensureLanguageTranslation(this) }
+        runCatching {
+            android.util.Log.i(
+                "GpTranslation",
+                "reader open: " + com.gprayer.app.core.TranslationRepository.debugLine(this)
+            )
+        }
         setContentView(R.layout.activity_quran_reader)
         palette = Palette.of(this)
         applyPaletteToStatusBar()
@@ -193,6 +213,10 @@ class QuranReaderActivity : BaseActivity(), BottomNav.Tabbed {
         setChrome(true)
         attachListening()
         paintBar()
+        // بند ١٨: الوصول من بره (سطر الإعدادات) بيفتح نفس الدرج على طول
+        if (intent.getBooleanExtra(EXTRA_OPEN_PANEL, false)) {
+            findViewById<View>(R.id.readerRoot)?.post { runCatching { openPanel() } }
+        }
         paintReadingProgress()
         offerContinue(intent.hasExtra(EXTRA_PAGE) || intent.hasExtra(EXTRA_AYAH))
         recordReading()
@@ -203,6 +227,22 @@ class QuranReaderActivity : BaseActivity(), BottomNav.Tabbed {
     private fun wireBack() {
         onBackPressedDispatcher.addCallback(this, object : androidx.activity.OnBackPressedCallback(true) {
             override fun handleOnBackPressed() {
+                // قرار محمد (٢٨ ديسمبر): الرجوع يقفل الكارت الأول، وبعده الدرج، وبعدها الشاشة
+                val b = verseBalloon
+                if (b != null && b.isCardOpen()) {
+                    b.closeCard()
+                    return
+                }
+                if (b != null && b.isShowing()) {
+                    b.dismiss()
+                    clearSelection()
+                    return
+                }
+                // الدرج الأول: لو مفتوح، الرجوع بيقفله مش بيخرج من الشاشة
+                if (panelOpen) {
+                    closePanel()
+                    return
+                }
                 // the reader's back leaves the reading mode first, then the screen
                 if (Prefs.quranLargeReading) {
                     leaveLargeReading()
@@ -225,39 +265,26 @@ class QuranReaderActivity : BaseActivity(), BottomNav.Tabbed {
      * float over the page: nothing above or below the text ever changes height.
      */
     internal fun setChrome(show: Boolean) {
-        val changed = chromeVisible != show
-        chromeVisible = show
-        // SPEC: the strip of four doors is gone - the one panel replaced it, so the chrome is
-        // the recitation bar and the top bar only.
-        // شريط التلاوة ظاهر دايماً في وضع النص: «واجهة واحدة للقارئين» — مش بيختفي مع السكرول.
+        // قرار محمد (١ يناير): شريط الأدوات ظاهر دايماً في القارئ — رفض فكرة «المس النص
+        // لإظهار الشريط» لأن اللمس بقى بيفتح البالونة. المعامل بقى بلا تأثير على الشريط
+        // العلوي: بيتظهر مرة واحدة ومايختفيش مع السكون.
+        chromeVisible = true
         val strips = listOf(topBar)
         handler.removeCallbacks(hideChrome)
-        recitationBar.visibility = View.VISIBLE
-        if (show) {
-            for (view in strips) {
+        // بند ٢٣: مفتاح «شريط التلاوة» في الدرج بيحكم ظهوره — الافتراضي ظاهر.
+        recitationBar.visibility =
+            if (com.gprayer.app.core.Prefs.quranShowRecitationBar) View.VISIBLE else View.GONE
+        for (view in strips) {
+            if (view.visibility != View.VISIBLE) {
                 view.visibility = View.VISIBLE
-                if (changed) {
-                    // SPEC: v20 — fade with an 8dp rise, 200ms ease-out, never a snap.
-                    view.alpha = 0f
-                    view.translationY = 8f * resources.displayMetrics.density
-                    view.animate().alpha(1f).translationY(0f).setDuration(200L).start()
-                }
+                // SPEC: v20 — fade with an 8dp rise, 200ms ease-out, never a snap.
+                view.alpha = 0f
+                view.translationY = 8f * resources.displayMetrics.density
+                view.animate().alpha(1f).translationY(0f).setDuration(200L).start()
             }
-            // the tail is the panel's door, so it stays - unless a sheet is already covering the page
-            tailVisibility()
-            // SPEC: v20 — three seconds of stillness, then the page is alone again.
-            handler.postDelayed(hideChrome, 3000L)
-        } else {
-            for (view in strips) {
-                if (changed) {
-                    view.animate().alpha(0f).translationY(8f * resources.displayMetrics.density)
-                        .setDuration(200L).withEndAction { view.visibility = View.GONE }.start()
-                } else {
-                    view.visibility = View.GONE
-                }
-            }
-            tailVisibility()
         }
+        // the tail is the panel's door, so it stays - unless a sheet is already covering the page
+        tailVisibility()
     }
 
     /** The tail is the page's only door, so it shows whenever the page is alone. */
@@ -443,6 +470,18 @@ class QuranReaderActivity : BaseActivity(), BottomNav.Tabbed {
         )
         view.tag = "text_$page"
         view.setPage(this, page, palette)
+        // صفحة جديدة = مفيش ظل. لو التلاوة شغالة وبتتلا آية على الصفحة دي، الظل بيتحط
+        // مع البناء مش بعد ما المستخدم يلاحظ إنه اختفى.
+        recitation?.state?.let { st ->
+            if (!st.idle && st.ayah > 0 && view.holdsVerse(st.surah.coerceAtLeast(1), st.ayah)) {
+                val tint = (palette.gold and 0x00FFFFFF) or 0x3D000000
+                view.post {
+                    if (view.holdsVerse(st.surah.coerceAtLeast(1), st.ayah)) {
+                        view.highlightVerse(st.surah.coerceAtLeast(1), st.ayah, tint, "playing")
+                    }
+                }
+            }
+        }
         view.onPageTouchDown = { stopAutoScroll() }
         view.onPageTap = {
             if (selection != null) clearSelection() else setChrome(!chromeVisible)
@@ -450,7 +489,9 @@ class QuranReaderActivity : BaseActivity(), BottomNav.Tabbed {
         // SPEC: the handle is the second, explicit way back to the tools.
         // SPEC: the tail is the one panel's door now, not the old chrome's
         findViewById<View>(R.id.chromeHandle)?.setOnClickListener { openPanel() }
-        view.onAyahLongPress = { vs, va -> selectVerse(vs, va) }
+        // قرار محمد (٢٩ ديسمبر): الضغط المطول بقى يفتح البالونة الجديدة نفسها —
+        // الشريط القديم (١٢ ليبل) اتشال من هنا، ومكان الملاحظة والحفظ بقى في البالونة.
+        view.onAyahLongPress = { vs, va -> openVerse(vs, va) }
         // SPEC (محمد): لا يوجد شريط كلمة في القارئ. الكلمة المختارة بتوصل للنسخ/المشاركة من
         // `selectedWord()` وقت ما المستخدم يطلبها، من غير شريط بيتفتح لوحده.
         view.onWordSelected = { _, _, _ -> }
@@ -719,6 +760,8 @@ class QuranReaderActivity : BaseActivity(), BottomNav.Tabbed {
     }
 
     /** A verse, wherever it was tapped: remember it, then show its commentary. */
+    /** الـlistener اللي الشاشة بتحطه على المشغّل المشترك — بيتشال في onDestroy (بند ٥٨). */
+    private var controllerListener: com.gprayer.app.core.RecitationController.Listener? = null
     private var listening: com.gprayer.app.ui.RecitationHighlight? = null
 
     /** SPEC: the page follows the sound — wired once, after the controller exists. */
@@ -736,18 +779,47 @@ class QuranReaderActivity : BaseActivity(), BottomNav.Tabbed {
 
     /** The turn the recitation needs: it keeps the tools sheet open, unlike a manual jump. */
     internal fun goToVerseWithoutClosingTheSheet(surahNumber: Int, ayahNumber: Int) {
-        currentPage = QuranPages.pageOf(this, surahNumber, ayahNumber).coerceIn(1, QuranPages.PAGE_COUNT)
         verseSurah = surahNumber
         verseAyah = ayahNumber
-        // SPEC: listening — in continuous reading the screen follows the sound down the page
-        // instead of turning a page the reader cannot see.
-        if (Prefs.quranContinuous && ::pageList.isInitialized) {
-            val index = (currentPage - 1).coerceIn(0, (QuranPages.PAGE_COUNT - 1).coerceAtLeast(0))
-            fillContinuous(index + 1)
+        followPage(QuranPages.pageOf(this, surahNumber, ayahNumber).coerceIn(1, QuranPages.PAGE_COUNT))
+    }
+
+    /**
+     * SPEC (محمد، ٢٩ ديسمبر): الصفحة اللي الصوت وصلها هي الصفحة اللي على الشاشة — بغض النظر
+     * عن وضع القراءة. في التمرير المستمر بنزحلق الشيت؛ في وضع الصفحات بنقلب الـpager.
+     * قبل كده كان فيه مسارين، وواحد منهم بيحرّك حاجة مخفية.
+     */
+    internal fun followPage(page: Int) {
+        currentPage = page.coerceIn(1, QuranPages.PAGE_COUNT)
+        verseSurah = QuranPages.surahOfPage(this, currentPage)
+        verseAyah = firstVerseOf(currentPage)?.second ?: 1
+        val continuous = Prefs.quranContinuous && ::pageList.isInitialized &&
+            pageList.visibility == View.VISIBLE
+        if (continuous) {
+            val column = findViewById<LinearLayout>(R.id.pageColumn)
+            val first = (column.getChildAt(0)?.tag as? String)?.removePrefix("cont_")?.toIntOrNull()
+            val last = (column.getChildAt(column.childCount - 1)?.tag as? String)
+                ?.removePrefix("cont_")?.toIntOrNull()
+            if (first == null || last == null || currentPage < first || currentPage > last) {
+                // الصفحة بره النافذة المحمّلة: بنعيد بناء الشيت حواليها (fillContinuous بتحط
+                // الشيت عند الصفحة نفسها)، وبعدين نعيد الظل لأن الصفحات اتبنت من جديد.
+                fillContinuous(currentPage)
+                pageList.postDelayed({ paintPlayingState() }, 120L)
+            } else {
+                pageList.smoothScrollTo(0, (currentPage - first) * continuousPageHeight())
+            }
+        } else {
+            pager.setCurrentItem(positionOfPage(currentPage).coerceIn(0, pagerCount() - 1), true)
         }
-        pager.setCurrentItem(positionOfPage(currentPage).coerceIn(0, pagerCount() - 1), true)
         updateStatus()
         paintBar()
+    }
+
+    /** The wash of the verse the sound is on, from the controller's own state. */
+    private fun paintPlayingState() {
+        val state = recitation?.state ?: return
+        if (state.idle || state.ayah <= 0) return
+        paintPlaying(state.surah.coerceAtLeast(1), state.ayah)
     }
 
     private fun openVerse(surahNumber: Int, ayahNumber: Int) {
@@ -773,6 +845,8 @@ class QuranReaderActivity : BaseActivity(), BottomNav.Tabbed {
             }
         ).also { fresh ->
             fresh.onTajweed = { toggleTajweed() }
+            fresh.onNote = { s2, a2 -> editNote(s2, a2) }
+            fresh.onHifz = { _, _ -> startActivity(Intent(this, HifzTestActivity::class.java)) }
             val host = findViewById<android.view.ViewGroup>(android.R.id.content)
             host.addView(fresh.container, android.widget.FrameLayout.LayoutParams(
                 android.view.ViewGroup.LayoutParams.MATCH_PARENT,
@@ -796,17 +870,6 @@ class QuranReaderActivity : BaseActivity(), BottomNav.Tabbed {
     }
 
     private fun dp(value: Float): Int = (value * resources.displayMetrics.density).toInt()
-
-    private fun addBookmark() {
-        val s = verseSurah
-        val a = verseAyah.coerceAtLeast(1)
-        if (ReadingHistory.hasMark(this, s, a)) {
-            Toast.makeText(this, R.string.bookmark_exists, Toast.LENGTH_SHORT).show()
-            return
-        }
-        ReadingHistory.addMark(this, s, a)
-        Toast.makeText(this, R.string.bookmark_added, Toast.LENGTH_SHORT).show()
-    }
 
     /** SPEC: ayah menu — copy one ayah or a range, through the one shared formatter. */
     private fun copyVerse(surahNumber: Int, ayahNumber: Int, toAyah: Int = ayahNumber) {
@@ -923,12 +986,14 @@ class QuranReaderActivity : BaseActivity(), BottomNav.Tabbed {
     /** ظل التلاوة مفتاحه `playing`، منفصل عن التحديد. */
     private fun paintPlaying(surahNumber: Int, ayahNumber: Int) {
         val tint = (palette.gold and 0x00FFFFFF) or 0x3D000000
-        for (view in pageViews()) view.highlightVerse(surahNumber, ayahNumber, tint, "playing")
+        for (view in visiblePageViews()) view.highlightVerse(surahNumber, ayahNumber, tint, "playing")
     }
 
     private fun clearPlaying() {
         for (view in pageViews()) view.clearHighlight("playing")
     }
+
+    /** الظل بيتحسب للصفحات اللي على الشاشة بس (بند ٤٣). */
 
     /** The printed pages in front of the reader: one page, or the two of the spread. */
     private fun shownPages(): List<Int> = if (twoPage) {
@@ -950,6 +1015,18 @@ class QuranReaderActivity : BaseActivity(), BottomNav.Tabbed {
         return out
     }
 
+    /**
+     * بند ٤٣ (من المراجعة): الظل كان بيتحسب على **كل** الصفحات المحمّلة (٢٤ صفحة في التمرير
+     * المستمر) ومرتين لكل آية — ده اللي كان بيتهنّج مع التلاوة. اللي بيتشاف هو اللي بيتظلل:
+     * الصفحة (أو صفحتي العرض المزدوج) اللي على الشاشة بس.
+     */
+    private fun visiblePageViews(): List<com.gprayer.app.ui.views.WrittenPageView> {
+        val all = pageViews()
+        if (all.size <= 2) return all
+        val onScreen = all.filter { it.isShown && it.height > 0 && it.top < findViewById<View>(R.id.readerRoot).height && it.bottom > 0 }
+        return if (onScreen.isEmpty()) all else onScreen
+    }
+
     internal fun closeTafsir() {
         // التحديد مش تابع لحياة الشيت: قفله ما يمسحش ظل الآية المختارة.
         val overlay = tafsirOverlay ?: return
@@ -962,33 +1039,9 @@ class QuranReaderActivity : BaseActivity(), BottomNav.Tabbed {
      * way to leave an invisible note behind.
      */
     internal fun editNote(surahNumber: Int, ayahNumber: Int) {
-        val field = android.widget.EditText(this).apply {
-            setText(com.gprayer.app.core.AyahNotes.get(this@QuranReaderActivity, surahNumber, ayahNumber).orEmpty())
-            hint = getString(R.string.ayah_note_hint)
-            setPadding(24, 24, 24, 24)
-            minLines = 3
-            gravity = android.view.Gravity.TOP or android.view.Gravity.START
+        com.gprayer.app.core.AyahNotes.editDialog(this, surahNumber, ayahNumber) {
+            showAyah(surahNumber, ayahNumber)
         }
-        val dialog = androidx.appcompat.app.AlertDialog.Builder(this)
-            .setTitle(getString(R.string.ayah_note_title, com.gprayer.app.core.Digits.of(surahNumber), com.gprayer.app.core.Digits.of(ayahNumber)))
-            .setView(field)
-            .setPositiveButton(R.string.save, null)
-            .setNeutralButton(R.string.ayah_note_delete, null)
-            .setNegativeButton(R.string.close, null)
-            .create()
-        dialog.setOnShowListener {
-            dialog.getButton(androidx.appcompat.app.AlertDialog.BUTTON_POSITIVE).setOnClickListener {
-                com.gprayer.app.core.AyahNotes.set(this, surahNumber, ayahNumber, field.text.toString())
-                dialog.dismiss()
-                showAyah(surahNumber, ayahNumber)
-            }
-            dialog.getButton(androidx.appcompat.app.AlertDialog.BUTTON_NEUTRAL).setOnClickListener {
-                com.gprayer.app.core.AyahNotes.delete(this, surahNumber, ayahNumber)
-                dialog.dismiss()
-                showAyah(surahNumber, ayahNumber)
-            }
-        }
-        dialog.show()
     }
 
     /** One verse bookmarked straight from its sheet. */
@@ -1035,7 +1088,7 @@ class QuranReaderActivity : BaseActivity(), BottomNav.Tabbed {
                 .getOrDefault(emptyList()) },
             {
                 // السطر بيعرض اسم القارئ الحالي بالعربي، مش كود الملف
-                com.gprayer.app.core.QuranAudio.reciter(this, com.gprayer.app.core.Prefs.quranReciter)?.arabic
+                com.gprayer.app.core.QuranAudio.displayName(this, com.gprayer.app.core.QuranAudio.reciter(this, com.gprayer.app.core.Prefs.quranReciter))
                     ?: com.gprayer.app.core.Prefs.quranReciter
             },
             { code ->
@@ -1044,7 +1097,16 @@ class QuranReaderActivity : BaseActivity(), BottomNav.Tabbed {
                     .getOrDefault(emptyList())
                 val which = all.indexOfFirst { it.code == code }
                 if (which >= 0) applyReciter(all, which)
-            }
+            },
+            { which -> pickReadingMode(which) },
+            { readingMode() },
+            showRecitationBar = { com.gprayer.app.core.Prefs.quranShowRecitationBar },
+            onShowRecitationBar = { on ->
+                com.gprayer.app.core.Prefs.quranShowRecitationBar = on
+                recitationBar.visibility = if (on) View.VISIBLE else View.GONE
+            },
+            reduceMotionOn = { com.gprayer.app.core.Prefs.reduceMotion },
+            onReduceMotion = { on -> com.gprayer.app.core.Prefs.reduceMotion = on }
         ).attach(root)
         view.visibility = View.GONE
         panel = view
@@ -1139,10 +1201,7 @@ class QuranReaderActivity : BaseActivity(), BottomNav.Tabbed {
             ReaderPanel.DISPLAY_SPEED -> showSpeedChooser()
             ReaderPanel.DISPLAY_DIRECTION -> Toast.makeText(
                 this,
-                com.gprayer.app.core.Texts.t(
-                    "اتجاه الصفحات الرأسي هييجي في التحديث الجاي",
-                    "Vertical pages are coming next update"
-                ),
+                getString(R.string.mushaf_vertical_next),
                 Toast.LENGTH_SHORT
             ).show()
             ReaderPanel.DISPLAY_NIGHT -> {
@@ -1151,6 +1210,23 @@ class QuranReaderActivity : BaseActivity(), BottomNav.Tabbed {
             }
         }
         closePanel()
+    }
+
+    /**
+     * بند ١٨ (3.0.0): وضع القراءة بيتغيّر من الدرج. نفس السلوك اللي كان في الإعدادات:
+     * صفحة المطبوع، تمرير مستمر، أو قراءة كبيرة — والمكان بيتحفظ زي ما هو.
+     */
+    internal fun readingMode(): Int = when {
+        Prefs.quranLargeReading -> 2
+        Prefs.quranContinuous -> 1
+        else -> 0
+    }
+
+    internal fun pickReadingMode(which: Int) {
+        Prefs.quranLargeReading = which == 2
+        Prefs.quranContinuous = which == 1
+        runCatching { applyReadingMode() }
+        runCatching { reloadPage() }
     }
 
     /** Opens the panel from the foot of the page, over the page, without leaving it. */
@@ -1162,37 +1238,25 @@ class QuranReaderActivity : BaseActivity(), BottomNav.Tabbed {
         panelOpen = true
         findViewById<View>(R.id.chromeHandle)?.visibility = View.GONE
         view.visibility = View.VISIBLE
+        // التمرير التلقائي بيُتحكم فيه من الدرج بس: صف + شرائح السرعة الأربعة.
+        (view as? android.view.ViewGroup)?.let { addAutoScrollToDrawer(it) }
         // الدرج بيطلع من الجنب: يزحف من ناحية النهاية للداخل
         view.post {
-            view.translationX = view.width.toFloat()
-            view.animate().translationX(0f).setDuration(220).start()
+            // بند ٢٣: «تقليل الحركة» بيشيل انزلاق الدرج — الظهور مباشر.
+            if (com.gprayer.app.core.Prefs.reduceMotion) {
+                view.translationX = 0f
+            } else {
+                view.translationX = view.width.toFloat()
+                view.animate().translationX(0f).setDuration(220).start()
+            }
         }
     }
 
     internal fun isPanelOpenForTest(): Boolean = panelOpen
 
-    internal fun panelCellsForTest(): List<android.view.View> {
-        val root = panelView() as? android.view.ViewGroup ?: return emptyList()
-        // only the two rows of doors: the panel's header and handle are not cells
-        return (0 until root.childCount).mapNotNull { i ->
-            val row = root.getChildAt(i) as? android.view.ViewGroup ?: return@mapNotNull null
-            if (row.tag != "cells") return@mapNotNull null
-            (0 until row.childCount).map { row.getChildAt(it) }
-        }.flatten()
-    }
-
     /** The X in the panel's header, for the test that closes the panel with it. */
-    internal fun panelCloseForTest(): android.view.View? {
-        val root = panelView() as? android.view.ViewGroup ?: return null
-        val header = (0 until root.childCount).mapNotNull { root.getChildAt(it) as? android.view.ViewGroup }
-            .firstOrNull { it.tag != "cells" && it.childCount == 2 }
-        return header?.getChildAt(1)
-    }
 
     /** The recitation's state and the player's position, for the listen tab's diagnostic line. */
-    internal fun recitationSnapshot(): Pair<com.gprayer.app.core.RecitationState, Long> =
-        controller().state to controller().positionMs()
-
     /** The recitation, for tests that prove the page follows the sound on the real screen. */
     internal fun recitationForTest(): com.gprayer.app.core.RecitationController = controller()
 
@@ -1211,6 +1275,10 @@ class QuranReaderActivity : BaseActivity(), BottomNav.Tabbed {
         val view = panel ?: return
         if (!panelOpen) return
         panelOpen = false
+        if (com.gprayer.app.core.Prefs.reduceMotion) {
+            view.visibility = View.GONE
+            return
+        }
         view.animate().translationX(view.width.toFloat()).setDuration(180)
             .withEndAction { view.visibility = View.GONE }
             .start()
@@ -1248,12 +1316,21 @@ class QuranReaderActivity : BaseActivity(), BottomNav.Tabbed {
             // SPEC (محمد): تكرار الآية وظيفة مباشرة — كل ضغطة بتزوّد عدد المرات
             ReaderPanel.CELL_REPEAT -> {
                 Prefs.mushafRepeat = (Prefs.mushafRepeat + 1) % 5
+                // الإعداد لوحده مش كفاية: المشغّل هو اللي بيكرر، فلازم يتوصّل بيه
+                val times = when (Prefs.mushafRepeat) {
+                    1 -> 2
+                    2 -> 3
+                    3 -> 5
+                    else -> 0
+                }
+                runCatching { controller().setRepeatAyah(times) }
+                // نفس خريطة وضع الصور: ٤ = تكرار السورة
                 val names = arrayOf(
-                    com.gprayer.app.core.Texts.t("بدون تكرار", "No repeat"),
-                    com.gprayer.app.core.Texts.t("مرتين", "Twice"),
-                    com.gprayer.app.core.Texts.t("٣ مرات", "3 times"),
-                    com.gprayer.app.core.Texts.t("٥ مرات", "5 times"),
-                    com.gprayer.app.core.Texts.t("٣ مرات", "3 times")
+                    getString(R.string.repeat_none),
+                    getString(R.string.mushaf_repeat_2),
+                    getString(R.string.mushaf_repeat_3),
+                    getString(R.string.mushaf_repeat_5),
+                    getString(R.string.mushaf_repeat_surah)
                 )
                 Toast.makeText(this, names[Prefs.mushafRepeat], Toast.LENGTH_SHORT).show()
             }
@@ -1372,8 +1449,11 @@ class QuranReaderActivity : BaseActivity(), BottomNav.Tabbed {
 
     private fun controller(): com.gprayer.app.core.RecitationController {
         recitation?.let { return it }
-        val made = com.gprayer.app.core.RecitationController.create(this)
-        made.addListener(object : com.gprayer.app.core.RecitationController.Listener {
+        val made = com.gprayer.app.core.RecitationController.shared(this)
+        // بند ٥٨ (من المراجعة): الـlistener ده كان مجهول ومحدش بيشيله، فبيفضل مربوط
+        // بالمشغّل المشترك بعد ما الشاشة تتقفل — بيمنع الـactivity من التجميع وبيشتغل
+        // على واجهة ميتة. بقى محفوظ في حقل وبيتشال في onDestroy.
+        val listener = object : com.gprayer.app.core.RecitationController.Listener {
             override fun onState(state: com.gprayer.app.core.RecitationState) {
                 // «كمّل من حيث وقفت» يتبع التلاوة نفسها وهي شغالة، مش موضع الصفحة بس
                 if (!state.idle && state.surah > 0 && state.ayah > 0) {
@@ -1393,23 +1473,40 @@ class QuranReaderActivity : BaseActivity(), BottomNav.Tabbed {
                 // المختارة كان بيتشال، والتحديد القديم يفضل ظاهر على آية تانية.
                 // القاعدة دلوقتي: طول ما فيه تلاوة، **الآية اللي بتتلا هي الوحيدة** اللي
                 // عليها ظل — التحديد يتشال، والصفحة تتبع الآية اللي بتتلا.
-                if (state.ayah > 0 && !state.idle) {
+                // بند ١٠ (من المراجعة): الإيقاف المؤقت كان بيشيل الظل لأن `idle` = !playing،
+                // فالوقف كان بيتعامل كأن التلاوة خلصت. `loaded` هو اللي بيفرّق: الملف لسه
+                // متحمّل (واقف أو شغال) → الظل يفضل على الآية اللي وقف عندها. مسح الظل
+                // بقى لما مفيش حاجة متحمّلة خلاص (وقف كامل).
+                if (state.ayah > 0 && state.loaded) {
                     val ps = state.surah.coerceAtLeast(1)
                     clearVerseHighlight()
                     runCatching {
                         val playingPage = QuranPages.pageOf(this@QuranReaderActivity, ps, state.ayah)
+                        // SPEC (محمد، ٢٩ ديسمبر): «التمرير يتبع الآية لو كانت تحت الشاشة».
+                        // قبل كده كان بيحرّك الـpager، والـpager مخفي في التمرير المستمر،
+                        // فالصفحة ما كانتش بتتحرك خالص. دلوقتي المسار واحد: followPage.
                         if (playingPage in 1..QuranPages.PAGE_COUNT && playingPage != currentPage) {
-                            currentPage = playingPage
-                            pager.setCurrentItem(
-                                positionOfPage(currentPage).coerceIn(0, pagerCount() - 1), true
-                            )
+                            followPage(playingPage)
                         }
                     }
-                    paintPlaying(ps, state.ayah)
+                    // SPEC (محمد، ٢٩ ديسمبر): القارئ اللي مالوش توقيتات آيات ماينفعش يتحطله ظل —
+                    // الظل على آية غلط أسوأ من مفيش ظل. بنقول للمستخدم مرة واحدة.
+                    if (state.timed) {
+                        paintPlaying(ps, state.ayah)
+                        pager.postDelayed({
+                            runCatching { paintPlaying(ps, state.ayah) }
+                        }, 260L)
+                    } else if (noTimingNoticed != Prefs.quranReciter) {
+                        noTimingNoticed = Prefs.quranReciter
+                        Toast.makeText(
+                            this@QuranReaderActivity,
+                            R.string.rec_wash_needs_timing,
+                            Toast.LENGTH_LONG
+                        ).show()
+                    }
                 } else {
                     clearPlaying()
                 }
-                listenPanel?.let { it.setVerse(state.surah.coerceAtLeast(1), state.ayah.coerceAtLeast(1)) }
             }
 
             override fun onRangeFinished() {
@@ -1424,6 +1521,17 @@ class QuranReaderActivity : BaseActivity(), BottomNav.Tabbed {
                 surah: Int,
                 ayah: Int
             ) {
+                // القارئ مش متقسم لآيات: بنقول للمستخدم إن التشغيل بدأ من أول السورة،
+                // بدل ما يسكت ويسمع حاجة غير اللي اختارها.
+                if (error == com.gprayer.app.core.RecitationError.NO_VERSE_TIMING) {
+                    Toast.makeText(
+                        this@QuranReaderActivity,
+                        R.string.rec_no_verse_timing,
+                        Toast.LENGTH_LONG
+                    ).show()
+                    paintBar()
+                    return
+                }
                 // محاولة صامتة واحدة: لو نجحت لا يوجد توست
                 if (error != com.gprayer.app.core.RecitationError.NOT_DOWNLOADED) {
                     val key = "$surah:$ayah:${Prefs.quranReciter}"
@@ -1473,16 +1581,21 @@ class QuranReaderActivity : BaseActivity(), BottomNav.Tabbed {
                 }
                 paintBar()
             }
-        })
+        }
+        controllerListener = listener
+        made.addListener(listener)
         recitation = made
         return made
     }
 
     /** قايمة القراء من الشريط نفسه، والاختيار بيكمل من نفس الآية. */
     private fun chooseReciter() {
-        val reciters = com.gprayer.app.core.QuranAudio.reciters(this)
+        // بند ٨٧ (من المراجعة): ٣ قراء ناقصين كانوا بيظهروا هنا بلا فلتر زي باقي الشاشات،
+        // فالمستخدم يختار قارئ نص تسجيله مش كامل والتلاوة تفشل. نفس الفلتر المستخدم في
+        // درج الصور (MushafReaderActivity:1939).
+        val reciters = com.gprayer.app.core.QuranAudio.reciters(this).filter { it.complete }
         if (reciters.isEmpty()) return
-        val names = reciters.map { it.arabic }.toTypedArray()
+        val names = reciters.map { com.gprayer.app.core.QuranAudio.displayName(this, it) }.toTypedArray()
         val current = reciters.indexOfFirst { it.code == Prefs.quranReciter }.coerceAtLeast(0)
         showReciterSheet(reciters, current)
     }
@@ -1497,6 +1610,7 @@ class QuranReaderActivity : BaseActivity(), BottomNav.Tabbed {
     internal fun balloonForTest(): com.gprayer.app.ui.AyahBalloon? = verseBalloon
 
     private var readerPlayer: ReaderFullPlayer? = null
+    private var fullTick: Runnable? = null
 
     /** المشغل الكبير — نفس مكوّن قارئ الصور. */
     private fun showFullPlayer() {
@@ -1508,9 +1622,23 @@ class QuranReaderActivity : BaseActivity(), BottomNav.Tabbed {
             this,
             palette,
             onPlayPause = { toggleRecitation(); showFullPlayer() },
-            onPrev = { controller().jumpTo((state.ayah - 1).coerceAtLeast(1)); showFullPlayer() },
-            onNext = { controller().jumpTo(state.ayah + 1); showFullPlayer() },
-            onSeek = { },
+            // بند ٥٦: سابق/تالي كانوا بيقفلوا على حالة متجمّدة وقت فتح المشغّل، فالضغط
+            // بيتكرر على نفس الآية القديمة. بقوا يقرأوا الحالة لحظة الضغط.
+            onPrev = {
+                controller().jumpTo((controller().state.ayah - 1).coerceAtLeast(1))
+                showFullPlayer()
+            },
+            onNext = {
+                controller().jumpTo(controller().state.ayah + 1)
+                showFullPlayer()
+            },
+            // بند ٥٤: الشريط كان `onSeek = {}` — بيتسحب ويرجع مكانه. بقى بيحرّك الصوت
+            // جوه ملف الآية الشغالة بنسبة السحب.
+            onSeek = { pct ->
+                val total = controller().durationMs()
+                if (total > 0L) controller().seekToMs(total * pct.toLong() / 1000L)
+            },
+            onSpeed = { v -> runCatching { controller().setSpeed(v) } },
             onReciter = { chooseReciter() },
             onDownload = {
                 val ok = runCatching {
@@ -1518,7 +1646,7 @@ class QuranReaderActivity : BaseActivity(), BottomNav.Tabbed {
                 }.isSuccess
                 android.widget.Toast.makeText(
                     this,
-                    if (ok) "تم تنزيل التلاوة" else "التنزيل ما نجحش",
+                    if (ok) getString(R.string.reader_recitation_downloaded) else getString(R.string.mushaf_download_failed_short),
                     android.widget.Toast.LENGTH_SHORT
                 ).show()
             }
@@ -1526,10 +1654,43 @@ class QuranReaderActivity : BaseActivity(), BottomNav.Tabbed {
         val (curS, curA) = if (state.surah > 0 && state.ayah > 0) state.surah to state.ayah else currentVerse()
         p.show(
             getString(R.string.balloon_header, com.gprayer.app.core.Digits.of(curA.toString()), com.gprayer.app.core.QuranMeta.name(curS)),
-            0L,
-            0L,
-            state.playing
+            controller().positionMs(),
+            controller().durationMs(),
+            state.playing,
+            state.speed
         )
+        startFullTick()
+    }
+
+    /**
+     * بند ٥٥: المشغّل الكامل كان بيطلع على ٠:٠٠ ويفضل ثابت — محدش كان بيحدّث الأرقام ولا
+     * الشريط. عدّاد كل ٤٠٠ مللي بيقرا الموضع والمدة من المشغّل المشترك ويحدّث الشيت،
+     * وبيقف لوحده أول ما الشيت يتقفل.
+     */
+    private fun startFullTick() {
+        fullTick?.let { handler.removeCallbacks(it) }
+        val tick = object : Runnable {
+            override fun run() {
+                val p = readerPlayer ?: return
+                if (!p.isOpen) return
+                val st = controller().state
+                val (s, a) = if (st.surah > 0 && st.ayah > 0) st.surah to st.ayah else currentVerse()
+                p.update(
+                    getString(
+                        R.string.balloon_header,
+                        com.gprayer.app.core.Digits.of(a.toString()),
+                        com.gprayer.app.core.QuranMeta.name(s)
+                    ),
+                    controller().positionMs(),
+                    controller().durationMs(),
+                    st.playing || st.waitingForGap,
+                    st.speed
+                )
+                handler.postDelayed(this, 400)
+            }
+        }
+        fullTick = tick
+        handler.postDelayed(tick, 300)
     }
 
     internal fun openFullPlayerForTest() = showFullPlayer()
@@ -1572,8 +1733,89 @@ class QuranReaderActivity : BaseActivity(), BottomNav.Tabbed {
             setPadding(dp(16f), dp(12f), dp(16f), dp(10f))
             Fonts.body(this, this@QuranReaderActivity, isBold = true)
         })
+        // SPEC (محمد، ٢٩ ديسمبر): «حط في البداية بحث في نفس صندوق أسمائهم» — صندوق فوق
+        // القايمة، بيفلتر وهو بيتكتب، عربي أو لاتيني، وفي نفس الشاشة.
+        val search = android.widget.EditText(this).apply {
+            hint = getString(R.string.reciter_search_hint)
+            textSize = 14f
+            setTextColor(palette.text)
+            setHintTextColor(palette.muted)
+            setSingleLine(true)
+            setPadding(dp(12f), dp(8f), dp(12f), dp(8f))
+            background = android.graphics.drawable.GradientDrawable().apply {
+                cornerRadius = dp(12f).toFloat()
+                setColor(palette.bgDeep)
+                setStroke(Math.max(1, dp(1f)), palette.stroke)
+            }
+        }
+        card.addView(search, LinearLayout.LayoutParams(
+            android.view.ViewGroup.LayoutParams.MATCH_PARENT,
+            android.view.ViewGroup.LayoutParams.WRAP_CONTENT
+        ).apply {
+            marginStart = dp(12f); marginEnd = dp(12f); bottomMargin = dp(8f)
+        })
         val list = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
-        reciters.forEachIndexed { i, reciter ->
+        val emptyLine = TextView(this).apply {
+            text = getString(R.string.reciter_search_empty)
+            textSize = 13f
+            setTextColor(palette.muted)
+            setPadding(dp(16f), dp(16f), dp(16f), dp(16f))
+            visibility = View.GONE
+        }
+        card.addView(emptyLine)
+        fun render(query: String) {
+            list.removeAllViews()
+            val q = query.trim()
+            var shown = 0
+            reciters.forEachIndexed { i, reciter ->
+                if (q.isNotEmpty()) {
+                    val name = com.gprayer.app.core.QuranAudio.displayName(this@QuranReaderActivity, reciter)
+                    val hay = (name + " " + reciter.arabic + " " + reciter.latin).lowercase()
+                    if (!hay.contains(q.lowercase())) return@forEachIndexed
+                }
+                shown++
+                addReciterRow(list, reciters, i, current)
+            }
+            emptyLine.visibility = if (shown == 0) View.VISIBLE else View.GONE
+        }
+        search.addTextChangedListener(object : android.text.TextWatcher {
+            override fun afterTextChanged(t: android.text.Editable?) = render(t?.toString() ?: "")
+            override fun beforeTextChanged(t: CharSequence?, a: Int, b: Int, c: Int) {}
+            override fun onTextChanged(t: CharSequence?, a: Int, b: Int, c: Int) {}
+        })
+        render("")
+        // بند ح (٣١ ديسمبر): مساحة سفلية للقايمة — آخر اسم قارئ كان بيتقص عند حد الكارت.
+        card.addView(android.widget.ScrollView(this).apply {
+            clipToPadding = false
+            setPadding(0, 0, 0, dp(18f))
+            addView(list)
+        }, LinearLayout.LayoutParams(
+            android.view.ViewGroup.LayoutParams.MATCH_PARENT, dp(340f)
+        ))
+        scrim.addView(card, android.widget.FrameLayout.LayoutParams(
+            android.view.ViewGroup.LayoutParams.MATCH_PARENT,
+            android.view.ViewGroup.LayoutParams.WRAP_CONTENT
+        ).apply {
+            gravity = Gravity.CENTER
+            marginStart = dp(20f)
+            marginEnd = dp(20f)
+        })
+        root.addView(scrim, android.view.ViewGroup.LayoutParams(
+            android.view.ViewGroup.LayoutParams.MATCH_PARENT,
+            android.view.ViewGroup.LayoutParams.MATCH_PARENT
+        ))
+        reciterSheet = scrim
+    }
+
+    /** صف قارئ واحد في القايمة — بيتنادى من الفلتر ومن الرسم الأول. */
+    private fun addReciterRow(
+        list: LinearLayout,
+        reciters: List<com.gprayer.app.core.QuranAudio.Reciter>,
+        i: Int,
+        current: Int
+    ) {
+        val reciter = reciters[i]
+        run {
             val row = LinearLayout(this).apply {
                 orientation = LinearLayout.HORIZONTAL
                 gravity = Gravity.CENTER_VERTICAL
@@ -1582,14 +1824,17 @@ class QuranReaderActivity : BaseActivity(), BottomNav.Tabbed {
                 isClickable = true
             }
             row.addView(TextView(this@QuranReaderActivity).apply {
-                text = reciter.arabic
+                text = com.gprayer.app.core.QuranAudio.displayName(this@QuranReaderActivity, reciter)
                 textSize = 14f
                 setTextColor(if (i == current) palette.gold else palette.text)
                 Fonts.body(this, this@QuranReaderActivity, i == current)
-            }, LinearLayout.LayoutParams(0, android.view.ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
+            }, LinearLayout.LayoutParams(
+                android.view.ViewGroup.LayoutParams.WRAP_CONTENT,
+                android.view.ViewGroup.LayoutParams.WRAP_CONTENT
+            ))
             if (i == current) {
                 row.addView(TextView(this@QuranReaderActivity).apply {
-                    text = "✓"
+                    text = "\u2713"
                     textSize = 16f
                     setTextColor(palette.gold)
                 }, LinearLayout.LayoutParams(
@@ -1606,23 +1851,6 @@ class QuranReaderActivity : BaseActivity(), BottomNav.Tabbed {
                 android.view.ViewGroup.LayoutParams.WRAP_CONTENT
             ))
         }
-        card.addView(android.widget.ScrollView(this).apply { addView(list) },
-            LinearLayout.LayoutParams(
-                android.view.ViewGroup.LayoutParams.MATCH_PARENT, dp(340f)
-            ))
-        scrim.addView(card, android.widget.FrameLayout.LayoutParams(
-            android.view.ViewGroup.LayoutParams.MATCH_PARENT,
-            android.view.ViewGroup.LayoutParams.WRAP_CONTENT
-        ).apply {
-            gravity = Gravity.CENTER
-            marginStart = dp(20f)
-            marginEnd = dp(20f)
-        })
-        root.addView(scrim, android.view.ViewGroup.LayoutParams(
-            android.view.ViewGroup.LayoutParams.MATCH_PARENT,
-            android.view.ViewGroup.LayoutParams.MATCH_PARENT
-        ))
-        reciterSheet = scrim
     }
 
     private fun applyReciter(
@@ -1750,7 +1978,7 @@ class QuranReaderActivity : BaseActivity(), BottomNav.Tabbed {
                 com.gprayer.app.core.Digits.of(clockOf(duration))
             )
         } else {
-            getString(R.string.reader_bar_reciter, com.gprayer.app.core.QuranAudio.current(this).arabic)
+            getString(R.string.reader_bar_reciter, com.gprayer.app.core.QuranAudio.displayName(this, com.gprayer.app.core.QuranAudio.current(this)))
         }
         val speed = state?.speed ?: 1f
         // SPEC: design v19 — the badge reads «١×» or «١٫٢٥×», never a percentage.
@@ -1825,64 +2053,82 @@ class QuranReaderActivity : BaseActivity(), BottomNav.Tabbed {
      */
     internal fun showTranslationPicker() {
         val all = com.gprayer.app.core.TranslationRepository.index(this)
-        val labels = all.map { info ->
-            if (info.bundled) info.nameAr
-            else getString(R.string.translation_download_needed, info.nameAr, info.sizeBytes / 1024)
-        }.toTypedArray()
-        android.app.AlertDialog.Builder(this)
+        // بند ٤٣ (3.0.0): قائمة الترجمات بعددها وحجمها وحالة كل واحدة (مدمج/محتاج تحميل)،
+        // والمختارة عليها علامة. الحجم الكلي محسوب من الفهرس نفسه، مش رقم مكتوب في الكود.
+        val totalBytes = all.sumOf { it.sizeBytes }
+        val density = resources.displayMetrics.density
+        fun px(value: Float) = (value * density + 0.5f).toInt()
+
+        val column = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(px(14f), px(6f), px(14f), px(6f))
+        }
+        column.addView(TextView(this).apply {
+            text = com.gprayer.app.core.Digits.of(all.size.toString()) + " " +
+                getString(R.string.translations_count) + " · " +
+                com.gprayer.app.core.Storage.sizeText(this@QuranReaderActivity, totalBytes)
+            textSize = 12f
+            setTextColor(palette.muted)
+            gravity = Gravity.START
+            setPadding(0, 0, 0, px(6f))
+            Fonts.body(this, this@QuranReaderActivity, isBold = true)
+        })
+
+        val dialog = android.app.AlertDialog.Builder(this)
             .setTitle(R.string.sheet_setting_translation)
-            .setItems(labels) { _, which ->
-                val info = all[which]
-                if (info.bundled) {
-                    com.gprayer.app.core.TranslationRepository.select(this, info.code)
-                    Prefs.translationOn = true
-                    // SPEC: the chosen language is the page's own language.
-                    Prefs.translationPrimary = info.code == com.gprayer.app.core.LocaleHelper.tag()
-                    reloadPage()
-                } else {
-                    android.widget.Toast.makeText(
-                        this,
-                        getString(R.string.translation_not_bundled, info.nameAr),
-                        android.widget.Toast.LENGTH_LONG
-                    ).show()
+            .setView(android.widget.ScrollView(this).apply { addView(column) })
+            .setNegativeButton(R.string.close) { _, _ -> }
+            .create()
+
+        val current = Prefs.translationLanguage
+        all.forEach { info ->
+            val picked = info.code == current
+            val row = LinearLayout(this).apply {
+                orientation = LinearLayout.HORIZONTAL
+                gravity = Gravity.CENTER_VERTICAL
+                setPadding(px(4f), px(11f), px(4f), px(11f))
+                isClickable = true
+                setOnClickListener {
+                    if (info.bundled) {
+                        com.gprayer.app.core.TranslationRepository.select(this@QuranReaderActivity, info.code)
+                        Prefs.translationOn = true
+                        Prefs.translationPrimary = info.code == com.gprayer.app.core.LocaleHelper.tag()
+                        reloadPage()
+                        dialog.dismiss()
+                    } else {
+                        android.widget.Toast.makeText(
+                            this@QuranReaderActivity,
+                            getString(R.string.translation_not_bundled, info.nameAr),
+                            android.widget.Toast.LENGTH_LONG
+                        ).show()
+                    }
                 }
             }
-            .setNeutralButton(R.string.close) { _, _ ->
-                // Closing the list is not a choice: the translation stays as it was.
-            }
-            .show()
-    }
-
-    /** The whole recitation panel, shown inside the listen tab; one controller behind both. */
-    /**
-     * SPEC: the sheet gets its own recitation bar, built fresh every time. Handing the reader's
-     * own bar to the sheet (and back) is what threw "child already has a parent" inside the tap
-     * handler, which killed the screen and dropped the reader on the surah index.
-     */
-    internal fun freshRecitationPanel(): View {
-        val panel = com.gprayer.app.ui.RecitationBarView(this)
-        panel.layoutParams = android.widget.LinearLayout.LayoutParams(
-            ViewGroup.LayoutParams.MATCH_PARENT,
-            ViewGroup.LayoutParams.WRAP_CONTENT
-        )
-        val (surahNumber, ayahNumber) = currentVerse()
-        panel.bind(controller())
-        panel.setVerse(surahNumber, ayahNumber)
-        return panel
-    }
-
-    internal fun recitationPanel(): View {
-        listenPanel?.let { return it }
-        val panel = com.gprayer.app.ui.RecitationBarView(this)
-        panel.layoutParams = android.widget.LinearLayout.LayoutParams(
-            ViewGroup.LayoutParams.MATCH_PARENT,
-            ViewGroup.LayoutParams.WRAP_CONTENT
-        )
-        val (surahNumber, ayahNumber) = currentVerse()
-        panel.bind(controller())
-        panel.setVerse(surahNumber, ayahNumber)
-        listenPanel = panel
-        return panel
+            row.addView(TextView(this).apply {
+                text = (if (picked) "\u2713  " else "") + info.nameAr
+                textSize = 14.5f
+                setTextColor(if (picked) palette.gold else palette.text)
+                gravity = Gravity.START or Gravity.CENTER_VERTICAL
+                Fonts.body(this, this@QuranReaderActivity, isBold = picked)
+            }, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
+            row.addView(TextView(this).apply {
+                text = if (info.bundled) {
+                    getString(R.string.translations_bundled) + " · " +
+                        com.gprayer.app.core.Storage.sizeText(this@QuranReaderActivity, info.sizeBytes)
+                } else {
+                    getString(R.string.translations_download) + " · " +
+                        com.gprayer.app.core.Storage.sizeText(this@QuranReaderActivity, info.sizeBytes)
+                }
+                textSize = 11.5f
+                setTextColor(palette.muted)
+                gravity = Gravity.LEFT or Gravity.CENTER_VERTICAL
+                Fonts.body(this, this@QuranReaderActivity)
+            })
+            column.addView(row)
+            column.addView(View(this).apply { setBackgroundColor(palette.divider) },
+                LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, Math.max(1, px(0.6f))))
+        }
+        dialog.show()
     }
 
     /** How long between steps: level 10 is fast, level 1 is a slow read. */
@@ -1893,7 +2139,7 @@ class QuranReaderActivity : BaseActivity(), BottomNav.Tabbed {
      */
     // قرار محمد (٢٨ ديسمبر، المعدّل): الوحدة دقايق للصفحة — من ١ لـ١٠ دقايق، مفيش ثواني
     // في الواجهة ولا في الحساب.
-    private fun pageMinutes(): Int = Prefs.quranAutoScroll.coerceIn(1, 10)
+    private fun pageSeconds(): Int = Prefs.quranAutoScrollSeconds
 
     /** عدد نبضات التمرير في الصفحة الواحدة؛ بيها بنحوّل دقايق الصفحة لمدة النبضة. */
     private val autoScrollStepsPerPage = 12
@@ -1902,22 +2148,185 @@ class QuranReaderActivity : BaseActivity(), BottomNav.Tabbed {
      * قرار محمد (٢٨ ديسمبر، النهائي): **مفيش شريط سرعات**. اختيار مدة بسيط من ١ لـ١٠ دقايق،
      * والمستخدم يختار، والصفحة بتتقلب كل المدة دي. الاختيار بيتحفظ في الإعدادات.
      */
+    /** زر السرعة الظاهر في القارئ: بيعرض ثواني الصفحة الحالية ويفتح الخمس سرعات. */
+    private var speedChip: View? = null
+
+    private fun showSpeedChip() {
+        val chip = speedChip ?: run {
+            val view = TextView(this).apply {
+                textSize = 12f
+                setTextColor(palette.gold)
+                setBackgroundResource(R.drawable.chip_bg)
+                setPadding(dp(12f), dp(6f), dp(12f), dp(6f))
+                isClickable = true
+                setOnClickListener {
+                    if (autoScrollOn) stopAutoScroll() else startAutoScroll()
+                    paintSpeedChip()
+                }
+                setOnLongClickListener {
+                    showSpeedChooser()
+                    true
+                }
+            }
+            val params = FrameLayout.LayoutParams(
+                ViewGroup.LayoutParams.WRAP_CONTENT,
+                ViewGroup.LayoutParams.WRAP_CONTENT
+            ).apply {
+                gravity = Gravity.BOTTOM or Gravity.START
+                bottomMargin = dp(120f)
+                marginStart = dp(12f)
+            }
+            findViewById<ViewGroup>(R.id.readerRoot).addView(view, params)
+            speedChip = view
+            view
+        }
+        chip.visibility = View.VISIBLE
+        paintSpeedChip()
+    }
+
+    /** مفيش زرار عائم: التحكم من الدرج بس — الدالة بتحدّث صف الدرج لو موجود. */
+    private fun paintSpeedChip() {
+        // الحالة ظاهرة في الصف نفسه: السرعة + شغال/واقف
+        speedRowLabel?.text = getString(
+            R.string.auto_scroll_page_seconds,
+            com.gprayer.app.core.Digits.of(pageSeconds().toString())
+        ) + " · " + getString(if (autoScrollOn) R.string.on else R.string.off)
+        // عدّاد السرعة: الرقم الحالي بين − و+، والطرفان بيبهتوا عند الحد
+        val level = Prefs.quranAutoScroll.coerceIn(1, 10)
+        speedLevelLabel?.text = getString(
+            R.string.mushaf_speed,
+            com.gprayer.app.core.Digits.of(level.toString())
+        )
+        speedMinus?.alpha = if (level > 1) 1f else 0.35f
+        speedPlus?.alpha = if (level < 10) 1f else 0.35f
+        // «إيقاف» ظاهر طول ما التمرير شغال، و«تشغيل» لما يكون واقف — الحالة من الصف نفسه
+        speedToggleChip?.let { chip ->
+            chip.text = getString(if (autoScrollOn) R.string.scroll_off else R.string.reader_action_play)
+            chip.setTextColor(if (autoScrollOn) palette.gold else palette.text)
+            chip.alpha = 1f
+        }
+    }
+
+    /** صف «التمرير التلقائي» وعدّاد السرعة (١..١٠) جوه الدرج (وضع النص). */
+    private var speedRowLabel: TextView? = null
+    private var speedLevelLabel: TextView? = null
+    private var speedMinus: TextView? = null
+    private var speedPlus: TextView? = null
+    private var speedToggleChip: TextView? = null
+
+    private fun addAutoScrollToDrawer(host: android.view.ViewGroup) {
+        if (host.findViewWithTag<View>("auto_scroll_rows") != null) return
+        val wrap = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            tag = "auto_scroll_rows"
+            setPadding(dp(14f), dp(10f), dp(14f), dp(6f))
+        }
+        val title = TextView(this).apply {
+            text = getString(R.string.auto_scroll_title)
+            textSize = 13.5f
+            setTextColor(palette.text)
+            Fonts.body(this, this@QuranReaderActivity, true)
+        }
+        val label = TextView(this).apply {
+            textSize = 12f
+            setTextColor(palette.muted)
+            setPadding(0, dp(2f), 0, dp(8f))
+        }
+        speedRowLabel = label
+        paintSpeedChip()
+        wrap.addView(title)
+        wrap.addView(label)
+        val chips = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
+        // شريحة «إيقاف/تشغيل» في نفس الصف: الصف كان بيشغّل بس، ومحمد لازم يوقف من الدرج
+        val toggle = TextView(this).apply {
+            text = getString(if (autoScrollOn) R.string.scroll_off else R.string.reader_action_play)
+            textSize = 12f
+            setTextColor(if (autoScrollOn) palette.gold else palette.text)
+            setBackgroundResource(R.drawable.chip_bg)
+            setPadding(dp(10f), dp(6f), dp(10f), dp(6f))
+            isClickable = true
+            setOnClickListener {
+                if (autoScrollOn) stopAutoScroll() else startAutoScroll()
+                paintSpeedChip()
+            }
+        }
+        speedToggleChip = toggle
+        chips.addView(toggle, LinearLayout.LayoutParams(
+            ViewGroup.LayoutParams.WRAP_CONTENT,
+            ViewGroup.LayoutParams.WRAP_CONTENT
+        ).apply { marginEnd = dp(10f) })
+        // قرار محمد (٢٦ ديسمبر): السرعة ١..١٠ — عدّاد بضغطتين بدل عشرة شرائح.
+        fun step(delta: Int) {
+            Prefs.quranAutoScroll = (Prefs.quranAutoScroll + delta).coerceIn(1, 10)
+            if (!autoScrollOn) startAutoScroll()
+            paintSpeedChip()
+        }
+        val minus = TextView(this).apply {
+            text = "\u2212"
+            textSize = 16f
+            setTextColor(palette.text)
+            setBackgroundResource(R.drawable.chip_bg)
+            setPadding(dp(12f), dp(4f), dp(12f), dp(4f))
+            isClickable = true
+            setOnClickListener { step(-1) }
+        }
+        val levelLabel = TextView(this).apply {
+            textSize = 13f
+            setTextColor(palette.gold)
+            gravity = android.view.Gravity.CENTER
+            setPadding(dp(8f), 0, dp(8f), 0)
+        }
+        val plus = TextView(this).apply {
+            text = "+"
+            textSize = 16f
+            setTextColor(palette.text)
+            setBackgroundResource(R.drawable.chip_bg)
+            setPadding(dp(12f), dp(4f), dp(12f), dp(4f))
+            isClickable = true
+            setOnClickListener { step(1) }
+        }
+        speedMinus = minus
+        speedLevelLabel = levelLabel
+        speedPlus = plus
+        chips.addView(minus, LinearLayout.LayoutParams(
+            ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT
+        ).apply { marginEnd = dp(6f) })
+        chips.addView(levelLabel, LinearLayout.LayoutParams(
+            ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT
+        ))
+        chips.addView(plus, LinearLayout.LayoutParams(
+            ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT
+        ).apply { marginStart = dp(6f) })
+        paintSpeedChip()
+        wrap.addView(chips)
+        host.addView(wrap, LinearLayout.LayoutParams(
+            ViewGroup.LayoutParams.MATCH_PARENT,
+            ViewGroup.LayoutParams.WRAP_CONTENT
+        ))
+    }
+
     private fun showSpeedChooser() {
-        val minutes = (1..10).map { it to getString(
-            R.string.auto_scroll_page_minutes,
+        val seconds = com.gprayer.app.core.Prefs.AUTO_SCROLL_SECONDS.map { it to getString(
+            R.string.auto_scroll_page_seconds,
             com.gprayer.app.core.Digits.of(it.toString())
         ) }
-        val labels = minutes.map { it.second }.toTypedArray()
+        val labels = seconds.map { it.second }.toTypedArray()
         val checked = (Prefs.quranAutoScroll.coerceIn(1, 10)) - 1
         val dialog = androidx.appcompat.app.AlertDialog.Builder(this)
             .setTitle(R.string.auto_scroll_title)
             .setSingleChoiceItems(labels, checked) { d, which ->
                 Prefs.quranAutoScroll = which + 1
+                // السرعة الجديدة تسري من النبضة الجاية، والحركة تفضل من نفس المكان.
+                if (autoScrollOn) {
+                    handler.removeCallbacks(autoTick)
+                    handler.postDelayed(autoTick, TICK_MS)
+                }
                 // التمرير شغّال؟ المدة الجديدة تسري من النبضة الجاية
                 if (autoScrollOn) {
                     handler.removeCallbacks(autoTick)
                     handler.postDelayed(autoTick, intervalMs())
                 }
+                paintSpeedChip()
                 d.dismiss()
             }
             .setNegativeButton(R.string.close, null)
@@ -1925,25 +2334,74 @@ class QuranReaderActivity : BaseActivity(), BottomNav.Tabbed {
         dialog.show()
     }
 
-    private fun intervalMs(): Long =
-        (pageMinutes() * 60_000L / autoScrollStepsPerPage).coerceAtLeast(1000L)
+    /**
+     * قرار محمد (٢٨ ديسمبر): السرعة بالدقايق لكل صفحة. في وضع الصفحات الصفحة تتقلب مرة كل
+     * المدة المختارة (وإلا كانت بتتقلب كل ٢٥ ثانية وده مش اللي المستخدم اختاره)، وفي
+     * التمرير المتصل/القراءة الكبيرة الحركة بتتقسّم على ١٢ خطوة عشان تبان سلسة.
+     */
+    private fun intervalMs(): Long = TICK_MS
 
     internal fun isAutoScrolling(): Boolean = autoScrollOn
 
     internal fun toggleAutoScroll() {
         autoScrollOn = !autoScrollOn
+        paintSpeedChip()
         handler.removeCallbacks(autoTick)
-        if (autoScrollOn) handler.postDelayed(autoTick, intervalMs())
+        if (autoScrollOn) {
+            handler.postDelayed(autoTick, intervalMs())
+            // من غير علامة ظاهرة المستخدم مش بيعرف إن التمرير اشتغل ولا لأ — خصوصًا إن أول
+            // حركة بتحصل بعد المدة المختارة. الإشعار ده بيقول السرعة الحالية.
+            android.widget.Toast.makeText(
+                this,
+                getString(R.string.settings_autoscroll_on, com.gprayer.app.core.Digits.of(pageSeconds().toString())),
+                android.widget.Toast.LENGTH_SHORT
+            ).show()
+        }
     }
 
     /** Starts the reading that moves by itself, from the speed the reader chose. */
     internal fun startAutoScroll() {
-        // ممنوع التمرير التلقائي والتلاوة شغالة: مصدر واحد للموضع وهو الصوت
-        if (recitation?.state?.playing == true) return
         if (autoScrollOn) return
         autoScrollOn = true
+        // الشاشة تفضل صاحية طول ما التمرير شغال (SPEC محمد)
+        window.addFlags(android.view.WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+        lastPageTurnAt = android.os.SystemClock.elapsedRealtime()
+        hideResumeChip()
+        paintSpeedChip()
         handler.removeCallbacks(autoTick)
-        handler.postDelayed(autoTick, intervalMs())
+        handler.postDelayed(autoTick, TICK_MS)
+    }
+
+    /** زر «كمّل»: يرجع من نفس المكان بالظبط لأن الموضع ما اتغيّرش، بس الحركة اتوقفت. */
+    private var resumeChip: View? = null
+
+    private fun showResumeChip() {
+        val chip = resumeChip ?: run {
+            val view = TextView(this).apply {
+                text = getString(R.string.continue_yes)
+                textSize = 13f
+                setTextColor(palette.gold)
+                setBackgroundResource(R.drawable.chip_bg)
+                setPadding(dp(16f), dp(8f), dp(16f), dp(8f))
+                isClickable = true
+                setOnClickListener { startAutoScroll() }
+            }
+            val params = FrameLayout.LayoutParams(
+                ViewGroup.LayoutParams.WRAP_CONTENT,
+                ViewGroup.LayoutParams.WRAP_CONTENT
+            ).apply {
+                gravity = Gravity.BOTTOM or Gravity.CENTER_HORIZONTAL
+                bottomMargin = dp(120f)
+            }
+            findViewById<ViewGroup>(R.id.readerRoot).addView(view, params)
+            resumeChip = view
+            view
+        }
+        chip.visibility = View.VISIBLE
+    }
+
+    private fun hideResumeChip() {
+        resumeChip?.visibility = View.GONE
     }
 
     /** A touch is the reader taking over: the automatic scroll stops at once. */
@@ -1961,23 +2419,56 @@ class QuranReaderActivity : BaseActivity(), BottomNav.Tabbed {
         if (!autoScrollOn) return
         autoScrollOn = false
         handler.removeCallbacks(autoTick)
+        window.clearFlags(android.view.WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+        // التوقف بلمسة المستخدم: زر «كمّل» يبان، والموضع زي ما هو.
+        showResumeChip()
+        paintSpeedChip()
     }
 
+    /**
+     * خطوة التمرير: سرعة ثابتة بالبكسل، محسوبة من ثواني الصفحة على ارتفاع الشاشة، عشان الحركة
+     * تبقى سلسة بنفس الإحساس على أي جهاز. والتمرير المستمر بيكمّل على الصفحة اللي بعدها
+     * من غير وقفة لأن الشيت كله سكرول واحد.
+     */
     private fun step() {
-        // SPEC: in the large reading mode the sheet the reader is looking at is the one that
-        // moves. Without this branch the automatic scroll turned pages nobody could see.
+        val px = (resources.displayMetrics.heightPixels * TICK_MS / (pageSeconds() * 1000L))
+            .coerceAtLeast(1L).toInt()
         if (Prefs.quranLargeReading) {
             val sheet = largeReading
             if (sheet == null) {
                 stopAutoScroll()
                 return
             }
-            sheet.scrollBy(0, (resources.displayMetrics.heightPixels * 0.04f).toInt())
+            val max = (sheet.getChildAt(0)?.height ?: 0) - sheet.height
+            if (sheet.scrollY >= max) {
+                stopAutoScroll()
+                return
+            }
+            sheet.scrollBy(0, px)
             return
         }
         if (Prefs.quranContinuous) {
-            pageList.scrollBy(0, (resources.displayMetrics.heightPixels * 0.04f).toInt())
+            val column = findViewById<LinearLayout>(R.id.pageColumn)
+            val max = column.height - pageList.height
+            if (pageList.scrollY >= max) {
+                // آخر الشيت: لو فيه صفحات بعدها بنمدّها، وإلا التمرير يقف عند آخر المصحف.
+                val last = (column.getChildAt(column.childCount - 1)?.tag as? String)
+                    ?.removePrefix("cont_")?.toIntOrNull()
+                if (last != null && last < QuranPages.PAGE_COUNT) {
+                    val to = (last + CONTINUOUS_WINDOW).coerceAtMost(QuranPages.PAGE_COUNT)
+                    addContinuousPages(column, last + 1, to)
+                } else {
+                    stopAutoScroll()
+                    return
+                }
+            }
+            pageList.scrollBy(0, px)
         } else {
+            // عيب محمد (٢٩ ديسمبر): في وضع الصفحات كانت النبضة (٥٠ms) بتقلب صفحة، فالتمرير
+            // بقى «سرعة جبارة بتقلب صفحات». الصفحة تتقلب مرة كل الثواني المختارة بالظبط.
+            val now = android.os.SystemClock.elapsedRealtime()
+            if (now - lastPageTurnAt < pageSeconds() * 1000L) return
+            lastPageTurnAt = now
             val next = currentPage + 1
             if (next in 1..QuranPages.PAGE_COUNT) {
                 pager.setCurrentItem(positionOfPage(next).coerceIn(0, pagerCount() - 1), true)
@@ -2094,7 +2585,7 @@ class QuranReaderActivity : BaseActivity(), BottomNav.Tabbed {
                 textDirection = View.TEXT_DIRECTION_RTL
                 // SPEC: the lines are justified to both edges, the way the printed page sets them
                 if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.O) {
-                    justificationMode = android.text.Layout.JUSTIFICATION_MODE_INTER_WORD
+                    justificationMode = android.graphics.text.LineBreaker.JUSTIFICATION_MODE_INTER_WORD
                 }
                 gravity = android.view.Gravity.START or android.view.Gravity.CENTER_VERTICAL
                 layoutParams = LinearLayout.LayoutParams(
@@ -2138,14 +2629,14 @@ class QuranReaderActivity : BaseActivity(), BottomNav.Tabbed {
             isClickable = true
             setOnClickListener { leaveLargeReading() }
         })
-        controls.addView(sizeButton("أ−", -2))
+        controls.addView(sizeButton(getString(R.string.font_minus), -2))
         controls.addView(TextView(this).apply {
             text = getString(R.string.size_large)
             textSize = 13f
             setTextColor(palette.muted)
             setPadding(dp(10f), 0, dp(10f), 0)
         })
-        controls.addView(sizeButton("أ+", 2))
+        controls.addView(sizeButton(getString(R.string.font_plus), 2))
         if (largeControls == null) {
             controls.tag = "large_controls"
             readerRoot.addView(controls)
@@ -2173,6 +2664,8 @@ class QuranReaderActivity : BaseActivity(), BottomNav.Tabbed {
         addContinuousPages(column, from, to)
         val h = continuousPageHeight()
         pageList.scrollTo(0, (around - from) * h)
+        // الصفحات اللي اتبنت من جديد مالهاش ظل: بنرسم ظل التلاوة عليها فورًا.
+        pageList.post { paintPlayingState() }
     }
 
     private fun continuousPageHeight(): Int = (resources.displayMetrics.heightPixels * 0.92f).toInt()
@@ -2245,7 +2738,7 @@ class QuranReaderActivity : BaseActivity(), BottomNav.Tabbed {
                     runOnUiThread {
                         bar.progress = percent
                         label.text = getString(R.string.listen_downloading) + " " +
-                            com.gprayer.app.core.Digits.of(percent) + "٪"
+                            com.gprayer.app.core.Digits.of(percent) + getString(R.string.percent_sign)
                     }
                 }
             }
@@ -2306,13 +2799,49 @@ class QuranReaderActivity : BaseActivity(), BottomNav.Tabbed {
         }
     }
 
+    /**
+     * قرار محمد (٢٩ ديسمبر): اللغة ممكن تتغير والتطبيق شغال (من الإعدادات) — الربط بيتأكد
+     * عند كل رجوع للقارئ، ولو الحزمة الفعلية اختلفت الصفحة بتتعاد رسمها على طول.
+     * (الرسم بيقرا Prefs.translationOn وcurrent().code، ومفتاح كاش الصفحة فيه الاتنين —
+     * فإعادة الرسم بتقرا النص المترجم مش نسخة عربية مخزّنة.)
+     */
+    private fun translationSignature(): String =
+        com.gprayer.app.core.LocaleHelper.tag() + "|" +
+            com.gprayer.app.core.Prefs.translationOn + "|" +
+            (com.gprayer.app.core.TranslationRepository.current(this)?.code ?: "-")
+
+    override fun onResume() {
+        super.onResume()
+        val before = translationSignature()
+        runCatching { com.gprayer.app.core.TranslationRepository.ensureLanguageTranslation(this) }
+        val after = translationSignature()
+        if (before != after) {
+            runCatching {
+                android.util.Log.i(
+                    "GpTranslation",
+                    "language changed while running: $before -> $after (" +
+                        com.gprayer.app.core.TranslationRepository.debugLine(this) + ")"
+                )
+            }
+            reloadPage()
+        }
+    }
+
     override fun onDestroy() {
         handler.removeCallbacks(hideChrome)
         // SPEC: a screen that is gone must not keep listening or playing. The highlight is a
         // listener on the one controller, so leaving it attached kept the whole page alive.
         listening?.detach()
         listening = null
-        recitation?.pause()
+        // بند ٥٨: الـlistener بيتشال من المشغّل المشترك، وإلا الشاشة تفضل محجوزة في الذاكرة
+        // وبتشتغل على واجهة مقفولة.
+        controllerListener?.let { runCatching { recitation?.removeListener(it) } }
+        controllerListener = null
+        fullTick?.let { handler.removeCallbacks(it) }
+        fullTick = null
+        // قرار محمد (٢٩ ديسمبر): الخروج من الشاشة مش إيقاف للتلاوة. الصوت بيكمّل في
+        // الخلفية (RecitationService) لحد ما المستخدم يوقفه بنفسه من المشغّل أو الإشعار.
+        // الـlistener بس هو اللي بيتفصل عشان الصفحة ما تفضلش محجوزة في الذاكرة.
         super.onDestroy()
     }
 }

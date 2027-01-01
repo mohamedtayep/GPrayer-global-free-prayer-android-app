@@ -18,10 +18,34 @@ object AyahTimings {
 
     private var reciters: JSONObject? = null
 
+    @Volatile private var loading = false
+
+    /**
+     * عيب ٣١ ديسمبر: فك ضغط الحزمة (٤٫٢ ميجا) وparse الـJSON كانوا بيحصلوا على المين ثريد
+     * أول ما التظليل يحتاجها — ثواني تجميد وخطر OOM. بنحمّلها في الخلفية مرة واحدة.
+     */
+    fun preload(context: Context) {
+        val app = context.applicationContext
+        if (reciters != null || loading) return
+        loading = true
+        Thread {
+            runCatching { root(app) }
+            loading = false
+        }.apply { name = "ayah-timings-preload"; isDaemon = true }.start()
+    }
+
+    /**
+     * بند ٦ (مراجعة ١ يناير): مايصحّش الشاشة تستنى فك الضغط وparse ٤٫٢ ميجا. لو التحميل
+     * الخلفي لسه شغال بنرجّع null على طول (مفيش توقيتات للحظة دي)، وأول ما يخلص أي نداء
+     * تالي بيلاقيها جاهزة. والـOOM بيتلقّط بدل ما يوقّع التطبيق.
+     */
     private fun root(context: Context): JSONObject? {
         reciters?.let { return it }
+        if (loading) return null
         val loaded = try {
             JSONObject(Assets.unxz(context, "ayah_timings.json.xz")).optJSONObject("reciters")
+        } catch (e: OutOfMemoryError) {
+            null
         } catch (e: Exception) {
             null
         }

@@ -26,6 +26,22 @@ class ReminderReceiver : BroadcastReceiver() {
             val today = java.time.LocalDate.now(Prefs.zone()).toString()
             if (Prefs.foldedWeeklyDay == today) return
         }
+        // قرار محمد (٣٠ ديسمبر): مفيش إشعارين لنفس الحاجة. «صليت؟ اقرا أذكار بعد الصلاة»
+        // (kind ١٠–١٤) و«أذكار بعد الصلاة» (AdhkarReminderReceiver، معرّف ٣٣٠٠) بيطلقوا
+        // الاتنين بعد الصلاة وبيتكلموا عن نفس الحاجة. لو إعداد الأذكار بعد الصلاة شغال،
+        // هو المسار الوحيد اللي بيبعت، والتاني بيسكت — زي foldedWeeklyDay بالظبط.
+        if (kind in ReminderScheduler.PRAYED_BASE until ReminderScheduler.PRAYED_BASE + 5 &&
+            Prefs.adhkarAfterPrayer
+        ) return
+        // قرار محمد (٣٠ ديسمبر): «الورد اليومي» و«تذكير الختمة» نفس المعنى — لو الاتنين
+        // مفتوحين، إشعار الختمة هو اللي يطلع (فيه تقدم الخطة وأزرار تم القراءة/تأجيل)،
+        // والورد بيسكت. لو واحد بس مفتوح، بيطلع لوحده عادي.
+        // الشرط الكامل: إشعار الختمة بيطلع فعلًا بس لو فيه خطة ختمة محفوظة (dailyAyahs > 0).
+        // لو الإعداد مفتوح ومفيش خطة، الختمة مش هتطلع — فالورد يطلع عادي ومحدش يفضل ساكت.
+        if (kind == ReminderScheduler.WARD && Prefs.khatmaReminderOn &&
+            Prefs.khatmaReminderHour >= 0 &&
+            runCatching { com.gprayer.app.core.KhatmaScheduler.dailyAyahs(context) }.getOrDefault(0) > 0
+        ) return
         if (Prefs.notificationsEnabled && NotificationHelper.canNotify(context)) {
             val localized = LocaleHelper.localized(context)
             val title = when (kind) {
@@ -78,7 +94,8 @@ class ReminderReceiver : BroadcastReceiver() {
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) flags = flags or PendingIntent.FLAG_IMMUTABLE
             val pi = PendingIntent.getActivity(context, 8400 + kind, open, flags)
             val notification = NotificationCompat.Builder(context, NotificationHelper.CHANNEL_REMINDER)
-                .setSmallIcon(R.drawable.ic_notification)
+                .setSmallIcon(R.drawable.ic_stat_gprayer)
+                .setLargeIcon(NotificationHelper.largeIcon(context))
                 .setContentTitle(title)
                 .setContentText(body)
                 .setStyle(NotificationCompat.BigTextStyle().bigText(body))

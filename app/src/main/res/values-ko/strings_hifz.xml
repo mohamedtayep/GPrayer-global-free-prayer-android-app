@@ -84,7 +84,7 @@
     <string name="countdown_channel">다음 기도 카운트다운</string>
     <string name="countdown_channel_desc">다음 기도까지 카운트되는 잠금 화면의 대기 알림</string>
     <string name="countdown_title">%1$s 안에</string>
-    <string name="countdown_text">%1$s · %2$s</string>
+    <string name="countdown_text">Adhan %1$s</string>
     <string name="countdown_off">카운트다운이 꺼졌습니다</string>
     <string name="hifz_tile_label">알 에이드</string>
     <string name="hifz_tile_sub">%1$s · %2$s 남음</string>
@@ -108,4 +108,6 @@
     <string name="hifz_days_count">일주일에 %1$s일</string>
     <string name="khatma_remaining_label">왼쪽</string>
     <string name="khatma_daily_label">일일 부분</string>
+    <string name="countdown_now">It is time for %1$s</string>
+    <string name="countdown_body">In %1$s · %2$s %3$s</string>
 </resources>

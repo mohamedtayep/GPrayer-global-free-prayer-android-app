@@ -67,7 +67,8 @@ class KhatmaReceiver : BroadcastReceiver() {
             flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP
         }
         val notification = NotificationCompat.Builder(context, NotificationHelper.CHANNEL_REMINDER)
-            .setSmallIcon(R.drawable.ic_notification)
+            .setSmallIcon(R.drawable.ic_stat_gprayer)
+            .setLargeIcon(NotificationHelper.largeIcon(context))
             .setContentTitle(localized.getString(R.string.khatma_title))
             .setContentText(
                 localized.getString(
@@ -88,8 +89,8 @@ class KhatmaReceiver : BroadcastReceiver() {
             .setPriority(NotificationCompat.PRIORITY_DEFAULT)
             .setAutoCancel(true)
             .setContentIntent(PendingIntent.getActivity(context, REQUEST_OPEN, open, flags()))
-            .addAction(0, localized.getString(R.string.khatma_action_read), broadcast(context, ACTION_READ, REQUEST_READ))
-            .addAction(0, localized.getString(R.string.khatma_action_snooze), broadcast(context, ACTION_SNOOZE, REQUEST_SNOOZE))
+            .addAction(R.drawable.ic_action_read, localized.getString(R.string.khatma_action_read), broadcast(context, ACTION_READ, REQUEST_READ))
+            .addAction(R.drawable.ic_action_snooze, localized.getString(R.string.khatma_action_snooze), broadcast(context, ACTION_SNOOZE, REQUEST_SNOOZE))
             .build()
         post(context, notification)
     }
@@ -100,7 +101,8 @@ class KhatmaReceiver : BroadcastReceiver() {
         val localized = LocaleHelper.localized(context)
         val done = KhatmaScheduler.plan(context).done
         val notification = NotificationCompat.Builder(context, NotificationHelper.CHANNEL_REMINDER)
-            .setSmallIcon(R.drawable.ic_notification)
+            .setSmallIcon(R.drawable.ic_stat_gprayer)
+            .setLargeIcon(NotificationHelper.largeIcon(context))
             .setContentTitle(localized.getString(R.string.khatma_title))
             .setContentText(
                 localized.getString(

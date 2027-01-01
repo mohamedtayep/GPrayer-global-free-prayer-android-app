@@ -575,7 +575,7 @@ internal class TafsirSheet(
             maxLines = 1
             setPadding(0, dp(4), 0, 0)
             Fonts.body(this, activity)
-            breakStrategy = android.text.Layout.BREAK_STRATEGY_SIMPLE
+            breakStrategy = android.graphics.text.LineBreaker.BREAK_STRATEGY_SIMPLE
             hyphenationFrequency = android.text.Layout.HYPHENATION_FREQUENCY_NONE
         }
         cell.addView(name)

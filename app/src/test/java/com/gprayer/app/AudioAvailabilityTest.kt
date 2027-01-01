@@ -24,18 +24,39 @@ class AudioAvailabilityTest {
 
     private val context: Context get() = ApplicationProvider.getApplicationContext()
 
+    /** السور الممنوعة عند كل قارئ، من نفس الملف اللي التطبيق بيقراه. */
+    private fun blocked(code: String): Set<Int> = try {
+        val root = org.json.JSONObject(
+            context.assets.open("content/audio_missing.json").bufferedReader().readText()
+        )
+        val rows = root.optJSONObject(code)?.optJSONArray("missing") ?: org.json.JSONArray()
+        (0 until rows.length()).map { rows.optInt(it) }.toSet()
+    } catch (e: Exception) {
+        emptySet()
+    }
+
+    /**
+     * العقد الصح: أي سورة **جوه كتالوج القارئ** ومش في قايمة المفقود بترجّع رابط، وأي سورة
+     * **بره كتالوجه** (أو في قائمة المفقود) بترجّع null. التست القديم كان بيتوقع رابط لكل
+     * سورة لكل قارئ، وده مستحيل: تلات قراء كتالوجهم ناقص فعلاً (الحذيفي ١١٣ · الشريمي ٧٣ ·
+     * الغامدي ١٠٢)، وبند ٧٩ قرر إننا مانشغّلش تسجيل قارئ تاني مكانهم.
+     */
     @Test
     fun everyReciterOffersEverySurah() {
         Prefs.init(context)
         val reciters = QuranAudio.reciters(context)
         assertTrue("manifest lists no reciters", reciters.isNotEmpty())
-        val refused = ArrayList<String>()
+        val wrong = ArrayList<String>()
         for (reciter in reciters) {
+            val banned = blocked(reciter.code)
             for (surah in 1..114) {
-                if (!QuranAudio.isAvailable(context, reciter.code, surah)) refused.add("${reciter.code}#$surah")
+                val inside = surah <= reciter.surahCount
+                val expected = inside && surah !in banned
+                val actual = QuranAudio.isAvailable(context, reciter.code, surah)
+                if (expected != actual) wrong.add("${reciter.code}#$surah expected=$expected got=$actual")
             }
         }
-        assertEquals("surahs refused by the blocklist: $refused", 0, refused.size)
+        assertEquals("availability disagrees with the catalogue: ${wrong.take(12)}", 0, wrong.size)
     }
 
     @Test
@@ -44,18 +65,30 @@ class AudioAvailabilityTest {
         for (code in listOf("ahmad-hudhaifi", "khalid-shuraimi", "khalid-ghamdi")) {
             assertTrue("$code missing", QuranAudio.reciter(context, code) != null)
             assertTrue("$code refused surah 1", QuranAudio.isAvailable(context, code, 1))
-            assertTrue("$code refused surah 114", QuranAudio.isAvailable(context, code, 114))
+            // آخر سورة **في كتالوج القارئ** لازم تكون متاحة — مش ١١٤ بالضرورة، لأن التلاتة
+            // دول كتالوجهم أقل من ١١٤ سورة.
+            val last = QuranAudio.reciter(context, code)?.surahCount ?: 114
+            assertTrue("$code refused its last catalogue surah $last", QuranAudio.isAvailable(context, code, last))
         }
     }
 
     @Test
     fun everyReciterHasAUrlForEverySurah() {
         Prefs.init(context)
+        val wrong = ArrayList<String>()
         for (reciter in QuranAudio.reciters(context)) {
+            val banned = blocked(reciter.code)
             for (surah in listOf(1, 2, 18, 36, 112, 114)) {
+                val inside = surah <= reciter.surahCount && surah !in banned
                 val url = QuranAudio.url(context, reciter.code, surah)
-                assertTrue("no url for ${reciter.code}#$surah", url != null && url.endsWith(".mp3"))
+                if (inside && (url == null || !url.endsWith(".mp3"))) {
+                    wrong.add("no url for ${reciter.code}#$surah")
+                }
+                if (!inside && url != null) {
+                    wrong.add("url outside the catalogue for ${reciter.code}#$surah")
+                }
             }
         }
+        assertEquals("urls disagree with the catalogue: ${wrong.take(12)}", 0, wrong.size)
     }
 }

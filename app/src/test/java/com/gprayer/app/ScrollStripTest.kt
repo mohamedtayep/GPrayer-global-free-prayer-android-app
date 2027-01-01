@@ -33,7 +33,7 @@ class ScrollStripTest {
     private fun shot(view: View, name: String) {
         val b = Bitmap.createBitmap(540, 1080, Bitmap.Config.ARGB_8888)
         view.draw(Canvas(b))
-        FileOutputStream("/downloads/$name.png").use { b.compress(Bitmap.CompressFormat.PNG, 100, it) }
+        FileOutputStream(TestShots.path("$name.png")).use { b.compress(Bitmap.CompressFormat.PNG, 100, it) }
         b.recycle()
     }
 

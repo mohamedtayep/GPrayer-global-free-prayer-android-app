@@ -1,0 +1,19 @@
+{
+    "logs": [
+        {
+            "outputFile": "com.gprayer.app-mergeDebugResources-3:/values-sw411dp-v13/values-sw411dp-v13.xml",
+            "map": [
+                {
+                    "source": "/tmp/gh/app/src/main/res/values-sw411dp/dimens.xml",
+                    "from": {
+                        "startLines": "2,3,4",
+                        "startColumns": "4,4,4",
+                        "startOffsets": "55,106,150",
+                        "endColumns": "50,43,44",
+                        "endOffsets": "101,145,190"
+                    }
+                }
+            ]
+        }
+    ]
+}

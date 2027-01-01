@@ -1,16 +1,18 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- Night palette: deep teal-black with sand gold -->
+    <!-- Night palette: deep teal-black with sand gold.
+         بند ٤ (3.0.0): teal_300/teal_500 هما «لون المعنى» (الحالة المفعّلة/الحالية) — تيل حقيقي
+         بدل الخمري، لأن الخمري كان بيتقرا كإنذار في أهم كارت في التطبيق. -->
     <color name="night_900">#0B1412</color>
     <color name="night_800">#14201D</color>
-    <color name="teal_500">#7B1E28</color>
-    <color name="teal_300">#E5808A</color>
+    <color name="teal_500">#2F6F63</color>
+    <color name="teal_300">#7FD3C4</color>
     <color name="gold_500">#C9A356</color>
     <color name="gold_400">#C79A3A</color>
     <color name="sand_100">#ECE6DA</color>
     <color name="muted_night">#A3A9A5</color>
     <color name="divider_night">#26342F</color>
-    <color name="highlight_night">#2A1518</color>
+    <color name="highlight_night">#14302B</color>
 
     <!-- Day palette: warm paper with deep teal -->
     <color name="paper_100">#F4F2EC</color>
@@ -18,13 +20,12 @@
     <color name="ink_900">#12211D</color>
     <color name="muted_day">#6A6E6B</color>
     <color name="divider_day">#E3E0D6</color>
-    <color name="highlight_day">#F6DEE1</color>
+    <color name="highlight_day">#E7F0ED</color>
     <color name="gold_deep">#A8792A</color>
 
     <!-- Royal palette: navy and gold, the traditional mushaf look -->
 
 
-    <color name="kaaba_900">#0B0B0D</color>
 
     <!-- design tokens 1.0 (tokens.json): readiness states -->
     <color name="readiness_ok">#4E6A5A</color>

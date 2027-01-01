@@ -31,10 +31,13 @@ class LibraryActivity : BaseActivity(), BottomNav.Tabbed {
     override val tab = BottomNav.LIBRARY
 
 
-    private enum class Mode { HOME, BOOKS, CHAPTERS, ADHKAR, SUNNAH, OCCASIONS, TOOLS }
+    private enum class Mode { HOME, BOOKS, CHAPTERS, ADHKAR, SUNNAH, TOOLS }
 
     private lateinit var palette: Palette
     private lateinit var container: LinearLayout
+    private lateinit var scroller: android.widget.ScrollView
+    // بند ٢٦ (3.0.0): عناوين الأقسام بتفضل ظاهرة أثناء التمرير
+    private val sectionHeads = mutableListOf<TextView>()
     private lateinit var screenTitle: TextView
     private lateinit var screenSub: TextView
     private var mode = Mode.HOME
@@ -48,6 +51,8 @@ class LibraryActivity : BaseActivity(), BottomNav.Tabbed {
         palette = Palette.of(this)
         applyPaletteToStatusBar()
         container = findViewById(R.id.libraryContainer)
+        scroller = findViewById(R.id.libraryScroll)
+        scroller.setOnScrollChangeListener { _, _, y, _, _ -> pinSections(y) }
         findViewById<android.widget.ImageButton>(R.id.libHome).apply {
             setColorFilter(palette.gold)
             setOnClickListener {
@@ -67,13 +72,17 @@ class LibraryActivity : BaseActivity(), BottomNav.Tabbed {
 
     private fun dp(value: Float): Int = (value * resources.displayMetrics.density).toInt()
 
+    /** بند ٢٥ (3.0.0): شبكة واحدة — ٣ في السطر على التليفون و٤ على التابلت، في كل قسم */
+    private fun columns(): Int = if (resources.configuration.screenWidthDp >= 600) 4 else 3
+
+
     // ------------------------------------------------------------------ the library grid
 
-    /** The colour of the group being drawn: its title, its icons and their circles. */
-    private var groupAccent: Int = 0xFF8A6321.toInt()
-
     // المكتبة عربية بالكامل بقرار محمد: العناوين وأسماء الكتب عربية مهما كانت لغة الجهاز
-    private fun text(ar: String, en: String): String = ar
+    // عيب محمد (٢٨ ديسمبر): «اللغة بتتغير وفيه حاجات مش بتتغير» — الدالة دي كانت بترجّع
+    // العربي دايمًا، فكل عنوان مجموعة وكل كارت في المكتبة كان عربي مهما كانت اللغة.
+    private fun text(ar: String, en: String): String =
+        if (com.gprayer.app.core.Texts.isArabic()) ar else en
 
     /** One search field over the whole library. */
     private fun searchField() {
@@ -87,14 +96,14 @@ class LibraryActivity : BaseActivity(), BottomNav.Tabbed {
                 setStroke(Math.max(1, dp(1f)), palette.stroke)
             }
             isClickable = true
-            setOnClickListener { startActivity(Intent(this@LibraryActivity, HadithSearchActivity::class.java)) }
+            setOnClickListener { startActivity(Intent(this@LibraryActivity, UnifiedSearchActivity::class.java)) }
         }
         wrap.addView(android.widget.ImageView(this).apply {
             setImageResource(R.drawable.ds_search)
             setColorFilter(palette.muted)
         }, LinearLayout.LayoutParams(dp(18f), dp(18f)).apply { marginEnd = dp(10f) })
         wrap.addView(TextView(this).apply {
-            text = text("ابحث في المكتبة", "Search the library")
+            text = getString(R.string.lib_search_hint)
             textSize = 14f
             setTextColor(palette.muted)
             Fonts.body(this, this@LibraryActivity)
@@ -107,17 +116,25 @@ class LibraryActivity : BaseActivity(), BottomNav.Tabbed {
     }
 
     /** A group: its coloured title, then its cards three to a row. */
-    private fun group(accent: Int, titleAr: String, titleEn: String, vararg cards: Pair<Triple<Int, Int, () -> Unit>, String>) {
-        groupAccent = accent
+    private fun group(titleAr: String, titleEn: String, vararg cards: Pair<Triple<Int, Int, () -> Unit>, String>) {
         val head = TextView(this).apply {
-            text = text(titleAr, titleEn)
+            // بند ٢٧ (3.0.0): سطر صغير جنب عنوان القسم — عدد العناصر
+            text = text(titleAr, titleEn) + "  ·  " +
+                com.gprayer.app.core.Digits.of(cards.size.toString()) + " " + getString(R.string.lib_items_count)
             textSize = 12.5f
-            setTextColor(accent)
+            // بند ٤ و٢٤ (3.0.0): عنوان القسم بلون واحد هادي — مفيش لون لكل قسم
+            setTextColor(palette.muted)
             setPadding(dp(16f), dp(10f), dp(16f), dp(6f))
             Fonts.body(this, this@LibraryActivity, isBold = true)
+            // خلفية بلون الشاشة: العنوان لما يثبت فوق المحتوى مايتشافش من وراه حاجة
+            setBackgroundColor(palette.bg)
         }
         container.addView(head)
-        val chunks = cards.toList().chunked(5)
+        sectionHeads.add(head)
+        // بند ٢٥ (3.0.0): شبكة واحدة لكل الأقسام. قسم مابيكمّلش السطر الأخير بيتوسّط،
+        // فمفيش صف بيطلع فيه كارت واحد على الحافة. (جرّبت تقسيم ٢+٢: بيسيب فراغ كبير
+        // على جنب الصف وبيخلّي مقاسات الكروت مختلفة، فالمتوسّط أنضف.)
+        val chunks = cards.toList().chunked(columns())
         for (chunk in chunks) {
             val row = LinearLayout(this).apply {
                 orientation = LinearLayout.HORIZONTAL
@@ -126,7 +143,7 @@ class LibraryActivity : BaseActivity(), BottomNav.Tabbed {
             val gap = dp(6f)
             // الصف الأخير الناقص بيتوسّط: فراغات متساوية قبله وبعده، فالكروت تحافظ على
             // نفس مقاس شبكة الخمسة ولا يوجد حافة مقطوعة على اليمين
-            val missing = 5 - chunk.size
+            val missing = columns() - chunk.size
             repeat(missing / 2) {
                 row.addView(View(this), LinearLayout.LayoutParams(0, 0).apply { weight = 1f })
             }
@@ -144,31 +161,38 @@ class LibraryActivity : BaseActivity(), BottomNav.Tabbed {
                     }
                     setOnClickListener { card.first.third() }
                 }
-                // الأيقونة على دايرة خفيفة من نفس لون المجموعة
+                // بند ٤ و٥ (3.0.0): دايرة السطح المرتفع، والأيقونة بالذهبي — لون واحد للقسم كله
                 val circle = FrameLayout(this).apply {
                     background = android.graphics.drawable.GradientDrawable().apply {
                         shape = android.graphics.drawable.GradientDrawable.OVAL
-                        setColor((accent and 0x00FFFFFF) or 0x22000000)
+                        setColor(palette.surface3)
                     }
                 }
                 circle.addView(android.widget.ImageView(this).apply {
                     setImageResource(card.first.first)
-                    setColorFilter(accent)
+                    setColorFilter(palette.gold)
                 }, FrameLayout.LayoutParams(dp(16f), dp(16f), Gravity.CENTER))
                 view.addView(circle, LinearLayout.LayoutParams(dp(30f), dp(30f)).apply { bottomMargin = dp(4f) })
-                view.addView(TextView(this).apply {
+                val label = TextView(this).apply {
                     text = text(card.second, card.second)
                     gravity = Gravity.CENTER
                     setTextColor(palette.text)
-                    androidx.core.widget.TextViewCompat.setAutoSizeTextTypeUniformWithConfiguration(
-                        this, 9, 12, 1, android.util.TypedValue.COMPLEX_UNIT_SP
-                    )
                     maxLines = 2
-                    ellipsize = android.text.TextUtils.TruncateAt.END
+                    // عيب محمد (٢٨ ديسمبر): «Memorization» كانت بتتكسر في نص الكلمة
+                    // («Memoratio / n»). التقسيم المتوازن + عدم كسر الكلمة.
+                    breakStrategy = android.graphics.text.LineBreaker.BREAK_STRATEGY_BALANCED
+                    hyphenationFrequency = android.text.Layout.HYPHENATION_FREQUENCY_NONE
+                    ellipsize = null
                     includeFontPadding = false
                     setPadding(dp(6f), 0, dp(6f), dp(6f))
                     Fonts.body(this, this@LibraryActivity, isBold = true)
-                })
+                }
+                // عيب جولة اللغات (٣٠ ديسمبر): الفرنسي كان بيطلع «Les Quatre Hadiths de Nawa…»
+                // و«Télécharg/ements». الملاءمة بقت بالحساب: الحجم ينزل لحد ما **أطول كلمة**
+                // تدخل عرض السطر والنص كله يدخل في سطرين — من غير قص ومن غير كسر كلمة.
+                cardLabels.add(label)
+                label.addOnLayoutChangeListener { _, _, _, _, _, _, _, _, _ -> fitCardLabels() }
+                view.addView(label)
                 cell.addView(view, FrameLayout.LayoutParams(
                     ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT
                 ))
@@ -203,8 +227,36 @@ class LibraryActivity : BaseActivity(), BottomNav.Tabbed {
             // إيقاع رأسي واحد: ١٦ فوق العنوان و٨ تحته، فالمسافات بين الصفوف والأقسام متساوية
             setPadding(dp(16f), dp(10f), dp(16f), dp(6f))
             Fonts.body(this, this@LibraryActivity, isBold = true)
+            setBackgroundColor(palette.bg)
         }
         container.addView(title)
+        sectionHeads.add(title)
+    }
+
+    /**
+     * بند ٢٦ (3.0.0): عنوان القسم يفضل ظاهر أثناء التمرير.
+     * مفيش RecyclerView هنا — الشاشة LinearLayout جوه ScrollView، فالعنوان اللي عدّينا عليه
+     * بيتزح لقمة الشاشة بـ translationY، والعنوان اللي بعده بيدفعه لفوق بالتدريج.
+     */
+    private fun pinSections(y: Int) {
+        if (sectionHeads.isEmpty()) return
+        var active: TextView? = null
+        for (h in sectionHeads) {
+            if (h.top <= y) active = h else break
+        }
+        for ((i, h) in sectionHeads.withIndex()) {
+            var shift = 0
+            if (h === active) {
+                shift = y - h.top
+                val next = sectionHeads.getOrNull(i + 1)
+                if (next != null) {
+                    val room = next.top - h.height - h.top
+                    if (shift > room) shift = room.coerceAtLeast(0)
+                }
+            }
+            if (h.translationY != shift.toFloat()) h.translationY = shift.toFloat()
+            h.translationZ = if (h === active) dp(4f).toFloat() else 0f
+        }
     }
 
     /** Square cards, three to a row: the icon above, the name under it. */
@@ -280,6 +332,49 @@ class LibraryActivity : BaseActivity(), BottomNav.Tabbed {
         container.addView(row)
     }
 
+    /**
+     * بند ٤٨ (3.0.0): مجموعة كتب بأغلفة جلد — كل كتاب غلاف بلونه والاسم محفور عليه بالذهبي،
+     * مرسوم بالكود (`BookCoverView`) مش صورة، فمفيش زيادة في الحجم.
+     */
+    private fun groupBooks(titleAr: String, titleEn: String, vararg books: Pair<String, () -> Unit>) {
+        val head = TextView(this).apply {
+            text = text(titleAr, titleEn) + "  ·  " +
+                com.gprayer.app.core.Digits.of(books.size.toString()) + " " + getString(R.string.lib_items_count)
+            textSize = 12.5f
+            setTextColor(palette.muted)
+            setPadding(dp(16f), dp(10f), dp(16f), dp(6f))
+            Fonts.body(this, this@LibraryActivity, isBold = true)
+        }
+        container.addView(head)
+        val gap = dp(8f).toInt()
+        books.toList().chunked(3).forEach { chunk ->
+            val row = LinearLayout(this).apply {
+                orientation = LinearLayout.HORIZONTAL
+                setPadding(dp(10f), 0, dp(10f), dp(10f))
+            }
+            chunk.forEachIndexed { index, book ->
+                val cover = com.gprayer.app.ui.views.BookCoverView(this, book.first, palette).apply {
+                    isClickable = true
+                    isFocusable = true
+                    contentDescription = book.first
+                    setOnClickListener { book.second() }
+                }
+                row.addView(cover, LinearLayout.LayoutParams(0, dp(96f).toInt()).apply {
+                    weight = 1f
+                    if (index < chunk.size - 1) marginEnd = gap
+                })
+            }
+            // الصف الأخير الناقص بيفضل بنفس مقاسات الكروت: خانة فاضية بوزن واحد
+            for (i in chunk.size until 3) {
+                row.addView(View(this), LinearLayout.LayoutParams(0, dp(96f).toInt()).apply {
+                    weight = 1f
+                    if (i < 2) marginEnd = gap
+                })
+            }
+            container.addView(row)
+        }
+    }
+
     private fun row(title: String, sub: String, accent: Boolean = false, open: () -> Unit) {
         // SPEC screen 04: the name sits on the right, the detail on the left of the same line.
         val wrap = LinearLayout(this)
@@ -314,61 +409,149 @@ class LibraryActivity : BaseActivity(), BottomNav.Tabbed {
         container.addView(wrap, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
     }
 
+    /**
+     * قرار محمد (١٠:٤٣): مفيش نص رجوع مكتوب في أي مكان — زرار رجوع واحد موحّد (دايرة بسهم)
+     * فوق على اليمين، والرجوع في المكتبة بيرجع للصفحة الرئيسية للمكتبة مش بيقفل التطبيق.
+     */
     private fun back() {
-        row(getString(R.string.lib_back_library), "", accent = true) { goHome() }
+        // لا شيء: السهم الموحّد اللي بيحطه BaseActivity هو المدخل الوحيد للرجوع
+    }
+
+    override val showsBackArrow: Boolean
+        get() = mode != Mode.HOME
+
+    @Deprecated("Deprecated in Java")
+    override fun onBackPressed() {
+        if (mode != Mode.HOME) {
+            mode = Mode.HOME
+            build()
+            return
+        }
+        @Suppress("DEPRECATION")
+        super.onBackPressed()
     }
 
     private fun header(title: String, sub: String) {
         screenTitle.text = title
         screenSub.text = sub
+        screenSub.visibility = if (sub.isBlank()) View.GONE else View.VISIBLE
     }
 
     // ------------------------------------------------------------------ pages
 
+    /** تسميات كروت المكتبة — بتملّى بالحساب بعد التوزيع عشان تمنع القص وكسر الكلمة. */
+    private val cardLabels = ArrayList<TextView>()
+
+    /**
+     * قرار جولة اللغات (٣٠ ديسمبر): كل تسمية كارت تنزل بحجمها لحد ما:
+     *  • أطول كلمة فيها تدخل عرض السطر (مفيش كسر في نص الكلمة)، و
+     *  • النص كله يدخل في سطرين (مفيش «…»).
+     * الحد الأدنى ٧sp — أقل من كده مش مقروء، وساعتها السطر التالت مسموح بدل القص.
+     */
+    private var fittingCards = false
+
+    private fun fitCardLabels() {
+        if (fittingCards) return
+        fittingCards = true
+        try {
+            fitCardLabelsOnce()
+        } finally {
+            fittingCards = false
+        }
+    }
+
+    private fun fitCardLabelsOnce() {
+        val density = resources.displayMetrics.density
+        for (label in cardLabels) {
+            val width = label.width - label.paddingLeft - label.paddingRight
+            if (width <= 0) continue
+            var size = 12f * resources.displayMetrics.scaledDensity / density
+            label.setTextSize(android.util.TypedValue.COMPLEX_UNIT_SP, size)
+            var guard = 0
+            while (guard++ < 24) {
+                val paint = label.paint
+                val widest = label.text.split(' ').maxOfOrNull { paint.measureText(it) } ?: 0f
+                val lines = runCatching {
+                    android.text.StaticLayout.Builder
+                        .obtain(label.text, 0, label.text.length, paint, width)
+                        .setIncludePad(false)
+                        .build().lineCount
+                }.getOrDefault(1)
+                if (widest <= width && lines <= 2) break
+                size -= 0.5f
+                if (size <= 7f) break
+                label.setTextSize(android.util.TypedValue.COMPLEX_UNIT_SP, size)
+            }
+            label.maxLines = if (size <= 7.5f) 3 else 2
+        }
+    }
+
     private fun build() {
         container.removeAllViews()
+        sectionHeads.clear()
+        cardLabels.clear()
         when (mode) {
             Mode.HOME -> {
-                header(getString(R.string.library_title), getString(R.string.lib_sub_offline))
+                // بند ٢٣ (3.0.0): سطر «كله على الجهاز · بلا نت» اتشال — عنوان أنضف وشاشة أقصر
+                header(getString(R.string.library_title), "")
                 searchField()
                 // التصنيف المعتمد (محمد): ٥ مجموعات، ٣٠ كرت، ولون لكل مجموعة
-                group(0xFF2E7D5B.toInt(), "القرآن الكريم وعلومه", "The Quran and its sciences",
-                    Triple(R.drawable.ds_quran, 0) { startActivity(Intent(this, QuranActivity::class.java)) } to "فهرس القرآن",
-                    Triple(R.drawable.ic_tool_calendar, 0) { startActivity(Intent(this, KhatmaActivity::class.java)) } to "خطة الختمة",
-                    Triple(R.drawable.ds_bookmark, 0) { startActivity(Intent(this, HifzTestActivity::class.java)) } to "الحفظ",
-                    Triple(R.drawable.ds_download, 0) { startActivity(Intent(this, DownloadsActivity::class.java)) } to "التنزيلات"
+                group(getString(R.string.lib_group_quran), getString(R.string.lib_group_quran),
+                    Triple(R.drawable.ds_quran, 0) { startActivity(Intent(this, QuranActivity::class.java)) } to getString(R.string.quran_index_title),
+                    Triple(R.drawable.ic_tool_calendar, 0) { startActivity(Intent(this, KhatmaActivity::class.java)) } to getString(R.string.log_khatma_row),
+                    // توجيه محمد (١ يناير): التنزيلات مدخل واحد بس في الضبط ← البيانات والمساحة.
+                    // كرت التنزيلات اتشال من المكتبة.
+                    Triple(R.drawable.ds_bookmark, 0) { startActivity(Intent(this, HifzTestActivity::class.java)) } to getString(R.string.sel_hifz),
+                    // عيب حرج (٢ يناير): «خطة الحفظ» كان مفيش أي مدخل بيفتحها، وتذكير
+                    // الحفظ بيتطلب خطة محفوظة — فالميزة كانت مقفولة من غير باب.
+                    Triple(R.drawable.ds_calendar, 0) { startActivity(Intent(this, MemorizationActivity::class.java)) } to getString(R.string.mushaf_hifz_plan)
                 )
-                group(0xFFB07B3B.toInt(), "الحديث", "Hadith",
-                    hadithCard("bukhari", "البخاري", "Bukhari"),
-                    hadithCard("muslim", "مسلم", "Muslim"),
-                    hadithCard("abudawud", "أبو داود", "Abu Dawud"),
-                    hadithCard("tirmidhi", "الترمذي", "Tirmidhi"),
-                    hadithCard("nasai", "النسائي", "Nasai"),
-                    hadithCard("ibnmajah", "ابن ماجه", "Ibn Majah"),
-                    Triple(R.drawable.ds_hadith, 0) { openBook(BookActivity.NAWAWI) } to "الأربعين النووية"
+                groupBooks(getString(R.string.lib_group_hadith), getString(R.string.lib_group_hadith),
+                    getString(R.string.lib_bukhari) to {
+                        openCollection = "bukhari"; mode = Mode.CHAPTERS; build()
+                    },
+                    getString(R.string.lib_muslim) to {
+                        openCollection = "muslim"; mode = Mode.CHAPTERS; build()
+                    },
+                    getString(R.string.lib_abudawud) to {
+                        openCollection = "abudawud"; mode = Mode.CHAPTERS; build()
+                    },
+                    getString(R.string.lib_tirmidhi) to {
+                        openCollection = "tirmidhi"; mode = Mode.CHAPTERS; build()
+                    },
+                    getString(R.string.lib_nasai) to {
+                        openCollection = "nasai"; mode = Mode.CHAPTERS; build()
+                    },
+                    getString(R.string.lib_ibnmajah) to {
+                        openCollection = "ibnmajah"; mode = Mode.CHAPTERS; build()
+                    },
+                    getString(R.string.lib_book_nawawi) to { openBook(BookActivity.NAWAWI) }
                 )
-                group(0xFF3F6FA8.toInt(), "الذكر", "Remembrance",
-                    Triple(R.drawable.ds_adhkar, 0) { startActivity(Intent(this, TasbihActivity::class.java)) } to "المسبحة",
-                    Triple(R.drawable.ds_adhkar, 0) { mode = Mode.ADHKAR; build() } to "الأذكار",
-                    Triple(R.drawable.ds_asma_99, 0) { startActivity(Intent(this, NamesActivity::class.java)) } to "الأسماء الحسنى",
-                    Triple(R.drawable.ds_sunnah, 0) { mode = Mode.SUNNAH; build() } to "سنن مهجورة"
+                group(getString(R.string.lib_group_dhikr), getString(R.string.lib_group_dhikr),
+                    Triple(R.drawable.ds_adhkar, 0) { startActivity(Intent(this, TasbihActivity::class.java)) } to getString(R.string.tools_tasbih),
+                    Triple(R.drawable.ds_adhkar, 0) { mode = Mode.ADHKAR; build() } to getString(R.string.lib_row_adhkar),
+                    Triple(R.drawable.ds_asma_99, 0) { startActivity(Intent(this, NamesActivity::class.java)) } to getString(R.string.lib_book_names99),
+                    Triple(R.drawable.ds_sunnah, 0) { mode = Mode.SUNNAH; build() } to getString(R.string.lib_sunnah_title),
+                    // بند ١٠: باب «الحج والعمرة» — مختصر نصي (مناسك بترتيبها + تنبيه إن التفاصيل
+                    // فيها خلاف وفدية بتختلف)، مش دليل كامل.
+                    Triple(R.drawable.ds_mosque, 0) { showHajj() } to getString(R.string.lib_hajj_umrah)
                 )
-                group(0xFF6B4E9B.toInt(), "كتب", "Books",
-                    Triple(R.drawable.ds_sira, 0) { openBook(BookActivity.SEERAH) } to "السيرة النبوية",
-                    Triple(R.drawable.ds_quran, 0) { openBook(BookActivity.TIBB) } to "الطب النبوي",
-                    Triple(R.drawable.ds_hadith, 0) { openBook(BookActivity.RIYAD) } to "رياض الصالحين",
-                    Triple(R.drawable.ds_prophets, 0) { openBook(BookActivity.QISAS) } to "قصص الأنبياء",
-                    Triple(R.drawable.ds_prophets, 0) { openBook(BookActivity.SAHABA) } to "سير الصحابة",
-                    Triple(R.drawable.ds_mosque, 0) { openBook(BookActivity.UMMAHAT) } to "أمهات المؤمنين",
-                    Triple(R.drawable.ds_bookmark, 0) { openBook(BookActivity.KIDS) } to "حكايات الصغار"
+                groupBooks(getString(R.string.lib_group_books), getString(R.string.lib_group_books),
+                    getString(R.string.lib_book_seerah) to { openBook(BookActivity.SEERAH) },
+                    getString(R.string.lib_book_tibb) to { openBook(BookActivity.TIBB) },
+                    getString(R.string.lib_book_riyad) to { openBook(BookActivity.RIYAD) },
+                    getString(R.string.lib_book_qisas) to { openBook(BookActivity.QISAS) },
+                    getString(R.string.lib_book_sahaba) to { openBook(BookActivity.SAHABA) },
+                    getString(R.string.lib_book_ummahat) to { openBook(BookActivity.UMMAHAT) },
+                    getString(R.string.lib_book_kids) to { openBook(BookActivity.KIDS) }
                 )
-                group(0xFF1F8A8A.toInt(), "الأدوات", "Tools",
-                    Triple(R.drawable.ic_tool_qibla, 0) { startActivity(Intent(this, QiblaActivity::class.java)) } to "القبلة",
-                    Triple(R.drawable.ic_tool_calendar, 0) { startActivity(Intent(this, HijriActivity::class.java)) } to "التقويم",
-                    Triple(R.drawable.ic_tool_calendar, 0) { startActivity(Intent(this, MonthActivity::class.java)) } to "جدول مواقيت الشهر",
-                    Triple(R.drawable.ds_moon, 0) { startActivity(Intent(this, ImsakiyyaActivity::class.java)) } to "الإمساكية",
-                    Triple(R.drawable.ic_tool_zakat, 0) { startActivity(Intent(this, ZakatActivity::class.java)) } to "الزكاة",
-                    Triple(R.drawable.ds_radio, 0) { startActivity(Intent(this, RadioActivity::class.java)) } to "الإذاعة"
+                group(getString(R.string.lib_group_tools), getString(R.string.lib_group_tools),
+                    Triple(R.drawable.ic_tool_qibla, 0) { startActivity(Intent(this, QiblaActivity::class.java)) } to getString(R.string.tools_qibla),
+                    Triple(R.drawable.ic_tool_calendar, 0) { startActivity(Intent(this, HijriActivity::class.java)) } to getString(R.string.lib_calendar),
+                    Triple(R.drawable.ic_tool_calendar, 0) { startActivity(Intent(this, MonthActivity::class.java)) } to getString(R.string.lib_month_table),
+                    Triple(R.drawable.ds_moon, 0) { startActivity(Intent(this, ImsakiyyaActivity::class.java)) } to getString(R.string.lib_imsakiyya),
+                    Triple(R.drawable.ic_tool_zakat, 0) { startActivity(Intent(this, ZakatActivity::class.java)) } to getString(R.string.tools_zakat),
+                    Triple(R.drawable.ds_radio, 0) { startActivity(Intent(this, RadioActivity::class.java)) } to getString(R.string.radio_title)
                 )
             }
 
@@ -436,7 +619,7 @@ class LibraryActivity : BaseActivity(), BottomNav.Tabbed {
 
             Mode.SUNNAH -> {
                 // «سنن مهجورة»: محتوى «السنن والصلوات» + محتوى «صلوات المناسبات» مع بعض
-                header(text("سنن مهجورة", "Abandoned sunnahs"), getString(R.string.lib_hint_sunnah))
+                header(getString(R.string.lib_sunnah_title), getString(R.string.lib_hint_sunnah))
                 back()
                 for (item in SunnahContent.nawafil + SunnahContent.occasions) {
                     row(item.title, item.time) {
@@ -445,15 +628,9 @@ class LibraryActivity : BaseActivity(), BottomNav.Tabbed {
                 }
             }
 
-            Mode.OCCASIONS -> {
-                header(getString(R.string.sunnah_occasions), getString(R.string.lib_hint_sunnah))
-                back()
-                for (item in SunnahContent.occasions) {
-                    row(item.title, item.time) {
-                        showSunnah(item.title, item.rakats, item.time, item.note, item.source)
-                    }
-                }
-            }
+            // (قرار محمد ٣٠ ديسمبر) قسم «المناسبات» المستقل اتشال نهائيًا: محتواه موجود كامل
+            // جوه «السنن والصلوات» (Mode.SUNNAH بيجمع nawafil + occasions)، ومفاتيح تنبيهاته
+            // في كارت الإشعارات. كان قسم مكرر ومش موصول بأي كارت أصلًا.
 
             Mode.TOOLS -> {
                 header(getString(R.string.lib_row_times), getString(R.string.lib_row_times_sub))
@@ -531,6 +708,14 @@ class LibraryActivity : BaseActivity(), BottomNav.Tabbed {
                 .putExtra(AdhkarChapterActivity.EXTRA_ID, id)
                 .putExtra(AdhkarChapterActivity.EXTRA_TITLE, title)
         )
+    }
+
+    private fun showHajj() {
+        androidx.appcompat.app.AlertDialog.Builder(this)
+            .setTitle(R.string.lib_hajj_umrah)
+            .setMessage(R.string.hajj_umrah_body)
+            .setPositiveButton(R.string.close, null)
+            .show()
     }
 
     private fun showSunnah(title: String, rakats: String, time: String, note: String, source: String) {

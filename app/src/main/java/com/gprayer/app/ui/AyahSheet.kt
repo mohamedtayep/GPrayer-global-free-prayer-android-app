@@ -100,6 +100,19 @@ class AyahSheet(
             }.also { row.addView(it, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f)) }
         }
 
+        // قرار محمد (٣٠ ديسمبر): قسم «معاني الكلمات» بيتخفي لما الآية مالهاش معاني
+        // (٤٢٩ آية في المصدر مالهاش معاني) — مفيش قسم فاضي ولا رسالة فراغ.
+        val hasWords = WordMeanings.hasAyah(context, surah, ayah)
+        if (!hasWords) {
+            tabViews[1].visibility = View.GONE
+            (tabViews[1].layoutParams as? LinearLayout.LayoutParams)?.let { lp ->
+                lp.weight = 0f
+                lp.width = 0
+                tabViews[1].layoutParams = lp
+            }
+            if (tab == 1) tab = 0
+        }
+
         body = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL }
         val scroll = ScrollView(context).apply { addView(body) }
         root.addView(scroll, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(300f)))

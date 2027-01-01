@@ -37,7 +37,8 @@ class DailyReceiver : BroadcastReceiver() {
                     if (Prefs.dailyKind == 1) R.string.daily_hadith_title else R.string.daily_ayah_title
                 )
                 val notification = NotificationCompat.Builder(context, NotificationHelper.CHANNEL_REMINDER)
-                    .setSmallIcon(R.drawable.ic_notification)
+                    .setSmallIcon(R.drawable.ic_stat_gprayer)
+                    .setLargeIcon(NotificationHelper.largeIcon(context))
                     .setContentTitle(title)
                     .setContentText(body.take(300))
                     .setStyle(NotificationCompat.BigTextStyle().bigText(body))
@@ -46,12 +47,15 @@ class DailyReceiver : BroadcastReceiver() {
                     .setContentIntent(pi)
                     .build()
                 try {
-                    NotificationManagerCompat.from(context).notify(3200, notification)
+                    // عيب (٣٠ ديسمبر): كان ٣٢٠٠ — نفس معرّف الإشعار الدائم (CountdownNotification)،
+            // فإشعار آية اليوم كان بيمسح العدّاد الدائم ويحل محله. لكل نوع معرّف لوحده.
+            NotificationManagerCompat.from(context).notify(3210, notification)
                 } catch (e: SecurityException) {
                     // Permission revoked.
                 }
             }
         }
-        DailyScheduler.reschedule(context)
+        Thread { runCatching { DailyScheduler.reschedule(context) } }
+            .apply { name = "daily-reschedule"; isDaemon = true }.start()
     }
 }

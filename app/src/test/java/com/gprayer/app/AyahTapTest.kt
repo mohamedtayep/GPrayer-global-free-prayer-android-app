@@ -45,13 +45,7 @@ class AyahTapTest {
         return out
     }
 
-    private fun layout(root: View, w: Int, h: Int) {
-        root.measure(
-            View.MeasureSpec.makeMeasureSpec(w, View.MeasureSpec.EXACTLY),
-            View.MeasureSpec.makeMeasureSpec(h, View.MeasureSpec.EXACTLY)
-        )
-        root.layout(0, 0, w, h)
-    }
+    private fun layout(root: View, w: Int, h: Int) = settle(root, w, h)
 
     /** A point inside the page that sits on a verse, and the verse the page says is there. */
     private fun pointOnVerse(page: WrittenPageView): Triple<Float, Float, Pair<Int, Int>>? {
@@ -112,16 +106,17 @@ class AyahTapTest {
         val hit = pointOnVerse(page) ?: throw AssertionError("no verse found under any point of the page")
         val (x, y, verse) = hit
 
-        val readerRoot = activity.findViewById<ViewGroup>(R.id.readerRoot)
-        val before = readerRoot.childCount
         tap(page, x, y)
 
-        assertEquals("the sheet did not open", before + 1, readerRoot.childCount)
-        val shown = texts(readerRoot)
+        // البالونة هي الشيت دلوقتي (قرار محمد: مفيش قايمة قديمة)، وبتتحط على محتوى الشاشة
+        // مش على readerRoot — فالتست بيسأل البالونة نفسها عن الآية اللي فتحت عليها.
+        val balloon = activity.balloonForTest() ?: throw AssertionError("the verse sheet did not open")
+        assertEquals("the sheet is not for the verse under the finger", verse, balloon.verseForTest())
         val surahName = com.gprayer.app.core.QuranMeta.names[verse.first - 1]
+        val shown = texts(activity.findViewById(android.R.id.content))
         assertTrue(
-            "the sheet is not for $surahName ${verse.second}: $shown",
-            shown.any { it.contains(surahName) && it.contains(com.gprayer.app.core.Digits.of(verse.second)) }
+            "the sheet header is not for $surahName ${verse.second}: $shown",
+            shown.any { it.contains(surahName) }
         )
     }
 
@@ -150,16 +145,16 @@ class AyahTapTest {
         val hit = pointOnVerse(page) ?: throw AssertionError("no verse under any point of the spread page")
         val (x, y, verse) = hit
 
-        val readerRoot = activity.findViewById<ViewGroup>(R.id.readerRoot)
-        val before = readerRoot.childCount
         tap(page, x, y)
 
-        assertEquals("the sheet did not open in the spread", before + 1, readerRoot.childCount)
+        val balloon = activity.balloonForTest()
+            ?: throw AssertionError("the verse sheet did not open in the spread")
+        assertEquals("the sheet is not for the verse under the finger", verse, balloon.verseForTest())
         val surahName = com.gprayer.app.core.QuranMeta.names[verse.first - 1]
-        val shown = texts(readerRoot)
+        val shown = texts(activity.findViewById(android.R.id.content))
         assertTrue(
-            "the sheet is not for $surahName ${verse.second}: $shown",
-            shown.any { it.contains(surahName) && it.contains(com.gprayer.app.core.Digits.of(verse.second)) }
+            "the sheet header is not for $surahName ${verse.second}: $shown",
+            shown.any { it.contains(surahName) }
         )
     }
 }

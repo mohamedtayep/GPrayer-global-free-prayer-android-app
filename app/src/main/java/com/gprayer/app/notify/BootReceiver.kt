@@ -23,6 +23,9 @@ class BootReceiver : BroadcastReceiver() {
                 Prefs.init(app)
                 runQuietly { NotificationHelper.ensureChannels(app) }
                 runQuietly { PrayerAlarmScheduler.reschedule(app) }
+                // بند ٢٠: منبّهات المناسبات ماكانتش بتتعاد بعد الريستارت، فتضيع لحد ما
+                // المستخدم يفتح الإعدادات. بقت جزء من إعادة البناء زي أي منبّه تاني.
+                runQuietly { OccasionScheduler.reschedule(app) }
                 runQuietly { com.gprayer.app.core.CountdownNotification.refresh(app) }
                 runQuietly { WidgetScheduler.ensureTick(app) }
                 runQuietly { PrayerWidgetProvider.refreshAll(app) }

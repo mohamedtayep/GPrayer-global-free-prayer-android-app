@@ -84,7 +84,7 @@
     <string name="countdown_channel">Odliczanie do następnej modlitwy</string>
     <string name="countdown_channel_desc">Stałe powiadomienie na ekranie blokady odliczające czas do następnej modlitwy</string>
     <string name="countdown_title">%1$s w</string>
-    <string name="countdown_text">%1$s · %2$s</string>
+    <string name="countdown_text">Adhan %1$s</string>
     <string name="countdown_off">Odliczanie zostało wyłączone</string>
     <string name="hifz_tile_label">Al-Aid</string>
     <string name="hifz_tile_sub">Pozostało %1$s · %2$s</string>
@@ -108,4 +108,6 @@
     <string name="hifz_days_count">%1$s dni w tygodniu</string>
     <string name="khatma_remaining_label">Lewy</string>
     <string name="khatma_daily_label">Dzienna porcja</string>
+    <string name="countdown_now">It is time for %1$s</string>
+    <string name="countdown_body">In %1$s · %2$s %3$s</string>
 </resources>

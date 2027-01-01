@@ -70,12 +70,26 @@ class AdhkarChapterActivity : BaseActivity(), BottomNav.Tabbed {
             }
             sub.text = getString(R.string.adhkar_source) + " · " + getString(R.string.tools_tasbih)
         }
+        // القائمة بتتقري مرة واحدة قبل أي listener: العيب الحقيقي (٢ يناير، من Test Lab)
+        // إن زرار التصفير كان بيعمل findViewById وقت الضغط، ولو الشاشة اتعاد بناؤها
+        // (دوران/إعادة إنشاء) النداء بيرجع null → NullPointerException على getAdapter.
+        // الإشارة المحفوظة هنا مش بتتايم أبدًا، والحماية `?.` بتغطي أي حالة تانية.
+        val list = findViewById<ListView?>(R.id.readerList)
+        // بند ٢٧: تصفير عدّادات الفصل. الزرار ظاهر في الهيدر، وبيأكّد قبل ما يمسح.
+        findViewById<TextView>(R.id.btnReset).apply {
+            setTextColor(palette.muted)
+            setOnClickListener {
+                // زي زرار التصفير في المسبحة بالظبط: ضغطة واحدة + تأكيد مرئي، من غير حوار.
+                com.gprayer.app.core.AdhkarCounts.clearChapter(this@AdhkarChapterActivity, id)
+                (list?.adapter as? android.widget.BaseAdapter)?.notifyDataSetChanged()
+                Toast.makeText(this@AdhkarChapterActivity, R.string.tasbih_reset_done, Toast.LENGTH_SHORT).show()
+            }
+        }
         val chapter = AdhkarRepository.chapter(this, id)
         items = chapter?.items ?: emptyList()
 
-        val list = findViewById<ListView>(R.id.readerList)
-        list.adapter = Adapter()
-        list.setOnItemClickListener { _, _, position, _ ->
+        list?.adapter = Adapter()
+        list?.setOnItemClickListener { _, _, position, _ ->
             val item = items[position]
             val clipboard = getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
             clipboard.setPrimaryClip(ClipData.newPlainText(title, item.text))
@@ -85,70 +99,126 @@ class AdhkarChapterActivity : BaseActivity(), BottomNav.Tabbed {
 
     private var chapterId = 0
 
+    /** بنية الصف المعاد استخدامه — بتتحفظ في tag الصف (بند ٢٨). */
+    private class Holder(
+        val row: LinearLayout,
+        val body: TextView,
+        val chip: TextView,
+        val repeat: TextView
+    )
+
     private inner class Adapter : BaseAdapter() {
         override fun getCount(): Int = items.size
         override fun getItem(position: Int): Any = items[position]
         override fun getItemId(position: Int): Long = position.toLong()
 
+        /**
+         * بند ٢٨ (من المراجعة): الصف كان بيتبني من الأول في كل نداء و`convertView` بيتجاهل،
+         * فالتمرير بيقطع. دلوقتي الصف بيتبني مرة وبيتعاد استخدامه: البنية بتتحفظ في tag،
+         * والقيم بس اللي بتتغيّر. الشيب بقى موجود دايمًا وبيتخفي لما الذكر مالوش رقم مرجع،
+         * عشان صف معاد استخدامه ما يورّثش شيب الصف اللي قبله.
+         */
+        /** رقم المرجع لكل ذكر — الحساب مش رخيص، فبيتحسب مرة ويفضل (-١ يعني مفيش). */
+        private val referenceCache = HashMap<String, Int>()
+
+        private fun referenceOf(item: com.gprayer.app.core.DhikrItem): Int? {
+            val cached = referenceCache[item.text]
+            if (cached != null) return if (cached < 0) null else cached
+            val found = com.gprayer.app.core.AdhkarAttribution.hisnNumber(
+                this@AdhkarChapterActivity,
+                intent.getIntExtra(EXTRA_ID, AdhkarRepository.MORNING_EVENING),
+                item.text
+            )
+            referenceCache[item.text] = found ?: -1
+            return found
+        }
+
         override fun getView(position: Int, convertView: View?, parent: ViewGroup?): View {
             val density = resources.displayMetrics.density
             val item = items[position]
+            val holder: Holder
+            val row: LinearLayout
+            val reused = convertView as? LinearLayout
+            val cached = reused?.tag as? Holder
+            if (cached != null) {
+                holder = cached
+                row = reused
+            } else {
+                // SPEC: design 05 — one flat block per remembrance: the words, then a chip with
+                // the book's own entry number, and the counter when the dhikr is repeated.
+                row = LinearLayout(this@AdhkarChapterActivity)
+                row.orientation = LinearLayout.VERTICAL
+                row.setPadding(
+                    (20 * density).toInt(), (16 * density).toInt(),
+                    (20 * density).toInt(), (16 * density).toInt()
+                )
+                row.background = androidx.core.content.ContextCompat.getDrawable(
+                    this@AdhkarChapterActivity, R.drawable.row_bottom_border
+                )
 
+                val body = TextView(this@AdhkarChapterActivity)
+                body.textSize = 19f
+                body.setTextColor(palette.text)
+                body.typeface = Fonts.script(this@AdhkarChapterActivity)
+                body.setLineSpacing(0f, 1.95f)
+                body.gravity = Gravity.START
+                row.addView(body)
 
-            // SPEC: design 05 — one flat block per remembrance: the words, then a chip with the
-            // book's own entry number, and the counter when the dhikr is repeated.
-            val row = LinearLayout(this@AdhkarChapterActivity)
-            row.orientation = LinearLayout.VERTICAL
-            row.setPadding((20 * density).toInt(), (16 * density).toInt(), (20 * density).toInt(), (16 * density).toInt())
-            row.background = androidx.core.content.ContextCompat.getDrawable(
-                this@AdhkarChapterActivity, R.drawable.row_bottom_border
-            )
+                val foot = LinearLayout(this@AdhkarChapterActivity)
+                foot.orientation = LinearLayout.HORIZONTAL
+                foot.gravity = Gravity.CENTER_VERTICAL
+                row.addView(foot, LinearLayout.LayoutParams(
+                    LinearLayout.LayoutParams.MATCH_PARENT,
+                    LinearLayout.LayoutParams.WRAP_CONTENT
+                ).apply { topMargin = (6 * density).toInt() })
 
-            val body = TextView(this@AdhkarChapterActivity)
-            body.text = item.text
-            body.textSize = 19f
-            body.setTextColor(palette.text)
-            body.typeface = Fonts.script(this@AdhkarChapterActivity)
-            body.setLineSpacing(0f, 1.95f)
-            body.gravity = Gravity.START
-            row.addView(body)
+                val chipView = chip("")
+                foot.addView(chipView)
 
-            val foot = LinearLayout(this@AdhkarChapterActivity)
-            foot.orientation = LinearLayout.HORIZONTAL
-            foot.gravity = Gravity.CENTER_VERTICAL
-            val footParams = LinearLayout.LayoutParams(
-                LinearLayout.LayoutParams.MATCH_PARENT,
-                LinearLayout.LayoutParams.WRAP_CONTENT
-            )
-            footParams.topMargin = (6 * density).toInt()
-            row.addView(foot, footParams)
+                val repeat = TextView(this@AdhkarChapterActivity)
+                repeat.textSize = 11f
+                repeat.typeface = Fonts.regular(this@AdhkarChapterActivity)
+                foot.addView(repeat, LinearLayout.LayoutParams(
+                    LinearLayout.LayoutParams.WRAP_CONTENT,
+                    LinearLayout.LayoutParams.WRAP_CONTENT
+                ).apply { marginStart = (8 * density).toInt() })
 
-            val reference = com.gprayer.app.core.AdhkarAttribution.hisnNumber(
-                this@AdhkarChapterActivity, intent.getIntExtra(EXTRA_ID, AdhkarRepository.MORNING_EVENING), item.text
-            )
-            if (reference != null) {
-                foot.addView(chip(getString(R.string.adhkar_reference, com.gprayer.app.core.Digits.of(reference))))
+                holder = Holder(row, body, chipView, repeat)
+                row.tag = holder
             }
 
-            val repeat = TextView(this@AdhkarChapterActivity)
-            repeat.text = counterLabel(item)
-            repeat.textSize = 11f
-            repeat.setTextColor(palette.muted)
-            repeat.typeface = Fonts.regular(this@AdhkarChapterActivity)
-            val repeatParams = LinearLayout.LayoutParams(
-                LinearLayout.LayoutParams.WRAP_CONTENT,
-                LinearLayout.LayoutParams.WRAP_CONTENT
+            holder.body.text = item.text
+
+            val reference = referenceOf(item)
+            if (reference == null) {
+                holder.chip.visibility = View.GONE
+            } else {
+                holder.chip.visibility = View.VISIBLE
+                holder.chip.text = getString(
+                    R.string.adhkar_reference,
+                    com.gprayer.app.core.Digits.of(reference)
+                )
+            }
+
+            val done = com.gprayer.app.core.AdhkarCounts.get(
+                this@AdhkarChapterActivity, chapterId, item.text
             )
-            repeatParams.marginStart = (8 * density).toInt()
-            foot.addView(repeat, repeatParams)
+            holder.repeat.text = counterLabel(item)
+            holder.repeat.setTextColor(if (done >= item.repeat) palette.accent else palette.muted)
             // SPEC: a small counter beside every remembrance — tap it once for each repetition.
-            repeat.isClickable = true
-            repeat.setOnClickListener {
-                val done = com.gprayer.app.core.AdhkarCounts.get(this@AdhkarChapterActivity, chapterId, item.text) + 1
-                val next = if (done > item.repeat) 0 else done
-                com.gprayer.app.core.AdhkarCounts.set(this@AdhkarChapterActivity, chapterId, item.text, next)
-                repeat.text = counterLabel(item)
-                repeat.setTextColor(if (next >= item.repeat) palette.accent else palette.muted)
+            holder.repeat.isClickable = true
+            holder.repeat.setOnClickListener {
+                val now = com.gprayer.app.core.AdhkarCounts.get(
+                    this@AdhkarChapterActivity, chapterId, item.text
+                ) + 1
+                val next = if (now > item.repeat) 0 else now
+                com.gprayer.app.core.AdhkarCounts.set(
+                    this@AdhkarChapterActivity, chapterId, item.text, next
+                )
+                holder.repeat.text = counterLabel(item)
+                holder.repeat.setTextColor(
+                    if (next >= item.repeat) palette.accent else palette.muted
+                )
             }
             return row
         }

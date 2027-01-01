@@ -15,7 +15,6 @@ import android.widget.TextView
 import androidx.test.core.app.ApplicationProvider
 import com.gprayer.app.core.Prefs
 import com.gprayer.app.ui.AdhkarChapterActivity
-import com.gprayer.app.ui.AlarmsActivity
 import com.gprayer.app.ui.BookActivity
 import com.gprayer.app.ui.DownloadsActivity
 import com.gprayer.app.ui.DuasActivity
@@ -36,7 +35,6 @@ import com.gprayer.app.ui.RadioActivity
 import com.gprayer.app.ui.ReadingLogActivity
 import com.gprayer.app.ui.RuqyaActivity
 import com.gprayer.app.ui.SettingsActivity
-import com.gprayer.app.ui.SunnahActivity
 import com.gprayer.app.ui.TasbihActivity
 import com.gprayer.app.ui.ZakatActivity
 import org.junit.Test
@@ -270,9 +268,7 @@ class AllScreensShotTest {
         open("07-radio", RadioActivity::class.java)
         open("07-month", MonthActivity::class.java)
         open("07-imsakiyya", ImsakiyyaActivity::class.java)
-        open("07-alarms", AlarmsActivity::class.java)
 
-        open("08-sunnah", SunnahActivity::class.java)
 
         open("09-quran-index-tab", QuranActivity::class.java)
         open("09-search", QuranSearchActivity::class.java)

@@ -53,6 +53,12 @@ object KhatmaScheduler {
 
     // ---- the plan ---------------------------------------------------------
 
+    /** هل المستخدم عمل خطة ختمة أصلاً؟ (قرار محمد ٢٩ ديسمبر) */
+    fun hasPlan(context: Context): Boolean {
+        Prefs.init(context)
+        return Prefs.cache().contains(K_MODE)
+    }
+
     fun plan(context: Context, today: Long = LocalDate.now().toEpochDay()): Plan {
         Prefs.init(context)
         migrate(context)
@@ -227,6 +233,16 @@ object KhatmaScheduler {
     fun reschedule(context: Context) {
         Prefs.init(context)
         val manager = context.getSystemService(Context.ALARM_SERVICE) as? AlarmManager ?: return
+        if (!Prefs.notificationsEnabled) {
+            // المفتاح الرئيسي بيقفل كل حاجة (بند ٩).
+            runCatching {
+                val intent = Intent(context, KhatmaReceiver::class.java)
+                var flags = PendingIntent.FLAG_UPDATE_CURRENT
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) flags = flags or PendingIntent.FLAG_IMMUTABLE
+                manager.cancel(PendingIntent.getBroadcast(context, REQUEST, intent, flags))
+            }
+            return
+        }
         val intent = Intent(context, KhatmaReceiver::class.java)
         var flags = PendingIntent.FLAG_UPDATE_CURRENT
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) flags = flags or PendingIntent.FLAG_IMMUTABLE
@@ -257,10 +273,4 @@ object KhatmaScheduler {
     /** The old page-based portion, kept for the reminder that still speaks in pages. */
     fun dailyPages(): Int = maxOf(1, (604 + Prefs.khatmaDays - 1) / Prefs.khatmaDays)
 
-    fun expectedByToday(): Int {
-        val start = Prefs.khatmaStart
-        if (start <= 0L) return 0
-        val elapsed = (LocalDate.now().toEpochDay() - start + 1).coerceAtLeast(0)
-        return (elapsed * dailyPages()).coerceAtMost(604).toInt()
-    }
 }

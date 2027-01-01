@@ -79,7 +79,10 @@ object TranslationRepository {
         Prefs.init(context)
         val code = Prefs.translationLanguage
         val all = index(context)
+        val ui = packForLanguage(com.gprayer.app.core.LocaleHelper.tag())
         return all.firstOrNull { it.code == code && it.bundled }
+            // ما دام المستخدم ماختارش حاجة، نسخة المصحف تتبع لغة الواجهة
+            ?: all.firstOrNull { it.code == ui && it.bundled }
             ?: all.firstOrNull { it.code == "en" }
             ?: all.firstOrNull()
     }
@@ -115,9 +118,47 @@ object TranslationRepository {
             // عربي = النص العثماني. لغة بلا حزمة (الكورية) ما بتاخدش عربي ولا إنجليزي بديل:
             // تفضل على النص العثماني لحد ما توصل حزمتها.
             Prefs.translationOn = false
+            Prefs.translationPrimary = false
             return
         }
         Prefs.translationOn = true
+        // قرار محمد (٢٩ ديسمبر): صفحة المصحف النصي تتقرأ بلغة الواجهة نفسها، مش عربي
+        // وترجمة تحت كل آية. الحزمة المدمجة بنفس كود اللغة = الصفحة بلغتها.
+        Prefs.translationPrimary = true
+    }
+
+    /**
+     * قرار محمد (٢٩ ديسمبر): أول تشغيل، أو لغة اتغيّرت قبل كده وما اتنفّذش عليها الربط —
+     * المصحف النصي يتبع لغة الواجهة لوحدَه. لو المستخدم شغّل الترجمة بنفسه (أي حزمة)
+     * سيب اختياره زي ما هو، ولو مفيش حزمة للغة دي سيب النص العثماني.
+     */
+    fun ensureLanguageTranslation(context: Context) {
+        Prefs.init(context)
+        val pack = packForLanguage(LocaleHelper.tag())
+        // عربي (أو لغة بلا حزمة): النص العثماني، ومفيش ترجمة بتتفرض.
+        if (pack == null) {
+            Prefs.translationOn = false
+            return
+        }
+        // المستخدم اختار حزمة تانية بنفسه (غير لغة الواجهة) — اختياره بيفضل.
+        val stored = Prefs.translationLanguage
+        val userPickedAnother = Prefs.translationOn && stored.isNotBlank() && stored != pack &&
+            info(context, stored)?.bundled == true
+        if (userPickedAnother) return
+        // كود قديم مش موجود في الفهرس، أو الترجمة مقفولة، أو الحزمة مش مطابقة للغة الواجهة:
+        // نربط الصفحة بلغة الواجهة من جديد.
+        followLanguage(context)
+    }
+
+    /** سطر تشخيصي واحد عند فتح القارئ — قرار محمد (٢٩ ديسمبر). */
+    fun debugLine(context: Context): String {
+        Prefs.init(context)
+        val tag = LocaleHelper.tag()
+        val pack = packForLanguage(tag)
+        val stored = Prefs.translationLanguage.ifBlank { "-" }
+        val current = current(context)?.code ?: "-"
+        return "lang=$tag pack=$pack bundled=${pack != null && hasPackFor(context, tag)} " +
+            "translationOn=${Prefs.translationOn} stored=$stored current=$current primary=${Prefs.translationPrimary}"
     }
 
     fun select(context: Context, code: String): Boolean {
@@ -169,6 +210,40 @@ object TranslationRepository {
         cache = filled
         cacheCode = code
         return filled
+    }
+
+    /**
+     * البحث في الترجمة المختارة بلغتها (قرار محمد): المصحف النصي بيفتح بلغة المستخدم،
+     * فالبحث بيشتغل على اللغة اللي المصحف معروض بيها والنتيجة بتظهر بلغتها بس — مفيش
+     * عرض مزدوج. التطبيع بيتحسب مرة لكل ترجمة ويفضل في الكاش، مش مع كل حرف.
+     */
+    private var searchCache: Array<Array<String>>? = null
+    private var searchCacheCode: String? = null
+
+    fun search(context: Context, query: String, limit: Int = 80): List<Triple<Int, Int, String>> {
+        val info = current(context) ?: return emptyList()
+        val needle = AppIndex.normalize(query)
+        if (needle.length < 2) return emptyList()
+        val raw = load(context, info.code)
+        if (searchCacheCode != info.code || searchCache == null) {
+            searchCache = Array(raw.size) { surah ->
+                Array(raw[surah].size) { ayah -> AppIndex.normalize(raw[surah][ayah]) }
+            }
+            searchCacheCode = info.code
+        }
+        val norm = searchCache ?: return emptyList()
+        val out = ArrayList<Triple<Int, Int, String>>()
+        for (surah in raw.indices) {
+            val rows = raw[surah]
+            val normRows = norm.getOrNull(surah) ?: continue
+            for (index in rows.indices) {
+                if (normRows.getOrNull(index)?.contains(needle) == true) {
+                    out.add(Triple(surah + 1, index + 1, rows[index]))
+                    if (out.size >= limit) return out
+                }
+            }
+        }
+        return out
     }
 
     fun ayah(context: Context, surah: Int, ayah: Int): String {

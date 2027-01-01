@@ -32,7 +32,7 @@ object MushafParts {
         pages(part).sumOf { MushafImages.fact(context, it, night)?.size ?: 0L }
 
     fun isReady(context: Context, part: Int, night: Boolean): Boolean =
-        pages(part).all { MushafImages.isDownloaded(context, it, night) }
+        pages(part).all { MushafImages.isBundled(it) || MushafImages.isDownloaded(context, it, night) }
 
     fun readyCount(context: Context, night: Boolean): Int =
         (1..PART_COUNT).count { isReady(context, it, night) }
@@ -42,11 +42,19 @@ object MushafParts {
      * Returns true when the page is on the device afterwards.
      */
     fun fetchPage(context: Context, page: Int, night: Boolean): Boolean {
+        // الصفحات المدمجة في الـAPK موجودة أصلًا — مش محتاجة تنزيل ولا مساحة على الجهاز.
+        // الصفحة المدمجة (١) موجودة بنسختيها النهاري والليلي — مش محتاجة تنزيل في أي وضع.
+        if (MushafImages.isBundled(page)) return true
         if (MushafImages.isDownloaded(context, page, night)) return true
         for (url in MushafImages.urls(page, night)) {
-            val bytes = read(url) ?: continue
-            if (MushafImages.save(context, page, bytes, night) != null) return true
+            val bytes = read(context, url) ?: continue
+            if (MushafImages.save(context, page, bytes, night) != null) {
+                MushafLog.record(context, "صفحة " + page + " نزلت (" + bytes.size + " بايت)")
+                return true
+            }
+            MushafLog.record(context, "صفحة " + page + ": البايتات مش مطابقة للبصمة")
         }
+        MushafLog.record(context, "صفحة " + page + ": فشل من كل المصادر")
         return false
     }
 
@@ -60,20 +68,49 @@ object MushafParts {
         return true
     }
 
-    private fun read(url: String): ByteArray? {
+    private fun read(context: Context, url: String): ByteArray? {
+        val host = runCatching { URL(url).host }.getOrDefault(url)
         val conn = (URL(url).openConnection() as HttpURLConnection).apply {
             connectTimeout = 20_000
             readTimeout = 30_000
         }
         return try {
             conn.connect()
-            if (conn.responseCode != 200) return null
+            val code = conn.responseCode
+            if (code != 200) {
+                MushafLog.record(context, "HTTP " + code + " ← " + host)
+                return null
+            }
             conn.inputStream.use { it.readBytes() }
         } catch (e: Exception) {
+            MushafLog.record(context, (e.javaClass.simpleName.ifEmpty { "خطأ" }) + " ← " + host)
             null
         } finally {
             conn.disconnect()
         }
+    }
+
+    /**
+     * سجل صغير لسبب فشل التنزيل، ظاهر للمستخدم: بيتكتب في `mushaf-download.log` جوه التطبيق
+     * وكمان بيتعرض في كارت الخطأ — عشان «مش بيفتح» تبقى سبب معروف مش شاشة فاضية.
+     */
+    object MushafLog {
+        private const val FILE = "mushaf-download.log"
+        private const val MAX_LINES = 200
+
+        fun record(context: Context, line: String) {
+            android.util.Log.w("GPrayerMushaf", line)
+            runCatching {
+                val f = File(context.filesDir, FILE)
+                val old = if (f.exists()) f.readLines().filter { it.isNotBlank() }.takeLast(MAX_LINES - 1) else emptyList()
+                f.writeText((old + line).joinToString("\n") + "\n")
+            }
+        }
+
+        fun last(context: Context): String? = runCatching {
+            val f = File(context.filesDir, FILE)
+            if (!f.exists()) null else f.readLines().lastOrNull { it.isNotBlank() }
+        }.getOrNull()
     }
 
     /** A short human size in the interface's own digits, e.g. «٣٫٤». */
@@ -83,5 +120,4 @@ object MushafParts {
         return Digits.of(text)
     }
 
-    fun partFile(context: Context): File = File(context.filesDir, "mushaf-parts")
 }

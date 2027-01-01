@@ -43,7 +43,16 @@ data class RecitationState(
     val idle: Boolean get() = !playing && !waitingForGap
 }
 
-enum class RecitationError { NOT_DOWNLOADED, PLAYBACK_FAILED }
+enum class RecitationError {
+    NOT_DOWNLOADED,
+    PLAYBACK_FAILED,
+
+    /**
+     * القارئ ده مش متقسم لآيات في حزمة التوقيتات، فمفيش seek لآية معيّنة — التشغيل بيبدأ من
+     * أول السورة، والواجهة لازم تقول ده للمستخدم بدل ما تسكت.
+     */
+    NO_VERSE_TIMING
+}
 
 /**
  * The one way the app plays a recitation.
@@ -104,6 +113,12 @@ interface RecitationController {
     /** طول التسجيل الحالي بالمللي ثانية، أو ٠ لو لسه مش معروف. */
     fun durationMs(): Long
 
+    /**
+     * بند ٥٤: بتحرّك الصوت جوه ملف الآية اللي شغالة دلوقتي (شريط التقدم في المشغّل الكامل).
+     * الشريط بيقيس ملف الآية نفسها، فالتحريك جواه هو اللي بيعكس اللي المستخدم شايفه.
+     */
+    fun seekToMs(ms: Long) {}
+
     fun addListener(listener: Listener)
     fun removeListener(listener: Listener)
 
@@ -111,6 +126,24 @@ interface RecitationController {
         val SPEEDS = floatArrayOf(1f, 1.25f, 1.5f, 1.75f)
         fun create(context: Context): RecitationController =
             MediaPlayerRecitationController(context.applicationContext)
+
+        /**
+         * قرار محمد (٢٩ ديسمبر): نسخة واحدة للعملية كلها. قبل كده كل شاشة كانت بتعمل
+         * controller جديد، فلما الشاشة تتقفل الصوت يروح معاها ومفيش حاجة تقدر توقفه.
+         * الخدمة والشاشات بقوا بيمسكوا نفس النسخة.
+         */
+        @Volatile
+        private var shared: RecitationController? = null
+
+        fun shared(context: Context): RecitationController {
+            shared?.let { return it }
+            synchronized(this) {
+                shared?.let { return it }
+                val made = create(context)
+                shared = made
+                return made
+            }
+        }
     }
 }
 
@@ -188,6 +221,81 @@ class RecitationSequence {
  */
 internal class MediaPlayerRecitationController(private val context: Context) : RecitationController {
 
+    /**
+     * قرار محمد (٢٩ ديسمبر): الأذان له الأولوية على التلاوة. بنطلب تركيز الصوت، ولو الأذان
+     * (أو أي حاجة تانية) خدته مؤقتًا بنوقف ونرجع لوحدنا لما يخلص — إلا لو المستخدم وقف
+     * التلاوة بنفسه في الوقت ده، فمفيش رجوع.
+     */
+    private val audioManager =
+        context.getSystemService(Context.AUDIO_SERVICE) as? android.media.AudioManager
+    private var focusRequest: android.media.AudioFocusRequest? = null
+    private var resumeOnFocusGain = false
+
+    private val focusListener = android.media.AudioManager.OnAudioFocusChangeListener { change ->
+        when (change) {
+            android.media.AudioManager.AUDIOFOCUS_LOSS -> {
+                resumeOnFocusGain = false
+                stop()
+            }
+            android.media.AudioManager.AUDIOFOCUS_LOSS_TRANSIENT,
+            android.media.AudioManager.AUDIOFOCUS_LOSS_TRANSIENT_CAN_DUCK -> {
+                if (playing) {
+                    resumeOnFocusGain = true
+                    runCatching { player?.pause() }
+                    playing = false
+                    publish()
+                }
+            }
+            android.media.AudioManager.AUDIOFOCUS_GAIN -> {
+                if (resumeOnFocusGain) {
+                    resumeOnFocusGain = false
+                    runCatching { player?.start() }
+                    playing = true
+                    publish()
+                }
+            }
+        }
+    }
+
+    private fun requestFocus() {
+        val manager = audioManager ?: return
+        runCatching {
+            if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.O) {
+                val attrs = android.media.AudioAttributes.Builder()
+                    .setUsage(android.media.AudioAttributes.USAGE_MEDIA)
+                    .setContentType(android.media.AudioAttributes.CONTENT_TYPE_SPEECH)
+                    .build()
+                val request = android.media.AudioFocusRequest
+                    .Builder(android.media.AudioManager.AUDIOFOCUS_GAIN)
+                    .setAudioAttributes(attrs)
+                    .setOnAudioFocusChangeListener(focusListener)
+                    .build()
+                focusRequest = request
+                manager.requestAudioFocus(request)
+            } else {
+                @Suppress("DEPRECATION")
+                manager.requestAudioFocus(
+                    focusListener,
+                    android.media.AudioManager.STREAM_MUSIC,
+                    android.media.AudioManager.AUDIOFOCUS_GAIN
+                )
+            }
+        }
+    }
+
+    private fun abandonFocus() {
+        val manager = audioManager ?: return
+        runCatching {
+            if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.O) {
+                focusRequest?.let { manager.abandonAudioFocusRequest(it) }
+            } else {
+                @Suppress("DEPRECATION")
+                manager.abandonAudioFocus(focusListener)
+            }
+            focusRequest = null
+        }
+    }
+
     private val handler = Handler(Looper.getMainLooper())
 
     /** How often the player's own clock is read to place the wash. */
@@ -251,6 +359,12 @@ internal class MediaPlayerRecitationController(private val context: Context) : R
         }
         if (now > knownDurationMs) knownDurationMs = now
         return knownDurationMs
+    }
+
+    override fun seekToMs(ms: Long) {
+        if (!prepared) return
+        runCatching { player?.seekTo(ms.coerceAtLeast(0L).toInt()) }
+        publish()
     }
 
     override fun jumpTo(ayah: Int) {
@@ -325,6 +439,10 @@ internal class MediaPlayerRecitationController(private val context: Context) : R
         waitingForGap = false
         playing = false
         publish()
+        // التلاوة اتقفت بقرار المستخدم: الإشعار والخدمة وتركيز الصوت يقفلوا معاها.
+        resumeOnFocusGain = false
+        abandonFocus()
+        RecitationService.stop(context)
     }
 
     override fun setSpeed(speed: Float) {
@@ -391,12 +509,50 @@ internal class MediaPlayerRecitationController(private val context: Context) : R
         // القطع بيتحسب في الحالتين: على الشبكة محتاجينه عشان نبدأ من الآية المختارة
         // (كارت «كمّل» بيدخل على نص السورة)، مش عشان نقطع لكل آية.
         val cut = AyahTimeline.segment(context, code, surah, ayah)
-        segment = if (onDevice) cut else null
+        // عيب ٣١ ديسمبر: الستريم كان بياخد segment = null، فالقرّاء يقولوا «التظليل مش
+        // متاح» لكل قارئ على الشبكة رغم إن التوقيتات موجودة. التظليل بيتبع التايم لاين
+        // والملف بيتنقل لموضع الآية تحت (seekTo cut.startMs) في الحالتين؛ القطع لكل آية
+        // (perAyah) يفضل على الجهاز بس لأن الستريم مش بيتقطع.
+        segment = cut
         perAyah = onDevice && cut != null
         // من غير تايم لاين على الشبكة الصوت هيبدأ من أول السورة فعلًا، فالنطاق لازم يبدأ من ١
         // عشان الرقم والتظليل يتبعوا اللي بيتسمع مش الآية اللي اتطلبَت
-        if (!onDevice && cut == null && sequence.fromAyah > 1) {
-            sequence.start(1, to, repeatRange, repeatAyah)
+        // عيب محمد (٢٩ ديسمبر): الآية اللي المستخدم اختارها لازم تفضل محفوظة عبر التنزيل.
+        // قبل كده كان النطاق بيترجع لأول السورة **قبل** ما التوقيتات توصل، فالكولباك يقرا
+        // sequence.ayah = ١ ويـseek لأول السورة — والآية المختارة تضيع.
+        val wanted = ayah
+        if (cut == null) {
+            // مفيش توقيتات مدمجة: بنطلب توقيتات السورة للقارئ ده (تتنزّل مرة وتتخزن)،
+            // ولما توصل بنبدأ من الآية اللي اتطلبت فعلًا ونظلل عليها.
+            val rec = runCatching { QuranAudio.reciter(context, code) }.getOrNull()
+            val asked = rec?.recitationCode ?: ""
+            val atSurah = surah
+            ReciterTimings.ensure(context, code, asked, surah) { ok ->
+                // المستخدم ممكن يكون غيّر السورة أو القارئ قبل ما التنزيل يخلص
+                if (surah != atSurah) return@ensure
+                if (ok) {
+                    AyahTimeline.forget()
+                    val fresh = runCatching {
+                        AyahTimeline.segment(context, code, surah, wanted)
+                    }.getOrNull()
+                    if (fresh != null) {
+                        // النطاق يبدأ من الآية المطلوبة، والقفز لموضعها في الملف
+                        from = minOf(from.coerceAtLeast(1), wanted)
+                        sequence.start(from, to, repeatRange, repeatAyah)
+                        sequence.seek(wanted)
+                        segment = fresh
+                        perAyah = true
+                        runCatching { player?.seekTo(fresh.startMs.toInt()) }
+                        if (playing) scheduleSegmentEnd(fresh.startMs)
+                        publish()
+                    }
+                } else if (wanted > 1) {
+                    // مفيش توقيتات ولا شبكة: بنبدأ من أول السورة وبنقولها للمستخدم.
+                    sequence.start(1, to, repeatRange, repeatAyah)
+                    notify { it.onError(RecitationError.NO_VERSE_TIMING, surah, wanted) }
+                    publish()
+                }
+            }
         }
         try {
             val mp = newPlayer()
@@ -414,11 +570,45 @@ internal class MediaPlayerRecitationController(private val context: Context) : R
                 mp.setOnSeekCompleteListener { if (onDevice) scheduleSegmentEnd() }
             }
             val beginPlayback = {
+                // حرس المطابقة (SPEC محمد، ٢٩ ديسمبر): التوقيتات لازم تكون على نفس الملف الصوتي.
+                // بنقارن مدة الملف الحقيقي بآخر endMs في التوقيتات؛ فرق أكبر من ١.٥ ثانية معناه
+                // نسخة تانية من الملف → التظليل يتوقف للقارئ ده بدل ما يزحلق.
+                if (cut != null) {
+                    // المعيار (SPEC محمد): (١) الصوت والتوقيت من نفس كود التسجيل — مضمون لأن
+                    // المانيفست والتوقيتات بيتبنوا من نفس الـAPI، (٢) آخر endMs لازم يكون جوه
+                    // مدة الملف (الصمت في آخر الملف مش اختلاف نسخة)، (٣) عدد الآيات لازم يطابق.
+                    val actual = runCatching { mp.duration.toLong() }.getOrDefault(0L)
+                    val expected = runCatching {
+                        AyahTimeline.of(context, code, surah).lastOrNull()?.endMs ?: 0L
+                    }.getOrDefault(0L)
+                    val count = runCatching { AyahTimeline.of(context, code, surah).size }.getOrDefault(0)
+                    val wantCount = QuranMeta.ayahCounts[surah.coerceIn(1, QuranMeta.SURAH_COUNT) - 1]
+                    val bad = (actual > 0 && expected > actual + 2000L) || (count > 0 && count != wantCount)
+                    if (bad) {
+                        android.util.Log.w(
+                            "GPrayerRects",
+                            "timings do not match the audio for " + code + " surah " + surah +
+                                ": audio " + actual + "ms, timings " + expected + "ms - wash off"
+                        )
+                        segment = null
+                        perAyah = false
+                        notify { it.onError(RecitationError.NO_VERSE_TIMING, surah, ayah) }
+                    }
+                }
                 runCatching { applySpeed(mp) }
                 // البدء من نص السورة: بننقل للآية المختارة على الجهاز وعلى الشبكة
                 if (cut != null) runCatching { mp.seekTo(cut.startMs.toInt()) }
+                // بند ١٥ (مراجعة ١ يناير): RadioPlayer ميت — مفيش أي واجهة في التطبيق بتشغّله،
+                // فالنداء ده كان بيوهم إن فيه راديو بيتقفل. اتشال؛ لو رجع الراديو يوم،
+                // النداء يرجع مع الواجهة اللي بتشغّله.
+                // عيب حرج (٢ يناير): الراديو والتلاوة كانوا بيشتغلوا مع بعض — صوتين.
+                // التلاوة لازم تقفل الراديو الأول (خدمة مستقلة بمشغّل خاص بيها).
+                runCatching { com.gprayer.app.radio.RadioService.stop(context) }
+                requestFocus()
                 mp.start()
                 playing = true
+                // الصوت بقى شغال: خدمة في المقدمة عشان يكمّل والتطبيق في الخلفية.
+                RecitationService.start(context)
                 startTicker()
                 // Armed twice on purpose: once from the slice itself, so the clock runs even on a
                 // device that never reports the seek back, and once from the seek callback.
@@ -436,12 +626,22 @@ internal class MediaPlayerRecitationController(private val context: Context) : R
             if (onDevice) {
                 mp.setDataSource(AudioLibrary.file(context, code, surah).absolutePath)
                 mp.prepare()
+                if (durationIsWrong(code, surah, mp.duration.toLong())) {
+                    stop()
+                    notify { it.onError(RecitationError.PLAYBACK_FAILED, surah, ayah) }
+                    return
+                }
                 prepared = true
                 beginPlayback()
             } else {
                 // من الشبكة: بنستنى الـprepare، وبعدها بنشغّل. الزر بيتغيّر من publish.
                 mp.setDataSource(remote)
                 mp.setOnPreparedListener {
+                    if (durationIsWrong(code, surah, it.duration.toLong())) {
+                        stop()
+                        notify { listener -> listener.onError(RecitationError.PLAYBACK_FAILED, surah, ayah) }
+                        return@setOnPreparedListener
+                    }
                     prepared = true
                     beginPlayback()
                 }
@@ -455,6 +655,17 @@ internal class MediaPlayerRecitationController(private val context: Context) : R
             publish()
             notify { it.onError(RecitationError.PLAYBACK_FAILED, surah, ayah) }
         }
+    }
+
+    /**
+     * SPEC: الحارس على الملف الصوتي — ملف مدته اتغيّرت عن المدة اللي اتفحص عليها
+     * (سجل `audio_overrides`) هو ملف تاني عند المصدر، فبيتشال بدل ما يتشغّل.
+     */
+    private fun durationIsWrong(code: String, surah: Int, actualMs: Long): Boolean {
+        val verified = QuranAudio.overrideDurationMs(context, code, surah)
+        if (!QuranAudio.durationOff(verified, actualMs)) return false
+        QuranAudio.delete(context, code, surah)
+        return true
     }
 
     /**
@@ -558,10 +769,8 @@ internal class MediaPlayerRecitationController(private val context: Context) : R
         // SPEC: without a cut, the whole file is one verse. Repeating it per ayah would play the
         // surah 286 times over, so the file ends the passage instead.
         if (!perAyah) {
-            release()
-            waitingForGap = false
-            publish()
-            notify { it.onRangeFinished() }
+            // قرار محمد (٢٩ ديسمبر): المشغّل ما يقفش عند آخر السورة — يكمّل للي بعدها.
+            continueOrFinish()
             return
         }
         // A verse counts as heard only when its own slice reached its end.
@@ -572,7 +781,24 @@ internal class MediaPlayerRecitationController(private val context: Context) : R
             publish()
             return
         }
-        if (sequence.next()) startCurrent() else finishRange()
+        if (sequence.next()) startCurrent() else continueOrFinish()
+    }
+
+    /**
+     * قرار محمد (٢٩ ديسمبر): التلاوة تكمّل لوحدها للسورة اللي بعدها (ومفيش وقفة عند آخر
+     * الجزء أو الربع)، والانتقال بيظهر لأن الـstate بيحمل السورة والآية الجديدة.
+     * آخر سورة في المصحف (الناس ١١٤) = وقفة نظيفة، مفيش رجوع للأول.
+     */
+    private fun continueOrFinish() {
+        if (surah in 1 until QuranMeta.SURAH_COUNT) {
+            val next = surah + 1
+            val total = QuranMeta.ayahCounts[next - 1]
+            if (total > 0) {
+                play(next, 1, total)
+                return
+            }
+        }
+        finishRange()
     }
 
     private fun finishRange() {
@@ -580,6 +806,8 @@ internal class MediaPlayerRecitationController(private val context: Context) : R
         waitingForGap = false
         playing = false
         publish()
+        abandonFocus()
+        RecitationService.stop(context)
         notify { it.onRangeFinished() }
     }
 

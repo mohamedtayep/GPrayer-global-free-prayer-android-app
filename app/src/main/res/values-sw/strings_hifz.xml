@@ -48,7 +48,7 @@
     <string name="test_back">Rudi kwenye kukariri</string>
     <string name="rec_play">Cheza</string>
     <string name="rec_pause">Sitisha</string>
-    <string name="rec_now">Ayah %1$s</string>
+    <string name="rec_now">Aya %1$s</string>
     <string name="rec_waiting">Kusubiri pengo - endelea unaposimama</string>
     <string name="rec_speeds">Kasi</string>
     <string name="rec_repeat_range">Rudia kifungu · %1$s×</string>
@@ -84,7 +84,7 @@
     <string name="countdown_channel">Hesabu kwa sala inayofuata</string>
     <string name="countdown_channel_desc">Arifa iliyosimama kwenye skrini iliyofungwa ikihesabiwa hadi sala inayofuata</string>
     <string name="countdown_title">%1$s ndani</string>
-    <string name="countdown_text">%1$s · %2$s</string>
+    <string name="countdown_text">Adhana ya %1$s</string>
     <string name="countdown_off">Muda wa kuhesabu umezimwa</string>
     <string name="hifz_tile_label">Al-Aid</string>
     <string name="hifz_tile_sub">%1$s · %2$s zimesalia</string>
@@ -108,4 +108,6 @@
     <string name="hifz_days_count">Siku %1$s kwa wiki</string>
     <string name="khatma_remaining_label">Kushoto</string>
     <string name="khatma_daily_label">Sehemu ya kila siku</string>
+    <string name="countdown_now">Ni wakati wa %1$s</string>
+    <string name="countdown_body">Zimebaki %1$s · %2$s %3$s</string>
 </resources>

@@ -44,7 +44,6 @@ class ButtonSweepTest {
         Screen("quran", com.gprayer.app.ui.QuranActivity::class.java),
         Screen("tasbih", com.gprayer.app.ui.TasbihActivity::class.java),
         Screen("adhkar", com.gprayer.app.ui.AdhkarChapterActivity::class.java),
-        Screen("alarms", com.gprayer.app.ui.AlarmsActivity::class.java),
         Screen("imsakiyya", com.gprayer.app.ui.ImsakiyyaActivity::class.java),
         Screen("khatma", com.gprayer.app.ui.KhatmaActivity::class.java),
         Screen("zakat", com.gprayer.app.ui.ZakatActivity::class.java),
@@ -63,7 +62,6 @@ class ButtonSweepTest {
         Screen("book-riyad", com.gprayer.app.ui.BookActivity::class.java,
             Intent(context, com.gprayer.app.ui.BookActivity::class.java)
                 .putExtra(com.gprayer.app.ui.BookActivity.EXTRA_BOOK, com.gprayer.app.ui.BookActivity.RIYAD)),
-        Screen("sunnah", com.gprayer.app.ui.SunnahActivity::class.java),
         Screen("quran-search", com.gprayer.app.ui.QuranSearchActivity::class.java)
     )
 

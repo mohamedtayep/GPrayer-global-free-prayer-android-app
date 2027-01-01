@@ -39,7 +39,7 @@ object ReminderScheduler {
     private const val EVENING_HOUR = 18
 
     /** How long after the prayer the adhkar reminder arrives: the prayer itself comes first. */
-    private const val AFTER_PRAYER_MINUTES = 20L
+    private fun afterPrayerMinutes(): Long = Prefs.prayedMinutes.toLong()
     private const val EVE_BEFORE_HOUR = 20
 
     /** كل التذكيرات اللي بتتجدول، ومعاها الخمس صلوات وليلة/صباح البيض. */
@@ -77,7 +77,7 @@ object ReminderScheduler {
     }
 
     /** The first time this prayer has passed (plus the gap) and is still ahead of now. */
-    private fun afterPrayer(prayer: Prayer, now: ZonedDateTime, gap: Long = AFTER_PRAYER_MINUTES): ZonedDateTime {
+    private fun afterPrayer(prayer: Prayer, now: ZonedDateTime, gap: Long = afterPrayerMinutes()): ZonedDateTime {
         var day = now.toLocalDate()
         for (step in 0..1) {
             val at = TimesRepository.day(day).at(prayer).plusMinutes(gap)

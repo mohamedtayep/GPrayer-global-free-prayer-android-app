@@ -84,7 +84,7 @@
     <string name="countdown_channel">شمارش معکوس برای نماز بعدی</string>
     <string name="countdown_channel_desc">یک اعلان ایستاده روی صفحه قفل و شمارش تا نماز بعدی</string>
     <string name="countdown_title">%1$s اینچ</string>
-    <string name="countdown_text">%1$s · %2$s</string>
+    <string name="countdown_text">Adhan %1$s</string>
     <string name="countdown_off">شمارش معکوس خاموش است</string>
     <string name="hifz_tile_label">العید</string>
     <string name="hifz_tile_sub">%1$s · %2$s باقی مانده است</string>
@@ -108,4 +108,6 @@
     <string name="hifz_days_count">%1$s روز در هفته</string>
     <string name="khatma_remaining_label">سمت چپ</string>
     <string name="khatma_daily_label">بخش روزانه</string>
+    <string name="countdown_now">It is time for %1$s</string>
+    <string name="countdown_body">In %1$s · %2$s %3$s</string>
 </resources>

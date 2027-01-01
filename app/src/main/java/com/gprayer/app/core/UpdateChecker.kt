@@ -48,12 +48,6 @@ object UpdateChecker {
         1
     }
 
-    fun currentVersionName(context: Context): String = try {
-        context.packageManager.getPackageInfo(context.packageName, 0).versionName ?: "1.0.0"
-    } catch (e: Exception) {
-        "1.0.0"
-    }
-
     fun parse(body: String): Remote? = try {
         val json = JSONObject(body)
         val code = json.optInt("versionCode", 0)
@@ -114,8 +108,13 @@ object UpdateChecker {
     /** Once a day at most, quietly. */
     fun checkIfDue(context: Context, onResult: (Remote?) -> Unit = {}) {
         Prefs.init(context)
-        val elapsed = System.currentTimeMillis() - Prefs.updateCheckedAt
+        val now = System.currentTimeMillis()
+        val elapsed = now - Prefs.updateCheckedAt
         if (elapsed in 0 until DAY_MS) return
+        // بند ٣٣ (مراجعة ١ يناير): لو الساعة رجعت لورا (elapsed سالب) كان بيفضل يحاول مع كل
+        // فتح، ولو الطلب نفسه فشل الوقت ماكانش بيتسجّل فبيرجع كل مرة. بنسجّل المحاولة قبل
+        // الطلب — «مرة في اليوم» تبقى مرة فعلًا، والنجاح أو الفشل مش بيفرق.
+        Prefs.updateCheckedAt = now
         fetch(context, onResult)
     }
 

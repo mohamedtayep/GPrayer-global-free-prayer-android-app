@@ -45,11 +45,14 @@ class AyahBalloon(
     private var ayah = 1
     private var tab = 0
     var onTajweed: () -> Unit = {}
+    /** قرار محمد (٢٩ ديسمبر): الملاحظة والحفظ كانوا في الشريط القديم بس — اتقال عليهم هنا. */
+    var onNote: (Int, Int) -> Unit = { _, _ -> }
+    var onHifz: (Int, Int) -> Unit = { _, _ -> }
 
     /** علامة الآية: الأيقونة بتمتلي لما تكون محفوظة، مش ساكتة زي الأول. */
     fun setMarkActive(active: Boolean) {
         markActive = active
-        iconByIndex[10]?.setColorFilter(if (active) palette.gold else palette.text)
+        iconByIndex[5]?.setColorFilter(if (active) palette.gold else palette.text)
     }
     // SPEC (127): كان {} — أيقونة المشاركة كانت بتدوّر ولا يوجد أي شوزر بيطلع لأن المستمع
     // الافتراضي فاضي. الافتراضي بقى المشاركة النصية الحقيقية.
@@ -78,19 +81,33 @@ class AyahBalloon(
         Item(R.drawable.ds_share, R.string.balloon_share_image),
         Item(R.drawable.ic_tool_book_leaf, R.string.balloon_balagha),
         Item(R.drawable.ic_tool_book, R.string.balloon_irab),
-        Item(R.drawable.ic_b_asbab, R.string.balloon_asbab)
+        Item(R.drawable.ic_b_asbab, R.string.balloon_asbab),
+        // قرار محمد (٢٩ ديسمبر): الشريط القديم اللي كان بيطلع بالضغط المطول اتشال،
+        // والملاحظة والحفظ مكانهم هنا عشان ما يضيعوش.
+        Item(R.drawable.ic_m_page, R.string.sel_note),
+        Item(R.drawable.ic_m_hifz, R.string.sel_hifz)
     )
 
     /** كل أيقونة بمفتاح فهرسها في [items] — البالونة بتبني أربعة بس، والباقي في «المزيد». */
     private val iconByIndex = HashMap<Int, ImageView>()
+
+    /**
+     * عيب محمد (٣٠ ديسمبر): الـ`init` اللي تحت بينادي `buildBalloon()` و`buildCard()`، ودول بيكتبوا
+     * في الخرائط دي. Kotlin بينفّذ الـinit بترتيب الكتابة في الملف، فأي خريطة معرّفة **بعد** الـinit
+     * بتفضل null وقت البناء. ده بالحرف اللي رمى
+     * `NullPointerException: Attempt to invoke interface method 'java.util.Map.put(...)' on a null object reference`
+     * على `AyahBalloon.kt:325` (cellByIndex) أول ما القارئ المصور يفتح. الخرائط التلاتة اتقدّمت هنا
+     * قبل الـinit، والترتيب محروس بتست `AyahBalloonInitOrderTest`.
+     */
+    private val cellByIndex = HashMap<Int, View>()
+    private val sectionBody = HashMap<Int, LinearLayout>()
+    private val sectionChevron = HashMap<Int, ImageView>()
     private var markActive = false
 
     /**
      * الظاهر في البالونة: تجويد · تفسير · سماع · نسخ — بنفس ترتيب الدرج بالظبط (SPEC 2.0.5).
      * الباقي (ترجمة · معاني · سبب النزول · إعراب · بلاغة · مشاركة · علامة) تحت «المزيد».
      */
-    private val primary = listOf(0, 1, 2, 3)
-    private val secondary = listOf(4, 5, 6, 7, 8, 9)
 
     private val title = TextView(activity)
     private val body = LinearLayout(activity)
@@ -201,10 +218,14 @@ class AyahBalloon(
     private fun buildBalloon() {
         balloonRow.isClickable = true
         balloonRow.orientation = LinearLayout.VERTICAL
+        // بند ١٥ (الموك المعتمد ٨:١٢): البالونة بنفس لغة الدرج — زوايا ٢٤، حد رفيع، وظل ناعم
         balloonRow.background = android.graphics.drawable.GradientDrawable().apply {
-            cornerRadii = floatArrayOf(dp(20f).toFloat(), dp(20f).toFloat(), dp(20f).toFloat(), dp(20f).toFloat(), 0f, 0f, 0f, 0f)
+            cornerRadii = floatArrayOf(dp(24f).toFloat(), dp(24f).toFloat(), dp(24f).toFloat(), dp(24f).toFloat(), 0f, 0f, 0f, 0f)
             setColor(palette.card)
+            setStroke(Math.max(1, dp(1f)), palette.stroke)
         }
+        balloonRow.elevation = dp(3f).toFloat()
+        balloonRow.clipToOutline = true
         balloonRow.setPadding(0, 0, 0, dp(6f))
 
         // شريط إخفاء ظاهر فوق الصفين — البالونة ما تختفيش لوحدها من غير علامة
@@ -241,7 +262,8 @@ class AyahBalloon(
         // قرار محمد: العشرة كلهم ظاهرين في البالونة، صفين × خمسة، ولا يوجد «المزيد»
         iconsBox = LinearLayout(activity).apply { orientation = LinearLayout.VERTICAL }
         val h = dp(51f)
-        listOf(items.indices.take(5), items.indices.drop(5)).forEach { row ->
+        val perRow = (items.size + 1) / 2
+        listOf(items.indices.take(perRow), items.indices.drop(perRow)).forEach { row ->
             val line = LinearLayout(activity).apply { orientation = LinearLayout.HORIZONTAL }
             row.forEach { index ->
                 line.addView(cell(index, items[index]), LinearLayout.LayoutParams(0, h, 1f))
@@ -258,73 +280,27 @@ class AyahBalloon(
     /** صفوف الأيقونات، تتخفي لما الدرج يطوي ويفضل المقبض بس. */
     private lateinit var iconsBox: LinearLayout
 
-    /** «المزيد»: نفس الشكل، وبتفتح الباقي في قايمة بعناوين وأيقونات. */
-    private fun moreCell(): View {
-        val box = LinearLayout(activity).apply {
-            orientation = LinearLayout.VERTICAL
-            gravity = Gravity.CENTER_HORIZONTAL
-            setPadding(dp(1f), dp(2f), dp(1f), dp(2f))
-            isClickable = true
-            isFocusable = true
-            setOnClickListener { showMore() }
-        }
-        val icon = ImageView(activity).apply {
-            setImageResource(R.drawable.ic_b_more)
-            setColorFilter(palette.text)
-            contentDescription = activity.getString(R.string.balloon_more)
-        }
-        val iconSize = dp(27f)
-        box.addView(icon, LinearLayout.LayoutParams(iconSize, iconSize).apply {
-            gravity = Gravity.CENTER_HORIZONTAL
-        })
-        val label = TextView(activity).apply {
-            text = activity.getString(R.string.balloon_more)
-            textSize = 10f
-            setTextColor(palette.muted)
-            gravity = Gravity.CENTER
-            maxLines = 2
-            Fonts.body(this, activity)
-        }
-        box.addView(label, LinearLayout.LayoutParams(
-            ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT
-        ).apply { topMargin = dp(3f) })
-        return box
-    }
+    /** خلايا الأيقونات بفهرسها — عشان نقدر نخفي «معاني الكلمات» لما الآية مالهاش معاني. */
 
-    /** قايمة «المزيد»: نفس بنود الدرج الثانوية، بنفس الترتيب. */
-    private fun showMore() {
-        val column = LinearLayout(activity).apply { orientation = LinearLayout.VERTICAL }
-        val dialog = android.app.AlertDialog.Builder(activity)
-            .setTitle(activity.getString(R.string.balloon_more))
-            .setView(column)
-            .create()
-        for (index in secondary) {
-            val item = items[index]
-            val line = LinearLayout(activity).apply {
-                orientation = LinearLayout.HORIZONTAL
-                gravity = Gravity.CENTER_VERTICAL
-                setPadding(dp(16f), dp(12f), dp(16f), dp(12f))
-                isClickable = true
-                setOnClickListener {
-                    dialog.dismiss()
-                    onItem(index)
-                }
+    /**
+     * قرار محمد (٣٠ ديسمبر): «معاني الكلمات» تختفي لما الآية مالهاش معاني، مش تعرض فراغ.
+     * الخلية بتتقفل بعرض صفر ووزن صفر، فالخمسة التانية بتاخد مكانها.
+     */
+    private fun applyWordsCell() {
+        val cell = cellByIndex[0] ?: return
+        val has = runCatching {
+            com.gprayer.app.core.WordMeanings.hasAyah(activity, surah, ayah)
+        }.getOrDefault(false)
+        cell.visibility = if (has) View.VISIBLE else View.GONE
+        (cell.layoutParams as? LinearLayout.LayoutParams)?.let { lp ->
+            val wantedWeight = if (has) 1f else 0f
+            if (lp.weight != wantedWeight) {
+                lp.weight = wantedWeight
+                lp.width = 0
+                cell.layoutParams = lp
             }
-            line.addView(ImageView(activity).apply {
-                setImageResource(item.icon)
-                setColorFilter(palette.gold)
-                contentDescription = activity.getString(item.label)
-            }, LinearLayout.LayoutParams(dp(22f), dp(22f)))
-            line.addView(TextView(activity).apply {
-                text = activity.getString(item.label)
-                textSize = 15f
-                setTextColor(palette.text)
-                setPadding(dp(12f), 0, 0, 0)
-                Fonts.body(this, activity)
-            }, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
-            column.addView(line)
         }
-        dialog.show()
+        if (!has && tab == 1) tab = 0
     }
 
     /** خلية واحدة: أيقونة ٢٤dp واسم ١١sp تحتها — من غير قطع */
@@ -361,12 +337,15 @@ class AyahBalloon(
         box.addView(circle, LinearLayout.LayoutParams(iconSize, iconSize).apply {
             gravity = Gravity.CENTER_HORIZONTAL
         })
+        cellByIndex[index] = box
         val label = TextView(activity).apply {
             text = activity.getString(item.label)
-            textSize = 10f
+            // عيب محمد (٢٨ ديسمبر): «Share the page as image» و«Occasion of revelation» كانوا
+            // بيتقصّوا. سطرين بخط أصغر بدل سطر واحد مقصوص.
+            textSize = 9f
             setTextColor(palette.muted)
             gravity = Gravity.CENTER
-            maxLines = 1
+            maxLines = 2
             Fonts.body(this, activity)
         }
         box.addView(label, LinearLayout.LayoutParams(
@@ -378,6 +357,10 @@ class AyahBalloon(
     private fun buildCard() {
         card.orientation = LinearLayout.VERTICAL
         card.background = goldEdge(inner = palette.card)
+        // عيب محمد (٢٨ ديسمبر): النص كان بيترسم **بره** حدود الكارت ويركب على صف الأيقونات.
+        // الكارت لازم يقص أولاده على حدوده، والخلفية outline بتخلي القص بحدود الحواف المدورة.
+        card.clipChildren = true
+        card.clipToOutline = true
         card.setPadding(dp(14f), dp(10f), dp(14f), dp(10f))
 
         val head = LinearLayout(activity).apply {
@@ -389,13 +372,21 @@ class AyahBalloon(
         title.gravity = Gravity.START or Gravity.CENTER_VERTICAL
         Fonts.body(title, activity, true)
         head.addView(title, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
+        // قرار محمد (٢٨ ديسمبر): زر إغلاق ظاهر (X) على **كل** كارت — معاني · سبب النزول ·
+        // إعراب · بلاغة · تفسير — بنفس شكل كارت التفسير اللي في الصورة. قبل كده الـX كان
+        // ١٨dp ومطلي بلون باهت، ولأن الكارت كان بيطلع بره الشاشة من فوق مكانش بيبان خالص.
+        // الإغلاق بيرجّع لصف الأيقونات، مش بيقفل الدرج كله.
         head.addView(ImageView(activity).apply {
             setImageResource(R.drawable.ic_close)
-            setColorFilter(palette.muted)
+            setColorFilter(palette.gold)
             contentDescription = activity.getString(R.string.close)
-            setPadding(dp(2f), dp(2f), dp(2f), dp(2f))
-            setOnClickListener { dismiss() }
-        }, LinearLayout.LayoutParams(dp(18f), dp(18f)))
+            setPadding(dp(7f), dp(7f), dp(7f), dp(7f))
+            background = android.graphics.drawable.GradientDrawable().apply {
+                shape = android.graphics.drawable.GradientDrawable.OVAL
+                setColor((palette.text and 0x00FFFFFF) or 0x14000000)
+            }
+            setOnClickListener { closeCard() }
+        }, LinearLayout.LayoutParams(dp(32f), dp(32f)))
         card.addView(head, LinearLayout.LayoutParams(
             ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT
         ))
@@ -422,9 +413,9 @@ class AyahBalloon(
     /** حد ذهبي رفيع حوالين الكارت — نفس إطار صفحة المصحف */
     private fun goldEdge(inner: Int): GradientDrawable = GradientDrawable().apply {
         shape = GradientDrawable.RECTANGLE
-        cornerRadius = dp(10f).toFloat()
+        cornerRadius = dp(20f).toFloat()
         setColor(inner)
-        setStroke(dp(1.5f).toInt().coerceAtLeast(1), palette.gold)
+        setStroke(Math.max(1, dp(1f)), palette.gold)
     }
 
     // ---------------------------------------------------------------- show
@@ -457,6 +448,7 @@ class AyahBalloon(
         ayah = a
         showing = true
         collapsed = false
+        applyWordsCell()
         edgeHandle.visibility = View.GONE
         balloonRow.visibility = View.VISIBLE
         card.visibility = View.GONE
@@ -548,6 +540,8 @@ class AyahBalloon(
             7 -> openTab(4)   // بلاغة
             8 -> openTab(3)   // إعراب
             9 -> openTab(2)   // سبب النزول
+            10 -> runCatching { onNote(surah, ayah) }
+            11 -> runCatching { onHifz(surah, ayah) }
         }
     }
 
@@ -560,6 +554,12 @@ class AyahBalloon(
 
     internal fun tapForTest(index: Int) = onItem(index)
 
+    /** للاختبارات: الكارت ظاهر ولا لأ. */
+    internal fun cardVisibleForTest(): Boolean = card.visibility == View.VISIBLE
+
+    /** للاختبارات: الآية اللي البالونة مفتوحة عليها دلوقتي. */
+    internal fun verseForTest(): Pair<Int, Int> = surah to ayah
+
     private fun openTab(index: Int) {
         card.visibility = View.VISIBLE
         tab = index.coerceIn(0, 4)
@@ -571,10 +571,69 @@ class AyahBalloon(
         )
         buildSections()
         hint.text = activity.getString(R.string.balloon_hint)
+        fitCardHeight()
     }
 
-    private val sectionBody = HashMap<Int, LinearLayout>()
-    private val sectionChevron = HashMap<Int, ImageView>()
+    /**
+     * قرار محمد (٢٨ ديسمبر) — «مش كارت متمدد لمليون الشاشة ومقطوع من فوق»:
+     * الكارت بيقف عند ٧٠٪ من الشاشة كحد أقصى، والنص بيتمرر جوّاه، والعنوان وأول النص
+     * بيبانوا من فوق. قبل كده كان الـScrollView بيتقاس WRAP_CONTENT فالكونتينر كان بيتمدّ
+     * لفوق والشاشة تقص أول الكارت (العنوان والـX).
+     */
+    private fun fitCardHeight() {
+        val screen = activity.resources.displayMetrics.heightPixels
+        // كارت جديد: نرجع لـWRAP_CONTENT الأول عشان قسم قصير ما يورّثش ارتفاع قسم طويل
+        (card.layoutParams as? LinearLayout.LayoutParams)?.let { lp ->
+            if (lp.height != ViewGroup.LayoutParams.WRAP_CONTENT) {
+                lp.height = ViewGroup.LayoutParams.WRAP_CONTENT
+                card.layoutParams = lp
+                card.requestLayout()
+            }
+        }
+        card.post {
+            if (card.visibility != View.VISIBLE) return@post
+            val scroll = cardScroll ?: return@post
+            val contentH = scroll.getChildAt(0)?.height ?: 0
+            if (contentH <= 0) return@post
+            val rootH = if (container.height > 0) container.height else screen
+            val rowsH = if (balloonRow.height > 0) balloonRow.height else dp(190f)
+            val cap = minOf((screen * 0.70f).toInt(), rootH - rowsH - bottomInsetPx - dp(12f))
+                .coerceAtLeast(dp(180f))
+            // ارتفاع الرأس + التلميح + الحشو: الباقي هو اللي بيتاح للنص، وبعد كده النص
+            // بيتمرر جوه الـScrollView بدل ما يترسم بره الكارت.
+            val headH = (card.getChildAt(0) as? View)?.height ?: 0
+            val hintH = if (hint.height > 0) hint.height else 0
+            val chrome = headH + hintH + dp(8f) + dp(4f) + card.paddingTop + card.paddingBottom
+            val maxScroll = (cap - chrome).coerceAtLeast(dp(80f))
+            val wanted = minOf(contentH, maxScroll)
+            val lp = scroll.layoutParams
+            if (lp.height != wanted) {
+                lp.height = wanted
+                scroll.layoutParams = lp
+                scroll.requestLayout()
+            }
+            val cardWanted = minOf(cap, chrome + wanted)
+            val clp = card.layoutParams
+            if (clp.height != cardWanted) {
+                clp.height = cardWanted
+                card.layoutParams = clp
+                card.requestLayout()
+            }
+        }
+    }
+
+    /** إغلاق الكارت لوحده: النص يختفي وصف الأيقونات يفضل مكانه (طلب محمد ٢٨ ديسمبر). */
+    fun closeCard() {
+        card.visibility = View.GONE
+        if (::iconsBox.isInitialized) iconsBox.visibility = View.VISIBLE
+        balloonRow.visibility = View.VISIBLE
+        container.visibility = View.VISIBLE
+        showing = true
+    }
+
+    /** للاختبارات ومفتاح الرجوع: الكارت مفتوح ولا لأ. */
+    fun isCardOpen(): Boolean = card.visibility == View.VISIBLE
+
 
     private fun buildSections() {
         body.removeAllViews()
@@ -616,57 +675,6 @@ class AyahBalloon(
         2 -> R.string.balloon_asbab
         3 -> R.string.balloon_irab
         else -> R.string.balloon_balagha
-    }
-
-    private fun addSection(index: Int) {
-        val head = LinearLayout(activity).apply {
-            orientation = LinearLayout.HORIZONTAL
-            gravity = Gravity.CENTER_VERTICAL
-            setPadding(0, dp(7f), 0, dp(5f))
-            isClickable = true
-        }
-        val chevron = ImageView(activity).apply {
-            setImageResource(R.drawable.ic_chevron_left)
-            setColorFilter(palette.gold)
-        }
-        head.addView(chevron, LinearLayout.LayoutParams(dp(14f), dp(14f)))
-        head.addView(TextView(activity).apply {
-            text = activity.getString(labelFor(index))
-            textSize = 12.5f
-            setTextColor(palette.gold)
-            setPadding(dp(6f), 0, 0, 0)
-            Fonts.body(this, activity, true)
-        }, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
-
-        val content = LinearLayout(activity).apply {
-            orientation = LinearLayout.VERTICAL
-            visibility = View.GONE
-        }
-        head.setOnClickListener { toggleSection(index) }
-        body.addView(head, LinearLayout.LayoutParams(
-            ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT
-        ))
-        body.addView(content, LinearLayout.LayoutParams(
-            ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT
-        ))
-        sectionBody[index] = content
-        sectionChevron[index] = chevron
-        fill(index, content)
-    }
-
-    private fun toggleSection(index: Int) {
-        val content = sectionBody[index] ?: return
-        val open = content.visibility == View.VISIBLE
-        content.visibility = if (open) View.GONE else View.VISIBLE
-        sectionChevron[index]?.setImageResource(
-            if (open) R.drawable.ic_chevron_left else R.drawable.ic_chevron_up
-        )
-    }
-
-    private fun expand(index: Int) {
-        val content = sectionBody[index] ?: return
-        content.visibility = View.VISIBLE
-        sectionChevron[index]?.setImageResource(R.drawable.ic_chevron_up)
     }
 
     private fun fill(index: Int, host: LinearLayout) {
@@ -715,7 +723,8 @@ class AyahBalloon(
             paintText(host, "")
             return
         }
-        entries.take(3).forEach { entry ->
+        // كل المعاني المتاحة للآية، مش أول تلاتة بس (بند ٦٥)
+        entries.forEach { entry ->
             host.addView(TextView(activity).apply {
                 text = entry.bookTitle + if (entry.author.isNotBlank()) " · " + entry.author else ""
                 textSize = 11.5f

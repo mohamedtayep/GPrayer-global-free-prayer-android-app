@@ -5,79 +5,140 @@ import android.appwidget.AppWidgetManager
 import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
+import android.content.res.Configuration
 import android.os.Build
-import android.os.Bundle
 import android.os.SystemClock
-import android.util.TypedValue
-import android.view.Gravity
 import android.view.View
 import android.widget.RemoteViews
 import com.gprayer.app.R
+import com.gprayer.app.core.Formats
+import com.gprayer.app.core.LocaleHelper
 import com.gprayer.app.core.Prefs
 import com.gprayer.app.core.TimesRepository
+import com.gprayer.app.ui.CityPickerActivity
 import com.gprayer.app.ui.MainActivity
 import java.time.ZonedDateTime
 
 /**
- * Four widget designs share one renderer. Each provider carries its own style
- * and its own default size, so the launcher shows four different widgets in the
- * picker instead of one widget stretched to fit.
+ * ودجت واحد، مبني على RemoteViews مباشرة — مش صورة.
+ *
+ * السبب: التصميم القديم (٤ تصميمات + WidgetRenderer) كان بيرسم الكارت كله Bitmap
+ * ويحطه في ImageView. المشغّلات بترفض صورة كبيرة، والرسم نفسه كان بيسقط فيسيب
+ * «Tap to open this app» أو ودجت أسود. دلوقتي كل حاجة Views حقيقية: المشغّل بيعرضها
+ * بنفسه، والعداد Chronometer بيعد لوحده من غير ما التطبيق يصحى كل دقيقة.
  */
 object Widgets {
 
-    /** Two designs only: the geometric one and the small one. */
-    val providers: List<Class<out BaseWidget>> = listOf(
-        GeometricWidgetProvider::class.java,
-        MinimalWidgetProvider::class.java,
-        PrayerWidgetProvider::class.java,
-        BarWidgetProvider::class.java,
-        TallWidgetProvider::class.java,
-        WideWidgetProvider::class.java
-    )
+    val providers: List<Class<out PrayerWidgetProvider>> = listOf(PrayerWidgetProvider::class.java)
 
-    fun render(context: Context, manager: AppWidgetManager, widgetId: Int, style: String) {
-        val options: Bundle = manager.getAppWidgetOptions(widgetId)
-        var widthDp = options.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH, 110)
-        var heightDp = options.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT, 110)
-        // «Tap to open this app so your widget can refresh» = رسالة المشغّل نفسه، ومعناها إن
-        // مفيش RemoteViews اتسلّمت أبدًا: أي استثناء في الرسم كان بيمنع الويدجت من الظهور.
-        // دلوقتي كل محاولة محاطة، وفيه بديل مضمون لو الرسم فشل، فالمشغّل مايشوفش فراغ.
-        // مكانش اتظبط بعد: مفيش أرقام. القيم الافتراضية كانت بتعرض القاهرة بساعة الجهاز
-        // «وقت صلاة غلط قبل أول فتح أسوأ من إنه يبان فاضي»: مفيش رسم غير لما المكان
-        // والمنطقة يبقوا محفوظين ومتطابقين، والوقت الجاي يبقى معقول
+    fun render(context: Context, manager: AppWidgetManager, widgetId: Int) {
+        try {
+            manager.updateAppWidget(widgetId, build(context))
+        } catch (t: Throwable) {
+            // مفيش RemoteViews اتسلّمت: نسيب المحاولة الجاية (كل صلاة) تعيد الرسم.
+        }
+    }
+
+    /** كل نصوص الودجت وألوانه وحالته، في مكان واحد. */
+    private fun build(context: Context): RemoteViews {
+        Prefs.init(context)
+        val loc = LocaleHelper.localized(context)
+        val night = (context.resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) ==
+            Configuration.UI_MODE_NIGHT_YES
+        val views = RemoteViews(context.packageName, R.layout.widget_prayer)
+        views.setInt(
+            R.id.widget_root, "setBackgroundResource",
+            if (night) R.drawable.widget_card_dark else R.drawable.widget_card_light
+        )
+        val gold = if (night) 0xFFE0BC77.toInt() else 0xFFC9A227.toInt()
+        val wine = if (night) 0xFFF2EDE4.toInt() else 0xFF7B1E2B.toInt()
+        val ink = if (night) 0xFFF2EDE4.toInt() else 0xFF1E1A16.toInt()
+        val muted = if (night) 0xFFB6AC9E.toInt() else 0xFF6B6257.toInt()
+        views.setTextColor(R.id.widget_current, muted)
+        views.setTextColor(R.id.widget_next_label, gold)
+        views.setTextColor(R.id.widget_next_name, wine)
+        views.setTextColor(R.id.widget_next_time, ink)
+        views.setTextColor(R.id.widget_countdown, gold)
+        views.setTextColor(R.id.widget_message, muted)
+
         if (!canRenderTimes(context)) {
-            pushFallback(context, manager, widgetId)
-            return
+            // «البيانات مش جاهزة» حالة واضحة، مش ودجت ميت: نصّين مختلفين لسببين مختلفين.
+            val needsPlace = !Prefs.isPlaceConfigured()
+            hideAll(views)
+            views.setViewVisibility(R.id.widget_message, View.VISIBLE)
+            views.setTextViewText(
+                R.id.widget_message,
+                loc.getString(if (needsPlace) R.string.widget_not_ready_place else R.string.widget_need_refresh)
+            )
+            views.setOnClickPendingIntent(
+                R.id.widget_root,
+                if (needsPlace) openPlaceStep(context) else openApp(context)
+            )
+            return views
         }
-        var attempt = 0
-        while (attempt < 2) {
-            try {
-                val rendered = WidgetRenderer.renderWithAnchor(
-                    context,
-                    widthDp.coerceIn(60, 420),
-                    heightDp.coerceIn(40, 420),
-                    forceStyle = style
-                )
-                val views = RemoteViews(context.packageName, R.layout.widget_prayer)
-                views.setImageViewBitmap(R.id.widget_image, rendered.bitmap)
-                placeCountdown(context, views, rendered.countdown, widthDp, heightDp)
-                views.setOnClickPendingIntent(R.id.widget_image, openApp(context))
-                manager.updateAppWidget(widgetId, views)
-                return
-            } catch (t: Throwable) {
-                // صورة كبيرة اترفضت من المشغّل: نجرب أصغر مرة واحدة قبل البديل النصي.
-                attempt++
-                widthDp = (widthDp * 2 / 3).coerceAtLeast(60)
-                heightDp = (heightDp * 2 / 3).coerceAtLeast(40)
-            }
+
+        val now = ZonedDateTime.now(Prefs.zone())
+        val next = TimesRepository.next(now)
+        val current = runCatching { TimesRepository.current(now) }.getOrNull()
+
+        views.setViewVisibility(R.id.widget_message, View.GONE)
+        views.setViewVisibility(R.id.widget_next_label, View.VISIBLE)
+        views.setViewVisibility(R.id.widget_next_name, View.VISIBLE)
+        views.setViewVisibility(R.id.widget_next_time, View.VISIBLE)
+        views.setTextViewText(R.id.widget_next_label, loc.getString(R.string.next_prayer))
+        views.setTextViewText(R.id.widget_next_name, loc.getString(next.prayer.labelRes))
+        views.setTextViewText(R.id.widget_next_time, Formats.time(next.at, context))
+
+        val currentTime = current?.let { runCatching { TimesRepository.today(now).atOrNull(it) }.getOrNull() }
+        if (current != null && currentTime != null) {
+            views.setViewVisibility(R.id.widget_current, View.VISIBLE)
+            views.setTextViewText(
+                R.id.widget_current,
+                loc.getString(current.labelRes) + " · " + Formats.time(currentTime, context)
+            )
+        } else {
+            views.setViewVisibility(R.id.widget_current, View.GONE)
         }
-        pushFallback(context, manager, widgetId)
+
+        val remaining = next.at.toInstant().toEpochMilli() - System.currentTimeMillis()
+        if (remaining > 0) {
+            views.setViewVisibility(R.id.widget_countdown, View.VISIBLE)
+            views.setChronometerCountDown(R.id.widget_countdown, true)
+            views.setChronometer(
+                R.id.widget_countdown,
+                SystemClock.elapsedRealtime() + remaining,
+                "%s",
+                true
+            )
+        } else {
+            views.setViewVisibility(R.id.widget_countdown, View.GONE)
+        }
+        views.setOnClickPendingIntent(R.id.widget_root, openApp(context))
+        return views
+    }
+
+    private fun hideAll(views: RemoteViews) {
+        for (id in intArrayOf(
+            R.id.widget_current, R.id.widget_next_label,
+            R.id.widget_next_name, R.id.widget_next_time, R.id.widget_countdown
+        )) {
+            views.setViewVisibility(id, View.GONE)
+        }
     }
 
     /**
      * بوابة الودجت: مكان متحدد + منطقة محفوظة مطابقة + وقت جاي معقول.
-     * أي شرط يسقط → البديل «افتح التطبيق»، مش رقم محسوب بمنطقة غلط.
+     * أي شرط يسقط → الحالة الواضحة، مش رقم محسوب بمنطقة غلط.
      */
+    internal fun canRenderTimes(context: Context): Boolean {
+        Prefs.init(context)
+        if (!Prefs.widgetPlaceReady()) return false
+        val zone = runCatching { Prefs.zone() }.getOrNull() ?: return false
+        val next = runCatching { TimesRepository.next(ZonedDateTime.now(zone)) }.getOrNull() ?: return false
+        val now = ZonedDateTime.now(zone)
+        return next.at.plusHours(2).isAfter(now)
+    }
+
     /** المكان اتغير: نثبّت المنطقة ونبعت تحديث فوري لكل نسخ الودجت. */
     fun placeChanged(context: Context) {
         Prefs.init(context)
@@ -85,100 +146,17 @@ object Widgets {
         refreshAll(context)
     }
 
-    internal fun canRenderTimes(context: Context): Boolean {
-        Prefs.init(context)
-        if (!Prefs.widgetPlaceReady()) return false
-        val zone = runCatching { Prefs.zone() }.getOrNull() ?: return false
-        val next = runCatching { TimesRepository.next(ZonedDateTime.now(zone)) }.getOrNull() ?: return false
-        val now = ZonedDateTime.now(zone)
-        // وقت فات أكتر من ساعتين = حساب بمنطقة غلط
-        return next.at.plusHours(2).isAfter(now)
-    }
-
-    /** بديل بسيط ونص بلغة التطبيق: الويدجت يفضل موجود بدل رسالة المشغّل الإنجليزية. */
-    private fun pushFallback(context: Context, manager: AppWidgetManager, widgetId: Int) {
-        try {
-            val localized = com.gprayer.app.core.LocaleHelper.localized(context)
-            val views = RemoteViews(context.packageName, R.layout.widget_fallback)
-            views.setTextViewText(R.id.widget_fallback_text, localized.getString(R.string.widget_need_open))
-            views.setOnClickPendingIntent(R.id.widget_fallback_root, openApp(context))
-            manager.updateAppWidget(widgetId, views)
-        } catch (t: Throwable) {
-            // لا شيء آخر ممكن نعمله؛ المحاولة القادمة (كل صلاة) هتعيد الرسم.
-        }
-    }
-
-    /**
-     * SPEC: day 1 — the countdown is a Chronometer, ticked by the launcher itself.
-     * It is positioned exactly where the bitmap used to paint the text, so the design
-     * is unchanged while the app stops waking up every minute.
-     */
-    private fun placeCountdown(
-        context: Context,
-        views: RemoteViews,
-        anchor: WidgetRenderer.Countdown?,
-        widthDp: Int,
-        heightDp: Int
-    ) {
-        val remaining = try {
-            val now = ZonedDateTime.now(Prefs.zone())
-            TimesRepository.next(now).at.toInstant().toEpochMilli() - System.currentTimeMillis()
-        } catch (e: Exception) {
-            -1L
-        }
-        if (anchor == null || remaining <= 0) {
-            views.setViewVisibility(R.id.widget_countdown, View.GONE)
-            return
-        }
-        views.setViewVisibility(R.id.widget_countdown, View.VISIBLE)
-        views.setTextViewTextSize(R.id.widget_countdown, TypedValue.COMPLEX_UNIT_PX, anchor.textSizePx)
-        views.setTextColor(R.id.widget_countdown, anchor.color)
-        val gravity = when (anchor.align) {
-            android.graphics.Paint.Align.CENTER -> Gravity.CENTER_HORIZONTAL
-            android.graphics.Paint.Align.LEFT -> if (anchor.rtl) Gravity.END else Gravity.START
-            else -> if (anchor.rtl) Gravity.START else Gravity.END
-        }
-        views.setInt(R.id.widget_countdown, "setGravity", gravity or Gravity.TOP)
-        val density = context.resources.displayMetrics.density
-        val widthPx = (widthDp * density).toInt()
-        val topPx = (anchor.baseline - anchor.textSizePx).toInt().coerceAtLeast(0)
-        val leftPx = if (anchor.align == android.graphics.Paint.Align.CENTER) 0
-            else if (gravity == Gravity.START) anchor.x.toInt()
-            else (widthPx - anchor.x).toInt()
-        val rightPx = if (anchor.align == android.graphics.Paint.Align.CENTER) 0
-            else if (gravity == Gravity.START) (widthPx - anchor.x).toInt().coerceAtLeast(0)
-            else anchor.x.toInt()
-        views.setViewPadding(R.id.widget_countdown, leftPx, topPx, rightPx, 0)
-        views.setChronometerCountDown(R.id.widget_countdown, true)
-        views.setChronometer(R.id.widget_countdown, SystemClock.elapsedRealtime() + remaining, null, true)
-    }
-
     fun refreshAll(context: Context) {
         Prefs.init(context)
         val manager = AppWidgetManager.getInstance(context) ?: return
-        for (provider in providers) {
-            val style = styleOf(provider)
-            val ids = manager.getAppWidgetIds(ComponentName(context, provider)) ?: continue
-            for (id in ids) render(context, manager, id, style)
-        }
-    }
-
-    fun styleOf(provider: Class<*>): String = when (provider) {
-        GeometricWidgetProvider::class.java -> "geometric"
-        WideWidgetProvider::class.java -> "geometric"
-        MinimalWidgetProvider::class.java -> "minimal"
-        TallWidgetProvider::class.java -> "minimal"
-        BarWidgetProvider::class.java -> "bar"
-        else -> "ornament"
+        val ids = manager.getAppWidgetIds(ComponentName(context, PrayerWidgetProvider::class.java)) ?: return
+        for (id in ids) render(context, manager, id)
     }
 
     fun hasAny(context: Context): Boolean {
         val manager = AppWidgetManager.getInstance(context) ?: return false
-        for (provider in providers) {
-            val ids = manager.getAppWidgetIds(ComponentName(context, provider))
-            if (ids != null && ids.isNotEmpty()) return true
-        }
-        return false
+        val ids = manager.getAppWidgetIds(ComponentName(context, PrayerWidgetProvider::class.java))
+        return ids != null && ids.isNotEmpty()
     }
 
     fun openApp(context: Context): PendingIntent {
@@ -188,5 +166,15 @@ object Widgets {
         val flags = PendingIntent.FLAG_UPDATE_CURRENT or
             (if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) PendingIntent.FLAG_IMMUTABLE else 0)
         return PendingIntent.getActivity(context, 10, intent, flags)
+    }
+
+    /** ضغطة الودجت بلا مكان: تفتح خطوة المكان مباشرة، مش الشاشة الرئيسية. */
+    private fun openPlaceStep(context: Context): PendingIntent {
+        val intent = Intent(context, CityPickerActivity::class.java).apply {
+            addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP)
+        }
+        var flags = PendingIntent.FLAG_UPDATE_CURRENT
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) flags = flags or PendingIntent.FLAG_IMMUTABLE
+        return PendingIntent.getActivity(context, 9101, intent, flags)
     }
 }

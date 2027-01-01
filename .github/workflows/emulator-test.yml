@@ -11,10 +11,14 @@ on:
   push:
     branches: [ ci-emulator-test ]
 
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   emulator:
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4
 
@@ -56,6 +60,7 @@ jobs:
           sudo udevadm trigger --name-match=kvm
 
       - name: Emulator walk + screenshots
+        timeout-minutes: 15
         uses: reactivecircus/android-emulator-runner@v2
         with:
           api-level: 34

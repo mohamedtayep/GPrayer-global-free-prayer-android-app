@@ -14,7 +14,6 @@ import com.gprayer.app.core.MushafImages
 import com.gprayer.app.core.MushafParts
 import com.gprayer.app.core.Prefs
 import com.gprayer.app.core.QuranAudio
-import com.gprayer.app.ui.MushafDownloadActivity
 import com.gprayer.app.ui.MushafReaderActivity
 import com.gprayer.app.ui.views.MushafPageImageView
 import org.junit.Assert.assertEquals
@@ -43,7 +42,7 @@ class MushafRound4Test {
         shadowOf(Looper.getMainLooper()).idle()
         val bitmap = Bitmap.createBitmap(540, 1080, Bitmap.Config.ARGB_8888)
         view.draw(Canvas(bitmap))
-        FileOutputStream("/downloads/$name.png").use { bitmap.compress(Bitmap.CompressFormat.PNG, 100, it) }
+        FileOutputStream(TestShots.path("$name.png")).use { bitmap.compress(Bitmap.CompressFormat.PNG, 100, it) }
         bitmap.recycle()
     }
 
@@ -121,7 +120,7 @@ class MushafRound4Test {
             val f = java.io.File(dir, "p$p.png")
             if (!f.exists()) f.writeBytes(ByteArray(5000))
         }
-        val download = Robolectric.buildActivity(MushafDownloadActivity::class.java).setup().get()
+        val download = Robolectric.buildActivity(com.gprayer.app.ui.DownloadsActivity::class.java).setup().get()
         shadowOf(Looper.getMainLooper()).idle()
         shoot(download.window.decorView, "r4-parts")
     }

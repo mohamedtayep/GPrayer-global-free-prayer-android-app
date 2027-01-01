@@ -3,14 +3,14 @@
     android:minWidth="110dp"
     android:minHeight="110dp"
     android:minResizeWidth="110dp"
-    android:minResizeHeight="110dp"
+    android:minResizeHeight="90dp"
     android:targetCellWidth="2"
     android:targetCellHeight="2"
     android:maxResizeWidth="400dp"
     android:maxResizeHeight="400dp"
     android:updatePeriodMillis="1800000"
     android:initialLayout="@layout/widget_prayer"
-    android:previewImage="@drawable/widget_preview_ornament"
+    android:previewLayout="@layout/widget_prayer"
     android:resizeMode="horizontal|vertical"
     android:widgetCategory="home_screen"
-    android:description="@string/widget_desc_ornament" />
+    android:description="@string/widget_description" />

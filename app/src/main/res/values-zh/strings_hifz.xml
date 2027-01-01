@@ -57,7 +57,7 @@
     <string name="rec_range">范围</string>
     <string name="rec_edit">编辑</string>
     <string name="rec_range_value">从 %1$s 到 %2$s</string>
-    <string name="rec_not_downloaded">This file is not on the device — download the surah from the mushaf first</string>
+    <string name="rec_not_downloaded">此文件不在设备上 — 请先从诵读页下载该苏勒</string>
     <string name="rec_round">%2$s 的第 %1$s 轮</string>
     <string name="rec_range_pick">选择通道</string>
     <string name="rec_range_from">来自阿亚</string>
@@ -71,12 +71,12 @@
     <string name="khatma_daily_now">现在每日份量：%1$s ayahs</string>
     <string name="khatma_progress_value">%1$s 个，共 %2$s 个</string>
     <string name="khatma_status_ahead">领先 %1$s 哎呀</string>
-    <string name="khatma_status_behind">Behind by %1$s ayahs — spread over the days left</string>
+    <string name="khatma_status_behind">落后 %1$s 节 — 分摊到剩余天数</string>
     <string name="khatma_status_on_track">步入正轨</string>
     <string name="khatma_percent">%1$s已完成</string>
     <string name="khatma_read_today">我读了今天的部分</string>
     <string name="khatma_redistribute">剩下的再摊开</string>
-    <string name="khatma_redistributed">The rest is spread over %1$s days: %2$s ayahs a day</string>
+    <string name="khatma_redistributed">其余分摊到 %1$s 天：每天 %2$s 节</string>
     <string name="khatma_resume_from">最后开仓：%1$s</string>
     <string name="khatma_no_position">穆沙夫还没有打开</string>
     <string name="khatma_restart">开始新的卡塔玛</string>
@@ -84,7 +84,7 @@
     <string name="countdown_channel">下一次祈祷倒计时</string>
     <string name="countdown_channel_desc">锁屏上的常设通知倒计时到下一次祈祷</string>
     <string name="countdown_title">%1$s 在</string>
-    <string name="countdown_text">%1$s·%2$s</string>
+    <string name="countdown_text">Adhan %1$s</string>
     <string name="countdown_off">倒计时已结束</string>
     <string name="hifz_tile_label">阿尔援助</string>
     <string name="hifz_tile_sub">还剩 %1$s · %2$s</string>
@@ -108,4 +108,6 @@
     <string name="hifz_days_count">每周 %1$s 天</string>
     <string name="khatma_remaining_label">左</string>
     <string name="khatma_daily_label">每日份量</string>
+    <string name="countdown_now">It is time for %1$s</string>
+    <string name="countdown_body">In %1$s · %2$s %3$s</string>
 </resources>

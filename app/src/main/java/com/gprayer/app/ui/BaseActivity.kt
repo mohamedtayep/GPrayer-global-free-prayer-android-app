@@ -39,9 +39,13 @@ open class BaseActivity : AppCompatActivity() {
             }
         }
 
-    /** The mushaf reader stays page-fullscreen and onboarding has no chrome. */
+    /**
+     * SPEC (محمد، ٢٩ ديسمبر): «التبويبات الأربعة اللي تحت عايزها ظاهرة في القارئ» — القارئ بقى
+     * زي أي شاشة تانية، شريط التابات تحت المحتوى. الشاشة الوحيدة اللي من غير شريط هي
+     * الأونبوردنج، لأنها شاشة أول تشغيل مش وجهة.
+     */
     protected open val showsBottomNav: Boolean
-        get() = this !is QuranReaderActivity && this !is FirstRunActivity
+        get() = this !is FirstRunActivity
 
     /** Every screen except the main one gets its own way back, above the content. */
     protected open val showsBackArrow: Boolean
@@ -50,29 +54,52 @@ open class BaseActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: android.os.Bundle?) {
         setTheme(activeTheme.styleRes)
         super.onCreate(savedInstanceState)
-        installChrome()
+    }
+
+    /**
+     * بند ٢٦ (من المراجعة): الشريط والسهم كانوا بيتحطوا جوه `content.post` — يعني الشجرة
+     * بتترسم مرة، وبعد أول رسم بتتشال وتتبني من جديد، فالشاشة بتترسم مرتين.
+     * البناء بقى متزامن هنا (أول ما المحتوى يتحدد وقبل أي تخطيط أو رسم)، واللي محتاج
+     * قياس فعلي بعد التوزيع (الخطوط والـinsets) فضل في post.
+     */
+    override fun onContentChanged() {
+        super.onContentChanged()
+        val content = findViewById<android.view.ViewGroup>(android.R.id.content) ?: return
+        installChrome(content)
+        content.post {
+            applyFont(content)
+            applyInsets(content)
+        }
     }
 
     /**
      * Puts the four-destination bar at the bottom of the screen, under whatever the
      * activity drew. Layouts that already carry the bar are left alone.
      */
-    private fun installChrome() {
-        val content = findViewById<android.view.ViewGroup>(android.R.id.content) ?: return
-        content.post {
-            val root = content.getChildAt(0) as? android.view.ViewGroup ?: return@post
+    private fun installChrome(content: android.view.ViewGroup) {
+        run {
+            val root = content.getChildAt(0) as? android.view.ViewGroup ?: return
             // SPEC: design v19 — a screen that already carries the four-tab bar needs no second
             // bar; the pill is only for the screens that have neither.
-            if (root.findViewById<android.view.View>(R.id.bottomTabs) != null) return@post
+            if (root.findViewById<android.view.View>(R.id.bottomTabs) != null) return
             val hasNav = root.findViewById<android.view.View>(R.id.bottomNavHost) != null
             val ownBack = root.findViewById<android.view.View>(R.id.btnBack)
             if (ownBack != null) {
-                // The layout already carries its arrow; give it a proper description.
-                (ownBack as? android.widget.ImageButton)?.contentDescription = getString(R.string.back)
+                // The layout already carries its arrow; give it a proper description **and** the
+                // one look the whole app uses: a circle with the arrow inside it.
+                (ownBack as? android.widget.ImageButton)?.let { arrow ->
+                    arrow.contentDescription = getString(R.string.back)
+                    arrow.background = android.graphics.drawable.GradientDrawable().apply {
+                        shape = android.graphics.drawable.GradientDrawable.OVAL
+                        setColor(palette().card)
+                        setStroke(Math.max(1, resources.displayMetrics.density.toInt()), palette().stroke)
+                    }
+                    arrow.setColorFilter(palette().text)
+                }
             }
             if ((!showsBackArrow || ownBack != null) && (hasNav || !showsBottomNav)) {
                 if (hasNav) BottomNav.attach(this, declaredTab())
-                return@post
+                return
             }
             content.removeView(root)
             val column = android.widget.LinearLayout(this)
@@ -95,6 +122,10 @@ open class BaseActivity : AppCompatActivity() {
                 )
             )
             if (hasNav || showsBottomNav) BottomNav.attach(this, declaredTab())
+            // عيب محمد (٢٩ ديسمبر): الحشو كان بيتحسب قبل ما الشريط يتولد، فالشريط ياخد
+            // ارتفاعه القديم (46dp) والـinset يروح حشو على المحتوى = فراغ ميت تحته.
+            // إعادة التوزيع بعد إضافة الشريط بتخلي الارتفاع = الصف + inset بالظبط.
+            androidx.core.view.ViewCompat.requestApplyInsets(content)
         }
     }
 
@@ -105,15 +136,6 @@ open class BaseActivity : AppCompatActivity() {
      * - the content gets bottom padding the height of the system bar, so the last row of a list
      *   never ends up under the navigation buttons.
      */
-    override fun onContentChanged() {
-        super.onContentChanged()
-        val content = findViewById<android.view.ViewGroup>(android.R.id.content) ?: return
-        content.post {
-            applyFont(content)
-            applyInsets(content)
-        }
-    }
-
     private fun applyFont(view: android.view.View) {
         if (view is android.widget.TextView) {
             val tf = view.typeface
@@ -157,19 +179,37 @@ open class BaseActivity : AppCompatActivity() {
             content.setPadding(content.paddingLeft, topPad, content.paddingRight, 0)
             if (navHost != null) {
                 val lp = navHost.layoutParams
-                val want = dp(46) + inset
-                if (lp.height != want) { lp.height = want; navHost.layoutParams = lp }
+                // SPEC (محمد، ٢٩ ديسمبر): الارتفاع = ارتفاع الصف الحقيقي + الـinset، مش رقم ثابت.
+                // قبل كده كان 46/56dp ثابت والصف بيتوسّط جوه، فباقي الارتفاع يبقى فراغ ميت بين
+                // آخر تسمية وأزرار النظام (قياس محمد: ١٥٣px ≈ ٥١dp على ١٠٨٠×٢٣٤٠).
+                // دلوقتي الشريط WRAP_CONTENT والـinset حشو تحته، فالصف بيلزق في الأزرار.
+                if (lp.height != android.view.ViewGroup.LayoutParams.WRAP_CONTENT) {
+                    lp.height = android.view.ViewGroup.LayoutParams.WRAP_CONTENT
+                    navHost.layoutParams = lp
+                }
                 navHost.setPadding(navHost.paddingLeft, navHost.paddingTop, navHost.paddingRight, inset)
             } else if (tabs != null) {
                 val lp = tabs.layoutParams
-                val want = dp(64) + inset
-                if (lp.height != want) { lp.height = want; tabs.layoutParams = lp }
+                // نفس القاعدة على الشاشات اللي بتحمل شريطها بنفسها.
+                if (lp.height != android.view.ViewGroup.LayoutParams.WRAP_CONTENT) {
+                    lp.height = android.view.ViewGroup.LayoutParams.WRAP_CONTENT
+                    tabs.layoutParams = lp
+                }
                 tabs.setPadding(tabs.paddingLeft, tabs.paddingTop, tabs.paddingRight, inset)
             } else {
                 content.setPadding(content.paddingLeft, content.paddingTop, content.paddingRight, inset + dp(8))
             }
             pinBarToBottom(bar)
             listClearOfBar(content, bar)
+            // ارتفاع الشريط مايبانش غير بعد التوزيع، وأول حساب بياخد ٠ فيسيب آخر صف
+            // في القايمة تحت الشريط (عيب المكتبة ٣٠ ديسمبر: قسم «كتب» بيتقطع).
+            // مرة واحدة لكل شريط: كل تغيّر في ارتفاعه بيعيد الحساب.
+            if (bar != null && bar.getTag(R.id.bottomTabs) == null) {
+                bar.setTag(R.id.bottomTabs, true)
+                bar.addOnLayoutChangeListener { _, _, _, _, _, _, _, _, _ ->
+                    listClearOfBar(content, bar)
+                }
+            }
         }
 
         androidx.core.view.ViewCompat.setOnApplyWindowInsetsListener(content) { _, insets ->
@@ -182,6 +222,9 @@ open class BaseActivity : AppCompatActivity() {
             val root = androidx.core.view.ViewCompat.getRootWindowInsets(content)
             val bars = root?.getInsets(androidx.core.view.WindowInsetsCompat.Type.systemBars())
             apply(bars?.top ?: 0, bars?.bottom ?: 0)
+            // الارتفاع الحقيقي للشريط مابيبانش غير بعد التوزيع: أول نداء لـlistClearOfBar
+            // بياخد bar.height = 0 فيحسب فراغ صغير، وآخر عنصر في القايمة يتقص تحت الشريط.
+            content.post { listClearOfBar(content, bar) }
         }
         androidx.core.view.ViewCompat.requestApplyInsets(content)
     }
@@ -239,28 +282,26 @@ open class BaseActivity : AppCompatActivity() {
 
     /** A plain arrow above the content: the phone may have no back button at all. */
     private fun backRow(): android.view.View {
+        // بند ٩: الشكل في res/layout/view_back_row.xml، والألوان بس من الـPalette هنا.
         val palette = com.gprayer.app.core.Palette.of(this)
         val density = resources.displayMetrics.density
-        val row = android.widget.LinearLayout(this)
-        row.orientation = android.widget.LinearLayout.HORIZONTAL
-        row.gravity = android.view.Gravity.CENTER_VERTICAL
+        val row = layoutInflater.inflate(R.layout.view_back_row, null, false)
         row.setBackgroundColor(palette.bg)
-        val back = android.widget.ImageButton(this)
-        val size = (38 * density).toInt()
-        back.layoutParams = android.widget.LinearLayout.LayoutParams(size, size)
-        back.setImageResource(R.drawable.ic_arrow_back)
-        back.setBackgroundResource(0)
+        val back = row.findViewById<android.widget.ImageButton>(R.id.btnChromeBack)
+        // قرار محمد (١٠:٤٣): زرار رجوع واحد في التطبيق كله — **دايرة** بأيقونة سهم بس،
+        // فوق على اليمين، نفس المقاس ونفس المسافة من الحافة في كل شاشة.
+        back.background = android.graphics.drawable.GradientDrawable().apply {
+            shape = android.graphics.drawable.GradientDrawable.OVAL
+            setColor(palette.card)
+            setStroke(Math.max(1, density.toInt()), palette.stroke)
+        }
         back.setColorFilter(palette.text)
         back.contentDescription = getString(R.string.back)
-        back.setPadding((8 * density).toInt(), (8 * density).toInt(), (8 * density).toInt(), (8 * density).toInt())
         back.setOnClickListener { onBackPressedDispatcher.onBackPressed() }
-        row.addView(back)
-        row.layoutParams = android.widget.LinearLayout.LayoutParams(
-            android.widget.LinearLayout.LayoutParams.MATCH_PARENT,
-            (44 * density).toInt()
-        )
         return row
     }
+
+    private fun palette(): com.gprayer.app.core.Palette = com.gprayer.app.core.Palette.of(this)
 
     protected fun applyPaletteToStatusBar() {
         val palette = com.gprayer.app.core.Palette.of(this)

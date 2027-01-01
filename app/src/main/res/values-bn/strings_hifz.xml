@@ -84,7 +84,7 @@
     <string name="countdown_channel">পরবর্তী প্রার্থনার কাউন্টডাউন</string>
     <string name="countdown_channel_desc">লক স্ক্রিনে একটি স্থায়ী বিজ্ঞপ্তি পরবর্তী প্রার্থনার জন্য গণনা করা হচ্ছে</string>
     <string name="countdown_title">%1$s ইন</string>
-    <string name="countdown_text">%1$s · %2$s</string>
+    <string name="countdown_text">Adhan %1$s</string>
     <string name="countdown_off">কাউন্টডাউন বন্ধ</string>
     <string name="hifz_tile_label">আল-আদ</string>
     <string name="hifz_tile_sub">%1$s · %2$s বাকি</string>
@@ -108,4 +108,6 @@
     <string name="hifz_days_count">সপ্তাহে %1$s দিন</string>
     <string name="khatma_remaining_label">বাম</string>
     <string name="khatma_daily_label">দৈনিক অংশ</string>
+    <string name="countdown_now">It is time for %1$s</string>
+    <string name="countdown_body">In %1$s · %2$s %3$s</string>
 </resources>

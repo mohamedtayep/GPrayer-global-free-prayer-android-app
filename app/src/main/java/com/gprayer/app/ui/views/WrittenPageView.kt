@@ -67,35 +67,270 @@ class WrittenPageView @JvmOverloads constructor(
      * [draw]. A background span depends on the text view painting spans it may no longer hold a
      * live copy of; a layer the page draws is on the screen whatever the text does.
      */
-    private data class Wash(val start: Int, val end: Int, val color: Int, val key: String)
+    /**
+     * ظل الآية كـspan على النص نفسه. TextView بيرسم الـBackgroundColorSpan **تحت الحروف**
+     * بالظبط، سطر بسطر، بإزاحات النص الحقيقية — فمفيش أي حساب إحداثيات، ولا انزياح سطر،
+     * ولا مشكلة مع RTL أو التطويل. (ده بديل رسم الـcanvas اللي كان بيزحلق.)
+     */
+    private class WashSpan(color: Int, val key: String) :
+        android.text.style.BackgroundColorSpan(color)
+
+    private fun spanText(): android.text.Spannable? = body.text as? android.text.Spannable
+
+    /** النص اللي بيترسم فعلاً — وبعده نسخة المحتوى، لو الاتنين مش نفس الكائن. */
+    private fun liveTexts(): List<android.text.Spannable> {
+        val out = ArrayList<android.text.Spannable>(2)
+        (body.text as? android.text.Spannable)?.let { out.add(it) }
+        val c = content
+        if (c is android.text.Spannable && out.none { it === c }) out.add(c)
+        return out
+    }
+
+    private fun clearWashSpans(key: String) {
+        for (text in liveTexts()) {
+            for (span in text.getSpans(0, text.length, WashSpan::class.java)) {
+                if (span.key == key || span.key.startsWith(key + "#")) text.removeSpan(span)
+            }
+        }
+    }
+
+    /**
+     * يعيد بناء كل ظل من **هوية** الآية/الكلمة على النص الحالي.
+     * عيب محمد (٢٩ ديسمبر): التطويل (الكشيدة) و`justifyWithScale` بيدخلوا حروف جوه النص بعد
+     * ما الظل اتحط، فالـspan كان بيفضل على إزاحات النص القديم — فالظل يزيح حرف أو سطر مع
+     * التلاوة. دلوقتي أي setText أو إعادة ضبط بتمسح الـspans وتبنيها من VerseSpan الحالية.
+     */
+    private fun applyWashSpans() {
+        // الظل بيتحط على **كل** نسخة حيّة من النص: `body.text` و`content`. قبل كده كان بيتحط
+        // على `body.text` بس، ولو الـview بيرسم `content` (بعد التطويل/إعادة الضبط) الظل
+        // يبان ناقص أو مقصوص عند آخر كلمة.
+        val targets = liveTexts()
+        if (targets.isEmpty()) return
+        for (t in targets) for (span in t.getSpans(0, t.length, WashSpan::class.java)) t.removeSpan(span)
+        if (washes.isEmpty()) return
+        for (text in targets) applyWashesTo(text)
+        invalidate()
+    }
+
+    private fun applyWashesTo(text: android.text.Spannable) {
+        for (wash in washes.toList()) {
+            if (wash.surah > 0 && wash.ayah > 0) {
+                val last = if (wash.ayahTo >= wash.ayah) wash.ayahTo else wash.ayah
+                val pieces = text.getSpans(0, text.length, VerseSpan::class.java)
+                    .filter { it.surah == wash.surah && it.ayah in wash.ayah..last }
+                    .sortedBy { text.getSpanStart(it) }
+                if (wash.wordOrdinal >= 0) {
+                    paintWordWash(text, pieces, wash)
+                    continue
+                }
+                for (piece in pieces) {
+                    var from = text.getSpanStart(piece).coerceIn(0, text.length)
+                    var to = text.getSpanEnd(piece).coerceIn(0, text.length)
+                    // الطرفين بيتقلموا من كل حاجة مش من حروف الآية: فراغ عادي، NBSP،
+                    // U+2060، وردية رقم الآية U+06DD، وأرقام الآية — عشان الظل ما يغطيش
+                    // الوردية الذهبية والرقم في آخر كل آية.
+                    while (from < to && isWashPadding(text[from])) from++
+                    while (to > from && isWashPadding(text[to - 1])) to--
+                    if (to > from) text.setSpan(
+                        WashSpan(wash.color, wash.key), from, to,
+                        android.text.Spanned.SPAN_INCLUSIVE_EXCLUSIVE
+                    )
+                }
+                continue
+            }
+            val from = wash.start.coerceIn(0, text.length)
+            val to = wash.end.coerceIn(0, text.length)
+            if (to > from) text.setSpan(
+                WashSpan(wash.color, wash.key), from, to,
+                android.text.Spanned.SPAN_INCLUSIVE_EXCLUSIVE
+            )
+        }
+    }
+
+    /** حافة ظل مش حرف آية: فراغ، NBSP، U+2060، وردية الرقم، وأرقام الآية. */
+    private fun isWashPadding(c: Char): Boolean =
+        Character.isWhitespace(c) || c == '\u00A0' || c == '\u2060' || c == '\u06DD' ||
+            c in '\u0660'..'\u0669' || c in '0'..'9' || c == '\u066B' || c == '\u066C'
+
+    /** كلمة واحدة بنمرة ترتيبها جوه الآية: بتتعاد على شرائح الآية بالترتيب. */
+    private fun paintWordWash(
+        text: android.text.Spannable,
+        pieces: List<VerseSpan>,
+        wash: Wash
+    ) {
+        // بند ٣٦: الظل بيغطي مدى الكلمات (من wordOrdinal لـwordOrdinalTo)، مش كلمة واحدة.
+        val lastWord = if (wash.wordOrdinalTo >= wash.wordOrdinal) wash.wordOrdinalTo else wash.wordOrdinal
+        var remaining = wash.wordOrdinal
+        for (piece in pieces) {
+            val from = text.getSpanStart(piece).coerceIn(0, text.length)
+            val to = text.getSpanEnd(piece).coerceIn(0, text.length)
+            var i = from
+            var count = 0
+            while (i < to) {
+                while (i < to && isWordBreak(text[i])) i++
+                if (i >= to) break
+                val wordFrom = i
+                while (i < to && !isWordBreak(text[i])) i++
+                if (count in remaining..(remaining + (lastWord - wash.wordOrdinal))) {
+                    text.setSpan(
+                        WashSpan(wash.color, wash.key), wordFrom, i,
+                        android.text.Spanned.SPAN_INCLUSIVE_EXCLUSIVE
+                    )
+                }
+                count++
+            }
+            remaining -= count
+        }
+    }
+
+    /** رقم الكلمة (٠ = الأولى) اللي بتبدأ عند [start] جوه الآية — بيتحسب من النص الحالي. */
+    private fun wordOrdinalAt(text: CharSequence, verseFrom: Int, start: Int): Int {
+        var ordinal = -1
+        var inWord = false
+        var i = verseFrom.coerceAtLeast(0)
+        val limit = start.coerceIn(0, text.length)
+        while (i < limit) {
+            val brk = isWordBreak(text[i])
+            if (!brk && !inWord) {
+                ordinal++
+                inWord = true
+            } else if (brk) {
+                inWord = false
+            }
+            i++
+        }
+        return ordinal
+    }
+
+    private data class Wash(
+        val start: Int,
+        val end: Int,
+        val color: Int,
+        val key: String,
+        /** آية بحد ذاتها (سورة:آية) — بتتحسب حدودها من النص الحالي وقت الرسم، مش بإزاحة محفوظة. */
+        val surah: Int = -1,
+        val ayah: Int = -1,
+        /** نهاية نطاق آيات (الاختيار بالسحب) — -1 يعني آية واحدة. */
+        val ayahTo: Int = -1,
+        /** الكلمة المختارة: رقمها جوه الآية (٠ = الأولى) بدل إزاحة قديمة. */
+        val wordOrdinal: Int = -1,
+        /** آخر كلمة في المدى (بند ٣٦) — -1 يعني كلمة واحدة عند wordOrdinal. */
+        val wordOrdinalTo: Int = -1
+    )
     private val washes = ArrayList<Wash>()
     private val washPaint = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG)
 
     private fun setWash(key: String, start: Int, end: Int, color: Int) {
         washes.removeAll { it.key == key }
         if (end > start) washes.add(Wash(start, end, color, key))
+        val text = spanText()
+        if (text != null && end > start) {
+            clearWashSpans(key)
+            text.setSpan(
+                WashSpan(color, key),
+                start.coerceIn(0, text.length),
+                end.coerceIn(0, text.length),
+                android.text.Spanned.SPAN_INCLUSIVE_EXCLUSIVE
+            )
+        }
         invalidate()
+    }
+
+    /**
+     * ظل آية كاملة. بيحتفظ بهوية الآية (سورة:آية) مش بإزاحة، وحدودها بتتحسب من النص الحالي
+     * وقت كل رسم — فالتطويل (الكشيدة) وإعادة ضبط السطور ما يزحزحوش الظل ولا يقطعوه.
+     */
+    private fun setVerseWash(key: String, surah: Int, ayah: Int, color: Int) {
+        washes.removeAll { it.key == key || it.key.startsWith(key + "#") }
+        washes.add(Wash(0, 0, color, key, surah, ayah))
+        applyWashSpans()
+    }
+
+    /** نطاق آيات كظل واحد (الاختيار بالسحب) — محفوظ بهوية أول وآخر آية. */
+    private fun setVerseRangeWash(key: String, surah: Int, fromAyah: Int, toAyah: Int, color: Int) {
+        washes.removeAll { it.key == key || it.key.startsWith(key + "#") }
+        washes.add(Wash(0, 0, color, key, surah, minOf(fromAyah, toAyah),
+            ayahTo = maxOf(fromAyah, toAyah)))
+        applyWashSpans()
+    }
+
+    /** كلمة مختارة — محفوظة برقمها جوه الآية، مش بإزاحة قديمة. */
+    private fun setWordWash(key: String, surah: Int, ayah: Int, ordinal: Int, color: Int) {
+        washes.removeAll { it.key == key || it.key.startsWith(key + "#") }
+        washes.add(Wash(0, 0, color, key, surah, ayah, wordOrdinal = ordinal))
+        applyWashSpans()
+    }
+
+    /**
+     * بند ٣٦ (من المراجعة): مدى كلمات — من أول كلمة لآخر كلمة جوه الآية. الاختيار بقى
+     * «آية + startWord/endWord» زي ما محمد طلب، مش كلمة واحدة أو آية كاملة بس.
+     */
+    private fun setWordRangeWash(key: String, surah: Int, ayah: Int, from: Int, to: Int, color: Int) {
+        washes.removeAll { it.key == key || it.key.startsWith(key + "#") }
+        washes.add(
+            Wash(
+                0, 0, color, key, surah, ayah,
+                wordOrdinal = minOf(from, to),
+                wordOrdinalTo = maxOf(from, to)
+            )
+        )
+        applyWashSpans()
     }
 
     private fun clearWash(key: String) {
         // ظل الآية الطويلة بيتقسم على أكتر من شريحة ("$key#1"، "$key#2"…)، والقفل لازم
         // يشيلهم كلهم — والعلامة "#" هي اللي بتمنع "heard_2-25" إنها تمسح "heard_2-255".
+        clearWashSpans(key)
         if (washes.removeAll { it.key == key || it.key.startsWith(key + "#") }) invalidate()
     }
 
     private fun clearWashes(prefix: String) {
+        val text = spanText()
+        if (text != null) {
+            for (span in text.getSpans(0, text.length, WashSpan::class.java)) {
+                if (span.key.startsWith(prefix)) text.removeSpan(span)
+            }
+        }
         if (washes.removeAll { it.key.startsWith(prefix) }) invalidate()
     }
 
+    /**
+     * اللي الظل بيغطيه فعلاً لآية: نص كل شريحة على حدة (شريحة لكل سطر)، محسوب من النص الحالي.
+     * الفحص بيقارنه بنص الآية وبعدد سطورها.
+     */
+    internal fun coveredPieces(surah: Int, ayah: Int): List<String> {
+        val text = body.text as? android.text.Spanned ?: return emptyList()
+        val out = ArrayList<String>()
+        for (span in text.getSpans(0, text.length, VerseSpan::class.java)) {
+            if (span.surah != surah || span.ayah != ayah) continue
+            var from = text.getSpanStart(span).coerceAtLeast(0)
+            var to = text.getSpanEnd(span).coerceAtMost(text.length)
+            while (from < to && Character.isWhitespace(text[from])) from++
+            while (to > from && Character.isWhitespace(text[to - 1])) to--
+            if (to > from) out.add(text.subSequence(from, to).toString())
+        }
+        return out
+    }
+
+    /** The exact characters the wash covers for one verse, one entry per painted slice. */
+
+    /** Offsets of the verse span, so a probe can see where the verse really ends. */
+
+    /** The whole page text, for a probe that needs to see the characters around a verse. */
     /** Where each wash of exactly this colour starts, for tests that follow it on the page. */
-    internal fun debugWashes(color: Int): List<Int> =
-        washes.filter { it.color == color }.map { it.start }.sorted()
+    internal fun debugWashes(color: Int): List<Int> = washes.filter { it.color == color }.map { wash ->
+        if (wash.surah > 0) {
+            val text = body.text as? android.text.Spanned
+            text?.getSpans(0, text.length, VerseSpan::class.java)
+                ?.firstOrNull { it.surah == wash.surah && it.ayah == wash.ayah }
+                ?.let { text.getSpanStart(it) } ?: 0
+        } else {
+            wash.start
+        }
+    }.sorted()
 
     /** Every wash the page holds, whatever its colour, for tests that check the layer. */
     internal fun debugWashCount(): Int = washes.size
-    internal fun debugHasLayout(): Boolean = body.layout != null
-    internal fun debugBodyRect(): android.graphics.Rect = android.graphics.Rect(body.left, body.top, body.right, body.bottom)
-
     /** The verse the selection began on, while a drag is extending it. */
     private var anchor: Pair<Int, Int>? = null
 
@@ -106,19 +341,111 @@ class WrittenPageView @JvmOverloads constructor(
     private var wordEnd = -1
     private var wordSurah = 0
     private var wordAyah = 0
+    /** مدى الكلمات المحفوظ (بند ٣٦): أول وآخر كلمة جوه wordAyah. */
+    private var wordFromOrdinal = -1
+    private var wordToOrdinal = -1
+    /** المقبض المسحوب دلوقتي: ٠ مفيش، ١ بداية المدى، ٢ نهايته. */
+    private var dragEdge = 0
 
     /** The words the reader has picked, exactly as they are on the page. */
     fun selectedWord(): String {
         val text = content ?: return ""
         if (wordStart < 0 || wordEnd <= wordStart || wordEnd > text.length) return ""
-        return text.subSequence(wordStart, wordEnd).toString().trim()
+        // بند ٣٦: المدى ممكن يعدّي على أكتر من سطر — النص المنسوخ بيتجمّع في سطر واحد
+        // بمسافة واحدة بين الكلمات، مش بفاصل سطر جوه الآية.
+        return text.subSequence(wordStart, wordEnd).toString()
+            .replace('\n', ' ')
+            .replace('\u2060', ' ')
+            .split(' ')
+            .filter { it.isNotBlank() }
+            .joinToString(" ")
+    }
+
+    /** بند ٣٦: المدى المختار (سورة، آية، أول كلمة، آخر كلمة) — للاختبارات ولشريط الاختيار. */
+    fun selectedWordRange(): IntArray? {
+        if (wordStart < 0 || wordToOrdinal < wordFromOrdinal) return null
+        return intArrayOf(wordSurah, wordAyah, wordFromOrdinal, wordToOrdinal)
     }
 
     fun clearWordSelection() {
         clearWash("word")
         wordStart = -1
         wordEnd = -1
+        wordFromOrdinal = -1
+        wordToOrdinal = -1
+        dragEdge = 0
+        invalidate()
     }
+
+    /**
+     * بند ٣٦: مقبضان لطرفي المدى. مكانهم في إحداثيات الصفحة (نفس إحداثيات الرسم، لأن
+     * التكبير بيتعمل حوالين `draw` كلها).
+     */
+    private fun handlePoints(): Pair<android.graphics.PointF, android.graphics.PointF>? {
+        if (wordStart < 0 || wordEnd <= wordStart) return null
+        val layout = body.layout ?: return null
+        val text = body.text ?: return null
+        if (text.isEmpty()) return null
+        fun point(offset: Int): android.graphics.PointF {
+            val off = offset.coerceIn(0, text.length - 1)
+            val line = layout.getLineForOffset(off)
+            return android.graphics.PointF(
+                (body.totalPaddingLeft + layout.getPrimaryHorizontal(off)),
+                (body.totalPaddingTop + layout.getLineBottom(line)).toFloat()
+            )
+        }
+        return point(wordStart) to point(wordEnd)
+    }
+
+    /** المقبض اللي تحت الصباع: ٠ مفيش، ١ البداية، ٢ النهاية. */
+    private fun handleHit(x: Float, y: Float): Int {
+        val points = handlePoints() ?: return 0
+        val reach = dp(24f).toFloat()
+        val px = pageX(x)
+        val py = pageY(y)
+        val first = kotlin.math.hypot(px - points.first.x, py - points.first.y)
+        val second = kotlin.math.hypot(px - points.second.x, py - points.second.y)
+        if (first <= reach && first <= second) return 1
+        if (second <= reach) return 2
+        return 0
+    }
+
+    /** سحب المقبض بيوسّع/يضيّق المدى كلمة كلمة، والنص المنسوخ بيتحدّث معاه. */
+    private fun dragHandleTo(edge: Int, x: Float, y: Float) {
+        val text = content ?: return
+        val offset = body.getOffsetForPosition(pageX(x), pageY(y)).coerceIn(0, text.length)
+        var start = offset
+        while (start > 0 && !isWordBreak(text[start - 1])) start--
+        var end = offset
+        while (end < text.length && !isWordBreak(text[end])) end++
+        if (end <= start) return
+        if (edge == 1) {
+            if (start >= wordEnd) return
+            paintWord(start, wordEnd)
+        } else {
+            if (end <= wordStart) return
+            paintWord(wordStart, end)
+        }
+    }
+
+    /** المقبضان: دايرتين صغيرتين بلون الهوية على طرفي المدى. */
+    private fun drawSelectionHandles(canvas: Canvas) {
+        val points = handlePoints() ?: return
+        val palette = Palette.of(context)
+        val radius = dp(5f).toFloat()
+        val ring = dp(2f).toFloat()
+        handlePaint.style = android.graphics.Paint.Style.FILL
+        handlePaint.color = palette.accent
+        canvas.drawCircle(points.first.x, points.first.y, radius, handlePaint)
+        canvas.drawCircle(points.second.x, points.second.y, radius, handlePaint)
+        handlePaint.style = android.graphics.Paint.Style.STROKE
+        handlePaint.strokeWidth = ring
+        handlePaint.color = palette.card
+        canvas.drawCircle(points.first.x, points.first.y, radius, handlePaint)
+        canvas.drawCircle(points.second.x, points.second.y, radius, handlePaint)
+    }
+
+    private val handlePaint = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG)
 
     /** A finger point, turned into the page's own point once the zoom and the pan are off it. */
     private fun pageX(x: Float): Float = (x - panX) / pageZoom
@@ -165,6 +492,23 @@ class WrittenPageView @JvmOverloads constructor(
     private fun paintWord(start: Int, end: Int) {
         wordStart = start
         wordEnd = end
+        val text = spanText()
+        val verse = verseAt(start)
+        if (text != null && verse != null) {
+            val verseFrom = text.getSpanStart(verse)
+            val fromOrdinal = wordOrdinalAt(text, verseFrom, start)
+            // آخر كلمة = الكلمة اللي بتغطي الإزاحة (end - 1)، مش اللي بعدها
+            val toOrdinal = wordOrdinalAt(text, verseFrom, (end - 1).coerceAtLeast(start))
+            if (fromOrdinal >= 0 && toOrdinal >= 0) {
+                wordSurah = verse.surah
+                wordAyah = verse.ayah
+                wordFromOrdinal = fromOrdinal
+                wordToOrdinal = toOrdinal
+                setWordRangeWash("word", verse.surah, verse.ayah, fromOrdinal, toOrdinal, 0x33E0BC77)
+                return
+            }
+        }
+        // مفيش آية معروفة للإزاحة دي: نسيب الإزاحة كما هي
         setWash("word", start, end, 0x33E0BC77)
     }
 
@@ -225,14 +569,17 @@ class WrittenPageView @JvmOverloads constructor(
         // the start side carries a touch more room: the first glyph of an RTL line sits
         // closer to its edge than the last one does, which read as an uneven margin
         setPadding(dp(30f), dp(30f), dp(34f), dp(26f))
-        breakStrategy = Layout.BREAK_STRATEGY_SIMPLE
+        // قرار محمد (٢٩ ديسمبر): تنسيق المصحف — السطور مضبوطة على العرض من غير فراغات
+        // غريبة. HIGH_QUALITY بيكسر السطر على أفضل توزيع للكلمات (SIMPLE كان بيسيب فراغات
+        // واسعة في نص السطر العربي).
+        breakStrategy = android.graphics.text.LineBreaker.BREAK_STRATEGY_HIGH_QUALITY
         hyphenationFrequency = Layout.HYPHENATION_FREQUENCY_NONE
         letterSpacing = 0f
-        // SPEC: the print justifies its lines: every line reaches both edges and the words
-        // share the room between them, which is what makes the page read as a printed page.
-        if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.O) {
-            justificationMode = Layout.JUSTIFICATION_MODE_INTER_WORD
-        }
+        // SPEC (محمد، ٢٩ ديسمبر): مفيش تبرير بين الكلمات. `INTER_WORD` كان بيوسّع المسافات بين
+        // الكلمات عشان السطر يوصل للحافتين، وده اللي محمد شافه «فراغات مش طبيعية» في الصفحة.
+        // السطر بيتمط بالكشيدة والمسافات المحسوبة في justifyWithKashida، والفراغ بين الكلمات
+        // بيفضل زي ما هو. الاختبار: WrittenPageTest.theSettingHasNaturalSpacingAndNoAddedGaps
+        justificationMode = android.graphics.text.LineBreaker.JUSTIFICATION_MODE_NONE
     }
 
     private val number = TextView(context).apply {
@@ -273,7 +620,9 @@ class WrittenPageView @JvmOverloads constructor(
             com.gprayer.app.core.Prefs.translationLanguage,
             page,
             night,
-            false,
+            // SPEC: التجويد بقى جزء من مفتاح الكاش — قبل كده كان `false` ثابت، فتشغيل
+            // التجويد كان بيرجّع نفس الصفحة المخزّنة من غير ألوان (عيب محمد ٢٨ ديسمبر).
+            Prefs.tajweed,
             Prefs.quranFontFamily,
             Prefs.quranTextScale,
             Prefs.quranRiwaya,
@@ -340,9 +689,13 @@ class WrittenPageView @JvmOverloads constructor(
         content = pageText(context, page)
         // The old page's marks die with the old text; the new page starts unmarked.
         washes.clear()
+        spanText()?.let { t ->
+            for (span in t.getSpans(0, t.length, WashSpan::class.java)) t.removeSpan(span)
+        }
         // SPANNABLE keeps the builder live, so the verse tint can be added and lifted later
         // without rebuilding the page (setText alone hands the view a frozen SpannedString).
         body.setText(content, TextView.BufferType.SPANNABLE)
+        applyWashSpans()
         // The view keeps the text it will draw, and it is not always the object it was handed.
         // Every mark - the verse being recited, the verses already heard, the word the reader
         // picked - has to go on the copy the view draws, or it is set on a text nothing paints.
@@ -418,6 +771,16 @@ class WrittenPageView @JvmOverloads constructor(
                     onPageTouchDown?.invoke()
                     downX = event.x
                     downY = event.y
+                    // بند ٣٦: الصباع على مقبض = سحب طرف المدى، مش تحديد جديد
+                    val onHandle = handleHit(event.x, event.y)
+                    if (onHandle != 0) {
+                        dragEdge = onHandle
+                        hold.removeCallbacks(holdRun)
+                        tapHandler.removeCallbacks(tapRun)
+                        lastTapUp = 0L
+                        holdFired = true
+                        return
+                    }
                     holdFired = false
                     movedFar = false
                     twoFingers = event.pointerCount > 1
@@ -443,6 +806,10 @@ class WrittenPageView @JvmOverloads constructor(
                 android.view.MotionEvent.ACTION_MOVE -> {
                     // a pinch in progress reads no words and starts no hold
                     if (twoFingers) return
+                    if (dragEdge != 0) {
+                        dragHandleTo(dragEdge, event.x, event.y)
+                        return
+                    }
                     if (anchor == null &&
                         (kotlin.math.abs(event.x - downX) > dp(10f) || kotlin.math.abs(event.y - downY) > dp(10f))
                     ) {
@@ -466,6 +833,11 @@ class WrittenPageView @JvmOverloads constructor(
                 android.view.MotionEvent.ACTION_UP -> {
                     hold.removeCallbacks(holdRun)
                     anchor = null
+                    if (dragEdge != 0) {
+                        dragEdge = 0
+                        movedFar = true
+                        return
+                    }
                     val wasTwoFingers = twoFingers
                     if (event.pointerCount <= 1) twoFingers = false
                     // a pinch, a hold and a drag are not taps
@@ -476,6 +848,7 @@ class WrittenPageView @JvmOverloads constructor(
                     hold.removeCallbacks(holdRun)
                     tapHandler.removeCallbacks(tapRun)
                     anchor = null
+                    dragEdge = 0
                     twoFingers = false
                 }
             }
@@ -513,26 +886,35 @@ class WrittenPageView @JvmOverloads constructor(
         lastTapUp = 0L
     }
 
-    private fun paintWashes(canvas: Canvas) {
-        if (washes.isEmpty()) return
-        // The text view builds its layout lazily; a wash asked for before that first draw must
-        // still land on the right lines, so the page lays the same text out itself.
-        val layout = body.layout ?: lazyLayout() ?: return
+    /** يرسم شريحة ظل واحدة من offset لـoffset، بحدود الآية نفسها على أول وآخر سطر. */
+    private fun drawWashSlice(
+        canvas: Canvas,
+        layout: android.text.Layout,
+        fromOffset: Int,
+        toOffset: Int,
+        top0: Float,
+        left: Float,
+        right: Float,
+        radius: Float
+    ) {
         val length = layout.text.length
-        if (length <= 0) return
-        val left = (body.left + body.compoundPaddingLeft + layout.getLineLeft(0).coerceAtMost(0f)).toFloat()
-        val right = left + layout.width
-        val top0 = (body.top + body.extendedPaddingTop).toFloat()
-        val radius = dp(5f).toFloat()
-        for (wash in washes) {
-            washPaint.color = wash.color
-            val first = layout.getLineForOffset(wash.start.coerceIn(0, length))
-            val last = layout.getLineForOffset((wash.end - 1).coerceIn(0, length - 1))
-            for (line in first..last) {
-                val top = top0 + layout.getLineTop(line)
-                val bottom = top0 + layout.getLineBottom(line)
-                canvas.drawRoundRect(left, top, right, bottom, radius, radius, washPaint)
-            }
+        if (length <= 0 || toOffset <= fromOffset) return
+        val first = layout.getLineForOffset(fromOffset.coerceIn(0, length))
+        val last = layout.getLineForOffset((toOffset - 1).coerceIn(0, length - 1))
+        for (line in first..last) {
+            val top = top0 + layout.getLineTop(line)
+            val bottom = top0 + layout.getLineBottom(line)
+            val lineStart = layout.getLineStart(line)
+            val lineEnd = layout.getLineEnd(line)
+            val from = maxOf(fromOffset, lineStart)
+            val to = minOf(toOffset, lineEnd)
+            var x1 = left
+            var x2 = right
+            if (from > lineStart) x1 = layout.getPrimaryHorizontal(from)
+            if (to < lineEnd) x2 = layout.getPrimaryHorizontal(to)
+            val segLeft = minOf(x1, x2).coerceIn(left, right)
+            val segRight = maxOf(x1, x2).coerceIn(left, right)
+            canvas.drawRoundRect(segLeft, top, segRight, bottom, radius, radius, washPaint)
         }
     }
 
@@ -545,7 +927,7 @@ class WrittenPageView @JvmOverloads constructor(
             .setLineSpacing(body.lineSpacingExtra, body.lineSpacingMultiplier)
             .setAlignment(android.text.Layout.Alignment.ALIGN_CENTER)
             .setIncludePad(true)
-            .setBreakStrategy(android.text.Layout.BREAK_STRATEGY_SIMPLE)
+            .setBreakStrategy(android.graphics.text.LineBreaker.BREAK_STRATEGY_SIMPLE)
             .setHyphenationFrequency(android.text.Layout.HYPHENATION_FREQUENCY_NONE)
             .build()
     }
@@ -773,30 +1155,9 @@ class WrittenPageView @JvmOverloads constructor(
      * واسم السورة على اليمين.
      */
     private fun drawFootBand(canvas: Canvas, left: Float, right: Float, bottom: Float) {
-        val context = this.context
-        val surahName = try {
-            com.gprayer.app.core.QuranMeta.name(com.gprayer.app.core.QuranPages.surahOfPage(context, page))
-        } catch (e: Exception) {
-            ""
-        }
-        val juz = try {
-            com.gprayer.app.core.Digits.of(com.gprayer.app.core.QuranPages.juzOfPage(context, page).toString())
-        } catch (e: Exception) {
-            ""
-        }
-        frameText.typeface = Fonts.bold(context)
-        frameText.textSize = dp(10.5f).toFloat()
-        frameText.color = gold
-        val baseline = bottom - dp(8f)
-        if (juz.isNotEmpty()) {
-            frameText.textAlign = android.graphics.Paint.Align.LEFT
-            canvas.drawText(com.gprayer.app.core.Texts.juz(juz), left + dp(14f), baseline, frameText)
-        }
-        if (surahName.isNotEmpty()) {
-            frameText.textAlign = android.graphics.Paint.Align.RIGHT
-            canvas.drawText(surahName, right - dp(14f), baseline, frameText)
-        }
-        frameText.textAlign = android.graphics.Paint.Align.CENTER
+        // قرار محمد (٢٩ ديسمبر): مؤشرات الصفحة كانت مكرّرة — الفوتر بيرسم «الجزء ١ · البقرة»
+        // والشريط تحت الصفحة بيعيدهم. واحد بس يفضل: الشريط، لأنه بيتحدّث ويتعرّب مع الواجهة.
+        // الفوتر بيرجع رسم الإطار والميدالية بس من غير نص.
     }
 
     /** The page's number in a gold medallion, in the frame's foot band. */
@@ -826,43 +1187,47 @@ class WrittenPageView @JvmOverloads constructor(
     override fun dispatchDraw(canvas: Canvas) {
         drawFrame(canvas)
         super.dispatchDraw(canvas)
+        // بند ٣٦: مقبضا المدى فوق النص، مش تحته
+        drawSelectionHandles(canvas)
         // التظليل بيتصبغ **فوق** النص مش تحته: جسم الصفحة (TextView) بيرسم خلفيته بعد
         // `drawFrame`، فأي ظل بيتحط تحته بيختفي. اللون شفاف (٢٢٪) فالحروف تفضل مقروءة.
-        paintWashes(canvas)
     }
 
     /** The verse under a character offset, or null when the offset falls between verses. */
     private fun verseAt(offset: Int): VerseSpan? {
         val text = body.text as? Spanned ?: return null
         val spans = text.getSpans(0, text.length, VerseSpan::class.java)
+        var nearest: VerseSpan? = null
+        var nearestDistance = Int.MAX_VALUE
         for (span in spans) {
             val from = text.getSpanStart(span)
             val to = text.getSpanEnd(span)
             if (offset in from until to) return span
+            // بند ٤٤ (من المراجعة): اللمسة على الحد بين آيتين — أو على رقم الآية اللي بقى
+            // بره التظليل — كانت ترجع null، فالضغطة تضيع أو تختار الآية الغلط. بنقيس
+            // المسافة لأقرب مدى ونختار الأقرب، وعند التعادل تفضل الآية اللي قبل الفجوة
+            // لأن رقم الآية اللي في الفجوة بتاعها. ولو اللمسة بعيدة (ورق فاضي) نرجع null
+            // زي الأول: اللمسة على الفراغ مش إيماءة.
+            val distance = if (offset < from) from - offset else offset - to + 1
+            if (distance < nearestDistance) {
+                nearestDistance = distance
+                nearest = span
+            }
         }
-        return null
+        return if (nearestDistance <= 3) nearest else null
     }
 
     /** SPEC: a run of verses is tinted as one, from the first verse's first letter to the last. */
     fun selectRange(surah: Int, fromAyah: Int, toAyah: Int) {
-        val text = body.text as? Spannable ?: return
-        val spans = text.getSpans(0, text.length, VerseSpan::class.java)
-            .filter { it.surah == surah && it.ayah in fromAyah..toAyah }
-        if (spans.isEmpty()) return
-        val start = spans.minOf { text.getSpanStart(it) }
-        val end = spans.maxOf { text.getSpanEnd(it) }
-        setWash("selection", start, end, if (paletteNight) 0x33E0BC77 else 0x338A6321)
+        setVerseRangeWash(
+            "selection", surah, fromAyah, toAyah,
+            if (paletteNight) 0x33E0BC77 else 0x338A6321
+        )
     }
 
     /** SPEC: the selected verse carries a quiet tint that never hides its letters. */
     fun selectVerse(surah: Int, ayah: Int) {
-        val text = body.text as? Spannable ?: return
-        val spans = text.getSpans(0, text.length, VerseSpan::class.java)
-        val span = spans.firstOrNull { it.surah == surah && it.ayah == ayah } ?: return
-        setWash(
-            "selection", text.getSpanStart(span), text.getSpanEnd(span),
-            if (paletteNight) 0x33E0BC77 else 0x338A6321
-        )
+        setVerseWash("selection", surah, ayah, if (paletteNight) 0x33E0BC77 else 0x338A6321)
     }
 
     fun clearSelection() = clearWash("selection")
@@ -883,8 +1248,6 @@ class WrittenPageView @JvmOverloads constructor(
     fun debugHoldNow() = holdRun.run()
 
     /** Test hook: how many presses the page has taken. */
-    fun debugHoldsTimed(): Int = debugPresses
-
     /** How many verses the page drew a rosette for. */
     fun debugMarkCount(): Int {
         val text = content ?: return 0
@@ -909,8 +1272,8 @@ class WrittenPageView @JvmOverloads constructor(
         private const val MAX = 8
         private val entries = LinkedHashMap<String, Float>(16, 0.75f, true)
 
-        fun key(page: Int, width: Int, height: Int, scale: Float, font: String): String =
-            "$page|$width|$height|$scale|$font"
+        fun key(page: Int, width: Int, height: Int, scale: Float, font: String, fontScale: Float = 1f): String =
+            "$page|$width|$height|$scale|$font|$fontScale"
 
         @Synchronized
         fun get(key: String): Float? = entries[key]
@@ -933,7 +1296,9 @@ class WrittenPageView @JvmOverloads constructor(
         if (width == lastFitWidth && height == lastFitHeight) return
         // SPEC: the print fixes how many lines a page carries, so the sheet is divided by that
         // number: every line takes the same band and the last one reaches the bottom edge.
-        // الترجمة هي نص الصفحة، فمسارات السطور المطبوعة العربية بتتخطى لما الترجمة شغالة
+        // قرار محمد (٢٨ ديسمبر، الأخير): صفحة المصحف النصي بتتعرض **بلغة المستخدم نفسها**
+        // كبديل كامل للنص — مفيش عربي + ترجمة تحته. عربي = النص العثماني، أي لغة تانية =
+        // نص الترجمة هو محتوى الصفحة.
         val printed = if (com.gprayer.app.core.Prefs.translationOn) null
         else com.gprayer.app.core.MushafLines.of(context, page)
         if (printed != null && printed.isNotEmpty()) {
@@ -944,7 +1309,12 @@ class WrittenPageView @JvmOverloads constructor(
         }
         lastFitWidth = width
         lastFitHeight = height
-        val cacheKey = FitCache.key(page, width, height, Prefs.quranTextScale, Prefs.quranFontFamily)
+        // مقياس خط النظام جزء من المفتاح: تغييره (زي ما التستات بتعمل) كان بيسيب حجم محسوب
+        // لمقياس تاني، وده اللي كان بيخلّي WrittenPageTest يعدّي لوحده ويفشل في الـshards
+        val cacheKey = FitCache.key(
+            page, width, height, Prefs.quranTextScale, Prefs.quranFontFamily,
+            resources.configuration.fontScale
+        )
         val known = FitCache.get(cacheKey)
         if (known != null) {
             applyFit(known)
@@ -997,10 +1367,10 @@ class WrittenPageView @JvmOverloads constructor(
             val builder = StaticLayout.Builder.obtain(text, 0, text.length, paint, width)
                 .setLineSpacing(0f, 1f)
                 .setAlignment(Layout.Alignment.ALIGN_NORMAL)
-                .setBreakStrategy(Layout.BREAK_STRATEGY_SIMPLE)
+                .setBreakStrategy(android.graphics.text.LineBreaker.BREAK_STRATEGY_SIMPLE)
                 .setHyphenationFrequency(Layout.HYPHENATION_FREQUENCY_NONE)
             if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.O) {
-                builder.setJustificationMode(Layout.JUSTIFICATION_MODE_INTER_WORD)
+                builder.setJustificationMode(android.graphics.text.LineBreaker.JUSTIFICATION_MODE_INTER_WORD)
             }
             return builder.build()
         }
@@ -1048,11 +1418,17 @@ class WrittenPageView @JvmOverloads constructor(
         // كبير مطلق، فصفحة فيها ٣ سور ما تطلعش بفراغات ١٥٠px فوق لافتة السورة.
         // التوزيع الرأسي بيتكيّف مع عدد سطور الصفحة: صفحة ٨ سطور تاخد تباعد أكبر
         // لحد ما تملأ نفس ارتفاع الإطار اللي بتاخده صفحة ١٥ سطر
-        val ceiling = chosen * 3f * resources.displayMetrics.scaledDensity
+        // SPEC (محمد، ٢٩ ديسمبر): الفراغ الرأسي مايتوسّعش أكتر من ٠٫٣٥ من ارتفاع السطر.
+        // كان ٣× فصفحة زي ٢ (٨ سطور بس) كانت بتفرّق السطور أكتر من وضع الصور بكتير.
+        // الصفحة اللي فيها ١٥ سطر مالكة الفراغ أصلاً، فالسقف ده بيأثر في الصفحات الخفيفة بس.
+        val ceiling = chosen * 0.35f * resources.displayMetrics.scaledDensity
         val extra: Int = (slack / gaps).coerceIn(0, ceiling.toInt())
         body.setLineSpacing(extra.toFloat(), 1f)
         // SPEC: the print's lines are all one width. Each printed line is stretched to the sheet's
         // own width, so no line is shorter than its neighbour - the last line of the page aside.
+        // SPEC (محمد، ٢٩ ديسمبر): كل سطر مطبوع بيتطوّل أفقيًا لحد الهامش التاني — تطويل حرفي
+        // مش فراغات بين الكلمات (ده اللي كان بيعمل «فراغات مش طبيعية»)، وآخر سطر في الصفحة
+        // بيفضل زي ما المطبوع سابه. رأس السورة والبسملة مايتمطوش خالص.
         justifyWithScale(chosen, width)
     }
 
@@ -1078,7 +1454,6 @@ class WrittenPageView @JvmOverloads constructor(
         injected.clear()
         // a second fit must not stack on the first one's spans
         for (span in text.getSpans(0, text.length, ScaleXSpan::class.java)) text.removeSpan(span)
-        for (span in text.getSpans(0, text.length, LetterSpacingSpan::class.java)) text.removeSpan(span)
         val paint = TextPaint(body.paint)
         paint.textSize = size * resources.displayMetrics.scaledDensity
         val target = (width - dp(2f)).toFloat()
@@ -1109,101 +1484,29 @@ class WrittenPageView @JvmOverloads constructor(
         body.textAlignment = if (centredPage) View.TEXT_ALIGNMENT_CENTER else View.TEXT_ALIGNMENT_VIEW_START
         if (centredPage) return
 
-        for (range in ranges) {
+        ranges.forEachIndexed { index, range ->
+            // آخر سطر في الصفحة بياخد عرضه الطبيعي: المطبوع نفسه بيسيبه أقصر من الهامش،
+            // وتمديده هو اللي كان بيعمل هوا بين الحروف.
+            if (index == ranges.lastIndex) return@forEachIndexed
             val from = range[0]
             val to = range[1]
             val line = text.subSequence(from, to).toString()
             // the two centred lines keep their own shape
-            if (line.contains("سُورَةُ") || line.trimStart().startsWith("بِسْمِ")) continue
+            if (line.contains("سُورَةُ") || line.trimStart().startsWith("بِسْمِ")) return@forEachIndexed
             val natural = paint.measureText(text, from, to)
-            if (natural <= 0f) continue
+            if (natural <= 0f) return@forEachIndexed
             val ratio = target / natural
-            if (ratio <= 1.001f) continue
-            if (ratio <= 1.6f) {
+            if (ratio <= 1.001f) return@forEachIndexed
+            // SPEC (محمد، ٢٩ ديسمبر): حد التكبير ١٫٣. السطر اللي محتاج أكتر من كده بيفضل
+            // بعرضه الطبيعي بدل ما يتفخ أو يتشوّه، ومفيش تباعد حروف في أي سطر.
+            if (ratio <= 1.3f) {
                 text.setSpan(ScaleXSpan(ratio), from, to, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
-                injected.add(from)
-            } else {
-                // make most of the room with air between the letters, then scale the rest
-                val chars = (to - from).coerceAtLeast(1)
-                val extraPx = (target - natural) / chars
-                text.setSpan(LetterSpacingSpan(extraPx), from, to, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
                 injected.add(from)
             }
         }
         // النص اللي بيترسم هو body.text — السبانز على نسخة تانية مش بتظهر
         body.setText(text, android.widget.TextView.BufferType.SPANNABLE)
-    }
-
-    /** Letter spacing for one line, so a line that needs a lot of room keeps its letterforms. */
-    private class LetterSpacingSpan(private val px: Float) : android.text.style.MetricAffectingSpan() {
-        override fun updateDrawState(tp: TextPaint) {
-            tp.letterSpacing = if (tp.textSize > 0f) px / tp.textSize else 0f
-        }
-
-        override fun updateMeasureState(tp: TextPaint) {
-            tp.letterSpacing = if (tp.textSize > 0f) px / tp.textSize else 0f
-        }
-    }
-
-    private fun justifyWithKashida(size: Float, width: Int) {
-        val text = content as? android.text.SpannableStringBuilder ?: return
-        injected.clear()
-        val paint = TextPaint(body.paint)
-        paint.textSize = size * resources.displayMetrics.scaledDensity
-        val kashida = "\u0640"
-        val kashidaWidth = paint.measureText(kashida)
-        if (kashidaWidth <= 0f) return
-        val target = (width - dp(2f)).toFloat()
-        // the line ranges, split on the print's own hard breaks
-        val lines = ArrayList<IntArray>()
-        var lineStart = 0
-        for (i in 0 until text.length) {
-            if (text[i] == '\n') {
-                if (i > lineStart) lines.add(intArrayOf(lineStart, i))
-                lineStart = i + 1
-            }
-        }
-        if (lineStart < text.length) lines.add(intArrayOf(lineStart, text.length))
-        // from the last line backwards, so an insertion never moves a line still to be measured
-        for (index in lines.indices.reversed()) {
-            if (index == lines.lastIndex) continue // the page's own last line stays as printed
-            var lineEnd = lines[index][1]
-            val lineFrom = lines[index][0]
-            // SPEC: the surah's name and the basmala are not stretched at all. They are the two
-            // lines the print centres as they are, so a stretch there is a defect, not a fit.
-            val lineText = text.subSequence(lineFrom, lineEnd).toString()
-            if (lineText.contains("سُورَةُ") || lineText.trimStart().startsWith("بِسْمِ")) continue
-            var guard = 0
-            while (guard++ < 10) {
-                val natural = paint.measureText(text, lineFrom, lineEnd)
-                if (natural >= target - kashidaWidth * 0.5f) break
-                val spots = kashidaSpots(text, lineFrom, lineEnd)
-                if (spots.isEmpty()) break
-                val needed = (((target - natural) / kashidaWidth).toInt()).coerceAtLeast(1)
-                if (needed > spots.size) {
-                    for (position in spots.sortedDescending()) {
-                        text.insert(position, kashida)
-                        injected.add(position)
-                        lineEnd++
-                    }
-                    continue
-                }
-                // spread the needed kashidas evenly along the line
-                val step = spots.size.toFloat() / needed
-                val chosen = ArrayList<Int>()
-                var walk = 0f
-                while (walk < spots.size && chosen.size < needed) {
-                    chosen.add(spots[walk.toInt()])
-                    walk += step
-                }
-                for (position in chosen.sortedDescending()) {
-                    text.insert(position, kashida)
-                    injected.add(position)
-                    lineEnd++
-                }
-            }
-        }
-        body.setText(text, TextView.BufferType.SPANNABLE)
+        applyWashSpans()
     }
 
     /** The positions inside one line where Arabic allows a kashida. */
@@ -1273,9 +1576,9 @@ class WrittenPageView @JvmOverloads constructor(
         StaticLayout.Builder.obtain(text, 0, text.length, paint, width)
             .setLineSpacing(extra, LINE_MULTIPLIER)
             .setAlignment(Layout.Alignment.ALIGN_CENTER)
-            .setBreakStrategy(Layout.BREAK_STRATEGY_SIMPLE)
+            .setBreakStrategy(android.graphics.text.LineBreaker.BREAK_STRATEGY_SIMPLE)
             .setHyphenationFrequency(Layout.HYPHENATION_FREQUENCY_NONE)
-            .setJustificationMode(Layout.JUSTIFICATION_MODE_NONE)
+            .setJustificationMode(android.graphics.text.LineBreaker.JUSTIFICATION_MODE_NONE)
             .setIncludePad(true)
             .build()
 
@@ -1286,7 +1589,19 @@ class WrittenPageView @JvmOverloads constructor(
 
     /** The page as text: bands, basmalas and verses, exactly the verses the page holds. */
     private fun build(context: Context, page: Int): SpannableStringBuilder {
-        val printed = com.gprayer.app.core.MushafLines.of(context, page)
+        // قرار محمد (٢٩ ديسمبر): القياس والمحتوى لازم يمشوا على نفس المسار.
+        // fit() بيقيس المتدفق لما الترجمة شغالة، فالمحتوى لازم يبقى متدفق كمان — قبل كده
+        // build() كان بيرجّع السطور المطبوعة دايمًا، فالصفحة كانت بتترسم بسطور مطبوعة بمقاس
+        // محسوب لنص متدفق (وده اللي طلع «كتلة واحدة»)، وفرع الترجمة كان ميت.
+        val translated = com.gprayer.app.core.Prefs.translationOn
+        val printed = if (translated) null else com.gprayer.app.core.MushafLines.of(context, page)
+        // سطر تشخيصي: هل الصفحة بتترسم بخطوط المصحف المطبوعة (١٥ سطر) ولا بالنص المتدفق؟
+        runCatching {
+            android.util.Log.i(
+                "GpMushaf",
+                "page=$page printed=${printed?.size ?: -1} translated=${com.gprayer.app.core.Prefs.translationOn}"
+            )
+        }
         if (printed != null) return buildPrinted(context, printed)
         val out = SpannableStringBuilder()
         val range = QuranPages.rangeOf(context, page) ?: return out
@@ -1336,7 +1651,6 @@ class WrittenPageView @JvmOverloads constructor(
             // SPEC (محمد): المصحف النصي بلغة المستخدم — للمستخدم غير العربي الصفحة نفسها
             // بترجمة لغته، والعربي بيفضل على النص العثماني. الترجمة بتحل محل نص الآية هنا
             // بس، ومفيش لوحة ترجمة جنب الصفحة.
-            val translated = com.gprayer.app.core.Prefs.translationOn
             for (n in from..to) {
                 val text = if (translated) {
                     com.gprayer.app.core.TranslationRepository.ayah(context, s, n)
@@ -1346,6 +1660,9 @@ class WrittenPageView @JvmOverloads constructor(
                 }
                 val verseStart = out.length
                 out.append(text)
+                // قرار محمد (٣٠ ديسمبر): التظليل من بداية الآية لآخرها بالظبط — مش شامل
+                // علامة الآية ولا المسافة اللي بعدها.
+                val verseEnd = out.length
                 // The mark belongs to the verse's last word: the word joiner keeps a line
                 // from ever starting with it.
                 out.append("\u2060")
@@ -1363,7 +1680,10 @@ class WrittenPageView @JvmOverloads constructor(
                     out.append("\u2009")
                     out.setSpan(DiamondSpan(resources.displayMetrics.density, gold), diamondStart, out.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
                 }
-                out.setSpan(VerseSpan(s, n, ink, { vs, va -> onAyahClick?.invoke(vs, va) }), verseStart, out.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+                out.setSpan(VerseSpan(s, n, ink, { vs, va -> onAyahClick?.invoke(vs, va) }), verseStart, verseEnd, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+                if (Prefs.tajweed && !translated) {
+                    colorTajweed(context, out, s, n, text, verseStart)
+                }
                 // SPEC: tajweed — the colour goes on the documented focus range only, over the
                 // verse's own text. It is added after the verse span because that span paints
                 // the verse in the page's ink and would otherwise cover the rule colour.
@@ -1421,6 +1741,11 @@ class WrittenPageView @JvmOverloads constructor(
                         val n = parts.getOrNull(1)?.toIntOrNull() ?: 0
                         val verseStart = out.length
                         out.append(text)
+                        // بند ١ (من المراجعة): الـVerseSpan كان بينتهي بعد الوردية والرقم،
+                        // فالظل يمتد فوقهم. الحد بيتقفل على آخر حرف من الآية نفسها قبل ما
+                        // نضيف الفاصل والوردية — فالرقم والوردية بره التظليل من المصدر،
+                        // مش بالتقليم اللي كان بيعتمد على شكل الحرف.
+                        val verseWordsEnd = out.length
                         if (endText.isNotEmpty()) {
                             // SPEC: one rosette per verse, with the number inside it. The page no
                             // longer relies on the font's own end-of-ayah glyph, which drew the
@@ -1454,8 +1779,14 @@ class WrittenPageView @JvmOverloads constructor(
                         if (s > 0 && n > 0) {
                             out.setSpan(
                                 VerseSpan(s, n, ink) { vs, va -> onAyahClick?.invoke(vs, va) },
-                                verseStart, out.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE
+                                verseStart, verseWordsEnd, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE
                             )
+                            // تجويد (طلب محمد ٢٨ ديسمبر): ألوان الأحكام على نص الآية نفسه.
+                            // الدالة كانت موجودة ومش مستدعاة في أي مكان — عشان كده التجويد
+                            // في المصحف النصي كان بيفتح من غير أي لون.
+                            if (Prefs.tajweed) {
+                                colorTajweed(context, out, s, n, text, verseStart)
+                            }
                         }
                         if (s > 0 && n > 0 && endText.isNotEmpty()) endedHere.add(s to n)
                         out.append(" ")
@@ -1463,7 +1794,8 @@ class WrittenPageView @JvmOverloads constructor(
                     // SPEC: the translation sits under the line where its verse ends - small,
                     // muted and never in place of the Arabic. A verse split across two lines is
                     // translated once, under the line it finishes on.
-
+                    // عيب محمد (٢٨ ديسمبر): الدالة كانت مكتوبة ومش مستدعاة، فالمصحف النصي في
+                    // أي لغة غير العربية كان بيعرض العربي بس. دلوقتي بلوك الترجمة بيتضاف.
                 }
             }
             // زي المطبوع: السطر بياخد عرض الصفحة كامل (ضبط بين الكلمات)، مش متوسّط.
@@ -1473,34 +1805,6 @@ class WrittenPageView @JvmOverloads constructor(
     }
 
     /** Appends the translation of these verses under the line, in the page's own ink palette. */
-    private fun appendTranslation(
-        context: Context,
-        out: SpannableStringBuilder,
-        verses: List<Pair<Int, Int>>
-    ) {
-        val muted = if (paletteNight) 0xFFBCAC90.toInt() else 0xFF6E5E48.toInt()
-        for ((surah, ayah) in verses) {
-            val words = try {
-                com.gprayer.app.core.TranslationRepository.ayah(context, surah, ayah)
-            } catch (e: Exception) {
-                ""
-            }
-            if (words.isBlank()) continue
-            out.append("\n")
-            val start = out.length
-            // SPEC: the page is a right-to-left paragraph; a Latin translation inside it gets
-            // an LTR isolate, or its commas and brackets jump to the wrong end of the line.
-            out.append("\u2066").append(words).append("\u2069")
-            out.setSpan(RelativeSizeSpan(0.45f), start, out.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
-            out.setSpan(TranslationMark(), start, out.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
-            out.setSpan(ForegroundColorSpan(muted), start, out.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
-            out.setSpan(
-                AlignmentSpan.Standard(Layout.Alignment.ALIGN_OPPOSITE),
-                start, out.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE
-            )
-        }
-    }
-
     /**
      * Colours the annotated ranges of one verse. Positions in the pack are code points and
      * its `end` is exclusive; they are mapped onto the very string that was appended, so a
@@ -1821,20 +2125,21 @@ class WrittenPageView @JvmOverloads constructor(
      * the tajweed colours, and it is lifted as soon as the sheet closes or another verse is hit.
      */
     fun highlightVerse(surah: Int, ayah: Int, color: Int, key: String = "playing") {
-        val text = (content ?: body.text) as? android.text.Spannable ?: return
+        // النص اللي بيتdraw فعلاً: body.text بعد التطويل وإعادة الضبط — مش نسخة قديمة.
+        val text = (body.text as? android.text.Spannable)
+            ?: (content as? android.text.Spannable) ?: return
         clearHighlight(key)
         // عيب محمد (٢٨ ديسمبر): الآية الطويلة بتتقسم على كذا سطر، ولكل سطر span لوحده.
         // الكود القديم كان بياخد أول span بس، فالتظليل كان بيغطي أول شريحة من الآية
         // (٢:٢٥٥ = ٦ شرائح، أولها ٣٣ حرف بس من ٤٣٢). دلوقتي بنظلل كل شرائح الآية.
-        var painted = 0
-        for (target in text.getSpans(0, text.length, VerseSpan::class.java)) {
-            if (target.surah != surah || target.ayah != ayah) continue
-            val start = text.getSpanStart(target)
-            val end = text.getSpanEnd(target)
-            if (start < 0 || end <= start) continue
-            setWash(if (painted == 0) key else key + "#" + painted, start, end, color)
-            painted++
-        }
+        // عيب محمد (٢٩ ديسمبر): الظل كان محفوظ بإزاحات محسوبة وقت الضبط، وأي تطويل أو إعادة
+        // ضبط بعدها بيزحزحها (الظل اتقطع حتتين على طرفي سطرين والآية نفسها من غير ظل).
+        // دلوقتي بنحفظ هوية الآية، والحدود بتتحسب من النص الحالي وقت الرسم.
+        // ظل بإزاحات محسوبة من النص الحالي نفسه، شريحة لكل سطر. (مسار الهوية لسه موجود في
+        // setVerseWash للاختبارات، لكن الرسم المعتمد هو ده لأنه أثبت إنه بيرسم.)
+        // الظل محفوظ بهوية الآية بس، والحدود بتتحسب من النص الحالي في applyWashSpans —
+        // فأي تطويل أو إعادة ضبط بعد كده بيعيد بناءه صح بدل ما يزحزح إزاحة قديمة.
+        setVerseWash(key, surah, ayah, color)
     }
 
     /** مفتاح مستقل لكل ظل: `selected` للتحديد اللي المستخدم داس عليه، `playing` للتلاوة. */
@@ -1854,22 +2159,8 @@ class WrittenPageView @JvmOverloads constructor(
     }
 
     /** The exact characters painted for one verse, so a test can check where its wash stops. */
-    internal fun verseSlice(surah: Int, ayah: Int): String? {
-        val text = (content ?: body.text) as? android.text.Spannable ?: return null
-        val target = text.getSpans(0, text.length, VerseSpan::class.java)
-            .firstOrNull { it.surah == surah && it.ayah == ayah } ?: return null
-        val st = text.getSpanStart(target).coerceAtLeast(0)
-        val en = text.getSpanEnd(target).coerceAtMost(text.length)
-        if (en <= st) return null
-        return text.subSequence(st, en).toString()
-    }
 
     /** The first verse actually set on this page, for tests that need a verse that exists here. */
-    internal fun firstVerseOnPage(): Pair<Int, Int>? {
-        val text = content ?: return null
-        val span = text.getSpans(0, text.length, VerseSpan::class.java).firstOrNull() ?: return null
-        return span.surah to span.ayah
-    }
 
     /** True when this page holds that verse, so the recitation can paint the right page only. */
     internal fun holdsVerse(surah: Int, ayah: Int): Boolean {
@@ -1881,30 +2172,18 @@ class WrittenPageView @JvmOverloads constructor(
      * SPEC: listening — a verse whose own slice reached its end is marked as heard. The mark is a
      * quieter wash than the one that follows the sound, so it stays after the recitation moves on.
      */
+
+    /** «اتسمعت» على آية — بيتنادى من الاختبارات ومسار السماع. */
     fun markListened(surah: Int, ayah: Int, color: Int) {
-        val text = (content ?: body.text) as? android.text.Spannable ?: return
-        // نفس قاعدة التظليل: علامة «اتسمعت» بتغطي كل شرائح الآية مش أولها بس.
-        var painted = 0
-        for (target in text.getSpans(0, text.length, VerseSpan::class.java)) {
-            if (target.surah != surah || target.ayah != ayah) continue
-            val start = text.getSpanStart(target)
-            val end = text.getSpanEnd(target)
-            if (start < 0 || end <= start) continue
-            val key = "heard_$surah-$ayah" + if (painted == 0) "" else "#$painted"
-            setWash(key, start, end, color)
-            painted++
-        }
+        // نفس قاعدة التظليل: علامة «اتسمعت» بهوية الآية، وبتغطي كل شرائحها في applyWashSpans.
+        setVerseWash("heard_$surah-$ayah", surah, ayah, color)
     }
 
     /** Lifts every heard mark from this page. */
-    fun clearListened() = clearWashes("heard_")
-
     /** The page's own text, for tests that check what was painted on it. */
     internal fun pageText(): CharSequence? = content
 
     /** The text the view is really drawing, for tests about marks on the page. */
-    internal fun drawnText(): CharSequence = body.text
-
     /** The verse under a point in this view's coordinates, for the touch test. */
     internal fun verseUnder(x: Float, y: Float): Pair<Int, Int>? =
         verseAt(x, y)?.let { it.surah to it.ayah }

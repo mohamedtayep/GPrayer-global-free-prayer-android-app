@@ -65,15 +65,18 @@ class QuranActivity : BaseActivity(), BottomNav.Tabbed {
             Prefs.mushafTextMode = false
             openPage(Prefs.continuePage.takeIf { it > 0 } ?: 1)
         }
-        // SPEC 2.0.5: زرار واحد في الهيدر بيقلب بين المكتوب والمصور، بدل كارتين كبار.
-        findViewById<ImageButton>(R.id.btnReaderMode).apply {
-            setColorFilter(palette.gold)
-            setOnClickListener {
-                Prefs.mushafTextMode = !Prefs.mushafTextMode
-                paintModeToggle()
-                // القلب فورًا: القارئ اللي المستخدم مستنيه يفتح على طول
-                openPage(Prefs.continuePage.takeIf { it > 0 } ?: 1)
-            }
+        // بند ل (٣١ ديسمبر): مدخل مسمّى — شيب «المكتوب» وشيب «المصور» في الهيدر، كل واحد
+        // بيفتح القارئ بتاعه من آخر موضع. قبل كده كانت أيقونة واحدة بتقلب الوضع من غير
+        // ما تقول هي بتقلب إيه.
+        findViewById<TextView>(R.id.btnModeText).setOnClickListener {
+            Prefs.mushafTextMode = true
+            paintModeToggle()
+            openPage(Prefs.continuePage.takeIf { it > 0 } ?: 1)
+        }
+        findViewById<TextView>(R.id.btnModePages).setOnClickListener {
+            Prefs.mushafTextMode = false
+            paintModeToggle()
+            openPage(Prefs.continuePage.takeIf { it > 0 } ?: 1)
         }
         paintModeToggle()
 
@@ -151,12 +154,13 @@ class QuranActivity : BaseActivity(), BottomNav.Tabbed {
         }
     }
 
-    /** أيقونة الهيدر بتقول الوضع الحالي: مصحف مصوّر ولا نصي. */
+    /** الشيب المختار بياخد اللون الذهبي، والتاني يفضل باهت — الوضع الحالي باين بنظرة. */
     private fun paintModeToggle() {
-        findViewById<ImageButton>(R.id.btnReaderMode).setContentDescription(
-            getString(
-                if (Prefs.mushafTextMode) R.string.quran_mode_text_on else R.string.quran_mode_pages_on
-            )
+        findViewById<TextView>(R.id.btnModeText)?.setTextColor(
+            if (Prefs.mushafTextMode) palette.gold else palette.muted
+        )
+        findViewById<TextView>(R.id.btnModePages)?.setTextColor(
+            if (Prefs.mushafTextMode) palette.muted else palette.gold
         )
     }
 
@@ -318,7 +322,7 @@ class QuranActivity : BaseActivity(), BottomNav.Tabbed {
             }
             row.addView(title, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
             val meta = TextView(this@QuranActivity).apply {
-                text = QuranMeta.name(surah) + " · " + ayah
+                text = QuranMeta.name(surah) + " · " + Digits.of(ayah)
                 textSize = 12f
                 setTextColor(palette.muted)
                 Fonts.body(this, this@QuranActivity)
@@ -328,6 +332,4 @@ class QuranActivity : BaseActivity(), BottomNav.Tabbed {
         }
     }
 
-    private fun toArabicDigits(value: Int): String =
-        value.toString().map { if (it in '0'..'9') ('٠'.code + (it - '0')).toChar() else it }.joinToString("")
 }

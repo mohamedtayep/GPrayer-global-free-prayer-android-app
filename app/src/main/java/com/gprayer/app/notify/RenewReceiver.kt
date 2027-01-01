@@ -17,8 +17,13 @@ class RenewReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
         Prefs.init(context)
         NotificationHelper.ensureChannels(context)
-        PrayerAlarmScheduler.reschedule(context)
-        DailyScheduler.reschedule(context)
-        Widgets.refreshAll(context)
+        // بند ٧: نفس السبب — إعادة التسليح اليومية بتتنقل للخلفية.
+        Thread {
+            runCatching {
+                PrayerAlarmScheduler.reschedule(context)
+                DailyScheduler.reschedule(context)
+                Widgets.refreshAll(context)
+            }
+        }.apply { name = "renew"; isDaemon = true }.start()
     }
 }

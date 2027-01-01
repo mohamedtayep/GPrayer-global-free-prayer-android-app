@@ -42,6 +42,10 @@ import java.time.LocalDate
  */
 class MemorizationActivity : BaseActivity() {
 
+    // بند ٧ (3.0.0): الشاشة دي مش بترسم سهم بنفسها، وكانت من غير أي طريق رجوع على تليفون
+    // مافيهوش زرار رجوع. السهم الموحّد بييجي من BaseActivity.
+    override val showsBackArrow: Boolean = true
+
     private lateinit var palette: Palette
     private lateinit var container: LinearLayout
     private lateinit var scroll: ScrollView
@@ -183,9 +187,12 @@ class MemorizationActivity : BaseActivity() {
     private fun shortDay(day: DayOfWeek): String {
 
         val arabic = arrayOf("الاثنين", "الثلاثاء", "الأربعاء", "الخميس", "الجمعة", "السبت", "الأحد")
-        val english = arrayOf("Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun")
-        val isArabic = resources.configuration.locales[0].language.startsWith("ar")
-        return if (isArabic) arabic[day.value - 1] else english[day.value - 1]
+        // قرار محمد (٢٨ ديسمبر): أسماء الأيام تتبع لغة الواجهة نفسها، مش عربي/إنجليزي بس —
+        // الدالة كانت بتعرض إنجليزي لأي لغة تانية (ألماني، تركي، أوردو…).
+        if (com.gprayer.app.core.LocaleHelper.tag() == "ar") return arabic[day.value - 1]
+        val symbols = java.text.DateFormatSymbols(com.gprayer.app.core.LocaleHelper.locale(this))
+        val index = if (day.value == 7) 1 else day.value + 1
+        return symbols.shortWeekdays.getOrNull(index) ?: symbols.weekdays.getOrNull(index) ?: ""
     }
 
     // ---- the sitting ------------------------------------------------------

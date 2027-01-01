@@ -8,7 +8,7 @@
     android:id="@+id/readerRoot"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="?attr/mwBg">
+    android:background="?attr/mwBg" xmlns:app="http://schemas.android.com/apk/res-auto">
 
     <!-- The printed mushaf: one page per screen, turned by a horizontal drag. -->
     <androidx.viewpager2.widget.ViewPager2
@@ -16,7 +16,7 @@
         android:layout_width="match_parent"
         android:layout_height="match_parent"
         android:clipToPadding="false"
-        android:paddingBottom="132dp"
+        android:paddingBottom="112dp"
         android:visibility="gone" />
 
     <!-- SPEC: reader v19 — continuous reading: the same written pages, scrolled, not turned.
@@ -28,7 +28,7 @@
         android:layout_height="match_parent"
         android:fillViewport="true"
         android:clipToPadding="false"
-        android:paddingBottom="132dp"
+        android:paddingBottom="112dp"
         android:visibility="gone">
 
         <LinearLayout
@@ -96,7 +96,7 @@
             android:layout_height="48dp"
             android:padding="12dp"
             android:src="@drawable/ds_play"
-            android:tint="?attr/mwGold"
+            app:tint="?attr/mwGold"
             android:background="@null"
             android:contentDescription="@string/reader_action_play" />
 

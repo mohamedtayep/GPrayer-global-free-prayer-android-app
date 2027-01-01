@@ -84,7 +84,7 @@
     <string name="countdown_channel">अगली प्रार्थना की उलटी गिनती</string>
     <string name="countdown_channel_desc">अगली प्रार्थना की गिनती के लिए लॉक स्क्रीन पर एक स्थायी अधिसूचना</string>
     <string name="countdown_title">%1$s में</string>
-    <string name="countdown_text">%1$s · %2$s</string>
+    <string name="countdown_text">Adhan %1$s</string>
     <string name="countdown_off">उलटी गिनती बंद है</string>
     <string name="hifz_tile_label">अल-ऐद</string>
     <string name="hifz_tile_sub">%1$s · %2$s शेष</string>
@@ -108,4 +108,6 @@
     <string name="hifz_days_count">सप्ताह में %1$s दिन</string>
     <string name="khatma_remaining_label">वाम</string>
     <string name="khatma_daily_label">दैनिक भाग</string>
+    <string name="countdown_now">It is time for %1$s</string>
+    <string name="countdown_body">In %1$s · %2$s %3$s</string>
 </resources>

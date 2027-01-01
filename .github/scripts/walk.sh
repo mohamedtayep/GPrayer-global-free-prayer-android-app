@@ -1,4 +1,7 @@
 #!/usr/bin/env bash
+# بند (١ يناير): الجولة الشاملة بقت في fullcheck.sh (كل شاشة وكل زرار بلقطات وPASS/FAIL).
+# الملف ده بيسلّم لها فوراً بدل ما يشغّل الجولة القديمة — نفس نقطة الدخول في الـworkflow.
+exec bash "$(dirname "$0")/fullcheck.sh"
 # Walks the app on a real emulator and takes the four screenshots the reviewer asked for.
 #
 # Everything is element driven: before each tap the script dumps the UI hierarchy, finds the
@@ -205,6 +208,54 @@ close_balloon() {
   return 1
 }
 
+# ---------------------------------------------------------------- which walk is this run
+# الرن الكامل بياخد وقت أطول من مهلة الـjob. عشان كده في وضع سريع «صور بس» بيتفعّل من رسالة
+# الكوميت: لو فيها [screens-only] بنصور ست شاشات ونخرج، وده اللي بيتستخدم بعد كل مرحلة.
+MODE=full
+# وضعان: [screens-only] بيصوّر الست شاشات (آخر المرحلة أو قبل التسليم)، و[screens-only:main]
+# بيصوّر الشاشة اللي اتغيّرت بس — الجولة القصيرة دي بتوفّر ربع ساعة من كل دفعة.
+LITE=""
+git log -1 --pretty=%B 2>/dev/null | grep -q '\[screens-only:main\]' && LITE=main
+git log -1 --pretty=%B 2>/dev/null | grep -q '\[screens-only:library\]' && LITE=library
+git log -1 --pretty=%B 2>/dev/null | grep -q '\[screens-only:audio\]' && LITE=audio
+if [ -n "$LITE" ]; then MODE=screens
+elif git log -1 --pretty=%B 2>/dev/null | grep -q '\[screens-only\]'; then MODE=screens
+fi
+log "walk mode: $MODE ${LITE:+(lite: $LITE)}"
+
+# ---------------------------------------------------------------- the unit-test guard
+# tests.yml cannot run in this repository: its "warm the Robolectric SDK jar" step fetches a URL
+# that answers 404 and then 429, so the job waits hours and is cancelled. The guard test is plain
+# JVM (no Android, no Robolectric), so it runs here instead - twice: on the fixed source and on the
+# pre-fix source taken from git, so the run itself shows it fails before and passes after.
+GUARD=$SHOTS/junit-guard.txt
+: > "$GUARD"
+AAPT2_ARG=""
+if [ -n "${ANDROID_HOME:-}" ] && [ -x "$ANDROID_HOME/build-tools/35.0.0/aapt2" ]; then
+  AAPT2_ARG="-Pandroid.aapt2FromMavenOverride=$ANDROID_HOME/build-tools/35.0.0/aapt2"
+fi
+run_guard() {  # run_guard <label> [source path]
+  local label="$1" src="${2:-}"
+  {
+    echo "===== $label ====="
+    if [ -n "$src" ]; then echo "source under test: $src"; else echo "source under test: the tree as checked out"; fi
+    if [ -n "$src" ]; then
+      ./gradlew --no-daemon :app:testDebugUnitTest --tests '*AyahBalloonInitOrderTest*' \
+        $AAPT2_ARG -DayahBalloonSource="$src" --console=plain 2>&1 | tail -25
+    else
+      ./gradlew --no-daemon :app:testDebugUnitTest --tests '*AyahBalloonInitOrderTest*' \
+        $AAPT2_ARG --console=plain 2>&1 | tail -25
+    fi
+    echo "gradle exit: $?"
+  } >> "$GUARD" 2>&1
+}
+mkdir -p /tmp/prefix
+git show 2889de8:app/src/main/java/com/gprayer/app/ui/AyahBalloon.kt > /tmp/prefix/AyahBalloon.kt 2>/dev/null \
+  || echo "the pre-fix file could not be read from git" > /tmp/prefix/AyahBalloon.kt
+run_guard "the fix in place (this must pass)"
+run_guard "the source before the fix (this must fail)" /tmp/prefix/AyahBalloon.kt
+log "unit-test guard finished; see shots/junit-guard.txt"
+
 # ---------------------------------------------------------------- install and launch
 adb wait-for-device
 for i in $(seq 1 120); do
@@ -248,6 +299,142 @@ done
 
 if waitfor "القرآن" 25 exact; then log "main screen reached"; else log "FAIL: main screen not reached"; fi
 shot "00-main"
+
+# ---------------------------------------------------------------- six screens, fast
+if [ "$MODE" = screens ]; then
+  log "== screens-only pass =="
+  # سيناريو بلاغ الصوت (٣١ ديسمبر): نقفل إشعارات التطبيق من النظام، نتأكد إن البانر بيظهر،
+  # وبعدها نشغّل «جرّب الأذان دلوقتي» ونسجّل حالة الصوت من dumpsys.
+  if [ "$LITE" = audio ]; then
+    AUD=$SHOTS/audio.txt
+    : > "$AUD"
+    log "== audio scenario =="
+    # نفس الرن بياخد لقطة المواقيت على المقاسين قبل ما نقفل الإشعارات، فدليل الصوت
+    # ودليل الشكل يطلعوا من رن واحد.
+    shot "fast-01-main"
+    if timeout 20 adb shell wm size 720x1600 >/dev/null 2>&1 \
+       && timeout 20 adb shell wm density 320 >/dev/null 2>&1; then
+      sleep 5
+      shot "fast-08-main-small"
+      timeout 20 adb shell wm size reset >/dev/null 2>&1 || true
+      timeout 20 adb shell wm density reset >/dev/null 2>&1 || true
+      sleep 3
+    fi
+    adb shell pm revoke com.gprayer.app android.permission.POST_NOTIFICATIONS >/dev/null 2>&1 || true
+    adb shell cmd appops set com.gprayer.app POST_NOTIFICATION ignore >/dev/null 2>&1 || true
+    adb shell am force-stop com.gprayer.app >/dev/null 2>&1 || true
+    adb shell monkey -p com.gprayer.app 1 >/dev/null 2>&1 || true
+    sleep 7
+    shot "fast-09-notifications-blocked"
+    tap "الإعدادات" 4 || true
+    sleep 3
+    for i in 1 2 3; do
+      tap "الإشعارات" 3 && break
+      sleep 1
+    done
+    sleep 3
+    if tap "جرّب الأذان دلوقتي" 4; then
+      sleep 4
+      shot "fast-10-adhan-test"
+      log "adhan test row tapped"
+    else
+      log "FAIL: the adhan test row was not found"
+    fi
+    {
+      echo "== audio state =="
+      adb shell dumpsys audio 2>/dev/null | grep -iE 'player|USAGE_ALARM|Active' | head -30
+      echo
+      echo "== notification block state =="
+      adb shell cmd appops get com.gprayer.app POST_NOTIFICATION 2>/dev/null
+      echo
+      echo "== logcat (alarm/adhan/notification) =="
+      adb logcat -d -t 400 2>/dev/null | grep -iE 'AdhanService|AlarmManager|NotificationService|GpDrawer|FATAL|AndroidRuntime' | tail -60
+    } > "$AUD" 2>&1
+    cp "$AUD" "$SHOTS/iconcheck.txt" 2>/dev/null || true
+    reader_logs
+    log "audio scenario done"
+    kill "${LOGPID:-0}" 2>/dev/null || true
+    exit 0
+  fi
+
+  # الجولة القصيرة: الشاشة اللي اتغيّرت بس، وبعدها خروج
+  if [ "$LITE" = main ]; then
+    shot "fast-01-main"
+    log "== small-size pass: 360x800dp =="
+    if timeout 20 adb shell wm size 720x1600 >/dev/null 2>&1 \
+       && timeout 20 adb shell wm density 320 >/dev/null 2>&1; then
+      sleep 5
+      shot "fast-08-main-small"
+      timeout 20 adb shell wm size reset >/dev/null 2>&1 || true
+      timeout 20 adb shell wm density reset >/dev/null 2>&1 || true
+    fi
+    reader_logs
+    log "lite pass done"
+    kill "${LOGPID:-0}" 2>/dev/null || true
+    { echo "== screens-only lite (main) =="; ls -la "$SHOTS"; } > "$SHOTS/iconcheck.txt" 2>&1
+    exit 0
+  fi
+  shot "fast-01-main"
+  tap "القرآن" 4 || true
+  waitfor "المكتوب" 12 exact || waitfor "المصور" 12 exact || true
+  shot "fast-02-quran"
+  if tap "المصور" 4 || tap "المكتوب" 4; then
+    sleep 4
+    ensure_drawer_closed || true
+    shot "fast-03-reader-image"
+  fi
+  adb shell input keyevent KEYCODE_BACK; sleep 2
+  tap "المكتبة" 4 || true
+  sleep 2
+  shot "fast-04-library"
+  # بند ٧: شاشة داخلية كانت من غير سهم رجوع خالص — نتأكد إن السهم بقى ظاهر.
+  # بنستنى العنوان نفسه يظهر، مش بس الضغطة تنجح، عشان الصورة تبقى للشاشة الصح.
+  opened=0
+  for i in 1 2 3 4; do
+    if tap "الزكاة" 2; then
+      sleep 2
+      if waitfor "حاسبة الزكاة" 8; then opened=1; break; fi
+    fi
+    adb shell input swipe 540 1700 540 800 250; sleep 1
+  done
+  log "zakat screen opened: $opened"
+  shot "fast-07-zakat"
+  adb shell input keyevent KEYCODE_BACK; sleep 1
+  tap "المكتبة" 3 || true
+  sleep 1
+  tap "الإعدادات" 4 || true
+  sleep 2
+  shot "fast-05-settings"
+  adb shell input swipe 540 1900 540 700 300; sleep 1
+  shot "fast-06-settings-lower"
+  # «الرئيسية في صفحة واحدة» (محمد، ٣١ ديسمبر): آخر خطوة، وبعد كل الصور التانية، عشان لو
+  # تغيير مقاس الشاشة علّق الإيمولاتير تبقى الصور الباقية اتاخدت خلاص.
+  log "== small-size pass: 360x800dp =="
+  if timeout 20 adb shell wm size 720x1600 >/dev/null 2>&1 \
+     && timeout 20 adb shell wm density 320 >/dev/null 2>&1; then
+    sleep 5
+    adb shell input keyevent KEYCODE_BACK >/dev/null 2>&1 || true
+    sleep 2
+    tap "المواقيت" 3 || true
+    sleep 3
+    shot "fast-08-main-small"
+    timeout 20 adb shell wm size reset >/dev/null 2>&1 || true
+    timeout 20 adb shell wm density reset >/dev/null 2>&1 || true
+  else
+    log "FAIL: the emulator would not take the small size"
+  fi
+  reader_logs
+  log "screens-only pass done"
+  kill "${LOGPID:-0}" 2>/dev/null || true
+  {
+    echo "== screens-only =="
+    cat "$SHOTS/crash.log" 2>/dev/null || echo "no crash.log"
+    echo
+    ls -la "$SHOTS"
+  } > "$SHOTS/iconcheck.txt" 2>&1
+  exit 0
+fi
+
 
 # a bottom tab by name, with the slot's position as the fallback
 tap_nav() {
@@ -344,9 +531,67 @@ else
   log "FAIL: the quran screen never showed its mode toggle"
 fi
 
+# ---------------------------------------------------------------- the reader's own crash record
+# crash.log and the reader's own logcat lines go into the shots directory so the existing
+# artifact carries them, and the publish step copies them into ci-build.log on the branch.
+reader_logs() {
+  adb shell run-as $PKG cat files/crash.log > "$SHOTS/crash.log" 2>/dev/null ||
+    echo "crash.log could not be read with run-as" > "$SHOTS/crash.log"
+  adb logcat -d -s GPrayerReader GPrayerCrash GPrayerMushaf AndroidRuntime:E > "$SHOTS/reader-logcat.txt" 2>&1 || true
+  log "crash.log: $(wc -c < "$SHOTS/crash.log" 2>/dev/null || echo 0) bytes; reader logcat: $(wc -l < "$SHOTS/reader-logcat.txt" 2>/dev/null || echo 0) lines"
+}
+reader_logs
+
+# ---------------------------------------------------------------- offline pass
+# The field crash arrived on a page whose download failed. With the network cut the page store
+# cannot download, so the reader must show its own error card instead of dying.
+adb shell cmd connectivity airplane-mode enable >/dev/null 2>&1 || true
+adb shell settings put global airplane_mode_on 1 >/dev/null 2>&1 || true
+adb shell am broadcast -a android.intent.action.AIRPLANE_MODE --ez state true >/dev/null 2>&1 || true
+sleep 2
+log "network cut for the offline pass"
+if tap "القرآن" 4; then
+  sleep 3
+  ensure_drawer_closed || true
+  tap "المصور" 4 || log "note: المصور toggle not found in the offline pass"
+  sleep 5
+  tap_verse || log "note: no balloon in the offline pass"
+  sleep 2
+  shot "07-offline"
+  dump
+  has "التنزيل وقف" && log "OFFLINE: the reader showed its download-failure card" || log "OFFLINE: no download-failure card on screen"
+  adb shell input keyevent KEYCODE_BACK
+  sleep 2
+else
+  log "note: القرآن not reachable for the offline pass"
+fi
+reader_logs
+adb shell cmd connectivity airplane-mode disable >/dev/null 2>&1 || true
+adb shell settings put global airplane_mode_on 0 >/dev/null 2>&1 || true
+
+# ---------------------------------------------------------------- the whole app, by real taps
+# محمد طلب مشي كامل للتطبيق مش للقارئ بس: كل تاب وكل كارت وكل صف في الضبط، بسكرين شوت ولوج لكل
+# خطوة، وأي crash أو ANR بيتسجل بالحرف. السكربت بيمشي على العناصر نفسها (uiautomator) مش بالأنشطة.
+log "== full-app walk =="
+python3 .github/scripts/walk_all.py >> "$LOG" 2>&1 || log "the full walk stopped early"
+reader_logs
+cp "$SHOTS/sweep-report.txt" "$OUT/sweep-report.txt" 2>/dev/null || true
+
 # ---------------------------------------------------------------- report
 kill "${LOGPID:-0}" 2>/dev/null || true
 {
+  echo "== unit-test guard =="
+  cat "$SHOTS/junit-guard.txt" 2>/dev/null || echo "no junit-guard.txt"
+  echo
+  echo "== full-app walk report =="
+  cat "$SHOTS/sweep-report.txt" 2>/dev/null || echo "no sweep-report.txt"
+  echo
+  echo "== reader crash record =="
+  cat "$SHOTS/crash.log" 2>/dev/null || echo "no crash.log"
+  echo
+  echo "== GPrayerReader / GPrayerCrash logcat =="
+  tail -n 200 "$SHOTS/reader-logcat.txt" 2>/dev/null || echo "no reader-logcat.txt"
+  echo
   echo "== walk log =="
   cat "$LOG"
   echo

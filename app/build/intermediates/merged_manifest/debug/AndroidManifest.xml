@@ -1,0 +1,317 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    package="com.gprayer.app"
+    android:versionCode="218"
+    android:versionName="2.0.107" >
+
+    <uses-sdk
+        android:minSdkVersion="26"
+        android:targetSdkVersion="35" />
+
+    <!-- One GET for our own version file, nothing else. See PRIVACY.md. -->
+    <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
+    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+    <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" />
+    <uses-permission android:name="android.permission.USE_EXACT_ALARM" />
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <!--
+         SPEC: day 2 — without this the app never appears in the Do Not Disturb access list,
+         so the adhan can never ring through total silence.
+    -->
+    <uses-permission android:name="android.permission.ACCESS_NOTIFICATION_POLICY" />
+    <uses-permission android:name="android.permission.VIBRATE" />
+    <uses-permission android:name="android.permission.WAKE_LOCK" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK" />
+
+    <permission
+        android:name="com.gprayer.app.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION"
+        android:protectionLevel="signature" />
+
+    <uses-permission android:name="com.gprayer.app.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION" />
+
+    <application
+        android:name="com.gprayer.app.MawaqitiApp"
+        android:allowBackup="true"
+        android:appComponentFactory="androidx.core.app.CoreComponentFactory"
+        android:dataExtractionRules="@xml/data_extraction_rules"
+        android:debuggable="true"
+        android:extractNativeLibs="false"
+        android:fullBackupContent="@xml/backup_rules"
+        android:icon="@mipmap/ic_launcher"
+        android:label="@string/app_name"
+        android:networkSecurityConfig="@xml/network_security_config"
+        android:roundIcon="@mipmap/ic_launcher_round"
+        android:supportsRtl="true"
+        android:theme="@style/Theme.Mawaqiti" >
+        <activity
+            android:name="com.gprayer.app.ui.HijriActivity"
+            android:configChanges="orientation|screenSize|keyboardHidden"
+            android:exported="false" />
+        <activity
+            android:name="com.gprayer.app.ui.ZakatActivity"
+            android:configChanges="orientation|screenSize|keyboardHidden"
+            android:exported="false" />
+        <activity
+            android:name="com.gprayer.app.ui.CityPickerActivity"
+            android:configChanges="orientation|screenSize|keyboardHidden"
+            android:exported="false" />
+
+        <!--
+             SPEC: the launcher. It was lost with the iqama screen, and the app then installed
+             with no way to open it at all - the entry point was gone from the manifest.
+        -->
+        <activity
+            android:name="com.gprayer.app.ui.MainActivity"
+            android:configChanges="orientation|screenSize|keyboardHidden"
+            android:exported="true"
+            android:launchMode="singleTop" >
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+        <activity
+            android:name="com.gprayer.app.ui.BookActivity"
+            android:exported="false" />
+        <activity
+            android:name="com.gprayer.app.ui.SettingsActivity"
+            android:configChanges="orientation|screenSize|keyboardHidden"
+            android:exported="false" />
+        <activity
+            android:name="com.gprayer.app.ui.MonthActivity"
+            android:configChanges="orientation|screenSize|keyboardHidden"
+            android:exported="false" />
+        <activity
+            android:name="com.gprayer.app.ui.QuranActivity"
+            android:configChanges="orientation|screenSize|keyboardHidden"
+            android:exported="false" />
+        <activity
+            android:name="com.gprayer.app.ui.QuranReaderActivity"
+            android:configChanges="orientation|screenSize|keyboardHidden"
+            android:exported="false" />
+        <activity
+            android:name="com.gprayer.app.ui.MushafReaderActivity"
+            android:configChanges="orientation|screenSize|keyboardHidden"
+            android:exported="false" />
+        <activity
+            android:name="com.gprayer.app.ui.RadioActivity"
+            android:exported="false" />
+
+        <!--
+             SPEC: day 1 — targetSdk 34+ requires a foreground-service type: the radio is
+             media playback, and without the type the service would throw on Android 14+.
+        -->
+        <service
+            android:name="com.gprayer.app.radio.RadioService"
+            android:exported="false"
+            android:foregroundServiceType="mediaPlayback" />
+
+        <activity
+            android:name="com.gprayer.app.ui.ReadingLogActivity"
+            android:configChanges="orientation|screenSize|keyboardHidden"
+            android:exported="false" />
+        <activity
+            android:name="com.gprayer.app.ui.LibraryActivity"
+            android:configChanges="orientation|screenSize|keyboardHidden"
+            android:exported="false" />
+        <activity
+            android:name="com.gprayer.app.ui.HadithChapterActivity"
+            android:configChanges="orientation|screenSize|keyboardHidden"
+            android:exported="false" />
+        <activity
+            android:name="com.gprayer.app.ui.AdhkarChapterActivity"
+            android:configChanges="orientation|screenSize|keyboardHidden"
+            android:exported="false" />
+        <activity
+            android:name="com.gprayer.app.ui.QuranSearchActivity"
+            android:configChanges="orientation|screenSize|keyboardHidden"
+            android:exported="false" />
+        <activity
+            android:name="com.gprayer.app.ui.NamesActivity"
+            android:configChanges="orientation|screenSize|keyboardHidden"
+            android:exported="false" />
+        <activity
+            android:name="com.gprayer.app.ui.DuasActivity"
+            android:configChanges="orientation|screenSize|keyboardHidden"
+            android:exported="false" />
+        <activity
+            android:name="com.gprayer.app.ui.ImsakiyyaActivity"
+            android:configChanges="orientation|screenSize|keyboardHidden"
+            android:exported="false" />
+        <activity
+            android:name="com.gprayer.app.ui.RuqyaActivity"
+            android:configChanges="orientation|screenSize|keyboardHidden"
+            android:exported="false" />
+        <activity
+            android:name="com.gprayer.app.ui.TasbihActivity"
+            android:exported="false" />
+        <activity
+            android:name="com.gprayer.app.ui.FirstRunActivity"
+            android:configChanges="orientation|screenSize|keyboardHidden"
+            android:exported="false" />
+        <activity
+            android:name="com.gprayer.app.ui.DownloadsActivity"
+            android:configChanges="orientation|screenSize|keyboardHidden"
+            android:exported="false" />
+        <activity
+            android:name="com.gprayer.app.ui.HadithSearchActivity"
+            android:configChanges="orientation|screenSize|keyboardHidden"
+            android:exported="false" />
+        <activity
+            android:name="com.gprayer.app.ui.KhatmaActivity"
+            android:configChanges="orientation|screenSize|keyboardHidden"
+            android:exported="false" />
+        <activity
+            android:name="com.gprayer.app.ui.QiblaActivity"
+            android:configChanges="orientation|screenSize|keyboardHidden"
+            android:exported="false"
+            android:screenOrientation="portrait" />
+
+        <!--
+             مشغّل التحديث الدوري بيتبعت لـPrayerWidgetProvider، فلازم يكون معلن هنا:
+             receiver غير معلن = مفيش تحديث تلقائي، والودجت المحطوط من نسخة قديمة يفضل فاضي
+        -->
+        <receiver
+            android:name="com.gprayer.app.widget.PrayerWidgetProvider"
+            android:exported="true"
+            android:label="@string/widget_name" >
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+                <action android:name="com.gprayer.app.action.WIDGET_TICK" />
+                <action android:name="android.intent.action.TIME_SET" />
+                <action android:name="android.intent.action.TIMEZONE_CHANGED" />
+                <action android:name="android.intent.action.DATE_CHANGED" />
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+            </intent-filter>
+
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/prayer_widget_info" />
+        </receiver>
+
+        <provider
+            android:name="androidx.core.content.FileProvider"
+            android:authorities="com.gprayer.app.files"
+            android:exported="false"
+            android:grantUriPermissions="true" >
+            <meta-data
+                android:name="android.support.FILE_PROVIDER_PATHS"
+                android:resource="@xml/file_paths" />
+        </provider>
+
+        <receiver
+            android:name="com.gprayer.app.notify.ReminderReceiver"
+            android:exported="false" />
+        <receiver
+            android:name="com.gprayer.app.notify.DailyReceiver"
+            android:exported="false" />
+
+        <!-- SPEC: day 1 — the nightly 00:05 renewal that keeps the prayer-alarm window rolling. -->
+        <receiver
+            android:name="com.gprayer.app.notify.RenewReceiver"
+            android:exported="false" />
+        <receiver
+            android:name="com.gprayer.app.notify.OccasionReceiver"
+            android:exported="false" />
+        <!--
+             تذكير الورد بيتبعت لـReminderReceiver (نوع ٦) — مفيش كلاس اسمه WirdReceiver،
+             والسطر القديم كان بيشاور على كلاس مش موجود.
+        -->
+        <!--
+             منبّه الحفظ: HifzReminder بيبعت له PendingIntent.getBroadcast، ولازم يكون
+             مسجّل هنا وإلا البث ما يوصلش والمنبّه يضيع.
+        -->
+        <receiver
+            android:name="com.gprayer.app.core.HifzReminderReceiver"
+            android:exported="false" />
+        <receiver
+            android:name="com.gprayer.app.notify.KhatmaReceiver"
+            android:exported="false" />
+        <receiver
+            android:name="com.gprayer.app.notify.PrayerAlarmReceiver"
+            android:exported="false" />
+        <receiver
+            android:name="com.gprayer.app.notify.AdhkarReminderReceiver"
+            android:exported="false" />
+        <receiver
+            android:name="com.gprayer.app.notify.BootReceiver"
+            android:exported="true" >
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+                <action android:name="android.intent.action.TIME_SET" />
+                <action android:name="android.intent.action.TIMEZONE_CHANGED" />
+                <action android:name="android.intent.action.DATE_CHANGED" />
+                <action android:name="android.intent.action.LOCALE_CHANGED" />
+            </intent-filter>
+        </receiver>
+
+        <!--
+             SPEC: day 2 — the readiness screen: four checks, the exportable log and the
+             first-week measurement steps. Reached from settings and from the home banner.
+        -->
+
+        <service
+            android:name="com.gprayer.app.notify.AdhanService"
+            android:exported="false"
+            android:foregroundServiceType="mediaPlayback" />
+
+        <!--
+             قرار محمد (٢٩ ديسمبر): التلاوة تكمّل والتطبيق في الخلفية أو الشاشة مقفولة.
+             stopWithTask=false: إنهاء التطبيق من قائمة التشغيل ما يوقفش التلاوة.
+        -->
+        <service
+            android:name="com.gprayer.app.core.RecitationService"
+            android:exported="false"
+            android:foregroundServiceType="mediaPlayback"
+            android:stopWithTask="false" />
+
+        <activity
+            android:name="com.gprayer.app.ui.MemorizationActivity"
+            android:configChanges="orientation|screenSize|keyboardHidden"
+            android:exported="false" />
+        <activity
+            android:name="com.gprayer.app.ui.HifzTestActivity"
+            android:configChanges="orientation|screenSize|keyboardHidden"
+            android:exported="false" />
+
+        <service
+            android:name="com.gprayer.app.ui.CountdownTileService"
+            android:exported="true"
+            android:icon="@drawable/ic_qs_adhan"
+            android:label="@string/hifz_tile_label"
+            android:permission="android.permission.BIND_QUICK_SETTINGS_TILE" >
+            <intent-filter>
+                <action android:name="android.service.quicksettings.action.QS_TILE" />
+            </intent-filter>
+        </service>
+
+        <!-- appcompat: بيخزّن لغة الواجهة المختارة ويطبّقها قبل أول شاشة -->
+        <service
+            android:name="androidx.appcompat.app.AppLocalesMetadataHolderService"
+            android:enabled="false"
+            android:exported="false" >
+            <meta-data
+                android:name="autoStoreLocales"
+                android:value="true" />
+        </service>
+
+        <provider
+            android:name="androidx.startup.InitializationProvider"
+            android:authorities="com.gprayer.app.androidx-startup"
+            android:exported="false" >
+            <meta-data
+                android:name="androidx.emoji2.text.EmojiCompatInitializer"
+                android:value="androidx.startup" />
+            <meta-data
+                android:name="androidx.lifecycle.ProcessLifecycleInitializer"
+                android:value="androidx.startup" />
+        </provider>
+    </application>
+
+</manifest>

@@ -40,7 +40,8 @@ class CountdownTileService : TileService() {
         update()
         android.widget.Toast.makeText(
             this,
-            getString(if (now) R.string.hifz_tile_adhan_on else R.string.hifz_tile_adhan_off),
+            com.gprayer.app.core.LocaleHelper.localized(this)
+                .getString(if (now) R.string.hifz_tile_adhan_on else R.string.hifz_tile_adhan_off),
             android.widget.Toast.LENGTH_SHORT
         ).show()
     }
@@ -48,6 +49,8 @@ class CountdownTileService : TileService() {
     private fun update() {
         val tile = qsTile ?: return
         Prefs.init(this)
+        // لغة التطبيق المختارة، مش لغة نظام الموبايل.
+        val loc = com.gprayer.app.core.LocaleHelper.localized(this)
         val next = try {
             TimesRepository.next()
         } catch (e: Exception) {
@@ -55,18 +58,18 @@ class CountdownTileService : TileService() {
         }
         if (next == null) {
             tile.state = Tile.STATE_UNAVAILABLE
-            tile.label = getString(R.string.hifz_tile_label)
+            tile.label = loc.getString(R.string.hifz_tile_label)
             tile.updateTile()
             return
         }
-        val prayer = getString(next.prayer.labelRes)
-        tile.label = getString(
+        val prayer = loc.getString(next.prayer.labelRes)
+        tile.label = loc.getString(
             R.string.hifz_tile_sub,
             prayer,
             CountdownNotification.remainingText(this)
         )
         tile.state = if (Prefs.adhanEnabled) Tile.STATE_ACTIVE else Tile.STATE_INACTIVE
-        tile.contentDescription = getString(
+        tile.contentDescription = loc.getString(
             if (Prefs.adhanEnabled) R.string.hifz_tile_adhan_on else R.string.hifz_tile_adhan_off
         )
         tile.icon = Icon.createWithBitmap(glyph(this))

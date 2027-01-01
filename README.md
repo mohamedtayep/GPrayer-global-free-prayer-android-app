@@ -11,17 +11,22 @@ https://github.com/mohamedtayep/GPrayer-global-free-prayer-android-app/releases/
 ## صور من التطبيق
 
 <p align="center">
+  <img src="screenshots/00_library.png" width="165" alt="المكتبة">
   <img src="screenshots/01_prayer.png" width="165" alt="مواقيت الصلاة">
-  <img src="screenshots/02_library.png" width="165" alt="المكتبة">
-  <img src="screenshots/03_mushaf.png" width="165" alt="المصحف">
-  <img src="screenshots/05_adhkar.png" width="165" alt="الأذكار">
-  <img src="screenshots/07_qibla.png" width="165" alt="القبلة">
-  <img src="screenshots/08_radio.png" width="165" alt="إذاعة القرآن">
-  <img src="screenshots/09_settings.png" width="165" alt="الإعدادات">
-  <img src="screenshots/02_prayer_dark.png" width="165" alt="الوضع الليلي">
+  <img src="screenshots/02_mushaf.png" width="165" alt="المصحف">
+  <img src="screenshots/03_tools.png" width="165" alt="المكتبة">
+  <img src="screenshots/04_qibla.png" width="165" alt="القبلة">
+  <img src="screenshots/05_month.png" width="165" alt="التقويم">
+  <img src="screenshots/06_settings.png" width="165" alt="الإعدادات">
+  <img src="screenshots/07_zakat.png" width="165" alt="الزكاة">
+  <img src="screenshots/08_topics.png" width="165" alt="المواضيع">
 </p>
 
-المكتبة في 3.0.60: الكتب والأذكار والسنن والنوافل والأدوات كلها شبكة مربعات واحدة، ومعاها خطة الحفظ وباب الحج والعمرة.
+<p align="center">
+  <img src="screenshots/library-all.png" width="300" alt="المكتبة: الكتب والأذكار والسنن والأدوات في مكان واحد">
+</p>
+
+المكتبة في 1.0.25: الكتب والأذكار والسنن والنوافل والأدوات كلها شبكة مربعات واحدة.
 
 تطبيق أندرويد لمواقيت الصلاة مع ويدجت، وقراءة القرآن، والسنن والصلوات. يعمل بالكامل بدون إنترنت بعد أول إعداد.
 لا حساب، لا تسجيل دخول، لا جمع بيانات، ولا مكتبة مدفوعة.

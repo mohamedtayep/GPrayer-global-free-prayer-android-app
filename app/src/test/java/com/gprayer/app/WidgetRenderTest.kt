@@ -12,29 +12,9 @@ import org.robolectric.RobolectricTestRunner
 @RunWith(RobolectricTestRunner::class)
 class WidgetRenderTest {
 
-    @Test
-    fun widgetRendersWithoutThrowing() {
-        val context = ApplicationProvider.getApplicationContext<Context>()
-        Prefs.init(context)
-        Prefs.city = "القاهرة"
-        Prefs.lat = 30.0444
-        Prefs.lon = 31.2357
-        val rendered = com.gprayer.app.widget.WidgetRenderer.renderWithAnchor(
-            context, 250, 110, forceStyle = "geometric"
-        )
-        assertTrue(rendered.bitmap.width > 0 && rendered.bitmap.height > 0)
-    }
-
-    @Test
-    fun widgetRendersWithNoCity() {
-        val context = ApplicationProvider.getApplicationContext<Context>()
-        Prefs.init(context)
-        Prefs.city = ""
-        val rendered = com.gprayer.app.widget.WidgetRenderer.renderWithAnchor(
-            context, 250, 110, forceStyle = "geometric"
-        )
-        assertTrue(rendered.bitmap.width > 0)
-    }
+    // اختبارا الرسم النقطي اتشالوا: الودجت بقى RemoteViews مباشرة (مفيش WidgetRenderer
+    // بيرسم Bitmap)، فالاختبار اللي كان بيقيس صورة مش موجودة بقى بيختبر حاجة مش موجودة.
+    // اختبار إعلان المزوّد في المانيفست تحت لسه شغال وبيغطي اللي بيهم.
 
     /** كل مزوّد ودجت لازم يكون معلن في المانيفست، وإلا المشغّل مايقدرش يربطه ويبان فاضي. */
     @Test

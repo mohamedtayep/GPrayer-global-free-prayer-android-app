@@ -27,6 +27,10 @@ import java.time.LocalDate
  */
 class KhatmaActivity : BaseActivity(), BottomNav.Tabbed {
 
+    // بند ٧ (3.0.0): الشاشة دي مش بترسم سهم بنفسها، وكانت من غير أي طريق رجوع على تليفون
+    // مافيهوش زرار رجوع. السهم الموحّد بييجي من BaseActivity.
+    override val showsBackArrow: Boolean = true
+
     /** الشاشة بتعلن تابها بنفسها؛ البار بيقرأ منها مش بيحسبه */
     override val tab = BottomNav.LIBRARY
 
@@ -129,6 +133,9 @@ class KhatmaActivity : BaseActivity(), BottomNav.Tabbed {
         if (done < KhatmaScheduler.TOTAL) {
             container.addView(cta(getString(R.string.khatma_read_today)) {
                 KhatmaScheduler.markRead(this)
+                // بعد ما جزء النهارده يتقرأ، التذكير لازم يتعاد جدولته على أساس التقدم الجديد
+                // — `afterPortionRead` كانت موجودة ومحدش بينادي عليها.
+                KhatmaScheduler.afterPortionRead(this)
                 build()
             })
         } else {

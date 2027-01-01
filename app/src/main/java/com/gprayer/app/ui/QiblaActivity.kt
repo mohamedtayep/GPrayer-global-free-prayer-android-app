@@ -90,7 +90,13 @@ class QiblaActivity : BaseActivity(), BottomNav.Tabbed {
                 level == 1 -> getString(R.string.accuracy_low)
                 else -> getString(R.string.accuracy_unreliable)
             }
-            accuracyText.text = getString(R.string.qibla_accuracy, label)
+            // بلاغ محمد (٣١ ديسمبر): دقة الحساس لما تنزل، البوصلة بتدّي زاوية غلط ومحدش
+            // بيقول للمستخدم يعمل إيه. السطر بقى فيه خطوة المعايرة نفسها.
+            accuracyText.text = if (level <= 1) {
+                getString(R.string.qibla_accuracy_calibrate, label)
+            } else {
+                getString(R.string.qibla_accuracy, label)
+            }
             accuracyText.setTextColor(
                 when {
                     level >= 3 -> palette.accent
@@ -121,15 +127,27 @@ class QiblaActivity : BaseActivity(), BottomNav.Tabbed {
         useFreshFix()
     }
 
-    /** الزاوية والمكان اللي على الشاشة، من المكان المحفوظ فعلاً (GPS أو مدينة مختارة). */
-    private fun applyPlace() {
-        val qibla = Qibla(Coordinates(Prefs.lat, Prefs.lon))
+    /**
+     * آخر قراءة من الحساس، في الذاكرة بس — القبلة بتتحسب منها بالظبط مهما كانت المسافة،
+     * مش من المكان المحفوظ. (قرار محمد، ٢٩ ديسمبر: «القبلة بتتغير من مكان لمكان».)
+     */
+    private var fixLat: Double? = null
+    private var fixLon: Double? = null
+
+    /**
+     * الزاوية اللي على الشاشة. الإحداثيات اللي بتحسب الاتجاه هي قراءة الحساس الحالية لو
+     * موجودة، وإلا المكان المحفوظ (GPS أو مدينة مختارة). المكان المحفوظ نفسه بيتبع قاعدة
+     * الـ٥٠ كم — لأنه هو اللي المواقيت بتتحسب منه.
+     */
+    private fun applyPlace() = applyPlace(fixLat ?: Prefs.lat, fixLon ?: Prefs.lon)
+
+    private fun applyPlace(lat: Double, lon: Double) {
+        val qibla = Qibla(Coordinates(lat, lon))
         val bearing = qibla.direction.toFloat()
-        compass.qiblaBearing = bearing
         // SPEC: turn the sensor's magnetic north into true north before the needle turns.
         compass.magneticDeclination = try {
             val field = android.hardware.GeomagneticField(
-                Prefs.lat.toFloat(), Prefs.lon.toFloat(), 0f, System.currentTimeMillis()
+                lat.toFloat(), lon.toFloat(), 0f, System.currentTimeMillis()
             )
             field.declination
         } catch (e: Exception) {
@@ -143,6 +161,9 @@ class QiblaActivity : BaseActivity(), BottomNav.Tabbed {
             city.text = getString(R.string.city_unknown)
             return
         }
+        // بند ١٢ (مراجعة ٣١ ديسمبر): الزاوية كانت بتتحط على البوصلة قبل التأكد إن فيه
+        // مكان معروف، فالإبرة تدور على إحداثيات مش متأكد منها. بقت تتحط بعد التأكيد.
+        compass.qiblaBearing = bearing
         bearingText.visibility = View.VISIBLE
         // SPEC: the app writes Arabic-Indic digits everywhere outside phone numbers and links.
         bearingText.text = getString(
@@ -150,12 +171,13 @@ class QiblaActivity : BaseActivity(), BottomNav.Tabbed {
             com.gprayer.app.core.Digits.of(bearing.roundToInt())
         )
         // اسم المكان اللي الحساب مبني عليه فعلاً: مدينة مختارة أو أقرب مدينة لموقع GPS.
+        // الإحداثيات المعروضة هي اللي الاتجاه اتحسب منها، مش المحفوظة.
         val name = Prefs.city.ifBlank { getString(R.string.city_unknown) }
         city.text = getString(
             R.string.qibla_place,
             name,
-            com.gprayer.app.core.Digits.of(String.format(java.util.Locale.US, "%.4f", Prefs.lat)),
-            com.gprayer.app.core.Digits.of(String.format(java.util.Locale.US, "%.4f", Prefs.lon))
+            com.gprayer.app.core.Digits.of(String.format(java.util.Locale.US, "%.4f", lat)),
+            com.gprayer.app.core.Digits.of(String.format(java.util.Locale.US, "%.4f", lon))
         )
     }
 
@@ -178,19 +200,50 @@ class QiblaActivity : BaseActivity(), BottomNav.Tabbed {
         if (!LocationHelper.locationEnabled(this)) return
         LocationHelper.requestOnce(this) { location, _ ->
             if (location == null) return@requestOnce
+            // القبلة من القراءة الحالية بالظبط، أي مسافة — الاتجاه بيتغيّر مع المكان.
+            fixLat = location.latitude
+            fixLon = location.longitude
+            applyPlace(location.latitude, location.longitude)
+            // المكان المحفوظ: في الوضع التلقائي كل قراءة دقيقة بتتطبّق على طول (مفيش شرط
+            // مسافة)، وفي الوضع اليدوي الـGPS مايلمسوش. وقراءة أسوأ بكتير بتترفض.
+            if (!com.gprayer.app.core.PlaceUpdate.shouldAdopt(location.accuracy, Prefs.placeAccuracy)) {
+                showHint(if (compass.sensorAvailable) getString(R.string.qibla_hint) else getString(R.string.qibla_no_sensor))
+                return@requestOnce
+            }
+            // بند ٣ (من المراجعة): التعليق فوق بيقول «في الوضع اليدوي الـGPS مايلمسوش»،
+            // لكن مفيش أي شرط كان بيعمل كده — الشاشة كانت بتكتب المكان المحفوظ من الحساس
+            // مع كل فتح، فالمستخدم اللي اختار مدينته بالإيد كان مكانه بيتغيّر لوحده.
+            // دلوقتي: الوضع اليدوي محمي، والقبلة نفسها بتتحسب من القراءة الحالية (فوق)
+            // من غير ما تلمس المحفوظ.
+            if (Prefs.cityManual && !Prefs.hasLocation) {
+                showHint(if (compass.sensorAvailable) getString(R.string.qibla_hint) else getString(R.string.qibla_no_sensor))
+                return@requestOnce
+            }
+            Prefs.placeAccuracy = location.accuracy
             Prefs.lat = location.latitude
             Prefs.lon = location.longitude
             Prefs.hasLocation = true
-            CityLookup.nearestHit(this, location.latitude, location.longitude)?.let {
-                Prefs.city = it.name
-                Prefs.country = it.country
-            }
             placeWarning = null
             hint.isClickable = false
             hint.setOnClickListener(null)
-            applyPlace()
-            TimesRepository.resetCache()
             showHint(if (compass.sensorAvailable) getString(R.string.qibla_hint) else getString(R.string.qibla_no_sensor))
+            // بند ١٢ (مراجعة ٣١ ديسمبر): أقرب مدينة + إعادة تسليح المنبهات + تحديث الودجت
+            // كانوا بيتنفّذوا على المين ثريد جوه كولباك الموقع، فالشاشة تتجمّد مع كل قراءة.
+            val fixLatNow = location.latitude
+            val fixLonNow = location.longitude
+            Thread {
+                runCatching {
+                    CityLookup.nearestHit(this, fixLatNow, fixLonNow)?.let {
+                        Prefs.city = it.name
+                        Prefs.country = it.country
+                    }
+                    TimesRepository.resetCache()
+                    // المكان اتغيّر: الودجت والمنبّه لازم يعرفوا، وإلا المواقيت القديمة تفضل معروضة
+                    com.gprayer.app.widget.Widgets.placeChanged(this)
+                    com.gprayer.app.notify.PrayerAlarmScheduler.reschedule(this)
+                }
+                runOnUiThread { runCatching { applyPlace(fixLatNow, fixLonNow) } }
+            }.apply { name = "place-update"; isDaemon = true }.start()
         }
     }
 }

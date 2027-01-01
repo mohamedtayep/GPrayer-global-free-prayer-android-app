@@ -49,7 +49,63 @@ class AdhanService : Service() {
             } catch (e: Exception) {
                 // Logging must never swallow the alert.
             }
-            NotificationHelper.showAlert(context, prayer, atMillis)
+            // بند ن (٣١ ديسمبر): الصوت بيتشغّل **دائمًا** على STREAM_ALARM من هنا مباشرة،
+            // مش بس لما الإشعارات تكون مقفولة. قبل كده، لو النظام رفض تشغيل الخدمة
+            // (ForegroundServiceStartNotAllowed) كنا بنرمي الحكاية على إشعار، والإشعار
+            // بيسمع من قناته — ولو القناة قديمة/صامتة أو الإشعارات مقفولة، الأذان يضيع.
+            // دلوقتي: المشغّل المباشر هو الأساس، والإشعار (لو مسموح) زيادة عليه.
+            playDirect(context)
+            if (NotificationHelper.canNotify(context)) {
+                NotificationHelper.showAlert(context, prayer, atMillis)
+            }
+        }
+
+        /** آخر خط دفاع: صوت الأذان على STREAM_ALARM من غير أي إشعار. */
+        private var directPlayer: MediaPlayer? = null
+
+        internal fun playDirect(context: Context) {
+            try {
+                directPlayer?.release()
+                // عيب ٣١ ديسمبر: else كانت بتلم None وDeviceFile، فبيشغّل «إسلام صبحي
+                // المختصر» حتى لو الأذان مقفول أو المستخدم مختار ملف من جهازه.
+                val sound = com.gprayer.app.core.Prefs.adhanSound
+                val resId: Int = when (sound) {
+                    is com.gprayer.app.core.AdhanSound.None -> {
+                        runCatching {
+                            RecentLog.push(
+                                context,
+                                RecentLog.Entry(RecentLog.KIND_ALARM, "silent", 0, "adhan", "silent")
+                            )
+                        }
+                        return
+                    }
+                    is com.gprayer.app.core.AdhanSound.Bundled ->
+                        com.gprayer.app.core.AdhanSound.resId(sound.id)
+                    is com.gprayer.app.core.AdhanSound.DeviceFile -> 0
+                }
+                val source = if (resId != 0) {
+                    android.net.Uri.parse("android.resource://" + context.packageName + "/" + resId)
+                } else {
+                    android.net.Uri.parse((sound as com.gprayer.app.core.AdhanSound.DeviceFile).uri)
+                }
+                val player = MediaPlayer()
+                player.setAudioAttributes(
+                    android.media.AudioAttributes.Builder()
+                        .setUsage(android.media.AudioAttributes.USAGE_ALARM)
+                        .setContentType(android.media.AudioAttributes.CONTENT_TYPE_SONIFICATION)
+                        .build()
+                )
+                player.setDataSource(context, source)
+                player.setOnCompletionListener { it.release(); if (directPlayer === it) directPlayer = null }
+                player.prepare()
+                player.start()
+                directPlayer = player
+            } catch (e: Exception) {
+                // لو حتى الصوت المباشر فشل، مفيش حاجة تانية نعملها — بس نسجّل.
+                runCatching {
+                    RecentLog.push(context, RecentLog.Entry(RecentLog.KIND_ALARM, "play_failed", 0, "adhan", e.toString()))
+                }
+            }
         }
 
         fun start(context: Context, prayer: Prayer, atMillis: Long) {
@@ -111,6 +167,9 @@ class AdhanService : Service() {
      * for exactly that behaviour.
      */
     private fun play() {
+        // أذان جديد بيوقف اللي شغال: قبل كده `player` كان بيتكتب عليه من غير release،
+        // فلو أذان تاني بدأ (أو إقامة نادت الأذان تاني) الصوتين يشتغلوا مع بعض.
+        stopPlayback()
         val sound = Prefs.adhanSound
         val source: Uri? = when (sound) {
             AdhanSound.None -> null
@@ -130,7 +189,20 @@ class AdhanService : Service() {
             val audio = getSystemService(Context.AUDIO_SERVICE) as? AudioManager
             audio?.let {
                 try {
-                    it.setStreamVolume(AudioManager.STREAM_ALARM, it.getStreamMaxVolume(AudioManager.STREAM_ALARM), 0)
+                    // بند «الأذان بأعلى صوت» (١١:٥٠): بنرفع لمستوى المنبّه الأقصى **بس** لو
+                    // المستوى الحالي أقل من ٧٠٪ منه. لو المستخدم واقف على مستوى أعلى،
+                    // مابنلمسوش. والمستوى الأصلي بيتحفظ في Prefs كمان، فلو الخدمة اتقتلت
+                    // من النظام بيرجع أول ما تشتغل تاني.
+                    val max = it.getStreamMaxVolume(AudioManager.STREAM_ALARM)
+                    val current = it.getStreamVolume(AudioManager.STREAM_ALARM)
+                    if (savedAlarmVolume < 0) {
+                        savedAlarmVolume = com.gprayer.app.core.Prefs.alarmVolumeBefore
+                    }
+                    if (savedAlarmVolume < 0 && current < (max * 0.7f).toInt()) {
+                        savedAlarmVolume = current
+                        com.gprayer.app.core.Prefs.alarmVolumeBefore = current
+                        it.setStreamVolume(AudioManager.STREAM_ALARM, max, 0)
+                    }
                 } catch (e: SecurityException) {
                     // Do Not Disturb can refuse the change; playback still starts.
                 }
@@ -146,8 +218,16 @@ class AdhanService : Service() {
                 setDataSource(this@AdhanService, source)
                 setOnCompletionListener { stopPlayback() }
                 setOnErrorListener { _, _, _ ->
-                    stopPlayback()
-                    playFallback()
+                    // بند ١٥: stopPlayback() بينهي الخدمة (stopSelf)، فالبديل كان بيتولد
+                    // جوه خدمة بتتقفل ويموت في نفس اللحظة. بنفصل «اقفل المشغّل» عن
+                    // «اقفل الخدمة»: البديل بيكمل في خدمة لسه عايشة.
+                    releasePlayer()
+                    // سؤال محمد (٣٠ ديسمبر): الأذان الافتراضي ملف مدمج في التطبيق
+                    // (res/raw/adhan_sobhi_full.mp3). فشل قراءة ملف مدمج = التطبيق نفسه
+                    // بايظ، ومفيش «بديل» حقيقي ليه؛ والأسوأ إن البديل كان بيشغّل النغمة
+                    // التانية (الطويلة) لو المستخدم مختار القصيرة. البديل بقى لملف
+                    // المستخدم بس: لو الملف اللي اختاره من التليفون اتمسح أو بقى غير مقروء.
+                    if (isDeviceFile(source)) playFallback() else { alertInsteadOfSound(); stopPlayback() }
                     true
                 }
                 prepare()
@@ -156,15 +236,22 @@ class AdhanService : Service() {
         } catch (e: Exception) {
             // SPEC: day 1 — a failed playback is a real failure, not a silent one.
             logPlaybackFailure("play_failed:" + (e.javaClass.simpleName ?: "?"))
-            stopPlayback()
-            if (source.toString().startsWith("content:")) playFallback()
+            releasePlayer()
+            if (isDeviceFile(source)) playFallback() else { alertInsteadOfSound(); stopPlayback() }
         }
     }
+
+    /** ملف المستخدم من التليفون (content:/file:) — مش الملف المدمج جوه التطبيق. */
+    private fun isDeviceFile(uri: android.net.Uri): Boolean =
+        uri.scheme == "content" || uri.scheme == "file"
 
     /** The picked file is gone or unreadable: play the bundled adhan instead. */
     private fun playFallback() {
         try {
-            val fallback = Uri.parse("android.resource://$packageName/" + AdhanSound.resId(1))
+            // قرار محمد (٣٠ ديسمبر): البديل = إسلام صبحي المختصر (نفس التسجيل، أول ٣٤ ثانية)
+            // — مش نغمة نظام ومش الصوت الكامل. وهو بيشتغل في حالة واحدة بس: المستخدم
+            // مختار ملف من التليفون والملف اتمسح/بقى مش مقروء.
+            val fallback = Uri.parse("android.resource://$packageName/" + AdhanSound.resId(2))
             player = MediaPlayer().apply {
                 setAudioAttributes(
                     AudioAttributes.Builder()
@@ -241,8 +328,25 @@ class AdhanService : Service() {
         focusRequest = null
     }
 
-    private fun stopPlayback() {
-        abandonFocus()
+    /** مستوى المنبّه اللي كان قبل الأذان — -1 يعني مفيش تغيير محتاج استرجاع. */
+    private var savedAlarmVolume = -1
+
+    private fun restoreAlarmVolume() {
+        var level = savedAlarmVolume
+        if (level < 0) level = com.gprayer.app.core.Prefs.alarmVolumeBefore
+        if (level < 0) return
+        savedAlarmVolume = -1
+        com.gprayer.app.core.Prefs.alarmVolumeBefore = -1
+        val audio = getSystemService(Context.AUDIO_SERVICE) as? AudioManager ?: return
+        try {
+            audio.setStreamVolume(AudioManager.STREAM_ALARM, level, 0)
+        } catch (e: SecurityException) {
+            // Do Not Disturb can refuse the change; nothing else to do.
+        }
+    }
+
+    /** يقفل المشغّل الحالي بس — الخدمة والنوتيفيكيشن بيفضلوا شغالين (بند ١٥). */
+    private fun releasePlayer() {
         try {
             player?.stop()
         } catch (e: Exception) {
@@ -250,8 +354,14 @@ class AdhanService : Service() {
         }
         player?.release()
         player = null
+    }
+
+    private fun stopPlayback() {
+        abandonFocus()
+        releasePlayer()
         wakeLock?.let { if (it.isHeld) it.release() }
         wakeLock = null
+        restoreAlarmVolume()
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
             stopForeground(STOP_FOREGROUND_REMOVE)
         } else {
@@ -261,8 +371,15 @@ class AdhanService : Service() {
         stopSelf()
     }
 
+    override fun onTaskRemoved(rootIntent: Intent?) {
+        // لو المستخدم شال التطبيق من قائمة التشغيل والأذان شغال: نرجّع الصوت زي ما كان
+        restoreAlarmVolume()
+        super.onTaskRemoved(rootIntent)
+    }
+
     override fun onDestroy() {
         abandonFocus()
+        restoreAlarmVolume()
         player?.release()
         player = null
         wakeLock?.let { if (it.isHeld) it.release() }

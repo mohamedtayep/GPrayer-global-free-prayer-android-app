@@ -30,8 +30,6 @@ object AppIndex {
         "settings", "alarms", "radio", "rate", "index", "tasbih", "khatma", "names", "duas", "zakat", "marks", "hijri"
     )
 
-    fun screenKeysPublic(): List<String> = screenKeys
-
     fun screenTitle(context: android.content.Context, key: String): String =
         context.getString(screenString(key, false))
 

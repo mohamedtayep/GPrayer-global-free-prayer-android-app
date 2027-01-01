@@ -38,7 +38,7 @@ object HadithSheet {
         column.addView(reference)
 
         val body = TextView(activity)
-        body.text = text
+        body.text = com.gprayer.app.core.BookText.clean(text)
         body.textSize = 18f
         body.setTextColor(palette.text)
         body.typeface = Fonts.script(activity)

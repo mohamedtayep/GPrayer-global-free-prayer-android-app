@@ -8,6 +8,9 @@ object RecentLog {
     /** SPEC: day 1 — the alarm path writes its state here so the readiness screen can show it. */
     const val KIND_ALARM = 9
 
+    /** قياس التلاوة: موضع المشغّل الحقيقي مقابل ساعة الجهاز (قرار محمد ٣٠ ديسمبر). */
+    const val KIND_AUDIO = 10
+
     private const val KEY = "recent_entries"
     private const val MAX = 24
     private const val SEP = "\n"
@@ -27,11 +30,29 @@ object RecentLog {
 
     fun push(context: Context, entry: Entry) {
         Prefs.init(context)
-        val list = all(context).filterNot { it.kind == entry.kind && it.a == entry.a && it.b == entry.b }
+        // عيب ٣١ ديسمبر: سطر «missed» كان بياخد نفس مفتاح (نوع/صلاة/وقت) سطر التشغيل
+        // الحقيقي، فكان بيمسحه — والسجل يبان كله missed رغم إن الأذان رنّ. المفتاح بقى
+        // بيشمل النص الفرعي، فالتشغيل والملاحظة يفضلوا الاتنين.
+        val list = all(context).filterNot {
+            it.kind == entry.kind && it.a == entry.a && it.b == entry.b && it.subtitle == entry.subtitle
+        }
         val next = (listOf(entry) + list).take(MAX)
         val raw = next.joinToString(SEP) { "${it.kind}|${it.a}|${it.b}|${it.title}|${it.subtitle}" }
         Prefs.cache().edit().putString(KEY, raw).apply()
     }
+
+    /** النصوص الفرعية اللي معناها «الأذان ما اشتغلش» — مش دليل تشغيل. */
+    private val NOT_PLAYED = setOf("missed", "skipped", "silent", "off", "muted")
+
+    /**
+     * هل الأذان اشتغل فعلًا للصلاة دي في الوقت ده؟ سطر «missed» ملوش علاقة —
+     * مسار الإنقاذ كان بيعتبره تشغيل فبيسكت (عيب ٣١ ديسمبر).
+     */
+    fun playedAdhan(context: Context, prayerKey: String, atMillis: Long): Boolean =
+        all(context).any {
+            it.kind == KIND_ALARM && it.a == prayerKey && it.b == atMillis.toInt() &&
+                it.subtitle !in NOT_PLAYED
+        }
 
     fun clear(context: Context) {
         Prefs.init(context)

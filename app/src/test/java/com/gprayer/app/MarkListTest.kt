@@ -48,7 +48,7 @@ class MarkListTest {
         val c = Canvas(b)
         c.scale(360f / root.width, 720f / root.height)
         root.draw(c)
-        FileOutputStream("/downloads/mark-list.png").use { b.compress(Bitmap.CompressFormat.PNG, 100, it) }
+        FileOutputStream(TestShots.path("mark-list.png")).use { b.compress(Bitmap.CompressFormat.PNG, 100, it) }
         println("PROBE list rendered")
     }
 }

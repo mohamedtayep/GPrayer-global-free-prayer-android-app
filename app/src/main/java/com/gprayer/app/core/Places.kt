@@ -50,7 +50,14 @@ object Places {
         CalcMethod.applyForPlace(context, place.lat, place.lon)
         Prefs.rememberPlaceZone()
         TimesRepository.resetCache()
+        // عيب ١٧: المكان اليدوي ماكانش بيثبّت البلد، فالمنطقة الزمنية والودجت يطلعوا غلط.
+        runCatching {
+            CityLookup.nearestHit(context, place.lat, place.lon)?.let {
+                Prefs.country = it.country
+                Prefs.storeCountry(it.country)
+            }
+        }
         // «الودجت يتحدّث لوحده من غير ما يتشال ويتركب» — تحديث فوري لكل النسخ
-        runCatching { com.gprayer.app.widget.Widgets.refreshAll(context) }
+        runCatching { com.gprayer.app.widget.Widgets.placeChanged(context) }
     }
 }

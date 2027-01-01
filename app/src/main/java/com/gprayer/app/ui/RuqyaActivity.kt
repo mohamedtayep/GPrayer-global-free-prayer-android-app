@@ -22,6 +22,8 @@ import org.json.JSONObject
 class RuqyaActivity : BaseActivity() {
 
     /** This screen draws its own arrow in the header. */
+    // بند ٧ (3.0.0): الشاشة بترسم سهمها بنفسها (ic_arrow_back) — العلم ده للشاشات اللي
+    // مابترسمش سهم، وإلا الشاشة تطلع بسهمين. الشاشات دي مش محتاجاه.
     override val showsBackArrow: Boolean = false
 
     private lateinit var palette: Palette

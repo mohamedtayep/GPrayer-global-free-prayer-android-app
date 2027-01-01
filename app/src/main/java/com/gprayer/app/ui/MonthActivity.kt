@@ -8,6 +8,7 @@ import android.widget.LinearLayout
 import android.widget.TextView
 import com.gprayer.app.R
 import com.gprayer.app.core.DayTimes
+import com.gprayer.app.core.Digits
 import com.gprayer.app.core.Fonts
 import com.gprayer.app.core.Formats
 import com.gprayer.app.core.Palette
@@ -68,15 +69,26 @@ class MonthActivity : BaseActivity(), BottomNav.Tabbed {
 
     /** The whole month as plain text: readable in WhatsApp, notes or a message. */
     private fun shareMonth() {
+        // بند ١٨ (مراجعة ١ يناير): النص بيحسب مواقيت الشهر كله (TimesRepository.year) —
+        // كان على المين ثريد. بقى في ثريد خلفي، والقائمة بتتفتح على المين ثريد بعده.
+        val atMonth = month
+        Thread {
+            val text = runCatching { monthShareText(atMonth) }.getOrNull() ?: return@Thread
+            runOnUiThread { openShare(text) }
+        }.apply { name = "month-share"; isDaemon = true }.start()
+    }
+
+    private fun monthShareText(atMonth: java.time.YearMonth): String {
         val builder = StringBuilder()
         builder.append(Prefs.city.ifBlank { getString(R.string.city_unknown) })
             .append(" — ")
-            .append(Formats.monthTitle(this, month))
+            .append(Formats.monthTitle(this, atMonth))
             .append('\n')
         builder.append(getString(R.string.today_times)).append('\n')
-        for (day in 1..month.lengthOfMonth()) {
-            val date = month.atDay(day)
-            val times = TimesRepository.day(date)
+        val yearDays = runCatching { TimesRepository.year(this, atMonth.year) }.getOrDefault(emptyList())
+        for (day in 1..atMonth.lengthOfMonth()) {
+            val date = atMonth.atDay(day)
+            val times = yearDays.firstOrNull { it.date == date } ?: continue
             builder.append(Formats.gregorian(this, date))
             for (prayer in Prayer.all) {
                 builder.append("  ")
@@ -86,10 +98,14 @@ class MonthActivity : BaseActivity(), BottomNav.Tabbed {
             }
             builder.append('\n')
         }
+        return builder.toString()
+    }
+
+    private fun openShare(text: String) {
         val intent = Intent(Intent.ACTION_SEND).apply {
             type = "text/plain"
             putExtra(Intent.EXTRA_SUBJECT, Formats.monthTitle(this@MonthActivity, month))
-            putExtra(Intent.EXTRA_TEXT, builder.toString())
+            putExtra(Intent.EXTRA_TEXT, text)
         }
         startActivity(Intent.createChooser(intent, getString(R.string.share_via)))
     }
@@ -111,15 +127,25 @@ class MonthActivity : BaseActivity(), BottomNav.Tabbed {
     private fun render() {
         val months = resources.getStringArray(R.array.gregorian_months)
         title.text = months[month.monthValue - 1]
-        yearLabel.text = String.format(java.util.Locale.US, "%d", month.year)
+        yearLabel.text = Digits.of(String.format(java.util.Locale.US, "%d", month.year))
         container.removeAllViews()
 
-        val yearDays = TimesRepository.year(this, month.year)
-        val today = LocalDate.now(Prefs.zone())
-        for (day in 1..month.lengthOfMonth()) {
-            val date = month.atDay(day)
-            val dayTimes = yearDays.firstOrNull { it.date == date } ?: continue
-            container.addView(buildRow(date, dayTimes, date == today))
+        // بند ٣٠: حساب السنة كلها (٣٦٦ يوم) كان على المين ثريد، فالشاشة تتجمّد أول ما تفتح.
+        // بقى على ثريد، والصفوف بتتبني على المين ثريد لما الحساب يخلص.
+        val wanted = month
+        kotlin.concurrent.thread {
+            val yearDays = runCatching { TimesRepository.year(this, wanted.year) }
+                .getOrDefault(emptyList())
+            runOnUiThread {
+                if (month != wanted || isFinishing) return@runOnUiThread
+                container.removeAllViews()
+                val today = LocalDate.now(Prefs.zone())
+                for (day in 1..wanted.lengthOfMonth()) {
+                    val date = wanted.atDay(day)
+                    val dayTimes = yearDays.firstOrNull { it.date == date } ?: continue
+                    container.addView(buildRow(date, dayTimes, date == today))
+                }
+            }
         }
     }
 
@@ -130,10 +156,12 @@ class MonthActivity : BaseActivity(), BottomNav.Tabbed {
         if (isToday) row.setBackgroundResource(R.drawable.row_current_bg)
 
         val dayLabel = TextView(this)
+        // أرقام عربية-هندية زي باقي الجدول: العمود كان لاتيني لوحده (بند ٣٧)
+        val dayText = com.gprayer.app.core.Digits.of(date.dayOfMonth)
         dayLabel.text = if (isToday) {
-            "${date.dayOfMonth} | ${Formats.hijriDay(date, Prefs.hijriOffset)}"
+            "$dayText | ${Formats.hijriDay(date, Prefs.hijriOffset)}"
         } else {
-            date.dayOfMonth.toString()
+            dayText
         }
         dayLabel.textSize = 12.5f
         dayLabel.setTextColor(if (isToday) palette.gold else palette.text)

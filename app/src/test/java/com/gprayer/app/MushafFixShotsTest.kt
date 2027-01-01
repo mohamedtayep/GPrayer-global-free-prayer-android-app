@@ -11,7 +11,6 @@ import com.gprayer.app.core.AppTheme
 import com.gprayer.app.core.Prefs
 import com.gprayer.app.core.QuranPages
 import com.gprayer.app.ui.AyahSheet
-import com.gprayer.app.ui.MushafDownloadActivity
 import com.gprayer.app.ui.MushafReaderActivity
 import org.junit.Assert.assertEquals
 import org.junit.Test
@@ -38,7 +37,7 @@ class MushafFixShotsTest {
         shadowOf(Looper.getMainLooper()).idle()
         val bitmap = Bitmap.createBitmap(540, 1080, Bitmap.Config.ARGB_8888)
         view.draw(Canvas(bitmap))
-        FileOutputStream("/downloads/$name.png").use { bitmap.compress(Bitmap.CompressFormat.PNG, 100, it) }
+        FileOutputStream(TestShots.path("$name.png")).use { bitmap.compress(Bitmap.CompressFormat.PNG, 100, it) }
         bitmap.recycle()
     }
 
@@ -81,7 +80,7 @@ class MushafFixShotsTest {
         val context = ApplicationProvider.getApplicationContext<Context>()
         Prefs.init(context)
         Prefs.theme = AppTheme.WHITE
-        val download = Robolectric.buildActivity(MushafDownloadActivity::class.java).setup().get()
+        val download = Robolectric.buildActivity(com.gprayer.app.ui.DownloadsActivity::class.java).setup().get()
         shadowOf(Looper.getMainLooper()).idle()
         shoot(download.window.decorView, "fix-parts")
 

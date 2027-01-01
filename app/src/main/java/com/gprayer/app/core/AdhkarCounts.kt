@@ -24,6 +24,26 @@ object AdhkarCounts {
         else prefs(context).edit().putInt(key(chapter, text), done).apply()
     }
 
+
+    /** كل العدّادات المحفوظة، للنسخة الاحتياطية: المفتاح زي ما هو والقيمة العدّاد. */
+    fun dump(context: Context): Map<String, Int> {
+        val out = HashMap<String, Int>()
+        for ((name, value) in prefs(context).all) {
+            if (value is Int) out[name] = value
+        }
+        return out
+    }
+
+    /** رجوع العدّادات من ملف النسخة الاحتياطية — بتستبدل اللي موجود بنفس المفتاح. */
+    fun restore(context: Context, values: org.json.JSONObject) {
+        val edit = prefs(context).edit()
+        for (name in values.keys()) {
+            val count = values.optInt(name, 0)
+            if (count > 0) edit.putInt(name, count) else edit.remove(name)
+        }
+        edit.apply()
+    }
+
     fun clearChapter(context: Context, chapter: Int) {
         val prefix = "$chapter:"
         val edit = prefs(context).edit()

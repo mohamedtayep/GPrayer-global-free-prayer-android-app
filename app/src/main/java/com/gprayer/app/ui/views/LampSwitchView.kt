@@ -50,6 +50,8 @@ class LampSwitchView @JvmOverloads constructor(
         isFocusable = true
         contentDescription = "off"
         setOnClickListener {
+            // لمبة معطّلة = مؤشر حالة بس (بند ٢٨): مفيش تبديل من الشاشة دي.
+            if (!isEnabled) return@setOnClickListener
             isChecked = !isChecked
             onToggle?.invoke(isChecked)
         }

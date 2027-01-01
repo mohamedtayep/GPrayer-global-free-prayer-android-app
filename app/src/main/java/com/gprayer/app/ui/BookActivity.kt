@@ -29,6 +29,10 @@ import java.io.ByteArrayInputStream
  */
 class BookActivity : BaseActivity() {
 
+    // بند ٧ (3.0.0): الشاشة دي مش بترسم سهم بنفسها، وكانت من غير أي طريق رجوع على تليفون
+    // مافيهوش زرار رجوع. السهم الموحّد بييجي من BaseActivity.
+    override val showsBackArrow: Boolean = true
+
     companion object {
         const val EXTRA_BOOK = "book"
         const val TIBB = "tibb"
@@ -76,7 +80,13 @@ class BookActivity : BaseActivity() {
             showLoading()
             com.gprayer.app.core.BookStore.load(this, bookKey) { book ->
                 if (isFinishing || isDestroyed) return@load
-                apply(book ?: com.gprayer.app.core.BookStore.Book(bookKey, "", emptyList(), emptyList()))
+                // عيب (٢ يناير): لو الكتاب مفتحش (ملف ناقص/تالف)، الشاشة كانت بتفضل
+                // فاضية من غير أي كلمة. بقى فيه سطر خطأ وزرار «حاول تاني».
+                if (book == null || book.pages.isEmpty()) {
+                    showLoadError()
+                    return@load
+                }
+                apply(book)
                 openReader()
             }
         }
@@ -118,6 +128,35 @@ class BookActivity : BaseActivity() {
         setContentView(column)
     }
 
+    /** فشل فك الكتاب: سبب واضح وزرار إعادة، بدل صفحة فاضية. */
+    private fun showLoadError() {
+        val column = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            gravity = Gravity.CENTER
+            setBackgroundColor(palette.bg)
+            setPadding(dp(24f), dp(24f), dp(24f), dp(24f))
+        }
+        column.addView(
+            TextView(this).apply {
+                text = getString(R.string.book_load_failed)
+                textSize = 15f
+                gravity = Gravity.CENTER
+                setTextColor(palette.text)
+                Fonts.body(this, this@BookActivity)
+            }
+        )
+        column.addView(
+            textButton(getString(R.string.book_load_retry), "") {
+                recreate()
+            },
+            LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.WRAP_CONTENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT
+            ).apply { gravity = Gravity.CENTER; topMargin = dp(14f) }
+        )
+        setContentView(column)
+    }
+
     private fun buildUi() {
         val root = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
@@ -133,7 +172,7 @@ class BookActivity : BaseActivity() {
         if (roots.isNotEmpty()) {
             // SPEC: the bar says what its buttons do. A headphone drew the index, a star drew the
             // type size - so the reader could not tell which button was which.
-            bar.addView(textButton("فهرس", getString(R.string.book_index)) { showIndex() })
+            bar.addView(textButton(getString(R.string.book_index), getString(R.string.book_index)) { showIndex() })
         }
         title = TextView(this).apply {
             text = bookTitle
@@ -143,8 +182,8 @@ class BookActivity : BaseActivity() {
             Fonts.headline(this, this@BookActivity)
         }
         bar.addView(title, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
-        bar.addView(textButton("أ−", getString(R.string.book_smaller)) { stepSize(-1) })
-        bar.addView(textButton("أ+", getString(R.string.book_larger)) { stepSize(1) })
+        bar.addView(textButton(getString(R.string.font_minus), getString(R.string.book_smaller)) { stepSize(-1) })
+        bar.addView(textButton(getString(R.string.font_plus), getString(R.string.book_larger)) { stepSize(1) })
         root.addView(bar)
 
         scroller = ScrollView(this).apply {
@@ -157,7 +196,7 @@ class BookActivity : BaseActivity() {
             typeface = Fonts.script(this@BookActivity)
             // SPEC: the printed page is justified; a book that ragged-rights every line reads
             // like a web page, not like a book.
-            justificationMode = android.text.Layout.JUSTIFICATION_MODE_INTER_WORD
+            justificationMode = android.graphics.text.LineBreaker.JUSTIFICATION_MODE_INTER_WORD
             setLineSpacing(dp(8f).toFloat(), 1.5f)
             setPadding(dp(22f), dp(10f), dp(22f), dp(28f))
         }
@@ -180,6 +219,12 @@ class BookActivity : BaseActivity() {
             setTextColor(palette.muted)
             Fonts.body(this, this@BookActivity)
             isClickable = true
+            // بند ي (٣١ ديسمبر): «صفحة ٥ من ٣٢» كانت بتظهر بترتيب مقلوب جوه صف محبوس
+            // على LTR (عشان الأسهم). الاتجاه هنا صريح على حسب لغة الواجهة.
+            val locale = com.gprayer.app.core.LocaleHelper.locale(this@BookActivity)
+            textDirection = if (android.text.TextUtils.getLayoutDirectionFromLocale(locale) == View.LAYOUT_DIRECTION_RTL)
+                View.TEXT_DIRECTION_RTL else View.TEXT_DIRECTION_LTR
+            textAlignment = View.TEXT_ALIGNMENT_CENTER
         }.apply { id = R.id.book_footer }
         nextButton = turnButton("\u2039", getString(R.string.book_next)) {
             if (page < pages.size) show(page + 1)
@@ -235,17 +280,6 @@ class BookActivity : BaseActivity() {
             setOnClickListener { action() }
         }
 
-    private fun iconButton(iconRes: Int, label: String, action: () -> Unit): View =
-        android.widget.ImageButton(this).apply {
-            setImageResource(iconRes)
-            setColorFilter(palette.gold)
-            contentDescription = label
-            background = null
-            val side = dp(48f)
-            layoutParams = LinearLayout.LayoutParams(side, side)
-            setOnClickListener { action() }
-        }
-
     private fun stepSize(delta: Int) {
         Prefs.bookTextScale = (Prefs.bookTextScale + delta * 1.5f).coerceIn(14f, 30f)
         body.textSize = Prefs.bookTextScale
@@ -288,10 +322,12 @@ class BookActivity : BaseActivity() {
      * leading. Nothing is added to the book's words - only their weight and their air.
      */
     private fun formatted(raw: String): CharSequence {
-        val lines = raw.replace("\r", "").split("\n").map { it.trim() }.filter { it.isNotEmpty() }
+        // التنظيف في مكان واحد (BookText): <br> الحرفي، مراجع [رقم:N]، والأقواس المقلوبة.
+        val clean = com.gprayer.app.core.BookText.clean(raw)
+        val lines = clean.split("\n").map { it.trim() }.filter { it.isNotEmpty() }
         val sb = SpannableStringBuilder()
         if (lines.size <= 1) {
-            sb.append(raw.trim())
+            sb.append(clean.trim())
         } else {
             lines.forEachIndexed { i, line ->
                 if (i > 0) sb.append("\n\n")

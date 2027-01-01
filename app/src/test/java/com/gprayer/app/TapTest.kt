@@ -33,7 +33,7 @@ class TapTest {
     private fun shot(view: View, name: String) {
         val b = Bitmap.createBitmap(540, 1080, Bitmap.Config.ARGB_8888)
         view.draw(Canvas(b))
-        FileOutputStream("/downloads/$name.png").use { b.compress(Bitmap.CompressFormat.PNG, 100, it) }
+        FileOutputStream(TestShots.path("$name.png")).use { b.compress(Bitmap.CompressFormat.PNG, 100, it) }
         b.recycle()
     }
 
@@ -45,11 +45,7 @@ class TapTest {
         val a = Robolectric.buildActivity(MushafReaderActivity::class.java, intent).setup().get()
         shadowOf(Looper.getMainLooper()).idle()
         val root = a.window.decorView
-        root.measure(
-            View.MeasureSpec.makeMeasureSpec(540, View.MeasureSpec.EXACTLY),
-            View.MeasureSpec.makeMeasureSpec(1080, View.MeasureSpec.EXACTLY)
-        )
-        root.layout(0, 0, 540, 1080)
+        settle(root, 540, 1080)
         shadowOf(Looper.getMainLooper()).idle()
         return a
     }

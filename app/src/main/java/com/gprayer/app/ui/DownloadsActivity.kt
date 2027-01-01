@@ -29,6 +29,10 @@ import com.gprayer.app.core.TafsirPack
  */
 class DownloadsActivity : BaseActivity() {
 
+    // بند ٧ (3.0.0): الشاشة دي مش بترسم سهم بنفسها، وكانت من غير أي طريق رجوع على تليفون
+    // مافيهوش زرار رجوع. السهم الموحّد بييجي من BaseActivity.
+    override val showsBackArrow: Boolean = true
+
     private lateinit var palette: Palette
     private lateinit var column: LinearLayout
     private lateinit var status: TextView
@@ -36,6 +40,12 @@ class DownloadsActivity : BaseActivity() {
     private lateinit var startButton: TextView
     private lateinit var stopButton: TextView
     private lateinit var pagesBlock: LinearLayout
+    private lateinit var pagesStatus: TextView
+    private lateinit var pagesProgress: ProgressBar
+    private lateinit var pagesStop: TextView
+
+    /** آخر حالة شغل لتنزيل الصفحات — عشان ما نعيدش رسم القائمة مع كل تحديث تقدّم. */
+    private var lastPagesState: androidx.work.WorkInfo.State? = null
 
     @Volatile private var running = false
 
@@ -74,18 +84,17 @@ class DownloadsActivity : BaseActivity() {
         setContentView(root)
 
         build()
+        // بند ٢١: التنزيل بقى شغل مستقل عن الشاشة — الشاشة بتتعلم بحالته من WorkManager،
+        // فلو المستخدم قفل الشاشة أو رجع لها التنزيل مكمّل والتقدّم ظاهر.
+        com.gprayer.app.notify.MushafDownloadWorker.workInfo(this).observe(this) { infos ->
+            paintPagesWork(infos?.lastOrNull())
+        }
     }
 
     private fun build() {
         column.removeAllViews()
 
-        // ١) صفحات المصحف
-        section(getString(R.string.downloads_section_pages))
-        pagesBlock = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
-        column.addView(pagesBlock)
-        paintPages()
-
-        // ٢) تلاوات القرآن
+        // ١) تلاوة القرآن (المجموعة الأولى)
         section(getString(R.string.downloads_section_audio))
         status = TextView(this).apply {
             textSize = 13.5f
@@ -110,8 +119,28 @@ class DownloadsActivity : BaseActivity() {
         column.addView(stopButton)
         column.addView(row(getString(R.string.downloads_delete), "") { confirmDelete() })
 
-        // ٣) التفاسير
-        section(getString(R.string.downloads_section_tafsir))
+        // ٢) صفحات المصحف
+        section(getString(R.string.downloads_section_pages))
+        pagesBlock = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
+        column.addView(pagesBlock)
+        pagesStatus = TextView(this).apply {
+            textSize = 13f
+            setTextColor(palette.muted)
+            setPadding(0, dp(2f), 0, dp(4f))
+            Fonts.body(this, this@DownloadsActivity)
+            visibility = View.GONE
+        }
+        pagesProgress = ProgressBar(this, null, android.R.attr.progressBarStyleHorizontal).apply {
+            max = 100
+            visibility = View.GONE
+        }
+        pagesStop = button(getString(R.string.downloads_stop)) {
+            com.gprayer.app.notify.MushafDownloadWorker.cancel(this)
+        }.apply { visibility = View.GONE }
+        paintPages()
+
+        // ٣) تنزيلات أخرى — التفاسير والكتب في مجموعة واحدة
+        section(getString(R.string.downloads_section_other))
         column.addView(
             row(
                 getString(R.string.downloads_tafsir_pack),
@@ -120,21 +149,32 @@ class DownloadsActivity : BaseActivity() {
                     Digits.of(TafsirPack.tafsirCount(this).toString()),
                     Digits.of(TafsirPack.asbabCount(this).toString())
                 )
-            ) { }
+            )
         )
 
-        // ٤) الكتب والأذكار الصوتية
-        section(getString(R.string.downloads_section_books))
         column.addView(
             row(
                 getString(R.string.downloads_books_pack),
                 getString(R.string.downloads_books_state)
-            ) { }
+            )
         )
 
-        // المساحة
+        // المساحة — بند ٣٣ (3.0.0): شريط مساحة بيبيّن المستخدم من إجمالي المساحة،
+        // وتحته السطر اللي كان موجود بالحجم و-Free.
         val used = Storage.appBytes(this)
         val free = Storage.freeBytes(this)
+        val totalSpace = (used + free).coerceAtLeast(1L)
+        column.addView(
+            ProgressBar(this, null, android.R.attr.progressBarStyleHorizontal).apply {
+                max = 100
+                progress = ((used * 100L) / totalSpace).toInt().coerceIn(0, 100)
+                progressTintList = android.content.res.ColorStateList.valueOf(palette.gold)
+                progressBackgroundTintList = android.content.res.ColorStateList.valueOf(palette.divider)
+            },
+            LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(8f)).apply {
+                topMargin = dp(18f)
+            }
+        )
         column.addView(TextView(this).apply {
             text = getString(
                 R.string.downloads_space,
@@ -154,6 +194,15 @@ class DownloadsActivity : BaseActivity() {
         pagesBlock.removeAllViews()
         val ready = MushafParts.readyCount(this, night)
         pagesBlock.addView(button(getString(R.string.mushaf_parts_all)) { confirmPages(0) })
+        pagesBlock.addView(pagesStatus)
+        pagesBlock.addView(
+            pagesProgress,
+            LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(8f)).apply {
+                topMargin = dp(2f)
+                bottomMargin = dp(2f)
+            }
+        )
+        pagesBlock.addView(pagesStop)
         pagesBlock.addView(TextView(this).apply {
             text = getString(
                 R.string.mushaf_parts_ready,
@@ -205,11 +254,11 @@ class DownloadsActivity : BaseActivity() {
         }
         box.addView(size)
         val pick = android.widget.RadioGroup(this).apply { orientation = LinearLayout.HORIZONTAL }
-        val day = android.widget.RadioButton(this).apply { text = getString(R.string.mushaf_parts_day); id = 1 }
-        val nightButton = android.widget.RadioButton(this).apply { text = getString(R.string.mushaf_parts_night); id = 2 }
+        val day = android.widget.RadioButton(this).apply { text = getString(R.string.mushaf_parts_day); id = android.view.View.generateViewId() }
+        val nightButton = android.widget.RadioButton(this).apply { text = getString(R.string.mushaf_parts_night); id = android.view.View.generateViewId() }
         pick.addView(day)
         pick.addView(nightButton)
-        pick.check(if (state[0]) 2 else 1)
+        pick.check(if (state[0]) nightButton.id else day.id)
         box.addView(pick)
 
         fun refresh() {
@@ -258,43 +307,64 @@ class DownloadsActivity : BaseActivity() {
                 else getString(R.string.mushaf_part_download, Digits.of(part.toString()))
             ) { _, _ ->
                 Prefs.mushafDownloadNight = state[0]
-                if (part == 0) downloadAllPages(state[0]) else downloadPart(part, state[0])
+                startPagesWork(part, state[0])
             }
             .setNegativeButton(R.string.close, null)
             .show()
     }
 
-    private fun downloadAllPages(dark: Boolean) {
-        if (running) return
-        running = true
-        Thread {
-            for (p in 1..MushafParts.PART_COUNT) {
-                if (MushafParts.isReady(this, p, dark)) continue
-                val ok = MushafParts.fetchPart(this, p, dark) { pct ->
-                    runOnUiThread { progress.visibility = View.VISIBLE; progress.progress = pct }
-                }
-                if (!ok) break
-            }
-            runOnUiThread { running = false; progress.visibility = View.GONE; paintPages(); refresh() }
-        }.apply { isDaemon = true }.start()
+    /**
+     * بند ٢١: التنزيل مابقاش في Thread مملوك للشاشة. الشغل بيتبعت لـWorkManager
+     * (unique work + إشعار تقدّم)، والصفحات بتتحفظ واحدة واحدة فالتنزيل قابل للاستكمال.
+     * `part = 0` = المصحف كله.
+     */
+    private fun startPagesWork(part: Int, dark: Boolean) {
+        com.gprayer.app.notify.MushafDownloadWorker.enqueue(this, part, dark)
+        pagesStatus.visibility = View.VISIBLE
+        pagesProgress.visibility = View.VISIBLE
+        pagesStop.visibility = View.VISIBLE
+        pagesStatus.text = if (part == 0) {
+            getString(R.string.mushaf_parts_all)
+        } else {
+            getString(R.string.mushaf_parts_working, Digits.of(part.toString()))
+        }
     }
 
-    private fun downloadPart(part: Int, dark: Boolean = night) {
-        if (running || MushafParts.isReady(this, part, dark)) return
-        running = true
-        status.text = getString(R.string.mushaf_parts_working, Digits.of(part.toString()))
-        Thread {
-            val ok = MushafParts.fetchPart(this, part, dark) { pct ->
-                runOnUiThread { progress.visibility = View.VISIBLE; progress.progress = pct }
+    /** رسم حالة شغل التنزيل: شغال = تقدّم، خلص = تحديث القايمة، فشل = سبب معروف. */
+    private fun paintPagesWork(info: androidx.work.WorkInfo?) {
+        if (!::pagesProgress.isInitialized) return
+        val state = info?.state
+        if (com.gprayer.app.notify.MushafDownloadWorker.running(info)) {
+            val done = info?.progress?.getInt(com.gprayer.app.notify.MushafDownloadWorker.KEY_DONE, 0) ?: 0
+            val total = info?.progress?.getInt(com.gprayer.app.notify.MushafDownloadWorker.KEY_TOTAL, 0) ?: 0
+            pagesStatus.visibility = View.VISIBLE
+            pagesProgress.visibility = View.VISIBLE
+            pagesStop.visibility = View.VISIBLE
+            pagesProgress.max = total.coerceAtLeast(1)
+            pagesProgress.progress = done
+            if (total > 0) {
+                pagesStatus.text = getString(
+                    R.string.downloads_progress,
+                    Digits.of(done.toString()),
+                    Digits.of(total.toString())
+                )
             }
-            runOnUiThread {
-                running = false
-                progress.visibility = View.GONE
-                if (!ok) status.text = getString(R.string.mushaf_download_failed)
-                paintPages()
-                refresh()
+            lastPagesState = state
+            return
+        }
+        pagesStatus.visibility = View.GONE
+        pagesProgress.visibility = View.GONE
+        pagesStop.visibility = View.GONE
+        if (state == lastPagesState) return
+        lastPagesState = state
+        if (state == androidx.work.WorkInfo.State.SUCCEEDED || state == androidx.work.WorkInfo.State.FAILED) {
+            val done = info?.progress?.getInt(com.gprayer.app.notify.MushafDownloadWorker.KEY_DONE, 0) ?: 0
+            if (state == androidx.work.WorkInfo.State.FAILED && done > 0) {
+                status.text = getString(R.string.mushaf_download_failed)
             }
-        }.apply { isDaemon = true }.start()
+            paintPages()
+            refresh()
+        }
     }
 
     private fun section(title: String) {
@@ -313,17 +383,19 @@ class DownloadsActivity : BaseActivity() {
             R.string.downloads_state,
             Digits.of(state.downloaded),
             Digits.of(state.total),
-            AudioLibrary.sizeLabel(state.bytes)
+            AudioLibrary.sizeLabel(this, state.bytes)
         )
         progress.max = state.total.coerceAtLeast(1)
         progress.progress = state.downloaded
     }
 
     private fun currentReaderName(): String =
-        QuranAudio.reciter(this, Prefs.quranReciter)?.arabic ?: QuranAudio.DEFAULT
+        QuranAudio.displayName(this, QuranAudio.reciter(this, Prefs.quranReciter))
 
     private fun pickReader() {
-        val readers = QuranAudio.reciters(this)
+        // بند ٨٧: القراء الناقصين مايظهروش في قايمة التنزيل كمان — تنزيل مجموعة ناقصة
+        // بيخلي التلاوة تقف عند أول سورة مش موجودة.
+        val readers = QuranAudio.reciters(this).filter { it.complete }
         val counts = java.util.concurrent.ConcurrentHashMap<String, Pair<Int, Int>>()
         Thread {
             for (reciter in readers) {
@@ -337,7 +409,7 @@ class DownloadsActivity : BaseActivity() {
     private fun showReaderList(readers: List<QuranAudio.Reciter>, counts: Map<String, Pair<Int, Int>>) {
         val labels = readers.map { reciter ->
             val (done, total) = counts[reciter.code] ?: (0 to 114)
-            val base = reciter.arabic + " · " + Digits.of(done) + "/" + Digits.of(total)
+            val base = QuranAudio.displayName(this, reciter) + " · " + Digits.of(done) + "/" + Digits.of(total)
             if (reciter.downloadable) base else base + " · " + getString(R.string.downloads_unavailable)
         }.toTypedArray()
         android.app.AlertDialog.Builder(this)
@@ -347,7 +419,7 @@ class DownloadsActivity : BaseActivity() {
                 if (!chosen.downloadable) {
                     android.widget.Toast.makeText(
                         this,
-                        getString(R.string.downloads_unavailable_note, chosen.arabic),
+                        getString(R.string.downloads_unavailable_note, QuranAudio.displayName(this, chosen)),
                         android.widget.Toast.LENGTH_LONG
                     ).show()
                     return@setItems
@@ -361,7 +433,7 @@ class DownloadsActivity : BaseActivity() {
     /** الحجم المتوقع للي لسه — للمصحف كامل أو لجزء أو لسورة. */
     private fun estimateLabel(juz: Int): String = runCatching {
         val missing = AudioLibrary.estimatedMissingBytes(this, Prefs.quranReciter)
-        if (juz == 0) AudioLibrary.sizeLabel(missing) else AudioLibrary.sizeLabel(missing / 30)
+        if (juz == 0) AudioLibrary.sizeLabel(this, missing) else AudioLibrary.sizeLabel(this, missing / 30)
     }.getOrDefault("")
 
     private fun confirmAudio(juz: Int) {
@@ -369,12 +441,12 @@ class DownloadsActivity : BaseActivity() {
         else AudioLibrary.estimatedMissingBytes(this, Prefs.quranReciter) / 30
         val free = AudioLibrary.freeBytes(this)
         val what = if (juz == 0) {
-            getString(R.string.dl_line_audio_all, currentReaderName(), AudioLibrary.sizeLabel(estimate))
+            getString(R.string.dl_line_audio_all, currentReaderName(), AudioLibrary.sizeLabel(this, estimate))
         } else {
-            getString(R.string.dl_line_audio_juz, currentReaderName(), Digits.of(juz.toString()), AudioLibrary.sizeLabel(estimate))
+            getString(R.string.dl_line_audio_juz, currentReaderName(), Digits.of(juz.toString()), AudioLibrary.sizeLabel(this, estimate))
         }
         val message = if (free in 1 until estimate) {
-            what + "\n" + getString(R.string.downloads_space_warning, AudioLibrary.sizeLabel(estimate), AudioLibrary.sizeLabel(free))
+            what + "\n" + getString(R.string.downloads_space_warning, AudioLibrary.sizeLabel(this, estimate), AudioLibrary.sizeLabel(this, free))
         } else {
             what
         }
@@ -402,7 +474,7 @@ class DownloadsActivity : BaseActivity() {
                     R.string.dl_line_audio_surah,
                     currentReaderName(),
                     com.gprayer.app.core.QuranMeta.name(surah),
-                    AudioLibrary.sizeLabel(perSurah)
+                    AudioLibrary.sizeLabel(this, perSurah)
                 )
             )
             .setPositiveButton(R.string.downloads_start) { _, _ ->
@@ -432,9 +504,9 @@ class DownloadsActivity : BaseActivity() {
             val estimate = AudioLibrary.estimatedMissingBytes(this, Prefs.quranReciter)
             val free = AudioLibrary.freeBytes(this)
             val message = if (free in 1 until estimate) {
-                getString(R.string.downloads_space_warning, AudioLibrary.sizeLabel(estimate), AudioLibrary.sizeLabel(free))
+                getString(R.string.downloads_space_warning, AudioLibrary.sizeLabel(this, estimate), AudioLibrary.sizeLabel(this, free))
             } else {
-                getString(R.string.downloads_size_confirm, AudioLibrary.sizeLabel(estimate))
+                getString(R.string.downloads_size_confirm, AudioLibrary.sizeLabel(this, estimate))
             }
             android.app.AlertDialog.Builder(this)
                 .setMessage(message)
@@ -503,7 +575,7 @@ class DownloadsActivity : BaseActivity() {
     private fun confirmDelete() {
         val state = AudioLibrary.state(this, Prefs.quranReciter)
         android.app.AlertDialog.Builder(this)
-            .setMessage(getString(R.string.downloads_delete_confirm, AudioLibrary.sizeLabel(state.bytes)))
+            .setMessage(getString(R.string.downloads_delete_confirm, AudioLibrary.sizeLabel(this, state.bytes)))
             .setPositiveButton(R.string.bookmark_remove) { _, _ ->
                 Thread {
                     AudioLibrary.deleteAll(this, Prefs.quranReciter)
@@ -514,13 +586,15 @@ class DownloadsActivity : BaseActivity() {
             .show()
     }
 
-    private fun row(title: String, sub: String, onTap: () -> Unit): View {
+    private fun row(title: String, sub: String, onTap: (() -> Unit)? = null): View {
         val wrap = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
             minimumHeight = dp(52f)
-            isClickable = true
-            setOnClickListener { onTap() }
+            // «مش عايز مفاتيح/صفوف مش شغالة»: الصف اللي مالهوش أكشن مابيبقاش قابل للضغط،
+            // فمافيش إحساس كدب إن فيه حاجة هتحصل.
+            isClickable = onTap != null
+            onTap?.let { action -> setOnClickListener { action() } }
         }
         wrap.addView(TextView(this).apply {
             text = title

@@ -46,11 +46,24 @@ class TasbihChipsFitTest {
         Prefs.tasbihDoneDate = ""
     }
 
+    /** مقياس الخط الأصلي — الفشل المتقطّع في الـshards كان من إن التست بيسيبه على ٢ لباقي الكلاسات. */
+    private var originalFontScale = -1f
+
     private fun fontScale(scale: Float) {
         val app = ApplicationProvider.getApplicationContext<Context>()
         val res = app.resources
+        if (originalFontScale < 0f) originalFontScale = res.configuration.fontScale
         val cfg = Configuration(res.configuration)
         cfg.fontScale = scale
+        res.updateConfiguration(cfg, res.displayMetrics)
+    }
+
+    @org.junit.After
+    fun restoreTheSystemFont() {
+        val app = ApplicationProvider.getApplicationContext<Context>()
+        val res = app.resources
+        val cfg = Configuration(res.configuration)
+        cfg.fontScale = if (originalFontScale > 0f) originalFontScale else 1f
         res.updateConfiguration(cfg, res.displayMetrics)
     }
 
@@ -84,7 +97,9 @@ class TasbihChipsFitTest {
 
     private fun checkRow(activity: Activity, tag: String) {
         val row = activity.findViewById<LinearLayout>(R.id.groupRow)
-        assertEquals("$tag: four sets", 4, row.childCount)
+        // الخمس مجموعات: صباح · مساء · نوم · بعد الصلاة · عشوائي — «العشوائي» اتضافت بعد
+        // ما الاختبار كان متوقّع أربعة، والملاءمة (مفيش قطع ولا سطر تالت) هي القاعدة اللي بتتحرس.
+        assertEquals("$tag: five sets", 5, row.childCount)
 
         // nothing sticks out of the row on either side
         for (i in 0 until row.childCount) {
@@ -110,7 +125,12 @@ class TasbihChipsFitTest {
         val last = row.getChildAt(row.childCount - 1)
         val startGap = first.left - row.paddingStart
         val endGap = row.width - row.paddingEnd - last.right
-        assertEquals("$tag: start and end gap differ", startGap, endGap)
+        // خمس بلاطات بأعراض كسرية: فرق بكسل واحد تقريب مش عيب — المهم إن الفراغين متساويين
+        // تقريبًا والفراغ نفسه ظاهر على الحافتين.
+        assertTrue(
+            "$tag: start and end gap differ ($startGap vs $endGap)",
+            kotlin.math.abs(startGap - endGap) <= 1
+        )
         assertTrue("$tag: edge gap is not visible ($startGap px)", startGap >= 12)
     }
 

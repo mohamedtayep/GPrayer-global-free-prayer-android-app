@@ -37,8 +37,6 @@ object Readiness {
         Item(Check.DND, NotificationHelper.canBypassDnd(context))
     )
 
-    fun allOk(context: Context): Boolean = items(context).all { it.ok }
-
     fun notificationsOk(context: Context): Boolean = NotificationHelper.canNotify(context)
 
     fun exactAlarmsOk(context: Context): Boolean {
@@ -51,6 +49,38 @@ object Readiness {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.M) return true
         val power = context.getSystemService(Context.POWER_SERVICE) as? PowerManager ?: return false
         return power.isIgnoringBatteryOptimizations(context.packageName)
+    }
+
+    /** شاومي/ريدمي/بوكو: عندهم شاشة بطارية خاصة بيهم، وإعداد أندرويد القياسي بيقول «مقيد» حتى لو المستخدم مستثنى عندهم. */
+    fun isMiui(): Boolean {
+        val maker = (Build.MANUFACTURER + " " + Build.BRAND).lowercase()
+        return maker.contains("xiaomi") || maker.contains("redmi") || maker.contains("poco")
+    }
+
+    /**
+     * هواوي/هونر (EMUI): نفس الفئة — مدير بطارية بيقفل التطبيق في الخلفية وبيأخر أو بيلغي
+     * منبّهات setExactAndAllowWhileIdle. بلاغ محمد (١ يناير): تليفونه هواوي، والتطبيق كان
+     * بيتكلم عن شاومي بس.
+     */
+    fun isHuawei(): Boolean {
+        val maker = (Build.MANUFACTURER + " " + Build.BRAND + " " + Build.MODEL).lowercase()
+        return maker.contains("huawei") || maker.contains("honor")
+    }
+
+    /** جهاز بمدير بطارية عدواني (شاومي أو هواوي): الحالة مش موثوقة، وبنشرح الخطوات. */
+    fun isAggressivePowerManager(): Boolean = isMiui() || isHuawei()
+
+    /**
+     * بلاغ محمد (٣١ ديسمبر): «مستثني» والتطبيق بيقول «محتاج تدخّل». إعداد أندرويد القياسي
+     * مابيقراش استثناء شاومي، فالحالة على MIUI بقت **غير معروفة** مش تحذير — بنعرض
+     * إيه اللي مطلوب عمله بدل ما نقول للمستخدم إنه مقفول وهو مش مقفول.
+     */
+    enum class BatteryState { OK, UNKNOWN_MIUI, RESTRICTED }
+
+    fun batteryState(context: Context): BatteryState = when {
+        batteryOk(context) -> BatteryState.OK
+        isAggressivePowerManager() -> BatteryState.UNKNOWN_MIUI
+        else -> BatteryState.RESTRICTED
     }
 
     /** SPEC: day 2 — warn when the alarm stream is at zero or the phone is on silent. */

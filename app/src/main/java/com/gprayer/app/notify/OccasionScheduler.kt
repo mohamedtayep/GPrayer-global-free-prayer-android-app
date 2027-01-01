@@ -47,7 +47,7 @@ object OccasionScheduler {
     }
 
     /** Is this occasion today, on the phone's own Hijri conversion? */
-    fun isToday(occasion: String, today: LocalDate = LocalDate.now()): Boolean {
+    fun isToday(occasion: String, today: LocalDate = LocalDate.now(Prefs.zone())): Boolean {
         val (month, day) = dateOf(occasion) ?: return false
         val (_, hijriMonth, hijriDay) = HijriTable.toHijri(today)
         return hijriMonth == month && hijriDay == day
@@ -64,12 +64,18 @@ object OccasionScheduler {
 
     /** One alarm a day per enabled occasion; the receiver decides whether today is the day. */
     fun reschedule(context: Context) {
+        Prefs.init(context)
         val manager = context.getSystemService(Context.ALARM_SERVICE) as? AlarmManager ?: return
-        val now = ZonedDateTime.now()
+        val master = Prefs.notificationsEnabled
+        // بند ٢٠ (من المراجعة): التذكير كان بيتحسب بتوقيت الجهاز، والمستخدم اللي بيصلي
+        // بمدينة تانية كان بياخده في ساعة غلط. التوقيت بقى توقيت المدينة المحفوظة زي باقي
+        // التطبيق (Prefs.zone)، مش توقيت الهاتف.
+        val now = ZonedDateTime.now(Prefs.zone())
         for (occasion in ALL) {
             val pending = pendingIntent(context, occasion)
             manager.cancel(pending)
-            if (!Prefs.occasionOn(occasion)) continue
+            // المفتاح الرئيسي بيقفل كل حاجة (بند ٩).
+            if (!master || !Prefs.occasionOn(occasion)) continue
             var next = now.withHour(HOUR).withMinute(0).withSecond(0).withNano(0)
             if (!next.isAfter(now)) next = next.plusDays(1)
             try {

@@ -33,9 +33,22 @@ object PrayerAlarmScheduler {
     /** True when this alarm is the iqama call, not the adhan and not the early reminder. */
     const val EXTRA_IQAMA = "iqama"
 
+    /**
+     * منبّه الإنقاذ (بلاغ محمد ٣١ ديسمبر): نسخة تانية من أذان الصلاة بتتجدول على
+     * setExactAndAllowWhileIdle بعد الأذان بدقيقتين، برقم طلب مستقل. تنبيه «اقتربت الصلاة»
+     * بيوصل على جهاز محمد، والأذان مش بيوصل — يعني مسار setAlarmClock هو اللي بيضيع.
+     * المنبّه ده بيمشي على نفس المسار اللي أثبت إنه شغال، وبيشتغل بس لو الأذان الأساسي
+     * مااتسجلش.
+     */
+    const val EXTRA_RESCUE = "rescue"
+
     // SPEC: day 1 — a rolling week instead of a month: seven days of alarms, renewed
     // every night at 00:05 by DailyScheduler, keeps the system alarm table small.
-    private const val DAYS_AHEAD = 7
+    // توجيه محمد (١ يناير): ٧ أيام × ٥ صلوات × ٣ تنبيهات = ١٤٠ منبّه، وده رقم مرعب في
+    // السجل ومش محتاجينه. أفق الجدولة ٣ أيام (≈٤٥ منبّه) — الهامش أهم من التوفير (قرار محمد)، والضمان بيجي من إعادة
+    // التسليح: RenewReceiver كل يوم ٠٠:٠٥، وDailyReceiver، وBootReceiver بعد التشغيل،
+    // وفتح التطبيق. لو الجهاز فضل مقفول أيام، أول ما يفتح أو يفك القفل الجدول يتبني تاني.
+    private const val DAYS_AHEAD = 3
 
     // The month-long window older builds wrote. It is pruned once after the update so a
     // leftover day-8..day-30 alarm can never fire twice or survive a settings change.
@@ -57,6 +70,12 @@ object PrayerAlarmScheduler {
      */
     private const val IQAMA_BASE = 3000
 
+    /** أكواد منبّهات الاختبار السريع — مابتتصادمش مع نافذة الجدولة العادية. */
+    private const val SELF_TEST_BASE = 7000
+
+    /** كتلة أرقام مستقلة لمنبّه الإنقاذ — مستحيل تتصادم مع الأذان أو الإقامة أو التنبيه. */
+    private const val RESCUE_BASE = 4000
+
     private fun alarmManager(context: Context): AlarmManager? =
         context.getSystemService(Context.ALARM_SERVICE) as? AlarmManager
 
@@ -67,7 +86,8 @@ object PrayerAlarmScheduler {
         atMillis: Long,
         pre: Boolean = false,
         adhanMillis: Long = atMillis,
-        iqama: Boolean = false
+        iqama: Boolean = false,
+        rescue: Boolean = false
     ): PendingIntent {
         val intent = Intent(context, PrayerAlarmReceiver::class.java).apply {
             action = ACTION_PRAYER_ALARM
@@ -77,6 +97,7 @@ object PrayerAlarmScheduler {
                 putExtra(EXTRA_PRE, pre)
                 putExtra(EXTRA_ADHAN, adhanMillis)
                 putExtra(EXTRA_IQAMA, iqama)
+                putExtra(EXTRA_RESCUE, rescue)
             }
         }
         var flags = PendingIntent.FLAG_UPDATE_CURRENT
@@ -101,7 +122,8 @@ object PrayerAlarmScheduler {
         val atMillis: Long,
         val pre: Boolean,
         val adhanMillis: Long = atMillis,
-        val iqama: Boolean = false
+        val iqama: Boolean = false,
+        val rescue: Boolean = false
     )
 
     /** One alarm the window would hold, with the clock supplied — so a test is not time-of-day. */
@@ -143,6 +165,16 @@ object PrayerAlarmScheduler {
                 val millis = at.toInstant().toEpochMilli()
                 val rc = REQUEST_BASE + day * 10 + prayer.ordinal
                 out.add(Plan(rc, prayer, millis, pre = false))
+                // نسخة إنقاذ بعد دقيقتين على مسار exact — بتشتغل بس لو الأساسي مااتسجلش.
+                out.add(
+                    Plan(
+                        RESCUE_BASE + day * 10 + prayer.ordinal,
+                        prayer,
+                        millis + 120_000L,
+                        pre = false,
+                        rescue = true
+                    )
+                )
                 // The early reminder is only needed for the day in hand: the 00:05 renewal
                 // re-arms it for every new day, which keeps the alarm table under 40 entries.
                 // عيب محمد (٢٨ ديسمبر): تنبيه الفجر المجيء قبل الأذان ماكانش بييجي. السبب إن
@@ -162,7 +194,9 @@ object PrayerAlarmScheduler {
                     }
                 }
                 // الإقامة: الأذان + الدقايق اللي المستخدم اختارها، بنغمة «قد قامت الصلاة».
-                val iqamaMinutes = Prefs.iqamaFor(prayer.ordinal)
+                // بلاغ مراجعة (٣١ ديسمبر): prayer.ordinal فيه الصبح=٠ والظهر=٢ (بعد الشروق)،
+                // فـiqamaFor كانت بتقرا مدة صلاة تانية. المؤشر لازم يكون ترتيب الصلوات الخمس.
+                val iqamaMinutes = Prefs.iqamaFor(Prayer.five.indexOf(prayer).coerceAtLeast(0))
                 if (iqamaMinutes > 0) {
                     val iqamaAt = at.plusMinutes(iqamaMinutes.toLong())
                     if (iqamaAt.isAfter(now)) {
@@ -242,19 +276,34 @@ object PrayerAlarmScheduler {
         for (item in plans) {
             val pi = pendingIntent(
                 context, item.requestCode, item.prayer, item.atMillis, item.pre, item.adhanMillis,
-                item.iqama
+                item.iqama, item.rescue
             )
             if (item.pre) {
+                // قرار محمد (١ يناير): التنبيه المسبق على setAlarmClock كمان — الموثوقية أهم
+                // من أيقونة المنبّه. كان على setExactAndAllowWhileIdle، وده المسار اللي
+                // هواوي/شاومي بيأخروه أو يلغوه، فكان ممكن الأذان يرن من غير تنبيه مسبق.
+                if (!scheduleAlarmClock(context, manager, item.atMillis, pi)) fallbacks++
+            } else if (item.rescue) {
                 scheduleExact(manager, item.atMillis, pi)
             } else if (item.iqama) {
-                // الإقامة إشعار عادي مش منبّه كامل: Exact هو اللي يوصّلها في وقتها بدون ما
-                // يقلب الشاشة ولا يزوّد أيقونة المنبّه في شريط الحالة.
-                scheduleExact(manager, item.atMillis, pi)
+                // بلاغ محمد (١ يناير ٥:٣٢): «الإقامة مشتغلتش ولا طلعت أي إشعار».
+                // الإقامة كانت على setExactAndAllowWhileIdle — مسار بيتأخر أو بيتلغى على
+                // شاومي لما التطبيق يكون مقفول، عكس setAlarmClock اللي النظام بيحترمه.
+                // الإقامة تنبيه لازم يُسمع، فهي بقت على نفس مسار الأذان (alarm clock)،
+                // ولو النظام رفضه بيرجع لـExact زي الأذان بالظبط.
+                if (!scheduleAlarmClock(context, manager, item.atMillis, pi)) fallbacks++
             } else if (!scheduleAlarmClock(context, manager, item.atMillis, pi)) {
                 fallbacks++
             }
         }
         logState(context, if (fallbacks == 0) "alarmClock" else "fallback", plans.size)
+        // وقت التسليح: أي صلاة بعده ومالهاش أذان مسجّل تبقى «فاتت» بجد.
+        Prefs.alarmsArmedAt = System.currentTimeMillis()
+        // المسار الاحتياطي: شغل واحد لكل صلاة في أقرب يومين، بيشتغل بس لو الأذان الأساسي
+        // مااتسجلش (النظام أو MIUI قتل العملية في لحظة الرنّة).
+        runCatching { AdhanBackupWorker.schedule(context) }
+        // الإقامة كمان ليها مسار احتياطي: لو المنبّه الأساسي مات، الشغل ده بيطلعها.
+        runCatching { IqamaBackupWorker.schedule(context) }
     }
 
     /**
@@ -263,6 +312,41 @@ object PrayerAlarmScheduler {
      * app-standby buckets, and they show the status-bar alarm icon the user expects.
      * Returns false when the exact path was refused and a looser one was used instead.
      */
+    /**
+     * اختبار حقيقي للمسار الكامل (بند محمد، ١ يناير): بيجدول التلات تنبيهات على AlarmManager
+     * بمواعيد قريبة — التنبيه المسبق بعد دقيقة، الأذان بعد دقيقتين، الإقامة بعد ٣ دقايق.
+     * نفس الكود اللي بيشتغل في الميعاد الحقيقي بالظبط (setAlarmClock → الريسيفر → إشعار + صوت).
+     */
+    fun scheduleSelfTest(context: Context) {
+        Prefs.init(context)
+        val manager = alarmManager(context) ?: return
+        val now = System.currentTimeMillis()
+        val prayer = Prayer.FAJR
+        val adhanAt = now + 120_000L
+        // التنبيه المسبق (دقيقة)
+        scheduleAlarmClock(
+            context, manager, now + 60_000L,
+            pendingIntent(context, SELF_TEST_BASE + 1, prayer, now + 60_000L, pre = true, adhanMillis = adhanAt)
+        )
+        // الأذان (دقيقتين)
+        scheduleAlarmClock(
+            context, manager, adhanAt,
+            pendingIntent(context, SELF_TEST_BASE + 2, prayer, adhanAt, pre = false, adhanMillis = adhanAt)
+        )
+        // الإقامة (٣ دقايق)
+        scheduleAlarmClock(
+            context, manager, now + 180_000L,
+            pendingIntent(
+                context, SELF_TEST_BASE + 3, prayer, now + 180_000L,
+                pre = false, adhanMillis = adhanAt, iqama = true
+            )
+        )
+        RecentLog.push(
+            context,
+            RecentLog.Entry(RecentLog.KIND_ALARM, "selftest", now.toInt(), "selftest", "scheduled")
+        )
+    }
+
     private fun scheduleAlarmClock(context: Context, manager: AlarmManager, atMillis: Long, pi: PendingIntent): Boolean {
         return try {
             manager.setAlarmClock(AlarmManager.AlarmClockInfo(atMillis, showIntent(context)), pi)
@@ -296,6 +380,11 @@ object PrayerAlarmScheduler {
                 val rc = REQUEST_BASE + day * 10 + prayer.ordinal
                 cancelIfPresent(context, manager, rc)
                 cancelIfPresent(context, manager, PRE_BASE + day * 10 + prayer.ordinal)
+                cancelIfPresent(context, manager, RESCUE_BASE + day * 10 + prayer.ordinal)
+                // عيب محمد (٢٩ ديسمبر): منبّهات الإقامة كانت بتفضل مجدولة للأبد — كل ما
+                // المستخدم يغيّر مدة الإقامة أو المواقيت، القديم يفضل في الجهاز ويضرب في
+                // وقت غلط (وأحيانًا مع صوت الأذان). لازم تتلغي مع باقي الخطة.
+                cancelIfPresent(context, manager, IQAMA_BASE + day * 10 + prayer.ordinal)
             }
         }
     }

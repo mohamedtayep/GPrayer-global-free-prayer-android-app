@@ -88,7 +88,7 @@ class TasbihActivity : BaseActivity(), BottomNav.Tabbed {
         dhikrText.maxLines = Int.MAX_VALUE
         dhikrText.ellipsize = null
         dhikrText.setHorizontallyScrolling(false)
-        dhikrText.breakStrategy = android.text.Layout.BREAK_STRATEGY_HIGH_QUALITY
+        dhikrText.breakStrategy = android.graphics.text.LineBreaker.BREAK_STRATEGY_HIGH_QUALITY
         dhikrText.hyphenationFrequency = android.text.Layout.HYPHENATION_FREQUENCY_NONE
         dhikrText.textAlignment = View.TEXT_ALIGNMENT_CENTER
         dhikrText.includeFontPadding = true
@@ -153,9 +153,9 @@ class TasbihActivity : BaseActivity(), BottomNav.Tabbed {
     }
 
     /**
-     * Four labels share one row. With a large system font a word can grow wider than
-     * its share of the row, so the size comes down until the widest word fits: no
-     * label is ever cut off at the edge, whatever the phone width or font scale.
+     * الخمس بلاطات بتتقاسم صف واحد. مع خط النظام الكبير الكلمة بتبقى أعرض من نصيبها،
+     * فالحجم بينزل لحد ما **النص كله** يدخل في سطرين — مش لحد ما أوسع كلمة تدخل،
+     * لأن «أذكار بعد الصلاة» كان بيدخل كلمة في كل سطر ويطلع تلاتة (عيب ٣٠ ديسمبر).
      */
     /** للاختبارات: يشغّل ملاءمة النص على اللي معروض دلوقتي */
     internal fun fitTextForTest() = fitDhikrText()
@@ -172,13 +172,21 @@ class TasbihActivity : BaseActivity(), BottomNav.Tabbed {
             val before = chip.textSize
             var guard = 0
             while (guard++ < 60) {
-                val widest = chip.text.split(' ').maxOfOrNull { chip.paint.measureText(it) } ?: 0f
-                if (widest <= inner) break
+                if (lineCountFor(chip, inner) <= 2) break
                 chip.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, chip.textSize * 0.94f)
             }
             if (chip.textSize != before) chip.requestLayout()
         }
     }
+
+    /** كم سطر هياخد النص ده بالخط الحالي لو عرضه [width] — نفس تقسيم TextView بالظبط. */
+    private fun lineCountFor(chip: TextView, width: Int): Int = runCatching {
+        android.text.StaticLayout.Builder
+            .obtain(chip.text, 0, chip.text.length, chip.paint, width.coerceAtLeast(1))
+            .setIncludePad(false)
+            .build()
+            .lineCount
+    }.getOrDefault(1)
 
     private fun paintGroups() {
         val current = Prefs.tasbihGroup
@@ -204,7 +212,7 @@ class TasbihActivity : BaseActivity(), BottomNav.Tabbed {
             else -> AdhkarSets.all(this)
         }
         if (items.isEmpty()) return
-        index = if (group == GROUP_RANDOM) pickRandom() else Prefs.tasbihIndex % items.size
+        index = if (group == GROUP_RANDOM) pickRandom() else Prefs.tasbihIndexIn(group) % items.size
         paintGroups()
         show()
     }
@@ -282,9 +290,11 @@ class TasbihActivity : BaseActivity(), BottomNav.Tabbed {
 
     private fun doneToday(): Boolean = Prefs.tasbihDoneDate == today()
 
+    /** اليوم بتوقيت **المكان المحفوظ**، مش توقيت الجهاز (بند ٣٨). */
     private fun today(): String {
-        val c = java.util.Calendar.getInstance()
-        return "${c.get(java.util.Calendar.YEAR)}-${c.get(java.util.Calendar.MONTH) + 1}-${c.get(java.util.Calendar.DAY_OF_MONTH)}"
+        val now = runCatching { java.time.ZonedDateTime.now(Prefs.zone()) }
+            .getOrElse { java.time.ZonedDateTime.now() }
+        return now.toLocalDate().toString()
     }
 
     // ------------------------------------------------------------------ counting
@@ -300,25 +310,24 @@ class TasbihActivity : BaseActivity(), BottomNav.Tabbed {
         beads.count = Prefs.tasbihBead
         root.performHapticFeedback(android.view.HapticFeedbackConstants.VIRTUAL_KEY)
         paintCount()
-        if (Prefs.tasbihBead >= item.count) finished()
+        if (Prefs.tasbihBead >= item.count) {
+            finished()
+            // قرار محمد (٣٠ ديسمبر): الضغطة اللي تكمّل العدد المطلوب هي نفسها اللي تنقل
+            // للذكر اللي بعده — مفيش ضغطة زيادة. (كان بيحتاج ضغطة تانية عشان advance،
+            // فذكر مرة واحدة كان محتاج ضغطتين، و٣ مرات محتاج ٤.)
+            // الذكر العشوائي بيفضل بمهلة ٩٠٠ms عشان المستخدم يشوف إنه خلّص.
+            if (Prefs.tasbihGroup != GROUP_RANDOM) advance()
+        }
     }
 
     private fun advance() {
         if (items.isEmpty()) return
         root.removeCallbacks(autoAdvance)
         index = if (Prefs.tasbihGroup == GROUP_RANDOM) pickRandom() else (index + 1) % items.size
-        if (Prefs.tasbihGroup == GROUP_RANDOM) Prefs.tasbihRandomIndex = index else Prefs.tasbihIndex = index
+        if (Prefs.tasbihGroup == GROUP_RANDOM) Prefs.tasbihRandomIndex = index
+        else Prefs.setTasbihIndexIn(Prefs.tasbihGroup, index)
         Prefs.tasbihBead = 0
         show()
-    }
-
-    /** زر النقص: يرجع خطوة واحدة، ولو العدد صفر بيفضل صفر. */
-    private fun decrement() {
-        if (Prefs.tasbihBead <= 0) return
-        Prefs.tasbihBead = Prefs.tasbihBead - 1
-        beads.count = Prefs.tasbihBead
-        root.performHapticFeedback(android.view.HapticFeedbackConstants.VIRTUAL_KEY)
-        paintCount()
     }
 
     private fun reset() {
@@ -345,7 +354,8 @@ class TasbihActivity : BaseActivity(), BottomNav.Tabbed {
     private fun next(step: Int) {
         if (items.isEmpty()) return
         index = ((index + step) % items.size + items.size) % items.size
-        if (Prefs.tasbihGroup == GROUP_RANDOM) Prefs.tasbihRandomIndex = index else Prefs.tasbihIndex = index
+        if (Prefs.tasbihGroup == GROUP_RANDOM) Prefs.tasbihRandomIndex = index
+        else Prefs.setTasbihIndexIn(Prefs.tasbihGroup, index)
         Prefs.tasbihBead = 0
         show()
     }

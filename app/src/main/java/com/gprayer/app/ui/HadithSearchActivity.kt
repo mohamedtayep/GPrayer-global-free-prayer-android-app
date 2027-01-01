@@ -14,6 +14,7 @@ import android.widget.ListView
 import android.widget.TextView
 import com.gprayer.app.R
 import com.gprayer.app.core.AppIndex
+import com.gprayer.app.core.Digits
 import com.gprayer.app.core.Fonts
 import com.gprayer.app.core.HadithRepository
 import com.gprayer.app.core.Palette
@@ -100,7 +101,7 @@ class HadithSearchActivity : BaseActivity(), BottomNav.Tabbed {
                 hint.text = when {
                     failed -> getString(R.string.search_failed)
                     found.isEmpty() -> getString(R.string.search_no_results)
-                    else -> getString(R.string.search_results, found.size.toString())
+                    else -> getString(R.string.search_results, Digits.of(found.size))
                 }
                 (list.adapter as Adapter).notifyDataSetChanged()
             }

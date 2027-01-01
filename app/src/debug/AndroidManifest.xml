@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- نسخة الـdebug بس: مدخل اختبار آلي. مش موجود في APK الإصدار. -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <application>
+        <receiver
+            android:name=".notify.SelfTestReceiver"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="com.gprayer.app.action.SELF_TEST" />
+                <action android:name="com.gprayer.app.action.SET_ADHAN_SOUND" />
+                <action android:name="com.gprayer.app.action.SKIP_ONBOARDING" />
+            </intent-filter>
+        </receiver>
+    </application>
+</manifest>

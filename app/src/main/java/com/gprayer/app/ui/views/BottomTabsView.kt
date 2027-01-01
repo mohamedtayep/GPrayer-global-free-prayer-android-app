@@ -43,6 +43,11 @@ class BottomTabsView @JvmOverloads constructor(
     init {
         orientation = HORIZONTAL
         gravity = Gravity.CENTER_VERTICAL
+        // قرار محمد (٣٠ ديسمبر، الثاني): الأيقونات كانت صغيرة (١٩dp) بعد تصغير الشريط،
+        // فرجعت ٢٢dp والنص ١٠sp، والشريط نفسه فضل مضبوط (حشو ٢dp، الارتفاع من محتواه).
+        // الخلية لسه بعرض الشاشة/٤ وارتفاع الشريط كله، فاللمس على السطر كامل.
+        val pad = (2 * resources.displayMetrics.density).toInt()
+        setPadding(0, pad, 0, pad)
         setBackgroundColor(Palette.of(context).bg)
         show(BottomNav.PRAYER)
     }
@@ -58,7 +63,7 @@ class BottomTabsView @JvmOverloads constructor(
             val item = LinearLayout(context).apply {
                 orientation = VERTICAL
                 gravity = Gravity.CENTER
-                layoutParams = LayoutParams(0, LayoutParams.MATCH_PARENT, 1f)
+                layoutParams = LayoutParams(0, LayoutParams.WRAP_CONTENT, 1f)
                 isClickable = true
                 setOnClickListener {
                     if (i == current) return@setOnClickListener
@@ -69,17 +74,17 @@ class BottomTabsView @JvmOverloads constructor(
                 }
             }
             val icon = ImageView(context).apply {
-                layoutParams = LayoutParams((24 * density).toInt(), (24 * density).toInt())
+                layoutParams = LayoutParams((22 * density).toInt(), (22 * density).toInt())
                 setImageResource(icons[i])
                 setColorFilter(if (active) palette.gold else palette.muted)
             }
             val label = TextView(context).apply {
                 text = context.getString(labels[i])
-                textSize = 11f
+                textSize = 10f
                 setTextColor(if (active) palette.gold else palette.muted)
-                typeface = ResourcesCompat.getFont(context, R.font.tajawal_regular) ?: Typeface.DEFAULT
+                typeface = com.gprayer.app.core.Fonts.regular(context)
                 layoutParams = LayoutParams(LayoutParams.WRAP_CONTENT, LayoutParams.WRAP_CONTENT).apply {
-                    topMargin = (3 * density).toInt()
+                    topMargin = (1 * density).toInt()
                 }
             }
             // SPEC: اللمس على السطر كله، مش على الأيقونة بس. الأيقونة والنص مالهمش مستمع

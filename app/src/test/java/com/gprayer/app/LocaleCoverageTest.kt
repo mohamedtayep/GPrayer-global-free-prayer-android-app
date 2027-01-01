@@ -19,9 +19,17 @@ import java.util.Locale
 @Config(sdk = [33], qualifiers = "ar-rEG-w411dp-h891dp-xxhdpi")
 class LocaleCoverageTest {
 
-    /** Keys whose value is the same in every language on purpose: names and content, not UI. */
+    /**
+     * Keys whose value is the same in every language on purpose: names and content, not UI.
+     * أسماء الأعلام والمناسبات لا تُترجم: «حفص» اسم راوٍ، و«رمضان» شهر — بتتكتب زي ما هي
+     * بالفارسية والعربية. اللي مش اسم علم بيتترجم فعلًا (زي delete و size_medium).
+     */
     private val allowed = setOf(
-        "app_name", "about_app_name", "quran_uthmani", "basmala"
+        "app_name", "about_app_name", "quran_uthmani", "basmala",
+        "riwaya_hafs", "occasion_ramadan", "imsakiyya_ramadan_day",
+        // أسماء الكتب والمصطلحات اللي بتتكتب زي ما هي بالأردو والفارسية
+        "lib_tab_hisn", "lib_tab_muslim", "mark_tadabbur", "mark_wird",
+        "mushaf_section_hifz", "sheet_tab_hifz", "tajweed_madd"
     )
 
     private fun contextFor(tag: String): Context {
@@ -36,7 +44,9 @@ class LocaleCoverageTest {
         val base = contextFor("ar")
         val baseId = base.resources.getIdentifier("first_run_next", "string", base.packageName)
         val problems = ArrayList<String>()
-        for (tag in LocaleHelper.SUPPORTED) {
+        // اللغات اللي ليها موارد فعلًا (المنزّلة). المنتظرة (PLANNED) مالهاش ملفات لسه
+        // وبتنزل هنا أول ما ملف الترجمة يوصل.
+        for (tag in LocaleHelper.SHIPPED) {
             if (tag == "ar") continue
             val localized = contextFor(tag)
             val missing = ArrayList<String>()
@@ -52,7 +62,7 @@ class LocaleCoverageTest {
                 if (arabicId == 0) continue
                 // A value that is still the Arabic file's text means the key was never
                 // translated: the screen would show Arabic under an English label.
-                if (name !in allowed && tag != "ur" && value == base.resources.getString(arabicId) && hasArabic(value)) {
+                if (name !in allowed && value == base.resources.getString(arabicId) && hasArabic(value)) {
                     arabic.add(name)
                 }
             }

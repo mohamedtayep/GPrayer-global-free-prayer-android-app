@@ -53,7 +53,23 @@ class FirstRunActivity : BaseActivity() {
     private var step = STEP_LANGUAGE
     private var sample: android.media.MediaPlayer? = null
 
+    /**
+     * قرار محمد (١٠:٤٤): مفيش خروج مفاجئ من شاشة أول تشغيل — الرجوع بيسأل الأول.
+     */
+    private fun wireExitConfirm() {
+        onBackPressedDispatcher.addCallback(this, object : androidx.activity.OnBackPressedCallback(true) {
+            override fun handleOnBackPressed() {
+                androidx.appcompat.app.AlertDialog.Builder(this@FirstRunActivity)
+                    .setMessage(R.string.first_run_exit_confirm)
+                    .setPositiveButton(R.string.close) { _, _ -> finish() }
+                    .setNegativeButton(R.string.cancel, null)
+                    .show()
+            }
+        })
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
+        wireExitConfirm()
         super.onCreate(savedInstanceState)
         palette = Palette.of(this)
         applyPaletteToStatusBar()
@@ -78,9 +94,11 @@ class FirstRunActivity : BaseActivity() {
             Fonts.body(this, this@FirstRunActivity)
         }
         // SPEC: the content of every step sits in the middle of the screen, not against one edge.
+        // بند ز (٣١ ديسمبر): المحتوى بيتوسّط رأسيًا كمان، مش بس أفقيًا — الفراغ الكبير
+        // اللي كان تحت كل خطوة (fillViewport + gravity) اختفى.
         body = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
-            gravity = Gravity.CENTER_HORIZONTAL
+            gravity = Gravity.CENTER_HORIZONTAL or Gravity.CENTER_VERTICAL
         }
         next = TextView(this).apply {
             textSize = 16f
@@ -97,8 +115,17 @@ class FirstRunActivity : BaseActivity() {
         }
         root.addView(title)
         root.addView(sub)
-        root.addView(ScrollView(this).apply { addView(body) },
-            LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f))
+        root.addView(ScrollView(this).apply {
+            // بند و (٣١ ديسمبر): ١٢٠dp مساحة سفلية — شريحة «اختيار ملف صوت من الجهاز» في
+            // خطوة الأذان كانت بتعدّي على زر التأكيد. وقبل كده آخر صف في القايمة
+            // (طريقة الحساب: «وزارة الأوقاف — الكويت») كان بيتقص تحت الزر الذهبي.
+            clipToPadding = false
+            isFillViewport = true
+            setPadding(0, 0, 0, dp(120f))
+            addView(body, android.widget.FrameLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT
+            ))
+        }, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f))
         root.addView(next, LinearLayout.LayoutParams(
             ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT
         ).apply { topMargin = dp(12f) })
@@ -159,13 +186,13 @@ class FirstRunActivity : BaseActivity() {
         // language and must not meet a button in a language they may not read. The very last
         // step says "تم" and opens the app.
         // خطوة واحدة الشكل في كل الخطوات: ✓ مش كلمة — والقارئ لسه بيختار لغته
-        next.text = "\u2713"
-        next.textSize = 22f
-        next.contentDescription = if (step == STEP_COUNT - 1) {
-            getString(R.string.first_run_done)
-        } else {
-            getString(R.string.first_run_next)
-        }
+        // بند و (٣١ ديسمبر): الزر عليه تسمية واضحة (✓ التالي / ✓ تم) بدل علامة ✓ لوحدها —
+        // العلامة لوحدها مكانتش بتقرا كزر. التسمية بتتغير مع اللغة المختارة زي باقي الشاشة.
+        val lastStep = step == STEP_COUNT - 1
+        val label = getString(if (lastStep) R.string.first_run_done else R.string.first_run_next)
+        next.text = "\u2713  " + label
+        next.textSize = 17f
+        next.contentDescription = label
     }
 
     /**
@@ -211,7 +238,12 @@ class FirstRunActivity : BaseActivity() {
             .setItems(labels) { _, which ->
                 Prefs.language = tags[which]
                 com.gprayer.app.core.TranslationRepository.followLanguage(this)
+                // قرار محمد (٢٩ ديسمبر): اللغة تتطبّق على التطبيق كله قبل إعادة البناء،
+                // وإلا الشاشة بتتعاد بنفس الـlocale القديم (عربي) والاختيار يبان مش شغال.
+                LocaleHelper.applyToApp()
                 NotificationHelper.ensureChannels(this)
+                // الإشعار الدايم يتعاد بناؤه بلغة التطبيق المختارة.
+                runCatching { com.gprayer.app.core.CountdownNotification.refresh(this) }
                 recreate()
             }
             .create()
@@ -617,10 +649,9 @@ class FirstRunActivity : BaseActivity() {
             setTextColor(if (selected || primary) palette.card else palette.text)
             background = android.graphics.drawable.GradientDrawable().apply {
                 cornerRadius = dp(14f).toFloat()
-                // الخمري الأساسي للزرار الأساسي (mwAccent بيرجع الوردي الفاتح في بعض الثيمات)
-                val primaryColor = androidx.core.content.ContextCompat.getColor(
-                    this@FirstRunActivity, R.color.teal_500
-                )
+                // الزر الأساسي دهبي زي باقي أزرار التطبيق: كان خمري، فكان الزر الأحمر الوحيد
+                // في التطبيق وبيبان فعل خطر مش «كمّل» (ملاحظة محمد على شاشة المكان).
+                val primaryColor = palette.gold
                 setColor(when { primary -> primaryColor; selected -> palette.gold; else -> palette.card })
                 setStroke(dp(1f), if (primary) primaryColor else palette.stroke)
                 // SPEC: the gap between two cards lives on the card itself, so its caller adds
@@ -655,5 +686,5 @@ class FirstRunActivity : BaseActivity() {
     private fun dp(value: Float): Int = (value * resources.displayMetrics.density).toInt()
 
     /** The languages the app actually carries. Nothing is offered that is not there. */
-    private val LANGUAGES = LocaleHelper.DISPLAY
+    private val LANGUAGES = LocaleHelper.OFFERED
 }

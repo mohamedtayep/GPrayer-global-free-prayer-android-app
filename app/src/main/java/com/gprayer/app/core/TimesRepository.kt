@@ -27,7 +27,6 @@ data class DayTimes(
     /** Null instead of an exception where the day has no such time at all. */
     fun atOrNull(prayer: Prayer): ZonedDateTime? = times[prayer]
 
-    fun instantOf(prayer: Prayer): Instant = at(prayer).toInstant()
 }
 
 /** The next prayer and the one it follows, which is what the progress ring measures. */
@@ -96,6 +95,17 @@ object TimesRepository {
         memorySignature = ""
     }
 
+    /**
+     * بند ١١ (مراجعة ٣١ ديسمبر): الشاشة كانت بتعرض Prefs.method بينما الحساب بيمشي
+     * بميثود البلد. دي الميثود الفعلية، وهي اللي الشاشة لازم تعرضها.
+     */
+    fun effectiveMethod(): CalcMethod {
+        val context = appContext ?: return Prefs.method
+        val country = if (Prefs.methodPickedByHand) null else countryCode()
+        val row = CountryMethods.row(context, country) ?: return Prefs.method
+        return CalcMethod.fromKey(row.method)
+    }
+
     fun params(): CalculationParameters {
         // SPEC: the country's own published method comes first; the user's choice stands
         // when they picked one by hand.
@@ -113,10 +123,24 @@ object TimesRepository {
      * computation is pinned to the requested zone for the duration of the call.
      */
     @Synchronized
-    private fun compute(date: LocalDate, zone: ZoneId): DayTimes {
-        val old = TimeZone.getDefault()
-        try {
-            TimeZone.setDefault(TimeZone.getTimeZone(zone))
+    private fun compute(date: LocalDate, zone: ZoneId): DayTimes = computeMany(listOf(date), zone).first()
+
+    /**
+     * بند ١٠ (مراجعة ٣١ ديسمبر): كان فيه `TimeZone.setDefault` حوالين الحساب كله — قلبة في
+     * توقيت العملية، وأي ثريد تاني بيقرا الوقت في النافذة دي يشوف توقيت غلط.
+     *
+     * اتأكدت من مكتبة adhan 1.2.1 (jar في كاش Gradle) إنها مش بتعتمد على التوقيت الافتراضي
+     * خالص: DateComponents(year, month, day) بيخزّن أرقام، وكل Calendar جوه PrayerTimes و
+     * CalendarUtil بيتعمل بـ`GregorianCalendar.getInstance(TimeZone.getTimeZone("UTC"))`،
+     * ومفيش أي `TimeZone.getDefault` في الـjar كله. التحويل لتوقيت المكان بيحصل عندنا في
+     * toZoned(at, zone) بتوقيت صريح. فالنافذة اتشالت والحساب بقى UTC نضيف.
+     */
+    @Synchronized
+    private fun computeMany(dates: List<LocalDate>, zone: ZoneId): List<DayTimes> =
+        dates.map { computeLocked(it, zone) }
+
+    private fun computeLocked(date: LocalDate, zone: ZoneId): DayTimes {
+        run {
             val coordinates = Coordinates(Prefs.lat, Prefs.lon)
             val components = DateComponents(date.year, date.monthValue, date.dayOfMonth)
             val times = PrayerTimes(coordinates, components, params())
@@ -156,8 +180,6 @@ object TimesRepository {
                 if (offset != 0) map[prayer] = base.plusMinutes(offset.toLong())
             }
             return DayTimes(date, map, missing)
-        } finally {
-            TimeZone.setDefault(old)
         }
     }
 
@@ -239,12 +261,13 @@ object TimesRepository {
             if (parsed != null) return parsed
         }
         val zone = Prefs.zone()
-        val days = ArrayList<DayTimes>(366)
+        val dates = ArrayList<LocalDate>(366)
         var date = LocalDate.of(year, 1, 1)
         while (date.year == year) {
-            days.add(compute(date, zone))
+            dates.add(date)
             date = date.plusDays(1)
         }
+        val days = computeMany(dates, zone)
         Prefs.cache().edit().putString(key, serializeYear(days)).apply()
         return days
     }

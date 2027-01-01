@@ -2,7 +2,7 @@
 <!-- ليلي/نهاري · (ب) الكارت تحت: صفحة المصحف بعرضها الكامل ومقاس خطها، الصفحة بتتزحلق رأسيًا والآية المختارة فوق الكارت -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent" android:layout_height="match_parent"
-    android:background="#FFFFFF" android:orientation="vertical">
+    android:background="#FFFFFF" android:orientation="vertical" xmlns:app="http://schemas.android.com/apk/res-auto">
 
     <LinearLayout android:layout_width="match_parent" android:layout_height="56dp"
         android:background="#FFFFFF" android:gravity="center_vertical" android:orientation="horizontal"
@@ -11,9 +11,9 @@
             android:ellipsize="end" android:maxLines="1" android:singleLine="true"
             android:text="البقرة · الجزء ١" android:textColor="#12211D" android:textSize="15sp" android:textStyle="bold" />
         <ImageView android:layout_width="24dp" android:layout_height="24dp" android:layout_marginStart="14dp"
-            android:src="@drawable/ds_search" android:tint="#5C5A50" />
+            android:src="@drawable/ds_search" app:tint="#5C5A50" />
         <ImageView android:layout_width="24dp" android:layout_height="24dp" android:layout_marginStart="14dp"
-            android:src="@drawable/ds_menu" android:tint="#5C5A50" />
+            android:src="@drawable/ds_menu" app:tint="#5C5A50" />
     </LinearLayout>
     <View android:layout_width="match_parent" android:layout_height="1dp" android:background="#E0DBCE" />
 
@@ -53,11 +53,11 @@
             <LinearLayout android:layout_width="wrap_content" android:layout_height="wrap_content"
                 android:background="#FFFFFF" android:gravity="center_vertical" android:orientation="horizontal"
                 android:paddingStart="12dp" android:paddingEnd="12dp" android:paddingTop="9dp" android:paddingBottom="9dp">
-                <ImageView android:layout_width="20dp" android:layout_height="20dp" android:src="@drawable/ic_m_menu_book" android:tint="#7B1E28" />
-                <ImageView android:layout_width="20dp" android:layout_height="20dp" android:layout_marginStart="16dp" android:src="@drawable/ic_m_translate" android:tint="#3A3730" />
-                <ImageView android:layout_width="20dp" android:layout_height="20dp" android:layout_marginStart="16dp" android:src="@drawable/ic_m_format_size" android:tint="#3A3730" />
-                <ImageView android:layout_width="20dp" android:layout_height="20dp" android:layout_marginStart="16dp" android:src="@drawable/ds_bookmark" android:tint="#3A3730" />
-                <ImageView android:layout_width="20dp" android:layout_height="20dp" android:layout_marginStart="16dp" android:src="@drawable/ds_play" android:tint="#3A3730" />
+                <ImageView android:layout_width="20dp" android:layout_height="20dp" android:src="@drawable/ic_m_menu_book" app:tint="#7B1E28" />
+                <ImageView android:layout_width="20dp" android:layout_height="20dp" android:layout_marginStart="16dp" android:src="@drawable/ic_m_translate" app:tint="#3A3730" />
+                <ImageView android:layout_width="20dp" android:layout_height="20dp" android:layout_marginStart="16dp" android:src="@drawable/ic_m_format_size" app:tint="#3A3730" />
+                <ImageView android:layout_width="20dp" android:layout_height="20dp" android:layout_marginStart="16dp" android:src="@drawable/ds_bookmark" app:tint="#3A3730" />
+                <ImageView android:layout_width="20dp" android:layout_height="20dp" android:layout_marginStart="16dp" android:src="@drawable/ds_play" app:tint="#3A3730" />
             </LinearLayout>
         </LinearLayout>
 
@@ -70,7 +70,7 @@
             <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1"
                 android:text="التفسير · الآية ٧٥" android:textColor="#7B1E28" android:textSize="12sp" android:textStyle="bold" />
             <ImageView android:layout_width="18dp" android:layout_height="18dp"
-                android:src="@drawable/ic_close" android:tint="#5C5A50" />
+                android:src="@drawable/ic_close" app:tint="#5C5A50" />
         </LinearLayout>
         <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
             android:layout_marginTop="8dp" android:lineSpacingExtra="5dp" android:maxLines="5"
@@ -89,7 +89,7 @@
             android:gravity="center_vertical" android:orientation="horizontal">
             <ImageView android:layout_width="32dp" android:layout_height="32dp"
                 android:background="@drawable/mock_oval" android:backgroundTint="#B08A3E"
-                android:padding="8dp" android:src="@drawable/ds_pause" android:tint="#0B1412" />
+                android:padding="8dp" android:src="@drawable/ds_pause" app:tint="#0B1412" />
             <TextView android:layout_width="0dp" android:layout_height="wrap_content"
                 android:layout_marginStart="10dp" android:layout_weight="1" android:maxLines="1"
                 android:text="البقرة · آية ٧٥ · أحمد بن علي العجمي" android:textColor="#F5EFE3" android:textSize="13sp" />

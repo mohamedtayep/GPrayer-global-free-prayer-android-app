@@ -47,15 +47,31 @@ object QuranRepository {
     }
 
     /** Searches the whole text. Diacritics are ignored, so "الرحمن" finds "الرَّحْمَنِ". */
+    /**
+     * بند ٥٠ (من المراجعة): التطبيع كان بيتعمل لكل آية **مع كل حرف** يكتبه المستخدم
+     * (٦٢٣٦ آية × كل حرف) على المين ثريد. دلوقتي النص المطبَّع بيتحسب مرة واحدة ويتخزن،
+     * والبحث بيمشي على النسخة المخزنة.
+     */
+    private var normalizedCache: List<List<String>>? = null
+
+    private fun normalized(context: Context): List<List<String>> {
+        normalizedCache?.let { return it }
+        val out = load(context).map { ayahs -> ayahs.map { AppIndex.normalize(it) } }
+        normalizedCache = out
+        return out
+    }
+
     fun search(context: Context, query: String, limit: Int = 80): List<Triple<Int, Int, String>> {
         val needle = AppIndex.normalize(query)
         if (needle.length < 2) return emptyList()
         val out = ArrayList<Triple<Int, Int, String>>()
         val all = load(context)
+        val flat = normalized(context)
         for (surah in 0 until QuranMeta.SURAH_COUNT) {
             val ayahs = all[surah]
+            val norm = flat.getOrNull(surah) ?: continue
             for (index in ayahs.indices) {
-                if (AppIndex.normalize(ayahs[index]).contains(needle)) {
+                if (norm.getOrNull(index)?.contains(needle) == true) {
                     out.add(Triple(surah + 1, index + 1, ayahs[index]))
                     if (out.size >= limit) return out
                 }
@@ -86,8 +102,4 @@ object QuranRepository {
     }
 
     /** Arabic-Indic ayah marker, as printed in a mushaf. */
-    fun ayahMarker(number: Int): String {
-        val digits = number.toString().map { if (it in '0'..'9') ('٠'.code + (it - '0')).toChar() else it }
-        return " \u06DD" + String(digits.toCharArray()) + "\u06DE"
-    }
 }

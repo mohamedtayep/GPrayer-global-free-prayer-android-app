@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <style name="Theme.Mawaqiti" parent="Theme.AppCompat.NoActionBar">
+        <item name="android:windowAnimationStyle">@style/Anim.App</item>
         <item name="android:windowBackground">@color/night_900</item>
         <item name="android:statusBarColor">@color/night_900</item>
         <item name="android:navigationBarColor">@color/night_900</item>
@@ -26,6 +27,7 @@
     </style>
 
     <style name="Theme.Mawaqiti.White" parent="Theme.AppCompat.Light.NoActionBar">
+        <item name="android:windowAnimationStyle">@style/Anim.App</item>
         <item name="android:windowBackground">@color/paper_100</item>
         <item name="android:statusBarColor">@color/paper_100</item>
         <item name="android:navigationBarColor">@color/paper_100</item>
@@ -73,21 +75,21 @@
 
 
     <style name="MwText.App" parent="android:Widget.TextView">
-        <item name="android:fontFamily">@font/tajawal_regular</item>
+        <item name="android:fontFamily">@font/cairo_regular</item>
         <item name="android:textColor">?attr/mwText</item>
     </style>
     <style name="MwText.Section" parent="MwText.App">
         <item name="android:textSize">13sp</item>
         <item name="android:letterSpacing">0.08</item>
         <item name="android:textColor">?attr/mwTextMuted</item>
-        <item name="android:fontFamily">@font/tajawal_bold</item>
+        <item name="android:fontFamily">@font/cairo_bold</item>
     </style>
     <style name="MwText.Body" parent="MwText.App">
         <item name="android:textSize">15sp</item>
     </style>
     <style name="MwText.Value" parent="MwText.App">
         <item name="android:textSize">15sp</item>
-        <item name="android:fontFamily">@font/tajawal_bold</item>
+        <item name="android:fontFamily">@font/cairo_bold</item>
     </style>
     <!-- SPEC: reader v19 — toolbar icon: 22dp glyph, 44dp tap target, no chrome of its own. -->
     <style name="ReaderToolButton" parent="android:Widget.ImageButton">
@@ -134,5 +136,14 @@
     </style>
 
 
+
+
+    <!-- بند الحركة (3.0.0): كل الشاشات بتدخل وتخرج بنفس الانتقال الهادي (٢٠٠ms) -->
+    <style name="Anim.App" parent="@android:style/Animation.Activity">
+        <item name="android:activityOpenEnterAnimation">@anim/slide_in_right</item>
+        <item name="android:activityOpenExitAnimation">@anim/fade_out</item>
+        <item name="android:activityCloseEnterAnimation">@anim/fade_in</item>
+        <item name="android:activityCloseExitAnimation">@anim/slide_out_left</item>
+    </style>
 
 </resources>

@@ -23,6 +23,8 @@ class NamesActivity : BaseActivity(), BottomNav.Tabbed {
 
 
     /** This screen draws its own arrow in the header. */
+    // بند ٧ (3.0.0): الشاشة بترسم سهمها بنفسها (ic_arrow_back) — العلم ده للشاشات اللي
+    // مابترسمش سهم، وإلا الشاشة تطلع بسهمين. الشاشات دي مش محتاجاه.
     override val showsBackArrow: Boolean = false
 
     private lateinit var palette: Palette
@@ -82,7 +84,7 @@ class NamesActivity : BaseActivity(), BottomNav.Tabbed {
         grid.setPadding(dp(12f), dp(4f), dp(12f), dp(20f))
         grid.clipToPadding = false
         grid.adapter = Adapter(names)
-        grid.setOnItemClickListener { _, _, position, _ -> showName(names[position]) }
+        grid.setOnItemClickListener { _, _, position, _ -> showName(position) }
         root.addView(grid, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f))
         return root
     }
@@ -95,7 +97,51 @@ class NamesActivity : BaseActivity(), BottomNav.Tabbed {
             NamesRepository.REFERENCE
         }
 
-    private fun showName(name: String) {
+    /**
+     * الدوس على الاسم بيفتح معناه (سطرين عربي) + دليله من القرآن أو السنة لو موجود.
+     * لو ملف المعاني لسه مش في الـassets، بيرجع لنص المرجع القديم بدل حوار فاضي.
+     */
+    private fun showName(position: Int) {
+        val name = NamesRepository.names(this).getOrNull(position) ?: return
+        val key = NamesRepository.keys(this).getOrNull(position).orEmpty()
+        val meaning = NamesRepository.meanings(this)[key]
+        if (meaning == null) {
+            legacyDialog(name)
+            return
+        }
+        val dialog = AlertDialog.Builder(this).setTitle(name).setPositiveButton(R.string.close, null).create()
+        val body = TextView(this)
+        body.text = meaning.meaning
+        body.setTextColor(palette.text)
+        body.textSize = 16f
+        body.setLineSpacing(dp(4f).toFloat(), 1f)
+        Fonts.body(body, this)
+        val wrap = LinearLayout(this)
+        wrap.orientation = LinearLayout.VERTICAL
+        wrap.setPadding(dp(20f), dp(4f), dp(20f), dp(8f))
+        wrap.addView(body, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
+        if (meaning.evidence.isNotBlank()) {
+            val proof = TextView(this)
+            proof.text = "الدليل: " + meaning.evidence
+            proof.setTextColor(palette.muted)
+            proof.textSize = 13f
+            proof.setLineSpacing(dp(3f).toFloat(), 1f)
+            proof.setPadding(0, dp(10f), 0, 0)
+            Fonts.body(proof, this)
+            wrap.addView(proof, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
+        }
+        dialog.setView(wrap)
+        dialog.show()
+        val density = resources.displayMetrics.density
+        val bg = android.graphics.drawable.GradientDrawable()
+        bg.cornerRadius = 18 * density
+        bg.setColor(palette.card)
+        bg.setStroke((1 * density).toInt(), palette.stroke)
+        dialog.window?.setBackgroundDrawable(bg)
+    }
+
+    /** الحوار القديم: اسم + مرجع الحديث، لما مفيش معنى محفوظ للاسم. */
+    private fun legacyDialog(name: String) {
         val dialog = AlertDialog.Builder(this)
             .setTitle(name)
             .setMessage(getString(R.string.names_dialog_body, reference()))

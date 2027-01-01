@@ -24,7 +24,6 @@ class AllScreensBootTest {
         com.gprayer.app.ui.HadithChapterActivity::class.java,
         com.gprayer.app.ui.HadithSearchActivity::class.java,
         com.gprayer.app.ui.AdhkarChapterActivity::class.java,
-        com.gprayer.app.ui.SunnahActivity::class.java,
         com.gprayer.app.ui.NamesActivity::class.java,
         com.gprayer.app.ui.DuasActivity::class.java,
         com.gprayer.app.ui.TasbihActivity::class.java,
@@ -36,7 +35,6 @@ class AllScreensBootTest {
         com.gprayer.app.ui.QiblaActivity::class.java,
         com.gprayer.app.ui.KhatmaActivity::class.java,
         com.gprayer.app.ui.ReadingLogActivity::class.java,
-        com.gprayer.app.ui.AlarmsActivity::class.java,
     )
 
     @Test

@@ -28,6 +28,11 @@ object AdhkarReminder {
     fun schedule(context: Context) {
         Prefs.init(context)
         val manager = context.getSystemService(Context.ALARM_SERVICE) as? AlarmManager ?: return
+        // المفتاح الرئيسي بيقفل كل حاجة (بند ٩): التذكير ده ماكانش بيبص عليه.
+        if (!Prefs.notificationsEnabled) {
+            manager.cancel(pending(context, PendingIntent.FLAG_UPDATE_CURRENT))
+            return
+        }
         if (!Prefs.adhkarAfterPrayer) {
             manager.cancel(pending(context, PendingIntent.FLAG_UPDATE_CURRENT))
             return
@@ -59,7 +64,7 @@ object AdhkarReminder {
             for (prayer in Prayer.five) {
                 // SPEC (محمد): تذكير أذكار بعد الصلاة بيعدّي بعد **الإقامة**، مش بعد الأذان:
                 // وقت الصلاة + مدة إقامتها + المدة اللي المستخدم اختارها (٥ إلى ٦٠، افتراضي ٢٥).
-                val iqama = Prefs.iqamaFor(prayer.ordinal)
+                val iqama = Prefs.iqamaFor(Prayer.five.indexOf(prayer).coerceAtLeast(0))
                 val at = times.at(prayer).plusMinutes((iqama + minutes).toLong())
                 if (at.isAfter(now)) return at
             }

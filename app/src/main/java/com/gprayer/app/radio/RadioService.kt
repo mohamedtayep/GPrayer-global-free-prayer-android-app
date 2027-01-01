@@ -75,9 +75,6 @@ class RadioService : Service() {
         }
 
         /** للاختبارات وللشاشة: الحالة الحقيقية للسيرفس في لحظة واحدة. */
-        internal fun setStartingForTest(key: String?) {
-            startingKey = key
-        }
     }
 
     /** A stream that never answers must not spin forever: twenty seconds, then the next address. */

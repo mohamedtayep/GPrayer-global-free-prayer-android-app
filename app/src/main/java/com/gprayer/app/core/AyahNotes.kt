@@ -52,4 +52,49 @@ object AyahNotes {
         val text = (value as? String)?.trim().orEmpty()
         if (text.isEmpty()) null else Entry(surah, ayah, text)
     }.sortedWith(compareBy({ it.surah }, { it.ayah }))
+
+    /**
+     * محرّر الملاحظة — مكوّن واحد للقارئين (توحيد البالونة): كان جوه القارئ النصي بس،
+     * فأيقونة «ملاحظة» في وضع الصور كانت ظاهرة ومش بتعمل حاجة.
+     */
+    fun editDialog(
+        activity: android.app.Activity,
+        surah: Int,
+        ayah: Int,
+        onChanged: () -> Unit = {}
+    ) {
+        val field = android.widget.EditText(activity).apply {
+            setText(get(activity, surah, ayah).orEmpty())
+            hint = activity.getString(com.gprayer.app.R.string.ayah_note_hint)
+            setPadding(24, 24, 24, 24)
+            minLines = 3
+            gravity = android.view.Gravity.TOP or android.view.Gravity.START
+        }
+        val dialog = androidx.appcompat.app.AlertDialog.Builder(activity)
+            .setTitle(
+                activity.getString(
+                    com.gprayer.app.R.string.ayah_note_title,
+                    Digits.of(surah.toString()),
+                    Digits.of(ayah.toString())
+                )
+            )
+            .setView(field)
+            .setPositiveButton(com.gprayer.app.R.string.save, null)
+            .setNeutralButton(com.gprayer.app.R.string.ayah_note_delete, null)
+            .setNegativeButton(com.gprayer.app.R.string.close, null)
+            .create()
+        dialog.setOnShowListener {
+            dialog.getButton(androidx.appcompat.app.AlertDialog.BUTTON_POSITIVE).setOnClickListener {
+                set(activity, surah, ayah, field.text.toString())
+                dialog.dismiss()
+                onChanged()
+            }
+            dialog.getButton(androidx.appcompat.app.AlertDialog.BUTTON_NEUTRAL).setOnClickListener {
+                delete(activity, surah, ayah)
+                dialog.dismiss()
+                onChanged()
+            }
+        }
+        dialog.show()
+    }
 }

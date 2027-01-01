@@ -73,7 +73,7 @@ class MushafEntryTest {
         val bitmap = Bitmap.createBitmap(540, 1080, Bitmap.Config.ARGB_8888)
         root.draw(Canvas(bitmap))
         File("/downloads").mkdirs()
-        FileOutputStream("/downloads/$name.png").use {
+        FileOutputStream(TestShots.path("$name.png")).use {
             bitmap.compress(Bitmap.CompressFormat.PNG, 100, it)
         }
         bitmap.recycle()

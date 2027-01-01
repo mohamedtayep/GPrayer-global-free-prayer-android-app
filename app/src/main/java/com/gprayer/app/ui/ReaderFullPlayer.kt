@@ -8,6 +8,7 @@ import android.widget.FrameLayout
 import android.widget.LinearLayout
 import android.widget.SeekBar
 import android.widget.TextView
+import com.gprayer.app.core.Digits
 import com.gprayer.app.core.Fonts
 import com.gprayer.app.core.Palette
 
@@ -25,7 +26,10 @@ class ReaderFullPlayer(
     private val onSeek: (Int) -> Unit,
     private val onReciter: () -> Unit,
     private val onDownload: () -> Unit,
-    private val onRepeatToggle: ((Boolean) -> Unit)? = null
+    private val onRepeatToggle: ((Boolean) -> Unit)? = null,
+    /** بند ٦: السرعة كانت في `RecitationBarView` اللي محدش بيعمله إنشاء، فمفيش مكان
+     *  في التطبيق بيغيّر سرعة التلاوة. الشيب تحت بيوصّلها. */
+    private val onSpeed: ((Float) -> Unit)? = null
 ) {
 
     private var scrim: View? = null
@@ -36,13 +40,27 @@ class ReaderFullPlayer(
     private var seek: SeekBar? = null
     private var repeatChip: TextView? = null
     private var repeatOn = false
+    private var speedChip: TextView? = null
+    private var speedShown = 1f
+
+    private fun speedLabel(value: Float): String {
+        // بند ١ (3.0.0): نفس شكل الأرقام — الرقم بيعدي من Digits مرة واحدة
+        val text = if (value == value.toInt().toFloat()) value.toInt().toString() else value.toString()
+        return Digits.of(text) + "×"
+    }
 
     val isOpen: Boolean get() = scrim != null
 
     private fun dp(v: Float): Int = (v * activity.resources.displayMetrics.density).toInt()
 
-    fun show(titleText: String, positionMs: Long, durationMs: Long, playing: Boolean) {
-        if (scrim != null) { update(titleText, positionMs, durationMs, playing); return }
+    fun show(
+        titleText: String,
+        positionMs: Long,
+        durationMs: Long,
+        playing: Boolean,
+        speed: Float = 1f
+    ) {
+        if (scrim != null) { update(titleText, positionMs, durationMs, playing, speed); return }
         val root = activity.findViewById<ViewGroup>(android.R.id.content) ?: return
         val scrimView = View(activity).apply {
             setBackgroundColor(0x99000000.toInt())
@@ -87,12 +105,12 @@ class ReaderFullPlayer(
         val clock = TextView(activity).apply {
             textSize = 11.5f
             setTextColor(palette.muted)
-            text = "٠:٠٠ / ٠:٠٠"
+            text = activity.getString(com.gprayer.app.R.string.player_time_zero)
             setPadding(dp(8f), 0, dp(8f), 0)
         }
         head.addView(clock)
         val close = TextView(activity).apply {
-            text = "إغلاق"
+            text = activity.getString(com.gprayer.app.R.string.close)
             textSize = 11f
             setTextColor(palette.gold)
             setPadding(dp(10f), dp(6f), dp(10f), dp(6f))
@@ -154,7 +172,7 @@ class ReaderFullPlayer(
 
         // شيب التكرار
         val chip = TextView(activity).apply {
-            text = "تكرار · مرة واحدة"
+            text = activity.getString(com.gprayer.app.R.string.player_repeat_once)
             textSize = 10.5f
             gravity = Gravity.CENTER
             setTextColor(palette.gold)
@@ -166,11 +184,41 @@ class ReaderFullPlayer(
             isClickable = true
             setOnClickListener {
                 repeatOn = !repeatOn
-                text = if (repeatOn) "تكرار · مستمر" else "تكرار · مرة واحدة"
+                text = if (repeatOn) activity.getString(com.gprayer.app.R.string.player_repeat_continuous) else activity.getString(com.gprayer.app.R.string.player_repeat_once)
                 onRepeatToggle?.invoke(repeatOn)
             }
         }
-        box.addView(chip, LinearLayout.LayoutParams(
+        val speedRow = LinearLayout(activity).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER
+        }
+        speedRow.addView(chip, LinearLayout.LayoutParams(
+            ViewGroup.LayoutParams.WRAP_CONTENT, dp(20f)
+        ))
+        val sp = TextView(activity).apply {
+            text = speedLabel(1f)
+            textSize = 10.5f
+            gravity = Gravity.CENTER
+            setTextColor(palette.text)
+            setPadding(dp(10f), dp(4f), dp(10f), dp(4f))
+            background = android.graphics.drawable.GradientDrawable().apply {
+                cornerRadius = dp(12f).toFloat()
+                setStroke(Math.max(1, dp(1f)), palette.stroke)
+            }
+            isClickable = true
+            setOnClickListener {
+                val speeds = com.gprayer.app.core.RecitationController.SPEEDS
+                val now = speedShown
+                val next = speeds[(speeds.indexOfFirst { it == now }.coerceAtLeast(0) + 1) % speeds.size]
+                speedShown = next
+                text = speedLabel(next)
+                onSpeed?.invoke(next)
+            }
+        }
+        speedRow.addView(sp, LinearLayout.LayoutParams(
+            ViewGroup.LayoutParams.WRAP_CONTENT, dp(20f)
+        ).apply { marginStart = dp(6f) })
+        box.addView(speedRow, LinearLayout.LayoutParams(
             ViewGroup.LayoutParams.WRAP_CONTENT, dp(20f)
         ).apply { gravity = Gravity.CENTER_HORIZONTAL })
 
@@ -189,11 +237,11 @@ class ReaderFullPlayer(
         val reciterName = TextView(activity).apply {
             textSize = 13.5f
             setTextColor(palette.text)
-            gravity = Gravity.RIGHT or Gravity.CENTER_VERTICAL
+            gravity = Gravity.START or Gravity.CENTER_VERTICAL
         }
         card.addView(reciterName, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
         val dl = TextView(activity).apply {
-            text = "تنزيل"
+            text = activity.getString(com.gprayer.app.R.string.player_download)
             textSize = 11f
             setTextColor(palette.gold)
             setPadding(dp(8f), dp(4f), dp(8f), dp(4f))
@@ -216,13 +264,24 @@ class ReaderFullPlayer(
         play = playBtn
         seek = progress
         repeatChip = chip
-        update(titleText, positionMs, durationMs, playing)
+        speedChip = sp
+        update(titleText, positionMs, durationMs, playing, speed)
     }
 
-    fun update(titleText: String, positionMs: Long, durationMs: Long, playing: Boolean) {
+    fun update(
+        titleText: String,
+        positionMs: Long,
+        durationMs: Long,
+        playing: Boolean,
+        speed: Float = 1f
+    ) {
+        if (speed != speedShown) {
+            speedShown = speed
+            speedChip?.text = speedLabel(speed)
+        }
         title?.text = titleText
         play?.text = if (playing) "⏸" else "▶"
-        times?.text = clockOf(positionMs) + " / " + clockOf(durationMs)
+        times?.text = Digits.of(clockOf(positionMs) + " / " + clockOf(durationMs))
         if (durationMs > 0) seek?.progress = ((positionMs * 1000) / durationMs).toInt().coerceIn(0, 1000)
         val name = com.gprayer.app.core.QuranAudio.reciter(activity, com.gprayer.app.core.Prefs.quranReciter)?.arabic
             ?: com.gprayer.app.core.QuranAudio.DEFAULT

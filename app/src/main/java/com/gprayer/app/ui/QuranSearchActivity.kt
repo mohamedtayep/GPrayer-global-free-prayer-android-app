@@ -14,6 +14,8 @@ import android.widget.LinearLayout
 import android.widget.ListView
 import android.widget.TextView
 import com.gprayer.app.R
+import com.gprayer.app.core.Prefs
+import com.gprayer.app.core.Digits
 import com.gprayer.app.core.Fonts
 import com.gprayer.app.core.Palette
 import com.gprayer.app.core.QuranMeta
@@ -36,6 +38,11 @@ class QuranSearchActivity : BaseActivity(), BottomNav.Tabbed {
     private lateinit var list: ListView
     private lateinit var hint: TextView
     private var hits: List<Hit> = emptyList()
+
+    /** بحث واحد في الخلفية، وأحدث ضغطة هي اللي تظهر (بند ٥٠). */
+    private var searchGeneration = 0
+    private val searchExecutor: java.util.concurrent.ExecutorService =
+        java.util.concurrent.Executors.newSingleThreadExecutor()
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -65,6 +72,16 @@ class QuranSearchActivity : BaseActivity(), BottomNav.Tabbed {
         list.adapter = Adapter()
         list.setOnItemClickListener { _, _, position, _ ->
             val hit = hits[position]
+            // بند ٤١ + ٥١ (من المراجعة): نتيجة البحث كانت بتفتح **وضع الصور** دايمًا حتى لو
+            // المستخدم شغال في الوضع النصي. دلوقتي بتفتح الوضع المختار، زي أي مدخل تاني للقارئ.
+            if (Prefs.mushafTextMode) {
+                startActivity(
+                    Intent(this, QuranReaderActivity::class.java)
+                        .putExtra(QuranReaderActivity.EXTRA_SURAH, hit.surah)
+                        .putExtra(QuranReaderActivity.EXTRA_AYAH, hit.ayah)
+                )
+                return@setOnItemClickListener
+            }
             startActivity(
                 Intent(this, MushafReaderActivity::class.java)
                     .putExtra(MushafReaderActivity.EXTRA_SURAH, hit.surah)
@@ -92,11 +109,31 @@ class QuranSearchActivity : BaseActivity(), BottomNav.Tabbed {
                     (list.adapter as Adapter).notifyDataSetChanged()
                     return
                 }
-                hits = QuranRepository.search(this@QuranSearchActivity, query)
-                    .map { Hit(it.first, it.second, it.third) }
-                hint.text = if (hits.isEmpty()) getString(R.string.search_no_results)
-                else getString(R.string.search_results, hits.size)
-                (list.adapter as Adapter).notifyDataSetChanged()
+                // بند ٥٠: البحث على المين ثريد كان بيمسح ٦٢٣٦ آية مع كل حرف. دلوقتي بيتنفّذ
+                // على ثريد واحد خلفي، ورقم الجيل بيتأكد إن نتيجة قديمة ما تسبقش الأحدث.
+                val generation = ++searchGeneration
+                // قرار محمد: البحث بيشتغل على اللغة اللي المصحف معروض بيها. لو الصفحة
+                // بتقرأ بالترجمة (وضع النص + الترجمة أساسية) البحث بيبقى في نص الترجمة
+                // ونتيجته بلغتها بس؛ غير كده عربي زي الأصل.
+                val searchTranslation = Prefs.mushafTextMode && Prefs.translationPrimary &&
+                    com.gprayer.app.core.TranslationRepository.current(this@QuranSearchActivity) != null
+                searchExecutor.execute {
+                    val found = if (searchTranslation) {
+                        com.gprayer.app.core.TranslationRepository
+                            .search(this@QuranSearchActivity, query)
+                            .map { Hit(it.first, it.second, it.third) }
+                    } else {
+                        QuranRepository.search(this@QuranSearchActivity, query)
+                            .map { Hit(it.first, it.second, it.third) }
+                    }
+                    runOnUiThread {
+                        if (generation != searchGeneration) return@runOnUiThread
+                        hits = found
+                        hint.text = if (hits.isEmpty()) getString(R.string.search_no_results)
+                        else getString(R.string.search_results, Digits.of(hits.size))
+                        (list.adapter as Adapter).notifyDataSetChanged()
+                    }
+                }
             }
         })
     }

@@ -36,7 +36,7 @@ class ScrollVideoTest {
         val c = Canvas(b)
         c.scale(360f / view.width, 720f / view.height)
         view.draw(c)
-        val name = String.format(java.util.Locale.ROOT, "/downloads/frames/f%03d.png", n++)
+        val name = String.format(java.util.Locale.ROOT, TestShots.path("frames/f%03d.png"), n++)
         FileOutputStream(name).use { b.compress(Bitmap.CompressFormat.PNG, 100, it) }
         b.recycle()
     }

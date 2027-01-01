@@ -14,25 +14,59 @@
         android:orientation="vertical"
         android:paddingStart="16dp"
         android:paddingEnd="16dp"
-        android:paddingTop="4dp">
+        android:paddingTop="0dp">
 
-        <TextView
-            android:id="@+id/appTitle"
-            android:layout_width="wrap_content"
+        <!-- بند ١٣ و١٤ (3.0.0): الراديو والقبلة زرارين صغيرين في الهيدر — الراديو كان مش
+             ظاهر خالص في الشاشة، والقبلة كانت جوه المكتبة في خطوتين زيادة. -->
+        <LinearLayout
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            style="@style/MwText.Display"
-            android:textSize="24sp"
-            android:textColor="?attr/mwText"
-            android:text="@string/home_title" />
+            android:orientation="horizontal"
+            android:gravity="center_vertical">
+
+            <TextView
+                android:id="@+id/appTitle"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                style="@style/MwText.Display"
+                android:textSize="19sp"
+                android:textColor="?attr/mwText"
+                android:text="@string/home_title" />
+
+            <View
+                android:layout_width="0dp"
+                android:layout_height="1dp"
+                android:layout_weight="1" />
+
+            <ImageButton
+                android:id="@+id/headerQibla"
+                android:layout_width="40dp"
+                android:layout_height="40dp"
+                android:padding="9dp"
+                android:background="?attr/selectableItemBackgroundBorderless"
+                android:src="@drawable/ic_tool_qibla"
+                android:tint="?attr/mwGold"
+                android:contentDescription="@string/tools_qibla" />
+
+            <ImageButton
+                android:id="@+id/headerRadio"
+                android:layout_width="40dp"
+                android:layout_height="40dp"
+                android:padding="9dp"
+                android:background="?attr/selectableItemBackgroundBorderless"
+                android:src="@drawable/ds_radio"
+                android:tint="?attr/mwGold"
+                android:contentDescription="@string/radio_title" />
+        </LinearLayout>
 
         <TextView
             android:id="@+id/metaText"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             style="@style/MwText.Body"
-            android:layout_marginTop="2dp"
+            android:layout_marginTop="0dp"
             android:textSize="12sp"
-            android:lineSpacingMultiplier="1.6"
+            android:lineSpacingMultiplier="1.3"
             android:textColor="?attr/mwTextMuted"
             android:maxLines="2"
             android:ellipsize="end" />
@@ -50,6 +84,43 @@
             android:ellipsize="end" />
     </LinearLayout>
 
+    <!-- بند ٤٠ (3.0.0) + بلاغ ٣١ ديسمبر: لو الإشعارات أو المنبّهات الدقيقة أو استثناء البطارية
+         مقفولين، الأذان مش هيوصل ومحدش هيعرف ليه. سطر واحد وزرار بيفتح شاشة النظام الصح. -->
+    <LinearLayout
+        android:id="@+id/readinessBar"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:gravity="center_vertical"
+        android:visibility="gone"
+        android:layout_marginStart="16dp"
+        android:layout_marginEnd="16dp"
+        android:layout_marginTop="4dp"
+        android:paddingStart="12dp"
+        android:paddingEnd="8dp"
+        android:paddingTop="6dp"
+        android:paddingBottom="6dp"
+        android:background="@drawable/card_hairline">
+
+        <TextView
+            android:id="@+id/readinessText"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:textSize="12sp"
+            android:textColor="?attr/mwGold" />
+
+        <TextView
+            android:id="@+id/readinessAction"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:paddingStart="10dp"
+            android:paddingEnd="6dp"
+            android:textSize="12sp"
+            android:textColor="?attr/mwAccent"
+            android:text="@string/readiness_open_settings" />
+    </LinearLayout>
+
     <LinearLayout
         android:id="@+id/updateBar"
         android:layout_width="match_parent"
@@ -64,7 +135,8 @@
         android:paddingEnd="8dp"
         android:paddingTop="8dp"
         android:paddingBottom="8dp"
-        android:background="@drawable/card_bg">
+        android:background="@drawable/card_bg"
+        android:elevation="2dp">
 
         <TextView
             android:id="@+id/updateText"
@@ -97,7 +169,7 @@
         android:layout_weight="1"
         android:fillViewport="true"
         android:clipToPadding="false"
-        android:paddingBottom="88dp">
+        android:paddingBottom="8dp">
 
         <LinearLayout
             android:layout_width="match_parent"
@@ -105,17 +177,18 @@
             android:orientation="vertical"
             android:paddingStart="16dp"
             android:paddingEnd="16dp"
-            android:paddingBottom="8dp">
+            android:paddingBottom="6dp">
 
             <!-- The next prayer: label, big time, name, countdown, and the period bar. -->
             <LinearLayout
+                android:id="@+id/nextCard"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:orientation="vertical"
                 android:gravity="center_horizontal"
                 android:background="@drawable/bg_hero"
-                android:paddingTop="14dp"
-                android:paddingBottom="14dp"
+                android:paddingTop="5dp"
+                android:paddingBottom="5dp"
                 android:paddingStart="12dp"
                 android:paddingEnd="12dp">
 
@@ -124,7 +197,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     style="@style/MwText.Body"
-                    android:textSize="12sp"
+                    android:textSize="11sp"
                     android:textColor="?attr/mwTextMuted"
                     android:text="@string/next_prayer" />
 
@@ -134,7 +207,7 @@
                     android:layout_height="wrap_content"
                     style="@style/MwText.Body"
                     android:layout_marginTop="2dp"
-                    android:textSize="16sp"
+                    android:textSize="15sp"
                     android:textColor="?attr/mwText" />
 
                 <TextView
@@ -142,8 +215,8 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     style="@style/MwText.Display"
-                    android:layout_marginTop="2dp"
-                    android:textSize="44sp"
+                    android:layout_marginTop="0dp"
+                    android:textSize="30sp"
                     android:lineSpacingMultiplier="0.85"
                     android:includeFontPadding="false"
                     android:textColor="?attr/mwGold" />
@@ -153,8 +226,8 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     style="@style/MwText.Value"
-                    android:layout_marginTop="4dp"
-                    android:textSize="20sp"
+                    android:layout_marginTop="0dp"
+                    android:textSize="15sp"
                     android:textColor="?attr/mwTextMuted" />
 
                 <ProgressBar
@@ -162,17 +235,13 @@
                     style="?android:attr/progressBarStyleHorizontal"
                     android:layout_width="match_parent"
                     android:layout_height="2dp"
-                    android:layout_marginTop="10dp"
+                    android:layout_marginTop="4dp"
                     android:max="1000"
                     android:progressDrawable="@drawable/period_progress" />
             </LinearLayout>
 
-            <!-- SPEC: v20 — the six prayers as one track with a marker on the next one. -->
-            <com.gprayer.app.ui.views.PrayerTrackView
-                android:id="@+id/prayerTrack"
-                android:layout_width="match_parent"
-                android:layout_height="56dp" />
-
+            <!-- بند ٩ (3.0.0): شريط النقاط الست اتشال — المواقيت كانت مكتوبة تلات مرات
+                 (كارت الصلاة القادمة + الشريط + القايمة)، والقايمة هي الأصل. -->
             <!-- SPEC: a polar day has no such time at all; the screen says so once. -->
             <TextView
                 android:id="@+id/polarNote"
@@ -190,7 +259,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:orientation="vertical"
-                android:layout_marginTop="2dp" />
+                android:layout_marginTop="0dp" />
 
             <!-- SPEC: the user asked (19 Dec) for «آية اليوم» and «وردك النهاردة» under the
                  times. Each card hides itself when it has nothing to say. -->
@@ -199,8 +268,8 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:orientation="vertical"
-                android:layout_marginTop="14dp"
-                android:padding="16dp"
+                android:layout_marginTop="4dp"
+                android:padding="9dp"
                 android:background="@drawable/card_hairline"
                 android:visibility="gone">
 
@@ -222,7 +291,7 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:letterSpacing="0.06"
-                        android:textSize="13sp"
+                        android:textSize="12sp"
                         android:textColor="?attr/mwGold"
                         android:text="@string/daily_ayah_title" />
                 </LinearLayout>
@@ -231,32 +300,38 @@
                     android:id="@+id/ayahCardText"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="8dp"
+                    android:layout_marginTop="6dp"
                     android:gravity="center"
-                    android:lineSpacingMultiplier="1.5"
-                    android:textSize="18sp"
+                    android:lineSpacingMultiplier="1.2"
+                    android:textSize="15sp"
                     android:textColor="?attr/mwText" />
 
                 <TextView
                     android:id="@+id/ayahCardRef"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="8dp"
+                    android:layout_marginTop="4dp"
                     android:gravity="center"
                     android:textSize="12sp"
                     android:textColor="?attr/mwTextMuted" />
-            </LinearLayout>
+                <!-- قرار محمد (٣١ ديسمبر): «خطة الختمة» بقت سطر جوه كارت آية اليوم — نفس
+                     المعلومة ونفس الوظيفة، بكارت واحد بدل اتنين. -->
+                <View
+                    android:id="@+id/wirdDivider"
+                    android:layout_width="match_parent"
+                    android:layout_height="1dp"
+                    android:layout_marginTop="4dp"
+                    android:background="?attr/mwDivider" />
 
-            <LinearLayout
-                android:id="@+id/wirdCard"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:orientation="horizontal"
-                android:gravity="center_vertical"
-                android:layout_marginTop="10dp"
-                android:padding="16dp"
-                android:background="@drawable/card_hairline"
-                android:visibility="gone">
+                <LinearLayout
+                    android:id="@+id/wirdCard"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal"
+                    android:gravity="center_vertical"
+                    android:layout_marginTop="0dp"
+                    android:paddingTop="4dp"
+                    android:paddingBottom="0dp">
 
                 <View
                     android:layout_width="3dp"
@@ -277,15 +352,14 @@
                     android:id="@+id/wirdCardPage"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:paddingStart="10dp"
-                    android:paddingEnd="10dp"
-                    android:paddingTop="4dp"
-                    android:paddingBottom="4dp"
-                    android:background="@drawable/chip_bg"
-                    android:textSize="14sp"
+                    android:paddingStart="8dp"
+                    android:paddingEnd="8dp"
+                    android:paddingTop="0dp"
+                    android:paddingBottom="0dp"
+                    android:textSize="13sp"
                     android:textColor="?attr/mwAccent" />
+                </LinearLayout>
             </LinearLayout>
-
 
         </LinearLayout>
     </ScrollView>
