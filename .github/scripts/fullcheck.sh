@@ -67,6 +67,10 @@ elapsed_guard() {
 
 dump() {
   elapsed_guard
+  # كاش قصير: لمسة واحدة بتعمل ٣–٤ نداءات dump لنفس الشاشة، وكل واحد ~١٠ ثواني.
+  if [ -s "$UI" ] && [ $(( $(date +%s) - $(stat -c %Y "$UI" 2>/dev/null || echo 0) )) -lt 3 ]; then
+    return 0
+  fi
   # محاولة واحدة + إعادة واحدة بس: كل نداء uiautomator بيكلف ١–٢ ثانية، والجولة كانت
   # بتضيع وقتها في إعادات على شاشات ثابتة.
   adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1
@@ -202,6 +206,9 @@ want() { [ "$TOUR" = all ] || [ "$TOUR" = "$1" ]; }
 log "tour: $TOUR"
 # نشر فوري: لو الجولة ماتت بعد كده لأي سبب، سجل البداية على الأقل بيوصل.
 publish_now
+# حارس زمني مستقل عن أي فحص: بينشر كل ١٠٠ ثانية مهما كان السكربت واقف فين.
+# (النشر اللي جوه ok/bad ماكانش بيشتغل لو الجولة علقت قبل أول فحص — وده اللي حصل.)
+( for i in $(seq 1 11); do sleep 100; publish_now; done ) >/dev/null 2>&1 &
 
 # ---- تشغيل نظيف
 adb wait-for-device
