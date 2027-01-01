@@ -83,11 +83,12 @@ android {
             minifyEnabled false
         }
         release {
-            // SPEC (temporary, demo build 25): R8 is turned off because the build box has
-            // 2 GB of RAM and the shrinker is killed there. Restore this before publishing.
-            minifyEnabled false
-            shrinkResources false
-            buildConfigField "boolean", "MINIFIED", "false"
+            // بند حرج (٢ يناير): R8 وshrinkResources اتفتحوا — الـAPK كان ٣٧.٨ ميجا
+            // وbuildConfig.MINIFIED كان بيكدب على التطبيق. لو الشrinkler اتقتل بسبب
+            // الذاكرة على جهاز البناء، البناء نفسه بيفشل بصوت عالي مش بيطلع نسخة ناقصة.
+            minifyEnabled true
+            shrinkResources true
+            buildConfigField "boolean", "MINIFIED", "true"
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
             // بلا keystore.properties (زي بيئة بناء من غير المفتاح) البناء بيطلع APK غير موقّع
             // بدل ما يفشل. البناء الموقّع لسه محمي بـverifyReleaseKey قبل أي نشر.
