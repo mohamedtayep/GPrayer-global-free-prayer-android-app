@@ -1938,7 +1938,16 @@ class MushafReaderActivity : BaseActivity() {
                     else -> ""
                 }
             },
-            extraReadingRow = { autoScrollRow() },
+            // عيب حرج (٢ يناير): خطة الحفظ كان مفيش أي مدخل بيفتح شاشتها، فالتذكير
+            // كان بيطلب خطة محفوظة ومستحيل المستخدم يعملها. صف «خطة الحفظ» في درج
+            // القارئ جانب عدّاد السكرول.
+            extraReadingRow = {
+                android.widget.LinearLayout(this).apply {
+                    orientation = android.widget.LinearLayout.VERTICAL
+                    addView(autoScrollRow())
+                    addView(hifzPlanRow())
+                }
+            },
             showRecitationBar = { Prefs.quranShowRecitationBar },
             onShowRecitationBar = { on ->
                 Prefs.quranShowRecitationBar = on
@@ -2515,6 +2524,16 @@ class MushafReaderActivity : BaseActivity() {
             ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT
         ))
         reciterSheet = scrim
+    }
+
+    /** مدخل خطة الحفظ: بيفتح الشاشة اللي بتحفظ الخطة اللي تذكير الحفظ بيعتمد عليها. */
+    private fun hifzPlanRow(): View = drawerRow(
+        getString(R.string.mushaf_hifz_plan),
+        "",
+        R.drawable.ds_calendar
+    ) {
+        closeDrawer()
+        startActivity(Intent(this, MemorizationActivity::class.java))
     }
 
     private fun reciterName(): String =
