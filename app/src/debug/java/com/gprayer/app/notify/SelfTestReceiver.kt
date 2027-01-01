@@ -3,6 +3,8 @@ package com.gprayer.app.notify
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
+import com.gprayer.app.core.AdhanSound
+import com.gprayer.app.core.Prefs
 
 /**
  * مدخل اختبار للتطبيق الـdebug بس (مش موجود في نسخة الإصدار).
@@ -10,17 +12,28 @@ import android.content.Intent
  * ليه: اختبار التلات تنبيهات على الإيمولاتور كان بيحتاج يعدّي شاشات الترحيب ويدوس على
  * «الإعدادات» و«اختبار التلات تنبيهات» — وكل خطوة من دول بتكلف uiautomator dump بطيء،
  * فالجولة كانت بتخلص وقتها قبل ما توصل للزرار. المدخل ده بيسجّل نفس الاختبار بالظبط
- * من أمر واحد: `adb shell am broadcast -a com.gprayer.app.action.SELF_TEST`.
+ * من أمر واحد، وكمان بيغيّر صوت الأذان عشان الاختبار يتأكد إن التغيير بيسري من غير
+ * إعادة تثبيت:
  *
- * مش بيعمل أي حاجة غير إنه يجدول نفس التلات منبّهات الحقيقية عبر نفس الكود.
+ *   adb shell am broadcast -a com.gprayer.app.action.SELF_TEST
+ *   adb shell am broadcast -a com.gprayer.app.action.SET_ADHAN_SOUND --ei value 2
+ *
+ * مش بيعمل أي حاجة غير إنه يجدول نفس التلات منبّهات الحقيقية ويغيّر نفس الإعداد.
  */
 class SelfTestReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
-        if (intent.action != ACTION_SELF_TEST) return
-        PrayerAlarmScheduler.scheduleSelfTest(context)
+        Prefs.init(context)
+        when (intent.action) {
+            ACTION_SELF_TEST -> PrayerAlarmScheduler.scheduleSelfTest(context)
+            ACTION_SET_ADHAN_SOUND -> {
+                val id = intent.getIntExtra("value", 1)
+                Prefs.adhanSound = AdhanSound.Bundled(id)
+            }
+        }
     }
 
     companion object {
         const val ACTION_SELF_TEST = "com.gprayer.app.action.SELF_TEST"
+        const val ACTION_SET_ADHAN_SOUND = "com.gprayer.app.action.SET_ADHAN_SOUND"
     }
 }

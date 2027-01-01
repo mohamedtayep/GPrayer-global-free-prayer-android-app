@@ -196,6 +196,8 @@ git log -1 --pretty=%B 2>/dev/null | grep -q '\[tour:c\]' && TOUR=c
 # [tour:d] = اختبار التنبيهات التلاتة بس. كان مش متعرَّف عليه، فكل «جولة d» كانت
 # بتشغّل الجولة الكاملة وتتقصّ على مهلة الـ١٥ دقيقة قبل ما توصل لأي تنبيه.
 git log -1 --pretty=%B 2>/dev/null | grep -q '\[tour:d\]' && TOUR=d
+git log -1 --pretty=%B 2>/dev/null | grep -q '\[tour:e\]' && TOUR=e
+git log -1 --pretty=%B 2>/dev/null | grep -q '\[tour:f\]' && TOUR=f
 want() { [ "$TOUR" = all ] || [ "$TOUR" = "$1" ]; }
 log "tour: $TOUR"
 
@@ -339,6 +341,9 @@ fi
 # بند محمد (١ يناير): «اختبرهم على الإيمولاتور بمواعيد قريبة (دقيقتين)». بنسجّل التلاتة على
 # منبّهات النظام الحقيقية (مسبق بعد دقيقة، أذان بعد دقيقتين، إقامة بعد ٣ دقايق) من زرار
 # الاختبار في الضبط، وبعدين نكمل شغلنا والعربيات بتعدّي، وفي الآخر نتأكد إن التلاتة طلعوا.
+# جولات التنبيهات (d/e/f) بتشغّل الاختبار من مدخل الـdebug مباشرة، فمش محتاجة التنقّل ده
+# (وكل uiautomator dump هنا بياكل من مهلة الـ١٥ دقيقة).
+if [ "$TOUR" != d ] && [ "$TOUR" != e ] && [ "$TOUR" != f ]; then
 if tap_nav "الإعدادات" 12; then
   sleep 2
   if tap "اختبار التلات تنبيهات" 4; then
@@ -347,6 +352,7 @@ if tap_nav "الإعدادات" 12; then
   else bad "التنبيهات: زرار اختبار التلاتة مش موجود"; fi
 fi
 adb shell input keyevent KEYCODE_BACK; sleep 1
+fi
 
 # ================================================================ ٤) القارئ
 if want b; then
@@ -619,6 +625,68 @@ if want d; then
     adb shell setprop persist.sys.timezone "$OLD_TZ" >/dev/null 2>&1 || true
     shot "d5-after-timezone"
   fi
+fi
+
+# ================================================================ هـ) تغيير صوت الأذان فعليًا
+# بند محمد (١ يناير): «غيّر اختيار صوت الأذان (كامل ← مختصر) وشوف اللي بيتغيّر فعلاً».
+# التغيير من مدخل الـdebug (نفس الإعداد اللي الشاشة بتغيّره)، والاختبار بيقرأ الملف اللي
+# اشتغل فعلاً من السجل — مش من الإعداد بس.
+if want e; then
+  adb shell pm grant $PKG android.permission.POST_NOTIFICATIONS >/dev/null 2>&1 || true
+  adb shell appops set $PKG SCHEDULE_EXACT_ALARM allow >/dev/null 2>&1 || true
+  for pair in "1:كامل" "2:مختصر"; do
+    id=${pair%%:*}; name=${pair##*:}
+    adb shell am broadcast -a com.gprayer.app.action.SET_ADHAN_SOUND --ei value "$id" -p $PKG >/dev/null 2>&1 || true
+    sleep 2
+    adb logcat -c >/dev/null 2>&1 || true
+    adb shell am broadcast -a com.gprayer.app.action.SELF_TEST -p $PKG >/dev/null 2>&1 || true
+    log "الصوت($name): اتظبط على $id واتسجّل الاختبار"
+    for i in $(seq 1 60); do
+      ADH=$(adb logcat -d -s GPrayerAlerts 2>/dev/null | grep -c " adhan prayer=" || true)
+      [ "${ADH:-0}" -ge 1 ] && break
+      sleep 5
+    done
+    adb logcat -d -v time -s GPrayerAlerts > "$SHOTS/sound-$id.txt" 2>/dev/null || true
+    got=$(grep -o "sound=[^ ]*" "$SHOTS/sound-$id.txt" 2>/dev/null | tail -1)
+    if [ "$id" = "1" ]; then
+      if echo "$got" | grep -q "id=1"; then ok "صوت الأذان: «كامل» اشتغل بـBundled(1)"; else bad "صوت الأذان: «كامل» ماطلعش Bundled(1) (طلع: $got)"; fi
+    else
+      if echo "$got" | grep -q "id=2"; then ok "صوت الأذان: «مختصر» اشتغل بـBundled(2)"; else bad "صوت الأذان: «مختصر» ماطلعش Bundled(2) (طلع: $got)"; fi
+    fi
+    shot "e-sound-$id"
+  done
+fi
+
+# ================================================================ و) إعادة التشغيل + المنطقة الزمنية
+if want f; then
+  adb shell pm grant $PKG android.permission.POST_NOTIFICATIONS >/dev/null 2>&1 || true
+  adb shell appops set $PKG SCHEDULE_EXACT_ALARM allow >/dev/null 2>&1 || true
+  adb shell am broadcast -a com.gprayer.app.action.SELF_TEST -p $PKG >/dev/null 2>&1 || true
+  sleep 5
+  BEFORE=$(adb shell dumpsys alarm 2>/dev/null | grep -c "com.gprayer.app" || true)
+  adb reboot >/dev/null 2>&1 || true
+  adb wait-for-device >/dev/null 2>&1 || true
+  for i in $(seq 1 60); do
+    [ "$(adb shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" = "1" ] && break
+    sleep 2
+  done
+  sleep 15
+  AFTER=$(adb shell dumpsys alarm 2>/dev/null | grep -c "com.gprayer.app" || true)
+  log "الجدولة قبل الريبوت=$BEFORE بعده=$AFTER"
+  if [ "${AFTER:-0}" -gt 0 ]; then ok "الريبوت: الجدولة رجعت لوحدها بعد إعادة التشغيل ($AFTER منبّه)"; else bad "الريبوت: الجدولة ضاعت بعد إعادة التشغيل"; fi
+  adb shell dumpsys alarm 2>/dev/null | grep "com.gprayer.app" | head -40 > "$SHOTS/alarms-after-reboot.txt" 2>/dev/null || true
+  shot "f-after-reboot"
+
+  OLD_TZ=$(adb shell getprop persist.sys.timezone 2>/dev/null | tr -d '\r')
+  adb shell setprop persist.sys.timezone Asia/Tokyo >/dev/null 2>&1 || true
+  adb shell am broadcast -a android.intent.action.TIMEZONE_CHANGED >/dev/null 2>&1 || true
+  sleep 10
+  adb shell monkey -p $PKG -c android.intent.category.LAUNCHER 1 >/dev/null 2>&1; sleep 8
+  TZCOUNT=$(adb shell dumpsys alarm 2>/dev/null | grep -c "com.gprayer.app" || true)
+  if [ "${TZCOUNT:-0}" -gt 0 ]; then ok "المنطقة الزمنية: الجدولة موجودة بعد التغيير ($TZCOUNT)"; else bad "المنطقة الزمنية: الجدولة اختفت بعد التغيير"; fi
+  adb shell dumpsys alarm 2>/dev/null | grep "com.gprayer.app" | head -40 > "$SHOTS/alarms-after-tz.txt" 2>/dev/null || true
+  adb shell setprop persist.sys.timezone "$OLD_TZ" >/dev/null 2>&1 || true
+  shot "f-after-tz"
 fi
 
 # ================================================================ جدول التنبيهات (كل الجولات)
