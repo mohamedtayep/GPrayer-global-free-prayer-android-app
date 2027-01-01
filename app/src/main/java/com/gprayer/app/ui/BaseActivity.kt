@@ -282,35 +282,22 @@ open class BaseActivity : AppCompatActivity() {
 
     /** A plain arrow above the content: the phone may have no back button at all. */
     private fun backRow(): android.view.View {
+        // بند ٩: الشكل في res/layout/view_back_row.xml، والألوان بس من الـPalette هنا.
         val palette = com.gprayer.app.core.Palette.of(this)
         val density = resources.displayMetrics.density
-        val row = android.widget.LinearLayout(this)
-        row.orientation = android.widget.LinearLayout.HORIZONTAL
-        row.gravity = android.view.Gravity.CENTER_VERTICAL
+        val row = layoutInflater.inflate(R.layout.view_back_row, null, false)
         row.setBackgroundColor(palette.bg)
-        val back = android.widget.ImageButton(this)
-        // بند ٧ (3.0.0): نفس مقاس السهم اللي في اللِيّاوتس (44dp صندوق و10dp حشو) —
-        // السهم كان 38dp هنا و44dp في الشاشات التانية، فالمكان والحجم كانوا بيختلفوا.
-        val size = (44 * density).toInt()
-        back.layoutParams = android.widget.LinearLayout.LayoutParams(size, size)
-        back.setImageResource(R.drawable.ic_arrow_back)
+        val back = row.findViewById<android.widget.ImageButton>(R.id.btnChromeBack)
         // قرار محمد (١٠:٤٣): زرار رجوع واحد في التطبيق كله — **دايرة** بأيقونة سهم بس،
         // فوق على اليمين، نفس المقاس ونفس المسافة من الحافة في كل شاشة.
         back.background = android.graphics.drawable.GradientDrawable().apply {
             shape = android.graphics.drawable.GradientDrawable.OVAL
             setColor(palette.card)
-            setStroke(Math.max(1, (density).toInt()), palette.stroke)
+            setStroke(Math.max(1, density.toInt()), palette.stroke)
         }
         back.setColorFilter(palette.text)
         back.contentDescription = getString(R.string.back)
-        back.setPadding((10 * density).toInt(), (10 * density).toInt(), (10 * density).toInt(), (10 * density).toInt())
         back.setOnClickListener { onBackPressedDispatcher.onBackPressed() }
-        row.gravity = android.view.Gravity.END or android.view.Gravity.CENTER_VERTICAL
-        row.addView(back)
-        row.layoutParams = android.widget.LinearLayout.LayoutParams(
-            android.widget.LinearLayout.LayoutParams.MATCH_PARENT,
-            (44 * density).toInt()
-        )
         return row
     }
 
