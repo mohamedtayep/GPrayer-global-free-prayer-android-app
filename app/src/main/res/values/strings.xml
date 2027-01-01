@@ -1613,4 +1613,6 @@
     <string name="settings_test_chain_sub">تنبيه مسبق بعد دقيقة · أذان بعد دقيقتين · إقامة بعد ٣ دقايق</string>
     <string name="settings_test_chain_toast">اتجدولوا على منبّهات النظام — استنى ٣ دقايق</string>
     <string name="adhan_why_dnd_hint">وضع عدم الإزعاج بيكتم صوت التنبيهات. لو بتستخدمه، اسمح للتطبيق من إعدادات الجهاز: عدم الإزعاج ← التطبيقات المسموح لها</string>
+    <string name="book_load_failed">تعذّر تحميل الكتاب</string>
+    <string name="book_load_retry">حاول تاني</string>
 </resources>

@@ -1577,4 +1577,6 @@
     <string name="settings_test_chain_sub">Pre-alert in 1 min · adhan in 2 min · iqama in 3 min</string>
     <string name="settings_test_chain_toast">Scheduled on the system alarms — wait 3 minutes</string>
     <string name="adhan_why_dnd_hint">Do Not Disturb mutes the alert sound. If you use it, allow the app in the phone settings: Do Not Disturb → Allowed apps</string>
+    <string name="book_load_failed">The book could not be loaded</string>
+    <string name="book_load_retry">Try again</string>
 </resources>

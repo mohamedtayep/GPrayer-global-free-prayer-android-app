@@ -80,7 +80,13 @@ class BookActivity : BaseActivity() {
             showLoading()
             com.gprayer.app.core.BookStore.load(this, bookKey) { book ->
                 if (isFinishing || isDestroyed) return@load
-                apply(book ?: com.gprayer.app.core.BookStore.Book(bookKey, "", emptyList(), emptyList()))
+                // عيب (٢ يناير): لو الكتاب مفتحش (ملف ناقص/تالف)، الشاشة كانت بتفضل
+                // فاضية من غير أي كلمة. بقى فيه سطر خطأ وزرار «حاول تاني».
+                if (book == null || book.pages.isEmpty()) {
+                    showLoadError()
+                    return@load
+                }
+                apply(book)
                 openReader()
             }
         }
@@ -118,6 +124,35 @@ class BookActivity : BaseActivity() {
                 Fonts.body(this, this@BookActivity)
                 setPadding(0, dp(14f), 0, 0)
             }
+        )
+        setContentView(column)
+    }
+
+    /** فشل فك الكتاب: سبب واضح وزرار إعادة، بدل صفحة فاضية. */
+    private fun showLoadError() {
+        val column = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            gravity = Gravity.CENTER
+            setBackgroundColor(palette.bg)
+            setPadding(dp(24f), dp(24f), dp(24f), dp(24f))
+        }
+        column.addView(
+            TextView(this).apply {
+                text = getString(R.string.book_load_failed)
+                textSize = 15f
+                gravity = Gravity.CENTER
+                setTextColor(palette.text)
+                Fonts.body(this, this@BookActivity)
+            }
+        )
+        column.addView(
+            textButton(getString(R.string.book_load_retry), "") {
+                recreate()
+            },
+            LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.WRAP_CONTENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT
+            ).apply { gravity = Gravity.CENTER; topMargin = dp(14f) }
         )
         setContentView(column)
     }
