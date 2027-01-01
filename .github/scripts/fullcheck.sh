@@ -18,12 +18,13 @@ ok()   { PASS=$((PASS+1)); echo "PASS  $*" | tee -a "$RES"; }
 bad()  { FAIL=$((FAIL+1)); echo "FAIL  $*" | tee -a "$RES"; }
 
 dump() {
-  local i
-  for i in 1 2 3; do
-    adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1
-    adb pull /sdcard/ui.xml "$UI" >/dev/null 2>&1 && [ -s "$UI" ] && return 0
-    sleep 1
-  done
+  # محاولة واحدة + إعادة واحدة بس: كل نداء uiautomator بيكلف ١–٢ ثانية، والجولة كانت
+  # بتضيع وقتها في إعادات على شاشات ثابتة.
+  adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1
+  adb pull /sdcard/ui.xml "$UI" >/dev/null 2>&1 && [ -s "$UI" ] && return 0
+  sleep 0.4
+  adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1
+  adb pull /sdcard/ui.xml "$UI" >/dev/null 2>&1 && [ -s "$UI" ] && return 0
   return 1
 }
 
@@ -97,15 +98,15 @@ tap() {
     dump
     c=$(center "$n")
     if [ -n "$c" ]; then
-      adb shell input tap $c; sleep 1.3
+      adb shell input tap $c; sleep 0.7
       log "tap '$n' @ $c"; return 0
     fi
-    sleep 1
+    sleep 0.4
   done
   log "MISS '$n'"; return 1
 }
 
-tap_xy() { adb shell input swipe "$1" "$2" "$1" "$2" 40; sleep 1.2; }
+tap_xy() { adb shell input swipe "$1" "$2" "$1" "$2" 40; sleep 0.7; }
 
 waitfor() {
   local n="$1" secs="${2:-12}" mode="${3:-}" i
@@ -142,6 +143,7 @@ check_gone()  { local id="$1" needle="$2" shotname="${3:-}"; dump; if has "$need
 TOUR=all
 git log -1 --pretty=%B 2>/dev/null | grep -q '\[tour:a\]' && TOUR=a
 git log -1 --pretty=%B 2>/dev/null | grep -q '\[tour:b\]' && TOUR=b
+git log -1 --pretty=%B 2>/dev/null | grep -q '\[tour:c\]' && TOUR=c
 want() { [ "$TOUR" = all ] || [ "$TOUR" = "$1" ]; }
 log "tour: $TOUR"
 
@@ -264,7 +266,7 @@ scroll_up; scroll_up
 
 fi
 # ================================================================ ٤) القارئ
-if want a; then
+if want b; then
 if tap_nav "القرآن" 38; then
   if waitfor "المكتوب" 15 exact || waitfor "المصور" 12 exact; then ok "القرآن: شاشة الاختيار فتحت"; else bad "القرآن: شاشة الاختيار مافتحتش"; fi
 else bad "القرآن: التاب مش موجود"; fi
@@ -307,7 +309,7 @@ done
 
 fi
 # ================================================================ ٥) التنزيل في الخلفية
-if want a; then
+if want b; then
 if tap_nav "الإعدادات" 12; then sleep 2; fi
 if tap "التنزيلات" 4; then
   sleep 2; shot "05a-downloads"
@@ -333,7 +335,7 @@ adb shell input keyevent KEYCODE_BACK; sleep 2
 
 fi
 # ================================================================ ٦) قنوات الإشعارات: صوت فعلي
-if want a; then
+if want b; then
 CH=$(adb shell dumpsys notification --noredact 2>/dev/null)
 # التنبيه المسبق: القناة **لازم** يكون لها صوت (بلاغ ٥:٠٢: وصل صامت)
 if echo "$CH" | grep -q "prayer_pre_alert_v5"; then
@@ -359,7 +361,7 @@ echo "$CH" | grep -A10 -E "prayer_pre_alert_v5|prayer_alert_v3|iqama_v2" > "$SHO
 
 fi
 # ================================================================ ٧) المكتبة
-if want b; then
+if want c; then
 if tap_nav "المكتبة" 62; then
   sleep 3; shot "07-library"
   dump
@@ -371,7 +373,7 @@ else bad "المكتبة: التاب مش موجود"; fi
 
 fi
 # ================================================================ ٨) القبلة والراديو والفهرس والبحث
-if want b; then
+if want c; then
 if tap "اتجاه القبلة" 3 || tap "القبلة" 3; then sleep 4; shot "08-qibla"; ok "القبلة: الشاشة فتحت"; adb shell input keyevent KEYCODE_BACK; sleep 2; else bad "القبلة: المدخل مش موجود"; fi
 if tap "راديو" 3; then sleep 4; shot "08a-radio"; ok "الراديو: الشاشة فتحت"; adb shell input keyevent KEYCODE_BACK; sleep 2; else bad "الراديو: المدخل مش موجود"; fi
 if tap "الفهرس" 3; then sleep 3; shot "08b-index"; ok "الفهرس: اتفتح"; adb shell input keyevent KEYCODE_BACK; sleep 2; fi
@@ -380,7 +382,7 @@ if tap "بحث" 3; then sleep 3; shot "08c-search"; ok "البحث: اتفتح";
 
 fi
 # ================================================================ ٩) الثيم
-if want b; then
+if want c; then
 if tap_nav "الإعدادات" 12; then sleep 2; fi
 if tap "المظهر" 3; then
   sleep 2
@@ -392,7 +394,7 @@ else bad "الثيم: مدخل المظهر مش موجود"; fi
 
 fi
 # ================================================================ ١٠) اللغة + الـ٢٢ نص
-if want b; then
+if want c; then
 if tap "اللغة" 3; then
   sleep 2; shot "10a-language"
   if tap "English" 3 || tap "الإنجليزية" 3; then
@@ -416,7 +418,7 @@ else bad "اللغة: المدخل مش موجود"; fi
 
 fi
 # ================================================================ ١١) رفض إذن الإشعارات
-if want b; then
+if want c; then
 adb shell pm revoke $PKG android.permission.POST_NOTIFICATIONS >/dev/null 2>&1 || true
 adb shell pm clear-permission-flags $PKG android.permission.POST_NOTIFICATIONS user-set >/dev/null 2>&1 || true
 adb shell pm clear-permission-flags $PKG android.permission.POST_NOTIFICATIONS user-fixed >/dev/null 2>&1 || true
