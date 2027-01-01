@@ -1579,4 +1579,7 @@
     <string name="adhan_why_dnd_hint">Do Not Disturb mutes the alert sound. If you use it, allow the app in the phone settings: Do Not Disturb → Allowed apps</string>
     <string name="book_load_failed">The book could not be loaded</string>
     <string name="book_load_retry">Try again</string>
+    <string name="settings_sound_playing">Sound playing now</string>
+    <string name="lib_hajj_umrah">Hajj &amp; Umrah</string>
+    <string name="hajj_umrah_body">Umrah: enter ihram at the miqat, say the talbiyah, make seven circuits of tawaf, pray two rak\'ahs by the Maqam, walk seven times between Safa and Marwa, then shave or trim.\n\nHajj: on 8 Dhu al-Hijjah enter ihram and go to Mina. On the 9th stand at Arafah, the greatest pillar, then spend the night at Muzdalifah. On the 10th stone the large jamrah, offer the hady, shave, then make tawaf al-ifadah and sa\'i. On the 11th and 12th stay in Mina and stone all three jamrahs after midday. Make the farewell tawaf when you leave.\n\nDetails vary and some points are disputed; rulings on fidya depend on your case, so ask a scholar you trust.</string>
 </resources>

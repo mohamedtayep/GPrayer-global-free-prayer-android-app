@@ -783,6 +783,9 @@ class SettingsActivity : BaseActivity(), BottomNav.Tabbed {
             val row = baseRow()
             rowTitle(row, label)
             if (!value.isNullOrEmpty()) rowValue(row, value)
+            // مراجعة محمد: قيمة زي «١٠ دقايق» كانت بتتغير من غير أي علامة إن الصف بيتضغط.
+            // سهم صغير جنب القيمة بيقول إن فيه اختيار تاني ورا الصف (٥/١٠/١٥).
+            if (onRowTap != null && !readOnlyLamp) addChevron(row)
             val t = com.gprayer.app.ui.views.LampSwitchView(this)
             t.isChecked = on
             if (readOnlyLamp) {
@@ -1453,7 +1456,7 @@ class SettingsActivity : BaseActivity(), BottomNav.Tabbed {
             // SPEC: the switch «تحديث التطبيق متاح» now has a notice behind it - a local notice
             // that says a newer build exists and opens the release page. The app still downloads
             // and installs nothing by itself.
-            if (Prefs.notifyUpdate) com.gprayer.app.notify.UpdateNotice.post(this, remote.versionName)
+            if (Prefs.notifyUpdate) com.gprayer.app.notify.UpdateNotice.post(this, remote.versionCode, remote.versionName)
             startUpdate(remote)
         } else {
             Toast.makeText(this, R.string.update_current, Toast.LENGTH_SHORT).show()
@@ -2059,12 +2062,90 @@ class SettingsActivity : BaseActivity(), BottomNav.Tabbed {
             ?.takeIf { it.isNotEmpty() }
             ?.let { items.add(getString(R.string.adhan_sound_device) to Uri.parse(it)) }
 
-        val labels = items.map { it.first }.toTypedArray()
-        android.app.AlertDialog.Builder(this)
+        // عيب بصري (مراجعة محمد): القائمة القديمة كانت صفوف نص من غير زرار تشغيل،
+        // ومفيش أي علامة بتقول أنهي صوت شغال دلوقتي. كل صف بقى فيه ▶ بيتحول ⏸ وهو شغال،
+        // وعلامة 🔊 + خلفية مميزة على الصف الشغال.
+        val density = resources.displayMetrics.density
+        fun dp(v: Int) = (v * density).toInt()
+        val palette = com.gprayer.app.core.Palette.of(this)
+        val accent = palette.accent
+        val column = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(dp(8), dp(8), dp(8), dp(4))
+        }
+
+        val rows = ArrayList<Triple<TextView, TextView, View>>()
+        var playingIndex = -1
+
+        fun paint() {
+            rows.forEachIndexed { index, (icon, marker, row) ->
+                val on = index == playingIndex
+                icon.text = if (on) "\u23F8" else "\u25B6"
+                icon.setTextColor(if (on) accent else palette.muted)
+                marker.visibility = if (on) View.VISIBLE else View.INVISIBLE
+                row.setBackgroundColor(if (on) palette.highlight else android.graphics.Color.TRANSPARENT)
+            }
+        }
+
+        items.forEachIndexed { index, (label, uri) ->
+            val row = LinearLayout(this).apply {
+                orientation = LinearLayout.HORIZONTAL
+                gravity = android.view.Gravity.CENTER_VERTICAL
+                setPadding(dp(10), dp(14), dp(10), dp(14))
+                isClickable = true
+                isFocusable = true
+            }
+            val icon = TextView(this).apply {
+                text = "\u25B6"
+                textSize = 18f
+                setPadding(0, 0, dp(14), 0)
+            }
+            val labelView = TextView(this).apply {
+                text = label
+                textSize = 16f
+                setTextColor(palette.text)
+                layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
+            }
+            val marker = TextView(this).apply {
+                text = "\uD83D\uDD0A"
+                textSize = 16f
+                visibility = View.INVISIBLE
+                contentDescription = getString(R.string.settings_sound_playing)
+                setPadding(dp(10), 0, 0, 0)
+            }
+            row.addView(icon)
+            row.addView(labelView)
+            row.addView(marker)
+            row.setOnClickListener {
+                if (playingIndex == index) {
+                    stopPreview()
+                    playingIndex = -1
+                    paint()
+                } else {
+                    playPreviewUri(uri)
+                    playingIndex = index
+                    paint()
+                }
+            }
+            rows.add(Triple(icon, marker, row))
+            column.addView(row)
+        }
+
+        previewStateListener = { playing ->
+            if (!playing) {
+                playingIndex = -1
+                paint()
+            }
+        }
+
+        val dialog = androidx.appcompat.app.AlertDialog.Builder(this)
             .setTitle(R.string.settings_sound_preview)
-            .setItems(labels) { _, which -> playPreviewUri(items[which].second) }
+            .setView(android.widget.ScrollView(this).apply { addView(column) })
             .setNegativeButton(R.string.close, null)
-            .show()
+            .create()
+        dialog.setOnDismissListener { previewStateListener = null; stopPreview() }
+        dialog.show()
+        tintDialog(dialog)
     }
 
     private fun chooseSound() {
@@ -2142,8 +2223,10 @@ class SettingsActivity : BaseActivity(), BottomNav.Tabbed {
     }
 
     private var previewPlayer: MediaPlayer? = null
+    private var previewStateListener: ((Boolean) -> Unit)? = null
 
     private fun stopPreview() {
+        previewStateListener?.invoke(false)
         try {
             previewPlayer?.stop()
         } catch (e: Exception) {
@@ -2173,6 +2256,7 @@ class SettingsActivity : BaseActivity(), BottomNav.Tabbed {
             player.prepare()
             player.start()
             previewPlayer = player
+            previewStateListener?.invoke(true)
         } catch (e: Exception) {
             Toast.makeText(this, R.string.adhan_sound_unreadable, Toast.LENGTH_LONG).show()
         }
