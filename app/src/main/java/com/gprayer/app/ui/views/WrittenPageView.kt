@@ -158,6 +158,8 @@ class WrittenPageView @JvmOverloads constructor(
         pieces: List<VerseSpan>,
         wash: Wash
     ) {
+        // بند ٣٦: الظل بيغطي مدى الكلمات (من wordOrdinal لـwordOrdinalTo)، مش كلمة واحدة.
+        val lastWord = if (wash.wordOrdinalTo >= wash.wordOrdinal) wash.wordOrdinalTo else wash.wordOrdinal
         var remaining = wash.wordOrdinal
         for (piece in pieces) {
             val from = text.getSpanStart(piece).coerceIn(0, text.length)
@@ -169,12 +171,11 @@ class WrittenPageView @JvmOverloads constructor(
                 if (i >= to) break
                 val wordFrom = i
                 while (i < to && !isWordBreak(text[i])) i++
-                if (count == remaining) {
+                if (count in remaining..(remaining + (lastWord - wash.wordOrdinal))) {
                     text.setSpan(
                         WashSpan(wash.color, wash.key), wordFrom, i,
                         android.text.Spanned.SPAN_INCLUSIVE_EXCLUSIVE
                     )
-                    return
                 }
                 count++
             }
@@ -212,7 +213,9 @@ class WrittenPageView @JvmOverloads constructor(
         /** نهاية نطاق آيات (الاختيار بالسحب) — -1 يعني آية واحدة. */
         val ayahTo: Int = -1,
         /** الكلمة المختارة: رقمها جوه الآية (٠ = الأولى) بدل إزاحة قديمة. */
-        val wordOrdinal: Int = -1
+        val wordOrdinal: Int = -1,
+        /** آخر كلمة في المدى (بند ٣٦) — -1 يعني كلمة واحدة عند wordOrdinal. */
+        val wordOrdinalTo: Int = -1
     )
     private val washes = ArrayList<Wash>()
     private val washPaint = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG)
@@ -255,6 +258,22 @@ class WrittenPageView @JvmOverloads constructor(
     private fun setWordWash(key: String, surah: Int, ayah: Int, ordinal: Int, color: Int) {
         washes.removeAll { it.key == key || it.key.startsWith(key + "#") }
         washes.add(Wash(0, 0, color, key, surah, ayah, wordOrdinal = ordinal))
+        applyWashSpans()
+    }
+
+    /**
+     * بند ٣٦ (من المراجعة): مدى كلمات — من أول كلمة لآخر كلمة جوه الآية. الاختيار بقى
+     * «آية + startWord/endWord» زي ما محمد طلب، مش كلمة واحدة أو آية كاملة بس.
+     */
+    private fun setWordRangeWash(key: String, surah: Int, ayah: Int, from: Int, to: Int, color: Int) {
+        washes.removeAll { it.key == key || it.key.startsWith(key + "#") }
+        washes.add(
+            Wash(
+                0, 0, color, key, surah, ayah,
+                wordOrdinal = minOf(from, to),
+                wordOrdinalTo = maxOf(from, to)
+            )
+        )
         applyWashSpans()
     }
 
@@ -322,19 +341,111 @@ class WrittenPageView @JvmOverloads constructor(
     private var wordEnd = -1
     private var wordSurah = 0
     private var wordAyah = 0
+    /** مدى الكلمات المحفوظ (بند ٣٦): أول وآخر كلمة جوه wordAyah. */
+    private var wordFromOrdinal = -1
+    private var wordToOrdinal = -1
+    /** المقبض المسحوب دلوقتي: ٠ مفيش، ١ بداية المدى، ٢ نهايته. */
+    private var dragEdge = 0
 
     /** The words the reader has picked, exactly as they are on the page. */
     fun selectedWord(): String {
         val text = content ?: return ""
         if (wordStart < 0 || wordEnd <= wordStart || wordEnd > text.length) return ""
-        return text.subSequence(wordStart, wordEnd).toString().trim()
+        // بند ٣٦: المدى ممكن يعدّي على أكتر من سطر — النص المنسوخ بيتجمّع في سطر واحد
+        // بمسافة واحدة بين الكلمات، مش بفاصل سطر جوه الآية.
+        return text.subSequence(wordStart, wordEnd).toString()
+            .replace('\n', ' ')
+            .replace('\u2060', ' ')
+            .split(' ')
+            .filter { it.isNotBlank() }
+            .joinToString(" ")
+    }
+
+    /** بند ٣٦: المدى المختار (سورة، آية، أول كلمة، آخر كلمة) — للاختبارات ولشريط الاختيار. */
+    fun selectedWordRange(): IntArray? {
+        if (wordStart < 0 || wordToOrdinal < wordFromOrdinal) return null
+        return intArrayOf(wordSurah, wordAyah, wordFromOrdinal, wordToOrdinal)
     }
 
     fun clearWordSelection() {
         clearWash("word")
         wordStart = -1
         wordEnd = -1
+        wordFromOrdinal = -1
+        wordToOrdinal = -1
+        dragEdge = 0
+        invalidate()
     }
+
+    /**
+     * بند ٣٦: مقبضان لطرفي المدى. مكانهم في إحداثيات الصفحة (نفس إحداثيات الرسم، لأن
+     * التكبير بيتعمل حوالين `draw` كلها).
+     */
+    private fun handlePoints(): Pair<android.graphics.PointF, android.graphics.PointF>? {
+        if (wordStart < 0 || wordEnd <= wordStart) return null
+        val layout = body.layout ?: return null
+        val text = body.text ?: return null
+        if (text.isEmpty()) return null
+        fun point(offset: Int): android.graphics.PointF {
+            val off = offset.coerceIn(0, text.length - 1)
+            val line = layout.getLineForOffset(off)
+            return android.graphics.PointF(
+                body.totalPaddingLeft + layout.getPrimaryHorizontal(off),
+                body.totalPaddingTop + layout.getLineBottom(line)
+            )
+        }
+        return point(wordStart) to point(wordEnd)
+    }
+
+    /** المقبض اللي تحت الصباع: ٠ مفيش، ١ البداية، ٢ النهاية. */
+    private fun handleHit(x: Float, y: Float): Int {
+        val points = handlePoints() ?: return 0
+        val reach = dp(24f).toFloat()
+        val px = pageX(x)
+        val py = pageY(y)
+        val first = kotlin.math.hypot(px - points.first.x, py - points.first.y)
+        val second = kotlin.math.hypot(px - points.second.x, py - points.second.y)
+        if (first <= reach && first <= second) return 1
+        if (second <= reach) return 2
+        return 0
+    }
+
+    /** سحب المقبض بيوسّع/يضيّق المدى كلمة كلمة، والنص المنسوخ بيتحدّث معاه. */
+    private fun dragHandleTo(edge: Int, x: Float, y: Float) {
+        val text = content ?: return
+        val offset = body.getOffsetForPosition(pageX(x), pageY(y)).coerceIn(0, text.length)
+        var start = offset
+        while (start > 0 && !isWordBreak(text[start - 1])) start--
+        var end = offset
+        while (end < text.length && !isWordBreak(text[end])) end++
+        if (end <= start) return
+        if (edge == 1) {
+            if (start >= wordEnd) return
+            paintWord(start, wordEnd)
+        } else {
+            if (end <= wordStart) return
+            paintWord(wordStart, end)
+        }
+    }
+
+    /** المقبضان: دايرتين صغيرتين بلون الهوية على طرفي المدى. */
+    private fun drawSelectionHandles(canvas: Canvas) {
+        val points = handlePoints() ?: return
+        val palette = Palette.of(context)
+        val radius = dp(5f).toFloat()
+        val ring = dp(2f).toFloat()
+        handlePaint.style = android.graphics.Paint.Style.FILL
+        handlePaint.color = palette.accent
+        canvas.drawCircle(points.first.x, points.first.y, radius, handlePaint)
+        canvas.drawCircle(points.second.x, points.second.y, radius, handlePaint)
+        handlePaint.style = android.graphics.Paint.Style.STROKE
+        handlePaint.strokeWidth = ring
+        handlePaint.color = palette.card
+        canvas.drawCircle(points.first.x, points.first.y, radius, handlePaint)
+        canvas.drawCircle(points.second.x, points.second.y, radius, handlePaint)
+    }
+
+    private val handlePaint = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG)
 
     /** A finger point, turned into the page's own point once the zoom and the pan are off it. */
     private fun pageX(x: Float): Float = (x - panX) / pageZoom
@@ -385,9 +496,15 @@ class WrittenPageView @JvmOverloads constructor(
         val verse = verseAt(start)
         if (text != null && verse != null) {
             val verseFrom = text.getSpanStart(verse)
-            val ordinal = wordOrdinalAt(text, verseFrom, start)
-            if (ordinal >= 0) {
-                setWordWash("word", verse.surah, verse.ayah, ordinal, 0x33E0BC77)
+            val fromOrdinal = wordOrdinalAt(text, verseFrom, start)
+            // آخر كلمة = الكلمة اللي بتغطي الإزاحة (end - 1)، مش اللي بعدها
+            val toOrdinal = wordOrdinalAt(text, verseFrom, (end - 1).coerceAtLeast(start))
+            if (fromOrdinal >= 0 && toOrdinal >= 0) {
+                wordSurah = verse.surah
+                wordAyah = verse.ayah
+                wordFromOrdinal = fromOrdinal
+                wordToOrdinal = toOrdinal
+                setWordRangeWash("word", verse.surah, verse.ayah, fromOrdinal, toOrdinal, 0x33E0BC77)
                 return
             }
         }
@@ -654,6 +771,16 @@ class WrittenPageView @JvmOverloads constructor(
                     onPageTouchDown?.invoke()
                     downX = event.x
                     downY = event.y
+                    // بند ٣٦: الصباع على مقبض = سحب طرف المدى، مش تحديد جديد
+                    val onHandle = handleHit(event.x, event.y)
+                    if (onHandle != 0) {
+                        dragEdge = onHandle
+                        hold.removeCallbacks(holdRun)
+                        tapHandler.removeCallbacks(tapRun)
+                        lastTapUp = 0L
+                        holdFired = true
+                        return
+                    }
                     holdFired = false
                     movedFar = false
                     twoFingers = event.pointerCount > 1
@@ -679,6 +806,10 @@ class WrittenPageView @JvmOverloads constructor(
                 android.view.MotionEvent.ACTION_MOVE -> {
                     // a pinch in progress reads no words and starts no hold
                     if (twoFingers) return
+                    if (dragEdge != 0) {
+                        dragHandleTo(dragEdge, event.x, event.y)
+                        return
+                    }
                     if (anchor == null &&
                         (kotlin.math.abs(event.x - downX) > dp(10f) || kotlin.math.abs(event.y - downY) > dp(10f))
                     ) {
@@ -702,6 +833,11 @@ class WrittenPageView @JvmOverloads constructor(
                 android.view.MotionEvent.ACTION_UP -> {
                     hold.removeCallbacks(holdRun)
                     anchor = null
+                    if (dragEdge != 0) {
+                        dragEdge = 0
+                        movedFar = true
+                        return
+                    }
                     val wasTwoFingers = twoFingers
                     if (event.pointerCount <= 1) twoFingers = false
                     // a pinch, a hold and a drag are not taps
@@ -712,6 +848,7 @@ class WrittenPageView @JvmOverloads constructor(
                     hold.removeCallbacks(holdRun)
                     tapHandler.removeCallbacks(tapRun)
                     anchor = null
+                    dragEdge = 0
                     twoFingers = false
                 }
             }
@@ -1050,6 +1187,8 @@ class WrittenPageView @JvmOverloads constructor(
     override fun dispatchDraw(canvas: Canvas) {
         drawFrame(canvas)
         super.dispatchDraw(canvas)
+        // بند ٣٦: مقبضا المدى فوق النص، مش تحته
+        drawSelectionHandles(canvas)
         // التظليل بيتصبغ **فوق** النص مش تحته: جسم الصفحة (TextView) بيرسم خلفيته بعد
         // `drawFrame`، فأي ظل بيتحط تحته بيختفي. اللون شفاف (٢٢٪) فالحروف تفضل مقروءة.
     }
