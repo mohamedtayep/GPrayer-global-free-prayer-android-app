@@ -34,11 +34,18 @@ object AyahTimings {
         }.apply { name = "ayah-timings-preload"; isDaemon = true }.start()
     }
 
-    @Synchronized
+    /**
+     * بند ٦ (مراجعة ١ يناير): مايصحّش الشاشة تستنى فك الضغط وparse ٤٫٢ ميجا. لو التحميل
+     * الخلفي لسه شغال بنرجّع null على طول (مفيش توقيتات للحظة دي)، وأول ما يخلص أي نداء
+     * تالي بيلاقيها جاهزة. والـOOM بيتلقّط بدل ما يوقّع التطبيق.
+     */
     private fun root(context: Context): JSONObject? {
         reciters?.let { return it }
+        if (loading) return null
         val loaded = try {
             JSONObject(Assets.unxz(context, "ayah_timings.json.xz")).optJSONObject("reciters")
+        } catch (e: OutOfMemoryError) {
+            null
         } catch (e: Exception) {
             null
         }
