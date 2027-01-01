@@ -81,7 +81,10 @@ class MainActivity : BaseActivity(), BottomNav.Tabbed {
         palette = Palette.of(this)
         appliedTheme = Prefs.theme
         applyPaletteToStatusBar()
-        com.gprayer.app.core.Storage.purgeLegacy(this)
+        // بند ٢٧ (مراجعة ١ يناير): purgeLegacy بتمسح ملفات قديمة من التخزين — كانت على المين
+        // ثريد في onCreate. بقت في ثريد خلفي؛ مفيش واجهة بتستنى نتيجتها.
+        Thread { runCatching { com.gprayer.app.core.Storage.purgeLegacy(this) } }
+            .apply { name = "purge-legacy"; isDaemon = true }.start()
         // بند ٢٩ (من المراجعة): فك ملف الأذكار (‏55 كيلو xz) كان بيحصل على المين ثريد أول
         // مرة حد يفتح شاشة الأذكار. بنسخّنه في الخلفية أول ما التطبيق يفتح، فالشاشة تلاقيه جاهز.
         Thread {
