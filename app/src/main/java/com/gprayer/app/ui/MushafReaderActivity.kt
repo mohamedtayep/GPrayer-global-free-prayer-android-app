@@ -131,8 +131,13 @@ class MushafReaderActivity : BaseActivity() {
                 }
             }
             runCatching {
+                // بند ٢٣: مفتاح «شريط التلاوة» في الدرج بيحكم ظهوره — الافتراضي ظاهر.
                 findViewById<View>(R.id.playerBar).visibility =
-                    if (state.loaded || state.playing) View.VISIBLE else View.GONE
+                    if (com.gprayer.app.core.Prefs.quranShowRecitationBar && (state.loaded || state.playing)) {
+                        View.VISIBLE
+                    } else {
+                        View.GONE
+                    }
             }
             paintPlayButton()
         }
@@ -753,11 +758,15 @@ class MushafReaderActivity : BaseActivity() {
         val scroller = findViewById<android.widget.ScrollView>(R.id.pageScroll)
         scroller.scrollTo(0, 0)
         // قلب الصفحة لازم يبان: الصفحة الجديدة بتيجي من ناحية اتجاهها وتستقر
-        if (previous != page && previous != 0) {
+        if (previous != page && previous != 0 && !Prefs.reduceMotion) {
             val dir = if (page > previous) 1f else -1f
             scroller.translationX = dir * dp(28f)
             scroller.alpha = 0.35f
             scroller.animate().translationX(0f).alpha(1f).setDuration(180).start()
+        } else if (previous != page && previous != 0) {
+            // بند ٢٣: «تقليل الحركة» — الصفحة تظهر في مكانها من غير قلب.
+            scroller.translationX = 0f
+            scroller.alpha = 1f
         }
         pageStartedAt = android.os.SystemClock.elapsedRealtime()
         if (!autoScrolling) scheduleAutoTurn()
@@ -1915,9 +1924,25 @@ class MushafReaderActivity : BaseActivity() {
                     else -> ""
                 }
             },
-            extraReadingRow = { autoScrollRow() }
+            extraReadingRow = { autoScrollRow() },
+            showRecitationBar = { Prefs.quranShowRecitationBar },
+            onShowRecitationBar = { on ->
+                Prefs.quranShowRecitationBar = on
+                applyRecitationBarVisibility()
+                buildDrawer()
+            },
+            reduceMotionOn = { Prefs.reduceMotion },
+            onReduceMotion = { on -> Prefs.reduceMotion = on; buildDrawer() }
         )
         column.addView(panel.rows())
+    }
+
+    /** بند ٢٣: شريط التلاوة يظهر بس لما يكون فيه تلاوة محمّلة أو شغالة والمفتاح مفتوح. */
+    private fun applyRecitationBarVisibility() {
+        val bar = findViewById<View>(R.id.playerBar) ?: return
+        val state = runCatching { recitationController.state }.getOrNull()
+        val active = state != null && (state.loaded || state.playing)
+        bar.visibility = if (Prefs.quranShowRecitationBar && active) View.VISIBLE else View.GONE
     }
 
     /** «المكتوب» من درج الصور: يفتح المصحف النصي على نفس الآية اللي الواقف عليها. */

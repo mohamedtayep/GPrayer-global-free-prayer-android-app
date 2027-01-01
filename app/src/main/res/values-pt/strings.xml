@@ -1586,4 +1586,5 @@
     <string name="adhan_why_entry_sub">Verifique permissão, bateria e início automático</string>
     <string name="notif_off_title">As notificações estão desligadas</string>
     <string name="notif_off_body">Sem permissão de notificações a app não o pode avisar do adhan. Abrir os ajustes de notificações?</string>
+    <string name="drawer_recitation_bar">Barra de recitação</string>
 </resources>

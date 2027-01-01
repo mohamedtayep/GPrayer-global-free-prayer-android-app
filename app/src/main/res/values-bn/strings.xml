@@ -1586,4 +1586,5 @@
     <string name="adhan_why_entry_sub">অনুমতি, ব্যাটারি ও অটোস্টার্ট দেখুন</string>
     <string name="notif_off_title">বিজ্ঞপ্তি বন্ধ আছে</string>
     <string name="notif_off_body">বিজ্ঞপ্তির অনুমতি ছাড়া অ্যাপ আজানের কথা জানাতে পারবে না। বিজ্ঞপ্তি সেটিংস খুলবেন?</string>
+    <string name="drawer_recitation_bar">তিলাওয়াত বার</string>
 </resources>

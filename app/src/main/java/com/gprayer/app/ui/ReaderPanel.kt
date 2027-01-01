@@ -41,7 +41,13 @@ internal class ReaderPanel(
     /** القيمة الحالية اللي بتظهر جنب اسم الصف (الجزء، الصفحة، التكرار…). */
     private val cellValue: (Int) -> String = { "" },
     /** صف زيادة في مجموعة القراءة — درج الصور بيحط فيه عدّاد السكرول التلقائي. */
-    private val extraReadingRow: (() -> View)? = null
+    private val extraReadingRow: (() -> View)? = null,
+    // بند ٢٣ (من المراجعة): مفتاحان كانوا في Prefs من غير أي صف بيوصلهم:
+    // شريط التلاوة، وتقليل الحركة. بقوا صفّين في مجموعة القراءة.
+    private val showRecitationBar: () -> Boolean = { true },
+    private val onShowRecitationBar: (Boolean) -> Unit = {},
+    private val reduceMotionOn: () -> Boolean = { false },
+    private val onReduceMotion: (Boolean) -> Unit = {}
 ) {
 
     /** يقفل قائمة القرّاء المنسدلة — بينده لما المستخدم يدوس برة سطر القرّاء. */
@@ -109,9 +115,42 @@ internal class ReaderPanel(
         extraReadingRow?.let { column.addView(it()) }
         column.addView(rowItem(CELL_AUTOSCROLL))
         column.addView(rowItem(CELL_REPEAT))
+        column.addView(
+            toggleRow(R.string.drawer_recitation_bar, showRecitationBar()) { onShowRecitationBar(it) }
+        )
+        column.addView(
+            toggleRow(R.string.sheet_setting_reduce_motion, reduceMotionOn()) { onReduceMotion(it) }
+        )
         column.addView(groupTitle(R.string.drawer_group_audio))
         column.addView(rowItem(CELL_RECITER))
         return column
+    }
+
+    /** صف بمفتاح (لمبة) — نفس مقاسات صفوف الدرج، والمفتاح هو الحالة. */
+    private fun toggleRow(titleRes: Int, on: Boolean, onChange: (Boolean) -> Unit): View {
+        val row = LinearLayout(context).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+            setPadding(dp(15f), dp(16f), dp(15f), dp(16f))
+            isClickable = true
+            isFocusable = true
+        }
+        row.addView(TextView(context).apply {
+            text = context.getString(titleRes)
+            textSize = 14.5f
+            setTextColor(palette.text)
+            gravity = Gravity.START or Gravity.CENTER_VERTICAL
+            Fonts.body(this, context)
+        }, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f))
+        val lamp = com.gprayer.app.ui.views.LampSwitchView(context).apply {
+            isChecked = on
+            onToggle = { value -> onChange(value) }
+        }
+        row.addView(lamp, LinearLayout.LayoutParams(
+            LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT
+        ).apply { marginStart = dp(10f) })
+        row.setOnClickListener { lamp.performClick() }
+        return row
     }
 
     /** عنوان مجموعة صغير — نفس شكل عنوان درج قارئ الصور بالحرف. */

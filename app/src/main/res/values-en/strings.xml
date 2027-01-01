@@ -1568,4 +1568,5 @@
     <string name="translations_download">Needs download</string>
     <string name="notif_off_title">Notifications are off</string>
     <string name="notif_off_body">Without notification permission the app cannot alert you for the adhan. Open the notification settings?</string>
+    <string name="drawer_recitation_bar">Recitation bar</string>
 </resources>

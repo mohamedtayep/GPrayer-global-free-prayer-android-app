@@ -272,7 +272,9 @@ class QuranReaderActivity : BaseActivity(), BottomNav.Tabbed {
         // شريط التلاوة ظاهر دايماً في وضع النص: «واجهة واحدة للقارئين» — مش بيختفي مع السكرول.
         val strips = listOf(topBar)
         handler.removeCallbacks(hideChrome)
-        recitationBar.visibility = View.VISIBLE
+        // بند ٢٣: مفتاح «شريط التلاوة» في الدرج بيحكم ظهوره — الافتراضي ظاهر.
+        recitationBar.visibility =
+            if (com.gprayer.app.core.Prefs.quranShowRecitationBar) View.VISIBLE else View.GONE
         if (show) {
             for (view in strips) {
                 view.visibility = View.VISIBLE
@@ -1112,7 +1114,14 @@ class QuranReaderActivity : BaseActivity(), BottomNav.Tabbed {
                 if (which >= 0) applyReciter(all, which)
             },
             { which -> pickReadingMode(which) },
-            { readingMode() }
+            { readingMode() },
+            showRecitationBar = { com.gprayer.app.core.Prefs.quranShowRecitationBar },
+            onShowRecitationBar = { on ->
+                com.gprayer.app.core.Prefs.quranShowRecitationBar = on
+                recitationBar.visibility = if (on) View.VISIBLE else View.GONE
+            },
+            reduceMotionOn = { com.gprayer.app.core.Prefs.reduceMotion },
+            onReduceMotion = { on -> com.gprayer.app.core.Prefs.reduceMotion = on }
         ).attach(root)
         view.visibility = View.GONE
         panel = view
@@ -1248,8 +1257,13 @@ class QuranReaderActivity : BaseActivity(), BottomNav.Tabbed {
         (view as? android.view.ViewGroup)?.let { addAutoScrollToDrawer(it) }
         // الدرج بيطلع من الجنب: يزحف من ناحية النهاية للداخل
         view.post {
-            view.translationX = view.width.toFloat()
-            view.animate().translationX(0f).setDuration(220).start()
+            // بند ٢٣: «تقليل الحركة» بيشيل انزلاق الدرج — الظهور مباشر.
+            if (com.gprayer.app.core.Prefs.reduceMotion) {
+                view.translationX = 0f
+            } else {
+                view.translationX = view.width.toFloat()
+                view.animate().translationX(0f).setDuration(220).start()
+            }
         }
     }
 
@@ -1276,6 +1290,10 @@ class QuranReaderActivity : BaseActivity(), BottomNav.Tabbed {
         val view = panel ?: return
         if (!panelOpen) return
         panelOpen = false
+        if (com.gprayer.app.core.Prefs.reduceMotion) {
+            view.visibility = View.GONE
+            return
+        }
         view.animate().translationX(view.width.toFloat()).setDuration(180)
             .withEndAction { view.visibility = View.GONE }
             .start()

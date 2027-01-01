@@ -1586,4 +1586,5 @@
     <string name="adhan_why_entry_sub">Duba izini, baturi da farawa ta atomatik</string>
     <string name="notif_off_title">Sanarwa a kashe</string>
     <string name="notif_off_body">Ba tare da izinin sanarwa manhajar ba za ta iya sanar da kai kiran sallah ba. Buɗe saitin sanarwa?</string>
+    <string name="drawer_recitation_bar">Sandar karatu</string>
 </resources>

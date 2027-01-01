@@ -1572,4 +1572,5 @@
     <string name="adhan_why_entry_sub">İzni, pili ve otomatik başlatmayı kontrol edin</string>
     <string name="notif_off_title">Bildirimler kapalı</string>
     <string name="notif_off_body">Bildirim izni olmadan uygulama ezanı bildiremez. Bildirim ayarları açılsın mı?</string>
+    <string name="drawer_recitation_bar">Kıraat çubuğu</string>
 </resources>

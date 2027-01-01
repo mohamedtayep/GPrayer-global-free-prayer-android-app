@@ -1678,4 +1678,5 @@
     <string name="adhan_why_entry_sub">Periksa izin, baterai, dan mulai otomatis</string>
     <string name="notif_off_title">Notifikasi mati</string>
     <string name="notif_off_body">Tanpa izin notifikasi aplikasi tidak bisa mengingatkan azan. Buka pengaturan notifikasi?</string>
+    <string name="drawer_recitation_bar">Bilah tilawah</string>
 </resources>

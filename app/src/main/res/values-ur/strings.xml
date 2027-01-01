@@ -1678,4 +1678,5 @@
     <string name="adhan_why_entry_sub">اجازت، بیٹری اور آٹو اسٹارٹ دیکھیں</string>
     <string name="notif_off_title">اطلاعات بند ہیں</string>
     <string name="notif_off_body">اطلاعات کی اجازت کے بغیر ایپ اذان کی اطلاع نہیں دے سکتی۔ اطلاعات کی سیٹنگز کھولیں؟</string>
+    <string name="drawer_recitation_bar">تلاوت بار</string>
 </resources>

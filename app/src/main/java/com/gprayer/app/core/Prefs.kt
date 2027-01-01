@@ -37,7 +37,6 @@ object Prefs {
     private const val K_HIGHLAT = "highlat"
     private const val K_LANG = "language"
     private const val K_THEME = "theme"
-    private const val K_WIDGET_THEME = "widget_theme"
     private const val K_HIJRI_OFFSET = "hijri_offset"
     private const val K_ADHAN_ENABLED = "adhan_enabled"
     private const val K_ADHAN_SOUND = "adhan_sound"
@@ -49,7 +48,6 @@ object Prefs {
     private const val K_TAJWEED = "tajweed_on"
     private const val K_QURAN_SURAH = "quran_bookmark_surah"
     private const val K_QURAN_AYAH = "quran_bookmark_ayah"
-    private const val K_WIDGET_STYLE = "widget_style"
     private const val K_ONBOARDED = "onboarded"
 
     /** The country of the chosen place, which is what the calculation method follows. */
@@ -209,10 +207,6 @@ object Prefs {
                 else -> theme
             }
         }
-
-    var nightWidget: Boolean
-        get() = p().getString(K_WIDGET_THEME, null)?.let { it != "light" } ?: nightTheme
-        set(value) = p().edit().putString(K_WIDGET_THEME, if (value) "dark" else "light").apply()
 
     var hijriOffset: Int
         get() = p().getInt(K_HIJRI_OFFSET, 0)
@@ -394,11 +388,6 @@ object Prefs {
     var quranBookmarkAyah: Int
         get() = p().getInt(K_QURAN_AYAH, 1)
         set(value) = p().edit().putInt(K_QURAN_AYAH, value).apply()
-
-    /** "geometric" or "ornament". */
-    var widgetStyle: String
-        get() = p().getString(K_WIDGET_STYLE, "ornament") ?: "ornament"
-        set(value) = p().edit().putString(K_WIDGET_STYLE, value).apply()
 
     /** Optional manual time zone override (IANA id); empty means the device zone. */
     var timeZoneOverride: String
@@ -588,14 +577,6 @@ object Prefs {
         return "$lat|$lon|${method.key}|${madhab.key}|${highLat.key}|$tz|$timeZoneOverride|$offsets|${storedCountry()}"
     }
 
-    var tasbihCount: Int
-        get() = p().getInt("tasbih_count", 0)
-        set(value) = p().edit().putInt("tasbih_count", value).apply()
-
-    var tasbihTarget: Int
-        get() = p().getInt("tasbih_target", 33)
-        set(value) = p().edit().putInt("tasbih_target", value).apply()
-
     /** The daily ward: one quiet reminder at the hour the reader picks, off until asked for. */
     /** «صليت؟» بعد كل فريضة، وبعد كام دقيقة. */
     var prayedReminderOn: Boolean
@@ -612,11 +593,6 @@ object Prefs {
         get() = p().getBoolean("white_days_reminder_on", false)
         set(value) = p().edit().putBoolean("white_days_reminder_on", value).apply()
 
-    /** صوت الإقامة: مفتاح مستقل عن صوت الأذان — «default» = قد قامت الصلاة. */
-    var iqamaSound: String
-        get() = p().getString("iqama_sound", "default") ?: "default"
-        set(value) = p().edit().putString("iqama_sound", value).apply()
-
     /** تذكير وقت الجمعة والاثنين والخميس: مفتاح ووقت لكل واحد. */
     /** بند ٣٩ (3.0.0): الافتراضي مقفول لكل التذكيرات ما عدا أذكار الصباح والمساء. */
     var fridayReminderOn: Boolean
@@ -626,10 +602,6 @@ object Prefs {
     var fridayReminderHour: Int
         get() = p().getInt("friday_reminder_hour", 10)
         set(value) = p().edit().putInt("friday_reminder_hour", value.coerceIn(0, 23)).apply()
-
-    var fridayReminderMinute: Int
-        get() = p().getInt("friday_reminder_minute", 0)
-        set(value) = p().edit().putInt("friday_reminder_minute", value.coerceIn(0, 59)).apply()
 
     var mondayThursdayOn: Boolean
         get() = p().getBoolean("monday_thursday_on", false)
@@ -658,11 +630,6 @@ object Prefs {
         get() = p().getInt("adhkar_after_minutes", 25).coerceIn(5, 60)
         set(value) = p().edit().putInt("adhkar_after_minutes", value.coerceIn(5, 60)).apply()
 
-    /** The adhkar chapter the tasbih counts, or 0 for the plain count. */
-    var tasbihChapter: Int
-        get() = p().getInt("tasbih_chapter", 0)
-        set(value) = p().edit().putInt("tasbih_chapter", value).apply()
-
     /** Where in that chapter the tasbih stands: each dhikr is counted on its own turn. */
     /**
      * بند ٣٣ (من المراجعة): اسم المحافظة كان بيتجاب من `Geocoder` **على المين ثريد** في كل
@@ -672,10 +639,6 @@ object Prefs {
     var regionCache: String
         get() = p().getString("region_cache", "").orEmpty()
         set(value) = p().edit().putString("region_cache", value).apply()
-
-    var tasbihIndex: Int
-        get() = p().getInt("tasbih_index", 0)
-        set(value) = p().edit().putInt("tasbih_index", value).apply()
 
     /**
      * بند ٣٨ (من المراجعة): الفهرس كان مشترك بين المجموعات، فلو المستخدم واقف على الذكر ٥ في
@@ -692,11 +655,6 @@ object Prefs {
         get() = p().getInt("tasbih_bead", 0)
         set(value) = p().edit().putInt("tasbih_bead", value).apply()
 
-    /** The round being counted, from 1. */
-    var tasbihRound: Int
-        get() = p().getInt("tasbih_round", 1)
-        set(value) = p().edit().putInt("tasbih_round", value).apply()
-
     /** Which dhikr is written inside the circle, an index into the five. */
     /** Which set the tasbih is walking: 0 random, 1 morning, 2 evening. */
     var tasbihGroup: Int
@@ -712,10 +670,6 @@ object Prefs {
     var tasbihDoneDate: String
         get() = p().getString("tasbih_done_date", "").orEmpty()
         set(value) = p().edit().putString("tasbih_done_date", value).apply()
-
-    var tasbihDhikr: Int
-        get() = p().getInt("tasbih_dhikr", 0)
-        set(value) = p().edit().putInt("tasbih_dhikr", value).apply()
 
     /** Khatma plan: start day (epoch), length in days, pages finished. */
     var khatmaStart: Long
@@ -770,38 +724,14 @@ object Prefs {
 
     /** SPEC: the recitation bar belongs to the recitation - it is not part of the resting page. */
     var quranShowRecitationBar: Boolean
-        get() = p().getBoolean("quran_show_recitation_bar", false)
+        get() = p().getBoolean("quran_show_recitation_bar", true)
         set(value) = p().edit().putBoolean("quran_show_recitation_bar", value).apply()
-
-    /** The reader's screen rotation: true keeps the page upright whatever the device does. */
-    var quranRotationLocked: Boolean
-        get() = p().getBoolean("quran_rotation_locked", false)
-        set(value) = p().edit().putBoolean("quran_rotation_locked", value).apply()
-
-    /** The motions the reader can quiet one by one. */
-    var motionPulse: Boolean
-        get() = p().getBoolean("motion_pulse", true)
-        set(value) = p().edit().putBoolean("motion_pulse", value).apply()
-
-    var motionSheet: Boolean
-        get() = p().getBoolean("motion_sheet", true)
-        set(value) = p().edit().putBoolean("motion_sheet", value).apply()
 
     /** The loupe: a long press magnifies the page instead of selecting a verse. */
     var loupe: Boolean
         get() = p().getBoolean("reader_loupe", false)
         set(value) = p().edit().putBoolean("reader_loupe", value).apply()
 
-    /** The five magnification steps the reader can choose between. */
-    val LOUPE_ZOOMS = floatArrayOf(1f, 1.5f, 2f, 2.5f, 3f)
-
-    /**
-     * SPEC: the loupe's magnification, one of the five steps, remembered between readings.
-     * 2x is the default the reader already knew.
-     */
-    var loupeZoom: Float
-        get() = p().getFloat("reader_loupe_zoom", 2f).coerceIn(LOUPE_ZOOMS.first(), LOUPE_ZOOMS.last())
-        set(value) = p().edit().putFloat("reader_loupe_zoom", value).apply()
 
     /** One switch that quiets every animation in the reader. */
     var reduceMotion: Boolean
@@ -892,24 +822,11 @@ object Prefs {
         get() = p().getInt("adhkar_evening_minute", 0)
         set(value) = p().edit().putInt("adhkar_evening_minute", value.coerceIn(0, 59)).apply()
 
-    /** دقيقة تذكير الختمة (الساعة موجودة أصلاً). */
-    var khatmaReminderMinute: Int
-        get() = p().getInt("khatma_reminder_minute", 30).coerceIn(0, 59)
-        set(value) = p().edit().putInt("khatma_reminder_minute", value.coerceIn(0, 59)).apply()
-
-    var iqamaEndAt: Long
-        get() = p().getLong("iqama_end_at", 0L)
-        set(value) = p().edit().putLong("iqama_end_at", value).apply()
-
     /** Which reciter the reader plays; the audio source lives in QuranAudio. */
     var quranReciter: String
         // SPEC (محمد): «لا العجمي مش العفاسي» — the reader opens on al-Ajmi
         get() = p().getString("quran_reciter", "ahmad-ajmi") ?: "ahmad-ajmi"
         set(value) = p().edit().putString("quran_reciter", value).apply()
-
-    var mushafDarkPage: Boolean
-        get() = p().getBoolean("mushaf_dark_page", false)
-        set(value) = p().edit().putBoolean("mushaf_dark_page", value).apply()
 
     /** The page the reader chose to carry on from, and the surah it belongs to. */
     var continuePage: Int
@@ -977,10 +894,6 @@ object Prefs {
         }
         set(value) = p().edit().putInt("mushaf_scroll_speed_v2", value.coerceIn(1, 4)).apply()
 
-    /** ثواني الصفحة في وضع الصور. */
-    val mushafScrollSeconds: Int
-        get() = AUTO_SCROLL_SECONDS[mushafScrollSpeed - 1]
-
     /** مدة تقليب الصفحة في الوضع الأفقي بالثواني: ٥ أو ١٠ أو ٢٠ أو ٣٠. */
     var mushafFlipSeconds: Int
         get() = p().getInt("mushaf_flip_seconds", 10)
@@ -988,18 +901,6 @@ object Prefs {
         set(value) = p().edit()
             .putInt("mushaf_flip_seconds", if (value == 5 || value == 10 || value == 20 || value == 30) value else 10)
             .apply()
-
-    /** توافق قديم: الكود اللي لسه بيسأل عن مستوى التمرير القديم (0..3). */
-    var mushafAutoTurn: Int
-        get() = if (mushafScrollMode == 1) mushafScrollSpeed else 0
-        set(value) {
-            if (value <= 0) {
-                mushafScrollMode = 0
-            } else {
-                mushafScrollMode = 1
-                mushafScrollSpeed = value
-            }
-        }
 
     /** الثيم اللي المستخدم اختاره آخر مرة ينزّل بيه صفحات المصحف. */
     var mushafDownloadNight: Boolean
@@ -1011,11 +912,6 @@ object Prefs {
         get() = p().getBoolean("mushaf_text_mode", false)
         set(value) = p().edit().putBoolean("mushaf_text_mode", value).apply()
 
-    /** التلاوة تكمل للسورة اللي بعدها لما السورة تخلص. */
-    var mushafContinuous: Boolean
-        get() = p().getBoolean("mushaf_continuous", true)
-        set(value) = p().edit().putBoolean("mushaf_continuous", value).apply()
-
     /** الوقوف عند نهاية الآية اللي بتتقرأ بدل ما التلاوة تكمل. */
     var mushafStopAtAyah: Boolean
         get() = p().getBoolean("mushaf_stop_at_ayah", false)
@@ -1025,16 +921,6 @@ object Prefs {
     var mushafRepeat: Int
         get() = p().getInt("mushaf_repeat", 0)
         set(value) = p().edit().putInt("mushaf_repeat", value).apply()
-
-    /** ورقة القارئ ليلًا: 0 فحمي، 1 أسود مزرق، 2 بني غامق. */
-    var mushafNightPaper: Int
-        get() = p().getInt("mushaf_night_paper", 0)
-        set(value) = p().edit().putInt("mushaf_night_paper", value).apply()
-
-    /** ورقة القارئ نهارًا: 0 كريمي دافئ، 1 أبيض نضيف، 2 كريمي أغمق. */
-    var mushafPaper: Int
-        get() = p().getInt("mushaf_paper", 0)
-        set(value) = p().edit().putInt("mushaf_paper", value).apply()
 
     /** القارئ: false = المصحف المصوّر، true = النص بالترجمة بلغة المستخدم. */
     var mushafMineLanguage: Boolean
@@ -1054,34 +940,13 @@ object Prefs {
         get() = p().getLong("continue_time", 0L)
         set(value) = p().edit().putLong("continue_time", value).apply()
 
-    /** Where the reader left the tafsir book. */
-    var tafsirSurah: Int
-        get() = p().getInt("tafsir_surah", 0)
-        set(value) = p().edit().putInt("tafsir_surah", value).apply()
-
-    var tafsirPosition: Int
-        get() = p().getInt("tafsir_position", 0)
-        set(value) = p().edit().putInt("tafsir_position", value).apply()
-
     var quranLastPage: Int
         get() = p().getInt("quran_last_page", 1)
         set(value) = p().edit().putInt("quran_last_page", value).apply()
 
-    var ratingStars: Int
-        get() = p().getInt("rating_stars", 0)
-        set(value) = p().edit().putInt("rating_stars", value).apply()
-
-    var ratingComment: String
-        get() = p().getString("rating_comment", "") ?: ""
-        set(value) = p().edit().putString("rating_comment", value).apply()
-
     var updateCheckedAt: Long
         get() = p().getLong("update_checked_at", 0L)
         set(value) = p().edit().putLong("update_checked_at", value).apply()
-
-    var lastInstallStatus: Int
-        get() = p().getInt("last_install_status", -1)
-        set(value) = p().edit().putInt("last_install_status", value).apply()
 
     var updateVersionCode: Int
         get() = p().getInt("update_version_code", 0)

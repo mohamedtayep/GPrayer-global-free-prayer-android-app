@@ -1678,4 +1678,5 @@
     <string name="adhan_why_entry_sub">Проверьте разрешение, батарею и автозапуск</string>
     <string name="notif_off_title">Уведомления выключены</string>
     <string name="notif_off_body">Без разрешения на уведомления приложение не сможет предупредить об азане. Открыть настройки уведомлений?</string>
+    <string name="drawer_recitation_bar">Панель чтения</string>
 </resources>

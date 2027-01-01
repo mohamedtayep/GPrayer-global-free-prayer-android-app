@@ -1586,4 +1586,5 @@
     <string name="adhan_why_entry_sub">دسترسی، باتری و شروع خودکار را بررسی کنید</string>
     <string name="notif_off_title">اعلان‌ها خاموش است</string>
     <string name="notif_off_body">بدون اجازه اعلان، برنامه نمی‌تواند اذان را اطلاع دهد. تنظیمات اعلان باز شود؟</string>
+    <string name="drawer_recitation_bar">نوار تلاوت</string>
 </resources>

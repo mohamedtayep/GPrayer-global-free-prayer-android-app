@@ -1586,4 +1586,5 @@
     <string name="adhan_why_entry_sub">Controleer toestemming, batterij en automatisch starten</string>
     <string name="notif_off_title">Meldingen staan uit</string>
     <string name="notif_off_body">Zonder meldingstoestemming kan de app je niet voor de adhan waarschuwen. Meldingsinstellingen openen?</string>
+    <string name="drawer_recitation_bar">Recitatiebalk</string>
 </resources>

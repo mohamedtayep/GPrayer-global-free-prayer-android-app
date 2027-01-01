@@ -1586,4 +1586,5 @@
     <string name="adhan_why_entry_sub">Semak kebenaran, bateri dan mula automatik</string>
     <string name="notif_off_title">Pemberitahuan dimatikan</string>
     <string name="notif_off_body">Tanpa kebenaran pemberitahuan aplikasi tidak boleh mengingatkan azan. Buka tetapan pemberitahuan?</string>
+    <string name="drawer_recitation_bar">Bar tilawah</string>
 </resources>

@@ -1678,4 +1678,5 @@
     <string name="adhan_why_entry_sub">Vérifiez l’autorisation, la batterie et le démarrage automatique</string>
     <string name="notif_off_title">Les notifications sont désactivées</string>
     <string name="notif_off_body">Sans l’autorisation de notifications, l’app ne peut pas vous alerter pour l’adhan. Ouvrir les réglages de notifications ?</string>
+    <string name="drawer_recitation_bar">Barre de récitation</string>
 </resources>
