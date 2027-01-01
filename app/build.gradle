@@ -28,10 +28,10 @@ android {
         // it without an uninstall and keeps the reader's data.
         // قرار محمد (١ يناير): النسخة الجاية اسمها 3.0.60، وكودها ٣٠٦٠ — أكبر من ٢١٣
         // (كود 2.0.102 المنشور) عشان التحديث يتركب فوقه.
-        versionCode 3064
+        versionCode 3065
         // SPEC: the build stamp is visible in the phone's app info, so the version on a device
         // can always be told apart from an older one with the same number.
-        versionName "3.0.64"
+        versionName "3.0.65"
         // SPEC: every build carries its own fingerprint, so anyone holding an APK can say
         // exactly which commit it came from.
         def gitCommit = 'git rev-parse --short HEAD'.execute([], rootProject.projectDir).text.trim()
