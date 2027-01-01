@@ -52,17 +52,42 @@ class UnifiedSearchActivity : BaseActivity() {
 
     private fun dp(value: Float): Int = (value * resources.displayMetrics.density + 0.5f).toInt()
 
+    private var generation = 0
+
+    /**
+     * بند ١٦ (مراجعة ١ يناير): البحث في الترجمة والأحاديث كان بيتنفّذ على المين ثريد مع كل
+     * حرف بيكتبه المستخدم — تحميل ملفات كبيرة + مسح نص كامل. البحث بقى في ثريد خلفي بحارس
+     * generation (نفس نمط HadithSearchActivity)، وبناء الصفوف بس هو اللي على المين ثريد.
+     */
     private fun paint() {
         results.removeAllViews()
         if (query.length < 2) {
             results.addView(note(getString(R.string.search_unified_hint)))
             return
         }
+        generation += 1
+        val mine = generation
+        val q = query
+        Thread {
+            val verses = runCatching { TranslationRepository.search(this, q, 8) }.getOrDefault(emptyList())
+            val hadiths = runCatching { HadithRepository.search(this, q, 6) }.getOrDefault(emptyList())
+            runOnUiThread {
+                if (mine != generation) return@runOnUiThread
+                paintResults(q, verses, hadiths)
+            }
+        }.apply { name = "unified-search"; isDaemon = true }.start()
+    }
+
+    private fun paintResults(
+        q: String,
+        verses: List<Triple<Int, Int, String>>,
+        hadiths: List<HadithRepository.Hit>
+    ) {
         var total = 0
 
         // ١) السور
         val surahs = (1..QuranMeta.SURAH_COUNT).filter {
-            QuranMeta.name(it).contains(query) || QuranMeta.name(it, english = true).contains(query, true)
+            QuranMeta.name(it).contains(q) || QuranMeta.name(it, english = true).contains(q, true)
         }.take(6)
         if (surahs.isNotEmpty()) {
             total += surahs.size
@@ -79,7 +104,6 @@ class UnifiedSearchActivity : BaseActivity() {
         }
 
         // ٢) الآيات — بالترجمة المختارة في القارئ
-        val verses = runCatching { TranslationRepository.search(this, query, 8) }.getOrDefault(emptyList())
         if (verses.isNotEmpty()) {
             total += verses.size
             results.addView(section(getString(R.string.search_section_verses), verses.size))
@@ -96,26 +120,25 @@ class UnifiedSearchActivity : BaseActivity() {
         }
 
         // ٣) الأحاديث
-        val hadiths = runCatching { HadithRepository.search(this, query, 6) }.getOrDefault(emptyList())
         if (hadiths.isNotEmpty()) {
             total += hadiths.size
             results.addView(section(getString(R.string.search_section_hadith), hadiths.size))
             hadiths.forEach { hit ->
                 results.addView(row(getString(R.string.search_section_hadith), hit.text.take(90)) {
-                    startActivity(Intent(this, HadithSearchActivity::class.java).putExtra("query", query))
+                    startActivity(Intent(this, HadithSearchActivity::class.java).putExtra("q", q))
                 })
             }
         }
 
         // ٤) الكتب
-        val books = bookTitles().filter { it.first.contains(query) }
+        val books = bookTitles().filter { it.first.contains(q) }
         if (books.isNotEmpty()) {
             total += books.size
             results.addView(section(getString(R.string.search_section_books), books.size))
             books.forEach { (title, open) -> results.addView(row(title, getString(R.string.search_section_books)) { open() }) }
         }
 
-        if (total == 0) results.addView(note(getString(R.string.search_no_results) + " (" + query + ")"))
+        if (total == 0) results.addView(note(getString(R.string.search_no_results) + " (" + q + ")"))
     }
 
     private fun bookTitles(): List<Pair<String, () -> Unit>> = listOf(
