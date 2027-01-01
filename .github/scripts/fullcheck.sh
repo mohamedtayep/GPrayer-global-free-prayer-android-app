@@ -196,6 +196,17 @@ cx=$((W/2)); cy=$((H/2))
 scroll_down() { adb shell input swipe $cx $((H*75/100)) $cx $((H*35/100)) 300; sleep 1; }
 scroll_up()   { adb shell input swipe $cx $((H*35/100)) $cx $((H*75/100)) 300; sleep 1; }
 
+# ---- تدوير لحد ما الصف يبان (الضبط مركز بأقسام، والصفوف مش كلها فوق)
+look() {
+  local label="$1" i
+  dump; has "$label" && return 0
+  for i in 1 2 3; do
+    scroll_down; dump; has "$label" && return 0
+  done
+  for i in 1 2 3; do scroll_up; done
+  return 1
+}
+
 # ---- فحص عنصر موجود أو غائب مع لقطة
 check_has()   { local id="$1" needle="$2" shotname="${3:-}"; dump; if has "$needle"; then ok "$id (ظهر: $needle)"; else bad "$id (مش موجود: $needle)"; fi; [ -n "$shotname" ] && shot "$shotname"; }
 check_gone()  { local id="$1" needle="$2" shotname="${3:-}"; dump; if has "$needle"; then bad "$id (المفروض مش موجود: $needle)"; else ok "$id (مش موجود زي المتوقع)"; fi; [ -n "$shotname" ] && shot "$shotname"; }
@@ -303,9 +314,14 @@ if tap_nav "الإعدادات" 12; then
   if waitfor "المظهر" 12 || waitfor "طريقة الحساب" 8; then ok "الضبط: الشاشة فتحت"; else bad "الضبط: الشاشة مافتحتش"; fi
 else bad "الضبط: التاب مش موجود"; fi
 shot "03-settings-top"
+# الضبط بقى مركز بأقسام (العبادة/المظهر/البيانات/عن التطبيق)، وصفوف الأذان والإقامة
+# والتنبيهات جوه قسم «الإشعارات» — مش على السطح.
+if tap "الإشعارات" 4; then
+  sleep 2; shot "03hub-notifications"; ok "الضبط: قسم الإشعارات اتفتح"
+else bad "الضبط: قسم الإشعارات مش موجود"; fi
 
 # صف تجاوز عدم الإزعاج → إعدادات النظام
-if tap "تجاوز عدم الإزعاج" 4; then
+if look "تجاوز عدم الإزعاج" && tap "تجاوز عدم الإزعاج" 4; then
   sleep 3; shot "03a-dnd-system"
   adb shell dumpsys window 2>/dev/null | grep -q "mCurrentFocus.*settings" \
     && ok "الضبط: صف تجاوز عدم الإزعاج بيفتح إعدادات النظام" \
@@ -313,7 +329,7 @@ if tap "تجاوز عدم الإزعاج" 4; then
   adb shell input keyevent KEYCODE_BACK; rm -f "$UI"; sleep 2
 else bad "الضبط: صف تجاوز عدم الإزعاج مش موجود"; fi
 
-if tap "الجدولة الدقيقة" 4; then
+if look "الجدولة الدقيقة" && tap "الجدولة الدقيقة" 4; then
   sleep 3; shot "03b-exact-system"
   adb shell dumpsys window 2>/dev/null | grep -q "mCurrentFocus.*settings" \
     && ok "الضبط: صف الجدولة الدقيقة بيفتح إعدادات النظام" \
@@ -322,7 +338,7 @@ if tap "الجدولة الدقيقة" 4; then
 else bad "الضبط: صف الجدولة الدقيقة مش موجود"; fi
 
 # معاينة الأصوات: لازم تلاقي التنبيه المسبق + الأذان المختصر + الكامل + الإقامة
-if tap "معاينة الأصوات" 4; then
+if look "معاينة الأصوات" && tap "معاينة الأصوات" 4; then
   sleep 2; shot "03p-sound-preview"
   dump
   if has "مختصر"; then ok "الأصوات: حوار المعاينة فيه الأذان المختصر"; else bad "الأصوات: المختصر مش في حوار المعاينة"; fi
@@ -340,7 +356,7 @@ if tap "معاينة الأصوات" 4; then
 else bad "الأصوات: صف «معاينة الأصوات» مش موجود في الضبط"; fi
 
 # شاشة «ليه الأذان مش رنّ؟» + الإقامة + التنبيه المسبق
-if tap "ليه الأذان مش رنّ" 4; then
+if look "ليه الأذان مش رنّ" && tap "ليه الأذان مش رنّ" 4; then
   sleep 2; shot "03c-adhan-why"
   check_has "الأذان: شاشة «ليه الأذان مش رنّ؟» فيها عنوانها" "سبع حاجات"
   # الجدولة: التطبيق بيقول بنفسه كام منبّه مجدول
@@ -359,7 +375,7 @@ else
 fi
 adb shell dumpsys alarm 2>/dev/null | grep "com.gprayer.app" | head -30 > "$SHOTS/alarms.txt" 2>/dev/null || true
 
-if tap "الإقامة" 4; then sleep 2; shot "03d-iqama"; ok "الإقامة: الشاشة/الحوار اتفتح"; adb shell input keyevent KEYCODE_BACK; rm -f "$UI"; sleep 2
+if look "الإقامة" && tap "الإقامة" 4; then sleep 2; shot "03d-iqama"; ok "الإقامة: الشاشة/الحوار اتفتح"; adb shell input keyevent KEYCODE_BACK; rm -f "$UI"; sleep 2
 else bad "الإقامة: مدخل الإقامة مش موجود"; fi
 
 if tap "اقتربت" 4; then sleep 2; shot "03e-pre-alert"; ok "التنبيه المسبق: الشاشة/الحوار اتفتح"; adb shell input keyevent KEYCODE_BACK; rm -f "$UI"; sleep 2
@@ -369,7 +385,7 @@ else log "التنبيه المسبق: مش لاقي مدخل بكلمة «اق�
 scroll_down; scroll_down
 if tap "عن التطبيق" 4; then
   sleep 2; shot "03f-about"
-  check_has "عن التطبيق: رقم الإصدار ظاهر" "3.0.60" "03g-about-version"
+  check_has "عن التطبيق: رقم الإصدار ظاهر" "٣.٠.٦٠" "03g-about-version"
   adb shell input keyevent KEYCODE_BACK; rm -f "$UI"; sleep 2
 else bad "عن التطبيق: المدخل مش موجود"; fi
 scroll_up; scroll_up
@@ -385,7 +401,7 @@ fi
 if [ "$TOUR" != d ] && [ "$TOUR" != e ] && [ "$TOUR" != f ]; then
 if tap_nav "الإعدادات" 12; then
   sleep 2
-  if tap "اختبار التلات تنبيهات" 4; then
+  if look "اختبار التلات تنبيهات" && tap "اختبار التلات تنبيهات" 4; then
     ok "التنبيهات: اتسجّل اختبار التلاتة على منبّهات النظام"
     sleep 2; shot "04z-selftest-scheduled"
   else bad "التنبيهات: زرار اختبار التلاتة مش موجود"; fi
