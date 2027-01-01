@@ -1686,4 +1686,5 @@
     <string name="settings_test_chain">Probar los tres avisos (2 minutos)</string>
     <string name="settings_test_chain_sub">Aviso en 1 min · adhan en 2 min · iqama en 3 min</string>
     <string name="settings_test_chain_toast">Programados en las alarmas del sistema — espera 3 minutos</string>
+    <string name="adhan_why_dnd_hint">No molestar silencia el sonido del aviso. Si lo usas, permite la app en los ajustes del teléfono: No molestar → Aplicaciones permitidas</string>
 </resources>

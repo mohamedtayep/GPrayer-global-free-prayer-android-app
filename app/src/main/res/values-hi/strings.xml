@@ -1594,4 +1594,5 @@
     <string name="settings_test_chain">तीनों अलर्ट जाँचें (2 मिनट)</string>
     <string name="settings_test_chain_sub">1 मिनट में पूर्व सूचना · 2 मिनट में अज़ान · 3 मिनट में इक़ामत</string>
     <string name="settings_test_chain_toast">सिस्टम अलार्म पर तय — 3 मिनट रुकें</string>
+    <string name="adhan_why_dnd_hint">परेशान न करें अलर्ट की आवाज़ बंद कर देता है। अगर आप इसका इस्तेमाल करते हैं, तो फ़ोन की सेटिंग में ऐप को अनुमति दें: परेशान न करें → अनुमत ऐप</string>
 </resources>

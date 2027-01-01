@@ -1594,4 +1594,5 @@
     <string name="settings_test_chain">Cuba ketiga-tiga peringatan (2 minit)</string>
     <string name="settings_test_chain_sub">Peringatan 1 min · azan 2 min · iqamah 3 min</string>
     <string name="settings_test_chain_toast">Dijadualkan pada penggera sistem — tunggu 3 minit</string>
+    <string name="adhan_why_dnd_hint">Jangan Ganggu menyenyapkan bunyi makluman. Jika anda menggunakannya, benarkan apl dalam tetapan telefon: Jangan Ganggu → Apl dibenarkan</string>
 </resources>

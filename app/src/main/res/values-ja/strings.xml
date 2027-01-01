@@ -1594,4 +1594,5 @@
     <string name="settings_test_chain">3つの通知をテスト（2分）</string>
     <string name="settings_test_chain_sub">1分後に事前通知 · 2分後にアザーン · 3分後にイカーマ</string>
     <string name="settings_test_chain_toast">システムアラームに登録しました — 3分お待ちください</string>
+    <string name="adhan_why_dnd_hint">サイレントモードは通知音を消します。使用する場合は、端末の設定でアプリを許可してください：サイレントモード → 許可するアプリ</string>
 </resources>

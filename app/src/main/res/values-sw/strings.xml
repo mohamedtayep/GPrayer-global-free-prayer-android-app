@@ -1596,4 +1596,5 @@
     <string name="settings_test_chain">Jaribu arifa tatu (dakika 2)</string>
     <string name="settings_test_chain_sub">Arifa baada ya dakika 1 · adhana dakika 2 · ikama dakika 3</string>
     <string name="settings_test_chain_toast">Imepangwa kwenye kengele za mfumo — subiri dakika 3</string>
+    <string name="adhan_why_dnd_hint">Usisumbue huzima sauti ya arifa. Ukitumia, ruhusu programu katika mipangilio ya simu: Usisumbue → Programu zinazoruhusiwa</string>
 </resources>

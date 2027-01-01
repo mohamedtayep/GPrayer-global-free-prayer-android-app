@@ -1580,4 +1580,5 @@
     <string name="settings_test_chain">Üç uyarıyı dene (2 dakika)</string>
     <string name="settings_test_chain_sub">1 dk sonra uyarı · 2 dk sonra ezan · 3 dk sonra kamet</string>
     <string name="settings_test_chain_toast">Sistem alarmlarına planlandı — 3 dakika bekleyin</string>
+    <string name="adhan_why_dnd_hint">Rahatsız etmeyin bildirim sesini kapatır. Kullanıyorsanız telefon ayarlarından uygulamaya izin verin: Rahatsız etmeyin → İzin verilen uygulamalar</string>
 </resources>

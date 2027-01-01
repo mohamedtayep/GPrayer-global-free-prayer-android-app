@@ -1594,4 +1594,5 @@
     <string name="settings_test_chain">Testar os três avisos (2 minutos)</string>
     <string name="settings_test_chain_sub">Aviso em 1 min · adhan em 2 min · iqama em 3 min</string>
     <string name="settings_test_chain_toast">Agendados nos alarmes do sistema — espere 3 minutos</string>
+    <string name="adhan_why_dnd_hint">Não perturbe silencia o som do alerta. Se você usa esse modo, permita o app nas configurações do telefone: Não perturbe → Apps permitidos</string>
 </resources>

@@ -1686,4 +1686,5 @@
     <string name="settings_test_chain">Tester les trois alertes (2 minutes)</string>
     <string name="settings_test_chain_sub">Alerte dans 1 min · adhan dans 2 min · iqama dans 3 min</string>
     <string name="settings_test_chain_toast">Programmés sur les alarmes du système — attendez 3 minutes</string>
+    <string name="adhan_why_dnd_hint">Ne pas déranger coupe le son de l’alerte. Si vous l’utilisez, autorisez l’application dans les réglages du téléphone : Ne pas déranger → Applications autorisées</string>
 </resources>

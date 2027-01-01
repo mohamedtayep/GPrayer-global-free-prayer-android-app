@@ -1686,4 +1686,5 @@
     <string name="settings_test_chain">Coba ketiga peringatan (2 menit)</string>
     <string name="settings_test_chain_sub">Peringatan 1 mnt · azan 2 mnt · ikamah 3 mnt</string>
     <string name="settings_test_chain_toast">Dijadwalkan pada alarm sistem — tunggu 3 menit</string>
+    <string name="adhan_why_dnd_hint">Jangan Ganggu membisukan suara notifikasi. Jika Anda memakainya, izinkan aplikasi di setelan ponsel: Jangan Ganggu → Aplikasi yang diizinkan</string>
 </resources>

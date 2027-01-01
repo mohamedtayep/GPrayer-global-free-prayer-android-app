@@ -1594,4 +1594,5 @@
     <string name="settings_test_chain">Gwada sanarwa uku (minti 2)</string>
     <string name="settings_test_chain_sub">Sanarwa cikin minti 1 · kiran sallah cikin minti 2 · iqama cikin minti 3</string>
     <string name="settings_test_chain_toast">An tsara a agogon na’urar — jira minti 3</string>
+    <string name="adhan_why_dnd_hint">Yanayin Kada Da Damuwa yana kashe sautin sanarwa. Idan kana amfani da shi, ba da izini ga manhajar a saitin wayar: Kada Da Damuwa → Manhajoji da aka yarda</string>
 </resources>

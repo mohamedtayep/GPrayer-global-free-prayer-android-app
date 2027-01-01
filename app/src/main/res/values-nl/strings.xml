@@ -1594,4 +1594,5 @@
     <string name="settings_test_chain">Alle drie meldingen testen (2 minuten)</string>
     <string name="settings_test_chain_sub">Melding over 1 min · adhan over 2 min · iqama over 3 min</string>
     <string name="settings_test_chain_toast">Ingepland op de systeemalarmen — wacht 3 minuten</string>
+    <string name="adhan_why_dnd_hint">Niet storen dempt het geluid van de melding. Als je het gebruikt, sta de app toe in de telefooninstellingen: Niet storen → Toegestane apps</string>
 </resources>

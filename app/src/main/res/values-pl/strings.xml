@@ -1594,4 +1594,5 @@
     <string name="settings_test_chain">Sprawdź trzy powiadomienia (2 minuty)</string>
     <string name="settings_test_chain_sub">Powiadomienie za 1 min · adhan za 2 min · iqama za 3 min</string>
     <string name="settings_test_chain_toast">Zaplanowano w alarmach systemowych — poczekaj 3 minuty</string>
+    <string name="adhan_why_dnd_hint">Nie przeszkadzać wycisza dźwięk powiadomienia. Jeśli go używasz, zezwól aplikacji w ustawieniach telefonu: Nie przeszkadzać → Dozwolone aplikacje</string>
 </resources>

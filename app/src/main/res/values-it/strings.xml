@@ -1594,4 +1594,5 @@
     <string name="settings_test_chain">Prova i tre avvisi (2 minuti)</string>
     <string name="settings_test_chain_sub">Avviso tra 1 min · adhan tra 2 min · iqama tra 3 min</string>
     <string name="settings_test_chain_toast">Programmati sulle sveglie di sistema — attendi 3 minuti</string>
+    <string name="adhan_why_dnd_hint">Non disturbare silenzia il suono dell’avviso. Se lo usi, consenti l’app nelle impostazioni del telefono: Non disturbare → App consentite</string>
 </resources>

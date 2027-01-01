@@ -1594,4 +1594,5 @@
     <string name="settings_test_chain">세 가지 알림 테스트 (2분)</string>
     <string name="settings_test_chain_sub">1분 후 사전 알림 · 2분 후 아잔 · 3분 후 이카마</string>
     <string name="settings_test_chain_toast">시스템 알람에 예약했습니다 — 3분 기다리세요</string>
+    <string name="adhan_why_dnd_hint">방해 금지는 알림 소리를 끕니다. 사용 중이라면 휴대전화 설정에서 앱을 허용하세요: 방해 금지 → 허용된 앱</string>
 </resources>

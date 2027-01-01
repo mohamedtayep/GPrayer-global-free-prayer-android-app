@@ -1686,4 +1686,5 @@
     <string name="settings_test_chain">تینوں اطلاعات آزمائیں (٢ منٹ)</string>
     <string name="settings_test_chain_sub">١ منٹ میں پیشگی اطلاع · ٢ منٹ میں اذان · ٣ منٹ میں اقامت</string>
     <string name="settings_test_chain_toast">سسٹم الارم پر مقرر — ٣ منٹ انتظار کریں</string>
+    <string name="adhan_why_dnd_hint">پریشان نہ کریں اطلاع کی آواز بند کر دیتا ہے۔ اگر استعمال کرتے ہیں تو فون کی سیٹنگز میں ایپ کو اجازت دیں: پریشان نہ کریں ← اجازت یافتہ ایپس</string>
 </resources>

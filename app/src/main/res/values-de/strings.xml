@@ -1594,4 +1594,5 @@
     <string name="settings_test_chain">Alle drei Hinweise testen (2 Minuten)</string>
     <string name="settings_test_chain_sub">Vorhinweis in 1 Min. · Adhan in 2 Min. · Iqama in 3 Min.</string>
     <string name="settings_test_chain_toast">Auf den Systemweckern geplant — 3 Minuten warten</string>
+    <string name="adhan_why_dnd_hint">Bitte nicht stören schaltet den Ton des Hinweises stumm. Wenn du es nutzt, erlaube die App in den Telefoneinstellungen: Bitte nicht stören → Zulässige Apps</string>
 </resources>

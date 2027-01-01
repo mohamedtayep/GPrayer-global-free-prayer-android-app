@@ -1594,4 +1594,5 @@
     <string name="settings_test_chain">তিনটি সতর্কতা পরীক্ষা (২ মিনিট)</string>
     <string name="settings_test_chain_sub">১ মিনিটে পূর্ব সতর্কতা · ২ মিনিটে আজান · ৩ মিনিটে ইকামত</string>
     <string name="settings_test_chain_toast">সিস্টেম অ্যালার্মে নির্ধারিত — ৩ মিনিট অপেক্ষা করুন</string>
+    <string name="adhan_why_dnd_hint">বিজোড় মোড বিজ্ঞপ্তির শব্দ বন্ধ করে। ব্যবহার করলে ফোনের সেটিংসে অ্যাপটিকে অনুমতি দিন: বিজোড় মোড → অনুমোদিত অ্যাপ</string>
 </resources>

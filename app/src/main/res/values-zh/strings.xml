@@ -1594,4 +1594,5 @@
     <string name="settings_test_chain">测试三个提醒（2 分钟）</string>
     <string name="settings_test_chain_sub">1 分钟后提前提醒 · 2 分钟后宣礼 · 3 分钟后成拜</string>
     <string name="settings_test_chain_toast">已排入系统闹钟——请等 3 分钟</string>
+    <string name="adhan_why_dnd_hint">勿扰模式会关闭提醒声音。如在使用，请在手机设置中允许本应用：勿扰模式 → 允许的应用</string>
 </resources>
