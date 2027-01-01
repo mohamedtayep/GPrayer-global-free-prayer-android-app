@@ -54,20 +54,34 @@ open class BaseActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: android.os.Bundle?) {
         setTheme(activeTheme.styleRes)
         super.onCreate(savedInstanceState)
-        installChrome()
+    }
+
+    /**
+     * بند ٢٦ (من المراجعة): الشريط والسهم كانوا بيتحطوا جوه `content.post` — يعني الشجرة
+     * بتترسم مرة، وبعد أول رسم بتتشال وتتبني من جديد، فالشاشة بتترسم مرتين.
+     * البناء بقى متزامن هنا (أول ما المحتوى يتحدد وقبل أي تخطيط أو رسم)، واللي محتاج
+     * قياس فعلي بعد التوزيع (الخطوط والـinsets) فضل في post.
+     */
+    override fun onContentChanged() {
+        super.onContentChanged()
+        val content = findViewById<android.view.ViewGroup>(android.R.id.content) ?: return
+        installChrome(content)
+        content.post {
+            applyFont(content)
+            applyInsets(content)
+        }
     }
 
     /**
      * Puts the four-destination bar at the bottom of the screen, under whatever the
      * activity drew. Layouts that already carry the bar are left alone.
      */
-    private fun installChrome() {
-        val content = findViewById<android.view.ViewGroup>(android.R.id.content) ?: return
-        content.post {
-            val root = content.getChildAt(0) as? android.view.ViewGroup ?: return@post
+    private fun installChrome(content: android.view.ViewGroup) {
+        run {
+            val root = content.getChildAt(0) as? android.view.ViewGroup ?: return
             // SPEC: design v19 — a screen that already carries the four-tab bar needs no second
             // bar; the pill is only for the screens that have neither.
-            if (root.findViewById<android.view.View>(R.id.bottomTabs) != null) return@post
+            if (root.findViewById<android.view.View>(R.id.bottomTabs) != null) return
             val hasNav = root.findViewById<android.view.View>(R.id.bottomNavHost) != null
             val ownBack = root.findViewById<android.view.View>(R.id.btnBack)
             if (ownBack != null) {
@@ -85,7 +99,7 @@ open class BaseActivity : AppCompatActivity() {
             }
             if ((!showsBackArrow || ownBack != null) && (hasNav || !showsBottomNav)) {
                 if (hasNav) BottomNav.attach(this, declaredTab())
-                return@post
+                return
             }
             content.removeView(root)
             val column = android.widget.LinearLayout(this)
@@ -122,15 +136,6 @@ open class BaseActivity : AppCompatActivity() {
      * - the content gets bottom padding the height of the system bar, so the last row of a list
      *   never ends up under the navigation buttons.
      */
-    override fun onContentChanged() {
-        super.onContentChanged()
-        val content = findViewById<android.view.ViewGroup>(android.R.id.content) ?: return
-        content.post {
-            applyFont(content)
-            applyInsets(content)
-        }
-    }
-
     private fun applyFont(view: android.view.View) {
         if (view is android.widget.TextView) {
             val tf = view.typeface
