@@ -151,7 +151,7 @@ tap() {
     dump
     c=$(center "$n")
     if [ -n "$c" ]; then
-      adb shell input tap $c; sleep 0.7
+      adb shell input tap $c; rm -f "$UI"; sleep 0.7
       log "tap '$n' @ $c"; return 0
     fi
     sleep 0.4
@@ -159,7 +159,7 @@ tap() {
   log "MISS '$n'"; return 1
 }
 
-tap_xy() { adb shell input swipe "$1" "$2" "$1" "$2" 40; sleep 0.7; }
+tap_xy() { adb shell input swipe "$1" "$2" "$1" "$2" 40; rm -f "$UI"; sleep 0.7; }
 
 waitfor() {
   local n="$1" secs="${2:-12}" mode="${3:-}" i
@@ -296,7 +296,7 @@ if tap "تجاوز عدم الإزعاج" 4; then
   adb shell dumpsys window 2>/dev/null | grep -q "mCurrentFocus.*settings" \
     && ok "الضبط: صف تجاوز عدم الإزعاج بيفتح إعدادات النظام" \
     || bad "الضبط: صف تجاوز عدم الإزعاج مافتحش إعدادات النظام"
-  adb shell input keyevent KEYCODE_BACK; sleep 2
+  adb shell input keyevent KEYCODE_BACK; rm -f "$UI"; sleep 2
 else bad "الضبط: صف تجاوز عدم الإزعاج مش موجود"; fi
 
 if tap "الجدولة الدقيقة" 4; then
@@ -304,7 +304,7 @@ if tap "الجدولة الدقيقة" 4; then
   adb shell dumpsys window 2>/dev/null | grep -q "mCurrentFocus.*settings" \
     && ok "الضبط: صف الجدولة الدقيقة بيفتح إعدادات النظام" \
     || bad "الضبط: صف الجدولة الدقيقة مافتحش إعدادات النظام"
-  adb shell input keyevent KEYCODE_BACK; sleep 2
+  adb shell input keyevent KEYCODE_BACK; rm -f "$UI"; sleep 2
 else bad "الضبط: صف الجدولة الدقيقة مش موجود"; fi
 
 # معاينة الأصوات: لازم تلاقي التنبيه المسبق + الأذان المختصر + الكامل + الإقامة
@@ -322,7 +322,7 @@ if tap "معاينة الأصوات" 4; then
     else log "الأصوات: مش قادر أتأكد من حالة التشغيل من media_session (اللقطة بتوضح)"; fi
     shot "03q-sound-playing"
   fi
-  adb shell input keyevent KEYCODE_BACK; sleep 1
+  adb shell input keyevent KEYCODE_BACK; rm -f "$UI"; sleep 1
 else bad "الأصوات: صف «معاينة الأصوات» مش موجود في الضبط"; fi
 
 # شاشة «ليه الأذان مش رنّ؟» + الإقامة + التنبيه المسبق
@@ -332,7 +332,7 @@ if tap "ليه الأذان مش رنّ" 4; then
   # الجدولة: التطبيق بيقول بنفسه كام منبّه مجدول
   dump
   if has "منبّهات مجدولة"; then ok "الجدولة: التطبيق بيعرض عدد المنبّهات المجدولة"; else bad "الجدولة: سطر عدد المنبّهات مش ظاهر"; fi
-  adb shell input keyevent KEYCODE_BACK; sleep 2
+  adb shell input keyevent KEYCODE_BACK; rm -f "$UI"; sleep 2
 else bad "الأذان: مدخل «ليه الأذان مش رنّ؟» مش موجود في الضبط"; fi
 
 # جدولة الأذان والإقامة على مستوى النظام: لازم يكون فيه منبّهات حقيقية مسجّلة للتطبيق
@@ -345,10 +345,10 @@ else
 fi
 adb shell dumpsys alarm 2>/dev/null | grep "com.gprayer.app" | head -30 > "$SHOTS/alarms.txt" 2>/dev/null || true
 
-if tap "الإقامة" 4; then sleep 2; shot "03d-iqama"; ok "الإقامة: الشاشة/الحوار اتفتح"; adb shell input keyevent KEYCODE_BACK; sleep 2
+if tap "الإقامة" 4; then sleep 2; shot "03d-iqama"; ok "الإقامة: الشاشة/الحوار اتفتح"; adb shell input keyevent KEYCODE_BACK; rm -f "$UI"; sleep 2
 else bad "الإقامة: مدخل الإقامة مش موجود"; fi
 
-if tap "اقتربت" 4; then sleep 2; shot "03e-pre-alert"; ok "التنبيه المسبق: الشاشة/الحوار اتفتح"; adb shell input keyevent KEYCODE_BACK; sleep 2
+if tap "اقتربت" 4; then sleep 2; shot "03e-pre-alert"; ok "التنبيه المسبق: الشاشة/الحوار اتفتح"; adb shell input keyevent KEYCODE_BACK; rm -f "$UI"; sleep 2
 else log "التنبيه المسبق: مش لاقي مدخل بكلمة «اقتربت» (بيتحقق من القنوات تحت)"; fi
 
 # عن التطبيق + النسخة
@@ -356,7 +356,7 @@ scroll_down; scroll_down
 if tap "عن التطبيق" 4; then
   sleep 2; shot "03f-about"
   check_has "عن التطبيق: رقم الإصدار ظاهر" "3.0.60" "03g-about-version"
-  adb shell input keyevent KEYCODE_BACK; sleep 2
+  adb shell input keyevent KEYCODE_BACK; rm -f "$UI"; sleep 2
 else bad "عن التطبيق: المدخل مش موجود"; fi
 scroll_up; scroll_up
 
@@ -376,7 +376,7 @@ if tap_nav "الإعدادات" 12; then
     sleep 2; shot "04z-selftest-scheduled"
   else bad "التنبيهات: زرار اختبار التلاتة مش موجود"; fi
 fi
-adb shell input keyevent KEYCODE_BACK; sleep 1
+adb shell input keyevent KEYCODE_BACK; rm -f "$UI"; sleep 1
 fi
 
 # ================================================================ ٤) القارئ
@@ -423,7 +423,7 @@ for mode in "المصور:text" "المكتوب:image"; do
     # تشغيل التمرير
     if tap "تشغيل" 3 || tap "▶" 3; then sleep 3; shot "04e-reader-$name-autoscroll"; ok "القارئ($name): التمرير التلقائي اتشغّل"; else bad "القارئ($name): مفيش زرار تشغيل للتمرير"; fi
     if tap "إيقاف" 3 || tap "⏸" 3; then ok "القارئ($name): التمرير اتوقف"; else log "القارئ($name): مالقيتش إيقاف"; fi
-    adb shell input keyevent KEYCODE_BACK; sleep 2
+    adb shell input keyevent KEYCODE_BACK; rm -f "$UI"; sleep 2
     if ! waitfor "المكتوب" 6 exact && ! waitfor "المصور" 6 exact; then tap_nav "القرآن" 38 || true; sleep 2; fi
   else bad "القارئ($name): مفيش زرار للمود"; fi
 done
@@ -433,7 +433,7 @@ done
 # وبعدين نفتح المصور تاني ونتأكد إنه بيفتح في الوضعين.
 for th in "ليلي:dark" "أبيض:white"; do
   label=${th%%:*}; tag=${th##*:}
-  adb shell input keyevent KEYCODE_BACK; sleep 1
+  adb shell input keyevent KEYCODE_BACK; rm -f "$UI"; sleep 1
   tap_nav "الرئيسية" 12 || true
   if tap "$label" 3; then
     sleep 2
@@ -447,7 +447,7 @@ for th in "ليلي:dark" "أبيض:white"; do
           bad "القارئ المصور في الوضع ($tag): FATAL EXCEPTION"
         else ok "القارئ المصور في الوضع ($tag): مفيش crash"; fi
         shot "04f-reader-image-$tag"
-        adb shell input keyevent KEYCODE_BACK; sleep 2
+        adb shell input keyevent KEYCODE_BACK; rm -f "$UI"; sleep 2
       else bad "القارئ المصور في الوضع ($tag): مفيش زرار المصور"; fi
     else bad "القارئ المصور في الوضع ($tag): تاب القرآن مش موجود"; fi
   else log "الوضع ($tag): مالقيتش مفتاح الثيم"; fi
@@ -464,7 +464,7 @@ if tap "التنزيلات" 4; then
     sleep 2
     tap "تنزيل" 3 || true
     sleep 3; shot "05c-download-started"
-    adb shell input keyevent KEYCODE_BACK; sleep 2
+    adb shell input keyevent KEYCODE_BACK; rm -f "$UI"; sleep 2
     # برة الشاشة: الشغل لازم يكمّل — نشوف إشعار التقدّم
     if adb shell dumpsys notification --noredact 2>/dev/null | grep -qi "mushaf_download\|صفحات المصحف"; then
       ok "التنزيل: إشعار تقدّم ظاهر والتطبيق برة شاشة التنزيلات"
@@ -476,7 +476,7 @@ if tap "التنزيلات" 4; then
     if has "من" || has "بيتنزّل"; then ok "التنزيل: التقدّم ظاهر بعد الرجوع للشاشة"; else log "التنزيل: التقدّم مش ظاهر نصياً بعد الرجوع (اللقطة بتوضح)"; fi
   else bad "التنزيل: صف الأجزاء مش موجود"; fi
 else bad "التنزيلات: المدخل مش موجود"; fi
-adb shell input keyevent KEYCODE_BACK; sleep 2
+adb shell input keyevent KEYCODE_BACK; rm -f "$UI"; sleep 2
 
 
 fi
@@ -528,18 +528,18 @@ if tap_nav "المكتبة" 62; then
   sleep 3; shot "07-library"
   dump
   if has "الأذكار" || has "الكتب" || has "السنن"; then ok "المكتبة: الأقسام ظاهرة"; else bad "المكتبة: الأقسام مش ظاهرة"; fi
-  if tap "الأذكار" 3; then sleep 3; shot "07a-adhkar"; ok "الأذكار: الشاشة فتحت"; adb shell input keyevent KEYCODE_BACK; sleep 2; fi
-  if tap "المسبحة" 3 || tap "التسبيح" 3; then sleep 2; shot "07b-tasbih"; tap_xy $cx $cy; sleep 1; shot "07c-tasbih-count"; ok "التسبيح: الشاشة والتسبيح اشتغلوا"; adb shell input keyevent KEYCODE_BACK; sleep 2; fi
+  if tap "الأذكار" 3; then sleep 3; shot "07a-adhkar"; ok "الأذكار: الشاشة فتحت"; adb shell input keyevent KEYCODE_BACK; rm -f "$UI"; sleep 2; fi
+  if tap "المسبحة" 3 || tap "التسبيح" 3; then sleep 2; shot "07b-tasbih"; tap_xy $cx $cy; sleep 1; shot "07c-tasbih-count"; ok "التسبيح: الشاشة والتسبيح اشتغلوا"; adb shell input keyevent KEYCODE_BACK; rm -f "$UI"; sleep 2; fi
 else bad "المكتبة: التاب مش موجود"; fi
 
 
 fi
 # ================================================================ ٨) القبلة والراديو والفهرس والبحث
 if want c; then
-if tap "اتجاه القبلة" 3 || tap "القبلة" 3; then sleep 4; shot "08-qibla"; ok "القبلة: الشاشة فتحت"; adb shell input keyevent KEYCODE_BACK; sleep 2; else bad "القبلة: المدخل مش موجود"; fi
-if tap "راديو" 3; then sleep 4; shot "08a-radio"; ok "الراديو: الشاشة فتحت"; adb shell input keyevent KEYCODE_BACK; sleep 2; else bad "الراديو: المدخل مش موجود"; fi
-if tap "الفهرس" 3; then sleep 3; shot "08b-index"; ok "الفهرس: اتفتح"; adb shell input keyevent KEYCODE_BACK; sleep 2; fi
-if tap "بحث" 3; then sleep 3; shot "08c-search"; ok "البحث: اتفتح"; adb shell input keyevent KEYCODE_BACK; sleep 2; fi
+if tap "اتجاه القبلة" 3 || tap "القبلة" 3; then sleep 4; shot "08-qibla"; ok "القبلة: الشاشة فتحت"; adb shell input keyevent KEYCODE_BACK; rm -f "$UI"; sleep 2; else bad "القبلة: المدخل مش موجود"; fi
+if tap "راديو" 3; then sleep 4; shot "08a-radio"; ok "الراديو: الشاشة فتحت"; adb shell input keyevent KEYCODE_BACK; rm -f "$UI"; sleep 2; else bad "الراديو: المدخل مش موجود"; fi
+if tap "الفهرس" 3; then sleep 3; shot "08b-index"; ok "الفهرس: اتفتح"; adb shell input keyevent KEYCODE_BACK; rm -f "$UI"; sleep 2; fi
+if tap "بحث" 3; then sleep 3; shot "08c-search"; ok "البحث: اتفتح"; adb shell input keyevent KEYCODE_BACK; rm -f "$UI"; sleep 2; fi
 
 
 fi
@@ -550,7 +550,7 @@ if tap "المظهر" 3; then
   sleep 2
   if tap "ليلي" 3; then sleep 2; shot "09-theme-dark"; ok "الثيم: التحويل لليلي"; fi
   if tap "أبيض" 3 || tap "نهاري" 3; then sleep 2; shot "09a-theme-white"; ok "الثيم: الرجوع لأبيض"; fi
-  adb shell input keyevent KEYCODE_BACK; sleep 2
+  adb shell input keyevent KEYCODE_BACK; rm -f "$UI"; sleep 2
 else bad "الثيم: مدخل المظهر مش موجود"; fi
 
 
@@ -569,7 +569,7 @@ if tap "اللغة" 3; then
         sleep 3; shot "10c-adhan-why-en"
         dump
         if has "Seven things" && has "Next adhan"; then ok "الـ٢٢ نص: ظاهرين بالإنجليزي (مش فاضيين)"; else bad "الـ٢٢ نص: ناقصين بالإنجليزي"; fi
-        adb shell input keyevent KEYCODE_BACK; sleep 2
+        adb shell input keyevent KEYCODE_BACK; rm -f "$UI"; sleep 2
       else bad "الـ٢٢ نص: مدخل «Why did the adhan not ring?» مش موجود"; fi
     fi
     # رجوع للعربي
@@ -631,7 +631,7 @@ if want d; then
   shot "d1-scheduled"
   if true; then
     # التطبيق في الخلفية/مقفول — من غير force-stop (ده بيلغي المنبّهات، وده مش سيناريو واقعي)
-    adb shell input keyevent KEYCODE_HOME >/dev/null 2>&1; sleep 1
+    adb shell input keyevent KEYCODE_HOME >/dev/null 2>&1; rm -f "$UI"; sleep 1
     adb shell am kill $PKG >/dev/null 2>&1 || true
     log "التنبيهات(د): قتلنا التطبيق في الخلفية، مستنيين التلاتة..."
     # بنستنى ظهور التلاتة في السجل بدل ساعات نوم ثابتة (الوقت محسوب على مهلة ١٥ دقيقة)
