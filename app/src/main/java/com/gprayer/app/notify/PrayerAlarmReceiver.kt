@@ -41,7 +41,10 @@ class PrayerAlarmReceiver : BroadcastReceiver() {
         if (intent.getBooleanExtra(PrayerAlarmScheduler.EXTRA_RESCUE, false)) {
             val fired = com.gprayer.app.core.RecentLog.playedAdhan(context, prayer.key, atMillis)
             if (!fired) {
-                runCatching { AdhanService.playDirect(context) }
+                // بند ٣(ب): صلاة صامتة أو اهتزاز بس — مفيش أذان يتشغّل، حتى من مسار الإنقاذ.
+                if (Prefs.prayerMode(prayer) == PrayerMode.ADHAN) {
+                    runCatching { AdhanService.playDirect(context) }
+                }
                 runCatching { NotificationHelper.showAlert(context, prayer, atMillis) }
                 runCatching {
                     com.gprayer.app.core.RecentLog.push(

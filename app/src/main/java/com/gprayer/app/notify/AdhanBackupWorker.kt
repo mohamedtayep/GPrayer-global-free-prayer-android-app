@@ -82,6 +82,8 @@ class AdhanBackupWorker(
         val played = RecentLog.playedAdhan(applicationContext, prayer.key, at)
         if (played) return Result.success()
 
+        // بند ٣(ب): نفس البوابة — الصلاة الصامتة مالهاش أذان في أي مسار.
+        if (Prefs.prayerMode(prayer) != PrayerMode.ADHAN) return Result.success()
         AdhanService.playDirect(applicationContext)
         runCatching {
             RecentLog.push(
