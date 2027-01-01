@@ -219,7 +219,13 @@ done
 sleep 3
 adb install -r app/build/outputs/apk/debug/app-debug.apk >>"$LOG" 2>&1 || adb install -r app/build/outputs/apk/debug/*.apk >>"$LOG" 2>&1
 adb shell pm clear $PKG >/dev/null 2>&1 || true
-# إذن الإشعارات **مش** ممنوح هنا عن قصد: فحص الرفض بيحتاجه غير ممنوح في الآخر.
+# إذن الإشعارات: بنمنحه بعد التثبيت عشان حوار النظام («Allow GPrayer to send you
+# notifications?») مايقفش قدام الجولة. ده كان بيخلي أول شاشة مستحيل تتقرأ والوقت كله
+# بيضيع على حوار مفتوح (تشخيص ١ يناير من لقطة 01-onboarding-1).
+# جولة «رفض الإذن» بتسحبه في مكانها قبل الفحص.
+if [ "$TOUR" != c ]; then
+  adb shell pm grant $PKG android.permission.POST_NOTIFICATIONS >/dev/null 2>&1 || true
+fi
 for p in android.permission.ACCESS_FINE_LOCATION android.permission.ACCESS_COARSE_LOCATION; do
   adb shell pm grant $PKG $p >/dev/null 2>&1 || true
 done
@@ -237,6 +243,7 @@ sleep 7
 # مش على شاشة ترحيب (جولة التنبيهات كانت بتفشل بـ«تاب الإعدادات مش موجود» لأنها كانت
 # لسه على الترحيب).
 do_onboarding() {
+clear_dialogs || true
 # فحص رخيص الأول: dumpsys activity مابيستناش استقرار الواجهة، عكس uiautomator.
 if adb shell dumpsys activity activities 2>/dev/null | grep -m1 "mResumedActivity\|topResumedActivity" | grep -q "com.gprayer.app"; then
   ok "onboarding: التطبيق على الشاشة الرئيسية (اتخطى الترحيب)"
