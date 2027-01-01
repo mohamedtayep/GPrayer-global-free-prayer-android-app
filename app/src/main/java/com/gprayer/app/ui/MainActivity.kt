@@ -299,6 +299,11 @@ class MainActivity : BaseActivity(), BottomNav.Tabbed {
      */
     private fun paintReadinessBar() {
         val bar = findViewById<View?>(R.id.readinessBar) ?: return
+        // توجيه محمد (١ يناير): شريط الجاهزية (البطارية/التشغيل التلقائي) مكانه الضبط بس.
+        // شاشة المواقيت مابقهاش بانر — الحالة كاملة وأزرار كل إعداد في الضبط ←
+        // «ليه الأذان مش رنّ؟». بنخفي الشريط ونرجع.
+        bar.visibility = View.GONE
+        return
         val text = findViewById<TextView?>(R.id.readinessText) ?: return
         val action = findViewById<TextView?>(R.id.readinessAction) ?: return
         val notificationsOk = com.gprayer.app.notify.NotificationHelper.canNotify(this)
