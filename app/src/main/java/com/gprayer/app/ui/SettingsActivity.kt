@@ -918,6 +918,18 @@ class SettingsActivity : BaseActivity(), BottomNav.Tabbed {
             }
         )
         // ١ صوت الأذان
+        // بند ١٠: المفتاح كان مدفون في الكود من غير واجهة. الصف بيستخدم اسم قناة الاهتزاز
+        // الموجود أصلاً، فمفيش نص جديد محتاج ترجمة.
+        switchLine(
+            getString(R.string.notify_vibrate_channel_name),
+            Prefs.vibrate,
+            null,
+            onToggle = { on ->
+                Prefs.vibrate = on
+                com.gprayer.app.notify.NotificationHelper.ensureChannels(this)
+                build()
+            }
+        )
         actionLine(getString(R.string.settings_adhan_sound), soundLabel(Prefs.adhanSound)) { chooseSound() }
         // توجيه محمد (١ يناير): يسمع كل صوت من جوه التطبيق قبل الميعاد — بنفس مسار التشغيل
         // الحقيقي (نفس الملفات، ونفس USAGE_ALARM اللي المشغّل بيستخدمه).

@@ -173,7 +173,10 @@ object NotificationHelper {
         )
         vibrate.description = localized.getString(R.string.notify_vibrate_channel_desc)
         vibrate.setShowBadge(true)
-        vibrate.enableVibration(true)
+        // بند ١٠ (مراجعة ٢ يناير): المفتاح كان موجود في الكود ومفيش له واجهة، والقناة كانت
+        // ثابتة على enableVibration(true). القناة بقت تتبع Prefs.vibrate، والمفتاح له صف
+        // في الضبط — فإما يهزّ فعلًا أو مفيش اهتزاز، حسب اختيار المستخدم.
+        vibrate.enableVibration(Prefs.vibrate)
         vibrate.setSound(null, null)
         manager.createNotificationChannel(vibrate)
 
