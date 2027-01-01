@@ -237,7 +237,7 @@ class ReaderFullPlayer(
         val reciterName = TextView(activity).apply {
             textSize = 13.5f
             setTextColor(palette.text)
-            gravity = Gravity.RIGHT or Gravity.CENTER_VERTICAL
+            gravity = Gravity.START or Gravity.CENTER_VERTICAL
         }
         card.addView(reciterName, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
         val dl = TextView(activity).apply {

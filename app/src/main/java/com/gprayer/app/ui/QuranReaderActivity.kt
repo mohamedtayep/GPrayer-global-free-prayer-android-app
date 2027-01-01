@@ -2066,7 +2066,7 @@ class QuranReaderActivity : BaseActivity(), BottomNav.Tabbed {
                 com.gprayer.app.core.Storage.sizeText(this@QuranReaderActivity, totalBytes)
             textSize = 12f
             setTextColor(palette.muted)
-            gravity = Gravity.RIGHT
+            gravity = Gravity.START
             setPadding(0, 0, 0, px(6f))
             Fonts.body(this, this@QuranReaderActivity, isBold = true)
         })
@@ -2105,7 +2105,7 @@ class QuranReaderActivity : BaseActivity(), BottomNav.Tabbed {
                 text = (if (picked) "\u2713  " else "") + info.nameAr
                 textSize = 14.5f
                 setTextColor(if (picked) palette.gold else palette.text)
-                gravity = Gravity.RIGHT or Gravity.CENTER_VERTICAL
+                gravity = Gravity.START or Gravity.CENTER_VERTICAL
                 Fonts.body(this, this@QuranReaderActivity, isBold = picked)
             }, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
             row.addView(TextView(this).apply {

@@ -119,7 +119,7 @@ internal class ReaderPanel(
         text = context.getString(titleRes)
         textSize = 11.5f
         setTextColor(palette.muted)
-        gravity = Gravity.RIGHT
+        gravity = Gravity.START
         setPadding(dp(8f), dp(10f), dp(8f), dp(6f))
         Fonts.body(this, context, isBold = true)
     }
@@ -137,14 +137,14 @@ internal class ReaderPanel(
             text = context.getString(R.string.reading_mode_title)
             textSize = 12.5f
             setTextColor(palette.muted)
-            gravity = Gravity.RIGHT or Gravity.CENTER_VERTICAL
+            gravity = Gravity.START or Gravity.CENTER_VERTICAL
             Fonts.body(this, context, isBold = true)
         }, LinearLayout.LayoutParams(
             LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT
         ).apply { bottomMargin = dp(6f) })
         val chips = LinearLayout(context).apply {
             orientation = LinearLayout.HORIZONTAL
-            gravity = Gravity.RIGHT
+            gravity = Gravity.START
         }
         val names = arrayOf(
             context.getString(R.string.reading_mode_page),
@@ -301,7 +301,7 @@ internal class ReaderPanel(
             text = if (reciterRow) titles[index] + " · " + currentReciter() else titles[index]
             textSize = 14.5f
             setTextColor(palette.text)
-            gravity = Gravity.RIGHT or Gravity.CENTER_VERTICAL
+            gravity = Gravity.START or Gravity.CENTER_VERTICAL
             maxLines = if (reciterRow) 2 else 1
             ellipsize = null
             setPadding(dp(10f), 0, 0, 0)
@@ -347,7 +347,7 @@ internal class ReaderPanel(
                         text = (if (picked) "\u2713  " else "") + com.gprayer.app.core.QuranAudio.displayName(context, r)
                         textSize = 14f
                         setTextColor(if (picked) palette.gold else palette.text)
-                        gravity = Gravity.RIGHT or Gravity.CENTER_VERTICAL
+                        gravity = Gravity.START or Gravity.CENTER_VERTICAL
                         setPadding(dp(12f), dp(11f), dp(12f), dp(11f))
                         isClickable = true
                         Fonts.body(this, context, picked)
@@ -391,7 +391,7 @@ internal class ReaderPanel(
         // الدرج بيطلع من الجنب (طلب محمد): عرض 260dp من ناحية النهاية، بكامل الارتفاع
         val lp = android.widget.FrameLayout.LayoutParams(
             dp(260f), ViewGroup.LayoutParams.MATCH_PARENT
-        ).apply { gravity = Gravity.RIGHT }
+        ).apply { gravity = Gravity.START }
         view.elevation = dp(12f).toFloat()
         parent.addView(view, lp)
         return view

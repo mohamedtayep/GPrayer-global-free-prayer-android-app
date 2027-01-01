@@ -1966,7 +1966,7 @@ class MushafReaderActivity : BaseActivity() {
         text = getString(titleRes)
         textSize = 11.5f
         setTextColor(palette.muted)
-        gravity = Gravity.RIGHT
+        gravity = Gravity.START
         setPadding(dp(18f), dp(10f), dp(18f), dp(6f))
         Fonts.body(this, this@MushafReaderActivity, isBold = true)
     }
@@ -2026,7 +2026,7 @@ class MushafReaderActivity : BaseActivity() {
             text = label
             textSize = 14.5f
             setTextColor(palette.text)
-            gravity = Gravity.RIGHT or Gravity.CENTER_VERTICAL
+            gravity = Gravity.START or Gravity.CENTER_VERTICAL
             maxLines = 1
             setPadding(dp(10f), 0, dp(8f), 0)
             Fonts.body(this, this@MushafReaderActivity)
@@ -2080,7 +2080,7 @@ class MushafReaderActivity : BaseActivity() {
             text = getString(R.string.panel_autoscroll)
             textSize = 14.5f
             setTextColor(palette.text)
-            gravity = Gravity.RIGHT or Gravity.CENTER_VERTICAL
+            gravity = Gravity.START or Gravity.CENTER_VERTICAL
             setPadding(dp(10f), 0, dp(8f), 0)
             Fonts.body(this, this@MushafReaderActivity)
         }, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))

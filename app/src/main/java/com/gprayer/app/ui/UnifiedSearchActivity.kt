@@ -160,7 +160,7 @@ class UnifiedSearchActivity : BaseActivity() {
         text = title + "  ·  " + Digits.of(count.toString())
         textSize = 11.5f
         setTextColor(palette.muted)
-        gravity = Gravity.RIGHT
+        gravity = Gravity.START
         setPadding(dp(18f), dp(12f), dp(18f), dp(4f))
         Fonts.body(this, this@UnifiedSearchActivity, isBold = true)
     }
@@ -186,7 +186,7 @@ class UnifiedSearchActivity : BaseActivity() {
             text = title
             textSize = 14.5f
             setTextColor(palette.text)
-            gravity = Gravity.RIGHT
+            gravity = Gravity.START
             typeface = Typeface.DEFAULT_BOLD
             Fonts.body(this, this@UnifiedSearchActivity, isBold = true)
         })
@@ -194,7 +194,7 @@ class UnifiedSearchActivity : BaseActivity() {
             text = sub
             textSize = 11.5f
             setTextColor(palette.muted)
-            gravity = Gravity.RIGHT
+            gravity = Gravity.START
             maxLines = 2
             setPadding(0, dp(2f), 0, 0)
             Fonts.body(this, this@UnifiedSearchActivity)

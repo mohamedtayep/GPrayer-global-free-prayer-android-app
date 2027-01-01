@@ -165,7 +165,7 @@ class SettingsActivity : BaseActivity(), BottomNav.Tabbed {
             text = label
             textSize = 14.5f
             setTextColor(palette.text)
-            gravity = Gravity.RIGHT or Gravity.CENTER_VERTICAL
+            gravity = Gravity.START or Gravity.CENTER_VERTICAL
             setPadding(dp(10f), 0, dp(8f), 0)
             Fonts.body(this, this@SettingsActivity)
         }, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
@@ -409,7 +409,7 @@ class SettingsActivity : BaseActivity(), BottomNav.Tabbed {
         text = getString(titleRes)
         textSize = 11.5f
         setTextColor(palette.muted)
-        gravity = Gravity.RIGHT
+        gravity = Gravity.START
         setPadding(dp(18f), dp(12f), dp(18f), dp(6f))
         Fonts.body(this, this@SettingsActivity, isBold = true)
     }
@@ -477,14 +477,14 @@ class SettingsActivity : BaseActivity(), BottomNav.Tabbed {
             text = name
             textSize = 14.5f
             setTextColor(palette.text)
-            gravity = Gravity.RIGHT
+            gravity = Gravity.START
             Fonts.body(this, this@SettingsActivity, isBold = true)
         })
         if (value.isNotBlank()) column.addView(TextView(this).apply {
             text = value
             textSize = 11.5f
             setTextColor(palette.muted)
-            gravity = Gravity.RIGHT
+            gravity = Gravity.START
             setPadding(0, dp(2f), 0, 0)
             Fonts.body(this, this@SettingsActivity)
         })
