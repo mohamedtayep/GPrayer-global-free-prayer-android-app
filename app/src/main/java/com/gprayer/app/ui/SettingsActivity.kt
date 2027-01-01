@@ -1351,7 +1351,10 @@ class SettingsActivity : BaseActivity(), BottomNav.Tabbed {
                 com.gprayer.app.BuildConfig.GIT_BRANCH
             )
         )
-        actionRow(R.string.notif_general_update) { Prefs.notifyUpdate = true; runUpdateCheck() }
+        // بند ١٣ (مراجعة ٢ يناير): مجرد الضغط على «تحديث التطبيق» كان بيشغّل إشعارات
+        // التحديث من نفسه (notifyUpdate = true) قبل الفحص — يعني الصف بيغيّر إعداد
+        // المستخدم من غير ما يقول. بقى يفحص بس، والإشعار بيفضل قرار المستخدم من مفتاحه.
+        actionRow(R.string.notif_general_update) { runUpdateCheck() }
         actionRow(R.string.rate_title) {
             startActivity(Intent(Intent.ACTION_VIEW, android.net.Uri.parse(com.gprayer.app.core.UpdateLinks.ratingTarget())))
         }
