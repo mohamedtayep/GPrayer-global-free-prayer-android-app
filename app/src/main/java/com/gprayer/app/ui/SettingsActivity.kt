@@ -837,7 +837,14 @@ class SettingsActivity : BaseActivity(), BottomNav.Tabbed {
             ))
         }
         fun minutesLabel(minutes: Int): String = getString(R.string.settings_minutes_unit, com.gprayer.app.core.Digits.of(minutes.toString()))
-        fun switchOnEveryNotification() {
+        /**
+         * بند ٤ (مراجعة ٢ يناير): المفتاح الرئيسي كان بيكتب فوق اختيارات المستخدم —
+         * تشغيله بيرجّع كل الصلوات والإقامة والأذكار والمناسبات ON حتى اللي المستخدم
+         * قافله بنفسه. المفتاح بقى **بوابة** بس: بيقفل/بيفتح الإشعارات كلها من غير ما
+         * يغيّر القيم المحفوظة. الدالة دي بتتنادى مرة واحدة بس، أول ما المفتاح يتفتح
+         * على جهاز لسه ما اظبطش فيه حاجة.
+         */
+        fun applyNotificationDefaultsOnce() {
             Prefs.adhanEnabled = true
             Prefs.notificationsEnabled = true
             for (pr in com.gprayer.app.core.Prayer.five) Prefs.setNotifyFor(pr, true)
@@ -874,7 +881,12 @@ class SettingsActivity : BaseActivity(), BottomNav.Tabbed {
             if (Prefs.notifMaster) getString(R.string.settings_notif_on) else getString(R.string.settings_notif_off)
         ) { on ->
             Prefs.notifMaster = on
-            if (on) switchOnEveryNotification() else switchOffEveryNotification()
+            // بوابة، مش «شغّل الكل»: القيم اللي المستخدم ظبطها بتفضل زي ما هي، وترجع
+            // شغالة زي ما كانت لما يفتح المفتاح تاني.
+            if (on && !Prefs.notifDefaultsApplied) {
+                Prefs.notifDefaultsApplied = true
+                applyNotificationDefaultsOnce()
+            }
             rescheduleAll()
             build()
         }

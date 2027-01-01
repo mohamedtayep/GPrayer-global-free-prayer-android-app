@@ -225,6 +225,16 @@ object Prefs {
         set(value) = p().edit().putBoolean("notif_permission_asked", value).apply()
 
     /** المفتاح الرئيسي «كل الإشعارات»: حالته لوحده، ومفعّل من أول تشغيل. */
+    /** سألنا المستخدم مرة واحدة يسمح بتجاوز عدم الإزعاج؟ (قاعدة محمد: التنبيه لازم يرنّ في DND) */
+    var dndAsked: Boolean
+        get() = p().getBoolean("dnd_asked", false)
+        set(value) = p().edit().putBoolean("dnd_asked", value).apply()
+
+    /** اتحطّت مرة واحدة: أول ما المفتاح الرئيسي يتفتح بنظبط الافتراضيات بدل ما نكتب فوقها كل مرة. */
+    var notifDefaultsApplied: Boolean
+        get() = p().getBoolean("notif_defaults_applied", false)
+        set(value) = p().edit().putBoolean("notif_defaults_applied", value).apply()
+
     var notifMaster: Boolean
         get() = p().getBoolean("notif_master", true)
         set(value) = p().edit().putBoolean("notif_master", value).apply()
