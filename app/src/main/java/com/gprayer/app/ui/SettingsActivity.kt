@@ -502,8 +502,8 @@ class SettingsActivity : BaseActivity(), BottomNav.Tabbed {
     /** مجموع حجم كل الحزم المنزّلة على الجهاز، مقروء بالميجا. */
     /** نسبة المساحة المستخدمة من مساحة التطبيق، ٠–١٠٠ للشريط. */
     private fun nightModeLabel(): String = when (Prefs.themeMode) {
-        "on" -> getString(R.string.on)
-        "off" -> getString(R.string.off)
+        "night" -> getString(R.string.on)
+        "day" -> getString(R.string.off)
         else -> getString(R.string.settings_auto)
     }
 
@@ -1269,7 +1269,7 @@ class SettingsActivity : BaseActivity(), BottomNav.Tabbed {
         }
         lookCard.addView(plainRow(getString(R.string.settings_appearance), themeLabel()) { chooseTheme() })
         lookCard.addView(plainRow(getString(R.string.mushaf_night_mode), nightModeLabel()) {
-            choose(getString(R.string.mushaf_night_mode), listOf("auto" to getString(R.string.settings_auto), "on" to getString(R.string.on), "off" to getString(R.string.off)), Prefs.themeMode) {
+            choose(getString(R.string.mushaf_night_mode), listOf("system" to getString(R.string.settings_auto), "night" to getString(R.string.on), "day" to getString(R.string.off)), Prefs.themeMode) {
                 Prefs.themeMode = it
                 recreate()
             }

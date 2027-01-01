@@ -344,14 +344,9 @@ class FirstRunActivity : BaseActivity() {
             "night" to R.string.first_run_look_night
         )) {
             body.addView(choice(getString(label), Prefs.themeMode == value) {
+                // themeMode وحده بيكفي: أي كتابة على nightTheme هنا كانت بترجّعه لـday/night
+                // وتمسح اختيار «حسب النظام».
                 Prefs.themeMode = value
-                Prefs.nightTheme = when (value) {
-                    "night" -> true
-                    "day" -> false
-                    else -> resources.configuration.uiMode and
-                        android.content.res.Configuration.UI_MODE_NIGHT_MASK ==
-                        android.content.res.Configuration.UI_MODE_NIGHT_YES
-                }
                 recreate()
             })
         }

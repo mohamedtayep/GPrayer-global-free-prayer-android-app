@@ -28,16 +28,9 @@ open class BaseActivity : AppCompatActivity() {
 
     /** The theme in force: the user's pick, or day/night following the system. */
     protected open val activeTheme: com.gprayer.app.core.AppTheme
-        get() {
-            val chosen = Prefs.theme
-            if (!Prefs.autoNight) return chosen
-            val mode = resources.configuration.uiMode and android.content.res.Configuration.UI_MODE_NIGHT_MASK
-            return if (mode == android.content.res.Configuration.UI_MODE_NIGHT_YES) {
-                com.gprayer.app.core.AppTheme.DARK
-            } else {
-                com.gprayer.app.core.AppTheme.WHITE
-            }
-        }
+        // مصدر واحد: themeMode (system/day/night). قبل كده كان بيقرا theme + autoNight
+        // (المفتاح التاني مفيش حاجة بتكتبه)، فاختيار «ليلي» في الضبط ما كانش بيوصل هنا.
+        get() = if (Prefs.darkNow()) com.gprayer.app.core.AppTheme.DARK else com.gprayer.app.core.AppTheme.WHITE
 
     /**
      * SPEC (محمد، ٢٩ ديسمبر): «التبويبات الأربعة اللي تحت عايزها ظاهرة في القارئ» — القارئ بقى

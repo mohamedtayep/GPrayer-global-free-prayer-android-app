@@ -196,10 +196,28 @@ object Prefs {
         get() = p().getString(K_LANG, "") ?: ""
         set(value) = p().edit().putString(K_LANG, value).apply()
 
-    /** light / dark / royal — see [AppTheme]. */
+    /**
+     * المظهر اللي بيتطبّق فعلًا. المصدر الوحيد للحقيقة بقى [themeMode]
+     * (system / day / night) — قبل كده كان فيه مفتاحين: `theme` بيكتبه الضبط،
+     * و`autoNight` مفيش حاجة بتكتبه، فاختيار المستخدم في الوضع الليلي ما كانش بيوصل
+     * للشاشات. دلوقتي `theme` بيتحسب من [themeMode] عشان الويدجت والبوصلة يتفقوا معاه.
+     */
     var theme: AppTheme
-        get() = AppTheme.fromKey(p().getString(K_THEME, "aqsa"))
-        set(value) = p().edit().putString(K_THEME, value.key).apply()
+        get() = if (darkNow()) AppTheme.DARK else AppTheme.WHITE
+        set(value) = run { themeMode = if (value.night) "night" else "day" }
+
+    /** هل الوضع الليلي شغال دلوقتي — بحسب الاختيار، ولو «حسب النظام» بحسب النظام. */
+    fun darkNow(): Boolean = when (themeMode) {
+        "night" -> true
+        "day" -> false
+        else -> {
+            val ctx = spOwner
+            val mode = ctx?.resources?.configuration?.uiMode
+                ?: android.content.res.Configuration.UI_MODE_NIGHT_NO
+            (mode and android.content.res.Configuration.UI_MODE_NIGHT_MASK) ==
+                android.content.res.Configuration.UI_MODE_NIGHT_YES
+        }
+    }
 
     /** Kept for the widget and the compass, which only care whether it is dark. */
     var nightTheme: Boolean
@@ -588,10 +606,21 @@ object Prefs {
         get() = p().getInt("onboarding_step", 0)
         set(value) = p().edit().putInt("onboarding_step", value).apply()
 
-    /** "system", "day" or "night" — the look the reader picked. */
+    /**
+     * «system» أو «day» أو «night» — المظهر اللي المستخدم اختاره، وهو المصدر الوحيد.
+     * القيم القديمة بتتطبّع عند القراءة: الضبط كان بيكتب «auto/on/off» والأونبوردنج
+     * «system/day/night»، فالمفتاح الواحد بقى له معنى واحد.
+     */
     var themeMode: String
-        get() = p().getString("theme_mode", "system").orEmpty()
-        set(value) = p().edit().putString("theme_mode", value).apply()
+        get() = normalizeThemeMode(p().getString("theme_mode", "system").orEmpty())
+        set(value) = p().edit().putString("theme_mode", normalizeThemeMode(value)).apply()
+
+    private fun normalizeThemeMode(raw: String): String = when (raw.trim().lowercase()) {
+        "night", "on", "dark" -> "night"
+        "day", "off", "light" -> "day"
+        "system", "auto", "" -> "system"
+        else -> "system"
+    }
 
     fun calculationSignature(): String {
         val tz = zone().id
