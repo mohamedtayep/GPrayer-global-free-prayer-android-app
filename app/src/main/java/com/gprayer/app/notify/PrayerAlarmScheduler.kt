@@ -44,7 +44,11 @@ object PrayerAlarmScheduler {
 
     // SPEC: day 1 — a rolling week instead of a month: seven days of alarms, renewed
     // every night at 00:05 by DailyScheduler, keeps the system alarm table small.
-    private const val DAYS_AHEAD = 7
+    // توجيه محمد (١ يناير): ٧ أيام × ٥ صلوات × ٣ تنبيهات = ١٤٠ منبّه، وده رقم مرعب في
+    // السجل ومش محتاجينه. أفق الجدولة بقى يومين (≈٣٠ منبّه)، والضمان بيجي من إعادة
+    // التسليح: RenewReceiver كل يوم ٠٠:٠٥، وDailyReceiver، وBootReceiver بعد التشغيل،
+    // وفتح التطبيق. لو الجهاز فضل مقفول أيام، أول ما يفتح أو يفك القفل الجدول يتبني تاني.
+    private const val DAYS_AHEAD = 2
 
     // The month-long window older builds wrote. It is pruned once after the update so a
     // leftover day-8..day-30 alarm can never fire twice or survive a settings change.
