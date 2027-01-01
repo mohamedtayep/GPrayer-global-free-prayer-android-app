@@ -70,22 +70,26 @@ class AdhkarChapterActivity : BaseActivity(), BottomNav.Tabbed {
             }
             sub.text = getString(R.string.adhkar_source) + " · " + getString(R.string.tools_tasbih)
         }
+        // القائمة بتتقري مرة واحدة قبل أي listener: العيب الحقيقي (٢ يناير، من Test Lab)
+        // إن زرار التصفير كان بيعمل findViewById وقت الضغط، ولو الشاشة اتعاد بناؤها
+        // (دوران/إعادة إنشاء) النداء بيرجع null → NullPointerException على getAdapter.
+        // الإشارة المحفوظة هنا مش بتتايم أبدًا، والحماية `?.` بتغطي أي حالة تانية.
+        val list = findViewById<ListView?>(R.id.readerList)
         // بند ٢٧: تصفير عدّادات الفصل. الزرار ظاهر في الهيدر، وبيأكّد قبل ما يمسح.
         findViewById<TextView>(R.id.btnReset).apply {
             setTextColor(palette.muted)
             setOnClickListener {
                 // زي زرار التصفير في المسبحة بالظبط: ضغطة واحدة + تأكيد مرئي، من غير حوار.
                 com.gprayer.app.core.AdhkarCounts.clearChapter(this@AdhkarChapterActivity, id)
-                (findViewById<ListView>(R.id.readerList).adapter as? android.widget.BaseAdapter)?.notifyDataSetChanged()
+                (list?.adapter as? android.widget.BaseAdapter)?.notifyDataSetChanged()
                 Toast.makeText(this@AdhkarChapterActivity, R.string.tasbih_reset_done, Toast.LENGTH_SHORT).show()
             }
         }
         val chapter = AdhkarRepository.chapter(this, id)
         items = chapter?.items ?: emptyList()
 
-        val list = findViewById<ListView>(R.id.readerList)
-        list.adapter = Adapter()
-        list.setOnItemClickListener { _, _, position, _ ->
+        list?.adapter = Adapter()
+        list?.setOnItemClickListener { _, _, position, _ ->
             val item = items[position]
             val clipboard = getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
             clipboard.setPrimaryClip(ClipData.newPlainText(title, item.text))
