@@ -19,7 +19,12 @@ enum class AppTheme(val key: String) {
         }
 
     companion object {
+        /**
+         * أي مفتاح مش معروف بيرجّع الفاتح — الافتراضي في التطبيق فاتح. قبل كده كان
+         * بيرجّع الغامق، والمفتاح القديم «aqsa» (اللي مش موجود في الـenum) كان بيودّي
+         * كل مستخدم جديد على الوضع الغامق من غير ما يختاره.
+         */
         fun fromKey(raw: String?): AppTheme =
-            values().firstOrNull { it.key == raw || (raw == "light" && it == WHITE) } ?: DARK
+            values().firstOrNull { it.key == raw || (raw == "light" && it == WHITE) } ?: WHITE
     }
 }
