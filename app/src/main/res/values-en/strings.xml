@@ -952,8 +952,8 @@
     <string name="ruqya_title">Ruqya</string>
     <string name="ruqya_hint">The verses and duas in their order, each with its reference.</string>
     <string name="ruqya_note_title">How to perform it</string>
-    <string name="ruqya_conditions">Three conditions for a valid ruqya by scholarly agreement: the words of Allah, His names or attributes; clear Arabic; and the belief that the effect comes from Allah's decree, not the words themselves.</string>
-    <string name="ruqya_conditions_hadith">"There is no harm in invocations so long as there is no polytheism in them." — Sahih Muslim 2200</string>
+    <string name="ruqya_conditions">Three conditions for a valid ruqya by scholarly agreement: the words of Allah, His names or attributes; clear Arabic; and the belief that the effect comes from Allah\'s decree, not the words themselves.</string>
+    <string name="ruqya_conditions_hadith">\"There is no harm in invocations so long as there is no polytheism in them.\" — Sahih Muslim 2200</string>
     <string name="ruqya_search_hint">Search the ruqya</string>
     <string name="ruqya_fav">Favourite</string>
     <string name="ruqya_fav_add">Add to favourites</string>
