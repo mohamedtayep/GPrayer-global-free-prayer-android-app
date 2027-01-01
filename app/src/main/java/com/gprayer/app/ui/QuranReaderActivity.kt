@@ -379,7 +379,6 @@ class QuranReaderActivity : BaseActivity(), BottomNav.Tabbed {
     /** The 604 pages in a pager: the page follows the finger and settles on its own. */
     private fun showPager(animate: Boolean) {
         pageMode = true
-        Prefs.quranPageMode = true
         applySpread()
         applyReadingMode()
         pager.visibility = if (Prefs.quranContinuous || Prefs.quranLargeReading) View.GONE else View.VISIBLE

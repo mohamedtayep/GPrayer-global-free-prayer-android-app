@@ -747,11 +747,6 @@ object Prefs {
         get() = p().getInt("khatma_hour", 16).coerceIn(0, 23)
         set(value) = p().edit().putInt("khatma_hour", value.coerceIn(0, 23)).apply()
 
-    /** Page view on/off, and the page the reader last stopped at. */
-    var quranPageMode: Boolean
-        get() = p().getBoolean("quran_page_mode", true)
-        set(value) = p().edit().putBoolean("quran_page_mode", value).apply()
-
     /** Show the printed page artwork instead of re-flowing the text. */
     /** SPEC: reader v19 — how the page is set: fill by default, or a size of the reader's own. */
     /**
