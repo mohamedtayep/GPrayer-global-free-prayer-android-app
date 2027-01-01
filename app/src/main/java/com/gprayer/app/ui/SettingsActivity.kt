@@ -392,11 +392,8 @@ class SettingsActivity : BaseActivity(), BottomNav.Tabbed {
 
         container.addView(hubGroupTitle(R.string.settings_list_data))
         container.addView(hubCard(listOf(
-            // بلاغ محمد (٣١ ديسمبر): الصفين كانوا بنفس الأيقونة ونفس القيمة فكانوا تكرار.
-            // التنزيلات بقت تعرض عدد الحزم المحمّلة، والمساحة صف تاني بأيقونة قرص.
-            row(R.drawable.ds_download, getString(R.string.downloads_title), downloadsCountLabel()) {
-                startActivity(Intent(this@SettingsActivity, DownloadsActivity::class.java))
-            },
+            // توجيه محمد (١ يناير): التنزيلات مدخل واحد بس، جوه «البيانات والمساحة».
+            // الصف اللي كان هنا بيفتح نفس الشاشة من الرئيسية كمان، فاتشال.
             row(R.drawable.ds_storage, getString(R.string.settings_hub_data), usedSpaceLabel()) { open(SECTION_DATA) }
         )))
 
@@ -1187,17 +1184,10 @@ class SettingsActivity : BaseActivity(), BottomNav.Tabbed {
                 recreate()
             }
         })
-        // قرار محمد (٢٩ ديسمبر) شال صف «حجم الخط» من هنا؛ بند ٦ في خطة 3.0.0 رجّعه بثلاث
-        // درجات مسمّاة بس (صغير/عادي/كبير) بدل مقاس حر — فبقى صف واحد مضغوط، والقيمة المحفوظة
-        // القديمة بتتقرب لأقرب درجة عند القراءة (Prefs.fontScale).
-        lookCard.addView(plainRow(getString(R.string.settings_text_size), textSizeLabel()) {
-            choose(getString(R.string.settings_text_size), com.gprayer.app.core.TextLevel.values().map {
-                it.scale to textSizeName(it)
-            }, Prefs.fontScale) { scale ->
-                Prefs.fontScale = scale
-                recreate()
-            }
-        })
+        // توجيه محمد (١ يناير): صف «حجم الخط» اتشال من الضبط نهائيًا — مكانه درج القارئ
+        // النصي بس (QuranReaderActivity بيقدّر يزوّد/يصغّر، وMushafReaderActivity عنده اختيار
+        // الدرجات). الإعداد نفسه لسه محفوظ في Prefs.fontScale وبيتطبّق على كل شاشة في
+        // BaseActivity، فمفيش وظيفة ضاعت — بس المدخل بقى واحد.
         lookCard.addView(plainRow(getString(R.string.language_title), languageLabel()) {
             choose(getString(R.string.language_title), com.gprayer.app.core.LocaleHelper.OFFERED, Prefs.language) { lang ->
                 Prefs.language = lang

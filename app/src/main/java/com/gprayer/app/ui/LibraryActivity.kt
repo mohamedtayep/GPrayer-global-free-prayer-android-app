@@ -499,8 +499,9 @@ class LibraryActivity : BaseActivity(), BottomNav.Tabbed {
                 group(getString(R.string.lib_group_quran), getString(R.string.lib_group_quran),
                     Triple(R.drawable.ds_quran, 0) { startActivity(Intent(this, QuranActivity::class.java)) } to getString(R.string.quran_index_title),
                     Triple(R.drawable.ic_tool_calendar, 0) { startActivity(Intent(this, KhatmaActivity::class.java)) } to getString(R.string.log_khatma_row),
-                    Triple(R.drawable.ds_bookmark, 0) { startActivity(Intent(this, HifzTestActivity::class.java)) } to getString(R.string.sel_hifz),
-                    Triple(R.drawable.ds_download, 0) { startActivity(Intent(this, DownloadsActivity::class.java)) } to getString(R.string.downloads_title)
+                    // توجيه محمد (١ يناير): التنزيلات مدخل واحد بس في الضبط ← البيانات والمساحة.
+                    // كرت التنزيلات اتشال من المكتبة.
+                    Triple(R.drawable.ds_bookmark, 0) { startActivity(Intent(this, HifzTestActivity::class.java)) } to getString(R.string.sel_hifz)
                 )
                 groupBooks(getString(R.string.lib_group_hadith), getString(R.string.lib_group_hadith),
                     getString(R.string.lib_bukhari) to {
