@@ -1563,7 +1563,7 @@
     <string name="translations_count">traduções</string>
     <string name="translations_download">Precisa de download</string>
     <string name="qibla_accuracy_calibrate">%1$s — mova o telefone em forma de 8 para calibrar a bússola</string>
-    <string name="readiness_miui_missing">A Xiaomi fecha a app: ative Início automático e Sem restrições nos ajustes do telefone para o adhan tocar</string>
+    <string name="readiness_miui_missing">A Xiaomi/Huawei fecha a app: ative Início automático e Sem restrições nos ajustes do telefone para o adhan tocar</string>
     <string name="settings_calculating">A calcular…</string>
     <string name="settings_downloads_count">%1$s pacotes</string>
     <string name="adhan_why_title">Porque é que o adhan não tocou?</string>
@@ -1572,12 +1572,12 @@
     <string name="adhan_why_remaining">Faltam %1$s h:min</string>
     <string name="adhan_why_channel">Canal do adhan</string>
     <string name="adhan_why_ok">Certo</string>
-    <string name="adhan_why_unknown_miui">A Xiaomi não comunica a exceção de bateria ao Android — verifique «Sem restrições» e o início automático nos ajustes do telefone</string>
+    <string name="adhan_why_unknown_miui">A Xiaomi/Huawei não comunica a exceção de bateria ao Android — verifique «Sem restrições» e o início automático nos ajustes do telefone</string>
     <string name="adhan_why_missing">É a sua vez — toque aqui</string>
     <string name="adhan_why_optional">Opcional — deixa o adhan passar o modo silencioso</string>
     <string name="adhan_why_volume_value">%1$s de %2$s</string>
-    <string name="adhan_why_autostart">Início automático (Xiaomi)</string>
-    <string name="adhan_why_autostart_hint">Nos ajustes do telefone: permitir início automático e sem restrições</string>
+    <string name="adhan_why_autostart">Início automático (Xiaomi/Huawei)</string>
+    <string name="adhan_why_autostart_hint">Nos ajustes do telefone: permitir início automático e sem restrições (Huawei/EMUI)</string>
     <string name="adhan_why_log_title">Últimos adhans registados</string>
     <string name="adhan_why_log_empty">Ainda não há adhan registado — o primeiro aparece aqui.</string>
     <string name="adhan_why_alarms_scheduled">Alarmes agendados agora: %1$s</string>
@@ -1589,4 +1589,9 @@
     <string name="drawer_recitation_bar">Barra de recitação</string>
     <string name="settings_sound_preview">Ouvir os sons</string>
     <string name="settings_pre_alert_sound">Aviso antes do adhan</string>
+    <string name="settings_test_iqama">Testar a iqama</string>
+    <string name="settings_test_iqama_sub">Como depois do adhan</string>
+    <string name="settings_test_chain">Testar os três avisos (2 minutos)</string>
+    <string name="settings_test_chain_sub">Aviso em 1 min · adhan em 2 min · iqama em 3 min</string>
+    <string name="settings_test_chain_toast">Agendados nos alarmes do sistema — espere 3 minutos</string>
 </resources>

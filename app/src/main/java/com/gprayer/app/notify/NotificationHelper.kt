@@ -67,7 +67,7 @@ object NotificationHelper {
     fun iqamaChannel(context: Context, tone: String): String {
         // النسخة (v2) جزء من المعرّف: القناة اللي اتعملت قبل كده من غير صوت قفلت على الصامت
         // للأبد، وأندرويد مش بيسمح بتغيير صوت قناة موجودة — فبنعمل قناة جديدة.
-        val id = "iqama_v2_" + Integer.toHexString(tone.ifEmpty { IQAMA_CALL }.hashCode())
+        val id = "iqama_v3_" + Integer.toHexString(tone.ifEmpty { IQAMA_CALL }.hashCode())
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             val manager = context.getSystemService(NotificationManager::class.java)
             // بند ٢٩ (مراجعة ١ يناير): مسح قنوات الإقامة القديمة كان بيتنفّذ مع **كل** نداء
@@ -90,13 +90,8 @@ object NotificationHelper {
                     NotificationManager.IMPORTANCE_HIGH
                 )
                 channel.description = localized.getString(R.string.iqama_tone_channel_desc)
-                channel.setSound(
-                    iqamaSoundUri(context, tone),
-                    AudioAttributes.Builder()
-                        .setUsage(AudioAttributes.USAGE_ALARM)
-                        .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
-                        .build()
-                )
+                // بند محمد (١ يناير): القناة صامتة، والصوت من AlertPlayer.
+                channel.setSound(null, null)
                 channel.enableVibration(false)
                 // زي قناة الأذان: الإقامة تنبيه مهم، ولو المستخدم إدا إذن عدم الإزعاج تدخل معاه.
                 channel.setBypassDnd(canBypassDnd(context))
@@ -322,7 +317,7 @@ object NotificationHelper {
         // «بدون» أو فاضية، القناة بتتقفل على الصمت للأبد (أندرويد مش بيسمح بتغيير صوت قناة).
         // v5: صوت القناة بقى كليب التطبيق نفسه (pre_adhan_*) على USAGE_ALARM، فالتنبيه
         // بيتكلم «اقتربت صلاة …» أوفلاين ومش معتمد على إعدادات الجهاز.
-        val id = CHANNEL_PRE_ALERT + "_v5_" + prayer.key
+        val id = CHANNEL_PRE_ALERT + "_v6_" + prayer.key
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             val manager = context.getSystemService(android.app.NotificationManager::class.java)
             if (manager?.getNotificationChannel(id) == null) {
@@ -342,11 +337,9 @@ object NotificationHelper {
                     .setContentType(android.media.AudioAttributes.CONTENT_TYPE_SONIFICATION)
                     .build()
                 // كليب التطبيق نفسه: «اقتربت صلاة الفجر/الظهر/…» — صوت مضمون على أي جهاز.
-                val clip = preAlertSoundRes(prayer)
-                channel.setSound(
-                    clip?.let { android.net.Uri.parse("android.resource://" + context.packageName + "/" + it) },
-                    attrs
-                )
+                // بند محمد (١ يناير): «قناة الإشعار صامتة والصوت من المشغّل» — التنبيه المسبق
+                // بقى صوته من AlertPlayer، والقناة صامتة عشان مايبقاش فيه صوتين.
+                channel.setSound(null, null)
                 manager?.createNotificationChannel(channel)
             }
         }
@@ -417,6 +410,8 @@ object NotificationHelper {
             .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
             .setAutoCancel(true)
             .setContentIntent(contentIntent(context))
+        // الصوت من المشغّل (مقطع الصلاة نفسه)، والقناة صامتة.
+        runCatching { AlertPlayer.playPreAlert(context, prayer) }
         try {
             NotificationManagerCompat.from(context).notify(2000 + prayer.ordinal, builder.build())
         } catch (e: SecurityException) {

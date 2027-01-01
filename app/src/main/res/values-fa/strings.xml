@@ -1563,7 +1563,7 @@
     <string name="translations_count">ترجمه</string>
     <string name="translations_download">نیاز به دانلود</string>
     <string name="qibla_accuracy_calibrate">%1$s — برای کالیبره کردن قطب‌نما گوشی را به شکل ۸ حرکت دهید</string>
-    <string name="readiness_miui_missing">شیائومی برنامه را می‌بندد: برای شنیدن اذان، در تنظیمات گوشی «شروع خودکار» و «بدون محدودیت» را روشن کنید</string>
+    <string name="readiness_miui_missing">شیائومی برنامه را می‌بندد: برای شنیدن اذان، در تنظیمات گوشی «شروع خودکار» و «بدون محدودیت» را روشن کنید (Huawei/EMUI)</string>
     <string name="settings_calculating">در حال محاسبه…</string>
     <string name="settings_downloads_count">%1$s بسته</string>
     <string name="adhan_why_title">چرا اذان پخش نشد؟</string>
@@ -1572,12 +1572,12 @@
     <string name="adhan_why_remaining">%1$s ساعت:دقیقه مانده</string>
     <string name="adhan_why_channel">کانال اذان</string>
     <string name="adhan_why_ok">درست است</string>
-    <string name="adhan_why_unknown_miui">شیائومی معافیت باتری را به اندروید گزارش نمی‌کند — «بدون محدودیت» و شروع خودکار را در تنظیمات گوشی بررسی کنید</string>
+    <string name="adhan_why_unknown_miui">شیائومی معافیت باتری را به اندروید گزارش نمی‌کند — «بدون محدودیت» و شروع خودکار را در تنظیمات گوشی بررسی کنید (Huawei/EMUI)</string>
     <string name="adhan_why_missing">نوبت شماست — اینجا بزنید</string>
     <string name="adhan_why_optional">اختیاری — می‌گذارد اذان از حالت بی‌صدا بگذرد</string>
     <string name="adhan_why_volume_value">%1$s از %2$s</string>
-    <string name="adhan_why_autostart">شروع خودکار (شیائومی)</string>
-    <string name="adhan_why_autostart_hint">در تنظیمات گوشی: شروع خودکار و بدون محدودیت را اجازه دهید</string>
+    <string name="adhan_why_autostart">شروع خودکار (شیائومی) (Huawei/EMUI)</string>
+    <string name="adhan_why_autostart_hint">در تنظیمات گوشی: شروع خودکار و بدون محدودیت را اجازه دهید (Huawei/EMUI)</string>
     <string name="adhan_why_log_title">آخرین اذان‌های ثبت‌شده</string>
     <string name="adhan_why_log_empty">هنوز اذانی ثبت نشده — اولین مورد اینجا نمایش داده می‌شود.</string>
     <string name="adhan_why_alarms_scheduled">زنگ‌های زمان‌بندی‌شده: %1$s</string>
@@ -1589,4 +1589,9 @@
     <string name="drawer_recitation_bar">نوار تلاوت</string>
     <string name="settings_sound_preview">شنیدن صداها</string>
     <string name="settings_pre_alert_sound">هشدار پیش از اذان</string>
+    <string name="settings_test_iqama">آزمایش اقامه</string>
+    <string name="settings_test_iqama_sub">همان‌طور که بعد از اذان می‌آید</string>
+    <string name="settings_test_chain">آزمایش سه هشدار (۲ دقیقه)</string>
+    <string name="settings_test_chain_sub">۱ دقیقه بعد هشدار · ۲ دقیقه بعد اذان · ۳ دقیقه بعد اقامه</string>
+    <string name="settings_test_chain_toast">روی زنگ‌های سیستم زمان‌بندی شد — ۳ دقیقه صبر کنید</string>
 </resources>

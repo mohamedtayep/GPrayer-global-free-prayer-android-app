@@ -1549,7 +1549,7 @@
     <string name="translations_count">çeviri</string>
     <string name="translations_download">İndirme gerekli</string>
     <string name="qibla_accuracy_calibrate">%1$s — pusulayı kalibre etmek için telefonu sekiz şeklinde hareket ettirin</string>
-    <string name="readiness_miui_missing">Xiaomi uygulamayı kapatıyor: ezanın çalması için telefon ayarlarından Otomatik başlatma ve Kısıtlama yok seçeneklerini açın</string>
+    <string name="readiness_miui_missing">Xiaomi/Huawei uygulamayı kapatıyor: ezanın çalması için telefon ayarlarından Otomatik başlatma ve Kısıtlama yok seçeneklerini açın</string>
     <string name="settings_calculating">Hesaplanıyor…</string>
     <string name="settings_downloads_count">%1$s paket</string>
     <string name="adhan_why_title">Ezan neden çalmadı?</string>
@@ -1558,12 +1558,12 @@
     <string name="adhan_why_remaining">%1$s sa:dk kaldı</string>
     <string name="adhan_why_channel">Ezan kanalı</string>
     <string name="adhan_why_ok">Tamam</string>
-    <string name="adhan_why_unknown_miui">Xiaomi pil istisnasını Android’e bildirmiyor — telefon ayarlarından «Kısıtlama yok» ve Otomatik başlatma seçeneklerini kontrol edin</string>
+    <string name="adhan_why_unknown_miui">Xiaomi/Huawei pil istisnasını Android’e bildirmiyor — telefon ayarlarından «Kısıtlama yok» ve Otomatik başlatma seçeneklerini kontrol edin</string>
     <string name="adhan_why_missing">Sıra sizde — buraya dokunun</string>
     <string name="adhan_why_optional">İsteğe bağlı — ezanın sessiz modu geçmesini sağlar</string>
     <string name="adhan_why_volume_value">%1$s / %2$s</string>
-    <string name="adhan_why_autostart">Otomatik başlatma (Xiaomi)</string>
-    <string name="adhan_why_autostart_hint">Telefon ayarlarında: otomatik başlatmaya ve kısıtlama olmamasına izin verin</string>
+    <string name="adhan_why_autostart">Otomatik başlatma (Xiaomi/Huawei)</string>
+    <string name="adhan_why_autostart_hint">Telefon ayarlarında: otomatik başlatmaya ve kısıtlama olmamasına izin verin (Huawei/EMUI)</string>
     <string name="adhan_why_log_title">Kaydedilen son ezanlar</string>
     <string name="adhan_why_log_empty">Henüz ezan kaydedilmedi — ilki burada görünecek.</string>
     <string name="adhan_why_alarms_scheduled">Şu anda planlı alarmlar: %1$s</string>
@@ -1575,4 +1575,9 @@
     <string name="drawer_recitation_bar">Kıraat çubuğu</string>
     <string name="settings_sound_preview">Sesleri dinle</string>
     <string name="settings_pre_alert_sound">Ezandan önce uyarı</string>
+    <string name="settings_test_iqama">Kameti dene</string>
+    <string name="settings_test_iqama_sub">Ezandan sonraki gibi</string>
+    <string name="settings_test_chain">Üç uyarıyı dene (2 dakika)</string>
+    <string name="settings_test_chain_sub">1 dk sonra uyarı · 2 dk sonra ezan · 3 dk sonra kamet</string>
+    <string name="settings_test_chain_toast">Sistem alarmlarına planlandı — 3 dakika bekleyin</string>
 </resources>

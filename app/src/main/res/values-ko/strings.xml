@@ -1563,7 +1563,7 @@
     <string name="translations_count">번역</string>
     <string name="translations_download">다운로드 필요</string>
     <string name="qibla_accuracy_calibrate">%1$s — 나침반을 보정하려면 휴대폰을 8자 모양으로 움직이세요</string>
-    <string name="readiness_miui_missing">Xiaomi가 앱을 종료합니다: 아잔이 울리도록 휴대폰 설정에서 자동 시작과 제한 없음을 켜세요</string>
+    <string name="readiness_miui_missing">Xiaomi/Huawei가 앱을 종료합니다: 아잔이 울리도록 휴대폰 설정에서 자동 시작과 제한 없음을 켜세요</string>
     <string name="settings_calculating">계산 중…</string>
     <string name="settings_downloads_count">%1$s개 패키지</string>
     <string name="adhan_why_title">아잔이 울리지 않은 이유는?</string>
@@ -1572,12 +1572,12 @@
     <string name="adhan_why_remaining">%1$s시간:분 남음</string>
     <string name="adhan_why_channel">아잔 채널</string>
     <string name="adhan_why_ok">정상</string>
-    <string name="adhan_why_unknown_miui">Xiaomi는 배터리 예외를 안드로이드에 알리지 않습니다 — 휴대폰 설정에서 «제한 없음»과 자동 시작을 확인하세요</string>
+    <string name="adhan_why_unknown_miui">Xiaomi/Huawei는 배터리 예외를 안드로이드에 알리지 않습니다 — 휴대폰 설정에서 «제한 없음»과 자동 시작을 확인하세요</string>
     <string name="adhan_why_missing">확인이 필요합니다 — 여기를 누르세요</string>
     <string name="adhan_why_optional">선택 사항 — 아잔이 무음 모드를 통과하게 합니다</string>
     <string name="adhan_why_volume_value">%1$s / %2$s</string>
-    <string name="adhan_why_autostart">자동 시작 (Xiaomi)</string>
-    <string name="adhan_why_autostart_hint">휴대폰 설정에서: 자동 시작과 제한 없음을 허용하세요</string>
+    <string name="adhan_why_autostart">자동 시작 (Xiaomi/Huawei)</string>
+    <string name="adhan_why_autostart_hint">휴대폰 설정에서: 자동 시작과 제한 없음을 허용하세요 (Huawei/EMUI)</string>
     <string name="adhan_why_log_title">최근 기록된 아잔</string>
     <string name="adhan_why_log_empty">아직 기록된 아잔이 없습니다 — 첫 번째가 여기에 표시됩니다.</string>
     <string name="adhan_why_alarms_scheduled">현재 예약된 알람: %1$s</string>
@@ -1589,4 +1589,9 @@
     <string name="drawer_recitation_bar">낭송 표시줄</string>
     <string name="settings_sound_preview">소리 미리 듣기</string>
     <string name="settings_pre_alert_sound">아잔 전 알림</string>
+    <string name="settings_test_iqama">이카마 테스트</string>
+    <string name="settings_test_iqama_sub">아잔 후와 동일</string>
+    <string name="settings_test_chain">세 가지 알림 테스트 (2분)</string>
+    <string name="settings_test_chain_sub">1분 후 사전 알림 · 2분 후 아잔 · 3분 후 이카마</string>
+    <string name="settings_test_chain_toast">시스템 알람에 예약했습니다 — 3분 기다리세요</string>
 </resources>

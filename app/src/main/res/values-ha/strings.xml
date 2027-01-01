@@ -1563,7 +1563,7 @@
     <string name="translations_count">fassarori</string>
     <string name="translations_download">Yana buƙatar zazzagewa</string>
     <string name="qibla_accuracy_calibrate">%1$s — motsa wayar a siffar 8 don daidaita kamfas</string>
-    <string name="readiness_miui_missing">Xiaomi yana rufe manhajar: kunna Farawa ta atomatik da Babu takura a saitin wayar domin kiran sallah ya ringa</string>
+    <string name="readiness_miui_missing">Xiaomi/Huawei yana rufe manhajar: kunna Farawa ta atomatik da Babu takura a saitin wayar domin kiran sallah ya ringa</string>
     <string name="settings_calculating">Ana lissafi…</string>
     <string name="settings_downloads_count">fakiti %1$s</string>
     <string name="adhan_why_title">Me ya sa kiran sallah bai ringa ba?</string>
@@ -1572,12 +1572,12 @@
     <string name="adhan_why_remaining">Sauran %1$s awa:min</string>
     <string name="adhan_why_channel">Tashar kiran sallah</string>
     <string name="adhan_why_ok">Yana da kyau</string>
-    <string name="adhan_why_unknown_miui">Xiaomi ba ya sanar da Android keɓewar baturi — duba «Babu takura» da Farawa ta atomatik a saitin wayar</string>
+    <string name="adhan_why_unknown_miui">Xiaomi/Huawei ba ya sanar da Android keɓewar baturi — duba «Babu takura» da Farawa ta atomatik a saitin wayar</string>
     <string name="adhan_why_missing">Ana bukatar ka — taɓa nan</string>
     <string name="adhan_why_optional">Na zaɓi — yana barin kiran sallah ya wuce yanayin shiru</string>
     <string name="adhan_why_volume_value">%1$s daga %2$s</string>
-    <string name="adhan_why_autostart">Farawa ta atomatik (Xiaomi)</string>
-    <string name="adhan_why_autostart_hint">A saitin wayar: ba da izinin farawa ta atomatik da babu takura</string>
+    <string name="adhan_why_autostart">Farawa ta atomatik (Xiaomi/Huawei)</string>
+    <string name="adhan_why_autostart_hint">A saitin wayar: ba da izinin farawa ta atomatik da babu takura (Huawei/EMUI)</string>
     <string name="adhan_why_log_title">Ƙarshe kiran sallah da aka rubuta</string>
     <string name="adhan_why_log_empty">Ba a rubuta kiran sallah ba tukuna — na farko zai bayyana nan.</string>
     <string name="adhan_why_alarms_scheduled">Agogon da aka tsara yanzu: %1$s</string>
@@ -1589,4 +1589,9 @@
     <string name="drawer_recitation_bar">Sandar karatu</string>
     <string name="settings_sound_preview">Saurara sautuka</string>
     <string name="settings_pre_alert_sound">Sanarwa kafin kiran sallah</string>
+    <string name="settings_test_iqama">Gwada iqama</string>
+    <string name="settings_test_iqama_sub">Kamar yadda take bayan kiran sallah</string>
+    <string name="settings_test_chain">Gwada sanarwa uku (minti 2)</string>
+    <string name="settings_test_chain_sub">Sanarwa cikin minti 1 · kiran sallah cikin minti 2 · iqama cikin minti 3</string>
+    <string name="settings_test_chain_toast">An tsara a agogon na’urar — jira minti 3</string>
 </resources>

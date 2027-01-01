@@ -1563,7 +1563,7 @@
     <string name="translations_count">terjemahan</string>
     <string name="translations_download">Perlu muat turun</string>
     <string name="qibla_accuracy_calibrate">%1$s — gerakkan telefon membentuk angka 8 untuk menentukur kompas</string>
-    <string name="readiness_miui_missing">Xiaomi menutup aplikasi: hidupkan Mula automatik dan Tiada had dalam tetapan telefon supaya azan berbunyi</string>
+    <string name="readiness_miui_missing">Xiaomi/Huawei menutup aplikasi: hidupkan Mula automatik dan Tiada had dalam tetapan telefon supaya azan berbunyi</string>
     <string name="settings_calculating">Sedang mengira…</string>
     <string name="settings_downloads_count">%1$s pek</string>
     <string name="adhan_why_title">Mengapa azan tidak berbunyi?</string>
@@ -1572,12 +1572,12 @@
     <string name="adhan_why_remaining">Tinggal %1$s jam:min</string>
     <string name="adhan_why_channel">Saluran azan</string>
     <string name="adhan_why_ok">Baik</string>
-    <string name="adhan_why_unknown_miui">Xiaomi tidak melaporkan pengecualian bateri kepada Android — semak «Tiada had» dan Mula automatik dalam tetapan telefon</string>
+    <string name="adhan_why_unknown_miui">Xiaomi/Huawei tidak melaporkan pengecualian bateri kepada Android — semak «Tiada had» dan Mula automatik dalam tetapan telefon</string>
     <string name="adhan_why_missing">Giliran anda — ketik di sini</string>
     <string name="adhan_why_optional">Pilihan — membolehkan azan melepasi mod senyap</string>
     <string name="adhan_why_volume_value">%1$s daripada %2$s</string>
-    <string name="adhan_why_autostart">Mula automatik (Xiaomi)</string>
-    <string name="adhan_why_autostart_hint">Dalam tetapan telefon: benarkan mula automatik dan tiada had</string>
+    <string name="adhan_why_autostart">Mula automatik (Xiaomi/Huawei)</string>
+    <string name="adhan_why_autostart_hint">Dalam tetapan telefon: benarkan mula automatik dan tiada had (Huawei/EMUI)</string>
     <string name="adhan_why_log_title">Azan terakhir yang direkodkan</string>
     <string name="adhan_why_log_empty">Belum ada azan direkodkan — yang pertama akan muncul di sini.</string>
     <string name="adhan_why_alarms_scheduled">Penggera dijadualkan sekarang: %1$s</string>
@@ -1589,4 +1589,9 @@
     <string name="drawer_recitation_bar">Bar tilawah</string>
     <string name="settings_sound_preview">Dengar bunyi</string>
     <string name="settings_pre_alert_sound">Peringatan sebelum azan</string>
+    <string name="settings_test_iqama">Cuba iqamah</string>
+    <string name="settings_test_iqama_sub">Seperti selepas azan</string>
+    <string name="settings_test_chain">Cuba ketiga-tiga peringatan (2 minit)</string>
+    <string name="settings_test_chain_sub">Peringatan 1 min · azan 2 min · iqamah 3 min</string>
+    <string name="settings_test_chain_toast">Dijadualkan pada penggera sistem — tunggu 3 minit</string>
 </resources>

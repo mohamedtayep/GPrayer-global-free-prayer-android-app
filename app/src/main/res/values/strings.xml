@@ -860,12 +860,12 @@
     <string name="adhan_why_remaining">باقي %1$s ساعة:دقيقة</string>
     <string name="adhan_why_channel">قناة الأذان</string>
     <string name="adhan_why_ok">مظبوط</string>
-    <string name="adhan_why_unknown_miui">شاومي مابتوريش استثناء البطارية لأندرويد — راجع «بدون قيود» و«تشغيل تلقائي» في إعدادات الجهاز</string>
+    <string name="adhan_why_unknown_miui">شاومي وهواوي (EMUI) مابيبلغوش أندرويد بحالة البطارية الحقيقية — راجع «بدون قيود» و«تشغيل تلقائي» في شاومي، أو «إدارة البطارية → لا تقيّد» و«تشغيل التطبيق في الخلفية» في هواوي</string>
     <string name="adhan_why_missing">محتاج تدخّل — اضغط هنا</string>
     <string name="adhan_why_optional">اختياري — بس بيخلي الأذان يعدّي الصامت</string>
     <string name="adhan_why_volume_value">%1$s من %2$s</string>
-    <string name="adhan_why_autostart">التشغيل التلقائي (شاومي)</string>
-    <string name="adhan_why_autostart_hint">من إعدادات الجهاز: التطبيق لازم يشتغل تلقائي وبدون قيود</string>
+    <string name="adhan_why_autostart">التشغيل التلقائي (شاومي/هواوي)</string>
+    <string name="adhan_why_autostart_hint">من إعدادات الجهاز: شاومي — «تشغيل تلقائي» و«بدون قيود»؛ هواوي — «إدارة البطارية → لا تقيّد» و«تشغيل في الخلفية»</string>
     <string name="adhan_why_log_title">آخر أذانات سجّلها التطبيق</string>
     <string name="adhan_why_log_empty">مفيش أذان اتسجّل لحد دلوقتي — أول أذان هيظهر هنا.</string>
     <string name="adhan_why_alarms_scheduled">منبّهات مجدولة دلوقتي: %1$s</string>
@@ -1087,7 +1087,7 @@
     <string name="readiness_row_missing">%1$d بنود ناقصة</string>
     <string name="readiness_notifications_missing">مغلقة — من غيرها لا يوجد أذان خالص</string>
     <string name="readiness_exact_missing">غير مسموحة — الأذان ممكن يتأخر</string>
-    <string name="readiness_miui_missing">شاومي بتقفل التطبيق: فعّل «تشغيل تلقائي» و«بدون قيود» من إعدادات الجهاز عشان الأذان يرنّ</string>
+    <string name="readiness_miui_missing">التليفون بيمنع التطبيق من الشغل في الخلفية: فعّل «تشغيل تلقائي» و«بدون قيود» (شاومي) أو «إدارة البطارية → لا تقيّد» و«تشغيل في الخلفية» (هواوي/EMUI) عشان الأذان والإقامة يرنّوا</string>
     <string name="readiness_battery_missing">مش مستثنى — شاومي وغيرها ممكن توقف التطبيق</string>
     <string name="readiness_dnd_missing">مش مسموح — الأذان هيتكتم في الوضع الصامت</string>
     <string name="readiness_optional_title">اختياري</string>
@@ -1607,4 +1607,10 @@
     <string name="drawer_recitation_bar">شريط التلاوة</string>
     <string name="settings_sound_preview">معاينة الأصوات</string>
     <string name="settings_pre_alert_sound">التنبيه المسبق</string>
+    <string name="settings_test_iqama">جرّب الإقامة</string>
+    <string name="settings_test_iqama_sub">زي ما هتيجي بعد الأذان بالظبط</string>
+    <string name="settings_test_chain">اختبار التلات تنبيهات (دقيقتين)</string>
+    <string name="settings_test_chain_sub">تنبيه مسبق بعد دقيقة · أذان بعد دقيقتين · إقامة بعد ٣ دقايق</string>
+    <string name="settings_test_chain_toast">اتجدولوا على منبّهات النظام — استنى ٣ دقايق</string>
+    <string name="adhan_why_dnd_hint">وضع عدم الإزعاج بيكتم صوت التنبيهات. لو بتستخدمه، اسمح للتطبيق من إعدادات الجهاز: عدم الإزعاج ← التطبيقات المسموح لها</string>
 </resources>

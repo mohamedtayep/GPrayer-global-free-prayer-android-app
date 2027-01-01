@@ -1563,7 +1563,7 @@
     <string name="translations_count">翻訳</string>
     <string name="translations_download">ダウンロードが必要</string>
     <string name="qibla_accuracy_calibrate">%1$s — 端末を8の字に動かしてコンパスを調整してください</string>
-    <string name="readiness_miui_missing">Xiaomi はアプリを終了します：アザーンが鳴るように、端末の設定で自動起動と制限なしをオンにしてください</string>
+    <string name="readiness_miui_missing">Xiaomi/Huawei はアプリを終了します：アザーンが鳴るように、端末の設定で自動起動と制限なしをオンにしてください</string>
     <string name="settings_calculating">計算中…</string>
     <string name="settings_downloads_count">%1$s 個のパック</string>
     <string name="adhan_why_title">アザーンが鳴らなかったのはなぜ？</string>
@@ -1572,12 +1572,12 @@
     <string name="adhan_why_remaining">残り %1$s 時間:分</string>
     <string name="adhan_why_channel">アザーンのチャンネル</string>
     <string name="adhan_why_ok">正常</string>
-    <string name="adhan_why_unknown_miui">Xiaomi はバッテリー除外を Android に通知しません — 端末の設定で「制限なし」と自動起動を確認してください</string>
+    <string name="adhan_why_unknown_miui">Xiaomi/Huawei はバッテリー除外を Android に通知しません — 端末の設定で「制限なし」と自動起動を確認してください</string>
     <string name="adhan_why_missing">対応が必要です — ここをタップ</string>
     <string name="adhan_why_optional">任意 — アザーンがサイレントモードを通過できるようにします</string>
     <string name="adhan_why_volume_value">%1$s / %2$s</string>
-    <string name="adhan_why_autostart">自動起動（Xiaomi）</string>
-    <string name="adhan_why_autostart_hint">端末の設定で：自動起動と制限なしを許可してください</string>
+    <string name="adhan_why_autostart">自動起動（Xiaomi/Huawei）</string>
+    <string name="adhan_why_autostart_hint">端末の設定で：自動起動と制限なしを許可してください (Huawei/EMUI)</string>
     <string name="adhan_why_log_title">最近記録されたアザーン</string>
     <string name="adhan_why_log_empty">まだアザーンは記録されていません — 最初のものがここに表示されます。</string>
     <string name="adhan_why_alarms_scheduled">現在設定されているアラーム：%1$s</string>
@@ -1589,4 +1589,9 @@
     <string name="drawer_recitation_bar">朗誦バー</string>
     <string name="settings_sound_preview">音を試聴</string>
     <string name="settings_pre_alert_sound">アザーン前の通知</string>
+    <string name="settings_test_iqama">イカーマを試す</string>
+    <string name="settings_test_iqama_sub">アザーン後のと同じ</string>
+    <string name="settings_test_chain">3つの通知をテスト（2分）</string>
+    <string name="settings_test_chain_sub">1分後に事前通知 · 2分後にアザーン · 3分後にイカーマ</string>
+    <string name="settings_test_chain_toast">システムアラームに登録しました — 3分お待ちください</string>
 </resources>

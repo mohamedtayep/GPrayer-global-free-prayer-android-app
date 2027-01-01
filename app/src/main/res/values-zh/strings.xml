@@ -1563,7 +1563,7 @@
     <string name="translations_count">个翻译</string>
     <string name="translations_download">需要下载</string>
     <string name="qibla_accuracy_calibrate">%1$s — 以 8 字形晃动手机以校准指南针</string>
-    <string name="readiness_miui_missing">小米会关闭应用：请在手机设置中开启自启动和无限制，让宣礼声能响起</string>
+    <string name="readiness_miui_missing">小米会关闭应用：请在手机设置中开启自启动和无限制，让宣礼声能响起 (Huawei/EMUI)</string>
     <string name="settings_calculating">正在计算…</string>
     <string name="settings_downloads_count">%1$s 个数据包</string>
     <string name="adhan_why_title">宣礼声为什么没有响？</string>
@@ -1572,12 +1572,12 @@
     <string name="adhan_why_remaining">还剩 %1$s 小时:分</string>
     <string name="adhan_why_channel">宣礼声道</string>
     <string name="adhan_why_ok">正常</string>
-    <string name="adhan_why_unknown_miui">小米不会把电池例外状态报告给安卓——请在手机设置中检查「无限制」和自启动</string>
+    <string name="adhan_why_unknown_miui">小米不会把电池例外状态报告给安卓——请在手机设置中检查「无限制」和自启动 (Huawei/EMUI)</string>
     <string name="adhan_why_missing">需要你处理——点按这里</string>
     <string name="adhan_why_optional">可选——让宣礼声穿透静音模式</string>
     <string name="adhan_why_volume_value">%1$s / %2$s</string>
-    <string name="adhan_why_autostart">自启动（小米）</string>
-    <string name="adhan_why_autostart_hint">在手机设置中：允许自启动并且无限制</string>
+    <string name="adhan_why_autostart">自启动（小米） (Huawei/EMUI)</string>
+    <string name="adhan_why_autostart_hint">在手机设置中：允许自启动并且无限制 (Huawei/EMUI)</string>
     <string name="adhan_why_log_title">最近记录的宣礼</string>
     <string name="adhan_why_log_empty">还没有记录任何宣礼——第一条会显示在这里。</string>
     <string name="adhan_why_alarms_scheduled">当前已排定的闹钟：%1$s</string>
@@ -1589,4 +1589,9 @@
     <string name="drawer_recitation_bar">诵读栏</string>
     <string name="settings_sound_preview">试听声音</string>
     <string name="settings_pre_alert_sound">宣礼前提醒</string>
+    <string name="settings_test_iqama">试听成拜提醒</string>
+    <string name="settings_test_iqama_sub">与宣礼后完全一致</string>
+    <string name="settings_test_chain">测试三个提醒（2 分钟）</string>
+    <string name="settings_test_chain_sub">1 分钟后提前提醒 · 2 分钟后宣礼 · 3 分钟后成拜</string>
+    <string name="settings_test_chain_toast">已排入系统闹钟——请等 3 分钟</string>
 </resources>

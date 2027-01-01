@@ -536,12 +536,12 @@
     <string name="adhan_why_remaining">%1$s h:m to go</string>
     <string name="adhan_why_channel">Adhan channel</string>
     <string name="adhan_why_ok">OK</string>
-    <string name="adhan_why_unknown_miui">Xiaomi does not report the battery exemption to Android — check “No restrictions” and Autostart in the phone settings</string>
+    <string name="adhan_why_unknown_miui">Xiaomi and Huawei (EMUI) do not report the real battery state to Android — check No restrictions and Autostart on Xiaomi, or Battery → Don’t restrict and Run in background on Huawei</string>
     <string name="adhan_why_missing">Needs you — tap here</string>
     <string name="adhan_why_optional">Optional — lets the adhan pass silent mode</string>
     <string name="adhan_why_volume_value">%1$s of %2$s</string>
-    <string name="adhan_why_autostart">Autostart (Xiaomi)</string>
-    <string name="adhan_why_autostart_hint">In the phone settings: allow autostart and no restrictions</string>
+    <string name="adhan_why_autostart">Autostart (Xiaomi/Huawei)</string>
+    <string name="adhan_why_autostart_hint">In the phone settings: Xiaomi — Autostart and No restrictions; Huawei — Battery → Don’t restrict and Run in background</string>
     <string name="adhan_why_log_title">Last adhans the app recorded</string>
     <string name="adhan_why_log_empty">No adhan recorded yet — the first one shows here.</string>
     <string name="adhan_why_alarms_scheduled">Alarms scheduled now: %1$s</string>
@@ -854,7 +854,7 @@
     <string name="readiness_row_missing">%1$d items missing</string>
     <string name="readiness_notifications_missing">Off — without it there is no adhan at all</string>
     <string name="readiness_exact_missing">Not allowed — the adhan may arrive late</string>
-    <string name="readiness_miui_missing">Xiaomi closes the app: turn on Autostart and No restrictions in the phone settings so the adhan rings</string>
+    <string name="readiness_miui_missing">The phone blocks the app in the background: turn on Autostart and No restrictions (Xiaomi) or Battery → Don’t restrict and Run in background (Huawei/EMUI) so the adhan and iqama ring</string>
     <string name="readiness_battery_missing">Not exempt — Xiaomi and others may stop the app</string>
     <string name="readiness_dnd_missing">Not allowed — the adhan will be muted in silent mode</string>
     <string name="readiness_optional_title">Optional</string>
@@ -1571,4 +1571,10 @@
     <string name="drawer_recitation_bar">Recitation bar</string>
     <string name="settings_sound_preview">Preview sounds</string>
     <string name="settings_pre_alert_sound">Pre-adhan alert</string>
+    <string name="settings_test_iqama">Try the iqama</string>
+    <string name="settings_test_iqama_sub">Exactly as it comes after the adhan</string>
+    <string name="settings_test_chain">Test all three alerts (2 minutes)</string>
+    <string name="settings_test_chain_sub">Pre-alert in 1 min · adhan in 2 min · iqama in 3 min</string>
+    <string name="settings_test_chain_toast">Scheduled on the system alarms — wait 3 minutes</string>
+    <string name="adhan_why_dnd_hint">Do Not Disturb mutes the alert sound. If you use it, allow the app in the phone settings: Do Not Disturb → Allowed apps</string>
 </resources>

@@ -1655,7 +1655,7 @@
     <string name="translations_count">تراجم</string>
     <string name="translations_download">ڈاؤن لوڈ درکار</string>
     <string name="qibla_accuracy_calibrate">%1$s — قطب نما کیلیبریٹ کرنے کے لیے فون کو 8 کی شکل میں گھمائیں</string>
-    <string name="readiness_miui_missing">Xiaomi ایپ بند کر دیتا ہے: اذان بجنے کے لیے فون کی سیٹنگز میں آٹو اسٹارٹ اور کوئی پابندی نہیں آن کریں</string>
+    <string name="readiness_miui_missing">Xiaomi/Huawei ایپ بند کر دیتا ہے: اذان بجنے کے لیے فون کی سیٹنگز میں آٹو اسٹارٹ اور کوئی پابندی نہیں آن کریں</string>
     <string name="settings_calculating">حساب ہو رہا ہے…</string>
     <string name="settings_downloads_count">%1$s پیک</string>
     <string name="adhan_why_title">اذان کیوں نہیں بجی؟</string>
@@ -1664,12 +1664,12 @@
     <string name="adhan_why_remaining">%1$s گھ:منٹ باقی</string>
     <string name="adhan_why_channel">اذان چینل</string>
     <string name="adhan_why_ok">ٹھیک ہے</string>
-    <string name="adhan_why_unknown_miui">Xiaomi بیٹری استثنا اینڈرائیڈ کو نہیں بتاتا — فون کی سیٹنگز میں «کوئی پابندی نہیں» اور آٹو اسٹارٹ دیکھیں</string>
+    <string name="adhan_why_unknown_miui">Xiaomi/Huawei بیٹری استثنا اینڈرائیڈ کو نہیں بتاتا — فون کی سیٹنگز میں «کوئی پابندی نہیں» اور آٹو اسٹارٹ دیکھیں</string>
     <string name="adhan_why_missing">آپ کی باری — یہاں ٹیپ کریں</string>
     <string name="adhan_why_optional">اختیاری — اذان کو سائلنٹ موڈ سے گزرنے دیتا ہے</string>
     <string name="adhan_why_volume_value">%1$s / %2$s</string>
-    <string name="adhan_why_autostart">آٹو اسٹارٹ (Xiaomi)</string>
-    <string name="adhan_why_autostart_hint">فون کی سیٹنگز میں: آٹو اسٹارٹ اور کوئی پابندی نہیں کی اجازت دیں</string>
+    <string name="adhan_why_autostart">آٹو اسٹارٹ (Xiaomi/Huawei)</string>
+    <string name="adhan_why_autostart_hint">فون کی سیٹنگز میں: آٹو اسٹارٹ اور کوئی پابندی نہیں کی اجازت دیں (Huawei/EMUI)</string>
     <string name="adhan_why_log_title">حال ہی میں ریکارڈ شدہ اذانیں</string>
     <string name="adhan_why_log_empty">ابھی کوئی اذان ریکارڈ نہیں ہوئی — پہلی یہاں دکھے گی۔</string>
     <string name="adhan_why_alarms_scheduled">ابھی مقرر کردہ الارم: %1$s</string>
@@ -1681,4 +1681,9 @@
     <string name="drawer_recitation_bar">تلاوت بار</string>
     <string name="settings_sound_preview">آوازیں سنیں</string>
     <string name="settings_pre_alert_sound">اذان سے پہلے اطلاع</string>
+    <string name="settings_test_iqama">اقامت آزمائیں</string>
+    <string name="settings_test_iqama_sub">جیسے اذان کے بعد آتی ہے</string>
+    <string name="settings_test_chain">تینوں اطلاعات آزمائیں (٢ منٹ)</string>
+    <string name="settings_test_chain_sub">١ منٹ میں پیشگی اطلاع · ٢ منٹ میں اذان · ٣ منٹ میں اقامت</string>
+    <string name="settings_test_chain_toast">سسٹم الارم پر مقرر — ٣ منٹ انتظار کریں</string>
 </resources>

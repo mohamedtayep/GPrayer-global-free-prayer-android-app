@@ -70,6 +70,9 @@ object PrayerAlarmScheduler {
      */
     private const val IQAMA_BASE = 3000
 
+    /** أكواد منبّهات الاختبار السريع — مابتتصادمش مع نافذة الجدولة العادية. */
+    private const val SELF_TEST_BASE = 7000
+
     /** كتلة أرقام مستقلة لمنبّه الإنقاذ — مستحيل تتصادم مع الأذان أو الإقامة أو التنبيه. */
     private const val RESCUE_BASE = 4000
 
@@ -276,7 +279,10 @@ object PrayerAlarmScheduler {
                 item.iqama, item.rescue
             )
             if (item.pre) {
-                scheduleExact(manager, item.atMillis, pi)
+                // قرار محمد (١ يناير): التنبيه المسبق على setAlarmClock كمان — الموثوقية أهم
+                // من أيقونة المنبّه. كان على setExactAndAllowWhileIdle، وده المسار اللي
+                // هواوي/شاومي بيأخروه أو يلغوه، فكان ممكن الأذان يرن من غير تنبيه مسبق.
+                if (!scheduleAlarmClock(context, manager, item.atMillis, pi)) fallbacks++
             } else if (item.rescue) {
                 scheduleExact(manager, item.atMillis, pi)
             } else if (item.iqama) {
@@ -306,6 +312,41 @@ object PrayerAlarmScheduler {
      * app-standby buckets, and they show the status-bar alarm icon the user expects.
      * Returns false when the exact path was refused and a looser one was used instead.
      */
+    /**
+     * اختبار حقيقي للمسار الكامل (بند محمد، ١ يناير): بيجدول التلات تنبيهات على AlarmManager
+     * بمواعيد قريبة — التنبيه المسبق بعد دقيقة، الأذان بعد دقيقتين، الإقامة بعد ٣ دقايق.
+     * نفس الكود اللي بيشتغل في الميعاد الحقيقي بالظبط (setAlarmClock → الريسيفر → إشعار + صوت).
+     */
+    fun scheduleSelfTest(context: Context) {
+        Prefs.init(context)
+        val manager = alarmManager(context) ?: return
+        val now = System.currentTimeMillis()
+        val prayer = Prayer.FAJR
+        val adhanAt = now + 120_000L
+        // التنبيه المسبق (دقيقة)
+        scheduleAlarmClock(
+            context, manager, now + 60_000L,
+            pendingIntent(context, SELF_TEST_BASE + 1, prayer, now + 60_000L, pre = true, adhanMillis = adhanAt)
+        )
+        // الأذان (دقيقتين)
+        scheduleAlarmClock(
+            context, manager, adhanAt,
+            pendingIntent(context, SELF_TEST_BASE + 2, prayer, adhanAt, pre = false, adhanMillis = adhanAt)
+        )
+        // الإقامة (٣ دقايق)
+        scheduleAlarmClock(
+            context, manager, now + 180_000L,
+            pendingIntent(
+                context, SELF_TEST_BASE + 3, prayer, now + 180_000L,
+                pre = false, adhanMillis = adhanAt, iqama = true
+            )
+        )
+        RecentLog.push(
+            context,
+            RecentLog.Entry(RecentLog.KIND_ALARM, "selftest", now.toInt(), "selftest", "scheduled")
+        )
+    }
+
     private fun scheduleAlarmClock(context: Context, manager: AlarmManager, atMillis: Long, pi: PendingIntent): Boolean {
         return try {
             manager.setAlarmClock(AlarmManager.AlarmClockInfo(atMillis, showIntent(context)), pi)

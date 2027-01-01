@@ -1655,7 +1655,7 @@
     <string name="translations_count">переводов</string>
     <string name="translations_download">Нужна загрузка</string>
     <string name="qibla_accuracy_calibrate">%1$s — двигайте телефоном в форме восьмёрки, чтобы откалибровать компас</string>
-    <string name="readiness_miui_missing">Xiaomi закрывает приложение: включите автозапуск и «Без ограничений» в настройках телефона, чтобы азан звучал</string>
+    <string name="readiness_miui_missing">Xiaomi/Huawei закрывает приложение: включите автозапуск и «Без ограничений» в настройках телефона, чтобы азан звучал</string>
     <string name="settings_calculating">Вычисление…</string>
     <string name="settings_downloads_count">%1$s пакетов</string>
     <string name="adhan_why_title">Почему азан не прозвучал?</string>
@@ -1664,12 +1664,12 @@
     <string name="adhan_why_remaining">Осталось %1$s ч:мин</string>
     <string name="adhan_why_channel">Канал азана</string>
     <string name="adhan_why_ok">В порядке</string>
-    <string name="adhan_why_unknown_miui">Xiaomi не сообщает Android об исключении батареи — проверьте «Без ограничений» и автозапуск в настройках телефона</string>
+    <string name="adhan_why_unknown_miui">Xiaomi/Huawei не сообщает Android об исключении батареи — проверьте «Без ограничений» и автозапуск в настройках телефона</string>
     <string name="adhan_why_missing">Нужно ваше действие — нажмите здесь</string>
     <string name="adhan_why_optional">Необязательно — позволяет азану обходить беззвучный режим</string>
     <string name="adhan_why_volume_value">%1$s из %2$s</string>
-    <string name="adhan_why_autostart">Автозапуск (Xiaomi)</string>
-    <string name="adhan_why_autostart_hint">В настройках телефона: разрешите автозапуск и отсутствие ограничений</string>
+    <string name="adhan_why_autostart">Автозапуск (Xiaomi/Huawei)</string>
+    <string name="adhan_why_autostart_hint">В настройках телефона: разрешите автозапуск и отсутствие ограничений (Huawei/EMUI)</string>
     <string name="adhan_why_log_title">Последние записанные азаны</string>
     <string name="adhan_why_log_empty">Пока ни одного азана — первый появится здесь.</string>
     <string name="adhan_why_alarms_scheduled">Запланированные будильники: %1$s</string>
@@ -1681,4 +1681,9 @@
     <string name="drawer_recitation_bar">Панель чтения</string>
     <string name="settings_sound_preview">Прослушать звуки</string>
     <string name="settings_pre_alert_sound">Напоминание перед азаном</string>
+    <string name="settings_test_iqama">Проверить икаму</string>
+    <string name="settings_test_iqama_sub">Как после азана</string>
+    <string name="settings_test_chain">Проверить три уведомления (2 минуты)</string>
+    <string name="settings_test_chain_sub">Напоминание через 1 мин · азан через 2 мин · икама через 3 мин</string>
+    <string name="settings_test_chain_toast">Запланировано в системных будильниках — подождите 3 минуты</string>
 </resources>

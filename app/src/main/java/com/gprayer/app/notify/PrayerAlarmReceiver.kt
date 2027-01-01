@@ -65,6 +65,9 @@ class PrayerAlarmReceiver : BroadcastReceiver() {
 
         // الإقامة: «قد قامت الصلاة» بنغمة مختارة، بعد الأذان بالدقايق اللي المستخدم ظبطها.
         if (intent.getBooleanExtra(PrayerAlarmScheduler.EXTRA_IQAMA, false)) {
+            // أثر للاختبار (بند محمد ١ يناير): الوقت المتوقع والفعلي من logcat مباشرة.
+            android.util.Log.i("GPrayerAlerts", "iqama prayer=" + prayer.key + " at=" + atMillis +
+                " now=" + System.currentTimeMillis() + " tone=" + Prefs.iqamaTone)
             // «مرة شغّل صوت الأذان في وقت الإقامة» (عيب محمد ٢٩ ديسمبر): الأذان ملف طويل،
             // ولو الإقامة بعد الأذان بدقايق قليلة الصوت لسه شغال فبيبان كأنه أذان في وقت
             // الإقامة. الإقامة بتوقف الأذان الأول، وبعدها بتشمّل نغمتها هي بس.
@@ -75,6 +78,8 @@ class PrayerAlarmReceiver : BroadcastReceiver() {
             // حتى لو إشعار الأذان للصلاة دي مقفول (كانت بتتقفل معاه بالغلط).
             if (Prefs.notificationsEnabled && Prefs.iqamaTone != "none") {
                 NotificationHelper.showIqama(context, prayer, atMillis)
+                // الصوت من المشغّل (القناة صامتة) — «صوت واحد ومفيش صوتين مع بعض».
+                runCatching { AlertPlayer.playIqama(context, Prefs.iqamaTone) }
                 // أثر للنجاح: بند ٣٢ (١ يناير) — كان مستحيل نعرف الإقامة طلعت ولا لأ.
                 runCatching {
                     com.gprayer.app.core.RecentLog.push(
@@ -94,6 +99,8 @@ class PrayerAlarmReceiver : BroadcastReceiver() {
         }
 
         if (intent.getBooleanExtra(PrayerAlarmScheduler.EXTRA_PRE, false)) {
+            android.util.Log.i("GPrayerAlerts", "pre prayer=" + prayer.key + " at=" + atMillis +
+                " now=" + System.currentTimeMillis() + " minutes=" + Prefs.preAlertMinutes)
             if (Prefs.notificationsEnabled && Prefs.notifyFor(prayer) && Prefs.preAlertMinutes > 0) {
                 NotificationHelper.showPreAlert(context, prayer, adhanMillis, Prefs.preAlertMinutes)
             }
@@ -102,6 +109,8 @@ class PrayerAlarmReceiver : BroadcastReceiver() {
         }
 
         if (Prefs.notificationsEnabled && Prefs.notifyFor(prayer)) {
+            android.util.Log.i("GPrayerAlerts", "adhan prayer=" + prayer.key + " at=" + atMillis +
+                " now=" + System.currentTimeMillis() + " sound=" + Prefs.adhanSound)
             when (Prefs.prayerMode(prayer)) {
                 PrayerMode.ADHAN ->
                     if (Prefs.adhanEnabled) {
@@ -183,7 +192,12 @@ class PrayerAlarmReceiver : BroadcastReceiver() {
      */
     private fun rescheduleOffMain(context: Context) {
         Thread {
-            runCatching { PrayerAlarmScheduler.reschedule(context) }
+            // قرار محمد (١ يناير): البوابة — مفيش إعادة جدولة كاملة لو الخطة محدّثة.
+            // الريسيفر بينادى الدالة دي بعد كل تنبيه (٣ تنبيهات × ٥ صلوات)، وكل إعادة
+            // كانت بتلغي وتعيد جدولة ٦٠ منبّه و٦٠ شغل WorkManager.
+            runCatching {
+                if (!PrayerAlarmScheduler.isUpToDate(context)) PrayerAlarmScheduler.reschedule(context)
+            }
         }.apply { name = "prayer-reschedule"; isDaemon = true }.start()
     }
 }

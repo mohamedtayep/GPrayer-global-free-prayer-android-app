@@ -1565,7 +1565,7 @@
     <string name="translations_count">tafsiri</string>
     <string name="translations_download">Inahitaji kupakua</string>
     <string name="qibla_accuracy_calibrate">%1$s — soge simu kwa umbo la 8 ili kurekebisha dira</string>
-    <string name="readiness_miui_missing">Xiaomi hufunga programu: washa Kuanza kiotomatiki na Hakuna vizuizi katika mipangilio ya simu ili adhana ipige</string>
+    <string name="readiness_miui_missing">Xiaomi/Huawei hufunga programu: washa Kuanza kiotomatiki na Hakuna vizuizi katika mipangilio ya simu ili adhana ipige</string>
     <string name="settings_calculating">Inahesabu…</string>
     <string name="settings_downloads_count">vifurushi %1$s</string>
     <string name="adhan_why_title">Kwa nini adhana haikupiga?</string>
@@ -1574,12 +1574,12 @@
     <string name="adhan_why_remaining">Zimesalia saa:dakika %1$s</string>
     <string name="adhan_why_channel">Chaneli ya adhana</string>
     <string name="adhan_why_ok">Sawa</string>
-    <string name="adhan_why_unknown_miui">Xiaomi haifahamishi Android kuhusu msamaha wa betri — angalia «Hakuna vizuizi» na Kuanza kiotomatiki katika mipangilio ya simu</string>
+    <string name="adhan_why_unknown_miui">Xiaomi/Huawei haifahamishi Android kuhusu msamaha wa betri — angalia «Hakuna vizuizi» na Kuanza kiotomatiki katika mipangilio ya simu</string>
     <string name="adhan_why_missing">Inahitaji wewe — gusa hapa</string>
     <string name="adhan_why_optional">Si lazima — huruhusu adhana kupita hali ya kimya</string>
     <string name="adhan_why_volume_value">%1$s kati ya %2$s</string>
-    <string name="adhan_why_autostart">Kuanza kiotomatiki (Xiaomi)</string>
-    <string name="adhan_why_autostart_hint">Katika mipangilio ya simu: ruhusu kuanza kiotomatiki na hakuna vizuizi</string>
+    <string name="adhan_why_autostart">Kuanza kiotomatiki (Xiaomi/Huawei)</string>
+    <string name="adhan_why_autostart_hint">Katika mipangilio ya simu: ruhusu kuanza kiotomatiki na hakuna vizuizi (Huawei/EMUI)</string>
     <string name="adhan_why_log_title">Adhana za mwisho zilizorekodiwa</string>
     <string name="adhan_why_log_empty">Hakuna adhana iliyorekodiwa bado — ya kwanza itaonekana hapa.</string>
     <string name="adhan_why_alarms_scheduled">Vioo vilivyopangwa sasa: %1$s</string>
@@ -1591,4 +1591,9 @@
     <string name="drawer_recitation_bar">Upau wa kisomo</string>
     <string name="settings_sound_preview">Sikiliza sauti</string>
     <string name="settings_pre_alert_sound">Kumbusho kabla ya adhana</string>
+    <string name="settings_test_iqama">Jaribu ikama</string>
+    <string name="settings_test_iqama_sub">Kama inavyokuja baada ya adhana</string>
+    <string name="settings_test_chain">Jaribu arifa tatu (dakika 2)</string>
+    <string name="settings_test_chain_sub">Arifa baada ya dakika 1 · adhana dakika 2 · ikama dakika 3</string>
+    <string name="settings_test_chain_toast">Imepangwa kwenye kengele za mfumo — subiri dakika 3</string>
 </resources>

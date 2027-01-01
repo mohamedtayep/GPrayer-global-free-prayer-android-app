@@ -1563,7 +1563,7 @@
     <string name="translations_count">অনুবাদ</string>
     <string name="translations_download">ডাউনলোড দরকার</string>
     <string name="qibla_accuracy_calibrate">%1$s — কম্পাস ক্যালিব্রেট করতে ফোনটি ৮-এর আকারে ঘোরান</string>
-    <string name="readiness_miui_missing">Xiaomi অ্যাপ বন্ধ করে দেয়: আজান বাজাতে ফোনের সেটিংসে অটোস্টার্ট ও কোনো সীমাবদ্ধতা নেই চালু করুন</string>
+    <string name="readiness_miui_missing">Xiaomi/Huawei অ্যাপ বন্ধ করে দেয়: আজান বাজাতে ফোনের সেটিংসে অটোস্টার্ট ও কোনো সীমাবদ্ধতা নেই চালু করুন</string>
     <string name="settings_calculating">হিসাব করা হচ্ছে…</string>
     <string name="settings_downloads_count">%1$s প্যাক</string>
     <string name="adhan_why_title">আজান বাজল না কেন?</string>
@@ -1572,12 +1572,12 @@
     <string name="adhan_why_remaining">%1$s ঘ:মি বাকি</string>
     <string name="adhan_why_channel">আজানের চ্যানেল</string>
     <string name="adhan_why_ok">ঠিক আছে</string>
-    <string name="adhan_why_unknown_miui">Xiaomi ব্যাটারি ছাড়ের তথ্য Android-কে জানায় না — ফোনের সেটিংসে «কোনো সীমাবদ্ধতা নেই» ও অটোস্টার্ট দেখুন</string>
+    <string name="adhan_why_unknown_miui">Xiaomi/Huawei ব্যাটারি ছাড়ের তথ্য Android-কে জানায় না — ফোনের সেটিংসে «কোনো সীমাবদ্ধতা নেই» ও অটোস্টার্ট দেখুন</string>
     <string name="adhan_why_missing">আপনার পালা — এখানে ট্যাপ করুন</string>
     <string name="adhan_why_optional">ঐচ্ছিক — আজানকে সাইলেন্ট মোড ভেদ করতে দেয়</string>
     <string name="adhan_why_volume_value">%1$s / %2$s</string>
-    <string name="adhan_why_autostart">অটোস্টার্ট (Xiaomi)</string>
-    <string name="adhan_why_autostart_hint">ফোনের সেটিংসে: অটোস্টার্ট ও কোনো সীমাবদ্ধতা নেই অনুমতি দিন</string>
+    <string name="adhan_why_autostart">অটোস্টার্ট (Xiaomi/Huawei)</string>
+    <string name="adhan_why_autostart_hint">ফোনের সেটিংসে: অটোস্টার্ট ও কোনো সীমাবদ্ধতা নেই অনুমতি দিন (Huawei/EMUI)</string>
     <string name="adhan_why_log_title">সাম্প্রতিক রেকর্ড করা আজান</string>
     <string name="adhan_why_log_empty">এখনো কোনো আজান রেকর্ড হয়নি — প্রথমটি এখানে দেখা যাবে।</string>
     <string name="adhan_why_alarms_scheduled">এখন নির্ধারিত অ্যালার্ম: %1$s</string>
@@ -1589,4 +1589,9 @@
     <string name="drawer_recitation_bar">তিলাওয়াত বার</string>
     <string name="settings_sound_preview">শব্দ শুনুন</string>
     <string name="settings_pre_alert_sound">আজানের আগে সতর্কতা</string>
+    <string name="settings_test_iqama">ইকামত পরীক্ষা</string>
+    <string name="settings_test_iqama_sub">আজানের পরে যেমন আসে</string>
+    <string name="settings_test_chain">তিনটি সতর্কতা পরীক্ষা (২ মিনিট)</string>
+    <string name="settings_test_chain_sub">১ মিনিটে পূর্ব সতর্কতা · ২ মিনিটে আজান · ৩ মিনিটে ইকামত</string>
+    <string name="settings_test_chain_toast">সিস্টেম অ্যালার্মে নির্ধারিত — ৩ মিনিট অপেক্ষা করুন</string>
 </resources>

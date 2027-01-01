@@ -1563,7 +1563,7 @@
     <string name="translations_count">traduzioni</string>
     <string name="translations_download">Richiede download</string>
     <string name="qibla_accuracy_calibrate">%1$s — muovi il telefono a forma di 8 per calibrare la bussola</string>
-    <string name="readiness_miui_missing">Xiaomi chiude l’app: attiva Avvio automatico e Nessuna restrizione nelle impostazioni del telefono perché l’adhan suoni</string>
+    <string name="readiness_miui_missing">Xiaomi/Huawei chiude l’app: attiva Avvio automatico e Nessuna restrizione nelle impostazioni del telefono perché l’adhan suoni</string>
     <string name="settings_calculating">Calcolo…</string>
     <string name="settings_downloads_count">%1$s pacchetti</string>
     <string name="adhan_why_title">Perché l’adhan non ha suonato?</string>
@@ -1572,12 +1572,12 @@
     <string name="adhan_why_remaining">Mancano %1$s h:min</string>
     <string name="adhan_why_channel">Canale dell’adhan</string>
     <string name="adhan_why_ok">A posto</string>
-    <string name="adhan_why_unknown_miui">Xiaomi non segnala l’esenzione della batteria ad Android — controlla «Nessuna restrizione» e Avvio automatico nelle impostazioni del telefono</string>
+    <string name="adhan_why_unknown_miui">Xiaomi/Huawei non segnala l’esenzione della batteria ad Android — controlla «Nessuna restrizione» e Avvio automatico nelle impostazioni del telefono</string>
     <string name="adhan_why_missing">Tocca a te — tocca qui</string>
     <string name="adhan_why_optional">Facoltativo — lascia passare l’adhan in modalità silenziosa</string>
     <string name="adhan_why_volume_value">%1$s di %2$s</string>
-    <string name="adhan_why_autostart">Avvio automatico (Xiaomi)</string>
-    <string name="adhan_why_autostart_hint">Nelle impostazioni del telefono: consenti avvio automatico e nessuna restrizione</string>
+    <string name="adhan_why_autostart">Avvio automatico (Xiaomi/Huawei)</string>
+    <string name="adhan_why_autostart_hint">Nelle impostazioni del telefono: consenti avvio automatico e nessuna restrizione (Huawei/EMUI)</string>
     <string name="adhan_why_log_title">Ultimi adhan registrati</string>
     <string name="adhan_why_log_empty">Nessun adhan registrato finora — il primo apparirà qui.</string>
     <string name="adhan_why_alarms_scheduled">Sveglie programmate ora: %1$s</string>
@@ -1589,4 +1589,9 @@
     <string name="drawer_recitation_bar">Barra di recitazione</string>
     <string name="settings_sound_preview">Ascolta i suoni</string>
     <string name="settings_pre_alert_sound">Avviso prima dell’adhan</string>
+    <string name="settings_test_iqama">Prova l’iqama</string>
+    <string name="settings_test_iqama_sub">Come dopo l’adhan</string>
+    <string name="settings_test_chain">Prova i tre avvisi (2 minuti)</string>
+    <string name="settings_test_chain_sub">Avviso tra 1 min · adhan tra 2 min · iqama tra 3 min</string>
+    <string name="settings_test_chain_toast">Programmati sulle sveglie di sistema — attendi 3 minuti</string>
 </resources>

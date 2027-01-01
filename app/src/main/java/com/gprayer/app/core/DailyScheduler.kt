@@ -32,14 +32,31 @@ object DailyScheduler {
         var next = ZonedDateTime.now(zone).withHour(0).withMinute(5).withSecond(0).withNano(0)
         if (!next.isAfter(ZonedDateTime.now(zone))) next = next.plusDays(1)
         val millis = next.toInstant().toEpochMilli()
+        // قرار محمد (١ يناير): التجديد الليلي على setAlarmClock — ده المسار اللي النظام
+        // بيحترمه والتطبيق مقفول (setExactAndAllowWhileIdle بيتأخر أو يتلغى على هواوي/شاومي).
+        // لو النظام رفضه، بنرجع لـExact زي مسار الأذان بالظبط.
+        val showFlags = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M)
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+        else PendingIntent.FLAG_UPDATE_CURRENT
+        val show = PendingIntent.getActivity(
+            context, 4243,
+            Intent(context, com.gprayer.app.ui.MainActivity::class.java).apply {
+                flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP
+            },
+            showFlags
+        )
         try {
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
-                manager.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, millis, pi)
-            } else {
-                manager.setExact(AlarmManager.RTC_WAKEUP, millis, pi)
-            }
+            manager.setAlarmClock(AlarmManager.AlarmClockInfo(millis, show), pi)
         } catch (e: SecurityException) {
-            manager.set(AlarmManager.RTC_WAKEUP, millis, pi)
+            try {
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+                    manager.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, millis, pi)
+                } else {
+                    manager.setExact(AlarmManager.RTC_WAKEUP, millis, pi)
+                }
+            } catch (e2: SecurityException) {
+                manager.set(AlarmManager.RTC_WAKEUP, millis, pi)
+            }
         }
     }
 

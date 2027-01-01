@@ -729,6 +729,42 @@ class SettingsActivity : BaseActivity(), BottomNav.Tabbed {
                 )
             }
         })
+        // «جرّب الإقامة»: نفس مسار الإقامة الحقيقي (الريسيفر) بنغمة الإقامة ووقتها الحالي.
+        container.addView(plainRow(
+            getString(R.string.settings_test_iqama),
+            getString(R.string.settings_test_iqama_sub)
+        ) {
+            runCatching {
+                sendBroadcast(
+                    android.content.Intent(
+                        this, com.gprayer.app.notify.PrayerAlarmReceiver::class.java
+                    ).apply {
+                        action = com.gprayer.app.notify.PrayerAlarmScheduler.ACTION_PRAYER_ALARM
+                        putExtra(
+                            com.gprayer.app.notify.PrayerAlarmScheduler.EXTRA_PRAYER,
+                            com.gprayer.app.core.Prayer.FAJR.key
+                        )
+                        putExtra(
+                            com.gprayer.app.notify.PrayerAlarmScheduler.EXTRA_TIME,
+                            System.currentTimeMillis()
+                        )
+                        putExtra(com.gprayer.app.notify.PrayerAlarmScheduler.EXTRA_IQAMA, true)
+                    }
+                )
+            }
+        })
+        // اختبار التلاتة مع بعض بمواعيد قريبة: تنبيه مسبق بعد دقيقة، أذان بعد دقيقتين،
+        // إقامة بعد ٣ دقايق — على نفس منبّهات الإنتاج بالظبط.
+        container.addView(plainRow(
+            getString(R.string.settings_test_chain),
+            getString(R.string.settings_test_chain_sub)
+        ) {
+            runCatching { com.gprayer.app.notify.PrayerAlarmScheduler.scheduleSelfTest(this) }
+            android.widget.Toast.makeText(
+                this, R.string.settings_test_chain_toast, android.widget.Toast.LENGTH_LONG
+            ).show()
+        })
+
         val rescheduleAll = {
             com.gprayer.app.notify.ReminderScheduler.reschedule(this)
             com.gprayer.app.notify.PrayerAlarmScheduler.reschedule(this)

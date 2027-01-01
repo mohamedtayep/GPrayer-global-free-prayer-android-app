@@ -1563,7 +1563,7 @@
     <string name="translations_count">vertalingen</string>
     <string name="translations_download">Download nodig</string>
     <string name="qibla_accuracy_calibrate">%1$s — beweeg de telefoon in een acht om het kompas te kalibreren</string>
-    <string name="readiness_miui_missing">Xiaomi sluit de app: zet Automatisch starten en Geen beperkingen aan in de telefooninstellingen zodat de adhan klinkt</string>
+    <string name="readiness_miui_missing">Xiaomi/Huawei sluit de app: zet Automatisch starten en Geen beperkingen aan in de telefooninstellingen zodat de adhan klinkt</string>
     <string name="settings_calculating">Bezig met berekenen…</string>
     <string name="settings_downloads_count">%1$s pakketten</string>
     <string name="adhan_why_title">Waarom klonk de adhan niet?</string>
@@ -1572,12 +1572,12 @@
     <string name="adhan_why_remaining">Nog %1$s u:min</string>
     <string name="adhan_why_channel">Adhan-kanaal</string>
     <string name="adhan_why_ok">In orde</string>
-    <string name="adhan_why_unknown_miui">Xiaomi meldt de batterij-uitzondering niet aan Android — controleer ‘Geen beperkingen’ en Automatisch starten in de telefooninstellingen</string>
+    <string name="adhan_why_unknown_miui">Xiaomi/Huawei meldt de batterij-uitzondering niet aan Android — controleer ‘Geen beperkingen’ en Automatisch starten in de telefooninstellingen</string>
     <string name="adhan_why_missing">Jij bent aan de beurt — tik hier</string>
     <string name="adhan_why_optional">Optioneel — laat de adhan door de stille modus gaan</string>
     <string name="adhan_why_volume_value">%1$s van %2$s</string>
-    <string name="adhan_why_autostart">Automatisch starten (Xiaomi)</string>
-    <string name="adhan_why_autostart_hint">In de telefooninstellingen: automatisch starten en geen beperkingen toestaan</string>
+    <string name="adhan_why_autostart">Automatisch starten (Xiaomi/Huawei)</string>
+    <string name="adhan_why_autostart_hint">In de telefooninstellingen: automatisch starten en geen beperkingen toestaan (Huawei/EMUI)</string>
     <string name="adhan_why_log_title">Laatst opgenomen adhans</string>
     <string name="adhan_why_log_empty">Nog geen adhan opgenomen — de eerste verschijnt hier.</string>
     <string name="adhan_why_alarms_scheduled">Nu geplande alarmen: %1$s</string>
@@ -1589,4 +1589,9 @@
     <string name="drawer_recitation_bar">Recitatiebalk</string>
     <string name="settings_sound_preview">Geluiden beluisteren</string>
     <string name="settings_pre_alert_sound">Waarschuwing voor adhan</string>
+    <string name="settings_test_iqama">Iqama testen</string>
+    <string name="settings_test_iqama_sub">Net als na de adhan</string>
+    <string name="settings_test_chain">Alle drie meldingen testen (2 minuten)</string>
+    <string name="settings_test_chain_sub">Melding over 1 min · adhan over 2 min · iqama over 3 min</string>
+    <string name="settings_test_chain_toast">Ingepland op de systeemalarmen — wacht 3 minuten</string>
 </resources>

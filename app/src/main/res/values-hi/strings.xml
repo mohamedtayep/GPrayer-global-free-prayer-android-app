@@ -1563,7 +1563,7 @@
     <string name="translations_count">अनुवाद</string>
     <string name="translations_download">डाउनलोड चाहिए</string>
     <string name="qibla_accuracy_calibrate">%1$s — कम्पास कैलिब्रेट करने के लिए फ़ोन को 8 के आकार में घुमाएँ</string>
-    <string name="readiness_miui_missing">Xiaomi ऐप बंद कर देता है: अज़ान बजे इसके लिए फ़ोन की सेटिंग में ऑटोस्टार्ट और कोई प्रतिबंध नहीं चालू करें</string>
+    <string name="readiness_miui_missing">Xiaomi/Huawei ऐप बंद कर देता है: अज़ान बजे इसके लिए फ़ोन की सेटिंग में ऑटोस्टार्ट और कोई प्रतिबंध नहीं चालू करें</string>
     <string name="settings_calculating">गणना हो रही है…</string>
     <string name="settings_downloads_count">%1$s पैक</string>
     <string name="adhan_why_title">अज़ान क्यों नहीं बजी?</string>
@@ -1572,12 +1572,12 @@
     <string name="adhan_why_remaining">%1$s घं:मि बाकी</string>
     <string name="adhan_why_channel">अज़ान चैनल</string>
     <string name="adhan_why_ok">ठीक</string>
-    <string name="adhan_why_unknown_miui">Xiaomi बैटरी छूट की सूचना Android को नहीं देता — फ़ोन की सेटिंग में «कोई प्रतिबंध नहीं» और ऑटोस्टार्ट जाँचें</string>
+    <string name="adhan_why_unknown_miui">Xiaomi/Huawei बैटरी छूट की सूचना Android को नहीं देता — फ़ोन की सेटिंग में «कोई प्रतिबंध नहीं» और ऑटोस्टार्ट जाँचें</string>
     <string name="adhan_why_missing">आपकी बारी — यहाँ टैप करें</string>
     <string name="adhan_why_optional">वैकल्पिक — अज़ान को साइलेंट मोड से गुज़रने देता है</string>
     <string name="adhan_why_volume_value">%1$s / %2$s</string>
-    <string name="adhan_why_autostart">ऑटोस्टार्ट (Xiaomi)</string>
-    <string name="adhan_why_autostart_hint">फ़ोन की सेटिंग में: ऑटोस्टार्ट और कोई प्रतिबंध नहीं की अनुमति दें</string>
+    <string name="adhan_why_autostart">ऑटोस्टार्ट (Xiaomi/Huawei)</string>
+    <string name="adhan_why_autostart_hint">फ़ोन की सेटिंग में: ऑटोस्टार्ट और कोई प्रतिबंध नहीं की अनुमति दें (Huawei/EMUI)</string>
     <string name="adhan_why_log_title">हाल में दर्ज अज़ानें</string>
     <string name="adhan_why_log_empty">अभी कोई अज़ान दर्ज नहीं — पहली यहाँ दिखेगी।</string>
     <string name="adhan_why_alarms_scheduled">अभी निर्धारित अलार्म: %1$s</string>
@@ -1589,4 +1589,9 @@
     <string name="drawer_recitation_bar">तिलावत बार</string>
     <string name="settings_sound_preview">आवाज़ सुनें</string>
     <string name="settings_pre_alert_sound">अज़ान से पहले चेतावनी</string>
+    <string name="settings_test_iqama">इक़ामत जाँचें</string>
+    <string name="settings_test_iqama_sub">अज़ान के बाद जैसे आती है</string>
+    <string name="settings_test_chain">तीनों अलर्ट जाँचें (2 मिनट)</string>
+    <string name="settings_test_chain_sub">1 मिनट में पूर्व सूचना · 2 मिनट में अज़ान · 3 मिनट में इक़ामत</string>
+    <string name="settings_test_chain_toast">सिस्टम अलार्म पर तय — 3 मिनट रुकें</string>
 </resources>
