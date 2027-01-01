@@ -49,7 +49,7 @@ maybe_publish() {
   [ "$PUBLISHED" -lt 14 ] || return 0
   # كل ٢٥ فحص، أو كل ١٥٠ ثانية — أيهما أسبق. الجولة الكاملة بتتقصّ على ١٥ دقيقة،
   # والدليل لازم يكون مرفوع قبل القطع.
-  if [ $(( (PASS + FAIL) % 25 )) -eq 0 ] || [ $(( ${SECONDS:-0} - LAST_PUBLISH )) -ge 150 ]; then
+  if [ $(( (PASS + FAIL) % 25 )) -eq 0 ] || [ $(( ${SECONDS:-0} - LAST_PUBLISH )) -ge 100 ]; then
     LAST_PUBLISH=${SECONDS:-0}
     publish_now
   fi
@@ -200,6 +200,8 @@ git log -1 --pretty=%B 2>/dev/null | grep -q '\[tour:e\]' && TOUR=e
 git log -1 --pretty=%B 2>/dev/null | grep -q '\[tour:f\]' && TOUR=f
 want() { [ "$TOUR" = all ] || [ "$TOUR" = "$1" ]; }
 log "tour: $TOUR"
+# نشر فوري: لو الجولة ماتت بعد كده لأي سبب، سجل البداية على الأقل بيوصل.
+publish_now
 
 # ---- تشغيل نظيف
 adb wait-for-device
@@ -229,7 +231,7 @@ sleep 7
 # لسه على الترحيب).
 do_onboarding() {
 # فحص رخيص الأول: dumpsys activity مابيستناش استقرار الواجهة، عكس uiautomator.
-if adb shell dumpsys activity activities 2>/dev/null | grep -q "com.gprayer.app/.ui.MainActivity"; then
+if adb shell dumpsys activity activities 2>/dev/null | grep -m1 "mResumedActivity\|topResumedActivity" | grep -q "com.gprayer.app"; then
   ok "onboarding: التطبيق على الشاشة الرئيسية (اتخطى الترحيب)"
   return 0
 fi
