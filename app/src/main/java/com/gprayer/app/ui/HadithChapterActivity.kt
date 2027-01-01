@@ -100,7 +100,7 @@ class HadithChapterActivity : BaseActivity(), BottomNav.Tabbed {
             row.addView(badge)
 
             val body = TextView(this@HadithChapterActivity)
-            body.text = text
+            body.text = com.gprayer.app.core.BookText.clean(text)
             body.textSize = 17f
             body.setTextColor(palette.text)
             body.typeface = Fonts.script(this@HadithChapterActivity)

@@ -322,10 +322,12 @@ class BookActivity : BaseActivity() {
      * leading. Nothing is added to the book's words - only their weight and their air.
      */
     private fun formatted(raw: String): CharSequence {
-        val lines = raw.replace("\r", "").split("\n").map { it.trim() }.filter { it.isNotEmpty() }
+        // التنظيف في مكان واحد (BookText): <br> الحرفي، مراجع [رقم:N]، والأقواس المقلوبة.
+        val clean = com.gprayer.app.core.BookText.clean(raw)
+        val lines = clean.split("\n").map { it.trim() }.filter { it.isNotEmpty() }
         val sb = SpannableStringBuilder()
         if (lines.size <= 1) {
-            sb.append(raw.trim())
+            sb.append(clean.trim())
         } else {
             lines.forEachIndexed { i, line ->
                 if (i > 0) sb.append("\n\n")
