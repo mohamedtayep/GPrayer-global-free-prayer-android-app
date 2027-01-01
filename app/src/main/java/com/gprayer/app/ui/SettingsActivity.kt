@@ -709,9 +709,23 @@ class SettingsActivity : BaseActivity(), BottomNav.Tabbed {
             getString(R.string.settings_test_adhan),
             getString(R.string.settings_test_adhan_sub)
         ) {
+            // بند ٩: المسار الحقيقي هو الريسيفر (نفس اللي المنبّه بيرميه) مش نداء الخدمة
+            // من الشاشة — الخدمة ممكن تتقبل هنا وتترفض في الخلفية.
             runCatching {
-                com.gprayer.app.notify.AdhanService.start(
-                    this, com.gprayer.app.core.Prayer.FAJR, System.currentTimeMillis()
+                sendBroadcast(
+                    android.content.Intent(
+                        this, com.gprayer.app.notify.PrayerAlarmReceiver::class.java
+                    ).apply {
+                        action = com.gprayer.app.notify.PrayerAlarmScheduler.ACTION_PRAYER_ALARM
+                        putExtra(
+                            com.gprayer.app.notify.PrayerAlarmScheduler.EXTRA_PRAYER,
+                            com.gprayer.app.core.Prayer.FAJR.key
+                        )
+                        putExtra(
+                            com.gprayer.app.notify.PrayerAlarmScheduler.EXTRA_TIME,
+                            System.currentTimeMillis()
+                        )
+                    }
                 )
             }
         })
