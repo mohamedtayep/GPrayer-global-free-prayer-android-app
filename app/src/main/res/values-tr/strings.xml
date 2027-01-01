@@ -1581,4 +1581,9 @@
     <string name="settings_test_chain_sub">1 dk sonra uyarı · 2 dk sonra ezan · 3 dk sonra kamet</string>
     <string name="settings_test_chain_toast">Sistem alarmlarına planlandı — 3 dakika bekleyin</string>
     <string name="adhan_why_dnd_hint">Rahatsız etmeyin bildirim sesini kapatır. Kullanıyorsanız telefon ayarlarından uygulamaya izin verin: Rahatsız etmeyin → İzin verilen uygulamalar</string>
+    <string name="book_load_failed">Kitap yüklenemedi</string>
+    <string name="book_load_retry">Tekrar dene</string>
+    <string name="lib_hajj_umrah">Hac ve Umre</string>
+    <string name="hajj_umrah_body">Umre: mikatta ihrama gir, telbiye getir, yedi tavaf yap, Makam\'ın yanında iki rekat kıl, Safa ile Merve arasında yedi kez yürü, sonra saçını tıraş et veya kısalt.\n\nHac: Zilhicce\'nin 8\'inde ihrama gir ve Mina\'ya git. 9\'unda en büyük rükün olan Arafat\'ta dur, geceyi Müzdelife\'de geçir. 10\'unda büyük cemreye taş at, hedy kurbanını kes, tıraş ol, sonra ifada tavafı ve sa\'y yap. 11 ve 12\'sinde Mina\'da kal ve öğleden sonra üç cemrenin hepsine taş at. Ayrılırken veda tavafını yap.\n\nAyrıntılar farklıdır ve bazı konularda görüş ayrılığı vardır; fidye hükmü durumuna göre değişir, bu yüzden güvendiğin bir âlime sor.</string>
+    <string name="settings_sound_playing">Şu an çalan ses</string>
 </resources>

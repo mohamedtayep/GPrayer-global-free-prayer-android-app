@@ -1595,4 +1595,9 @@
     <string name="settings_test_chain_sub">1분 후 사전 알림 · 2분 후 아잔 · 3분 후 이카마</string>
     <string name="settings_test_chain_toast">시스템 알람에 예약했습니다 — 3분 기다리세요</string>
     <string name="adhan_why_dnd_hint">방해 금지는 알림 소리를 끕니다. 사용 중이라면 휴대전화 설정에서 앱을 허용하세요: 방해 금지 → 허용된 앱</string>
+    <string name="book_load_failed">책을 불러오지 못했습니다</string>
+    <string name="book_load_retry">다시 시도</string>
+    <string name="lib_hajj_umrah">하지와 움라</string>
+    <string name="hajj_umrah_body">움라: 미카트에서 이흐람을 하고 탈비야를 외우고 타와프를 일곱 번 돌고 마캄 옆에서 두 라카아를 예배하고 사파와 마르와 사이를 일곱 번 걷고 머리를 깎거나 다듬습니다.\n\n하지: 둘히자 8일에 이흐람을 하고 미나로 갑니다. 9일에는 가장 큰 기둥인 아라파에 서고 밤은 무즈달리파에서 보냅니다. 10일에는 큰 자므라에 돌을 던지고 하디를 바치고 머리를 깎은 뒤 타와프 이파다와 사이를 합니다. 11일과 12일에는 미나에 머물며 정오가 지난 뒤 세 자므라 모두에 돌을 던집니다. 떠날 때는 작별 타와프를 합니다.\n\n세부 사항은 다르고 일부는 논쟁이 있습니다. 피드야의 규정은 상황에 따라 다르므로 신뢰하는 학자에게 물으십시오.</string>
+    <string name="settings_sound_playing">지금 재생 중인 소리</string>
 </resources>

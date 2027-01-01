@@ -1687,4 +1687,9 @@
     <string name="settings_test_chain_sub">Aviso en 1 min · adhan en 2 min · iqama en 3 min</string>
     <string name="settings_test_chain_toast">Programados en las alarmas del sistema — espera 3 minutos</string>
     <string name="adhan_why_dnd_hint">No molestar silencia el sonido del aviso. Si lo usas, permite la app en los ajustes del teléfono: No molestar → Aplicaciones permitidas</string>
+    <string name="book_load_failed">No se pudo cargar el libro</string>
+    <string name="book_load_retry">Intentar de nuevo</string>
+    <string name="lib_hajj_umrah">Hach y Umra</string>
+    <string name="hajj_umrah_body">Umra: entra en ihram en el miqat, di la talbiya, haz siete vueltas de tawaf, reza dos rak\'as junto al Maqam, camina siete veces entre Safa y Marwa y luego aféitate o recorta el pelo.\n\nHach: el 8 de Dhu al-Hiyya entra en ihram y ve a Mina. El día 9 permanece en Arafat, el pilar mayor, y pasa la noche en Muzdalifa. El día 10 apedrea la Yamra grande, ofrece el hadi, aféitate y haz el tawaf al-ifada y el sa\'i. Los días 11 y 12 quédate en Mina y apedrea las tres yamras después del mediodía. Al marcharte, haz el tawaf de despedida.\n\nLos detalles varían y algunos puntos son discutidos; la fidia depende de cada caso, así que pregunta a un sabio de confianza.</string>
+    <string name="settings_sound_playing">Sonando ahora</string>
 </resources>

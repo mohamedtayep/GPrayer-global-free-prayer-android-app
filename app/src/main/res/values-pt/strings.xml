@@ -1595,4 +1595,9 @@
     <string name="settings_test_chain_sub">Aviso em 1 min · adhan em 2 min · iqama em 3 min</string>
     <string name="settings_test_chain_toast">Agendados nos alarmes do sistema — espere 3 minutos</string>
     <string name="adhan_why_dnd_hint">Não perturbe silencia o som do alerta. Se você usa esse modo, permita o app nas configurações do telefone: Não perturbe → Apps permitidos</string>
+    <string name="book_load_failed">Não foi possível carregar o livro</string>
+    <string name="book_load_retry">Tentar de novo</string>
+    <string name="lib_hajj_umrah">Hajj e Umra</string>
+    <string name="hajj_umrah_body">Umra: entre em ihram no miqat, diga a talbiya, faça sete voltas de tawaf, reze duas rak\'as junto ao Maqam, caminhe sete vezes entre Safa e Marwa e depois rape ou corte o cabelo.\n\nHajj: no dia 8 de Dhu al-hijja entre em ihram e vá para Mina. No dia 9 fique em Arafat, o maior pilar, e passe a noite em Muzdalifa. No dia 10 apedreje a jamra grande, ofereça o hadi, rape a cabeça e faça o tawaf al-ifada e o sa\'i. Nos dias 11 e 12 fique em Mina e apedreje as três jamras depois do meio-dia. Ao partir, faça o tawaf de despedida.\n\nOs detalhes variam e alguns pontos são discutidos; a fidya depende do seu caso, então pergunte a um sábio de confiança.</string>
+    <string name="settings_sound_playing">Som em reprodução</string>
 </resources>

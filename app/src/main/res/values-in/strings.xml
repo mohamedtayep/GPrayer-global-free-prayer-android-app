@@ -1687,4 +1687,9 @@
     <string name="settings_test_chain_sub">Peringatan 1 mnt · azan 2 mnt · ikamah 3 mnt</string>
     <string name="settings_test_chain_toast">Dijadwalkan pada alarm sistem — tunggu 3 menit</string>
     <string name="adhan_why_dnd_hint">Jangan Ganggu membisukan suara notifikasi. Jika Anda memakainya, izinkan aplikasi di setelan ponsel: Jangan Ganggu → Aplikasi yang diizinkan</string>
+    <string name="book_load_failed">Buku gagal dimuat</string>
+    <string name="book_load_retry">Coba lagi</string>
+    <string name="lib_hajj_umrah">Haji dan Umrah</string>
+    <string name="hajj_umrah_body">Umrah: kenakan ihram di miqat, ucapkan talbiyah, lakukan tujuh putaran tawaf, salat dua rakaat di dekat Maqam, berjalan tujuh kali antara Safa dan Marwa, lalu cukur atau potong rambut.\n\nHaji: pada 8 Zulhijah kenakan ihram dan pergi ke Mina. Pada 9 berdiri di Arafah, rukun terbesar, lalu bermalam di Muzdalifah. Pada 10 lempar jumrah besar, sembelih hadi, cukur rambut, lalu tawaf ifadah dan sai. Pada 11 dan 12 tinggal di Mina dan lempar tiga jumrah setelah tengah hari. Saat pulang lakukan tawaf wada.\n\nRinciannya berbeda-beda dan sebagian masalah diperselisihkan; hukum fidyah tergantung keadaan Anda, jadi tanyakan kepada ulama yang Anda percaya.</string>
+    <string name="settings_sound_playing">Suara yang sedang diputar</string>
 </resources>

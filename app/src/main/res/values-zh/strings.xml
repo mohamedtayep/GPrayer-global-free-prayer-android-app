@@ -1595,4 +1595,9 @@
     <string name="settings_test_chain_sub">1 分钟后提前提醒 · 2 分钟后宣礼 · 3 分钟后成拜</string>
     <string name="settings_test_chain_toast">已排入系统闹钟——请等 3 分钟</string>
     <string name="adhan_why_dnd_hint">勿扰模式会关闭提醒声音。如在使用，请在手机设置中允许本应用：勿扰模式 → 允许的应用</string>
+    <string name="book_load_failed">无法加载该书</string>
+    <string name="book_load_retry">重试</string>
+    <string name="lib_hajj_umrah">朝觐与副朝</string>
+    <string name="hajj_umrah_body">副朝：在戒关受戒，念应召词，环游七圈，在易卜拉欣立足处礼两拜，在赛法与麦尔维之间奔走七次，然后剃发或剪短。\n\n朝觐：十二月八日受戒并前往米那。九日驻阿拉法特，这是最大的要素，然后夜宿穆兹代里法。十日射大石柱，献牲，剃发，然后行伊法达环游和奔走。十一日和十二日留在米那，午后射三处石柱。离开时行辞别环游。\n\n细节有所不同，部分问题存在分歧；罚赎的判定取决于你的具体情况，请向你信任的学者请教。</string>
+    <string name="settings_sound_playing">正在播放的声音</string>
 </resources>

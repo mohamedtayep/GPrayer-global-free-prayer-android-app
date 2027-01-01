@@ -1595,4 +1595,9 @@
     <string name="settings_test_chain_sub">1分後に事前通知 · 2分後にアザーン · 3分後にイカーマ</string>
     <string name="settings_test_chain_toast">システムアラームに登録しました — 3分お待ちください</string>
     <string name="adhan_why_dnd_hint">サイレントモードは通知音を消します。使用する場合は、端末の設定でアプリを許可してください：サイレントモード → 許可するアプリ</string>
+    <string name="book_load_failed">本を読み込めませんでした</string>
+    <string name="book_load_retry">もう一度試す</string>
+    <string name="lib_hajj_umrah">ハッジとウムラ</string>
+    <string name="hajj_umrah_body">ウムラ：ミーカートでイフラームを着け、タルビヤを唱え、タワーフを七周し、マカームのそばで二ラクアの礼拝をし、サファーとマルワの間を七回歩き、最後に髪を剃るか短くします。\n\nハッジ：ズルヒッジャ月8日にイフラームを着けてミナーへ。9日は最大の柱であるアラファに立って過ごし、夜はムズダリファで過ごします。10日は大ジャムラに石を投げ、ハディを捧げ、髪を剃り、タワーフ・イファーダとサアイを行います。11日と12日はミナーに滞在し、昼過ぎに三つのジャムラすべてに石を投げます。帰るときは別れのタワーフを行います。\n\n細部は異なり、争いのある点もあります。フィドヤの規定はあなたの状況によりますので、信頼できる学者に尋ねてください。</string>
+    <string name="settings_sound_playing">再生中の音</string>
 </resources>
