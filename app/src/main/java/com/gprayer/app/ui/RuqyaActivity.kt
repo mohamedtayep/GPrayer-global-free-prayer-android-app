@@ -126,7 +126,7 @@ class RuqyaActivity : BaseActivity() {
         }
 
         val body = TextView(this)
-        body.text = item.text
+        body.text = marked(item.text)
         body.setTextColor(palette.text)
         body.textSize = 19f
         body.textDirection = View.TEXT_DIRECTION_RTL
@@ -158,6 +158,46 @@ class RuqyaActivity : BaseActivity() {
         }
         card.addView(foot)
         return card
+    }
+
+    /**
+     * بلاغ محمد (٢ يناير): الآيات في الرقية بتتعرض بعلامة آخر آية ورقمها، مش نص متصل.
+     * العلامة U+06DD حرفها موجود في خط المصحف اللي التطبيق بيشيله (Amiri Quran)، مش في خط
+     * المتن — فبنلبس العلامة ورقمها وش الخط ده بلون ذهبي، زي ما شاشة القارئ بتعمل بالظبط،
+     * وإلا الحرف يطلع مربع فاضي على الجهاز.
+     */
+    private fun marked(text: String): CharSequence {
+        if (!text.contains('\u06DD')) return text
+        val face = Fonts.ayahMark(this)
+        val sb = android.text.SpannableStringBuilder(text)
+        var i = 0
+        while (i < sb.length) {
+            if (sb[i] == '\u06DD') {
+                var j = i + 1
+                while (j < sb.length && sb[j] in '\u0660'..'\u0669') j++
+                sb.setSpan(FaceSpan(face), i, j, android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+                sb.setSpan(
+                    android.text.style.ForegroundColorSpan(palette.gold),
+                    i, j, android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE
+                )
+                i = j
+            } else {
+                i++
+            }
+        }
+        return sb
+    }
+
+    /** Sets the face on just the spanned range, so the ornament comes from the mushaf font. */
+    private class FaceSpan(private val face: android.graphics.Typeface) :
+        android.text.style.MetricAffectingSpan() {
+        override fun updateDrawState(tp: android.text.TextPaint) {
+            tp.typeface = face
+        }
+
+        override fun updateMeasureState(tp: android.text.TextPaint) {
+            tp.typeface = face
+        }
     }
 
     private fun noteCard(): View {
