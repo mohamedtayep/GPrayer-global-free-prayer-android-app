@@ -697,8 +697,11 @@ SRC_LOG="$OUT/logcat.txt"
 log "جدول التنبيهات من: $SRC_LOG ($(grep -c GPrayerAlerts "$SRC_LOG" 2>/dev/null || echo 0) سطر)"
 if python3 .github/scripts/alerts_table.py "$SRC_LOG" "$SHOTS/notifications-final.txt" > "$SHOTS/alerts-table.txt" 2>&1; then
   ok "التنبيهات: التلاتة ظهروا مرة واحدة لكل واحد وبصوت — الجدول في alerts-table.txt"
-else
+elif [ "$TOUR" = d ] || [ "$TOUR" = f ]; then
   bad "التنبيهات: الجدول لقى مشكلة — راجع alerts-table.txt"
+else
+  # جولة هـ بتستنى الأذان بس (اختبار تغيير الصوت)، فغياب التلاتة فيها مش عيب.
+  log "التنبيهات: الجدول مش كامل في جولة $TOUR (متوقع — الجولة دي مش بتشغّل التلاتة)"
 fi
 cat "$SHOTS/alerts-table.txt" >> "$RES" 2>/dev/null || true
 
