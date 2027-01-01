@@ -122,7 +122,10 @@ object NotificationHelper {
      * v2 = قناة جديدة بخصائص نضيفة، والمستخدم بيلاقيها في إعدادات النظام باسمها المعتاد.
      */
     fun alertChannelId(sound: AdhanSound): String =
-        "prayer_alert_v2_" + sound.encode().hashCode().toString().replace('-', 'n')
+        // v3 (١ يناير): نفس مراجعة التنبيه المسبق — أي قناة أذان اتعملت قبل كده بصوت من
+        // إعدادات الجهاز (أو بدون) قفلت على الصمت، وتغيير الصوت على قناة موجودة بيتبلع.
+        // معرّف جديد = خصائص جديدة مضمونة، وقناة الأذان بقت بتشيل صوت التطبيق نفسه.
+        "prayer_alert_v3_" + sound.encode().hashCode().toString().replace('-', 'n')
 
     /** SPEC: day 2 — Do Not Disturb access is what lets the adhan ring through total silence. */
     fun canBypassDnd(context: Context): Boolean {
@@ -314,7 +317,13 @@ object NotificationHelper {
         // بند م (٣١ ديسمبر): v4 — صوت القناة بقى نغمة تنبيه قصيرة بدل كليب pre_adhan
         // الطويل (الكليب كان بيتقرا كأنه أذان تاني قبل الأذان). المعرّف اتغيّر لأن صوت
         // القناة بيتقفل بعد إنشائها، فالتعديل على قناة موجودة مش بيسمع.
-        val id = CHANNEL_PRE_ALERT + "_v4_" + prayer.key
+        // بلاغ محمد (١ يناير، ٥:٠٢ ص): «اقتربت صلاة الفجر» وصل بدون صوت على 3.0.0.
+        // السبب: قناة v4 كانت بتاخد صوتها من **نغمة إشعارات النظام**
+        // (RingtoneManager.getDefaultUri(TYPE_NOTIFICATION)) — ولو نغمة الإشعارات على الجهاز
+        // «بدون» أو فاضية، القناة بتتقفل على الصمت للأبد (أندرويد مش بيسمح بتغيير صوت قناة).
+        // v5: صوت القناة بقى كليب التطبيق نفسه (pre_adhan_*) على USAGE_ALARM، فالتنبيه
+        // بيتكلم «اقتربت صلاة …» أوفلاين ومش معتمد على إعدادات الجهاز.
+        val id = CHANNEL_PRE_ALERT + "_v5_" + prayer.key
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             val manager = context.getSystemService(android.app.NotificationManager::class.java)
             if (manager?.getNotificationChannel(id) == null) {
@@ -333,9 +342,10 @@ object NotificationHelper {
                     .setUsage(android.media.AudioAttributes.USAGE_ALARM)
                     .setContentType(android.media.AudioAttributes.CONTENT_TYPE_SONIFICATION)
                     .build()
-                // نغمة تنبيه قصيرة (نغمة إشعارات النظام) — تسمع وتخلص، ومش بتدّعي إنها أذان.
+                // كليب التطبيق نفسه: «اقتربت صلاة الفجر/الظهر/…» — صوت مضمون على أي جهاز.
+                val clip = preAlertSoundRes(prayer)
                 channel.setSound(
-                    android.media.RingtoneManager.getDefaultUri(android.media.RingtoneManager.TYPE_NOTIFICATION),
+                    clip?.let { android.net.Uri.parse("android.resource://" + context.packageName + "/" + it) },
                     attrs
                 )
                 manager?.createNotificationChannel(channel)
@@ -403,7 +413,7 @@ object NotificationHelper {
             .setLargeIcon(NotificationHelper.largeIcon(context))
             .setContentTitle(title)
             .setContentText(text)
-            .setPriority(NotificationCompat.PRIORITY_DEFAULT)
+            .setPriority(NotificationCompat.PRIORITY_HIGH)
             .setCategory(NotificationCompat.CATEGORY_REMINDER)
             .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
             .setAutoCancel(true)
