@@ -1694,4 +1694,5 @@
     <string name="settings_sound_playing">Сейчас звучит</string>
     <string name="adhan_file_missing">Выбранный файл отсутствует — прозвучит встроенный краткий азан</string>
     <string name="place_default_hint">Местоположение по умолчанию — выберите город</string>
+    <string name="adhkar_repeat_times">Читать %1$s раз</string>
 </resources>

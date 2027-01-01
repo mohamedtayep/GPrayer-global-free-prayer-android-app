@@ -1602,4 +1602,5 @@
     <string name="settings_sound_playing">Teraz odtwarzane</string>
     <string name="adhan_file_missing">Wybrany plik nie istnieje — zabrzmi krótki wbudowany adhan</string>
     <string name="place_default_hint">Domyślna lokalizacja — wybierz miasto</string>
+    <string name="adhkar_repeat_times">Odmów %1$s razy</string>
 </resources>

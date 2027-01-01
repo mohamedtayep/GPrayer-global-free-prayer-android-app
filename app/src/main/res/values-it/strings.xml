@@ -1602,4 +1602,5 @@
     <string name="settings_sound_playing">Audio in riproduzione</string>
     <string name="adhan_file_missing">Il file scelto non c\'è — suonerà l\'adhan breve integrato</string>
     <string name="place_default_hint">Località predefinita — scegli la tua città</string>
+    <string name="adhkar_repeat_times">Si recita %1$s volte</string>
 </resources>

@@ -1694,4 +1694,5 @@
     <string name="settings_sound_playing">Son en cours</string>
     <string name="adhan_file_missing">Le fichier choisi est absent — l\'adhan court intégré sera joué</string>
     <string name="place_default_hint">Lieu par défaut — choisissez votre ville</string>
+    <string name="adhkar_repeat_times">À dire %1$s fois</string>
 </resources>

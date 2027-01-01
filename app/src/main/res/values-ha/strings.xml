@@ -1602,4 +1602,5 @@
     <string name="settings_sound_playing">Sauti da ake kunnawa yanzu</string>
     <string name="adhan_file_missing">Fayil ɗin da aka zaɓa babu — za a yi amfani da gajeren adhan na ciki</string>
     <string name="place_default_hint">Wuri na asali — zaɓi birninka</string>
+    <string name="adhkar_repeat_times">A fa shi sau %1$s</string>
 </resources>

@@ -1694,4 +1694,5 @@
     <string name="settings_sound_playing">Suara yang sedang diputar</string>
     <string name="adhan_file_missing">Berkas yang dipilih tidak ada — azan singkat bawaan akan diputar</string>
     <string name="place_default_hint">Lokasi bawaan — pilih kota Anda</string>
+    <string name="adhkar_repeat_times">Dibaca %1$s kali</string>
 </resources>

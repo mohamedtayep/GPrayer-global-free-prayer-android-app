@@ -1602,4 +1602,5 @@
     <string name="settings_sound_playing">正在播放的声音</string>
     <string name="adhan_file_missing">所选文件不存在 — 将播放内置的简短宣礼</string>
     <string name="place_default_hint">默认位置 — 请选择你的城市</string>
+    <string name="adhkar_repeat_times">念 %1$s 次</string>
 </resources>

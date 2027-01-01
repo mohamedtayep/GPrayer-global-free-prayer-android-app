@@ -1602,4 +1602,5 @@
     <string name="settings_sound_playing">再生中の音</string>
     <string name="adhan_file_missing">選択したファイルがありません — 内蔵の短いアザーンを再生します</string>
     <string name="place_default_hint">既定の場所 — 都市を選んでください</string>
+    <string name="adhkar_repeat_times">%1$s 回唱えます</string>
 </resources>

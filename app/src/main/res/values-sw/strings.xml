@@ -1604,4 +1604,5 @@
     <string name="settings_sound_playing">Sauti inayosikika sasa</string>
     <string name="adhan_file_missing">Faili uliyochagua haipo — adhana fupi ya ndani itapigwa</string>
     <string name="place_default_hint">Mahali pa kawaida — chagua mji wako</string>
+    <string name="adhkar_repeat_times">Sema mara %1$s</string>
 </resources>

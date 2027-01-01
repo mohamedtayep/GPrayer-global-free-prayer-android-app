@@ -1602,4 +1602,5 @@
     <string name="settings_sound_playing">Klingt gerade</string>
     <string name="adhan_file_missing">Die gewählte Datei fehlt — es spielt der kurze eingebaute Adhan</string>
     <string name="place_default_hint">Standardort — wähle deine Stadt</string>
+    <string name="adhkar_repeat_times">%1$s-mal sprechen</string>
 </resources>

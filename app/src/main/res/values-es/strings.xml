@@ -1694,4 +1694,5 @@
     <string name="settings_sound_playing">Sonando ahora</string>
     <string name="adhan_file_missing">El archivo elegido no existe — sonará el adhan corto incluido</string>
     <string name="place_default_hint">Ubicación por defecto — elige tu ciudad</string>
+    <string name="adhkar_repeat_times">Se dice %1$s veces</string>
 </resources>

@@ -226,8 +226,14 @@ class AdhkarChapterActivity : BaseActivity(), BottomNav.Tabbed {
         private fun counterLabel(item: com.gprayer.app.core.DhikrItem): String {
             val done = com.gprayer.app.core.AdhkarCounts.get(this@AdhkarChapterActivity, chapterId, item.text)
             val total = item.repeat
-            return if (total > 1) getString(R.string.adhkar_counter, com.gprayer.app.core.Digits.of(done), com.gprayer.app.core.Digits.of(total))
-            else getString(R.string.adhkar_repeat_once)
+            // بلاغ محمد (٢ يناير): «تُقال مرة واحدة» جنب ذكر المفروض ٧ مرات. العدّاد كان بيعرض
+            // «٠ / ٧» والصف بيتقري كأنه مرة واحدة. قبل أول عدّة بقى مكتوب صريح
+            // «تُقال ٧ مرات»، وبعدها «١ / ٧» — نفس صياغة المسبحة بالظبط.
+            return when {
+                total <= 1 -> getString(R.string.adhkar_repeat_once)
+                done <= 0 -> getString(R.string.adhkar_repeat_times, com.gprayer.app.core.Digits.of(total))
+                else -> getString(R.string.adhkar_counter, com.gprayer.app.core.Digits.of(done), com.gprayer.app.core.Digits.of(total))
+            }
         }
 
         /** The small outlined pill the design uses for a source. */

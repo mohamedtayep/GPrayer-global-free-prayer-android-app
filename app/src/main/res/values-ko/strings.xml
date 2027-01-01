@@ -1602,4 +1602,5 @@
     <string name="settings_sound_playing">지금 재생 중인 소리</string>
     <string name="adhan_file_missing">선택한 파일이 없습니다 — 내장 짧은 아잔이 재생됩니다</string>
     <string name="place_default_hint">기본 위치 — 도시를 선택하세요</string>
+    <string name="adhkar_repeat_times">%1$s회 읽습니다</string>
 </resources>

@@ -1602,4 +1602,5 @@
     <string name="settings_sound_playing">صدای در حال پخش</string>
     <string name="adhan_file_missing">فایل انتخاب‌شده موجود نیست — اذان کوتاه داخلی پخش می‌شود</string>
     <string name="place_default_hint">مکان پیش‌فرض — شهر خود را انتخاب کنید</string>
+    <string name="adhkar_repeat_times">%1$s بار گفته می‌شود</string>
 </resources>

@@ -1694,4 +1694,5 @@
     <string name="settings_sound_playing">ابھی چلنے والی آواز</string>
     <string name="adhan_file_missing">منتخب کردہ فائل موجود نہیں — اندر والا مختصر اذان چلے گا</string>
     <string name="place_default_hint">پیش فرض مقام — اپنا شہر منتخب کریں</string>
+    <string name="adhkar_repeat_times">%1$s بار پڑھیں</string>
 </resources>

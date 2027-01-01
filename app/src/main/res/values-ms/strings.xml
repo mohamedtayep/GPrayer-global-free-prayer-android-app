@@ -1602,4 +1602,5 @@
     <string name="settings_sound_playing">Bunyi sedang dimainkan</string>
     <string name="adhan_file_missing">Fail yang dipilih tiada — azan pendek terbina akan dimainkan</string>
     <string name="place_default_hint">Lokasi lalai — pilih bandar anda</string>
+    <string name="adhkar_repeat_times">Dibaca %1$s kali</string>
 </resources>

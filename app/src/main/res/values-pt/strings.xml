@@ -1602,4 +1602,5 @@
     <string name="settings_sound_playing">Som em reprodução</string>
     <string name="adhan_file_missing">O arquivo escolhido não existe — tocará o adhan curto incluído</string>
     <string name="place_default_hint">Local padrão — escolha a sua cidade</string>
+    <string name="adhkar_repeat_times">Dizer %1$s vezes</string>
 </resources>

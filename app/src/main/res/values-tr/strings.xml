@@ -1588,4 +1588,5 @@
     <string name="settings_sound_playing">Şu an çalan ses</string>
     <string name="adhan_file_missing">Seçilen dosya yok — kısa yerleşik ezan çalınacak</string>
     <string name="place_default_hint">Varsayılan konum — şehrini seç</string>
+    <string name="adhkar_repeat_times">%1$s kez oku</string>
 </resources>

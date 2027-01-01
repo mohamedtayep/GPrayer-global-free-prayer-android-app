@@ -1602,4 +1602,5 @@
     <string name="settings_sound_playing">এখন যে শব্দ চলছে</string>
     <string name="adhan_file_missing">নির্বাচিত ফাইলটি নেই — বিল্ট-ইন সংক্ষিপ্ত আজান বাজবে</string>
     <string name="place_default_hint">ডিফল্ট স্থান — আপনার শহর বাছুন</string>
+    <string name="adhkar_repeat_times">%1$s বার পড়ুন</string>
 </resources>

@@ -1602,4 +1602,5 @@
     <string name="settings_sound_playing">Nu hoorbaar</string>
     <string name="adhan_file_missing">Het gekozen bestand ontbreekt — de korte ingebouwde adhan speelt</string>
     <string name="place_default_hint">Standaardlocatie — kies je stad</string>
+    <string name="adhkar_repeat_times">%1$s keer zeggen</string>
 </resources>
