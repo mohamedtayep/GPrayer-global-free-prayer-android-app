@@ -265,41 +265,26 @@ class QuranReaderActivity : BaseActivity(), BottomNav.Tabbed {
      * float over the page: nothing above or below the text ever changes height.
      */
     internal fun setChrome(show: Boolean) {
-        val changed = chromeVisible != show
-        chromeVisible = show
-        // SPEC: the strip of four doors is gone - the one panel replaced it, so the chrome is
-        // the recitation bar and the top bar only.
-        // شريط التلاوة ظاهر دايماً في وضع النص: «واجهة واحدة للقارئين» — مش بيختفي مع السكرول.
+        // قرار محمد (١ يناير): شريط الأدوات ظاهر دايماً في القارئ — رفض فكرة «المس النص
+        // لإظهار الشريط» لأن اللمس بقى بيفتح البالونة. المعامل بقى بلا تأثير على الشريط
+        // العلوي: بيتظهر مرة واحدة ومايختفيش مع السكون.
+        chromeVisible = true
         val strips = listOf(topBar)
         handler.removeCallbacks(hideChrome)
         // بند ٢٣: مفتاح «شريط التلاوة» في الدرج بيحكم ظهوره — الافتراضي ظاهر.
         recitationBar.visibility =
             if (com.gprayer.app.core.Prefs.quranShowRecitationBar) View.VISIBLE else View.GONE
-        if (show) {
-            for (view in strips) {
+        for (view in strips) {
+            if (view.visibility != View.VISIBLE) {
                 view.visibility = View.VISIBLE
-                if (changed) {
-                    // SPEC: v20 — fade with an 8dp rise, 200ms ease-out, never a snap.
-                    view.alpha = 0f
-                    view.translationY = 8f * resources.displayMetrics.density
-                    view.animate().alpha(1f).translationY(0f).setDuration(200L).start()
-                }
+                // SPEC: v20 — fade with an 8dp rise, 200ms ease-out, never a snap.
+                view.alpha = 0f
+                view.translationY = 8f * resources.displayMetrics.density
+                view.animate().alpha(1f).translationY(0f).setDuration(200L).start()
             }
-            // the tail is the panel's door, so it stays - unless a sheet is already covering the page
-            tailVisibility()
-            // SPEC: v20 — three seconds of stillness, then the page is alone again.
-            handler.postDelayed(hideChrome, 3000L)
-        } else {
-            for (view in strips) {
-                if (changed) {
-                    view.animate().alpha(0f).translationY(8f * resources.displayMetrics.density)
-                        .setDuration(200L).withEndAction { view.visibility = View.GONE }.start()
-                } else {
-                    view.visibility = View.GONE
-                }
-            }
-            tailVisibility()
         }
+        // the tail is the panel's door, so it stays - unless a sheet is already covering the page
+        tailVisibility()
     }
 
     /** The tail is the page's only door, so it shows whenever the page is alone. */
@@ -2206,14 +2191,14 @@ class QuranReaderActivity : BaseActivity(), BottomNav.Tabbed {
             R.string.auto_scroll_page_seconds,
             com.gprayer.app.core.Digits.of(pageSeconds().toString())
         ) + " · " + getString(if (autoScrollOn) R.string.on else R.string.off)
-        // الشرائح بتتلوّن في مكانها. النداء القديم على addAutoScrollToDrawer كان بيرجع
-        // بدري (الصف موجود بالفعل)، فالشرائح كانت بتفضل على الاختيار القديم.
-        val level = Prefs.quranAutoScroll
-        speedChips.forEachIndexed { index, chip ->
-            val selected = level == index + 1
-            chip.setTextColor(if (selected) palette.gold else palette.muted)
-            chip.alpha = if (selected) 1f else 0.75f
-        }
+        // عدّاد السرعة: الرقم الحالي بين − و+، والطرفان بيبهتوا عند الحد
+        val level = Prefs.quranAutoScroll.coerceIn(1, 10)
+        speedLevelLabel?.text = getString(
+            R.string.mushaf_speed,
+            com.gprayer.app.core.Digits.of(level.toString())
+        )
+        speedMinus?.alpha = if (level > 1) 1f else 0.35f
+        speedPlus?.alpha = if (level < 10) 1f else 0.35f
         // «إيقاف» ظاهر طول ما التمرير شغال، و«تشغيل» لما يكون واقف — الحالة من الصف نفسه
         speedToggleChip?.let { chip ->
             chip.text = getString(if (autoScrollOn) R.string.scroll_off else R.string.reader_action_play)
@@ -2222,9 +2207,11 @@ class QuranReaderActivity : BaseActivity(), BottomNav.Tabbed {
         }
     }
 
-    /** صف «التمرير التلقائي» وشرائح السرعة الأربعة جوه الدرج (وضع النص). */
+    /** صف «التمرير التلقائي» وعدّاد السرعة (١..١٠) جوه الدرج (وضع النص). */
     private var speedRowLabel: TextView? = null
-    private val speedChips = ArrayList<TextView>()
+    private var speedLevelLabel: TextView? = null
+    private var speedMinus: TextView? = null
+    private var speedPlus: TextView? = null
     private var speedToggleChip: TextView? = null
 
     private fun addAutoScrollToDrawer(host: android.view.ViewGroup) {
@@ -2250,7 +2237,6 @@ class QuranReaderActivity : BaseActivity(), BottomNav.Tabbed {
         wrap.addView(title)
         wrap.addView(label)
         val chips = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
-        speedChips.clear()
         // شريحة «إيقاف/تشغيل» في نفس الصف: الصف كان بيشغّل بس، ومحمد لازم يوقف من الدرج
         val toggle = TextView(this).apply {
             text = getString(if (autoScrollOn) R.string.scroll_off else R.string.reader_action_play)
@@ -2269,31 +2255,49 @@ class QuranReaderActivity : BaseActivity(), BottomNav.Tabbed {
             ViewGroup.LayoutParams.WRAP_CONTENT,
             ViewGroup.LayoutParams.WRAP_CONTENT
         ).apply { marginEnd = dp(10f) })
-        com.gprayer.app.core.Prefs.AUTO_SCROLL_SECONDS.forEachIndexed { index, seconds ->
-            val selected = Prefs.quranAutoScroll == index + 1
-            val chip = TextView(this).apply {
-                text = getString(
-                    R.string.auto_scroll_page_seconds,
-                    com.gprayer.app.core.Digits.of(seconds.toString())
-                )
-                textSize = 12f
-                setTextColor(if (selected) palette.gold else palette.muted)
-                setBackgroundResource(R.drawable.chip_bg)
-                setPadding(dp(10f), dp(6f), dp(10f), dp(6f))
-                isClickable = true
-                alpha = if (selected) 1f else 0.75f
-                setOnClickListener {
-                    Prefs.quranAutoScroll = index + 1
-                    if (!autoScrollOn) startAutoScroll()
-                    paintSpeedChip()
-                }
-            }
-            speedChips.add(chip)
-            chips.addView(chip, LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.WRAP_CONTENT,
-                ViewGroup.LayoutParams.WRAP_CONTENT
-            ).apply { marginEnd = dp(6f) })
+        // قرار محمد (٢٦ ديسمبر): السرعة ١..١٠ — عدّاد بضغطتين بدل عشرة شرائح.
+        fun step(delta: Int) {
+            Prefs.quranAutoScroll = (Prefs.quranAutoScroll + delta).coerceIn(1, 10)
+            if (!autoScrollOn) startAutoScroll()
+            paintSpeedChip()
         }
+        val minus = TextView(this).apply {
+            text = "\u2212"
+            textSize = 16f
+            setTextColor(palette.text)
+            setBackgroundResource(R.drawable.chip_bg)
+            setPadding(dp(12f), dp(4f), dp(12f), dp(4f))
+            isClickable = true
+            setOnClickListener { step(-1) }
+        }
+        val levelLabel = TextView(this).apply {
+            textSize = 13f
+            setTextColor(palette.gold)
+            gravity = android.view.Gravity.CENTER
+            setPadding(dp(8f), 0, dp(8f), 0)
+        }
+        val plus = TextView(this).apply {
+            text = "+"
+            textSize = 16f
+            setTextColor(palette.text)
+            setBackgroundResource(R.drawable.chip_bg)
+            setPadding(dp(12f), dp(4f), dp(12f), dp(4f))
+            isClickable = true
+            setOnClickListener { step(1) }
+        }
+        speedMinus = minus
+        speedLevelLabel = levelLabel
+        speedPlus = plus
+        chips.addView(minus, LinearLayout.LayoutParams(
+            ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT
+        ).apply { marginEnd = dp(6f) })
+        chips.addView(levelLabel, LinearLayout.LayoutParams(
+            ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT
+        ))
+        chips.addView(plus, LinearLayout.LayoutParams(
+            ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT
+        ).apply { marginStart = dp(6f) })
+        paintSpeedChip()
         wrap.addView(chips)
         host.addView(wrap, LinearLayout.LayoutParams(
             ViewGroup.LayoutParams.MATCH_PARENT,
@@ -2307,7 +2311,7 @@ class QuranReaderActivity : BaseActivity(), BottomNav.Tabbed {
             com.gprayer.app.core.Digits.of(it.toString())
         ) }
         val labels = seconds.map { it.second }.toTypedArray()
-        val checked = (Prefs.quranAutoScroll.coerceIn(1, 4)) - 1
+        val checked = (Prefs.quranAutoScroll.coerceIn(1, 10)) - 1
         val dialog = androidx.appcompat.app.AlertDialog.Builder(this)
             .setTitle(R.string.auto_scroll_title)
             .setSingleChoiceItems(labels, checked) { d, which ->

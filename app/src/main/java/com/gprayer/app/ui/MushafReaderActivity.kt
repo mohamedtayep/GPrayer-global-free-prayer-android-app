@@ -1118,44 +1118,58 @@ class MushafReaderActivity : BaseActivity() {
             android.view.ViewGroup.LayoutParams.WRAP_CONTENT,
             android.view.ViewGroup.LayoutParams.WRAP_CONTENT
         ).apply { marginEnd = dp(10f) })
-        for (index in VERTICAL_SECONDS.indices) {
-            val selected = Prefs.mushafScrollSpeed == index + 1
-            val chip = TextView(this).apply {
-                text = getString(
-                    R.string.auto_scroll_page_seconds,
-                    digits.of(VERTICAL_SECONDS[index].toString())
-                )
-                textSize = 12f
-                setTextColor(if (selected) accent else muted)
-                setBackgroundResource(R.drawable.chip_bg)
-                setPadding(dp(10f), dp(6f), dp(10f), dp(6f))
-                isClickable = true
-                alpha = if (selected) 1f else 0.75f
-                setOnClickListener {
-                    Prefs.mushafScrollSpeed = index + 1
-                    Prefs.mushafScrollMode = 1
-                    scheduleAutoTurn()
-                    buildDrawer()
-                }
-            }
-            val lp = android.widget.LinearLayout.LayoutParams(
-                android.view.ViewGroup.LayoutParams.WRAP_CONTENT,
-                android.view.ViewGroup.LayoutParams.WRAP_CONTENT
-            ).apply { marginEnd = dp(6f) }
-            row.addView(chip, lp)
+        // قرار محمد (٢٦ ديسمبر): السرعة ١..١٠ — عدّاد بضغطتين بدل عشر شرائح.
+        fun step(delta: Int) {
+            Prefs.mushafScrollSpeed = (Prefs.mushafScrollSpeed + delta).coerceIn(1, 10)
+            Prefs.mushafScrollMode = 1
+            scheduleAutoTurn()
+            buildDrawer()
         }
+        val minus = TextView(this).apply {
+            text = "\u2212"
+            textSize = 16f
+            setTextColor(accent)
+            setBackgroundResource(R.drawable.chip_bg)
+            setPadding(dp(12f), dp(4f), dp(12f), dp(4f))
+            isClickable = true
+            setOnClickListener { step(-1) }
+        }
+        val levelLabel = TextView(this).apply {
+            text = getString(
+                R.string.mushaf_speed,
+                digits.of(Prefs.mushafScrollSpeed.coerceIn(1, 10).toString())
+            )
+            textSize = 13f
+            setTextColor(accent)
+            gravity = android.view.Gravity.CENTER
+            setPadding(dp(8f), 0, dp(8f), 0)
+        }
+        val plus = TextView(this).apply {
+            text = "+"
+            textSize = 16f
+            setTextColor(accent)
+            setBackgroundResource(R.drawable.chip_bg)
+            setPadding(dp(12f), dp(4f), dp(12f), dp(4f))
+            isClickable = true
+            setOnClickListener { step(1) }
+        }
+        row.addView(minus, android.widget.LinearLayout.LayoutParams(
+            android.view.ViewGroup.LayoutParams.WRAP_CONTENT,
+            android.view.ViewGroup.LayoutParams.WRAP_CONTENT
+        ).apply { marginEnd = dp(6f) })
+        row.addView(levelLabel)
+        row.addView(plus, android.widget.LinearLayout.LayoutParams(
+            android.view.ViewGroup.LayoutParams.WRAP_CONTENT,
+            android.view.ViewGroup.LayoutParams.WRAP_CONTENT
+        ).apply { marginStart = dp(6f) })
         return row
     }
 
     /** عشر سرعات للتمرير الرأسي المتصل: ١ أبطأ، ١٠ أسرع. */
-    private fun verticalSpeedName(level: Int): String = when (level) {
-        1 -> getString(R.string.scroll_speed_1)
-        2 -> getString(R.string.scroll_speed_2)
-        3 -> getString(R.string.scroll_speed_3)
-        4 -> getString(R.string.scroll_speed_4)
-        5 -> getString(R.string.scroll_speed_5)
-        else -> getString(R.string.mushaf_speed, com.gprayer.app.core.Digits.of(level.coerceIn(1, 10).toString()))
-    }
+    private fun verticalSpeedName(level: Int): String = getString(
+        R.string.mushaf_speed,
+        com.gprayer.app.core.Digits.of(level.coerceIn(1, 10).toString())
+    )
 
     /** «التمرير التلقائي مستقل تمامًا عن الصوت»: it starts the moment a speed is chosen. */
     private fun scheduleAutoTurn() {
@@ -1180,7 +1194,7 @@ class MushafReaderActivity : BaseActivity() {
     private fun autoSeconds(): Long = when (Prefs.mushafScrollMode) {
         // خمس درجات (ثواني الصفحة): ١ = ٩٠ أبطأ، ٥ = ٣٠ أسرع، والافتراضي ٣ = ٦٠.
         // أي قيمة برة المدى بتتقص لأقرب حد — والقسمة على صفر ممنوعة.
-        1 -> VERTICAL_SECONDS[Prefs.mushafScrollSpeed.coerceIn(1, 4) - 1].coerceIn(60L, 180L)
+        1 -> VERTICAL_SECONDS[Prefs.mushafScrollSpeed.coerceIn(1, 10) - 1].coerceIn(30L, 300L)
         2 -> Prefs.mushafFlipSeconds.toLong().coerceIn(5L, 90L)
         else -> 0L
     }
@@ -1191,7 +1205,7 @@ class MushafReaderActivity : BaseActivity() {
             R.string.auto_scroll_page_seconds, com.gprayer.app.core.Digits.of(it.toString())
         ) }
         val labels = speeds.map { it.second }.toTypedArray()
-        val checked = (Prefs.mushafScrollSpeed.coerceIn(1, 4)) - 1
+        val checked = (Prefs.mushafScrollSpeed.coerceIn(1, 10)) - 1
         androidx.appcompat.app.AlertDialog.Builder(this)
             .setTitle(R.string.auto_scroll_title)
             .setSingleChoiceItems(labels, checked) { d, which ->

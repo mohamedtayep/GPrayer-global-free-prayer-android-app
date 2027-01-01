@@ -9,8 +9,12 @@ import java.util.TimeZone
  */
 object Prefs {
 
-    /** SPEC (محمد، ٢٩ ديسمبر): أربع سرعات للتمرير التلقائي — ثواني الصفحة. */
-    val AUTO_SCROLL_SECONDS = intArrayOf(60, 90, 120, 180)
+    /**
+     * عشر سرعات للتمرير التلقائي — ثواني الصفحة الواحدة.
+     * قرار محمد (٢٦ ديسمبر): السرعة من ١ لـ١٠. الدرجة ١ أبطأ (٥ دقايق للصفحة)
+     * والدرجة ١٠ أسرع (٣٠ ثانية). نفس الجدول للقارئ النصي وقارئ الصور.
+     */
+    val AUTO_SCROLL_SECONDS = intArrayOf(300, 240, 180, 150, 120, 100, 80, 60, 45, 30)
 
     /** أقرب درجة من الأربعة لثواني محفوظة قديمة. */
     fun nearestAutoScrollLevel(seconds: Int): Int {
@@ -754,7 +758,7 @@ object Prefs {
         get() {
             val prefs = p()
             if (prefs.contains("quran_auto_scroll_v2")) {
-                return prefs.getInt("quran_auto_scroll_v2", 1).coerceIn(1, 4)
+                return prefs.getInt("quran_auto_scroll_v2", 6).coerceIn(1, 10)
             }
             // هجرة من الخمس سرعات القديمة (٩٠/٧٥/٦٠/٤٥/٣٠) لأقرب واحدة من الأربعة الجديدة
             val old = prefs.getInt("quran_auto_scroll_seconds", 3)
@@ -763,7 +767,7 @@ object Prefs {
             prefs.edit().putInt("quran_auto_scroll_v2", level).apply()
             return level
         }
-        set(value) = p().edit().putInt("quran_auto_scroll_v2", value.coerceIn(1, 4)).apply()
+        set(value) = p().edit().putInt("quran_auto_scroll_v2", value.coerceIn(1, 10)).apply()
 
     /** ثواني الصفحة الواحدة في الوضع النصي. */
     val quranAutoScrollSeconds: Int
@@ -887,12 +891,12 @@ object Prefs {
         }
         set(value) = p().edit().putInt("mushaf_scroll_mode", value.coerceIn(0, 2)).apply()
 
-    /** سرعة التمرير الرأسي ١..٥ (١ أبطأ، ٥ أسرع) — الافتراضي ٣. */
+    /** سرعة التمرير الرأسي ١..١٠ (١ أبطأ، ١٠ أسرع) — الافتراضي ٦. */
     var mushafScrollSpeed: Int
         get() {
             val prefs = p()
             if (prefs.contains("mushaf_scroll_speed_v2")) {
-                return prefs.getInt("mushaf_scroll_speed_v2", 1).coerceIn(1, 4)
+                return prefs.getInt("mushaf_scroll_speed_v2", 6).coerceIn(1, 10)
             }
             val old = prefs.getInt("mushaf_scroll_speed", 3)
             val oldSeconds = intArrayOf(90, 75, 60, 45, 30)[old.coerceIn(1, 5) - 1]
@@ -900,7 +904,7 @@ object Prefs {
             prefs.edit().putInt("mushaf_scroll_speed_v2", level).apply()
             return level
         }
-        set(value) = p().edit().putInt("mushaf_scroll_speed_v2", value.coerceIn(1, 4)).apply()
+        set(value) = p().edit().putInt("mushaf_scroll_speed_v2", value.coerceIn(1, 10)).apply()
 
     /** مدة تقليب الصفحة في الوضع الأفقي بالثواني: ٥ أو ١٠ أو ٢٠ أو ٣٠. */
     var mushafFlipSeconds: Int
