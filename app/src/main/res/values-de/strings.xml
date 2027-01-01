@@ -1587,4 +1587,6 @@
     <string name="notif_off_title">Benachrichtigungen sind aus</string>
     <string name="notif_off_body">Ohne Benachrichtigungsrecht kann die App nicht zum Adhan rufen. Benachrichtigungseinstellungen öffnen?</string>
     <string name="drawer_recitation_bar">Rezitationsleiste</string>
+    <string name="settings_sound_preview">Töne anhören</string>
+    <string name="settings_pre_alert_sound">Vor-Adhan-Hinweis</string>
 </resources>

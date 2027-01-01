@@ -1587,4 +1587,6 @@
     <string name="notif_off_title">Le notifiche sono disattivate</string>
     <string name="notif_off_body">Senza il permesso per le notifiche l’app non può avvisarti dell’adhan. Aprire le impostazioni delle notifiche?</string>
     <string name="drawer_recitation_bar">Barra di recitazione</string>
+    <string name="settings_sound_preview">Ascolta i suoni</string>
+    <string name="settings_pre_alert_sound">Avviso prima dell’adhan</string>
 </resources>

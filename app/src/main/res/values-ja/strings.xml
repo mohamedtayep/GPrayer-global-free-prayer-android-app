@@ -1587,4 +1587,6 @@
     <string name="notif_off_title">通知がオフです</string>
     <string name="notif_off_body">通知の許可がないと、アザーンをお知らせできません。通知設定を開きますか？</string>
     <string name="drawer_recitation_bar">朗誦バー</string>
+    <string name="settings_sound_preview">音を試聴</string>
+    <string name="settings_pre_alert_sound">アザーン前の通知</string>
 </resources>

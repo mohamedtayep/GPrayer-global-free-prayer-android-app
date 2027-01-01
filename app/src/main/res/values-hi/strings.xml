@@ -1587,4 +1587,6 @@
     <string name="notif_off_title">सूचनाएँ बंद हैं</string>
     <string name="notif_off_body">सूचना की अनुमति के बिना ऐप अज़ान की सूचना नहीं दे सकता। सूचना सेटिंग खोलें?</string>
     <string name="drawer_recitation_bar">तिलावत बार</string>
+    <string name="settings_sound_preview">आवाज़ सुनें</string>
+    <string name="settings_pre_alert_sound">अज़ान से पहले चेतावनी</string>
 </resources>

@@ -1589,4 +1589,6 @@
     <string name="notif_off_title">Arifa zimezimwa</string>
     <string name="notif_off_body">Bila ruhusa ya arifa programu haiwezi kukukumbusha adhana. Ufunue mipangilio ya arifa?</string>
     <string name="drawer_recitation_bar">Upau wa kisomo</string>
+    <string name="settings_sound_preview">Sikiliza sauti</string>
+    <string name="settings_pre_alert_sound">Kumbusho kabla ya adhana</string>
 </resources>

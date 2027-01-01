@@ -1587,4 +1587,6 @@
     <string name="notif_off_title">Pemberitahuan dimatikan</string>
     <string name="notif_off_body">Tanpa kebenaran pemberitahuan aplikasi tidak boleh mengingatkan azan. Buka tetapan pemberitahuan?</string>
     <string name="drawer_recitation_bar">Bar tilawah</string>
+    <string name="settings_sound_preview">Dengar bunyi</string>
+    <string name="settings_pre_alert_sound">Peringatan sebelum azan</string>
 </resources>

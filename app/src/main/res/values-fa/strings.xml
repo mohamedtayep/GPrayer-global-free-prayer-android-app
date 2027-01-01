@@ -1587,4 +1587,6 @@
     <string name="notif_off_title">اعلان‌ها خاموش است</string>
     <string name="notif_off_body">بدون اجازه اعلان، برنامه نمی‌تواند اذان را اطلاع دهد. تنظیمات اعلان باز شود؟</string>
     <string name="drawer_recitation_bar">نوار تلاوت</string>
+    <string name="settings_sound_preview">شنیدن صداها</string>
+    <string name="settings_pre_alert_sound">هشدار پیش از اذان</string>
 </resources>

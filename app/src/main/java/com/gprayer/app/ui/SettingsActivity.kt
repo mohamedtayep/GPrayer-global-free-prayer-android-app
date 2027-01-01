@@ -868,6 +868,9 @@ class SettingsActivity : BaseActivity(), BottomNav.Tabbed {
         )
         // ١ صوت الأذان
         actionLine(getString(R.string.settings_adhan_sound), soundLabel(Prefs.adhanSound)) { chooseSound() }
+        // توجيه محمد (١ يناير): يسمع كل صوت من جوه التطبيق قبل الميعاد — بنفس مسار التشغيل
+        // الحقيقي (نفس الملفات، ونفس USAGE_ALARM اللي المشغّل بيستخدمه).
+        actionLine(getString(R.string.settings_sound_preview), "") { showSoundPreviewDialog() }
         // ٢ الأذان لكل صلاة — خمس سويتشات
         val prayerNames = listOf(getString(R.string.prayer_fajr), getString(R.string.prayer_dhuhr), getString(R.string.prayer_asr), getString(R.string.prayer_maghrib), getString(R.string.prayer_isha))
         // بند واحد لكل صلاة (عيب محمد ٣٠ ديسمبر): كان في صفين بنفس الاسم «الأذان لصلاة X» —
@@ -1993,6 +1996,41 @@ class SettingsActivity : BaseActivity(), BottomNav.Tabbed {
      * The bundled Madinah recording plus the user's own file. Both can be heard
      * before one is picked, on the alarm stream so the preview matches playback.
      */
+    /**
+     * «معاينة الأصوات»: كل صوت بيسمعه المستخدم من هنا هو نفس الملف اللي هيتشغّل في الميعاد،
+     * على نفس المسار (USAGE_ALARM) — ضغطة تانية على نفس الصف بتوقف.
+     */
+    private fun showSoundPreviewDialog() {
+        val items = ArrayList<Pair<String, Uri>>()
+        items.add(
+            Pair(
+                getString(R.string.settings_pre_alert_sound),
+                Uri.parse("android.resource://" + packageName + "/" + R.raw.pre_adhan_fajr)
+            )
+        )
+        items.add(
+            getString(R.string.adhan_sound_mecca) to
+                Uri.parse("android.resource://" + packageName + "/" + com.gprayer.app.core.AdhanSound.resId(2))
+        )
+        items.add(
+            getString(R.string.adhan_sound_1) to
+                Uri.parse("android.resource://" + packageName + "/" + com.gprayer.app.core.AdhanSound.resId(1))
+        )
+        val iqamaUri: Uri = com.gprayer.app.notify.NotificationHelper.iqamaSoundUri(this, Prefs.iqamaTone)
+            ?: Uri.parse("android.resource://" + packageName + "/" + R.raw.iqama_call)
+        items.add(Pair(getString(R.string.settings_iqama), iqamaUri))
+        (Prefs.adhanSound as? com.gprayer.app.core.AdhanSound.DeviceFile)?.uri
+            ?.takeIf { it.isNotEmpty() }
+            ?.let { items.add(getString(R.string.adhan_sound_device) to Uri.parse(it)) }
+
+        val labels = items.map { it.first }.toTypedArray()
+        android.app.AlertDialog.Builder(this)
+            .setTitle(R.string.settings_sound_preview)
+            .setItems(labels) { _, which -> playPreviewUri(items[which].second) }
+            .setNegativeButton(R.string.close, null)
+            .show()
+    }
+
     private fun chooseSound() {
         val density = resources.displayMetrics.density
         val content = LinearLayout(this)

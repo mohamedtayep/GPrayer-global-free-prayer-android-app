@@ -1679,4 +1679,6 @@
     <string name="notif_off_title">Notifikasi mati</string>
     <string name="notif_off_body">Tanpa izin notifikasi aplikasi tidak bisa mengingatkan azan. Buka pengaturan notifikasi?</string>
     <string name="drawer_recitation_bar">Bilah tilawah</string>
+    <string name="settings_sound_preview">Dengarkan suara</string>
+    <string name="settings_pre_alert_sound">Peringatan sebelum azan</string>
 </resources>

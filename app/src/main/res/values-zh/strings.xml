@@ -1587,4 +1587,6 @@
     <string name="notif_off_title">通知已关闭</string>
     <string name="notif_off_body">没有通知权限，应用无法提醒你宣礼。要打开通知设置吗？</string>
     <string name="drawer_recitation_bar">诵读栏</string>
+    <string name="settings_sound_preview">试听声音</string>
+    <string name="settings_pre_alert_sound">宣礼前提醒</string>
 </resources>

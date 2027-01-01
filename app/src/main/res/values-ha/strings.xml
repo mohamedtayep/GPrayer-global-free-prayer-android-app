@@ -1587,4 +1587,6 @@
     <string name="notif_off_title">Sanarwa a kashe</string>
     <string name="notif_off_body">Ba tare da izinin sanarwa manhajar ba za ta iya sanar da kai kiran sallah ba. Buɗe saitin sanarwa?</string>
     <string name="drawer_recitation_bar">Sandar karatu</string>
+    <string name="settings_sound_preview">Saurara sautuka</string>
+    <string name="settings_pre_alert_sound">Sanarwa kafin kiran sallah</string>
 </resources>

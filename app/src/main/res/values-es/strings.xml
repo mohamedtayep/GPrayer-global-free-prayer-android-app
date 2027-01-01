@@ -1679,4 +1679,6 @@
     <string name="notif_off_title">Las notificaciones están desactivadas</string>
     <string name="notif_off_body">Sin permiso de notificaciones la app no puede avisarte del adhan. ¿Abrir los ajustes de notificaciones?</string>
     <string name="drawer_recitation_bar">Barra de recitación</string>
+    <string name="settings_sound_preview">Escuchar sonidos</string>
+    <string name="settings_pre_alert_sound">Aviso previo al adhan</string>
 </resources>

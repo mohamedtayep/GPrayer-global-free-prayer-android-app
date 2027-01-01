@@ -221,6 +221,24 @@ if tap "الجدولة الدقيقة" 4; then
   adb shell input keyevent KEYCODE_BACK; sleep 2
 else bad "الضبط: صف الجدولة الدقيقة مش موجود"; fi
 
+# معاينة الأصوات: لازم تلاقي التنبيه المسبق + الأذان المختصر + الكامل + الإقامة
+if tap "معاينة الأصوات" 4; then
+  sleep 2; shot "03p-sound-preview"
+  dump
+  if has "مختصر"; then ok "الأصوات: حوار المعاينة فيه الأذان المختصر"; else bad "الأصوات: المختصر مش في حوار المعاينة"; fi
+  if has "كامل"; then ok "الأصوات: حوار المعاينة فيه الأذان الكامل"; else bad "الأصوات: الكامل مش في حوار المعاينة"; fi
+  if has "الإقامة"; then ok "الأصوات: حوار المعاينة فيه الإقامة"; else bad "الأصوات: الإقامة مش في حوار المعاينة"; fi
+  if has "التنبيه المسبق"; then ok "الأصوات: حوار المعاينة فيه التنبيه المسبق"; else bad "الأصوات: التنبيه المسبق مش في حوار المعاينة"; fi
+  if tap "التنبيه المسبق" 3; then
+    sleep 2
+    if adb shell dumpsys media_session 2>/dev/null | grep -qi "state=PlaybackState {state=3"; then
+      ok "الأصوات: المعاينة بتشغّل الصوت فعلاً"
+    else log "الأصوات: مش قادر أتأكد من حالة التشغيل من media_session (اللقطة بتوضح)"; fi
+    shot "03q-sound-playing"
+  fi
+  adb shell input keyevent KEYCODE_BACK; sleep 1
+else bad "الأصوات: صف «معاينة الأصوات» مش موجود في الضبط"; fi
+
 # شاشة «ليه الأذان مش رنّ؟» + الإقامة + التنبيه المسبق
 if tap "ليه الأذان مش رنّ" 4; then
   sleep 2; shot "03c-adhan-why"

@@ -1679,4 +1679,6 @@
     <string name="notif_off_title">Уведомления выключены</string>
     <string name="notif_off_body">Без разрешения на уведомления приложение не сможет предупредить об азане. Открыть настройки уведомлений?</string>
     <string name="drawer_recitation_bar">Панель чтения</string>
+    <string name="settings_sound_preview">Прослушать звуки</string>
+    <string name="settings_pre_alert_sound">Напоминание перед азаном</string>
 </resources>

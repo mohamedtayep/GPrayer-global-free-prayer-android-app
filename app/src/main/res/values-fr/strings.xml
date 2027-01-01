@@ -1679,4 +1679,6 @@
     <string name="notif_off_title">Les notifications sont désactivées</string>
     <string name="notif_off_body">Sans l’autorisation de notifications, l’app ne peut pas vous alerter pour l’adhan. Ouvrir les réglages de notifications ?</string>
     <string name="drawer_recitation_bar">Barre de récitation</string>
+    <string name="settings_sound_preview">Écouter les sons</string>
+    <string name="settings_pre_alert_sound">Alerte avant l’adhan</string>
 </resources>

@@ -1587,4 +1587,6 @@
     <string name="notif_off_title">알림이 꺼져 있습니다</string>
     <string name="notif_off_body">알림 권한이 없으면 앱이 아잔을 알려줄 수 없습니다. 알림 설정을 열까요?</string>
     <string name="drawer_recitation_bar">낭송 표시줄</string>
+    <string name="settings_sound_preview">소리 미리 듣기</string>
+    <string name="settings_pre_alert_sound">아잔 전 알림</string>
 </resources>

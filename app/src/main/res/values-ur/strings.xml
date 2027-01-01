@@ -1679,4 +1679,6 @@
     <string name="notif_off_title">اطلاعات بند ہیں</string>
     <string name="notif_off_body">اطلاعات کی اجازت کے بغیر ایپ اذان کی اطلاع نہیں دے سکتی۔ اطلاعات کی سیٹنگز کھولیں؟</string>
     <string name="drawer_recitation_bar">تلاوت بار</string>
+    <string name="settings_sound_preview">آوازیں سنیں</string>
+    <string name="settings_pre_alert_sound">اذان سے پہلے اطلاع</string>
 </resources>
