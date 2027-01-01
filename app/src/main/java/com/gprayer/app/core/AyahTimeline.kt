@@ -59,11 +59,20 @@ object AyahTimeline {
     fun isTimed(context: Context, code: String, surah: Int): Boolean =
         of(context, code, surah).isNotEmpty()
 
-    /** How many verses of the surah the pack has no timing for. */
+    /**
+     * How many verses of the surah the pack has no timing for.
+     *
+     * بند ٣٠ (من المراجعة): الدالة كانت بتقرا التوقيتات المدمجة بس، زيها زي `of()` قبل
+     * الإصلاح — فسورة توقيتاتها اتنزّلت عند الطلب كانت بتتحسب «ناقصة كلها» وهي كاملة.
+     * نفس مصدر `of()` بالظبط: المدمج الأول، ولو فاضي يبقى اللي على القرص.
+     */
     fun missing(context: Context, code: String, surah: Int): Int {
         if (surah !in 1..QuranMeta.SURAH_COUNT) return 0
         val total = QuranMeta.ayahCounts[surah - 1]
-        val known = AyahTimings.segments(context, code, surah).map { it.ayah }.toSet()
+        var known = AyahTimings.segments(context, code, surah).map { it.ayah }.toSet()
+        if (known.isEmpty()) {
+            known = ReciterTimings.load(context, code, surah).map { it.ayah }.toSet()
+        }
         var missing = 0
         for (ayah in 1..total) if (ayah !in known) missing++
         return missing
