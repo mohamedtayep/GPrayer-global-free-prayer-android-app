@@ -315,8 +315,12 @@ object Prefs {
         get() = p().getString("translation_language", "").orEmpty()
         set(value) = p().edit().putString("translation_language", value).apply()
 
+    /**
+     * بند ١١ (مراجعة ٢ يناير): الـgetter كان بيرجّع «hafs» ثابت والـsetter بيكتب المفتاح —
+     * فأي اختيار رواية كان بيضيع بصمت. بقى يقرا اللي اتكتب، وأي قيمة مش معروفة ترجع hafs.
+     */
     var quranRiwaya: String
-        get() = "hafs"
+        get() = p().getString("quran_riwaya", "hafs").orEmpty().takeIf { it in RIWAYAT } ?: "hafs"
         set(value) = p().edit().putString("quran_riwaya", value.takeIf { it in RIWAYAT } ?: "hafs").apply()
 
     /** One switch per Islamic occasion; off until the reader asks for it. */
