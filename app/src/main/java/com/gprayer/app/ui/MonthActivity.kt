@@ -69,16 +69,25 @@ class MonthActivity : BaseActivity(), BottomNav.Tabbed {
 
     /** The whole month as plain text: readable in WhatsApp, notes or a message. */
     private fun shareMonth() {
+        // بند ١٨ (مراجعة ١ يناير): النص بيحسب مواقيت الشهر كله (TimesRepository.year) —
+        // كان على المين ثريد. بقى في ثريد خلفي، والقائمة بتتفتح على المين ثريد بعده.
+        val atMonth = month
+        Thread {
+            val text = runCatching { monthShareText(atMonth) }.getOrNull() ?: return@Thread
+            runOnUiThread { openShare(text) }
+        }.apply { name = "month-share"; isDaemon = true }.start()
+    }
+
+    private fun monthShareText(atMonth: java.time.YearMonth): String {
         val builder = StringBuilder()
         builder.append(Prefs.city.ifBlank { getString(R.string.city_unknown) })
             .append(" — ")
-            .append(Formats.monthTitle(this, month))
+            .append(Formats.monthTitle(this, atMonth))
             .append('\n')
         builder.append(getString(R.string.today_times)).append('\n')
-        // بند ٣٠: نفس الحكاية — نص المشاركة كان بيحسب الشهر على المين ثريد.
-        val yearDays = runCatching { TimesRepository.year(this, month.year) }.getOrDefault(emptyList())
-        for (day in 1..month.lengthOfMonth()) {
-            val date = month.atDay(day)
+        val yearDays = runCatching { TimesRepository.year(this, atMonth.year) }.getOrDefault(emptyList())
+        for (day in 1..atMonth.lengthOfMonth()) {
+            val date = atMonth.atDay(day)
             val times = yearDays.firstOrNull { it.date == date } ?: continue
             builder.append(Formats.gregorian(this, date))
             for (prayer in Prayer.all) {
@@ -89,10 +98,14 @@ class MonthActivity : BaseActivity(), BottomNav.Tabbed {
             }
             builder.append('\n')
         }
+        return builder.toString()
+    }
+
+    private fun openShare(text: String) {
         val intent = Intent(Intent.ACTION_SEND).apply {
             type = "text/plain"
             putExtra(Intent.EXTRA_SUBJECT, Formats.monthTitle(this@MonthActivity, month))
-            putExtra(Intent.EXTRA_TEXT, builder.toString())
+            putExtra(Intent.EXTRA_TEXT, text)
         }
         startActivity(Intent.createChooser(intent, getString(R.string.share_via)))
     }
