@@ -24,6 +24,9 @@ bad()  { FAIL=$((FAIL+1)); echo "FAIL  $*" | tee -a "$RES"; maybe_publish; }
 PUBLISHED=0
 publish_now() {
   [ -n "${GITHUB_ACTIONS:-}" ] || return 0
+  # بدون الهوية دي git commit بيفشل بصمت، فالنشر كان بيتم من غير أي حاجة (١ يناير).
+  git config user.name  "ci" 2>/dev/null || true
+  git config user.email "ci@users.noreply.github.com" 2>/dev/null || true
   cp "$RES" ci-results.txt 2>/dev/null || true
   rm -rf ci-shots; mkdir -p ci-shots
   cp "$SHOTS"/*.png ci-shots/ 2>/dev/null || true
@@ -565,32 +568,37 @@ if want d; then
     adb shell dumpsys alarm 2>/dev/null | grep "com.gprayer.app" | head -40 > "$SHOTS/alarms-after-kill.txt" 2>/dev/null || true
   else bad "التنبيهات(د): تاب الإعدادات مش موجود"; fi
 
-  # إعادة تشغيل الإيمولاتور: الجدولة لازم ترجع لوحدها من BootReceiver
-  BEFORE=$(adb shell dumpsys alarm 2>/dev/null | grep -c "com.gprayer.app" || true)
-  adb reboot >/dev/null 2>&1 || true
-  adb wait-for-device >/dev/null 2>&1 || true
-  for i in $(seq 1 90); do
-    [ "$(adb shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" = "1" ] && break
-    sleep 2
-  done
-  sleep 20
-  AFTER=$(adb shell dumpsys alarm 2>/dev/null | grep -c "com.gprayer.app" || true)
-  log "التنبيهات(د): منبّهات قبل الريبوت=$BEFORE بعده=$AFTER"
-  if [ "${AFTER:-0}" -gt 0 ]; then ok "التنبيهات(د): الجدولة صمدت بعد إعادة التشغيل ($AFTER)"; else bad "التنبيهات(د): الجدولة ضاعت بعد إعادة التشغيل"; fi
-  adb shell dumpsys alarm 2>/dev/null | grep "com.gprayer.app" | head -40 > "$SHOTS/alarms-after-reboot.txt" 2>/dev/null || true
-  shot "d4-after-reboot"
+  # قرار محمد (١ يناير): الجولة دي اختبار التنبيهات بس — تثبيت ← زرار الاختبار ←
+  # استنى التلاتة ← سجّل ← ارفع. الريبوت والمنطقة الزمنية في جولة منفصلة عشان
+  # مهلة الـ١٥ دقيقة ماتاكلش الاختبار الأساسي.
+  if [ "${ALERTS_REBOOT:-0}" = "1" ]; then
+    # إعادة تشغيل الإيمولاتور: الجدولة لازم ترجع لوحدها من BootReceiver
+    BEFORE=$(adb shell dumpsys alarm 2>/dev/null | grep -c "com.gprayer.app" || true)
+    adb reboot >/dev/null 2>&1 || true
+    adb wait-for-device >/dev/null 2>&1 || true
+    for i in $(seq 1 90); do
+      [ "$(adb shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" = "1" ] && break
+      sleep 2
+    done
+    sleep 20
+    AFTER=$(adb shell dumpsys alarm 2>/dev/null | grep -c "com.gprayer.app" || true)
+    log "التنبيهات(د): منبّهات قبل الريبوت=$BEFORE بعده=$AFTER"
+    if [ "${AFTER:-0}" -gt 0 ]; then ok "التنبيهات(د): الجدولة صمدت بعد إعادة التشغيل ($AFTER)"; else bad "التنبيهات(د): الجدولة ضاعت بعد إعادة التشغيل"; fi
+    adb shell dumpsys alarm 2>/dev/null | grep "com.gprayer.app" | head -40 > "$SHOTS/alarms-after-reboot.txt" 2>/dev/null || true
+    shot "d4-after-reboot"
 
-  # تغيير المنطقة الزمنية: لازم إعادة جدولة بالأوقات الجديدة
-  OLD_TZ=$(adb shell getprop persist.sys.timezone 2>/dev/null | tr -d '\r')
-  adb shell setprop persist.sys.timezone Asia/Tokyo >/dev/null 2>&1 || true
-  adb shell am broadcast -a android.intent.action.TIMEZONE_CHANGED >/dev/null 2>&1 || true
-  sleep 12
-  adb shell monkey -p $PKG -c android.intent.category.LAUNCHER 1 >/dev/null 2>&1; sleep 6
-  TZCOUNT=$(adb shell dumpsys alarm 2>/dev/null | grep -c "com.gprayer.app" || true)
-  if [ "${TZCOUNT:-0}" -gt 0 ]; then ok "التنبيهات(د): بعد تغيير المنطقة الجدولة موجودة ($TZCOUNT)"; else bad "التنبيهات(د): الجدولة اختفت بعد تغيير المنطقة"; fi
-  adb shell dumpsys alarm 2>/dev/null | grep "com.gprayer.app" | head -40 > "$SHOTS/alarms-after-tz.txt" 2>/dev/null || true
-  adb shell setprop persist.sys.timezone "$OLD_TZ" >/dev/null 2>&1 || true
-  shot "d5-after-timezone"
+    # تغيير المنطقة الزمنية: لازم إعادة جدولة بالأوقات الجديدة
+    OLD_TZ=$(adb shell getprop persist.sys.timezone 2>/dev/null | tr -d '\r')
+    adb shell setprop persist.sys.timezone Asia/Tokyo >/dev/null 2>&1 || true
+    adb shell am broadcast -a android.intent.action.TIMEZONE_CHANGED >/dev/null 2>&1 || true
+    sleep 12
+    adb shell monkey -p $PKG -c android.intent.category.LAUNCHER 1 >/dev/null 2>&1; sleep 6
+    TZCOUNT=$(adb shell dumpsys alarm 2>/dev/null | grep -c "com.gprayer.app" || true)
+    if [ "${TZCOUNT:-0}" -gt 0 ]; then ok "التنبيهات(د): بعد تغيير المنطقة الجدولة موجودة ($TZCOUNT)"; else bad "التنبيهات(د): الجدولة اختفت بعد تغيير المنطقة"; fi
+    adb shell dumpsys alarm 2>/dev/null | grep "com.gprayer.app" | head -40 > "$SHOTS/alarms-after-tz.txt" 2>/dev/null || true
+    adb shell setprop persist.sys.timezone "$OLD_TZ" >/dev/null 2>&1 || true
+    shot "d5-after-timezone"
+  fi
 fi
 
 # ================================================================ جدول التنبيهات (كل الجولات)
