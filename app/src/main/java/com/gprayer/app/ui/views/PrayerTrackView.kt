@@ -41,18 +41,27 @@ class PrayerTrackView @JvmOverloads constructor(
         style = Paint.Style.STROKE
         strokeWidth = 1.5f * density
     }
+    /**
+     * بند ٣١ (من المراجعة): الأسماء وأكبر حجم خط بيتحسبوا مرة واحدة عند تغيّر المقاس،
+     * مش في كل `onDraw` — كان كل رسم بينده `getString` لكل صلاة و`measureText` في حلقة.
+     */
+    private val labels: List<String> = Prayer.all.map { context.getString(it.labelRes) }
+
     /** أكبر حجم خط يخلي كل اسم داخل مساحته (المسافة بين نقطتين) من غير تداخل. */
-    private fun labelSize(left: Float, right: Float, step: Float): Float {
-        val prayers = Prayer.all
+    private fun labelSize(step: Float): Float {
         var size = 9.5f * resources.displayMetrics.scaledDensity
         while (size > 6f * resources.displayMetrics.scaledDensity) {
             labelPaint.textSize = size
-            val widest = prayers.maxOf { labelPaint.measureText(context.getString(it.labelRes)) }
+            val widest = labels.maxOf { labelPaint.measureText(it) }
             if (widest <= step * 0.94f) break
             size -= 0.25f * resources.displayMetrics.scaledDensity
         }
         return size
     }
+
+    /** محسوب في `onSizeChanged` — الرسم بيستخدمه زي ما هو. */
+    private var fittedLabelSize = 0f
+    private var labelStep = -1f
 
     private val labelPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         textSize = 10.5f * resources.displayMetrics.scaledDensity
@@ -78,6 +87,16 @@ class PrayerTrackView @JvmOverloads constructor(
         invalidate()
     }
 
+    override fun onSizeChanged(w: Int, h: Int, oldw: Int, oldh: Int) {
+        super.onSizeChanged(w, h, oldw, oldh)
+        val padH = 26f * density
+        val step = ((w - padH) - padH) / (Prayer.all.size - 1).coerceAtLeast(1).toFloat()
+        if (step != labelStep) {
+            labelStep = step
+            fittedLabelSize = labelSize(step)
+        }
+    }
+
     override fun onDraw(canvas: Canvas) {
         super.onDraw(canvas)
         val prayers = Prayer.all
@@ -89,6 +108,7 @@ class PrayerTrackView @JvmOverloads constructor(
         val usable = right - left
         val step = usable / (prayers.size - 1).toFloat()
         val lineY = height * 0.42f
+        if (fittedLabelSize <= 0f) fittedLabelSize = labelSize(step)
 
         canvas.drawLine(left, lineY, right, lineY, line)
 
@@ -115,8 +135,8 @@ class PrayerTrackView @JvmOverloads constructor(
             // قرار محمد (٢٩ ديسمبر): الأسماء كانت على صفّين متبادلين (الفجر فوق، الشروق تحت…)
             // فترتيب القراءة مش واضح. صف واحد بترتيب زمني، والنص بيصغر لحد ما كل اسم يوسع
             // فوق نقطته من غير ما يلمس اللي جنبه.
-            labelPaint.textSize = labelSize(left, right, step)
-            val label = context.getString(prayer.labelRes)
+            labelPaint.textSize = fittedLabelSize
+            val label = labels[index]
             val labelWidth = labelPaint.measureText(label)
             val centerX = cx.coerceIn(left + labelWidth / 2f, right - labelWidth / 2f)
             canvas.drawText(label, centerX - labelWidth / 2f, height * 0.86f, labelPaint)
