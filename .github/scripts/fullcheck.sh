@@ -278,6 +278,19 @@ scroll_up; scroll_up
 
 
 fi
+# ================================================================ ٤) اختبار التلات تنبيهات + القارئ
+# بند محمد (١ يناير): «اختبرهم على الإيمولاتور بمواعيد قريبة (دقيقتين)». بنسجّل التلاتة على
+# منبّهات النظام الحقيقية (مسبق بعد دقيقة، أذان بعد دقيقتين، إقامة بعد ٣ دقايق) من زرار
+# الاختبار في الضبط، وبعدين نكمل شغلنا والعربيات بتعدّي، وفي الآخر نتأكد إن التلاتة طلعوا.
+if tap_nav "الإعدادات" 12; then
+  sleep 2
+  if tap "اختبار التلات تنبيهات" 4; then
+    ok "التنبيهات: اتسجّل اختبار التلاتة على منبّهات النظام"
+    sleep 2; shot "04z-selftest-scheduled"
+  else bad "التنبيهات: زرار اختبار التلاتة مش موجود"; fi
+fi
+adb shell input keyevent KEYCODE_BACK; sleep 1
+
 # ================================================================ ٤) القارئ
 if want b; then
 if tap_nav "القرآن" 38; then
@@ -350,6 +363,21 @@ fi
 # ================================================================ ٦) قنوات الإشعارات: صوت فعلي
 if want b; then
 CH=$(adb shell dumpsys notification --noredact 2>/dev/null)
+# ---- التلات تنبيهات طلعت فعلاً بعد اختبار الدقيقتين؟ ----
+sleep 20
+NOTIF=$(adb shell dumpsys notification --noredact 2>/dev/null)
+GP_COUNT=$(echo "$NOTIF" | grep -c "pkg=com.gprayer.app")
+if [ "${GP_COUNT:-0}" -ge 2 ]; then
+  ok "التنبيهات: ${GP_COUNT} إشعار من التطبيق بعد اختبار التلاتة (تنبيه مسبق/أذان/إقامة)"
+else
+  bad "التنبيهات: ${GP_COUNT} إشعار بس من التطبيق بعد اختبار التلاتة"
+fi
+echo "$NOTIF" | grep -B2 -A6 "pkg=com.gprayer.app" | head -60 > "$SHOTS/notifications.txt" 2>/dev/null || true
+# صوت فعلي: مشغّل الأذان/التنبيه بيسجّل في logcat وRecentLog
+if adb logcat -d 2>/dev/null | grep -qi "GPrayerAudio\|AlertPlayer\|MediaPlayer.*start"; then
+  ok "التنبيهات: logcat فيه تشغيل صوت فعلي"
+else log "التنبيهات: مفيش أثر صوت واضح في logcat (اللقطات والإشعارات بتوضح)"; fi
+
 # التنبيه المسبق: القناة **لازم** يكون لها صوت (بلاغ ٥:٠٢: وصل صامت)
 if echo "$CH" | grep -q "prayer_pre_alert_v5"; then
   if echo "$CH" | grep -A12 "prayer_pre_alert_v5" | grep -qi "sound"; then
@@ -464,6 +492,64 @@ shot "11c-second-launch"
 
 
 fi
+# ================================================================ د) اختبار التنبيهات التلاتة بعمق
+# بند محمد (١ يناير): وقت/تاريخ الجهاز، التلاتة قدام دقايق، التطبيق مقفول، إعادة تشغيل
+# الإيمولاتور، تغيير المنطقة الزمنية. زرار «اختبار التلات تنبيهات» بيجدول على منبّهات
+# النظام الحقيقية: مسبق +دقيقة، أذان +دقيقتين، إقامة +٣ دقايق.
+if want d; then
+  if tap_nav "الإعدادات" 12; then
+    sleep 2
+    if tap "اختبار التلات تنبيهات" 5; then ok "التنبيهات(د): اتجدولوا على منبّهات النظام"; else bad "التنبيهات(د): زرار الاختبار مش موجود"; fi
+    shot "d1-scheduled"
+    # التطبيق في الخلفية/مقفول — من غير force-stop (ده بيلغي المنبّهات، وده مش سيناريو واقعي)
+    adb shell input keyevent KEYCODE_HOME >/dev/null 2>&1; sleep 1
+    adb shell am kill $PKG >/dev/null 2>&1 || true
+    log "التنبيهات(د): قتلنا التطبيق في الخلفية، مستنيين التلاتة..."
+    sleep 100
+    shot "d2-after-pre"
+    sleep 130
+    shot "d3-after-iqama"
+    adb shell dumpsys alarm 2>/dev/null | grep "com.gprayer.app" | head -40 > "$SHOTS/alarms-after-kill.txt" 2>/dev/null || true
+  else bad "التنبيهات(د): تاب الإعدادات مش موجود"; fi
+
+  # إعادة تشغيل الإيمولاتور: الجدولة لازم ترجع لوحدها من BootReceiver
+  BEFORE=$(adb shell dumpsys alarm 2>/dev/null | grep -c "com.gprayer.app" || true)
+  adb reboot >/dev/null 2>&1 || true
+  adb wait-for-device >/dev/null 2>&1 || true
+  for i in $(seq 1 90); do
+    [ "$(adb shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" = "1" ] && break
+    sleep 2
+  done
+  sleep 20
+  AFTER=$(adb shell dumpsys alarm 2>/dev/null | grep -c "com.gprayer.app" || true)
+  log "التنبيهات(د): منبّهات قبل الريبوت=$BEFORE بعده=$AFTER"
+  if [ "${AFTER:-0}" -gt 0 ]; then ok "التنبيهات(د): الجدولة صمدت بعد إعادة التشغيل ($AFTER)"; else bad "التنبيهات(د): الجدولة ضاعت بعد إعادة التشغيل"; fi
+  adb shell dumpsys alarm 2>/dev/null | grep "com.gprayer.app" | head -40 > "$SHOTS/alarms-after-reboot.txt" 2>/dev/null || true
+  shot "d4-after-reboot"
+
+  # تغيير المنطقة الزمنية: لازم إعادة جدولة بالأوقات الجديدة
+  OLD_TZ=$(adb shell getprop persist.sys.timezone 2>/dev/null | tr -d '\r')
+  adb shell setprop persist.sys.timezone Asia/Tokyo >/dev/null 2>&1 || true
+  adb shell am broadcast -a android.intent.action.TIMEZONE_CHANGED >/dev/null 2>&1 || true
+  sleep 12
+  adb shell monkey -p $PKG -c android.intent.category.LAUNCHER 1 >/dev/null 2>&1; sleep 6
+  TZCOUNT=$(adb shell dumpsys alarm 2>/dev/null | grep -c "com.gprayer.app" || true)
+  if [ "${TZCOUNT:-0}" -gt 0 ]; then ok "التنبيهات(د): بعد تغيير المنطقة الجدولة موجودة ($TZCOUNT)"; else bad "التنبيهات(د): الجدولة اختفت بعد تغيير المنطقة"; fi
+  adb shell dumpsys alarm 2>/dev/null | grep "com.gprayer.app" | head -40 > "$SHOTS/alarms-after-tz.txt" 2>/dev/null || true
+  adb shell setprop persist.sys.timezone "$OLD_TZ" >/dev/null 2>&1 || true
+  shot "d5-after-timezone"
+fi
+
+# ================================================================ جدول التنبيهات (كل الجولات)
+adb shell dumpsys notification --noredact 2>/dev/null > "$SHOTS/notifications-final.txt" 2>/dev/null || true
+adb logcat -d -v time > "$OUT/logcat.txt" 2>/dev/null || true
+if python3 .github/scripts/alerts_table.py "$OUT/logcat.txt" "$SHOTS/notifications-final.txt" > "$SHOTS/alerts-table.txt" 2>&1; then
+  ok "التنبيهات: التلاتة ظهروا مرة واحدة لكل واحد وبصوت — الجدول في alerts-table.txt"
+else
+  bad "التنبيهات: الجدول لقى مشكلة — راجع alerts-table.txt"
+fi
+cat "$SHOTS/alerts-table.txt" >> "$RES" 2>/dev/null || true
+
 النتيجة
 echo "" | tee -a "$RES"
 echo "TOTAL pass=$PASS fail=$FAIL" | tee -a "$RES"
@@ -477,6 +563,9 @@ if [ -n "${GITHUB_ACTIONS:-}" ]; then
   rm -rf ci-shots && mkdir -p ci-shots
   cp "$SHOTS"/*.png ci-shots/ 2>/dev/null || true
   cp "$SHOTS"/channels.txt ci-shots/ 2>/dev/null || true
+  cp "$SHOTS"/alerts-table.txt ci-shots/ 2>/dev/null || true
+  cp "$SHOTS"/alarms-after-*.txt ci-shots/ 2>/dev/null || true
+  cp "$SHOTS"/notifications-final.txt ci-shots/ 2>/dev/null || true
   cp ci-results.txt ci-results-${TOUR}.txt 2>/dev/null || true
   git add -f ci-shots ci-results.txt "ci-results-${TOUR}.txt" 2>/dev/null || true
   git commit -m "ci: full check results ($TOUR) pass=$PASS fail=$FAIL" >/dev/null 2>&1 || true
