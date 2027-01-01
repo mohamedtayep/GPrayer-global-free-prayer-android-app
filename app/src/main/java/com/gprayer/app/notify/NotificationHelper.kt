@@ -70,12 +70,17 @@ object NotificationHelper {
         val id = "iqama_v2_" + Integer.toHexString(tone.ifEmpty { IQAMA_CALL }.hashCode())
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             val manager = context.getSystemService(NotificationManager::class.java)
-            // قنوات الإقامة القديمة اللي اتعملت بصوت غلط (أذان) بتتشال، لأن صوت القناة
-            // بيتثبّت عند إنشائها وما بيتغيرش بعد كده.
-            manager?.notificationChannels?.forEach { existing ->
-                if (existing.id.startsWith("iqama_v2_") && existing.id != id) {
-                    runCatching { manager.deleteNotificationChannel(existing.id) }
+            // بند ٢٩ (مراجعة ١ يناير): مسح قنوات الإقامة القديمة كان بيتنفّذ مع **كل** نداء
+            // (يعني مع كل تحديث للعدّاد) — جرد القنوات وحذفها مش شغل يتكرر. بقى مرة واحدة
+            // بس لما النغمة المطلوبة تختلف عن اللي المرة اللي فاتت.
+            val cache = Prefs.cache()
+            if (cache.getString(KEY_IQAMA_CHANNEL, "") != id) {
+                manager?.notificationChannels?.forEach { existing ->
+                    if (existing.id.startsWith("iqama_v2_") && existing.id != id) {
+                        runCatching { manager.deleteNotificationChannel(existing.id) }
+                    }
                 }
+                cache.edit().putString(KEY_IQAMA_CHANNEL, id).apply()
             }
             if (manager != null && manager.getNotificationChannel(id) == null) {
                 val localized = LocaleHelper.localized(context)
@@ -126,6 +131,7 @@ object NotificationHelper {
         return manager.isNotificationPolicyAccessGranted
     }
 
+    private const val KEY_IQAMA_CHANNEL = "iqama_channel_id"
     private const val KEY_DND_STATE = "alert_channel_dnd_state"
 
     fun ensureChannels(context: Context) {
