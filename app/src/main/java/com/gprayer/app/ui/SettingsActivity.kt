@@ -736,13 +736,25 @@ class SettingsActivity : BaseActivity(), BottomNav.Tabbed {
         }
 
         val masterOn = Prefs.notifMaster
+        /**
+         * بند ٢٨ (من المراجعة): بعض الصفوف حالتها في النظام مش في التطبيق (تجاوز عدم الإزعاج،
+         * الجدولة الدقيقة). اللمبة في الحالة دي مؤشر بس — مش مفتاح. `readOnlyLamp = true`
+         * بيخليها تعرض الحالة وما تستقبلش لمس، والصف كله بيفتح إعدادات النظام.
+         */
         fun switchLine(label: String, on: Boolean, value: String? = null,
-                       onRowTap: (() -> Unit)? = null, onToggle: (Boolean) -> Unit) {
+                       onRowTap: (() -> Unit)? = null, readOnlyLamp: Boolean = false,
+                       onToggle: (Boolean) -> Unit) {
             val row = baseRow()
             rowTitle(row, label)
             if (!value.isNullOrEmpty()) rowValue(row, value)
             val t = com.gprayer.app.ui.views.LampSwitchView(this)
             t.isChecked = on
+            if (readOnlyLamp) {
+                t.isClickable = false
+                t.isFocusable = false
+                t.alpha = 0.45f
+                t.contentDescription = if (on) "on" else "off"
+            }
             t.onToggle = { v -> onToggle(v) }
             row.addView(t, LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT
@@ -1114,7 +1126,12 @@ class SettingsActivity : BaseActivity(), BottomNav.Tabbed {
         // موجودة فوق في مجموعتها، والصف كان بيفتح حوار `showOccasions` اللي كان بيرمي
         // ClassCastException (occasionLabel بيرجّع Int وبيتحوّل لـCharSequence) فماكانش بيفتح.
         // ٧ تجاوز عدم الإزعاج
-        switchLine(getString(R.string.settings_dnd_bypass), dndAllowed()) { openDndSettings(); build() }
+        switchLine(
+            getString(R.string.settings_dnd_bypass),
+            dndAllowed(),
+            onRowTap = { openDndSettings() },
+            readOnlyLamp = true
+        ) { }
         // مدخل «إعدادات إشعارات النظام»: المكان اللي بيوقف كل إشعارات التطبيق أو يظبّط قنواتها،
         // وكانت الدالة `openNotificationSettings` موجودة من غير أي زرار بيوصلها.
         textActionRow(getString(R.string.settings_system_notifications)) { openNotificationSettings() }
@@ -1144,7 +1161,12 @@ class SettingsActivity : BaseActivity(), BottomNav.Tabbed {
         // قرار محمد (٢٩ ديسمبر): صف «حالة الإشعارات» اتشال خلاص — ملهاش لازمة، وكان بيطبع
         // سطر جديد مع كل دوسة. لو الإذن مقفول، التطبيق بيطلبه عند أول تنبيه فعلي.
         // ٢٣ الجدولة الدقيقة
-        switchLine(getString(R.string.settings_exact_scheduling), exactAlarmAllowed()) { openExactAlarmSettings(); build() }
+        switchLine(
+            getString(R.string.settings_exact_scheduling),
+            exactAlarmAllowed(),
+            onRowTap = { openExactAlarmSettings() },
+            readOnlyLamp = true
+        ) { }
         // ٢٤ استثناء البطارية
         actionLine(getString(R.string.settings_battery_exemption), if (ignoringBattery()) getString(R.string.settings_exempt) else getString(R.string.settings_not_exempt)) {
             openBatterySettings()
