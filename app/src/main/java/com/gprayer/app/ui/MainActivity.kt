@@ -527,6 +527,30 @@ class MainActivity : BaseActivity(), BottomNav.Tabbed {
         }
     }
 
+    /**
+     * طلب واحد واضح لصلاحية تجاوز عدم الإزعاج. من غيرها الأذان بيتكتم في وضع عدم الإزعاج
+     * حتى لو الصوت على مسار المنبّه. بتتسأل مرة واحدة، والسبب دايمًا ظاهر في شاشة
+     * «ليه الأذان مش رنّ» مع زرار يفتح الإعداد.
+     */
+    private fun askDndAccessOnce() {
+        if (!com.gprayer.app.core.Prefs.notificationsEnabled) return
+        if (com.gprayer.app.notify.NotificationHelper.canBypassDnd(this)) return
+        if (com.gprayer.app.core.Prefs.dndAsked) return
+        com.gprayer.app.core.Prefs.dndAsked = true
+        runCatching {
+            androidx.appcompat.app.AlertDialog.Builder(this)
+                .setTitle(R.string.readiness_dnd)
+                .setMessage(R.string.adhan_why_dnd_hint)
+                .setPositiveButton(R.string.readiness_open_settings) { _, _ ->
+                    runCatching {
+                        startActivity(Intent(android.provider.Settings.ACTION_NOTIFICATION_POLICY_ACCESS_SETTINGS))
+                    }
+                }
+                .setNegativeButton(R.string.close, null)
+                .show()
+        }
+    }
+
     override fun onResume() {
         super.onResume()
         // فتح التطبيق = تصحيح فوري للإشعار الدائم لو كان واقف على صلاة عدّت
@@ -534,6 +558,13 @@ class MainActivity : BaseActivity(), BottomNav.Tabbed {
         runCatching { paintReadinessBar() }
         runCatching { logMissedAdhans() }
         askNotificationPermissionOnce()
+        // قاعدة محمد (٢ يناير): التلات تنبيهات لازم يرنّوا حتى في الوضع الصامت وعدم الإزعاج.
+        // الصوت على STREAM_ALARM أصلاً، والناقص هو السماح بتجاوز DND على القنوات.
+        askDndAccessOnce()
+        // لو المستخدم رجع بعد ما سمح، القنوات بتتحدّث فورًا بتجاوز عدم الإزعاج.
+        if (com.gprayer.app.notify.NotificationHelper.canBypassDnd(this)) {
+            runCatching { com.gprayer.app.notify.NotificationHelper.ensureChannels(this) }
+        }
         // الثيم اتغيّر من الإعدادات والشاشة دي كانت مفتوحة؟ نعيد بناءها مرة واحدة بالثيم الجديد.
         // المقارنة بالقيمة المخزّنة، مش بكائن جديد: Palette.of() بترجّع كائن جديد كل مرة،
         // والمقارنة بالهوية كانت بتعمل recreate في كل onResume = شاشة سودا.
