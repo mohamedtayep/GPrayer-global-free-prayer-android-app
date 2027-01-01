@@ -66,6 +66,9 @@ class QiblaCompassView @JvmOverloads constructor(
 
     var onAligned: ((Boolean) -> Unit)? = null
 
+    /** آخر حالة محاذاة اتقالت — بند ٢٤: ما نبلّغش إلا لما الحالة تتغيّر. */
+    private var lastAligned: Boolean? = null
+
     /** Sensor accuracy: 3 high, 2 medium, 1 low, 0 unreliable, -1 unknown. */
     var accuracy: Int = -1
 
@@ -168,7 +171,12 @@ class QiblaCompassView @JvmOverloads constructor(
         }
         azimuth = smoothed
         hasReading = true
-        onAligned?.invoke(aligned)
+        // بند ٢٤ (مراجعة ١ يناير): النداء كان بيتنفّذ مع كل قراءة حساس (عشرات في الثانية)
+        // حتى والحالة زي ما هي. بقى مرة واحدة عند التغيّر بس.
+        if (lastAligned != aligned) {
+            lastAligned = aligned
+            onAligned?.invoke(aligned)
+        }
         invalidate()
     }
 
