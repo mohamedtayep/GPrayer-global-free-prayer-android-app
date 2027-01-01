@@ -1602,4 +1602,6 @@
     <string name="search_surah_meta">سورة رقم %1$s</string>
     <!-- خروج أول تشغيل بيسأل الأول -->
     <string name="first_run_exit_confirm">تخرج من الإعداد من غير ما تخلصه؟</string>
+    <string name="notif_off_title">الإشعارات مقفولة</string>
+    <string name="notif_off_body">من غير إذن الإشعارات التطبيق مش هينبّهك بالأذان. تفتح إعدادات الإشعارات؟</string>
 </resources>
