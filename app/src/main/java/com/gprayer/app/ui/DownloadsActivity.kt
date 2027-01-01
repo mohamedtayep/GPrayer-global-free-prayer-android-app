@@ -40,6 +40,12 @@ class DownloadsActivity : BaseActivity() {
     private lateinit var startButton: TextView
     private lateinit var stopButton: TextView
     private lateinit var pagesBlock: LinearLayout
+    private lateinit var pagesStatus: TextView
+    private lateinit var pagesProgress: ProgressBar
+    private lateinit var pagesStop: TextView
+
+    /** آخر حالة شغل لتنزيل الصفحات — عشان ما نعيدش رسم القائمة مع كل تحديث تقدّم. */
+    private var lastPagesState: androidx.work.WorkInfo.State? = null
 
     @Volatile private var running = false
 
@@ -78,6 +84,11 @@ class DownloadsActivity : BaseActivity() {
         setContentView(root)
 
         build()
+        // بند ٢١: التنزيل بقى شغل مستقل عن الشاشة — الشاشة بتتعلم بحالته من WorkManager،
+        // فلو المستخدم قفل الشاشة أو رجع لها التنزيل مكمّل والتقدّم ظاهر.
+        com.gprayer.app.notify.MushafDownloadWorker.workInfo(this).observe(this) { infos ->
+            paintPagesWork(infos?.lastOrNull())
+        }
     }
 
     private fun build() {
@@ -112,6 +123,20 @@ class DownloadsActivity : BaseActivity() {
         section(getString(R.string.downloads_section_pages))
         pagesBlock = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
         column.addView(pagesBlock)
+        pagesStatus = TextView(this).apply {
+            textSize = 13f
+            setTextColor(palette.muted)
+            setPadding(0, dp(2f), 0, dp(4f))
+            Fonts.body(this, this@DownloadsActivity)
+            visibility = View.GONE
+        }
+        pagesProgress = ProgressBar(this, null, android.R.attr.progressBarStyleHorizontal).apply {
+            max = 100
+            visibility = View.GONE
+        }
+        pagesStop = button(getString(R.string.downloads_stop)) {
+            com.gprayer.app.notify.MushafDownloadWorker.cancel(this)
+        }.apply { visibility = View.GONE }
         paintPages()
 
         // ٣) تنزيلات أخرى — التفاسير والكتب في مجموعة واحدة
@@ -169,6 +194,15 @@ class DownloadsActivity : BaseActivity() {
         pagesBlock.removeAllViews()
         val ready = MushafParts.readyCount(this, night)
         pagesBlock.addView(button(getString(R.string.mushaf_parts_all)) { confirmPages(0) })
+        pagesBlock.addView(pagesStatus)
+        pagesBlock.addView(
+            pagesProgress,
+            LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(8f)).apply {
+                topMargin = dp(2f)
+                bottomMargin = dp(2f)
+            }
+        )
+        pagesBlock.addView(pagesStop)
         pagesBlock.addView(TextView(this).apply {
             text = getString(
                 R.string.mushaf_parts_ready,
@@ -273,43 +307,64 @@ class DownloadsActivity : BaseActivity() {
                 else getString(R.string.mushaf_part_download, Digits.of(part.toString()))
             ) { _, _ ->
                 Prefs.mushafDownloadNight = state[0]
-                if (part == 0) downloadAllPages(state[0]) else downloadPart(part, state[0])
+                startPagesWork(part, state[0])
             }
             .setNegativeButton(R.string.close, null)
             .show()
     }
 
-    private fun downloadAllPages(dark: Boolean) {
-        if (running) return
-        running = true
-        Thread {
-            for (p in 1..MushafParts.PART_COUNT) {
-                if (MushafParts.isReady(this, p, dark)) continue
-                val ok = MushafParts.fetchPart(this, p, dark) { pct ->
-                    runOnUiThread { progress.visibility = View.VISIBLE; progress.progress = pct }
-                }
-                if (!ok) break
-            }
-            runOnUiThread { running = false; progress.visibility = View.GONE; paintPages(); refresh() }
-        }.apply { isDaemon = true }.start()
+    /**
+     * بند ٢١: التنزيل مابقاش في Thread مملوك للشاشة. الشغل بيتبعت لـWorkManager
+     * (unique work + إشعار تقدّم)، والصفحات بتتحفظ واحدة واحدة فالتنزيل قابل للاستكمال.
+     * `part = 0` = المصحف كله.
+     */
+    private fun startPagesWork(part: Int, dark: Boolean) {
+        com.gprayer.app.notify.MushafDownloadWorker.enqueue(this, part, dark)
+        pagesStatus.visibility = View.VISIBLE
+        pagesProgress.visibility = View.VISIBLE
+        pagesStop.visibility = View.VISIBLE
+        pagesStatus.text = if (part == 0) {
+            getString(R.string.mushaf_parts_all)
+        } else {
+            getString(R.string.mushaf_parts_working, Digits.of(part.toString()))
+        }
     }
 
-    private fun downloadPart(part: Int, dark: Boolean = night) {
-        if (running || MushafParts.isReady(this, part, dark)) return
-        running = true
-        status.text = getString(R.string.mushaf_parts_working, Digits.of(part.toString()))
-        Thread {
-            val ok = MushafParts.fetchPart(this, part, dark) { pct ->
-                runOnUiThread { progress.visibility = View.VISIBLE; progress.progress = pct }
+    /** رسم حالة شغل التنزيل: شغال = تقدّم، خلص = تحديث القايمة، فشل = سبب معروف. */
+    private fun paintPagesWork(info: androidx.work.WorkInfo?) {
+        if (!::pagesProgress.isInitialized) return
+        val state = info?.state
+        if (com.gprayer.app.notify.MushafDownloadWorker.running(info)) {
+            val done = info?.progress?.getInt(com.gprayer.app.notify.MushafDownloadWorker.KEY_DONE, 0) ?: 0
+            val total = info?.progress?.getInt(com.gprayer.app.notify.MushafDownloadWorker.KEY_TOTAL, 0) ?: 0
+            pagesStatus.visibility = View.VISIBLE
+            pagesProgress.visibility = View.VISIBLE
+            pagesStop.visibility = View.VISIBLE
+            pagesProgress.max = total.coerceAtLeast(1)
+            pagesProgress.progress = done
+            if (total > 0) {
+                pagesStatus.text = getString(
+                    R.string.downloads_progress,
+                    Digits.of(done.toString()),
+                    Digits.of(total.toString())
+                )
             }
-            runOnUiThread {
-                running = false
-                progress.visibility = View.GONE
-                if (!ok) status.text = getString(R.string.mushaf_download_failed)
-                paintPages()
-                refresh()
+            lastPagesState = state
+            return
+        }
+        pagesStatus.visibility = View.GONE
+        pagesProgress.visibility = View.GONE
+        pagesStop.visibility = View.GONE
+        if (state == lastPagesState) return
+        lastPagesState = state
+        if (state == androidx.work.WorkInfo.State.SUCCEEDED || state == androidx.work.WorkInfo.State.FAILED) {
+            val done = info?.progress?.getInt(com.gprayer.app.notify.MushafDownloadWorker.KEY_DONE, 0) ?: 0
+            if (state == androidx.work.WorkInfo.State.FAILED && done > 0) {
+                status.text = getString(R.string.mushaf_download_failed)
             }
-        }.apply { isDaemon = true }.start()
+            paintPages()
+            refresh()
+        }
     }
 
     private fun section(title: String) {

@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
 
     <!-- One GET for our own version file, nothing else. See PRIVACY.md. -->
     <uses-permission android:name="android.permission.INTERNET" />
@@ -18,6 +19,8 @@
     <uses-permission android:name="android.permission.WAKE_LOCK" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK" />
+    <!-- بند ٢١: تنزيل صفحات المصحف بقى WorkManager بإشعار تقدّم في المقدمة (dataSync). -->
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_DATA_SYNC" />
 
     <application
         android:name=".MawaqitiApp"
@@ -313,5 +316,12 @@
                 android:name="autoStoreLocales"
                 android:value="true" />
         </service>
+
+        <!-- بند ٢١: WorkManager بيفتح خدمته في المقدمة أثناء تنزيل صفحات المصحف،
+             ولازم النوع يتعلن هنا (targetSdk 35). -->
+        <service
+            android:name="androidx.work.impl.foreground.SystemForegroundService"
+            android:foregroundServiceType="dataSync"
+            tools:node="merge" />
     </application>
 </manifest>
