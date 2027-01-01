@@ -2316,12 +2316,8 @@ class QuranReaderActivity : BaseActivity(), BottomNav.Tabbed {
             .setTitle(R.string.auto_scroll_title)
             .setSingleChoiceItems(labels, checked) { d, which ->
                 Prefs.quranAutoScroll = which + 1
-                // السرعة الجديدة تسري من النبضة الجاية، والحركة تفضل من نفس المكان.
-                if (autoScrollOn) {
-                    handler.removeCallbacks(autoTick)
-                    handler.postDelayed(autoTick, TICK_MS)
-                }
-                // التمرير شغّال؟ المدة الجديدة تسري من النبضة الجاية
+                // بند ١٩ (مراجعة ٢ يناير): الشرط ده كان مكتوب مرتين بـpostDelayed مختلفين،
+                // والتاني بيلغي الأول في كل مرة. بلوك واحد بالمدة الصح.
                 if (autoScrollOn) {
                     handler.removeCallbacks(autoTick)
                     handler.postDelayed(autoTick, intervalMs())
