@@ -122,10 +122,12 @@ object NotificationHelper {
      * v2 = قناة جديدة بخصائص نضيفة، والمستخدم بيلاقيها في إعدادات النظام باسمها المعتاد.
      */
     fun alertChannelId(sound: AdhanSound): String =
-        // v3 (١ يناير): نفس مراجعة التنبيه المسبق — أي قناة أذان اتعملت قبل كده بصوت من
-        // إعدادات الجهاز (أو بدون) قفلت على الصمت، وتغيير الصوت على قناة موجودة بيتبلع.
-        // معرّف جديد = خصائص جديدة مضمونة، وقناة الأذان بقت بتشيل صوت التطبيق نفسه.
-        "prayer_alert_v3_" + sound.encode().hashCode().toString().replace('-', 'n')
+        // v4 (١ يناير، بلاغ محمد ٥:١٥): «إشعار واحد في صوتين» — القناة كانت بتشغّل الأذان،
+        // والمشغّل (AdhanService / playDirect) بيشغّله كمان، فالاتنين يرنّوا مع بعض وواحد
+        // منهم بيتقطع. القناة بقت **صامتة** والمشغّل هو المصدر الوحيد للصوت.
+        // المعرّف اتغيّر (v4) لأن صوت القناة بيتقفل بعد إنشائها، فالتعديل على قناة موجودة
+        // كان بيتبلع. الصوت المختار (مختصر/كامل/ملف الجهاز) بيتقرا في المشغّل كل مرة.
+        "prayer_alert_v4_" + sound.encode().hashCode().toString().replace('-', 'n')
 
     /** SPEC: day 2 — Do Not Disturb access is what lets the adhan ring through total silence. */
     fun canBypassDnd(context: Context): Boolean {
@@ -212,12 +214,9 @@ object NotificationHelper {
         // but only while that access is actually granted; the channel is rebuilt when it changes.
         channel.setBypassDnd(dndState)
         channel.lockscreenVisibility = android.app.Notification.VISIBILITY_PUBLIC
-        val uri = soundUri(context, sound)
-        val attributes = AudioAttributes.Builder()
-            .setUsage(AudioAttributes.USAGE_ALARM)
-            .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
-            .build()
-        channel.setSound(uri ?: android.media.RingtoneManager.getDefaultUri(android.media.RingtoneManager.TYPE_NOTIFICATION), attributes)
+        // صوت الأذان مش من القناة: المشغّل (AdhanService/playDirect) هو اللي بيشغّله كامل مرة
+        // واحدة، وبيقرا اختيار المستخدم (مختصر/كامل/ملف) كل مرة — فالصوت المزدوج مابيحصلش.
+        channel.setSound(null, null)
         manager.createNotificationChannel(channel)
     }
 

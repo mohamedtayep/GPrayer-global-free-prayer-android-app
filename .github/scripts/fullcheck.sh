@@ -317,15 +317,25 @@ fi
 # ================================================================ ٦) قنوات الإشعارات: صوت فعلي
 if want a; then
 CH=$(adb shell dumpsys notification --noredact 2>/dev/null)
-for id in prayer_pre_alert_v5 prayer_alert_v3 iqama_v2; do
-  if echo "$CH" | grep -q "$id"; then
-    if echo "$CH" | grep -A12 "$id" | grep -qi "sound"; then
-      ok "قناة $id: متسجّلة وفيها sound"
-    else bad "قناة $id: موجودة بس مفيش sound"; fi
-  else
-    log "قناة $id: لسه ماتكريتش في الرن ده (بتتكريت عند أول تنبيه)"
-  fi
-done
+# التنبيه المسبق: القناة **لازم** يكون لها صوت (بلاغ ٥:٠٢: وصل صامت)
+if echo "$CH" | grep -q "prayer_pre_alert_v5"; then
+  if echo "$CH" | grep -A12 "prayer_pre_alert_v5" | grep -qi "sound"; then
+    ok "قناة التنبيه المسبق (v5): لها sound"
+  else bad "قناة التنبيه المسبق (v5): موجودة بس مفيش sound"; fi
+else log "قناة التنبيه المسبق (v5): لسه ماتكريتش في الرن ده"; fi
+# الأذان: القناة **لازم** تكون صامتة، والمشغّل هو الوحيد اللي بيشغّل الصوت
+# (بلاغ ٥:١٥: إشعار واحد في صوتين)
+if echo "$CH" | grep -q "prayer_alert_v4"; then
+  if echo "$CH" | grep -A12 "prayer_alert_v4" | grep -qi "sound"; then
+    bad "قناة الأذان (v4): فيها sound — يعني صوت مزدوج مع المشغّل"
+  else ok "قناة الأذان (v4): صامتة (المشغّل هو مصدر الصوت الوحيد)"; fi
+else log "قناة الأذان (v4): لسه ماتكريتش في الرن ده"; fi
+# الإقامة: قناة بصوت (مفيش مشغّل منفصل للإقامة)
+if echo "$CH" | grep -q "iqama_v2"; then
+  if echo "$CH" | grep -A12 "iqama_v2" | grep -qi "sound"; then
+    ok "قناة الإقامة: لها sound"
+  else bad "قناة الإقامة: مفيش sound"; fi
+else log "قناة الإقامة: لسه ماتكريتش في الرن ده"; fi
 echo "$CH" | grep -A10 -E "prayer_pre_alert_v5|prayer_alert_v3|iqama_v2" > "$SHOTS/channels.txt" 2>/dev/null || true
 
 
