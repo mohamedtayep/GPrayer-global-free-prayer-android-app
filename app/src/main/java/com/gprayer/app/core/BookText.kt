@@ -21,6 +21,8 @@ object BookText {
         text = REF.replace(text) { m ->
             "(" + Digits.of(m.groupValues[1]) + ")"
         }
+        // أي أقواس مربعة باقية (سطر المراجع) بتتحول لأقواس عربية بتترسم صح في RTL
+        text = text.replace('[', '«').replace(']', '»')
         return text
     }
 }
