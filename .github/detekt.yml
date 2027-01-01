@@ -1,0 +1,65 @@
+# detekt configuration for the GPrayer review job.
+# Rules that fire on the whole existing codebase are switched off here rather than
+# baselined one by one, so the report stays about things that can be acted on.
+build:
+  maxIssues: 0
+
+complexity:
+  active: true
+  LongMethod:
+    threshold: 120
+  LongParameterList:
+    active: false
+  TooManyFunctions:
+    thresholdInFiles: 60
+    thresholdInClasses: 60
+    thresholdInInterfaces: 40
+    thresholdInObjects: 60
+    thresholdInEnums: 20
+  CyclomaticComplexMethod:
+    threshold: 40
+
+style:
+  active: true
+  MagicNumber:
+    active: false
+  MaxLineLength:
+    active: false
+  ReturnCount:
+    active: false
+  WildcardImport:
+    active: false
+  ForbiddenComment:
+    active: false
+  UnusedPrivateMember:
+    active: true
+  UnusedPrivateProperty:
+    active: true
+
+naming:
+  active: true
+  FunctionNaming:
+    active: false
+  TopLevelPropertyNaming:
+    active: false
+  MatchingDeclarationName:
+    active: false
+
+potential-bugs:
+  active: true
+
+exceptions:
+  active: true
+  TooGenericExceptionCaught:
+    active: false
+  SwallowedException:
+    active: false
+
+empty-blocks:
+  active: true
+
+performance:
+  active: true
+
+coroutines:
+  active: false

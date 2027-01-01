@@ -1,0 +1,218 @@
+<?xml version="1.0" ?>
+<SmellBaseline>
+  <ManuallySuppressedIssues></ManuallySuppressedIssues>
+  <CurrentIssues>
+    <ID>ComplexCondition:BaseActivity.kt$BaseActivity$(!showsBackArrow || ownBack != null) &amp;&amp; (hasNav || !showsBottomNav)</ID>
+    <ID>ComplexCondition:CityLookup.kt$CityLookup$ch == '\u0640' || ch in '\u064B'..'\u0652' || ch == '\u0670' || ch == '\u0653' || ch == '\u0654' || ch == '\u0655'</ID>
+    <ID>ComplexCondition:MushafReaderActivity.kt$MushafReaderActivity$Math.abs(dx) &lt; dp(12f) &amp;&amp; Math.abs(dy) &lt; dp(12f) &amp;&amp; autoScrolling &amp;&amp; drawer.visibility != View.VISIBLE &amp;&amp; onThePage(ev.rawX, ev.rawY)</ID>
+    <ID>ComplexCondition:Prefs.kt$Prefs$it == 5 || it == 10 || it == 20 || it == 30</ID>
+    <ID>ComplexCondition:Prefs.kt$Prefs$value == 5 || value == 10 || value == 20 || value == 30</ID>
+    <ID>ComplexCondition:QuranAudio.kt$QuranAudio$head.size &gt;= 3 &amp;&amp; head[0] == 'I'.code.toByte() &amp;&amp; head[1] == 'D'.code.toByte() &amp;&amp; head[2] == '3'.code.toByte()</ID>
+    <ID>ComplexCondition:QuranReaderActivity.kt$QuranReaderActivity$first == null || last == null || currentPage &lt; first || currentPage &gt; last</ID>
+    <ID>ComplexCondition:RecitationController.kt$MediaPlayerRecitationController$(playing || waitingForGap) &amp;&amp; surah &gt; 0 &amp;&amp; sequence.ayah &gt; 0</ID>
+    <ID>ComplexCondition:RecitationHighlight.kt$RecitationHighlight$surah &lt;= 0 || ayah &lt;= 0 || state.idle || !state.perAyah</ID>
+    <ID>ComplexCondition:ReminderReceiver.kt$ReminderReceiver$kind == ReminderScheduler.WARD &amp;&amp; Prefs.khatmaReminderOn &amp;&amp; Prefs.khatmaReminderHour &gt;= 0 &amp;&amp; runCatching { com.gprayer.app.core.KhatmaScheduler.dailyAyahs(context) }.getOrDefault(0) &gt; 0</ID>
+    <ID>ComplexCondition:SettingsActivity.kt$SettingsActivity$lat == null || lon == null || lat &lt; -90 || lat &gt; 90 || lon &lt; -180 || lon &gt; 180</ID>
+    <ID>ComplexCondition:TasbihActivity.kt$TasbihActivity$rawX &gt;= loc[0] &amp;&amp; rawX &lt;= loc[0] + v.width &amp;&amp; rawY &gt;= loc[1] &amp;&amp; rawY &lt;= loc[1] + v.height</ID>
+    <ID>CyclomaticComplexMethod:ReminderReceiver.kt$ReminderReceiver$override fun onReceive(context: Context, intent: Intent)</ID>
+    <ID>CyclomaticComplexMethod:SettingsActivity.kt$SettingsActivity$private fun build()</ID>
+    <ID>CyclomaticComplexMethod:TafsirSheet.kt$TafsirSheet$fun build(): View</ID>
+    <ID>EmptyCatchBlock:LocationHelper.kt$LocationHelper${ }</ID>
+    <ID>EmptyCatchBlock:LocationPrompt.kt$LocationPrompt${ }</ID>
+    <ID>EmptyFunctionBlock:CityPickerActivity.kt$CityPickerActivity.&lt;no name provided&gt;${}</ID>
+    <ID>EmptyFunctionBlock:HadithSearchActivity.kt$HadithSearchActivity.&lt;no name provided&gt;${}</ID>
+    <ID>EmptyFunctionBlock:LocationHelper.kt$LocationHelper.&lt;no name provided&gt;${}</ID>
+    <ID>EmptyFunctionBlock:QuranReaderActivity.kt$QuranReaderActivity.&lt;no name provided&gt;${}</ID>
+    <ID>EmptyFunctionBlock:QuranSearchActivity.kt$QuranSearchActivity.&lt;no name provided&gt;${}</ID>
+    <ID>EmptyFunctionBlock:ReaderFullPlayer.kt$ReaderFullPlayer.&lt;no name provided&gt;${}</ID>
+    <ID>EmptyFunctionBlock:SettingsActivity.kt$SettingsActivity.&lt;no name provided&gt;${}</ID>
+    <ID>EmptyFunctionBlock:UnifiedSearchActivity.kt$UnifiedSearchActivity.&lt;no name provided&gt;${}</ID>
+    <ID>EmptyFunctionBlock:WrittenPageView.kt$WrittenPageView.TranslationMark${}</ID>
+    <ID>FunctionOnlyReturningConstant:QuranDisplay.kt$QuranDisplay$private fun assetFor(riwaya: String): String</ID>
+    <ID>FunctionOnlyReturningConstant:TranslationRepository.kt$TranslationRepository$fun creditLegacy(): String</ID>
+    <ID>ImplicitDefaultLocale:MushafImages.kt$MushafImages$String.format("%02x", b)</ID>
+    <ID>InstanceOfCheckForException:QuranAudio.kt$QuranAudio$e !is java.io.IOException</ID>
+    <ID>LargeClass:MainActivity.kt$MainActivity : BaseActivityTabbed</ID>
+    <ID>LargeClass:MushafReaderActivity.kt$MushafReaderActivity : BaseActivity</ID>
+    <ID>LargeClass:Prefs.kt$Prefs</ID>
+    <ID>LargeClass:QuranReaderActivity.kt$QuranReaderActivity : BaseActivityTabbed</ID>
+    <ID>LargeClass:SettingsActivity.kt$SettingsActivity : BaseActivityTabbed</ID>
+    <ID>LargeClass:WrittenPageView.kt$WrittenPageView : FrameLayout</ID>
+    <ID>LongMethod:AdhanDiagnosticsActivity.kt$AdhanDiagnosticsActivity$private fun build()</ID>
+    <ID>LongMethod:LibraryActivity.kt$LibraryActivity$private fun build()</ID>
+    <ID>LongMethod:MushafReaderActivity.kt$MushafReaderActivity$private fun buildReader()</ID>
+    <ID>LongMethod:ReaderFullPlayer.kt$ReaderFullPlayer$fun show( titleText: String, positionMs: Long, durationMs: Long, playing: Boolean, speed: Float = 1f )</ID>
+    <ID>LongMethod:RecitationController.kt$MediaPlayerRecitationController$private fun startCurrent()</ID>
+    <ID>LongMethod:SettingsActivity.kt$SettingsActivity$private fun build()</ID>
+    <ID>LongMethod:Sources.kt$Sources$fun groups(context: Context): List&lt;Group&gt;</ID>
+    <ID>LongMethod:TafsirSheet.kt$TafsirSheet$fun build(): View</ID>
+    <ID>LongMethod:TafsirSheet.kt$TafsirSheet$fun repaint()</ID>
+    <ID>LoopWithTooManyJumpStatements:AdhanBackupWorker.kt$AdhanBackupWorker.Companion$for</ID>
+    <ID>LoopWithTooManyJumpStatements:AdhkarAttribution.kt$AdhkarAttribution$for</ID>
+    <ID>LoopWithTooManyJumpStatements:AdhkarRepository.kt$AdhkarRepository$for</ID>
+    <ID>LoopWithTooManyJumpStatements:AyahTimings.kt$AyahTimings$for</ID>
+    <ID>LoopWithTooManyJumpStatements:Backup.kt$Backup$for</ID>
+    <ID>LoopWithTooManyJumpStatements:BookIndex.kt$BookIndex$for</ID>
+    <ID>LoopWithTooManyJumpStatements:CityLookup.kt$CityLookup$for</ID>
+    <ID>LoopWithTooManyJumpStatements:CountryMethods.kt$CountryMethods$for</ID>
+    <ID>LoopWithTooManyJumpStatements:HadithRepository.kt$HadithRepository$for</ID>
+    <ID>LoopWithTooManyJumpStatements:LibraryActivity.kt$LibraryActivity$while</ID>
+    <ID>LoopWithTooManyJumpStatements:ListeningProgress.kt$ListeningProgress$for</ID>
+    <ID>LoopWithTooManyJumpStatements:LocationHelper.kt$LocationHelper$for</ID>
+    <ID>LoopWithTooManyJumpStatements:MainActivity.kt$MainActivity$for</ID>
+    <ID>LoopWithTooManyJumpStatements:Memorization.kt$HifzDraw$while</ID>
+    <ID>LoopWithTooManyJumpStatements:MushafImages.kt$MushafImages$for</ID>
+    <ID>LoopWithTooManyJumpStatements:MushafPageImageView.kt$MushafPageImageView$for</ID>
+    <ID>LoopWithTooManyJumpStatements:MushafRects.kt$MushafRects$for</ID>
+    <ID>LoopWithTooManyJumpStatements:NamesRepository.kt$NamesRepository$for</ID>
+    <ID>LoopWithTooManyJumpStatements:PrayerAlarmScheduler.kt$PrayerAlarmScheduler$for</ID>
+    <ID>LoopWithTooManyJumpStatements:QuranAudio.kt$QuranAudio$for</ID>
+    <ID>LoopWithTooManyJumpStatements:QuranDisplay.kt$QuranDisplay$while</ID>
+    <ID>LoopWithTooManyJumpStatements:QuranRepository.kt$QuranRepository$for</ID>
+    <ID>LoopWithTooManyJumpStatements:ReciterTimings.kt$ReciterTimings$for</ID>
+    <ID>LoopWithTooManyJumpStatements:Storage.kt$Storage$for</ID>
+    <ID>LoopWithTooManyJumpStatements:TajweedRules.kt$TajweedRules$for</ID>
+    <ID>LoopWithTooManyJumpStatements:TimesRepository.kt$TimesRepository$for</ID>
+    <ID>LoopWithTooManyJumpStatements:TranslationRepository.kt$TranslationRepository$while</ID>
+    <ID>LoopWithTooManyJumpStatements:WrittenPageView.kt$WrittenPageView$for</ID>
+    <ID>NestedBlockDepth:AdhanService.kt$AdhanService$private fun play()</ID>
+    <ID>NestedBlockDepth:AudioLibrary.kt$AudioLibrary$fun downloadAll( context: Context, code: String, onProgress: (done: Int, total: Int) -&gt; Unit = { _, _ -&gt; } ): Summary</ID>
+    <ID>NestedBlockDepth:AudioLibrary.kt$AudioLibrary$fun downloadJuz( context: Context, code: String, juz: Int, onProgress: (done: Int, total: Int) -&gt; Unit = { _, _ -&gt; } ): Summary</ID>
+    <ID>NestedBlockDepth:CountryMethods.kt$CountryMethods$private fun load(context: Context): Map&lt;String, Row&gt;</ID>
+    <ID>NestedBlockDepth:HadithRepository.kt$HadithRepository$fun search(context: Context, query: String, limit: Int = 150): List&lt;Hit&gt;</ID>
+    <ID>NestedBlockDepth:LibraryActivity.kt$LibraryActivity$private fun group(titleAr: String, titleEn: String, vararg cards: Pair&lt;Triple&lt;Int, Int, () -&gt; Unit&gt;, String&gt;)</ID>
+    <ID>NestedBlockDepth:LibraryActivity.kt$LibraryActivity$private fun pinSections(y: Int)</ID>
+    <ID>NestedBlockDepth:MushafLines.kt$MushafLines$@Synchronized private fun all(context: Context): List&lt;List&lt;Line&gt;&gt;?</ID>
+    <ID>NestedBlockDepth:MushafPageImageView.kt$MushafPageImageView$override fun onDraw(canvas: Canvas)</ID>
+    <ID>NestedBlockDepth:MushafPageImageView.kt$MushafPageImageView$private fun bundleAsset(target: Int, dark: Boolean): Bitmap?</ID>
+    <ID>NestedBlockDepth:MushafReaderActivity.kt$MushafReaderActivity$override fun dispatchTouchEvent(ev: android.view.MotionEvent): Boolean</ID>
+    <ID>NestedBlockDepth:PrayerAlarmScheduler.kt$PrayerAlarmScheduler$private fun planAt(context: Context, now: ZonedDateTime): List&lt;Plan&gt;</ID>
+    <ID>NestedBlockDepth:QuranAudio.kt$QuranAudio$fun downloadResult(context: Context, code: String, surah: Int, onProgress: (Long, Long) -&gt; Unit = { _, _ -&gt; }): Result</ID>
+    <ID>NestedBlockDepth:QuranAudio.kt$QuranAudio$private fun overrideMap(context: Context): Map&lt;String, Map&lt;Int, Override&gt;&gt;</ID>
+    <ID>NestedBlockDepth:QuranDisplay.kt$QuranDisplay$private fun load(context: Context): Array&lt;Array&lt;String&gt;&gt;</ID>
+    <ID>NestedBlockDepth:QuranDisplay.kt$QuranDisplay$private fun readAsset(context: Context, path: String): String?</ID>
+    <ID>NestedBlockDepth:QuranReaderActivity.kt$QuranReaderActivity$private fun translationStrip(page: Int): View</ID>
+    <ID>NestedBlockDepth:QuranRepository.kt$QuranRepository$fun search(context: Context, query: String, limit: Int = 80): List&lt;Triple&lt;Int, Int, String&gt;&gt;</ID>
+    <ID>NestedBlockDepth:ReminderScheduler.kt$ReminderScheduler$private fun whiteDays(now: ZonedDateTime, eve: Boolean, hour: Int? = null, minute: Int = 0): ZonedDateTime</ID>
+    <ID>NestedBlockDepth:SettingsActivity.kt$SettingsActivity$@Deprecated("Deprecated in Java") override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?)</ID>
+    <ID>NestedBlockDepth:SettingsActivity.kt$SettingsActivity$private fun build()</ID>
+    <ID>NestedBlockDepth:SettingsActivity.kt$SettingsActivity$private fun nameOf(uri: android.net.Uri): String</ID>
+    <ID>NestedBlockDepth:Storage.kt$Storage$fun delete(pack: Pack): Boolean</ID>
+    <ID>NestedBlockDepth:Storage.kt$Storage$private fun assetSize(context: Context, path: String): Long</ID>
+    <ID>NestedBlockDepth:TafsirSheet.kt$TafsirSheet$fun build(): View</ID>
+    <ID>NestedBlockDepth:TajweedPack.kt$TajweedPack$fun spans(surah: Int, ayah: Int): List&lt;Span&gt;</ID>
+    <ID>NestedBlockDepth:TajweedPack.kt$TajweedPack.Companion$fun forContext(context: android.content.Context): TajweedPack?</ID>
+    <ID>NestedBlockDepth:TajweedPack.kt$TajweedPack.Companion$fun open(packed: File): TajweedPack?</ID>
+    <ID>NestedBlockDepth:TajweedRules.kt$TajweedRules$fun load(packed: File): Map&lt;String, String&gt;</ID>
+    <ID>NestedBlockDepth:TranslationRepository.kt$TranslationRepository$fun search(context: Context, query: String, limit: Int = 80): List&lt;Triple&lt;Int, Int, String&gt;&gt;</ID>
+    <ID>NestedBlockDepth:TranslationRepository.kt$TranslationRepository$private fun load(context: Context, code: String): Array&lt;Array&lt;String&gt;&gt;</ID>
+    <ID>NestedBlockDepth:WrittenPageView.kt$WrittenPageView$private fun applyWashesTo(text: android.text.Spannable)</ID>
+    <ID>NestedBlockDepth:WrittenPageView.kt$WrittenPageView$private fun build(context: Context, page: Int): SpannableStringBuilder</ID>
+    <ID>NestedBlockDepth:WrittenPageView.kt$WrittenPageView$private fun buildPrinted( context: Context, lines: List&lt;com.gprayer.app.core.MushafLines.Line&gt; ): SpannableStringBuilder</ID>
+    <ID>SpreadOperator:LibraryActivity.kt$LibraryActivity$(*chunk.toTypedArray())</ID>
+    <ID>TooManyFunctions:MushafReaderActivity.kt$MushafReaderActivity : BaseActivity</ID>
+    <ID>TooManyFunctions:QuranReaderActivity.kt$QuranReaderActivity : BaseActivityTabbed</ID>
+    <ID>TooManyFunctions:SettingsActivity.kt$SettingsActivity : BaseActivityTabbed</ID>
+    <ID>TooManyFunctions:WrittenPageView.kt$WrittenPageView : FrameLayout</ID>
+    <ID>UnusedParameter:AdhkarReminder.kt$AdhkarReminder$context: Context</ID>
+    <ID>UnusedParameter:AyahBalloon.kt$AyahBalloon$tab: Int = 0</ID>
+    <ID>UnusedParameter:CountdownNotification.kt$CountdownNotification$context: Context</ID>
+    <ID>UnusedParameter:Fonts.kt$Fonts$context: Context</ID>
+    <ID>UnusedParameter:HadithRepository.kt$HadithRepository$context: Context</ID>
+    <ID>UnusedParameter:KhatmaScheduler.kt$KhatmaScheduler$context: Context</ID>
+    <ID>UnusedParameter:KhatmaScheduler.kt$KhatmaScheduler$today: Long = LocalDate.now().toEpochDay()</ID>
+    <ID>UnusedParameter:LocaleHelper.kt$LocaleHelper$context: Context</ID>
+    <ID>UnusedParameter:MainActivity.kt$MainActivity$current: Prayer?</ID>
+    <ID>UnusedParameter:MainActivity.kt$MainActivity$zone: java.time.ZoneId</ID>
+    <ID>UnusedParameter:PrayerAlarmScheduler.kt$PrayerAlarmScheduler$context: Context</ID>
+    <ID>UnusedParameter:QuranAudio.kt$QuranAudio$context: android.content.Context</ID>
+    <ID>UnusedParameter:QuranDisplay.kt$QuranDisplay$riwaya: String</ID>
+    <ID>UnusedParameter:QuranReaderActivity.kt$QuranReaderActivity$show: Boolean</ID>
+    <ID>UnusedParameter:SettingsActivity.kt$SettingsActivity$mark: Int? = null</ID>
+    <ID>UnusedParameter:WrittenPageView.kt$WrittenPageView$bottom: Float</ID>
+    <ID>UnusedParameter:WrittenPageView.kt$WrittenPageView$canvas: Canvas</ID>
+    <ID>UnusedParameter:WrittenPageView.kt$WrittenPageView$left: Float</ID>
+    <ID>UnusedParameter:WrittenPageView.kt$WrittenPageView$right: Float</ID>
+    <ID>UnusedPrivateClass:SettingsActivity.kt$SettingsActivity$Hub</ID>
+    <ID>UnusedPrivateClass:WrittenPageView.kt$WrittenPageView$BandSpan : LineBackgroundSpan</ID>
+    <ID>UnusedPrivateMember:AdhanDiagnosticsActivity.kt$AdhanDiagnosticsActivity$private fun isMiui(): Boolean</ID>
+    <ID>UnusedPrivateMember:Fonts.kt$Fonts$private fun fontFile(context: Context, asset: String, name: String): java.io.File</ID>
+    <ID>UnusedPrivateMember:Fonts.kt$Fonts$private fun fontFile(context: Context, resId: Int, name: String): java.io.File</ID>
+    <ID>UnusedPrivateMember:LibraryActivity.kt$LibraryActivity$private fun goHome()</ID>
+    <ID>UnusedPrivateMember:LibraryActivity.kt$LibraryActivity$private fun hadithCard(key: String, ar: String, en: String): Pair&lt;Triple&lt;Int, Int, () -&gt; Unit&gt;, String&gt;</ID>
+    <ID>UnusedPrivateMember:LibraryActivity.kt$LibraryActivity$private fun sectionTitle(titleRes: Int)</ID>
+    <ID>UnusedPrivateMember:MainActivity.kt$MainActivity$private fun offsetText(totalSeconds: Int): String</ID>
+    <ID>UnusedPrivateMember:MainActivity.kt$MainActivity$private fun requestLocation()</ID>
+    <ID>UnusedPrivateMember:MushafReaderActivity.kt$MushafReaderActivity$private fun autoTurnName(): String</ID>
+    <ID>UnusedPrivateMember:MushafReaderActivity.kt$MushafReaderActivity$private fun chooseReadingMode()</ID>
+    <ID>UnusedPrivateMember:MushafReaderActivity.kt$MushafReaderActivity$private fun chooseTextSize()</ID>
+    <ID>UnusedPrivateMember:MushafReaderActivity.kt$MushafReaderActivity$private fun downloadWholeMushaf()</ID>
+    <ID>UnusedPrivateMember:MushafReaderActivity.kt$MushafReaderActivity$private fun drawerCard(): LinearLayout</ID>
+    <ID>UnusedPrivateMember:MushafReaderActivity.kt$MushafReaderActivity$private fun drawerCardParams(): LinearLayout.LayoutParams</ID>
+    <ID>UnusedPrivateMember:MushafReaderActivity.kt$MushafReaderActivity$private fun drawerGroupTitle(titleRes: Int): View</ID>
+    <ID>UnusedPrivateMember:MushafReaderActivity.kt$MushafReaderActivity$private fun drawerHeader(titleRes: Int, open: Boolean, onClick: () -&gt; Unit): View</ID>
+    <ID>UnusedPrivateMember:MushafReaderActivity.kt$MushafReaderActivity$private fun menuRow( iconRes: Int, label: String, value: String, divider: Boolean = true, onTap: (() -&gt; Unit)? = null ): View</ID>
+    <ID>UnusedPrivateMember:MushafReaderActivity.kt$MushafReaderActivity$private fun openSheet(tab: Int)</ID>
+    <ID>UnusedPrivateMember:MushafReaderActivity.kt$MushafReaderActivity$private fun readingModeName(): String</ID>
+    <ID>UnusedPrivateMember:MushafReaderActivity.kt$MushafReaderActivity$private fun recitationPlaying(): Boolean</ID>
+    <ID>UnusedPrivateMember:MushafReaderActivity.kt$MushafReaderActivity$private fun roundedCard(): android.graphics.drawable.GradientDrawable</ID>
+    <ID>UnusedPrivateMember:MushafReaderActivity.kt$MushafReaderActivity$private fun speedChipsRow(): View</ID>
+    <ID>UnusedPrivateMember:MushafReaderActivity.kt$MushafReaderActivity$private fun textSizeName(): String</ID>
+    <ID>UnusedPrivateMember:QuranReaderActivity.kt$QuranReaderActivity$private fun panelBackground(): android.graphics.drawable.GradientDrawable</ID>
+    <ID>UnusedPrivateMember:QuranReaderActivity.kt$QuranReaderActivity$private fun showSpeedChip()</ID>
+    <ID>UnusedPrivateMember:QuranReaderActivity.kt$QuranReaderActivity$private fun showWordBar(surahNumber: Int, ayahNumber: Int)</ID>
+    <ID>UnusedPrivateMember:QuranReaderActivity.kt$QuranReaderActivity$private fun translationStrip(page: Int): View</ID>
+    <ID>UnusedPrivateMember:SettingsActivity.kt$SettingsActivity$private fun adhkarDelayLabelFor(minutes: Int): String</ID>
+    <ID>UnusedPrivateMember:SettingsActivity.kt$SettingsActivity$private fun copyToClipboard(text: String)</ID>
+    <ID>UnusedPrivateMember:SettingsActivity.kt$SettingsActivity$private fun downloadsCountLabel(): String</ID>
+    <ID>UnusedPrivateMember:SettingsActivity.kt$SettingsActivity$private fun iqamaSummary(): String</ID>
+    <ID>UnusedPrivateMember:SettingsActivity.kt$SettingsActivity$private fun onOff(on: Boolean): String</ID>
+    <ID>UnusedPrivateMember:SettingsActivity.kt$SettingsActivity$private fun playAdhanSample()</ID>
+    <ID>UnusedPrivateMember:SettingsActivity.kt$SettingsActivity$private fun reciterLabel(): String</ID>
+    <ID>UnusedPrivateMember:SettingsActivity.kt$SettingsActivity$private fun searchCity()</ID>
+    <ID>UnusedPrivateMember:SettingsActivity.kt$SettingsActivity$private fun shareReadinessLog()</ID>
+    <ID>UnusedPrivateMember:SettingsActivity.kt$SettingsActivity$private fun textSizeLabel(): String</ID>
+    <ID>UnusedPrivateMember:WrittenPageView.kt$WrittenPageView$private fun clearWashes(prefix: String)</ID>
+    <ID>UnusedPrivateMember:WrittenPageView.kt$WrittenPageView$private fun drawWashSlice( canvas: Canvas, layout: android.text.Layout, fromOffset: Int, toOffset: Int, top0: Float, left: Float, right: Float, radius: Float )</ID>
+    <ID>UnusedPrivateMember:WrittenPageView.kt$WrittenPageView$private fun kashidaSpots(text: CharSequence, from: Int, to: Int): List&lt;Int&gt;</ID>
+    <ID>UnusedPrivateMember:WrittenPageView.kt$WrittenPageView$private fun lazyLayout(): android.text.Layout?</ID>
+    <ID>UnusedPrivateMember:WrittenPageView.kt$WrittenPageView$private fun setWordWash(key: String, surah: Int, ayah: Int, ordinal: Int, color: Int)</ID>
+    <ID>UnusedPrivateProperty:AdhkarReminder.kt$AdhkarReminder$step</ID>
+    <ID>UnusedPrivateProperty:BottomNav.kt$BottomNav$// طقم الأيقونات الموحّد: ٢٤dp · سماكة ٢ · نفس الشبكة في كل التطبيق private val icons = intArrayOf( R.drawable.ds_prayer_times, R.drawable.ds_quran, R.drawable.ds_library, R.drawable.ds_settings )</ID>
+    <ID>UnusedPrivateProperty:BottomNav.kt$BottomNav$private val labels = intArrayOf( R.string.nav_prayer, R.string.nav_quran, R.string.nav_library, R.string.nav_settings )</ID>
+    <ID>UnusedPrivateProperty:Formats.kt$Formats$private val timeCache = HashMap&lt;String, DateTimeFormatter&gt;()</ID>
+    <ID>UnusedPrivateProperty:MainActivity.kt$MainActivity$val fired = com.gprayer.app.core.RecentLog.all(this) .filter { it.kind == com.gprayer.app.core.RecentLog.KIND_ALARM }</ID>
+    <ID>UnusedPrivateProperty:MushafReaderActivity.kt$MushafReaderActivity$/** The one open drawer section; -1 means all closed. The first opens by itself. */ // SPEC (136): الأقسام كلها مفتوحة على طول، فالمحتوى بيملأ الدرج ولا يوجد فراغ ميت في الآخر. private val collapsedSections = HashSet&lt;Int&gt;()</ID>
+    <ID>UnusedPrivateProperty:MushafReaderActivity.kt$MushafReaderActivity$/** أخطاء متتالية من غير تشغيل ناجح واحد — بعد ٣ بنقف بدل ما نلف على ١١٤ سورة. */ private var consecutiveFailures = 0</ID>
+    <ID>UnusedPrivateProperty:MushafReaderActivity.kt$MushafReaderActivity$/** إعادة المحاولة بتتحسب لكل سورة لوحدها، والخطأ عمره ما بيقدّم سورة. */ private var errorRetries = 0</ID>
+    <ID>UnusedPrivateProperty:MushafReaderActivity.kt$MushafReaderActivity$/** منع تكرار الانتقال لو الـonCompletion والـwatchdog اشتغلوا مع بعض. */ private var advancing = false</ID>
+    <ID>UnusedPrivateProperty:MushafReaderActivity.kt$MushafReaderActivity$// آخر سورة جرّبناها مرة تانية بعد خطأ، عشان ما نفضلش نعيد للأبد private var retriedSurah = 0</ID>
+    <ID>UnusedPrivateProperty:MushafReaderActivity.kt$MushafReaderActivity$private var bottomSpaceListenerAdded = false</ID>
+    <ID>UnusedPrivateProperty:MushafReaderActivity.kt$MushafReaderActivity$private var errorRetriesForSurah = 0</ID>
+    <ID>UnusedPrivateProperty:MushafReaderActivity.kt$MushafReaderActivity$private var reciterAccordionOpen = false</ID>
+    <ID>UnusedPrivateProperty:NotificationHelper.kt$NotificationHelper$val attrs = android.media.AudioAttributes.Builder() .setUsage(android.media.AudioAttributes.USAGE_ALARM) .setContentType(android.media.AudioAttributes.CONTENT_TYPE_SONIFICATION) .build()</ID>
+    <ID>UnusedPrivateProperty:QuranReaderActivity.kt$QuranReaderActivity$/** عدد نبضات التمرير في الصفحة الواحدة؛ بيها بنحوّل دقايق الصفحة لمدة النبضة. */ private val autoScrollStepsPerPage = 12</ID>
+    <ID>UnusedPrivateProperty:ReaderPanel.kt$ReaderPanel$private val onDisplay: (Int) -&gt; Unit = {}</ID>
+    <ID>UnusedPrivateProperty:ReaderPanel.kt$ReaderPanel$val icons = intArrayOf( Symbols.MENU_BOOK, Symbols.ABC, Symbols.INFO, Symbols.HEADPHONES, Symbols.BOOKMARK, Symbols.TUNE, Symbols.CALENDAR_MONTH )</ID>
+    <ID>UnusedPrivateProperty:RecitationHighlight.kt$RecitationHighlight$private val palette = Palette.of(root.context)</ID>
+    <ID>UnusedPrivateProperty:ReminderScheduler.kt$ReminderScheduler$private const val EVENING_HOUR = 18</ID>
+    <ID>UnusedPrivateProperty:ReminderScheduler.kt$ReminderScheduler$step</ID>
+    <ID>UnusedPrivateProperty:SettingsActivity.kt$SettingsActivity$private var advancedOpen = false</ID>
+    <ID>UnusedPrivateProperty:TafsirSheet.kt$TafsirSheet$private var clampingBody = false</ID>
+    <ID>UnusedPrivateProperty:TafsirSheet.kt$TafsirSheet.Companion$/** Room left under the text so the last line never hides behind the buttons. */ private const val ACTION_ROW_HEIGHT = 64</ID>
+    <ID>UnusedPrivateProperty:TajweedPack.kt$TajweedPack$i</ID>
+    <ID>UnusedPrivateProperty:TajweedPack.kt$TajweedPack.Companion$i</ID>
+    <ID>UnusedPrivateProperty:UpdateChecker.kt$UpdateChecker$private const val WEEK_MS = 7L * 24L * 60L * 60L * 1000L</ID>
+    <ID>UnusedPrivateProperty:WrittenPageView.kt$WrittenPageView$private var panStartX = 0f</ID>
+    <ID>UnusedPrivateProperty:WrittenPageView.kt$WrittenPageView$private var panStartY = 0f</ID>
+    <ID>UnusedPrivateProperty:WrittenPageView.kt$WrittenPageView$val juz = try { com.gprayer.app.core.Digits.of(com.gprayer.app.core.QuranPages.juzOfPage(context, page).toString()) } catch (e: Exception) { "" }</ID>
+    <ID>UnusedPrivateProperty:WrittenPageView.kt$WrittenPageView$val stretchable = measured.count { it &gt; 1.001f }</ID>
+    <ID>UseCheckOrError:Prefs.kt$Prefs$throw IllegalStateException("Prefs.init() was not called")</ID>
+    <ID>UseCheckOrError:TajweedPack.kt$TajweedPack.VarintReader$throw IllegalStateException("truncated varint")</ID>
+    <ID>UseCheckOrError:TajweedPack.kt$TajweedPack.VarintReader$throw IllegalStateException("varint too long")</ID>
+    <ID>VariableNaming:FirstRunActivity.kt$FirstRunActivity$/** The languages the app actually carries. Nothing is offered that is not there. */ private val LANGUAGES = LocaleHelper.OFFERED</ID>
+    <ID>VariableNaming:QuranReaderActivity.kt$QuranReaderActivity$/** How many pages the continuous sheet keeps below the reader. */ private val CONTINUOUS_WINDOW = 24</ID>
+    <ID>VariableNaming:QuranReaderActivity.kt$QuranReaderActivity$/** SPEC: reader v19 — auto-scroll, levels 1 (slowest) to 10 (fastest). */ private val TICK_MS = 50L</ID>
+    <ID>VariableNaming:RecitationController.kt$MediaPlayerRecitationController$/** How often the player's own clock is read to place the wash. */ private val TICK_MS = 200L</ID>
+  </CurrentIssues>
+</SmellBaseline>
