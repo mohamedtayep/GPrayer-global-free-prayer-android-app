@@ -1600,4 +1600,5 @@
     <string name="lib_hajj_umrah">Hadsch und Umra</string>
     <string name="hajj_umrah_body">Umra: Ihram am Miqat anlegen, die Talbiya sprechen, sieben Umrundungen (Tawaf), zwei Rak\'a am Maqam beten, siebenmal zwischen Safa und Marwa gehen, dann die Haare scheren oder kürzen.\n\nHadsch: am 8. Dhu al-Hidscha Ihram anlegen und nach Mina gehen. Am 9. in Arafat stehen — die größte Säule —, dann die Nacht in Muzdalifa verbringen. Am 10. die große Dschamra steinigen, das Hady darbringen, die Haare scheren, dann Tawaf al-Ifada und Sa\'i. Am 11. und 12. in Mina bleiben und nach Mittag alle drei Dschamras steinigen. Beim Abschied den Tawaf al-Wada machen.\n\nEinzelheiten sind unterschiedlich und teils umstritten; die Fidya richtet sich nach dem Einzelfall — frage einen Gelehrten, dem du vertraust.</string>
     <string name="settings_sound_playing">Klingt gerade</string>
+    <string name="adhan_file_missing">Die gewählte Datei fehlt — es spielt der kurze eingebaute Adhan</string>
 </resources>

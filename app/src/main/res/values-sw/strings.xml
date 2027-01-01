@@ -1602,4 +1602,5 @@
     <string name="lib_hajj_umrah">Hija na Umra</string>
     <string name="hajj_umrah_body">Umra: vaa ihramu kwenye mikat, sema talbiya, fanya mizunguko saba ya tawaf, swali rakaa mbili kando ya Maqam, tembea mara saba kati ya Safa na Marwa, kisha nyoa au punguza nywele.\n\nHija: tarehe 8 Dhulhijja vaa ihramu na nenda Mina. Tarehe 9 simama Arafa, nguzo kubwa kuliko zote, kisha lala Muzdalifa. Tarehe 10 piga jamra kubwa kwa mawe, toa hadi, nyoa nywele, kisha fanya tawaf ya ifada na sa\'i. Tarehe 11 na 12 baki Mina na piga jamra zote tatu baada ya adhuhuri. Unapoondoka fanya tawaf ya kuaga.\n\nMaelezo yanatofautiana na baadhi ya mambo yanajadiliwa; hukumu ya fidya inategemea hali yako, kwa hiyo muulize mwanachuoni unayemwamini.</string>
     <string name="settings_sound_playing">Sauti inayosikika sasa</string>
+    <string name="adhan_file_missing">Faili uliyochagua haipo — adhana fupi ya ndani itapigwa</string>
 </resources>

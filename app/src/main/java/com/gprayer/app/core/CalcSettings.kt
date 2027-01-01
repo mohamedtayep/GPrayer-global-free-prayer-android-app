@@ -150,6 +150,20 @@ sealed class AdhanSound {
         /** The two tones the app ships: the full adhan and its short takbir, both Islam Sobhi. */
         fun resId(id: Int): Int = if (id == 2) R.raw.adhan_sobhi_short else R.raw.adhan_sobhi_full
 
+        /**
+         * هل الملف اللي اختاره المستخدم لسه مقروء؟ (بند محمد، ٢ يناير: الملف كان ممكن يتمسح
+         * من التليفون والأذان يفضل صامت والضبط لسه بيعرض اسمه.)
+         */
+        fun readable(context: android.content.Context, uri: String): Boolean = try {
+            val u = android.net.Uri.parse(uri)
+            when (u.scheme) {
+                "file" -> java.io.File(u.path ?: "").canRead()
+                else -> context.contentResolver.openInputStream(u)?.use { true } ?: false
+            }
+        } catch (e: Exception) {
+            false
+        }
+
         fun decode(raw: String?): AdhanSound = when {
             raw == null || raw.isEmpty() -> Bundled(1)
             raw == "none" -> None

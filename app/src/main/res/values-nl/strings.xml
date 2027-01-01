@@ -1600,4 +1600,5 @@
     <string name="lib_hajj_umrah">Hadj en Umrah</string>
     <string name="hajj_umrah_body">Umrah: treed in ihram bij de miqat, spreek de talbiyah uit, doe zeven rondes tawaf, bid twee rak\'a bij de Maqam, loop zeven keer tussen Safa en Marwa en scheer of knip daarna je haar.\n\nHadj: op 8 Dhu al-hijja treed je in ihram en ga je naar Mina. Op de 9e sta je bij Arafat, de grootste zuil, en breng je de nacht door in Muzdalifa. Op de 10e stenig je de grote jamra, breng je het hadi, scheer je je haar en doe je de tawaf al-ifada en de sa\'i. Op de 11e en 12e blijf je in Mina en stenig je na de middag alle drie de jamra\'s. Bij het vertrek doe je de afscheidstawaf.\n\nDetails verschillen en sommige punten zijn omstreden; de fidya hangt af van jouw situatie, dus vraag een geleerde die je vertrouwt.</string>
     <string name="settings_sound_playing">Nu hoorbaar</string>
+    <string name="adhan_file_missing">Het gekozen bestand ontbreekt — de korte ingebouwde adhan speelt</string>
 </resources>

@@ -1692,4 +1692,5 @@
     <string name="lib_hajj_umrah">Hajj et Omra</string>
     <string name="hajj_umrah_body">Omra : entrez en ihram au miqat, prononcez la talbiya, faites sept circuits de tawaf, priez deux rak\'as près du Maqam, marchez sept fois entre Safa et Marwa, puis rasez ou raccourcissez.\n\nHajj : le 8 Dhou al-hijja, entrez en ihram et allez à Mina. Le 9, tenez-vous à Arafat, le plus grand pilier, puis passez la nuit à Muzdalifa. Le 10, lapidez la grande jamra, offrez le hady, rasez, puis faites le tawaf al-ifada et le sa\'i. Les 11 et 12, restez à Mina et lapidez les trois jamras après midi. Au départ, faites le tawaf d\'adieu.\n\nLes détails varient et certains points sont discutés ; la fidya dépend de votre cas, demandez donc à un savant de confiance.</string>
     <string name="settings_sound_playing">Son en cours</string>
+    <string name="adhan_file_missing">Le fichier choisi est absent — l\'adhan court intégré sera joué</string>
 </resources>

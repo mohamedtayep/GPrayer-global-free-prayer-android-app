@@ -2027,7 +2027,11 @@ class SettingsActivity : BaseActivity(), BottomNav.Tabbed {
                 name = nameFromUri(sound.uri)
                 if (name.isNotBlank()) Prefs.adhanDeviceName = name
             }
-            if (name.isNotBlank()) getString(R.string.adhan_current_file, name)
+            // بند محمد (٢ يناير): لو الملف اتمسح من التليفون، الصف يقول كده بوضوح
+            // بدل ما يعرض اسم ملف مش موجود والأذان يطلع صامت.
+            if (!AdhanSound.readable(this, sound.uri)) {
+                getString(R.string.adhan_file_missing)
+            } else if (name.isNotBlank()) getString(R.string.adhan_current_file, name)
             else getString(R.string.adhan_sound_device)
         }
     }

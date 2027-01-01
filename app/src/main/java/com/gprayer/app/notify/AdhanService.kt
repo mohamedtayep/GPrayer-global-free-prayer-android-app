@@ -83,10 +83,24 @@ class AdhanService : Service() {
                         com.gprayer.app.core.AdhanSound.resId(sound.id)
                     is com.gprayer.app.core.AdhanSound.DeviceFile -> 0
                 }
+                val deviceUri = (sound as? com.gprayer.app.core.AdhanSound.DeviceFile)?.uri
+                // بند محمد (٢ يناير): ملف المستخدم لو اتمسح، playDirect كان بيبلع الاستثناء
+                // ويسيب الأذان صامت للأبد. بقى يرجع للمختصر المدمج — نفس بديل الخدمة.
                 val source = if (resId != 0) {
                     android.net.Uri.parse("android.resource://" + context.packageName + "/" + resId)
+                } else if (deviceUri != null && com.gprayer.app.core.AdhanSound.readable(context, deviceUri)) {
+                    android.net.Uri.parse(deviceUri)
                 } else {
-                    android.net.Uri.parse((sound as com.gprayer.app.core.AdhanSound.DeviceFile).uri)
+                    runCatching {
+                        RecentLog.push(
+                            context,
+                            RecentLog.Entry(RecentLog.KIND_ALARM, "device_file_missing", 0, "adhan", deviceUri ?: "")
+                        )
+                    }
+                    android.net.Uri.parse(
+                        "android.resource://" + context.packageName + "/" +
+                            com.gprayer.app.core.AdhanSound.resId(2)
+                    )
                 }
                 val player = MediaPlayer()
                 player.setAudioAttributes(

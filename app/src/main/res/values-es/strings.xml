@@ -1692,4 +1692,5 @@
     <string name="lib_hajj_umrah">Hach y Umra</string>
     <string name="hajj_umrah_body">Umra: entra en ihram en el miqat, di la talbiya, haz siete vueltas de tawaf, reza dos rak\'as junto al Maqam, camina siete veces entre Safa y Marwa y luego aféitate o recorta el pelo.\n\nHach: el 8 de Dhu al-Hiyya entra en ihram y ve a Mina. El día 9 permanece en Arafat, el pilar mayor, y pasa la noche en Muzdalifa. El día 10 apedrea la Yamra grande, ofrece el hadi, aféitate y haz el tawaf al-ifada y el sa\'i. Los días 11 y 12 quédate en Mina y apedrea las tres yamras después del mediodía. Al marcharte, haz el tawaf de despedida.\n\nLos detalles varían y algunos puntos son discutidos; la fidia depende de cada caso, así que pregunta a un sabio de confianza.</string>
     <string name="settings_sound_playing">Sonando ahora</string>
+    <string name="adhan_file_missing">El archivo elegido no existe — sonará el adhan corto incluido</string>
 </resources>

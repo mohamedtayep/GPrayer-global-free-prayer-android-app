@@ -1600,4 +1600,5 @@
     <string name="lib_hajj_umrah">朝觐与副朝</string>
     <string name="hajj_umrah_body">副朝：在戒关受戒，念应召词，环游七圈，在易卜拉欣立足处礼两拜，在赛法与麦尔维之间奔走七次，然后剃发或剪短。\n\n朝觐：十二月八日受戒并前往米那。九日驻阿拉法特，这是最大的要素，然后夜宿穆兹代里法。十日射大石柱，献牲，剃发，然后行伊法达环游和奔走。十一日和十二日留在米那，午后射三处石柱。离开时行辞别环游。\n\n细节有所不同，部分问题存在分歧；罚赎的判定取决于你的具体情况，请向你信任的学者请教。</string>
     <string name="settings_sound_playing">正在播放的声音</string>
+    <string name="adhan_file_missing">所选文件不存在 — 将播放内置的简短宣礼</string>
 </resources>
