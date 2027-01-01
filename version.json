@@ -1,9 +1,9 @@
 {
-  "versionCode": 213,
-  "versionName": "2.0.102",
-  "url": "https://github.com/mohamedtayep/GPrayer-global-free-prayer-android-app/releases/download/v2.0.102/GPrayer-2.0.102-213.apk",
-  "downloadUrl": "https://github.com/mohamedtayep/GPrayer-global-free-prayer-android-app/releases/download/v2.0.102/GPrayer-2.0.102-213.apk",
-  "notes": "٢.٠.١٠٢ (٢١٣): بالونة الآية بالأيقونات في وضع النص ووضع الصور، مقبض الدرج في حده فوق شريط القارئ، ولمسة الآية في وضع النص بقت تفتح البالونة بدل شريط التحديد القديم.",
-  "sha256": "f452702eff7a3548d3d7692aed6bee6af7ce1ecffccde61db5e5e1607c831510",
-  "size": 33858229
+  "versionCode": 3060,
+  "versionName": "3.0.60",
+  "url": "https://github.com/mohamedtayep/GPrayer-global-free-prayer-android-app/releases/download/v3.0.60/GPrayer-latest.apk",
+  "downloadUrl": "https://github.com/mohamedtayep/GPrayer-global-free-prayer-android-app/releases/download/v3.0.60/GPrayer-latest.apk",
+  "notes": "٣.٠.٦٠ (٣٠٦٠): تصليح كراش زرار التصفير في الأذكار، الأذان كله جوّه الخدمة مع wake lock، التلاوة بتوقف الراديو، مدخل لخطة الحفظ، تنظيف نص الحديث (وسم <br> ومراجع [رقم:N] والأقواس المقلوبة)، زرار تشغيل في معاينة الأصوات، تحقق من النسخ الاحتياطي، إشعار إصدار مرة واحدة، وباب الحج والعمرة.",
+  "sha256": "d581c6207060138a367ae3619f1f9a4f4ad61009293185678b50f6b92b82830f",
+  "size": 36351311
 }
