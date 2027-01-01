@@ -192,6 +192,9 @@ TOUR=all
 git log -1 --pretty=%B 2>/dev/null | grep -q '\[tour:a\]' && TOUR=a
 git log -1 --pretty=%B 2>/dev/null | grep -q '\[tour:b\]' && TOUR=b
 git log -1 --pretty=%B 2>/dev/null | grep -q '\[tour:c\]' && TOUR=c
+# [tour:d] = اختبار التنبيهات التلاتة بس. كان مش متعرَّف عليه، فكل «جولة d» كانت
+# بتشغّل الجولة الكاملة وتتقصّ على مهلة الـ١٥ دقيقة قبل ما توصل لأي تنبيه.
+git log -1 --pretty=%B 2>/dev/null | grep -q '\[tour:d\]' && TOUR=d
 want() { [ "$TOUR" = all ] || [ "$TOUR" = "$1" ]; }
 log "tour: $TOUR"
 
