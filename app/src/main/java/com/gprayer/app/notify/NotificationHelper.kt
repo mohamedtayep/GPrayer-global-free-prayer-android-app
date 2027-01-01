@@ -403,7 +403,12 @@ object NotificationHelper {
             .setAutoCancel(true)
             .setContentIntent(contentIntent(context))
         // الصوت من المشغّل (مقطع الصلاة نفسه)، والقناة صامتة.
-        runCatching { AlertPlayer.playPreAlert(context, prayer) }
+        // الوضع المختار للصلاة بيتحكم: صامت = مفيش صوت ولا اهتزاز، اهتزاز = اهتزاز بس.
+        if (AlertPlayer.soundAllowed(context, prayer)) {
+            runCatching { AlertPlayer.playPreAlert(context, prayer) }
+        } else {
+            AlertPlayer.vibrateIfAsked(context, prayer)
+        }
         try {
             NotificationManagerCompat.from(context).notify(2000 + prayer.ordinal, builder.build())
         } catch (e: SecurityException) {

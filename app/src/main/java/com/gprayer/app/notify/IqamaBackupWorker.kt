@@ -77,7 +77,11 @@ class IqamaBackupWorker(
         // قرار محمد (١ يناير): الاحتياطي لازم يعمل نفس شغل الأصل — إشعار **وصوت**.
         // القناة نفسها صامتة، فالصوت بيطلع من AlertPlayer زي المسار الأساسي بالظبط،
         // و`iqama_fired` فوق هو اللي بيمنع التكرار لو الأصل كان اشتغل.
-        runCatching { AlertPlayer.playIqama(applicationContext, Prefs.iqamaTone) }
+        if (AlertPlayer.soundAllowed(applicationContext, prayer)) {
+            runCatching { AlertPlayer.playIqama(applicationContext, Prefs.iqamaTone) }
+        } else {
+            AlertPlayer.vibrateIfAsked(applicationContext, prayer)
+        }
         runCatching {
             RecentLog.push(
                 applicationContext,

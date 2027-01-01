@@ -83,7 +83,11 @@ class PrayerAlarmReceiver : BroadcastReceiver() {
             if (Prefs.notificationsEnabled && Prefs.iqamaTone != "none") {
                 NotificationHelper.showIqama(context, prayer, atMillis)
                 // الصوت من المشغّل (القناة صامتة) — «صوت واحد ومفيش صوتين مع بعض».
-                runCatching { AlertPlayer.playIqama(context, Prefs.iqamaTone) }
+                if (AlertPlayer.soundAllowed(context, prayer)) {
+                    runCatching { AlertPlayer.playIqama(context, Prefs.iqamaTone) }
+                } else {
+                    AlertPlayer.vibrateIfAsked(context, prayer)
+                }
                 // أثر للنجاح: بند ٣٢ (١ يناير) — كان مستحيل نعرف الإقامة طلعت ولا لأ.
                 runCatching {
                     com.gprayer.app.core.RecentLog.push(

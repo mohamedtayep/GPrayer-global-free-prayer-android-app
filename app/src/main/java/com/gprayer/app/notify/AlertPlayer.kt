@@ -20,6 +20,27 @@ object AlertPlayer {
 
     private var player: MediaPlayer? = null
 
+    /**
+     * وضع الصلاة المختار (بند محمد، ٢ يناير): «صامت» معناه مفيش صوت **ولا اهتزاز**،
+     * و«اهتزاز» معناه اهتزاز بس. قبل كده التنبيه المسبق والإقامة ما كانوش بيقروا الوضع
+     * خالص، فالصلاة الصامتة كانت بتطلع صوت.
+     */
+    fun soundAllowed(context: Context, prayer: Prayer): Boolean =
+        com.gprayer.app.core.Prefs.prayerMode(prayer) == com.gprayer.app.core.PrayerMode.ADHAN
+
+    /** في وضع «اهتزاز» بس: نمط اهتزاز قصير زي المنبّه. */
+    fun vibrateIfAsked(context: Context, prayer: Prayer) {
+        if (com.gprayer.app.core.Prefs.prayerMode(prayer) != com.gprayer.app.core.PrayerMode.VIBRATE) return
+        runCatching {
+            val vibrator = context.getSystemService(Context.VIBRATOR_SERVICE) as? android.os.Vibrator
+                ?: return
+            if (!vibrator.hasVibrator()) return
+            vibrator.vibrate(
+                android.os.VibrationEffect.createWaveform(longArrayOf(0, 700, 350, 700, 350, 700), -1)
+            )
+        }
+    }
+
     /** مقطع «اقتربت صلاة …» الخاص بالصلاة. */
     fun playPreAlert(context: Context, prayer: Prayer) {
         val res = when (prayer.key) {
