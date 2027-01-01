@@ -75,6 +75,19 @@ class PrayerAlarmReceiver : BroadcastReceiver() {
             // حتى لو إشعار الأذان للصلاة دي مقفول (كانت بتتقفل معاه بالغلط).
             if (Prefs.notificationsEnabled && Prefs.iqamaTone != "none") {
                 NotificationHelper.showIqama(context, prayer, atMillis)
+                // أثر للنجاح: بند ٣٢ (١ يناير) — كان مستحيل نعرف الإقامة طلعت ولا لأ.
+                runCatching {
+                    com.gprayer.app.core.RecentLog.push(
+                        context,
+                        com.gprayer.app.core.RecentLog.Entry(
+                            com.gprayer.app.core.RecentLog.KIND_ALARM,
+                            prayer.key,
+                            atMillis.toInt(),
+                            prayer.key,
+                            "iqama_fired"
+                        )
+                    )
+                }
             }
             rescheduleOffMain(context)
             return

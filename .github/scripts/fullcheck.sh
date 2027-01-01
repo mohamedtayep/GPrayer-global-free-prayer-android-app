@@ -245,8 +245,21 @@ else bad "الأصوات: صف «معاينة الأصوات» مش موجود �
 if tap "ليه الأذان مش رنّ" 4; then
   sleep 2; shot "03c-adhan-why"
   check_has "الأذان: شاشة «ليه الأذان مش رنّ؟» فيها عنوانها" "سبع حاجات"
+  # الجدولة: التطبيق بيقول بنفسه كام منبّه مجدول
+  dump
+  if has "منبّهات مجدولة"; then ok "الجدولة: التطبيق بيعرض عدد المنبّهات المجدولة"; else bad "الجدولة: سطر عدد المنبّهات مش ظاهر"; fi
   adb shell input keyevent KEYCODE_BACK; sleep 2
 else bad "الأذان: مدخل «ليه الأذان مش رنّ؟» مش موجود في الضبط"; fi
+
+# جدولة الأذان والإقامة على مستوى النظام: لازم يكون فيه منبّهات حقيقية مسجّلة للتطبيق
+# (بلاغ ٥:٣٢: الإقامة مشتغلتش — الفحص ده بيثبت إن منبّهات الإقامة بتتسجّل أصلاً)
+ALARMS=$(adb shell dumpsys alarm 2>/dev/null | grep -c "com.gprayer.app")
+if [ "${ALARMS:-0}" -ge 10 ]; then
+  ok "الجدولة: ${ALARMS} منبّه مسجّل للتطبيق (أذان + إقامة + تنبيه مسبق)"
+else
+  bad "الجدولة: عدد المنبّهات المسجّلة ${ALARMS} — قليل جداً"
+fi
+adb shell dumpsys alarm 2>/dev/null | grep "com.gprayer.app" | head -30 > "$SHOTS/alarms.txt" 2>/dev/null || true
 
 if tap "الإقامة" 4; then sleep 2; shot "03d-iqama"; ok "الإقامة: الشاشة/الحوار اتفتح"; adb shell input keyevent KEYCODE_BACK; sleep 2
 else bad "الإقامة: مدخل الإقامة مش موجود"; fi

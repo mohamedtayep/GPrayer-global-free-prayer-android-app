@@ -280,9 +280,12 @@ object PrayerAlarmScheduler {
             } else if (item.rescue) {
                 scheduleExact(manager, item.atMillis, pi)
             } else if (item.iqama) {
-                // الإقامة إشعار عادي مش منبّه كامل: Exact هو اللي يوصّلها في وقتها بدون ما
-                // يقلب الشاشة ولا يزوّد أيقونة المنبّه في شريط الحالة.
-                scheduleExact(manager, item.atMillis, pi)
+                // بلاغ محمد (١ يناير ٥:٣٢): «الإقامة مشتغلتش ولا طلعت أي إشعار».
+                // الإقامة كانت على setExactAndAllowWhileIdle — مسار بيتأخر أو بيتلغى على
+                // شاومي لما التطبيق يكون مقفول، عكس setAlarmClock اللي النظام بيحترمه.
+                // الإقامة تنبيه لازم يُسمع، فهي بقت على نفس مسار الأذان (alarm clock)،
+                // ولو النظام رفضه بيرجع لـExact زي الأذان بالظبط.
+                if (!scheduleAlarmClock(context, manager, item.atMillis, pi)) fallbacks++
             } else if (!scheduleAlarmClock(context, manager, item.atMillis, pi)) {
                 fallbacks++
             }
@@ -293,6 +296,8 @@ object PrayerAlarmScheduler {
         // المسار الاحتياطي: شغل واحد لكل صلاة في أقرب يومين، بيشتغل بس لو الأذان الأساسي
         // مااتسجلش (النظام أو MIUI قتل العملية في لحظة الرنّة).
         runCatching { AdhanBackupWorker.schedule(context) }
+        // الإقامة كمان ليها مسار احتياطي: لو المنبّه الأساسي مات، الشغل ده بيطلعها.
+        runCatching { IqamaBackupWorker.schedule(context) }
     }
 
     /**
