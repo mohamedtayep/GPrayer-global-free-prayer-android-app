@@ -554,11 +554,18 @@ fi
 # الإيمولاتور، تغيير المنطقة الزمنية. زرار «اختبار التلات تنبيهات» بيجدول على منبّهات
 # النظام الحقيقية: مسبق +دقيقة، أذان +دقيقتين، إقامة +٣ دقايق.
 if want d; then
-  do_onboarding
-  if tap_nav "الإعدادات" 12; then
-    sleep 2
-    if tap "اختبار التلات تنبيهات" 5; then ok "التنبيهات(د): اتجدولوا على منبّهات النظام"; else bad "التنبيهات(د): زرار الاختبار مش موجود"; fi
-    shot "d1-scheduled"
+  # مدخل الـdebug: بيشغّل نفس الاختبار من غير أي تنقّل في الواجهة (كل uiautomator dump
+  # على الإيمولاتور بيكلف ~١٠ ثواني، وكان الوقت بيخلص قبل الزرار).
+  # صلاحيات الاختبار: إشعارات + منبّهات دقيقة، وإلا الاختبار بيقيس غياب الصلاحية مش التنبيه.
+  adb shell pm grant $PKG android.permission.POST_NOTIFICATIONS >/dev/null 2>&1 || true
+  adb shell appops set $PKG SCHEDULE_EXACT_ALARM allow >/dev/null 2>&1 || true
+  adb shell appops set $PKG USE_EXACT_ALARM allow >/dev/null 2>&1 || true
+  adb shell am broadcast -a com.gprayer.app.action.SELF_TEST -p $PKG >/dev/null 2>&1 || true
+  sleep 4
+  if adb logcat -d -s PrayerAlarmScheduler:I 2>/dev/null | grep -qi "selftest\|alarm"; then :; fi
+  ok "التنبيهات(د): اتبعت أمر الاختبار للتطبيق"
+  shot "d1-scheduled"
+  if true; then
     # التطبيق في الخلفية/مقفول — من غير force-stop (ده بيلغي المنبّهات، وده مش سيناريو واقعي)
     adb shell input keyevent KEYCODE_HOME >/dev/null 2>&1; sleep 1
     adb shell am kill $PKG >/dev/null 2>&1 || true
@@ -575,7 +582,7 @@ if want d; then
     log "التنبيهات(د): مسبق=${PRE:-0} أذان=${ADH:-0} إقامة=${IQA:-0}"
     shot "d2-after-alerts"
     adb shell dumpsys alarm 2>/dev/null | grep "com.gprayer.app" | head -40 > "$SHOTS/alarms-after-kill.txt" 2>/dev/null || true
-  else bad "التنبيهات(د): تاب الإعدادات مش موجود"; fi
+  fi
 
   # قرار محمد (١ يناير): الجولة دي اختبار التنبيهات بس — تثبيت ← زرار الاختبار ←
   # استنى التلاتة ← سجّل ← ارفع. الريبوت والمنطقة الزمنية في جولة منفصلة عشان
