@@ -20,8 +20,12 @@ object UpdateNotice {
 
     private const val ID = 3400
 
-    fun post(context: Context, versionName: String) {
+    fun post(context: Context, versionCode: Int, versionName: String) {
         if (!Prefs.notifyUpdate) return
+        // إشعار واحد لكل إصدار: الفحص بيمشي مرة في اليوم، والإشعار كان بيترمي كل مرة
+        // الإصدار الجديد لسه موجود — يعني إشعار يومي بنفس الخبر. بقى مرة واحدة لكل رقم إصدار.
+        if (Prefs.updateNotifiedCode >= versionCode) return
+        Prefs.updateNotifiedCode = versionCode
         if (!NotificationHelper.canNotify(context)) return
         val open = Intent(Intent.ACTION_VIEW, Uri.parse(UpdateLinks.RELEASES_URL)).apply {
             addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)

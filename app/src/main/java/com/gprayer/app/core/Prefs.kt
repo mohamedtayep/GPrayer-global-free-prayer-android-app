@@ -973,6 +973,11 @@ object Prefs {
         get() = p().getInt("update_dismissed_code", 0)
         set(value) = p().edit().putInt("update_dismissed_code", value).apply()
 
+    /** آخر إصدار اتبعت عنه إشعار «تحديث متاح» — عشان الإشعار يطلع مرة لكل إصدار مش كل يوم. */
+    var updateNotifiedCode: Int
+        get() = p().getInt("update_notified_code", 0)
+        set(value) = p().edit().putInt("update_notified_code", value).apply()
+
     var updateUrl: String
         get() = p().getString("update_url", "") ?: ""
         set(value) = p().edit().putString("update_url", value).apply()
