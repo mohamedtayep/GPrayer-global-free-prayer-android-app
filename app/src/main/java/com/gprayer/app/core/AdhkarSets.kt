@@ -43,10 +43,36 @@ object AdhkarSets {
         return bare.contains("أصبح") && !bare.contains("أمسى")
     }
 
+    /**
+     * تصحيحات العدد (بلاغ محمد، ٢ يناير: «العدد المكتوب جنب ذكر غلط»).
+     *
+     * المصدر `adhkar.xz` فيه الخانة الأولى عدد التكرار، وبعض الأذكار جوّه نصها بيقول
+     * «ثلاثاً» والخانة فيها ١ — فالعدّاد بيقول «تُقال مرة» والذكر نفسه بيطلب تلاتة.
+     * المحتوى نفسه مش بيتلمس (قرار محمد): التصحيح هنا، بمطابقة نص الذكر، ومكتوب صريح
+     * عشان أي حد يراجع الأرقام يلاقي السبب.
+     */
+    private val COUNT_FIXES: List<Pair<String, Int>> = listOf(
+        // أذكار بعد السلام: «أستغفر الله (ثلاثاً) اللهم أنت السلام…»
+        "اللهم أنت السلام" to 3,
+        // أذكار بعد السلام: «لا إله إلا الله وحده… [ثلاثاً] اللهم لا مانع لما أعطيت…»
+        "لا مانع لما أعطيت" to 3,
+        // أذكار النوم: «سبحان الله (٣٣) والحمد لله (٣٣) والله أكبر (٣٤)» — الخانة كانت ١،
+        // والعدّاد بيقف على ٣٣ زي أول تسبيحتين في السنة.
+        "والله أكبر (أربعاً وثلاثين)" to 33
+    )
+
+    private fun fixedCount(text: String, raw: Int): Int {
+        val bare = DIACRITICS.replace(text, "")
+        for ((needle, count) in COUNT_FIXES) {
+            if (bare.contains(DIACRITICS.replace(needle, ""))) return count
+        }
+        return raw.coerceAtLeast(1)
+    }
+
     private fun set(context: Context, chapter: Int): List<TasbihDhikr> =
         runCatching {
             AdhkarRepository.chapter(context, chapter)?.items.orEmpty()
                 .filter { it.text.isNotBlank() }
-                .map { TasbihDhikr(it.text, it.repeat.coerceAtLeast(1), SOURCE) }
+                .map { TasbihDhikr(it.text, fixedCount(it.text, it.repeat), SOURCE) }
         }.getOrDefault(emptyList())
 }
