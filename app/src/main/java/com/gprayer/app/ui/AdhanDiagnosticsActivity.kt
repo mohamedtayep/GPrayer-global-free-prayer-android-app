@@ -122,7 +122,7 @@ class AdhanDiagnosticsActivity : BaseActivity() {
         val dnd = NotificationHelper.canBypassDnd(this)
         val sound = Readiness.alarmSound(this)
         val channelOn = channelEnabled()
-        val miui = isMiui()
+        val miui = com.gprayer.app.core.Readiness.isAggressivePowerManager()
 
         checkRow(checks, R.string.readiness_notifications, notifications,
             getString(if (notifications) R.string.adhan_why_ok else R.string.adhan_why_missing)) {
@@ -161,8 +161,9 @@ class AdhanDiagnosticsActivity : BaseActivity() {
                 openMiuiAutostart()
             }
         }
+        // قرار محمد (١ يناير): شرح عدم الإزعاج هنا بس، من غير طلب صلاحية policy access.
         checkRow(checks, R.string.readiness_dnd, dnd,
-            getString(if (dnd) R.string.adhan_why_ok else R.string.adhan_why_optional)) {
+            getString(if (dnd) R.string.adhan_why_ok else R.string.adhan_why_dnd_hint)) {
             runCatching { startActivity(Intent(Settings.ACTION_NOTIFICATION_POLICY_ACCESS_SETTINGS)) }
         }
         checkRow(checks, R.string.readiness_volume, sound.audible,

@@ -58,6 +58,19 @@ object Readiness {
     }
 
     /**
+     * هواوي/هونر (EMUI): نفس الفئة — مدير بطارية بيقفل التطبيق في الخلفية وبيأخر أو بيلغي
+     * منبّهات setExactAndAllowWhileIdle. بلاغ محمد (١ يناير): تليفونه هواوي، والتطبيق كان
+     * بيتكلم عن شاومي بس.
+     */
+    fun isHuawei(): Boolean {
+        val maker = (Build.MANUFACTURER + " " + Build.BRAND + " " + Build.MODEL).lowercase()
+        return maker.contains("huawei") || maker.contains("honor")
+    }
+
+    /** جهاز بمدير بطارية عدواني (شاومي أو هواوي): الحالة مش موثوقة، وبنشرح الخطوات. */
+    fun isAggressivePowerManager(): Boolean = isMiui() || isHuawei()
+
+    /**
      * بلاغ محمد (٣١ ديسمبر): «مستثني» والتطبيق بيقول «محتاج تدخّل». إعداد أندرويد القياسي
      * مابيقراش استثناء شاومي، فالحالة على MIUI بقت **غير معروفة** مش تحذير — بنعرض
      * إيه اللي مطلوب عمله بدل ما نقول للمستخدم إنه مقفول وهو مش مقفول.
@@ -66,7 +79,7 @@ object Readiness {
 
     fun batteryState(context: Context): BatteryState = when {
         batteryOk(context) -> BatteryState.OK
-        isMiui() -> BatteryState.UNKNOWN_MIUI
+        isAggressivePowerManager() -> BatteryState.UNKNOWN_MIUI
         else -> BatteryState.RESTRICTED
     }
 

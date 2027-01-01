@@ -361,7 +361,7 @@ class MainActivity : BaseActivity(), BottomNav.Tabbed {
             // والمشكلة الحقيقية هي «التشغيل التلقائي». السطر بيقول ده وبيودّي على شاشته.
             com.gprayer.app.core.Readiness.batteryState(this) != com.gprayer.app.core.Readiness.BatteryState.OK -> {
                 message = getString(
-                    if (com.gprayer.app.core.Readiness.isMiui()) R.string.readiness_miui_missing
+                    if (com.gprayer.app.core.Readiness.isAggressivePowerManager()) R.string.readiness_miui_missing
                     else R.string.readiness_battery_missing
                 )
                 open = {
