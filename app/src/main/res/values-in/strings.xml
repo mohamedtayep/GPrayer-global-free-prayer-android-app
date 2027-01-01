@@ -1693,4 +1693,5 @@
     <string name="hajj_umrah_body">Umrah: kenakan ihram di miqat, ucapkan talbiyah, lakukan tujuh putaran tawaf, salat dua rakaat di dekat Maqam, berjalan tujuh kali antara Safa dan Marwa, lalu cukur atau potong rambut.\n\nHaji: pada 8 Zulhijah kenakan ihram dan pergi ke Mina. Pada 9 berdiri di Arafah, rukun terbesar, lalu bermalam di Muzdalifah. Pada 10 lempar jumrah besar, sembelih hadi, cukur rambut, lalu tawaf ifadah dan sai. Pada 11 dan 12 tinggal di Mina dan lempar tiga jumrah setelah tengah hari. Saat pulang lakukan tawaf wada.\n\nRinciannya berbeda-beda dan sebagian masalah diperselisihkan; hukum fidyah tergantung keadaan Anda, jadi tanyakan kepada ulama yang Anda percaya.</string>
     <string name="settings_sound_playing">Suara yang sedang diputar</string>
     <string name="adhan_file_missing">Berkas yang dipilih tidak ada — azan singkat bawaan akan diputar</string>
+    <string name="place_default_hint">Lokasi bawaan — pilih kota Anda</string>
 </resources>

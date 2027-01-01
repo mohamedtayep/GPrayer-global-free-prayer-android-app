@@ -1601,4 +1601,5 @@
     <string name="hajj_umrah_body">Umra: yi ihrami a mikat, ka faɗi talbiya, yi kewaye bakwai na tawafi, yi raka\'a biyu a Maqam, yi tafiya sau bakwai tsakanin Safa da Marwa, sannan ka aske ko ka gajarta.\n\nHajji: ranar 8 ga Zulhijja ka yi ihrami ka tafi Mina. Ranar 9 ka tsaya a Arafa, ita ce babbar rukuni, sannan ka kwana a Muzdalifa. Ranar 10 ka jefa jemra babba, ka yi hadiyya, ka aske, sannan ka yi tawafin ifada da sa\'i. Ranar 11 da 12 ka zauna a Mina ka jefa jemra uku bayan rana ta wuce tsakar rana. Lokacin tashi ka yi tawafin bankwana.\n\nBayanai sun bambanta kuma wasu al\'amurri ana jayayya a kai; hukuncin fidya ya dogara da yanayinka, don haka ka tambayi malami da ka amince da shi.</string>
     <string name="settings_sound_playing">Sauti da ake kunnawa yanzu</string>
     <string name="adhan_file_missing">Fayil ɗin da aka zaɓa babu — za a yi amfani da gajeren adhan na ciki</string>
+    <string name="place_default_hint">Wuri na asali — zaɓi birninka</string>
 </resources>

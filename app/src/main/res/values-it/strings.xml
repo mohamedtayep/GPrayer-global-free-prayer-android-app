@@ -1601,4 +1601,5 @@
     <string name="hajj_umrah_body">Umra: indossa l\'ihram al miqat, recita la talbiya, compi sette giri di tawaf, prega due rak\'a presso il Maqam, percorri sette volte Safa e Marwa, poi raditi o accorcia i capelli.\n\nHajj: l\'8 Dhu al-hijja indossa l\'ihram e vai a Mina. Il 9 sosta ad Arafat, il pilastro più grande, poi passa la notte a Muzdalifa. Il 10 lapida la grande jamra, offri l\'hady, raditi, poi compi il tawaf al-ifada e il sa\'i. L\'11 e il 12 resta a Mina e lapida le tre jamra dopo mezzogiorno. Al congedo compi il tawaf d\'addio.\n\nI dettagli variano e alcuni punti sono discussi; la fidya dipende dal tuo caso, chiedi a un sapiente di cui ti fidi.</string>
     <string name="settings_sound_playing">Audio in riproduzione</string>
     <string name="adhan_file_missing">Il file scelto non c\'è — suonerà l\'adhan breve integrato</string>
+    <string name="place_default_hint">Località predefinita — scegli la tua città</string>
 </resources>

@@ -1587,4 +1587,5 @@
     <string name="hajj_umrah_body">Umre: mikatta ihrama gir, telbiye getir, yedi tavaf yap, Makam\'ın yanında iki rekat kıl, Safa ile Merve arasında yedi kez yürü, sonra saçını tıraş et veya kısalt.\n\nHac: Zilhicce\'nin 8\'inde ihrama gir ve Mina\'ya git. 9\'unda en büyük rükün olan Arafat\'ta dur, geceyi Müzdelife\'de geçir. 10\'unda büyük cemreye taş at, hedy kurbanını kes, tıraş ol, sonra ifada tavafı ve sa\'y yap. 11 ve 12\'sinde Mina\'da kal ve öğleden sonra üç cemrenin hepsine taş at. Ayrılırken veda tavafını yap.\n\nAyrıntılar farklıdır ve bazı konularda görüş ayrılığı vardır; fidye hükmü durumuna göre değişir, bu yüzden güvendiğin bir âlime sor.</string>
     <string name="settings_sound_playing">Şu an çalan ses</string>
     <string name="adhan_file_missing">Seçilen dosya yok — kısa yerleşik ezan çalınacak</string>
+    <string name="place_default_hint">Varsayılan konum — şehrini seç</string>
 </resources>

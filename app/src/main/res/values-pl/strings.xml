@@ -1601,4 +1601,5 @@
     <string name="hajj_umrah_body">Umra: przyjmij ihram w mikat, wypowiedz talbiję, wykonaj siedem okrążeń tawaf, odmów dwie raki przy Maqam, przejdź siedem razy między Safą a Marwą, następnie ogol lub przytnij włosy.\n\nHadżdż: 8 zu al-hidżdża przyjmij ihram i udaj się do Miny. 9 stań w Arafacie, największym filarze, a noc spędź w Muzdalifie. 10 ukamienuj wielką dżamrę, złóż hadi, ogol włosy, następnie wykonaj tawaf al-ifada i sa\'i. 11 i 12 pozostań w Minie i po południu ukamienuj wszystkie trzy dżamry. Przy wyjeździe wykonaj tawaf pożegnalny.\n\nSzczegóły się różnią, a niektóre kwestie są sporne; fidja zależy od twojej sytuacji, więc zapytaj zaufanego uczonego.</string>
     <string name="settings_sound_playing">Teraz odtwarzane</string>
     <string name="adhan_file_missing">Wybrany plik nie istnieje — zabrzmi krótki wbudowany adhan</string>
+    <string name="place_default_hint">Domyślna lokalizacja — wybierz miasto</string>
 </resources>

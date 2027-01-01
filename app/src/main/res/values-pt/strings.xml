@@ -1601,4 +1601,5 @@
     <string name="hajj_umrah_body">Umra: entre em ihram no miqat, diga a talbiya, faça sete voltas de tawaf, reze duas rak\'as junto ao Maqam, caminhe sete vezes entre Safa e Marwa e depois rape ou corte o cabelo.\n\nHajj: no dia 8 de Dhu al-hijja entre em ihram e vá para Mina. No dia 9 fique em Arafat, o maior pilar, e passe a noite em Muzdalifa. No dia 10 apedreje a jamra grande, ofereça o hadi, rape a cabeça e faça o tawaf al-ifada e o sa\'i. Nos dias 11 e 12 fique em Mina e apedreje as três jamras depois do meio-dia. Ao partir, faça o tawaf de despedida.\n\nOs detalhes variam e alguns pontos são discutidos; a fidya depende do seu caso, então pergunte a um sábio de confiança.</string>
     <string name="settings_sound_playing">Som em reprodução</string>
     <string name="adhan_file_missing">O arquivo escolhido não existe — tocará o adhan curto incluído</string>
+    <string name="place_default_hint">Local padrão — escolha a sua cidade</string>
 </resources>

@@ -327,6 +327,22 @@ class MainActivity : BaseActivity(), BottomNav.Tabbed {
         // توجيه محمد (١ يناير): شريط الجاهزية (البطارية/التشغيل التلقائي) مكانه الضبط بس.
         // شاشة المواقيت مابقهاش بانر — الحالة كاملة وأزرار كل إعداد في الضبط ←
         // «ليه الأذان مش رنّ؟». بنخفي الشريط ونرجع.
+        // بند ١٢ (مراجعة ٢ يناير): من غير مكان، القاهرة كانت بتتعرض كأنها مكان المستخدم.
+        // دلوقتي الشريط بيقول «مكان افتراضي — اختار مدينتك» ويفتح منتقي المدن، ويختفي
+        // أول ما المكان يتحدد.
+        if (!com.gprayer.app.core.Prefs.isPlaceConfigured()) {
+            val text = findViewById<TextView?>(R.id.readinessText)
+            val action = findViewById<TextView?>(R.id.readinessAction)
+            if (text != null && action != null) {
+                bar.visibility = View.VISIBLE
+                text.text = getString(R.string.place_default_hint)
+                action.text = getString(R.string.pick_city_title)
+                action.setOnClickListener {
+                    runCatching { startActivity(Intent(this, CityPickerActivity::class.java)) }
+                }
+                return
+            }
+        }
         bar.visibility = View.GONE
         return
         val text = findViewById<TextView?>(R.id.readinessText) ?: return
