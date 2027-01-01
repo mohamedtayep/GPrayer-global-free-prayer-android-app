@@ -79,12 +79,14 @@ dump() {
   # بتضيع وقتها في إعادات على شاشات ثابتة.
   # مهلة لكل نداء: uiautomator بيسيب الشجرة معلّقة أحيانًا (التشغيل 53106225843 وقف
   # ٦ دقايق بعد التثبيت من غير أي سطر). لو النداء علّق، بنكمّل بدل ما الجولة تتجمّد.
-  timeout 25 adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1
-  timeout 20 adb pull /sdcard/ui.xml "$UI" >/dev/null 2>&1 && [ -s "$UI" ] && return 0
-  log "dump: المحاولة الأولى فشلت/علّقت"
-  sleep 0.4
-  timeout 25 adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1
-  timeout 20 adb pull /sdcard/ui.xml "$UI" >/dev/null 2>&1 && [ -s "$UI" ] && return 0
+  # /data/local/tmp + exec-out cat: مسار /sdcard + adb pull كان بيفشل على الإيمولاتور
+  # (كل النداءات رجعت فاضية في 53108883725، فكل الفحوص طلعت FAIL وهي مش عيب تطبيق).
+  timeout 30 adb shell uiautomator dump /data/local/tmp/ui.xml >/dev/null 2>&1
+  timeout 20 adb exec-out cat /data/local/tmp/ui.xml > "$UI" 2>/dev/null && [ -s "$UI" ] && return 0
+  log "dump: المحاولة الأولى فشلت"
+  sleep 0.5
+  timeout 30 adb shell uiautomator dump /data/local/tmp/ui.xml >/dev/null 2>&1
+  timeout 20 adb exec-out cat /data/local/tmp/ui.xml > "$UI" 2>/dev/null && [ -s "$UI" ] && return 0
   log "dump: فشل مرتين"
   return 1
 }
@@ -240,7 +242,7 @@ done
 # أول تشغيل: بنقفله من مدخل الـdebug. شاشات الترحيب كانت بتاكل مهلة الـ١٥ دقيقة كلها
 # (كل uiautomator dump بيستنى استقرار الواجهة ~١٠ ثواني والعدّاد بيرسم كل ثانية).
 log "بداية: منح الصلاحيات"
-adb shell am broadcast -a com.gprayer.app.action.SKIP_ONBOARDING -p $PKG >/dev/null 2>&1 || true
+adb shell am broadcast -f 0x00000020 -a com.gprayer.app.action.SKIP_ONBOARDING -p $PKG >/dev/null 2>&1 || true
 log "بداية: اتخطى الترحيب"
 sleep 2
 adb logcat -c >/dev/null 2>&1 || true
@@ -636,7 +638,7 @@ if want d; then
   adb shell pm grant $PKG android.permission.POST_NOTIFICATIONS >/dev/null 2>&1 || true
   adb shell appops set $PKG SCHEDULE_EXACT_ALARM allow >/dev/null 2>&1 || true
   adb shell appops set $PKG USE_EXACT_ALARM allow >/dev/null 2>&1 || true
-  adb shell am broadcast -a com.gprayer.app.action.SELF_TEST -p $PKG >/dev/null 2>&1 || true
+  adb shell am broadcast -f 0x00000020 -a com.gprayer.app.action.SELF_TEST -p $PKG >/dev/null 2>&1 || true
   sleep 4
   if adb logcat -d -s PrayerAlarmScheduler:I 2>/dev/null | grep -qi "selftest\|alarm"; then :; fi
   ok "التنبيهات(د): اتبعت أمر الاختبار للتطبيق"
@@ -705,10 +707,10 @@ if want e; then
   adb shell appops set $PKG SCHEDULE_EXACT_ALARM allow >/dev/null 2>&1 || true
   for pair in "1:كامل" "2:مختصر"; do
     id=${pair%%:*}; name=${pair##*:}
-    adb shell am broadcast -a com.gprayer.app.action.SET_ADHAN_SOUND --ei value "$id" -p $PKG >/dev/null 2>&1 || true
+    adb shell am broadcast -f 0x00000020 -a com.gprayer.app.action.SET_ADHAN_SOUND --ei value "$id" -p $PKG >/dev/null 2>&1 || true
     sleep 2
     adb logcat -c >/dev/null 2>&1 || true
-    adb shell am broadcast -a com.gprayer.app.action.SELF_TEST -p $PKG >/dev/null 2>&1 || true
+    adb shell am broadcast -f 0x00000020 -a com.gprayer.app.action.SELF_TEST -p $PKG >/dev/null 2>&1 || true
     log "الصوت($name): اتظبط على $id واتسجّل الاختبار"
     for i in $(seq 1 60); do
       ADH=$(adb logcat -d -s GPrayerAlerts 2>/dev/null | grep -c " adhan prayer=" || true)
@@ -730,7 +732,7 @@ fi
 if want f; then
   adb shell pm grant $PKG android.permission.POST_NOTIFICATIONS >/dev/null 2>&1 || true
   adb shell appops set $PKG SCHEDULE_EXACT_ALARM allow >/dev/null 2>&1 || true
-  adb shell am broadcast -a com.gprayer.app.action.SELF_TEST -p $PKG >/dev/null 2>&1 || true
+  adb shell am broadcast -f 0x00000020 -a com.gprayer.app.action.SELF_TEST -p $PKG >/dev/null 2>&1 || true
   sleep 5
   BEFORE=$(adb shell dumpsys alarm 2>/dev/null | grep -c "com.gprayer.app" || true)
   adb reboot >/dev/null 2>&1 || true
@@ -774,7 +776,6 @@ else
 fi
 cat "$SHOTS/alerts-table.txt" >> "$RES" 2>/dev/null || true
 
-النتيجة
 echo "" | tee -a "$RES"
 echo "TOTAL pass=$PASS fail=$FAIL" | tee -a "$RES"
 adb logcat -d > "$OUT/logcat.txt" 2>/dev/null || true
