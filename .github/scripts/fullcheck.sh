@@ -228,7 +228,12 @@ sleep 7
 # مش على شاشة ترحيب (جولة التنبيهات كانت بتفشل بـ«تاب الإعدادات مش موجود» لأنها كانت
 # لسه على الترحيب).
 do_onboarding() {
-for i in $(seq 1 16); do
+# فحص رخيص الأول: dumpsys activity مابيستناش استقرار الواجهة، عكس uiautomator.
+if adb shell dumpsys activity activities 2>/dev/null | grep -q "com.gprayer.app/.ui.MainActivity"; then
+  ok "onboarding: التطبيق على الشاشة الرئيسية (اتخطى الترحيب)"
+  return 0
+fi
+for i in $(seq 1 6); do
   dump
   if has "تم" exact; then
     shot "01-onboarding-last"
