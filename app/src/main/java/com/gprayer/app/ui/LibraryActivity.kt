@@ -531,7 +531,10 @@ class LibraryActivity : BaseActivity(), BottomNav.Tabbed {
                     Triple(R.drawable.ds_adhkar, 0) { startActivity(Intent(this, TasbihActivity::class.java)) } to getString(R.string.tools_tasbih),
                     Triple(R.drawable.ds_adhkar, 0) { mode = Mode.ADHKAR; build() } to getString(R.string.lib_row_adhkar),
                     Triple(R.drawable.ds_asma_99, 0) { startActivity(Intent(this, NamesActivity::class.java)) } to getString(R.string.lib_book_names99),
-                    Triple(R.drawable.ds_sunnah, 0) { mode = Mode.SUNNAH; build() } to getString(R.string.lib_sunnah_title)
+                    Triple(R.drawable.ds_sunnah, 0) { mode = Mode.SUNNAH; build() } to getString(R.string.lib_sunnah_title),
+                    // بند ١٠: باب «الحج والعمرة» — مختصر نصي (مناسك بترتيبها + تنبيه إن التفاصيل
+                    // فيها خلاف وفدية بتختلف)، مش دليل كامل.
+                    Triple(R.drawable.ds_mosque, 0) { showHajj() } to getString(R.string.lib_hajj_umrah)
                 )
                 groupBooks(getString(R.string.lib_group_books), getString(R.string.lib_group_books),
                     getString(R.string.lib_book_seerah) to { openBook(BookActivity.SEERAH) },
@@ -705,6 +708,14 @@ class LibraryActivity : BaseActivity(), BottomNav.Tabbed {
                 .putExtra(AdhkarChapterActivity.EXTRA_ID, id)
                 .putExtra(AdhkarChapterActivity.EXTRA_TITLE, title)
         )
+    }
+
+    private fun showHajj() {
+        androidx.appcompat.app.AlertDialog.Builder(this)
+            .setTitle(R.string.lib_hajj_umrah)
+            .setMessage(R.string.hajj_umrah_body)
+            .setPositiveButton(R.string.close, null)
+            .show()
     }
 
     private fun showSunnah(title: String, rakats: String, time: String, note: String, source: String) {
