@@ -832,11 +832,6 @@ object Prefs {
         get() = p().getBoolean("quran_two_page", true)
         set(value) = p().edit().putBoolean("quran_two_page", value).apply()
 
-    /** Minutes between the adhan and the iqama: the reader picks 10 to 25, fifteen by default. */
-    var iqamaMinutes: Int
-        get() = p().getInt("iqama_minutes", 15).coerceIn(10, 25)
-        set(value) = p().edit().putInt("iqama_minutes", value.coerceIn(10, 25)).apply()
-
     /**
      * SPEC (محمد): الإقامة مدة لكل صلاة، مش مؤقت واحد. الافتراضي بالعُرف: الفجر ٢٠،
      * الظهر ١٥، العصر ١٥، المغرب ١٠ (٥ في رمضان)، العشاء ١٥.
