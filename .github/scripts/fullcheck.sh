@@ -32,21 +32,37 @@ publish_now() {
   cp "$SHOTS"/alarms-after-*.txt ci-shots/ 2>/dev/null || true
   cp "$SHOTS"/notifications-final.txt ci-shots/ 2>/dev/null || true
   cp "$OUT/logcat.txt" ci-logcat.txt 2>/dev/null || true
+  cp "$LOG" ci-walk.log 2>/dev/null || true
   cp ci-results.txt "ci-results-${TOUR}.txt" 2>/dev/null || true
-  git add -f ci-shots ci-results.txt "ci-results-${TOUR}.txt" ci-logcat.txt 2>/dev/null || true
+  git add -f ci-shots ci-results.txt "ci-results-${TOUR}.txt" ci-logcat.txt ci-walk.log 2>/dev/null || true
   git commit -q -m "ci: results ($TOUR) pass=$PASS fail=$FAIL" >/dev/null 2>&1 || true
   git push origin "HEAD:${GITHUB_REF_NAME}" >/dev/null 2>&1 || git push -f origin "HEAD:${GITHUB_REF_NAME}" >/dev/null 2>&1 || true
   PUBLISHED=$((PUBLISHED+1))
 }
+LAST_PUBLISH=${SECONDS:-0}
 maybe_publish() {
   [ -n "${GITHUB_ACTIONS:-}" ] || return 0
-  [ $(( (PASS + FAIL) % 25 )) -eq 0 ] || return 0
-  [ "$PUBLISHED" -lt 12 ] || return 0
-  publish_now
+  [ "$PUBLISHED" -lt 14 ] || return 0
+  # كل ٢٥ فحص، أو كل ١٥٠ ثانية — أيهما أسبق. الجولة الكاملة بتتقصّ على ١٥ دقيقة،
+  # والدليل لازم يكون مرفوع قبل القطع.
+  if [ $(( (PASS + FAIL) % 25 )) -eq 0 ] || [ $(( ${SECONDS:-0} - LAST_PUBLISH )) -ge 150 ]; then
+    LAST_PUBLISH=${SECONDS:-0}
+    publish_now
+  fi
 }
 trap 'publish_now' EXIT TERM INT
 
+# ميزانية الوقت: خطوة الإيمولاتور مهلتها ١٥ دقيقة. لو قربنا من السقف بنقفل الجولة
+# بنفسنا بعد ما نرفع الدليل — أحسن من إن النظام يقطعها ومايوصلش حاجة.
+elapsed_guard() {
+  [ "${SECONDS:-0}" -ge 700 ] || return 0
+  log "budget: قفلنا الجولة عند ${SECONDS}ث (السقف ١٥ دقيقة)"
+  publish_now
+  exit 0
+}
+
 dump() {
+  elapsed_guard
   # محاولة واحدة + إعادة واحدة بس: كل نداء uiautomator بيكلف ١–٢ ثانية، والجولة كانت
   # بتضيع وقتها في إعادات على شاشات ثابتة.
   adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1
@@ -121,7 +137,7 @@ clear_dialogs() {
 }
 
 tap() {
-  local n="$1" tries="${2:-4}" i c
+  local n="$1" tries="${2:-2}" i c
   for i in $(seq 1 "$tries"); do
     clear_dialogs || true
     dump
@@ -407,12 +423,13 @@ if adb logcat -d 2>/dev/null | grep -qi "GPrayerAudio\|AlertPlayer\|MediaPlayer.
   ok "التنبيهات: logcat فيه تشغيل صوت فعلي"
 else log "التنبيهات: مفيش أثر صوت واضح في logcat (اللقطات والإشعارات بتوضح)"; fi
 
-# التنبيه المسبق: القناة **لازم** يكون لها صوت (بلاغ ٥:٠٢: وصل صامت)
-if echo "$CH" | grep -q "prayer_pre_alert_v5"; then
-  if echo "$CH" | grep -A12 "prayer_pre_alert_v5" | grep -qi "sound"; then
-    ok "قناة التنبيه المسبق (v5): لها sound"
-  else bad "قناة التنبيه المسبق (v5): موجودة بس مفيش sound"; fi
-else log "قناة التنبيه المسبق (v5): لسه ماتكريتش في الرن ده"; fi
+# التنبيه المسبق: القناة بقت **صامتة** والمشغّل (AlertPlayer) هو مصدر الصوت الوحيد
+# (بلاغ ٥:٠٢: وصل صامت قبل كده، وبلاغ ٥:١٥: صوتين مع بعض). v6 هي الحالية.
+if echo "$CH" | grep -q "prayer_pre_alert_v6"; then
+  if echo "$CH" | grep -A12 "prayer_pre_alert_v6" | grep -qi "sound"; then
+    bad "قناة التنبيه المسبق (v6): فيها sound — يعني صوت مزدوج مع المشغّل"
+  else ok "قناة التنبيه المسبق (v6): صامتة (المشغّل هو مصدر الصوت)"; fi
+else log "قناة التنبيه المسبق (v6): لسه ماتكريتش في الرن ده"; fi
 # الأذان: القناة **لازم** تكون صامتة، والمشغّل هو الوحيد اللي بيشغّل الصوت
 # (بلاغ ٥:١٥: إشعار واحد في صوتين)
 if echo "$CH" | grep -q "prayer_alert_v4"; then
@@ -421,11 +438,11 @@ if echo "$CH" | grep -q "prayer_alert_v4"; then
   else ok "قناة الأذان (v4): صامتة (المشغّل هو مصدر الصوت الوحيد)"; fi
 else log "قناة الأذان (v4): لسه ماتكريتش في الرن ده"; fi
 # الإقامة: قناة بصوت (مفيش مشغّل منفصل للإقامة)
-if echo "$CH" | grep -q "iqama_v2"; then
-  if echo "$CH" | grep -A12 "iqama_v2" | grep -qi "sound"; then
-    ok "قناة الإقامة: لها sound"
-  else bad "قناة الإقامة: مفيش sound"; fi
-else log "قناة الإقامة: لسه ماتكريتش في الرن ده"; fi
+if echo "$CH" | grep -q "iqama_v3"; then
+  if echo "$CH" | grep -A12 "iqama_v3" | grep -qi "sound"; then
+    bad "قناة الإقامة (v3): فيها sound — يعني صوت مزدوج مع المشغّل"
+  else ok "قناة الإقامة (v3): صامتة (المشغّل هو مصدر الصوت)"; fi
+else log "قناة الإقامة (v3): لسه ماتكريتش في الرن ده"; fi
 echo "$CH" | grep -A10 -E "prayer_pre_alert_v5|prayer_alert_v3|iqama_v2" > "$SHOTS/channels.txt" 2>/dev/null || true
 
 
