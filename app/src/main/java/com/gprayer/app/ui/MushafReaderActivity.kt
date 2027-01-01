@@ -1402,6 +1402,15 @@ class MushafReaderActivity : BaseActivity() {
     /** When the page on screen started, so the pace is time, not pixels. */
     private var pageStartedAt = 0L
 
+    /**
+     * بند ١٩ (مراجعة ١ يناير): الشاشة مكانش فيها onPause/onStop، فمؤقت التمرير التلقائي
+     * (turnHandler) وFLAG_KEEP_SCREEN_ON كانوا بيفضلوا شغالين والتطبيق في الخلفية.
+     */
+    override fun onPause() {
+        if (autoScrolling) stopAutoScroll()
+        super.onPause()
+    }
+
     override fun onDestroy() {
         // التلاوة ملك الخدمة المشتركة، مش الشاشة: بنفصل المستمع بس.
         runCatching { recitationController.removeListener(recitationListener) }
