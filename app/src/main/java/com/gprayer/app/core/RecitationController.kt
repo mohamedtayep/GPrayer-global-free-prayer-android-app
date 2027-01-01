@@ -598,8 +598,9 @@ internal class MediaPlayerRecitationController(private val context: Context) : R
                 runCatching { applySpeed(mp) }
                 // البدء من نص السورة: بننقل للآية المختارة على الجهاز وعلى الشبكة
                 if (cut != null) runCatching { mp.seekTo(cut.startMs.toInt()) }
-                // الراديو والتلاوة ما يشتغلوش مع بعض: تشغيل التلاوة بيقفل الراديو.
-                runCatching { RadioPlayer.stop() }
+                // بند ١٥ (مراجعة ١ يناير): RadioPlayer ميت — مفيش أي واجهة في التطبيق بتشغّله،
+                // فالنداء ده كان بيوهم إن فيه راديو بيتقفل. اتشال؛ لو رجع الراديو يوم،
+                // النداء يرجع مع الواجهة اللي بتشغّله.
                 requestFocus()
                 mp.start()
                 playing = true
