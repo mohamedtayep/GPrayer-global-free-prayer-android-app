@@ -212,6 +212,14 @@ object Prefs {
         get() = p().getInt(K_HIJRI_OFFSET, 0)
         set(value) = p().edit().putInt(K_HIJRI_OFFSET, value).apply()
 
+    /**
+     * بند ٣٢ (من المراجعة): هل طلبنا إذن الإشعارات قبل كده في هذا التثبيت؟
+     * الطلب بيحصل مرة واحدة؛ بعد كده التطبيق بيفتح إعدادات الإشعارات بدل ما يزنّ كل فتحة.
+     */
+    var notifPermissionAsked: Boolean
+        get() = p().getBoolean("notif_permission_asked", false)
+        set(value) = p().edit().putBoolean("notif_permission_asked", value).apply()
+
     /** المفتاح الرئيسي «كل الإشعارات»: حالته لوحده، ومفعّل من أول تشغيل. */
     var notifMaster: Boolean
         get() = p().getBoolean("notif_master", true)

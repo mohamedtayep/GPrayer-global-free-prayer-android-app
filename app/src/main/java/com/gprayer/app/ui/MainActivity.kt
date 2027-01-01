@@ -241,24 +241,46 @@ class MainActivity : BaseActivity(), BottomNav.Tabbed {
     }
 
     /**
-     * إشعارات أندرويد ١٣+ كانت بتتطلب في أول تشغيل بس، فلو الإذن ماتمنحش (أو التطبيق اتحدّث
-     * فوق نسخة قديمة) ماكانش بيطلبه تاني ولا بيقول للمستخدم. بنطلبه مرة كل تشغيل.
+     * إشعارات أندرويد ١٣+:
+     * بند ٣٢ (من المراجعة) — كان الطلب بيتكرر مع كل `onResume`، والرد على الرفض ماكانش
+     * موجود خالص: لا رسالة ولا طريق لإصلاحه. دلوقتي الطلب مرة واحدة في عمر التثبيت،
+     * والرفض بيطلع حوار فيه زرار بيفتح إعدادات إشعارات التطبيق.
      */
     private fun askNotificationPermissionOnce() {
-        if (android.os.Build.VERSION.SDK_INT < 33) return
+        if (Build.VERSION.SDK_INT < 33) return
         if (askedForNotifications) return
         askedForNotifications = true
         val granted = checkSelfPermission(android.Manifest.permission.POST_NOTIFICATIONS) ==
-            android.content.pm.PackageManager.PERMISSION_GRANTED
-        if (!granted) {
-            runCatching {
-                requestPermissions(arrayOf(android.Manifest.permission.POST_NOTIFICATIONS), REQ_NOTIFICATIONS)
-            }
+            PackageManager.PERMISSION_GRANTED
+        if (granted) return
+        // مطلبناه قبل كده؟ مفيش طلب تاني — النظام نفسه مش هيعرض الحوار تاني بعد الرفض.
+        if (Prefs.notifPermissionAsked) return
+        Prefs.notifPermissionAsked = true
+        runCatching {
+            requestPermissions(arrayOf(android.Manifest.permission.POST_NOTIFICATIONS), REQ_NOTIFICATIONS)
         }
     }
 
     private var askedForNotifications = false
-    private val REQ_NOTIFICATIONS = 4242
+
+    /** الرفض مالوش سكوت: رسالة واضحة وزرار واحد يفتح إعدادات إشعارات التطبيق. */
+    private fun showNotificationsOffDialog() {
+        runCatching {
+            AlertDialog.Builder(this)
+                .setTitle(R.string.notif_off_title)
+                .setMessage(R.string.notif_off_body)
+                .setPositiveButton(R.string.settings_system_notifications) { _, _ ->
+                    runCatching {
+                        startActivity(
+                            Intent(android.provider.Settings.ACTION_APP_NOTIFICATION_SETTINGS)
+                                .putExtra(android.provider.Settings.EXTRA_APP_PACKAGE, packageName)
+                        )
+                    }
+                }
+                .setNegativeButton(R.string.close, null)
+                .show()
+        }
+    }
 
     private fun styleHeader() {
         // SPEC: design v19 — the screen title is Amiri 400, not the interface face.
@@ -838,12 +860,18 @@ class MainActivity : BaseActivity(), BottomNav.Tabbed {
 
     override fun onRequestPermissionsResult(requestCode: Int, permissions: Array<out String>, grantResults: IntArray) {
         super.onRequestPermissionsResult(requestCode, permissions, grantResults)
-        if (requestCode == REQ_LOCATION) {
-            val granted = grantResults.isNotEmpty() && grantResults[0] == PackageManager.PERMISSION_GRANTED
-            if (granted) {
-                resolveLocation()
-            } else {
-                Toast.makeText(this, R.string.location_permission_denied, Toast.LENGTH_LONG).show()
+        // بند ٣٢: كود واحد للطلبين، ورد فعل على الرفض في الحالتين.
+        val granted = grantResults.isNotEmpty() && grantResults[0] == PackageManager.PERMISSION_GRANTED
+        when (requestCode) {
+            REQ_LOCATION -> {
+                if (granted) {
+                    resolveLocation()
+                } else {
+                    Toast.makeText(this, R.string.location_permission_denied, Toast.LENGTH_LONG).show()
+                }
+            }
+            REQ_NOTIFICATIONS -> {
+                if (!granted) showNotificationsOffDialog()
             }
         }
     }
