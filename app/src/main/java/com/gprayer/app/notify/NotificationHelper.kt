@@ -64,24 +64,17 @@ object NotificationHelper {
      * in the id: choosing another iqama tone makes another channel, and the choice takes
      * effect on the next countdown instead of being ignored.
      */
-    fun iqamaChannel(context: Context, tone: String): String {
+    fun iqamaChannel(context: Context, prayer: Prayer, tone: String): String {
         // النسخة (v2) جزء من المعرّف: القناة اللي اتعملت قبل كده من غير صوت قفلت على الصامت
         // للأبد، وأندرويد مش بيسمح بتغيير صوت قناة موجودة — فبنعمل قناة جديدة.
-        val id = "iqama_v3_" + Integer.toHexString(tone.ifEmpty { IQAMA_CALL }.hashCode())
+        // قناة مستقلة لكل صلاة × كل نغمة. أندرويد بيربط الإشعار بقناته، فلو صلاة ونغمة
+        // اتشاركوا نفس القناة، تغيير نغمة صلاة كان بيغيّر شكل تنبيه صلاة تانية.
+        val id = "iqama_v4_" + prayer.key + "_" + Integer.toHexString(tone.ifEmpty { IQAMA_CALL }.hashCode())
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             val manager = context.getSystemService(NotificationManager::class.java)
-            // بند ٢٩ (مراجعة ١ يناير): مسح قنوات الإقامة القديمة كان بيتنفّذ مع **كل** نداء
-            // (يعني مع كل تحديث للعدّاد) — جرد القنوات وحذفها مش شغل يتكرر. بقى مرة واحدة
-            // بس لما النغمة المطلوبة تختلف عن اللي المرة اللي فاتت.
-            val cache = Prefs.cache()
-            if (cache.getString(KEY_IQAMA_CHANNEL, "") != id) {
-                manager?.notificationChannels?.forEach { existing ->
-                    if (existing.id.startsWith("iqama_v2_") && existing.id != id) {
-                        runCatching { manager.deleteNotificationChannel(existing.id) }
-                    }
-                }
-                cache.edit().putString(KEY_IQAMA_CHANNEL, id).apply()
-            }
+            // بند محمد (٢ يناير): القناة مبتتمسحش خالص. كل صلاة عندها قناتها، ولو المستخدم
+            // غيّر النغمة بتتعمل قناة جديدة جنب القديمة — مش بدالها. مسح قناة بيخص صلاة
+            // تانية كان بيقطع تنبيهها من غير ما المستخدم يطلب.
             if (manager != null && manager.getNotificationChannel(id) == null) {
                 val localized = LocaleHelper.localized(context)
                 val channel = NotificationChannel(
@@ -131,7 +124,6 @@ object NotificationHelper {
         return manager.isNotificationPolicyAccessGranted
     }
 
-    private const val KEY_IQAMA_CHANNEL = "iqama_channel_id"
     private const val KEY_DND_STATE = "alert_channel_dnd_state"
 
     fun ensureChannels(context: Context) {
@@ -355,7 +347,7 @@ object NotificationHelper {
         val localized = LocaleHelper.localized(context)
         // نفس الإعداد اللي المستخدم بيشغّله من المفتاح (iqamaTone)، مش مفتاح تاني مشغول
         val tone = Prefs.iqamaTone
-        val channel = iqamaChannel(context, tone)
+        val channel = iqamaChannel(context, prayer, tone)
         val time = Instant.ofEpochMilli(adhanMillis).atZone(com.gprayer.app.core.Prefs.zone())
         val title = localized.getString(R.string.iqama_call_title)
         val text = localized.getString(
