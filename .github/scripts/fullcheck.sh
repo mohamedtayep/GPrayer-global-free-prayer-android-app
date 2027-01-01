@@ -32,6 +32,7 @@ publish_now() {
   cp "$SHOTS"/*.png ci-shots/ 2>/dev/null || true
   cp "$SHOTS"/channels.txt ci-shots/ 2>/dev/null || true
   cp "$SHOTS"/alerts-table.txt ci-shots/ 2>/dev/null || true
+  cp "$SHOTS"/alerts-events.txt ci-shots/ 2>/dev/null || true
   cp "$SHOTS"/alarms-after-*.txt ci-shots/ 2>/dev/null || true
   cp "$SHOTS"/notifications-final.txt ci-shots/ 2>/dev/null || true
   cp "$OUT/logcat.txt" ci-logcat.txt 2>/dev/null || true
@@ -580,6 +581,9 @@ if want d; then
       sleep 5
     done
     log "التنبيهات(د): مسبق=${PRE:-0} أذان=${ADH:-0} إقامة=${IQA:-0}"
+    # نسخة مخصوصة من السجل للتنبيهات بس: قراءة الملف الكامل كانت بتطلع فاضي أحيانًا
+    # (الملف بيتكتب من تيارين)، والـdump ده بيقرأ المخزن الحالي للتطبيق مباشرة.
+    adb logcat -d -v time -s GPrayerAlerts > "$SHOTS/alerts-events.txt" 2>/dev/null || true
     shot "d2-after-alerts"
     adb shell dumpsys alarm 2>/dev/null | grep "com.gprayer.app" | head -40 > "$SHOTS/alarms-after-kill.txt" 2>/dev/null || true
   fi
@@ -620,7 +624,10 @@ fi
 # ================================================================ جدول التنبيهات (كل الجولات)
 adb shell dumpsys notification --noredact 2>/dev/null > "$SHOTS/notifications-final.txt" 2>/dev/null || true
 adb logcat -d -v time > "$OUT/logcat.txt" 2>/dev/null || true
-if python3 .github/scripts/alerts_table.py "$OUT/logcat.txt" "$SHOTS/notifications-final.txt" > "$SHOTS/alerts-table.txt" 2>&1; then
+SRC_LOG="$OUT/logcat.txt"
+[ -s "$SHOTS/alerts-events.txt" ] && SRC_LOG="$SHOTS/alerts-events.txt"
+log "جدول التنبيهات من: $SRC_LOG ($(grep -c GPrayerAlerts "$SRC_LOG" 2>/dev/null || echo 0) سطر)"
+if python3 .github/scripts/alerts_table.py "$SRC_LOG" "$SHOTS/notifications-final.txt" > "$SHOTS/alerts-table.txt" 2>&1; then
   ok "التنبيهات: التلاتة ظهروا مرة واحدة لكل واحد وبصوت — الجدول في alerts-table.txt"
 else
   bad "التنبيهات: الجدول لقى مشكلة — راجع alerts-table.txt"
