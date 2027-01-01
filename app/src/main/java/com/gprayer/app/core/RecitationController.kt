@@ -601,6 +601,9 @@ internal class MediaPlayerRecitationController(private val context: Context) : R
                 // بند ١٥ (مراجعة ١ يناير): RadioPlayer ميت — مفيش أي واجهة في التطبيق بتشغّله،
                 // فالنداء ده كان بيوهم إن فيه راديو بيتقفل. اتشال؛ لو رجع الراديو يوم،
                 // النداء يرجع مع الواجهة اللي بتشغّله.
+                // عيب حرج (٢ يناير): الراديو والتلاوة كانوا بيشتغلوا مع بعض — صوتين.
+                // التلاوة لازم تقفل الراديو الأول (خدمة مستقلة بمشغّل خاص بيها).
+                runCatching { com.gprayer.app.radio.RadioService.stop(context) }
                 requestFocus()
                 mp.start()
                 playing = true
