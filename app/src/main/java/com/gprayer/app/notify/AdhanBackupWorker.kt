@@ -85,7 +85,10 @@ class AdhanBackupWorker(
 
         // بند ٣(ب): نفس البوابة — الصلاة الصامتة مالهاش أذان في أي مسار.
         if (Prefs.prayerMode(prayer) != PrayerMode.ADHAN) return Result.success()
-        AdhanService.playDirect(applicationContext)
+        // بند حرج (٢ يناير): نفس مسار الأصل — الخدمة هي اللي بتشغّل الصوت وبتحمل
+        // wake lock؛ المشغّل المباشر آخر حل بس لو الخدمة اترفضت.
+        runCatching { AdhanService.start(applicationContext, prayer, at) }
+            .onFailure { runCatching { AdhanService.playDirect(applicationContext) } }
         runCatching {
             RecentLog.push(
                 applicationContext,

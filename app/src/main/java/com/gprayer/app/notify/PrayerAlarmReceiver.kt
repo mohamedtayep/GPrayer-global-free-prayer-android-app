@@ -43,7 +43,11 @@ class PrayerAlarmReceiver : BroadcastReceiver() {
             if (!fired) {
                 // بند ٣(ب): صلاة صامتة أو اهتزاز بس — مفيش أذان يتشغّل، حتى من مسار الإنقاذ.
                 if (Prefs.prayerMode(prayer) == PrayerMode.ADHAN) {
-                    runCatching { AdhanService.playDirect(context) }
+                    // بند حرج (٢ يناير): الصوت كله جوه الخدمة (foreground + wake lock لحد
+                    // آخر التلاوة). الريسيفر مابيشغّلش صوت بنفسه — بيسلّم للخدمة، ولو
+                    // النظام رفض تشغيل الخدمة من الخلفية بنرجع للمشغّل المباشر كآخر حل.
+                    runCatching { AdhanService.start(context, prayer, atMillis) }
+                        .onFailure { runCatching { AdhanService.playDirect(context) } }
                 }
                 runCatching { NotificationHelper.showAlert(context, prayer, atMillis) }
                 runCatching {
