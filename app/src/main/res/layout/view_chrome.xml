@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- هيكل الشريط اللي كل شاشة بتاخده: سطر الرجوع فوق، والمحتوى في النص.
+     كان بيتبني بالكود في BaseActivity.installChrome؛ بقى في XML والكود بيملا الفراغات بس.
+     (شريط التبويبات السفلي بيتحط تحت المحتوى وقت الحاجة، من نفس الـlayout بتاعه.) -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical">
+
+    <include
+        android:id="@+id/chromeBackRow"
+        layout="@layout/view_back_row"
+        android:layout_width="match_parent"
+        android:layout_height="44dp"
+        android:visibility="gone" />
+
+    <FrameLayout
+        android:id="@+id/chromeContent"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1" />
+</LinearLayout>

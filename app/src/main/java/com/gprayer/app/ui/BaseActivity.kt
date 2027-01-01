@@ -66,6 +66,9 @@ open class BaseActivity : AppCompatActivity() {
         super.onContentChanged()
         val content = findViewById<android.view.ViewGroup>(android.R.id.content) ?: return
         installChrome(content)
+        // الخطوط بتتحوّل قبل أول تخطيط (مش بعده)، فالخط ما يتغيرش على الشاشة بعد ما تترسم.
+        // وبنسيب تمريرة تانية بعد التوزيع لأن صفوف القوايم بتتعمل وقت التخطيط.
+        applyFont(content)
         content.post {
             applyFont(content)
             applyInsets(content)
@@ -77,56 +80,68 @@ open class BaseActivity : AppCompatActivity() {
      * activity drew. Layouts that already carry the bar are left alone.
      */
     private fun installChrome(content: android.view.ViewGroup) {
-        run {
-            val root = content.getChildAt(0) as? android.view.ViewGroup ?: return
-            // SPEC: design v19 — a screen that already carries the four-tab bar needs no second
-            // bar; the pill is only for the screens that have neither.
-            if (root.findViewById<android.view.View>(R.id.bottomTabs) != null) return
-            val hasNav = root.findViewById<android.view.View>(R.id.bottomNavHost) != null
-            val ownBack = root.findViewById<android.view.View>(R.id.btnBack)
-            if (ownBack != null) {
-                // The layout already carries its arrow; give it a proper description **and** the
-                // one look the whole app uses: a circle with the arrow inside it.
-                (ownBack as? android.widget.ImageButton)?.let { arrow ->
-                    arrow.contentDescription = getString(R.string.back)
-                    arrow.background = android.graphics.drawable.GradientDrawable().apply {
-                        shape = android.graphics.drawable.GradientDrawable.OVAL
-                        setColor(palette().card)
-                        setStroke(Math.max(1, resources.displayMetrics.density.toInt()), palette().stroke)
-                    }
-                    arrow.setColorFilter(palette().text)
-                }
-            }
-            if ((!showsBackArrow || ownBack != null) && (hasNav || !showsBottomNav)) {
-                if (hasNav) BottomNav.attach(this, declaredTab())
-                return
-            }
-            content.removeView(root)
-            val column = android.widget.LinearLayout(this)
-            column.orientation = android.widget.LinearLayout.VERTICAL
-            if (showsBackArrow && ownBack == null) column.addView(backRow())
-            root.layoutParams = android.widget.LinearLayout.LayoutParams(
-                android.widget.LinearLayout.LayoutParams.MATCH_PARENT,
-                0,
-                1f
-            )
-            column.addView(root)
-            if (showsBottomNav && !hasNav) {
-                column.addView(layoutInflater.inflate(R.layout.view_bottom_nav, column, false))
-            }
-            content.addView(
-                column,
-                android.view.ViewGroup.LayoutParams(
-                    android.view.ViewGroup.LayoutParams.MATCH_PARENT,
-                    android.view.ViewGroup.LayoutParams.MATCH_PARENT
-                )
-            )
-            if (hasNav || showsBottomNav) BottomNav.attach(this, declaredTab())
-            // عيب محمد (٢٩ ديسمبر): الحشو كان بيتحسب قبل ما الشريط يتولد، فالشريط ياخد
-            // ارتفاعه القديم (46dp) والـinset يروح حشو على المحتوى = فراغ ميت تحته.
-            // إعادة التوزيع بعد إضافة الشريط بتخلي الارتفاع = الصف + inset بالظبط.
-            androidx.core.view.ViewCompat.requestApplyInsets(content)
+        val root = content.getChildAt(0) as? android.view.ViewGroup ?: return
+        // SPEC: design v19 — a screen that already carries the four-tab bar needs no second
+        // bar; the pill is only for the screens that have neither.
+        if (root.findViewById<android.view.View>(R.id.bottomTabs) != null) return
+        val hasNav = root.findViewById<android.view.View>(R.id.bottomNavHost) != null
+        val ownBack = root.findViewById<android.view.View>(R.id.btnBack)
+        if (ownBack != null) {
+            // The layout already carries its arrow; give it a proper description **and** the
+            // one look the whole app uses: a circle with the arrow inside it.
+            (ownBack as? android.widget.ImageButton)?.let { arrow -> styleBackButton(arrow) }
         }
+        if ((!showsBackArrow || ownBack != null) && (hasNav || !showsBottomNav)) {
+            if (hasNav) BottomNav.attach(this, declaredTab())
+            return
+        }
+        // بند الأداء (محمد، ٢ يناير): الشريط كان بيتبني view view بالكود. بقى layout واحد
+        // (view_chrome.xml) بيتعمل inflate مرة واحدة، والمحتوى بيتحط جواه قبل أول تخطيط —
+        // فمفيش بناء شجرة بعد الرسم ولا تخطيط زيادة.
+        content.removeView(root)
+        val chrome = layoutInflater.inflate(R.layout.view_chrome, content, false) as android.widget.LinearLayout
+        val host = chrome.findViewById<android.widget.FrameLayout>(R.id.chromeContent)
+        if (showsBackArrow && ownBack == null) {
+            val row = chrome.findViewById<android.view.View>(R.id.chromeBackRow)
+            row.visibility = android.view.View.VISIBLE
+            styleBackButton(row.findViewById(R.id.btnChromeBack))
+        }
+        host.addView(
+            root,
+            android.widget.FrameLayout.LayoutParams(
+                android.view.ViewGroup.LayoutParams.MATCH_PARENT,
+                android.view.ViewGroup.LayoutParams.MATCH_PARENT
+            )
+        )
+        if (showsBottomNav && !hasNav) {
+            chrome.addView(layoutInflater.inflate(R.layout.view_bottom_nav, chrome, false))
+        }
+        content.addView(
+            chrome,
+            android.view.ViewGroup.LayoutParams(
+                android.view.ViewGroup.LayoutParams.MATCH_PARENT,
+                android.view.ViewGroup.LayoutParams.MATCH_PARENT
+            )
+        )
+        if (hasNav || showsBottomNav) BottomNav.attach(this, declaredTab())
+        // عيب محمد (٢٩ ديسمبر): الحشو كان بيتحسب قبل ما الشريط يتولد، فالشريط ياخد
+        // ارتفاعه القديم (46dp) والـinset يروح حشو على المحتوى = فراغ ميت تحته.
+        // إعادة التوزيع بعد إضافة الشريط بتخلي الارتفاع = الصف + inset بالظبط.
+        androidx.core.view.ViewCompat.requestApplyInsets(content)
+    }
+
+    /** نفس شكل زرار الرجوع في كل شاشة: دايرة بلون الكارت وسهم بلون النص. */
+    private fun styleBackButton(back: android.widget.ImageButton) {
+        val palette = palette()
+        val density = resources.displayMetrics.density
+        back.contentDescription = getString(R.string.back)
+        back.background = android.graphics.drawable.GradientDrawable().apply {
+            shape = android.graphics.drawable.GradientDrawable.OVAL
+            setColor(palette.card)
+            setStroke(Math.max(1, density.toInt()), palette.stroke)
+        }
+        back.setColorFilter(palette.text)
+        back.setOnClickListener { onBackPressedDispatcher.onBackPressed() }
     }
 
     /**
@@ -281,26 +296,6 @@ open class BaseActivity : AppCompatActivity() {
     }
 
     /** A plain arrow above the content: the phone may have no back button at all. */
-    private fun backRow(): android.view.View {
-        // بند ٩: الشكل في res/layout/view_back_row.xml، والألوان بس من الـPalette هنا.
-        val palette = com.gprayer.app.core.Palette.of(this)
-        val density = resources.displayMetrics.density
-        val row = layoutInflater.inflate(R.layout.view_back_row, null, false)
-        row.setBackgroundColor(palette.bg)
-        val back = row.findViewById<android.widget.ImageButton>(R.id.btnChromeBack)
-        // قرار محمد (١٠:٤٣): زرار رجوع واحد في التطبيق كله — **دايرة** بأيقونة سهم بس،
-        // فوق على اليمين، نفس المقاس ونفس المسافة من الحافة في كل شاشة.
-        back.background = android.graphics.drawable.GradientDrawable().apply {
-            shape = android.graphics.drawable.GradientDrawable.OVAL
-            setColor(palette.card)
-            setStroke(Math.max(1, density.toInt()), palette.stroke)
-        }
-        back.setColorFilter(palette.text)
-        back.contentDescription = getString(R.string.back)
-        back.setOnClickListener { onBackPressedDispatcher.onBackPressed() }
-        return row
-    }
-
     private fun palette(): com.gprayer.app.core.Palette = com.gprayer.app.core.Palette.of(this)
 
     protected fun applyPaletteToStatusBar() {
