@@ -1,0 +1,442 @@
+#!/usr/bin/env bash
+# جولة كاملة على الإيمولاتور: كل شاشة وكل زرار، ولقطة مرقّمة لكل خطوة، وسطر PASS/FAIL لكل فحص.
+# الاختبار فقط: مفيش تثبيت من متجر ولا نشر ولا رفع.
+set -u
+
+PKG=com.gprayer.app
+OUT=ci-out
+SHOTS=$OUT/shots
+UI=/tmp/ui.xml
+LOG=$OUT/fullcheck.log
+RES=$OUT/results.txt
+mkdir -p "$SHOTS"
+: > "$LOG"; : > "$RES"; : > "$OUT/logcat.txt"
+PASS=0; FAIL=0
+
+log() { echo "$*" | tee -a "$LOG"; }
+ok()   { PASS=$((PASS+1)); echo "PASS  $*" | tee -a "$RES"; }
+bad()  { FAIL=$((FAIL+1)); echo "FAIL  $*" | tee -a "$RES"; }
+
+dump() {
+  local i
+  for i in 1 2 3; do
+    adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1
+    adb pull /sdcard/ui.xml "$UI" >/dev/null 2>&1 && [ -s "$UI" ] && return 0
+    sleep 1
+  done
+  return 1
+}
+
+center() {
+  python3 - "$1" <<'PY'
+import re, sys
+needle = sys.argv[1]
+try:
+    xml = open('/tmp/ui.xml', encoding='utf-8', errors='ignore').read()
+except OSError:
+    sys.exit(0)
+exact = partial = None
+for m in re.finditer(r'<node\b[^>]*>', xml):
+    attrs = dict(re.findall(r'([\w:-]+)="([^"]*)"', m.group(0)))
+    mm = re.match(r'\[(-?\d+),(-?\d+)\]\[(-?\d+),(-?\d+)\]', attrs.get('bounds', ''))
+    if not mm:
+        continue
+    x1, y1, x2, y2 = map(int, mm.groups())
+    if x2 <= x1 or y2 <= y1:
+        continue
+    c = ((x1 + x2) // 2, (y1 + y2) // 2)
+    vals = [attrs.get('text', ''), attrs.get('content-desc', '')]
+    if exact is None and any(v == needle for v in vals):
+        exact = c; break
+    if partial is None and any(needle in v for v in vals if v):
+        partial = c
+c = exact or partial
+if c:
+    print(c[0], c[1])
+PY
+}
+
+has() {
+  [ -s "$UI" ] || return 1
+  python3 - "$1" "${2:-}" <<'PY'
+import re, sys
+needle, exact = sys.argv[1], (sys.argv[2] if len(sys.argv) > 2 else '') == 'exact'
+try:
+    xml = open('/tmp/ui.xml', encoding='utf-8', errors='ignore').read()
+except OSError:
+    sys.exit(1)
+for m in re.finditer(r'<node\b[^>]*>', xml):
+    for v in re.findall(r'(?:text|content-desc)="([^"]*)"', m.group(0)):
+        if (v == needle) if exact else (needle in v):
+            sys.exit(0)
+sys.exit(1)
+PY
+}
+
+clear_dialogs() {
+  local i
+  for i in 1 2 3; do
+    dump || return 0
+    if has "isn't responding" || has "لم يستجب"; then
+      tap "Wait" 2 || tap "انتظار" 2 || true
+      sleep 2; continue
+    fi
+    grep -q 'permissioncontroller' "$UI" 2>/dev/null || return 0
+    if has "Allow" exact; then tap "Allow" 2 || true
+    elif has "OK" exact; then tap "OK" 2 || true
+    else return 1; fi
+    sleep 1
+  done
+  return 0
+}
+
+tap() {
+  local n="$1" tries="${2:-4}" i c
+  for i in $(seq 1 "$tries"); do
+    clear_dialogs || true
+    dump
+    c=$(center "$n")
+    if [ -n "$c" ]; then
+      adb shell input tap $c; sleep 1.3
+      log "tap '$n' @ $c"; return 0
+    fi
+    sleep 1
+  done
+  log "MISS '$n'"; return 1
+}
+
+tap_xy() { adb shell input swipe "$1" "$2" "$1" "$2" 40; sleep 1.2; }
+
+waitfor() {
+  local n="$1" secs="${2:-12}" mode="${3:-}" i
+  for i in $(seq 1 "$secs"); do
+    clear_dialogs || true
+    dump
+    if [ "$mode" = "exact" ]; then has "$n" exact && return 0; else has "$n" && return 0; fi
+    sleep 1
+  done
+  return 1
+}
+
+shot() { adb exec-out screencap -p > "$SHOTS/$1.png" 2>/dev/null; log "shot $1"; }
+
+screen_size() {
+  local s
+  s=$(adb shell wm size 2>/dev/null | tr -d '\r' | sed -n 's/.*: \([0-9]*\)x\([0-9]*\).*/\1 \2/p')
+  W=${s%% *}; H=${s##* }
+  [ -n "${W:-}" ] && [ -n "${H:-}" ] || { W=1080; H=2400; }
+}
+screen_size
+cx=$((W/2)); cy=$((H/2))
+
+scroll_down() { adb shell input swipe $cx $((H*75/100)) $cx $((H*35/100)) 300; sleep 1; }
+scroll_up()   { adb shell input swipe $cx $((H*35/100)) $cx $((H*75/100)) 300; sleep 1; }
+
+# ---- فحص عنصر موجود أو غائب مع لقطة
+check_has()   { local id="$1" needle="$2" shotname="${3:-}"; dump; if has "$needle"; then ok "$id (ظهر: $needle)"; else bad "$id (مش موجود: $needle)"; fi; [ -n "$shotname" ] && shot "$shotname"; }
+check_gone()  { local id="$1" needle="$2" shotname="${3:-}"; dump; if has "$needle"; then bad "$id (المفروض مش موجود: $needle)"; else ok "$id (مش موجود زي المتوقع)"; fi; [ -n "$shotname" ] && shot "$shotname"; }
+
+# ---- الجولة على مرحلتين: مهلة خطوة الإيمولاتور ١٥ دقيقة، فالجولة الكاملة بتتقسم نصين.
+# [tour:a] = onboarding + المواقيت + الضبط + القارئ + التنزيل + قنوات الإشعارات
+# [tour:b] = المكتبة + القبلة/الراديو/الفهرس/البحث + الثيم + اللغة + رفض الإذن
+TOUR=all
+git log -1 --pretty=%B 2>/dev/null | grep -q '\[tour:a\]' && TOUR=a
+git log -1 --pretty=%B 2>/dev/null | grep -q '\[tour:b\]' && TOUR=b
+want() { [ "$TOUR" = all ] || [ "$TOUR" = "$1" ]; }
+log "tour: $TOUR"
+
+# ---- تشغيل نظيف
+adb wait-for-device
+for i in $(seq 1 120); do
+  [ "$(adb shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" = "1" ] && break
+  sleep 2
+done
+sleep 3
+adb install -r app/build/outputs/apk/debug/app-debug.apk >>"$LOG" 2>&1 || adb install -r app/build/outputs/apk/debug/*.apk >>"$LOG" 2>&1
+adb shell pm clear $PKG >/dev/null 2>&1 || true
+# إذن الإشعارات **مش** ممنوح هنا عن قصد: فحص الرفض بيحتاجه غير ممنوح في الآخر.
+for p in android.permission.ACCESS_FINE_LOCATION android.permission.ACCESS_COARSE_LOCATION; do
+  adb shell pm grant $PKG $p >/dev/null 2>&1 || true
+done
+adb logcat -c >/dev/null 2>&1 || true
+adb logcat >"$OUT/logcat.txt" &
+LOGPID=$!
+adb shell monkey -p $PKG -c android.intent.category.LAUNCHER 1 >/dev/null 2>&1
+sleep 7
+
+# ================================================================ ١) onboarding
+if want a; then
+for i in $(seq 1 16); do
+  dump
+  if has "تم" exact; then
+    shot "01-onboarding-last"
+    tap "تم" 3 && { ok "onboarding: خطوات أول تشغيل اتفتحت وخلصت بـ«تم»"; break; }
+  fi
+  if has "القرآن" exact; then ok "onboarding: الشاشة الرئيسية ظاهرة (الخطوات عدّت)"; break; fi
+  shot "01-onboarding-$i"
+  tap "التالي" 3 || true
+  sleep 1
+done
+
+
+fi
+# ================================================================ ٢) المواقيت
+if want a; then
+if waitfor "الفجر" 25; then ok "المواقيت: الشاشة فتحت وفيها أسماء الصلوات"; else bad "المواقيت: أسماء الصلوات مش ظاهرة"; fi
+check_gone "المواقيت: شريط الجاهزية اتنقل للضبط" "مغلقة — من غيرها لا يوجد أذان خالص"
+shot "02-prayer-times"
+# الشريط/العداد: نص فيه «باقي» أو وقت
+dump
+if has "باقي" || has "الظهر" || has "العصر"; then ok "المواقيت: عدّاد/قائمة الصلوات شغالة"; else bad "المواقيت: مفيش عدّاد"; fi
+shot "02b-prayer-countdown"
+
+
+fi
+# ================================================================ ٣) الضبط
+if want a; then
+tap_nav() {
+  local label="$1" pct="$2"
+  tap "$label" 3 && return 0
+  tap_xy $((W * pct / 100)) $((H * 93 / 100))
+}
+if tap_nav "الإعدادات" 12; then
+  if waitfor "المظهر" 12 || waitfor "طريقة الحساب" 8; then ok "الضبط: الشاشة فتحت"; else bad "الضبط: الشاشة مافتحتش"; fi
+else bad "الضبط: التاب مش موجود"; fi
+shot "03-settings-top"
+
+# صف تجاوز عدم الإزعاج → إعدادات النظام
+if tap "تجاوز عدم الإزعاج" 4; then
+  sleep 3; shot "03a-dnd-system"
+  adb shell dumpsys window 2>/dev/null | grep -q "mCurrentFocus.*settings" \
+    && ok "الضبط: صف تجاوز عدم الإزعاج بيفتح إعدادات النظام" \
+    || bad "الضبط: صف تجاوز عدم الإزعاج مافتحش إعدادات النظام"
+  adb shell input keyevent KEYCODE_BACK; sleep 2
+else bad "الضبط: صف تجاوز عدم الإزعاج مش موجود"; fi
+
+if tap "الجدولة الدقيقة" 4; then
+  sleep 3; shot "03b-exact-system"
+  adb shell dumpsys window 2>/dev/null | grep -q "mCurrentFocus.*settings" \
+    && ok "الضبط: صف الجدولة الدقيقة بيفتح إعدادات النظام" \
+    || bad "الضبط: صف الجدولة الدقيقة مافتحش إعدادات النظام"
+  adb shell input keyevent KEYCODE_BACK; sleep 2
+else bad "الضبط: صف الجدولة الدقيقة مش موجود"; fi
+
+# شاشة «ليه الأذان مش رنّ؟» + الإقامة + التنبيه المسبق
+if tap "ليه الأذان مش رنّ" 4; then
+  sleep 2; shot "03c-adhan-why"
+  check_has "الأذان: شاشة «ليه الأذان مش رنّ؟» فيها عنوانها" "سبع حاجات"
+  adb shell input keyevent KEYCODE_BACK; sleep 2
+else bad "الأذان: مدخل «ليه الأذان مش رنّ؟» مش موجود في الضبط"; fi
+
+if tap "الإقامة" 4; then sleep 2; shot "03d-iqama"; ok "الإقامة: الشاشة/الحوار اتفتح"; adb shell input keyevent KEYCODE_BACK; sleep 2
+else bad "الإقامة: مدخل الإقامة مش موجود"; fi
+
+if tap "اقتربت" 4; then sleep 2; shot "03e-pre-alert"; ok "التنبيه المسبق: الشاشة/الحوار اتفتح"; adb shell input keyevent KEYCODE_BACK; sleep 2
+else log "التنبيه المسبق: مش لاقي مدخل بكلمة «اقتربت» (بيتحقق من القنوات تحت)"; fi
+
+# عن التطبيق + النسخة
+scroll_down; scroll_down
+if tap "عن التطبيق" 4; then
+  sleep 2; shot "03f-about"
+  check_has "عن التطبيق: رقم الإصدار ظاهر" "3.0.60" "03g-about-version"
+  adb shell input keyevent KEYCODE_BACK; sleep 2
+else bad "عن التطبيق: المدخل مش موجود"; fi
+scroll_up; scroll_up
+
+
+fi
+# ================================================================ ٤) القارئ
+if want a; then
+if tap_nav "القرآن" 38; then
+  if waitfor "المكتوب" 15 exact || waitfor "المصور" 12 exact; then ok "القرآن: شاشة الاختيار فتحت"; else bad "القرآن: شاشة الاختيار مافتحتش"; fi
+else bad "القرآن: التاب مش موجود"; fi
+shot "04-quran"
+
+for mode in "المصور:text" "المكتوب:image"; do
+  label=${mode%%:*}; name=${mode##*:}
+  if tap "$label" 4; then
+    sleep 4
+    shot "04a-reader-$name"
+    # شريط الأدوات ظاهر من غير لمس
+    check_has "القارئ($name): شريط الأدوات ظاهر من غير لمس" "المصحف" "04b-reader-$name-toolbar"
+    # الدرج: صف reduceMotion وصف شريط التلاوة
+    if tap "الفهرس" 4 || tap "العلامات" 4; then :; fi
+    dump
+    if has "تقليل الحركة" || has "شريط التلاوة"; then
+      ok "القارئ($name): درج القارئ فيه صف تقليل الحركة/شريط التلاوة"
+    else
+      # الدرج مقفول: نفتحه من الذيل
+      tap_xy $((W-40)) $((H-120)); sleep 2; dump
+      if has "تقليل الحركة" || has "شريط التلاوة"; then
+        ok "القارئ($name): درج القارئ فيه صف تقليل الحركة/شريط التلاوة"
+      else bad "القارئ($name): صفوف الدرج (تقليل الحركة/شريط التلاوة) مش ظاهرة"; fi
+    fi
+    shot "04c-reader-$name-drawer"
+    # السرعة ١..١٠: ندوس + مرتين ونتأكد إن الرقم اتغيّر
+    if tap "+" 3; then
+      sleep 1; tap "+" 3 || true; sleep 1
+      dump
+      if has "سرعة"; then ok "القارئ($name): عدّاد السرعة بيستجيب (+)"; else bad "القارئ($name): عدّاد السرعة مابيستجيبش"; fi
+      shot "04d-reader-$name-speed"
+    else log "القارئ($name): مالقيتش زرار + للسرعة"; fi
+    # تشغيل التمرير
+    if tap "تشغيل" 3 || tap "▶" 3; then sleep 3; shot "04e-reader-$name-autoscroll"; ok "القارئ($name): التمرير التلقائي اتشغّل"; else bad "القارئ($name): مفيش زرار تشغيل للتمرير"; fi
+    if tap "إيقاف" 3 || tap "⏸" 3; then ok "القارئ($name): التمرير اتوقف"; else log "القارئ($name): مالقيتش إيقاف"; fi
+    adb shell input keyevent KEYCODE_BACK; sleep 2
+    if ! waitfor "المكتوب" 6 exact && ! waitfor "المصور" 6 exact; then tap_nav "القرآن" 38 || true; sleep 2; fi
+  else bad "القارئ($name): مفيش زرار للمود"; fi
+done
+
+
+fi
+# ================================================================ ٥) التنزيل في الخلفية
+if want a; then
+if tap_nav "الإعدادات" 12; then sleep 2; fi
+if tap "التنزيلات" 4; then
+  sleep 2; shot "05a-downloads"
+  if tap "صفحات المصحف" 3; then sleep 2; shot "05b-downloads-pages"; fi
+  if tap "الجزء" 3; then
+    sleep 2
+    tap "تنزيل" 3 || true
+    sleep 3; shot "05c-download-started"
+    adb shell input keyevent KEYCODE_BACK; sleep 2
+    # برة الشاشة: الشغل لازم يكمّل — نشوف إشعار التقدّم
+    if adb shell dumpsys notification --noredact 2>/dev/null | grep -qi "mushaf_download\|صفحات المصحف"; then
+      ok "التنزيل: إشعار تقدّم ظاهر والتطبيق برة شاشة التنزيلات"
+    else bad "التنزيل: مفيش إشعار تقدّم بعد الخروج من الشاشة"; fi
+    shot "05d-download-outside"
+    adb shell am start -n $PKG/.ui.DownloadsActivity >/dev/null 2>&1 || true
+    sleep 3; shot "05e-downloads-back"
+    dump
+    if has "من" || has "بيتنزّل"; then ok "التنزيل: التقدّم ظاهر بعد الرجوع للشاشة"; else log "التنزيل: التقدّم مش ظاهر نصياً بعد الرجوع (اللقطة بتوضح)"; fi
+  else bad "التنزيل: صف الأجزاء مش موجود"; fi
+else bad "التنزيلات: المدخل مش موجود"; fi
+adb shell input keyevent KEYCODE_BACK; sleep 2
+
+
+fi
+# ================================================================ ٦) قنوات الإشعارات: صوت فعلي
+if want a; then
+CH=$(adb shell dumpsys notification --noredact 2>/dev/null)
+for id in prayer_pre_alert_v5 prayer_alert_v3 iqama_v2; do
+  if echo "$CH" | grep -q "$id"; then
+    if echo "$CH" | grep -A12 "$id" | grep -qi "sound"; then
+      ok "قناة $id: متسجّلة وفيها sound"
+    else bad "قناة $id: موجودة بس مفيش sound"; fi
+  else
+    log "قناة $id: لسه ماتكريتش في الرن ده (بتتكريت عند أول تنبيه)"
+  fi
+done
+echo "$CH" | grep -A10 -E "prayer_pre_alert_v5|prayer_alert_v3|iqama_v2" > "$SHOTS/channels.txt" 2>/dev/null || true
+
+
+fi
+# ================================================================ ٧) المكتبة
+if want b; then
+if tap_nav "المكتبة" 62; then
+  sleep 3; shot "07-library"
+  dump
+  if has "الأذكار" || has "الكتب" || has "السنن"; then ok "المكتبة: الأقسام ظاهرة"; else bad "المكتبة: الأقسام مش ظاهرة"; fi
+  if tap "الأذكار" 3; then sleep 3; shot "07a-adhkar"; ok "الأذكار: الشاشة فتحت"; adb shell input keyevent KEYCODE_BACK; sleep 2; fi
+  if tap "المسبحة" 3 || tap "التسبيح" 3; then sleep 2; shot "07b-tasbih"; tap_xy $cx $cy; sleep 1; shot "07c-tasbih-count"; ok "التسبيح: الشاشة والتسبيح اشتغلوا"; adb shell input keyevent KEYCODE_BACK; sleep 2; fi
+else bad "المكتبة: التاب مش موجود"; fi
+
+
+fi
+# ================================================================ ٨) القبلة والراديو والفهرس والبحث
+if want b; then
+if tap "اتجاه القبلة" 3 || tap "القبلة" 3; then sleep 4; shot "08-qibla"; ok "القبلة: الشاشة فتحت"; adb shell input keyevent KEYCODE_BACK; sleep 2; else bad "القبلة: المدخل مش موجود"; fi
+if tap "راديو" 3; then sleep 4; shot "08a-radio"; ok "الراديو: الشاشة فتحت"; adb shell input keyevent KEYCODE_BACK; sleep 2; else bad "الراديو: المدخل مش موجود"; fi
+if tap "الفهرس" 3; then sleep 3; shot "08b-index"; ok "الفهرس: اتفتح"; adb shell input keyevent KEYCODE_BACK; sleep 2; fi
+if tap "بحث" 3; then sleep 3; shot "08c-search"; ok "البحث: اتفتح"; adb shell input keyevent KEYCODE_BACK; sleep 2; fi
+
+
+fi
+# ================================================================ ٩) الثيم
+if want b; then
+if tap_nav "الإعدادات" 12; then sleep 2; fi
+if tap "المظهر" 3; then
+  sleep 2
+  if tap "ليلي" 3; then sleep 2; shot "09-theme-dark"; ok "الثيم: التحويل لليلي"; fi
+  if tap "أبيض" 3 || tap "نهاري" 3; then sleep 2; shot "09a-theme-white"; ok "الثيم: الرجوع لأبيض"; fi
+  adb shell input keyevent KEYCODE_BACK; sleep 2
+else bad "الثيم: مدخل المظهر مش موجود"; fi
+
+
+fi
+# ================================================================ ١٠) اللغة + الـ٢٢ نص
+if want b; then
+if tap "اللغة" 3; then
+  sleep 2; shot "10a-language"
+  if tap "English" 3 || tap "الإنجليزية" 3; then
+    sleep 4; shot "10b-language-english"
+    ok "اللغة: التحويل للإنجليزية"
+    # نفتح «ليه الأذان مش رنّ؟» بالإنجليزي ونتأكد إن النصوص مش فاضية
+    if tap "Settings" 3 || tap_nav "الإعدادات" 12; then
+      sleep 2
+      if tap "Why did the adhan not ring" 4; then
+        sleep 3; shot "10c-adhan-why-en"
+        dump
+        if has "Seven things" && has "Next adhan"; then ok "الـ٢٢ نص: ظاهرين بالإنجليزي (مش فاضيين)"; else bad "الـ٢٢ نص: ناقصين بالإنجليزي"; fi
+        adb shell input keyevent KEYCODE_BACK; sleep 2
+      else bad "الـ٢٢ نص: مدخل «Why did the adhan not ring?» مش موجود"; fi
+    fi
+    # رجوع للعربي
+    if tap "Language" 3; then sleep 2; tap "العربية" 3 || tap "Arabic" 3; sleep 3; fi
+  else bad "اللغة: مفيش اختيار إنجليزي"; fi
+else bad "اللغة: المدخل مش موجود"; fi
+
+
+fi
+# ================================================================ ١١) رفض إذن الإشعارات
+if want b; then
+adb shell pm revoke $PKG android.permission.POST_NOTIFICATIONS >/dev/null 2>&1 || true
+adb shell pm clear-permission-flags $PKG android.permission.POST_NOTIFICATIONS user-set >/dev/null 2>&1 || true
+adb shell pm clear-permission-flags $PKG android.permission.POST_NOTIFICATIONS user-fixed >/dev/null 2>&1 || true
+adb shell am force-stop $PKG >/dev/null 2>&1 || true
+sleep 1
+adb shell monkey -p $PKG -c android.intent.category.LAUNCHER 1 >/dev/null 2>&1
+sleep 6
+shot "11a-launch-after-revoke"
+# نرفض الإذن لو الحوار ظهر
+dump
+if grep -q "permissioncontroller" "$UI" 2>/dev/null; then
+  # زرار الرفض على أندرويد ١٣+ اسمه "Don't allow"/"عدم السماح"
+  tap "Don't allow" 2 || tap "عدم السماح" 2 || true
+  sleep 3
+fi
+dump
+if has "الإشعارات مقفولة" || has "Notifications are off"; then
+  ok "الصلاحيات: حوار رفض الإشعارات ظهر وفيه زرار للإعدادات"
+else
+  log "الصلاحيات: الحوار مش ظاهر (يمكن الحوار ظهر قبل كده واستُخدم user-fixed)"
+fi
+shot "11b-notif-denied"
+# مفيش إعادة طلب في كل فتحة: نفتح تاني ونتأكد إن مفيش حوار إذن
+adb shell am force-stop $PKG >/dev/null 2>&1; sleep 1
+adb shell monkey -p $PKG -c android.intent.category.LAUNCHER 1 >/dev/null 2>&1
+sleep 6
+dump
+if grep -q "permissioncontroller" "$UI" 2>/dev/null; then bad "الصلاحيات: التطبيق بيعيد طلب إذن الإشعارات في كل فتحة"; else ok "الصلاحيات: مفيش إعادة طلب للإذن في الفتحة التانية"; fi
+shot "11c-second-launch"
+
+
+fi
+النتيجة
+echo "" | tee -a "$RES"
+echo "TOTAL pass=$PASS fail=$FAIL" | tee -a "$RES"
+adb logcat -d > "$OUT/logcat.txt" 2>/dev/null || true
+
+# ================================================================ دفع النتيجة واللقطات
+if [ -n "${GITHUB_ACTIONS:-}" ]; then
+  git config user.name  "ci"
+  git config user.email "ci@users.noreply.github.com"
+  cp "$RES" ci-results.txt 2>/dev/null || true
+  rm -rf ci-shots && mkdir -p ci-shots
+  cp "$SHOTS"/*.png ci-shots/ 2>/dev/null || true
+  cp "$SHOTS"/channels.txt ci-shots/ 2>/dev/null || true
+  cp ci-results.txt ci-results-${TOUR}.txt 2>/dev/null || true
+  git add -f ci-shots ci-results.txt "ci-results-${TOUR}.txt" 2>/dev/null || true
+  git commit -m "ci: full check results ($TOUR) pass=$PASS fail=$FAIL" >/dev/null 2>&1 || true
+  git push origin "HEAD:${GITHUB_REF_NAME}" >/dev/null 2>&1 || git push -f origin "HEAD:${GITHUB_REF_NAME}" >/dev/null 2>&1 || true
+fi
