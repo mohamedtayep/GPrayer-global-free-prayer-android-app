@@ -302,7 +302,12 @@ class NotificationsActivity : BaseActivity(), BottomNav.Tabbed {
             val at = day.atOrNull(prayer) ?: continue
             if (at.isAfter(now)) { next = prayer to at; break }
         }
-        val picked = next ?: return@runCatching getString(R.string.notif_countdown_soon)
+        // بعد آخر صلاة النهارده: العدّ يكمّل لبكرة الفجر بدل «الوقت خلص».
+        val picked = next ?: run {
+            val tomorrow = TimesRepository.day(now.toLocalDate().plusDays(1))
+            val fajr = tomorrow.atOrNull(Prayer.FAJR) ?: return@runCatching getString(R.string.notif_countdown_soon)
+            Prayer.FAJR to fajr
+        }
         val (prayer, at) = picked
         val minutes = Duration.between(now, at).toMinutes().coerceAtLeast(0)
         getString(
