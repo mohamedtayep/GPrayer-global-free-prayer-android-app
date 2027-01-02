@@ -166,12 +166,18 @@ object PrayerAlarmScheduler {
                 val rc = REQUEST_BASE + day * 10 + prayer.ordinal
                 out.add(Plan(rc, prayer, millis, pre = false))
                 // نسخة إنقاذ بعد دقيقتين على مسار exact — بتشتغل بس لو الأساسي مااتسجلش.
+                // عيب حرج (مراجعة 3.0.66، بند ١): الإنقاذ كان بيتعمل من غير adhanMillis،
+                // فـEXTRA_TIME بيبقى وقت الإنقاذ (T+٢د) والريسيفر بيسأل RecentLog بالوقت ده
+                // بدل وقت الأذان الحقيقي — يعني الفحص بيرجّع «الأذان مش شغّال» دايمًا، وأي
+                // تأخير في الجدولة معناه أذان تاني بعد دقيقتين. الإنقاذ دلوقتي شايل وقت
+                // الأذان نفسه، والفحص بيقارن بيه.
                 out.add(
                     Plan(
                         RESCUE_BASE + day * 10 + prayer.ordinal,
                         prayer,
                         millis + 120_000L,
                         pre = false,
+                        adhanMillis = millis,
                         rescue = true
                     )
                 )

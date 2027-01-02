@@ -39,24 +39,25 @@ class PrayerAlarmReceiver : BroadcastReceiver() {
         // منبّه الإنقاذ: لو الأذان الأساسي مااتسجلش (النظام قتله أو رفضه)، بنشغّل الصوت
         // هنا على نفس المسار اللي بيوصّل تنبيه الاقتراب — وبنسجّل إن الإنقاذ هو اللي أنقذ.
         if (intent.getBooleanExtra(PrayerAlarmScheduler.EXTRA_RESCUE, false)) {
-            val fired = com.gprayer.app.core.RecentLog.playedAdhan(context, prayer.key, atMillis)
+            // بند ١ (مراجعة 3.0.66): المقارنة بوقت الأذان الحقيقي، مش بوقت الإنقاذ.
+            val fired = com.gprayer.app.core.RecentLog.playedAdhan(context, prayer.key, adhanMillis)
             if (!fired) {
                 // بند ٣(ب): صلاة صامتة أو اهتزاز بس — مفيش أذان يتشغّل، حتى من مسار الإنقاذ.
                 if (Prefs.prayerMode(prayer) == PrayerMode.ADHAN) {
                     // بند حرج (٢ يناير): الصوت كله جوه الخدمة (foreground + wake lock لحد
                     // آخر التلاوة). الريسيفر مابيشغّلش صوت بنفسه — بيسلّم للخدمة، ولو
                     // النظام رفض تشغيل الخدمة من الخلفية بنرجع للمشغّل المباشر كآخر حل.
-                    runCatching { AdhanService.start(context, prayer, atMillis) }
+                    runCatching { AdhanService.start(context, prayer, adhanMillis) }
                         .onFailure { runCatching { AdhanService.playDirect(context) } }
                 }
-                runCatching { NotificationHelper.showAlert(context, prayer, atMillis) }
+                runCatching { NotificationHelper.showAlert(context, prayer, adhanMillis) }
                 runCatching {
                     com.gprayer.app.core.RecentLog.push(
                         context,
                         com.gprayer.app.core.RecentLog.Entry(
                             com.gprayer.app.core.RecentLog.KIND_ALARM,
                             prayer.key,
-                            atMillis.toInt(),
+                            adhanMillis.toInt(),
                             prayer.key,
                             "rescue_fired"
                         )
