@@ -72,8 +72,13 @@ class RuqyaActivity : BaseActivity() {
     private val shown: List<Item>
         get() {
             val needle = query.trim()
+            val favs = favourites.getStringSet(KEY_FAVOURITES, emptySet()) ?: emptySet()
             return items.filter { item ->
-                (group == ALL || item.groups.contains(group)) && (
+                (when (group) {
+                    ALL -> true
+                    FAVOURITES -> favs.contains(item.id)
+                    else -> item.groups.contains(group)
+                }) && (
                     needle.isEmpty() ||
                         item.text.contains(needle, true) ||
                         item.reference.contains(needle, true) ||
@@ -262,6 +267,7 @@ class RuqyaActivity : BaseActivity() {
 
     private fun groupLabel(key: String): String = when (key) {
         ALL -> getString(R.string.ruqya_group_all)
+        FAVOURITES -> getString(R.string.ruqya_group_favourites)
         "general" -> getString(R.string.ruqya_group_general)
         "eye" -> getString(R.string.ruqya_group_eye)
         "sihr" -> getString(R.string.ruqya_group_sihr)
@@ -605,6 +611,9 @@ class RuqyaActivity : BaseActivity() {
     private companion object {
         const val ALL = "all"
         const val KEY_FAVOURITES = "ids"
-        val GROUPS = listOf(ALL, "general", "eye", "sihr", "illness", "pain", "fear")
+        // بند ٤ (مراجعة 3.0.66): النجمة كانت بتتخزن ومفيش مكان يعرضها. «المفضلة» بقت شريحة
+        // في نفس الصف، بتقرا الـids المحفوظة في ruqya_favourites.
+        const val FAVOURITES = "favourites"
+        val GROUPS = listOf(ALL, FAVOURITES, "general", "eye", "sihr", "illness", "pain", "fear")
     }
 }

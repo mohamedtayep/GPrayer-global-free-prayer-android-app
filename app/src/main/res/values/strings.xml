@@ -1207,6 +1207,7 @@
     <string name="ruqya_stop">إنهاء</string>
     <string name="ruqya_walk_count">%1$s / %2$s</string>
     <string name="ruqya_group_all">الكل</string>
+    <string name="ruqya_group_favourites">المفضلة</string>
     <string name="ruqya_group_general">عام</string>
     <string name="ruqya_group_eye">العين</string>
     <string name="ruqya_group_sihr">السحر</string>

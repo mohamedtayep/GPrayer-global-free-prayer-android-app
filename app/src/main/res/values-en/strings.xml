@@ -967,6 +967,7 @@
     <string name="ruqya_stop">Finish</string>
     <string name="ruqya_walk_count">%1$s / %2$s</string>
     <string name="ruqya_group_all">All</string>
+    <string name="ruqya_group_favourites">Favourites</string>
     <string name="ruqya_group_general">General</string>
     <string name="ruqya_group_eye">Evil eye</string>
     <string name="ruqya_group_sihr">Magic</string>
