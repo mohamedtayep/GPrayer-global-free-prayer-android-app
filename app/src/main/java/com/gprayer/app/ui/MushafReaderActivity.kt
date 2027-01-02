@@ -1082,7 +1082,8 @@ class MushafReaderActivity : BaseActivity() {
         val night = Prefs.theme != com.gprayer.app.core.AppTheme.WHITE
         val bg = if (night) 0xFF0D0F12.toInt() else 0xFFFFFFFF.toInt()
         findViewById<View>(R.id.mushafRoot).setBackgroundColor(bg)
-        findViewById<View>(R.id.pageBar).setBackgroundColor(bg)
+        findViewById<View>(R.id.pageBar)?.setBackgroundColor(bg)
+        findViewById<View>(R.id.pageBar)?.visibility = View.GONE
     }
 
     /** التمرير التلقائي: اسم الوضع الحالي زي ما المستخدم اختاره. */

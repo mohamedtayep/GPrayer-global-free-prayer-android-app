@@ -1103,47 +1103,8 @@ class QuranReaderActivity : BaseActivity(), BottomNav.Tabbed {
      * اليمين، وبعده اسم السورة والجزء ورقم الصفحة. الشريط العلوي بيفضل باسم السورة بس.
      */
     private fun buildBottomBand() {
-        val root = findViewById<ViewGroup>(R.id.readerRoot)
-        val density = resources.displayMetrics.density
-        fun dp(v: Float) = (v * density + 0.5f).toInt()
-        val band = LinearLayout(this).apply {
-            orientation = LinearLayout.HORIZONTAL
-            gravity = Gravity.CENTER_VERTICAL
-            setPadding(dp(10f), dp(6f), dp(10f), dp(6f))
-            background = GradientDrawable().apply {
-                setColor(palette.card)
-                cornerRadius = 20f * density
-            }
-        }
-        // مفيش مدخل درج في الشريط: الدرج اتشال (قرار محمد، ٢ يناير). الشريط بيعرض مكان
-        // القراءة بس — اسم السورة والجزء والصفحة.
-
-        fun label(text: String, size: Float, color: Int, weight: Float) = TextView(this).apply {
-            this.text = text
-            textSize = size
-            setTextColor(color)
-            gravity = Gravity.CENTER
-            Fonts.body(this, this@QuranReaderActivity, weight >= 0.5f)
-            layoutParams = LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, weight)
-        }
-        val surahView = label("", 13f, palette.text, 1f)
-        val juzView = label("", 12f, palette.muted, 0.7f)
-        val pageView = label("", 12f, palette.gold, 0.6f)
-        bandSurah = surahView
-        bandJuz = juzView
-        bandPage = pageView
-        band.addView(juzView)
-        band.addView(surahView)
-        band.addView(pageView)
-        root.addView(band, FrameLayout.LayoutParams(
-            ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT
-        ).apply {
-            gravity = Gravity.BOTTOM
-            marginStart = dp(10f)
-            marginEnd = dp(10f)
-            bottomMargin = dp(10f)
-        })
-        bottomBand = band
+        // قرار محمد (٢ يناير، نهائي): مفيش أي شريط زيادة على الشاشة — البالونة والمشغّل
+        // وزر الرجوع بس. مكان القراءة بيتعرف من عنوان البالونة (الآية · السورة) نفسه.
     }
 
     /** صفوف «العرض» في الدرج: طريقة العرض · حجم الخط · السرعة · الاتجاه · الوضع الليلي. */
