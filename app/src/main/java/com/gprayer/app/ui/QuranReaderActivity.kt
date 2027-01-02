@@ -700,6 +700,19 @@ class QuranReaderActivity : BaseActivity(), BottomNav.Tabbed {
                 controller().play(surahNumber, ayahNumber, ayahNumber)
                 showFullPlayer()
                 clearSelection()
+            },
+            // قرار محمد (٢ يناير): أيقونتان جديدتان — «التمرير» بنافذته، و«مصحف الصور».
+            R.string.balloon_scroll to {
+                showScrollSheet()
+                clearSelection()
+            },
+            R.string.balloon_mode_image to {
+                startActivity(
+                    android.content.Intent(this, MushafReaderActivity::class.java)
+                        .putExtra(MushafReaderActivity.EXTRA_SURAH, surahNumber)
+                        .putExtra(MushafReaderActivity.EXTRA_AYAH, ayahNumber)
+                )
+                clearSelection()
             }
         )
         // صفين مش صف: عشرة أزرار في سطر واحد على ٣٦٠dp كان آخرها بيتقص، والمستخدم مش
@@ -718,7 +731,7 @@ class QuranReaderActivity : BaseActivity(), BottomNav.Tabbed {
                 setOnClickListener { action() }
             }
         }
-        labels.chunked(5).forEach { chunk ->
+        labels.chunked(7).forEach { chunk ->
             val line = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
             chunk.forEach { line.addView(it) }
             bar.addView(android.widget.HorizontalScrollView(this).apply {
@@ -2139,6 +2152,81 @@ class QuranReaderActivity : BaseActivity(), BottomNav.Tabbed {
     // قرار محمد (٢٨ ديسمبر، المعدّل): الوحدة دقايق للصفحة — من ١ لـ١٠ دقايق، مفيش ثواني
     // في الواجهة ولا في الحساب.
     private fun pageSeconds(): Int = Prefs.quranAutoScrollSeconds
+
+    /**
+     * «التمرير»: نافذة من البالونة — تمرير متصل شغال/واقف، وسرعة من ١ لـ١٠، وزر بدء/إيقاف.
+     * نفس إعدادات التمرير اللي كانت في الدرج، بس من مكانها الجديد (قرار محمد، ٢ يناير).
+     */
+    private fun showScrollSheet() {
+        val box = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(dp(20f), dp(12f), dp(20f), dp(4f))
+        }
+        val state = TextView(this).apply {
+            textSize = 13f
+            setTextColor(palette.muted)
+            text = getString(
+                R.string.balloon_scroll_state,
+                getString(if (autoScrollOn) R.string.on else R.string.off),
+                com.gprayer.app.core.Digits.of(Prefs.quranAutoScroll.coerceIn(1, 10).toString())
+            )
+            setPadding(0, 0, 0, dp(10f))
+            Fonts.body(this, this@QuranReaderActivity)
+        }
+        box.addView(state)
+        val speeds = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            weightSum = 10f
+        }
+        val chips = ArrayList<TextView>()
+        for (level in 1..10) {
+            val chip = TextView(this).apply {
+                text = com.gprayer.app.core.Digits.of(level.toString())
+                textSize = 14f
+                gravity = Gravity.CENTER
+                setPadding(0, dp(10f), 0, dp(10f))
+                isClickable = true
+                setOnClickListener {
+                    Prefs.quranAutoScroll = level
+                    if (autoScrollOn) {
+                        stopAutoScroll()
+                        startAutoScroll()
+                    }
+                    state.text = getString(
+                        R.string.balloon_scroll_state,
+                        getString(if (autoScrollOn) R.string.on else R.string.off),
+                        com.gprayer.app.core.Digits.of(level.toString())
+                    )
+                    paintSpeedChip()
+                }
+            }
+            chips.add(chip)
+            speeds.addView(chip, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
+        }
+        box.addView(speeds)
+        fun paintChips() {
+            val chosen = Prefs.quranAutoScroll.coerceIn(1, 10)
+            chips.forEachIndexed { index, chip ->
+                val on = index + 1 == chosen
+                chip.setTextColor(if (on) palette.bg else palette.text)
+                chip.background = com.gprayer.app.ui.Ui.rounded(
+                    this@QuranReaderActivity, if (on) palette.gold else palette.card, 10f, palette.stroke
+                )
+            }
+        }
+        paintChips()
+
+        androidx.appcompat.app.AlertDialog.Builder(this)
+            .setTitle(R.string.balloon_scroll)
+            .setView(box)
+            .setPositiveButton(if (autoScrollOn) R.string.balloon_scroll_stop else R.string.balloon_scroll_start) { _, _ ->
+                if (autoScrollOn) stopAutoScroll() else startAutoScroll()
+                paintSpeedChip()
+            }
+            .setNegativeButton(R.string.close, null)
+            .show()
+        paintChips()
+    }
 
     /** عدد نبضات التمرير في الصفحة الواحدة؛ بيها بنحوّل دقايق الصفحة لمدة النبضة. */
     private val autoScrollStepsPerPage = 12

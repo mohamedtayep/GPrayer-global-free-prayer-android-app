@@ -31,4 +31,16 @@
     <string name="talqeen_state_done">خلص المدى</string>
     <string name="talqeen_no_timings">مفيش توقيتات للسورة دي مع القارئ ده — اختار قارئ تاني.</string>
     <string name="talqeen_unavailable">مش قادر أشغّل التسجيل ده</string>
+    <string name="talqeen_download_all_row">نزّل مصحف القارئ كامل</string>
+    <string name="talqeen_download_stop">إيقاف التنزيل</string>
+    <string name="talqeen_download_surah_title">تنزيل السورة</string>
+    <string name="talqeen_download_surah_body">سورة %1$s مش متحمّلة بصوت %2$s. ننزّلها دلوقتي ونبدأ التلقين على طول؟</string>
+    <string name="talqeen_download_now">نزّل</string>
+    <string name="talqeen_downloading_surah">بنزّل سورة %1$s…</string>
+    <string name="talqeen_download_failed">التنزيل مافيش نجح — جرّب تاني لما النت يبقى كويس</string>
+    <string name="talqeen_download_all_title">تنزيل مصحف القارئ</string>
+    <string name="talqeen_download_all_body">ننزّل القرآن كله بصوت %1$s؟ التنزيل بياخد وقت، وبيوقف لو النت قطع ويرجع يكمل بعدين.</string>
+    <string name="talqeen_downloading_all">بنزّل مصحف %1$s…</string>
+    <string name="talqeen_downloading_all_progress">بنزّل مصحف %1$s… %2$s من %3$s</string>
+    <string name="talqeen_download_partial">نزل %1$s من %2$s سورة — الباقي لما النت يرجع</string>
 </resources>

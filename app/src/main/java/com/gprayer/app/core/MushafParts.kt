@@ -28,20 +28,39 @@ object MushafParts {
     fun partOf(page: Int): Int = ((page - 1) / PAGES_PER_PART) + 1
 
     /** The part's own size as the source serves it, light or dark. */
-    fun sizeBytes(context: Context, part: Int, night: Boolean): Long =
+    fun sizeBytes(context: Context, part: Int, night: Boolean = false): Long =
         pages(part).sumOf { MushafImages.fact(context, it, night)?.size ?: 0L }
 
-    fun isReady(context: Context, part: Int, night: Boolean): Boolean =
+    fun isReady(context: Context, part: Int, night: Boolean = false): Boolean =
         pages(part).all { MushafImages.isBundled(it) || MushafImages.isDownloaded(context, it, night) }
 
-    fun readyCount(context: Context, night: Boolean): Int =
+    fun readyCount(context: Context, night: Boolean = false): Int =
         (1..PART_COUNT).count { isReady(context, it, night) }
+
+    /** حجم أي مدى صفحات (سورة مثلًا) قبل التنزيل. */
+    fun sizeOf(context: Context, range: IntRange): Long =
+        range.sumOf { MushafImages.fact(context, it, false)?.size ?: 0L }
+
+    /** هل كل صفحات المدى موجودة على الجهاز (أو مدمجة)؟ */
+    fun isRangeReady(context: Context, range: IntRange): Boolean =
+        range.all { MushafImages.isBundled(it) || MushafImages.isDownloaded(context, it) }
+
+    /** تنزيل أي مدى صفحات، بتقدّم ٠..١٠٠ جواه. */
+    fun fetchRange(context: Context, range: IntRange, onProgress: (Int) -> Unit = {}): Boolean {
+        val pages = range.filter { it in 1..MushafImages.PAGE_COUNT }
+        if (pages.isEmpty()) return true
+        for ((i, page) in pages.withIndex()) {
+            if (!fetchPage(context, page)) return false
+            onProgress((i + 1) * 100 / pages.size)
+        }
+        return true
+    }
 
     /**
      * Fetches one page and keeps it only if it matches the published digest.
      * Returns true when the page is on the device afterwards.
      */
-    fun fetchPage(context: Context, page: Int, night: Boolean): Boolean {
+    fun fetchPage(context: Context, page: Int, night: Boolean = false): Boolean {
         // الصفحات المدمجة في الـAPK موجودة أصلًا — مش محتاجة تنزيل ولا مساحة على الجهاز.
         // الصفحة المدمجة (١) موجودة بنسختيها النهاري والليلي — مش محتاجة تنزيل في أي وضع.
         if (MushafImages.isBundled(page)) return true
@@ -59,7 +78,7 @@ object MushafParts {
     }
 
     /** Fetches a whole part, reporting 0..100 inside it. */
-    fun fetchPart(context: Context, part: Int, night: Boolean, onProgress: (Int) -> Unit = {}): Boolean {
+    fun fetchPart(context: Context, part: Int, night: Boolean = false, onProgress: (Int) -> Unit = {}): Boolean {
         val range = pages(part)
         for ((i, page) in range.withIndex()) {
             if (!fetchPage(context, page, night)) return false

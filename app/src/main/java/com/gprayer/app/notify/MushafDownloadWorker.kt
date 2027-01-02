@@ -41,20 +41,24 @@ class MushafDownloadWorker(
     companion object {
         const val UNIQUE = "mushaf-pages-download"
         const val KEY_PART = "part"
-        const val KEY_NIGHT = "night"
+        const val KEY_FROM = "from"
+        const val KEY_TO = "to"
         const val KEY_DONE = "done"
         const val KEY_TOTAL = "total"
 
         private const val CHANNEL = "mushaf_download"
         private const val NOTIFICATION_ID = 4711
 
-        /** `part = 0` معناها المصحف كله، وإلا جزء واحد. */
-        fun enqueue(context: Context, part: Int, night: Boolean) {
+        /**
+         * `part = 0` معناها المصحف كله، وإلا جزء واحد. [from] و[to] (اختياريين) لأي مدى
+         * صفحات — سورة مثلًا. الصور بقت ملف واحد كامل لكل صفحة، فمفيش نهاري/ليلي.
+         */
+        fun enqueue(context: Context, part: Int, from: Int = 0, to: Int = 0) {
             val request = OneTimeWorkRequestBuilder<MushafDownloadWorker>()
                 .setConstraints(
                     Constraints.Builder().setRequiredNetworkType(NetworkType.CONNECTED).build()
                 )
-                .setInputData(workDataOf(KEY_PART to part, KEY_NIGHT to night))
+                .setInputData(workDataOf(KEY_PART to part, KEY_FROM to from, KEY_TO to to))
                 .addTag(UNIQUE)
                 .build()
             WorkManager.getInstance(context).enqueueUniqueWork(UNIQUE, ExistingWorkPolicy.KEEP, request)
@@ -73,17 +77,20 @@ class MushafDownloadWorker(
 
     override suspend fun doWork(): Result {
         val part = inputData.getInt(KEY_PART, 0)
-        val night = inputData.getBoolean(KEY_NIGHT, false)
-        val parts = if (part <= 0) (1..MushafParts.PART_COUNT).toList() else listOf(part)
+        val from = inputData.getInt(KEY_FROM, 0)
+        val to = inputData.getInt(KEY_TO, 0)
+        val wanted = when {
+            from in 1..MushafImages.PAGE_COUNT && to >= from -> from..to
+            part <= 0 -> 1..MushafImages.PAGE_COUNT
+            else -> MushafParts.pages(part)
+        }
 
         // كل صفحة مش موجودة على الجهاز = شغلة واحدة. الصفحات المدمجة واللي نزلت قبل كده
         // بتتخطى، فإعادة التشغيل بتكمّل من مكانها بدل ما تبدأ من الأول.
         val todo = ArrayList<Int>()
-        for (p in parts) {
-            for (page in MushafParts.pages(p)) {
-                if (!MushafImages.isBundled(page) && !MushafImages.isDownloaded(applicationContext, page, night)) {
-                    todo.add(page)
-                }
+        for (page in wanted) {
+            if (!MushafImages.isBundled(page) && !MushafImages.isDownloaded(applicationContext, page)) {
+                todo.add(page)
             }
         }
         if (todo.isEmpty()) return Result.success(workDataOf(KEY_DONE to 0, KEY_TOTAL to 0))
@@ -93,7 +100,7 @@ class MushafDownloadWorker(
         for (page in todo) {
             if (isStopped) return Result.failure(workDataOf(KEY_DONE to done, KEY_TOTAL to todo.size))
             val ok = withContext(Dispatchers.IO) {
-                MushafParts.fetchPage(applicationContext, page, night)
+                MushafParts.fetchPage(applicationContext, page)
             }
             if (!ok) {
                 // صفحة فشلت = التنزيل وقف، بس اللي نزل قبلها محفوظ والتشغيل الجاي بيكمّل.

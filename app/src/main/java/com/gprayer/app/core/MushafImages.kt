@@ -60,11 +60,17 @@ object MushafImages {
     fun dir(context: Context): File =
         File(context.filesDir, "mushaf-pages").apply { mkdirs() }
 
-    /** The page on disk: the night reading keeps its own file, because the ink is its own. */
+    /**
+     * الصفحة على الجهاز — ملف واحد كامل لكل صفحة.
+     *
+     * قرار محمد (٢ يناير): «الصور تتنزّل كاملة، مفيش تقسيم نهاري/ليلي». بقى فيه ملف واحد
+     * `p<n>.png`، والنسخة الليلية القديمة `p<n>dark.png` بتتقبل كاحتياطي عشان الصفحات اللي
+     * اتنزّلت قبل التحديث تفضل ظاهرة من غير ما المستخدم ينزّلها تاني.
+     */
     fun file(context: Context, page: Int, night: Boolean = false): File? {
         if (page !in 1..PAGE_COUNT) return null
         val dir = dir(context)
-        val names = if (night) listOf("p${page}dark.png", "p$page.png") else listOf("p$page.png")
+        val names = listOf("p$page.png", "p${page}dark.png")
         for (name in names) {
             val f = File(dir, name)
             if (!f.exists() || f.length() <= 4096) continue
@@ -89,10 +95,12 @@ object MushafImages {
     fun isDownloaded(context: Context, page: Int, night: Boolean = false): Boolean =
         file(context, page, night) != null
 
-    /** The hosts to try, in order. */
-    fun urls(page: Int, night: Boolean): List<String> =
-        if (night) listOf(DARK + page + ".png", DARK_MIRROR + page + ".png", DARK_GCORE + page + ".png")
-        else listOf(LIGHT + page + ".png", LIGHT_MIRROR + page + ".png", LIGHT_GCORE + page + ".png")
+    /**
+     * The hosts to try, in order. Always the full page: the day/night split is gone, so the
+     * light file is the only file the app downloads and keeps.
+     */
+    fun urls(page: Int, night: Boolean = false): List<String> =
+        listOf(LIGHT + page + ".png", LIGHT_MIRROR + page + ".png", LIGHT_GCORE + page + ".png")
 
     fun url(page: Int, night: Boolean = false): String = urls(page, night).first()
 
@@ -135,9 +143,9 @@ object MushafImages {
     /** Saves the page's bytes once they match the published digest. Null when they do not. */
     fun save(context: Context, page: Int, bytes: ByteArray, night: Boolean = false): File? {
         if (page !in 1..PAGE_COUNT || bytes.size < 4096) return null
-        val want = expectedSha(context, page, night)
+        val want = expectedSha(context, page, false)
         if (want != null && sha256(bytes) != want) return null
-        val target = File(dir(context), if (night) "p${page}dark.png" else "p$page.png")
+        val target = File(dir(context), "p$page.png")
         return try {
             target.writeBytes(bytes)
             target

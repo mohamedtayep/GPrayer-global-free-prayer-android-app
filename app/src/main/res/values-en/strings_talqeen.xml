@@ -30,4 +30,16 @@
     <string name="talqeen_state_done">The range is finished</string>
     <string name="talqeen_no_timings">There are no timings for this surah with this reciter. Pick another reciter.</string>
     <string name="talqeen_unavailable">This recording cannot be played</string>
+    <string name="talqeen_download_all_row">Download the whole mushaf of the reciter</string>
+    <string name="talqeen_download_stop">Stop the download</string>
+    <string name="talqeen_download_surah_title">Download the surah</string>
+    <string name="talqeen_download_surah_body">%1$s is not downloaded in the voice of %2$s. Download it now and start the teaching straight away?</string>
+    <string name="talqeen_download_now">Download</string>
+    <string name="talqeen_downloading_surah">Downloading %1$s…</string>
+    <string name="talqeen_download_failed">The download did not go through — try again when the connection is good</string>
+    <string name="talqeen_download_all_title">Download the reciter mushaf</string>
+    <string name="talqeen_download_all_body">Download the whole Quran in the voice of %1$s? It takes a while, and it picks up where it stopped if the connection drops.</string>
+    <string name="talqeen_downloading_all">Downloading the mushaf of %1$s…</string>
+    <string name="talqeen_downloading_all_progress">Downloading the mushaf of %1$s… %2$s of %3$s</string>
+    <string name="talqeen_download_partial">%1$s of %2$s surahs downloaded — the rest when the connection is back</string>
 </resources>

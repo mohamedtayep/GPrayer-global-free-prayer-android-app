@@ -376,9 +376,9 @@ class SettingsActivity : BaseActivity(), BottomNav.Tabbed {
         container.addView(hubCard(listOf(
             row(R.drawable.ds_prayer_times, getString(R.string.settings_hub_place), cityLabel()) { open(SECTION_PRAYER) },
             row(R.drawable.ds_bell, getString(R.string.settings_hub_notif),
-                if (Prefs.notifMaster) getString(R.string.on) else getString(R.string.off)) { open(SECTION_ADHAN) },
-            row(R.drawable.ds_quran, getString(R.string.sec_quran),
-                if (Prefs.mushafTextMode) getString(R.string.mushaf_mode_text) else getString(R.string.mushaf_mode_image)) { open(SECTION_MUSHAF) }
+                if (Prefs.notifMaster) getString(R.string.on) else getString(R.string.off)) { open(SECTION_ADHAN) }
+            // قرار محمد (٢ يناير): صف «القرآن والقراءة» اتشال من الإعدادات — مفيش محتوى
+            // فيه. خياراته كلها موجودة في لوحة القارئ نفسها (ReaderPanel)، فمفيش وظيفة ضاعت.
         )))
 
         container.addView(hubGroupTitle(R.string.settings_list_appearance))

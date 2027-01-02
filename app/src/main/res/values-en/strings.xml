@@ -25,7 +25,7 @@
     <string name="sec_location">Location</string>
     <string name="sec_place_times">Location and times</string>
     <string name="sec_quran">Quran and reading</string>
-    <string name="sec_data">Data and storage</string>
+    <string name="sec_data">Data</string>
     <string name="sec_adhan">Adhan and sound</string>
     <string name="sec_about">About</string>
     <string name="contact_email_label">Email</string>
@@ -1102,7 +1102,7 @@
     <string name="settings_hub_look_sub">Dark mode, font size and language</string>
     <string name="settings_downloads_count">%1$s packs</string>
     <string name="settings_calculating">Calculating…</string>
-    <string name="settings_hub_data">Data and space</string>
+    <string name="settings_hub_data">Data</string>
     <string name="settings_hub_data_sub">Downloads and backup</string>
     <string name="settings_hub_about">About the app</string>
     <string name="settings_hub_about_sub">Version, sources and contact</string>
@@ -1163,6 +1163,12 @@
     <string name="balloon_header">Verse %1$s · %2$s</string>
     <string name="balloon_hint">Swipe inside the card for the rest</string>
     <string name="balloon_irab">Parsing</string>
+    <string name="balloon_scroll">Auto-scroll</string>
+    <string name="balloon_mode_image">Page mushaf</string>
+    <string name="balloon_mode_text">Written mushaf</string>
+    <string name="balloon_scroll_state">Scrolling: %1$s · speed %2$s</string>
+    <string name="balloon_scroll_start">Start scrolling</string>
+    <string name="balloon_scroll_stop">Stop scrolling</string>
     <string name="balloon_listen">Listen</string>
     <string name="balloon_mark">Bookmark</string>
     <string name="balloon_more">More</string>
@@ -1186,6 +1192,7 @@
     <string name="dl_line_audio_juz">Will download: recitation by %1$s — juz %2$s (%3$s MB)</string>
     <string name="dl_line_audio_surah">Will download: recitation by %1$s — surah %2$s (%3$s MB)</string>
     <string name="dl_line_pages">Will download: mushaf pages — %1$s — juz %2$s (%3$s MB)</string>
+    <string name="dl_line_pages_range">%1$s · %2$s pages · %3$s</string>
     <string name="dl_line_pages_all">Will download: mushaf pages — %1$s — all juz (%2$s MB)</string>
     <string name="downloads_books_pack">Books and adhkar</string>
     <string name="downloads_books_state">Bundled inside the app</string>

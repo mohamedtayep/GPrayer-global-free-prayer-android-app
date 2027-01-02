@@ -67,6 +67,11 @@ class TalqeenActivity : BaseActivity(), BottomNav.Tabbed {
     private var chunks: List<Talqeen.Chunk> = emptyList()
     private var chunkIndex = 0
 
+    /** تنزيل صوت القارئ من جوه الشاشة نفسها: سورة واحدة عند الحاجة، أو المصحف كله. */
+    private var downloading = false
+    private var downloadThread: Thread? = null
+    private var downloadLabel: String = ""
+
     private var phase = Phase.IDLE
     /** كم باقي من المقطع الحالي أو من السكوت، لو الشاشة واقفة في نصه. */
     private var remainingMs = 0L
@@ -148,6 +153,13 @@ class TalqeenActivity : BaseActivity(), BottomNav.Tabbed {
         container.addView(row(
             ghost(ayahLabel(from, true)) { pickAyah(true) },
             ghost(ayahLabel(to, false)) { pickAyah(false) }
+        ))
+
+        container.addView(row(
+            ghost(
+                if (downloading) getString(R.string.talqeen_download_stop)
+                else getString(R.string.talqeen_download_all_row)
+            ) { downloadWholeMushaf() }
         ))
 
         container.addView(sectionLabel(getString(R.string.talqeen_controls)))
@@ -245,7 +257,9 @@ class TalqeenActivity : BaseActivity(), BottomNav.Tabbed {
         } else {
             getString(R.string.talqeen_play)
         }
-        statusView.text = when (phase) {
+        statusView.text = when {
+            downloading -> downloadLabel
+            else -> when (phase) {
             Phase.PLAYING -> getString(R.string.talqeen_state_playing)
             Phase.SILENCE -> getString(
                 R.string.talqeen_state_silence,
@@ -254,6 +268,7 @@ class TalqeenActivity : BaseActivity(), BottomNav.Tabbed {
             Phase.PAUSED -> getString(R.string.talqeen_state_paused)
             Phase.FINISHED -> getString(R.string.talqeen_state_done)
             Phase.IDLE -> getString(R.string.talqeen_state_idle)
+            }
         }
     }
 
@@ -321,26 +336,91 @@ class TalqeenActivity : BaseActivity(), BottomNav.Tabbed {
             .setSingleChoiceItems(labels, index) { dialog, which ->
                 val chosen = list[which]
                 dialog.dismiss()
-                if (!QuranAudio.isDownloaded(this, chosen.code, surah)) {
-                    needsDownload(chosen.code)
-                } else {
-                    reciter = chosen.code
-                    Prefs.talqeenReciter = reciter
-                    build()
-                    loadAyah(ayah, play = false)
-                }
+                reciter = chosen.code
+                Prefs.talqeenReciter = reciter
+                build()
+                loadAyah(ayah, play = false)
             }
             .setNegativeButton(R.string.talqeen_cancel, null)
             .show()
     }
 
-    private fun needsDownload(code: String) {
-        val name = QuranAudio.displayName(this, QuranAudio.reciter(this, code))
+    /**
+     * السورة مش على الجهاز مع القارئ ده: ننزّلها هنا، ولو المستخدم قال أيوه نبدأ نسمّع
+     * أول ما تخلص — التشغيل بيبدأ فورًا، مفيش رسالة «نزّل المصحف».
+     */
+    private fun offerSurahDownload(autoPlay: Boolean) {
+        val name = QuranAudio.displayName(this, QuranAudio.reciter(this, reciter))
         androidx.appcompat.app.AlertDialog.Builder(this)
-            .setTitle(R.string.talqeen_reciter_pick)
-            .setMessage(getString(R.string.talqeen_reciter_download_hint, name, QuranMeta.name(surah)))
-            .setPositiveButton(R.string.talqeen_open_downloads) { _, _ ->
-                runCatching { startActivity(Intent(this, DownloadsActivity::class.java)) }
+            .setTitle(R.string.talqeen_download_surah_title)
+            .setMessage(getString(R.string.talqeen_download_surah_body, QuranMeta.name(surah), name))
+            .setPositiveButton(R.string.talqeen_download_now) { _, _ -> downloadSurah(autoPlay) }
+            .setNegativeButton(R.string.talqeen_cancel, null)
+            .show()
+    }
+
+    private fun downloadSurah(autoPlay: Boolean) {
+        if (downloading) return
+        downloading = true
+        downloadLabel = getString(R.string.talqeen_downloading_surah, QuranMeta.name(surah))
+        refresh()
+        val target = surah
+        val code = reciter
+        downloadThread = Thread {
+            val ok = runCatching { com.gprayer.app.core.AudioLibrary.downloadSurah(this, code, target) }
+                .getOrDefault(false)
+            runOnUiThread {
+                downloading = false
+                downloadLabel = ""
+                if (ok) {
+                    build()
+                    loadAyah(ayah, play = autoPlay)
+                    if (autoPlay && chunks.isNotEmpty()) startChunk(0)
+                } else {
+                    refresh()
+                    toast(getString(R.string.talqeen_download_failed))
+                }
+            }
+        }.also { it.name = "talqeen-download"; it.isDaemon = true; it.start() }
+    }
+
+    /** تنزيل مصحف القارئ كامل من جوه «التلقين» — عشان التشغيل مايتوقفش على سورة ناقصة. */
+    private fun downloadWholeMushaf() {
+        if (downloading) {
+            com.gprayer.app.core.AudioLibrary.cancel()
+            return
+        }
+        val name = QuranAudio.displayName(this, QuranAudio.reciter(this, reciter))
+        androidx.appcompat.app.AlertDialog.Builder(this)
+            .setTitle(R.string.talqeen_download_all_title)
+            .setMessage(getString(R.string.talqeen_download_all_body, name))
+            .setPositiveButton(R.string.talqeen_download_now) { _, _ ->
+                downloading = true
+                downloadLabel = getString(R.string.talqeen_downloading_all, name)
+                build()
+                val code = reciter
+                downloadThread = Thread {
+                    val summary = runCatching {
+                        com.gprayer.app.core.AudioLibrary.downloadAll(this, code) { done, total ->
+                            runOnUiThread {
+                                downloadLabel = getString(
+                                    R.string.talqeen_downloading_all_progress,
+                                    HifzDigits.of(done),
+                                    HifzDigits.of(total)
+                                )
+                                statusView.text = downloadLabel
+                            }
+                        }
+                    }.getOrNull()
+                    runOnUiThread {
+                        downloading = false
+                        downloadLabel = ""
+                        build()
+                        if (summary != null && summary.done < summary.total) {
+                            toast(getString(R.string.talqeen_download_partial, HifzDigits.of(summary.done), HifzDigits.of(summary.total)))
+                        }
+                    }
+                }.also { it.name = "talqeen-download-all"; it.isDaemon = true; it.start() }
             }
             .setNegativeButton(R.string.talqeen_cancel, null)
             .show()
@@ -387,7 +467,9 @@ class TalqeenActivity : BaseActivity(), BottomNav.Tabbed {
         if (!file.exists()) {
             phase = Phase.IDLE
             refresh()
-            needsDownload(reciter)
+            // مفيش ملف للسورة مع القارئ ده: بننزّلها من هنا ونكمّل التشغيل على طول،
+            // بدل ما نقول للمستخدم «نزّل المصحف» ونسيبه (قرار محمد، ٢ يناير).
+            offerSurahDownload(autoPlay = true)
             return
         }
         releasePlayer()

@@ -192,8 +192,12 @@ class DownloadsActivity : BaseActivity() {
 
     private fun paintPages() {
         pagesBlock.removeAllViews()
-        val ready = MushafParts.readyCount(this, night)
-        pagesBlock.addView(button(getString(R.string.mushaf_parts_all)) { confirmPages(0) })
+        val ready = MushafParts.readyCount(this)
+        // قرار محمد (٢ يناير): المصحف كامل، أو جزء، أو سورة — والصور ملف واحد كامل لكل صفحة.
+        pagesBlock.addView(button(getString(R.string.mushaf_parts_all)) {
+            confirmPages(1..com.gprayer.app.core.MushafImages.PAGE_COUNT, getString(R.string.mushaf_parts_all))
+        })
+        pagesBlock.addView(row(getString(R.string.downloads_level_surah), "") { pickPagesSurah() })
         pagesBlock.addView(pagesStatus)
         pagesBlock.addView(
             pagesProgress,
@@ -215,28 +219,46 @@ class DownloadsActivity : BaseActivity() {
             Fonts.body(this, this@DownloadsActivity)
         })
         for (part in 1..MushafParts.PART_COUNT) {
-            val done = MushafParts.isReady(this, part, night)
+            val done = MushafParts.isReady(this, part)
+            val label = getString(
+                R.string.mushaf_part_row,
+                Digits.of(part.toString()),
+                Digits.of(MushafParts.firstPage(part).toString()),
+                Digits.of(MushafParts.lastPage(part).toString())
+            )
             pagesBlock.addView(
                 row(
-                    getString(
-                        R.string.mushaf_part_row,
-                        Digits.of(part.toString()),
-                        Digits.of(MushafParts.firstPage(part).toString()),
-                        Digits.of(MushafParts.lastPage(part).toString())
-                    ),
+                    label,
                     if (done) getString(R.string.mushaf_part_ready)
-                    else getString(R.string.mushaf_part_size, MushafParts.sizeLabel(MushafParts.sizeBytes(this, part, night)))
-                ) { confirmPages(part) }
+                    else getString(R.string.mushaf_part_size, MushafParts.sizeLabel(MushafParts.sizeBytes(this, part)))
+                ) { confirmPages(MushafParts.pages(part), label) }
             )
         }
     }
 
+    /** اختيار سورة: بيتنزّل مدى صفحاتها كامل. */
+    private fun pickPagesSurah() {
+        val names = (1..com.gprayer.app.core.QuranMeta.SURAH_COUNT)
+            .map { "${Digits.of(it.toString())} · ${com.gprayer.app.core.QuranMeta.name(it)}" }
+            .toTypedArray()
+        android.app.AlertDialog.Builder(this)
+            .setTitle(R.string.downloads_level_surah)
+            .setItems(names) { _, which ->
+                val surah = which + 1
+                val last = com.gprayer.app.core.QuranMeta.ayahCounts[surah - 1]
+                val firstPage = com.gprayer.app.core.QuranPages.pageOf(this, surah, 1)
+                val lastPage = com.gprayer.app.core.QuranPages.pageOf(this, surah, last)
+                val range = minOf(firstPage, lastPage)..maxOf(firstPage, lastPage)
+                confirmPages(range, com.gprayer.app.core.QuranMeta.name(surah))
+            }
+            .show()
+    }
+
     /**
-     * قبل التنزيل: صورة صفحة حقيقية من الثيم، واختيار نهاري/ليلي، والحجم قبل أي بايت.
-     * SPEC (محمد): «معاينة شكل الصفحة الفعلي… والحجم يتحدّث لوحده لما يغيّر الثيم».
+     * قبل التنزيل: صورة الصفحة الفعلية والحجم قبل أي بايت. الصور كاملة، ملف واحد لكل
+     * صفحة — مفيش اختيار نهاري/ليلي خلاص (قرار محمد، ٢ يناير).
      */
-    private fun confirmPages(part: Int) {
-        val state = booleanArrayOf(Prefs.mushafDownloadNight)
+    private fun confirmPages(range: IntRange, label: String) {
         val box = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             setPadding(dp(18f), dp(14f), dp(18f), dp(4f))
@@ -244,71 +266,36 @@ class DownloadsActivity : BaseActivity() {
         val preview = android.widget.ImageView(this).apply {
             adjustViewBounds = true
             scaleType = android.widget.ImageView.ScaleType.FIT_CENTER
+            setImageDrawable(
+                runCatching {
+                    android.graphics.drawable.BitmapDrawable(
+                        resources,
+                        android.graphics.BitmapFactory.decodeStream(assets.open("mushaf/p1.png"))
+                    )
+                }.getOrNull()
+            )
         }
         box.addView(preview, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(320f)))
-        val size = TextView(this).apply {
+        val bytes = range
+            .filterNot { com.gprayer.app.core.MushafImages.isBundled(it) || com.gprayer.app.core.MushafImages.isDownloaded(this, it) }
+            .sumOf { com.gprayer.app.core.MushafImages.fact(this, it, false)?.size ?: 0L }
+        box.addView(TextView(this).apply {
+            text = getString(
+                R.string.dl_line_pages_range,
+                label,
+                Digits.of(range.count().toString()),
+                MushafParts.sizeLabel(bytes)
+            )
             textSize = 14f
             setTextColor(palette.text)
             setPadding(0, dp(10f), 0, dp(6f))
             Fonts.body(this, this@DownloadsActivity)
-        }
-        box.addView(size)
-        val pick = android.widget.RadioGroup(this).apply { orientation = LinearLayout.HORIZONTAL }
-        val day = android.widget.RadioButton(this).apply { text = getString(R.string.mushaf_parts_day); id = android.view.View.generateViewId() }
-        val nightButton = android.widget.RadioButton(this).apply { text = getString(R.string.mushaf_parts_night); id = android.view.View.generateViewId() }
-        pick.addView(day)
-        pick.addView(nightButton)
-        pick.check(if (state[0]) nightButton.id else day.id)
-        box.addView(pick)
-
-        fun refresh() {
-            val dark = state[0]
-            preview.setImageDrawable(
-                runCatching {
-                    val name = if (dark) "mushaf/p1dark.png" else "mushaf/p1.png"
-                    android.graphics.drawable.BitmapDrawable(
-                        resources,
-                        android.graphics.BitmapFactory.decodeStream(assets.open(name))
-                    )
-                }.getOrNull()
-            )
-            val bytes = if (part == 0) {
-                (1..MushafParts.PART_COUNT)
-                    .filterNot { MushafParts.isReady(this, it, dark) }
-                    .sumOf { MushafParts.sizeBytes(this, it, dark) }
-            } else MushafParts.sizeBytes(this, part, dark)
-            size.text = if (part == 0) {
-                getString(
-                    R.string.dl_line_pages_all,
-                    getString(if (dark) R.string.mushaf_parts_night else R.string.mushaf_parts_day),
-                    MushafParts.sizeLabel(bytes)
-                )
-            } else {
-                getString(
-                    R.string.dl_line_pages,
-                    getString(if (dark) R.string.mushaf_parts_night else R.string.mushaf_parts_day),
-                    Digits.of(part.toString()),
-                    MushafParts.sizeLabel(bytes)
-                )
-            }
-        }
-        pick.setOnCheckedChangeListener { _, checked ->
-            state[0] = checked == 2
-            Prefs.mushafDownloadNight = state[0]
-            refresh()
-        }
-        refresh()
+        })
 
         android.app.AlertDialog.Builder(this)
             .setTitle(R.string.mushaf_confirm_title)
             .setView(box)
-            .setPositiveButton(
-                if (part == 0) getString(R.string.mushaf_parts_all)
-                else getString(R.string.mushaf_part_download, Digits.of(part.toString()))
-            ) { _, _ ->
-                Prefs.mushafDownloadNight = state[0]
-                startPagesWork(part, state[0])
-            }
+            .setPositiveButton(label) { _, _ -> startPagesWork(range, label) }
             .setNegativeButton(R.string.close, null)
             .show()
     }
@@ -316,18 +303,14 @@ class DownloadsActivity : BaseActivity() {
     /**
      * بند ٢١: التنزيل مابقاش في Thread مملوك للشاشة. الشغل بيتبعت لـWorkManager
      * (unique work + إشعار تقدّم)، والصفحات بتتحفظ واحدة واحدة فالتنزيل قابل للاستكمال.
-     * `part = 0` = المصحف كله.
+     * المدى بيتبعت كأول صفحة وآخر صفحة، فالمصحف كله وجزء وسورة كلهم نفس المسار.
      */
-    private fun startPagesWork(part: Int, dark: Boolean) {
-        com.gprayer.app.notify.MushafDownloadWorker.enqueue(this, part, dark)
+    private fun startPagesWork(range: IntRange, label: String) {
+        com.gprayer.app.notify.MushafDownloadWorker.enqueue(this, 0, range.first, range.last)
         pagesStatus.visibility = View.VISIBLE
         pagesProgress.visibility = View.VISIBLE
         pagesStop.visibility = View.VISIBLE
-        pagesStatus.text = if (part == 0) {
-            getString(R.string.mushaf_parts_all)
-        } else {
-            getString(R.string.mushaf_parts_working, Digits.of(part.toString()))
-        }
+        pagesStatus.text = label
     }
 
     /** رسم حالة شغل التنزيل: شغال = تقدّم، خلص = تحديث القايمة، فشل = سبب معروف. */

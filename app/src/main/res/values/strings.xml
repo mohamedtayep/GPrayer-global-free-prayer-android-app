@@ -29,7 +29,7 @@
     <string name="sec_location">الموقع</string>
     <string name="sec_place_times">الموقع والمواقيت</string>
     <string name="sec_quran">القرآن والقراءة</string>
-    <string name="sec_data">البيانات والمساحة</string>
+    <string name="sec_data">البيانات</string>
     <string name="sec_adhan">الأذان والإشعارات</string>
     <string name="sec_about">عن التطبيق</string>
     <string name="contact_email_label">الإيميل</string>
@@ -419,6 +419,7 @@
     <string name="mushaf_marks_and_log">وسجل القراءة</string>
     <string name="mushaf_part_download">تنزيل الجزء %1$s</string>
     <string name="dl_line_pages">هتنزّل: صفحات المصحف — نسخة %1$s — الجزء %2$s (%3$s ميجا)</string>
+    <string name="dl_line_pages_range">%1$s · %2$s صفحة · %3$s</string>
     <string name="dl_line_pages_all">هتنزّل: صفحات المصحف — نسخة %1$s — كل الأجزاء (%2$s ميجا)</string>
     <string name="dl_line_audio_all">هتنزّل: تلاوة %1$s — المصحف كامل (%2$s ميجا)</string>
     <string name="dl_line_audio_juz">هتنزّل: تلاوة %1$s — الجزء %2$s (%3$s ميجا)</string>
@@ -506,6 +507,12 @@
     <string name="drawer_switch_on">مفعّل</string>
     <string name="drawer_switch_off">متوقف</string>
     <string name="balloon_irab">إعراب</string>
+    <string name="balloon_scroll">التمرير</string>
+    <string name="balloon_mode_image">مصحف الصور</string>
+    <string name="balloon_mode_text">المصحف المكتوب</string>
+    <string name="balloon_scroll_state">التمرير: %1$s · السرعة %2$s</string>
+    <string name="balloon_scroll_start">ابدأ التمرير</string>
+    <string name="balloon_scroll_stop">وقّف التمرير</string>
     <string name="balloon_balagha">بلاغة</string>
     <string name="source_missing">لا يوجد نص لهذه الآية في المصدر.</string>
     <string name="mushaf_text_mode">وضع النص</string>
@@ -1523,7 +1530,7 @@
     <string name="settings_hub_look_sub">الوضع الغامق وحجم الخط واللغة</string>
     <string name="settings_downloads_count">%1$s حزمة</string>
     <string name="settings_calculating">بيتحسب…</string>
-    <string name="settings_hub_data">البيانات والمساحة</string>
+    <string name="settings_hub_data">البيانات</string>
     <string name="settings_hub_data_sub">التنزيلات والنسخ الاحتياطي</string>
     <string name="settings_hub_about">عن التطبيق</string>
     <string name="settings_hub_about_sub">الإصدار والمصادر والتواصل</string>
