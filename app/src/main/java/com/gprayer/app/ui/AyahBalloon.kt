@@ -49,6 +49,11 @@ class AyahBalloon(
     var onNote: (Int, Int) -> Unit = { _, _ -> }
     var onHifz: (Int, Int) -> Unit = { _, _ -> }
 
+    /** «التمرير»: نافذته الخاصة (متصل شغال/واقف، سرعة ١–١٠، بدء/إيقاف). */
+    var onAutoScroll: () -> Unit = {}
+    /** تبديل الوضع: من الصور للمصحف المكتوب. */
+    var onModeSwitch: () -> Unit = {}
+
     /** علامة الآية: الأيقونة بتمتلي لما تكون محفوظة، مش ساكتة زي الأول. */
     fun setMarkActive(active: Boolean) {
         markActive = active
@@ -85,7 +90,10 @@ class AyahBalloon(
         // قرار محمد (٢٩ ديسمبر): الشريط القديم اللي كان بيطلع بالضغط المطول اتشال،
         // والملاحظة والحفظ مكانهم هنا عشان ما يضيعوش.
         Item(R.drawable.ic_m_page, R.string.sel_note),
-        Item(R.drawable.ic_m_hifz, R.string.sel_hifz)
+        Item(R.drawable.ic_m_hifz, R.string.sel_hifz),
+        // قرار محمد (٢ يناير): أيقونتان جديدتان — «التمرير» بنافذته، و«المصحف المكتوب».
+        Item(R.drawable.ds_arrow_right, R.string.balloon_scroll),
+        Item(R.drawable.ic_m_menu_book, R.string.balloon_mode_text)
     )
 
     /** كل أيقونة بمفتاح فهرسها في [items] — البالونة بتبني أربعة بس، والباقي في «المزيد». */
@@ -542,6 +550,8 @@ class AyahBalloon(
             9 -> openTab(2)   // سبب النزول
             10 -> runCatching { onNote(surah, ayah) }
             11 -> runCatching { onHifz(surah, ayah) }
+            12 -> runCatching { onAutoScroll() }
+            13 -> runCatching { onModeSwitch() }
         }
     }
 

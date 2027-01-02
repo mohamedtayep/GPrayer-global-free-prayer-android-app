@@ -272,8 +272,9 @@ class QuranReaderActivity : BaseActivity(), BottomNav.Tabbed {
         val strips = listOf(topBar)
         handler.removeCallbacks(hideChrome)
         // بند ٢٣: مفتاح «شريط التلاوة» في الدرج بيحكم ظهوره — الافتراضي ظاهر.
-        recitationBar.visibility =
-            if (com.gprayer.app.core.Prefs.quranShowRecitationBar) View.VISIBLE else View.GONE
+        // شريط التلاوة بيظهر لما يكون فيه تلاوة محمّلة — مفيش مفتاح ليه (قرار محمد، ٢ يناير).
+        val loaded = runCatching { controller().state.loaded || controller().state.playing }.getOrDefault(false)
+        recitationBar.visibility = if (loaded) View.VISIBLE else View.GONE
         for (view in strips) {
             if (view.visibility != View.VISIBLE) {
                 view.visibility = View.VISIBLE
@@ -289,8 +290,8 @@ class QuranReaderActivity : BaseActivity(), BottomNav.Tabbed {
 
     /** The tail is the page's only door, so it shows whenever the page is alone. */
     private fun tailVisibility() {
-        val show = !panelOpen
-        findViewById<View>(R.id.chromeHandle)?.visibility = if (show) View.VISIBLE else View.GONE
+        // مفيش ذيل ولا مدخل لوحة خلاص.
+        findViewById<View>(R.id.chromeHandle)?.visibility = View.GONE
     }
 
     /** "Carry on from page 123?" - asked once, and only when the reader opened on its own. */
@@ -1090,42 +1091,10 @@ class QuranReaderActivity : BaseActivity(), BottomNav.Tabbed {
      * panel holds every tool, and the small translucent tail at the foot opens it.
      */
     private fun wirePanel() {
-        val root = findViewById<ViewGroup>(R.id.readerRoot)
-        val view = ReaderPanel(
-            this, palette,
-            { index -> onPanelCell(index) },
-            { closePanel() },
-            { which -> onDisplayRow(which) },
-            { runCatching { com.gprayer.app.core.QuranAudio.reciters(this).filter { it.complete } }
-                .getOrDefault(emptyList()) },
-            {
-                // السطر بيعرض اسم القارئ الحالي بالعربي، مش كود الملف
-                com.gprayer.app.core.QuranAudio.displayName(this, com.gprayer.app.core.QuranAudio.reciter(this, com.gprayer.app.core.Prefs.quranReciter))
-                    ?: com.gprayer.app.core.Prefs.quranReciter
-            },
-            { code ->
-                // اختيار القارئ من القائمة المنسدلة جوه الدرج: يتقفل والسطر يعرض الاسم الجديد
-                val all = runCatching { com.gprayer.app.core.QuranAudio.reciters(this) }
-                    .getOrDefault(emptyList())
-                val which = all.indexOfFirst { it.code == code }
-                if (which >= 0) applyReciter(all, which)
-            },
-            { which -> pickReadingMode(which) },
-            { readingMode() },
-            showRecitationBar = { com.gprayer.app.core.Prefs.quranShowRecitationBar },
-            onShowRecitationBar = { on ->
-                com.gprayer.app.core.Prefs.quranShowRecitationBar = on
-                recitationBar.visibility = if (on) View.VISIBLE else View.GONE
-            },
-            reduceMotionOn = { com.gprayer.app.core.Prefs.reduceMotion },
-            onReduceMotion = { on -> com.gprayer.app.core.Prefs.reduceMotion = on }
-        ).attach(root)
-        view.visibility = View.GONE
-        panel = view
-        // the page keeps nothing above it: the strip of four doors and the gear are gone
+        // قرار محمد (٢ يناير، نهائي): القارئ = البالونة + المشغّل + زر الرجوع للرئيسية.
+        // مفيش درج ولا لوحة ولا شريط زيادة، في الوضعين. اللوحة القديمة بتتبني صفر مرة.
         findViewById<View>(R.id.readerToolbar)?.visibility = View.GONE
         findViewById<View>(R.id.topDisplay)?.visibility = View.GONE
-        // SPEC (محمد): مدخل الدرج بقى في الشريط السفلي، فالذيل القديم بيتشال
         findViewById<View>(R.id.chromeHandle)?.visibility = View.GONE
     }
 
@@ -1146,23 +1115,8 @@ class QuranReaderActivity : BaseActivity(), BottomNav.Tabbed {
                 cornerRadius = 20f * density
             }
         }
-        // مدخل الدرج: نفس الشكل اللي في وضع الصور — تلات شرط جوه دايرة
-        val door = FrameLayout(this).apply {
-            background = ContextCompat.getDrawable(this@QuranReaderActivity, R.drawable.bg_drawer_button)
-            contentDescription = getString(R.string.mushaf_browse)
-            setOnClickListener { openPanel() }
-        }
-        val bars = LinearLayout(this).apply {
-            orientation = LinearLayout.VERTICAL
-            gravity = Gravity.CENTER
-        }
-        for (i in 0 until 3) {
-            bars.addView(View(this).apply {
-                setBackgroundColor(palette.text)
-            }, LinearLayout.LayoutParams(dp(24f), dp(2.5f)).apply { topMargin = if (i == 0) 0 else dp(4f) })
-        }
-        door.addView(bars, FrameLayout.LayoutParams(dp(24f), FrameLayout.LayoutParams.WRAP_CONTENT, Gravity.CENTER))
-        band.addView(door, LinearLayout.LayoutParams(dp(44f), dp(44f)))
+        // مفيش مدخل درج في الشريط: الدرج اتشال (قرار محمد، ٢ يناير). الشريط بيعرض مكان
+        // القراءة بس — اسم السورة والجزء والصفحة.
 
         fun label(text: String, size: Float, color: Int, weight: Float) = TextView(this).apply {
             this.text = text
@@ -1189,7 +1143,6 @@ class QuranReaderActivity : BaseActivity(), BottomNav.Tabbed {
             marginEnd = dp(10f)
             bottomMargin = dp(10f)
         })
-        band.setOnClickListener { openPanel() }
         bottomBand = band
     }
 
@@ -1241,27 +1194,9 @@ class QuranReaderActivity : BaseActivity(), BottomNav.Tabbed {
         runCatching { reloadPage() }
     }
 
-    /** Opens the panel from the foot of the page, over the page, without leaving it. */
-    internal fun openPanel() {
-        // الدرج بياخد الشاشة: البالونة تتقفل الأول (خطأ ١ في جولة الاستخدام)
-        verseBalloon?.dismiss()
-        val view = panel ?: return
-        if (panelOpen) return
-        panelOpen = true
-        findViewById<View>(R.id.chromeHandle)?.visibility = View.GONE
-        view.visibility = View.VISIBLE
-        // التمرير التلقائي بيُتحكم فيه من الدرج بس: صف + شرائح السرعة الأربعة.
-        (view as? android.view.ViewGroup)?.let { addAutoScrollToDrawer(it) }
-        // الدرج بيطلع من الجنب: يزحف من ناحية النهاية للداخل
-        view.post {
-            // بند ٢٣: «تقليل الحركة» بيشيل انزلاق الدرج — الظهور مباشر.
-            if (com.gprayer.app.core.Prefs.reduceMotion) {
-                view.translationX = 0f
-            } else {
-                view.translationX = view.width.toFloat()
-                view.animate().translationX(0f).setDuration(220).start()
-            }
-        }
+    /** الدرج اتشال (قرار محمد، ٢ يناير): الدالة موجودة عشان نداءاتها القديمة تفضل آمنة. */
+    private fun openPanel() {
+        // مفيش لوحة تُفتح
     }
 
     internal fun isPanelOpenForTest(): Boolean = panelOpen
@@ -1284,16 +1219,8 @@ class QuranReaderActivity : BaseActivity(), BottomNav.Tabbed {
     internal fun panelView(): View? = panel
 
     internal fun closePanel() {
-        val view = panel ?: return
-        if (!panelOpen) return
+        // مفيش لوحة خلاص؛ النداءات القديمة بترجع بهدوء.
         panelOpen = false
-        if (com.gprayer.app.core.Prefs.reduceMotion) {
-            view.visibility = View.GONE
-            return
-        }
-        view.animate().translationX(view.width.toFloat()).setDuration(180)
-            .withEndAction { view.visibility = View.GONE }
-            .start()
     }
 
     /** Every cell opens a real screen; the panel only chooses. */

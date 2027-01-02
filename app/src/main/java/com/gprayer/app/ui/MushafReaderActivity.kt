@@ -322,6 +322,16 @@ class MushafReaderActivity : BaseActivity() {
             b.onHifz = { _, _ ->
                 startActivity(Intent(this, com.gprayer.app.ui.HifzTestActivity::class.java))
             }
+            // «التمرير»: نفس نافذة التمرير (متصل شغال/واقف + سرعة ١–١٠).
+            b.onAutoScroll = { showScrollOptions() }
+            // «المصحف المكتوب»: من الصور للنص على نفس الآية.
+            b.onModeSwitch = {
+                startActivity(
+                    Intent(this, QuranReaderActivity::class.java)
+                        .putExtra(QuranReaderActivity.EXTRA_SURAH, surah)
+                        .putExtra(QuranReaderActivity.EXTRA_AYAH, ayah)
+                )
+            }
             // عيب محمد (٢٨ ديسمبر): زرار «التجويد» في قارئ الصور كان بيقلب إعداد وبيعيد رسم
             // الصفحة — والألوان في مصحف الصور أصلًا جزء من الصورة نفسها، فالمستخدم مش شايف
             // أي تغيير غير إن البالون بيتقفل، ومعاه مستطيل أبيض على اسم السورة. دلوقتي
@@ -1839,7 +1849,16 @@ class MushafReaderActivity : BaseActivity() {
         }
     }
 
+    /**
+     * الدرج اتشال من القارئ نهائيًا (قرار محمد، ٢ يناير): القارئ = البالونة + المشغّل +
+     * زر الرجوع للرئيسية. الدالتان باقيتان فاضيتين عشان النداءات القديمة تفضل آمنة.
+     */
     private fun openDrawer() {
+        closeBalloon()
+    }
+
+    @Suppress("unused")
+    private fun openDrawerOld() {
         android.util.Log.d("GpDrawer", "openDrawer called")
         closeBalloon()
         resumeAfterDrawer = autoScrolling
@@ -1858,6 +1877,7 @@ class MushafReaderActivity : BaseActivity() {
     }
 
     private fun closeDrawer() {
+        findViewById<View>(R.id.drawer)?.visibility = View.GONE
         drawer.visibility = View.GONE
         findViewById<View>(R.id.drawerScrim)?.visibility = View.GONE
         // «لما بشغلو واقفل الدرج بيوقف التمرير»: القفل مبقاش يوقف التمرير
