@@ -344,60 +344,6 @@ class MainActivity : BaseActivity(), BottomNav.Tabbed {
             }
         }
         bar.visibility = View.GONE
-        return
-        val text = findViewById<TextView?>(R.id.readinessText) ?: return
-        val action = findViewById<TextView?>(R.id.readinessAction) ?: return
-        val notificationsOk = com.gprayer.app.notify.NotificationHelper.canNotify(this)
-        val exactOk = com.gprayer.app.core.Readiness.exactAlarmsOk(this)
-
-        val message: String
-        val open: () -> Unit
-        when {
-            !notificationsOk -> {
-                message = getString(R.string.readiness_notifications_missing)
-                open = {
-                    startActivity(
-                        Intent(android.provider.Settings.ACTION_APP_NOTIFICATION_SETTINGS)
-                            .putExtra(android.provider.Settings.EXTRA_APP_PACKAGE, packageName)
-                    )
-                }
-            }
-            !exactOk -> {
-                message = getString(R.string.readiness_exact_missing)
-                open = {
-                    runCatching {
-                        startActivity(
-                            Intent(android.provider.Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM)
-                                .setData(android.net.Uri.parse("package:$packageName"))
-                        )
-                    }
-                }
-            }
-            // بلاغ محمد (٣١ ديسمبر): على شاومي استثناء البطارية ممكن يبان مقفول وهو ممنوح،
-            // والمشكلة الحقيقية هي «التشغيل التلقائي». السطر بيقول ده وبيودّي على شاشته.
-            com.gprayer.app.core.Readiness.batteryState(this) != com.gprayer.app.core.Readiness.BatteryState.OK -> {
-                message = getString(
-                    if (com.gprayer.app.core.Readiness.isAggressivePowerManager()) R.string.readiness_miui_missing
-                    else R.string.readiness_battery_missing
-                )
-                open = {
-                    startActivity(Intent(android.provider.Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS))
-                }
-            }
-            else -> {
-                bar.visibility = View.GONE
-                return
-            }
-        }
-        text.text = message
-        bar.visibility = View.VISIBLE
-        // بلاغ ٣١ ديسمبر: الشريط بيفتح شاشة «ليه الأذان مش رنّ؟» — فيها الحالة كاملة
-        // وأزرار كل إعداد، بدل ما يدوّر المستخدم على الإعداد الصح لوحده.
-        val diagnose = {
-            startActivity(Intent(this, AdhanDiagnosticsActivity::class.java))
-        }
-        bar.setOnClickListener { diagnose() }
-        action.setOnClickListener { diagnose() }
     }
 
     /**

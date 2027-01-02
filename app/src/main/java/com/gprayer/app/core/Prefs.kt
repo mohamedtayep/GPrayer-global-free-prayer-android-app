@@ -1036,11 +1036,6 @@ object Prefs {
         get() = TextLevel.of(p().getFloat("font_scale", 1f)).scale
         set(value) = p().edit().putFloat("font_scale", TextLevel.of(value).scale).apply()
 
-    /** Follow the system's dark mode instead of the fixed theme. */
-    var autoNight: Boolean
-        get() = p().getBoolean("auto_night", false)
-        set(value) = p().edit().putBoolean("auto_night", value).apply()
-
     /** The clock on every screen: 12 hours with ص/م by default, 24 hours when the reader asks. */
     var use24Hour: Boolean
         get() = p().getBoolean("use_24_hour", false)

@@ -859,20 +859,6 @@ class SettingsActivity : BaseActivity(), BottomNav.Tabbed {
             for (occ in com.gprayer.app.notify.OccasionScheduler.ALL) Prefs.setOccasion(occ, true)
             com.gprayer.app.notify.OccasionScheduler.reschedule(this)
         }
-        fun switchOffEveryNotification() {
-            Prefs.adhanEnabled = false
-            for (pr in com.gprayer.app.core.Prayer.five) Prefs.setNotifyFor(pr, false)
-            Prefs.iqamaTone = "none"
-            Prefs.preAlertMinutes = 0
-            Prefs.adhkarAfterPrayer = false
-            Prefs.khatmaReminderOn = false
-            Prefs.adhkarRemindersOn = false
-            Prefs.fridayReminderOn = false
-            Prefs.whiteDaysReminderOn = false
-            Prefs.mondayThursdayOn = false
-            for (occ in com.gprayer.app.notify.OccasionScheduler.ALL) Prefs.setOccasion(occ, false)
-            com.gprayer.app.notify.OccasionScheduler.reschedule(this)
-        }
 
         // المفتاح الرئيسي: بيقفل/بيفتح كل مفاتيح الكارت
         switchLine(
