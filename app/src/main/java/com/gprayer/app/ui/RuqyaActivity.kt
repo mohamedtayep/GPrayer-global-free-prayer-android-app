@@ -92,11 +92,29 @@ class RuqyaActivity : BaseActivity() {
         palette = Palette.of(this)
         favourites = getSharedPreferences("ruqya_favourites", Context.MODE_PRIVATE)
         applyPaletteToStatusBar()
-        load()
-        setContentView(build())
+        // بند ٦ (مراجعة 3.0.66): الملف كان بيتقري في onCreate من غير حماية — ملف تالف أو
+        // ناقص معناه كراش عند فتح الشاشة. الكتب ليها شاشة «مش متاح»، والرقية بقى ليها كمان.
+        val loaded = runCatching { load() }.isSuccess
+        setContentView(if (loaded && items.isNotEmpty()) build() else unavailable())
     }
 
     private fun dp(value: Float): Int = (value * resources.displayMetrics.density).toInt()
+
+    /** A plain screen for the case the asset is missing or unreadable. */
+    private fun unavailable(): View {
+        val root = LinearLayout(this)
+        root.orientation = LinearLayout.VERTICAL
+        root.setBackgroundColor(palette.bg)
+        val text = TextView(this)
+        text.text = getString(R.string.ruqya_unavailable)
+        text.setTextColor(palette.text)
+        text.textSize = 16f
+        text.gravity = Gravity.CENTER
+        text.setPadding(dp(24f), dp(48f), dp(24f), 0)
+        Fonts.body(text, this)
+        root.addView(text)
+        return root
+    }
 
     private fun load() {
         val raw = assets.open("content/ruqya.json").use { it.readBytes() }

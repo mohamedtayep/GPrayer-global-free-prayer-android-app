@@ -1191,6 +1191,7 @@
     <string name="lib_row_ruqya">الرقية الشرعية</string>
     <string name="ruqya_title">الرقية الشرعية</string>
     <string name="ruqya_hint">الآيات والأدعية بترتيبها، وكل نص معاه مرجعه.</string>
+    <string name="ruqya_unavailable">مش قادر أفتح الرقية دلوقتي — جرّب تفتحها تاني.</string>
     <string name="ruqya_note_title">صفة الرقية</string>
     <string name="ruqya_conditions">ثلاثة شروط للرقية الشرعية باتفاق أهل العلم: كلام الله أو أسمائه وصفاته · بلسان عربي معلوم · اعتقاد أن الأثر بتقدير الله لا بالنص نفسه.</string>
     <string name="ruqya_conditions_hadith">«لَا بَأْسَ بِالرُّقَى مَا لَمْ يَكُنْ فِيهِ شِرْكٌ» — رواه مسلم (٢٢٠٠)</string>
