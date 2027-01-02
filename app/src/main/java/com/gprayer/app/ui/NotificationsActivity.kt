@@ -101,10 +101,21 @@ class NotificationsActivity : BaseActivity(), BottomNav.Tabbed {
         section(R.string.notif_sec_other)
         val otherCard = card()
         otherRows.forEachIndexed { index, (key, label) ->
-            otherCard.addView(switchRow(getString(label), Prefs.reminderOn(key)) {
-                Prefs.setReminderOn(key, it)
+            // «أذكار ما بعد الصلاة» ليها مفتاحها القديم الشغال — بنوصّل الجديد بيه بدل
+            // ما يبقى فيه إعدادين لنفس الحاجة.
+            val on = if (key == "post_prayer_adhkar") Prefs.adhkarAfterPrayer else Prefs.reminderOn(key)
+            otherCard.addView(switchRow(getString(label), on, { value ->
+                if (key == "post_prayer_adhkar") {
+                    Prefs.adhkarAfterPrayer = value
+                    runCatching {
+                        if (value) com.gprayer.app.core.AdhkarReminder.schedule(this)
+                        else com.gprayer.app.core.AdhkarReminder.cancel(this)
+                    }
+                } else {
+                    Prefs.setReminderOn(key, value)
+                }
                 build()
-            })
+            }))
             if (index < otherRows.size - 1) otherCard.addView(divider())
         }
         container.addView(otherCard)

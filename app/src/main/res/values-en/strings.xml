@@ -1659,4 +1659,7 @@
     <string name="notif_adhan_text">Allahu akbar — %1$s</string>
     <string name="notif_iqama_title">The iqama — %1$s</string>
     <string name="notif_iqama_text">The prayer is starting</string>
+    <string name="notif_ch_playing">Adhan playing</string>
+    <string name="notif_playing_text">Tap to stop the sound</string>
+    <string name="notif_stop">Stop</string>
 </resources>

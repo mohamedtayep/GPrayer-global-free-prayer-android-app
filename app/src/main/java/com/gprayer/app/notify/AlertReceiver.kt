@@ -26,14 +26,17 @@ class AlertReceiver : BroadcastReceiver() {
         when (stage) {
             Alerts.STAGE_PRE -> AlertPlayer.playPreAlert(context, prayer)
             Alerts.STAGE_IQAMA -> AlertPlayer.playIqama(context, com.gprayer.app.core.Prefs.iqamaTone)
-            else -> playAdhan(context)
+            else -> playAdhan(context, prayer)
         }
         // الجدول بيسلّح نفسه: كل طلقة بتتأكد إن بكرة مسلّح كمان.
         runCatching { Alerts.arm(context) }
     }
 
-    /** الأذان: صوته المختار، مرة واحدة، وبعد ما يخلص يقف. */
-    private fun playAdhan(context: Context) {
+    /**
+     * الأذان: صوته المختار من خدمة في المقدمة، ومعاه مدة الإقامة لو كانت قريبة —
+     * الخدمة بتطلّقها بنفسها بدل منبّه تالت جوه نافذة الـ٩ دقايق.
+     */
+    private fun playAdhan(context: Context, prayer: Prayer) {
         val sound = com.gprayer.app.core.Prefs.adhanSound
         val uri = when (sound) {
             is com.gprayer.app.core.AdhanSound.Bundled -> android.net.Uri.parse(
@@ -44,6 +47,10 @@ class AlertReceiver : BroadcastReceiver() {
                 android.net.Uri.parse(sound.uri)
             else -> null
         } ?: return
-        AlertPlayer.playUri(context, uri, "adhan")
+        val iqamaMinutes = com.gprayer.app.core.Prefs.iqamaFor(prayer.ordinal)
+        AdhanForegroundService.start(
+            context, prayer, uri,
+            if (iqamaMinutes in 1..10) iqamaMinutes else 0
+        )
     }
 }

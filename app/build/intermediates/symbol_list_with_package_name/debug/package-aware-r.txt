@@ -2269,6 +2269,7 @@ string notif_adhan_title
 string notif_adhkar_switch
 string notif_ch_adhan
 string notif_ch_iqama
+string notif_ch_playing
 string notif_ch_pre
 string notif_countdown_soon
 string notif_countdown_value
@@ -2287,6 +2288,7 @@ string notif_not_granted
 string notif_off_body
 string notif_off_title
 string notif_page_title
+string notif_playing_text
 string notif_prayed_after
 string notif_prayed_switch
 string notif_pre_text
@@ -2312,6 +2314,7 @@ string notif_sec_other
 string notif_sec_permissions
 string notif_sec_sound
 string notif_section_title
+string notif_stop
 string notif_white_days_sub
 string notif_white_days_switch
 string notif_wird_switch

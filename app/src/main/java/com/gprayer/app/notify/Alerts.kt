@@ -39,10 +39,16 @@ object Alerts {
     const val STAGE_ADHAN = "adhan"
     const val STAGE_IQAMA = "iqama"
 
-    /** قنوات جديدة بأرقام جديدة — قناة أندرويد بتتجمد بخصائصها أول إنشاء. */
+    /**
+     * قنوات جديدة تمامًا (قرار محمد، ٢ يناير): القناة القديمة بتفضل في إعدادات النظام
+     * بمفتاحها، وممكن تكون مكتومة أو نصف مضبوطة — مفتاح جديد معناه بداية نضيفة.
+     * وقناة الأذان بتحمل بصمة الصوت في مفتاحها، لأن صوت القناة مايتغيّرش بعد إنشائها.
+     */
     private const val CH_PRE = "alerts_v8_pre"
-    private const val CH_ADHAN = "alerts_v8_adhan"
     private const val CH_IQAMA = "alerts_v8_iqama"
+
+    private fun adhanChannel(context: Context): String =
+        "alerts_v8_adhan_" + Prefs.adhanSound.encode().hashCode().toString().replace("-", "n")
 
     /** مدى الأيام اللي بنسلّحها. */
     private const val DAYS = 3
@@ -80,8 +86,13 @@ object Alerts {
                 }
                 if (millis > System.currentTimeMillis()) {
                     set(app, manager, code(day, 1, prayer.ordinal), millis, prayer, STAGE_ADHAN)
-                    val iqamaAt = millis + Prefs.iqamaFor(prayer.ordinal) * 60_000L
-                    set(app, manager, code(day, 2, prayer.ordinal), iqamaAt, prayer, STAGE_IQAMA)
+                    val iqamaMinutes = Prefs.iqamaFor(prayer.ordinal)
+                    // لو الإقامة قريبة (١٠ دقايق أو أقل) الخدمة اللي شغالة هي اللي بتطلّقها —
+                    // منبّه تالت في النافذة دي بيتأخر أو بيتلغى في Doze.
+                    if (iqamaMinutes > 10) {
+                        val iqamaAt = millis + iqamaMinutes * 60_000L
+                        set(app, manager, code(day, 2, prayer.ordinal), iqamaAt, prayer, STAGE_IQAMA)
+                    }
                 }
             }
         }
@@ -106,13 +117,10 @@ object Alerts {
             context, requestCode, intent,
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
-        runCatching {
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && !manager.canScheduleExactAlarms()) {
-                manager.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, atMillis, pending)
-            } else {
-                manager.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, atMillis, pending)
-            }
-        }
+        // مفيش setAlarmClock في أي مكان: بيحطّ أيقونة منبّه في شريط الحالة، ومحمد رفضها.
+        // setExactAndAllowWhileIdle بيعدّي Doze، والمغرب (٣ منبّهات في ١٠ دقايق) بيتحلّ
+        // جوه الخدمة الشغالة بدل منبّه تالت.
+        runCatching { manager.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, atMillis, pending) }
     }
 
     /**
@@ -154,16 +162,19 @@ object Alerts {
         val manager = context.getSystemService(NotificationManager::class.java) ?: return
         // القنوات صامتة: الصوت كله من المشغّل، عشان مايطلعش صوتين مع بعض.
         listOf(
-            CH_PRE to context.getString(R.string.notif_ch_pre),
-            CH_ADHAN to context.getString(R.string.notif_ch_adhan),
-            CH_IQAMA to context.getString(R.string.notif_ch_iqama)
-        ).forEach { (id, name) ->
+            CH_PRE to (context.getString(R.string.notif_ch_pre) to false),
+            CH_IQAMA to (context.getString(R.string.notif_ch_iqama) to true),
+            adhanChannel(context) to (context.getString(R.string.notif_ch_adhan) to true)
+        ).forEach { (id, spec) ->
             if (manager.getNotificationChannel(id) != null) return@forEach
             manager.createNotificationChannel(
-                NotificationChannel(id, name, NotificationManager.IMPORTANCE_HIGH).apply {
+                NotificationChannel(id, spec.first, NotificationManager.IMPORTANCE_HIGH).apply {
                     setSound(null, null)
                     enableVibration(false)
                     setShowBadge(true)
+                    // الصوت كله من المشغّل (القناة صامتة) — الأذان والإقامة بس هما اللي
+                    // بيعدّوا وضع عدم الإزعاج، والتنبيه المسبق لأ.
+                    if (spec.second) setBypassDnd(true)
                 }
             )
         }
@@ -182,7 +193,7 @@ object Alerts {
                 context.getString(R.string.notif_pre_text, Digits.of(Prefs.preAlertMinutes.toString()))
             )
             STAGE_ADHAN -> Triple(
-                CH_ADHAN,
+                adhanChannel(context),
                 context.getString(R.string.notif_adhan_title, name),
                 context.getString(R.string.notif_adhan_text, name)
             )
@@ -199,6 +210,7 @@ object Alerts {
                 PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
             )
         }
+        val fullScreen = stage == STAGE_ADHAN && canUseFullScreen(context)
         val built = NotificationCompat.Builder(context, channel)
             .setSmallIcon(R.drawable.ic_notification)
             .setContentTitle(title)
@@ -207,10 +219,23 @@ object Alerts {
             .setPriority(NotificationCompat.PRIORITY_HIGH)
             .setCategory(NotificationCompat.CATEGORY_ALARM)
             .setAutoCancel(true)
-            .apply { content?.let { setContentIntent(it) } }
+            .apply {
+                content?.let { setContentIntent(it) }
+                if (fullScreen) {
+                    content?.let { setFullScreenIntent(it, true) }
+                }
+            }
             .build()
         runCatching { manager.notify(channel.hashCode() + prayer.ordinal, built) }
     }
+
+    /** شاشة كاملة مسموحة؟ أندرويد ١٤ بيرفضها لو المستخدم قافلها، والبديل إشعار عادي. */
+    private fun canUseFullScreen(context: Context): Boolean = runCatching {
+        if (Build.VERSION.SDK_INT >= 34) {
+            val nm = context.getSystemService(NotificationManager::class.java)
+            nm?.canUseFullScreenIntent() == true
+        } else true
+    }.getOrDefault(false)
 
     // ---- تنضيف النظام القديم -------------------------------------------------
 

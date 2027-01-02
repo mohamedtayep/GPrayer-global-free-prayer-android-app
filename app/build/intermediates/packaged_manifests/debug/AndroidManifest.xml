@@ -274,6 +274,10 @@
              stopWithTask=false: إنهاء التطبيق من قائمة التشغيل ما يوقفش التلاوة.
         -->
         <service
+            android:name="com.gprayer.app.notify.AdhanForegroundService"
+            android:exported="false"
+            android:foregroundServiceType="mediaPlayback" />
+        <service
             android:name="com.gprayer.app.core.RecitationService"
             android:exported="false"
             android:foregroundServiceType="mediaPlayback"

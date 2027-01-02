@@ -1695,4 +1695,7 @@
     <string name="notif_adhan_text">الله أكبر — صلاة %1$s</string>
     <string name="notif_iqama_title">قد قامت الصلاة — %1$s</string>
     <string name="notif_iqama_text">قد قامت الصلاة، قد قامت الصلاة</string>
+    <string name="notif_ch_playing">الأذان شغال</string>
+    <string name="notif_playing_text">اضغط لإيقاف الصوت</string>
+    <string name="notif_stop">إيقاف</string>
 </resources>

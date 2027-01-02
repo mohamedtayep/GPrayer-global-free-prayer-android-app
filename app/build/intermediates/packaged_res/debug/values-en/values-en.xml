@@ -875,6 +875,7 @@
     <string name="notif_adhkar_switch">Adhkar reminders (morning/evening)</string>
     <string name="notif_ch_adhan">Adhan</string>
     <string name="notif_ch_iqama">Iqama</string>
+    <string name="notif_ch_playing">Adhan playing</string>
     <string name="notif_ch_pre">Before the adhan</string>
     <string name="notif_countdown_soon">Any moment</string>
     <string name="notif_countdown_value">%1$s in %2$s h %3$s m</string>
@@ -893,6 +894,7 @@
     <string name="notif_off_body">Without notification permission the app cannot alert you for the adhan. Open the notification settings?</string>
     <string name="notif_off_title">Notifications are off</string>
     <string name="notif_page_title">Notifications</string>
+    <string name="notif_playing_text">Tap to stop the sound</string>
     <string name="notif_prayed_after">%1$d minutes after the prayer</string>
     <string name="notif_prayed_switch">"Have you prayed?" reminder after every prayer</string>
     <string name="notif_pre_text">%1$s minutes to the adhan</string>
@@ -918,6 +920,7 @@
     <string name="notif_sec_permissions">System permissions</string>
     <string name="notif_sec_sound">Sound alerts and notifications</string>
     <string name="notif_section_title">Notifications and occasions</string>
+    <string name="notif_stop">Stop</string>
     <string name="notif_white_days_sub">A reminder on its eve and its morning</string>
     <string name="notif_white_days_switch">White days reminder (13/14/15)</string>
     <string name="notif_wird_switch">Daily wird reminder</string>

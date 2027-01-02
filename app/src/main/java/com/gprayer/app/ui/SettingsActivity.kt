@@ -368,8 +368,11 @@ class SettingsActivity : BaseActivity(), BottomNav.Tabbed {
         container.addView(hubGroupTitle(R.string.settings_list_worship))
         container.addView(hubCard(listOf(
             row(R.drawable.ds_prayer_times, getString(R.string.settings_hub_place), cityLabel()) { open(SECTION_PRAYER) },
+            // صفحة الإشعارات الجديدة (قرار محمد، ٢ يناير) — النظام القديم اتشال.
             row(R.drawable.ds_bell, getString(R.string.settings_hub_notif),
-                if (Prefs.notifMaster) getString(R.string.on) else getString(R.string.off)) { open(SECTION_ADHAN) }
+                if (Prefs.adhanEnabled) getString(R.string.on) else getString(R.string.off)) {
+                startActivity(Intent(this@SettingsActivity, NotificationsActivity::class.java))
+            }
             // قرار محمد (٢ يناير): صف «القرآن والقراءة» اتشال من الإعدادات — مفيش محتوى
             // فيه. خياراته كلها موجودة في لوحة القارئ نفسها (ReaderPanel)، فمفيش وظيفة ضاعت.
         )))

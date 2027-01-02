@@ -273,6 +273,11 @@
         <!-- قرار محمد (٢٩ ديسمبر): التلاوة تكمّل والتطبيق في الخلفية أو الشاشة مقفولة.
              stopWithTask=false: إنهاء التطبيق من قائمة التشغيل ما يوقفش التلاوة. -->
         <service
+            android:name=".notify.AdhanForegroundService"
+            android:exported="false"
+            android:foregroundServiceType="mediaPlayback" />
+
+        <service
             android:name=".core.RecitationService"
             android:exported="false"
             android:stopWithTask="false"
