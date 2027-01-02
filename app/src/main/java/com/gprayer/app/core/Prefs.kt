@@ -1051,5 +1051,16 @@ object Prefs {
         get() = p().getInt("talqeen_to", 1).coerceAtLeast(1)
         set(value) = p().edit().putInt("talqeen_to", value.coerceAtLeast(1)).apply()
 
+    /**
+     * صفحة الإشعارات الجديدة (٢ يناير): أحد عشر مفتاحًا، مفاتيح جديدة تمامًا — النظام
+     * القديم بيتشال، فمفيش مفتاح قديم بيتقرأ هنا.
+     */
+    fun reminderOn(key: String): Boolean =
+        p().getBoolean("notif_new_" + key, key == "friday" || key == "white_days" || key == "mon_thu")
+
+    fun setReminderOn(key: String, on: Boolean) {
+        p().edit().putBoolean("notif_new_" + key, on).apply()
+    }
+
     fun cache(): SharedPreferences = p()
 }

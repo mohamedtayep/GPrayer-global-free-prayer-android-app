@@ -176,10 +176,6 @@
             android:configChanges="orientation|screenSize|keyboardHidden"
             android:exported="false" />
         <activity
-            android:name="com.gprayer.app.ui.AdhanDiagnosticsActivity"
-            android:configChanges="orientation|screenSize|keyboardHidden"
-            android:exported="false" />
-        <activity
             android:name="com.gprayer.app.ui.KhatmaActivity"
             android:configChanges="orientation|screenSize|keyboardHidden"
             android:exported="false" />
@@ -296,24 +292,17 @@
             android:configChanges="orientation|screenSize|keyboardHidden"
             android:exported="false" />
         <activity
+            android:name="com.gprayer.app.ui.NotificationsActivity"
+            android:configChanges="orientation|screenSize|keyboardHidden"
+            android:exported="false" />
+        <activity
             android:name="com.gprayer.app.ui.TalqeenActivity"
             android:configChanges="orientation|screenSize|keyboardHidden"
             android:exported="false" />
         <activity
             android:name="com.gprayer.app.ui.HifzTestActivity"
             android:configChanges="orientation|screenSize|keyboardHidden"
-            android:exported="false" />
-
-        <service
-            android:name="com.gprayer.app.ui.CountdownTileService"
-            android:exported="true"
-            android:icon="@drawable/ic_qs_adhan"
-            android:label="@string/hifz_tile_label"
-            android:permission="android.permission.BIND_QUICK_SETTINGS_TILE" >
-            <intent-filter>
-                <action android:name="android.service.quicksettings.action.QS_TILE" />
-            </intent-filter>
-        </service> <!-- appcompat: بيخزّن لغة الواجهة المختارة ويطبّقها قبل أول شاشة -->
+            android:exported="false" /> <!-- appcompat: بيخزّن لغة الواجهة المختارة ويطبّقها قبل أول شاشة -->
         <service
             android:name="androidx.appcompat.app.AppLocalesMetadataHolderService"
             android:enabled="false"

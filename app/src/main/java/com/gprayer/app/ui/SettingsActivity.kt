@@ -691,13 +691,7 @@ class SettingsActivity : BaseActivity(), BottomNav.Tabbed {
         section(R.string.sec_adhan)
         // بلاغ ٣١ ديسمبر: «التنبيه والأذان والإقامة مشتغلوش». السطر ده بيشغّل الأذان فورًا
         // عشان المستخدم يتأكد من الصوت في ثانية بدل ما يستنى صلاة.
-        // شاشة «ليه الأذان مش رنّ؟» — أول صف في الإشعارات، قبل زرار التجربة.
-        container.addView(plainRow(
-            getString(R.string.adhan_why_entry),
-            getString(R.string.adhan_why_entry_sub)
-        ) {
-            startActivity(Intent(this@SettingsActivity, AdhanDiagnosticsActivity::class.java))
-        })
+        // شاشة «ليه الأذان مش رنّ؟» اتشالت (قرار محمد، ٢ يناير) مع النظام القديم.
         container.addView(plainRow(
             getString(R.string.settings_test_adhan),
             getString(R.string.settings_test_adhan_sub)

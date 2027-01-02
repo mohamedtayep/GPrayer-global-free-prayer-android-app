@@ -172,11 +172,6 @@
             android:configChanges="orientation|screenSize|keyboardHidden" />
 
         <activity
-            android:name=".ui.AdhanDiagnosticsActivity"
-            android:exported="false"
-            android:configChanges="orientation|screenSize|keyboardHidden" />
-
-        <activity
             android:name=".ui.KhatmaActivity"
             android:exported="false"
             android:configChanges="orientation|screenSize|keyboardHidden" />
@@ -295,20 +290,14 @@
         <activity android:name=".ui.MemorizationActivity" android:exported="false"
             android:configChanges="orientation|screenSize|keyboardHidden" />
 
+        <activity android:name=".ui.NotificationsActivity" android:exported="false"
+            android:configChanges="orientation|screenSize|keyboardHidden" />
+
         <activity android:name=".ui.TalqeenActivity" android:exported="false"
             android:configChanges="orientation|screenSize|keyboardHidden" />
 
         <activity android:name=".ui.HifzTestActivity" android:exported="false"
             android:configChanges="orientation|screenSize|keyboardHidden" />
-
-        <service android:name=".ui.CountdownTileService" android:exported="true"
-            android:label="@string/hifz_tile_label"
-            android:icon="@drawable/ic_qs_adhan"
-            android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
-            <intent-filter>
-                <action android:name="android.service.quicksettings.action.QS_TILE" />
-            </intent-filter>
-        </service>
 
         <!-- appcompat: بيخزّن لغة الواجهة المختارة ويطبّقها قبل أول شاشة -->
         <service
