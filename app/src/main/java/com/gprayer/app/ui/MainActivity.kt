@@ -203,7 +203,15 @@ class MainActivity : BaseActivity(), BottomNav.Tabbed {
             view.visibility = View.GONE
             return
         }
-        view.text = getString(R.string.home_zone_warning, city)
+        // بعض اللغات (fa · nl · de · fr · es · pt · zh · bn · ms …) بتستخدم تلات عناصر
+        // في الجملة دي، والعربي والإنجليزي عنصر واحد. String.format بيرمي استثناء لو
+        // العنصر ناقص، والتطبيق كان بيقع على الرئيسية لما توقيت الجهاز يختلف عن توقيت
+        // المدينة. بنبعت التلاتة دايمًا — الزيادة بتتجاهل في اللغات اللي مش محتاجاها.
+        val cityClock = java.time.ZonedDateTime.now(Prefs.zone())
+            .toLocalTime().format(java.time.format.DateTimeFormatter.ofPattern("HH:mm"))
+        val deviceClock = java.time.ZonedDateTime.now()
+            .toLocalTime().format(java.time.format.DateTimeFormatter.ofPattern("HH:mm"))
+        view.text = getString(R.string.home_zone_warning, city, cityClock, deviceClock)
         view.visibility = View.VISIBLE
     }
 

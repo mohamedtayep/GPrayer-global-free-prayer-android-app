@@ -394,7 +394,7 @@
     <string name="home_meta_line">%1$s · %2$s · %3$s</string>
     <string name="home_title">Prayer times</string>
     <string name="home_zone_line">City time: %1$s · %2$s</string>
-    <string name="home_zone_warning">City time: %1$s · %2$s (your device is %3$s — prayer times follow the city)</string>
+    <string name="home_zone_warning">Your device time differs from %1$s — prayer times follow the city</string>
     <string name="hub_about">About the app</string>
     <string name="hub_about_sub">Update · rating · licences · privacy</string>
     <string name="hub_data">Data and backup</string>
