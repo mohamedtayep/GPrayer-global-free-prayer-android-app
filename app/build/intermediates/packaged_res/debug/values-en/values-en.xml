@@ -475,6 +475,7 @@
     <string name="iqama_call_title">The iqama has been called</string>
     <string name="iqama_done_text">It is time for the iqama.</string>
     <string name="iqama_done_title">Iqama</string>
+    <string name="iqama_fixed_note">The iqama delay is fixed for each prayer</string>
     <string name="iqama_minutes">%1$d minutes</string>
     <string name="iqama_ready">Iqama now</string>
     <string name="iqama_title">Iqama timer</string>

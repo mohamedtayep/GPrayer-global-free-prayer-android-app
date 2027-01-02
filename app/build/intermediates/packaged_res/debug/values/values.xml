@@ -594,6 +594,7 @@
     <string name="iqama_call_title">قد قامت الصلاة</string>
     <string name="iqama_done_text">حان وقت الإقامة.</string>
     <string name="iqama_done_title">الإقامة</string>
+    <string name="iqama_fixed_note">الإقامة أرقام ثابتة لكل صلاة</string>
     <string name="iqama_minutes">%1$d دقيقة</string>
     <string name="iqama_ready">الإقامة الآن</string>
     <string name="iqama_title">مؤقت الإقامة</string>

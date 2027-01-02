@@ -962,6 +962,7 @@ string iqama_call_text
 string iqama_call_title
 string iqama_done_text
 string iqama_done_title
+string iqama_fixed_note
 string iqama_minutes
 string iqama_ready
 string iqama_title

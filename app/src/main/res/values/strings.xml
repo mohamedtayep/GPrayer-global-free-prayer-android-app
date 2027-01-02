@@ -717,6 +717,7 @@
     <string name="index_screen_hijri">التحويل الهجري/الميلادي</string>
     <string name="index_screen_hijri_sub">أم القرى ↔ ميلادي</string>
     <string name="iqama_title">مؤقت الإقامة</string>
+    <string name="iqama_fixed_note">الإقامة أرقام ثابتة لكل صلاة</string>
     <string name="iqama_minutes">%1$d دقيقة</string>
     <string name="iqama_ready">الإقامة الآن</string>
     <string name="iqama_done_title">الإقامة</string>

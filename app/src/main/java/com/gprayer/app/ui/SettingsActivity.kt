@@ -247,16 +247,9 @@ class SettingsActivity : BaseActivity(), BottomNav.Tabbed {
             com.gprayer.app.core.Digits.of(value.toString()) + " " +
                 getString(R.string.unit_minute_short)
         }
+        // الإقامة أرقام ثابتة لكل صلاة (قرار محمد، ٢ يناير) — الشاشة للعرض بس.
         val rows = names.mapIndexed { i, name -> i to (name + " — " + minutes(Prefs.iqamaFor(i))) }
-        chooseCompact(getString(R.string.iqama_title), rows, -1) { index ->
-            val options = listOf(5, 10, 15, 20, 25, 30).map { it to minutes(it) }
-            chooseCompact(names[index], options, Prefs.iqamaFor(index)) { picked ->
-                Prefs.setIqamaFor(index, picked)
-                com.gprayer.app.notify.PrayerAlarmScheduler.reschedule(this)
-                build()
-                showIqamaPanel()
-            }
-        }
+        chooseCompact(getString(R.string.iqama_title), rows, -1) { _ -> }
     }
 
     /** مشاركة سجل أخطاء الأذان — الوظيفة اللي كانت في AlarmsActivity. */
@@ -976,19 +969,12 @@ class SettingsActivity : BaseActivity(), BottomNav.Tabbed {
                     ),
                     divider = i < 4
                 ) {
-                    val options = (0..40).filter { it == 0 || it >= 5 }
-                    choose(
-                        getString(R.string.settings_sec_iqama) + " — " + prayerNames[i],
-                        options.map {
-                            it to if (it == 0) getString(R.string.state_stopped)
-                            else getString(R.string.settings_minutes_unit, com.gprayer.app.core.Digits.of(it.toString()))
-                        },
-                        Prefs.iqamaFor(index)
-                    ) { minutes ->
-                        Prefs.setIqamaFor(index, minutes)
-                        runCatching { com.gprayer.app.notify.PrayerAlarmScheduler.reschedule(this) }
-                        build()
-                    }
+                    // ثابت — مفيش تعديل (قرار محمد، ٢ يناير).
+                    android.widget.Toast.makeText(
+                        this@SettingsActivity,
+                        R.string.iqama_fixed_note,
+                        android.widget.Toast.LENGTH_SHORT
+                    ).show()
                 }
             )
         }

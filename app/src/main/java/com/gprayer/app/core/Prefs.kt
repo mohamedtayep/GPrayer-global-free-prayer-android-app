@@ -32,7 +32,8 @@ object Prefs {
      * بند ١٨ (مراجعة ٢ يناير): التعليق كان بيقول تلاتة والكود فيه أربعة، والشاشة بتعرض
      * الأربعة فعلًا — فالتعليق هو اللي كان غلط.
      */
-    val PRE_ALERT_OPTIONS = intArrayOf(0, 5, 10, 15)
+    /** التنبيه قبل الأذان: ٥ أو ١٠ أو ١٥ دقيقة بس (قرار محمد، ٢ يناير) — مفيش رقم حر. */
+    val PRE_ALERT_OPTIONS = intArrayOf(5, 10, 15)
     private const val FILE = "mawaqiti_prefs"
 
     private const val K_LAT = "lat"
@@ -823,27 +824,14 @@ object Prefs {
         set(value) = p().edit().putBoolean("quran_two_page", value).apply()
 
     /**
-     * SPEC (محمد): الإقامة مدة لكل صلاة، مش مؤقت واحد. الافتراضي بالعُرف: الفجر ٢٠،
-     * الظهر ١٥، العصر ١٥، المغرب ١٠ (٥ في رمضان)، العشاء ١٥.
+     * الإقامة بعد الأذان: أرقام ثابتة لكل صلاة (قرار محمد، ٢ يناير) — مش إعداد،
+     * «خليهم ميتعدلوش هما افتراضي اصلا».
+     * الفجر ٢٠ · الظهر ١٠ · العصر ١٠ · المغرب ٥ · العشاء ١٠ — والمغرب ٥ في رمضان زي
+     * أي يوم، مفيش رقم رمضان لوحده.
      */
-    fun iqamaFor(prayerIndex: Int): Int {
-        val key = when (prayerIndex) {
-            0 -> "fajr"; 1 -> "dhuhr"; 2 -> "asr"; 3 -> "maghrib"; else -> "isha"
-        }
-        val fallback = when (prayerIndex) {
-            0 -> 20
-            3 -> if (isRamadan()) 5 else 10
-            else -> 15
-        }
-        return p().getInt("iqama_" + key, fallback).coerceIn(0, 40)
-    }
+    val IQAMA_MINUTES = intArrayOf(20, 10, 10, 5, 10)
 
-    fun setIqamaFor(prayerIndex: Int, minutes: Int) {
-        val key = when (prayerIndex) {
-            0 -> "fajr"; 1 -> "dhuhr"; 2 -> "asr"; 3 -> "maghrib"; else -> "isha"
-        }
-        p().edit().putInt("iqama_" + key, minutes.coerceIn(0, 40)).apply()
-    }
+    fun iqamaFor(prayerIndex: Int): Int = IQAMA_MINUTES[prayerIndex.coerceIn(0, 4)]
 
     /** هل النهارده في رمضان؟ بيتحسب من التاريخ الهجري، من غير إعداد للمستخدم. */
     fun isRamadan(): Boolean = runCatching {
