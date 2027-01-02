@@ -152,7 +152,9 @@ class MemorizationActivity : BaseActivity() {
             else getString(R.string.khatma_reminder_at, HifzDigits.text(Formats.clockHour(this, HifzPrefs.reminderHour(this))))
         ) { pickReminderHour() })
 
-        container.addView(ghost(getString(R.string.hifz_self_test)) {
+        // قرار محمد (٢ يناير): الشاشة دي بقت «الحفظ» — الخطة والاختبار في مكان واحد، فالزرار
+        // اللي بيبدأ الاختبار على نفس المدى بقى الزرار الأساسي (ذهبي) مش زرار ثانوي.
+        container.addView(primary(getString(R.string.hifz_self_test)) {
             startActivity(
                 Intent(this, HifzTestActivity::class.java)
                     .putExtra(HifzTestActivity.EXTRA_SURAH, plan.surah)
@@ -463,6 +465,20 @@ class MemorizationActivity : BaseActivity() {
         layoutParams = LinearLayout.LayoutParams(
             LinearLayout.LayoutParams.MATCH_PARENT, dp(52f)
         ).apply { topMargin = dp(16f) }
+        setOnClickListener { onClick() }
+    }
+
+    /** The one action the screen exists for: start the test on the plan's own range. */
+    private fun primary(label: String, onClick: () -> Unit): TextView = TextView(this).apply {
+        text = label
+        textSize = 16f
+        gravity = Gravity.CENTER
+        typeface = Fonts.regular(this@MemorizationActivity)
+        setTextColor(palette.bg)
+        background = Ui.rounded(this@MemorizationActivity, palette.gold, 12f, palette.gold)
+        layoutParams = LinearLayout.LayoutParams(
+            LinearLayout.LayoutParams.MATCH_PARENT, dp(48f)
+        ).apply { topMargin = dp(10f) }
         setOnClickListener { onClick() }
     }
 

@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="hifz_title">Memorise</string>
+    <string name="hifz_title">Memorisation</string>
     <string name="hifz_sub">The plan stays on the device · no account · it travels with the backup</string>
 
     <string name="hifz_section_range">Passage</string>
@@ -30,7 +30,7 @@
     <string name="hifz_reveal_all">Reveal the ayah</string>
     <string name="hifz_next_ayah">Next ayah</string>
     <string name="hifz_session_done">Today portion is done</string>
-    <string name="hifz_self_test">Self test</string>
+    <string name="hifz_self_test">Start the test on this range</string>
     <string name="hifz_hidden_hint">Tap a covered word to reveal it</string>
 
     <string name="test_title">Test · %1$s</string>

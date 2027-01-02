@@ -501,10 +501,10 @@ class LibraryActivity : BaseActivity(), BottomNav.Tabbed {
                     Triple(R.drawable.ic_tool_calendar, 0) { startActivity(Intent(this, KhatmaActivity::class.java)) } to getString(R.string.log_khatma_row),
                     // توجيه محمد (١ يناير): التنزيلات مدخل واحد بس في الضبط ← البيانات والمساحة.
                     // كرت التنزيلات اتشال من المكتبة.
-                    Triple(R.drawable.ds_bookmark, 0) { startActivity(Intent(this, HifzTestActivity::class.java)) } to getString(R.string.sel_hifz),
-                    // عيب حرج (٢ يناير): «خطة الحفظ» كان مفيش أي مدخل بيفتحها، وتذكير
-                    // الحفظ بيتطلب خطة محفوظة — فالميزة كانت مقفولة من غير باب.
-                    Triple(R.drawable.ds_calendar, 0) { startActivity(Intent(this, MemorizationActivity::class.java)) } to getString(R.string.mushaf_hifz_plan)
+                    // قرار محمد (٢ يناير): «تحفيظ» و«خطة الحفظ» بقوا شاشة واحدة اسمها
+                    // «الحفظ» — الخطة فوق، والاختبار جواها على نفس المدى. كرت واحد بس،
+                    // وكل وظايف الشاشتين زي ما هي.
+                    Triple(R.drawable.ds_calendar, 0) { startActivity(Intent(this, MemorizationActivity::class.java)) } to getString(R.string.hifz_title)
                 )
                 groupBooks(getString(R.string.lib_group_hadith), getString(R.string.lib_group_hadith),
                     getString(R.string.lib_bukhari) to {
