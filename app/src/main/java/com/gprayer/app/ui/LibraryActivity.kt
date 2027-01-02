@@ -525,7 +525,12 @@ class LibraryActivity : BaseActivity(), BottomNav.Tabbed {
                     getString(R.string.lib_ibnmajah) to {
                         openCollection = "ibnmajah"; mode = Mode.CHAPTERS; build()
                     },
-                    getString(R.string.lib_book_nawawi) to { openBook(BookActivity.NAWAWI) }
+                    getString(R.string.lib_book_nawawi) to { openBook(BookActivity.NAWAWI) },
+                    getString(R.string.lib_book_shamail) to { openBook(BookActivity.SHAMAIL) },
+                    getString(R.string.lib_book_adab) to { openBook(BookActivity.ADAB) },
+                    getString(R.string.lib_book_malik) to { openBook(BookActivity.MALIK) },
+                    getString(R.string.lib_book_bulugh) to { openBook(BookActivity.BULUGH) },
+                    getString(R.string.lib_book_mishkat) to { openBook(BookActivity.MISHKAT) }
                 )
                 group(getString(R.string.lib_group_dhikr), getString(R.string.lib_group_dhikr),
                     Triple(R.drawable.ds_adhkar, 0) { startActivity(Intent(this, TasbihActivity::class.java)) } to getString(R.string.tools_tasbih),
@@ -543,7 +548,8 @@ class LibraryActivity : BaseActivity(), BottomNav.Tabbed {
                     getString(R.string.lib_book_qisas) to { openBook(BookActivity.QISAS) },
                     getString(R.string.lib_book_sahaba) to { openBook(BookActivity.SAHABA) },
                     getString(R.string.lib_book_ummahat) to { openBook(BookActivity.UMMAHAT) },
-                    getString(R.string.lib_book_kids) to { openBook(BookActivity.KIDS) }
+                    getString(R.string.lib_book_kids) to { openBook(BookActivity.KIDS) },
+                    getString(R.string.lib_book_ta3lim) to { openBook(BookActivity.TA3LIM) }
                 )
                 group(getString(R.string.lib_group_tools), getString(R.string.lib_group_tools),
                     Triple(R.drawable.ic_tool_qibla, 0) { startActivity(Intent(this, QiblaActivity::class.java)) } to getString(R.string.tools_qibla),

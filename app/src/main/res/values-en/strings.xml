@@ -1229,6 +1229,12 @@
     <string name="iqama_call_text">%1$s — the iqama is now (adhan %2$s)</string>
     <string name="iqama_call_title">The iqama has been called</string>
     <string name="lib_book_kids">Stories for children</string>
+    <string name="lib_book_ta3lim">Teaching prayer and wudu</string>
+    <string name="lib_book_shamail">Ash-Shama\'il al-Muhammadiyya</string>
+    <string name="lib_book_adab">Al-Adab al-Mufrad</string>
+    <string name="lib_book_malik">Muwatta Malik</string>
+    <string name="lib_book_bulugh">Bulugh al-Maram</string>
+    <string name="lib_book_mishkat">Mishkat al-Masabih</string>
     <string name="lib_book_qisas">Stories of the prophets</string>
     <string name="lib_book_sahaba">Lives of the companions</string>
     <string name="lib_book_seerah">The Prophet\'s biography</string>

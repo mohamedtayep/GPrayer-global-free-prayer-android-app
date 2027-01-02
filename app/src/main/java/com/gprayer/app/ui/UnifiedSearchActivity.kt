@@ -149,7 +149,13 @@ class UnifiedSearchActivity : BaseActivity() {
         getString(R.string.lib_book_qisas) to { openBook(BookActivity.QISAS) },
         getString(R.string.lib_book_sahaba) to { openBook(BookActivity.SAHABA) },
         getString(R.string.lib_book_ummahat) to { openBook(BookActivity.UMMAHAT) },
-        getString(R.string.lib_book_kids) to { openBook(BookActivity.KIDS) }
+        getString(R.string.lib_book_kids) to { openBook(BookActivity.KIDS) },
+        getString(R.string.lib_book_ta3lim) to { openBook(BookActivity.TA3LIM) },
+        getString(R.string.lib_book_shamail) to { openBook(BookActivity.SHAMAIL) },
+        getString(R.string.lib_book_adab) to { openBook(BookActivity.ADAB) },
+        getString(R.string.lib_book_malik) to { openBook(BookActivity.MALIK) },
+        getString(R.string.lib_book_bulugh) to { openBook(BookActivity.BULUGH) },
+        getString(R.string.lib_book_mishkat) to { openBook(BookActivity.MISHKAT) }
     )
 
     private fun openBook(key: String) {

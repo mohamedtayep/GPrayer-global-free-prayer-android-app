@@ -72,6 +72,12 @@ object BookStore {
         "sahaba" -> "content/book_sahaba"
         "ummahat" -> "content/book_ummahat"
         "kids" -> "content/book_kids"
+        "ta3lim" -> "content/book_ta3lim"
+        "shamail" -> "content/book_shamail"
+        "adab" -> "content/book_adab"
+        "malik" -> "content/book_malik"
+        "bulugh" -> "content/book_bulugh"
+        "mishkat" -> "content/book_mishkat"
         else -> "content/book_tibb_nabawi"
     }
 

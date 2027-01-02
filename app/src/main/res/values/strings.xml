@@ -1228,6 +1228,12 @@
     <string name="lib_book_sahaba">سير الصحابة</string>
     <string name="lib_book_ummahat">أمهات المؤمنين</string>
     <string name="lib_book_kids">حكايات للصغار</string>
+    <string name="lib_book_ta3lim">تعليم الصلاة والوضوء</string>
+    <string name="lib_book_shamail">الشمائل المحمدية</string>
+    <string name="lib_book_adab">الأدب المفرد</string>
+    <string name="lib_book_malik">موطأ الإمام مالك</string>
+    <string name="lib_book_bulugh">بلوغ المرام</string>
+    <string name="lib_book_mishkat">مشكاة المصابيح</string>
     <string name="lib_group_seerah">السيرة والصحابة</string>
     <string name="lic_books_note">كتب المكتبة نصوص كاملة مش PDF ولا صور، والحواشي والتحقيقات مش مضمّنة. «حكايات للصغار» عمل أصلي للتطبيق.</string>
     <string name="iqama_tone">نغمة الإقامة</string>
