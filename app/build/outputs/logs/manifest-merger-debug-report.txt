@@ -4,11 +4,11 @@ INJECTED from /tmp/tc/wmain/app/src/main/AndroidManifest.xml:209:9-217:20
 	android:authorities
 		INJECTED from /tmp/tc/wmain/app/src/main/AndroidManifest.xml
 manifest
-ADDED from /tmp/tc/wmain/app/src/main/AndroidManifest.xml:2:1-315:12
-INJECTED from /tmp/tc/wmain/app/src/main/AndroidManifest.xml:2:1-315:12
-INJECTED from /tmp/tc/wmain/app/src/main/AndroidManifest.xml:2:1-315:12
-INJECTED from /tmp/tc/wmain/app/src/main/AndroidManifest.xml:2:1-315:12
-MERGED from /tmp/tc/wmain/app/src/main/AndroidManifest.xml:2:1-315:12
+ADDED from /tmp/tc/wmain/app/src/main/AndroidManifest.xml:2:1-316:12
+INJECTED from /tmp/tc/wmain/app/src/main/AndroidManifest.xml:2:1-316:12
+INJECTED from /tmp/tc/wmain/app/src/main/AndroidManifest.xml:2:1-316:12
+INJECTED from /tmp/tc/wmain/app/src/main/AndroidManifest.xml:2:1-316:12
+MERGED from /tmp/tc/wmain/app/src/main/AndroidManifest.xml:2:1-316:12
 MERGED from [androidx.appcompat:appcompat-resources:1.6.1] /tmp/tc/gradle-home/caches/transforms-3/902fd1fe0af403882cc8aada9289ac54/transformed/appcompat-resources-1.6.1/AndroidManifest.xml:17:1-22:12
 MERGED from [androidx.appcompat:appcompat:1.6.1] /tmp/tc/gradle-home/caches/transforms-3/18cff67986671388de1c8894ea005876/transformed/appcompat-1.6.1/AndroidManifest.xml:17:1-22:12
 MERGED from [androidx.viewpager2:viewpager2:1.0.0] /tmp/tc/gradle-home/caches/transforms-3/8b86774882ceb7c69522aace168e976c/transformed/viewpager2-1.0.0/AndroidManifest.xml:17:1-24:12
@@ -50,18 +50,18 @@ INJECTED from /tmp/tc/wmain/app/src/debug/AndroidManifest.xml:3:1-15:12
 INJECTED from /tmp/tc/wmain/app/src/debug/AndroidManifest.xml:3:1-15:12
 	package
 		INJECTED from /tmp/tc/wmain/app/src/main/AndroidManifest.xml
-		ADDED from /tmp/tc/wmain/app/src/main/AndroidManifest.xml:2:1-315:12
+		ADDED from /tmp/tc/wmain/app/src/main/AndroidManifest.xml:2:1-316:12
 		INJECTED from /tmp/tc/wmain/app/src/debug/AndroidManifest.xml
 	android:versionName
 		INJECTED from /tmp/tc/wmain/app/src/main/AndroidManifest.xml
-		ADDED from /tmp/tc/wmain/app/src/main/AndroidManifest.xml:2:1-315:12
+		ADDED from /tmp/tc/wmain/app/src/main/AndroidManifest.xml:2:1-316:12
 		INJECTED from /tmp/tc/wmain/app/src/debug/AndroidManifest.xml
 	xmlns:tools
 		ADDED from /tmp/tc/wmain/app/src/main/AndroidManifest.xml:3:5-51
 		ADDED from /tmp/tc/wmain/app/src/main/AndroidManifest.xml:3:5-51
 	android:versionCode
 		INJECTED from /tmp/tc/wmain/app/src/main/AndroidManifest.xml
-		ADDED from /tmp/tc/wmain/app/src/main/AndroidManifest.xml:2:1-315:12
+		ADDED from /tmp/tc/wmain/app/src/main/AndroidManifest.xml:2:1-316:12
 		INJECTED from /tmp/tc/wmain/app/src/debug/AndroidManifest.xml
 	xmlns:android
 		ADDED from /tmp/tc/wmain/app/src/main/AndroidManifest.xml:2:11-69
@@ -130,9 +130,9 @@ ADDED from /tmp/tc/wmain/app/src/main/AndroidManifest.xml:23:5-87
 	android:name
 		ADDED from /tmp/tc/wmain/app/src/main/AndroidManifest.xml:23:22-84
 application
-ADDED from /tmp/tc/wmain/app/src/main/AndroidManifest.xml:25:5-314:19
-MERGED from /tmp/tc/wmain/app/src/main/AndroidManifest.xml:25:5-314:19
-MERGED from /tmp/tc/wmain/app/src/main/AndroidManifest.xml:25:5-314:19
+ADDED from /tmp/tc/wmain/app/src/main/AndroidManifest.xml:25:5-315:19
+MERGED from /tmp/tc/wmain/app/src/main/AndroidManifest.xml:25:5-315:19
+MERGED from /tmp/tc/wmain/app/src/main/AndroidManifest.xml:25:5-315:19
 MERGED from [androidx.emoji2:emoji2:1.2.0] /tmp/tc/gradle-home/caches/transforms-3/b6fdea6ea0baa84711c46d2dda39ff85/transformed/emoji2-1.2.0/AndroidManifest.xml:23:5-33:19
 MERGED from [androidx.emoji2:emoji2:1.2.0] /tmp/tc/gradle-home/caches/transforms-3/b6fdea6ea0baa84711c46d2dda39ff85/transformed/emoji2-1.2.0/AndroidManifest.xml:23:5-33:19
 MERGED from [androidx.work:work-runtime:2.8.1] /tmp/tc/gradle-home/caches/transforms-3/c064505b213489cb00a36405e33c2fee/transformed/work-runtime-2.8.1/AndroidManifest.xml:28:5-143:19
@@ -500,13 +500,13 @@ ADDED from /tmp/tc/wmain/app/src/main/AndroidManifest.xml:250:9-252:40
 	android:name
 		ADDED from /tmp/tc/wmain/app/src/main/AndroidManifest.xml:251:13-58
 receiver#com.gprayer.app.notify.BootReceiver
-ADDED from /tmp/tc/wmain/app/src/main/AndroidManifest.xml:254:9-265:20
+ADDED from /tmp/tc/wmain/app/src/main/AndroidManifest.xml:254:9-266:20
 	android:exported
 		ADDED from /tmp/tc/wmain/app/src/main/AndroidManifest.xml:256:13-36
 	android:name
 		ADDED from /tmp/tc/wmain/app/src/main/AndroidManifest.xml:255:13-48
-intent-filter#action:name:android.intent.action.BOOT_COMPLETED+action:name:android.intent.action.DATE_CHANGED+action:name:android.intent.action.LOCALE_CHANGED+action:name:android.intent.action.MY_PACKAGE_REPLACED+action:name:android.intent.action.TIMEZONE_CHANGED+action:name:android.intent.action.TIME_SET
-ADDED from /tmp/tc/wmain/app/src/main/AndroidManifest.xml:257:13-264:29
+intent-filter#action:name:android.app.action.SCHEDULE_EXACT_ALARM_PERMISSION_STATE_CHANGED+action:name:android.intent.action.BOOT_COMPLETED+action:name:android.intent.action.DATE_CHANGED+action:name:android.intent.action.LOCALE_CHANGED+action:name:android.intent.action.MY_PACKAGE_REPLACED+action:name:android.intent.action.TIMEZONE_CHANGED+action:name:android.intent.action.TIME_SET
+ADDED from /tmp/tc/wmain/app/src/main/AndroidManifest.xml:257:13-265:29
 action#android.intent.action.BOOT_COMPLETED
 ADDED from /tmp/tc/wmain/app/src/main/AndroidManifest.xml:258:17-79
 	android:name
@@ -515,78 +515,82 @@ action#android.intent.action.LOCALE_CHANGED
 ADDED from /tmp/tc/wmain/app/src/main/AndroidManifest.xml:263:17-79
 	android:name
 		ADDED from /tmp/tc/wmain/app/src/main/AndroidManifest.xml:263:25-76
+action#android.app.action.SCHEDULE_EXACT_ALARM_PERMISSION_STATE_CHANGED
+ADDED from /tmp/tc/wmain/app/src/main/AndroidManifest.xml:264:17-107
+	android:name
+		ADDED from /tmp/tc/wmain/app/src/main/AndroidManifest.xml:264:25-104
 service#com.gprayer.app.notify.AdhanForegroundService
-ADDED from /tmp/tc/wmain/app/src/main/AndroidManifest.xml:275:9-278:61
+ADDED from /tmp/tc/wmain/app/src/main/AndroidManifest.xml:276:9-279:61
 	android:exported
-		ADDED from /tmp/tc/wmain/app/src/main/AndroidManifest.xml:277:13-37
+		ADDED from /tmp/tc/wmain/app/src/main/AndroidManifest.xml:278:13-37
 	android:foregroundServiceType
-		ADDED from /tmp/tc/wmain/app/src/main/AndroidManifest.xml:278:13-58
+		ADDED from /tmp/tc/wmain/app/src/main/AndroidManifest.xml:279:13-58
 	android:name
-		ADDED from /tmp/tc/wmain/app/src/main/AndroidManifest.xml:276:13-58
+		ADDED from /tmp/tc/wmain/app/src/main/AndroidManifest.xml:277:13-58
 service#com.gprayer.app.core.RecitationService
-ADDED from /tmp/tc/wmain/app/src/main/AndroidManifest.xml:280:9-284:61
+ADDED from /tmp/tc/wmain/app/src/main/AndroidManifest.xml:281:9-285:61
 	android:exported
-		ADDED from /tmp/tc/wmain/app/src/main/AndroidManifest.xml:282:13-37
+		ADDED from /tmp/tc/wmain/app/src/main/AndroidManifest.xml:283:13-37
 	android:stopWithTask
-		ADDED from /tmp/tc/wmain/app/src/main/AndroidManifest.xml:283:13-41
+		ADDED from /tmp/tc/wmain/app/src/main/AndroidManifest.xml:284:13-41
 	android:foregroundServiceType
-		ADDED from /tmp/tc/wmain/app/src/main/AndroidManifest.xml:284:13-58
+		ADDED from /tmp/tc/wmain/app/src/main/AndroidManifest.xml:285:13-58
 	android:name
-		ADDED from /tmp/tc/wmain/app/src/main/AndroidManifest.xml:281:13-51
+		ADDED from /tmp/tc/wmain/app/src/main/AndroidManifest.xml:282:13-51
 activity#com.gprayer.app.ui.MemorizationActivity
-ADDED from /tmp/tc/wmain/app/src/main/AndroidManifest.xml:286:9-287:77
+ADDED from /tmp/tc/wmain/app/src/main/AndroidManifest.xml:287:9-288:77
 	android:exported
-		ADDED from /tmp/tc/wmain/app/src/main/AndroidManifest.xml:286:59-83
+		ADDED from /tmp/tc/wmain/app/src/main/AndroidManifest.xml:287:59-83
 	android:configChanges
-		ADDED from /tmp/tc/wmain/app/src/main/AndroidManifest.xml:287:13-74
+		ADDED from /tmp/tc/wmain/app/src/main/AndroidManifest.xml:288:13-74
 	android:name
-		ADDED from /tmp/tc/wmain/app/src/main/AndroidManifest.xml:286:19-58
+		ADDED from /tmp/tc/wmain/app/src/main/AndroidManifest.xml:287:19-58
 activity#com.gprayer.app.ui.NotificationsActivity
-ADDED from /tmp/tc/wmain/app/src/main/AndroidManifest.xml:289:9-290:77
+ADDED from /tmp/tc/wmain/app/src/main/AndroidManifest.xml:290:9-291:77
 	android:exported
-		ADDED from /tmp/tc/wmain/app/src/main/AndroidManifest.xml:289:60-84
+		ADDED from /tmp/tc/wmain/app/src/main/AndroidManifest.xml:290:60-84
 	android:configChanges
-		ADDED from /tmp/tc/wmain/app/src/main/AndroidManifest.xml:290:13-74
+		ADDED from /tmp/tc/wmain/app/src/main/AndroidManifest.xml:291:13-74
 	android:name
-		ADDED from /tmp/tc/wmain/app/src/main/AndroidManifest.xml:289:19-59
+		ADDED from /tmp/tc/wmain/app/src/main/AndroidManifest.xml:290:19-59
 activity#com.gprayer.app.ui.TalqeenActivity
-ADDED from /tmp/tc/wmain/app/src/main/AndroidManifest.xml:292:9-293:77
+ADDED from /tmp/tc/wmain/app/src/main/AndroidManifest.xml:293:9-294:77
 	android:exported
-		ADDED from /tmp/tc/wmain/app/src/main/AndroidManifest.xml:292:54-78
+		ADDED from /tmp/tc/wmain/app/src/main/AndroidManifest.xml:293:54-78
 	android:configChanges
-		ADDED from /tmp/tc/wmain/app/src/main/AndroidManifest.xml:293:13-74
+		ADDED from /tmp/tc/wmain/app/src/main/AndroidManifest.xml:294:13-74
 	android:name
-		ADDED from /tmp/tc/wmain/app/src/main/AndroidManifest.xml:292:19-53
+		ADDED from /tmp/tc/wmain/app/src/main/AndroidManifest.xml:293:19-53
 activity#com.gprayer.app.ui.HifzTestActivity
-ADDED from /tmp/tc/wmain/app/src/main/AndroidManifest.xml:295:9-296:77
+ADDED from /tmp/tc/wmain/app/src/main/AndroidManifest.xml:296:9-297:77
 	android:exported
-		ADDED from /tmp/tc/wmain/app/src/main/AndroidManifest.xml:295:55-79
+		ADDED from /tmp/tc/wmain/app/src/main/AndroidManifest.xml:296:55-79
 	android:configChanges
-		ADDED from /tmp/tc/wmain/app/src/main/AndroidManifest.xml:296:13-74
+		ADDED from /tmp/tc/wmain/app/src/main/AndroidManifest.xml:297:13-74
 	android:name
-		ADDED from /tmp/tc/wmain/app/src/main/AndroidManifest.xml:295:19-54
+		ADDED from /tmp/tc/wmain/app/src/main/AndroidManifest.xml:296:19-54
 service#androidx.appcompat.app.AppLocalesMetadataHolderService
-ADDED from /tmp/tc/wmain/app/src/main/AndroidManifest.xml:299:9-306:19
+ADDED from /tmp/tc/wmain/app/src/main/AndroidManifest.xml:300:9-307:19
 	android:enabled
-		ADDED from /tmp/tc/wmain/app/src/main/AndroidManifest.xml:301:13-36
+		ADDED from /tmp/tc/wmain/app/src/main/AndroidManifest.xml:302:13-36
 	android:exported
-		ADDED from /tmp/tc/wmain/app/src/main/AndroidManifest.xml:302:13-37
+		ADDED from /tmp/tc/wmain/app/src/main/AndroidManifest.xml:303:13-37
 	android:name
-		ADDED from /tmp/tc/wmain/app/src/main/AndroidManifest.xml:300:13-82
+		ADDED from /tmp/tc/wmain/app/src/main/AndroidManifest.xml:301:13-82
 meta-data#autoStoreLocales
-ADDED from /tmp/tc/wmain/app/src/main/AndroidManifest.xml:303:13-305:40
+ADDED from /tmp/tc/wmain/app/src/main/AndroidManifest.xml:304:13-306:40
 	android:value
-		ADDED from /tmp/tc/wmain/app/src/main/AndroidManifest.xml:305:17-37
+		ADDED from /tmp/tc/wmain/app/src/main/AndroidManifest.xml:306:17-37
 	android:name
-		ADDED from /tmp/tc/wmain/app/src/main/AndroidManifest.xml:304:17-48
+		ADDED from /tmp/tc/wmain/app/src/main/AndroidManifest.xml:305:17-48
 service#androidx.work.impl.foreground.SystemForegroundService
-ADDED from /tmp/tc/wmain/app/src/main/AndroidManifest.xml:310:9-313:34
+ADDED from /tmp/tc/wmain/app/src/main/AndroidManifest.xml:311:9-314:34
 MERGED from [androidx.work:work-runtime:2.8.1] /tmp/tc/gradle-home/caches/transforms-3/c064505b213489cb00a36405e33c2fee/transformed/work-runtime-2.8.1/AndroidManifest.xml:53:9-59:35
 MERGED from [androidx.work:work-runtime:2.8.1] /tmp/tc/gradle-home/caches/transforms-3/c064505b213489cb00a36405e33c2fee/transformed/work-runtime-2.8.1/AndroidManifest.xml:53:9-59:35
 	android:enabled
 		ADDED from [androidx.work:work-runtime:2.8.1] /tmp/tc/gradle-home/caches/transforms-3/c064505b213489cb00a36405e33c2fee/transformed/work-runtime-2.8.1/AndroidManifest.xml:56:13-77
 	tools:node
-		ADDED from /tmp/tc/wmain/app/src/main/AndroidManifest.xml:313:13-31
+		ADDED from /tmp/tc/wmain/app/src/main/AndroidManifest.xml:314:13-31
 	android:exported
 		ADDED from [androidx.work:work-runtime:2.8.1] /tmp/tc/gradle-home/caches/transforms-3/c064505b213489cb00a36405e33c2fee/transformed/work-runtime-2.8.1/AndroidManifest.xml:57:13-37
 	tools:ignore
@@ -596,9 +600,9 @@ MERGED from [androidx.work:work-runtime:2.8.1] /tmp/tc/gradle-home/caches/transf
 	android:directBootAware
 		ADDED from [androidx.work:work-runtime:2.8.1] /tmp/tc/gradle-home/caches/transforms-3/c064505b213489cb00a36405e33c2fee/transformed/work-runtime-2.8.1/AndroidManifest.xml:55:13-44
 	android:foregroundServiceType
-		ADDED from /tmp/tc/wmain/app/src/main/AndroidManifest.xml:312:13-53
+		ADDED from /tmp/tc/wmain/app/src/main/AndroidManifest.xml:313:13-53
 	android:name
-		ADDED from /tmp/tc/wmain/app/src/main/AndroidManifest.xml:311:13-81
+		ADDED from /tmp/tc/wmain/app/src/main/AndroidManifest.xml:312:13-81
 uses-sdk
 INJECTED from /tmp/tc/wmain/app/src/main/AndroidManifest.xml reason: use-sdk injection requested
 INJECTED from /tmp/tc/wmain/app/src/main/AndroidManifest.xml

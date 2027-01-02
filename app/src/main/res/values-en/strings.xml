@@ -1059,7 +1059,7 @@
     <string name="settings_export">Export a file</string>
     <string name="settings_import">Import a file</string>
     <string name="home_zone_line">City time: %1$s · %2$s</string>
-    <string name="home_zone_warning">City time: %1$s · %2$s (your device is %3$s — prayer times follow the city)</string>
+    <string name="home_zone_warning">Your device time differs from %1$s — prayer times follow the city</string>
     <string name="quran_resume_meta">%1$s · verse %2$s · page %3$s</string>
     <string name="search_hit_meta">%1$s · verse %2$s · page %3$s</string>
     <string name="mushaf_juz">Juz</string>
