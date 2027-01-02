@@ -2,7 +2,7 @@
 <resources>
     <!-- «التلقين»: شاشة لوحدها في قسم القرآن بالمكتبة (قرار محمد، ٢ يناير). -->
     <string name="talqeen_title">التلقين</string>
-    <string name="talqeen_intro">يسمّعك المقطع، ويقف بعده سكوت قدّ مدته وربع عشان تردّده، وبعدين اللي بعده لحد آخر المدى.</string>
+    <string name="talqeen_intro">يسمعك المقطع، ثم يقف بعده سكوت قدّه مرة وربع مدته عشان تردّده، وبعدين اللي بعده لحد آخر المدى.</string>
     <string name="talqeen_range">المدى</string>
     <string name="talqeen_controls">التحكم</string>
     <string name="talqeen_surah_row">%1$s · من %2$s إلى %3$s</string>

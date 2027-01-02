@@ -368,6 +368,19 @@ class BookActivity : BaseActivity() {
             }
         }
 
+        // ﴿ ﴾: خط الكتب مالوش الجليفين دول، فكانوا بيطلعوا مربعات فاضية في وش القارئ
+        // (Test Lab، ٢ يناير). بنرسمهم بخط المصحف اللي بيرسمهم زي المطبوع — عرض بس،
+        // والنص زي ما هو.
+        for (i in plain.indices) {
+            if (plain[i] != '\uFD3E' && plain[i] != '\uFD3F') continue
+            val face = if (android.os.Build.VERSION.SDK_INT >= 28) {
+                android.text.style.TypefaceSpan(Fonts.ayahMark(this))
+            } else {
+                android.text.style.TypefaceSpan("serif")
+            }
+            sb.setSpan(face, i, i + 1, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+        }
+
         // the hadith's attribution steps back
         mark(Regex("""\(\(.{0,300}?\)\)"""), palette.muted, 0.86f, false)
         // bracketed titles: [مقدمة المحقق], [كتاب الإيمان]
