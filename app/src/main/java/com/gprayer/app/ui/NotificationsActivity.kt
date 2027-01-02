@@ -91,10 +91,8 @@ class NotificationsActivity : BaseActivity(), BottomNav.Tabbed {
             getString(R.string.notif_row_pre_lead),
             minutesLabel(Prefs.preAlertMinutes)
         ) { pickPreLead() })
-        soundCard.addView(row(
-            getString(R.string.notif_row_countdown),
-            countdownLabel()
-        ) { })
+        // «الصلاة الجاية» اتشالت من الصفحة (قرار محمد، ٢ يناير: «مش محتاجينها اصلا»).
+        // العدّاد الدايم في شريط الإشعارات حاجة تانية وبيفضل زي ما هو.
         container.addView(soundCard)
 
         // ---- ٢) إشعارات أخرى ----
@@ -292,31 +290,6 @@ class NotificationsActivity : BaseActivity(), BottomNav.Tabbed {
             .setNegativeButton(R.string.close, null)
             .show()
     }
-
-    /** عدّاد للصلاة الجاية — من نفس مواقيت الرئيسية. */
-    private fun countdownLabel(): String = runCatching {
-        val now = ZonedDateTime.now(Prefs.zone())
-        val day = TimesRepository.day(now.toLocalDate())
-        var next: Pair<Prayer, ZonedDateTime>? = null
-        for (prayer in Prayer.five) {
-            val at = day.atOrNull(prayer) ?: continue
-            if (at.isAfter(now)) { next = prayer to at; break }
-        }
-        // بعد آخر صلاة النهارده: العدّ يكمّل لبكرة الفجر بدل «الوقت خلص».
-        val picked = next ?: run {
-            val tomorrow = TimesRepository.day(now.toLocalDate().plusDays(1))
-            val fajr = tomorrow.atOrNull(Prayer.FAJR) ?: return@runCatching getString(R.string.notif_countdown_soon)
-            Prayer.FAJR to fajr
-        }
-        val (prayer, at) = picked
-        val minutes = Duration.between(now, at).toMinutes().coerceAtLeast(0)
-        getString(
-            R.string.notif_countdown_value,
-            getString(prayer.labelRes),
-            Digits.of((minutes / 60).toString()),
-            Digits.of((minutes % 60).toString())
-        )
-    }.getOrDefault(getString(R.string.notif_countdown_soon))
 
     // ---- section 3 ----------------------------------------------------------
 
