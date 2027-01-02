@@ -1357,7 +1357,12 @@ string note_saved
 string note_title
 string notif_adhan_full
 string notif_adhan_short
+string notif_adhan_text
+string notif_adhan_title
 string notif_adhkar_switch
+string notif_ch_adhan
+string notif_ch_iqama
+string notif_ch_pre
 string notif_countdown_soon
 string notif_countdown_value
 string notif_general_backup
@@ -1368,6 +1373,8 @@ string notif_group_daily
 string notif_group_general
 string notif_group_occasions
 string notif_group_prayer
+string notif_iqama_text
+string notif_iqama_title
 string notif_khatma_switch
 string notif_not_granted
 string notif_off_body
@@ -1375,6 +1382,8 @@ string notif_off_title
 string notif_page_title
 string notif_prayed_after
 string notif_prayed_switch
+string notif_pre_text
+string notif_pre_title
 string notif_row_adhan_sound
 string notif_row_arafah
 string notif_row_battery

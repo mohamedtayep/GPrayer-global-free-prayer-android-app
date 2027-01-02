@@ -243,7 +243,7 @@
             android:name="com.gprayer.app.notify.KhatmaReceiver"
             android:exported="false" />
         <receiver
-            android:name="com.gprayer.app.notify.PrayerAlarmReceiver"
+            android:name="com.gprayer.app.notify.AlertReceiver"
             android:exported="false" />
         <receiver
             android:name="com.gprayer.app.notify.AdhkarReminderReceiver"
@@ -269,14 +269,6 @@
              وسائط، وأندرويد ١٤ بيرفض الأنواع اللي مش مطابقة للاستخدام. النوع بقى specialUse
              مع التصريح بسبب الاستخدام (المطلوب من أندرويد ١٤ مع specialUse).
         -->
-        <service
-            android:name="com.gprayer.app.notify.AdhanService"
-            android:exported="false"
-            android:foregroundServiceType="specialUse" >
-            <property
-                android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
-                android:value="prayer_adhan_playback" />
-        </service>
         <!--
  قرار محمد (٢٩ ديسمبر): التلاوة تكمّل والتطبيق في الخلفية أو الشاشة مقفولة.
              stopWithTask=false: إنهاء التطبيق من قائمة التشغيل ما يوقفش التلاوة.

@@ -445,10 +445,17 @@ object NotificationHelper {
         val title = localized.getString(R.string.notify_prayer_title, localized.getString(prayer.labelRes))
         // قرار محمد (١١:٢٤): العنوان فيه اسم الصلاة، والسطر التاني **الوقت بس** — مفيش تكرار
         val text = Formats.time(time, localized)
-        val stopIntent = Intent(context, AdhanService::class.java).setAction(AdhanService.ACTION_STOP)
         val flags = PendingIntent.FLAG_UPDATE_CURRENT or
             (if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) PendingIntent.FLAG_IMMUTABLE else 0)
-        val stop = PendingIntent.getService(context, 1, stopIntent, flags)
+        val stop = PendingIntent.getBroadcast(
+            context, 1,
+            Intent(context, AlertReceiver::class.java).apply {
+                action = Alerts.ACTION
+                putExtra(Alerts.EXTRA_PRAYER, prayer.key)
+                putExtra(Alerts.EXTRA_STAGE, "stop")
+            },
+            flags
+        )
         return NotificationCompat.Builder(context, CHANNEL_REMINDER)
             .setSmallIcon(R.drawable.ic_stat_gprayer)
             .setLargeIcon(NotificationHelper.largeIcon(context))

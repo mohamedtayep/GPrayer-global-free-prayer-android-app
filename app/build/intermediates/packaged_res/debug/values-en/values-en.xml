@@ -870,7 +870,12 @@
     <string name="note_title">Note on %1$s · verse %2$d</string>
     <string name="notif_adhan_full">Full adhan — Islam Sobhi</string>
     <string name="notif_adhan_short">Short adhan — Islam Sobhi</string>
+    <string name="notif_adhan_text">Allahu akbar — %1$s</string>
+    <string name="notif_adhan_title">It is time for %1$s</string>
     <string name="notif_adhkar_switch">Adhkar reminders (morning/evening)</string>
+    <string name="notif_ch_adhan">Adhan</string>
+    <string name="notif_ch_iqama">Iqama</string>
+    <string name="notif_ch_pre">Before the adhan</string>
     <string name="notif_countdown_soon">Any moment</string>
     <string name="notif_countdown_value">%1$s in %2$s h %3$s m</string>
     <string name="notif_general_backup">Backup</string>
@@ -881,6 +886,8 @@
     <string name="notif_group_general">General</string>
     <string name="notif_group_occasions">Occasions</string>
     <string name="notif_group_prayer">Prayer and adhan</string>
+    <string name="notif_iqama_text">The prayer is starting</string>
+    <string name="notif_iqama_title">The iqama — %1$s</string>
     <string name="notif_khatma_switch">Khatma reminder</string>
     <string name="notif_not_granted">Off</string>
     <string name="notif_off_body">Without notification permission the app cannot alert you for the adhan. Open the notification settings?</string>
@@ -888,6 +895,8 @@
     <string name="notif_page_title">Notifications</string>
     <string name="notif_prayed_after">%1$d minutes after the prayer</string>
     <string name="notif_prayed_switch">"Have you prayed?" reminder after every prayer</string>
+    <string name="notif_pre_text">%1$s minutes to the adhan</string>
+    <string name="notif_pre_title">%1$s is close</string>
     <string name="notif_row_adhan_sound">Adhan sound</string>
     <string name="notif_row_arafah">Day of Arafah</string>
     <string name="notif_row_battery">Battery exemption</string>

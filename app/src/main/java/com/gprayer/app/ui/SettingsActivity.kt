@@ -701,17 +701,11 @@ class SettingsActivity : BaseActivity(), BottomNav.Tabbed {
             runCatching {
                 sendBroadcast(
                     android.content.Intent(
-                        this, com.gprayer.app.notify.PrayerAlarmReceiver::class.java
+                        this, com.gprayer.app.notify.AlertReceiver::class.java
                     ).apply {
-                        action = com.gprayer.app.notify.PrayerAlarmScheduler.ACTION_PRAYER_ALARM
-                        putExtra(
-                            com.gprayer.app.notify.PrayerAlarmScheduler.EXTRA_PRAYER,
-                            com.gprayer.app.core.Prayer.FAJR.key
-                        )
-                        putExtra(
-                            com.gprayer.app.notify.PrayerAlarmScheduler.EXTRA_TIME,
-                            System.currentTimeMillis()
-                        )
+                        action = com.gprayer.app.notify.Alerts.ACTION
+                        putExtra(com.gprayer.app.notify.Alerts.EXTRA_PRAYER, com.gprayer.app.core.Prayer.FAJR.key)
+                        putExtra(com.gprayer.app.notify.Alerts.EXTRA_STAGE, com.gprayer.app.notify.Alerts.STAGE_ADHAN)
                     }
                 )
             }
@@ -724,18 +718,11 @@ class SettingsActivity : BaseActivity(), BottomNav.Tabbed {
             runCatching {
                 sendBroadcast(
                     android.content.Intent(
-                        this, com.gprayer.app.notify.PrayerAlarmReceiver::class.java
+                        this, com.gprayer.app.notify.AlertReceiver::class.java
                     ).apply {
-                        action = com.gprayer.app.notify.PrayerAlarmScheduler.ACTION_PRAYER_ALARM
-                        putExtra(
-                            com.gprayer.app.notify.PrayerAlarmScheduler.EXTRA_PRAYER,
-                            com.gprayer.app.core.Prayer.FAJR.key
-                        )
-                        putExtra(
-                            com.gprayer.app.notify.PrayerAlarmScheduler.EXTRA_TIME,
-                            System.currentTimeMillis()
-                        )
-                        putExtra(com.gprayer.app.notify.PrayerAlarmScheduler.EXTRA_IQAMA, true)
+                        action = com.gprayer.app.notify.Alerts.ACTION
+                        putExtra(com.gprayer.app.notify.Alerts.EXTRA_PRAYER, com.gprayer.app.core.Prayer.FAJR.key)
+                        putExtra(com.gprayer.app.notify.Alerts.EXTRA_STAGE, com.gprayer.app.notify.Alerts.STAGE_IQAMA)
                     }
                 )
             }
@@ -2366,15 +2353,15 @@ class SettingsActivity : BaseActivity(), BottomNav.Tabbed {
         if (player != null && player.isPlaying) {
             player.stop(); player.release(); adhanSample = null
             runCatching {
-                stopService(android.content.Intent(this, com.gprayer.app.notify.AdhanService::class.java))
+                com.gprayer.app.notify.AlertPlayer.stop()
             }
             return
         }
         val next = com.gprayer.app.core.Prayer.five.first()
-        val intent = android.content.Intent(this, com.gprayer.app.notify.PrayerAlarmReceiver::class.java).apply {
-            action = com.gprayer.app.notify.PrayerAlarmScheduler.ACTION_PRAYER_ALARM
-            putExtra(com.gprayer.app.notify.PrayerAlarmScheduler.EXTRA_PRAYER, next.key)
-            putExtra(com.gprayer.app.notify.PrayerAlarmScheduler.EXTRA_TIME, System.currentTimeMillis())
+        val intent = android.content.Intent(this, com.gprayer.app.notify.AlertReceiver::class.java).apply {
+            action = com.gprayer.app.notify.Alerts.ACTION
+            putExtra(com.gprayer.app.notify.Alerts.EXTRA_PRAYER, next.key)
+            putExtra(com.gprayer.app.notify.Alerts.EXTRA_STAGE, com.gprayer.app.notify.Alerts.STAGE_ADHAN)
         }
         sendBroadcast(intent)
         toast(getString(R.string.settings_try_adhan))

@@ -1062,5 +1062,15 @@ object Prefs {
         p().edit().putBoolean("notif_new_" + key, on).apply()
     }
 
+    /** أول تشغيل بعد التحديث: النظام القديم اتمسح ولا لأ. */
+    var alertsPurged: Boolean
+        get() = p().getBoolean("alerts_v8_purged", false)
+        set(value) = p().edit().putBoolean("alerts_v8_purged", value).apply()
+
+    /** آخر مرة اتسلّح فيها جدول التنبيهات الجديد. */
+    var alertsArmedAt: Long
+        get() = p().getLong("alerts_v8_armed_at", 0L)
+        set(value) = p().edit().putLong("alerts_v8_armed_at", value).apply()
+
     fun cache(): SharedPreferences = p()
 }

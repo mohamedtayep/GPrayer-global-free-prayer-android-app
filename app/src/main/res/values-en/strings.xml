@@ -1650,4 +1650,13 @@
     <string name="notif_adhan_full">Full adhan — Islam Sobhi</string>
     <string name="notif_adhan_short">Short adhan — Islam Sobhi</string>
     <string name="notif_row_post_prayer_adhkar">Post-prayer adhkar notification</string>
+    <string name="notif_ch_pre">Before the adhan</string>
+    <string name="notif_ch_adhan">Adhan</string>
+    <string name="notif_ch_iqama">Iqama</string>
+    <string name="notif_pre_title">%1$s is close</string>
+    <string name="notif_pre_text">%1$s minutes to the adhan</string>
+    <string name="notif_adhan_title">It is time for %1$s</string>
+    <string name="notif_adhan_text">Allahu akbar — %1$s</string>
+    <string name="notif_iqama_title">The iqama — %1$s</string>
+    <string name="notif_iqama_text">The prayer is starting</string>
 </resources>

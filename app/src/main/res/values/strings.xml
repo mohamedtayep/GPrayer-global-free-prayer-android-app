@@ -1686,4 +1686,13 @@
     <string name="notif_adhan_full">أذان كامل — إسلام صبحي</string>
     <string name="notif_adhan_short">أذان قصير — إسلام صبحي</string>
     <string name="notif_row_post_prayer_adhkar">إشعار أذكار ما بعد الصلاة</string>
+    <string name="notif_ch_pre">التنبيه قبل الأذان</string>
+    <string name="notif_ch_adhan">الأذان</string>
+    <string name="notif_ch_iqama">الإقامة</string>
+    <string name="notif_pre_title">اقتربت صلاة %1$s</string>
+    <string name="notif_pre_text">باقي %1$s دقيقة على الأذان</string>
+    <string name="notif_adhan_title">حان الآن وقت صلاة %1$s</string>
+    <string name="notif_adhan_text">الله أكبر — صلاة %1$s</string>
+    <string name="notif_iqama_title">قد قامت الصلاة — %1$s</string>
+    <string name="notif_iqama_text">قد قامت الصلاة، قد قامت الصلاة</string>
 </resources>

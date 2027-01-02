@@ -57,10 +57,19 @@ object AlertPlayer {
         play(context, Uri.parse("android.resource://" + context.packageName + "/" + res), "pre_alert")
     }
 
-    /** «قد قامت الصلاة» — نفس الملف اللي قناة الإقامة كانت بتشغّله. */
+    /** «قد قامت الصلاة» — ملف الإقامة اللي التطبيق شايله. */
     fun playIqama(context: Context, tone: String) {
-        val uri = NotificationHelper.iqamaSoundUri(context, tone) ?: return
-        play(context, uri, "iqama")
+        if (tone == "none") return
+        play(
+            context,
+            Uri.parse("android.resource://" + context.packageName + "/" + R.raw.iqama_call),
+            "iqama"
+        )
+    }
+
+    /** تشغيل أي صوت بالأوري — بيستخدمه الأذان في النظام الجديد. */
+    fun playUri(context: Context, uri: Uri, tag: String) {
+        play(context, uri, tag)
     }
 
     fun stop() {
