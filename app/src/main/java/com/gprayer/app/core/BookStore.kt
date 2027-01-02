@@ -17,6 +17,9 @@ object BookStore {
     data class Book(
         val key: String,
         val title: String,
+        // بند ٧ (مراجعة 3.0.66): المؤلف كان مكتوب في الملفات وبيتقرا للعنوان بس — الكتب
+        // الجديدة (مشكاة، الموطأ، الشمائل…) المؤلف جزء من هويتها، فبقى يتقرا ويتعرض.
+        val author: String,
         val pages: List<String>,
         val roots: List<BookIndex.Node>
     )
@@ -104,6 +107,7 @@ object BookStore {
             Book(
                 key = key,
                 title = root.optString("title"),
+                author = root.optString("author"),
                 pages = pages,
                 roots = BookIndex.parse(root, offsets)
             )

@@ -67,6 +67,7 @@ class BookActivity : BaseActivity() {
     private var collapsed = LinkedHashSet<String>()
     private var page = 1
     private var bookTitle = ""
+    private var bookAuthor = ""
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -100,6 +101,7 @@ class BookActivity : BaseActivity() {
 
     private fun apply(book: com.gprayer.app.core.BookStore.Book) {
         bookTitle = book.title
+        bookAuthor = book.author
         pages = book.pages
         roots = book.roots
     }
@@ -180,6 +182,8 @@ class BookActivity : BaseActivity() {
             // type size - so the reader could not tell which button was which.
             bar.addView(textButton(getString(R.string.book_index), getString(R.string.book_index)) { showIndex() })
         }
+        // بند ٧ (مراجعة 3.0.66): العنوان وتحته المؤلف — الكتاب اللي من غير مؤلف بيبان زي ما هو.
+        val heading = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
         title = TextView(this).apply {
             text = bookTitle
             textSize = 18f
@@ -187,7 +191,18 @@ class BookActivity : BaseActivity() {
             setTextColor(palette.text)
             Fonts.headline(this, this@BookActivity)
         }
-        bar.addView(title, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
+        heading.addView(title)
+        if (bookAuthor.isNotBlank()) {
+            val by = TextView(this).apply {
+                text = bookAuthor
+                textSize = 11f
+                gravity = Gravity.CENTER
+                setTextColor(palette.muted)
+                Fonts.body(this, this@BookActivity)
+            }
+            heading.addView(by)
+        }
+        bar.addView(heading, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
         bar.addView(textButton(getString(R.string.font_minus), getString(R.string.book_smaller)) { stepSize(-1) })
         bar.addView(textButton(getString(R.string.font_plus), getString(R.string.book_larger)) { stepSize(1) })
         root.addView(bar)
