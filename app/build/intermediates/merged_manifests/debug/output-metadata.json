@@ -11,8 +11,8 @@
       "type": "SINGLE",
       "filters": [],
       "attributes": [],
-      "versionCode": 3068,
-      "versionName": "3.0.68",
+      "versionCode": 3069,
+      "versionName": "3.0.69",
       "outputFile": "AndroidManifest.xml"
     }
   ],

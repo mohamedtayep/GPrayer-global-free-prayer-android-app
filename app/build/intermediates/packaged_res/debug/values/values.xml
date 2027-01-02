@@ -1673,7 +1673,7 @@
     <string name="talqeen_forward">تقدّم</string>
     <string name="talqeen_from_pick">تبدأ من آية</string>
     <string name="talqeen_from_row">من الآية %1$s</string>
-    <string name="talqeen_intro">يسمّعك المقطع، ويقف بعده سكوت قدّ مدته وربع عشان تردّده، وبعدين اللي بعده لحد آخر المدى.</string>
+    <string name="talqeen_intro">يسمعك المقطع، ثم يقف بعده سكوت قدّه مرة وربع مدته عشان تردّده، وبعدين اللي بعده لحد آخر المدى.</string>
     <string name="talqeen_next_ayah">التالي</string>
     <string name="talqeen_no_timings">مفيش توقيتات للسورة دي مع القارئ ده — اختار قارئ تاني.</string>
     <string name="talqeen_open_downloads">التنزيلات</string>

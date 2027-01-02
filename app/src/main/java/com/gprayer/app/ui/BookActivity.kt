@@ -35,6 +35,9 @@ class BookActivity : BaseActivity() {
 
     companion object {
         const val EXTRA_BOOK = "book"
+
+        /** صفحة تفتح عليها الشاشة — للاختبار على جهاز حقيقي (Test Lab) وللروابط من برة. */
+        const val EXTRA_PAGE = "page"
         const val TIBB = "tibb"
         const val RIYAD = "riyad"
         const val NAWAWI = "nawawi"
@@ -110,7 +113,9 @@ class BookActivity : BaseActivity() {
     private fun openReader() {
         buildUi()
         // SPEC: a book opens where the reader left it, not at its first page every time.
-        show(Prefs.bookPage(bookKey))
+        // لو الطالب حدد صفحة (اختبار/رابط)، هي اللي تفتح.
+        val wanted = intent.getIntExtra(EXTRA_PAGE, 0)
+        show(if (wanted in 1..pages.size) wanted else Prefs.bookPage(bookKey))
     }
 
     /** شاشة الانتظار: الكتاب بيتفكّ في الخلفية، والقراءة تبدأ أول ما يخلص. */
