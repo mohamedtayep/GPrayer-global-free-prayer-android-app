@@ -30,6 +30,9 @@ object AlertPlayer {
 
     /** في وضع «اهتزاز» بس: نمط اهتزاز قصير زي المنبّه. */
     fun vibrateIfAsked(context: Context, prayer: Prayer) {
+        // عيب مهم (مراجعة 3.0.66، بند ٣): الوضع «اهتزاز» كان بيهزّ حتى لو المستخدم قافل
+        // مفتاح الاهتزاز من الضبط — المفتاح ده بوابة على الوضعين، مش على الأذان بس.
+        if (!com.gprayer.app.core.Prefs.vibrate) return
         if (com.gprayer.app.core.Prefs.prayerMode(prayer) != com.gprayer.app.core.PrayerMode.VIBRATE) return
         runCatching {
             val vibrator = context.getSystemService(Context.VIBRATOR_SERVICE) as? android.os.Vibrator
