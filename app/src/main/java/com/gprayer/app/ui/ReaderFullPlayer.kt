@@ -29,7 +29,10 @@ class ReaderFullPlayer(
     private val onRepeatToggle: ((Boolean) -> Unit)? = null,
     /** بند ٦: السرعة كانت في `RecitationBarView` اللي محدش بيعمله إنشاء، فمفيش مكان
      *  في التطبيق بيغيّر سرعة التلاوة. الشيب تحت بيوصّلها. */
-    private val onSpeed: ((Float) -> Unit)? = null
+    private val onSpeed: ((Float) -> Unit)? = null,
+    /** التنقل بالسورة كاملة — قرار محمد (٢ يناير): المشغّل بيقود الآية والسورة. */
+    private val onPrevSurah: (() -> Unit)? = null,
+    private val onNextSurah: (() -> Unit)? = null
 ) {
 
     private var scrim: View? = null
@@ -140,35 +143,45 @@ class ReaderFullPlayer(
             ViewGroup.LayoutParams.MATCH_PARENT, dp(18f)
         ))
 
-        // أزرار: سابق · تشغيل · تالي
+        // الأزرار الستة: السورة السابقة · الآية السابقة · تشغيل/إيقاف · الآية التالية ·
+        // السورة التالية، والقارئ فوقهم في صفّه. التصميم: الدائرة الذهبية للحمل الأساسي،
+        // والباقي دوائر هادئة بنفس المقاس البصري، والفرق بين «آية» و«سورة» في شكل السهم.
         val controls = LinearLayout(activity).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER
         }
-        fun roundButton(label: String, size: Int, onTap: () -> Unit): TextView {
+        fun roundButton(label: String, size: Int, primary: Boolean, onTap: () -> Unit): TextView {
             val v = TextView(activity).apply {
                 text = label
-                textSize = if (size > 40) 18f else 14f
+                textSize = if (primary) 20f else 15f
                 gravity = Gravity.CENTER
-                setTextColor(if (size > 40) 0xFF1A1A1A.toInt() else palette.text)
+                setTextColor(if (primary) 0xFF1A1A1A.toInt() else palette.text)
                 background = android.graphics.drawable.GradientDrawable().apply {
                     shape = android.graphics.drawable.GradientDrawable.OVAL
-                    setColor(if (size > 40) palette.gold else (palette.text and 0x00FFFFFF) or 0x14000000)
+                    if (primary) {
+                        setColor(palette.gold)
+                    } else {
+                        setColor(palette.card)
+                        setStroke(Math.max(1, dp(1f)), palette.stroke)
+                    }
                 }
                 isClickable = true
                 setOnClickListener { onTap() }
             }
             controls.addView(v, LinearLayout.LayoutParams(dp(size.toFloat()), dp(size.toFloat())).apply {
-                marginStart = dp(10f); marginEnd = dp(10f)
+                marginStart = dp(if (primary) 12f else 8f)
+                marginEnd = dp(if (primary) 12f else 8f)
             })
             return v
         }
-        roundButton("⏮", 34) { onPrev() }
-        val playBtn = roundButton("⏸", 52) { onPlayPause() }
-        roundButton("⏭", 34) { onNext() }
+        onPrevSurah?.let { roundButton("⏪", 34, false) { it() } }
+        roundButton("⏮", 36, false) { onPrev() }
+        val playBtn = roundButton("⏸", 56, true) { onPlayPause() }
+        roundButton("⏭", 36, false) { onNext() }
+        onNextSurah?.let { roundButton("⏩", 34, false) { it() } }
         box.addView(controls, LinearLayout.LayoutParams(
-            ViewGroup.LayoutParams.MATCH_PARENT, dp(44f)
-        ).apply { topMargin = dp(0f) })
+            ViewGroup.LayoutParams.MATCH_PARENT, dp(56f)
+        ).apply { topMargin = dp(2f) })
 
         // شيب التكرار
         val chip = TextView(activity).apply {

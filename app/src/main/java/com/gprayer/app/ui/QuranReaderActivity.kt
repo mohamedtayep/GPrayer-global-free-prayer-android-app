@@ -1652,6 +1652,20 @@ class QuranReaderActivity : BaseActivity(), BottomNav.Tabbed {
             },
             onSpeed = { v -> runCatching { controller().setSpeed(v) } },
             onReciter = { chooseReciter() },
+            onPrevSurah = {
+                val s = controller().state.surah.coerceAtLeast(1)
+                if (s > 1) {
+                    controller().play(s - 1, 1, com.gprayer.app.core.QuranMeta.ayahCounts[s - 2])
+                    showFullPlayer()
+                }
+            },
+            onNextSurah = {
+                val s = controller().state.surah.coerceAtLeast(1)
+                if (s < com.gprayer.app.core.QuranMeta.SURAH_COUNT) {
+                    controller().play(s + 1, 1, com.gprayer.app.core.QuranMeta.ayahCounts[s])
+                    showFullPlayer()
+                }
+            },
             onDownload = {
                 val ok = runCatching {
                     com.gprayer.app.core.QuranAudio.downloadResult(this, Prefs.quranReciter, state.surah.coerceAtLeast(1))
