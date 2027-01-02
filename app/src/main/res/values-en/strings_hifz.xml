@@ -31,6 +31,11 @@
     <string name="hifz_next_ayah">Next ayah</string>
     <string name="hifz_session_done">Today portion is done</string>
     <string name="hifz_self_test">Start the test on this range</string>
+    <string name="hifz_listen">Listen</string>
+    <string name="hifz_talqeen">Teach me</string>
+    <string name="hifz_talqeen_stop">Stop the teaching</string>
+    <string name="hifz_talqeen_done">The range is finished</string>
+    <string name="hifz_listen_unavailable">The recitation is not downloaded yet</string>
     <string name="hifz_hidden_hint">Tap a covered word to reveal it</string>
 
     <string name="test_title">Test · %1$s</string>
