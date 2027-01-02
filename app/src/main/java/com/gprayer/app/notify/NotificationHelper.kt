@@ -69,7 +69,11 @@ object NotificationHelper {
         // للأبد، وأندرويد مش بيسمح بتغيير صوت قناة موجودة — فبنعمل قناة جديدة.
         // قناة مستقلة لكل صلاة × كل نغمة. أندرويد بيربط الإشعار بقناته، فلو صلاة ونغمة
         // اتشاركوا نفس القناة، تغيير نغمة صلاة كان بيغيّر شكل تنبيه صلاة تانية.
-        val id = "iqama_v4_" + prayer.key + "_" + Integer.toHexString(tone.ifEmpty { IQAMA_CALL }.hashCode())
+        // بند ٥ (مراجعة 3.0.66): حالة إذن عدم الإزعاج جزء من المعرّف، زي التنبيه المسبق —
+        // قناة جديدة لما الإذن يتغيّر، والقناة القديمة مش بتتمسح (مسحها بيقطع صلاة تانية).
+        val id = "iqama_v5_" + prayer.key + "_" +
+            Integer.toHexString(tone.ifEmpty { IQAMA_CALL }.hashCode()) +
+            (if (canBypassDnd(context)) "_d1" else "_d0")
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             val manager = context.getSystemService(NotificationManager::class.java)
             // بند محمد (٢ يناير): القناة مبتتمسحش خالص. كل صلاة عندها قناتها، ولو المستخدم
@@ -322,7 +326,10 @@ object NotificationHelper {
         // «بدون» أو فاضية، القناة بتتقفل على الصمت للأبد (أندرويد مش بيسمح بتغيير صوت قناة).
         // v5: صوت القناة بقى كليب التطبيق نفسه (pre_adhan_*) على USAGE_ALARM، فالتنبيه
         // بيتكلم «اقتربت صلاة …» أوفلاين ومش معتمد على إعدادات الجهاز.
-        val id = CHANNEL_PRE_ALERT + "_v6_" + prayer.key
+        // عيب مهم (مراجعة 3.0.66، بند ٥): القناة بتاخد setBypassDnd وقت الإنشاء بس، فلو
+        // المستخدم إدا إذن عدم الإزعاج بعد أول تنبيه، التنبيه المسبق يفضل مكتوم. بنحط حالة
+        // الإذن في المعرّف نفسه — قناة جديدة لما الحالة تتغيّر، من غير مسح قناة شغالة.
+        val id = CHANNEL_PRE_ALERT + "_v7_" + prayer.key + (if (canBypassDnd(context)) "_d1" else "_d0")
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             val manager = context.getSystemService(android.app.NotificationManager::class.java)
             if (manager?.getNotificationChannel(id) == null) {
