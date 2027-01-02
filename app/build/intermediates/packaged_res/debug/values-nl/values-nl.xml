@@ -58,6 +58,7 @@
     <string name="accuracy_unreliable">onbetrouwbaar</string>
     <string name="adhan_current_file">Huidige adhan: %1$s</string>
     <string name="adhan_enabled">Speel adhan tijdens het gebed</string>
+    <string name="adhan_file_missing">Het gekozen bestand ontbreekt — de korte ingebouwde adhan speelt</string>
     <string name="adhan_listen">Luister</string>
     <string name="adhan_per_prayer">Adhan per gebed</string>
     <string name="adhan_per_prayer_default">Hetzelfde voor iedereen</string>
@@ -74,6 +75,25 @@
     <string name="adhan_sound_saved">Geluid opgeslagen en zal spelen met de adhan.</string>
     <string name="adhan_sound_title">Adhan-geluid</string>
     <string name="adhan_sound_unreadable">Dat bestand kan niet worden gelezen. Kies een andere.</string>
+    <string name="adhan_why_alarms_scheduled">Nu geplande alarmen: %1$s</string>
+    <string name="adhan_why_autostart">Automatisch starten (Xiaomi/Huawei)</string>
+    <string name="adhan_why_autostart_hint">In de telefooninstellingen: automatisch starten en geen beperkingen toestaan (Huawei/EMUI)</string>
+    <string name="adhan_why_channel">Adhan-kanaal</string>
+    <string name="adhan_why_dnd_hint">Niet storen dempt het geluid van de melding. Als je het gebruikt, sta de app toe in de telefooninstellingen: Niet storen → Toegestane apps</string>
+    <string name="adhan_why_entry">Waarom klonk de adhan niet?</string>
+    <string name="adhan_why_entry_sub">Controleer toestemming, batterij en automatisch starten</string>
+    <string name="adhan_why_export_failed">Kon het bestand niet maken</string>
+    <string name="adhan_why_log_empty">Nog geen adhan opgenomen — de eerste verschijnt hier.</string>
+    <string name="adhan_why_log_title">Laatst opgenomen adhans</string>
+    <string name="adhan_why_missing">Jij bent aan de beurt — tik hier</string>
+    <string name="adhan_why_next">Volgende adhan: %1$s</string>
+    <string name="adhan_why_ok">In orde</string>
+    <string name="adhan_why_optional">Optioneel — laat de adhan door de stille modus gaan</string>
+    <string name="adhan_why_remaining">Nog %1$s u:min</string>
+    <string name="adhan_why_sub">Zeven dingen moeten kloppen wil de adhan op tijd klinken. Tik op een regel met ⚠️.</string>
+    <string name="adhan_why_title">Waarom klonk de adhan niet?</string>
+    <string name="adhan_why_unknown_miui">Xiaomi/Huawei meldt de batterij-uitzondering niet aan Android — controleer ‘Geen beperkingen’ en Automatisch starten in de telefooninstellingen</string>
+    <string name="adhan_why_volume_value">%1$s van %2$s</string>
     <string name="adhkar_after_body">Vergeet de adhkar na het gebed niet.</string>
     <string name="adhkar_after_title">Adhkar na het gebed</string>
     <string name="adhkar_count">%1$d herinneringen</string>
@@ -81,6 +101,7 @@
     <string name="adhkar_reference">Hisn al-Muslim, dhikr nee. %1$s</string>
     <string name="adhkar_repeat">Zeg het %1$d keer</string>
     <string name="adhkar_repeat_once">Zeg het een keer</string>
+    <string name="adhkar_repeat_times">%1$s keer zeggen</string>
     <string name="adhkar_source">Bron: Hisn al-Muslim – Sa’id ibn Ali ibn Wahf al-Qahtani</string>
     <string name="after_prayer_chapter">Adhkar na het gebed</string>
     <string name="after_prayer_text">Tik om de adhkar na het gebed te lezen.</string>
@@ -146,6 +167,8 @@
     <string name="balloon_words">Woordbetekenissen</string>
     <string name="book_index">Inhoud</string>
     <string name="book_larger">Grotere tekst</string>
+    <string name="book_load_failed">Het boek kon niet worden geladen</string>
+    <string name="book_load_retry">Opnieuw proberen</string>
     <string name="book_loading">Het boek wordt voorbereid…</string>
     <string name="book_missing">Het boek is niet beschikbaar</string>
     <string name="book_next">Volgende pagina</string>
@@ -230,6 +253,7 @@
     <string name="downloads_reader">Voordrager</string>
     <string name="downloads_section_audio">Koranrecitaties</string>
     <string name="downloads_section_books">Boeken en audio-adhkar</string>
+    <string name="downloads_section_other">Andere downloads</string>
     <string name="downloads_section_pages">Mushafpagina\'s</string>
     <string name="downloads_section_tafsir">Tafsir en woordbetekenissen</string>
     <string name="downloads_size_confirm">Er wordt ongeveer %1$s gedownload. Doorgaan?</string>
@@ -246,10 +270,15 @@
     <string name="downloads_title_all">Downloads — pagina\'s, recitaties, tafsir en boeken</string>
     <string name="downloads_unavailable">Niet beschikbaar om te downloaden</string>
     <string name="downloads_unavailable_note">De bestanden van %1$s bij de bron zijn ongeldig (nul bytes) — kies een andere voordrager</string>
+    <string name="drawer_group_audio">Audio</string>
+    <string name="drawer_group_content">Inhoud</string>
     <string name="drawer_group_more">Meer</string>
+    <string name="drawer_group_nav">Navigatie</string>
     <string name="drawer_group_reading">Lezen</string>
     <string name="drawer_less">Minder</string>
+    <string name="drawer_listen">Luisteren</string>
     <string name="drawer_marks_log">Leeslogboek en markeringen</string>
+    <string name="drawer_recitation_bar">Recitatiebalk</string>
     <string name="drawer_scroll">Scrollen</string>
     <string name="drawer_switch_off">Uit</string>
     <string name="drawer_switch_on">Aan</string>
@@ -266,6 +295,7 @@
     <string name="first_run_adhan_sub">Speel de adhan wanneer de tijd verstrijkt, en een herinnering ervoor als je wilt.</string>
     <string name="first_run_adhan_title">Adhan</string>
     <string name="first_run_done">Klaar</string>
+    <string name="first_run_exit_confirm">Instelling zonder afronden verlaten?</string>
     <string name="first_run_language_current">Taal: %1$s</string>
     <string name="first_run_language_sub">Kies uw taal; de hele app volgt het.</string>
     <string name="first_run_language_title">App-taal</string>
@@ -313,6 +343,7 @@
     <string name="hadith_search_note">Het doorzoeken van 34.153 hadith kan een seconde of twee duren.</string>
     <string name="hadith_search_title">Zoek de hadith</string>
     <string name="hadith_source">Bron: %1$s</string>
+    <string name="hajj_umrah_body">Umrah: treed in ihram bij de miqat, spreek de talbiyah uit, doe zeven rondes tawaf, bid twee rak\'a bij de Maqam, loop zeven keer tussen Safa en Marwa en scheer of knip daarna je haar.\n\nHadj: op 8 Dhu al-hijja treed je in ihram en ga je naar Mina. Op de 9e sta je bij Arafat, de grootste zuil, en breng je de nacht door in Muzdalifa. Op de 10e stenig je de grote jamra, breng je het hadi, scheer je je haar en doe je de tawaf al-ifada en de sa\'i. Op de 11e en 12e blijf je in Mina en stenig je na de middag alle drie de jamra\'s. Bij het vertrek doe je de afscheidstawaf.\n\nDetails verschillen en sommige punten zijn omstreden; de fidya hangt af van jouw situatie, dus vraag een geleerde die je vertrouwt.</string>
     <string name="hifz_ayahs_count">%1$s aya\'s</string>
     <string name="hifz_days">Dagen</string>
     <string name="hifz_days_count">%1$s dagen per week</string>
@@ -534,6 +565,7 @@
     <string name="lib_group_seasons">Seizoenen</string>
     <string name="lib_group_seerah">Biografie en metgezellen</string>
     <string name="lib_group_tools">Hulpmiddelen</string>
+    <string name="lib_hajj_umrah">Hadj en Umrah</string>
     <string name="lib_hint_chapter">Kies een hoofdstuk om de hadith ervan te zien</string>
     <string name="lib_hint_collection">Kies een boek om de hoofdstukken ervan te bekijken</string>
     <string name="lib_hint_duas">Geselecteerde doe\'a\'s uit de Koran en de Soenna</string>
@@ -541,6 +573,7 @@
     <string name="lib_hint_sunnah">Sunnah-gebeden en hun tijden</string>
     <string name="lib_ibnmajah">Ibn Majah</string>
     <string name="lib_imsakiyya">Imsakiyya</string>
+    <string name="lib_items_count">items</string>
     <string name="lib_month_table">Maandelijkse gebedstijden</string>
     <string name="lib_muslim">Muslim</string>
     <string name="lib_nasai">Nasai</string>
@@ -746,6 +779,7 @@
     <string name="mushaf_hifz_plan">Memorisatieplan</string>
     <string name="mushaf_in_library">In de bibliotheek</string>
     <string name="mushaf_juz">Juz</string>
+    <string name="mushaf_juz_label">Juz</string>
     <string name="mushaf_juz_value">Juz %1$s</string>
     <string name="mushaf_mark_removed">De bladwijzer is verwijderd</string>
     <string name="mushaf_marks">Bladwijzers</string>
@@ -848,6 +882,8 @@
     <string name="notif_group_occasions">Gelegenheden</string>
     <string name="notif_group_prayer">Gebed en adhan</string>
     <string name="notif_khatma_switch">Khatma-herinnering</string>
+    <string name="notif_off_body">Zonder meldingstoestemming kan de app je niet voor de adhan waarschuwen. Meldingsinstellingen openen?</string>
+    <string name="notif_off_title">Meldingen staan uit</string>
     <string name="notif_prayed_after">%1$d minuten na het gebed</string>
     <string name="notif_prayed_switch">\"Heb je al gebeden?\"-herinnering na elk gebed</string>
     <string name="notif_section_title">Meldingen en gelegenheden</string>
@@ -960,6 +996,7 @@
     <string name="pick_city_title">Kies uw stad</string>
     <string name="pick_city_typed">Zoekend naar: %1$s</string>
     <string name="place_add">Bewaar deze locatie</string>
+    <string name="place_default_hint">Standaardlocatie — kies je stad</string>
     <string name="place_name_hint">Plaatsnaam (thuis, werk…)</string>
     <string name="place_none">Nog geen opgeslagen plaatsen</string>
     <string name="place_saved">Plaats opgeslagen</string>
@@ -987,6 +1024,7 @@
     <string name="pre_alert_text">Adhan om %1$s — over %2$s minuten</string>
     <string name="pre_alert_title">Het %1$s gebed is nabij</string>
     <string name="qibla_accuracy">Kompasnauwkeurigheid: %1$s</string>
+    <string name="qibla_accuracy_calibrate">%1$s — beweeg de telefoon in een acht om het kompas te kalibreren</string>
     <string name="qibla_aligned">Je kijkt naar de qibla</string>
     <string name="qibla_calibrate">Beweeg de telefoon een paar keer in een cijfer acht om het kompas te kalibreren.</string>
     <string name="qibla_caption">Uit het echte noorden</string>
@@ -1094,10 +1132,12 @@
     <string name="readiness_export_subject">Adhan-gereedheidslogboek — GPrayer</string>
     <string name="readiness_fix">Repareren</string>
     <string name="readiness_measure_title">Controle eerste week</string>
+    <string name="readiness_miui_missing">Xiaomi/Huawei sluit de app: zet Automatisch starten en Geen beperkingen aan in de telefooninstellingen zodat de adhan klinkt</string>
     <string name="readiness_next_alarm">Volgende adhan: %1$s</string>
     <string name="readiness_notifications">Meldingen</string>
     <string name="readiness_notifications_hint">Toegestaan – zonder hen is er helemaal geen adhan</string>
     <string name="readiness_notifications_missing">Uit – zonder dit is er helemaal geen adhan</string>
+    <string name="readiness_open_settings">Instellingen openen</string>
     <string name="readiness_optional_title">Optioneel</string>
     <string name="readiness_required_title">Vereist</string>
     <string name="readiness_row_missing">%1$d items ontbreken</string>
@@ -1183,6 +1223,12 @@
     <string name="search_hit_meta">%1$s · vers %2$s · pagina %3$s</string>
     <string name="search_no_results">Niets gevonden.</string>
     <string name="search_results">%1$s resultaten</string>
+    <string name="search_section_books">Boeken</string>
+    <string name="search_section_hadith">Hadith</string>
+    <string name="search_section_surahs">Soera\'s</string>
+    <string name="search_section_verses">Verzen</string>
+    <string name="search_surah_meta">Soera nr. %1$s</string>
+    <string name="search_unified_hint">Typ minstens twee letters - zoekt in soera\'s, verzen, hadith en boeken</string>
     <string name="sec_about">Over</string>
     <string name="sec_adhan">Adhan en geluid</string>
     <string name="sec_data">Gegevens en opslag</string>
@@ -1220,6 +1266,7 @@
     <string name="settings_battery_exemption">Accuvrijstelling</string>
     <string name="settings_bytes_unit">%1$s bytes</string>
     <string name="settings_calc_method">Berekeningsmethode</string>
+    <string name="settings_calculating">Bezig met berekenen…</string>
     <string name="settings_cancel">Annuleren</string>
     <string name="settings_city_name">Naam van de stad</string>
     <string name="settings_clear_downloads">Downloads wissen</string>
@@ -1229,6 +1276,7 @@
     <string name="settings_denied">Geweigerd</string>
     <string name="settings_dnd_bypass">Niet storen omzeilen</string>
     <string name="settings_done">Klaar</string>
+    <string name="settings_downloads_count">%1$s pakketten</string>
     <string name="settings_eight_pm">20:00</string>
     <string name="settings_enabled">Toegestaan</string>
     <string name="settings_erase">Wissen</string>
@@ -1253,6 +1301,7 @@
     <string name="settings_hub_data_sub">Downloads en back-up</string>
     <string name="settings_hub_look">Weergave en taal</string>
     <string name="settings_hub_look_sub">Donkere modus, lettergrootte en taal</string>
+    <string name="settings_hub_mushaf_sub">Mushaf en lezen</string>
     <string name="settings_hub_notif">Meldingen</string>
     <string name="settings_hub_notif_sub">Adhan, meldingen en wird</string>
     <string name="settings_hub_place">Plaats en gebedstijden</string>
@@ -1265,6 +1314,10 @@
     <string name="settings_khatma_daily">Khatma en dagelijks deel</string>
     <string name="settings_large">Groot</string>
     <string name="settings_library_books">Boeken in de bibliotheek</string>
+    <string name="settings_list_about">Over de app</string>
+    <string name="settings_list_appearance">Weergave</string>
+    <string name="settings_list_data">Gegevens</string>
+    <string name="settings_list_worship">Aanbidding</string>
     <string name="settings_location_method">Locatiemethode</string>
     <string name="settings_mb">%1$s MB</string>
     <string name="settings_minutes_unit">%1$s minuten</string>
@@ -1285,6 +1338,7 @@
     <string name="settings_prayed_read_adhkar">\"Heb je al gebeden? Lees de adhkar na het gebed\"</string>
     <string name="settings_pre_adhan_alert">Melding vóór de adhan</string>
     <string name="settings_pre_alert_info">Elk gebed heeft zijn eigen clip: Fajr · Dhuhr · Asr · Maghrib · Isha nadert</string>
+    <string name="settings_pre_alert_sound">Waarschuwing voor adhan</string>
     <string name="settings_privacy">Privacy</string>
     <string name="settings_ramadan_maghrib">In de Ramadan: Maghrib slechts 5 minuten</string>
     <string name="settings_recitation">Recitatie</string>
@@ -1294,8 +1348,18 @@
     <string name="settings_sec_occasions">Occasions</string>
     <string name="settings_sec_reminders">Herinneringen en gelegenheden</string>
     <string name="settings_silent">Stil</string>
+    <string name="settings_sound_playing">Nu hoorbaar</string>
+    <string name="settings_sound_preview">Geluiden beluisteren</string>
     <string name="settings_space_used">Gebruikte ruimte</string>
     <string name="settings_system_notifications">Systeemmeldingen</string>
+    <string name="settings_test_adhan">Test de adhan nu</string>
+    <string name="settings_test_adhan_sub">Speelt het gekozen geluid meteen af om te controleren of het werkt</string>
+    <string name="settings_test_chain">Alle drie meldingen testen (2 minuten)</string>
+    <string name="settings_test_chain_sub">Melding over 1 min · adhan over 2 min · iqama over 3 min</string>
+    <string name="settings_test_chain_toast">Ingepland op de systeemalarmen — wacht 3 minuten</string>
+    <string name="settings_test_iqama">Iqama testen</string>
+    <string name="settings_test_iqama_sub">Net als na de adhan</string>
+    <string name="settings_text_size">Tekstgrootte</string>
     <string name="settings_title">Instellingen</string>
     <string name="settings_try_adhan">De adhan proberen</string>
     <string name="settings_ward_reminder">Herinnering voor het dagelijkse deel</string>
@@ -1527,6 +1591,9 @@
     <string name="test_tomorrow">morgen</string>
     <string name="text_player_no_timings">%1$s · markering is niet beschikbaar voor deze recitant</string>
     <string name="text_player_time">%1$s · %2$s</string>
+    <string name="text_size_large">Groot</string>
+    <string name="text_size_normal">Normaal</string>
+    <string name="text_size_small">Klein</string>
     <string name="theme_dark">Nacht</string>
     <string name="theme_preview_note">Zo zien de kleuren en het lettertype eruit. Tabbladen en de widget volgen hetzelfde thema.</string>
     <string name="theme_preview_sample">In de naam van Allah, de Barmhartige, de Meest Barmhartige</string>
@@ -1557,6 +1624,9 @@
     <string name="translation_show_arabic">Terug naar de Arabische tekst</string>
     <string name="translation_show_primary">Lees de pagina in vertaling</string>
     <string name="translation_title">Vertaling</string>
+    <string name="translations_bundled">Ingebouwd</string>
+    <string name="translations_count">vertalingen</string>
+    <string name="translations_download">Download nodig</string>
     <string name="unit_hour">Uur</string>
     <string name="unit_kb">KB</string>
     <string name="unit_mb">MB</string>

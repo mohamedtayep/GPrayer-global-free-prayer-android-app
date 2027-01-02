@@ -49,26 +49,6 @@ class MemorizationActivity : BaseActivity() {
     private lateinit var palette: Palette
     private var recitation: com.gprayer.app.core.RecitationController? = null
 
-    /** «تلقين»: الآية بصوت القارئ، وبعدها سكوت ١.٢٥ ضعف مدتها، وبعدين اللي بعدها. */
-    private var talqeenOn = false
-    private var talqeenTo = 0
-    private val main = android.os.Handler(android.os.Looper.getMainLooper())
-    private val talqeenListener = object : com.gprayer.app.core.RecitationController.Listener {
-        override fun onState(state: com.gprayer.app.core.RecitationState) {}
-        override fun onAyahFinished(surah: Int, ayah: Int) {
-            if (!talqeenOn) return
-            if (ayah >= talqeenTo) {
-                talqeenOn = false
-                toast(getString(R.string.hifz_talqeen_done))
-                return
-            }
-            // السكوت قدّ مدة الآية × ١.٢٥ — من توقيتات التلاوة اللي التطبيق شايلها.
-            val gap = ((recitation?.durationMs() ?: 0L) * 5L) / 4L
-            main.postDelayed({
-                if (talqeenOn) runCatching { recitation?.play(surah, ayah + 1, ayah + 1) }
-            }, gap.coerceAtLeast(800L))
-        }
-    }
     private lateinit var container: LinearLayout
     private lateinit var scroll: ScrollView
 
@@ -185,14 +165,6 @@ class MemorizationActivity : BaseActivity() {
             )
         })
 
-        // قرار محمد (٢ يناير): «تلقين» — يسمّعك الآية ويقف قدّ مدتها ونُصّ عشان تردّدها،
-        // وبعدين اللي بعدها لحد آخر المدى. قابل للإيقاف في أي لحظة.
-        container.addView(
-            ghost(getString(if (talqeenOn) R.string.hifz_talqeen_stop else R.string.hifz_talqeen)) {
-                toggleTalqeen(plan.from, plan.to, plan.surah)
-            }
-        )
-
         val streak = HifzPrefs.streak(this)
         if (streak > 0) container.addView(banner(getString(R.string.hifz_streak, HifzDigits.of(streak)), ok = true))
 
@@ -296,27 +268,6 @@ class MemorizationActivity : BaseActivity() {
                     .putExtra(MushafReaderActivity.EXTRA_AYAH, item.ayah)
             )
         })
-    }
-
-    /** «تلقين»: ayah by ayah to the end of the range, with a gap to repeat after each one. */
-    private fun toggleTalqeen(from: Int, to: Int, surah: Int) {
-        if (talqeenOn) {
-            talqeenOn = false
-            main.removeCallbacksAndMessages(null)
-            runCatching { recitation?.stop() }
-            showPlan()
-            return
-        }
-        runCatching {
-            if (recitation == null) {
-                recitation = com.gprayer.app.core.RecitationController.create(this)
-                recitation?.addListener(talqeenListener)
-            }
-            talqeenTo = to
-            talqeenOn = true
-            recitation?.play(surah, from, from)
-        }.onFailure { toast(getString(R.string.hifz_listen_unavailable)) }
-        showPlan()
     }
 
     /** Plays the ayah being memorised from the reciter the reader already chose. */

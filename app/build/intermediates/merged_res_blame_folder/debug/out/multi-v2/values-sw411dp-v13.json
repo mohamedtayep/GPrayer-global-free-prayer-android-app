@@ -1,10 +1,10 @@
 {
     "logs": [
         {
-            "outputFile": "com.gprayer.app-mergeDebugResources-3:/values-sw411dp-v13/values-sw411dp-v13.xml",
+            "outputFile": "com.gprayer.app-mergeDebugResources-26:/values-sw411dp-v13/values-sw411dp-v13.xml",
             "map": [
                 {
-                    "source": "/tmp/gh/app/src/main/res/values-sw411dp/dimens.xml",
+                    "source": "/tmp/tc/wmain/app/src/main/res/values-sw411dp/dimens.xml",
                     "from": {
                         "startLines": "2,3,4",
                         "startColumns": "4,4,4",

@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="talqeen_title">Teaching</string>
+    <string name="talqeen_intro">It plays a chunk, waits in silence for a quarter longer than the chunk so you can repeat it, then moves on to the end of the range.</string>
+    <string name="talqeen_range">Range</string>
+    <string name="talqeen_controls">Controls</string>
+    <string name="talqeen_surah_row">%1$s · %2$s to %3$s</string>
+    <string name="talqeen_reciter_row">Reciter: %1$s</string>
+    <string name="talqeen_from_row">From ayah %1$s</string>
+    <string name="talqeen_to_row">To ayah %1$s</string>
+    <string name="talqeen_surah_pick">Surah</string>
+    <string name="talqeen_from_pick">Start at ayah</string>
+    <string name="talqeen_to_pick">Stop at ayah</string>
+    <string name="talqeen_reciter_pick">Reciter</string>
+    <string name="talqeen_reciter_needs_download">%1$s · needs a download</string>
+    <string name="talqeen_reciter_download_hint">%1$s is not downloaded for %2$s. Download the surah from Downloads first, then pick it here.</string>
+    <string name="talqeen_open_downloads">Downloads</string>
+    <string name="talqeen_cancel">Cancel</string>
+    <string name="talqeen_back">Back</string>
+    <string name="talqeen_forward">Forward</string>
+    <string name="talqeen_repeat">Repeat</string>
+    <string name="talqeen_play">Play</string>
+    <string name="talqeen_pause">Pause</string>
+    <string name="talqeen_next_ayah">Next</string>
+    <string name="talqeen_counter">%1$s · ayah %2$s · chunk %3$s of %4$s</string>
+    <string name="talqeen_state_playing">Playing the chunk</string>
+    <string name="talqeen_state_silence">Silence %1$s s — repeat it</string>
+    <string name="talqeen_state_paused">Paused</string>
+    <string name="talqeen_state_idle">Press play</string>
+    <string name="talqeen_state_done">The range is finished</string>
+    <string name="talqeen_no_timings">There are no timings for this surah with this reciter. Pick another reciter.</string>
+    <string name="talqeen_unavailable">This recording cannot be played</string>
+</resources>

@@ -58,6 +58,7 @@
     <string name="accuracy_unreliable">신뢰할 수 없는</string>
     <string name="adhan_current_file">현재 아단: %1$s</string>
     <string name="adhan_enabled">기도 시간에 아단(adhan)을 연주하세요</string>
+    <string name="adhan_file_missing">선택한 파일이 없습니다 — 내장 짧은 아잔이 재생됩니다</string>
     <string name="adhan_listen">들어봐</string>
     <string name="adhan_per_prayer">기도당 아단</string>
     <string name="adhan_per_prayer_default">모두에게 동일</string>
@@ -74,6 +75,25 @@
     <string name="adhan_sound_saved">소리가 저장되었으며 adhan과 함께 재생됩니다.</string>
     <string name="adhan_sound_title">아단소리</string>
     <string name="adhan_sound_unreadable">해당 파일을 읽을 수 없습니다. 다른 것을 선택하세요.</string>
+    <string name="adhan_why_alarms_scheduled">현재 예약된 알람: %1$s</string>
+    <string name="adhan_why_autostart">자동 시작 (Xiaomi/Huawei)</string>
+    <string name="adhan_why_autostart_hint">휴대폰 설정에서: 자동 시작과 제한 없음을 허용하세요 (Huawei/EMUI)</string>
+    <string name="adhan_why_channel">아잔 채널</string>
+    <string name="adhan_why_dnd_hint">방해 금지는 알림 소리를 끕니다. 사용 중이라면 휴대전화 설정에서 앱을 허용하세요: 방해 금지 → 허용된 앱</string>
+    <string name="adhan_why_entry">아잔이 울리지 않은 이유는?</string>
+    <string name="adhan_why_entry_sub">권한, 배터리, 자동 시작을 확인하세요</string>
+    <string name="adhan_why_export_failed">파일을 준비할 수 없습니다</string>
+    <string name="adhan_why_log_empty">아직 기록된 아잔이 없습니다 — 첫 번째가 여기에 표시됩니다.</string>
+    <string name="adhan_why_log_title">최근 기록된 아잔</string>
+    <string name="adhan_why_missing">확인이 필요합니다 — 여기를 누르세요</string>
+    <string name="adhan_why_next">다음 아잔: %1$s</string>
+    <string name="adhan_why_ok">정상</string>
+    <string name="adhan_why_optional">선택 사항 — 아잔이 무음 모드를 통과하게 합니다</string>
+    <string name="adhan_why_remaining">%1$s시간:분 남음</string>
+    <string name="adhan_why_sub">아잔이 제시간에 울리려면 일곱 가지가 맞아야 합니다. ⚠️ 표시된 줄을 누르세요.</string>
+    <string name="adhan_why_title">아잔이 울리지 않은 이유는?</string>
+    <string name="adhan_why_unknown_miui">Xiaomi/Huawei는 배터리 예외를 안드로이드에 알리지 않습니다 — 휴대폰 설정에서 «제한 없음»과 자동 시작을 확인하세요</string>
+    <string name="adhan_why_volume_value">%1$s / %2$s</string>
     <string name="adhkar_after_body">예배 후 지크르를 잊지 마세요.</string>
     <string name="adhkar_after_title">예배 후 지크르</string>
     <string name="adhkar_count">%1$d개의 추억</string>
@@ -81,6 +101,7 @@
     <string name="adhkar_reference">히슨 알무슬림, 짜크르 %1$s번</string>
     <string name="adhkar_repeat">%1$d번 말해보세요</string>
     <string name="adhkar_repeat_once">한 번 말해봐</string>
+    <string name="adhkar_repeat_times">%1$s회 읽습니다</string>
     <string name="adhkar_source">출처: Hisn al-Muslim — Sa\'id ibn Ali ibn Wahf al-Qahtani</string>
     <string name="after_prayer_chapter">기도 후의 아드카르</string>
     <string name="after_prayer_text">기도 후 adhkar를 읽으려면 탭하세요.</string>
@@ -146,6 +167,8 @@
     <string name="balloon_words">어휘 뜻</string>
     <string name="book_index">목차</string>
     <string name="book_larger">더 큰 텍스트</string>
+    <string name="book_load_failed">책을 불러오지 못했습니다</string>
+    <string name="book_load_retry">다시 시도</string>
     <string name="book_loading">책을 준비하는 중…</string>
     <string name="book_missing">책을 구할 수 없습니다</string>
     <string name="book_next">다음 페이지</string>
@@ -230,6 +253,7 @@
     <string name="downloads_reader">암송자</string>
     <string name="downloads_section_audio">꾸란 낭송</string>
     <string name="downloads_section_books">책과 음성 짜크르</string>
+    <string name="downloads_section_other">기타 다운로드</string>
     <string name="downloads_section_pages">무스하프 페이지</string>
     <string name="downloads_section_tafsir">타프시르와 어휘 뜻</string>
     <string name="downloads_size_confirm">약 %1$s이(가) 다운로드됩니다. 계속하다?</string>
@@ -246,10 +270,15 @@
     <string name="downloads_title_all">다운로드 — 페이지, 낭송, 타프시르, 책</string>
     <string name="downloads_unavailable">다운로드할 수 없음</string>
     <string name="downloads_unavailable_note">소스에 있는 %1$s의 파일이 유효하지 않습니다(0바이트) — 다른 암송자를 선택하세요</string>
+    <string name="drawer_group_audio">오디오</string>
+    <string name="drawer_group_content">콘텐츠</string>
     <string name="drawer_group_more">더 보기</string>
+    <string name="drawer_group_nav">탐색</string>
     <string name="drawer_group_reading">읽기</string>
     <string name="drawer_less">적게</string>
+    <string name="drawer_listen">듣기</string>
     <string name="drawer_marks_log">읽기 기록과 표시</string>
+    <string name="drawer_recitation_bar">낭송 표시줄</string>
     <string name="drawer_scroll">스크롤</string>
     <string name="drawer_switch_off">끔</string>
     <string name="drawer_switch_on">켬</string>
@@ -266,6 +295,7 @@
     <string name="first_run_adhan_sub">시간이 되면 아단을 재생하고 원하는 경우 그 전에 미리 알림을 보내세요.</string>
     <string name="first_run_adhan_title">아드한</string>
     <string name="first_run_done">완료</string>
+    <string name="first_run_exit_confirm">설정을 마치지 않고 나갈까요?</string>
     <string name="first_run_language_current">언어: %1$s</string>
     <string name="first_run_language_sub">언어를 선택하세요. 전체 앱이 이를 따릅니다.</string>
     <string name="first_run_language_title">앱 언어</string>
@@ -313,6 +343,7 @@
     <string name="hadith_search_note">34,153개의 hadith를 검색하는 데 1~2초 정도 걸릴 수 있습니다.</string>
     <string name="hadith_search_title">하디스를 검색해 보세요</string>
     <string name="hadith_source">출처: %1$s</string>
+    <string name="hajj_umrah_body">움라: 미카트에서 이흐람을 하고 탈비야를 외우고 타와프를 일곱 번 돌고 마캄 옆에서 두 라카아를 예배하고 사파와 마르와 사이를 일곱 번 걷고 머리를 깎거나 다듬습니다.\n\n하지: 둘히자 8일에 이흐람을 하고 미나로 갑니다. 9일에는 가장 큰 기둥인 아라파에 서고 밤은 무즈달리파에서 보냅니다. 10일에는 큰 자므라에 돌을 던지고 하디를 바치고 머리를 깎은 뒤 타와프 이파다와 사이를 합니다. 11일과 12일에는 미나에 머물며 정오가 지난 뒤 세 자므라 모두에 돌을 던집니다. 떠날 때는 작별 타와프를 합니다.\n\n세부 사항은 다르고 일부는 논쟁이 있습니다. 피드야의 규정은 상황에 따라 다르므로 신뢰하는 학자에게 물으십시오.</string>
     <string name="hifz_ayahs_count">%1$s 아야</string>
     <string name="hifz_days">일</string>
     <string name="hifz_days_count">일주일에 %1$s일</string>
@@ -534,6 +565,7 @@
     <string name="lib_group_seasons">계절</string>
     <string name="lib_group_seerah">전기와 성도</string>
     <string name="lib_group_tools">도구</string>
+    <string name="lib_hajj_umrah">하지와 움라</string>
     <string name="lib_hint_chapter">hadith를 보려면 챕터를 선택하세요.</string>
     <string name="lib_hint_collection">책을 선택하여 해당 장을 확인하세요.</string>
     <string name="lib_hint_duas">꾸란과 순나에서 고른 두아</string>
@@ -541,6 +573,7 @@
     <string name="lib_hint_sunnah">Sunnah기도와 그 시간</string>
     <string name="lib_ibnmajah">Ibn Majah</string>
     <string name="lib_imsakiyya">임사키야</string>
+    <string name="lib_items_count">항목</string>
     <string name="lib_month_table">월간 예배 시간표</string>
     <string name="lib_muslim">Muslim</string>
     <string name="lib_nasai">Nasai</string>
@@ -746,6 +779,7 @@
     <string name="mushaf_hifz_plan">암기 계획</string>
     <string name="mushaf_in_library">서재에 있음</string>
     <string name="mushaf_juz">Juz</string>
+    <string name="mushaf_juz_label">주즈</string>
     <string name="mushaf_juz_value">Juz %1$s</string>
     <string name="mushaf_mark_removed">책갈피를 삭제했습니다</string>
     <string name="mushaf_marks">책갈피</string>
@@ -848,6 +882,8 @@
     <string name="notif_group_occasions">경우</string>
     <string name="notif_group_prayer">기도와 아단</string>
     <string name="notif_khatma_switch">카트마 알림</string>
+    <string name="notif_off_body">알림 권한이 없으면 앱이 아잔을 알려줄 수 없습니다. 알림 설정을 열까요?</string>
+    <string name="notif_off_title">알림이 꺼져 있습니다</string>
     <string name="notif_prayed_after">예배 후 %1$d분</string>
     <string name="notif_prayed_switch">매 예배 후 「예배했습니까?」 알림</string>
     <string name="notif_section_title">알림 및 행사</string>
@@ -960,6 +996,7 @@
     <string name="pick_city_title">도시를 선택하세요</string>
     <string name="pick_city_typed">찾는 사람: %1$s</string>
     <string name="place_add">이 위치를 저장하세요</string>
+    <string name="place_default_hint">기본 위치 — 도시를 선택하세요</string>
     <string name="place_name_hint">지명(집, 직장…)</string>
     <string name="place_none">아직 저장된 장소가 없습니다.</string>
     <string name="place_saved">저장된 장소</string>
@@ -987,6 +1024,7 @@
     <string name="pre_alert_text">%1$s의 Adhan — %2$s분 후</string>
     <string name="pre_alert_title">%1$s 기도회가 가까워졌습니다</string>
     <string name="qibla_accuracy">나침반 정확도: %1$s</string>
+    <string name="qibla_accuracy_calibrate">%1$s — 나침반을 보정하려면 휴대폰을 8자 모양으로 움직이세요</string>
     <string name="qibla_aligned">당신은 키블라(qibla)를 마주하고 있습니다.</string>
     <string name="qibla_calibrate">나침반을 보정하려면 휴대전화를 숫자 8 모양으로 몇 번 움직여보세요.</string>
     <string name="qibla_caption">진북에서</string>
@@ -1094,10 +1132,12 @@
     <string name="readiness_export_subject">Adhan 준비 로그 — GPrayer</string>
     <string name="readiness_fix">수정</string>
     <string name="readiness_measure_title">첫 주 점검</string>
+    <string name="readiness_miui_missing">Xiaomi/Huawei가 앱을 종료합니다: 아잔이 울리도록 휴대폰 설정에서 자동 시작과 제한 없음을 켜세요</string>
     <string name="readiness_next_alarm">다음 아단: %1$s</string>
     <string name="readiness_notifications">알림</string>
     <string name="readiness_notifications_hint">허용됨 — 그것들 없이는 전혀 adhan이 없습니다</string>
     <string name="readiness_notifications_missing">끄기 - 그것 없이는 전혀 adhan이 없습니다</string>
+    <string name="readiness_open_settings">설정 열기</string>
     <string name="readiness_optional_title">선택사항</string>
     <string name="readiness_required_title">필수</string>
     <string name="readiness_row_missing">%1$d개의 항목이 누락되었습니다.</string>
@@ -1183,6 +1223,12 @@
     <string name="search_hit_meta">%1$s · %2$s절 · %3$s쪽</string>
     <string name="search_no_results">아무것도 발견되지 않았습니다.</string>
     <string name="search_results">%1$s 결과</string>
+    <string name="search_section_books">책</string>
+    <string name="search_section_hadith">하디스</string>
+    <string name="search_section_surahs">수라</string>
+    <string name="search_section_verses">아야</string>
+    <string name="search_surah_meta">수라 %1$s</string>
+    <string name="search_unified_hint">두 글자 이상 입력하세요 - 수라, 아야, 하디스, 책을 검색합니다</string>
     <string name="sec_about">소개</string>
     <string name="sec_adhan">아단과 소리</string>
     <string name="sec_data">데이터 및 스토리지</string>
@@ -1220,6 +1266,7 @@
     <string name="settings_battery_exemption">배터리 예외</string>
     <string name="settings_bytes_unit">%1$s bytes</string>
     <string name="settings_calc_method">계산 방법</string>
+    <string name="settings_calculating">계산 중…</string>
     <string name="settings_cancel">취소</string>
     <string name="settings_city_name">도시 이름</string>
     <string name="settings_clear_downloads">다운로드 지우기</string>
@@ -1229,6 +1276,7 @@
     <string name="settings_denied">거부됨</string>
     <string name="settings_dnd_bypass">방해 금지 모드 무시</string>
     <string name="settings_done">완료</string>
+    <string name="settings_downloads_count">%1$s개 패키지</string>
     <string name="settings_eight_pm">20:00</string>
     <string name="settings_enabled">허용됨</string>
     <string name="settings_erase">지우기</string>
@@ -1253,6 +1301,7 @@
     <string name="settings_hub_data_sub">다운로드와 백업</string>
     <string name="settings_hub_look">화면과 언어</string>
     <string name="settings_hub_look_sub">다크 모드, 글자 크기, 언어</string>
+    <string name="settings_hub_mushaf_sub">무스하프와 낭독</string>
     <string name="settings_hub_notif">알림</string>
     <string name="settings_hub_notif_sub">아잔, 알림, 위르드</string>
     <string name="settings_hub_place">장소와 예배 시간</string>
@@ -1265,6 +1314,10 @@
     <string name="settings_khatma_daily">캇마와 매일 분량</string>
     <string name="settings_large">크게</string>
     <string name="settings_library_books">서재 책</string>
+    <string name="settings_list_about">앱 정보</string>
+    <string name="settings_list_appearance">화면</string>
+    <string name="settings_list_data">데이터</string>
+    <string name="settings_list_worship">예배</string>
     <string name="settings_location_method">위치 방법</string>
     <string name="settings_mb">%1$s MB</string>
     <string name="settings_minutes_unit">%1$s분</string>
@@ -1285,6 +1338,7 @@
     <string name="settings_prayed_read_adhkar">「예배했습니까? 예배 후 짜크르를 읽으세요」</string>
     <string name="settings_pre_adhan_alert">아잔 전 알림</string>
     <string name="settings_pre_alert_info">각 예배에 전용 음원: 파즈르 · 주흐르 · 아스르 · 마그립 · 이샤가 가까워집니다</string>
+    <string name="settings_pre_alert_sound">아잔 전 알림</string>
     <string name="settings_privacy">Privacy</string>
     <string name="settings_ramadan_maghrib">라마단에는: 마그립 5분만</string>
     <string name="settings_recitation">낭송</string>
@@ -1294,8 +1348,18 @@
     <string name="settings_sec_occasions">Occasions</string>
     <string name="settings_sec_reminders">알림과 기념일</string>
     <string name="settings_silent">무음</string>
+    <string name="settings_sound_playing">지금 재생 중인 소리</string>
+    <string name="settings_sound_preview">소리 미리 듣기</string>
     <string name="settings_space_used">사용 공간</string>
     <string name="settings_system_notifications">시스템 알림 설정</string>
+    <string name="settings_test_adhan">지금 아잔 테스트</string>
+    <string name="settings_test_adhan_sub">선택한 소리를 바로 재생해 작동 여부를 확인합니다</string>
+    <string name="settings_test_chain">세 가지 알림 테스트 (2분)</string>
+    <string name="settings_test_chain_sub">1분 후 사전 알림 · 2분 후 아잔 · 3분 후 이카마</string>
+    <string name="settings_test_chain_toast">시스템 알람에 예약했습니다 — 3분 기다리세요</string>
+    <string name="settings_test_iqama">이카마 테스트</string>
+    <string name="settings_test_iqama_sub">아잔 후와 동일</string>
+    <string name="settings_text_size">글자 크기</string>
     <string name="settings_title">설정</string>
     <string name="settings_try_adhan">아잔 들어보기</string>
     <string name="settings_ward_reminder">매일 분량 알림</string>
@@ -1527,6 +1591,9 @@
     <string name="test_tomorrow">내일</string>
     <string name="text_player_no_timings">%1$s · 이 낭송자는 강조 표시를 지원하지 않습니다</string>
     <string name="text_player_time">%1$s · %2$s</string>
+    <string name="text_size_large">크게</string>
+    <string name="text_size_normal">보통</string>
+    <string name="text_size_small">작게</string>
     <string name="theme_dark">밤</string>
     <string name="theme_preview_note">색상과 서체는 이렇게 생겼습니다. 탭과 위젯은 동일한 테마를 따릅니다.</string>
     <string name="theme_preview_sample">가장 자비로우시고 가장 자비로우신 알라의 이름으로</string>
@@ -1557,6 +1624,9 @@
     <string name="translation_show_arabic">아랍어 텍스트로 돌아가기</string>
     <string name="translation_show_primary">번역된 페이지 읽기</string>
     <string name="translation_title">번역</string>
+    <string name="translations_bundled">포함됨</string>
+    <string name="translations_count">번역</string>
+    <string name="translations_download">다운로드 필요</string>
     <string name="unit_hour">시</string>
     <string name="unit_kb">KB</string>
     <string name="unit_mb">MB</string>

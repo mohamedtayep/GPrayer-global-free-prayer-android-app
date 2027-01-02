@@ -58,6 +58,7 @@
     <string name="accuracy_unreliable">غیر قابل اعتماد</string>
     <string name="adhan_current_file">اذان فعلی: %1$s</string>
     <string name="adhan_enabled">در وقت نماز اذان پخش کنید</string>
+    <string name="adhan_file_missing">فایل انتخاب‌شده موجود نیست — اذان کوتاه داخلی پخش می‌شود</string>
     <string name="adhan_listen">گوش کن</string>
     <string name="adhan_per_prayer">اذان در هر نماز</string>
     <string name="adhan_per_prayer_default">برای همه یکسان است</string>
@@ -74,6 +75,25 @@
     <string name="adhan_sound_saved">صدا ذخیره شد و با اذان پخش خواهد شد.</string>
     <string name="adhan_sound_title">صدای اذان</string>
     <string name="adhan_sound_unreadable">آن فایل قابل خواندن نیست. یکی دیگر را انتخاب کنید</string>
+    <string name="adhan_why_alarms_scheduled">زنگ‌های زمان‌بندی‌شده: %1$s</string>
+    <string name="adhan_why_autostart">شروع خودکار (شیائومی) (Huawei/EMUI)</string>
+    <string name="adhan_why_autostart_hint">در تنظیمات گوشی: شروع خودکار و بدون محدودیت را اجازه دهید (Huawei/EMUI)</string>
+    <string name="adhan_why_channel">کانال اذان</string>
+    <string name="adhan_why_dnd_hint">حالت مزاحمت را خاموش کنید صدا را قطع می‌کند. اگر از آن استفاده می‌کنید، برنامه را در تنظیمات گوشی مجاز کنید: مزاحمت را خاموش ← برنامه‌های مجاز</string>
+    <string name="adhan_why_entry">چرا اذان پخش نشد؟</string>
+    <string name="adhan_why_entry_sub">دسترسی، باتری و شروع خودکار را بررسی کنید</string>
+    <string name="adhan_why_export_failed">فایل آماده نشد</string>
+    <string name="adhan_why_log_empty">هنوز اذانی ثبت نشده — اولین مورد اینجا نمایش داده می‌شود.</string>
+    <string name="adhan_why_log_title">آخرین اذان‌های ثبت‌شده</string>
+    <string name="adhan_why_missing">نوبت شماست — اینجا بزنید</string>
+    <string name="adhan_why_next">اذان بعدی: %1$s</string>
+    <string name="adhan_why_ok">درست است</string>
+    <string name="adhan_why_optional">اختیاری — می‌گذارد اذان از حالت بی‌صدا بگذرد</string>
+    <string name="adhan_why_remaining">%1$s ساعت:دقیقه مانده</string>
+    <string name="adhan_why_sub">برای پخش به‌موقع اذان هفت چیز باید درست باشد. روی هر خطی که ⚠️ دارد بزنید.</string>
+    <string name="adhan_why_title">چرا اذان پخش نشد؟</string>
+    <string name="adhan_why_unknown_miui">شیائومی معافیت باتری را به اندروید گزارش نمی‌کند — «بدون محدودیت» و شروع خودکار را در تنظیمات گوشی بررسی کنید (Huawei/EMUI)</string>
+    <string name="adhan_why_volume_value">%1$s از %2$s</string>
     <string name="adhkar_after_body">اذکار پس از نماز را فراموش نکنید.</string>
     <string name="adhkar_after_title">اذکار پس از نماز</string>
     <string name="adhkar_count">%1$d خاطره</string>
@@ -81,6 +101,7 @@
     <string name="adhkar_reference">حسن المسلم، ذکر شماره. %1$s</string>
     <string name="adhkar_repeat">%1$d بار بگویید</string>
     <string name="adhkar_repeat_once">یک بار بگو</string>
+    <string name="adhkar_repeat_times">%1$s بار گفته می‌شود</string>
     <string name="adhkar_source">منبع: حسن المسلم - سعید بن علی بن وهف القحطانی</string>
     <string name="after_prayer_chapter">اذکار بعد از نماز</string>
     <string name="after_prayer_text">برای خواندن اذکار بعد از نماز ضربه بزنید.</string>
@@ -146,6 +167,8 @@
     <string name="balloon_words">معنای واژه‌ها</string>
     <string name="book_index">مطالب</string>
     <string name="book_larger">متن بزرگتر</string>
+    <string name="book_load_failed">کتاب بارگذاری نشد</string>
+    <string name="book_load_retry">تلاش دوباره</string>
     <string name="book_loading">آماده‌سازی کتاب…</string>
     <string name="book_missing">کتاب موجود نیست</string>
     <string name="book_next">صفحهٔ بعد</string>
@@ -230,6 +253,7 @@
     <string name="downloads_reader">قاری</string>
     <string name="downloads_section_audio">تلاوت‌های قرآن</string>
     <string name="downloads_section_books">کتاب‌ها و اذکار صوتی</string>
+    <string name="downloads_section_other">دانلودهای دیگر</string>
     <string name="downloads_section_pages">صفحه‌های مصحف</string>
     <string name="downloads_section_tafsir">تفسیر و معنای واژه‌ها</string>
     <string name="downloads_size_confirm">حدود %1$s دانلود خواهد شد. ادامه دهید؟</string>
@@ -246,10 +270,15 @@
     <string name="downloads_title_all">دانلودها — صفحه‌ها، تلاوت‌ها، تفسیر و کتاب‌ها</string>
     <string name="downloads_unavailable">برای دانلود در دسترس نیست</string>
     <string name="downloads_unavailable_note">فایل‌های %1$s در منبع نامعتبر هستند (صفر بایت) - خواننده دیگری را انتخاب کنید</string>
+    <string name="drawer_group_audio">صدا</string>
+    <string name="drawer_group_content">محتوا</string>
     <string name="drawer_group_more">بیشتر</string>
+    <string name="drawer_group_nav">پیمایش</string>
     <string name="drawer_group_reading">خواندن</string>
     <string name="drawer_less">کمتر</string>
+    <string name="drawer_listen">شنیدن</string>
     <string name="drawer_marks_log">دفتر خواندن و نشانه‌ها</string>
+    <string name="drawer_recitation_bar">نوار تلاوت</string>
     <string name="drawer_scroll">پیمایش</string>
     <string name="drawer_switch_off">خاموش</string>
     <string name="drawer_switch_on">روشن</string>
@@ -266,6 +295,7 @@
     <string name="first_run_adhan_sub">هنگام فرا رسیدن زمان اذان و اگر دوست داشتید قبل از آن یادآوری کنید.</string>
     <string name="first_run_adhan_title">اذان</string>
     <string name="first_run_done">انجام شد</string>
+    <string name="first_run_exit_confirm">بدون تکمیل راه‌اندازی خارج می‌شوید؟</string>
     <string name="first_run_language_current">زبان: %1$s</string>
     <string name="first_run_language_sub">زبان خود را انتخاب کنید؛ کل برنامه آن را دنبال می کند.</string>
     <string name="first_run_language_title">زبان برنامه</string>
@@ -313,6 +343,7 @@
     <string name="hadith_search_note">جستجوی 34153 حدیث می تواند یک یا دو ثانیه طول بکشد.</string>
     <string name="hadith_search_title">در حدیث جستجو کنید</string>
     <string name="hadith_source">منبع: %1$s</string>
+    <string name="hajj_umrah_body">عمره: در میقات احرام ببند، تلبیه بگو، هفت دور طواف کن، دو رکعت نزد مقام بخوان، هفت بار بین صفا و مروه برو، سپس سر بتراش یا کوتاه کن.\n\nحج: هشتم ذی‌الحجه احرام ببند و به منا برو. نهم در عرفه بمان که بزرگ‌ترین رکن است، سپس شب را در مزدلفه بگذران. دهم به جمره بزرگ سنگ بزن، هدی قربانی کن، سر بتراش، سپس طواف افاضه و سعی کن. یازدهم و دوازدهم در منا بمان و بعد از ظهر به هر سه جمره سنگ بزن. هنگام بازگشت طواف وداع کن.\n\nجزئیات متفاوت است و در برخی موارد اختلاف نظر هست؛ حکم فدیه به وضعیت شما بستگی دارد، پس از عالمی مورد اعتماد بپرس.</string>
     <string name="hifz_ayahs_count">%1$s آیات</string>
     <string name="hifz_days">روزها</string>
     <string name="hifz_days_count">%1$s روز در هفته</string>
@@ -534,6 +565,7 @@
     <string name="lib_group_seasons">فصل‌ها</string>
     <string name="lib_group_seerah">سیره و صحابه</string>
     <string name="lib_group_tools">ابزارها</string>
+    <string name="lib_hajj_umrah">حج و عمره</string>
     <string name="lib_hint_chapter">فصلی را انتخاب کنید تا حدیث آن را ببینید</string>
     <string name="lib_hint_collection">یک کتاب را برای دیدن فصل های آن انتخاب کنید</string>
     <string name="lib_hint_duas">دعاهای برگزیده از قرآن و سنت</string>
@@ -541,6 +573,7 @@
     <string name="lib_hint_sunnah">نمازهای سنت و اوقات آنها</string>
     <string name="lib_ibnmajah">Ibn Majah</string>
     <string name="lib_imsakiyya">امساکیه</string>
+    <string name="lib_items_count">مورد</string>
     <string name="lib_month_table">جدول ماهانه اوقات نماز</string>
     <string name="lib_muslim">Muslim</string>
     <string name="lib_nasai">Nasai</string>
@@ -746,6 +779,7 @@
     <string name="mushaf_hifz_plan">برنامهٔ حفظ</string>
     <string name="mushaf_in_library">در کتابخانه</string>
     <string name="mushaf_juz">Juz</string>
+    <string name="mushaf_juz_label">جزء</string>
     <string name="mushaf_juz_value">Juz %1$s</string>
     <string name="mushaf_mark_removed">نشانک حذف شد</string>
     <string name="mushaf_marks">نشانک‌ها</string>
@@ -848,6 +882,8 @@
     <string name="notif_group_occasions">مناسبت ها</string>
     <string name="notif_group_prayer">نماز و اذان</string>
     <string name="notif_khatma_switch">یادآوری ختم</string>
+    <string name="notif_off_body">بدون اجازه اعلان، برنامه نمی‌تواند اذان را اطلاع دهد. تنظیمات اعلان باز شود؟</string>
+    <string name="notif_off_title">اعلان‌ها خاموش است</string>
     <string name="notif_prayed_after">%1$d دقیقه پس از نماز</string>
     <string name="notif_prayed_switch">یادآوری «نماز خوانده‌اید؟» پس از هر نماز</string>
     <string name="notif_section_title">اطلاعیه ها و مناسبت ها</string>
@@ -960,6 +996,7 @@
     <string name="pick_city_title">شهر خود را انتخاب کنید</string>
     <string name="pick_city_typed">به دنبال: %1$s</string>
     <string name="place_add">این مکان را ذخیره کنید</string>
+    <string name="place_default_hint">مکان پیش‌فرض — شهر خود را انتخاب کنید</string>
     <string name="place_name_hint">نام مکان (خانه، محل کار…)</string>
     <string name="place_none">هنوز مکان ذخیره شده ای وجود ندارد</string>
     <string name="place_saved">مکان ذخیره شد</string>
@@ -987,6 +1024,7 @@
     <string name="pre_alert_text">اذان در %1$s — در %2$s دقیقه</string>
     <string name="pre_alert_title">نماز %1$s نزدیک است</string>
     <string name="qibla_accuracy">دقت قطب نما: %1$s</string>
+    <string name="qibla_accuracy_calibrate">%1$s — برای کالیبره کردن قطب‌نما گوشی را به شکل ۸ حرکت دهید</string>
     <string name="qibla_aligned">شما رو به قبله هستید</string>
     <string name="qibla_calibrate">چند بار گوشی را به شکل هشت حرکت دهید تا قطب نما را کالیبره کنید.</string>
     <string name="qibla_caption">از شمال واقعی</string>
@@ -1094,10 +1132,12 @@
     <string name="readiness_export_subject">گزارش آمادگی اذان - GPrayer</string>
     <string name="readiness_fix">رفع کنید</string>
     <string name="readiness_measure_title">بررسی هفته اول</string>
+    <string name="readiness_miui_missing">شیائومی برنامه را می‌بندد: برای شنیدن اذان، در تنظیمات گوشی «شروع خودکار» و «بدون محدودیت» را روشن کنید (Huawei/EMUI)</string>
     <string name="readiness_next_alarm">اذان بعدی: %1$s</string>
     <string name="readiness_notifications">اطلاعیه ها</string>
     <string name="readiness_notifications_hint">مجاز است - بدون آنها هیچ اذانی وجود ندارد</string>
     <string name="readiness_notifications_missing">خاموش - بدون آن هیچ اذانی وجود ندارد</string>
+    <string name="readiness_open_settings">باز کردن تنظیمات</string>
     <string name="readiness_optional_title">اختیاری</string>
     <string name="readiness_required_title">مورد نیاز</string>
     <string name="readiness_row_missing">%1$d مورد وجود ندارد</string>
@@ -1183,6 +1223,12 @@
     <string name="search_hit_meta">%1$s · آیهٔ %2$s · صفحهٔ %3$s</string>
     <string name="search_no_results">چیزی پیدا نشد</string>
     <string name="search_results">%1$s نتایج</string>
+    <string name="search_section_books">کتاب‌ها</string>
+    <string name="search_section_hadith">احادیث</string>
+    <string name="search_section_surahs">سوره‌ها</string>
+    <string name="search_section_verses">آیات</string>
+    <string name="search_surah_meta">سوره شماره %1$s</string>
+    <string name="search_unified_hint">حداقل دو حرف بنویسید - در سوره‌ها، آیات، احادیث و کتاب‌ها جستجو می‌کند</string>
     <string name="sec_about">درباره</string>
     <string name="sec_adhan">اذان و صدا</string>
     <string name="sec_data">داده ها و ذخیره سازی</string>
@@ -1220,6 +1266,7 @@
     <string name="settings_battery_exemption">معافیت باتری</string>
     <string name="settings_bytes_unit">%1$s bytes</string>
     <string name="settings_calc_method">روش محاسبه</string>
+    <string name="settings_calculating">در حال محاسبه…</string>
     <string name="settings_cancel">لغو</string>
     <string name="settings_city_name">نام شهر</string>
     <string name="settings_clear_downloads">پاک کردن دانلودها</string>
@@ -1229,6 +1276,7 @@
     <string name="settings_denied">رد شده</string>
     <string name="settings_dnd_bypass">عبور از حالت مزاحم نشوید</string>
     <string name="settings_done">انجام شد</string>
+    <string name="settings_downloads_count">%1$s بسته</string>
     <string name="settings_eight_pm">۲۰:۰۰</string>
     <string name="settings_enabled">مجاز</string>
     <string name="settings_erase">پاک کردن</string>
@@ -1253,6 +1301,7 @@
     <string name="settings_hub_data_sub">دانلودها و پشتیبان‌گیری</string>
     <string name="settings_hub_look">ظاهر و زبان</string>
     <string name="settings_hub_look_sub">حالت تاریک، اندازهٔ قلم و زبان</string>
+    <string name="settings_hub_mushaf_sub">مصحف و خواندن</string>
     <string name="settings_hub_notif">اعلان‌ها</string>
     <string name="settings_hub_notif_sub">اذان، هشدارها و ورد</string>
     <string name="settings_hub_place">مکان و اوقات نماز</string>
@@ -1265,6 +1314,10 @@
     <string name="settings_khatma_daily">ختم و سهم روزانه</string>
     <string name="settings_large">بزرگ</string>
     <string name="settings_library_books">کتاب‌های کتابخانه</string>
+    <string name="settings_list_about">درباره برنامه</string>
+    <string name="settings_list_appearance">ظاهر</string>
+    <string name="settings_list_data">داده‌ها</string>
+    <string name="settings_list_worship">عبادت</string>
     <string name="settings_location_method">روش مکان</string>
     <string name="settings_mb">%1$s MB</string>
     <string name="settings_minutes_unit">%1$s دقیقه</string>
@@ -1285,6 +1338,7 @@
     <string name="settings_prayed_read_adhkar">«نماز خوانده‌اید؟ اذکار پس از نماز را بخوانید»</string>
     <string name="settings_pre_adhan_alert">هشدار پیش از اذان</string>
     <string name="settings_pre_alert_info">هر نماز کلیپ خودش را دارد: نزدیک است فجر · ظهر · عصر · مغرب · عشا</string>
+    <string name="settings_pre_alert_sound">هشدار پیش از اذان</string>
     <string name="settings_privacy">Privacy</string>
     <string name="settings_ramadan_maghrib">در رمضان: مغرب فقط ۵ دقیقه</string>
     <string name="settings_recitation">تلاوت</string>
@@ -1294,8 +1348,18 @@
     <string name="settings_sec_occasions">Occasions</string>
     <string name="settings_sec_reminders">یادآوری‌ها و مناسبت‌ها</string>
     <string name="settings_silent">بی‌صدا</string>
+    <string name="settings_sound_playing">صدای در حال پخش</string>
+    <string name="settings_sound_preview">شنیدن صداها</string>
     <string name="settings_space_used">فضای استفاده‌شده</string>
     <string name="settings_system_notifications">تنظیمات اعلان‌های سیستم</string>
+    <string name="settings_test_adhan">اذان را همین حالا امتحان کنید</string>
+    <string name="settings_test_adhan_sub">صدای انتخاب‌شده را فوراً پخش می‌کند تا مطمئن شوید کار می‌کند</string>
+    <string name="settings_test_chain">آزمایش سه هشدار (۲ دقیقه)</string>
+    <string name="settings_test_chain_sub">۱ دقیقه بعد هشدار · ۲ دقیقه بعد اذان · ۳ دقیقه بعد اقامه</string>
+    <string name="settings_test_chain_toast">روی زنگ‌های سیستم زمان‌بندی شد — ۳ دقیقه صبر کنید</string>
+    <string name="settings_test_iqama">آزمایش اقامه</string>
+    <string name="settings_test_iqama_sub">همان‌طور که بعد از اذان می‌آید</string>
+    <string name="settings_text_size">اندازه متن</string>
     <string name="settings_title">تنظیمات</string>
     <string name="settings_try_adhan">آزمودن اذان</string>
     <string name="settings_ward_reminder">یادآوری سهم روزانه</string>
@@ -1527,6 +1591,9 @@
     <string name="test_tomorrow">فردا</string>
     <string name="text_player_no_timings">%1$s · برجسته‌سازی برای این قاری نیست</string>
     <string name="text_player_time">%1$s · %2$s</string>
+    <string name="text_size_large">بزرگ</string>
+    <string name="text_size_normal">معمولی</string>
+    <string name="text_size_small">کوچک</string>
     <string name="theme_dark">شب</string>
     <string name="theme_preview_note">رنگ ها و حروف چاپی اینگونه به نظر می رسند. برگه ها و ویجت از یک موضوع پیروی می کنند.</string>
     <string name="theme_preview_sample">بسم الله الرحمن الرحیم</string>
@@ -1557,6 +1624,9 @@
     <string name="translation_show_arabic">بازگشت به متن عربی</string>
     <string name="translation_show_primary">صفحه را در ترجمه بخوانید</string>
     <string name="translation_title">ترجمه</string>
+    <string name="translations_bundled">همراه برنامه</string>
+    <string name="translations_count">ترجمه</string>
+    <string name="translations_download">نیاز به دانلود</string>
     <string name="unit_hour">ساعت</string>
     <string name="unit_kb">KB</string>
     <string name="unit_mb">MB</string>

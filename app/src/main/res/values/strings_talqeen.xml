@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- «التلقين»: شاشة لوحدها في قسم القرآن بالمكتبة (قرار محمد، ٢ يناير). -->
+    <string name="talqeen_title">التلقين</string>
+    <string name="talqeen_intro">يسمّعك المقطع، ويقف بعده سكوت قدّ مدته وربع عشان تردّده، وبعدين اللي بعده لحد آخر المدى.</string>
+    <string name="talqeen_range">المدى</string>
+    <string name="talqeen_controls">التحكم</string>
+    <string name="talqeen_surah_row">%1$s · من %2$s إلى %3$s</string>
+    <string name="talqeen_reciter_row">القارئ: %1$s</string>
+    <string name="talqeen_from_row">من الآية %1$s</string>
+    <string name="talqeen_to_row">إلى الآية %1$s</string>
+    <string name="talqeen_surah_pick">السورة</string>
+    <string name="talqeen_from_pick">تبدأ من آية</string>
+    <string name="talqeen_to_pick">تقف عند آية</string>
+    <string name="talqeen_reciter_pick">القارئ</string>
+    <string name="talqeen_reciter_needs_download">%1$s · يحتاج تحميل</string>
+    <string name="talqeen_reciter_download_hint">%1$s مش متحمّل لسورة %2$s. نزّل السورة من التنزيلات الأول، وبعدين اختاره هنا.</string>
+    <string name="talqeen_open_downloads">التنزيلات</string>
+    <string name="talqeen_cancel">إلغاء</string>
+    <string name="talqeen_back">رجوع</string>
+    <string name="talqeen_forward">تقدّم</string>
+    <string name="talqeen_repeat">تكرار</string>
+    <string name="talqeen_play">تشغيل</string>
+    <string name="talqeen_pause">إيقاف</string>
+    <string name="talqeen_next_ayah">التالي</string>
+    <string name="talqeen_counter">%1$s · الآية %2$s · المقطع %3$s من %4$s</string>
+    <string name="talqeen_state_playing">بيسمّعك المقطع</string>
+    <string name="talqeen_state_silence">سكوت %1$s ثانية — ردّد</string>
+    <string name="talqeen_state_paused">واقف</string>
+    <string name="talqeen_state_idle">اضغط تشغيل</string>
+    <string name="talqeen_state_done">خلص المدى</string>
+    <string name="talqeen_no_timings">مفيش توقيتات للسورة دي مع القارئ ده — اختار قارئ تاني.</string>
+    <string name="talqeen_unavailable">مش قادر أشغّل التسجيل ده</string>
+</resources>

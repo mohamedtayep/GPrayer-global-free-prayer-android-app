@@ -1,13 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- نسخة الـdebug بس: مدخل اختبار آلي. مش موجود في APK الإصدار. -->
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     package="com.gprayer.app"
-    android:versionCode="218"
-    android:versionName="2.0.107" >
+    android:versionCode="3068"
+    android:versionName="3.0.68" >
 
     <uses-sdk
         android:minSdkVersion="26"
         android:targetSdkVersion="35" />
-
     <!-- One GET for our own version file, nothing else. See PRIVACY.md. -->
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
@@ -18,14 +18,15 @@
     <uses-permission android:name="android.permission.USE_EXACT_ALARM" />
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <!--
-         SPEC: day 2 — without this the app never appears in the Do Not Disturb access list,
+ SPEC: day 2 — without this the app never appears in the Do Not Disturb access list,
          so the adhan can never ring through total silence.
     -->
     <uses-permission android:name="android.permission.ACCESS_NOTIFICATION_POLICY" />
     <uses-permission android:name="android.permission.VIBRATE" />
     <uses-permission android:name="android.permission.WAKE_LOCK" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
-    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK" /> <!-- بند ٢١: تنزيل صفحات المصحف بقى WorkManager بإشعار تقدّم في المقدمة (dataSync). -->
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_DATA_SYNC" />
 
     <permission
         android:name="com.gprayer.app.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION"
@@ -47,6 +48,16 @@
         android:roundIcon="@mipmap/ic_launcher_round"
         android:supportsRtl="true"
         android:theme="@style/Theme.Mawaqiti" >
+        <receiver
+            android:name="com.gprayer.app.notify.SelfTestReceiver"
+            android:exported="true" >
+            <intent-filter>
+                <action android:name="com.gprayer.app.action.SELF_TEST" />
+                <action android:name="com.gprayer.app.action.SET_ADHAN_SOUND" />
+                <action android:name="com.gprayer.app.action.SKIP_ONBOARDING" />
+            </intent-filter>
+        </receiver>
+
         <activity
             android:name="com.gprayer.app.ui.HijriActivity"
             android:configChanges="orientation|screenSize|keyboardHidden"
@@ -59,9 +70,8 @@
             android:name="com.gprayer.app.ui.CityPickerActivity"
             android:configChanges="orientation|screenSize|keyboardHidden"
             android:exported="false" />
-
         <!--
-             SPEC: the launcher. It was lost with the iqama screen, and the app then installed
+ SPEC: the launcher. It was lost with the iqama screen, and the app then installed
              with no way to open it at all - the entry point was gone from the manifest.
         -->
         <activity
@@ -101,9 +111,8 @@
         <activity
             android:name="com.gprayer.app.ui.RadioActivity"
             android:exported="false" />
-
         <!--
-             SPEC: day 1 — targetSdk 34+ requires a foreground-service type: the radio is
+ SPEC: day 1 — targetSdk 34+ requires a foreground-service type: the radio is
              media playback, and without the type the service would throw on Android 14+.
         -->
         <service
@@ -159,7 +168,15 @@
             android:configChanges="orientation|screenSize|keyboardHidden"
             android:exported="false" />
         <activity
+            android:name="com.gprayer.app.ui.UnifiedSearchActivity"
+            android:exported="false"
+            android:label="@string/lib_search_hint" />
+        <activity
             android:name="com.gprayer.app.ui.HadithSearchActivity"
+            android:configChanges="orientation|screenSize|keyboardHidden"
+            android:exported="false" />
+        <activity
+            android:name="com.gprayer.app.ui.AdhanDiagnosticsActivity"
             android:configChanges="orientation|screenSize|keyboardHidden"
             android:exported="false" />
         <activity
@@ -171,9 +188,8 @@
             android:configChanges="orientation|screenSize|keyboardHidden"
             android:exported="false"
             android:screenOrientation="portrait" />
-
         <!--
-             مشغّل التحديث الدوري بيتبعت لـPrayerWidgetProvider، فلازم يكون معلن هنا:
+ مشغّل التحديث الدوري بيتبعت لـPrayerWidgetProvider، فلازم يكون معلن هنا:
              receiver غير معلن = مفيش تحديث تلقائي، والودجت المحطوط من نسخة قديمة يفضل فاضي
         -->
         <receiver
@@ -209,9 +225,7 @@
             android:exported="false" />
         <receiver
             android:name="com.gprayer.app.notify.DailyReceiver"
-            android:exported="false" />
-
-        <!-- SPEC: day 1 — the nightly 00:05 renewal that keeps the prayer-alarm window rolling. -->
+            android:exported="false" /> <!-- SPEC: day 1 — the nightly 00:05 renewal that keeps the prayer-alarm window rolling. -->
         <receiver
             android:name="com.gprayer.app.notify.RenewReceiver"
             android:exported="false" />
@@ -219,11 +233,11 @@
             android:name="com.gprayer.app.notify.OccasionReceiver"
             android:exported="false" />
         <!--
-             تذكير الورد بيتبعت لـReminderReceiver (نوع ٦) — مفيش كلاس اسمه WirdReceiver،
+ تذكير الورد بيتبعت لـReminderReceiver (نوع ٦) — مفيش كلاس اسمه WirdReceiver،
              والسطر القديم كان بيشاور على كلاس مش موجود.
         -->
         <!--
-             منبّه الحفظ: HifzReminder بيبعت له PendingIntent.getBroadcast، ولازم يكون
+ منبّه الحفظ: HifzReminder بيبعت له PendingIntent.getBroadcast، ولازم يكون
              مسجّل هنا وإلا البث ما يوصلش والمنبّه يضيع.
         -->
         <receiver
@@ -250,19 +264,25 @@
                 <action android:name="android.intent.action.LOCALE_CHANGED" />
             </intent-filter>
         </receiver>
-
         <!--
-             SPEC: day 2 — the readiness screen: four checks, the exportable log and the
+ SPEC: day 2 — the readiness screen: four checks, the exportable log and the
              first-week measurement steps. Reached from settings and from the home banner.
         -->
-
+        <!--
+ بند ٨ (مراجعة ١ يناير): mediaPlayback مش نوع الأذان — ده صوت تنبيه قصير مش
+             وسائط، وأندرويد ١٤ بيرفض الأنواع اللي مش مطابقة للاستخدام. النوع بقى specialUse
+             مع التصريح بسبب الاستخدام (المطلوب من أندرويد ١٤ مع specialUse).
+        -->
         <service
             android:name="com.gprayer.app.notify.AdhanService"
             android:exported="false"
-            android:foregroundServiceType="mediaPlayback" />
-
+            android:foregroundServiceType="specialUse" >
+            <property
+                android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
+                android:value="prayer_adhan_playback" />
+        </service>
         <!--
-             قرار محمد (٢٩ ديسمبر): التلاوة تكمّل والتطبيق في الخلفية أو الشاشة مقفولة.
+ قرار محمد (٢٩ ديسمبر): التلاوة تكمّل والتطبيق في الخلفية أو الشاشة مقفولة.
              stopWithTask=false: إنهاء التطبيق من قائمة التشغيل ما يوقفش التلاوة.
         -->
         <service
@@ -273,6 +293,10 @@
 
         <activity
             android:name="com.gprayer.app.ui.MemorizationActivity"
+            android:configChanges="orientation|screenSize|keyboardHidden"
+            android:exported="false" />
+        <activity
+            android:name="com.gprayer.app.ui.TalqeenActivity"
             android:configChanges="orientation|screenSize|keyboardHidden"
             android:exported="false" />
         <activity
@@ -289,9 +313,7 @@
             <intent-filter>
                 <action android:name="android.service.quicksettings.action.QS_TILE" />
             </intent-filter>
-        </service>
-
-        <!-- appcompat: بيخزّن لغة الواجهة المختارة ويطبّقها قبل أول شاشة -->
+        </service> <!-- appcompat: بيخزّن لغة الواجهة المختارة ويطبّقها قبل أول شاشة -->
         <service
             android:name="androidx.appcompat.app.AppLocalesMetadataHolderService"
             android:enabled="false"
@@ -300,6 +322,16 @@
                 android:name="autoStoreLocales"
                 android:value="true" />
         </service>
+        <!--
+ بند ٢١: WorkManager بيفتح خدمته في المقدمة أثناء تنزيل صفحات المصحف،
+             ولازم النوع يتعلن هنا (targetSdk 35).
+        -->
+        <service
+            android:name="androidx.work.impl.foreground.SystemForegroundService"
+            android:directBootAware="false"
+            android:enabled="@bool/enable_system_foreground_service_default"
+            android:exported="false"
+            android:foregroundServiceType="dataSync" />
 
         <provider
             android:name="androidx.startup.InitializationProvider"
@@ -309,9 +341,104 @@
                 android:name="androidx.emoji2.text.EmojiCompatInitializer"
                 android:value="androidx.startup" />
             <meta-data
+                android:name="androidx.work.WorkManagerInitializer"
+                android:value="androidx.startup" />
+            <meta-data
                 android:name="androidx.lifecycle.ProcessLifecycleInitializer"
                 android:value="androidx.startup" />
         </provider>
+
+        <service
+            android:name="androidx.work.impl.background.systemalarm.SystemAlarmService"
+            android:directBootAware="false"
+            android:enabled="@bool/enable_system_alarm_service_default"
+            android:exported="false" />
+        <service
+            android:name="androidx.work.impl.background.systemjob.SystemJobService"
+            android:directBootAware="false"
+            android:enabled="@bool/enable_system_job_service_default"
+            android:exported="true"
+            android:permission="android.permission.BIND_JOB_SERVICE" />
+
+        <receiver
+            android:name="androidx.work.impl.utils.ForceStopRunnable$BroadcastReceiver"
+            android:directBootAware="false"
+            android:enabled="true"
+            android:exported="false" />
+        <receiver
+            android:name="androidx.work.impl.background.systemalarm.ConstraintProxy$BatteryChargingProxy"
+            android:directBootAware="false"
+            android:enabled="false"
+            android:exported="false" >
+            <intent-filter>
+                <action android:name="android.intent.action.ACTION_POWER_CONNECTED" />
+                <action android:name="android.intent.action.ACTION_POWER_DISCONNECTED" />
+            </intent-filter>
+        </receiver>
+        <receiver
+            android:name="androidx.work.impl.background.systemalarm.ConstraintProxy$BatteryNotLowProxy"
+            android:directBootAware="false"
+            android:enabled="false"
+            android:exported="false" >
+            <intent-filter>
+                <action android:name="android.intent.action.BATTERY_OKAY" />
+                <action android:name="android.intent.action.BATTERY_LOW" />
+            </intent-filter>
+        </receiver>
+        <receiver
+            android:name="androidx.work.impl.background.systemalarm.ConstraintProxy$StorageNotLowProxy"
+            android:directBootAware="false"
+            android:enabled="false"
+            android:exported="false" >
+            <intent-filter>
+                <action android:name="android.intent.action.DEVICE_STORAGE_LOW" />
+                <action android:name="android.intent.action.DEVICE_STORAGE_OK" />
+            </intent-filter>
+        </receiver>
+        <receiver
+            android:name="androidx.work.impl.background.systemalarm.ConstraintProxy$NetworkStateProxy"
+            android:directBootAware="false"
+            android:enabled="false"
+            android:exported="false" >
+            <intent-filter>
+                <action android:name="android.net.conn.CONNECTIVITY_CHANGE" />
+            </intent-filter>
+        </receiver>
+        <receiver
+            android:name="androidx.work.impl.background.systemalarm.RescheduleReceiver"
+            android:directBootAware="false"
+            android:enabled="false"
+            android:exported="false" >
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+                <action android:name="android.intent.action.TIME_SET" />
+                <action android:name="android.intent.action.TIMEZONE_CHANGED" />
+            </intent-filter>
+        </receiver>
+        <receiver
+            android:name="androidx.work.impl.background.systemalarm.ConstraintProxyUpdateReceiver"
+            android:directBootAware="false"
+            android:enabled="@bool/enable_system_alarm_service_default"
+            android:exported="false" >
+            <intent-filter>
+                <action android:name="androidx.work.impl.background.systemalarm.UpdateProxies" />
+            </intent-filter>
+        </receiver>
+        <receiver
+            android:name="androidx.work.impl.diagnostics.DiagnosticsReceiver"
+            android:directBootAware="false"
+            android:enabled="true"
+            android:exported="true"
+            android:permission="android.permission.DUMP" >
+            <intent-filter>
+                <action android:name="androidx.work.diagnostics.REQUEST_DIAGNOSTICS" />
+            </intent-filter>
+        </receiver>
+
+        <service
+            android:name="androidx.room.MultiInstanceInvalidationService"
+            android:directBootAware="true"
+            android:exported="false" />
     </application>
 
 </manifest>

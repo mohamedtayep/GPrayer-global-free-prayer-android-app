@@ -33,6 +33,7 @@
     <string name="accuracy_unreliable">ненадёжная</string>
     <string name="adhan_current_file">Текущий азан: %1$s</string>
     <string name="adhan_enabled">Включать азан во время намаза</string>
+    <string name="adhan_file_missing">Выбранный файл отсутствует — прозвучит встроенный краткий азан</string>
     <string name="adhan_listen">Слушать</string>
     <string name="adhan_per_prayer">Азан для каждого намаза</string>
     <string name="adhan_per_prayer_default">Одинаково для всех</string>
@@ -49,6 +50,25 @@
     <string name="adhan_sound_saved">Звук сохранён и будет звучать с азаном.</string>
     <string name="adhan_sound_title">Звук азана</string>
     <string name="adhan_sound_unreadable">Этот файл не читается. Выберите другой.</string>
+    <string name="adhan_why_alarms_scheduled">Запланированные будильники: %1$s</string>
+    <string name="adhan_why_autostart">Автозапуск (Xiaomi/Huawei)</string>
+    <string name="adhan_why_autostart_hint">В настройках телефона: разрешите автозапуск и отсутствие ограничений (Huawei/EMUI)</string>
+    <string name="adhan_why_channel">Канал азана</string>
+    <string name="adhan_why_dnd_hint">Режим «Не беспокоить» отключает звук уведомления. Если вы им пользуетесь, разрешите приложение в настройках телефона: Не беспокоить → Разрешённые приложения</string>
+    <string name="adhan_why_entry">Почему азан не прозвучал?</string>
+    <string name="adhan_why_entry_sub">Проверьте разрешение, батарею и автозапуск</string>
+    <string name="adhan_why_export_failed">Не удалось подготовить файл</string>
+    <string name="adhan_why_log_empty">Пока ни одного азана — первый появится здесь.</string>
+    <string name="adhan_why_log_title">Последние записанные азаны</string>
+    <string name="adhan_why_missing">Нужно ваше действие — нажмите здесь</string>
+    <string name="adhan_why_next">Следующий азан: %1$s</string>
+    <string name="adhan_why_ok">В порядке</string>
+    <string name="adhan_why_optional">Необязательно — позволяет азану обходить беззвучный режим</string>
+    <string name="adhan_why_remaining">Осталось %1$s ч:мин</string>
+    <string name="adhan_why_sub">Семь условий должны выполняться, чтобы азан звучал вовремя. Нажмите на строку с ⚠️.</string>
+    <string name="adhan_why_title">Почему азан не прозвучал?</string>
+    <string name="adhan_why_unknown_miui">Xiaomi/Huawei не сообщает Android об исключении батареи — проверьте «Без ограничений» и автозапуск в настройках телефона</string>
+    <string name="adhan_why_volume_value">%1$s из %2$s</string>
     <string name="adhkar_after_body">Не забудьте азкары после намаза.</string>
     <string name="adhkar_after_title">Азкары после намаза</string>
     <string name="adhkar_count">%1$d поминаний</string>
@@ -56,6 +76,7 @@
     <string name="adhkar_reference">Хисн аль-Муслим, азкар № %1$s</string>
     <string name="adhkar_repeat">Повторить %1$d раз</string>
     <string name="adhkar_repeat_once">Повторить один раз</string>
+    <string name="adhkar_repeat_times">Читать %1$s раз</string>
     <string name="adhkar_source">Источник: Хисн аль-Муслим — Саид ибн Али ибн Вахф аль-Кахтани</string>
     <string name="after_prayer_chapter">Азкары после намаза</string>
     <string name="after_prayer_text">Нажмите, чтобы прочитать азкары после намаза.</string>
@@ -121,6 +142,8 @@
     <string name="balloon_words">Значение слов</string>
     <string name="book_index">Содержание</string>
     <string name="book_larger">Крупнее текст</string>
+    <string name="book_load_failed">Не удалось загрузить книгу</string>
+    <string name="book_load_retry">Повторить</string>
     <string name="book_loading">Готовим книгу…</string>
     <string name="book_missing">Книга недоступна</string>
     <string name="book_next">Следующая страница</string>
@@ -205,6 +228,7 @@
     <string name="downloads_reader">Чтец</string>
     <string name="downloads_section_audio">Чтения Корана</string>
     <string name="downloads_section_books">Книги и аудио-азкары</string>
+    <string name="downloads_section_other">Другие загрузки</string>
     <string name="downloads_section_pages">Страницы мусхафа</string>
     <string name="downloads_section_tafsir">Тафсир и значения слов</string>
     <string name="downloads_size_confirm">Будет скачано около %1$s. Продолжить?</string>
@@ -221,10 +245,15 @@
     <string name="downloads_title_all">Загрузки — страницы, чтения, тафсир и книги</string>
     <string name="downloads_unavailable">Недоступно для скачивания</string>
     <string name="downloads_unavailable_note">Файлы %1$s в источнике пустые (ноль байт) — выберите другого чтеца</string>
+    <string name="drawer_group_audio">Звук</string>
+    <string name="drawer_group_content">Содержание</string>
     <string name="drawer_group_more">Ещё</string>
+    <string name="drawer_group_nav">Навигация</string>
     <string name="drawer_group_reading">Чтение</string>
     <string name="drawer_less">Меньше</string>
+    <string name="drawer_listen">Слушать</string>
     <string name="drawer_marks_log">Журнал чтения и метки</string>
+    <string name="drawer_recitation_bar">Панель чтения</string>
     <string name="drawer_scroll">Прокрутка</string>
     <string name="drawer_switch_off">Выкл</string>
     <string name="drawer_switch_on">Вкл</string>
@@ -241,6 +270,7 @@
     <string name="first_run_adhan_sub">Включать азан с началом времени и напоминание перед ним, если хотите.</string>
     <string name="first_run_adhan_title">Азан</string>
     <string name="first_run_done">Готово</string>
+    <string name="first_run_exit_confirm">Выйти из настройки, не завершив её?</string>
     <string name="first_run_language_current">Язык: %1$s</string>
     <string name="first_run_language_sub">Выберите язык — всё приложение будет на нём.</string>
     <string name="first_run_language_title">Язык приложения</string>
@@ -288,6 +318,7 @@
     <string name="hadith_search_note">Поиск по 34 153 хадисам может занять секунду-две.</string>
     <string name="hadith_search_title">Поиск по хадисам</string>
     <string name="hadith_source">Источник: %1$s</string>
+    <string name="hajj_umrah_body">Умра: войдите в ихрам в микате, произнесите тальбию, совершите семь кругов тавафа, совершите два ракята у Макама, пройдите семь раз между Сафой и Марвой, затем побрейтесь или подстригите волосы.\n\nХадж: 8 зуль-хиджи войдите в ихрам и отправляйтесь в Мину. 9 стойте в Арафате, величайшем столпе, затем проведите ночь в Муздалифе. 10 бросьте камни в большую джамру, принесите хади, побрейтесь, затем совершите таваф аль-ифада и саи. 11 и 12 оставайтесь в Мине и после полудня бросьте камни во все три джамры. При отъезде совершите прощальный таваф.\n\nДетали различаются, а по некоторым вопросам есть разногласия; фидья зависит от вашей ситуации, поэтому спросите учёного, которому доверяете.</string>
     <string name="hifz_ayahs_count">Аятов: %1$s</string>
     <string name="hifz_days">Дни</string>
     <string name="hifz_days_count">Дней в неделю: %1$s</string>
@@ -509,6 +540,7 @@
     <string name="lib_group_seasons">Сезоны</string>
     <string name="lib_group_seerah">Сира и сподвижники</string>
     <string name="lib_group_tools">Инструменты</string>
+    <string name="lib_hajj_umrah">Хадж и умра</string>
     <string name="lib_hint_chapter">Выберите главу, чтобы увидеть хадисы</string>
     <string name="lib_hint_collection">Выберите книгу, чтобы увидеть её главы</string>
     <string name="lib_hint_duas">Избранные дуа из Корана и Сунны</string>
@@ -516,6 +548,7 @@
     <string name="lib_hint_sunnah">Намазы сунны и их время</string>
     <string name="lib_ibnmajah">Ибн Маджа</string>
     <string name="lib_imsakiyya">Имсакия</string>
+    <string name="lib_items_count">элементов</string>
     <string name="lib_month_table">Таблица на месяц</string>
     <string name="lib_muslim">Муслим</string>
     <string name="lib_nasai">Насаи</string>
@@ -721,6 +754,7 @@
     <string name="mushaf_hifz_plan">План заучивания</string>
     <string name="mushaf_in_library">В библиотеке</string>
     <string name="mushaf_juz">Джуз</string>
+    <string name="mushaf_juz_label">Джуз</string>
     <string name="mushaf_juz_value">Джуз %1$s</string>
     <string name="mushaf_mark_removed">Закладка удалена</string>
     <string name="mushaf_marks">Закладки</string>
@@ -823,6 +857,8 @@
     <string name="notif_group_occasions">Памятные даты</string>
     <string name="notif_group_prayer">Намаз и азан</string>
     <string name="notif_khatma_switch">Напоминание о хатме</string>
+    <string name="notif_off_body">Без разрешения на уведомления приложение не сможет предупредить об азане. Открыть настройки уведомлений?</string>
+    <string name="notif_off_title">Уведомления выключены</string>
     <string name="notif_prayed_after">Через %1$d минут после намаза</string>
     <string name="notif_prayed_switch">Напоминание «Вы помолились?» после каждого намаза</string>
     <string name="notif_section_title">Уведомления и даты</string>
@@ -935,6 +971,7 @@
     <string name="pick_city_title">Выберите город</string>
     <string name="pick_city_typed">Поиск: %1$s</string>
     <string name="place_add">Сохранить это место</string>
+    <string name="place_default_hint">Местоположение по умолчанию — выберите город</string>
     <string name="place_name_hint">Название места (дом, работа…)</string>
     <string name="place_none">Сохранённых мест пока нет</string>
     <string name="place_saved">Место сохранено</string>
@@ -962,6 +999,7 @@
     <string name="pre_alert_text">%1$s — азан в %2$s</string>
     <string name="pre_alert_title">Приближается намаз %1$s</string>
     <string name="qibla_accuracy">Точность компаса: %1$s</string>
+    <string name="qibla_accuracy_calibrate">%1$s — двигайте телефоном в форме восьмёрки, чтобы откалибровать компас</string>
     <string name="qibla_aligned">Вы обращены к кибле</string>
     <string name="qibla_calibrate">Несколько раз проведите телефоном по восьмёрке, чтобы откалибровать компас.</string>
     <string name="qibla_caption">От истинного севера</string>
@@ -1069,10 +1107,12 @@
     <string name="readiness_export_subject">Журнал готовности к азану — GPrayer</string>
     <string name="readiness_fix">Исправить</string>
     <string name="readiness_measure_title">Проверка первой недели</string>
+    <string name="readiness_miui_missing">Xiaomi/Huawei закрывает приложение: включите автозапуск и «Без ограничений» в настройках телефона, чтобы азан звучал</string>
     <string name="readiness_next_alarm">Следующий азан: %1$s</string>
     <string name="readiness_notifications">Уведомления</string>
     <string name="readiness_notifications_hint">Разрешены — без них азана не будет вовсе</string>
     <string name="readiness_notifications_missing">Выключены — без них азана не будет вовсе</string>
+    <string name="readiness_open_settings">Открыть настройки</string>
     <string name="readiness_optional_title">По желанию</string>
     <string name="readiness_required_title">Обязательно</string>
     <string name="readiness_row_missing">Не хватает: %1$d</string>
@@ -1158,6 +1198,12 @@
     <string name="search_hit_meta">%1$s · аят %2$s · страница %3$s</string>
     <string name="search_no_results">Ничего не найдено.</string>
     <string name="search_results">Результатов: %1$s</string>
+    <string name="search_section_books">Книги</string>
+    <string name="search_section_hadith">Хадисы</string>
+    <string name="search_section_surahs">Суры</string>
+    <string name="search_section_verses">Аяты</string>
+    <string name="search_surah_meta">Сура № %1$s</string>
+    <string name="search_unified_hint">Введите хотя бы две буквы - поиск по сурам, аятам, хадисам и книгам</string>
     <string name="sec_about">О приложении</string>
     <string name="sec_adhan">Азан и звук</string>
     <string name="sec_data">Данные и память</string>
@@ -1195,6 +1241,7 @@
     <string name="settings_battery_exemption">Исключение для батареи</string>
     <string name="settings_bytes_unit">%1$s байт</string>
     <string name="settings_calc_method">Метод расчёта</string>
+    <string name="settings_calculating">Вычисление…</string>
     <string name="settings_cancel">Отмена</string>
     <string name="settings_city_name">Название города</string>
     <string name="settings_clear_downloads">Очистить загрузки</string>
@@ -1204,6 +1251,7 @@
     <string name="settings_denied">Отклонено</string>
     <string name="settings_dnd_bypass">Обходить «Не беспокоить»</string>
     <string name="settings_done">Готово</string>
+    <string name="settings_downloads_count">%1$s пакетов</string>
     <string name="settings_eight_pm">20:00</string>
     <string name="settings_enabled">Разрешено</string>
     <string name="settings_erase">Стереть</string>
@@ -1228,6 +1276,7 @@
     <string name="settings_hub_data_sub">Загрузки и резервная копия</string>
     <string name="settings_hub_look">Вид и язык</string>
     <string name="settings_hub_look_sub">Тёмный режим, размер шрифта и язык</string>
+    <string name="settings_hub_mushaf_sub">Мусхаф и чтение</string>
     <string name="settings_hub_notif">Уведомления</string>
     <string name="settings_hub_notif_sub">Азан, оповещения и вирд</string>
     <string name="settings_hub_place">Место и время намаза</string>
@@ -1240,6 +1289,10 @@
     <string name="settings_khatma_daily">Хатма и дневная часть</string>
     <string name="settings_large">Большой</string>
     <string name="settings_library_books">Книги библиотеки</string>
+    <string name="settings_list_about">О приложении</string>
+    <string name="settings_list_appearance">Оформление</string>
+    <string name="settings_list_data">Данные</string>
+    <string name="settings_list_worship">Поклонение</string>
     <string name="settings_location_method">Метод определения места</string>
     <string name="settings_mb">%1$s МБ</string>
     <string name="settings_minutes_unit">%1$s минут</string>
@@ -1260,6 +1313,7 @@
     <string name="settings_prayed_read_adhkar">«Вы помолились? Прочитайте азкары после намаза»</string>
     <string name="settings_pre_adhan_alert">Оповещение перед азаном</string>
     <string name="settings_pre_alert_info">У каждого намаза свой фрагмент: приближается Фаджр · Зухр · Аср · Магриб · Иша</string>
+    <string name="settings_pre_alert_sound">Напоминание перед азаном</string>
     <string name="settings_privacy">Конфиденциальность</string>
     <string name="settings_ramadan_maghrib">В Рамадан: Магриб только 5 минут</string>
     <string name="settings_recitation">Чтение</string>
@@ -1269,8 +1323,18 @@
     <string name="settings_sec_occasions">События</string>
     <string name="settings_sec_reminders">Напоминания и события</string>
     <string name="settings_silent">Без звука</string>
+    <string name="settings_sound_playing">Сейчас звучит</string>
+    <string name="settings_sound_preview">Прослушать звуки</string>
     <string name="settings_space_used">Занято места</string>
     <string name="settings_system_notifications">Системные уведомления</string>
+    <string name="settings_test_adhan">Проверить азан сейчас</string>
+    <string name="settings_test_adhan_sub">Сразу воспроизводит выбранный звук, чтобы проверить его работу</string>
+    <string name="settings_test_chain">Проверить три уведомления (2 минуты)</string>
+    <string name="settings_test_chain_sub">Напоминание через 1 мин · азан через 2 мин · икама через 3 мин</string>
+    <string name="settings_test_chain_toast">Запланировано в системных будильниках — подождите 3 минуты</string>
+    <string name="settings_test_iqama">Проверить икаму</string>
+    <string name="settings_test_iqama_sub">Как после азана</string>
+    <string name="settings_text_size">Размер текста</string>
     <string name="settings_title">Настройки</string>
     <string name="settings_try_adhan">Проверить азан</string>
     <string name="settings_ward_reminder">Напоминание о дневной части</string>
@@ -1502,6 +1566,9 @@
     <string name="test_tomorrow">Завтра</string>
     <string name="text_player_no_timings">%1$s · подсветка для этого чтеца недоступна</string>
     <string name="text_player_time">%1$s · %2$s</string>
+    <string name="text_size_large">Крупный</string>
+    <string name="text_size_normal">Обычный</string>
+    <string name="text_size_small">Мелкий</string>
     <string name="theme_dark">Ночь</string>
     <string name="theme_preview_note">Так выглядят цвета и шрифт. Вкладки и виджет следуют той же теме.</string>
     <string name="theme_preview_sample">Во имя Аллаха, Милостивого, Милосердного</string>
@@ -1532,6 +1599,9 @@
     <string name="translation_show_arabic">Вернуться к арабскому тексту</string>
     <string name="translation_show_primary">Читать страницу в переводе</string>
     <string name="translation_title">Перевод</string>
+    <string name="translations_bundled">Встроенные</string>
+    <string name="translations_count">переводов</string>
+    <string name="translations_download">Нужна загрузка</string>
     <string name="unit_hour">Час</string>
     <string name="unit_kb">KB</string>
     <string name="unit_mb">MB</string>

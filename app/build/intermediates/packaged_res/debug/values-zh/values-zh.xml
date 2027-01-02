@@ -58,6 +58,7 @@
     <string name="accuracy_unreliable">不可靠的</string>
     <string name="adhan_current_file">当前拜会：%1$s</string>
     <string name="adhan_enabled">在祈祷时间播放宣礼</string>
+    <string name="adhan_file_missing">所选文件不存在 — 将播放内置的简短宣礼</string>
     <string name="adhan_listen">听</string>
     <string name="adhan_per_prayer">每次祈祷的宣礼</string>
     <string name="adhan_per_prayer_default">对所有人都一样</string>
@@ -74,6 +75,25 @@
     <string name="adhan_sound_saved">声音已保存并将与宣礼一起播放。</string>
     <string name="adhan_sound_title">拜拜声</string>
     <string name="adhan_sound_unreadable">无法读取该文件。再选一个。</string>
+    <string name="adhan_why_alarms_scheduled">当前已排定的闹钟：%1$s</string>
+    <string name="adhan_why_autostart">自启动（小米） (Huawei/EMUI)</string>
+    <string name="adhan_why_autostart_hint">在手机设置中：允许自启动并且无限制 (Huawei/EMUI)</string>
+    <string name="adhan_why_channel">宣礼声道</string>
+    <string name="adhan_why_dnd_hint">勿扰模式会关闭提醒声音。如在使用，请在手机设置中允许本应用：勿扰模式 → 允许的应用</string>
+    <string name="adhan_why_entry">宣礼声为什么没有响？</string>
+    <string name="adhan_why_entry_sub">检查权限、电池和自启动</string>
+    <string name="adhan_why_export_failed">无法准备文件</string>
+    <string name="adhan_why_log_empty">还没有记录任何宣礼——第一条会显示在这里。</string>
+    <string name="adhan_why_log_title">最近记录的宣礼</string>
+    <string name="adhan_why_missing">需要你处理——点按这里</string>
+    <string name="adhan_why_next">下一次宣礼：%1$s</string>
+    <string name="adhan_why_ok">正常</string>
+    <string name="adhan_why_optional">可选——让宣礼声穿透静音模式</string>
+    <string name="adhan_why_remaining">还剩 %1$s 小时:分</string>
+    <string name="adhan_why_sub">要让宣礼声准时响起，需要七个条件都正确。点按标有 ⚠️ 的行。</string>
+    <string name="adhan_why_title">宣礼声为什么没有响？</string>
+    <string name="adhan_why_unknown_miui">小米不会把电池例外状态报告给安卓——请在手机设置中检查「无限制」和自启动 (Huawei/EMUI)</string>
+    <string name="adhan_why_volume_value">%1$s / %2$s</string>
     <string name="adhkar_after_body">不要忘记礼拜后的记念。</string>
     <string name="adhkar_after_title">礼拜后的记念</string>
     <string name="adhkar_count">%1$d 回忆</string>
@@ -81,6 +101,7 @@
     <string name="adhkar_reference">Hisn al-Muslim，dhikr no。 %1$s</string>
     <string name="adhkar_repeat">说%1$d次</string>
     <string name="adhkar_repeat_once">说一次</string>
+    <string name="adhkar_repeat_times">念 %1$s 次</string>
     <string name="adhkar_source">资料来源：Hisn al-Muslim — Sa’id ibn Ali ibn Wahf al-Qahtani</string>
     <string name="after_prayer_chapter">祈祷后的阿德卡</string>
     <string name="after_prayer_text">祈祷后点击即可阅读宣誓词。</string>
@@ -146,6 +167,8 @@
     <string name="balloon_words">词义</string>
     <string name="book_index">内容</string>
     <string name="book_larger">较大的文字</string>
+    <string name="book_load_failed">无法加载该书</string>
+    <string name="book_load_retry">重试</string>
     <string name="book_loading">正在准备书籍…</string>
     <string name="book_missing">该书不可用</string>
     <string name="book_next">下一页</string>
@@ -230,6 +253,7 @@
     <string name="downloads_reader">背诵者</string>
     <string name="downloads_section_audio">古兰经诵读</string>
     <string name="downloads_section_books">书籍与音频记念</string>
+    <string name="downloads_section_other">其他下载</string>
     <string name="downloads_section_pages">诵读本页面</string>
     <string name="downloads_section_tafsir">经注与词义</string>
     <string name="downloads_size_confirm">将下载大约%1$s。继续？</string>
@@ -246,10 +270,15 @@
     <string name="downloads_title_all">下载 — 页面、诵读、经注与书籍</string>
     <string name="downloads_unavailable">无法下载</string>
     <string name="downloads_unavailable_note">来源上 %1$s 的文件无效（0 字节）— 请选择其他诵读者</string>
+    <string name="drawer_group_audio">音频</string>
+    <string name="drawer_group_content">内容</string>
     <string name="drawer_group_more">更多</string>
+    <string name="drawer_group_nav">导航</string>
     <string name="drawer_group_reading">阅读</string>
     <string name="drawer_less">更少</string>
+    <string name="drawer_listen">收听</string>
     <string name="drawer_marks_log">阅读记录与标记</string>
+    <string name="drawer_recitation_bar">诵读栏</string>
     <string name="drawer_scroll">滚动</string>
     <string name="drawer_switch_off">关</string>
     <string name="drawer_switch_on">开</string>
@@ -266,6 +295,7 @@
     <string name="first_run_adhan_sub">时间一到，就播放宣礼，如果您愿意的话，可以在宣礼前进行提醒。</string>
     <string name="first_run_adhan_title">阿丹</string>
     <string name="first_run_done">完成</string>
+    <string name="first_run_exit_confirm">未完成设置就退出？</string>
     <string name="first_run_language_current">语言：%1$s</string>
     <string name="first_run_language_sub">选择您的语言；整个应用程序都遵循它。</string>
     <string name="first_run_language_title">应用语言</string>
@@ -313,6 +343,7 @@
     <string name="hadith_search_note">搜索 34,153 条圣训可能需要一两秒钟的时间。</string>
     <string name="hadith_search_title">搜索圣训</string>
     <string name="hadith_source">来源：%1$s</string>
+    <string name="hajj_umrah_body">副朝：在戒关受戒，念应召词，环游七圈，在易卜拉欣立足处礼两拜，在赛法与麦尔维之间奔走七次，然后剃发或剪短。\n\n朝觐：十二月八日受戒并前往米那。九日驻阿拉法特，这是最大的要素，然后夜宿穆兹代里法。十日射大石柱，献牲，剃发，然后行伊法达环游和奔走。十一日和十二日留在米那，午后射三处石柱。离开时行辞别环游。\n\n细节有所不同，部分问题存在分歧；罚赎的判定取决于你的具体情况，请向你信任的学者请教。</string>
     <string name="hifz_ayahs_count">%1$s 哎呀</string>
     <string name="hifz_days">天数</string>
     <string name="hifz_days_count">每周 %1$s 天</string>
@@ -534,6 +565,7 @@
     <string name="lib_group_seasons">时节</string>
     <string name="lib_group_seerah">传记与圣门弟子</string>
     <string name="lib_group_tools">工具</string>
+    <string name="lib_hajj_umrah">朝觐与副朝</string>
     <string name="lib_hint_chapter">选择章节查看其圣训</string>
     <string name="lib_hint_collection">选择一本书查看其章节</string>
     <string name="lib_hint_duas">选自古兰经与圣训的祈祷</string>
@@ -541,6 +573,7 @@
     <string name="lib_hint_sunnah">圣行祈祷及其时间</string>
     <string name="lib_ibnmajah">Ibn Majah</string>
     <string name="lib_imsakiyya">斋月时间表</string>
+    <string name="lib_items_count">项</string>
     <string name="lib_month_table">本月礼拜时间表</string>
     <string name="lib_muslim">Muslim</string>
     <string name="lib_nasai">Nasai</string>
@@ -746,6 +779,7 @@
     <string name="mushaf_hifz_plan">背诵计划</string>
     <string name="mushaf_in_library">在书库中</string>
     <string name="mushaf_juz">Juz</string>
+    <string name="mushaf_juz_label">卷</string>
     <string name="mushaf_juz_value">Juz %1$s</string>
     <string name="mushaf_mark_removed">书签已删除</string>
     <string name="mushaf_marks">书签</string>
@@ -848,6 +882,8 @@
     <string name="notif_group_occasions">场合</string>
     <string name="notif_group_prayer">祈祷和阿丹</string>
     <string name="notif_khatma_switch">卡塔玛提醒</string>
+    <string name="notif_off_body">没有通知权限，应用无法提醒你宣礼。要打开通知设置吗？</string>
+    <string name="notif_off_title">通知已关闭</string>
     <string name="notif_prayed_after">礼拜后 %1$d 分钟</string>
     <string name="notif_prayed_switch">每番礼拜后提醒「你已礼拜了吗？」</string>
     <string name="notif_section_title">通知及场合</string>
@@ -960,6 +996,7 @@
     <string name="pick_city_title">选择您的城市</string>
     <string name="pick_city_typed">正在寻找：%1$s</string>
     <string name="place_add">保存此位置</string>
+    <string name="place_default_hint">默认位置 — 请选择你的城市</string>
     <string name="place_name_hint">地名（家、工作地点……）</string>
     <string name="place_none">尚未保存地点</string>
     <string name="place_saved">地点已保存</string>
@@ -987,6 +1024,7 @@
     <string name="pre_alert_text">%1$s 举行的宣礼 — %2$s 分钟后</string>
     <string name="pre_alert_title">%1$s 祈祷已临近</string>
     <string name="qibla_accuracy">指南针精度：%1$s</string>
+    <string name="qibla_accuracy_calibrate">%1$s — 以 8 字形晃动手机以校准指南针</string>
     <string name="qibla_aligned">你面对着朝拜</string>
     <string name="qibla_calibrate">以 8 字形移动手机几次以校准指南针。</string>
     <string name="qibla_caption">从正北出发</string>
@@ -1094,10 +1132,12 @@
     <string name="readiness_export_subject">宣礼准备日志 — GPrayer</string>
     <string name="readiness_fix">修复</string>
     <string name="readiness_measure_title">第一周检查</string>
+    <string name="readiness_miui_missing">小米会关闭应用：请在手机设置中开启自启动和无限制，让宣礼声能响起 (Huawei/EMUI)</string>
     <string name="readiness_next_alarm">下一个拜礼：%1$s</string>
     <string name="readiness_notifications">通知</string>
     <string name="readiness_notifications_hint">允许——没有它们就根本没有拜祭</string>
     <string name="readiness_notifications_missing">关——没有它就根本没有拜祭</string>
+    <string name="readiness_open_settings">打开设置</string>
     <string name="readiness_optional_title">可选</string>
     <string name="readiness_required_title">必填</string>
     <string name="readiness_row_missing">%1$d 件物品丢失</string>
@@ -1183,6 +1223,12 @@
     <string name="search_hit_meta">%1$s · 第 %2$s 节 · 第 %3$s 页</string>
     <string name="search_no_results">什么也没找到。</string>
     <string name="search_results">%1$s 个结果</string>
+    <string name="search_section_books">书籍</string>
+    <string name="search_section_hadith">圣训</string>
+    <string name="search_section_surahs">章</string>
+    <string name="search_section_verses">节</string>
+    <string name="search_surah_meta">第 %1$s 章</string>
+    <string name="search_unified_hint">至少输入两个字母 - 搜索章节、经文、圣训和书籍</string>
     <string name="sec_about">关于</string>
     <string name="sec_adhan">宣礼和声音</string>
     <string name="sec_data">数据和存储</string>
@@ -1220,6 +1266,7 @@
     <string name="settings_battery_exemption">电池优化豁免</string>
     <string name="settings_bytes_unit">%1$s bytes</string>
     <string name="settings_calc_method">计算方法</string>
+    <string name="settings_calculating">正在计算…</string>
     <string name="settings_cancel">取消</string>
     <string name="settings_city_name">城市名称</string>
     <string name="settings_clear_downloads">清除下载</string>
@@ -1229,6 +1276,7 @@
     <string name="settings_denied">已拒绝</string>
     <string name="settings_dnd_bypass">绕过勿扰模式</string>
     <string name="settings_done">完成</string>
+    <string name="settings_downloads_count">%1$s 个数据包</string>
     <string name="settings_eight_pm">20:00</string>
     <string name="settings_enabled">已允许</string>
     <string name="settings_erase">清除</string>
@@ -1253,6 +1301,7 @@
     <string name="settings_hub_data_sub">下载与备份</string>
     <string name="settings_hub_look">外观与语言</string>
     <string name="settings_hub_look_sub">深色模式、字号与语言</string>
+    <string name="settings_hub_mushaf_sub">穆斯哈夫与阅读</string>
     <string name="settings_hub_notif">通知</string>
     <string name="settings_hub_notif_sub">宣礼、提醒与日常念诵</string>
     <string name="settings_hub_place">地点与礼拜时间</string>
@@ -1265,6 +1314,10 @@
     <string name="settings_khatma_daily">通读计划与每日份额</string>
     <string name="settings_large">大</string>
     <string name="settings_library_books">书库图书</string>
+    <string name="settings_list_about">关于应用</string>
+    <string name="settings_list_appearance">外观</string>
+    <string name="settings_list_data">数据</string>
+    <string name="settings_list_worship">功修</string>
     <string name="settings_location_method">定位方式</string>
     <string name="settings_mb">%1$s MB</string>
     <string name="settings_minutes_unit">%1$s 分钟</string>
@@ -1285,6 +1338,7 @@
     <string name="settings_prayed_read_adhkar">「你已礼拜了吗？读一读礼拜后的记念」</string>
     <string name="settings_pre_adhan_alert">宣礼前提醒</string>
     <string name="settings_pre_alert_info">每个礼拜都有独立片段：晨礼 · 晌礼 · 晡礼 · 昏礼 · 宵礼 即将到来</string>
+    <string name="settings_pre_alert_sound">宣礼前提醒</string>
     <string name="settings_privacy">Privacy</string>
     <string name="settings_ramadan_maghrib">斋月期间：昏礼仅 5 分钟</string>
     <string name="settings_recitation">诵读</string>
@@ -1294,8 +1348,18 @@
     <string name="settings_sec_occasions">Occasions</string>
     <string name="settings_sec_reminders">提醒与节日</string>
     <string name="settings_silent">静音</string>
+    <string name="settings_sound_playing">正在播放的声音</string>
+    <string name="settings_sound_preview">试听声音</string>
     <string name="settings_space_used">已用空间</string>
     <string name="settings_system_notifications">系统通知设置</string>
+    <string name="settings_test_adhan">立即试听宣礼</string>
+    <string name="settings_test_adhan_sub">立即播放所选声音以确认可用</string>
+    <string name="settings_test_chain">测试三个提醒（2 分钟）</string>
+    <string name="settings_test_chain_sub">1 分钟后提前提醒 · 2 分钟后宣礼 · 3 分钟后成拜</string>
+    <string name="settings_test_chain_toast">已排入系统闹钟——请等 3 分钟</string>
+    <string name="settings_test_iqama">试听成拜提醒</string>
+    <string name="settings_test_iqama_sub">与宣礼后完全一致</string>
+    <string name="settings_text_size">文字大小</string>
     <string name="settings_title">设置</string>
     <string name="settings_try_adhan">试听宣礼</string>
     <string name="settings_ward_reminder">每日份额提醒</string>
@@ -1527,6 +1591,9 @@
     <string name="test_tomorrow">明天</string>
     <string name="text_player_no_timings">%1$s · 此诵读者不支持高亮</string>
     <string name="text_player_time">%1$s · %2$s</string>
+    <string name="text_size_large">大</string>
+    <string name="text_size_normal">标准</string>
+    <string name="text_size_small">小</string>
     <string name="theme_dark">夜晚</string>
     <string name="theme_preview_note">这就是颜色和字体的样子。选项卡和小部件遵循相同的主题。</string>
     <string name="theme_preview_sample">以最仁慈、最仁慈的安拉之名</string>
@@ -1557,6 +1624,9 @@
     <string name="translation_show_arabic">回到阿拉伯文本</string>
     <string name="translation_show_primary">阅读翻译页面</string>
     <string name="translation_title">翻译</string>
+    <string name="translations_bundled">内置</string>
+    <string name="translations_count">个翻译</string>
+    <string name="translations_download">需要下载</string>
     <string name="unit_hour">小时</string>
     <string name="unit_kb">KB</string>
     <string name="unit_mb">MB</string>

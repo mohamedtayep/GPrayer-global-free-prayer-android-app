@@ -58,6 +58,7 @@
     <string name="accuracy_unreliable">अविश्वसनीय</string>
     <string name="adhan_current_file">वर्तमान भुगतान: %1$s</string>
     <string name="adhan_enabled">प्रार्थना के समय अज़ान बजाएँ</string>
+    <string name="adhan_file_missing">चुनी गई फ़ाइल मौजूद नहीं — अंदर वाला छोटा अज़ान चलेगा</string>
     <string name="adhan_listen">सुनो</string>
     <string name="adhan_per_prayer">प्रति प्रार्थना अज़ान</string>
     <string name="adhan_per_prayer_default">सभी के लिए समान</string>
@@ -74,6 +75,25 @@
     <string name="adhan_sound_saved">ध्वनि सहेजी गई और अज़ान के साथ बजाया जाएगा।</string>
     <string name="adhan_sound_title">अज़ान ध्वनि</string>
     <string name="adhan_sound_unreadable">वह फ़ाइल पढ़ी नहीं जा सकती. दूसरा चुनें.</string>
+    <string name="adhan_why_alarms_scheduled">अभी निर्धारित अलार्म: %1$s</string>
+    <string name="adhan_why_autostart">ऑटोस्टार्ट (Xiaomi/Huawei)</string>
+    <string name="adhan_why_autostart_hint">फ़ोन की सेटिंग में: ऑटोस्टार्ट और कोई प्रतिबंध नहीं की अनुमति दें (Huawei/EMUI)</string>
+    <string name="adhan_why_channel">अज़ान चैनल</string>
+    <string name="adhan_why_dnd_hint">परेशान न करें अलर्ट की आवाज़ बंद कर देता है। अगर आप इसका इस्तेमाल करते हैं, तो फ़ोन की सेटिंग में ऐप को अनुमति दें: परेशान न करें → अनुमत ऐप</string>
+    <string name="adhan_why_entry">अज़ान क्यों नहीं बजी?</string>
+    <string name="adhan_why_entry_sub">अनुमति, बैटरी और ऑटोस्टार्ट जाँचें</string>
+    <string name="adhan_why_export_failed">फ़ाइल तैयार नहीं हो सकी</string>
+    <string name="adhan_why_log_empty">अभी कोई अज़ान दर्ज नहीं — पहली यहाँ दिखेगी।</string>
+    <string name="adhan_why_log_title">हाल में दर्ज अज़ानें</string>
+    <string name="adhan_why_missing">आपकी बारी — यहाँ टैप करें</string>
+    <string name="adhan_why_next">अगली अज़ान: %1$s</string>
+    <string name="adhan_why_ok">ठीक</string>
+    <string name="adhan_why_optional">वैकल्पिक — अज़ान को साइलेंट मोड से गुज़रने देता है</string>
+    <string name="adhan_why_remaining">%1$s घं:मि बाकी</string>
+    <string name="adhan_why_sub">अज़ान समय पर बजने के लिए सात चीज़ें सही होनी चाहिए। ⚠️ वाली किसी पंक्ति पर टैप करें।</string>
+    <string name="adhan_why_title">अज़ान क्यों नहीं बजी?</string>
+    <string name="adhan_why_unknown_miui">Xiaomi/Huawei बैटरी छूट की सूचना Android को नहीं देता — फ़ोन की सेटिंग में «कोई प्रतिबंध नहीं» और ऑटोस्टार्ट जाँचें</string>
+    <string name="adhan_why_volume_value">%1$s / %2$s</string>
     <string name="adhkar_after_body">नमाज़ के बाद के ज़िक्र न भूलें।</string>
     <string name="adhkar_after_title">नमाज़ के बाद के ज़िक्र</string>
     <string name="adhkar_count">%1$d यादें</string>
@@ -81,6 +101,7 @@
     <string name="adhkar_reference">हिस्न अल-मुस्लिम, धिक्र नं. %1$s</string>
     <string name="adhkar_repeat">इसे %1$d बार कहें</string>
     <string name="adhkar_repeat_once">एक बार कहो</string>
+    <string name="adhkar_repeat_times">%1$s बार पढ़ें</string>
     <string name="adhkar_source">स्रोत: हिस्न अल-मुस्लिम - सईद इब्न अली इब्न वाहफ अल-क़हतानी</string>
     <string name="after_prayer_chapter">प्रार्थना के बाद अधकार</string>
     <string name="after_prayer_text">प्रार्थना के बाद अधकार पढ़ने के लिए टैप करें।</string>
@@ -146,6 +167,8 @@
     <string name="balloon_words">शब्दार्थ</string>
     <string name="book_index">सामग्री</string>
     <string name="book_larger">बड़ा पाठ</string>
+    <string name="book_load_failed">किताब लोड नहीं हो सकी</string>
+    <string name="book_load_retry">फिर कोशिश करें</string>
     <string name="book_loading">किताब तैयार हो रही है…</string>
     <string name="book_missing">किताब उपलब्ध नहीं है</string>
     <string name="book_next">अगला पृष्ठ</string>
@@ -230,6 +253,7 @@
     <string name="downloads_reader">वाचक</string>
     <string name="downloads_section_audio">क़ुरआन की तिलावत</string>
     <string name="downloads_section_books">किताबें और ऑडियो ज़िक्र</string>
+    <string name="downloads_section_other">अन्य डाउनलोड</string>
     <string name="downloads_section_pages">मुसहफ़ के पृष्ठ</string>
     <string name="downloads_section_tafsir">तफ़सीर और शब्दार्थ</string>
     <string name="downloads_size_confirm">लगभग %1$s डाउनलोड हो जाएगा. जारी रखना?</string>
@@ -246,10 +270,15 @@
     <string name="downloads_title_all">डाउनलोड — पृष्ठ, तिलावत, तफ़सीर और किताबें</string>
     <string name="downloads_unavailable">डाउनलोड के लिए उपलब्ध नहीं है</string>
     <string name="downloads_unavailable_note">स्रोत पर %1$s की फ़ाइलें अमान्य हैं (शून्य बाइट्स) - कोई अन्य पाठक चुनें</string>
+    <string name="drawer_group_audio">ऑडियो</string>
+    <string name="drawer_group_content">सामग्री</string>
     <string name="drawer_group_more">और</string>
+    <string name="drawer_group_nav">नेविगेशन</string>
     <string name="drawer_group_reading">पढ़ना</string>
     <string name="drawer_less">कम</string>
+    <string name="drawer_listen">सुनें</string>
     <string name="drawer_marks_log">पढ़ने का लॉग और निशान</string>
+    <string name="drawer_recitation_bar">तिलावत बार</string>
     <string name="drawer_scroll">स्क्रॉल</string>
     <string name="drawer_switch_off">बंद</string>
     <string name="drawer_switch_on">चालू</string>
@@ -266,6 +295,7 @@
     <string name="first_run_adhan_sub">समय आने पर अज़ान बजाएँ और यदि आप चाहें तो उससे पहले एक अनुस्मारक दें।</string>
     <string name="first_run_adhan_title">अज़ान</string>
     <string name="first_run_done">हो गया</string>
+    <string name="first_run_exit_confirm">सेटअप पूरा किए बिना बाहर जाएं?</string>
     <string name="first_run_language_current">भाषा: %1$s</string>
     <string name="first_run_language_sub">अपनी भाषा चुनें; पूरा ऐप इसका अनुसरण करता है।</string>
     <string name="first_run_language_title">ऐप भाषा</string>
@@ -313,6 +343,7 @@
     <string name="hadith_search_note">34,153 हदीस को खोजने में एक या दो सेकंड लग सकते हैं।</string>
     <string name="hadith_search_title">हदीस खोजें</string>
     <string name="hadith_source">स्रोत: %1$s</string>
+    <string name="hajj_umrah_body">उमरा: मीक़ात से इहराम बांधें, तलबिया पढ़ें, सात तवाफ़ करें, मक़ाम के पास दो रकअत पढ़ें, सफ़ा और मरवा के बीच सात बार चलें, फिर सिर मुंडवाएं या बाल छोटे करें।\n\nहज: 8 ज़िलहिज्जा को इहराम बांधकर मीना जाएं। 9 को अरफ़ा में ठहरें, जो सबसे बड़ा रुक्न है, फिर मुज़दलिफ़ा में रात बिताएं। 10 को बड़ी जमरा पर कंकड़ मारें, हदी दें, सिर मुंडवाएं, फिर तवाफ़-ए-इफ़ाज़ा और सई करें। 11 और 12 को मीना में रहें और दोपहर के बाद तीनों जमरों पर कंकड़ मारें। विदा के समय तवाफ़-ए-विदा करें।\n\nतफ़सीलें अलग-अलग हैं और कुछ मसलों में मतभेद है; फ़िदया का हुक्म आपकी हालत पर निर्भर है, इसलिए किसी भरोसेमंद आलिम से पूछें।</string>
     <string name="hifz_ayahs_count">%1$s अयाह</string>
     <string name="hifz_days">दिन</string>
     <string name="hifz_days_count">सप्ताह में %1$s दिन</string>
@@ -534,6 +565,7 @@
     <string name="lib_group_seasons">मौसम</string>
     <string name="lib_group_seerah">सीरत और सहाबा</string>
     <string name="lib_group_tools">औज़ार</string>
+    <string name="lib_hajj_umrah">हज और उमरा</string>
     <string name="lib_hint_chapter">इसकी हदीस देखने के लिए एक अध्याय चुनें</string>
     <string name="lib_hint_collection">किसी पुस्तक के अध्याय देखने के लिए उसे चुनें</string>
     <string name="lib_hint_duas">क़ुरआन और सुन्नत से चुनी दुआएँ</string>
@@ -541,6 +573,7 @@
     <string name="lib_hint_sunnah">सुन्नत नमाज़ और उनके समय</string>
     <string name="lib_ibnmajah">Ibn Majah</string>
     <string name="lib_imsakiyya">इमसाकिया</string>
+    <string name="lib_items_count">आइटम</string>
     <string name="lib_month_table">मासिक नमाज़ समय सारणी</string>
     <string name="lib_muslim">Muslim</string>
     <string name="lib_nasai">Nasai</string>
@@ -746,6 +779,7 @@
     <string name="mushaf_hifz_plan">हिफ़्ज़ योजना</string>
     <string name="mushaf_in_library">लाइब्रेरी में</string>
     <string name="mushaf_juz">Juz</string>
+    <string name="mushaf_juz_label">पारा</string>
     <string name="mushaf_juz_value">Juz %1$s</string>
     <string name="mushaf_mark_removed">बुकमार्क हटा दिया गया</string>
     <string name="mushaf_marks">बुकमार्क</string>
@@ -848,6 +882,8 @@
     <string name="notif_group_occasions">अवसर</string>
     <string name="notif_group_prayer">प्रार्थना और अज़ान</string>
     <string name="notif_khatma_switch">ख़तमा अनुस्मारक</string>
+    <string name="notif_off_body">सूचना की अनुमति के बिना ऐप अज़ान की सूचना नहीं दे सकता। सूचना सेटिंग खोलें?</string>
+    <string name="notif_off_title">सूचनाएँ बंद हैं</string>
     <string name="notif_prayed_after">नमाज़ के %1$d मिनट बाद</string>
     <string name="notif_prayed_switch">हर नमाज़ के बाद \"क्या आपने नमाज़ पढ़ी?\" की याददेहानी</string>
     <string name="notif_section_title">सूचनाएं और अवसर</string>
@@ -960,6 +996,7 @@
     <string name="pick_city_title">अपना शहर चुनें</string>
     <string name="pick_city_typed">खोज रहे हैं: %1$s</string>
     <string name="place_add">इस स्थान को सहेजें</string>
+    <string name="place_default_hint">डिफ़ॉल्ट स्थान — अपना शहर चुनें</string>
     <string name="place_name_hint">स्थान का नाम (घर, कार्यस्थल...)</string>
     <string name="place_none">अभी तक कोई सहेजा गया स्थान नहीं</string>
     <string name="place_saved">स्थान सहेजा गया</string>
@@ -987,6 +1024,7 @@
     <string name="pre_alert_text">अज़ान %1$s पर — %2$s मिनटों में</string>
     <string name="pre_alert_title">%1$s प्रार्थना निकट है</string>
     <string name="qibla_accuracy">कम्पास सटीकता: %1$s</string>
+    <string name="qibla_accuracy_calibrate">%1$s — कम्पास कैलिब्रेट करने के लिए फ़ोन को 8 के आकार में घुमाएँ</string>
     <string name="qibla_aligned">आप किबला की ओर मुख किये हुए हैं</string>
     <string name="qibla_calibrate">कंपास को कैलिब्रेट करने के लिए फ़ोन को अंक आठ में कुछ बार घुमाएँ।</string>
     <string name="qibla_caption">सच्चे उत्तर से</string>
@@ -1094,10 +1132,12 @@
     <string name="readiness_export_subject">अज़ान तैयारी लॉग - GPrayer</string>
     <string name="readiness_fix">ठीक करो</string>
     <string name="readiness_measure_title">पहले सप्ताह की जांच</string>
+    <string name="readiness_miui_missing">Xiaomi/Huawei ऐप बंद कर देता है: अज़ान बजे इसके लिए फ़ोन की सेटिंग में ऑटोस्टार्ट और कोई प्रतिबंध नहीं चालू करें</string>
     <string name="readiness_next_alarm">अगला अज़ान: %1$s</string>
     <string name="readiness_notifications">सूचनाएं</string>
     <string name="readiness_notifications_hint">अनुमति - उनके बिना कोई अज़ान नहीं है</string>
     <string name="readiness_notifications_missing">बंद - इसके बिना कोई अज़ान नहीं है</string>
+    <string name="readiness_open_settings">सेटिंग्स खोलें</string>
     <string name="readiness_optional_title">वैकल्पिक</string>
     <string name="readiness_required_title">आवश्यक</string>
     <string name="readiness_row_missing">%1$d आइटम गायब हैं</string>
@@ -1183,6 +1223,12 @@
     <string name="search_hit_meta">%1$s · आयत %2$s · पृष्ठ %3$s</string>
     <string name="search_no_results">कुछ नहीं मिला.</string>
     <string name="search_results">%1$s परिणाम</string>
+    <string name="search_section_books">किताबें</string>
+    <string name="search_section_hadith">हदीस</string>
+    <string name="search_section_surahs">सूरह</string>
+    <string name="search_section_verses">आयत</string>
+    <string name="search_surah_meta">सूरह नं. %1$s</string>
+    <string name="search_unified_hint">कम से कम दो अक्षर लिखें - सूरह, आयत, हदीस और किताबों में खोजता है</string>
     <string name="sec_about">के बारे में</string>
     <string name="sec_adhan">अज़ान और ध्वनि</string>
     <string name="sec_data">डेटा और भंडारण</string>
@@ -1220,6 +1266,7 @@
     <string name="settings_battery_exemption">बैटरी छूट</string>
     <string name="settings_bytes_unit">%1$s bytes</string>
     <string name="settings_calc_method">गणना का तरीक़ा</string>
+    <string name="settings_calculating">गणना हो रही है…</string>
     <string name="settings_cancel">रद्द करें</string>
     <string name="settings_city_name">शहर का नाम</string>
     <string name="settings_clear_downloads">डाउनलोड मिटाएँ</string>
@@ -1229,6 +1276,7 @@
     <string name="settings_denied">अस्वीकृत</string>
     <string name="settings_dnd_bypass">परेशान न करें मोड को दरकिनार करें</string>
     <string name="settings_done">हो गया</string>
+    <string name="settings_downloads_count">%1$s पैक</string>
     <string name="settings_eight_pm">रात 8:00</string>
     <string name="settings_enabled">अनुमत</string>
     <string name="settings_erase">मिटाएँ</string>
@@ -1253,6 +1301,7 @@
     <string name="settings_hub_data_sub">डाउनलोड और बैकअप</string>
     <string name="settings_hub_look">रूप और भाषा</string>
     <string name="settings_hub_look_sub">डार्क मोड, अक्षर का आकार और भाषा</string>
+    <string name="settings_hub_mushaf_sub">मुसहफ़ और पढ़ना</string>
     <string name="settings_hub_notif">सूचनाएँ</string>
     <string name="settings_hub_notif_sub">अज़ान, अलर्ट और विर्द</string>
     <string name="settings_hub_place">जगह और नमाज़ के समय</string>
@@ -1265,6 +1314,10 @@
     <string name="settings_khatma_daily">ख़त्म और रोज़ का हिस्सा</string>
     <string name="settings_large">बड़ा</string>
     <string name="settings_library_books">लाइब्रेरी की किताबें</string>
+    <string name="settings_list_about">ऐप के बारे में</string>
+    <string name="settings_list_appearance">रूप</string>
+    <string name="settings_list_data">डेटा</string>
+    <string name="settings_list_worship">इबादत</string>
     <string name="settings_location_method">लोकेशन का तरीक़ा</string>
     <string name="settings_mb">%1$s MB</string>
     <string name="settings_minutes_unit">%1$s मिनट</string>
@@ -1285,6 +1338,7 @@
     <string name="settings_prayed_read_adhkar">\"क्या आपने नमाज़ पढ़ी? नमाज़ के बाद के ज़िक्र पढ़ें\"</string>
     <string name="settings_pre_adhan_alert">अज़ान से पहले अलर्ट</string>
     <string name="settings_pre_alert_info">हर नमाज़ की अपनी क्लिप: क़रीब है फ़ज्र · ज़ुहर · असर · मग़रिब · इशा</string>
+    <string name="settings_pre_alert_sound">अज़ान से पहले चेतावनी</string>
     <string name="settings_privacy">Privacy</string>
     <string name="settings_ramadan_maghrib">रमज़ान में: मग़रिब सिर्फ़ 5 मिनट</string>
     <string name="settings_recitation">तिलावत</string>
@@ -1294,8 +1348,18 @@
     <string name="settings_sec_occasions">Occasions</string>
     <string name="settings_sec_reminders">याददेहानियाँ और अवसर</string>
     <string name="settings_silent">साइलेंट</string>
+    <string name="settings_sound_playing">अभी यह आवाज़ चल रही है</string>
+    <string name="settings_sound_preview">आवाज़ सुनें</string>
     <string name="settings_space_used">इस्तेमाल हुई जगह</string>
     <string name="settings_system_notifications">सिस्टम सूचना सेटिंग्स</string>
+    <string name="settings_test_adhan">अभी अज़ान जांचें</string>
+    <string name="settings_test_adhan_sub">चुनी हुई आवाज़ तुरंत बजाता है ताकि पता चले कि काम करती है</string>
+    <string name="settings_test_chain">तीनों अलर्ट जाँचें (2 मिनट)</string>
+    <string name="settings_test_chain_sub">1 मिनट में पूर्व सूचना · 2 मिनट में अज़ान · 3 मिनट में इक़ामत</string>
+    <string name="settings_test_chain_toast">सिस्टम अलार्म पर तय — 3 मिनट रुकें</string>
+    <string name="settings_test_iqama">इक़ामत जाँचें</string>
+    <string name="settings_test_iqama_sub">अज़ान के बाद जैसे आती है</string>
+    <string name="settings_text_size">पाठ का आकार</string>
     <string name="settings_title">सेटिंग्स</string>
     <string name="settings_try_adhan">अज़ान सुनें</string>
     <string name="settings_ward_reminder">रोज़ के हिस्से की याददेहानी</string>
@@ -1527,6 +1591,9 @@
     <string name="test_tomorrow">कल</string>
     <string name="text_player_no_timings">%1$s · इस क़ारी के लिए हाइलाइट नहीं है</string>
     <string name="text_player_time">%1$s · %2$s</string>
+    <string name="text_size_large">बड़ा</string>
+    <string name="text_size_normal">सामान्य</string>
+    <string name="text_size_small">छोटा</string>
     <string name="theme_dark">रात</string>
     <string name="theme_preview_note">रंग और टाइपफेस इस तरह दिखते हैं। टैब और विजेट एक ही थीम का अनुसरण करते हैं।</string>
     <string name="theme_preview_sample">अल्लाह के नाम पर, सबसे दयालु, सबसे दयालु</string>
@@ -1557,6 +1624,9 @@
     <string name="translation_show_arabic">अरबी पाठ पर वापस जाएँ</string>
     <string name="translation_show_primary">पृष्ठ को अनुवादित रूप में पढ़ें</string>
     <string name="translation_title">अनुवाद</string>
+    <string name="translations_bundled">शामिल</string>
+    <string name="translations_count">अनुवाद</string>
+    <string name="translations_download">डाउनलोड चाहिए</string>
     <string name="unit_hour">घंटा</string>
     <string name="unit_kb">KB</string>
     <string name="unit_mb">MB</string>

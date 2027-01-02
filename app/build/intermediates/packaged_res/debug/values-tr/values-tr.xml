@@ -33,6 +33,7 @@
     <string name="accuracy_unreliable">güvenilmez</string>
     <string name="adhan_current_file">Geçerli ezan: %1$s</string>
     <string name="adhan_enabled">Vakit girince ezan oku</string>
+    <string name="adhan_file_missing">Seçilen dosya yok — kısa yerleşik ezan çalınacak</string>
     <string name="adhan_listen">Dinle</string>
     <string name="adhan_per_prayer">Vakit başına ezan</string>
     <string name="adhan_per_prayer_default">Hepsi için aynı</string>
@@ -49,6 +50,25 @@
     <string name="adhan_sound_saved">Ses kaydedildi ve ezanla birlikte çalacak.</string>
     <string name="adhan_sound_title">Ezan sesi</string>
     <string name="adhan_sound_unreadable">Bu dosya okunamıyor. Başka bir tane seçin.</string>
+    <string name="adhan_why_alarms_scheduled">Şu anda planlı alarmlar: %1$s</string>
+    <string name="adhan_why_autostart">Otomatik başlatma (Xiaomi/Huawei)</string>
+    <string name="adhan_why_autostart_hint">Telefon ayarlarında: otomatik başlatmaya ve kısıtlama olmamasına izin verin (Huawei/EMUI)</string>
+    <string name="adhan_why_channel">Ezan kanalı</string>
+    <string name="adhan_why_dnd_hint">Rahatsız etmeyin bildirim sesini kapatır. Kullanıyorsanız telefon ayarlarından uygulamaya izin verin: Rahatsız etmeyin → İzin verilen uygulamalar</string>
+    <string name="adhan_why_entry">Ezan neden çalmadı?</string>
+    <string name="adhan_why_entry_sub">İzni, pili ve otomatik başlatmayı kontrol edin</string>
+    <string name="adhan_why_export_failed">Dosya hazırlanamadı</string>
+    <string name="adhan_why_log_empty">Henüz ezan kaydedilmedi — ilki burada görünecek.</string>
+    <string name="adhan_why_log_title">Kaydedilen son ezanlar</string>
+    <string name="adhan_why_missing">Sıra sizde — buraya dokunun</string>
+    <string name="adhan_why_next">Sonraki ezan: %1$s</string>
+    <string name="adhan_why_ok">Tamam</string>
+    <string name="adhan_why_optional">İsteğe bağlı — ezanın sessiz modu geçmesini sağlar</string>
+    <string name="adhan_why_remaining">%1$s sa:dk kaldı</string>
+    <string name="adhan_why_sub">Ezanın zamanında çalması için yedi şeyin doğru olması gerekir. ⚠️ işaretli bir satıra dokunun.</string>
+    <string name="adhan_why_title">Ezan neden çalmadı?</string>
+    <string name="adhan_why_unknown_miui">Xiaomi/Huawei pil istisnasını Android’e bildirmiyor — telefon ayarlarından «Kısıtlama yok» ve Otomatik başlatma seçeneklerini kontrol edin</string>
+    <string name="adhan_why_volume_value">%1$s / %2$s</string>
     <string name="adhkar_after_body">Namazdan sonraki zikirleri unutmayın.</string>
     <string name="adhkar_after_title">Namaz sonrası zikirler</string>
     <string name="adhkar_count">%1$d zikir</string>
@@ -56,6 +76,7 @@
     <string name="adhkar_reference">Hisnü\'l-Müslim, zikir no. %1$s</string>
     <string name="adhkar_repeat">%1$d kez söyleyin</string>
     <string name="adhkar_repeat_once">Bir kez söyleyin</string>
+    <string name="adhkar_repeat_times">%1$s kez oku</string>
     <string name="adhkar_source">Kaynak: Hisnü\'l-Müslim — Sa\'id ibn Ali ibn Vehf el-Kahtani</string>
     <string name="after_prayer_chapter">Namaz sonrası zikirler</string>
     <string name="after_prayer_text">Namaz sonrası zikirleri okumak için dokunun.</string>
@@ -121,6 +142,8 @@
     <string name="balloon_words">Kelimelerin anlamı</string>
     <string name="book_index">İçindekiler</string>
     <string name="book_larger">Daha büyük yazı</string>
+    <string name="book_load_failed">Kitap yüklenemedi</string>
+    <string name="book_load_retry">Tekrar dene</string>
     <string name="book_loading">Kitap hazırlanıyor…</string>
     <string name="book_missing">Kitap mevcut değil</string>
     <string name="book_next">Sonraki sayfa</string>
@@ -205,6 +228,7 @@
     <string name="downloads_reader">Kâri</string>
     <string name="downloads_section_audio">Kur\'an tilavetleri</string>
     <string name="downloads_section_books">Kitaplar ve sesli zikirler</string>
+    <string name="downloads_section_other">Diğer indirmeler</string>
     <string name="downloads_section_pages">Mushaf sayfaları</string>
     <string name="downloads_section_tafsir">Tefsir ve kelime anlamları</string>
     <string name="downloads_size_confirm">Yaklaşık %1$s indirilecek. Devam edilsin mi?</string>
@@ -221,10 +245,15 @@
     <string name="downloads_title_all">İndirmeler — sayfalar, tilavetler, tefsir ve kitaplar</string>
     <string name="downloads_unavailable">İndirilemez</string>
     <string name="downloads_unavailable_note">Kaynaktaki %1$s dosyaları geçersiz (sıfır bayt) — başka bir kâri seçin</string>
+    <string name="drawer_group_audio">Ses</string>
+    <string name="drawer_group_content">İçerik</string>
     <string name="drawer_group_more">Daha fazla</string>
+    <string name="drawer_group_nav">Gezinme</string>
     <string name="drawer_group_reading">Okuma</string>
     <string name="drawer_less">Daha az</string>
+    <string name="drawer_listen">Dinle</string>
     <string name="drawer_marks_log">Okuma kaydı ve işaretler</string>
+    <string name="drawer_recitation_bar">Kıraat çubuğu</string>
     <string name="drawer_scroll">Kaydırma</string>
     <string name="drawer_switch_off">Kapalı</string>
     <string name="drawer_switch_on">Açık</string>
@@ -241,6 +270,7 @@
     <string name="first_run_adhan_sub">Vakit girince ezan okunur, isterseniz öncesinde hatırlatma yapılır.</string>
     <string name="first_run_adhan_title">Ezan</string>
     <string name="first_run_done">Tamam</string>
+    <string name="first_run_exit_confirm">Kurulumu tamamlamadan çıkılsın mı?</string>
     <string name="first_run_language_current">Dil: %1$s</string>
     <string name="first_run_language_sub">Dilinizi seçin; tüm uygulama buna uyar.</string>
     <string name="first_run_language_title">Dil</string>
@@ -288,6 +318,7 @@
     <string name="hadith_search_note">34.153 hadiste arama bir iki saniye sürebilir.</string>
     <string name="hadith_search_title">Hadiste ara</string>
     <string name="hadith_source">Kaynak: %1$s</string>
+    <string name="hajj_umrah_body">Umre: mikatta ihrama gir, telbiye getir, yedi tavaf yap, Makam\'ın yanında iki rekat kıl, Safa ile Merve arasında yedi kez yürü, sonra saçını tıraş et veya kısalt.\n\nHac: Zilhicce\'nin 8\'inde ihrama gir ve Mina\'ya git. 9\'unda en büyük rükün olan Arafat\'ta dur, geceyi Müzdelife\'de geçir. 10\'unda büyük cemreye taş at, hedy kurbanını kes, tıraş ol, sonra ifada tavafı ve sa\'y yap. 11 ve 12\'sinde Mina\'da kal ve öğleden sonra üç cemrenin hepsine taş at. Ayrılırken veda tavafını yap.\n\nAyrıntılar farklıdır ve bazı konularda görüş ayrılığı vardır; fidye hükmü durumuna göre değişir, bu yüzden güvendiğin bir âlime sor.</string>
     <string name="hifz_ayahs_count">%1$s ayet</string>
     <string name="hifz_days">Gün</string>
     <string name="hifz_days_count">Haftada %1$s gün</string>
@@ -509,6 +540,7 @@
     <string name="lib_group_seasons">Mevsimler</string>
     <string name="lib_group_seerah">Siret ve sahabe</string>
     <string name="lib_group_tools">Araçlar</string>
+    <string name="lib_hajj_umrah">Hac ve Umre</string>
     <string name="lib_hint_chapter">Hadislerini görmek için bir bölüm seçin</string>
     <string name="lib_hint_collection">Bölümlerini görmek için bir kitap seçin</string>
     <string name="lib_hint_duas">Kur\'an ve Sünnet\'ten seçme dualar</string>
@@ -516,6 +548,7 @@
     <string name="lib_hint_sunnah">Sünnet namazlar ve vakitleri</string>
     <string name="lib_ibnmajah">Ibn Majah</string>
     <string name="lib_imsakiyya">İmsakiye</string>
+    <string name="lib_items_count">öğe</string>
     <string name="lib_month_table">Aylık namaz tablosu</string>
     <string name="lib_muslim">Muslim</string>
     <string name="lib_nasai">Nesâî</string>
@@ -721,6 +754,7 @@
     <string name="mushaf_hifz_plan">Ezber planı</string>
     <string name="mushaf_in_library">Kütüphanede</string>
     <string name="mushaf_juz">Cüz</string>
+    <string name="mushaf_juz_label">Cüz</string>
     <string name="mushaf_juz_value">Cüz %1$s</string>
     <string name="mushaf_mark_removed">Yer imi kaldırıldı</string>
     <string name="mushaf_marks">Yer imleri</string>
@@ -823,6 +857,8 @@
     <string name="notif_group_occasions">Özel günler</string>
     <string name="notif_group_prayer">Namaz ve ezan</string>
     <string name="notif_khatma_switch">Hatim hatırlatması</string>
+    <string name="notif_off_body">Bildirim izni olmadan uygulama ezanı bildiremez. Bildirim ayarları açılsın mı?</string>
+    <string name="notif_off_title">Bildirimler kapalı</string>
     <string name="notif_prayed_after">Namazdan %1$d dakika sonra</string>
     <string name="notif_prayed_switch">Her namazdan sonra \"Namaz kıldınız mı?\" hatırlatması</string>
     <string name="notif_section_title">Bildirimler ve özel günler</string>
@@ -935,6 +971,7 @@
     <string name="pick_city_title">Şehrinizi seçin</string>
     <string name="pick_city_typed">Aranıyor: %1$s</string>
     <string name="place_add">Bu konumu kaydet</string>
+    <string name="place_default_hint">Varsayılan konum — şehrini seç</string>
     <string name="place_name_hint">Yer adı (ev, iş…)</string>
     <string name="place_none">Henüz kayıtlı yer yok</string>
     <string name="place_saved">Yer kaydedildi</string>
@@ -962,6 +999,7 @@
     <string name="pre_alert_text">Ezan %1$s — %2$s dakika sonra</string>
     <string name="pre_alert_title">%1$s vakti yaklaşıyor</string>
     <string name="qibla_accuracy">Pusula doğruluğu: %1$s</string>
+    <string name="qibla_accuracy_calibrate">%1$s — pusulayı kalibre etmek için telefonu sekiz şeklinde hareket ettirin</string>
     <string name="qibla_aligned">Kıbleye dönüksünüz</string>
     <string name="qibla_calibrate">Pusulayı kalibre etmek için telefonu birkaç kez 8 şeklinde hareket ettirin.</string>
     <string name="qibla_caption">Gerçek kuzeyden</string>
@@ -1069,10 +1107,12 @@
     <string name="readiness_export_subject">Ezan hazırlık günlüğü — GPrayer</string>
     <string name="readiness_fix">Düzelt</string>
     <string name="readiness_measure_title">İlk hafta kontrolü</string>
+    <string name="readiness_miui_missing">Xiaomi/Huawei uygulamayı kapatıyor: ezanın çalması için telefon ayarlarından Otomatik başlatma ve Kısıtlama yok seçeneklerini açın</string>
     <string name="readiness_next_alarm">Sonraki ezan: %1$s</string>
     <string name="readiness_notifications">Bildirimler</string>
     <string name="readiness_notifications_hint">İzin verildi — bunlar olmadan ezan hiç çalmaz</string>
     <string name="readiness_notifications_missing">Kapalı — bu olmadan ezan hiç çalmaz</string>
+    <string name="readiness_open_settings">Ayarları aç</string>
     <string name="readiness_optional_title">İsteğe bağlı</string>
     <string name="readiness_required_title">Gerekli</string>
     <string name="readiness_row_missing">%1$d öğe eksik</string>
@@ -1158,6 +1198,12 @@
     <string name="search_hit_meta">%1$s · %2$s. ayet · %3$s. sayfa</string>
     <string name="search_no_results">Sonuç bulunamadı.</string>
     <string name="search_results">%1$s sonuç</string>
+    <string name="search_section_books">Kitaplar</string>
+    <string name="search_section_hadith">Hadis</string>
+    <string name="search_section_surahs">Sureler</string>
+    <string name="search_section_verses">Ayetler</string>
+    <string name="search_surah_meta">Sure no. %1$s</string>
+    <string name="search_unified_hint">En az iki harf yazın - sureler, ayetler, hadisler ve kitaplarda arar</string>
     <string name="sec_about">Hakkında</string>
     <string name="sec_adhan">Ezan ve ses</string>
     <string name="sec_data">Veri ve depolama</string>
@@ -1195,6 +1241,7 @@
     <string name="settings_battery_exemption">Pil muafiyeti</string>
     <string name="settings_bytes_unit">%1$s bayt</string>
     <string name="settings_calc_method">Hesap yöntemi</string>
+    <string name="settings_calculating">Hesaplanıyor…</string>
     <string name="settings_cancel">İptal</string>
     <string name="settings_city_name">Şehir adı</string>
     <string name="settings_clear_downloads">İndirmeleri temizle</string>
@@ -1204,6 +1251,7 @@
     <string name="settings_denied">Reddedildi</string>
     <string name="settings_dnd_bypass">Rahatsız Etmeyin\'i atla</string>
     <string name="settings_done">Tamam</string>
+    <string name="settings_downloads_count">%1$s paket</string>
     <string name="settings_eight_pm">20.00</string>
     <string name="settings_enabled">İzin verildi</string>
     <string name="settings_erase">Kalıcı sil</string>
@@ -1228,6 +1276,7 @@
     <string name="settings_hub_data_sub">İndirmeler ve yedek</string>
     <string name="settings_hub_look">Görünüm ve dil</string>
     <string name="settings_hub_look_sub">Karanlık mod, yazı boyutu ve dil</string>
+    <string name="settings_hub_mushaf_sub">Mushaf ve okuma</string>
     <string name="settings_hub_notif">Bildirimler</string>
     <string name="settings_hub_notif_sub">Ezan, uyarılar ve wird</string>
     <string name="settings_hub_place">Yer ve vakitler</string>
@@ -1240,6 +1289,10 @@
     <string name="settings_khatma_daily">Hatim ve günlük pay</string>
     <string name="settings_large">Büyük</string>
     <string name="settings_library_books">Kütüphane kitapları</string>
+    <string name="settings_list_about">Uygulama hakkında</string>
+    <string name="settings_list_appearance">Görünüm</string>
+    <string name="settings_list_data">Veriler</string>
+    <string name="settings_list_worship">İbadet</string>
     <string name="settings_location_method">Konum yöntemi</string>
     <string name="settings_mb">%1$s MB</string>
     <string name="settings_minutes_unit">%1$s dakika</string>
@@ -1260,6 +1313,7 @@
     <string name="settings_prayed_read_adhkar">\"Namaz kıldınız mı? Namaz sonrası zikirleri okuyun\"</string>
     <string name="settings_pre_adhan_alert">Ezandan önce uyarı</string>
     <string name="settings_pre_alert_info">Her vaktin kendi klibi var: Sabah · Öğle · İkindi · Akşam · Yatsı yaklaşıyor</string>
+    <string name="settings_pre_alert_sound">Ezandan önce uyarı</string>
     <string name="settings_privacy">Gizlilik</string>
     <string name="settings_ramadan_maghrib">Ramazan\'da: Akşam sadece 5 dakika</string>
     <string name="settings_recitation">Tilavet</string>
@@ -1269,8 +1323,18 @@
     <string name="settings_sec_occasions">Özel günler</string>
     <string name="settings_sec_reminders">Hatırlatmalar ve özel günler</string>
     <string name="settings_silent">Sessiz</string>
+    <string name="settings_sound_playing">Şu an çalan ses</string>
+    <string name="settings_sound_preview">Sesleri dinle</string>
     <string name="settings_space_used">Kullanılan alan</string>
     <string name="settings_system_notifications">Sistem bildirim ayarları</string>
+    <string name="settings_test_adhan">Ezanı şimdi dene</string>
+    <string name="settings_test_adhan_sub">Seçilen sesi hemen çalar, çalıştığından emin olmak için</string>
+    <string name="settings_test_chain">Üç uyarıyı dene (2 dakika)</string>
+    <string name="settings_test_chain_sub">1 dk sonra uyarı · 2 dk sonra ezan · 3 dk sonra kamet</string>
+    <string name="settings_test_chain_toast">Sistem alarmlarına planlandı — 3 dakika bekleyin</string>
+    <string name="settings_test_iqama">Kameti dene</string>
+    <string name="settings_test_iqama_sub">Ezandan sonraki gibi</string>
+    <string name="settings_text_size">Metin boyutu</string>
     <string name="settings_title">Ayarlar</string>
     <string name="settings_try_adhan">Ezanı dene</string>
     <string name="settings_ward_reminder">Günlük pay hatırlatması</string>
@@ -1502,6 +1566,9 @@
     <string name="test_tomorrow">yarın</string>
     <string name="text_player_no_timings">%1$s · bu kâri için vurgulama yok</string>
     <string name="text_player_time">%1$s · %2$s</string>
+    <string name="text_size_large">Büyük</string>
+    <string name="text_size_normal">Normal</string>
+    <string name="text_size_small">Küçük</string>
     <string name="theme_dark">Gece</string>
     <string name="theme_preview_note">Renkler ve yazı tipi böyle görünür. Sekmeler ve widget aynı temayı izler.</string>
     <string name="theme_preview_sample">Rahman ve Rahim olan Allah\'ın adıyla</string>
@@ -1532,6 +1599,9 @@
     <string name="translation_show_arabic">Arapça metne dön</string>
     <string name="translation_show_primary">Sayfayı tercümeyle oku</string>
     <string name="translation_title">Tercüme</string>
+    <string name="translations_bundled">Dahil</string>
+    <string name="translations_count">çeviri</string>
+    <string name="translations_download">İndirme gerekli</string>
     <string name="unit_hour">Saat</string>
     <string name="unit_kb">KB</string>
     <string name="unit_mb">MB</string>

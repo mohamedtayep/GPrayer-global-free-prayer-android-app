@@ -1236,6 +1236,7 @@
     <string name="lib_book_malik">موطأ الإمام مالك</string>
     <string name="lib_book_bulugh">بلوغ المرام</string>
     <string name="lib_book_mishkat">مشكاة المصابيح</string>
+    <string name="lib_book_duas">أدعية الأنبياء</string>
     <string name="lib_group_seerah">السيرة والصحابة</string>
     <string name="lic_books_note">كتب المكتبة نصوص كاملة مش PDF ولا صور، والحواشي والتحقيقات مش مضمّنة. «حكايات للصغار» عمل أصلي للتطبيق.</string>
     <string name="iqama_tone">نغمة الإقامة</string>

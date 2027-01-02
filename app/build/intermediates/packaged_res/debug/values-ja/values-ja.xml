@@ -58,6 +58,7 @@
     <string name="accuracy_unreliable">信頼できない</string>
     <string name="adhan_current_file">現在のアザーン: %1$s</string>
     <string name="adhan_enabled">祈りの時間にアザーンをする</string>
+    <string name="adhan_file_missing">選択したファイルがありません — 内蔵の短いアザーンを再生します</string>
     <string name="adhan_listen">聞いてください</string>
     <string name="adhan_per_prayer">祈りごとのアザーン</string>
     <string name="adhan_per_prayer_default">全員に同じ</string>
@@ -74,6 +75,25 @@
     <string name="adhan_sound_saved">サウンドは保存され、アザーンで再生されます。</string>
     <string name="adhan_sound_title">アザーン音</string>
     <string name="adhan_sound_unreadable">そのファイルは読み取れません。別のものを選択してください。</string>
+    <string name="adhan_why_alarms_scheduled">現在設定されているアラーム：%1$s</string>
+    <string name="adhan_why_autostart">自動起動（Xiaomi/Huawei）</string>
+    <string name="adhan_why_autostart_hint">端末の設定で：自動起動と制限なしを許可してください (Huawei/EMUI)</string>
+    <string name="adhan_why_channel">アザーンのチャンネル</string>
+    <string name="adhan_why_dnd_hint">サイレントモードは通知音を消します。使用する場合は、端末の設定でアプリを許可してください：サイレントモード → 許可するアプリ</string>
+    <string name="adhan_why_entry">アザーンが鳴らなかったのはなぜ？</string>
+    <string name="adhan_why_entry_sub">権限、バッテリー、自動起動を確認してください</string>
+    <string name="adhan_why_export_failed">ファイルを準備できませんでした</string>
+    <string name="adhan_why_log_empty">まだアザーンは記録されていません — 最初のものがここに表示されます。</string>
+    <string name="adhan_why_log_title">最近記録されたアザーン</string>
+    <string name="adhan_why_missing">対応が必要です — ここをタップ</string>
+    <string name="adhan_why_next">次のアザーン：%1$s</string>
+    <string name="adhan_why_ok">正常</string>
+    <string name="adhan_why_optional">任意 — アザーンがサイレントモードを通過できるようにします</string>
+    <string name="adhan_why_remaining">残り %1$s 時間:分</string>
+    <string name="adhan_why_sub">アザーンが時間どおりに鳴るには七つの条件が必要です。⚠️ の付いた行をタップしてください。</string>
+    <string name="adhan_why_title">アザーンが鳴らなかったのはなぜ？</string>
+    <string name="adhan_why_unknown_miui">Xiaomi/Huawei はバッテリー除外を Android に通知しません — 端末の設定で「制限なし」と自動起動を確認してください</string>
+    <string name="adhan_why_volume_value">%1$s / %2$s</string>
     <string name="adhkar_after_body">礼拝後のズィクルを忘れずに。</string>
     <string name="adhkar_after_title">礼拝後のズィクル</string>
     <string name="adhkar_count">%1$d 個の思い出</string>
@@ -81,6 +101,7 @@
     <string name="adhkar_reference">ヒスン・アル・ムスリム、ディクルNo. %1$s</string>
     <string name="adhkar_repeat">%1$d 回言ってください</string>
     <string name="adhkar_repeat_once">一度言ってみろよ</string>
+    <string name="adhkar_repeat_times">%1$s 回唱えます</string>
     <string name="adhkar_source">出典: ヒスン・アル・ムスリム — サイード・イブン・アリ・ブン・ワーフ・アル・カフタニ</string>
     <string name="after_prayer_chapter">祈りの後のアドカル</string>
     <string name="after_prayer_text">タップして祈りの後にアドカルを読みます。</string>
@@ -146,6 +167,8 @@
     <string name="balloon_words">語義</string>
     <string name="book_index">内容</string>
     <string name="book_larger">大きな文字</string>
+    <string name="book_load_failed">本を読み込めませんでした</string>
+    <string name="book_load_retry">もう一度試す</string>
     <string name="book_loading">本を準備しています…</string>
     <string name="book_missing">本は入手できません</string>
     <string name="book_next">次のページ</string>
@@ -230,6 +253,7 @@
     <string name="downloads_reader">朗読者</string>
     <string name="downloads_section_audio">クルアーン朗誦</string>
     <string name="downloads_section_books">本と音声ズィクル</string>
+    <string name="downloads_section_other">その他のダウンロード</string>
     <string name="downloads_section_pages">ムスハフのページ</string>
     <string name="downloads_section_tafsir">タフスィールと語義</string>
     <string name="downloads_size_confirm">約%1$sがダウンロードされます。続く？</string>
@@ -246,10 +270,15 @@
     <string name="downloads_title_all">ダウンロード — ページ、朗誦、タフスィール、本</string>
     <string name="downloads_unavailable">ダウンロードはできません</string>
     <string name="downloads_unavailable_note">ソースにある %1$s のファイルは無効です (ゼロバイト) — 別の朗読者を選択してください</string>
+    <string name="drawer_group_audio">音声</string>
+    <string name="drawer_group_content">コンテンツ</string>
     <string name="drawer_group_more">もっと</string>
+    <string name="drawer_group_nav">ナビゲーション</string>
     <string name="drawer_group_reading">読書</string>
     <string name="drawer_less">少なく</string>
+    <string name="drawer_listen">聴く</string>
     <string name="drawer_marks_log">読書ログとマーク</string>
+    <string name="drawer_recitation_bar">朗誦バー</string>
     <string name="drawer_scroll">スクロール</string>
     <string name="drawer_switch_off">オフ</string>
     <string name="drawer_switch_on">オン</string>
@@ -266,6 +295,7 @@
     <string name="first_run_adhan_sub">時刻になったらアザーンを再生し、必要ならその前にリマインダーを出します。</string>
     <string name="first_run_adhan_title">アザーン</string>
     <string name="first_run_done">完了</string>
+    <string name="first_run_exit_confirm">セットアップを完了せずに終了しますか？</string>
     <string name="first_run_language_current">言語: %1$s</string>
     <string name="first_run_language_sub">言語を選択してください。アプリ全体がこれに従います。</string>
     <string name="first_run_language_title">アプリ言語</string>
@@ -313,6 +343,7 @@
     <string name="hadith_search_note">34,153 のハディースを検索するには 1 ～ 2 秒かかる場合があります。</string>
     <string name="hadith_search_title">ハディースを検索する</string>
     <string name="hadith_source">ソース: %1$s</string>
+    <string name="hajj_umrah_body">ウムラ：ミーカートでイフラームを着け、タルビヤを唱え、タワーフを七周し、マカームのそばで二ラクアの礼拝をし、サファーとマルワの間を七回歩き、最後に髪を剃るか短くします。\n\nハッジ：ズルヒッジャ月8日にイフラームを着けてミナーへ。9日は最大の柱であるアラファに立って過ごし、夜はムズダリファで過ごします。10日は大ジャムラに石を投げ、ハディを捧げ、髪を剃り、タワーフ・イファーダとサアイを行います。11日と12日はミナーに滞在し、昼過ぎに三つのジャムラすべてに石を投げます。帰るときは別れのタワーフを行います。\n\n細部は異なり、争いのある点もあります。フィドヤの規定はあなたの状況によりますので、信頼できる学者に尋ねてください。</string>
     <string name="hifz_ayahs_count">%1$s アヤス</string>
     <string name="hifz_days">日数</string>
     <string name="hifz_days_count">週に %1$s 日</string>
@@ -534,6 +565,7 @@
     <string name="lib_group_seasons">季節</string>
     <string name="lib_group_seerah">伝記と教友</string>
     <string name="lib_group_tools">ツール</string>
+    <string name="lib_hajj_umrah">ハッジとウムラ</string>
     <string name="lib_hint_chapter">章を選択してそのハディースを確認してください</string>
     <string name="lib_hint_collection">本を選択してその章を参照してください</string>
     <string name="lib_hint_duas">クルアーンとスンナから選んだドゥアー</string>
@@ -541,6 +573,7 @@
     <string name="lib_hint_sunnah">スンナの祈りとその時間</string>
     <string name="lib_ibnmajah">Ibn Majah</string>
     <string name="lib_imsakiyya">イムサキーヤ</string>
+    <string name="lib_items_count">項目</string>
     <string name="lib_month_table">月間の礼拝時間表</string>
     <string name="lib_muslim">Muslim</string>
     <string name="lib_nasai">Nasai</string>
@@ -746,6 +779,7 @@
     <string name="mushaf_hifz_plan">暗記プラン</string>
     <string name="mushaf_in_library">ライブラリ内</string>
     <string name="mushaf_juz">Juz</string>
+    <string name="mushaf_juz_label">ジュズ</string>
     <string name="mushaf_juz_value">Juz %1$s</string>
     <string name="mushaf_mark_removed">ブックマークを削除しました</string>
     <string name="mushaf_marks">ブックマーク</string>
@@ -848,6 +882,8 @@
     <string name="notif_group_occasions">機会</string>
     <string name="notif_group_prayer">祈りとアザーン</string>
     <string name="notif_khatma_switch">ハトマリマインダー</string>
+    <string name="notif_off_body">通知の許可がないと、アザーンをお知らせできません。通知設定を開きますか？</string>
+    <string name="notif_off_title">通知がオフです</string>
     <string name="notif_prayed_after">礼拝後 %1$d 分</string>
     <string name="notif_prayed_switch">各礼拝後に「礼拝しましたか？」のリマインダー</string>
     <string name="notif_section_title">お知らせと行事</string>
@@ -960,6 +996,7 @@
     <string name="pick_city_title">あなたの都市を選択してください</string>
     <string name="pick_city_typed">探しています: %1$s</string>
     <string name="place_add">この場所を保存します</string>
+    <string name="place_default_hint">既定の場所 — 都市を選んでください</string>
     <string name="place_name_hint">地名（自宅、職場など）</string>
     <string name="place_none">保存された場所はまだありません</string>
     <string name="place_saved">保存された場所</string>
@@ -987,6 +1024,7 @@
     <string name="pre_alert_text">アザーン、%1$s — %2$s 分後</string>
     <string name="pre_alert_title">%1$s の祈りが近づいています</string>
     <string name="qibla_accuracy">コンパスの精度: %1$s</string>
+    <string name="qibla_accuracy_calibrate">%1$s — 端末を8の字に動かしてコンパスを調整してください</string>
     <string name="qibla_aligned">あなたはキブラに面しています</string>
     <string name="qibla_calibrate">携帯電話を 8 の字に数回動かし、コンパスを調整します。</string>
     <string name="qibla_caption">真北から</string>
@@ -1094,10 +1132,12 @@
     <string name="readiness_export_subject">アザーン準備状況ログ — GPrayer</string>
     <string name="readiness_fix">修正</string>
     <string name="readiness_measure_title">最初の週のチェック</string>
+    <string name="readiness_miui_missing">Xiaomi/Huawei はアプリを終了します：アザーンが鳴るように、端末の設定で自動起動と制限なしをオンにしてください</string>
     <string name="readiness_next_alarm">次のアザーン: %1$s</string>
     <string name="readiness_notifications">通知</string>
     <string name="readiness_notifications_hint">許可されています—それらがなければアザーンはまったくありません</string>
     <string name="readiness_notifications_missing">オフ — これがなければアザーンはまったくありません</string>
+    <string name="readiness_open_settings">設定を開く</string>
     <string name="readiness_optional_title">オプション</string>
     <string name="readiness_required_title">必須</string>
     <string name="readiness_row_missing">%1$d 個の項目がありません</string>
@@ -1183,6 +1223,12 @@
     <string name="search_hit_meta">%1$s · 第 %2$s 節 · %3$s ページ</string>
     <string name="search_no_results">何も見つかりませんでした。</string>
     <string name="search_results">%1$s の結果</string>
+    <string name="search_section_books">書物</string>
+    <string name="search_section_hadith">ハディース</string>
+    <string name="search_section_surahs">スーラ</string>
+    <string name="search_section_verses">アーヤ</string>
+    <string name="search_surah_meta">スーラ %1$s</string>
+    <string name="search_unified_hint">2文字以上入力してください - スーラ、アーヤ、ハディース、書物を検索します</string>
     <string name="sec_about">について</string>
     <string name="sec_adhan">アザーンと音</string>
     <string name="sec_data">データとストレージ</string>
@@ -1220,6 +1266,7 @@
     <string name="settings_battery_exemption">バッテリー除外</string>
     <string name="settings_bytes_unit">%1$s bytes</string>
     <string name="settings_calc_method">計算方法</string>
+    <string name="settings_calculating">計算中…</string>
     <string name="settings_cancel">キャンセル</string>
     <string name="settings_city_name">都市名</string>
     <string name="settings_clear_downloads">ダウンロードを消去</string>
@@ -1229,6 +1276,7 @@
     <string name="settings_denied">拒否済み</string>
     <string name="settings_dnd_bypass">サイレントモードを回避</string>
     <string name="settings_done">完了</string>
+    <string name="settings_downloads_count">%1$s 個のパック</string>
     <string name="settings_eight_pm">20:00</string>
     <string name="settings_enabled">許可済み</string>
     <string name="settings_erase">消去</string>
@@ -1253,6 +1301,7 @@
     <string name="settings_hub_data_sub">ダウンロードとバックアップ</string>
     <string name="settings_hub_look">外観と言語</string>
     <string name="settings_hub_look_sub">ダークモード、文字サイズ、言語</string>
+    <string name="settings_hub_mushaf_sub">ムスハフと朗読</string>
     <string name="settings_hub_notif">通知</string>
     <string name="settings_hub_notif_sub">アザーン、通知、ウィルド</string>
     <string name="settings_hub_place">場所と礼拝時刻</string>
@@ -1265,6 +1314,10 @@
     <string name="settings_khatma_daily">ハトマと毎日の分</string>
     <string name="settings_large">大</string>
     <string name="settings_library_books">ライブラリの本</string>
+    <string name="settings_list_about">アプリについて</string>
+    <string name="settings_list_appearance">外観</string>
+    <string name="settings_list_data">データ</string>
+    <string name="settings_list_worship">礼拝</string>
     <string name="settings_location_method">位置情報の方法</string>
     <string name="settings_mb">%1$s MB</string>
     <string name="settings_minutes_unit">%1$s 分</string>
@@ -1285,6 +1338,7 @@
     <string name="settings_prayed_read_adhkar">「礼拝しましたか？礼拝後のズィクルを読みましょう」</string>
     <string name="settings_pre_adhan_alert">アザーン前の通知</string>
     <string name="settings_pre_alert_info">各礼拝に専用の音：ファジュル · ズフル · アスル · マグリブ · イシャーが近づいています</string>
+    <string name="settings_pre_alert_sound">アザーン前の通知</string>
     <string name="settings_privacy">Privacy</string>
     <string name="settings_ramadan_maghrib">ラマダン中：マグリブは5分のみ</string>
     <string name="settings_recitation">朗誦</string>
@@ -1294,8 +1348,18 @@
     <string name="settings_sec_occasions">Occasions</string>
     <string name="settings_sec_reminders">リマインダーと行事</string>
     <string name="settings_silent">サイレント</string>
+    <string name="settings_sound_playing">再生中の音</string>
+    <string name="settings_sound_preview">音を試聴</string>
     <string name="settings_space_used">使用容量</string>
     <string name="settings_system_notifications">システム通知設定</string>
+    <string name="settings_test_adhan">今すぐアザーンを試す</string>
+    <string name="settings_test_adhan_sub">選択した音をすぐに再生して動作を確認します</string>
+    <string name="settings_test_chain">3つの通知をテスト（2分）</string>
+    <string name="settings_test_chain_sub">1分後に事前通知 · 2分後にアザーン · 3分後にイカーマ</string>
+    <string name="settings_test_chain_toast">システムアラームに登録しました — 3分お待ちください</string>
+    <string name="settings_test_iqama">イカーマを試す</string>
+    <string name="settings_test_iqama_sub">アザーン後のと同じ</string>
+    <string name="settings_text_size">文字サイズ</string>
     <string name="settings_title">設定</string>
     <string name="settings_try_adhan">アザーンを試す</string>
     <string name="settings_ward_reminder">毎日の分のリマインダー</string>
@@ -1527,6 +1591,9 @@
     <string name="test_tomorrow">明日</string>
     <string name="text_player_no_timings">%1$s · この朗誦者はハイライトに対応していません</string>
     <string name="text_player_time">%1$s · %2$s</string>
+    <string name="text_size_large">大</string>
+    <string name="text_size_normal">標準</string>
+    <string name="text_size_small">小</string>
     <string name="theme_dark">夜</string>
     <string name="theme_preview_note">色と書体はこんな感じです。タブとウィジェットは同じテーマに従います。</string>
     <string name="theme_preview_sample">最も慈悲深く、最も慈悲深いアッラーの御名において</string>
@@ -1557,6 +1624,9 @@
     <string name="translation_show_arabic">アラビア語のテキストに戻る</string>
     <string name="translation_show_primary">翻訳されたページを読む</string>
     <string name="translation_title">翻訳</string>
+    <string name="translations_bundled">同梱</string>
+    <string name="translations_count">翻訳</string>
+    <string name="translations_download">ダウンロードが必要</string>
     <string name="unit_hour">時</string>
     <string name="unit_kb">KB</string>
     <string name="unit_mb">MB</string>

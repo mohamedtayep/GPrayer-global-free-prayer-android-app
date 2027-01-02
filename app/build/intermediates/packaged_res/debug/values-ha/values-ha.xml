@@ -58,6 +58,7 @@
     <string name="accuracy_unreliable">m</string>
     <string name="adhan_current_file">Adhan na yanzu: %1$s</string>
     <string name="adhan_enabled">Wasa adhan a lokacin sallah</string>
+    <string name="adhan_file_missing">Fayil ɗin da aka zaɓa babu — za a yi amfani da gajeren adhan na ciki</string>
     <string name="adhan_listen">Saurara</string>
     <string name="adhan_per_prayer">Adhan kowace sallah</string>
     <string name="adhan_per_prayer_default">Haka ga kowa</string>
@@ -74,6 +75,25 @@
     <string name="adhan_sound_saved">Ajiye sauti kuma zai yi wasa da adhan.</string>
     <string name="adhan_sound_title">Adhan sauti</string>
     <string name="adhan_sound_unreadable">Ba za a iya karanta wannan fayil ɗin ba. Zaba wani.</string>
+    <string name="adhan_why_alarms_scheduled">Agogon da aka tsara yanzu: %1$s</string>
+    <string name="adhan_why_autostart">Farawa ta atomatik (Xiaomi/Huawei)</string>
+    <string name="adhan_why_autostart_hint">A saitin wayar: ba da izinin farawa ta atomatik da babu takura (Huawei/EMUI)</string>
+    <string name="adhan_why_channel">Tashar kiran sallah</string>
+    <string name="adhan_why_dnd_hint">Yanayin Kada Da Damuwa yana kashe sautin sanarwa. Idan kana amfani da shi, ba da izini ga manhajar a saitin wayar: Kada Da Damuwa → Manhajoji da aka yarda</string>
+    <string name="adhan_why_entry">Me ya sa kiran sallah bai ringa ba?</string>
+    <string name="adhan_why_entry_sub">Duba izini, baturi da farawa ta atomatik</string>
+    <string name="adhan_why_export_failed">An kasa shirya fayil ɗin</string>
+    <string name="adhan_why_log_empty">Ba a rubuta kiran sallah ba tukuna — na farko zai bayyana nan.</string>
+    <string name="adhan_why_log_title">Ƙarshe kiran sallah da aka rubuta</string>
+    <string name="adhan_why_missing">Ana bukatar ka — taɓa nan</string>
+    <string name="adhan_why_next">Kiran sallah na gaba: %1$s</string>
+    <string name="adhan_why_ok">Yana da kyau</string>
+    <string name="adhan_why_optional">Na zaɓi — yana barin kiran sallah ya wuce yanayin shiru</string>
+    <string name="adhan_why_remaining">Sauran %1$s awa:min</string>
+    <string name="adhan_why_sub">Abubuwa bakwai ne suka wajaba don kiran sallah ya ringa a kan lokaci. Taɓa kowace layi mai ⚠️.</string>
+    <string name="adhan_why_title">Me ya sa kiran sallah bai ringa ba?</string>
+    <string name="adhan_why_unknown_miui">Xiaomi/Huawei ba ya sanar da Android keɓewar baturi — duba «Babu takura» da Farawa ta atomatik a saitin wayar</string>
+    <string name="adhan_why_volume_value">%1$s daga %2$s</string>
     <string name="adhkar_after_body">Kada ka manta zikirin bayan sallah.</string>
     <string name="adhkar_after_title">Zikirin bayan sallah</string>
     <string name="adhkar_count">%1$d abubuwan tunawa</string>
@@ -81,6 +101,7 @@
     <string name="adhkar_reference">Hisn al-Muslim, zikiri no. %1$s</string>
     <string name="adhkar_repeat">Fadin shi %1$d sau</string>
     <string name="adhkar_repeat_once">Fadi sau daya</string>
+    <string name="adhkar_repeat_times">A fa shi sau %1$s</string>
     <string name="adhkar_source">Source: Hisn al-Muslim — Sa’id bn Ali bn Wahf al-Qahtani</string>
     <string name="after_prayer_chapter">Adhkar bayan sallah</string>
     <string name="after_prayer_text">Matsa don karanta ladar bayan sallah.</string>
@@ -146,6 +167,8 @@
     <string name="balloon_words">Ma\'anar kalmomi</string>
     <string name="book_index">Abubuwan da ke ciki</string>
     <string name="book_larger">Babban rubutu</string>
+    <string name="book_load_failed">An kasa loda littafin</string>
+    <string name="book_load_retry">Sake gwadawa</string>
     <string name="book_loading">Ana shirya littafin…</string>
     <string name="book_missing">Babu littafin</string>
     <string name="book_next">Shafi na gaba</string>
@@ -230,6 +253,7 @@
     <string name="downloads_reader">Mai karatu</string>
     <string name="downloads_section_audio">Karatun Alkur\'ani</string>
     <string name="downloads_section_books">Littattafai da adhkar na sauti</string>
+    <string name="downloads_section_other">Sauran zazzagewa</string>
     <string name="downloads_section_pages">Shafukan mus\'hafi</string>
     <string name="downloads_section_tafsir">Tafsiri da ma\'anar kalmomi</string>
     <string name="downloads_size_confirm">Kimanin %1$s za a sauke. Ci gaba?</string>
@@ -246,10 +270,15 @@
     <string name="downloads_title_all">Saukewa — shafuka, karatu, tafsiri da littattafai</string>
     <string name="downloads_unavailable">Babu don saukewa</string>
     <string name="downloads_unavailable_note">Fayilolin %1$s a tushen ba su da inganci (sifili bytes) - zaɓi wani mai karantawa</string>
+    <string name="drawer_group_audio">Sauti</string>
+    <string name="drawer_group_content">Abun ciki</string>
     <string name="drawer_group_more">Ƙari</string>
+    <string name="drawer_group_nav">Kewayawa</string>
     <string name="drawer_group_reading">Karatu</string>
     <string name="drawer_less">Kaɗan</string>
+    <string name="drawer_listen">Saurara</string>
     <string name="drawer_marks_log">Tarihin karatu da alamu</string>
+    <string name="drawer_recitation_bar">Sandar karatu</string>
     <string name="drawer_scroll">Gungurawa</string>
     <string name="drawer_switch_off">A kashe</string>
     <string name="drawer_switch_on">A kunne</string>
@@ -266,6 +295,7 @@
     <string name="first_run_adhan_sub">Ku buga adhan idan ajali ya shiga, da tunatarwa a gabaninsa idan kuna so.</string>
     <string name="first_run_adhan_title">Adhan</string>
     <string name="first_run_done">Anyi</string>
+    <string name="first_run_exit_confirm">Fita daga saitin ba tare da kammala shi ba?</string>
     <string name="first_run_language_current">Harshe: %1$s</string>
     <string name="first_run_language_sub">Zaɓi harshen ku; duk app yana biye da shi.</string>
     <string name="first_run_language_title">Harshen app</string>
@@ -313,6 +343,7 @@
     <string name="hadith_search_note">Neman hadisi 34,153 na iya daukar dakika daya ko biyu.</string>
     <string name="hadith_search_title">Ku bincika hadisin</string>
     <string name="hadith_source">Tushen: %1$s</string>
+    <string name="hajj_umrah_body">Umra: yi ihrami a mikat, ka faɗi talbiya, yi kewaye bakwai na tawafi, yi raka\'a biyu a Maqam, yi tafiya sau bakwai tsakanin Safa da Marwa, sannan ka aske ko ka gajarta.\n\nHajji: ranar 8 ga Zulhijja ka yi ihrami ka tafi Mina. Ranar 9 ka tsaya a Arafa, ita ce babbar rukuni, sannan ka kwana a Muzdalifa. Ranar 10 ka jefa jemra babba, ka yi hadiyya, ka aske, sannan ka yi tawafin ifada da sa\'i. Ranar 11 da 12 ka zauna a Mina ka jefa jemra uku bayan rana ta wuce tsakar rana. Lokacin tashi ka yi tawafin bankwana.\n\nBayanai sun bambanta kuma wasu al\'amurri ana jayayya a kai; hukuncin fidya ya dogara da yanayinka, don haka ka tambayi malami da ka amince da shi.</string>
     <string name="hifz_ayahs_count">%1$s aya</string>
     <string name="hifz_days">Kwanaki</string>
     <string name="hifz_days_count">%1$s kwanaki a mako</string>
@@ -534,6 +565,7 @@
     <string name="lib_group_seasons">Lokuta na shekara</string>
     <string name="lib_group_seerah">Tarihi da sahabbai</string>
     <string name="lib_group_tools">Kayan aiki</string>
+    <string name="lib_hajj_umrah">Hajji da Umra</string>
     <string name="lib_hint_chapter">Ku dauko babi domin ganin hadisinsa</string>
     <string name="lib_hint_collection">Zaɓi littafi don ganin surori</string>
     <string name="lib_hint_duas">Zaɓaɓɓun addu\'o\'i daga Alkur\'ani da Sunnah</string>
@@ -541,6 +573,7 @@
     <string name="lib_hint_sunnah">Sallar Sunnah da lokutansu</string>
     <string name="lib_ibnmajah">Ibn Majah</string>
     <string name="lib_imsakiyya">Imsakiyya</string>
+    <string name="lib_items_count">abubuwa</string>
     <string name="lib_month_table">Jadawalin sallah na wata</string>
     <string name="lib_muslim">Muslim</string>
     <string name="lib_nasai">Nasai</string>
@@ -746,6 +779,7 @@
     <string name="mushaf_hifz_plan">Tsarin haddacewa</string>
     <string name="mushaf_in_library">A cikin ɗakin karatu</string>
     <string name="mushaf_juz">Juz</string>
+    <string name="mushaf_juz_label">Juzu\'i</string>
     <string name="mushaf_juz_value">Juz %1$s</string>
     <string name="mushaf_mark_removed">An cire alamar</string>
     <string name="mushaf_marks">Alamomi</string>
@@ -848,6 +882,8 @@
     <string name="notif_group_occasions">Lokutai</string>
     <string name="notif_group_prayer">Sallah da adhan</string>
     <string name="notif_khatma_switch">Tunatar Khatma</string>
+    <string name="notif_off_body">Ba tare da izinin sanarwa manhajar ba za ta iya sanar da kai kiran sallah ba. Buɗe saitin sanarwa?</string>
+    <string name="notif_off_title">Sanarwa a kashe</string>
     <string name="notif_prayed_after">minti %1$d bayan sallah</string>
     <string name="notif_prayed_switch">\"Ka yi sallah?\" tunatarwa bayan kowace sallah</string>
     <string name="notif_section_title">Sanarwa da lokuta</string>
@@ -960,6 +996,7 @@
     <string name="pick_city_title">Zabi birnin ku</string>
     <string name="pick_city_typed">Neman: %1$s</string>
     <string name="place_add">Ajiye wannan wurin</string>
+    <string name="place_default_hint">Wuri na asali — zaɓi birninka</string>
     <string name="place_name_hint">Sunan wuri (gida, aiki…)</string>
     <string name="place_none">Babu wuraren da aka ajiye tukuna</string>
     <string name="place_saved">Wurin ajiyewa</string>
@@ -987,6 +1024,7 @@
     <string name="pre_alert_text">Adhan a %1$s - a cikin %2$s mintuna</string>
     <string name="pre_alert_title">Addu\'ar %1$s ta kusa</string>
     <string name="qibla_accuracy">Daidaiton kamfas: %1$s</string>
+    <string name="qibla_accuracy_calibrate">%1$s — motsa wayar a siffar 8 don daidaita kamfas</string>
     <string name="qibla_aligned">Kuna fuskantar alƙibla</string>
     <string name="qibla_calibrate">Matsar da wayar a cikin adadi takwas sau ƴan kaɗan don daidaita kamfas.</string>
     <string name="qibla_caption">Daga arewa na gaskiya</string>
@@ -1094,10 +1132,12 @@
     <string name="readiness_export_subject">Rahoton shirye-shiryen adhan — GPrayer</string>
     <string name="readiness_fix">Gyara</string>
     <string name="readiness_measure_title">duba makon farko</string>
+    <string name="readiness_miui_missing">Xiaomi/Huawei yana rufe manhajar: kunna Farawa ta atomatik da Babu takura a saitin wayar domin kiran sallah ya ringa</string>
     <string name="readiness_next_alarm">Adhan na gaba: %1$s</string>
     <string name="readiness_notifications">Sanarwa</string>
     <string name="readiness_notifications_hint">An halatta - in ba tare da su ba babu adhan kwata-kwata</string>
     <string name="readiness_notifications_missing">Kashe - idan babu shi babu adhan kwata-kwata</string>
+    <string name="readiness_open_settings">Buɗe saituna</string>
     <string name="readiness_optional_title">Na zaɓi</string>
     <string name="readiness_required_title">Da ake bukata</string>
     <string name="readiness_row_missing">%1$d abubuwa sun ɓace</string>
@@ -1183,6 +1223,12 @@
     <string name="search_hit_meta">%1$s · aya %2$s · shafi %3$s</string>
     <string name="search_no_results">Babu wani abu da aka samu.</string>
     <string name="search_results">Sakamakon %1$s</string>
+    <string name="search_section_books">Littattafai</string>
+    <string name="search_section_hadith">Hadisi</string>
+    <string name="search_section_surahs">Surori</string>
+    <string name="search_section_verses">Ayoyi</string>
+    <string name="search_surah_meta">Sura ta %1$s</string>
+    <string name="search_unified_hint">Rubuta aƙalla haruffa biyu - yana bincika surori, ayoyi, hadisi da littattafai</string>
     <string name="sec_about">Game da</string>
     <string name="sec_adhan">Adhan da sauti</string>
     <string name="sec_data">Bayanai da ajiya</string>
@@ -1220,6 +1266,7 @@
     <string name="settings_battery_exemption">Keɓewar baturi</string>
     <string name="settings_bytes_unit">%1$s bytes</string>
     <string name="settings_calc_method">Hanyar lissafin lokacin sallah</string>
+    <string name="settings_calculating">Ana lissafi…</string>
     <string name="settings_cancel">Soke</string>
     <string name="settings_city_name">Sunan birni</string>
     <string name="settings_clear_downloads">Share abubuwan da aka sauke</string>
@@ -1229,6 +1276,7 @@
     <string name="settings_denied">An ƙi</string>
     <string name="settings_dnd_bypass">Ketare yanayin shiru (Do Not Disturb)</string>
     <string name="settings_done">An gama</string>
+    <string name="settings_downloads_count">fakiti %1$s</string>
     <string name="settings_eight_pm">8:00 na yamma</string>
     <string name="settings_enabled">An yarda</string>
     <string name="settings_erase">Share</string>
@@ -1253,6 +1301,7 @@
     <string name="settings_hub_data_sub">Saukewa da ajiya</string>
     <string name="settings_hub_look">Kamanni da harshe</string>
     <string name="settings_hub_look_sub">Yanayin duhu, girman rubutu da harshe</string>
+    <string name="settings_hub_mushaf_sub">Mushaf da karatu</string>
     <string name="settings_hub_notif">Sanarwa</string>
     <string name="settings_hub_notif_sub">Adhan, faɗakarwa da wird</string>
     <string name="settings_hub_place">Wuri da lokutan sallah</string>
@@ -1265,6 +1314,10 @@
     <string name="settings_khatma_daily">Khatma da rabon yau da kullum</string>
     <string name="settings_large">Babba</string>
     <string name="settings_library_books">Littattafan ɗakin karatu</string>
+    <string name="settings_list_about">Game da manhajar</string>
+    <string name="settings_list_appearance">Kamanni</string>
+    <string name="settings_list_data">Bayanai</string>
+    <string name="settings_list_worship">Ibada</string>
     <string name="settings_location_method">Hanyar gano wuri</string>
     <string name="settings_mb">%1$s MB</string>
     <string name="settings_minutes_unit">minti %1$s</string>
@@ -1285,6 +1338,7 @@
     <string name="settings_prayed_read_adhkar">\"Ka yi sallah? Karanta adhkar bayan sallah\"</string>
     <string name="settings_pre_adhan_alert">Faɗakarwa kafin adhan</string>
     <string name="settings_pre_alert_info">Kowace sallah tana da nata ɗan sauti: Fajr · Dhuhr · Asr · Maghrib · Isha ta kusa</string>
+    <string name="settings_pre_alert_sound">Sanarwa kafin kiran sallah</string>
     <string name="settings_privacy">Privacy</string>
     <string name="settings_ramadan_maghrib">A Ramadan: Maghrib minti 5 kawai</string>
     <string name="settings_recitation">Karatu</string>
@@ -1294,8 +1348,18 @@
     <string name="settings_sec_occasions">Occasions</string>
     <string name="settings_sec_reminders">Tunatarwa da lokuta</string>
     <string name="settings_silent">Shiru</string>
+    <string name="settings_sound_playing">Sauti da ake kunnawa yanzu</string>
+    <string name="settings_sound_preview">Saurara sautuka</string>
     <string name="settings_space_used">Wurin da aka yi amfani da shi</string>
     <string name="settings_system_notifications">Saitunan sanarwar tsarin</string>
+    <string name="settings_test_adhan">Gwada kiran sallah yanzu</string>
+    <string name="settings_test_adhan_sub">Yana kunna sautin da aka zaɓa nan take don tabbatar yana aiki</string>
+    <string name="settings_test_chain">Gwada sanarwa uku (minti 2)</string>
+    <string name="settings_test_chain_sub">Sanarwa cikin minti 1 · kiran sallah cikin minti 2 · iqama cikin minti 3</string>
+    <string name="settings_test_chain_toast">An tsara a agogon na’urar — jira minti 3</string>
+    <string name="settings_test_iqama">Gwada iqama</string>
+    <string name="settings_test_iqama_sub">Kamar yadda take bayan kiran sallah</string>
+    <string name="settings_text_size">Girman rubutu</string>
     <string name="settings_title">Saituna</string>
     <string name="settings_try_adhan">Gwada adhan</string>
     <string name="settings_ward_reminder">Tunatarwar rabon yau da kullum</string>
@@ -1527,6 +1591,9 @@
     <string name="test_tomorrow">gobe</string>
     <string name="text_player_no_timings">%1$s · ba a samun haskakawa ga wannan mai karatu</string>
     <string name="text_player_time">%1$s · %2$s</string>
+    <string name="text_size_large">Babba</string>
+    <string name="text_size_normal">Na yau da kullum</string>
+    <string name="text_size_small">Ƙarami</string>
     <string name="theme_dark">Dare</string>
     <string name="theme_preview_note">Wannan shine yadda launuka da nau\'in nau\'in rubutu suke kama. Shafukan da widget din suna bin jigo ɗaya.</string>
     <string name="theme_preview_sample">Da sunan Allah, Mai rahama, Mai jin kai</string>
@@ -1557,6 +1624,9 @@
     <string name="translation_show_arabic">Komawa ga rubutun Larabci</string>
     <string name="translation_show_primary">Karanta shafin a cikin fassarar</string>
     <string name="translation_title">Fassara</string>
+    <string name="translations_bundled">Haɗe</string>
+    <string name="translations_count">fassarori</string>
+    <string name="translations_download">Yana buƙatar zazzagewa</string>
     <string name="unit_hour">Awa</string>
     <string name="unit_kb">KB</string>
     <string name="unit_mb">MB</string>

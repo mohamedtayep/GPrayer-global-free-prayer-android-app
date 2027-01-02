@@ -497,14 +497,18 @@ class LibraryActivity : BaseActivity(), BottomNav.Tabbed {
                 searchField()
                 // التصنيف المعتمد (محمد): ٥ مجموعات، ٣٠ كرت، ولون لكل مجموعة
                 group(getString(R.string.lib_group_quran), getString(R.string.lib_group_quran),
-                    Triple(R.drawable.ds_quran, 0) { startActivity(Intent(this, QuranActivity::class.java)) } to getString(R.string.quran_index_title),
+                    // كرت «فهرس القرآن» اتشال: الفهرس موجود جوه القارئ نفسه، فالكرت كان مدخل مكرر.
                     Triple(R.drawable.ic_tool_calendar, 0) { startActivity(Intent(this, KhatmaActivity::class.java)) } to getString(R.string.log_khatma_row),
                     // توجيه محمد (١ يناير): التنزيلات مدخل واحد بس في الضبط ← البيانات والمساحة.
                     // كرت التنزيلات اتشال من المكتبة.
                     // قرار محمد (٢ يناير): «تحفيظ» و«خطة الحفظ» بقوا شاشة واحدة اسمها
                     // «الحفظ» — الخطة فوق، والاختبار جواها على نفس المدى. كرت واحد بس،
                     // وكل وظايف الشاشتين زي ما هي.
-                    Triple(R.drawable.ds_calendar, 0) { startActivity(Intent(this, MemorizationActivity::class.java)) } to getString(R.string.hifz_title)
+                    Triple(R.drawable.ds_calendar, 0) { startActivity(Intent(this, MemorizationActivity::class.java)) } to getString(R.string.hifz_title),
+                    // قرار محمد (٢ يناير): «التلقين» كرت لوحده في قسم القرآن، مش وضع جوه «الحفظ».
+                    Triple(R.drawable.ds_quran, 0) { startActivity(Intent(this, TalqeenActivity::class.java)) } to getString(R.string.talqeen_title),
+                    // قرار محمد (٢ يناير): «أدعية الأنبياء» — كتاب في قسم القرآن، بترتيب المصحف.
+                    Triple(R.drawable.ds_quran, 0) { openBook(BookActivity.DUAS) } to getString(R.string.lib_book_duas)
                 )
                 groupBooks(getString(R.string.lib_group_hadith), getString(R.string.lib_group_hadith),
                     getString(R.string.lib_bukhari) to {
@@ -532,26 +536,31 @@ class LibraryActivity : BaseActivity(), BottomNav.Tabbed {
                     getString(R.string.lib_book_bulugh) to { openBook(BookActivity.BULUGH) },
                     getString(R.string.lib_book_mishkat) to { openBook(BookActivity.MISHKAT) }
                 )
+                // قرار محمد (٢ يناير): الأذكار كارتين بس — الأذكار · الأسماء الحسنى.
+                // «المسبحة» راحت الأدوات، و«سنن مهجورة» و«الحج والعمرة» راحوا كتب.
                 group(getString(R.string.lib_group_dhikr), getString(R.string.lib_group_dhikr),
-                    Triple(R.drawable.ds_adhkar, 0) { startActivity(Intent(this, TasbihActivity::class.java)) } to getString(R.string.tools_tasbih),
                     Triple(R.drawable.ds_adhkar, 0) { mode = Mode.ADHKAR; build() } to getString(R.string.lib_row_adhkar),
-                    Triple(R.drawable.ds_asma_99, 0) { startActivity(Intent(this, NamesActivity::class.java)) } to getString(R.string.lib_book_names99),
-                    Triple(R.drawable.ds_sunnah, 0) { mode = Mode.SUNNAH; build() } to getString(R.string.lib_sunnah_title),
-                    // بند ١٠: باب «الحج والعمرة» — مختصر نصي (مناسك بترتيبها + تنبيه إن التفاصيل
-                    // فيها خلاف وفدية بتختلف)، مش دليل كامل.
-                    Triple(R.drawable.ds_mosque, 0) { showHajj() } to getString(R.string.lib_hajj_umrah)
+                    Triple(R.drawable.ds_asma_99, 0) { startActivity(Intent(this, NamesActivity::class.java)) } to getString(R.string.lib_book_names99)
                 )
+                // ترتيب كتب بالموضوع (قرار محمد، ٢ يناير): السيرة والسِّيَر أولًا،
+                // ثم الأخلاق والطب والسنن، ثم المناسك والصلاة والحكايات.
                 groupBooks(getString(R.string.lib_group_books), getString(R.string.lib_group_books),
                     getString(R.string.lib_book_seerah) to { openBook(BookActivity.SEERAH) },
-                    getString(R.string.lib_book_tibb) to { openBook(BookActivity.TIBB) },
-                    getString(R.string.lib_book_riyad) to { openBook(BookActivity.RIYAD) },
-                    getString(R.string.lib_book_qisas) to { openBook(BookActivity.QISAS) },
                     getString(R.string.lib_book_sahaba) to { openBook(BookActivity.SAHABA) },
                     getString(R.string.lib_book_ummahat) to { openBook(BookActivity.UMMAHAT) },
-                    getString(R.string.lib_book_kids) to { openBook(BookActivity.KIDS) },
-                    getString(R.string.lib_book_ta3lim) to { openBook(BookActivity.TA3LIM) }
+                    getString(R.string.lib_book_qisas) to { openBook(BookActivity.QISAS) },
+                    getString(R.string.lib_book_riyad) to { openBook(BookActivity.RIYAD) },
+                    getString(R.string.lib_book_tibb) to { openBook(BookActivity.TIBB) },
+                    getString(R.string.lib_sunnah_title) to { mode = Mode.SUNNAH; build() },
+                    // بند ١٠: باب «الحج والعمرة» — مختصر نصي (مناسك بترتيبها + تنبيه إن التفاصيل
+                    // فيها خلاف وفدية بتختلف)، مش دليل كامل.
+                    getString(R.string.lib_hajj_umrah) to { showHajj() },
+                    getString(R.string.lib_book_ta3lim) to { openBook(BookActivity.TA3LIM) },
+                    getString(R.string.lib_book_kids) to { openBook(BookActivity.KIDS) }
                 )
                 group(getString(R.string.lib_group_tools), getString(R.string.lib_group_tools),
+                    // «المسبحة» جت من الأذكار (قرار محمد، ٢ يناير) — الأدوات بقيت ٧ كروت.
+                    Triple(R.drawable.ds_adhkar, 0) { startActivity(Intent(this, TasbihActivity::class.java)) } to getString(R.string.tools_tasbih),
                     Triple(R.drawable.ic_tool_qibla, 0) { startActivity(Intent(this, QiblaActivity::class.java)) } to getString(R.string.tools_qibla),
                     Triple(R.drawable.ic_tool_calendar, 0) { startActivity(Intent(this, HijriActivity::class.java)) } to getString(R.string.lib_calendar),
                     Triple(R.drawable.ic_tool_calendar, 0) { startActivity(Intent(this, MonthActivity::class.java)) } to getString(R.string.lib_month_table),

@@ -58,6 +58,7 @@
     <string name="accuracy_unreliable">niewiarygodne</string>
     <string name="adhan_current_file">Bieżący adhan: %1$s</string>
     <string name="adhan_enabled">Graj adhan w czasie modlitwy</string>
+    <string name="adhan_file_missing">Wybrany plik nie istnieje — zabrzmi krótki wbudowany adhan</string>
     <string name="adhan_listen">Słuchaj</string>
     <string name="adhan_per_prayer">Adhan na modlitwę</string>
     <string name="adhan_per_prayer_default">To samo dla wszystkich</string>
@@ -74,6 +75,25 @@
     <string name="adhan_sound_saved">Dźwięk został zapisany i będzie odtwarzany z Adhanem.</string>
     <string name="adhan_sound_title">Dźwięk Adhana</string>
     <string name="adhan_sound_unreadable">Nie można odczytać tego pliku. Wybierz inny.</string>
+    <string name="adhan_why_alarms_scheduled">Zaplanowane alarmy: %1$s</string>
+    <string name="adhan_why_autostart">Autostart (Xiaomi/Huawei)</string>
+    <string name="adhan_why_autostart_hint">W ustawieniach telefonu: zezwól na autostart i brak ograniczeń (Huawei/EMUI)</string>
+    <string name="adhan_why_channel">Kanał adhanu</string>
+    <string name="adhan_why_dnd_hint">Nie przeszkadzać wycisza dźwięk powiadomienia. Jeśli go używasz, zezwól aplikacji w ustawieniach telefonu: Nie przeszkadzać → Dozwolone aplikacje</string>
+    <string name="adhan_why_entry">Dlaczego adhan nie zabrzmiał?</string>
+    <string name="adhan_why_entry_sub">Sprawdź uprawnienie, baterię i autostart</string>
+    <string name="adhan_why_export_failed">Nie udało się przygotować pliku</string>
+    <string name="adhan_why_log_empty">Nie zapisano jeszcze żadnego adhanu — pierwszy pojawi się tutaj.</string>
+    <string name="adhan_why_log_title">Ostatnie zapisane adhany</string>
+    <string name="adhan_why_missing">Twoja kolej — dotknij tutaj</string>
+    <string name="adhan_why_next">Następny adhan: %1$s</string>
+    <string name="adhan_why_ok">W porządku</string>
+    <string name="adhan_why_optional">Opcjonalne — pozwala adhanowi przejść tryb cichy</string>
+    <string name="adhan_why_remaining">Pozostało %1$s godz.:min</string>
+    <string name="adhan_why_sub">Siedem rzeczy musi być poprawnych, żeby adhan zabrzmiał na czas. Dotknij wiersza oznaczonego ⚠️.</string>
+    <string name="adhan_why_title">Dlaczego adhan nie zabrzmiał?</string>
+    <string name="adhan_why_unknown_miui">Xiaomi/Huawei nie zgłasza wyjątku baterii do Androida — sprawdź „Brak ograniczeń” i Autostart w ustawieniach telefonu</string>
+    <string name="adhan_why_volume_value">%1$s z %2$s</string>
     <string name="adhkar_after_body">Nie zapomnij o adhkar po modlitwie.</string>
     <string name="adhkar_after_title">Adhkar po modlitwie</string>
     <string name="adhkar_count">%1$d wspomnień</string>
@@ -81,6 +101,7 @@
     <string name="adhkar_reference">Hisn al-Muslim, dhikr nie. %1$s</string>
     <string name="adhkar_repeat">Powiedz to %1$d razy</string>
     <string name="adhkar_repeat_once">Powiedz to raz</string>
+    <string name="adhkar_repeat_times">Odmów %1$s razy</string>
     <string name="adhkar_source">Źródło: Hisn al-Muslim – Sa’id ibn Ali ibn Wahf al-Qahtani</string>
     <string name="after_prayer_chapter">Adhkar po modlitwie</string>
     <string name="after_prayer_text">Kliknij, aby przeczytać adhkar po modlitwie.</string>
@@ -146,6 +167,8 @@
     <string name="balloon_words">Znaczenia słów</string>
     <string name="book_index">Spis treści</string>
     <string name="book_larger">Większy tekst</string>
+    <string name="book_load_failed">Nie udało się wczytać książki</string>
+    <string name="book_load_retry">Spróbuj ponownie</string>
     <string name="book_loading">Przygotowywanie książki…</string>
     <string name="book_missing">Książka nie jest dostępna</string>
     <string name="book_next">Następna strona</string>
@@ -230,6 +253,7 @@
     <string name="downloads_reader">Recytator</string>
     <string name="downloads_section_audio">Recytacje Koranu</string>
     <string name="downloads_section_books">Książki i adhkar audio</string>
+    <string name="downloads_section_other">Inne pobrania</string>
     <string name="downloads_section_pages">Strony mushafu</string>
     <string name="downloads_section_tafsir">Tafsir i znaczenia słów</string>
     <string name="downloads_size_confirm">Zostanie pobranych około %1$s. Kontynuować?</string>
@@ -246,10 +270,15 @@
     <string name="downloads_title_all">Pobrane — strony, recytacje, tafsir i książki</string>
     <string name="downloads_unavailable">Niedostępne do pobrania</string>
     <string name="downloads_unavailable_note">Pliki %1$s w źródle są nieprawidłowe (zero bajtów) — wybierz innego recytatora</string>
+    <string name="drawer_group_audio">Dźwięk</string>
+    <string name="drawer_group_content">Treść</string>
     <string name="drawer_group_more">Więcej</string>
+    <string name="drawer_group_nav">Nawigacja</string>
     <string name="drawer_group_reading">Czytanie</string>
     <string name="drawer_less">Mniej</string>
+    <string name="drawer_listen">Słuchaj</string>
     <string name="drawer_marks_log">Dziennik czytania i zaznaczenia</string>
+    <string name="drawer_recitation_bar">Pasek recytacji</string>
     <string name="drawer_scroll">Przewijanie</string>
     <string name="drawer_switch_off">Wył.</string>
     <string name="drawer_switch_on">Wł.</string>
@@ -266,6 +295,7 @@
     <string name="first_run_adhan_sub">Zagraj w adhan, gdy nadejdzie czas, i przypomnienie przed nim, jeśli chcesz.</string>
     <string name="first_run_adhan_title">Adhan</string>
     <string name="first_run_done">Gotowe</string>
+    <string name="first_run_exit_confirm">Wyjść z konfiguracji bez jej ukończenia?</string>
     <string name="first_run_language_current">Język: %1$s</string>
     <string name="first_run_language_sub">Wybierz swój język; cała aplikacja podąża za nim.</string>
     <string name="first_run_language_title">Język aplikacji</string>
@@ -313,6 +343,7 @@
     <string name="hadith_search_note">Przeszukanie 34 153 hadisów może zająć sekundę lub dwie.</string>
     <string name="hadith_search_title">Przeszukaj hadisy</string>
     <string name="hadith_source">Źródło: %1$s</string>
+    <string name="hajj_umrah_body">Umra: przyjmij ihram w mikat, wypowiedz talbiję, wykonaj siedem okrążeń tawaf, odmów dwie raki przy Maqam, przejdź siedem razy między Safą a Marwą, następnie ogol lub przytnij włosy.\n\nHadżdż: 8 zu al-hidżdża przyjmij ihram i udaj się do Miny. 9 stań w Arafacie, największym filarze, a noc spędź w Muzdalifie. 10 ukamienuj wielką dżamrę, złóż hadi, ogol włosy, następnie wykonaj tawaf al-ifada i sa\'i. 11 i 12 pozostań w Minie i po południu ukamienuj wszystkie trzy dżamry. Przy wyjeździe wykonaj tawaf pożegnalny.\n\nSzczegóły się różnią, a niektóre kwestie są sporne; fidja zależy od twojej sytuacji, więc zapytaj zaufanego uczonego.</string>
     <string name="hifz_ayahs_count">%1$s ayah</string>
     <string name="hifz_days">Dni</string>
     <string name="hifz_days_count">%1$s dni w tygodniu</string>
@@ -534,6 +565,7 @@
     <string name="lib_group_seasons">Pory</string>
     <string name="lib_group_seerah">Biografia i towarzysze</string>
     <string name="lib_group_tools">Narzędzia</string>
+    <string name="lib_hajj_umrah">Hadżdż i umra</string>
     <string name="lib_hint_chapter">Wybierz rozdział, aby zobaczyć jego hadisy</string>
     <string name="lib_hint_collection">Wybierz książkę, aby zobaczyć jej rozdziały</string>
     <string name="lib_hint_duas">Wybrane dua z Koranu i Sunny</string>
@@ -541,6 +573,7 @@
     <string name="lib_hint_sunnah">Modlitwy Sunny i ich czasy</string>
     <string name="lib_ibnmajah">Ibn Majah</string>
     <string name="lib_imsakiyya">Imsakijja</string>
+    <string name="lib_items_count">elementów</string>
     <string name="lib_month_table">Miesięczny rozkład modlitw</string>
     <string name="lib_muslim">Muslim</string>
     <string name="lib_nasai">Nasai</string>
@@ -746,6 +779,7 @@
     <string name="mushaf_hifz_plan">Plan zapamiętywania</string>
     <string name="mushaf_in_library">W bibliotece</string>
     <string name="mushaf_juz">Juz</string>
+    <string name="mushaf_juz_label">Dżuz</string>
     <string name="mushaf_juz_value">Juz %1$s</string>
     <string name="mushaf_mark_removed">Zakładka została usunięta</string>
     <string name="mushaf_marks">Zakładki</string>
@@ -848,6 +882,8 @@
     <string name="notif_group_occasions">Okazje</string>
     <string name="notif_group_prayer">Modlitwa i adhan</string>
     <string name="notif_khatma_switch">Przypomnienie Khatmy</string>
+    <string name="notif_off_body">Bez uprawnienia do powiadomień aplikacja nie powiadomi o adhanie. Otworzyć ustawienia powiadomień?</string>
+    <string name="notif_off_title">Powiadomienia są wyłączone</string>
     <string name="notif_prayed_after">%1$d minut po modlitwie</string>
     <string name="notif_prayed_switch">Przypomnienie „Czy już się modliłeś?” po każdej modlitwie</string>
     <string name="notif_section_title">Powiadomienia i okazje</string>
@@ -960,6 +996,7 @@
     <string name="pick_city_title">Wybierz swoje miasto</string>
     <string name="pick_city_typed">Szukam: %1$s</string>
     <string name="place_add">Zapisz tę lokalizację</string>
+    <string name="place_default_hint">Domyślna lokalizacja — wybierz miasto</string>
     <string name="place_name_hint">Nazwa miejsca (dom, praca…)</string>
     <string name="place_none">Nie ma jeszcze zapisanych miejsc</string>
     <string name="place_saved">Miejsce zapisane</string>
@@ -987,6 +1024,7 @@
     <string name="pre_alert_text">Adhan o %1$s — za %2$s minut</string>
     <string name="pre_alert_title">Zbliża się modlitwa %1$s</string>
     <string name="qibla_accuracy">Dokładność kompasu: %1$s</string>
+    <string name="qibla_accuracy_calibrate">%1$s — poruszaj telefonem w kształcie ósemki, aby skalibrować kompas</string>
     <string name="qibla_aligned">Stoisz twarzą w twarz z qibla</string>
     <string name="qibla_calibrate">Przesuń telefon kilka razy w ósemkę, aby skalibrować kompas.</string>
     <string name="qibla_caption">Z prawdziwej północy</string>
@@ -1094,10 +1132,12 @@
     <string name="readiness_export_subject">Dziennik gotowości Adhan — GPrayer</string>
     <string name="readiness_fix">Napraw</string>
     <string name="readiness_measure_title">Kontrola w pierwszym tygodniu</string>
+    <string name="readiness_miui_missing">Xiaomi/Huawei zamyka aplikację: włącz Autostart i Brak ograniczeń w ustawieniach telefonu, żeby adhan zabrzmiał</string>
     <string name="readiness_next_alarm">Następny adhan: %1$s</string>
     <string name="readiness_notifications">Powiadomienia</string>
     <string name="readiness_notifications_hint">Dozwolone — bez nich w ogóle nie ma adhanu</string>
     <string name="readiness_notifications_missing">Wyłączone — bez niego w ogóle nie ma adhanu</string>
+    <string name="readiness_open_settings">Otwórz ustawienia</string>
     <string name="readiness_optional_title">Opcjonalne</string>
     <string name="readiness_required_title">Wymagane</string>
     <string name="readiness_row_missing">Brakuje %1$d elementów</string>
@@ -1183,6 +1223,12 @@
     <string name="search_hit_meta">%1$s · werset %2$s · strona %3$s</string>
     <string name="search_no_results">Nic nie znaleziono.</string>
     <string name="search_results">Wyniki %1$s</string>
+    <string name="search_section_books">Książki</string>
+    <string name="search_section_hadith">Hadisy</string>
+    <string name="search_section_surahs">Sury</string>
+    <string name="search_section_verses">Wersety</string>
+    <string name="search_surah_meta">Sura nr %1$s</string>
+    <string name="search_unified_hint">Wpisz co najmniej dwie litery - szuka w surach, wersetach, hadisach i książkach</string>
     <string name="sec_about">O</string>
     <string name="sec_adhan">Adhan i dźwięk</string>
     <string name="sec_data">Dane i przechowywanie</string>
@@ -1220,6 +1266,7 @@
     <string name="settings_battery_exemption">Wyłączenie z optymalizacji baterii</string>
     <string name="settings_bytes_unit">%1$s bytes</string>
     <string name="settings_calc_method">Metoda obliczeń</string>
+    <string name="settings_calculating">Obliczanie…</string>
     <string name="settings_cancel">Anuluj</string>
     <string name="settings_city_name">Nazwa miasta</string>
     <string name="settings_clear_downloads">Wyczyść pobrane</string>
@@ -1229,6 +1276,7 @@
     <string name="settings_denied">Odmówione</string>
     <string name="settings_dnd_bypass">Omijaj tryb Nie przeszkadzać</string>
     <string name="settings_done">Gotowe</string>
+    <string name="settings_downloads_count">%1$s pakietów</string>
     <string name="settings_eight_pm">20:00</string>
     <string name="settings_enabled">Dozwolone</string>
     <string name="settings_erase">Usuń</string>
@@ -1253,6 +1301,7 @@
     <string name="settings_hub_data_sub">Pobieranie i kopia zapasowa</string>
     <string name="settings_hub_look">Wygląd i język</string>
     <string name="settings_hub_look_sub">Tryb ciemny, rozmiar czcionki i język</string>
+    <string name="settings_hub_mushaf_sub">Mushaf i czytanie</string>
     <string name="settings_hub_notif">Powiadomienia</string>
     <string name="settings_hub_notif_sub">Adhan, alerty i wird</string>
     <string name="settings_hub_place">Miejsce i godziny modlitw</string>
@@ -1265,6 +1314,10 @@
     <string name="settings_khatma_daily">Chatma i dzienna część</string>
     <string name="settings_large">Duży</string>
     <string name="settings_library_books">Książki w bibliotece</string>
+    <string name="settings_list_about">O aplikacji</string>
+    <string name="settings_list_appearance">Wygląd</string>
+    <string name="settings_list_data">Dane</string>
+    <string name="settings_list_worship">Kult</string>
     <string name="settings_location_method">Metoda lokalizacji</string>
     <string name="settings_mb">%1$s MB</string>
     <string name="settings_minutes_unit">%1$s minut</string>
@@ -1285,6 +1338,7 @@
     <string name="settings_prayed_read_adhkar">„Czy już się modliłeś? Przeczytaj adhkar po modlitwie”</string>
     <string name="settings_pre_adhan_alert">Alert przed adhanem</string>
     <string name="settings_pre_alert_info">Każda modlitwa ma własny klip: zbliża się Fadżr · Zuhr · Asr · Maghrib · Isza</string>
+    <string name="settings_pre_alert_sound">Powiadomienie przed adhanem</string>
     <string name="settings_privacy">Privacy</string>
     <string name="settings_ramadan_maghrib">W ramadanie: Maghrib tylko 5 minut</string>
     <string name="settings_recitation">Recytacja</string>
@@ -1294,8 +1348,18 @@
     <string name="settings_sec_occasions">Occasions</string>
     <string name="settings_sec_reminders">Przypomnienia i okazje</string>
     <string name="settings_silent">Cichy</string>
+    <string name="settings_sound_playing">Teraz odtwarzane</string>
+    <string name="settings_sound_preview">Posłuchaj dźwięków</string>
     <string name="settings_space_used">Zajęte miejsce</string>
     <string name="settings_system_notifications">Ustawienia powiadomień systemowych</string>
+    <string name="settings_test_adhan">Przetestuj adhan teraz</string>
+    <string name="settings_test_adhan_sub">Natychmiast odtwarza wybrany dźwięk, aby sprawdzić, czy działa</string>
+    <string name="settings_test_chain">Sprawdź trzy powiadomienia (2 minuty)</string>
+    <string name="settings_test_chain_sub">Powiadomienie za 1 min · adhan za 2 min · iqama za 3 min</string>
+    <string name="settings_test_chain_toast">Zaplanowano w alarmach systemowych — poczekaj 3 minuty</string>
+    <string name="settings_test_iqama">Sprawdź iqamę</string>
+    <string name="settings_test_iqama_sub">Tak jak po adhanie</string>
+    <string name="settings_text_size">Rozmiar tekstu</string>
     <string name="settings_title">Ustawienia</string>
     <string name="settings_try_adhan">Wypróbuj adhan</string>
     <string name="settings_ward_reminder">Przypomnienie o dziennej części</string>
@@ -1527,6 +1591,9 @@
     <string name="test_tomorrow">jutro</string>
     <string name="text_player_no_timings">%1$s · podświetlanie nie jest dostępne dla tego recytatora</string>
     <string name="text_player_time">%1$s · %2$s</string>
+    <string name="text_size_large">Duży</string>
+    <string name="text_size_normal">Zwykły</string>
+    <string name="text_size_small">Mały</string>
     <string name="theme_dark">Noc</string>
     <string name="theme_preview_note">Tak wyglądają kolory i krój pisma. Karty i widżet mają ten sam motyw.</string>
     <string name="theme_preview_sample">W imię Allaha, Najłaskawszego, Litościwego</string>
@@ -1557,6 +1624,9 @@
     <string name="translation_show_arabic">Wracając do tekstu arabskiego</string>
     <string name="translation_show_primary">Przeczytaj stronę w tłumaczeniu</string>
     <string name="translation_title">Tłumaczenie</string>
+    <string name="translations_bundled">Wbudowane</string>
+    <string name="translations_count">tłumaczenia</string>
+    <string name="translations_download">Wymaga pobrania</string>
     <string name="unit_hour">Godzina</string>
     <string name="unit_kb">KB</string>
     <string name="unit_mb">MB</string>

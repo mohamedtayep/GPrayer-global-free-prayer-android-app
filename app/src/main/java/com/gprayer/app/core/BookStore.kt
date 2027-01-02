@@ -81,6 +81,7 @@ object BookStore {
         "malik" -> "content/book_malik"
         "bulugh" -> "content/book_bulugh"
         "mishkat" -> "content/book_mishkat"
+        "duas" -> "content/book_duas"
         else -> "content/book_tibb_nabawi"
     }
 

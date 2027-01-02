@@ -295,6 +295,9 @@
         <activity android:name=".ui.MemorizationActivity" android:exported="false"
             android:configChanges="orientation|screenSize|keyboardHidden" />
 
+        <activity android:name=".ui.TalqeenActivity" android:exported="false"
+            android:configChanges="orientation|screenSize|keyboardHidden" />
+
         <activity android:name=".ui.HifzTestActivity" android:exported="false"
             android:configChanges="orientation|screenSize|keyboardHidden" />
 

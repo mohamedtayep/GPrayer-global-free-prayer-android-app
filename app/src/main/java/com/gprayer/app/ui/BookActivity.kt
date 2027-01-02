@@ -49,6 +49,7 @@ class BookActivity : BaseActivity() {
         const val MALIK = "malik"
         const val BULUGH = "bulugh"
         const val MISHKAT = "mishkat"
+        const val DUAS = "duas"
     }
 
     private lateinit var palette: Palette

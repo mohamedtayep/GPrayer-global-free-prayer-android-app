@@ -1,10 +1,10 @@
 {
     "logs": [
         {
-            "outputFile": "com.gprayer.app-mergeDebugResources-3:/values-land/values-land.xml",
+            "outputFile": "com.gprayer.app-mergeDebugResources-26:/values-land/values-land.xml",
             "map": [
                 {
-                    "source": "/tmp/gradle-home/caches/transforms-3/18cff67986671388de1c8894ea005876/transformed/appcompat-1.6.1/res/values-land/values-land.xml",
+                    "source": "/tmp/tc/gradle-home/caches/transforms-3/18cff67986671388de1c8894ea005876/transformed/appcompat-1.6.1/res/values-land/values-land.xml",
                     "from": {
                         "startLines": "2,3,4",
                         "startColumns": "4,4,4",

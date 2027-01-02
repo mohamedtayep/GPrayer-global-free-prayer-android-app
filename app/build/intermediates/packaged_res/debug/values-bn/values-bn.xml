@@ -58,6 +58,7 @@
     <string name="accuracy_unreliable">অবিশ্বস্ত</string>
     <string name="adhan_current_file">বর্তমান আযান: %1$s</string>
     <string name="adhan_enabled">নামাজের সময় আযান বাজানো</string>
+    <string name="adhan_file_missing">নির্বাচিত ফাইলটি নেই — বিল্ট-ইন সংক্ষিপ্ত আজান বাজবে</string>
     <string name="adhan_listen">শুনুন</string>
     <string name="adhan_per_prayer">প্রতি নামাজের আযান</string>
     <string name="adhan_per_prayer_default">সবার জন্য একই</string>
@@ -74,6 +75,25 @@
     <string name="adhan_sound_saved">ধ্বনি সংরক্ষিত এবং আযানের সাথে বাজবে।</string>
     <string name="adhan_sound_title">আযান ধ্বনি</string>
     <string name="adhan_sound_unreadable">এই ফাইল পড়া যাবে না. অন্য একটি চয়ন করুন.</string>
+    <string name="adhan_why_alarms_scheduled">এখন নির্ধারিত অ্যালার্ম: %1$s</string>
+    <string name="adhan_why_autostart">অটোস্টার্ট (Xiaomi/Huawei)</string>
+    <string name="adhan_why_autostart_hint">ফোনের সেটিংসে: অটোস্টার্ট ও কোনো সীমাবদ্ধতা নেই অনুমতি দিন (Huawei/EMUI)</string>
+    <string name="adhan_why_channel">আজানের চ্যানেল</string>
+    <string name="adhan_why_dnd_hint">বিজোড় মোড বিজ্ঞপ্তির শব্দ বন্ধ করে। ব্যবহার করলে ফোনের সেটিংসে অ্যাপটিকে অনুমতি দিন: বিজোড় মোড → অনুমোদিত অ্যাপ</string>
+    <string name="adhan_why_entry">আজান বাজল না কেন?</string>
+    <string name="adhan_why_entry_sub">অনুমতি, ব্যাটারি ও অটোস্টার্ট দেখুন</string>
+    <string name="adhan_why_export_failed">ফাইল প্রস্তুত করা যায়নি</string>
+    <string name="adhan_why_log_empty">এখনো কোনো আজান রেকর্ড হয়নি — প্রথমটি এখানে দেখা যাবে।</string>
+    <string name="adhan_why_log_title">সাম্প্রতিক রেকর্ড করা আজান</string>
+    <string name="adhan_why_missing">আপনার পালা — এখানে ট্যাপ করুন</string>
+    <string name="adhan_why_next">পরের আজান: %1$s</string>
+    <string name="adhan_why_ok">ঠিক আছে</string>
+    <string name="adhan_why_optional">ঐচ্ছিক — আজানকে সাইলেন্ট মোড ভেদ করতে দেয়</string>
+    <string name="adhan_why_remaining">%1$s ঘ:মি বাকি</string>
+    <string name="adhan_why_sub">আজান সময়মতো বাজতে সাতটি বিষয় ঠিক থাকতে হবে। ⚠️ দেওয়া যেকোনো লাইনে ট্যাপ করুন।</string>
+    <string name="adhan_why_title">আজান বাজল না কেন?</string>
+    <string name="adhan_why_unknown_miui">Xiaomi/Huawei ব্যাটারি ছাড়ের তথ্য Android-কে জানায় না — ফোনের সেটিংসে «কোনো সীমাবদ্ধতা নেই» ও অটোস্টার্ট দেখুন</string>
+    <string name="adhan_why_volume_value">%1$s / %2$s</string>
     <string name="adhkar_after_body">নামাজের পরের জিকির ভুলবেন না।</string>
     <string name="adhkar_after_title">নামাজের পরের জিকির</string>
     <string name="adhkar_count">%1$dটি স্মৃতি</string>
@@ -81,6 +101,7 @@
     <string name="adhkar_reference">হিসান আল-মুসলিম, যিকির নং। %1$s</string>
     <string name="adhkar_repeat">এটি %1$d বার বলুন</string>
     <string name="adhkar_repeat_once">একবার বলুন</string>
+    <string name="adhkar_repeat_times">%1$s বার পড়ুন</string>
     <string name="adhkar_source">সূত্র: হিসান আল-মুসলিম — সাঈদ ইবনে আলী ইবনে ওয়াহফ আল-কাহতানি</string>
     <string name="after_prayer_chapter">নামাজের পর আহকার</string>
     <string name="after_prayer_text">নামাযের পর আদর পড়তে ট্যাপ করুন।</string>
@@ -146,6 +167,8 @@
     <string name="balloon_words">শব্দার্থ</string>
     <string name="book_index">বিষয়বস্তু</string>
     <string name="book_larger">বৃহত্তর পাঠ্য</string>
+    <string name="book_load_failed">বইটি লোড করা যায়নি</string>
+    <string name="book_load_retry">আবার চেষ্টা করুন</string>
     <string name="book_loading">বই প্রস্তুত হচ্ছে…</string>
     <string name="book_missing">বইটি পাওয়া যাচ্ছে না</string>
     <string name="book_next">পরের পৃষ্ঠা</string>
@@ -230,6 +253,7 @@
     <string name="downloads_reader">আবৃত্তিকারী</string>
     <string name="downloads_section_audio">কুরআন তিলাওয়াত</string>
     <string name="downloads_section_books">বই ও অডিও যিকর</string>
+    <string name="downloads_section_other">অন্যান্য ডাউনলোড</string>
     <string name="downloads_section_pages">মুসহাফের পৃষ্ঠা</string>
     <string name="downloads_section_tafsir">তাফসির ও শব্দার্থ</string>
     <string name="downloads_size_confirm">প্রায় %1$s ডাউনলোড করা হবে। চালিয়ে যান?</string>
@@ -246,10 +270,15 @@
     <string name="downloads_title_all">ডাউনলোড — পৃষ্ঠা, তিলাওয়াত, তাফসির ও বই</string>
     <string name="downloads_unavailable">ডাউনলোডের জন্য উপলব্ধ নয়</string>
     <string name="downloads_unavailable_note">উৎসে %1$s-এর ফাইলগুলি অবৈধ (শূন্য বাইট) — অন্য পাঠক বেছে নিন</string>
+    <string name="drawer_group_audio">অডিও</string>
+    <string name="drawer_group_content">কনটেন্ট</string>
     <string name="drawer_group_more">আরও</string>
+    <string name="drawer_group_nav">নেভিগেশন</string>
     <string name="drawer_group_reading">পড়া</string>
     <string name="drawer_less">কম</string>
+    <string name="drawer_listen">শুনুন</string>
     <string name="drawer_marks_log">পড়ার লগ ও চিহ্ন</string>
+    <string name="drawer_recitation_bar">তিলাওয়াত বার</string>
     <string name="drawer_scroll">স্ক্রল</string>
     <string name="drawer_switch_off">বন্ধ</string>
     <string name="drawer_switch_on">চালু</string>
@@ -266,6 +295,7 @@
     <string name="first_run_adhan_sub">সময় হয়ে গেলে আযান বাজান এবং যদি আপনি চান তার আগে একটি অনুস্মারক।</string>
     <string name="first_run_adhan_title">আযান</string>
     <string name="first_run_done">সম্পন্ন</string>
+    <string name="first_run_exit_confirm">সেটআপ শেষ না করেই বের হবেন?</string>
     <string name="first_run_language_current">ভাষা: %1$s</string>
     <string name="first_run_language_sub">আপনার ভাষা চয়ন করুন; পুরো অ্যাপ এটি অনুসরণ করে।</string>
     <string name="first_run_language_title">অ্যাপের ভাষা</string>
@@ -313,6 +343,7 @@
     <string name="hadith_search_note">34,153 হাদিস অনুসন্ধান করতে এক বা দুই সেকেন্ড সময় লাগতে পারে।</string>
     <string name="hadith_search_title">হাদীস অনুসন্ধান করুন</string>
     <string name="hadith_source">সূত্র: %1$s</string>
+    <string name="hajj_umrah_body">উমরাহ: মিকাত থেকে ইহরাম বাঁধুন, তালবিয়া পড়ুন, সাতবার তাওয়াফ করুন, মাকামে দুই রাকআত পড়ুন, সাফা ও মারওয়ার মাঝে সাতবার হাঁটুন, তারপর মাথা কামান বা ছোট করুন।\n\nহজ: ৮ জিলহজ ইহরাম বাঁধুন এবং মিনায় যান। ৯ তারিখে আরাফায় অবস্থান করুন — এটাই সবচেয়ে বড় রুকন — তারপর মুজদালিফায় রাত কাটান। ১০ তারিখে বড় জামরায় কঙ্কর মারুন, হাদি দিন, মাথা কামান, তারপর তাওয়াফে ইফাদা ও সাঈ করুন। ১১ ও ১২ তারিখে মিনায় থাকুন এবং দুপুরের পরে তিন জামরাতেই কঙ্কর মারুন। বিদায়ের সময় তাওয়াফে বিদা করুন।\n\nবিস্তারিত ভিন্ন এবং কিছু বিষয়ে মতভেদ আছে; ফিদিয়ার বিধান আপনার অবস্থার উপর নির্ভর করে, তাই বিশ্বস্ত আলেমের কাছে জেনে নিন।</string>
     <string name="hifz_ayahs_count">%1$s আয়াত</string>
     <string name="hifz_days">দিন</string>
     <string name="hifz_days_count">সপ্তাহে %1$s দিন</string>
@@ -534,6 +565,7 @@
     <string name="lib_group_seasons">ঋতু</string>
     <string name="lib_group_seerah">জীবনী ও সাহাবা</string>
     <string name="lib_group_tools">টুলস</string>
+    <string name="lib_hajj_umrah">হজ ও উমরাহ</string>
     <string name="lib_hint_chapter">এর হাদীস দেখার জন্য একটি অধ্যায় বেছে নিন</string>
     <string name="lib_hint_collection">এর অধ্যায় দেখতে একটি বই চয়ন করুন</string>
     <string name="lib_hint_duas">কুরআন ও সুন্নাহ থেকে বাছাই করা দুআ</string>
@@ -541,6 +573,7 @@
     <string name="lib_hint_sunnah">সুন্নত নামাজ ও তার সময়</string>
     <string name="lib_ibnmajah">Ibn Majah</string>
     <string name="lib_imsakiyya">ইমসাকিয়া</string>
+    <string name="lib_items_count">টি</string>
     <string name="lib_month_table">মাসিক নামাজের সময়সূচি</string>
     <string name="lib_muslim">Muslim</string>
     <string name="lib_nasai">Nasai</string>
@@ -746,6 +779,7 @@
     <string name="mushaf_hifz_plan">মুখস্থ পরিকল্পনা</string>
     <string name="mushaf_in_library">লাইব্রেরিতে</string>
     <string name="mushaf_juz">Juz</string>
+    <string name="mushaf_juz_label">পারা</string>
     <string name="mushaf_juz_value">Juz %1$s</string>
     <string name="mushaf_mark_removed">বুকমার্ক মুছে ফেলা হয়েছে</string>
     <string name="mushaf_marks">বুকমার্ক</string>
@@ -848,6 +882,8 @@
     <string name="notif_group_occasions">উপলক্ষ</string>
     <string name="notif_group_prayer">নামাজ ও আযান</string>
     <string name="notif_khatma_switch">খাতমা রিমাইন্ডার</string>
+    <string name="notif_off_body">বিজ্ঞপ্তির অনুমতি ছাড়া অ্যাপ আজানের কথা জানাতে পারবে না। বিজ্ঞপ্তি সেটিংস খুলবেন?</string>
+    <string name="notif_off_title">বিজ্ঞপ্তি বন্ধ আছে</string>
     <string name="notif_prayed_after">নামাজের %1$d মিনিট পরে</string>
     <string name="notif_prayed_switch">প্রতিটি নামাজের পরে «নামাজ পড়েছেন?» স্মরণিকা</string>
     <string name="notif_section_title">বিজ্ঞপ্তি এবং অনুষ্ঠান</string>
@@ -960,6 +996,7 @@
     <string name="pick_city_title">আপনার শহর চয়ন করুন</string>
     <string name="pick_city_typed">খুঁজছি: %1$s</string>
     <string name="place_add">এই অবস্থান সংরক্ষণ করুন</string>
+    <string name="place_default_hint">ডিফল্ট স্থান — আপনার শহর বাছুন</string>
     <string name="place_name_hint">জায়গার নাম (বাড়ি, কাজ…)</string>
     <string name="place_none">এখনও কোনো সংরক্ষিত স্থান</string>
     <string name="place_saved">স্থান সংরক্ষিত</string>
@@ -987,6 +1024,7 @@
     <string name="pre_alert_text">%1$s - %2$s মিনিটে আযান</string>
     <string name="pre_alert_title">%1$s প্রার্থনা কাছাকাছি</string>
     <string name="qibla_accuracy">কম্পাস নির্ভুলতা: %1$s</string>
+    <string name="qibla_accuracy_calibrate">%1$s — কম্পাস ক্যালিব্রেট করতে ফোনটি ৮-এর আকারে ঘোরান</string>
     <string name="qibla_aligned">আপনি কিবলার দিকে মুখ করে আছেন</string>
     <string name="qibla_calibrate">কম্পাস ক্যালিব্রেট করতে ফোনটিকে কয়েকবার আট চিত্রে সরান।</string>
     <string name="qibla_caption">সত্যি উত্তর থেকে</string>
@@ -1094,10 +1132,12 @@
     <string name="readiness_export_subject">আযান প্রস্তুতি লগ — জিপ্রেয়ার</string>
     <string name="readiness_fix">ঠিক করুন</string>
     <string name="readiness_measure_title">প্রথম সপ্তাহের চেক</string>
+    <string name="readiness_miui_missing">Xiaomi/Huawei অ্যাপ বন্ধ করে দেয়: আজান বাজাতে ফোনের সেটিংসে অটোস্টার্ট ও কোনো সীমাবদ্ধতা নেই চালু করুন</string>
     <string name="readiness_next_alarm">পরবর্তী আযান: %1$s</string>
     <string name="readiness_notifications">বিজ্ঞপ্তি</string>
     <string name="readiness_notifications_hint">অনুমোদিত—তাদের ছাড়া আদৌ কোনো আযান নেই</string>
     <string name="readiness_notifications_missing">বন্ধ - এটি ছাড়া কোন আযান নেই</string>
+    <string name="readiness_open_settings">সেটিংস খুলুন</string>
     <string name="readiness_optional_title">ঐচ্ছিক</string>
     <string name="readiness_required_title">প্রয়োজন</string>
     <string name="readiness_row_missing">%1$dটি আইটেম অনুপস্থিত৷</string>
@@ -1183,6 +1223,12 @@
     <string name="search_hit_meta">%1$s · আয়াত %2$s · পৃষ্ঠা %3$s</string>
     <string name="search_no_results">কিছুই পাওয়া যায়নি।</string>
     <string name="search_results">%1$s ফলাফল</string>
+    <string name="search_section_books">বই</string>
+    <string name="search_section_hadith">হাদিস</string>
+    <string name="search_section_surahs">সূরা</string>
+    <string name="search_section_verses">আয়াত</string>
+    <string name="search_surah_meta">সূরা নং %1$s</string>
+    <string name="search_unified_hint">অন্তত দুই অক্ষর লিখুন - সূরা, আয়াত, হাদিস ও বইয়ে খোঁজে</string>
     <string name="sec_about">সম্পর্কে</string>
     <string name="sec_adhan">আযান ও ধ্বনি</string>
     <string name="sec_data">ডেটা এবং স্টোরেজ</string>
@@ -1220,6 +1266,7 @@
     <string name="settings_battery_exemption">ব্যাটারি ছাড়</string>
     <string name="settings_bytes_unit">%1$s bytes</string>
     <string name="settings_calc_method">হিসাবের পদ্ধতি</string>
+    <string name="settings_calculating">হিসাব করা হচ্ছে…</string>
     <string name="settings_cancel">বাতিল</string>
     <string name="settings_city_name">শহরের নাম</string>
     <string name="settings_clear_downloads">ডাউনলোড মুছুন</string>
@@ -1229,6 +1276,7 @@
     <string name="settings_denied">প্রত্যাখ্যাত</string>
     <string name="settings_dnd_bypass">বিরক্ত করবেন না মোড উপেক্ষা</string>
     <string name="settings_done">সম্পন্ন</string>
+    <string name="settings_downloads_count">%1$s প্যাক</string>
     <string name="settings_eight_pm">রাত ৮:০০</string>
     <string name="settings_enabled">অনুমোদিত</string>
     <string name="settings_erase">মুছুন</string>
@@ -1253,6 +1301,7 @@
     <string name="settings_hub_data_sub">ডাউনলোড ও ব্যাকআপ</string>
     <string name="settings_hub_look">চেহারা ও ভাষা</string>
     <string name="settings_hub_look_sub">ডার্ক মোড, লেখার আকার ও ভাষা</string>
+    <string name="settings_hub_mushaf_sub">মুসহাফ ও পাঠ</string>
     <string name="settings_hub_notif">বিজ্ঞপ্তি</string>
     <string name="settings_hub_notif_sub">আজান, সতর্কতা ও ওয়ার্দ</string>
     <string name="settings_hub_place">স্থান ও নামাজের সময়</string>
@@ -1265,6 +1314,10 @@
     <string name="settings_khatma_daily">খতম ও দৈনিক অংশ</string>
     <string name="settings_large">বড়</string>
     <string name="settings_library_books">লাইব্রেরির বই</string>
+    <string name="settings_list_about">অ্যাপ সম্পর্কে</string>
+    <string name="settings_list_appearance">চেহারা</string>
+    <string name="settings_list_data">ডেটা</string>
+    <string name="settings_list_worship">ইবাদত</string>
     <string name="settings_location_method">লোকেশন পদ্ধতি</string>
     <string name="settings_mb">%1$s MB</string>
     <string name="settings_minutes_unit">%1$s মিনিট</string>
@@ -1285,6 +1338,7 @@
     <string name="settings_prayed_read_adhkar">«নামাজ পড়েছেন? নামাজের পরের যিকর পড়ুন»</string>
     <string name="settings_pre_adhan_alert">আজানের আগে সতর্কতা</string>
     <string name="settings_pre_alert_info">প্রতিটি নামাজের নিজস্ব ক্লিপ: নিকটে ফজর · যোহর · আসর · মাগরিব · এশা</string>
+    <string name="settings_pre_alert_sound">আজানের আগে সতর্কতা</string>
     <string name="settings_privacy">Privacy</string>
     <string name="settings_ramadan_maghrib">রমজানে: মাগরিব মাত্র ৫ মিনিট</string>
     <string name="settings_recitation">তিলাওয়াত</string>
@@ -1294,8 +1348,18 @@
     <string name="settings_sec_occasions">Occasions</string>
     <string name="settings_sec_reminders">স্মরণিকা ও উপলক্ষ</string>
     <string name="settings_silent">নীরব</string>
+    <string name="settings_sound_playing">এখন যে শব্দ চলছে</string>
+    <string name="settings_sound_preview">শব্দ শুনুন</string>
     <string name="settings_space_used">ব্যবহৃত জায়গা</string>
     <string name="settings_system_notifications">সিস্টেম বিজ্ঞপ্তি সেটিংস</string>
+    <string name="settings_test_adhan">এখনই আজান পরীক্ষা করুন</string>
+    <string name="settings_test_adhan_sub">নির্বাচিত শব্দ এখনই বাজায় যাতে বোঝা যায় কাজ করছে</string>
+    <string name="settings_test_chain">তিনটি সতর্কতা পরীক্ষা (২ মিনিট)</string>
+    <string name="settings_test_chain_sub">১ মিনিটে পূর্ব সতর্কতা · ২ মিনিটে আজান · ৩ মিনিটে ইকামত</string>
+    <string name="settings_test_chain_toast">সিস্টেম অ্যালার্মে নির্ধারিত — ৩ মিনিট অপেক্ষা করুন</string>
+    <string name="settings_test_iqama">ইকামত পরীক্ষা</string>
+    <string name="settings_test_iqama_sub">আজানের পরে যেমন আসে</string>
+    <string name="settings_text_size">লেখার আকার</string>
     <string name="settings_title">সেটিংস</string>
     <string name="settings_try_adhan">আজান শুনুন</string>
     <string name="settings_ward_reminder">দৈনিক অংশের স্মরণিকা</string>
@@ -1527,6 +1591,9 @@
     <string name="test_tomorrow">আগামীকাল</string>
     <string name="text_player_no_timings">%1$s · এই ক্বরীর জন্য হাইলাইট নেই</string>
     <string name="text_player_time">%1$s · %2$s</string>
+    <string name="text_size_large">বড়</string>
+    <string name="text_size_normal">স্বাভাবিক</string>
+    <string name="text_size_small">ছোট</string>
     <string name="theme_dark">রাত্রি</string>
     <string name="theme_preview_note">এইভাবে রঙ এবং টাইপফেস দেখায়। ট্যাব এবং উইজেট একই থিম অনুসরণ করে।</string>
     <string name="theme_preview_sample">পরম করুণাময়, পরম করুণাময় আল্লাহর নামে</string>
@@ -1557,6 +1624,9 @@
     <string name="translation_show_arabic">আরবি পাঠে ফিরে যান</string>
     <string name="translation_show_primary">অনুবাদে পৃষ্ঠাটি পড়ুন</string>
     <string name="translation_title">অনুবাদ</string>
+    <string name="translations_bundled">অন্তর্ভুক্ত</string>
+    <string name="translations_count">অনুবাদ</string>
+    <string name="translations_download">ডাউনলোড দরকার</string>
     <string name="unit_hour">ঘণ্টা</string>
     <string name="unit_kb">KB</string>
     <string name="unit_mb">MB</string>

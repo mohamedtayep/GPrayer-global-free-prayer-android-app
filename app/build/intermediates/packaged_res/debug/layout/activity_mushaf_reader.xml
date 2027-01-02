@@ -33,6 +33,73 @@
         </LinearLayout>
     </ScrollView>
 
+    <!-- بند ٧ (3.0.0): البيت في المصحف — نفس مكان وحجم بيت المكتبة، عشان التليفون اللي
+         مافيهوش زرار رجوع مايتحبسش في القارئ. -->
+    <!-- بند ٢١ (3.0.0): خط رفيع أعلى الشاشة بنسبة الورد/الختمة — لمسة عليه تفتح ورد اليوم -->
+    <LinearLayout
+        android:id="@+id/wirdHairline"
+        android:layout_width="match_parent"
+        android:layout_height="4dp"
+        android:layout_gravity="top"
+        android:orientation="horizontal"
+        android:background="?attr/mwDivider"
+        android:clickable="true"
+        android:focusable="true">
+
+        <View
+            android:id="@+id/wirdHairlineFill"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:background="?attr/mwGold" />
+    </LinearLayout>
+
+    <!-- بند ١٧ (3.0.0): زرار القائمة مكتوب عليه اسمه زي باقي الأزرار — مكان الدرج بقى هنا
+         بعد ما شريط الأدوات تحت الصفحة اتشال (بند ١٥). -->
+    <LinearLayout
+        android:id="@+id/btnMenu"
+        android:layout_width="wrap_content"
+        android:layout_height="34dp"
+        android:layout_gravity="top|end"
+        android:layout_marginTop="54dp"
+        android:layout_marginEnd="10dp"
+        android:orientation="horizontal"
+        android:gravity="center_vertical"
+        android:paddingStart="10dp"
+        android:paddingEnd="10dp"
+        android:background="?attr/selectableItemBackgroundBorderless"
+        android:clickable="true"
+        android:focusable="true">
+
+        <ImageView
+            android:layout_width="18dp"
+            android:layout_height="18dp"
+            android:layout_marginEnd="6dp"
+            android:src="@drawable/ic_m_menu_book"
+            android:tint="?attr/mwGold"
+            android:contentDescription="@string/panel_mushaf" />
+
+        <TextView
+            android:id="@+id/btnMenuLabel"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="@string/panel_mushaf"
+            android:textSize="13sp"
+            android:textColor="?attr/mwGold" />
+    </LinearLayout>
+
+    <ImageButton
+        android:id="@+id/btnHome"
+        android:layout_width="44dp"
+        android:layout_height="44dp"
+        android:layout_gravity="top|end"
+        android:layout_marginTop="6dp"
+        android:layout_marginEnd="10dp"
+        android:padding="10dp"
+        android:background="?attr/selectableItemBackgroundBorderless"
+        android:src="@drawable/ic_home"
+        android:tint="?attr/mwGold"
+        android:contentDescription="@string/nav_home" />
+
     <TextView
         android:id="@+id/packStateBanner"
         android:layout_width="wrap_content"
@@ -188,25 +255,30 @@
             android:textSize="14sp"
             android:textColor="?attr/mwText" />
 
-        <TextView
-            android:id="@+id/barSurah"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginEnd="12dp"
-            android:textSize="14sp"
-            android:textColor="?attr/mwText" />
-
+        <!-- بند ١٦ (3.0.0): اسم السورة بقى مرة واحدة — جوه شريط إطار الصفحة زي المرجع.
+             الشريط السفلي بيفضل فيه الجزء ورقم الصفحة بس. -->
+        <!-- بند ١٧ (3.0.0): الدُرج بقى ليه مقبض بتسمية — كان زرار خطوط تلاتة بدون كلمة،
+             ومحدش يعرف إنه بيفتح الفهرس والتفسير والترجمة والعلامات وإعدادات القراءة. -->
         <FrameLayout
             android:id="@+id/btnDrawer"
-            android:layout_width="48dp"
-            android:layout_height="48dp"
+            android:layout_width="wrap_content"
+            android:layout_height="40dp"
+            android:minWidth="72dp"
+            android:paddingStart="10dp"
+            android:paddingEnd="12dp"
             android:background="@drawable/bg_drawer_button"
             android:contentDescription="@string/mushaf_browse">
 
             <LinearLayout
-                android:layout_width="24dp"
+                android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_gravity="center"
+                android:orientation="horizontal"
+                android:gravity="center_vertical">
+
+            <LinearLayout
+                android:layout_width="20dp"
+                android:layout_height="wrap_content"
                 android:orientation="vertical">
 
                 <View
@@ -225,6 +297,15 @@
                     android:layout_height="2.5dp"
                     android:layout_marginTop="4dp"
                     android:background="?attr/mwText" />
+            </LinearLayout>
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="6dp"
+                    android:textSize="11sp"
+                    android:textColor="?attr/mwText"
+                    android:text="@string/mushaf_browse" />
             </LinearLayout>
         </FrameLayout>
     </LinearLayout>

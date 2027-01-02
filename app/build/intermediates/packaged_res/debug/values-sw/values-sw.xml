@@ -58,6 +58,7 @@
     <string name="accuracy_unreliable">asiyeaminika</string>
     <string name="adhan_current_file">Adhana ya sasa: %1$s</string>
     <string name="adhan_enabled">Cheza adhana wakati wa maombi</string>
+    <string name="adhan_file_missing">Faili uliyochagua haipo — adhana fupi ya ndani itapigwa</string>
     <string name="adhan_listen">Sikiliza</string>
     <string name="adhan_per_prayer">Adhana kwa kila sala</string>
     <string name="adhan_per_prayer_default">Sawa kwa wote</string>
@@ -74,6 +75,25 @@
     <string name="adhan_sound_saved">Sauti imehifadhiwa na itacheza na adhana.</string>
     <string name="adhan_sound_title">Sauti ya Adhana</string>
     <string name="adhan_sound_unreadable">Faili hiyo haiwezi kusomeka. Chagua nyingine.</string>
+    <string name="adhan_why_alarms_scheduled">Vioo vilivyopangwa sasa: %1$s</string>
+    <string name="adhan_why_autostart">Kuanza kiotomatiki (Xiaomi/Huawei)</string>
+    <string name="adhan_why_autostart_hint">Katika mipangilio ya simu: ruhusu kuanza kiotomatiki na hakuna vizuizi (Huawei/EMUI)</string>
+    <string name="adhan_why_channel">Chaneli ya adhana</string>
+    <string name="adhan_why_dnd_hint">Usisumbue huzima sauti ya arifa. Ukitumia, ruhusu programu katika mipangilio ya simu: Usisumbue → Programu zinazoruhusiwa</string>
+    <string name="adhan_why_entry">Kwa nini adhana haikupiga?</string>
+    <string name="adhan_why_entry_sub">Angalia ruhusa, betri na kuanza kiotomatiki</string>
+    <string name="adhan_why_export_failed">Imeshindwa kuandaa faili</string>
+    <string name="adhan_why_log_empty">Hakuna adhana iliyorekodiwa bado — ya kwanza itaonekana hapa.</string>
+    <string name="adhan_why_log_title">Adhana za mwisho zilizorekodiwa</string>
+    <string name="adhan_why_missing">Inahitaji wewe — gusa hapa</string>
+    <string name="adhan_why_next">Adhana ijayo: %1$s</string>
+    <string name="adhan_why_ok">Sawa</string>
+    <string name="adhan_why_optional">Si lazima — huruhusu adhana kupita hali ya kimya</string>
+    <string name="adhan_why_remaining">Zimesalia saa:dakika %1$s</string>
+    <string name="adhan_why_sub">Mambo saba lazima yawe sawa ili adhana ipige kwa wakati. Gusa mstari wowote wenye ⚠️.</string>
+    <string name="adhan_why_title">Kwa nini adhana haikupiga?</string>
+    <string name="adhan_why_unknown_miui">Xiaomi/Huawei haifahamishi Android kuhusu msamaha wa betri — angalia «Hakuna vizuizi» na Kuanza kiotomatiki katika mipangilio ya simu</string>
+    <string name="adhan_why_volume_value">%1$s kati ya %2$s</string>
     <string name="adhkar_after_body">Usisahau dhikri baada ya swala.</string>
     <string name="adhkar_after_title">Dhikri baada ya swala</string>
     <string name="adhkar_count">Makumbusho %1$d</string>
@@ -81,6 +101,7 @@
     <string name="adhkar_reference">Hisn al-Muslim, dhikri nambari %1$s</string>
     <string name="adhkar_repeat">Iseme mara %1$d</string>
     <string name="adhkar_repeat_once">Sema mara moja</string>
+    <string name="adhkar_repeat_times">Sema mara %1$s</string>
     <string name="adhkar_source">Chanzo: Hisn al-Muslim — Sa’id ibn Ali ibn Wahf al-Qahtani</string>
     <string name="after_prayer_chapter">Adhkar baada ya swala</string>
     <string name="after_prayer_text">Gusa ili kusoma adhkar baada ya sala.</string>
@@ -146,6 +167,8 @@
     <string name="balloon_words">Maana za maneno</string>
     <string name="book_index">Yaliyomo</string>
     <string name="book_larger">Maandishi makubwa zaidi</string>
+    <string name="book_load_failed">Imeshindwa kupakia kitabu</string>
+    <string name="book_load_retry">Jaribu tena</string>
     <string name="book_loading">Kitabu kinatayarishwa…</string>
     <string name="book_missing">Kitabu hakipatikani</string>
     <string name="book_next">Ukurasa unaofuata</string>
@@ -230,6 +253,7 @@
     <string name="downloads_reader">Msomaji</string>
     <string name="downloads_section_audio">Visomo vya Kurani</string>
     <string name="downloads_section_books">Vitabu na dhikri za sauti</string>
+    <string name="downloads_section_other">Vipakuliwa vingine</string>
     <string name="downloads_section_pages">Kurasa za mushaf</string>
     <string name="downloads_section_tafsir">Tafsiri na maana za maneno</string>
     <string name="downloads_size_confirm">Takriban %1$s itapakuliwa. Ungependa kuendelea?</string>
@@ -246,10 +270,15 @@
     <string name="downloads_title_all">Upakuaji — kurasa, visomo, tafsiri na vitabu</string>
     <string name="downloads_unavailable">Haipatikani kwa kupakuliwa</string>
     <string name="downloads_unavailable_note">Faili za %1$s kwenye chanzo si sahihi (baiti sifuri) — chagua msomaji mwingine</string>
+    <string name="drawer_group_audio">Sauti</string>
+    <string name="drawer_group_content">Maudhui</string>
     <string name="drawer_group_more">Zaidi</string>
+    <string name="drawer_group_nav">Urambazaji</string>
     <string name="drawer_group_reading">Kusoma</string>
     <string name="drawer_less">Kidogo</string>
+    <string name="drawer_listen">Sikiliza</string>
     <string name="drawer_marks_log">Kumbukumbu ya kusoma na alama</string>
+    <string name="drawer_recitation_bar">Upau wa kisomo</string>
     <string name="drawer_scroll">Skrola</string>
     <string name="drawer_switch_off">Imezimwa</string>
     <string name="drawer_switch_on">Imewaka</string>
@@ -266,6 +295,7 @@
     <string name="first_run_adhan_sub">Cheza adhana muda unapoingia, na ukumbusho kabla yake ukipenda.</string>
     <string name="first_run_adhan_title">Adhana</string>
     <string name="first_run_done">Imekamilika</string>
+    <string name="first_run_exit_confirm">Toka kwenye usanidi bila kuukamilisha?</string>
     <string name="first_run_language_current">Lugha: %1$s</string>
     <string name="first_run_language_sub">Chagua lugha yako; programu nzima inaifuata.</string>
     <string name="first_run_language_title">Lugha ya programu</string>
@@ -313,6 +343,7 @@
     <string name="hadith_search_note">Kutafuta hadith 34,153 kunaweza kuchukua sekunde moja au mbili.</string>
     <string name="hadith_search_title">Tafuta hadith</string>
     <string name="hadith_source">Chanzo: %1$s</string>
+    <string name="hajj_umrah_body">Umra: vaa ihramu kwenye mikat, sema talbiya, fanya mizunguko saba ya tawaf, swali rakaa mbili kando ya Maqam, tembea mara saba kati ya Safa na Marwa, kisha nyoa au punguza nywele.\n\nHija: tarehe 8 Dhulhijja vaa ihramu na nenda Mina. Tarehe 9 simama Arafa, nguzo kubwa kuliko zote, kisha lala Muzdalifa. Tarehe 10 piga jamra kubwa kwa mawe, toa hadi, nyoa nywele, kisha fanya tawaf ya ifada na sa\'i. Tarehe 11 na 12 baki Mina na piga jamra zote tatu baada ya adhuhuri. Unapoondoka fanya tawaf ya kuaga.\n\nMaelezo yanatofautiana na baadhi ya mambo yanajadiliwa; hukumu ya fidya inategemea hali yako, kwa hiyo muulize mwanachuoni unayemwamini.</string>
     <string name="hifz_ayahs_count">Ayah %1$s</string>
     <string name="hifz_days">Siku</string>
     <string name="hifz_days_count">Siku %1$s kwa wiki</string>
@@ -534,6 +565,7 @@
     <string name="lib_group_seasons">Misimu</string>
     <string name="lib_group_seerah">Wasifu na masahaba</string>
     <string name="lib_group_tools">Zana</string>
+    <string name="lib_hajj_umrah">Hija na Umra</string>
     <string name="lib_hint_chapter">Chagua sura ili uone hadith zake</string>
     <string name="lib_hint_collection">Chagua kitabu ili kuona sura zake</string>
     <string name="lib_hint_duas">Dua teule kutoka Kurani na Sunna</string>
@@ -541,6 +573,7 @@
     <string name="lib_hint_sunnah">Swalah za Sunnah na nyakati zake</string>
     <string name="lib_ibnmajah">Ibn Majah</string>
     <string name="lib_imsakiyya">Imsakiyya</string>
+    <string name="lib_items_count">vipengele</string>
     <string name="lib_month_table">Jedwali la sala la mwezi</string>
     <string name="lib_muslim">Muslim</string>
     <string name="lib_nasai">Nasai</string>
@@ -746,6 +779,7 @@
     <string name="mushaf_hifz_plan">Mpango wa kukariri</string>
     <string name="mushaf_in_library">Katika maktaba</string>
     <string name="mushaf_juz">Juzuu</string>
+    <string name="mushaf_juz_label">Juzuu</string>
     <string name="mushaf_juz_value">Juzuu %1$s</string>
     <string name="mushaf_mark_removed">Alama ya ukurasa imeondolewa</string>
     <string name="mushaf_marks">Alama za kurasa</string>
@@ -848,6 +882,8 @@
     <string name="notif_group_occasions">Matukio</string>
     <string name="notif_group_prayer">Sala na adhana</string>
     <string name="notif_khatma_switch">ukumbusho wa Khatma</string>
+    <string name="notif_off_body">Bila ruhusa ya arifa programu haiwezi kukukumbusha adhana. Ufunue mipangilio ya arifa?</string>
+    <string name="notif_off_title">Arifa zimezimwa</string>
     <string name="notif_prayed_after">dakika %1$d baada ya sala</string>
     <string name="notif_prayed_switch">Kikumbusho cha \"Umeshaswali?\" baada ya kila sala</string>
     <string name="notif_section_title">Arifa na matukio</string>
@@ -960,6 +996,7 @@
     <string name="pick_city_title">Chagua jiji lako</string>
     <string name="pick_city_typed">Inatafuta: %1$s</string>
     <string name="place_add">Hifadhi eneo hili</string>
+    <string name="place_default_hint">Mahali pa kawaida — chagua mji wako</string>
     <string name="place_name_hint">Jina la mahali (nyumbani, kazini…)</string>
     <string name="place_none">Bado hakuna maeneo yaliyohifadhiwa</string>
     <string name="place_saved">Mahali pamehifadhiwa</string>
@@ -987,6 +1024,7 @@
     <string name="pre_alert_text">Adhana katika %1$s — baada ya dakika %2$s</string>
     <string name="pre_alert_title">Sala ya %1$s iko karibu</string>
     <string name="qibla_accuracy">Usahihi wa dira: %1$s</string>
+    <string name="qibla_accuracy_calibrate">%1$s — soge simu kwa umbo la 8 ili kurekebisha dira</string>
     <string name="qibla_aligned">Unaelekea kibla</string>
     <string name="qibla_calibrate">Sogeza simu katika kielelezo nane mara chache ili kurekebisha dira.</string>
     <string name="qibla_caption">Kutoka kaskazini kweli</string>
@@ -1094,10 +1132,12 @@
     <string name="readiness_export_subject">Logi ya utayari wa Adhana - GPrayer</string>
     <string name="readiness_fix">Rekebisha</string>
     <string name="readiness_measure_title">Angalia wiki ya kwanza</string>
+    <string name="readiness_miui_missing">Xiaomi/Huawei hufunga programu: washa Kuanza kiotomatiki na Hakuna vizuizi katika mipangilio ya simu ili adhana ipige</string>
     <string name="readiness_next_alarm">Adhana inayofuata: %1$s</string>
     <string name="readiness_notifications">Arifa</string>
     <string name="readiness_notifications_hint">Inaruhusiwa - bila yao hakuna adhana kabisa</string>
     <string name="readiness_notifications_missing">Imezimwa - bila hiyo hakuna adhana hata kidogo</string>
+    <string name="readiness_open_settings">Fungua mipangilio</string>
     <string name="readiness_optional_title">Hiari</string>
     <string name="readiness_required_title">Inahitajika</string>
     <string name="readiness_row_missing">Vipengee %1$d havipo</string>
@@ -1183,6 +1223,12 @@
     <string name="search_hit_meta">%1$s · aya %2$s · ukurasa %3$s</string>
     <string name="search_no_results">Hakuna kilichopatikana.</string>
     <string name="search_results">%1$s matokeo</string>
+    <string name="search_section_books">Vitabu</string>
+    <string name="search_section_hadith">Hadithi</string>
+    <string name="search_section_surahs">Sura</string>
+    <string name="search_section_verses">Aya</string>
+    <string name="search_surah_meta">Sura na. %1$s</string>
+    <string name="search_unified_hint">Andika angalau herufi mbili - hutafuta katika sura, aya, hadithi na vitabu</string>
     <string name="sec_about">Kuhusu</string>
     <string name="sec_adhan">Adhana na sauti</string>
     <string name="sec_data">Data na hifadhi</string>
@@ -1220,6 +1266,7 @@
     <string name="settings_battery_exemption">Msamaha wa betri</string>
     <string name="settings_bytes_unit">baiti %1$s</string>
     <string name="settings_calc_method">Mbinu ya hesabu</string>
+    <string name="settings_calculating">Inahesabu…</string>
     <string name="settings_cancel">Ghairi</string>
     <string name="settings_city_name">Jina la mji</string>
     <string name="settings_clear_downloads">Futa upakuaji</string>
@@ -1229,6 +1276,7 @@
     <string name="settings_denied">Imekataliwa</string>
     <string name="settings_dnd_bypass">Ruka hali ya Usinisumbue</string>
     <string name="settings_done">Imekamilika</string>
+    <string name="settings_downloads_count">vifurushi %1$s</string>
     <string name="settings_eight_pm">8:00 usiku</string>
     <string name="settings_enabled">Imeruhusiwa</string>
     <string name="settings_erase">Futa</string>
@@ -1253,6 +1301,7 @@
     <string name="settings_hub_data_sub">Upakuaji na nakala rudufu</string>
     <string name="settings_hub_look">Muonekano na lugha</string>
     <string name="settings_hub_look_sub">Hali ya giza, ukubwa wa herufi na lugha</string>
+    <string name="settings_hub_mushaf_sub">Mushaf na usomaji</string>
     <string name="settings_hub_notif">Arifa</string>
     <string name="settings_hub_notif_sub">Adhana, tahadhari na wird</string>
     <string name="settings_hub_place">Mahali na nyakati za sala</string>
@@ -1265,6 +1314,10 @@
     <string name="settings_khatma_daily">Khatma na sehemu ya kila siku</string>
     <string name="settings_large">Kubwa</string>
     <string name="settings_library_books">Vitabu vya maktaba</string>
+    <string name="settings_list_about">Kuhusu programu</string>
+    <string name="settings_list_appearance">Mwonekano</string>
+    <string name="settings_list_data">Data</string>
+    <string name="settings_list_worship">Ibada</string>
     <string name="settings_location_method">Mbinu ya mahali</string>
     <string name="settings_mb">MB %1$s</string>
     <string name="settings_minutes_unit">dakika %1$s</string>
@@ -1285,6 +1338,7 @@
     <string name="settings_prayed_read_adhkar">\"Umeshaswali? Soma dhikri za baada ya sala\"</string>
     <string name="settings_pre_adhan_alert">Tahadhari kabla ya adhana</string>
     <string name="settings_pre_alert_info">Kila sala ina klipu yake: inakaribia Fajr · Dhuhuri · Asr · Magharibi · Isha</string>
+    <string name="settings_pre_alert_sound">Kumbusho kabla ya adhana</string>
     <string name="settings_privacy">Faragha</string>
     <string name="settings_ramadan_maghrib">Katika Ramadhani: Magharibi dakika 5 tu</string>
     <string name="settings_recitation">Kisomo</string>
@@ -1294,8 +1348,18 @@
     <string name="settings_sec_occasions">Matukio</string>
     <string name="settings_sec_reminders">Vikumbusho na matukio</string>
     <string name="settings_silent">Kimya</string>
+    <string name="settings_sound_playing">Sauti inayosikika sasa</string>
+    <string name="settings_sound_preview">Sikiliza sauti</string>
     <string name="settings_space_used">Nafasi iliyotumika</string>
     <string name="settings_system_notifications">Mipangilio ya arifa za mfumo</string>
+    <string name="settings_test_adhan">Jaribu adhana sasa</string>
+    <string name="settings_test_adhan_sub">Hucheza sauti iliyochaguliwa mara moja kuthibitisha inafanya kazi</string>
+    <string name="settings_test_chain">Jaribu arifa tatu (dakika 2)</string>
+    <string name="settings_test_chain_sub">Arifa baada ya dakika 1 · adhana dakika 2 · ikama dakika 3</string>
+    <string name="settings_test_chain_toast">Imepangwa kwenye kengele za mfumo — subiri dakika 3</string>
+    <string name="settings_test_iqama">Jaribu ikama</string>
+    <string name="settings_test_iqama_sub">Kama inavyokuja baada ya adhana</string>
+    <string name="settings_text_size">Ukubwa wa maandishi</string>
     <string name="settings_title">Mipangilio</string>
     <string name="settings_try_adhan">Jaribu adhana</string>
     <string name="settings_ward_reminder">Kikumbusho cha sehemu ya kila siku</string>
@@ -1527,6 +1591,9 @@
     <string name="test_tomorrow">kesho</string>
     <string name="text_player_no_timings">%1$s · uangazaji haupatikani kwa msomaji huyu</string>
     <string name="text_player_time">%1$s · %2$s</string>
+    <string name="text_size_large">Kubwa</string>
+    <string name="text_size_normal">Kawaida</string>
+    <string name="text_size_small">Ndogo</string>
     <string name="theme_dark">Usiku</string>
     <string name="theme_preview_note">Hivi ndivyo rangi na uchapaji unavyoonekana. Vichupo na wijeti hufuata mandhari sawa.</string>
     <string name="theme_preview_sample">Kwa jina la Mwenyezi Mungu, Mwingi wa Rehema, Mwenye kurehemu</string>
@@ -1557,6 +1624,9 @@
     <string name="translation_show_arabic">Rudi kwenye maandishi ya Kiarabu</string>
     <string name="translation_show_primary">Soma ukurasa katika tafsiri</string>
     <string name="translation_title">Tafsiri</string>
+    <string name="translations_bundled">Zimejumuishwa</string>
+    <string name="translations_count">tafsiri</string>
+    <string name="translations_download">Inahitaji kupakua</string>
     <string name="unit_hour">Saa</string>
     <string name="unit_kb">KB</string>
     <string name="unit_mb">MB</string>

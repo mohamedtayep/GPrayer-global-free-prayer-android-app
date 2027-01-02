@@ -7,16 +7,16 @@ public final class BuildConfig {
   public static final boolean DEBUG = Boolean.parseBoolean("true");
   public static final String APPLICATION_ID = "com.gprayer.app";
   public static final String BUILD_TYPE = "debug";
-  public static final int VERSION_CODE = 218;
-  public static final String VERSION_NAME = "2.0.107";
+  public static final int VERSION_CODE = 3068;
+  public static final String VERSION_NAME = "3.0.68";
   // Field from default config.
-  public static final String BUILD_STAMP = "2.0.107 · 088640c · 30-12 22:39";
+  public static final String BUILD_STAMP = "3.0.68 · 9c175b0 · 02-01 04:25";
   // Field from default config.
-  public static final String BUILD_TIME = "2026-12-30 22:20";
+  public static final String BUILD_TIME = "2027-01-02 04:02";
   // Field from default config.
-  public static final String GIT_BRANCH = "v3";
+  public static final String GIT_BRANCH = "main-merge";
   // Field from default config.
-  public static final String GIT_COMMIT = "088640c";
+  public static final String GIT_COMMIT = "9c175b0";
   // Field from default config.
   public static final boolean MINIFIED = true;
 }

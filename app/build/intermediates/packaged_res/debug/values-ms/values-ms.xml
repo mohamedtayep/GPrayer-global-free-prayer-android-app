@@ -58,6 +58,7 @@
     <string name="accuracy_unreliable">tidak boleh dipercayai</string>
     <string name="adhan_current_file">Adzan semasa: %1$s</string>
     <string name="adhan_enabled">Memainkan adzan pada waktu solat</string>
+    <string name="adhan_file_missing">Fail yang dipilih tiada — azan pendek terbina akan dimainkan</string>
     <string name="adhan_listen">Dengar</string>
     <string name="adhan_per_prayer">Adzan setiap solat</string>
     <string name="adhan_per_prayer_default">Sama untuk semua</string>
@@ -74,6 +75,25 @@
     <string name="adhan_sound_saved">Bunyi disimpan dan akan dimainkan dengan azan.</string>
     <string name="adhan_sound_title">Suara azan</string>
     <string name="adhan_sound_unreadable">Fail itu tidak boleh dibaca. Pilih satu lagi.</string>
+    <string name="adhan_why_alarms_scheduled">Penggera dijadualkan sekarang: %1$s</string>
+    <string name="adhan_why_autostart">Mula automatik (Xiaomi/Huawei)</string>
+    <string name="adhan_why_autostart_hint">Dalam tetapan telefon: benarkan mula automatik dan tiada had (Huawei/EMUI)</string>
+    <string name="adhan_why_channel">Saluran azan</string>
+    <string name="adhan_why_dnd_hint">Jangan Ganggu menyenyapkan bunyi makluman. Jika anda menggunakannya, benarkan apl dalam tetapan telefon: Jangan Ganggu → Apl dibenarkan</string>
+    <string name="adhan_why_entry">Mengapa azan tidak berbunyi?</string>
+    <string name="adhan_why_entry_sub">Semak kebenaran, bateri dan mula automatik</string>
+    <string name="adhan_why_export_failed">Tidak dapat menyediakan fail</string>
+    <string name="adhan_why_log_empty">Belum ada azan direkodkan — yang pertama akan muncul di sini.</string>
+    <string name="adhan_why_log_title">Azan terakhir yang direkodkan</string>
+    <string name="adhan_why_missing">Giliran anda — ketik di sini</string>
+    <string name="adhan_why_next">Azan seterusnya: %1$s</string>
+    <string name="adhan_why_ok">Baik</string>
+    <string name="adhan_why_optional">Pilihan — membolehkan azan melepasi mod senyap</string>
+    <string name="adhan_why_remaining">Tinggal %1$s jam:min</string>
+    <string name="adhan_why_sub">Tujuh perkara mesti betul supaya azan berbunyi tepat pada masanya. Ketik baris bertanda ⚠️.</string>
+    <string name="adhan_why_title">Mengapa azan tidak berbunyi?</string>
+    <string name="adhan_why_unknown_miui">Xiaomi/Huawei tidak melaporkan pengecualian bateri kepada Android — semak «Tiada had» dan Mula automatik dalam tetapan telefon</string>
+    <string name="adhan_why_volume_value">%1$s daripada %2$s</string>
     <string name="adhkar_after_body">Jangan lupa zikir selepas solat.</string>
     <string name="adhkar_after_title">Zikir selepas solat</string>
     <string name="adhkar_count">%1$d kenangan</string>
@@ -81,6 +101,7 @@
     <string name="adhkar_reference">Hisn al-Muslim, zikir no. %1$s</string>
     <string name="adhkar_repeat">Sebut %1$d kali</string>
     <string name="adhkar_repeat_once">Sebut sekali</string>
+    <string name="adhkar_repeat_times">Dibaca %1$s kali</string>
     <string name="adhkar_source">Sumber: Hisn al-Muslim — Sa’id ibn Ali ibn Wahf al-Qahtani</string>
     <string name="after_prayer_chapter">Adhkar selepas solat</string>
     <string name="after_prayer_text">Ketik untuk membaca adhkar selepas solat.</string>
@@ -146,6 +167,8 @@
     <string name="balloon_words">Makna perkataan</string>
     <string name="book_index">kandungan</string>
     <string name="book_larger">Teks yang lebih besar</string>
+    <string name="book_load_failed">Buku tidak dapat dimuatkan</string>
+    <string name="book_load_retry">Cuba lagi</string>
     <string name="book_loading">Menyediakan buku…</string>
     <string name="book_missing">Buku itu tidak tersedia</string>
     <string name="book_next">Halaman seterusnya</string>
@@ -230,6 +253,7 @@
     <string name="downloads_reader">qari</string>
     <string name="downloads_section_audio">Bacaan Al-Quran</string>
     <string name="downloads_section_books">Buku dan zikir audio</string>
+    <string name="downloads_section_other">Muat turun lain</string>
     <string name="downloads_section_pages">Halaman mushaf</string>
     <string name="downloads_section_tafsir">Tafsir dan makna perkataan</string>
     <string name="downloads_size_confirm">Kira-kira %1$s akan dimuat turun. teruskan?</string>
@@ -246,10 +270,15 @@
     <string name="downloads_title_all">Muat turun — halaman, bacaan, tafsir dan buku</string>
     <string name="downloads_unavailable">Tidak tersedia untuk dimuat turun</string>
     <string name="downloads_unavailable_note">Fail %1$s di sumber adalah tidak sah (sifar bait) — pilih qari lain</string>
+    <string name="drawer_group_audio">Audio</string>
+    <string name="drawer_group_content">Kandungan</string>
     <string name="drawer_group_more">Lagi</string>
+    <string name="drawer_group_nav">Navigasi</string>
     <string name="drawer_group_reading">Bacaan</string>
     <string name="drawer_less">Kurang</string>
+    <string name="drawer_listen">Dengar</string>
     <string name="drawer_marks_log">Log bacaan dan tanda</string>
+    <string name="drawer_recitation_bar">Bar tilawah</string>
     <string name="drawer_scroll">Skrol</string>
     <string name="drawer_switch_off">Mati</string>
     <string name="drawer_switch_on">Hidup</string>
@@ -266,6 +295,7 @@
     <string name="first_run_adhan_sub">Mainkan azan apabila masuk waktu, dan peringatan sebelumnya jika anda suka.</string>
     <string name="first_run_adhan_title">Adzan</string>
     <string name="first_run_done">Selesai</string>
+    <string name="first_run_exit_confirm">Keluar dari persediaan tanpa menghabiskannya?</string>
     <string name="first_run_language_current">Bahasa: %1$s</string>
     <string name="first_run_language_sub">Pilih bahasa anda; seluruh apl mengikutinya.</string>
     <string name="first_run_language_title">Bahasa apl</string>
@@ -313,6 +343,7 @@
     <string name="hadith_search_note">Mencari 34,153 hadith boleh mengambil masa satu atau dua saat.</string>
     <string name="hadith_search_title">Cari hadis</string>
     <string name="hadith_source">Sumber: %1$s</string>
+    <string name="hajj_umrah_body">Umrah: pakai ihram di miqat, ucapkan talbiyah, lakukan tujuh pusingan tawaf, solat dua rakaat di Maqam, berjalan tujuh kali antara Safa dan Marwa, kemudian cukur atau pendekkan rambut.\n\nHaji: pada 8 Zulhijjah pakai ihram dan pergi ke Mina. Pada 9 berdiri di Arafah, rukun yang terbesar, kemudian bermalam di Muzdalifah. Pada 10 lontar jamrah besar, sembelih hadi, cukur rambut, kemudian tawaf ifadah dan saie. Pada 11 dan 12 tinggal di Mina dan lontar ketiga-tiga jamrah selepas tengah hari. Ketika pulang lakukan tawaf wada.\n\nButirannya berbeza dan sesetengah perkara diperselisihkan; hukum fidyah bergantung pada keadaan anda, jadi tanyalah ulama yang anda percayai.</string>
     <string name="hifz_ayahs_count">%1$s ayah</string>
     <string name="hifz_days">hari-hari</string>
     <string name="hifz_days_count">%1$s hari seminggu</string>
@@ -534,6 +565,7 @@
     <string name="lib_group_seasons">Musim</string>
     <string name="lib_group_seerah">Biografi dan sahabat</string>
     <string name="lib_group_tools">Alatan</string>
+    <string name="lib_hajj_umrah">Haji dan Umrah</string>
     <string name="lib_hint_chapter">Pilih satu bab untuk melihat hadisnya</string>
     <string name="lib_hint_collection">Pilih buku untuk melihat babnya</string>
     <string name="lib_hint_duas">Doa pilihan daripada Al-Quran dan Sunnah</string>
@@ -541,6 +573,7 @@
     <string name="lib_hint_sunnah">Solat sunat dan waktunya</string>
     <string name="lib_ibnmajah">Ibn Majah</string>
     <string name="lib_imsakiyya">Imsakiyyah</string>
+    <string name="lib_items_count">item</string>
     <string name="lib_month_table">Jadual solat bulanan</string>
     <string name="lib_muslim">Muslim</string>
     <string name="lib_nasai">Nasai</string>
@@ -746,6 +779,7 @@
     <string name="mushaf_hifz_plan">Pelan hafazan</string>
     <string name="mushaf_in_library">Dalam perpustakaan</string>
     <string name="mushaf_juz">Juz</string>
+    <string name="mushaf_juz_label">Juzuk</string>
     <string name="mushaf_juz_value">Juz %1$s</string>
     <string name="mushaf_mark_removed">Penanda buku telah dipadam</string>
     <string name="mushaf_marks">Penanda buku</string>
@@ -848,6 +882,8 @@
     <string name="notif_group_occasions">Peristiwa</string>
     <string name="notif_group_prayer">Solat dan adzan</string>
     <string name="notif_khatma_switch">Peringatan Khatma</string>
+    <string name="notif_off_body">Tanpa kebenaran pemberitahuan aplikasi tidak boleh mengingatkan azan. Buka tetapan pemberitahuan?</string>
+    <string name="notif_off_title">Pemberitahuan dimatikan</string>
     <string name="notif_prayed_after">%1$d minit selepas solat</string>
     <string name="notif_prayed_switch">Peringatan \"Sudah solat?\" selepas setiap solat</string>
     <string name="notif_section_title">Pemberitahuan dan acara</string>
@@ -960,6 +996,7 @@
     <string name="pick_city_title">Pilih bandar anda</string>
     <string name="pick_city_typed">Mencari: %1$s</string>
     <string name="place_add">Simpan lokasi ini</string>
+    <string name="place_default_hint">Lokasi lalai — pilih bandar anda</string>
     <string name="place_name_hint">Nama tempat (rumah, kerja…)</string>
     <string name="place_none">Tiada tempat yang disimpan lagi</string>
     <string name="place_saved">Tempat disimpan</string>
@@ -987,6 +1024,7 @@
     <string name="pre_alert_text">Adzan pada %1$s — dalam %2$s minit</string>
     <string name="pre_alert_title">Solat %1$s sudah hampir</string>
     <string name="qibla_accuracy">Ketepatan kompas: %1$s</string>
+    <string name="qibla_accuracy_calibrate">%1$s — gerakkan telefon membentuk angka 8 untuk menentukur kompas</string>
     <string name="qibla_aligned">Anda menghadap kiblat</string>
     <string name="qibla_calibrate">Gerakkan telefon dalam angka lapan beberapa kali untuk menentukur kompas.</string>
     <string name="qibla_caption">Dari utara sebenar</string>
@@ -1094,10 +1132,12 @@
     <string name="readiness_export_subject">Log kesediaan adzan — GPrayer</string>
     <string name="readiness_fix">Betulkan</string>
     <string name="readiness_measure_title">Semakan minggu pertama</string>
+    <string name="readiness_miui_missing">Xiaomi/Huawei menutup aplikasi: hidupkan Mula automatik dan Tiada had dalam tetapan telefon supaya azan berbunyi</string>
     <string name="readiness_next_alarm">Adzan seterusnya: %1$s</string>
     <string name="readiness_notifications">Pemberitahuan</string>
     <string name="readiness_notifications_hint">Dibolehkan - tanpa mereka tidak ada adzan sama sekali</string>
     <string name="readiness_notifications_missing">Mati — tanpanya tiada adzan sama sekali</string>
+    <string name="readiness_open_settings">Buka tetapan</string>
     <string name="readiness_optional_title">Pilihan</string>
     <string name="readiness_required_title">Diperlukan</string>
     <string name="readiness_row_missing">%1$d item tiada</string>
@@ -1183,6 +1223,12 @@
     <string name="search_hit_meta">%1$s · ayat %2$s · halaman %3$s</string>
     <string name="search_no_results">Tiada apa yang ditemui.</string>
     <string name="search_results">%1$s hasil</string>
+    <string name="search_section_books">Buku</string>
+    <string name="search_section_hadith">Hadis</string>
+    <string name="search_section_surahs">Surah</string>
+    <string name="search_section_verses">Ayat</string>
+    <string name="search_surah_meta">Surah no. %1$s</string>
+    <string name="search_unified_hint">Taip sekurang-kurangnya dua huruf - mencari dalam surah, ayat, hadis dan buku</string>
     <string name="sec_about">Tentang</string>
     <string name="sec_adhan">Adzan dan bunyi</string>
     <string name="sec_data">Data dan storan</string>
@@ -1220,6 +1266,7 @@
     <string name="settings_battery_exemption">Pengecualian bateri</string>
     <string name="settings_bytes_unit">%1$s bytes</string>
     <string name="settings_calc_method">Kaedah pengiraan</string>
+    <string name="settings_calculating">Sedang mengira…</string>
     <string name="settings_cancel">Batal</string>
     <string name="settings_city_name">Nama bandar</string>
     <string name="settings_clear_downloads">Kosongkan muat turun</string>
@@ -1229,6 +1276,7 @@
     <string name="settings_denied">Ditolak</string>
     <string name="settings_dnd_bypass">Langkau Jangan Ganggu</string>
     <string name="settings_done">Selesai</string>
+    <string name="settings_downloads_count">%1$s pek</string>
     <string name="settings_eight_pm">8:00 malam</string>
     <string name="settings_enabled">Dibenarkan</string>
     <string name="settings_erase">Padam</string>
@@ -1253,6 +1301,7 @@
     <string name="settings_hub_data_sub">Muat turun dan sandaran</string>
     <string name="settings_hub_look">Rupa dan bahasa</string>
     <string name="settings_hub_look_sub">Mod gelap, saiz fon dan bahasa</string>
+    <string name="settings_hub_mushaf_sub">Mushaf dan bacaan</string>
     <string name="settings_hub_notif">Pemberitahuan</string>
     <string name="settings_hub_notif_sub">Azan, amaran dan wird</string>
     <string name="settings_hub_place">Tempat dan waktu solat</string>
@@ -1265,6 +1314,10 @@
     <string name="settings_khatma_daily">Khatam dan bahagian harian</string>
     <string name="settings_large">Besar</string>
     <string name="settings_library_books">Buku perpustakaan</string>
+    <string name="settings_list_about">Tentang aplikasi</string>
+    <string name="settings_list_appearance">Penampilan</string>
+    <string name="settings_list_data">Data</string>
+    <string name="settings_list_worship">Ibadah</string>
     <string name="settings_location_method">Kaedah lokasi</string>
     <string name="settings_mb">%1$s MB</string>
     <string name="settings_minutes_unit">%1$s minit</string>
@@ -1285,6 +1338,7 @@
     <string name="settings_prayed_read_adhkar">\"Sudah solat? Baca zikir selepas solat\"</string>
     <string name="settings_pre_adhan_alert">Amaran sebelum azan</string>
     <string name="settings_pre_alert_info">Setiap solat ada klip sendiri: hampir Fajr · Zohor · Asar · Maghrib · Isyak</string>
+    <string name="settings_pre_alert_sound">Peringatan sebelum azan</string>
     <string name="settings_privacy">Privacy</string>
     <string name="settings_ramadan_maghrib">Dalam Ramadan: Maghrib 5 minit sahaja</string>
     <string name="settings_recitation">Bacaan</string>
@@ -1294,8 +1348,18 @@
     <string name="settings_sec_occasions">Occasions</string>
     <string name="settings_sec_reminders">Peringatan dan peristiwa</string>
     <string name="settings_silent">Senyap</string>
+    <string name="settings_sound_playing">Bunyi sedang dimainkan</string>
+    <string name="settings_sound_preview">Dengar bunyi</string>
     <string name="settings_space_used">Ruang digunakan</string>
     <string name="settings_system_notifications">Tetapan pemberitahuan sistem</string>
+    <string name="settings_test_adhan">Cuba azan sekarang</string>
+    <string name="settings_test_adhan_sub">Memainkan bunyi yang dipilih serta-merta untuk memastikan ia berfungsi</string>
+    <string name="settings_test_chain">Cuba ketiga-tiga peringatan (2 minit)</string>
+    <string name="settings_test_chain_sub">Peringatan 1 min · azan 2 min · iqamah 3 min</string>
+    <string name="settings_test_chain_toast">Dijadualkan pada penggera sistem — tunggu 3 minit</string>
+    <string name="settings_test_iqama">Cuba iqamah</string>
+    <string name="settings_test_iqama_sub">Seperti selepas azan</string>
+    <string name="settings_text_size">Saiz teks</string>
     <string name="settings_title">tetapan</string>
     <string name="settings_try_adhan">Cuba azan</string>
     <string name="settings_ward_reminder">Peringatan bahagian harian</string>
@@ -1527,6 +1591,9 @@
     <string name="test_tomorrow">esok</string>
     <string name="text_player_no_timings">%1$s · sorotan tiada untuk qari ini</string>
     <string name="text_player_time">%1$s · %2$s</string>
+    <string name="text_size_large">Besar</string>
+    <string name="text_size_normal">Biasa</string>
+    <string name="text_size_small">Kecil</string>
     <string name="theme_dark">Malam</string>
     <string name="theme_preview_note">Beginilah rupa warna dan muka taip. Tab dan widget mengikut tema yang sama.</string>
     <string name="theme_preview_sample">Dengan nama Allah yang Maha Pemurah lagi Maha Penyayang</string>
@@ -1557,6 +1624,9 @@
     <string name="translation_show_arabic">Berbalik kepada teks Arab</string>
     <string name="translation_show_primary">Baca halaman dalam terjemahan</string>
     <string name="translation_title">Terjemahan</string>
+    <string name="translations_bundled">Terbina dalam</string>
+    <string name="translations_count">terjemahan</string>
+    <string name="translations_download">Perlu muat turun</string>
     <string name="unit_hour">Jam</string>
     <string name="unit_kb">KB</string>
     <string name="unit_mb">MB</string>

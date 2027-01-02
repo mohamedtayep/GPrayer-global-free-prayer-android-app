@@ -155,7 +155,9 @@ class UnifiedSearchActivity : BaseActivity() {
         getString(R.string.lib_book_adab) to { openBook(BookActivity.ADAB) },
         getString(R.string.lib_book_malik) to { openBook(BookActivity.MALIK) },
         getString(R.string.lib_book_bulugh) to { openBook(BookActivity.BULUGH) },
-        getString(R.string.lib_book_mishkat) to { openBook(BookActivity.MISHKAT) }
+        getString(R.string.lib_book_mishkat) to { openBook(BookActivity.MISHKAT) },
+        getString(R.string.lib_book_duas) to { openBook(BookActivity.DUAS) },
+        getString(R.string.talqeen_title) to { startActivity(Intent(this, TalqeenActivity::class.java)) }
     )
 
     private fun openBook(key: String) {

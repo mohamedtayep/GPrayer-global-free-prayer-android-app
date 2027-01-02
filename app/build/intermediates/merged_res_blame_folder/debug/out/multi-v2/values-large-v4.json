@@ -1,10 +1,10 @@
 {
     "logs": [
         {
-            "outputFile": "com.gprayer.app-mergeDebugResources-3:/values-large-v4/values-large-v4.xml",
+            "outputFile": "com.gprayer.app-mergeDebugResources-26:/values-large-v4/values-large-v4.xml",
             "map": [
                 {
-                    "source": "/tmp/gradle-home/caches/transforms-3/18cff67986671388de1c8894ea005876/transformed/appcompat-1.6.1/res/values-large-v4/values-large-v4.xml",
+                    "source": "/tmp/tc/gradle-home/caches/transforms-3/18cff67986671388de1c8894ea005876/transformed/appcompat-1.6.1/res/values-large-v4/values-large-v4.xml",
                     "from": {
                         "startLines": "2,3,4,5,6,7,8,9,10",
                         "startColumns": "4,4,4,4,4,4,4,4,4",

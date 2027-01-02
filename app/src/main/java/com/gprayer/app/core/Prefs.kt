@@ -1046,5 +1046,22 @@ object Prefs {
         get() = p().getBoolean("translation_on", false)
         set(value) = p().edit().putBoolean("translation_on", value).apply()
 
+    /** «التلقين»: القارئ اللي اختاره المستخدم، ومكانه في المدى. مستقل عن قارئ القارئ. */
+    var talqeenReciter: String
+        get() = p().getString("talqeen_reciter", quranReciter) ?: quranReciter
+        set(value) = p().edit().putString("talqeen_reciter", value).apply()
+
+    var talqeenSurah: Int
+        get() = p().getInt("talqeen_surah", 1).coerceIn(1, QuranMeta.SURAH_COUNT)
+        set(value) = p().edit().putInt("talqeen_surah", value.coerceIn(1, QuranMeta.SURAH_COUNT)).apply()
+
+    var talqeenFrom: Int
+        get() = p().getInt("talqeen_from", 1).coerceAtLeast(1)
+        set(value) = p().edit().putInt("talqeen_from", value.coerceAtLeast(1)).apply()
+
+    var talqeenTo: Int
+        get() = p().getInt("talqeen_to", 1).coerceAtLeast(1)
+        set(value) = p().edit().putInt("talqeen_to", value.coerceAtLeast(1)).apply()
+
     fun cache(): SharedPreferences = p()
 }
