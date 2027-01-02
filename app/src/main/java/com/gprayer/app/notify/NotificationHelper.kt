@@ -125,6 +125,7 @@ object NotificationHelper {
     }
 
     private const val KEY_DND_STATE = "alert_channel_dnd_state"
+    private const val KEY_VIBRATE_STATE = "vibrate_channel_state"
 
     fun ensureChannels(context: Context) {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return
@@ -178,6 +179,15 @@ object NotificationHelper {
         // في الضبط — فإما يهزّ فعلًا أو مفيش اهتزاز، حسب اختيار المستخدم.
         vibrate.enableVibration(Prefs.vibrate)
         vibrate.setSound(null, null)
+        // عيب مهم (مراجعة 3.0.66، بند ٢): أندرويد بيجمّد خصائص القناة أول ما تتعمل، فإعادة
+        // createNotificationChannel بنفس المعرّف مابتغيّرش enableVibration — المفتاح كان
+        // بيحفظ القيمة ومفيش حاجة بتتغيّر. بنمسح القناة الأول (نفس مسار إذن عدم الإزعاج
+        // تحت) وبعدين نعيد إنشاءها بالحالة الجديدة.
+        val vibrateCache = Prefs.cache()
+        if (vibrateCache.getBoolean(KEY_VIBRATE_STATE, false) != Prefs.vibrate) {
+            manager.deleteNotificationChannel(CHANNEL_VIBRATE)
+            vibrateCache.edit().putBoolean(KEY_VIBRATE_STATE, Prefs.vibrate).apply()
+        }
         manager.createNotificationChannel(vibrate)
 
         val sound = Prefs.adhanSound
