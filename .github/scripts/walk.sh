@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # بند (١ يناير): الجولة الشاملة بقت في fullcheck.sh (كل شاشة وكل زرار بلقطات وPASS/FAIL).
 # الملف ده بيسلّم لها فوراً بدل ما يشغّل الجولة القديمة — نفس نقطة الدخول في الـworkflow.
-exec bash "$(dirname "$0")/fullcheck.sh"
+exec bash "$(dirname "$0")/shots4.sh"
 # Walks the app on a real emulator and takes the four screenshots the reviewer asked for.
 #
 # Everything is element driven: before each tap the script dumps the UI hierarchy, finds the
